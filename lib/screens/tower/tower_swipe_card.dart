@@ -8,10 +8,10 @@
 import 'package:flutter/material.dart';
 
 /// How far, as a share of the card's height, a drag must go to choose it.
-const double towerSwipeShare = 0.3;
+const double _towerSwipeShare = 0.3;
 
 /// A fling at least this fast (logical pixels a second, upward) chooses it.
-const double towerSwipeFling = 700;
+const double _towerSwipeFling = 700;
 
 class TowerSwipeToChoose extends StatefulWidget {
   const TowerSwipeToChoose({
@@ -82,8 +82,8 @@ class _TowerSwipeToChooseState extends State<TowerSwipeToChoose>
 
   Future<void> _end(DragEndDetails d) async {
     if (!widget.enabled || _flying) return;
-    final fling = -(d.primaryVelocity ?? 0) >= towerSwipeFling;
-    if (_up >= _height * towerSwipeShare || (fling && _up > 8)) {
+    final fling = -(d.primaryVelocity ?? 0) >= _towerSwipeFling;
+    if (_up >= _height * _towerSwipeShare || (fling && _up > 8)) {
       await _choose();
     } else {
       _from = _up;
