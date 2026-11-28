@@ -38,7 +38,7 @@ const Set<String> bossSouthIds = {
 /// The bosses with a still east frame for the floor screen's foe band
 /// (`assets/visuals/boss_east/<id>.png`, 48 px): they have no walking sheet, so
 /// the band draws this frame, the same figure as the fight's.
-const Set<String> bossEastIds = {
+const Set<String> _bossEastIds = {
   'kroll_the_branded',
   'hollow_court_zealot',
   'hollow_court_inquisitor',
@@ -47,7 +47,7 @@ const Set<String> bossEastIds = {
 };
 
 /// The still figure of the boss [enemyId] for the foe band, or null.
-FightSpriteSet? bossEastSprite(String enemyId) => bossEastIds.contains(enemyId)
+FightSpriteSet? bossEastSprite(String enemyId) => _bossEastIds.contains(enemyId)
     ? FightSpriteSet(
         id: 'boss_east_$enemyId',
         idleAsset: 'assets/visuals/boss_east/$enemyId.png',

@@ -22,7 +22,7 @@ const Color _ash = Color(0xFF8A8478);
 /// The Ashen Ink corner of panels, rows, chips and tabs (`radius-seam`, 4 px).
 const double towerSeamRadius = 4;
 
-Color towerHeatColor(int heat) => heat <= 0
+Color _towerHeatColor(int heat) => heat <= 0
     ? inkGrey
     : heat >= towerHeatMax
         ? _ash
@@ -32,7 +32,7 @@ Color towerHeatColor(int heat) => heat <= 0
 String towerHeatName(WidgetRef ref, int heat) =>
     tr(ref, towerHeatLevelOf(heat)?.nameKey ?? towerHeatPlainKey);
 
-String towerHeatLine(WidgetRef ref, int heat) =>
+String _towerHeatLine(WidgetRef ref, int heat) =>
     tr(ref, towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey);
 
 /// "1.25", "1.5", "2": no trailing zero (the French comma comes from the
@@ -46,7 +46,7 @@ String towerHeatMarksText(WidgetRef ref, int heat) {
       : s;
 }
 
-String towerHeatMarksLine(WidgetRef ref, int heat) => tr(
+String _towerHeatMarksLine(WidgetRef ref, int heat) => tr(
       ref,
       'tower_heat_marks',
     ).replaceAll('{n}', towerHeatMarksText(ref, heat));
@@ -102,7 +102,7 @@ class TowerHeatPicker extends ConsumerWidget {
             borderRadius: BorderRadius.circular(towerSeamRadius),
             color: inkBlack,
             border: Border.all(
-              color: on ? towerHeatColor(h) : (locked ? inkSlate : inkGrey),
+              color: on ? _towerHeatColor(h) : (locked ? inkSlate : inkGrey),
               width: on ? 2.5 : 1,
             ),
           ),
@@ -119,7 +119,7 @@ class TowerHeatPicker extends ConsumerWidget {
                             size: IconSize.s16,
                             color: ink,
                           )
-                        : _flames(h, on ? towerHeatColor(h) : inkPaper),
+                        : _flames(h, on ? _towerHeatColor(h) : inkPaper),
               ),
               Expanded(
                 child: Column(
@@ -138,14 +138,14 @@ class TowerHeatPicker extends ConsumerWidget {
                               ref,
                               'tower_heat_locked',
                             ).replaceAll('{heat}', towerHeatName(ref, h - 1))
-                          : towerHeatLine(ref, h),
+                          : _towerHeatLine(ref, h),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: locked ? inkGrey : inkPaper,
                       ),
                     ),
                     if (h > 0 && !locked)
                       Text(
-                        towerHeatMarksLine(ref, h),
+                        _towerHeatMarksLine(ref, h),
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontFamily: InkFonts.prose,
                           color: inkGrey,
@@ -177,14 +177,14 @@ class TowerHeatChip extends ConsumerWidget {
       alignment: Alignment.centerLeft,
       child: InkWell(
         key: const Key('tower_heat_chip'),
-        onTap: () => showTowerHeatCurses(context, ref, heat),
+        onTap: () => _showTowerHeatCurses(context, ref, heat),
         child: Container(
           margin: const EdgeInsets.only(top: 6),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(towerSeamRadius),
             color: inkBlack,
-            border: Border.all(color: towerHeatColor(heat), width: 1.5),
+            border: Border.all(color: _towerHeatColor(heat), width: 1.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -192,7 +192,7 @@ class TowerHeatChip extends ConsumerWidget {
               Icon(
                 Icons.local_fire_department,
                 size: IconSize.s16,
-                color: towerHeatColor(heat),
+                color: _towerHeatColor(heat),
               ),
               const SizedBox(width: 4),
               Text(
@@ -208,7 +208,7 @@ class TowerHeatChip extends ConsumerWidget {
 }
 
 /// Every curse in force at [heat], the newest tagged.
-Future<void> showTowerHeatCurses(
+Future<void> _showTowerHeatCurses(
   BuildContext context,
   WidgetRef ref,
   int heat,
