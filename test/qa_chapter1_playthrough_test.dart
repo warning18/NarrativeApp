@@ -21,6 +21,7 @@ import 'package:narrative_data_app/widgets/choice_card.dart' show ChoiceCard;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final out = Platform.environment['QA_PLAY'];
@@ -35,9 +36,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'combat_dice_speed': 'quad',
     });
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
+    usePhone(tester, const Size(412, 860));
     Directory(out).createSync(recursive: true);
     final trace = <String>[];
     void note(String text) {

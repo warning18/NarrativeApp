@@ -21,6 +21,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets('a Tower floor with the same foe twice starts its fight',
@@ -47,9 +48,7 @@ void main() {
             as Map<String, dynamic>;
     expect(enemies.keys, containsAll(foes.toSet()));
 
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
+    usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
 
     Future<void> settle([int n = 6]) async {

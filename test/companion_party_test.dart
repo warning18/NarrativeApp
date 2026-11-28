@@ -14,6 +14,7 @@ import 'package:narrative_data_app/providers/chapter_loop_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/camp_screen.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 const _party = {
   'raceId': 'human',
@@ -52,9 +53,7 @@ Future<ProviderContainer> _open(WidgetTester tester, Map<String, dynamic> save,
     {double width = 412, bool french = false}) async {
   mockTts();
   SharedPreferences.setMockInitialValues({});
-  tester.view.physicalSize = Size(width, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, Size(width, 900));
   await tester.pumpWidget(ProviderScope(
     key: UniqueKey(),
     overrides: [

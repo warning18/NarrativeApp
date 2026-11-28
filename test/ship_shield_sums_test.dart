@@ -11,15 +11,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+import 'support/pump.dart';
 
 ShipWeapon _ballista(String id) => ShipWeapon(
     id: id, name: 'Ballista', nameFr: 'Baliste', damage: 12, chargeTurns: 1);
 
 Future<void> _pump(WidgetTester tester, List<ShipWeapon> guns) async {
   SharedPreferences.setMockInitialValues({});
-  tester.view.physicalSize = const Size(420, 2000);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, const Size(420, 2000));
   final player = ShipState(
     hull: 100,
     maxHull: 100,

@@ -13,6 +13,7 @@ import 'package:narrative_data_app/widgets/fight_sprites.dart';
 import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_sprite.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+import 'support/pump.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,9 +74,7 @@ void main() {
     if (out == null) return;
     SideSprites.reset();
     await tester.runAsync(() => SideSprites.preload(rootBundle));
-    tester.view.physicalSize = const Size(780, 420);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(780, 420));
     for (final moving in [true, false]) {
       final key = GlobalKey();
       await tester.pumpWidget(MaterialApp(

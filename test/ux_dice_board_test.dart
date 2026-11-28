@@ -21,6 +21,7 @@ import 'package:narrative_data_app/widgets/die_3d.dart' show DieBurstPainter;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
 Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
@@ -39,9 +40,7 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
   });
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, height);
-  addTearDown(tester.view.reset);
+  usePhone(tester, Size(width, height));
   await tester.pumpWidget(
       RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
   Future<void> settle([int n = 8]) async {

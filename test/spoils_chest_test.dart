@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/loot_box.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/widgets/spoils_chest_dialog.dart';
+import 'support/pump.dart';
 
 LootBoxResult _result(ChestTier tier) => LootBoxResult(
       tier: tier,
@@ -22,9 +23,7 @@ LootBoxResult _result(ChestTier tier) => LootBoxResult(
 
 Future<void> _open(WidgetTester tester, ChestTier tier,
     {bool autoOpen = false, bool reduced = false}) async {
-  tester.view.physicalSize = const Size(360, 740);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, const Size(360, 740));
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: reduced);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

@@ -26,6 +26,7 @@ import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 
 import 'qa_smoke_harness.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// A canvas that keeps what is drawn on it, to read after the paint.
 class _Rec implements ui.Canvas {
@@ -61,9 +62,7 @@ void main() {
       (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = smokeSizes.first;
+    usePhone(tester, smokeSizes.first);
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await _settle(tester);

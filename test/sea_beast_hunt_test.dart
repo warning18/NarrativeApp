@@ -20,6 +20,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -49,9 +50,7 @@ void main() {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     await tester.runAsync(loadAppFonts);
-    tester.view.physicalSize = const Size(420, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1400));
 
     final ports = _data('ports');
     final leviathan =

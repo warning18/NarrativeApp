@@ -39,6 +39,7 @@ import 'package:narrative_data_app/widgets/walk_bubble.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -68,9 +69,7 @@ void main() {
     Widget Function(AppLanguage lang) child, {
     double height = 700,
   }) async {
-    tester.view.physicalSize = Size(c.width, height);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, Size(c.width, height));
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(
         theme: buildAppTheme(const ColorScheme.dark()),
@@ -205,9 +204,7 @@ void main() {
   );
   for (final c in _cases) {
     testWidgets('land crossing: ${_name(c)}', (tester) async {
-      tester.view.physicalSize = Size(c.width, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(c.width, 800));
       await tester.runAsync(() async {
         SharedPreferences.setMockInitialValues({'app_language': c.lang.name});
       });
@@ -259,9 +256,7 @@ void main() {
       chapter: 3);
   for (final c in _cases.where((c) => !c.reduced)) {
     testWidgets('ward sheet and mark: ${_name(c)}', (tester) async {
-      tester.view.physicalSize = Size(c.width, 700);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(c.width, 700));
       final container = ProviderContainer();
       addTearDown(container.dispose);
       await tester.runAsync(() async {

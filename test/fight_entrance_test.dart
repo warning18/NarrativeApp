@@ -195,9 +195,7 @@ void main() {
       (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(720, 900);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(720, 900), pixelRatio: 2);
     final key = GlobalKey();
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

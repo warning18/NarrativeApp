@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/tower/tower_tarot_card.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   setUp(() {
@@ -47,9 +48,7 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 780);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 780));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     Future<void> settle([int n = 8]) async {
       for (var i = 0; i < n; i++) {

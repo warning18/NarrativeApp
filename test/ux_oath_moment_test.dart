@@ -13,6 +13,7 @@ import 'package:narrative_data_app/screens/tower/tower_oath_moment.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 void main() {
   Future<List<int?>> play(
@@ -30,9 +31,7 @@ void main() {
             TowerReward(TowerRewardKind.clanOath, id: c),
         ]);
     final picks = <int?>[];
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 780);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 780));
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(
         theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),

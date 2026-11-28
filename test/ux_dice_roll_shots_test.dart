@@ -32,6 +32,7 @@ import 'package:narrative_data_app/widgets/die_3d.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
 Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
@@ -46,9 +47,7 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
   });
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, 860);
-  addTearDown(tester.view.reset);
+  usePhone(tester, Size(width, 860));
   await tester.pumpWidget(
       RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
   Future<void> settle([int n = 8]) async {
@@ -129,9 +128,7 @@ void main() {
     testWidgets('three dice thrown, mixed', skip: shots == null,
         (tester) async {
       await tester.runAsync(loadAppFonts);
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(412, 330);
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(412, 330));
       const board = Size(412, 330);
       final seats = [
         const DiceThrowSeat(Offset(120, 210), 22),

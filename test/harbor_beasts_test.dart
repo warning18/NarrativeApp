@@ -11,6 +11,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/harbor_screen.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -25,9 +26,7 @@ void main() {
       (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 4000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 4000));
 
     final container = ProviderContainer();
     addTearDown(container.dispose);

@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   setUp(() {
@@ -36,9 +37,7 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
 
     Future<void> settle([int n = 8]) async {

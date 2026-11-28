@@ -25,6 +25,7 @@ import 'package:narrative_data_app/widgets/die_tile.dart';
 import 'package:narrative_data_app/widgets/pixel_banner.dart';
 
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
     fontFamily: InkFonts.prose,
@@ -234,9 +235,7 @@ void main() {
           (tester) async {
         await tester.runAsync(loadAppFonts);
         SharedPreferences.setMockInitialValues({'app_language': 'en'});
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = Size(width, 800);
-        addTearDown(tester.view.reset);
+        usePhone(tester, Size(width, 800));
         final key = GlobalKey();
         await tester.pumpWidget(ProviderScope(
           child: RepaintBoundary(

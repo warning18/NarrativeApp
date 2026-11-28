@@ -12,6 +12,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Future<void> _settle(WidgetTester tester, [int n = 6]) async {
   for (var i = 0; i < n; i++) {
@@ -42,9 +43,7 @@ void main() {
       (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 1800));
     await tester.pumpWidget(const ProviderScope(
       child: MaterialApp(home: RaceProfessionScreen()),
     ));
@@ -127,9 +126,7 @@ void main() {
       (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2600));
     await tester.pumpWidget(const ProviderScope(
       child: MaterialApp(home: RaceProfessionScreen()),
     ));

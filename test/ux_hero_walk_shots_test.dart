@@ -18,6 +18,7 @@ import 'package:narrative_data_app/widgets/side_view/kit_hour.dart';
 import 'package:narrative_data_app/widgets/side_view/side_sprite.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
 import 'package:narrative_data_app/screens/land_crossing_screen.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -30,9 +31,7 @@ void main() {
     SideSprites.reset();
     await tester.runAsync(DesertPictures.preload);
     final key = GlobalKey();
-    tester.view.physicalSize = const Size(412, 190);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412, 190));
 
     Future<List<int>> grab() async {
       late List<int> bytes;

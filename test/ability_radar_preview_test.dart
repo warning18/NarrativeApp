@@ -14,6 +14,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'package:narrative_data_app/widgets/ability_radar.dart';
 import 'package:narrative_data_app/widgets/radar_chart.dart';
+import 'support/pump.dart';
 
 const _values = {
   'strength': 8,
@@ -126,9 +127,7 @@ void main() {
       }
       await loader.load();
     }
-    tester.view.physicalSize = const Size(1500, 760);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(1500, 760), pixelRatio: 2);
     final key = GlobalKey();
     Widget radar(String title, Map<String, int>? preview) => Expanded(
           child: Column(mainAxisSize: MainAxisSize.min, children: [

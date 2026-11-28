@@ -27,6 +27,7 @@ import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -66,9 +67,7 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 900);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412, 900));
     await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(
             key: shotKey,

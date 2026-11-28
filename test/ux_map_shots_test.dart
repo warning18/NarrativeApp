@@ -26,6 +26,7 @@ import 'package:narrative_data_app/widgets/chart_map_painter.dart'
     show ChartCalque;
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Future<void> _loadFonts() async {
   for (final (family, files) in [
@@ -85,9 +86,7 @@ void main() {
   testWidgets('the world map, as the player sees it', (tester) async {
     await tester.runAsync(_loadFonts);
     SharedPreferences.setMockInitialValues({'app_language': 'fr'});
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 2;
-    tester.view.physicalSize = const Size(824, 1780);
+    usePhone(tester, const Size(824, 1780), pixelRatio: 2);
     final key = GlobalKey();
     final container = ProviderContainer(overrides: [
       travelHistoryProvider.overrideWithValue(travels),

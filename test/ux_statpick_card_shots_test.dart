@@ -21,6 +21,7 @@ import 'package:narrative_data_app/widgets/level_up_art.dart'
     show LevelUpStatsArea;
 
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 const _verdigris = Color(0xFF2E6F68);
 const _verdigrisDeep = Color(0xFF173B38);
@@ -244,9 +245,7 @@ void main() {
         (tester) async {
       await tester.runAsync(loadAppFonts);
       SharedPreferences.setMockInitialValues({'app_language': 'en'});
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = Size(width, 1000);
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(width, 1000));
       final key = GlobalKey();
       await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(

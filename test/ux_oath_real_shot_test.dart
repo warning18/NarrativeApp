@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -52,9 +53,7 @@ void main() {
       'tutorial_enabled': false,
       'app_language': 'en',
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412, 860));
     final key = GlobalKey();
     await tester.pumpWidget(
         ProviderScope(child: RepaintBoundary(key: key, child: const MyApp())));

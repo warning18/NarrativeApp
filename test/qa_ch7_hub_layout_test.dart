@@ -65,9 +65,7 @@ void main() {
         mockTts();
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, size);
         tester.platformDispatcher.accessibilityFeaturesTestValue =
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(

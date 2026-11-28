@@ -25,6 +25,7 @@ import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/ship_dress.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _data(String name) =>
     json.decode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -376,9 +377,7 @@ void main() {
     }) async {
       mockTts();
       SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = const Size(420, 4000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(420, 4000));
       final container = ProviderContainer(
           overrides: [reachedChapterProvider.overrideWithValue(chapter)]);
       addTearDown(container.dispose);
@@ -514,9 +513,7 @@ void main() {
         (tester) async {
       mockTts();
       SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = const Size(420, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(420, 1200));
       final ports = _data('ports');
       final container = ProviderContainer();
       addTearDown(container.dispose);
