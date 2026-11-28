@@ -4,7 +4,6 @@
 // ("C...", "Pe..."). Real fonts (the bundled ones).
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +14,7 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'support/fonts.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// Whether the AppBar's title text is laid out whole (no ellipsis, no cut).
 bool _whole(WidgetTester tester, String title) {
@@ -32,9 +32,7 @@ bool _whole(WidgetTester tester, String title) {
 void main() {
   testWidgets('320 x 568: the top bar shows the tab titles whole',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(320, 568));

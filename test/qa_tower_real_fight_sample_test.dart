@@ -13,7 +13,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,6 +30,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'skill_fight_harness.dart' show settle;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   final out = Platform.environment['QA_REAL_SAMPLE'];
@@ -63,9 +63,7 @@ void main() {
         ];
 
   testWidgets('the real-fight sample', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final rows = <Map<String, Object?>>[];
     for (final run in sample) {
       final floor = towerFloorOf(run, data);

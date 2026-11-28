@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +24,7 @@ import 'package:narrative_data_app/screens/epilogue_map_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Future<void> _settle(WidgetTester tester, {int n = 5}) async {
   for (var i = 0; i < n; i++) {
@@ -42,9 +42,7 @@ void main() {
   testWidgets('the realm at the end: chart, chips, seven towns, districts',
       (tester) async {
     if (shots != null && shots.isNotEmpty) await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 2200));
 

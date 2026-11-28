@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,14 +15,13 @@ import 'package:narrative_data_app/screens/settings_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   testWidgets('settings dropdown, French 1.3x', skip: shots == null,
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     for (final width in [320.0, 360.0]) {

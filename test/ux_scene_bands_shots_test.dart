@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +13,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/fonts.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -28,9 +28,7 @@ void main() {
   };
 
   testWidgets('six story nodes', skip: shots == null, (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     for (final dark in [true, false]) {
       for (final width in [360.0, 412.0]) {

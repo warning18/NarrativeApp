@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +21,7 @@ import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/widgets/fight_entrance.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
+import 'support/mocks.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -88,9 +88,7 @@ void main() {
 
   testWidgets('a beast fight opens on its card, over the water',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     tester.view.physicalSize = const Size(420, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

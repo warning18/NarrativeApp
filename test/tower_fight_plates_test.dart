@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'support/mocks.dart';
 
 void main() {
   setUp(() {
@@ -25,9 +26,7 @@ void main() {
   testWidgets(
       'the plate bars carry the health numbers; the hero sheet does too',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final run = towerStart(
         seed: 5,
         raceId: 'human',

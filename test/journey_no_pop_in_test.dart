@@ -13,13 +13,12 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/arrival_sheet.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 /// The Journey at [scene], in English.
 Future<ProviderContainer> _journeyAt(WidgetTester tester, String scene,
     {bool closeCards = true}) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues(
       closeCards ? {'tutorial_enabled': false} : {});
   usePhone(tester, const Size(400, 860));

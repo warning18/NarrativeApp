@@ -8,7 +8,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +24,7 @@ import 'skill_fight_harness.dart' show gamedata, pumpUntil, settle, shows;
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'package:narrative_data_app/models/ally_state.dart';
+import 'support/mocks.dart';
 
 final _key = GlobalKey();
 
@@ -102,9 +102,7 @@ void main() {
   testWidgets('the story fight, three dice thrown', skip: shots == null,
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final dir = Directory('$shots/story')..createSync(recursive: true);
     await _enter(tester);
     Future<void> shoot(String name) async {

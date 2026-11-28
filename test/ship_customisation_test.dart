@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/harbor_screen.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/ship_dress.dart';
 import 'package:narrative_data_app/widgets/ship_widgets.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _data(String name) =>
     json.decode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -446,9 +447,7 @@ void main() {
       int gold = 900,
       List<String> shipPartIds = const ['ballista', 'harpoon_rack'],
     }) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(420, 4000);
       tester.view.devicePixelRatio = 1;

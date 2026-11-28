@@ -3,7 +3,6 @@
 // frame, and the way picked keeps its name. QA found White Wells' banner cut
 // by the frame and Rimewell's names on each other (main 1.851, 412 x 860).
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +15,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 const _hubs = <(String, String)>[
   ('1200', 'White Wells'),
@@ -30,9 +30,7 @@ const _hubs = <(String, String)>[
 void main() {
   testWidgets('on the village hubs no name covers another or a banner',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(

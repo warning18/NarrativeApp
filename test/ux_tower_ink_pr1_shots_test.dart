@@ -22,6 +22,7 @@ import 'package:narrative_data_app/screens/tower/tower_marks_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -65,9 +66,7 @@ void main() {
       (tester) async {
     await tester.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     const run = TowerRun(
         seed: 1,
         raceId: 'human',

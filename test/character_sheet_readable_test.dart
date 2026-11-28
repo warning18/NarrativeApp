@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
+import 'support/mocks.dart';
 
 Future<void> _settle(WidgetTester tester, [int n = 6]) async {
   for (var i = 0; i < n; i++) {
@@ -39,9 +40,7 @@ void main() {
   testWidgets(
       'the sheet is a dossier: the abilities beside the radar, chips for the elements',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(360, 1800);
     tester.view.devicePixelRatio = 1;
@@ -126,9 +125,7 @@ void main() {
 
   testWidgets('choosing a race and a profession adds up in the summary',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(420, 2600);
     tester.view.devicePixelRatio = 1;

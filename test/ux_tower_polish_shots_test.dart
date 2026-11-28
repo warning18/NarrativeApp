@@ -22,6 +22,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -33,9 +34,7 @@ void main() {
   for (final scene in ['start', 'fight', 'fightroll', 'stall']) {
     testWidgets('tower polish: $scene', skip: shots == null, (tester) async {
       await tester.runAsync(loadAppFonts);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       final data = towerDataFromAssets();
       var run = towerStart(
           seed: 5, raceId: 'human', professionId: 'warrior', data: data);

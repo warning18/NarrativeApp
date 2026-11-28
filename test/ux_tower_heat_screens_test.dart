@@ -22,6 +22,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 TowerRun _run(int heat, {TowerStatus status = TowerStatus.climbing}) =>
     TowerRun(
@@ -152,9 +153,7 @@ void main() {
   testWidgets('Tower Heat pictures', skip: shots == null, (t) async {
     await t.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (c) async => 1);
+    mockTts();
     for (final w in [412.0, 360.0]) {
       final n = w.toInt();
       await shot(t, 'door-$n', w, const TowerStartScreen(),

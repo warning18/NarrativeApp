@@ -23,7 +23,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,6 +44,7 @@ import 'package:narrative_data_app/screens/skills/skills_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
+import 'support/mocks.dart';
 
 /// What to show: a screen pushed on the root navigator, or a story scene.
 class _Shot {
@@ -145,9 +145,7 @@ void main() {
       }
     };
     addTearDown(() => FlutterError.onError = previous);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
       'combat_dice_speed': 'quad',

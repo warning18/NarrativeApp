@@ -12,6 +12,7 @@ import 'package:narrative_data_app/data/feature_unlocks.dart'
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/character_screen.dart';
 import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
+import 'support/mocks.dart';
 
 Future<void> _settle(WidgetTester tester, {int n = 6}) async {
   for (var i = 0; i < n; i++) {
@@ -23,9 +24,7 @@ Future<void> _settle(WidgetTester tester, {int n = 6}) async {
 
 Future<void> _open(WidgetTester tester, Map<String, dynamic> save,
     {double width = 412}) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;

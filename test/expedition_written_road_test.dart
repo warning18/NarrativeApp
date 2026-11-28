@@ -6,7 +6,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +15,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/expedition_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// Settles until [done] holds (at most 30 s): the session, the zone's
 /// steps and the screen all load in their own time, slower on a busy runner.
@@ -29,9 +29,7 @@ Future<void> _settleUntil(WidgetTester tester, bool Function() done) async {
 
 void main() {
   testWidgets('a written road is walked step by step', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     // The road, as the Data tab's saved copy of expedition_steps.json.
     SharedPreferences.setMockInitialValues({
       // No hunter or temptation in the way of the road (the setting loads
