@@ -154,7 +154,8 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
 /// A gamble's outcome as a card: the tarot frame, Art's picture, its name and
 /// its line. The good ones are paper with a gold band, the bad ones ink with a
 /// red one.
-Widget towerOutcomeCard(WidgetRef ref, TowerGambleOutcome outcome, {Key? key}) {
+Widget _towerOutcomeCard(WidgetRef ref, TowerGambleOutcome outcome,
+    {Key? key}) {
   final good = towerGambleIsGood(outcome);
   return TowerStyledCard(
     key: key,
@@ -181,7 +182,7 @@ Future<void> towerShowGambleReveal(
   Widget sized(Widget card) =>
       SizedBox(width: width, height: height, child: FittedBox(child: card));
   final face = sized(
-      towerOutcomeCard(ref, outcome, key: const Key('tower_gamble_reveal')));
+      _towerOutcomeCard(ref, outcome, key: const Key('tower_gamble_reveal')));
   return showDialog<void>(
     context: context,
     barrierColor: inkBlack.withValues(alpha: 0.78),

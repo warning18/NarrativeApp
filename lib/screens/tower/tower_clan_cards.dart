@@ -14,16 +14,16 @@ import '../../theme/stitched_ink.dart';
 import 'ink/ink_palette.dart';
 import 'tower_tarot_card.dart' show TowerOutlinedIcon, TowerSeal;
 
-const double towerClanCardWidth = 210;
-const double towerClanCardHeight = 346;
+const double _towerClanCardWidth = 210;
+const double _towerClanCardHeight = 346;
 
 /// The text colour on a band of [colour]: ink on a light one, paper on a dark.
 Color towerOnBand(Color colour) =>
     colour.computeLuminance() > 0.3 ? inkOnPaper : inkPaper;
 
 /// The Ashen Ink card corner (docs: radius-card 12) and its plate (6).
-const double towerCardRadius = 12;
-const double towerPlateRadius = 6;
+const double _towerCardRadius = 12;
+const double _towerPlateRadius = 6;
 
 /// A tag on paper: ink words in a one-pixel ink line (the dark chip's twin).
 class _PaperTag extends StatelessWidget {
@@ -102,20 +102,20 @@ class TowerClanCard extends StatelessWidget {
         height: 1.2,
         color: inkOnPaper);
     return Container(
-      width: towerClanCardWidth,
-      height: towerClanCardHeight,
+      width: _towerClanCardWidth,
+      height: _towerClanCardHeight,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(towerCardRadius + 4),
+          borderRadius: BorderRadius.circular(_towerCardRadius + 4),
           border: Border.all(
               color: lit ? inkPaper : const Color(0x00000000), width: 2)),
       child: DecoratedBox(
         decoration: BoxDecoration(
             color: inkPaper,
-            borderRadius: BorderRadius.circular(towerCardRadius),
+            borderRadius: BorderRadius.circular(_towerCardRadius),
             border: Border.all(color: inkBlack, width: 2)),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(towerCardRadius - 2),
+          borderRadius: BorderRadius.circular(_towerCardRadius - 2),
           child: Column(children: [
             // Art's vignette fills the top band edge to edge.
             if (vignette != null)
@@ -137,7 +137,7 @@ class TowerClanCard extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: inkBlack,
                             borderRadius:
-                                BorderRadius.circular(towerPlateRadius)),
+                                BorderRadius.circular(_towerPlateRadius)),
                         alignment: Alignment.center,
                         child: SizedBox(
                             width: 72,
@@ -298,14 +298,14 @@ class TowerClanOathRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(towerCardRadius + 4),
+            borderRadius: BorderRadius.circular(_towerCardRadius + 4),
             border: Border.all(
                 color: selected ? inkPaper : const Color(0x00000000),
                 width: 2)),
         child: DecoratedBox(
           decoration: BoxDecoration(
               color: inkPaper,
-              borderRadius: BorderRadius.circular(towerCardRadius),
+              borderRadius: BorderRadius.circular(_towerCardRadius),
               border: Border.all(color: inkBlack, width: 2)),
           child: IntrinsicHeight(
             child:
@@ -315,7 +315,7 @@ class TowerClanOathRow extends StatelessWidget {
                 margin: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                     color: inkBlack,
-                    borderRadius: BorderRadius.circular(towerPlateRadius)),
+                    borderRadius: BorderRadius.circular(_towerPlateRadius)),
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 alignment: Alignment.center,
                 child: SizedBox(
