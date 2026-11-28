@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.48+1130]
+
+- **Cleanup: names that only their own file uses are now private, in the screens and widgets.** Sixteen files (the Tower screens and their ink, the fight figures and a few helpers); no behaviour, number, string or layout changes. The analyzer proves each rename: a name used from another file would not compile.
+
 ## [2.10.47+1129]
 
 - **Tower: the gear step as approved.** The replace question now sits on a dark sheet over the floor (above the snow, the rail kept) with full-width buttons: a solid red Replace (or Equip), a gold Keep mine (Leave them), and a grey Change; the small slanted ink buttons that floated on the floor, the faded Replace and the strokes between the buttons are gone.

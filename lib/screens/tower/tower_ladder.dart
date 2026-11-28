@@ -34,12 +34,12 @@ class TowerLadder extends StatefulWidget {
 }
 
 /// How long the head takes to climb to its notch.
-const Duration towerStepDuration = Duration(milliseconds: 1000);
+const Duration _towerStepDuration = Duration(milliseconds: 1000);
 
 class TowerLadderState extends State<TowerLadder>
     with SingleTickerProviderStateMixin {
   late final AnimationController _step =
-      AnimationController(vsync: this, duration: towerStepDuration);
+      AnimationController(vsync: this, duration: _towerStepDuration);
   late double _from = widget.floor.toDouble();
   late double _to = widget.floor.toDouble();
 

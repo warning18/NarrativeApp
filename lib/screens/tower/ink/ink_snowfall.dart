@@ -176,7 +176,7 @@ class _SnowPainter extends CustomPainter {
       _drift(canvas, piece.snowId, a, b, t, piece.snowKnocks);
     }
     if (!field.reduceMotion && field.overlayFlakes) {
-      paintSnowFlakes(canvas, size, t, field.flakes, 0);
+      _paintSnowFlakes(canvas, size, t, field.flakes, 0);
     }
   }
 
@@ -286,7 +286,7 @@ class _SnowPainter extends CustomPainter {
 /// [count] flakes over a [size] box [t] seconds in: four sizes (a grey speck,
 /// then 2, 3 and 4 px of paper), each with its own speed and sway. [salt]
 /// shifts the pattern so two boxes do not fall in step.
-void paintSnowFlakes(Canvas canvas, Size size, double t, int count, int salt) {
+void _paintSnowFlakes(Canvas canvas, Size size, double t, int count, int salt) {
   if (size.isEmpty) return;
   Paint px(Color c, double a) => Paint()
     ..isAntiAlias = false
@@ -349,7 +349,7 @@ class _FlakesPainter extends CustomPainter {
     // The overlay's density, by area (a phone screen is about 350 000 px2).
     final n =
         (field.flakes * size.width * size.height / 350000).round().clamp(8, 90);
-    paintSnowFlakes(canvas, size, field.time.value, n, salt);
+    _paintSnowFlakes(canvas, size, field.time.value, n, salt);
   }
 
   @override
