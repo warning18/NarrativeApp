@@ -21,9 +21,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../providers/climate_provider.dart' show skyHereProvider;
 
 import '../../../data/climate.dart' show WeatherKind;
 import 'ink_palette.dart';
@@ -42,14 +39,6 @@ double inkLevelAfter(double seconds, double fall) =>
 
 /// The level a reduced-motion screen shows.
 const double inkMediumLevel = 0.5;
-
-/// The sky where the party stands, for screens that wear its weather on their
-/// ink pieces (the story's screens, when they take it up). The Tower does not
-/// read it: its snow is its own, by band. Nothing reads this one today.
-final uiSkyProvider = Provider<({WeatherKind kind, double fall})?>((ref) {
-  final w = ref.watch(skyHereProvider)?.today();
-  return w == null ? null : (kind: w.kind, fall: w.fall);
-});
 
 /// The levels kept between visits, in memory: scope id to (seconds, saved at).
 class InkWeatherStore {

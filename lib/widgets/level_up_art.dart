@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/tower/ink/ink_palette.dart';
 import '../theme/stitched_ink.dart' show InkFonts;
-import 'ability_radar.dart' show abilityAbbrevKey, abilityRadarOrder;
+import 'ability_radar.dart' show abilityRadarOrder;
 
 const List<String> _plates = ['shrine', 'anvil', 'yard'];
 
@@ -468,7 +468,3 @@ class _RadarPainter extends CustomPainter {
       old.hi != hi ||
       old.dark != dark;
 }
-
-/// The short name of an ability is the app's own string; this lists its key
-/// for callers (see [abilityAbbrevKey]).
-String levelUpLabelKey(String ability) => abilityAbbrevKey(ability);
