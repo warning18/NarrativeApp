@@ -20,13 +20,8 @@ import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 8, realMs: 200);
 
 void main() {
   testWidgets('the strip tiles reach 8 px above and 6 px below, nothing moves',

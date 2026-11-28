@@ -51,6 +51,7 @@ import 'skill_fight_harness.dart' as fh;
 import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Finder _key(String k) => find.byKey(ValueKey(k));
 
@@ -98,13 +99,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
         overrides: [storedCityPlans],
         child: RepaintBoundary(key: boundary, child: const MyApp())));
-    Future<void> settle([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 6]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     await settle();
     await tester.tap(find.byKey(const Key('menu_edit_mode')));

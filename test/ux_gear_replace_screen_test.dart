@@ -27,13 +27,8 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-Future<void> settle(WidgetTester tester, [int n = 10]) async {
-  for (var i = 0; i < n; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> settle(WidgetTester tester, [int n = 10]) =>
+    settleRounds(tester, rounds: n, realMs: 40);
 
 /// The weakest weapon: the piece worn in the pictures (an old friend's gift).
 String _worn(TowerData data) {

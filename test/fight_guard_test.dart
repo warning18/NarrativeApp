@@ -19,13 +19,8 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 8, realMs: 30);
 
 /// Pumps until [done] holds (or ~12 s of real time pass): the enemy turn
 /// waits on real async work before its own delay, so a busy machine needs

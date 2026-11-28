@@ -47,13 +47,8 @@ void main() {
     await tester.pumpWidget(
         RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
 
-    Future<void> settle([int n = 8]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 8]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     Future<void> shoot(String name) async {
       await tester.runAsync(() async {

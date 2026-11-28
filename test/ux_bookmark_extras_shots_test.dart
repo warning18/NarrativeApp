@@ -49,13 +49,8 @@ void main() {
             key: key,
             child: const MaterialApp(
                 debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
-    Future<void> settle([int n = 10]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 10]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     Future<void> shot(String name) async {
       await tester.runAsync(() async {

@@ -202,13 +202,8 @@ const _hiddenInChapters1to3 = <String>[
   '2015_vane',
 ];
 
-Future<void> _settle(WidgetTester tester, {int rounds = 3}) async {
-  for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int rounds = 3}) =>
+    settleRounds(tester, rounds: rounds, realMs: 100);
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 60 && !done(); i++) {

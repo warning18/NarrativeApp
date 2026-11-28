@@ -27,13 +27,8 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester, [int n = 6]) async {
-  for (var i = 0; i < n; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, [int n = 6]) =>
+    settleRounds(tester, rounds: n, realMs: 30);
 
 void main() {
   testWidgets('the thrown dice end at rest, apart, whole on the screen',

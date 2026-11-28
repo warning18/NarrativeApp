@@ -77,13 +77,8 @@ void main() {
     };
     addTearDown(() => FlutterError.onError = previous);
 
-    Future<void> settle([int n = 10]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 10]) =>
+        settleRounds(tester, rounds: n, realMs: 30);
 
     for (final (size, lang, scale) in configs) {
       final tag = '${size.width.toInt()}x${size.height.toInt()} ${lang.name} '

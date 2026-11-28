@@ -14,13 +14,8 @@ import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester, [int n = 6]) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 120)));
-    await tester.pump(const Duration(milliseconds: 150));
-  }
-}
+Future<void> _settle(WidgetTester tester, [int n = 6]) =>
+    settleRounds(tester, rounds: n, realMs: 120, frameMs: 150);
 
 void main() {
   setUp(rootBundle.clear);

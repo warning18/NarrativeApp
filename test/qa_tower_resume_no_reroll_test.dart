@@ -116,13 +116,8 @@ void main() {
     });
     usePhone(tester, const Size(412, 860));
 
-    Future<void> settle([int n = 8]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 8]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     Future<void> tapKey(String key) async {
       final f = find.byKey(Key(key));

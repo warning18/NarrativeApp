@@ -29,13 +29,8 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester, [int n = 10]) async {
-  for (var i = 0; i < n; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, [int n = 10]) =>
+    settleRounds(tester, rounds: n, realMs: 40);
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];

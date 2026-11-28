@@ -31,13 +31,8 @@ import 'support/mocks.dart';
 void main() {
   String t(String key) => trFor(AppLanguage.en, key);
 
-  Future<void> settle(WidgetTester tester, [int n = 8]) async {
-    for (var i = 0; i < n; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester, [int n = 8]) =>
+      settleRounds(tester, rounds: n, realMs: 40);
 
   /// The app opened afresh on the saves as they are (the process killed).
   Future<void> openApp(WidgetTester tester) async {

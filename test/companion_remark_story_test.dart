@@ -19,14 +19,10 @@ import 'package:narrative_data_app/widgets/speech_bubble.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester, {int rounds = 6}) async {
-  for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.pump(const Duration(milliseconds: 500));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int rounds = 6}) =>
+    settleRounds(tester, rounds: rounds, realMs: 200, frameMs: 500);
 
 Future<void> _closeDialogs(WidgetTester tester) async {
   final button = find.descendant(
