@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +27,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -120,9 +120,7 @@ void main() {
   testWidgets('relaunched after a fight left: the end screen, as a loss',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final shots = Platform.environment['UX_SHOTS'];
     for (final (lang, width) in [
       (AppLanguage.en, 412.0),

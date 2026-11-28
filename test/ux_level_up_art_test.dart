@@ -20,6 +20,7 @@ import 'package:narrative_data_app/providers/tower_level_up_session.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/widgets/level_up_art.dart';
+import 'support/pump.dart';
 
 void main() {
   test('the plate turns with the level, the same one when reopened', () {
@@ -73,9 +74,7 @@ void main() {
       'the Tower\'s Level Up: numbers from the preview, plainly no '
       'effect, offers not dimmed, Take at the foot', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(412, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412, 900));
     final data = towerDataFromAssets();
     final paths = trainingPathsFrom(jsonDecode(
             File('assets/gamedata/training_paths.json').readAsStringSync())

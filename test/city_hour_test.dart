@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/world_map.dart' show MapLook;
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+import 'support/pump.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -53,9 +54,7 @@ void main() {
 
   testWidgets('every part of the day paints, and a change repaints',
       (tester) async {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     await tester.pumpWidget(plan(DayPhase.day));
     final day = painter(tester);
     expect(day.phase, DayPhase.day);
@@ -73,9 +72,7 @@ void main() {
       (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(780, 1200);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(780, 1200), pixelRatio: 2);
     final key = GlobalKey();
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +26,8 @@ import 'package:narrative_data_app/providers/theme_mode_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 
 import 'fonts.dart';
+import '../support/mocks.dart';
+import '../support/pump.dart';
 
 /// What a run saw: the lines of its trace (STUCK and FINDING among them) and
 /// the distinct "overflowed" errors.
@@ -53,9 +54,7 @@ Future<TowerPlay> playTower(
   int? fightSeed,
 }) async {
   String t(String key) => trFor(lang, key);
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   await tester.runAsync(loadAppFonts);
   final initial = <String, Object>{
     'tutorial_enabled': false,
@@ -82,9 +81,7 @@ Future<TowerPlay> playTower(
       if (v is String) await prefs.setString(e.key, v);
     }
   });
-  addTearDown(tester.view.reset);
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
+  usePhone(tester, size);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   if (out != null) Directory(out).createSync(recursive: true);

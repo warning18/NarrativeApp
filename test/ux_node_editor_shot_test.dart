@@ -17,6 +17,7 @@ import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/story_node_editor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+import 'support/pump.dart';
 
 class _Repository extends StoryRepository {
   _Repository(this.story);
@@ -61,9 +62,7 @@ void main() {
   testWidgets('the destination field at 412 px', (tester) async {
     await tester.runAsync(_loadFonts);
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(412 * 2, 760 * 2);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412 * 2, 760 * 2), pixelRatio: 2);
     final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
         as Map<String, dynamic>;
     final story = StoryData({

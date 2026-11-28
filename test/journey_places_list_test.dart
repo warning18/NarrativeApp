@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   setUp(rootBundle.clear);
@@ -18,9 +19,7 @@ void main() {
   testWidgets('the High Quay lists its places, and a place opens its ways',
       (tester) async {
     usePhone(tester, const Size(412, 860));
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     final container = await openGame(tester);
     container.read(storyPlayProvider.notifier).jumpTo('891');

@@ -24,7 +24,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,6 +37,8 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'qa_smoke_harness.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final out = Platform.environment['QA_FIVE'];
@@ -67,16 +68,12 @@ void main() {
       print('FIVE $s');
     }
 
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
       'combat_dice_speed': 'quad',
     });
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = smokeSizes.first;
+    usePhone(tester, smokeSizes.first);
 
     Future<void> settle([int n = 6]) async {
       for (var i = 0; i < n; i++) {

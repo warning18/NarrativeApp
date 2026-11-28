@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/data/journey_rules.dart' show DayPhase;
 import 'package:narrative_data_app/widgets/street_view/street_facade.dart';
 import 'package:narrative_data_app/widgets/street_view/street_view.dart';
+import 'support/pump.dart';
 
 List<StreetPin> _pins(int n) => [
       for (var i = 0; i < n; i++)
@@ -145,9 +146,7 @@ void main() {
   });
 
   testWidgets('six ways fit a 320 px street, each in reach', (tester) async {
-    tester.view.physicalSize = const Size(320, 600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 600));
     await tester.pumpWidget(
         _scene('den', 'The Blind Beggar', pins: 6, width: 320, height: 260));
     await tester.pump(const Duration(milliseconds: 200));
@@ -181,9 +180,7 @@ void main() {
   testWidgets('pictures of the six fronts (UX_SHOTS=<folder>)', (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(1560, 2400);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(1560, 2400), pixelRatio: 2);
     final key = GlobalKey();
     const cases = [
       ('house', 'The family house', DayPhase.day, null),

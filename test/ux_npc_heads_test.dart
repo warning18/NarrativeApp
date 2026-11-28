@@ -13,6 +13,7 @@ import 'package:narrative_data_app/widgets/head_avatar.dart';
 import 'package:narrative_data_app/widgets/scene_vignette.dart';
 
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 const _people = <(String, String)>[
   ('keeper_weaponsmith_forge', 'Orrin Vell'),
@@ -43,9 +44,7 @@ void main() {
 
   testWidgets('the people\'s heads', skip: shots == null, (tester) async {
     await tester.runAsync(loadAppFonts);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 2400);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412, 2400));
     for (final dark in [false, true]) {
       final key = GlobalKey();
       final scheme = AppPalette.stitchedInk

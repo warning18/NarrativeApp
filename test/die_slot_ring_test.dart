@@ -12,6 +12,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
 import 'package:narrative_data_app/screens/skills/die_slot_ring.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -64,9 +65,7 @@ void main() {
         }
       };
       addTearDown(() => FlutterError.onError = previous);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       SharedPreferences.setMockInitialValues({});
       usePhone(tester, const Size(412, 2000));
 

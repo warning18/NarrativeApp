@@ -21,6 +21,7 @@ import 'package:narrative_data_app/widgets/side_view/deck_crew.dart';
 import 'package:narrative_data_app/widgets/side_view/kit_hour.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+import 'support/pump.dart';
 
 const _crew = [
   DeckCrew('hero', Color(0xFFC0392B)),
@@ -119,9 +120,7 @@ void main() {
   }
 
   testWidgets('the crossing reads the world clock', (tester) async {
-    tester.view.physicalSize = const Size(480, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(480, 700));
     for (final phase in [DayPhase.day, DayPhase.night]) {
       await tester.pumpWidget(ProviderScope(
         overrides: [dayPhaseProvider.overrideWithValue(phase)],
@@ -141,9 +140,7 @@ void main() {
   testWidgets('pictures of the hours (UX_SHOTS=<folder>)', (tester) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
-    tester.view.physicalSize = const Size(1440, 1000);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(1440, 1000), pixelRatio: 2);
     final key = GlobalKey();
     Widget column(Widget Function(DayPhase) scene) => Expanded(
           child: Column(children: [for (final p in DayPhase.values) scene(p)]),

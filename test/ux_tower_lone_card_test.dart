@@ -20,6 +20,8 @@ import 'package:narrative_data_app/screens/tower/tower_clan_cards.dart';
 import 'package:narrative_data_app/screens/tower/tower_tarot_card.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   setUp(() {
@@ -30,9 +32,7 @@ void main() {
   testWidgets('a lone oath card is a third of the width, centred, and short',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final data = towerDataFromAssets();
     final at = towerStart(
         seed: 5, raceId: 'human', professionId: 'warrior', data: data);
@@ -48,9 +48,7 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 780);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 780));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     Future<void> settle([int n = 8]) async {
       for (var i = 0; i < n; i++) {

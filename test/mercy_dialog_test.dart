@@ -21,6 +21,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/level_up_dialog.dart';
 import 'package:narrative_data_app/widgets/mercy_dialog.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 final _shotKey = GlobalKey();
 
@@ -63,9 +64,7 @@ void main() {
   Future<void> open(WidgetTester tester, List<bool> answer,
       {({String side, bool close})? read,
       AppLanguage lang = AppLanguage.en}) async {
-    tester.view.physicalSize = const Size(360, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 740));
     await tester.pumpWidget(_app(Builder(
       builder: (context) => TextButton(
         onPressed: () async => answer.add(await showMercyDialog(context,
@@ -117,9 +116,7 @@ void main() {
   Future<void> levelUp(
       WidgetTester tester, int day, List<StandingLogEntry> log) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1000));
     await tester.pumpWidget(ProviderScope(
       overrides: [factionsProvider.overrideWithValue(factions)],
       child: _app(Consumer(

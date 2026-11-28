@@ -11,6 +11,7 @@ import 'package:narrative_data_app/data/world_leg_path.dart';
 import 'package:narrative_data_app/data/world_map.dart' show MapLook;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+import 'support/pump.dart';
 
 void main() {
   final chart = chartOf(MapShape.story);
@@ -39,9 +40,7 @@ void main() {
 
   Future<AnimationController> pumpMove(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 500);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 500));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final path = worldLegPath(chart, 'alster', 'candlehold');

@@ -29,6 +29,7 @@ import 'package:narrative_data_app/widgets/coast_news.dart';
 import 'package:narrative_data_app/widgets/moments.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Map<String, dynamic> _json(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -112,9 +113,7 @@ Future<ProviderContainer> _container(
 }
 
 void _phone(WidgetTester tester, {double height = 800}) {
-  tester.view.physicalSize = Size(360, height);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, Size(360, height));
 }
 
 PlayerSession _withNews({bool read = false}) => baseSession().copyWith(

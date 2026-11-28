@@ -10,7 +10,6 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +25,8 @@ import 'package:narrative_data_app/theme/palette.dart';
 import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 
 import 'qa_smoke_harness.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// A canvas that keeps what is drawn on it, to read after the paint.
 class _Rec implements ui.Canvas {
@@ -59,13 +60,9 @@ void main() {
 
   testWidgets('the Journey world tab draws the here-marker and a ruled halo',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = smokeSizes.first;
+    usePhone(tester, smokeSizes.first);
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await _settle(tester);

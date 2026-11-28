@@ -17,6 +17,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/level_up_dialog.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 /// Collects the overflow reports instead of failing on the first.
 List<String> _collectOverflows(WidgetTester tester) {
@@ -45,9 +46,7 @@ void main() {
           'the level-up pop-up fits ${size.width.toInt()} px '
           '${french ? 'in French' : 'in English'}', (tester) async {
         final overflows = _collectOverflows(tester);
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, size);
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
         await tester.pumpWidget(ProviderScope(
@@ -107,9 +106,7 @@ void main() {
         (tester) async {
       final overflows = _collectOverflows(tester);
       SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = c.$1;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, c.$1);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(

@@ -15,7 +15,6 @@
 //     traveller on the map (the way out the back from 106), and the Alster
 //     street (250) offers its districts on the chart (the Stone Bridge).
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +28,7 @@ import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Finder _key(String k) => find.byKey(ValueKey(k));
 
@@ -62,9 +62,7 @@ Future<void> _arrive(
 
 Future<ProviderContainer> _open(WidgetTester tester,
     {Map<String, dynamic>? session}) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
   usePhone(tester, const Size(412, 892));
   final container = await openGame(tester,

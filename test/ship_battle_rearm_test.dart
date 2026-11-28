@@ -12,14 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets('pulling away puts a harpoon down for a gun that reaches',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
 
     final player = ShipState(
       hull: 100,

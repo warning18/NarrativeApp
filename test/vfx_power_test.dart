@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
+import 'support/pump.dart';
 
 void main() {
   group('power', () {
@@ -221,9 +222,7 @@ void main() {
 
     testWidgets('a mighty blow covers more of the screen than a light one',
         (tester) async {
-      tester.view.physicalSize = const Size(400, 500);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(400, 500));
 
       /// How many pixels [style] paints at [tier], halfway through.
       Future<int> coverage(VfxStyle style, VfxTier tier) async {

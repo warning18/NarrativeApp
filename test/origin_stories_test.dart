@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/widgets/origin_scene_backdrop.dart';
 import 'package:narrative_data_app/widgets/story_text.dart'
     show storyTypewriterOn;
+import 'support/mocks.dart';
 
 String en(String key) => trFor(AppLanguage.en, key);
 
@@ -96,9 +97,7 @@ void main() {
   setUp(() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
   });
 
   group('the memories', () {

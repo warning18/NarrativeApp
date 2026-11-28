@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/gamedata/db_schema.dart';
 import 'package:narrative_data_app/screens/game_db_list_screen.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets('a collection downloads on its own, and fits a phone',
@@ -14,9 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     // A phone's width: the collection's filter must not push the search
     // box off the row, whatever its label.
-    tester.view.physicalSize = const Size(360, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 760));
 
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(home: GameDbListScreen(schema: enemyShipsSchema)),

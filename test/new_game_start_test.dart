@@ -22,6 +22,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Future<void> _settle(WidgetTester tester, {int rounds = 4}) async {
   for (var i = 0; i < rounds; i++) {
@@ -47,9 +48,7 @@ const _ending = '7005';
 final _previously = find.text(trFor(AppLanguage.en, 'previously_title'));
 
 Future<void> _launch(WidgetTester tester) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   usePhone(tester, const Size(420, 900));
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);

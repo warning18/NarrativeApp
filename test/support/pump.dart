@@ -21,13 +21,13 @@ Future<void> settleApp(WidgetTester tester) async {
   }
 }
 
-/// A phone-sized window at pixel ratio 1 for the test, put back after it
-/// (the four lines every layout test began with).
-void usePhone(WidgetTester tester, Size size) {
+/// A phone-sized window for the test at [pixelRatio] (1 unless a picture is
+/// wanted sharper), put back after it (the three lines every layout test
+/// began with).
+void usePhone(WidgetTester tester, Size size, {double pixelRatio = 1}) {
   tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  tester.view.devicePixelRatio = pixelRatio;
+  addTearDown(tester.view.reset);
 }
 
 /// Lets [steps] frames of 100 ms go by, with a short real pause each for the

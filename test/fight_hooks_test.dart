@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +32,7 @@ import 'fight_qa694_harness.dart' show loadApp;
 import 'skill_fight_harness.dart'
     show gamedata, pumpUntil, settle, shows, tapWhenEnabled;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   test('a Tower rival floor sets the rival flag, the other floors do not', () {
@@ -73,9 +73,7 @@ void main() {
 
   testWidgets('a strike, a foe move and the poison ticks are published',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     // The hero's one face: the rogue's Poison Blade (an Earth skill that
     // poisons); the thug's one move: a plague bite (it poisons too).
     SharedPreferences.setMockInitialValues({

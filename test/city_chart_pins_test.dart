@@ -17,6 +17,7 @@ import 'package:narrative_data_app/providers/city_provider.dart'
     show cityPlansAssetPath;
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets('each pin of a crowded district takes its own tap',
@@ -45,9 +46,7 @@ void main() {
     final chart = CityChart.fromRecord(record,
         districtNames: {district: 'Wharf'}, ways: inputs);
     final picked = <String>[];
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
             body: CityChartView(

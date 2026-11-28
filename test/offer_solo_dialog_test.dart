@@ -25,6 +25,7 @@ import 'package:narrative_data_app/widgets/offer_dialog.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 const OfferTicket _level = OfferTicket(source: OfferSource.level);
 
@@ -61,9 +62,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
 
 Future<ProviderContainer> _open(WidgetTester tester, Suitor alone,
     {required bool french, required Size size}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, size);
   SharedPreferences.setMockInitialValues({if (french) 'app_language': 'fr'});
   final container = ProviderContainer();
   addTearDown(container.dispose);

@@ -19,6 +19,8 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -32,17 +34,13 @@ void main() {
   Future<void> boot(
       WidgetTester tester, TowerRun run, double w, String lang) async {
     await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({
       'app_language': lang,
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = Size(w, 860);
-    addTearDown(tester.view.reset);
+    usePhone(tester, Size(w, 860));
     await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(
             key: shotKey,

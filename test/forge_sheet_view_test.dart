@@ -17,6 +17,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/forge_sheet.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// A random whose first `nextInt(20)` is [face] - 1, so the d20 lands on it.
 class _Face implements Random {
@@ -64,9 +65,7 @@ Future<ProviderContainer> _open(
   AppLanguage language = AppLanguage.en,
   Map<String, dynamic> extra = const {},
 }) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({});
   usePhone(tester, const Size(400, 800));
   await tester.pumpWidget(ProviderScope(

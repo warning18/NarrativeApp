@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/widgets/choice_card.dart';
 import 'package:narrative_data_app/widgets/ink_chip.dart';
+import 'support/pump.dart';
 
 Color _labelColor(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style!.color!;
@@ -33,9 +34,7 @@ void main() {
 
   testWidgets('a row of chips wraps rather than overflowing a narrow screen',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 600));
     await tester.pumpWidget(host(const Wrap(spacing: 6, children: [
       InkChip('Travail à venir', color: Color(0xFF8A5A00)),
       InkChip('Sanguinaire', color: Color(0xFFA5302A), dense: true),

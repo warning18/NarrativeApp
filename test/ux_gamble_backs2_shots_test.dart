@@ -17,6 +17,7 @@ import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
     fontFamily: InkFonts.prose,
@@ -262,9 +263,7 @@ void main() {
         (tester) async {
       await tester.runAsync(loadAppFonts);
       SharedPreferences.setMockInitialValues({'app_language': 'en'});
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = Size(width, 870);
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(width, 870));
       final key = GlobalKey();
       await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(

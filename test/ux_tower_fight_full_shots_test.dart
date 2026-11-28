@@ -23,6 +23,8 @@ import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -40,9 +42,7 @@ void main() {
   ]) {
     testWidgets('fight full $name', skip: shots == null, (tester) async {
       await tester.runAsync(loadAppFonts);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       // No debug ribbon over the header's corner.
       WidgetsApp.debugAllowBannerOverride = false;
       towerPanelLayout.value = shape;
@@ -55,9 +55,7 @@ void main() {
         'tutorial_enabled': false,
       });
       final key = GlobalKey();
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(412, 915);
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(412, 915));
       await tester.pumpWidget(RepaintBoundary(
           key: key,
           child: ProviderScope(overrides: [

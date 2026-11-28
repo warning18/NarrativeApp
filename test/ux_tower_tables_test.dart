@@ -5,7 +5,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -24,9 +24,7 @@ void main() {
       seed: 5, raceId: 'human', professionId: 'warrior', data: data, rules: 2);
 
   Future<void> open(WidgetTester tester, TowerRun run) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
       'tower_run_v1': jsonEncode(run.toJson()),

@@ -26,6 +26,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/clans_politics_screen.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Map<String, dynamic> _json(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -451,9 +452,7 @@ void main() {
 
   testWidgets('the Affinities tab shows the matrix and the cards at 360 px',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2400));
     SharedPreferences.setMockInitialValues(
         {'app_language': 'en', 'tutorial_enabled': false});
     final container = ProviderContainer();

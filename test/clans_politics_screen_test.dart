@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/clans_politics_screen.dart';
 import 'package:narrative_data_app/screens/shop_detail_screen.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Map<String, dynamic> _json(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -110,9 +111,7 @@ void main() {
   testWidgets(
       'the Throne room is the first tab, then Reputation, then the rest',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 1200));
     final container = await _container(tester, language: 'en');
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
@@ -138,9 +137,7 @@ void main() {
   });
 
   testWidgets('the four tabs at 360 px, in English', (tester) async {
-    tester.view.physicalSize = const Size(360, 3400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 3400));
     final container = await _container(tester, language: 'en');
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
@@ -245,9 +242,7 @@ void main() {
   });
 
   testWidgets('in French, and the Character tab\'s Clans', (tester) async {
-    tester.view.physicalSize = const Size(360, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2400));
     final container = await _container(tester, language: 'fr');
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
@@ -292,9 +287,7 @@ void main() {
 
   testWidgets('a faction\'s shop prices by standing, and a hunter won\'t trade',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2400));
     final container = await _container(tester, language: 'en');
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(() => notifier.loadSession(baseSession(gold: 1000)
@@ -333,9 +326,7 @@ void main() {
   });
 
   testWidgets('the story\'s view: nothing to set, no spoilers', (tester) async {
-    tester.view.physicalSize = const Size(360, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2400));
     final container = await _container(tester, language: 'en');
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
@@ -392,9 +383,7 @@ void main() {
 
   testWidgets('a stage reached shows the face it names (v1.210)',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 2400));
     // The real intrigues, the Hooded Lantern's first and fourth stages
     // naming Vane, its second a person the npcs table does not know.
     final intrigues = _json('intrigues');
@@ -440,9 +429,7 @@ void main() {
 
   testWidgets('the story\'s view with no intrigue begun says so',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 1200));
     final container = await _container(tester, language: 'en');
     await tester.runAsync(() => container
         .read(playerSessionProvider.notifier)

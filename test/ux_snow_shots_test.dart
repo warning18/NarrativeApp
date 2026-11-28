@@ -19,6 +19,8 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
 Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
@@ -30,9 +32,7 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
     bool stopAtMenu = false,
     int settleSeconds = 0}) async {
   await tester.runAsync(loadAppFonts);
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
       seed: seed,
@@ -44,9 +44,7 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
   });
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, 860);
-  addTearDown(tester.view.reset);
+  usePhone(tester, Size(width, 860));
   await tester.pumpWidget(
       RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
   Future<void> settle([int n = 8]) async {

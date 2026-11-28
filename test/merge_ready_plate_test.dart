@@ -19,6 +19,7 @@ import 'package:narrative_data_app/screens/skills/skills_screen.dart';
 
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _hero({
   List<String> skills = const ['fireball', 'shadow_step'],
@@ -62,9 +63,7 @@ void main() {
   setUp(() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
   });
 
   testWidgets('a merge ready and no Skillwright: the cost and the way to camp',
