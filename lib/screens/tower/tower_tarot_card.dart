@@ -23,16 +23,16 @@ const double _frameInset = 6;
 const double _footerBand = 28;
 
 /// The narrowest a tarot card is drawn, in logical pixels; narrower, or with
-/// text bigger than [towerTarotMaxTextScale], the offer is rows.
-const double towerTarotMinWidth = 88;
-const double towerTarotMaxTextScale = 1.15;
+/// text bigger than [_towerTarotMaxTextScale], the offer is rows.
+const double _towerTarotMinWidth = 88;
+const double _towerTarotMaxTextScale = 1.15;
 
 /// How the cards of an offer [width] wide lie, with [textScale]: tarot cards
 /// in a row, or rows.
 bool towerTarotFits(double width, double textScale,
         {int count = 3, double gap = 8}) =>
-    textScale <= towerTarotMaxTextScale &&
-    (width - gap * (count - 1)) / count >= towerTarotMinWidth;
+    textScale <= _towerTarotMaxTextScale &&
+    (width - gap * (count - 1)) / count >= _towerTarotMinWidth;
 
 /// The wax seal: Art's blank seal with [rarity] 0 to 4 pips (1 to 5) drawn over
 /// it in paper colour, so they read at this size (null: a plain black seal,
