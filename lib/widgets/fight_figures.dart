@@ -25,7 +25,7 @@ double fightFigureHeight(double width) => width < 340
 /// The sprite of a fighter: `hero` is the player's hero ([hero], the ronin
 /// by default); [ally] fighters are companions (drawn mirrored, their art
 /// faces west), the rest enemies.
-FightSpriteSet? fightFigureSet(String id,
+FightSpriteSet? _fightFigureSet(String id,
         {required bool ally, FightSpriteSet? hero}) =>
     id == 'hero'
         ? hero ?? roninSprite
@@ -67,17 +67,17 @@ class _FightFiguresState extends State<FightFigures> {
 
   void _load() {
     for (final id in widget.allies) {
-      final s = fightFigureSet(id, ally: true, hero: heroSpriteOf(context));
+      final s = _fightFigureSet(id, ally: true, hero: heroSpriteOf(context));
       if (s != null) FightSpriteImages.load(s);
     }
     for (final id in widget.foes) {
-      final s = fightFigureSet(id, ally: false);
+      final s = _fightFigureSet(id, ally: false);
       if (s != null) FightSpriteImages.load(s);
     }
   }
 
   Widget _figure(String id, {required bool ally}) {
-    final set = fightFigureSet(id, ally: ally, hero: heroSpriteOf(context));
+    final set = _fightFigureSet(id, ally: ally, hero: heroSpriteOf(context));
     if (set == null) return const SizedBox.shrink();
     return ValueListenableBuilder<int>(
       valueListenable: FightSpriteImages.loaded,

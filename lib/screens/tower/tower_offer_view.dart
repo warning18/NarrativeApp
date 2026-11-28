@@ -154,7 +154,7 @@ String towerGiftKind(WidgetRef ref, String clanId) =>
 
 /// What a gift of [clanId] moves, clan by clan: "Crows +2 · Dominion +1 ·
 /// Vigil -1" (towerClanRipple).
-String towerRippleLine(WidgetRef ref, String clanId, TowerData data,
+String _towerRippleLine(WidgetRef ref, String clanId, TowerData data,
         {int heat = 0}) =>
     [
       for (final MapEntry(:key, :value)
@@ -164,7 +164,7 @@ String towerRippleLine(WidgetRef ref, String clanId, TowerData data,
 
 /// The toast's lines when a clan's gift is taken: each clan whose standing
 /// moved, the one that rose with its Narrative line, "from to to".
-List<String> towerStandingToast(
+List<String> _towerStandingToast(
         WidgetRef ref, Map<String, int> before, Map<String, int> after) =>
     [
       for (final MapEntry(:key, :value) in after.entries)
@@ -323,7 +323,7 @@ Widget _gambleBackCard(WidgetRef ref, TowerRun run, TowerData data,
 }
 
 /// The words under the fan for a gamble card held: what a hero reads in it.
-String towerGambleHintLine(WidgetRef ref, TowerRun run, TowerData data) {
+String _towerGambleHintLine(WidgetRef ref, TowerRun run, TowerData data) {
   final hero = towerHeroOf(run, data);
   final shown = towerGambleOutcomeShown(run, hero);
   return switch (towerGambleHintOf(run, hero)) {
@@ -343,7 +343,7 @@ void towerShowStandingToast(BuildContext context, WidgetRef ref, TowerRun run,
   final before = towerStandingOf(run, data);
   final after = towerStandingOf(
       run.copyWith(taken: {...run.taken, run.floor: card}), data);
-  final lines = towerStandingToast(ref, before, after);
+  final lines = _towerStandingToast(ref, before, after);
   if (lines.isNotEmpty) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
         key: const Key('tower_standing_toast'),
@@ -625,7 +625,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   ],
                   greeting: faction?.mottoFor(lang) ?? '',
                   clanName: faction?.shortFor(lang) ?? reward.clan,
-                  ripple: towerRippleLine(ref, reward.clan, widget.data,
+                  ripple: _towerRippleLine(ref, reward.clan, widget.data,
                       heat: widget.run.heat),
                   standing:
                       towerStandingLabel(ref, _standing[reward.clan] ?? 0),
@@ -741,7 +741,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ? text
       : [
           if (text.isNotEmpty) text,
-          towerRippleLine(ref, reward.clan, widget.data, heat: widget.run.heat),
+          _towerRippleLine(ref, reward.clan, widget.data,
+              heat: widget.run.heat),
           towerStandingLabel(ref, _standing[reward.clan] ?? 0),
         ].join('\n');
 
@@ -816,7 +817,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final t = towerCardText(ref, reward, tier: _tierOf(reward));
     final nudge = _nudgeOf(reward);
     final text = reward.kind == TowerRewardKind.gamble
-        ? towerGambleHintLine(ref, widget.run, widget.data)
+        ? _towerGambleHintLine(ref, widget.run, widget.data)
         : reward.kind == TowerRewardKind.die && t.text.isNotEmpty
             ? 'd${t.text}'
             : t.text;
@@ -832,7 +833,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             style: theme.textTheme.bodyMedium),
       if (reward.clan.isNotEmpty) ...[
         Text(
-            towerRippleLine(ref, reward.clan, widget.data,
+            _towerRippleLine(ref, reward.clan, widget.data,
                 heat: widget.run.heat),
             style: theme.textTheme.bodySmall),
         Text(towerStandingLabel(ref, _standing[reward.clan] ?? 0),

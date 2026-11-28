@@ -31,11 +31,11 @@ import 'ink_snowfall.dart';
 const double inkCapMaxHeight = 12;
 
 /// How long a cap takes to reach its heavy height at [fall] (0 to 1).
-double inkSecondsToHeavy(double fall) => 30 / fall.clamp(0.3, 1.0);
+double _inkSecondsToHeavy(double fall) => 30 / fall.clamp(0.3, 1.0);
 
 /// The level (0 to 1) of a cap [seconds] after it started at [fall].
-double inkLevelAfter(double seconds, double fall) =>
-    (seconds / inkSecondsToHeavy(fall)).clamp(0.0, 1.0);
+double _inkLevelAfter(double seconds, double fall) =>
+    (seconds / _inkSecondsToHeavy(fall)).clamp(0.0, 1.0);
 
 /// The level a reduced-motion screen shows.
 const double inkMediumLevel = 0.5;
@@ -54,7 +54,7 @@ class InkWeatherStore {
     final k = _kept[id];
     if (k == null) return 0;
     final away = (now ?? DateTime.now()).difference(k.$2).inSeconds;
-    final loss = away * inkSecondsToHeavy(fall) / 120;
+    final loss = away * _inkSecondsToHeavy(fall) / 120;
     return math.max(0, k.$1 - loss);
   }
 
@@ -196,7 +196,7 @@ class _WeatherScopeState extends State<WeatherScope> {
     _stop();
     _reduce = reduce;
     final start = reduce
-        ? inkMediumLevel * inkSecondsToHeavy(widget.fall)
+        ? inkMediumLevel * _inkSecondsToHeavy(widget.fall)
         : (had ?? InkWeatherStore.restore(widget.id, widget.fall));
     final clock = InkWeatherClock(widget.kind, widget.fall,
         start: start, reduceMotion: reduce);
@@ -356,7 +356,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final c = _clock;
     if (c == null || !c.active) return 0;
     if (c.reduceMotion) return inkMediumLevel;
-    return inkLevelAfter(c.seconds.value - _baseline, c.fall);
+    return _inkLevelAfter(c.seconds.value - _baseline, c.fall);
   }
 
   /// Whether a knock is under way.
@@ -459,7 +459,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
 
 /// The profile of a drift along its length (0 to 1): thin at the ends, thickest
 /// toward the windward side, lumpy but smooth, never a repeating scallop.
-double inkDriftProfile(double x, int seed, double wind) {
+double _inkDriftProfile(double x, int seed, double wind) {
   final peak = 0.5 + wind * 0.18;
   final base = math
       .pow(math.sin(math.pi * math.pow(x, math.log(0.5) / math.log(peak))), 0.8)
@@ -547,7 +547,7 @@ class InkSkyPainter extends CustomPainter {
       final pts = <Offset>[];
       for (var x = 0.0; x <= 1.0001; x += 1 / math.max(8, s.width / 2.5)) {
         pts.add(Offset(
-            x * s.width, 1 + lift - inkDriftProfile(x, seed.n, wind) * h));
+            x * s.width, 1 + lift - _inkDriftProfile(x, seed.n, wind) * h));
       }
       final path = Path()
         ..moveTo(-1, 2 + lift)
@@ -582,7 +582,7 @@ class InkSkyPainter extends CustomPainter {
                 x,
                 1 +
                     lift -
-                    inkDriftProfile(x / s.width, seed.n, wind) * h -
+                    _inkDriftProfile(x / s.width, seed.n, wind) * h -
                     1.5 -
                     r.nextDouble() * 4),
             0.7 + r.nextDouble() * 1.1,

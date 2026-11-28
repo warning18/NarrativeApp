@@ -50,7 +50,7 @@ String towerEndPlate({required bool won}) =>
     'assets/visuals/tower_ink/tower_${won ? 'win' : 'lose'}.png';
 
 /// How much of the page's colour lies over the picture.
-const double towerBackdropVeil = 0.58;
+const double _towerBackdropVeil = 0.58;
 
 class TowerBackdrop extends StatelessWidget {
   const TowerBackdrop(
@@ -78,7 +78,7 @@ class TowerBackdrop extends StatelessWidget {
           gaplessPlayback: true,
           errorBuilder: (context, error, stack) => const SizedBox.shrink(),
         ),
-        ColoredBox(color: ground.withValues(alpha: towerBackdropVeil)),
+        ColoredBox(color: ground.withValues(alpha: _towerBackdropVeil)),
         child,
       ],
     );
