@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/tower/tower_look.dart'
     show TowerNight;
 
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -31,9 +32,7 @@ void main() {
         (tester) async {
       await tester.runAsync(loadAppFonts);
       SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = const Size(412, 1250);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(412, 1250));
       final data = towerDataFromAssets();
       final paths = trainingPathsFrom(jsonDecode(
               File('assets/gamedata/training_paths.json').readAsStringSync())
@@ -95,9 +94,7 @@ void main() {
             (tester) async {
           await tester.runAsync(loadAppFonts);
           SharedPreferences.setMockInitialValues({});
-          tester.view.physicalSize = Size(w, 1250);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
+          usePhone(tester, Size(w, 1250));
           final data = towerDataFromAssets();
           final paths = trainingPathsFrom(jsonDecode(
               File('assets/gamedata/training_paths.json')

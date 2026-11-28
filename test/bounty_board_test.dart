@@ -18,6 +18,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/bounty_board.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 const _contracts = [
   Contract(
@@ -43,9 +44,7 @@ Future<ProviderContainer> _open(WidgetTester tester,
     {List<Contract> contracts = _contracts, GlobalKey? boundary}) async {
   mockTts();
   SharedPreferences.setMockInitialValues({});
-  tester.view.physicalSize = const Size(390, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, const Size(390, 900));
 
   final container = ProviderContainer();
   addTearDown(container.dispose);

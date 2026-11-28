@@ -21,6 +21,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 const smokeSizes = [Size(360, 740), Size(320, 568)];
 
@@ -99,9 +100,7 @@ Future<void> runSmoke(
   addTearDown(() => FlutterError.onError = previous);
   mockTts();
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  tester.view.physicalSize = sizes.first;
+  usePhone(tester, sizes.first);
 
   final holder = ValueNotifier<Widget>(const SizedBox.shrink());
   final boundary = GlobalKey();

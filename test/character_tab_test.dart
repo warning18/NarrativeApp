@@ -23,6 +23,7 @@ import 'package:narrative_data_app/widgets/title_detail_view.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 /// Collects the overflow reports instead of failing on the first.
 List<String> _collectOverflows() {
@@ -45,9 +46,7 @@ Future<ProviderContainer> _open(
   required Size size,
   bool french = false,
 }) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, size);
   SharedPreferences.setMockInitialValues({if (french) 'app_language': 'fr'});
   final container = ProviderContainer();
   addTearDown(container.dispose);

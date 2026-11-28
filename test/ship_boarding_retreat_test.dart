@@ -19,6 +19,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -39,9 +40,7 @@ void main() {
       (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1400));
 
     // The fight rolls the same dice every run (its ground, its anomaly, its
     // affixes), so the layout the test checks cannot change between runs.

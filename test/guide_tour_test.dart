@@ -13,6 +13,7 @@ import 'package:narrative_data_app/tutorial/guide_tour.dart';
 import 'package:narrative_data_app/tutorial/tutorial_launcher.dart';
 import 'package:narrative_data_app/tutorial/tutorial_topics.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// A page with the Level Up tour's two targets on it.
 class _Page extends StatelessWidget {
@@ -327,9 +328,7 @@ void main() {
   testWidgets('the Journey tab tours its scene, its map and its pick',
       (tester) async {
     mockTts();
-    tester.view.physicalSize = const Size(400, 860);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(400, 860));
     await tester.pumpWidget(_app(home: const Scaffold(body: JourneyScreen())));
     // The story loads from the bundle before the map can show.
     for (var i = 0; i < 6; i++) {

@@ -12,6 +12,7 @@ import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+import 'support/pump.dart';
 
 void main() {
   group('tidyShipLine', () {
@@ -47,9 +48,7 @@ void main() {
   testWidgets('range, shot, orders and the aimed shot work from the panel',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
 
     final player = ShipState(
       hull: 100,
@@ -185,9 +184,7 @@ void main() {
 
   testWidgets('the crew are placed before the first round', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1400));
     ShipCrew hand(String id, {bool player = false}) => ShipCrew(
           id: id,
           name: id,

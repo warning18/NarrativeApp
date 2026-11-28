@@ -16,9 +16,7 @@ void main() {
       (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 3200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 3200));
 
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: FightLabScreen())));

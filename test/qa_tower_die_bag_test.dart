@@ -21,6 +21,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets('a die gained on a floor lands in the bag and can be put in play',
@@ -42,9 +43,7 @@ void main() {
       'tutorial_enabled': false,
     });
 
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
+    usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
 
     Future<void> settle([int n = 6]) async {

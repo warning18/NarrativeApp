@@ -19,6 +19,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -64,9 +65,7 @@ void main() {
     addTearDown(() => FlutterError.onError = previous);
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = const Size(360, 740);
+    usePhone(tester, const Size(360, 740));
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(key: boundary, child: const MyApp())));

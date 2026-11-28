@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/story_node_editor_screen.dart';
+import 'support/pump.dart';
 
 /// The story as the app reads it, and what a save writes.
 class _CapturingRepository extends StoryRepository {
@@ -196,9 +197,7 @@ void main() {
   testWidgets('a scene saved unedited in the editor is kept as it was',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(800, 1600));
     final repo = _CapturingRepository(story);
     final changed = <String>[];
     expect(cover, contains('loyal_kelda'));

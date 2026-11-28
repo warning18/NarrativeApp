@@ -27,6 +27,7 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Future<void> _settle(WidgetTester tester, [int n = 10]) async {
   for (var i = 0; i < n; i++) {
@@ -99,9 +100,7 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = Size(width, 860);
-    addTearDown(tester.view.reset);
+    usePhone(tester, Size(width, 860));
     await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(
             key: shotKey,

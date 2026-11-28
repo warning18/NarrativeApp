@@ -19,6 +19,7 @@ import 'package:narrative_data_app/screens/story_player_screen.dart'
     show storyTextMinHeight;
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -48,9 +49,7 @@ void main() {
       (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = const Size(360, 740);
+    usePhone(tester, const Size(360, 740));
     await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(key: boundary, child: const MyApp())));
     await _settle(tester);

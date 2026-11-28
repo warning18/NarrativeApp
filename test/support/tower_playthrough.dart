@@ -27,6 +27,7 @@ import 'package:narrative_data_app/screens/level_up_screen.dart';
 
 import 'fonts.dart';
 import '../support/mocks.dart';
+import '../support/pump.dart';
 
 /// What a run saw: the lines of its trace (STUCK and FINDING among them) and
 /// the distinct "overflowed" errors.
@@ -80,9 +81,7 @@ Future<TowerPlay> playTower(
       if (v is String) await prefs.setString(e.key, v);
     }
   });
-  addTearDown(tester.view.reset);
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
+  usePhone(tester, size);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   if (out != null) Directory(out).createSync(recursive: true);

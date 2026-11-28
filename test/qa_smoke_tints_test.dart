@@ -24,6 +24,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 
 import 'qa_smoke_harness.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// The scene to stand in, and what rules its town.
 const _towns = [
@@ -69,9 +70,7 @@ void main() {
     addTearDown(() => FlutterError.onError = previous);
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = smokeSizes.first;
+    usePhone(tester, smokeSizes.first);
 
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(

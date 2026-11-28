@@ -15,6 +15,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/skills/skills_screen.dart';
 import 'package:narrative_data_app/screens/skills/skills_view_model.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _data(String name) =>
     json.decode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -158,9 +159,7 @@ void main() {
         {String? allyId}) async {
       mockTts();
       SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = const Size(420, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(420, 1200));
       final container = ProviderContainer();
       addTearDown(container.dispose);
       await tester.pumpWidget(UncontrolledProviderScope(

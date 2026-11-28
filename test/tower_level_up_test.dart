@@ -20,6 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/providers/tower_level_up_session.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
+import 'support/pump.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -98,9 +99,7 @@ void main() {
     const story = '{"raceId":"elf","professionId":"mage","gold":321,'
         '"level":4,"maxHealth":40,"currentHealth":40}';
     SharedPreferences.setMockInitialValues({'player_session': story});
-    tester.view.physicalSize = const Size(420, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1600));
     final paths = trainingPathsFrom(jsonDecode(
             File('assets/gamedata/training_paths.json').readAsStringSync())
         as Map<String, dynamic>);

@@ -71,9 +71,7 @@ void main() {
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
         // Tall, so the whole list is built: the width is what is measured.
-        tester.view.physicalSize = Size(size.width, 1800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, Size(size.width, 1800));
 
         final container = ProviderContainer();
         addTearDown(container.dispose);
@@ -144,9 +142,7 @@ void main() {
         final overflows = _collectOverflows(tester);
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, size);
         final houses =
             json.decode(File('assets/gamedata/houses.json').readAsStringSync())
                 as Map<String, dynamic>;
@@ -218,9 +214,7 @@ void main() {
         mockTts();
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
-        tester.view.physicalSize = Size(size.width, 1800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, Size(size.width, 1800));
         final container = ProviderContainer();
         addTearDown(container.dispose);
         await tester.pumpWidget(UncontrolledProviderScope(
@@ -281,9 +275,7 @@ void main() {
             (tester) async {
           SharedPreferences.setMockInitialValues(
               {if (french) 'app_language': 'fr'});
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
+          usePhone(tester, size);
           final houses = json.decode(
                   File('assets/gamedata/houses.json').readAsStringSync())
               as Map<String, dynamic>;

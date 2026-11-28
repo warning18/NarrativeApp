@@ -23,6 +23,7 @@ import 'package:narrative_data_app/widgets/sign_widgets.dart'
     show signRarityColor;
 import 'package:narrative_data_app/widgets/stat_pick_picker.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 void main() {
   final paths = trainingPathsFrom(
@@ -69,9 +70,7 @@ void main() {
       final points = statPickPointsOf(tier);
       SharedPreferences.setMockInitialValues({});
       if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
-      tester.view.physicalSize = Size(width, 820);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(width, 820));
       await tester.pumpWidget(ProviderScope(
         overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
         child: MaterialApp(
@@ -180,9 +179,7 @@ void main() {
     testWidgets('the radar is $radar px on a ${height.toInt()} px screen',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = Size(320, height);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(320, height));
       await tester.pumpWidget(ProviderScope(
         overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
         child: MaterialApp(

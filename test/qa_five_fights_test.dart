@@ -38,6 +38,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'qa_smoke_harness.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final out = Platform.environment['QA_FIVE'];
@@ -72,9 +73,7 @@ void main() {
       'tutorial_enabled': false,
       'combat_dice_speed': 'quad',
     });
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = smokeSizes.first;
+    usePhone(tester, smokeSizes.first);
 
     Future<void> settle([int n = 6]) async {
       for (var i = 0; i < n; i++) {

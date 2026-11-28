@@ -13,6 +13,7 @@ import 'package:narrative_data_app/screens/camp_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 const _party = {
   'raceId': 'human',
@@ -45,9 +46,7 @@ void main() {
       await tester.runAsync(loadAppFonts);
       mockTts();
       SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = Size(w * 2, 1200);
-      tester.view.devicePixelRatio = 2;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(w * 2, 1200), pixelRatio: 2);
       final key = GlobalKey();
       await tester.pumpWidget(ProviderScope(
         key: UniqueKey(),
