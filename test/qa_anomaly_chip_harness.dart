@@ -9,7 +9,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +22,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'support/mocks.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 2; i++) {
@@ -35,9 +35,7 @@ Future<void> _settle(WidgetTester tester) async {
 void anomalyChipTest(AppLanguage language) {
   testWidgets('every anomaly chip fits a 360 px fight (${language.name})',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     // Only the chip's own overflow counts here: a 360 px window with the
     // test font has other tight rows that are not this test's business.
     final chipOverflows = <String>[];

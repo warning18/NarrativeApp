@@ -28,6 +28,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -138,9 +139,7 @@ void main() {
 
   Future<Map<String, List<String>>> fight(
       WidgetTester tester, EncounterModifiers modifiers) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues(
         {'tutorial_enabled': false, 'combat_dice_speed': 'quad'});
     await tester.runAsync(() async {

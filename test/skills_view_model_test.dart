@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +14,7 @@ import 'package:narrative_data_app/data/factions.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/skills/skills_screen.dart';
 import 'package:narrative_data_app/screens/skills/skills_view_model.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _data(String name) =>
     json.decode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -156,9 +156,7 @@ void main() {
   group('the screen', () {
     Future<ProviderContainer> open(WidgetTester tester, PlayerSession session,
         {String? allyId}) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(420, 1200);
       tester.view.devicePixelRatio = 1;

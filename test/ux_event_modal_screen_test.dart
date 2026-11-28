@@ -26,6 +26,7 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 Future<void> _settle(WidgetTester tester, [int n = 10]) async {
   for (var i = 0; i < n; i++) {
@@ -92,9 +93,7 @@ void main() {
   Future<ProviderContainer> boot(
       WidgetTester tester, TowerRun run, double width, String lang) async {
     await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({
       'app_language': lang,
       towerRunPrefsKey: jsonEncode(run.toJson()),

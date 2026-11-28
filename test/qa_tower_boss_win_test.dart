@@ -12,7 +12,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +22,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
+import 'support/mocks.dart';
 
 /// The seed of every fight's dice (env QA_BOSS_SEED to try others).
 final fightSeed = int.tryParse(Platform.environment['QA_BOSS_SEED'] ?? '') ?? 7;
@@ -30,9 +30,7 @@ final fightSeed = int.tryParse(Platform.environment['QA_BOSS_SEED'] ?? '') ?? 7;
 void main() {
   testWidgets('a Tower warden won through the real launcher lets you leave',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final foes =
         jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
             as Map<String, dynamic>;

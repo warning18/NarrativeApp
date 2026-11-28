@@ -25,6 +25,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -46,9 +47,7 @@ void main() {
     testWidgets('panel layout ${shape?.name ?? 'own'} (floor $floor, $w)',
         (tester) async {
       await tester.runAsync(loadAppFonts);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       towerPanelLayout.value = shape;
       final data = towerDataFromAssets();
       var run = towerStart(

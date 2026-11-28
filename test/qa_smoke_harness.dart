@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 const smokeSizes = [Size(360, 740), Size(320, 568)];
 
@@ -97,9 +97,7 @@ Future<void> runSmoke(
     }
   };
   addTearDown(() => FlutterError.onError = previous);
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

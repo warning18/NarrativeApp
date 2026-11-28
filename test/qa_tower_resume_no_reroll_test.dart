@@ -14,7 +14,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,6 +30,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'dart:math';
 
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   // These test the rule as it rolls when the run moves on (the event modal off).
@@ -103,9 +103,7 @@ void main() {
 
   testWidgets('Continue climb after a check shows the same roll, every time',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     // A run that has just failed or passed a check.
     final checks = afterEvent(TowerEventKind.test, 1);
     expect(checks, isNotEmpty, reason: 'no check on the bot\'s climbs');

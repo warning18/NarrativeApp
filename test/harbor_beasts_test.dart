@@ -3,7 +3,6 @@
 // in store, and a beast with enough signs to hunt, which sets out with
 // them.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/harbor_screen.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
+import 'support/mocks.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -23,9 +23,7 @@ Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
 void main() {
   testWidgets('a harpoon swapped in, and a beast ready to hunt',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(420, 4000);
     tester.view.devicePixelRatio = 1;

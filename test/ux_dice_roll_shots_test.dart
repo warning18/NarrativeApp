@@ -31,14 +31,13 @@ import 'package:narrative_data_app/widgets/dice_throw.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
 Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
     {int seed = 5, int? floor, int events = 0, double width = 412}) async {
   await tester.runAsync(loadAppFonts);
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
       seed: seed, raceId: 'human', professionId: 'warrior', data: data);

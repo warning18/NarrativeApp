@@ -28,6 +28,7 @@ import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -90,9 +91,7 @@ Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
 }
 
 Future<void> _setUp(WidgetTester tester) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   usePhone(tester, const Size(420, 900));
   // No walks or beats to wait for.
   tester.platformDispatcher.accessibilityFeaturesTestValue =

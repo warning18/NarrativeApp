@@ -28,6 +28,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 final _data = towerDataFromAssets();
 
@@ -184,9 +185,7 @@ void main() {
   testWidgets('Tower coins pictures', skip: shots == null, (t) async {
     await t.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (c) async => 1);
+    mockTts();
     for (final (w, lang, l) in [
       (412.0, AppLanguage.en, 'en'),
       (360.0, AppLanguage.fr, 'fr')

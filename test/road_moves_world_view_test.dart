@@ -3,7 +3,6 @@
 // between two places, never drawn on a district's plan. The District and Town
 // views are for places: arriving at one shows its own view again.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +14,7 @@ import 'package:narrative_data_app/screens/land_crossing_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 /// The level tab lit under the map.
 String? _lit(WidgetTester tester) {
@@ -39,9 +39,7 @@ void main() {
   });
 
   testWidgets('the Dune Sea road is walked on the World view', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
     // The world walk at a fifth of its pace.

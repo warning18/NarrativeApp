@@ -24,6 +24,7 @@ import 'package:narrative_data_app/screens/harbor_screen.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/ship_dress.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _data(String name) =>
     json.decode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -373,9 +374,7 @@ void main() {
       List<String> shipPartIds = const ['ballista', 'harpoon_rack'],
       List<String> ownedHullIds = const ['rusty_eel'],
     }) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(420, 4000);
       tester.view.devicePixelRatio = 1;
@@ -513,9 +512,7 @@ void main() {
 
     testWidgets('lets the storms and raiders of a voyage pass beneath her',
         (tester) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(420, 1200);
       tester.view.devicePixelRatio = 1;

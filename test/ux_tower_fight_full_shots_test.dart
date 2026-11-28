@@ -23,6 +23,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -40,9 +41,7 @@ void main() {
   ]) {
     testWidgets('fight full $name', skip: shots == null, (tester) async {
       await tester.runAsync(loadAppFonts);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       // No debug ribbon over the header's corner.
       WidgetsApp.debugAllowBannerOverride = false;
       towerPanelLayout.value = shape;

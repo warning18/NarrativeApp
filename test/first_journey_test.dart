@@ -30,6 +30,7 @@ import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/tutorial/guide_tour.dart';
 import 'package:narrative_data_app/tutorial/tutorial_topics.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -235,9 +236,7 @@ Future<ProviderContainer> _continueSave(
   bool tours = false,
   List<String> seenTours = const [],
 }) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   usePhone(tester, const Size(420, 900));
   if (!animate) {
     tester.platformDispatcher.accessibilityFeaturesTestValue =

@@ -2,7 +2,6 @@
 // than the Eel has slots for -- two guns, one shield, one fitting, one
 // sail -- so a test battle arms her as the Harbor could.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,13 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_lab_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   testWidgets('the lab fits no more guns than the Eel has gun slots',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(420, 3200);
     tester.view.devicePixelRatio = 1;

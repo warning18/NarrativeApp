@@ -13,6 +13,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Future<void> _until(WidgetTester tester, Finder found) async {
   for (var i = 0; i < 40 && found.evaluate().isEmpty; i++) {
@@ -27,9 +28,7 @@ void main() {
 
   testWidgets('a new game opens on the animated first scene', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     usePhone(tester, const Size(420, 900));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);

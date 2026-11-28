@@ -13,6 +13,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/chapter_loop_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/camp_screen.dart';
+import 'support/mocks.dart';
 
 const _party = {
   'raceId': 'human',
@@ -49,9 +50,7 @@ Future<void> _settle(WidgetTester tester, {int n = 4}) async {
 
 Future<ProviderContainer> _open(WidgetTester tester, Map<String, dynamic> save,
     {double width = 412, bool french = false}) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;

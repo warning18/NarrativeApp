@@ -2,7 +2,6 @@
 // what each rank adds, taking one from the Wayfarer, and the save file.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +17,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/perk_list.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/mocks.dart';
 
 Future<PlayerSessionNotifier> _notifierWith(PlayerSession session) async {
   SharedPreferences.setMockInitialValues({});
@@ -137,9 +137,7 @@ void main() {
   });
 
   testWidgets('the perks taken are listed with their ranks', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);

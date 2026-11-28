@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/providers/theme_mode_provider.dart';
 import 'package:narrative_data_app/widgets/choice_card.dart' show ChoiceCard;
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 void main() {
   final out = Platform.environment['QA_PLAY'];
@@ -30,9 +30,7 @@ void main() {
   }
 
   testWidgets('a player starts the story', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({
       'combat_dice_speed': 'quad',

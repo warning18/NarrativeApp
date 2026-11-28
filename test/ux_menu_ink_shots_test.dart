@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/main.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -55,9 +56,7 @@ void main() {
   testWidgets('the home menu in ink', skip: shots == null, (tester) async {
     await tester.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await show(tester, 'menu-360', 360, const MyApp(), height: 800);
     await show(tester, 'menu-320', 320, const MyApp(), height: 800);
     await show(tester, 'menu-short-360', 360, const MyApp(), height: 640);
