@@ -119,13 +119,8 @@ void main() {
                           doneLabelKey: 'tower_continue', tower: true)))),
             ),
           ));
-          Future<void> settle() async {
-            for (var i = 0; i < 10; i++) {
-              await tester.runAsync(
-                  () => Future<void>.delayed(const Duration(milliseconds: 20)));
-              await tester.pump(const Duration(milliseconds: 30));
-            }
-          }
+          Future<void> settle() =>
+              settleRounds(tester, rounds: 10, realMs: 20, frameMs: 30);
 
           Future<void> shoot(String name) async {
             await tester.runAsync(() async {

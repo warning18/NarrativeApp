@@ -79,13 +79,8 @@ void main() {
     return container;
   }
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 20; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) =>
+      settleRounds(tester, rounds: 20, realMs: 20);
 
   testWidgets('the parley card shows Core\'s odds, and the choice comes first',
       (tester) async {

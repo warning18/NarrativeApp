@@ -43,13 +43,7 @@ String _progress(int heatWon) => jsonEncode(TowerProgress(
         heatWon: heatWon)
     .toJson());
 
-Future<void> _settle(WidgetTester t) async {
-  for (var i = 0; i < 12; i++) {
-    await t
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await t.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester t) => settleRounds(t, rounds: 12, realMs: 30);
 
 Future<void> _open(WidgetTester t, Widget screen,
     {Map<String, Object> prefs = const {},

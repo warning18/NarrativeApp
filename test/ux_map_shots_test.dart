@@ -121,13 +121,8 @@ void main() {
       ),
     ));
 
-    Future<void> settle() async {
-      for (var i = 0; i < 6; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 120)));
-        await tester.pump(const Duration(milliseconds: 150));
-      }
-    }
+    Future<void> settle() =>
+        settleRounds(tester, rounds: 6, realMs: 120, frameMs: 150);
 
     Future<void> shoot(String name) async {
       await settle();

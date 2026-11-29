@@ -20,13 +20,8 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 8, realMs: 30);
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 60 && !done(); i++) {

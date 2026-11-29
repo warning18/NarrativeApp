@@ -24,6 +24,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -42,13 +43,8 @@ void main() {
     });
   }
 
-  Future<void> settle(WidgetTester tester, [int n = 14]) async {
-    for (var i = 0; i < n; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester, [int n = 14]) =>
+      settleRounds(tester, rounds: n, realMs: 40);
 
   Future<void> show(WidgetTester tester, String name, double width, Widget app,
       {required Map<String, Object> prefs,

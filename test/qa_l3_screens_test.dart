@@ -45,6 +45,7 @@ import 'package:narrative_data_app/screens/skills/skills_screen.dart';
 import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 /// What to show: a screen pushed on the root navigator, or a story scene.
 class _Shot {
@@ -154,13 +155,8 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    Future<void> settle([int n = 8]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 60)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 8]) =>
+        settleRounds(tester, rounds: n, realMs: 60);
 
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(

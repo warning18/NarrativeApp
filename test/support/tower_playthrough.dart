@@ -107,13 +107,8 @@ Future<TowerPlay> playTower(
     if (fightSeed != null)
       fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
   ], child: RepaintBoundary(key: boundary, child: const MyApp())));
-  Future<void> settle([int n = 6]) async {
-    for (var i = 0; i < n; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle([int n = 6]) =>
+      settleRounds(tester, rounds: n, realMs: 40);
 
   var shots = 0;
   Future<void> shot(String name) async {

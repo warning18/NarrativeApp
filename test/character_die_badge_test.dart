@@ -15,13 +15,8 @@ import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester, {int n = 6}) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int n = 6}) =>
+    settleRounds(tester, rounds: n, realMs: 100);
 
 Future<void> _open(WidgetTester tester, Map<String, dynamic> save,
     {double width = 412}) async {

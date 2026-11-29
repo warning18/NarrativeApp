@@ -44,13 +44,8 @@ class _Rec implements ui.Canvas {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-Future<void> _settle(WidgetTester tester, [int n = 6]) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, [int n = 6]) =>
+    settleRounds(tester, rounds: n, realMs: 200);
 
 void main() {
   setUpAll(() async {
