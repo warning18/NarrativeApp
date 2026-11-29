@@ -26,6 +26,7 @@ import '../../../data/climate.dart' show WeatherKind;
 import 'ink_palette.dart';
 import 'ink_seed.dart';
 import 'ink_snowfall.dart';
+import 'ink_storm.dart' show towerGust;
 
 /// The tallest a cap grows, in logical pixels above the piece's top edge.
 const double inkCapMaxHeight = 12;
@@ -434,6 +435,15 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
       knockLevel: () => _knockLevel,
       repaint: Listenable.merge([clock.seconds, if (_knock != null) _knock!]),
     );
+    // A storm's gusts lean the piece a pixel or two (ink_storm.dart).
+    if (kind == WeatherKind.rain) {
+      body = ValueListenableBuilder<double>(
+          valueListenable: towerGust,
+          builder: (context, gust, child) => Transform.translate(
+              offset: Offset(math.max(0.0, gust - 0.45) * 3.5, 0),
+              child: child),
+          child: body);
+    }
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _knocked(),
