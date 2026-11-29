@@ -24,19 +24,11 @@ import 'package:narrative_data_app/widgets/title_detail_view.dart';
 import 'player_session_provider_test.dart' show baseSession;
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/overflow.dart';
 
 /// Collects the overflow reports instead of failing on the first.
 List<String> _collectOverflows() {
-  final seen = <String>[];
-  final previous = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      seen.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previous?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previous);
+  final seen = captureOverflows();
   return seen;
 }
 

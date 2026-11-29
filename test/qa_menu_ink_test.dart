@@ -14,6 +14,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/overflow.dart';
 
 void main() {
   // One test runs every case: the game data is read from the bundle on the
@@ -21,16 +22,7 @@ void main() {
   testWidgets('the ink menu fits and works on a small phone', (tester) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
-    final overflows = <String>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = (d) {
-      if (d.exceptionAsString().contains('overflowed')) {
-        overflows.add(d.exceptionAsString().split('\n').first);
-      } else {
-        previous?.call(d);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previous);
+    final overflows = captureOverflows();
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     for (final cfg in const [

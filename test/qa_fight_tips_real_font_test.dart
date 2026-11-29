@@ -27,6 +27,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/overflow.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -71,16 +72,7 @@ void main() {
   // pass and a read begun inside one test never finishes for the next.
   testWidgets('the fight tips read on a phone, 360 and 320 px, EN and FR',
       (tester) async {
-    final overflows = <String>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previous?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previous);
+    final overflows = captureOverflows();
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 740));
