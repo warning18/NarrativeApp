@@ -13,6 +13,7 @@ import 'tower_backdrop.dart';
 import 'tower_end_tally.dart';
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
+import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_marks_screen.dart';
 import 'tower_start_screen.dart';
 import 'ink/ink_kit.dart';
@@ -137,10 +138,15 @@ class _TowerEndBody extends ConsumerWidget {
                         key: const Key('tower_end_earned'),
                         style: paper.titleMedium?.copyWith(color: inkRed)),
                     const SizedBox(height: 4),
-                    Text(
-                        '${progress.marks} ${tr(ref, 'tower_marks_name')} · '
-                        '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
-                        style: paper.bodySmall),
+                    Row(children: [
+                      const TowerMarksIcon(),
+                      const SizedBox(width: 6),
+                      Flexible(
+                          child: Text(
+                              '${progress.marks} ${tr(ref, 'tower_marks_name')} · '
+                              '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
+                              style: paper.bodySmall)),
+                    ]),
                     const SizedBox(height: 4),
                     TowerHeatEndLines(
                         heat: run.heat,

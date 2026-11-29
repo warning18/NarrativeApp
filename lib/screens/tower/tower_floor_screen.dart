@@ -42,6 +42,8 @@ import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerCanBuyPotion, towerHexedOf, towerPedlarPrice;
 import '../../theme/icon_sizes.dart';
+import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
+import '../../utils/pixel_icons/pixel_icon.dart';
 import 'tower_oath_moment.dart';
 import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
@@ -723,8 +725,8 @@ class _FloorIntro extends ConsumerWidget {
                 child: TextButton.icon(
                   key: const Key('tower_buy_potion'),
                   onPressed: () => ref.read(towerProvider.notifier).buyPotion(),
-                  icon: const Icon(Icons.local_pharmacy,
-                      size: IconSize.s16, color: inkGold),
+                  icon: PixelIcon(ItemIcons.pathFor('potion_minor'),
+                      size: IconSize.s16),
                   label: Text(
                       tr(ref, 'tower_buy_potion')
                           .replaceAll('{n}', '$towerPedlarPrice'),

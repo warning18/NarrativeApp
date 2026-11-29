@@ -76,7 +76,8 @@ class TowerSpoilsView extends ConsumerWidget {
             label: tr(ref, 'loot_line_potions'),
             before: '×${run.potions - potions}',
             after: '×${run.potions}',
-            icon: Icon(Icons.science, size: IconSize.s32, color: ink.heal),
+            icon: const ItemPixelIcon('potion_minor', 'Potion',
+                size: IconSize.s32),
             tone: ink.heal,
           ),
         if (antidotes > 0)

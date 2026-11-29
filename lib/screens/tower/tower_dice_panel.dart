@@ -17,6 +17,7 @@ import '../../widgets/die_3d.dart';
 import 'ink/ink_dice.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import 'tower_card_art.dart' show towerCutPaperDie;
 
 class TowerDicePanel extends ConsumerStatefulWidget {
   const TowerDicePanel({
@@ -210,8 +211,10 @@ class _TowerDicePanelState extends ConsumerState<TowerDicePanel> {
       );
 }
 
-/// The die as a real solid in ink (v1.1005), each face its own kind's mark; the
-/// die in play (or resonating) wears the red edge.
+/// The die as Art's cut-paper picture (v2.10.51): the blank paper die with the
+/// mark of its first face drawn on it; the die in play (or resonating) wears
+/// the red glow. A die with no cut-paper picture (a shape of the d4, d6, d8,
+/// d10, d12 and d20 only) keeps the solid drawn in ink (v1.1005).
 class _InkDie extends StatelessWidget {
   const _InkDie(this.die, {required this.lit});
 
@@ -221,6 +224,30 @@ class _InkDie extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = die.faces.length;
+    final paper = towerCutPaperDie(n);
+    if (paper != null) {
+      final kind = faceKind('${die.faces.first['type']}');
+      return Container(
+        width: 48,
+        height: 48,
+        alignment: Alignment.center,
+        decoration:
+            BoxDecoration(borderRadius: BorderRadius.circular(10), boxShadow: [
+          if (lit)
+            BoxShadow(color: inkRed.withValues(alpha: 0.75), blurRadius: 8),
+        ]),
+        child: Stack(alignment: Alignment.center, children: [
+          Image.asset(paper,
+              width: 44,
+              height: 44,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.none,
+              isAntiAlias: false,
+              gaplessPlayback: true),
+          Icon(kind.icon, size: IconSize.s16, color: lit ? inkRed : inkOnPaper),
+        ]),
+      );
+    }
     DieCubeFace face(int i) {
       final f = die.faces[i % n];
       final kind = faceKind('${f['type']}');
