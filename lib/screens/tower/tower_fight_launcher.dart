@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/field_anomaly.dart' show FightStage;
+import '../../data/climate.dart' show WeatherKind;
+import 'tower_sky.dart';
 import '../../data/tower/tower_events.dart'
     show TowerEventKind, towerEventKindOf;
 import '../../data/tower/tower_floors.dart' show TowerFloor;
@@ -89,14 +91,18 @@ Future<TowerFightResult?> towerFightFor(
       // own picture, the others their band's, the hall's stone under the dice
       // and the floor named in the ground line (looks only).
       // In the Tower's ink look (v1.1006): its dark theme and square buttons.
+      // Whether the floor's sky has snow: the plates with snow painted in
+      // give way to their snowless twins when it has none.
+      final snowy = towerSkyOf(run.seed, run.floor).kind == WeatherKind.snow;
       return TowerNight(
         floor: run.floor,
         frames: false,
         sky: true,
         drift: false,
         child: FightPlateOverride(
-            asset: towerFloorPlate(run.floor) ??
-                towerBackdropAsset(towerBandOf(run.floor)),
+            snowy: snowy,
+            asset: towerFloorPlate(run.floor, snowy: snowy) ??
+                towerBackdropAsset(towerBandOf(run.floor), snowy: snowy),
             boardStage: FightStage.hall,
             floor: run.floor,
             child: screen),

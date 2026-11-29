@@ -13,24 +13,45 @@ int towerBandOf(int floor) => floor <= 10
         ? 2
         : 3;
 
+/// The snowless twins of the plates that have snow painted in (Art's repaints,
+/// `<name>_thaw.png` beside the plate): the floors with no snow in their sky
+/// wear the twin. Empty until the files exist; adding a file name here is all
+/// that wires it.
+const Set<String> towerSnowlessTwins = {};
+
+/// [plate] for a floor whose sky has snow ([snowy]), or its snowless twin when
+/// it has one (towerSnowlessTwins), else [plate] as it is.
+String towerPlateFor(String plate, {bool snowy = true}) {
+  if (snowy) return plate;
+  final twin = plate.replaceFirst(RegExp(r'\.png$'), '_thaw.png');
+  return towerSnowlessTwins.contains(twin) ? twin : plate;
+}
+
 /// The picture of [band] (1 to 3).
-String towerBackdropAsset(int band) =>
-    'assets/visuals/tower_ink/tower_band${band.clamp(1, 3)}.png';
+String towerBackdropAsset(int band, {bool snowy = true}) =>
+    towerPlateFor('assets/visuals/tower_ink/tower_band${band.clamp(1, 3)}.png',
+        snowy: snowy);
 
 /// The painted scene of the fight on [floor] (Art's ink scenes, 360 x 640:
 /// Lower Stairs, Middle Halls, the Crown), cropped into the foes' and the
 /// hero's panels; and the dice plate of the same band, the ground seen from
 /// above, under the dice (v1.1008).
-String towerFightScene(int floor) =>
-    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_scene.png';
-String towerFightDicePlate(int floor) =>
-    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_dice.png';
+String towerFightScene(int floor, {bool snowy = true}) => towerPlateFor(
+    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_scene.png',
+    snowy: snowy);
+String towerFightDicePlate(int floor, {bool snowy = true}) => towerPlateFor(
+    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_dice.png',
+    snowy: snowy);
 
 /// The picture of a special floor: the wardens (5, 15, 25) and the bosses (10,
 /// 20, 30) each have their own; null for an ordinary floor.
-String? towerFloorPlate(int floor) => switch (floor) {
-      5 || 15 || 25 => 'assets/visuals/tower_ink/tower_ward$floor.png',
-      10 || 20 || 30 => 'assets/visuals/tower_ink/tower_boss$floor.png',
+String? towerFloorPlate(int floor, {bool snowy = true}) => switch (floor) {
+      5 || 15 || 25 => towerPlateFor(
+          'assets/visuals/tower_ink/tower_ward$floor.png',
+          snowy: snowy),
+      10 || 20 || 30 => towerPlateFor(
+          'assets/visuals/tower_ink/tower_boss$floor.png',
+          snowy: snowy),
       _ => null,
     };
 
