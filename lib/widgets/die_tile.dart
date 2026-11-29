@@ -7,6 +7,7 @@
 // Under about 24 px a facet has no room for a mark (a plain solid then, the
 // skin still tells the die).
 import 'package:flutter/material.dart';
+import '../theme/palette.dart';
 
 import 'die_3d.dart';
 import 'die_art.dart';
@@ -84,7 +85,7 @@ class DieTile extends StatelessWidget {
 }
 
 const DieSkin _paperInk =
-    DieSkin('Cut paper', Color(0xFF1B1A22), Color(0xFF1B1A22), DiePattern.none);
+    DieSkin('Cut paper', Palette.paperInk, Palette.paperInk, DiePattern.none);
 
 extension on DieTile {
   /// Art's blank cut-paper die with the die's own mark drawn on it, and the
