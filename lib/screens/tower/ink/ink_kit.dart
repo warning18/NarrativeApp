@@ -181,8 +181,15 @@ class InkButton extends StatelessWidget {
     final red = seed.red;
     final fill = primary ? red : (onPaper ? inkOnPaper : inkBlack);
     final line = primary ? red : (onPaper ? inkOnPaper : seed.paper);
-    return InkWeatherPiece(
-        seed: seed, child: InkWorn(seed: seed, child: _button(fill, line)));
+    // The piece is as wide as the button (left, as the button always sat), not
+    // the row it is in: the snow rests on the button, never on a rule of the
+    // screen's width.
+    return Align(
+        alignment: Alignment.centerLeft,
+        heightFactor: 1,
+        child: InkWeatherPiece(
+            seed: seed,
+            child: InkWorn(seed: seed, child: _button(fill, line))));
   }
 
   Widget _button(Color fill, Color line) {
