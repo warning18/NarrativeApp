@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.52+1134]
+
+- **Tower: the snow lies on the button, not on the row.** On the Tower's door, the end screen and the other screens the drift of a button (the Climb tag, Marks, Climb again) was as wide as the row it sat in, so a white rule ran across the screen with nothing under it. The button's drift is now as wide as the button.
+
 ## [2.10.51+1133]
 
 - **Tower: Art's missing pictures wired in.** Thirteen foes that showed only a card (the Smuggler Captain, Inquisitor Clement, the Hollow Court Inquisitor, the Knell-Keeper, the Horn-Taker, the Strand Colossus, the Glass Shepherd, the White Admiral, the Tear Spawn, the Void Manifestation, the Inquisition Penitent, the Cultist Acolyte and the Void Wisp) now stand in the fight, and five bosses stop wearing a stand-in's figure (the Inquisition Legate, Hesk Morrow, the Dock Overseer, the Hollow Court Zealot, Purifier Vell). 47 heads are cut on one canvas so every portrait is the same scale. The coin chip, the spoils line and the pedlar use the fate coin and the potion icons, the marks total carries the marks scrap, and the dice (panel, cards, bookmarks, oath) are Art's cut-paper dice.
