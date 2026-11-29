@@ -52,7 +52,8 @@ class TowerNight extends ConsumerWidget {
       required this.child,
       this.floor,
       this.frames = true,
-      this.sky = false});
+      this.sky = false,
+      this.drift = true});
 
   final Widget child;
   final int? floor;
@@ -61,6 +62,10 @@ class TowerNight extends ConsumerWidget {
   /// sky, with the storm and the Heat's embers (v2.10.53). The door, the marks
   /// and the end screen have no floor and keep the Tower's snow.
   final bool sky;
+
+  /// Whether a sky with no storm adds the light fall layer (the fight's
+  /// backdrop draws its own particles).
+  final bool drift;
 
   /// Whether the theme carries the wood, iron and silver frame pieces (the
   /// fight, in ink, has none).
@@ -117,6 +122,7 @@ class TowerNight extends ConsumerWidget {
               if (floorSky?.storm ?? false)
                 Positioned.fill(child: InkStormLayer(seed: runSeed + floorNow))
               else if (towerDriftOn &&
+                  drift &&
                   (floorSky?.kind == WeatherKind.rain ||
                       floorSky?.kind == WeatherKind.ash ||
                       floorSky?.kind == WeatherKind.dust))

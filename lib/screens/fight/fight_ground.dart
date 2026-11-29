@@ -450,19 +450,34 @@ extension _FightGround on _FightScreenState {
     });
   }
 
+  /// The sky the fight draws: the day's, or in the Tower the floor's own
+  /// (tower_sky.dart; a look only, the rules read [_sky], clear there).
+  WeatherKind get _visualSky {
+    final tower = FightPlateOverride.maybeOf(context);
+    if (tower == null) return _sky.kind;
+    final seed = ref.read(towerProvider).value?.run?.seed ?? 0;
+    return towerSkyOf(seed, tower.floor).kind;
+  }
+
   /// The day's weather over the whole screen, cards and board included: it
   /// takes no touch and is read through, except over the dice: they are solid
   /// (v2.2.2), nothing falls across them, in flight or at rest.
   Widget _buildWeatherOverlay() {
-    if (_sky.kind == WeatherKind.clear) return const SizedBox.shrink();
+    final kind = _visualSky;
+    if (kind == WeatherKind.clear) return const SizedBox.shrink();
     return IgnorePointer(
       child: ClipPath(
         key: _weatherKey,
         clipper: DiceHoles(_diceHoles, _rollController),
         child: FightBackdrop(
           key: const Key('fight_weather'),
-          stage: _stage,
-          sky: _sky.kind,
+          // The hall's own particles are skipped (its plate has its snow
+          // painted in); the Tower's sky is drawn over it all the same, the
+          // layer being the weather alone (ground and events off).
+          stage: FightPlateOverride.maybeOf(context) != null
+              ? FightStage.fields
+              : _stage,
+          sky: kind,
           ground: false,
           events: false,
         ),

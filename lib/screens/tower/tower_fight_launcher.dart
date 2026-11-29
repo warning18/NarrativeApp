@@ -93,6 +93,7 @@ Future<TowerFightResult?> towerFightFor(
         floor: run.floor,
         frames: false,
         sky: true,
+        drift: false,
         child: FightPlateOverride(
             asset: towerFloorPlate(run.floor) ??
                 towerBackdropAsset(towerBandOf(run.floor)),
