@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The asset paths of the ink pieces.
-const String inkFrameAsset = 'assets/visuals/ink/ink_frame.png';
+const String _inkFrameAsset = 'assets/visuals/ink/ink_frame.png';
 const String inkWideFrameAsset = 'assets/visuals/ink/ink_wideframe.png';
 
 class InkImages {
@@ -26,13 +26,13 @@ class InkImages {
   static ui.Image? of(String asset) => _images[asset];
 
   static bool get ready =>
-      _images.containsKey(inkFrameAsset) &&
+      _images.containsKey(_inkFrameAsset) &&
       _images.containsKey(inkWideFrameAsset);
 
   /// Decodes the pieces that are not yet there; safe to call again.
   static Future<void> preload() async {
     await Future.wait([
-      for (final asset in const [inkFrameAsset, inkWideFrameAsset])
+      for (final asset in const [_inkFrameAsset, inkWideFrameAsset])
         _load(asset),
     ]);
   }

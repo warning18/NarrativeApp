@@ -25,6 +25,7 @@ import 'package:narrative_data_app/widgets/offer_dialog.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
 import 'qa_smoke_harness.dart';
+import 'support/overflow.dart';
 
 AllyState _ally(String id) => AllyState(
     companionId: id, currentHealth: AllyState.fullHealthSentinel, approval: 10);
@@ -64,16 +65,7 @@ void main() {
   testWidgets('the offer hall with a risky gift reads on a phone, EN and FR',
       (tester) async {
     final shots = Platform.environment['SMOKE_SHOTS'];
-    final overflows = <String>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previous?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previous);
+    final overflows = captureOverflows();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

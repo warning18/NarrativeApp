@@ -20,6 +20,7 @@ import 'package:narrative_data_app/screens/land_crossing_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 Future<void> _loadFonts() async {
   for (final (family, files) in [
@@ -66,9 +67,7 @@ Future<void> _shot(WidgetTester tester, String dir, String name,
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   testWidgets('the road to the White Wells, frame by frame', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
     final pace = worldMoveTimeScale;

@@ -4,7 +4,6 @@
 // asks for no frames; each breathing glyph has its own layer, so a breath
 // repaints the glyph, not the chart under it.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +13,7 @@ import 'package:narrative_data_app/screens/journey_screen.dart'
     show debugJourneyIdleGlyphs;
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 /// The breathing glyphs drawn: the builders on the 12-second clock.
 final _breathing = find.byWidgetPredicate((w) =>
@@ -25,9 +25,7 @@ final _breathing = find.byWidgetPredicate((w) =>
 void main() {
   testWidgets('the glyph clock runs only while a breathing mark is drawn',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
     final container = await openGame(tester, overrides: [storedCityPlans]);

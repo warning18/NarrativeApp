@@ -233,30 +233,53 @@ class InkBar extends StatelessWidget {
 /// A picture panel cut on a slant: [pts] are the polygon's corners in the
 /// panel's own box; [child] shows inside, a thick black border and a thin
 /// paper line round it.
+/// How the Tower fight's two fighter panels are laid out (the look of each
+/// panel is the same): [ordinary] the foe above and "You" under it, [elite] the
+/// foe's panel a fifth taller, [boss] one and a half times taller with "You"
+/// slim under it, [rival] two tall panels side by side with a slanted gutter.
+enum TowerPanelLayout { ordinary, elite, boss, rival }
+
+/// Forces a layout (pictures and tests); null lets the fight choose its own.
+final ValueNotifier<TowerPanelLayout?> towerPanelLayout = ValueNotifier(null);
+
 class InkSlantPanel extends StatelessWidget {
   const InkSlantPanel({
     super.key,
     required this.size,
     required this.points,
     required this.child,
+    this.knockOn,
+    this.knockWhen,
   });
 
   final Size size;
   final List<Offset> points;
   final Widget child;
 
+  /// A signal that knocks the panel's snow off (a blow landing on it).
+  final Listenable? knockOn;
+  final bool Function()? knockWhen;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size.width,
-        height: size.height,
-        child: Stack(children: [
-          ClipPath(
-              clipper: _PolyClipper(points),
-              child: SizedBox(
-                  width: size.width, height: size.height, child: child)),
-          IgnorePointer(
-              child: CustomPaint(size: size, painter: _PolyBorder(points))),
-        ]),
+  Widget build(BuildContext context) => InkWeatherPiece(
+        // The snow rests on the panel's own (slanted) top edge: its first two
+        // points.
+        seed: InkSeed.of('slant${points.first}${size.width.round()}'),
+        edge: (points[0], points[1]),
+        knockOn: knockOn,
+        knockWhen: knockWhen,
+        child: SizedBox(
+          width: size.width,
+          height: size.height,
+          child: Stack(children: [
+            ClipPath(
+                clipper: _PolyClipper(points),
+                child: SizedBox(
+                    width: size.width, height: size.height, child: child)),
+            IgnorePointer(
+                child: CustomPaint(size: size, painter: _PolyBorder(points))),
+          ]),
+        ),
       );
 }
 

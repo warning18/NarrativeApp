@@ -19,7 +19,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,6 +50,9 @@ import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'skill_fight_harness.dart' as fh;
 import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/overflow.dart';
 
 Finder _key(String k) => find.byKey(ValueKey(k));
 
@@ -63,9 +65,7 @@ void main() {
   final only = Platform.environment['QA_SHOTS_ONLY'] ?? '';
 
   testWidgets('the hand-test pictures', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
@@ -84,29 +84,15 @@ void main() {
         ? AppLanguage.fr
         : AppLanguage.en;
     tester.view.physicalSize = phone;
-    final overflows = <String>[];
-    final previousHandler = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previousHandler?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previousHandler);
+    final overflows = captureOverflows();
     Directory(out).createSync(recursive: true);
 
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(
         overrides: [storedCityPlans],
         child: RepaintBoundary(key: boundary, child: const MyApp())));
-    Future<void> settle([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 6]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     await settle();
     await tester.tap(find.byKey(const Key('menu_edit_mode')));

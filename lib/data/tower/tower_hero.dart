@@ -11,8 +11,11 @@ import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
+import 'tower_clans.dart' show TowerClanTables;
 import 'tower_floors.dart' show TowerStream, towerRandom;
+import 'tower_levelup_loot.dart';
 import 'tower_rewards.dart';
+import 'tower_rules4.dart' show towerFlaskOf;
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -30,6 +33,7 @@ class TowerData {
     required Map<String, dynamic> enemies,
     required this.spells,
     this.trainingPaths = const {},
+    this.clans = const TowerClanTables(),
   })  : dice = towerDiceTable(dice),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
@@ -47,6 +51,11 @@ class TowerData {
         enemies: tables['enemies'] ?? const {},
         spells: tables['spells'] ?? const {},
         trainingPaths: trainingPathsFrom(tables['training_paths'] ?? const {}),
+        clans: TowerClanTables.fromTables(
+          factions: tables['factions'] ?? const {},
+          relations: tables['relations'] ?? const {},
+          skillTrees: tables['skill_trees'] ?? const {},
+        ),
       );
 
   /// The tables [TowerData.fromTables] reads.
@@ -60,6 +69,9 @@ class TowerData {
     'enemies',
     'spells',
     'training_paths',
+    'factions',
+    'relations',
+    'skill_trees',
   ];
 
   final Map<String, dynamic> races;
@@ -82,6 +94,12 @@ class TowerData {
   /// the player takes (v1.857, the main game's level-up).
   final Map<String, TrainingPath> trainingPaths;
 
+  /// What the clans' offers read (docs/simulation/tower-clan-offers.md):
+  /// the branches each clan sponsors, the steps between the clans, the
+  /// skill trees. Empty, every clan's gift is a skill of the Tower's pool
+  /// and a gift moves its clan only.
+  final TowerClanTables clans;
+
   List<Map<String, dynamic>> facesOf(String dieId) =>
       ((dice[dieId] as Map?)?['faces'] as List?)
           ?.cast<Map<String, dynamic>>() ??
@@ -90,14 +108,14 @@ class TowerData {
 
 /// A new hero of [raceId] and [professionId] with the start unlocks
 /// [unlockIds] in hand (their dice owned, their items worn): level 1, full
-/// health with [towerHealthPerUnlock] more for each of the [unlocksOwned]
+/// health with [towerHealthPerUnlockOf] more for each of the [unlocksOwned]
 /// unlocks, no potions (the flask and the bag come with the run,
 /// [towerHeroOf]). [bag]: the start's dice go to the bag, the calling's own
 /// die stays in play (a run with [TowerRun.dieChoice]); else the best is
 /// rolled (simDieValue, a run saved before).
 SimCharacter towerFreshHero(String raceId, String professionId,
     Iterable<String> unlockIds, TowerData data,
-    {int unlocksOwned = 0, bool bag = false}) {
+    {int unlocksOwned = 0, bool bag = false, int rules = 1}) {
   final hero = SimCharacter.create(
     raceId: raceId,
     race: data.races[raceId] as Map<String, dynamic>? ?? const {},
@@ -124,8 +142,11 @@ SimCharacter towerFreshHero(String raceId, String professionId,
   final people = towerPeoplePoints[raceId] ?? 0;
   if (people > 0) hero.addAbilities({hero.preferredStat: people});
   if (unlocksOwned > 0) {
-    hero.maxHealth =
-        (hero.maxHealth * (1 + towerHealthPerUnlock * unlocksOwned)).round();
+    hero.maxHealth = (hero.maxHealth *
+            (1 +
+                towerHealthPerUnlockFor(raceId, professionId, rules: rules) *
+                    unlocksOwned))
+        .round();
     hero.currentHealth = hero.maxHealth;
   }
   return hero;
@@ -196,7 +217,8 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
           faces: hero.diceFaces,
           current: hero.diceSkillAssignments,
           unlocked: hero.unlockedSkillIds,
-          skills: data.skills);
+          skills: data.skills,
+          tiers: hero.skillTiers);
     case TowerRewardKind.spell:
       final spell = data.spellSpecs[reward.id];
       if (spell != null && !hero.knownSpells.any((s) => s.id == reward.id)) {
@@ -212,6 +234,21 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
       if (towerClanDieOf(reward.id, data.dice) case final die?) {
         _takeDie(hero, die, data, bag: bag);
       }
+    // Rules 2's loot (tower_levelup_loot.dart): gear worn when better; a
+    // bundle's potions and a purse's coins are the run's (TowerRun.potions,
+    // TowerRun.coins), nothing of the hero's.
+    case TowerRewardKind.gear:
+      _wear(hero, reward.id, data);
+    case TowerRewardKind.bundle:
+    case TowerRewardKind.purse:
+      break;
+    // Rules 4 (tower_rules4.dart): a gamble gives what it turned into (its
+    // own card, or the run's), never itself; the stat pick its point, apart
+    // from SimCharacter.pickedPoints (not counted in the nudges' caps).
+    case TowerRewardKind.gamble:
+      break;
+    case TowerRewardKind.statPick:
+      if (reward.id.isNotEmpty) hero.addAbilities({reward.id: 1});
   }
 }
 
@@ -222,6 +259,28 @@ void towerWearSpoils(
     _wear(hero, id, data);
   }
 }
+
+/// The gear choice's piece [itemId] given to [hero] (tower_gear_choice.dart):
+/// [equip], worn in its slot whatever its score (the piece it replaces off);
+/// else not worn. Either way among the gear owned, as a piece the automatic
+/// rule does not wear (the loot never deals it again).
+void towerWearChosen(
+    SimCharacter hero, String itemId, TowerData data, bool equip) {
+  final item = data.items[itemId] as Map<String, dynamic>?;
+  if (item == null) return;
+  final slot = item['equipSlot']?.toString() ?? '';
+  if (slot.isEmpty) return;
+  hero.ownedItemIds.add(itemId);
+  if (equip) hero.equippedBySlot[slot] = itemId;
+}
+
+/// What the gear choice adds to [floor]'s key in towerHeroOf.
+String _gearChoiceKey(TowerRun run, int floor) =>
+    '${switch (run.gearKept[floor]) {
+      true => '=k',
+      false => '=d',
+      null => '',
+    }}${run.pendingGear?.floor == floor ? '=?' : ''}';
 
 void _wear(SimCharacter hero, String itemId, TowerData data) {
   final item = data.items[itemId] as Map<String, dynamic>?;
@@ -234,6 +293,11 @@ void _wear(SimCharacter hero, String itemId, TowerData data) {
     hero.equippedBySlot[slot] = itemId;
   }
 }
+
+/// The flat score the hero wears gear by (its damage and its armour): a
+/// piece is worn when it scores at least the one in its slot. The bot's
+/// loot choice reads it too (tower_bot.dart).
+int towerGearScore(String itemId, TowerData data) => _gearScore(itemId, data);
 
 int _gearScore(String itemId, TowerData data) {
   final item = data.items[itemId] as Map?;
@@ -263,7 +327,8 @@ void towerRollDie(SimCharacter hero, String dieId, TowerData data) {
         faces: faces,
         current: const {},
         unlocked: hero.unlockedSkillIds,
-        skills: data.skills);
+        skills: data.skills,
+        tiers: hero.skillTiers);
 }
 
 /// The run's hero now: rebuilt from [run]'s start, the levels of the
@@ -287,19 +352,40 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   final keys = <String>[
     '${run.seed}|${run.raceId}|${run.professionId}|'
         '${run.startUnlocks.join(',')}|${run.unlocksOwned}|${run.taken[0]}'
-        '${bag ? '|bag' : ''}',
+        '${bag ? '|bag' : ''}'
+        '${run.startGear == null ? '' : '|${run.startGear}'}'
+        // Rules 3's hero differs from the start (its unlocks' health).
+        '${run.rules >= towerSurvivalRules ? '|r${run.rules}' : ''}',
   ];
   final picksAt = <List<int>>[const []];
-  var level = 1, pick = 0;
+  // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP
+  // paid up to it; no stat picks.
+  final rules2 = run.rules >= 2;
+  final levelAt = <int>[1];
+  var level = 1, pick = 0, xp = towerXpStartOf(run.rules);
   for (var floor = 1; floor <= run.heightCleared; floor++) {
+    if (rules2) {
+      xp += run.xp[floor] ?? 0;
+      level = max(level, towerXpLevelOf(xp, rules: run.rules));
+      levelAt.add(level);
+      picksAt.add(const []);
+      keys.add('${keys.last}#$floor:x${run.xp[floor] ?? 0}:'
+          '${run.loot[floor]}${_gearChoiceKey(run, floor)}:${run.taken[floor]}:'
+          '${(run.levelUps[floor] ?? const []).join(',')}'
+          '${run.gambles[floor] == null ? '' : '~${run.gambles[floor]!.join(',')}'}'
+          '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}');
+      continue;
+    }
     final next = max(level, towerBudgetOf(floor).levelAfter);
     final from = min(pick, run.statPicks.length);
     pick += (next - level) * levelStatPicks;
     level = next;
+    levelAt.add(level);
     final picks = run.statPicks.sublist(from, min(pick, run.statPicks.length));
     picksAt.add(picks);
     keys.add('${keys.last}#$floor:${picks.join(',')}:'
-        '${(run.spoils[floor] ?? const []).join(',')}:${run.taken[floor]}');
+        '${(run.spoils[floor] ?? const []).join(',')}:${run.taken[floor]}'
+        '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}');
   }
   // The longest run of floors already built.
   var floor = keys.length - 1;
@@ -315,17 +401,60 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     }
   } else {
     hero = towerFreshHero(run.raceId, run.professionId, run.startUnlocks, data,
-        unlocksOwned: run.unlocksOwned, bag: bag);
+        unlocksOwned: run.unlocksOwned, bag: bag, rules: run.rules);
     // A clan sworn at the start: its oath on floor 0 (towerStart).
     if (run.taken[0] case final oath?) {
       towerApplyReward(hero, oath, data, bag: bag);
+    }
+    // Old friend's gear (rules 4), worn from the start.
+    if (run.startGear case final gear?) {
+      towerApplyReward(hero, gear, data, bag: bag);
     }
     _keep(built, keys[0], hero);
     floor = 0;
     pick = 0;
   }
   for (floor++; floor <= run.heightCleared; floor++) {
-    towerLevelTo(hero, towerBudgetOf(floor).levelAfter);
+    towerLevelTo(hero, levelAt[floor]);
+    if (rules2) {
+      // The floor's loot card, its oath, its Level Up cards (each skill or
+      // rank-up its stat nudge, towerNudgeOn), the stall's boon (a Level Up
+      // table bought).
+      // The gear choice (tower_gear_choice.dart): a piece waiting is not
+      // worn yet; one equipped is worn, one discarded never is.
+      final waits = run.pendingGear?.floor == floor;
+      if (run.loot[floor] case final card?) {
+        final kept = run.gearKept[floor];
+        if (card.kind != TowerRewardKind.gear || (!waits && kept == null)) {
+          towerApplyReward(hero, card, data, bag: bag);
+        } else if (!waits) {
+          towerWearChosen(hero, card.id, data, kept!);
+        }
+      }
+      if (run.taken[floor] case final card?) {
+        towerApplyReward(hero, card, data, bag: bag);
+      }
+      for (final card in run.levelUps[floor] ?? const <TowerReward?>[]) {
+        if (card == null) continue;
+        towerApplyReward(hero, card, data, bag: bag);
+        towerNudgeOn(hero, card, data, rules: run.rules);
+      }
+      if (run.stallBoons[floor] case final boon?) {
+        towerApplyReward(hero, boon, data, bag: bag);
+        towerNudgeOn(hero, boon, data, rules: run.rules);
+      }
+      // Rules 4: a gamble's Twin card (with its nudge); Hex's mark gives
+      // nothing.
+      for (final card in run.gambles[floor] ?? const <TowerReward>[]) {
+        // A Twin's second gear waits behind the loot card's choice, so the
+        // choice compares with what was worn before the floor's loot.
+        if (waits && card.kind == TowerRewardKind.gear) continue;
+        towerApplyReward(hero, card, data, bag: bag);
+        towerNudgeOn(hero, card, data, rules: run.rules);
+      }
+      _keep(built, keys[floor], hero);
+      continue;
+    }
     // The floor's level-up picks, taken before its cards (towerPick waits
     // for them): each drawn as the hero stands then.
     for (final index in picksAt[floor]) {
@@ -339,6 +468,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     towerWearSpoils(hero, run.spoils[floor] ?? const [], data);
     final card = run.taken[floor];
     if (card != null) towerApplyReward(hero, card, data, bag: bag);
+    // The boon bought at the stall on this floor's landing (v2.10.0).
+    if (run.stallBoons[floor] case final boon?) {
+      towerApplyReward(hero, boon, data, bag: bag);
+    }
     _keep(built, keys[floor], hero);
   }
   // The die the player chose (the floors' heroes are kept on the calling's
@@ -354,9 +487,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   }
   hero.currentHealth = run.health.clamp(0, hero.maxHealth);
   hero.mana = hero.maxMana;
-  // The flask, filled every floor, and the bag the spoils filled.
-  hero.potions =
-      towerFlask + run.unlocksOwned ~/ towerUnlocksPerPotion + run.potions;
+  // The flask, filled every floor (towerFlaskOf: rules 4's perks too), and
+  // the bag the spoils filled.
+  hero.potions = towerFlaskOf(run) + run.potions;
   return hero;
 }
 
@@ -387,8 +520,22 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       diceFaces: hero.diceFaces,
       diceSkillAssignments: hero.diceSkillAssignments,
       skillTiers: hero.skillTiers,
+      // The cards taken, the stall's boons and the cards banished (v2.10.0):
+      // none is offered again.
       takenIds: {
         for (final r in run.taken.values)
           if (r.id.isNotEmpty) r.id,
+        for (final r in run.stallBoons.values)
+          if (r.id.isNotEmpty) r.id,
+        // Rules 2's Level Up cards.
+        for (final cards in run.levelUps.values)
+          for (final r in cards)
+            if (r != null && r.id.isNotEmpty) r.id,
+        // Rules 4: a gamble's cards and Old friend's gear.
+        for (final cards in run.gambles.values)
+          for (final r in cards)
+            if (r.kind != TowerRewardKind.gamble && r.id.isNotEmpty) r.id,
+        if (run.startGear case final gear?) gear.id,
+        ...run.banishedIds,
       },
     );

@@ -12,6 +12,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Future<void> _until(WidgetTester tester, Finder found) async {
   for (var i = 0; i < 40 && found.evaluate().isEmpty; i++) {
@@ -27,9 +28,7 @@ void main() {
   testWidgets('the family house plays on the stage; a pick speaks',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     usePhone(tester, const Size(420, 900));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);

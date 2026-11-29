@@ -3,7 +3,6 @@
 // with its words, and the ways of that scene are cards under them; the map
 // beneath keeps no card. At phone width and in French.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,14 +17,13 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/choice_card.dart' show ChoiceCard;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   testWidgets(
       "an errand in the hub's own place keeps the scene page, its choices on it",
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 740));
     tester.platformDispatcher.accessibilityFeaturesTestValue =

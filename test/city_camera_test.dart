@@ -10,6 +10,7 @@ import 'package:narrative_data_app/data/city_camera.dart';
 import 'package:narrative_data_app/data/world_map.dart' show MapLook;
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+import 'support/pump.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,9 +21,7 @@ void main() {
   });
 
   testWidgets('a shot moves the view; the full zoom is told', (tester) async {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final camera = CityChartCamera();
     addTearDown(camera.dispose);
     await tester.pumpWidget(MaterialApp(
@@ -66,9 +65,7 @@ void main() {
   });
 
   testWidgets('the arrival eases in over 0.6 s', (tester) async {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final camera = CityChartCamera();
     addTearDown(camera.dispose);
     await tester.pumpWidget(MaterialApp(

@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +19,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'skill_fight_harness.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// Waits for the game data to load: every test here starts the app anew
 /// (the harness's [settle] waits long only on a file's first call).
@@ -46,9 +46,7 @@ Future<ProviderContainer> openQa694Fight(
   Map<String, dynamic> session = const {},
   PlayerSessionNotifier Function()? notifier,
 }) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({
     'gamedb_dice': jsonEncode({
       ...gamedata('dice.json'),

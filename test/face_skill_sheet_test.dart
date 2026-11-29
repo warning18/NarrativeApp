@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/face_skill_sheet.dart';
+import 'support/pump.dart';
 
 FaceSkillOption _option(String id, FaceChange change,
         {bool allowed = true, String limit = 'on 0/2 faces'}) =>
@@ -28,9 +29,7 @@ void main() {
   Future<List<String>> open(WidgetTester tester,
       {String? currentId, bool withReset = false}) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 740));
     final log = <String>[];
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(

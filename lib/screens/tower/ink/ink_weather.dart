@@ -1,5 +1,7 @@
-// Weather on the ink pieces (v2.1, UX-2): snow, sand, ash and rain build up on
-// a piece while a screen is open, a tap knocks them off, fog is a veil.
+// Weather on the ink pieces (v2.1, UX-2): snow, dust, ash and rain build up on
+// a piece while a screen is open, a tap knocks them off, fog is a veil. Snow
+// is a field since v2.10.17 (ink_snowfall.dart): the pieces register their top
+// edge with the scope, one painter draws the falling flakes and the drifts.
 //
 // - ONE clock per screen: a [WeatherScope] holds the seconds on screen and
 //   tells the pieces below it twice a second (a periodic timer, not a ticker:
@@ -19,34 +21,24 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../providers/climate_provider.dart' show skyHereProvider;
 
 import '../../../data/climate.dart' show WeatherKind;
 import 'ink_palette.dart';
 import 'ink_seed.dart';
+import 'ink_snowfall.dart';
 
 /// The tallest a cap grows, in logical pixels above the piece's top edge.
 const double inkCapMaxHeight = 12;
 
 /// How long a cap takes to reach its heavy height at [fall] (0 to 1).
-double inkSecondsToHeavy(double fall) => 30 / fall.clamp(0.3, 1.0);
+double _inkSecondsToHeavy(double fall) => 30 / fall.clamp(0.3, 1.0);
 
 /// The level (0 to 1) of a cap [seconds] after it started at [fall].
-double inkLevelAfter(double seconds, double fall) =>
-    (seconds / inkSecondsToHeavy(fall)).clamp(0.0, 1.0);
+double _inkLevelAfter(double seconds, double fall) =>
+    (seconds / _inkSecondsToHeavy(fall)).clamp(0.0, 1.0);
 
 /// The level a reduced-motion screen shows.
 const double inkMediumLevel = 0.5;
-
-/// The sky where the party stands, for screens that wear its weather on their
-/// ink pieces (the story's screens, when they take it up). The Tower does not
-/// read it: its snow is its own, by band. Nothing reads this one today.
-final uiSkyProvider = Provider<({WeatherKind kind, double fall})?>((ref) {
-  final w = ref.watch(skyHereProvider)?.today();
-  return w == null ? null : (kind: w.kind, fall: w.fall);
-});
 
 /// The levels kept between visits, in memory: scope id to (seconds, saved at).
 class InkWeatherStore {
@@ -62,7 +54,7 @@ class InkWeatherStore {
     final k = _kept[id];
     if (k == null) return 0;
     final away = (now ?? DateTime.now()).difference(k.$2).inSeconds;
-    final loss = away * inkSecondsToHeavy(fall) / 120;
+    final loss = away * _inkSecondsToHeavy(fall) / 120;
     return math.max(0, k.$1 - loss);
   }
 
@@ -71,9 +63,22 @@ class InkWeatherStore {
 
 /// The one clock of a screen. The pieces below read it.
 class InkWeatherClock {
-  InkWeatherClock(this.kind, this.fall,
-      {required double start, required this.reduceMotion})
-      : seconds = ValueNotifier<double>(start);
+  InkWeatherClock._(
+      this.kind, this.fall, this.reduceMotion, this.snow, this.seconds);
+
+  factory InkWeatherClock(WeatherKind kind, double fall,
+      {required double start, required bool reduceMotion}) {
+    // Snow runs on the field's own clock.
+    final snow = kind == WeatherKind.snow
+        ? SnowField(fall: fall, reduceMotion: reduceMotion, start: start)
+        : null;
+    return InkWeatherClock._(kind, fall, reduceMotion, snow,
+        snow?.time ?? ValueNotifier<double>(start));
+  }
+
+  /// The snow of this screen (null for any other weather): its pieces and
+  /// its clock.
+  final SnowField? snow;
 
   final WeatherKind kind;
   final double fall;
@@ -101,6 +106,46 @@ class _InkWeather extends InheritedWidget {
       old.clock.kind != clock.kind ||
       old.clock.fall != clock.fall ||
       old.clock.reduceMotion != clock.reduceMotion;
+}
+
+/// The snow field of the weather scope above [context], or null (no scope, or
+/// another weather).
+SnowField? inkSnowFieldOf(BuildContext context) =>
+    _InkWeather.maybeOf(context)?.snow;
+
+/// While mounted, the scope's overlay leaves the flakes out: the fight draws
+/// them itself, behind its figures (SnowFlakesLayer).
+class SnowFlakesHandOff extends StatefulWidget {
+  const SnowFlakesHandOff({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<SnowFlakesHandOff> createState() => _SnowFlakesHandOffState();
+}
+
+class _SnowFlakesHandOffState extends State<SnowFlakesHandOff> {
+  SnowField? _field;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final f = inkSnowFieldOf(context);
+    if (f != _field) {
+      _field?.overlayFlakes = true;
+      _field = f;
+      f?.overlayFlakes = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _field?.overlayFlakes = true;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The weather of a screen: put it above the pieces. Without one (the home
@@ -151,17 +196,23 @@ class _WeatherScopeState extends State<WeatherScope> {
     _stop();
     _reduce = reduce;
     final start = reduce
-        ? inkMediumLevel * inkSecondsToHeavy(widget.fall)
+        ? inkMediumLevel * _inkSecondsToHeavy(widget.fall)
         : (had ?? InkWeatherStore.restore(widget.id, widget.fall));
     final clock = InkWeatherClock(widget.kind, widget.fall,
         start: start, reduceMotion: reduce);
     _clock = clock;
     InkWeatherClock.live++;
     if (clock.active && !reduce) {
-      // Half a second a tick: time on screen, not wall time (a paused app
-      // builds nothing up), and a cap re-lays at most twice a second.
-      _timer = Timer.periodic(
-          const Duration(milliseconds: 500), (_) => clock.seconds.value += 0.5);
+      if (clock.snow != null) {
+        // The snow moves: thirty frames a second, time on screen.
+        _timer = Timer.periodic(const Duration(milliseconds: 33),
+            (_) => clock.seconds.value += 0.033);
+      } else {
+        // Half a second a tick: time on screen, not wall time (a paused app
+        // builds nothing up), and a cap re-lays at most twice a second.
+        _timer = Timer.periodic(const Duration(milliseconds: 500),
+            (_) => clock.seconds.value += 0.5);
+      }
     }
   }
 
@@ -186,35 +237,126 @@ class _WeatherScopeState extends State<WeatherScope> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _InkWeather(clock: _clock!, child: widget.child);
+  Widget build(BuildContext context) {
+    final clock = _clock!;
+    final snow = clock.snow;
+    // The snow is drawn over everything under the scope, by one painter.
+    final child = snow == null
+        ? widget.child
+        : Stack(fit: StackFit.passthrough, children: [
+            widget.child,
+            Positioned.fill(child: SnowfallLayer(field: snow)),
+          ]);
+    return _InkWeather(clock: clock, child: child);
+  }
 }
 
 /// A piece under the weather: it draws the cap, the wet or the veil over its
 /// child, and a tap on it (which still goes on to the child) knocks the cap
 /// off. Without a [WeatherScope] above, or in clear weather, it is the child.
 class InkWeatherPiece extends StatefulWidget {
-  const InkWeatherPiece({super.key, required this.seed, required this.child});
+  const InkWeatherPiece({
+    super.key,
+    required this.seed,
+    required this.child,
+    this.edge,
+    this.knockOn,
+    this.knockWhen,
+  });
 
   final InkSeed seed;
   final Widget child;
+
+  /// The top edge the snow rests on, in the piece's own coordinates, from its
+  /// left end to its right; the whole top by default (a slanted panel gives
+  /// its slanted top).
+  final (Offset, Offset)? edge;
+
+  /// Knocks the snow off whenever [knockOn] notifies and [knockWhen] says so
+  /// (a blow landing on a panel).
+  final Listenable? knockOn;
+  final bool Function()? knockWhen;
 
   @override
   State<InkWeatherPiece> createState() => InkWeatherPieceState();
 }
 
 class InkWeatherPieceState extends State<InkWeatherPiece>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin
+    implements SnowPiece {
   AnimationController? _knock;
   double _baseline = 0;
   InkWeatherClock? _clock;
+
+  // ---- Snow (the field of the scope; ink_snowfall.dart) ----
+
+  final GlobalKey _boxKey = GlobalKey(debugLabel: 'ink_weather_piece');
+  SnowField? _field;
+  ModalRoute<dynamic>? _route;
+  final List<double> _knocks = [];
+
+  /// The snow this piece is registered with (what the tests read).
+  SnowField? get snowField => _field;
+
+  @override
+  int get snowId => widget.seed.n;
+
+  @override
+  List<double> get snowKnocks => _knocks;
+
+  @override
+  (Offset, Offset)? snowEdge() {
+    // Not under a route that covers it (a dialog, another page).
+    if (_route != null && !_route!.isCurrent) return null;
+    final box = snowBox(_boxKey);
+    if (box == null) return null;
+    final e = widget.edge ??
+        (const Offset(2, 0), Offset(math.max(2.0, box.size.width - 2), 0));
+    return (box.localToGlobal(e.$1), box.localToGlobal(e.$2));
+  }
+
+  /// A tap, or a blow on a panel: the snow of this piece comes off.
+  void _snowKnock() {
+    final f = _field;
+    if (f == null || f.reduceMotion) return;
+    final now = f.time.value;
+    if (_knocks.isNotEmpty && now - _knocks.last < 0.6) return;
+    _knocks.add(now);
+    if (_knocks.length > 6) _knocks.removeAt(0);
+  }
+
+  void _onKnockSignal() {
+    if (widget.knockWhen?.call() ?? true) _snowKnock();
+  }
+
+  void _useField(SnowField? field) {
+    if (identical(field, _field)) return;
+    _field?.pieces.remove(this);
+    _field = field;
+    field?.pieces.add(this);
+  }
+
+  @override
+  void didUpdateWidget(InkWeatherPiece oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.knockOn != widget.knockOn) {
+      oldWidget.knockOn?.removeListener(_onKnockSignal);
+      widget.knockOn?.addListener(_onKnockSignal);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.knockOn?.addListener(_onKnockSignal);
+  }
 
   /// The level of this piece now (0 to 1): what the tests read.
   double get level {
     final c = _clock;
     if (c == null || !c.active) return 0;
     if (c.reduceMotion) return inkMediumLevel;
-    return inkLevelAfter(c.seconds.value - _baseline, c.fall);
+    return _inkLevelAfter(c.seconds.value - _baseline, c.fall);
   }
 
   /// Whether a knock is under way.
@@ -246,6 +388,8 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
 
   @override
   void dispose() {
+    widget.knockOn?.removeListener(_onKnockSignal);
+    _useField(null);
     _knock?.dispose();
     super.dispose();
   }
@@ -254,7 +398,18 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
   Widget build(BuildContext context) {
     final clock = _InkWeather.maybeOf(context);
     _clock = clock;
+    _route = ModalRoute.of(context);
+    _useField(clock?.snow);
     if (clock == null || !clock.active) return widget.child;
+    // Snow: the piece only registers its edge and takes a tap as a knock; the
+    // scope draws the drift and the flakes.
+    if (clock.snow != null) {
+      return Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _snowKnock(),
+        child: KeyedSubtree(key: _boxKey, child: widget.child),
+      );
+    }
     final kind = clock.kind;
     Widget body = widget.child;
     if (kind == WeatherKind.fog) {
@@ -304,7 +459,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
 
 /// The profile of a drift along its length (0 to 1): thin at the ends, thickest
 /// toward the windward side, lumpy but smooth, never a repeating scallop.
-double inkDriftProfile(double x, int seed, double wind) {
+double _inkDriftProfile(double x, int seed, double wind) {
   final peak = 0.5 + wind * 0.18;
   final base = math
       .pow(math.sin(math.pi * math.pow(x, math.log(0.5) / math.log(peak))), 0.8)
@@ -392,7 +547,7 @@ class InkSkyPainter extends CustomPainter {
       final pts = <Offset>[];
       for (var x = 0.0; x <= 1.0001; x += 1 / math.max(8, s.width / 2.5)) {
         pts.add(Offset(
-            x * s.width, 1 + lift - inkDriftProfile(x, seed.n, wind) * h));
+            x * s.width, 1 + lift - _inkDriftProfile(x, seed.n, wind) * h));
       }
       final path = Path()
         ..moveTo(-1, 2 + lift)
@@ -427,7 +582,7 @@ class InkSkyPainter extends CustomPainter {
                 x,
                 1 +
                     lift -
-                    inkDriftProfile(x / s.width, seed.n, wind) * h -
+                    _inkDriftProfile(x / s.width, seed.n, wind) * h -
                     1.5 -
                     r.nextDouble() * 4),
             0.7 + r.nextDouble() * 1.1,

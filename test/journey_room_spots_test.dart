@@ -2,7 +2,6 @@
 // as before v1.809): the Blind Beggar's casino (110) is a room plan with a
 // mark for each way, and its page has a way back to it.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,14 +14,13 @@ import 'package:narrative_data_app/providers/politics_provider.dart'
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   /// The game open on the Journey at scene [nodeId].
   Future<ProviderContainer> openAt(WidgetTester tester, String nodeId,
       {bool motion = true}) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
     if (!motion) {

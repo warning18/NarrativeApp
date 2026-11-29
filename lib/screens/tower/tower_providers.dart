@@ -10,12 +10,17 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
+import '../../data/tower/tower_events.dart';
+import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_progress.dart';
+import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
-import '../../data/tower/tower_tables.dart' show towerEventsLive;
+import '../../data/tower/tower_tables.dart'
+    show towerEventsLive, towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -43,16 +48,29 @@ final towerDataProvider = FutureProvider<TowerData>((ref) async {
     'training_paths': jsonDecode(
             await rootBundle.loadString('assets/gamedata/training_paths.json'))
         as Map<String, dynamic>,
+    // The clans' offers (docs/simulation/tower-clan-offers.md): the
+    // branches each clan sponsors, the steps between them, the trees.
+    'factions': await table(factionsSchema),
+    for (final name in const ['relations', 'skill_trees'])
+      name:
+          jsonDecode(await rootBundle.loadString('assets/gamedata/$name.json'))
+              as Map<String, dynamic>,
   });
 });
 
 /// What the Tower holds now: the marks and unlocks, and the run in
 /// progress (null between runs).
 class TowerState {
-  const TowerState({this.progress = const TowerProgress(), this.run});
+  const TowerState(
+      {this.progress = const TowerProgress(), this.run, this.fightLeft});
 
   final TowerProgress progress;
   final TowerRun? run;
+
+  /// A run that loaded with its fight begun and never finished (the app
+  /// closed mid-fight, TowerRun.fightBegun): lost on that floor, its marks
+  /// banked, its end screen still to show (once, [TowerController.fightLeftSeen]).
+  final TowerRun? fightLeft;
 }
 
 /// Loads the Tower's save and changes it: a run started, a card picked,
@@ -66,20 +84,50 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
   Future<void> _load() async {
     final save = _save = await TowerSave.open();
-    state = AsyncValue.data(
-        TowerState(progress: save.loadProgress(), run: save.loadRun()));
+    final run = save.loadRun();
+    // A fight begun and never finished counts as lost: the run ends there.
+    if (run != null && run.fightBegun) {
+      final lost = towerFightLost(run);
+      final progress = await save.endRun(lost);
+      state = AsyncValue.data(TowerState(progress: progress, fightLeft: lost));
+      return;
+    }
+    state =
+        AsyncValue.data(TowerState(progress: save.loadProgress(), run: run));
+  }
+
+  /// The fight of the run's floor begun (its first round): saved at once,
+  /// so that leaving the app mid-fight loses it (towerBeginFight).
+  Future<void> beginFight() async {
+    final run = _now.run;
+    if (run == null) return;
+    final begun = towerBeginFight(run);
+    if (!identical(begun, run)) await setRun(begun);
+  }
+
+  /// The end screen of [TowerState.fightLeft] shown: it is not shown again.
+  void fightLeftSeen() {
+    if (_now.fightLeft == null) return;
+    state = AsyncValue.data(TowerState(progress: _now.progress, run: _now.run));
   }
 
   Future<TowerSave> _opened() async => _save ??= await TowerSave.open();
 
   TowerState get _now => state.value ?? const TowerState();
 
-  /// A new run begun with this people, calling and clan.
+  /// A new run begun with this people, calling and clan, at Heat [heat]
+  /// (TowerRun.heat; 0, the plain climb, by default until the door's picker
+  /// passes one): a Heat not open (TowerProgress.isHeatOpen) starts at the
+  /// highest open one. It wears the perks chosen at the door
+  /// (TowerProgress.wornPerks, [wear]); [friend] is Old friend's clan (one
+  /// of the pool; null, the one the seed points to).
   Future<TowerRun> start({
     required TowerData data,
     required String raceId,
     required String professionId,
     int? seed,
+    int heat = 0,
+    String? friend,
   }) async {
     final save = await _opened();
     final progress = _now.progress;
@@ -92,6 +140,11 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       startUnlocks: progress.startUnlocks,
       unlocksOwned: progress.unlocksOwned,
       events: towerEventsLive,
+      // The Level Up and loot rules (Core's rules 2).
+      rules: towerRulesLive,
+      heat: progress.isHeatOpen(heat) ? heat : progress.heatOpen,
+      perks: progress.wornPerks,
+      friend: friend ?? '',
       data: data,
     );
     await save.saveRun(run);
@@ -103,6 +156,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   Future<void> setRun(TowerRun run) async {
     final save = await _opened();
     await save.saveRun(run);
+    final last = run.lastEvent;
+    if (last != null && last != _now.run?.lastEvent) _newEvent = last;
     state = AsyncValue.data(TowerState(progress: _now.progress, run: run));
   }
 
@@ -124,6 +179,18 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     if (!identical(seen, run)) await setRun(seen);
   }
 
+  /// The last event's result made by a move of this session (setRun), its
+  /// d20 not yet shown: the only one that tumbles. A result read from the
+  /// save (Continue climb) was rolled and shown already: it is set down.
+  TowerEventResult? _newEvent;
+
+  /// [result] was rolled by a move just made, its d20 still to tumble.
+  bool eventIsNew(TowerEventResult result) => _newEvent == result;
+
+  /// The new result's d20 shown: it is not rolled again (nothing saved: the
+  /// roll itself was saved when it was made).
+  void markEventShown() => _newEvent = null;
+
   /// [run] ended: its marks banked, the run cleared. Returns the record
   /// with them.
   Future<TowerProgress> end(TowerRun run) async {
@@ -134,13 +201,76 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   }
 
   /// The unlock [id] bought, if its marks and its need are there.
-  Future<void> buy(String id) async {
-    final save = await _opened();
-    final progress = _now.progress.buy(id);
+  Future<void> buy(String id) => _setProgress(_now.progress.buy(id));
+
+  /// The record changed to [progress] (saved), nothing when it is the same.
+  Future<void> _setProgress(TowerProgress progress) async {
     if (identical(progress, _now.progress)) return;
+    final save = await _opened();
     await save.saveProgress(progress);
     state = AsyncValue.data(TowerState(progress: progress, run: _now.run));
   }
+
+  // The marks shop after the tree and the coins (v2.10.0,
+  // docs/simulation/tower-coins.md).
+
+  /// Perk [id] bought (TowerProgress.buyPerk: the tree full, its marks in
+  /// hand), worn at once when a slot is free.
+  Future<void> buyPerk(String id) => _setProgress(_now.progress.buyPerk(id));
+
+  /// The perks [ids] worn on the next climbs (owned ones, the first
+  /// towerPerkSlots: one).
+  Future<void> wearPerks(Iterable<String> ids) =>
+      _setProgress(_now.progress.wear(ids));
+
+  /// Perk [id] put on or taken off (TowerProgress.toggleWorn).
+  Future<void> toggleWorn(String id) =>
+      _setProgress(_now.progress.toggleWorn(id));
+
+  /// Trim [id] bought (TowerProgress.buyTrim) and shown.
+  Future<void> buyTrim(String id) => _setProgress(_now.progress.buyTrim(id));
+
+  /// Trim [id] shown on the banner (an owned one), or none (null).
+  Future<void> showTrim(String? id) => _setProgress(_now.progress.showTrim(id));
+
+  /// The run changed by [move] (saved), nothing when it is the same.
+  Future<void> _moveRun(TowerRun Function(TowerRun run) move) async {
+    final run = _now.run;
+    if (run == null) return;
+    final moved = move(run);
+    if (!identical(moved, run)) await setRun(moved);
+  }
+
+  /// The table rerolled for its price in coins (towerReroll).
+  Future<void> reroll({required TowerData data}) =>
+      _moveRun((run) => towerReroll(run, data));
+
+  /// Card [index] of the table banished for its price (towerBanish).
+  Future<void> banish(int index) => _moveRun((run) => towerBanish(run, index));
+
+  /// Card [index] of the stall's boon taken (towerTakeStallBoon).
+  Future<void> takeStallBoon(int index) =>
+      _moveRun((run) => towerTakeStallBoon(run, index));
+
+  /// The setback's check waiting on the floor (TowerRun.checkPending, the
+  /// event modal) rolled and the run moved on (towerResolveCheck), saved;
+  /// its result is new this session (eventIsNew), so its d20 tumbles once.
+  Future<void> resolveCheck({required TowerData data}) =>
+      _moveRun((run) => towerResolveCheck(run, data));
+
+  /// Rules 4, Purse's pedlar: a potion bought for its coins on the landing
+  /// (towerBuyPotion; the button shows while towerCanBuyPotion).
+  Future<void> buyPotion() => _moveRun(towerBuyPotion);
+
+  /// The loot's piece of gear waiting (TowerRun.pendingGear) worn, even when
+  /// worse (towerEquip); the climb goes on.
+  Future<void> equipGear({required TowerData data}) =>
+      _moveRun((run) => towerEquip(run, data));
+
+  /// The loot's piece of gear waiting dropped (towerDiscard); the climb goes
+  /// on.
+  Future<void> discardGear({required TowerData data}) =>
+      _moveRun((run) => towerDiscard(run, data));
 }
 
 final towerProvider =

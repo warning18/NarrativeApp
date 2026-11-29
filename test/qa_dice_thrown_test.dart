@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,21 +25,15 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester, [int n = 6]) async {
-  for (var i = 0; i < n; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, [int n = 6]) =>
+    settleRounds(tester, rounds: n, realMs: 30);
 
 void main() {
   testWidgets('the thrown dice end at rest, apart, whole on the screen',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     final problems = <String>[];
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -190,13 +183,6 @@ void main() {
       await _settle(tester);
       FlutterError.onError = previous;
     }
-    // Known and filed (#1141, UX): at 320 wide in French with 1.3x text the
-    // elite foe's plate overflows 5 px and the board is too short for the
-    // die. Remove this filter when it is fixed.
-    bool known(String m) =>
-        m.startsWith('320 wide, fr, text x1.3') &&
-        (m.contains('5.0 pixels on the bottom') ||
-            m.contains('cut off by the board'));
-    expect(problems.where((m) => !known(m)).toSet().toList(), isEmpty);
+    expect(problems.toSet().toList(), isEmpty);
   }, timeout: const Timeout(Duration(minutes: 4)));
 }

@@ -13,6 +13,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/chapter_loop_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/camp_screen.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 const _party = {
   'raceId': 'human',
@@ -39,23 +41,14 @@ const _onlyVica = {
   ],
 };
 
-Future<void> _settle(WidgetTester tester, {int n = 4}) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int n = 4}) =>
+    settleRounds(tester, rounds: n, realMs: 100);
 
 Future<ProviderContainer> _open(WidgetTester tester, Map<String, dynamic> save,
     {double width = 412, bool french = false}) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({});
-  tester.view.physicalSize = Size(width, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, Size(width, 900));
   await tester.pumpWidget(ProviderScope(
     key: UniqueKey(),
     overrides: [

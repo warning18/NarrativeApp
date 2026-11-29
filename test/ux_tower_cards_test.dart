@@ -25,6 +25,8 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_tarot_card.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -47,9 +49,7 @@ void main() {
         'the Tower cards $name: ${cfg.$4 ? 'tarot' : 'rows'}, then '
         '${cfg.$5 ? 'tarot' : 'rows'}', (tester) async {
       await tester.runAsync(loadAppFonts);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       final data = towerDataFromAssets();
       final at = towerStart(
               seed: 5, raceId: 'human', professionId: 'warrior', data: data)
@@ -58,7 +58,7 @@ void main() {
         seed: at.seed,
         floor: 5,
         hero: towerHeroView(at, towerHeroOf(at, data)),
-        oaths: at.oathsLeft,
+        clanPool: at.oathsLeft,
         items: data.items,
         dice: data.dice,
         skills: data.skills,
@@ -84,13 +84,8 @@ void main() {
       await tester.pumpWidget(RepaintBoundary(
           key: key, child: const ProviderScope(child: MyApp())));
 
-      Future<void> settle([int n = 8]) async {
-        for (var i = 0; i < n; i++) {
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settle([int n = 8]) =>
+          settleRounds(tester, rounds: n, realMs: 40);
 
       Future<void> shoot(String file) async {
         if (shots == null) return;
@@ -136,9 +131,10 @@ void main() {
 
       kinds(cfg.$4, 'as the cards open');
       await shoot('cards-open');
-      // The head has walked: the rail gives its room to the cards.
+      // The head has walked: the rail stays (v2.10.30), so the cards keep the
+      // layout they opened with.
       await settle(18);
-      kinds(cfg.$5, 'with the rail gone');
+      kinds(cfg.$4, 'with the rail kept');
       await shoot('cards');
       // A pick round trip: hold the second card, take it: the cards go and
       // the run moves on.
@@ -147,6 +143,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await shoot('cards-held');
       await tapKey('tower_take');
+      await tapKey('tower_confirm');
       expect(find.byKey(const Key('tower_card_0')), findsNothing);
       expect(tester.takeException(), isNull);
     });

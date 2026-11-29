@@ -3,7 +3,6 @@
 // world, the calques over the world, and the story so far in a line under
 // the map that opens its page.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,13 +15,12 @@ import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 void main() {
   testWidgets('the Journey reads, looks out at the world and keeps the story',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
 

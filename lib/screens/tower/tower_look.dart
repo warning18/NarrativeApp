@@ -107,7 +107,7 @@ class TowerNight extends ConsumerWidget {
 /// The Tower's colours for everything that reads [InkColors] (the level up, the
 /// spoils sheet, the offers): paper for the main action and healing, red only
 /// for blood and danger, cold greys for the rest (v1.1010).
-const InkColors towerInkColors = InkColors(
+const InkColors _towerInkColors = InkColors(
   gold: inkPaper,
   blood: inkRed,
   ember: inkRed,
@@ -124,7 +124,7 @@ ThemeData _inkButtons(ThemeData t) {
     extensions: [
       for (final e in t.extensions.values)
         if (e is! InkColors) e,
-      towerInkColors,
+      _towerInkColors,
     ],
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

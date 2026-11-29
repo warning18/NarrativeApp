@@ -19,6 +19,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   setUp(() {
@@ -33,9 +34,7 @@ void main() {
     testWidgets('the die tag clears the hint: ${cfg.$1.width} ${cfg.$2.name}',
         (tester) async {
       await tester.runAsync(loadAppFonts);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       final run = towerStart(
           seed: 5,
           raceId: 'human',
@@ -49,13 +48,8 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = cfg.$3;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(const ProviderScope(child: MyApp()));
-      Future<void> settle([int n = 8]) async {
-        for (var i = 0; i < n; i++) {
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settle([int n = 8]) =>
+          settleRounds(tester, rounds: n, realMs: 40);
 
       await settle(10);
       final c =

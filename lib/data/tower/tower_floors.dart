@@ -5,6 +5,7 @@
 
 import 'dart:math';
 
+import '../../combat/battlefield_condition.dart';
 import '../../combat/combat_engine.dart' show isBossEnemy;
 import '../../combat/encounter.dart';
 import '../../combat/enemy_affix.dart';
@@ -31,6 +32,14 @@ enum TowerStream {
   /// docs/proposals/tower-snakes-and-ladders.md): which floor holds one,
   /// its fall, its roll (towerEventOf).
   board,
+
+  /// A reroll of a floor's table and a merchant's boon (v2.10.0,
+  /// tower_coins.dart): towerRandom(seed, floor x 16 + n, reroll).
+  reroll,
+
+  /// Rules 4's gamble and stat-pick cards (tower_rules4.dart): whether a
+  /// table holds one, its outcome, what it gives; Old friend's start gear.
+  gamble,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -56,6 +65,9 @@ class TowerFloor {
     this.elite = false,
     this.elitePack = false,
     this.events = 0,
+    this.heat = 0,
+    this.rules = 1,
+    this.foeScale = 1.0,
   });
 
   /// 1..[towerTop].
@@ -87,20 +99,74 @@ class TowerFloor {
   /// towerEventsExtras (floor events PR 2).
   final int events;
 
+  /// The Heat of the run it is in (TowerRun.heat): its curses are already
+  /// in [extra], [affixes] and [elite]; the screens read it.
+  final int heat;
+
+  /// The rules of the run it is in (TowerRun.rules): on rules 2 and 3 its
+  /// foes take towerRulesScaleOf (the retune of the Level Up and loot rules;
+  /// on rules 3 the survival curve by floor too).
+  final int rules;
+
+  /// What the run put on this floor's foes for this fight, on top of all
+  /// the rest (rules 4's Hex, towerHexFloor: 1.15); 1 otherwise.
+  final double foeScale;
+
   bool get isPack => enemyIds.length > 1;
 
   /// The multiplier on the curve the fight of a hero of [professionId] runs
-  /// at: the floor's extra and the profession's scale.
+  /// at: the floor's extra and the profession's scale (its peak scale on a
+  /// warden's or boss's floor, towerProfessionPeakScale), and [foeScale].
   double extraFor(String professionId) =>
-      extra * towerProfessionScaleOf(professionId, events: events);
+      extra *
+      towerProfessionScaleOf(professionId,
+          events: events, peak: kind != TowerFloorKind.fight) *
+      towerRulesScaleOf(rules, professionId, floor: floor) *
+      foeScale;
+
+  /// This floor with its foes [scale] times stronger (on top of [foeScale]).
+  TowerFloor scaledBy(double scale) => TowerFloor(
+        floor: floor,
+        kind: kind,
+        chapter: chapter,
+        extra: extra,
+        enemyIds: enemyIds,
+        affixes: affixes,
+        elite: elite,
+        elitePack: elitePack,
+        events: events,
+        heat: heat,
+        rules: rules,
+        foeScale: foeScale * scale,
+      );
+
+  /// Whether the foes strike first here (rules 5's early floors,
+  /// towerEarlyFloorOf): the app's ambush, forced.
+  bool get ambush => towerEarlyFloorOf(rules, floor);
+
+  /// The multiplier on the foes' damage alone for a hero of [raceId] and
+  /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
+  /// on rules 5's early floors the hero's unlock health factor
+  /// (towerEarlyDamageFor); 1 elsewhere.
+  double damageFor(String raceId, String professionId, int unlocksOwned) =>
+      towerEarlyDamageFor(rules, floor,
+          raceId: raceId,
+          professionId: professionId,
+          unlocksOwned: unlocksOwned);
 
   /// What the fight screen is handed for this floor, for a hero of
   /// [professionId] (the Tower's context: no scene, no chest, no gold or
   /// XP, wounds carried, a loss handed back to the Tower rather than the
-  /// death screen).
-  EncounterModifiers modifiersFor(String professionId) => EncounterModifiers(
+  /// death screen). On rules 5's early floors the foes strike first (the
+  /// ambush forced) and their damage is [damageFor] the hero of [raceId]
+  /// with [unlocksOwned] unlocks (none given: ×1).
+  EncounterModifiers modifiersFor(String professionId,
+          {String raceId = '', int unlocksOwned = 0}) =>
+      EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier: extraFor(professionId),
+        damageMultiplier: damageFor(raceId, professionId, unlocksOwned),
+        forcedCondition: ambush ? BattlefieldCondition.ambush : null,
         forcedAffixes: affixes,
         forceElite: elite,
         keepWounds: true,
@@ -127,23 +193,26 @@ int _healthOf(String id, Map<String, dynamic> enemies) =>
 
 /// The 30 floors of the run of [seed], against `enemies.json`, for a run
 /// playing the floor events' version [events] (TowerRun.events: their
-/// extras and foes' scale; the foes drawn are the same).
+/// extras and foes' scale; the foes drawn are the same), at Heat [heat]
+/// (TowerRun.heat: its factor, Smoke's affixes, Flame's Elites; the same
+/// draws, so the same foes), on rules [rules] (TowerRun.rules: the foes'
+/// scale only, TowerFloor.extraFor).
 List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
-    {int events = 0}) {
+    {int events = 0, int heat = 0, int rules = 1}) {
   final floors = <TowerFloor>[];
   for (var floor = 1; floor <= towerTop; floor++) {
     final recent = {
       for (final f in floors.reversed.take(towerNoRepeatFloors)) ...f.enemyIds,
     };
-    floors.add(_floorOf(seed, floor, enemies, recent, events));
+    floors.add(_floorOf(seed, floor, enemies, recent, events, heat, rules));
   }
   return floors;
 }
 
 TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
-    Set<String> recent, int events) {
+    Set<String> recent, int events, int heat, int rules) {
   final budget = towerBudgetOf(floor);
-  final extra = towerClimbScale(floor) *
+  final climb = towerClimbScale(floor) *
       (events >= towerPeacefulEvents
           ? towerPeacefulExtras[floor] ??
               towerEventsExtras[floor] ??
@@ -151,10 +220,14 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           : events >= 1
               ? towerEventsExtras[floor] ?? budget.extra
               : budget.extra);
+  final extra = heat > 0 ? climb * towerHeatScaleOf(heat, floor) : climb;
+  // Smoke: one affix more on a warden's or a boss's floor.
+  final more = towerHeatAffixesOf(heat, budget.kind);
   final random = towerRandom(seed, floor, TowerStream.foes);
   final affixRandom = towerRandom(seed, floor, TowerStream.affix);
   List<EnemyAffix> affixes(bool pack) {
     final count = budget.minAffixes +
+        more +
         affixRandom.nextInt(budget.maxAffixes - budget.minAffixes + 1);
     final pool = [
       for (final a in EnemyAffix.values)
@@ -175,7 +248,10 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           chapter: budget.chapter,
           extra: extra,
           events: events,
-          enemyIds: [towerBosses[floor]!]);
+          heat: heat,
+          rules: rules,
+          enemyIds: [towerBosses[floor]!],
+          affixes: more > 0 ? affixes(false) : const []);
     case TowerFloorKind.warden:
       final pool = towerWardens[floor]!;
       return TowerFloor(
@@ -184,6 +260,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           chapter: budget.chapter,
           extra: extra,
           events: events,
+          heat: heat,
+          rules: rules,
           enemyIds: [pool[random.nextInt(pool.length)]],
           affixes: affixes(false));
     case TowerFloorKind.fight:
@@ -208,13 +286,17 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
       }
       ids.sort(
           (a, b) => _healthOf(b, enemies).compareTo(_healthOf(a, enemies)));
-      final elite = !pack && random.nextDouble() < budget.eliteChance;
+      final elite = !pack &&
+          random.nextDouble() <
+              towerEliteChanceOf(heat, floor, budget.eliteChance);
       return TowerFloor(
           floor: floor,
           kind: budget.kind,
           chapter: budget.chapter,
           extra: extra,
           events: events,
+          heat: heat,
+          rules: rules,
           enemyIds: ids,
           affixes: affixes(pack),
           elite: elite);

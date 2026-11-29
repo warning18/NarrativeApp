@@ -9,7 +9,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,14 +22,10 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 8, realMs: 30);
 
 /// The number of lines the text containing [words] is laid out on.
 int _lines(WidgetTester tester, String words) {
@@ -48,9 +43,7 @@ int _lines(WidgetTester tester, String words) {
 void main() {
   testWidgets('320 x 568, French: Roll, Reroll and Confirm are on one line',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({'combat_dice_speed': 'quad'});
     usePhone(tester, const Size(320, 568));

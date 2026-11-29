@@ -47,7 +47,7 @@ class InkWorn extends StatelessWidget {
       w = Stack(clipBehavior: Clip.none, children: [
         w,
         Positioned.fill(
-            child: IgnorePointer(child: CustomPaint(painter: InkMarks(seed)))),
+            child: IgnorePointer(child: CustomPaint(painter: _InkMarks(seed)))),
         if (seed.pin)
           Positioned(
               left: 4,
@@ -64,7 +64,7 @@ class InkWorn extends StatelessWidget {
       ]);
     }
     if (tear || (chip && seed.chip)) {
-      w = ClipPath(clipper: InkTear(seed, tear: tear, chip: chip), child: w);
+      w = ClipPath(clipper: _InkTear(seed, tear: tear, chip: chip), child: w);
     }
     return tilt ? Transform.rotate(angle: seed.tilt, child: w) : w;
   }
@@ -72,8 +72,8 @@ class InkWorn extends StatelessWidget {
 
 /// The silhouette: straight, with a seeded torn right edge and a chipped
 /// corner when the seed has them.
-class InkTear extends CustomClipper<Path> {
-  InkTear(this.seed, {required this.tear, this.chip = true});
+class _InkTear extends CustomClipper<Path> {
+  _InkTear(this.seed, {required this.tear, this.chip = true});
   final bool chip;
   final InkSeed seed;
   final bool tear;
@@ -100,13 +100,13 @@ class InkTear extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(InkTear old) =>
+  bool shouldReclip(_InkTear old) =>
       old.seed != seed || old.tear != tear || old.chip != chip;
 }
 
 /// Stains, splatter, a burn and a folded corner, from the seed.
-class InkMarks extends CustomPainter {
-  InkMarks(this.seed);
+class _InkMarks extends CustomPainter {
+  _InkMarks(this.seed);
   final InkSeed seed;
 
   @override
@@ -154,5 +154,5 @@ class InkMarks extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(InkMarks old) => old.seed != seed;
+  bool shouldRepaint(_InkMarks old) => old.seed != seed;
 }

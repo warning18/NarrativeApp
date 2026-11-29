@@ -506,9 +506,13 @@ extension _FightBoardView on _FightScreenState {
             : _seats;
     final rng = Random(_rollCount * 131 + _roundsStarted * 17 + index * 7);
     final base = seats[index % seats.length];
+    // The die stands at the top of its tile, so a seat higher than half a
+    // tile puts it above the board: on a short board (105 dp at 320 x 568,
+    // French, 1.3x text) it was cut by 12 dp (#1141).
+    final y = (base.dy + (rng.nextDouble() - 0.5) * 0.1) * board.height;
     return Offset(
       (base.dx + (rng.nextDouble() - 0.5) * 0.08) * board.width,
-      (base.dy + (rng.nextDouble() - 0.5) * 0.1) * board.height,
+      max(y, min(_dieCube - 4, board.height * 0.6)),
     );
   }
 
@@ -530,7 +534,8 @@ extension _FightBoardView on _FightScreenState {
   /// board gives the dice and kept until the next.
   DiceThrowPlan _throwPlanFor(
       List<_PartyMember> acting, List<_PartyMember> onBoard, Size size) {
-    final key = '$_rollCount|$_roundsStarted|${size.width.round()}x'
+    final reduced = MediaQuery.of(context).disableAnimations;
+    final key = '$reduced|$_rollCount|$_roundsStarted|${size.width.round()}x'
         '${size.height.round()}|${[for (final a in onBoard) a.id].join(',')}';
     if (_throwPlan != null && _throwKey == key) return _throwPlan!;
     final seats = [
@@ -545,7 +550,10 @@ extension _FightBoardView on _FightScreenState {
     ];
     _throwKey = key;
     return _throwPlan = DiceThrowPlan.build(
-        seats: seats, board: size, seed: _rollCount * 131 + _roundsStarted);
+        seats: seats,
+        board: size,
+        seed: _rollCount * 131 + _roundsStarted,
+        reduced: reduced);
   }
 
   Widget _buildDiceBoard(
@@ -594,19 +602,14 @@ extension _FightBoardView on _FightScreenState {
                     // The throw (v2.2): bounces, a slide, a turn, the dice
                     // pushing each other aside; on the cheap profile and
                     // with reduced motion, the plain flight above.
-                    final throwPlan = _rolling &&
-                            !disable &&
-                            !dieCheapSolids &&
-                            onBoard.isNotEmpty
-                        ? _throwPlanFor(acting, onBoard, size)
-                        : null;
+                    final throwPlan =
+                        _rolling && !dieCheapSolids && onBoard.isNotEmpty
+                            ? _throwPlanFor(acting, onBoard, size)
+                            : null;
                     final u = _rollController.value;
                     // At rest, the next throw is planned after the frame, so
                     // the roll's first frame does not pay for it.
-                    if (!_rolling &&
-                        !disable &&
-                        !dieCheapSolids &&
-                        onBoard.isNotEmpty) {
+                    if (!_rolling && !dieCheapSolids && onBoard.isNotEmpty) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (mounted && !_rolling) {
                           _throwPlanFor(acting, onBoard, size);
@@ -644,28 +647,15 @@ extension _FightBoardView on _FightScreenState {
                               ),
                             ),
                           ),
+                        // The floor under the throw: each die's shadow and the
+                        // dust of its contacts.
                         if (throwPlan != null)
-                          for (var k = 0; k < onBoard.length; k++)
-                            Positioned(
-                              left: throwPlan.position(k, u).dx -
-                                  throwPlan.radiusOf(k),
-                              top: throwPlan.position(k, u).dy +
-                                  throwPlan.radiusOf(k) * 0.55,
-                              width: 2 * throwPlan.radiusOf(k),
-                              height: throwPlan.radiusOf(k) * 0.5,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.black.withValues(
-                                        alpha: 0.4 *
-                                            (1 -
-                                                throwPlan.lift(k, u) /
-                                                    (diceThrowMaxLift * 2))),
-                                  ),
-                                ),
-                              ),
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                  painter: DiceGroundPainter(throwPlan, u)),
                             ),
+                          ),
                         for (final actor in onBoard)
                           () {
                             final i = acting.indexOf(actor);
@@ -694,10 +684,19 @@ extension _FightBoardView on _FightScreenState {
                                               _hintHeight(tr(ref, hintKey),
                                                   size.width - 16) +
                                               16,
+                                  // A thrown die turns by the plan's own
+                                  // angles (the throw's time is the roll);
+                                  // a reduced one keeps its short settle.
                                   roll: throwPlan == null
                                       ? null
-                                      : _rollController.drive(CurveTween(
-                                          curve: throwPlan.turnCurve(k)))),
+                                      : throwPlan.reduced
+                                          ? _rollController.drive(CurveTween(
+                                              curve: throwPlan.turnCurve(k)))
+                                          : _rollController,
+                                  tumbleAt:
+                                      throwPlan == null || throwPlan.reduced
+                                          ? null
+                                          : (u) => throwPlan.angles(k, u)),
                             );
                           }(),
                         // The Tower's ink: the dice's tags on the plate, over
@@ -755,7 +754,8 @@ extension _FightBoardView on _FightScreenState {
           ),
         ),
         if (TowerPanelStyle.of(context) && acting.isNotEmpty)
-          _buildTowerFaceStrip(acting.first),
+          KeyedSubtree(
+              key: _faceStripKey, child: _buildTowerFaceStrip(acting.first)),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)

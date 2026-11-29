@@ -306,7 +306,8 @@ class SimCharacter {
           faces: faces,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       if (v > now) better.add((id: id, faces: faces, placed: placed, value: v));
@@ -350,7 +351,8 @@ class SimCharacter {
           faces: faces,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       if (!simDieHitsWeakness(faces, placed, skills, foes)) continue;
       matchOwned = true;
       final v = simDieValueAgainst(faces, placed, skills, foes,
@@ -380,7 +382,8 @@ class SimCharacter {
           faces: e.value,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       if (simDieHitsWeakness(e.value, placed, skills, foes)) return true;
     }
     return false;
@@ -798,7 +801,8 @@ class SimCharacter {
               faces: faces,
               current: const {},
               unlocked: unlockedSkillIds,
-              skills: skills),
+              skills: skills,
+              tiers: skillTiers),
           skills,
           damage: baseDamage,
           caster: caster,
@@ -935,7 +939,8 @@ class SimCharacter {
           faces: faces,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       // Bought only when it would be rolled: worth more, and its trial
@@ -1125,7 +1130,12 @@ const int _maxRolls = maxRollsPerTurn;
 /// extra). [affixes] holds each enemy's affixes, in [enemies] order (none by
 /// default); [elite] makes a lone enemy an Elite (the fight screen's
 /// `forceElite`); [rerollWeakFaces] has the hero reroll a weak face, not
-/// only an empty one. Their defaults play the fight as it always was.
+/// only an empty one. [ambush] opens the fight with the enemies' turn
+/// before the party's first roll (the fight screen's
+/// BattlefieldCondition.ambush; its hidden intents are not modelled: the
+/// hero here never reads them); [damageMultiplier] is the fight screen's
+/// `EncounterModifiers.damageMultiplier` (the enemies' damage only, after
+/// the curve). Their defaults play the fight as it always was.
 SimFightOutcome simulateSimFight({
   required SimCharacter character,
   required List<MapEntry<String, Map<String, dynamic>>> enemies,
@@ -1148,6 +1158,8 @@ SimFightOutcome simulateSimFight({
   List<List<EnemyAffix>> affixes = const [],
   bool elite = false,
   bool rerollWeakFaces = false,
+  bool ambush = false,
+  double damageMultiplier = 1.0,
 }) {
   final fight = _SimFight(
     c: character,
@@ -1171,6 +1183,8 @@ SimFightOutcome simulateSimFight({
     affixes: affixes,
     elite: elite,
     rerollWeakFaces: rerollWeakFaces,
+    ambush: ambush,
+    damageMultiplier: damageMultiplier,
   ).._setup();
   return fight.run();
 }

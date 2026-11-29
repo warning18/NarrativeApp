@@ -8,7 +8,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,13 +21,12 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   testWidgets('weaknesses show from the start, resistances are learned',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final all =
         jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
             as Map<String, dynamic>;
@@ -87,7 +85,8 @@ void main() {
       final data = Map<String, dynamic>.from(all[id] as Map);
       final weak = ((data['weakTo'] as List?) ?? const []).length;
       final resist = ((data['resists'] as List?) ?? const []).length;
-      for (final met in [false, true]) {
+      // Beating the kind teaches only resistances: a foe with none is met once.
+      for (final met in [false, if (resist > 0) true]) {
         await session(met ? {id: 1} : <String, int>{});
         tester
             .state<NavigatorState>(find.byType(Navigator).first)

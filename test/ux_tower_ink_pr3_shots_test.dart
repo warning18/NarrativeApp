@@ -19,6 +19,8 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -34,9 +36,7 @@ void main() {
         (tester) async {
       await tester.runAsync(loadAppFonts);
       Directory(shots!).createSync(recursive: true);
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-              const MethodChannel('flutter_tts'), (call) async => 1);
+      mockTts();
       final run = towerStart(
           seed: 5,
           raceId: 'human',
@@ -47,19 +47,12 @@ void main() {
         'tutorial_enabled': false,
       });
       final key = GlobalKey();
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = Size(width, 780);
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(width, 780));
       await tester.pumpWidget(RepaintBoundary(
           key: key, child: const ProviderScope(child: MyApp())));
 
-      Future<void> settle([int n = 8]) async {
-        for (var i = 0; i < n; i++) {
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settle([int n = 8]) =>
+          settleRounds(tester, rounds: n, realMs: 40);
 
       Future<void> shoot(String name) async {
         await tester.runAsync(() async {

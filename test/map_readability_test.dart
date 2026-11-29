@@ -17,6 +17,7 @@ import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+import 'support/pump.dart';
 
 void main() {
   setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
@@ -29,9 +30,7 @@ void main() {
   Future<ProviderContainer> open(WidgetTester tester,
       {Map<String, Object> prefs = const {}}) async {
     SharedPreferences.setMockInitialValues(prefs);
-    tester.view.physicalSize = const Size(360, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 740));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         travelHistoryProvider.overrideWithValue(travels),

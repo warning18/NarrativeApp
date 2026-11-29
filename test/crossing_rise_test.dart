@@ -3,7 +3,6 @@
 // the crossing rises over it, instead of the flight running to the far place
 // and a new screen setting out again. Elsewhere a crossing is a plain page.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +15,7 @@ import 'support/pump.dart';
 import 'support/open_game.dart';
 
 import 'package:narrative_data_app/screens/crossing_rise_route.dart';
+import 'support/mocks.dart';
 
 /// The height of the page the rise has uncovered so far.
 double _risen(WidgetTester tester) {
@@ -65,9 +65,7 @@ void main() {
 
   testWidgets('the Dune Sea road sets out on the chart and the crossing rises',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
     final pace = worldMoveTimeScale;

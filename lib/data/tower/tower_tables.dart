@@ -3,6 +3,8 @@
 // reward weights and rarities, the marks and the unlocks. The main game's
 // numbers are not read here and none of these is read by it.
 
+import 'dart:math' show pow;
+
 /// The share of max health the hero gets back after each floor won, on top
 /// of what its levels add. The Tower curve review (fix #5): .15 (was .30),
 /// so a hard fight still shows a few floors on (health entering floors 21
@@ -31,13 +33,244 @@ const Map<String, double> towerProfessionScale = {
   'rogue': .98,
 };
 
-/// The foes' scale for [professionId] (1 for the others), with the
-/// Tower's own [towerFoeScale], [towerEventsFoeScale] in a run playing
-/// the floor events ([events] 1 or more, TowerRun.events), or
+/// The Tower's foes for a profession on the warden and boss floors (5,
+/// 10, 15, 20, 25, 30), in place of its [towerProfessionScale] there
+/// (docs/simulation/tower-cleric-retune.md). The cleric's 1.28 was set
+/// when it healed itself through every fight (v1.848); it still wins the
+/// ordinary floors as well as the others, but a warden's or boss's long
+/// fight at 1.28 outlasted its heals: 43% of the clerics reaching floor 30
+/// lost there (10 to 24% for the others) and its top with every unlock was
+/// 13.3% (24.0 to 28.9% for the others). At 1.08 on those floors, 23.8%
+/// (seeds 1 to 2000; 22.8% over 4,000 seeds, the mage 23.1%).
+const Map<String, double> towerProfessionPeakScale = {
+  'cleric': 1.08,
+};
+
+/// The rules a new climb plays (TowerRun.rules, docs/simulation/
+/// tower-levelup-loot.md): 1, the stat picks, the spoils chest, the boon
+/// floors and the clans' tables (every climb saved before the field); 2,
+/// Tower XP and the Level Up card table, the stat nudges, the loot table;
+/// 3, rules 2's systems with the survival curve (docs/simulation/
+/// tower-difficulty-survival.md: slower levels, harder foes from floor 1,
+/// more health an unlock); 4, rules 3 with the round-2 package
+/// (docs/simulation/tower-round2-proposals.md: the gamble card, the perks
+/// redesigned, the stat-pick card, the foes 3% more from floor 11). A climb
+/// keeps the rules it began with.
+///
+/// 5, rules 4 with early floors that threaten (docs/simulation/
+/// tower-early-floors.md: on floors 1 to 3 the foes strike first, their
+/// damage grows with the unlocks' health, a little less health on them and
+/// more health back after those floors).
+///
+/// Set to 4 with UX's rules-4 screens (the gamble card, the stat choice,
+/// the pedlar's button), v2.10.37: a new climb plays rules 4. Set to 5 with
+/// the early floors (the user's call: "the first fights are too easy"; the
+/// app's ambush and fight already exist, no new screen).
+const int towerRulesLive = 5;
+
+/// The newest rules a climb can play (towerStart clamps to it).
+const int towerRulesMax = 5;
+
+/// The first rules of the survival curve (towerRulesLive since it shipped):
+/// rules 2 keeps its numbers for the climbs begun on it.
+const int towerSurvivalRules = 3;
+
+/// Every foe of a rules-2 climb, on top of the rest (the retune of
+/// docs/simulation/tower-levelup-loot.md): the hero no longer grows a stat
+/// point a level, so the foes come down to keep today's tops. .85 (the
+/// proposal's prototype .82, re-measured with the loot table built: seeds
+/// 1 to 2000, the top 14.0% with no unlocks and 22.4% with all, today 11.6%
+/// and 24.7%). Rules 3 keeps it.
+const double towerLootFoeScale = .85;
+
+/// The calling pass of rules 2 (as [towerProfessionScale], on top of it and
+/// of [towerLootFoeScale]): the cleric heals better with gear worn than with
+/// stat points; the ranger, with every unlock, led by 4 points; the rogue
+/// lost most from the stat picks (its Dexterity and Luck). With every
+/// unlock the five within about 5 points (seeds 1 to 2000).
+const Map<String, double> towerLootProfessionScale = {
+  'cleric': 1.05,
+  'ranger': 1.02,
+  'rogue': .97,
+};
+
+/// The calling pass of rules 3, in place of [towerLootProfessionScale]
+/// (docs/simulation/tower-difficulty-survival.md): with no unlocks the
+/// mage, the rogue and the warrior within about 3 points at floors 10, 15
+/// and 20; the cleric and the ranger (unlocks) set with every unlock.
+const Map<String, double> towerSurvivalProfessionScale = {
+  'cleric': .95,
+  'ranger': .96,
+  'rogue': .93,
+  'mage': .96,
+  'warrior': 1.04,
+};
+
+/// The calling pass of rules 3 from floor [towerSurvivalUpperFloor] (the
+/// first boss) on, on top of [towerSurvivalProfessionScale]: the warrior
+/// fell behind at the first boss and after it, the mage pulled ahead.
+const Map<String, double> towerSurvivalProfessionUpperScale = {
+  'warrior': .90,
+  'mage': 1.04,
+};
+const int towerSurvivalUpperFloor = 10;
+
+/// The survival curve of rules 3 (the user's call: a roguelike climb, hard
+/// from floor 1, harder going up): every foe of floor n (index n - 1) this
+/// much more, on top of the floor's extra and the rest. Floors 1 to 4 about
+/// 4 rounds a fight (they fell in 1 or 2), floors 6 to 9 a step up, the
+/// wardens and bosses peaks. Measured with the slower levels
+/// (towerXpCostOf): fewer levels mean foes that grow less
+/// (enemyScaledMaxHealth), so the curve is set with them.
+const List<double> towerSurvivalScale = [
+  3.0, 4.2, 4.5, 3.0, 2.1, // 1-5 (5: warden)
+  2.1, 2.1, 2.1, 2.1, 1.8, // 6-10 (10: boss)
+  1.5, 1.5, 1.5, 1.5, 1.6, // 11-15 (15: warden)
+  1.53, 1.53, 1.53, 1.53, 1.78, // 16-20 (20: boss)
+  1.56, 1.56, 1.56, 1.56, 1.66, // 21-25 (25: warden)
+  1.56, 1.56, 1.56, 1.56, 1.75, // 26-30 (30: boss)
+];
+
+/// The factor rules [rules] put on the foes of floor [floor] for a hero of
+/// [professionId]: 1 on rules 1; [towerLootFoeScale] times the calling's
+/// [towerLootProfessionScale] on rules 2; on rules 3 [towerLootFoeScale],
+/// the calling's [towerSurvivalProfessionScale] (and
+/// [towerSurvivalProfessionUpperScale] from [towerSurvivalUpperFloor]) and
+/// the floor's [towerSurvivalScale] (none for a [floor] of 0).
+double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
+  if (rules < 2) return 1.0;
+  if (rules < towerSurvivalRules) {
+    return towerLootFoeScale * (towerLootProfessionScale[professionId] ?? 1.0);
+  }
+  return towerLootFoeScale *
+      (towerSurvivalProfessionScale[professionId] ?? 1.0) *
+      (floor >= towerSurvivalUpperFloor
+          ? towerSurvivalProfessionUpperScale[professionId] ?? 1.0
+          : 1.0) *
+      (floor >= 1 && floor <= towerSurvivalScale.length
+          ? towerSurvivalScale[floor - 1]
+          : 1.0) *
+      (rules >= towerRoundTwoRules && floor >= towerRoundTwoUpperFloor
+          ? towerRoundTwoUpperScale
+          : 1.0) *
+      (towerEarlyFloorOf(rules, floor) ? towerEarlyScale : 1.0);
+}
+
+/// The first rules of the early floors (docs/simulation/
+/// tower-early-floors.md, approved by the user): on floors 1 to
+/// [towerEarlyFloors] the foes strike first (the app's ambush), their
+/// damage grows with the hero's unlock health ([towerEarlyDamageFor]),
+/// their health is [towerEarlyScale] of the curve's, and the hero gets
+/// [towerEarlyRecoveryShare] of max health back after the floor. Floor 4
+/// and up as rules 4.
+const int towerEarlyRules = 5;
+
+/// The last floor of the early floors (floors 1 to 3).
+const int towerEarlyFloors = 3;
+
+/// The early floors' foes' health on top of the curve (rules 5): 3.0 / 4.2
+/// / 4.5 become 2.55 / 3.57 / 3.83, so that with the ambush and the damage
+/// the climb keeps its survival curve.
+const double towerEarlyScale = .85;
+
+/// The power of the hero's unlock health factor on the early floors' foes'
+/// damage (rules 5): the foes' damage times the factor to this power. ×1
+/// with no unlocks; with all ten, a human warrior's 2.36 health gives ×2.17
+/// (×1.35 to ×2.56 over the peoples and callings). The proposal's 1.0, on
+/// the real code, left every unlock a little harder than its prototype
+/// (seeds 1 to 2000: floor 10 79.2%, the top 8.8%, 4.3% of climbs ending
+/// before floor 5; Heat 3 the top 3.65%); at .9, 80.2%, 9.15%, 3.15% and
+/// 3.9% (the proposal's 80.3%, 9.15%, 3.4% and 3.75%), floors 1 to 3 still
+/// 21.7% of max health a fight won (21.9% with no unlocks).
+const double towerEarlyUnlockDamage = .9;
+
+/// The share of max health back after an early floor won (rules 5), at
+/// every Heat (was .10, .05 from Heat 3).
+const double towerEarlyRecoveryShare = .25;
+
+/// Whether [floor] of a climb on rules [rules] is an early floor (rules 5,
+/// floors 1 to [towerEarlyFloors]).
+bool towerEarlyFloorOf(int rules, int floor) =>
+    rules >= towerEarlyRules && floor >= 1 && floor <= towerEarlyFloors;
+
+/// The early floors' foes' damage factor for a hero of [raceId] and
+/// [professionId] owning [unlocksOwned] unlocks, on [floor] of a climb on
+/// rules [rules]: the hero's unlock health factor (towerHero's
+/// `1 + towerHealthPerUnlockFor × unlocksOwned`) to the power
+/// [towerEarlyUnlockDamage]; 1 off the early floors.
+double towerEarlyDamageFor(int rules, int floor,
+    {required String raceId,
+    required String professionId,
+    required int unlocksOwned}) {
+  if (!towerEarlyFloorOf(rules, floor) || unlocksOwned <= 0) return 1.0;
+  final health = 1 +
+      towerHealthPerUnlockFor(raceId, professionId, rules: rules) *
+          unlocksOwned;
+  return pow(health, towerEarlyUnlockDamage).toDouble();
+}
+
+/// The first rules of the round-2 package (docs/simulation/
+/// tower-round2-proposals.md, approved by the user): the gamble card, the
+/// perks redesigned, the stat-pick card (tower_rules4.dart) and the offset
+/// below. Every knob of it is read behind `rules >= towerRoundTwoRules`.
+const int towerRoundTwoRules = 4;
+
+/// Rules 4's offset: every foe from floor [towerRoundTwoUpperFloor] on this
+/// much more (on top of [towerSurvivalScale]), so every unlock with any one
+/// perk wins the top 9 to 11% (12 to 14% without it).
+const double towerRoundTwoUpperScale = 1.03;
+const int towerRoundTwoUpperFloor = 11;
+
+/// The max health an unlock gives on rules 3: [towerHealthPerUnlockOf]
+/// this many times (the marks' unlocks make the top reachable: about 10%
+/// with all of them, under 0.5% with none), and the calling's share of it
+/// ([towerSurvivalProfessionHealthPerUnlock]).
+const double towerSurvivalHealthPerUnlockScale = 5.33;
+const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
+  'cleric': .90,
+  'rogue': .75,
+  'mage': 1.15,
+  'warrior': .85,
+};
+
+/// The share of max health a hero of [raceId] and [professionId] gains per
+/// unlock owned on rules [rules] (rules 1 and 2: [towerHealthPerUnlockOf]).
+double towerHealthPerUnlockFor(String raceId, String professionId,
+        {required int rules}) =>
+    towerHealthPerUnlockOf(raceId) *
+    (rules >= towerSurvivalRules
+        ? towerSurvivalHealthPerUnlockScale *
+            (towerSurvivalProfessionHealthPerUnlock[professionId] ?? 1.0)
+        : 1.0);
+
+/// The share of max health back after a floor won on rules 3 (rules 1 and
+/// 2: [towerRecoveryShare]): HP is the climb's resource. Heat 3 and up
+/// keep [towerHeatRecoveryShare].
+const double towerSurvivalRecoveryShare = .10;
+
+/// The share of max health back after [floor] won at [heat] on rules
+/// [rules] (rules 1 and 2: [towerRecoveryShareOf]; rules 5's early floors:
+/// [towerEarlyRecoveryShare] at every Heat).
+double towerRecoveryShareFor(int heat, {required int rules, int floor = 0}) =>
+    rules < towerSurvivalRules
+        ? towerRecoveryShareOf(heat)
+        : towerEarlyFloorOf(rules, floor)
+            ? towerEarlyRecoveryShare
+            : heat >= towerHeatFlame
+                ? towerHeatRecoveryShare
+                : towerSurvivalRecoveryShare;
+
+/// The foes' scale for [professionId] (1 for the others; on a warden's or
+/// boss's floor, [peak], its [towerProfessionPeakScale] if it has one),
+/// with the Tower's own [towerFoeScale], [towerEventsFoeScale] in a run
+/// playing the floor events ([events] 1 or more, TowerRun.events), or
 /// [towerPeacefulFoeScale] in one playing the floors without a fight too
 /// ([towerPeacefulEvents] or more).
-double towerProfessionScaleOf(String professionId, {int events = 0}) =>
-    (towerProfessionScale[professionId] ?? 1.0) *
+double towerProfessionScaleOf(String professionId,
+        {int events = 0, bool peak = false}) =>
+    ((peak ? towerProfessionPeakScale[professionId] : null) ??
+        towerProfessionScale[professionId] ??
+        1.0) *
     (events >= towerPeacefulEvents
         ? towerPeacefulFoeScale
         : events >= 1
@@ -55,7 +288,9 @@ double towerProfessionScaleOf(String professionId, {int events = 0}) =>
 /// with no unlocks to 22%. v1.922: 1.18 (was 1.14), with the humans' and
 /// voidkin's start (towerPeoplePoints): the top with no unlocks back near
 /// the curve review's (12.6%; 17.9% with the start alone).
-const double towerFoeScale = 1.18;
+/// 1.24 since the clans' offers (v2.6.0): the payback B (+0.06) on every
+/// version's foes, so a run with the floor events off is paid back too.
+const double towerFoeScale = 1.24;
 
 /// Every foe of the Tower in a run with the floor events on (floor events
 /// PR 2, docs/proposals/tower-snakes-and-ladders.md, TowerRun.events 1 or
@@ -66,7 +301,8 @@ const double towerFoeScale = 1.18;
 /// both 12.6% and 26.8%). The live curve since v1.944 (events version 1).
 /// 1.16 since a pack's shortcut is an Elite pack (towerShortcutFloor, no
 /// foe added): 13.2% and 24.9%, every ordinary floor under 9%.
-const double towerEventsFoeScale = 1.16;
+/// 1.22 since the clans' offers (v2.6.0, the payback B's +0.06).
+const double towerEventsFoeScale = 1.22;
 
 /// The floor events' version that adds the floors without a fight (floor
 /// events PR 3 and 4, docs/proposals/tower-peaceful-floors-and-stores.md:
@@ -81,7 +317,10 @@ const int towerPeacefulEvents = 2;
 /// 1.17 since the shortcut's Elite pack (v1.961), which made 1.15 give
 /// 16.1% and 28.2%: with [towerPeacefulExtras], 14.25% and 26.55%, every
 /// ordinary floor under 9% (seeds 1 to 2000).
-const double towerPeacefulFoeScale = 1.17;
+/// 1.23 since the clans' offers (v2.6.0, the user's payback B): their gifts
+/// had taken the top to 16.0% and 31.2% (seeds 1 to 2000); at 1.23, 11.3%
+/// and 23.75%, about the v2.4.0 curve.
+const double towerPeacefulFoeScale = 1.23;
 
 /// The floors' extras that differ in a run with the floor events on
 /// (floor -> extra, in place of its [towerBudgets] one): the floor-20 boss
@@ -121,6 +360,27 @@ double towerClimbScale(int floor) => floor >= 11 && floor <= 20
 /// unlock had fallen to 7% (the design asks 15 to 25%). The Tower curve
 /// review (fix #5): .03 (the top with every unlock 31% to 29%).
 const double towerHealthPerUnlock = .03;
+
+/// The share of [towerHealthPerUnlock] a people takes, in place of it
+/// (docs/simulation/tower-race-trim.md, the user's call: trim the two
+/// ahead, lift no one). With every unlock the dwarf (28.7%) and the elf
+/// (28.0%) won the top far more than the human (24.0%), the orc (22.7%)
+/// and the voidkin (20.7%): with most runs reaching floor 20, the long
+/// fights of floors 21 to 30 decide, and there their health and armour
+/// (dwarf) and dexterity, perception and luck (elf) hold. The unlocks' extra
+/// health is what keeps them standing longest: half of it for the dwarf
+/// (×1.15 with every unlock, was ×1.30), a third for the elf (×1.10).
+/// Over 4,000 seeds the top with every unlock: dwarf 23.6%, elf 23.5%,
+/// human 24.3%, orc 22.2%, voidkin 20.2%. No unlocks: unchanged.
+const Map<String, double> towerPeopleHealthPerUnlock = {
+  'dwarf': .015,
+  'elf': .01,
+};
+
+/// The max health a hero of [raceId] gains per unlock owned
+/// ([towerPeopleHealthPerUnlock], else [towerHealthPerUnlock]).
+double towerHealthPerUnlockOf(String raceId) =>
+    towerPeopleHealthPerUnlock[raceId] ?? towerHealthPerUnlock;
 
 /// The Tower's start for a people (the difficulty review's finding 3, a
 /// Tower-only start): this many points in the calling's damage stat, with
@@ -432,12 +692,97 @@ const int towerNoRepeatFloors = 3;
 /// face of the die in play becomes a tier for the best skill on it
 /// (combat_engine's applySkillTier, up to maxSkillTier): its id is that
 /// skill's.
-enum TowerRewardKind { die, skill, spell, clanOath, rankUp }
+///
+/// The loot cards of rules 2 (TowerRun.rules, tower_levelup_loot.dart): a
+/// piece of gear ([TowerReward.id] the item), a bundle of potions and
+/// antidotes ([TowerReward.id] its contents, towerBundleOf) and a purse of
+/// coins ([TowerReward.amount] the coins). Added last, so a save's names
+/// keep their meaning.
+enum TowerRewardKind {
+  die,
+  skill,
+  spell,
+  clanOath,
+  rankUp,
+  gear,
+  bundle,
+  purse,
 
-/// A clan's oath on the table (v1.855): always on the first floor won, then
-/// on this share of the floors (not a boon's, v1.860) while a clan is left
-/// to swear to; one oath a floor at most.
+  /// Rules 4 (tower_rules4.dart): a card dealt face down on a loot or a
+  /// Level Up table, its outcome kept apart (TowerRun.gambleOutcome); and
+  /// "+1 to a stat of your choice" on a Level Up table ([TowerReward.id] the
+  /// stat once taken).
+  gamble,
+  statPick,
+}
+
+/// What lies under rules 4's gamble card (tower_rules4.dart): on a loot
+/// table [gilded], [twin], [hoard], [dud], [wound] or [spill]; on a Level Up
+/// table [bright], [twin], [dud], [wound] or [hex]. Saved by name: a value
+/// added later goes last.
+enum TowerGambleOutcome {
+  /// The best piece of gear of a loot draw one chest tier up.
+  gilded,
+
+  /// Both other cards of the table (on a Level Up table each with its nudge).
+  twin,
+
+  /// Coins: 4, 6, 8 by band.
+  hoard,
+
+  /// Nothing.
+  dud,
+
+  /// 20% of max health lost (never below 1).
+  wound,
+
+  /// A potion of the bag lost (none in it: 10% of max health).
+  spill,
+
+  /// A skill card one rarity step up, with its nudge.
+  bright,
+
+  /// The next floor's foes 15% stronger.
+  hex,
+}
+
+/// What the back of a gamble card tells a hero (towerGambleHintOf): nothing,
+/// good, bad, or what it is (TowerRun.gambleOutcome).
+enum TowerGambleHint { none, good, bad, kind }
+
+/// The table on a rules-2 run's floor won (TowerRun.table): the loot table,
+/// a Level Up table, or a clan's oath alone (tower_levelup_loot.dart).
+enum TowerTableKind { loot, levelUp, oath }
+
+/// A clan's offer on the table (v1.855; since the clans' offers their gifts,
+/// docs/simulation/tower-clan-offers.md): always on the first floor won,
+/// then on this share of the other floors (not a boon's, v1.860).
 const double towerOathChance = 0.35;
+
+/// The clans' offers (docs/simulation/tower-clan-offers.md §1): at
+/// most this many suitors a floor, each a different clan of the run's pool.
+const int towerSuitorsPerOffer = 3;
+
+/// Standing with a clan in a run: 0 to [towerOathStep], rebuilt from the
+/// cards taken (towerStandingOf). A gift taken gives its clan
+/// [towerGiftStanding], each of its allies (relations.json step
+/// [towerAllyRelationStep] or more) [towerAllyStanding], and takes
+/// [towerRivalStanding] from each rival (step [towerRivalRelationStep] or
+/// less). At [towerOathStep] the clan's oath is dealt (the user's call: 6).
+const int towerOathStep = 6;
+const int towerGiftStanding = 2;
+const int towerAllyStanding = 1;
+const int towerRivalStanding = 1;
+const int towerAllyRelationStep = 6;
+const int towerRivalRelationStep = 3;
+
+/// From this floor won (#1153, the user's call: "floor-15 oath only"), a
+/// climb with no oath sworn and none due by standing is offered one anyway:
+/// the oath of its highest-standing clan (towerPityOathClan), on every
+/// floor won that is not a boon's until one is sworn (still one a run).
+/// Floor 15 is itself a boon floor ([towerBoonFloors]), so the first such
+/// offer comes after floor 16.
+const int towerPityOathFloor = 15;
 
 /// The floors whose win offers a boon (v1.860, the main game's earning
 /// offers): a choose-one of a skill, a die and a spell. The other floors
@@ -549,8 +894,8 @@ const List<String> towerParleyAbilities = ['charisma', 'wisdom', 'dexterity'];
 /// The share of those floors whose landing holds a merchant (floor events
 /// PR 4): on the landing after the floor's win and its card, before the
 /// next fight, a merchant of a clan (drawn from [towerClans]) sells its
-/// stock ([towerSalvePrice], [towerBundlePrice]) for the run's own marks
-/// (TowerRun.marksSpent comes off what the run banks), at half price
+/// stock ([towerSalvePrice], [towerBundlePrice], towerBoonPrice) for the
+/// run's Tower coins (v2.10.0; TowerRun.coins; before, its marks), at half price
 /// (rounded up) to a hero sworn to its clan. It takes no floor of its own.
 const double towerMerchantShare = .05;
 
@@ -566,14 +911,16 @@ const double towerBargainShare = .10;
 /// which a gate floor never otherwise reads.
 const Set<int> towerShopFloors = {10, 20};
 
-/// The merchant's salve: its price in marks and the share of the max
-/// health it heals.
-const int towerSalvePrice = 3;
+/// The merchant's salve: its price in coins (v2.10.0, brief 6's option A:
+/// the stall takes Tower coins, TowerRun.coins; it was 3 marks) and the
+/// share of the max health it heals.
+const int towerSalvePrice = 4;
 const double towerSalveShare = .40;
 
-/// The merchant's potion bundle: its price in marks and the potions it puts
-/// in the bag (up to [towerBagCap]).
-const int towerBundlePrice = 4;
+/// The merchant's potion bundle: its price in coins (v2.10.0; it was 4
+/// marks) and the potions it puts in the bag (up to the bag's cap,
+/// towerBagCapOf).
+const int towerBundlePrice = 5;
 const int towerBundlePotions = 2;
 
 /// The bargain's price, a share of the max health as it stands when it is
@@ -812,3 +1159,175 @@ Map<String, dynamic> towerEnemyTable(Map<String, dynamic> enemies) {
       key: value is Map<String, dynamic> ? towerEnemyRecord(key, value) : value,
   };
 }
+
+// Heat (v2.9.0, docs/simulation/tower-heat.md, the user's call on Core's
+// docs/proposals/tower-heat.md): five named curses a climb may carry, each
+// level adding one to those below it. A run's heat is TowerRun.heat, fixed
+// for the climb; heat 0 is the plain climb, every number as it was.
+
+/// One level of Heat: its number (1..[towerHeatMax]), its id, and the keys
+/// of its name and curse line in app_strings.dart (`tower_heat_<id>`,
+/// `tower_heat_<id>_line`).
+class TowerHeatLevel {
+  const TowerHeatLevel(this.heat, this.id);
+
+  final int heat;
+  final String id;
+
+  String get nameKey => 'tower_heat_$id';
+  String get lineKey => 'tower_heat_${id}_line';
+}
+
+/// The five levels, in order (Narrative's names).
+const List<TowerHeatLevel> towerHeatLevels = [
+  TowerHeatLevel(towerHeatEmbers, 'embers'),
+  TowerHeatLevel(towerHeatSmoke, 'smoke'),
+  TowerHeatLevel(towerHeatFlame, 'flame'),
+  TowerHeatLevel(towerHeatPyre, 'pyre'),
+  TowerHeatLevel(towerHeatAsh, 'ash'),
+];
+
+/// The level of Heat [heat] (1..[towerHeatMax]), or null (0, the plain
+/// climb, has none).
+TowerHeatLevel? towerHeatLevelOf(int heat) =>
+    heat >= 1 && heat <= towerHeatMax ? towerHeatLevels[heat - 1] : null;
+
+/// The plain climb's name and line keys (heat 0, the picker's first step).
+const String towerHeatPlainKey = 'tower_heat_plain';
+const String towerHeatPlainLineKey = 'tower_heat_plain_line';
+
+/// The level each curse comes in at (a run at that heat or above has it).
+/// Embers: every foe [towerHeatFoeScale].
+const int towerHeatEmbers = 1;
+
+/// Smoke: [towerHeatPeakAffixes] more forced affix on every warden and boss
+/// (floors 5, 10, 15, 20, 25, 30).
+const int towerHeatSmoke = 2;
+
+/// Flame: [towerHeatRecoveryShare] of max health back after a floor (was
+/// towerRecoveryShare), and an Elite [towerHeatEliteBonus] more often on
+/// the ordinary floors from [towerHeatUpperFloor] to 29.
+const int towerHeatFlame = 3;
+
+/// Pyre: the foes [towerHeatPyreFoeScale] from [towerHeatUpperFloor] up,
+/// the floors of [towerHeatCutBoons] give nothing (no boon, no
+/// clan's offer in its place), the late oath from
+/// [towerHeatPityOathFloor] (was towerPityOathFloor).
+const int towerHeatPyre = 4;
+
+/// Ash: the foes [towerHeatAshFoeScale] from [towerHeatUpperFloor] up (in
+/// place of Embers' factor there), and a gift takes
+/// [towerHeatRivalStanding] from each rival (was towerRivalStanding).
+const int towerHeatAsh = 5;
+
+/// The highest level.
+const int towerHeatMax = towerHeatAsh;
+
+/// Embers' factor on every foe, every floor (brief 7's ×1.05, measured).
+const double towerHeatFoeScale = 1.05;
+
+/// Ash's factor on the foes of floors [towerHeatUpperFloor] to 30. The
+/// note's 1.10 left the top at 8.4% with every unlock (seeds 1 to 2000,
+/// over its 3 to 7% band); 1.12, with Flame's [towerHeatRecoveryShare],
+/// 6.8% (1.14 gave 6.2% and floor 26 over 13%).
+const double towerHeatAshFoeScale = 1.12;
+
+/// Pyre's factor on the foes of floors [towerHeatUpperFloor] to 30, on top
+/// of Embers' (and of Ash's at Heat 5): the user's power lever beside
+/// option (a). Every unlock, seeds 1 to 2000: 1.03 cost 2.6 points of top
+/// (Heat 3 10.8% to 8.3%), 1.04 3.5 (7.35%; 4.2 on seeds 10001 to 12000),
+/// with Ash at 4.6%.
+const double towerHeatPyreFoeScale = 1.04;
+
+/// The first floor of the upper Tower, where Flame's Elites and Ash's
+/// factor begin (floors 1 to 10 stay gentle).
+const int towerHeatUpperFloor = 11;
+
+/// Smoke's affixes added on a warden's or boss's floor.
+const int towerHeatPeakAffixes = 1;
+
+/// Flame's share of max health back after a floor won. The note's .08 cost
+/// 2.8 points of top (15.4% to 12.6% with every unlock, seeds 1 to 2000,
+/// under the 3-point band); .05, 11.8%.
+const double towerHeatRecoveryShare = .05;
+
+/// Flame's Elite chance added on an ordinary floor of the upper Tower.
+const double towerHeatEliteBonus = .05;
+
+/// Pyre's boon floors taken away. Since v2.9.x (the user's option (a),
+/// docs/simulation/tower-heat.md) they give nothing at all: with the clans'
+/// offer dealt in the boon's place, Pyre cost 0.7 points of top.
+const Set<int> towerHeatCutBoons = {13, 23};
+
+/// Pyre's late oath floor.
+const int towerHeatPityOathFloor = 18;
+
+/// Ash's standing a gift takes from each rival clan.
+const int towerHeatRivalStanding = 2;
+
+/// The marks a run banks, raised this share a level of Heat (rounded down,
+/// [towerHeatMarksOf]).
+const double towerHeatMarks = .25;
+
+/// The factor on floor [floor]'s foes at [heat] (1 at heat 0): Embers'
+/// (Ash's on the upper Tower), times Pyre's on the upper Tower.
+double towerHeatScaleOf(int heat, int floor) =>
+    (heat >= towerHeatAsh && floor >= towerHeatUpperFloor
+        ? towerHeatAshFoeScale
+        : heat >= towerHeatEmbers
+            ? towerHeatFoeScale
+            : 1.0) *
+    (heat >= towerHeatPyre && floor >= towerHeatUpperFloor
+        ? towerHeatPyreFoeScale
+        : 1.0);
+
+/// The affixes added to a floor of [kind] at [heat].
+int towerHeatAffixesOf(int heat, TowerFloorKind kind) =>
+    heat >= towerHeatSmoke && kind != TowerFloorKind.fight
+        ? towerHeatPeakAffixes
+        : 0;
+
+/// The share of max health back after a floor won at [heat].
+double towerRecoveryShareOf(int heat) =>
+    heat >= towerHeatFlame ? towerHeatRecoveryShare : towerRecoveryShare;
+
+/// The Elite chance of a lone foe on floor [floor] (its budget's [base])
+/// at [heat]: Flame's [towerHeatEliteBonus] on the ordinary floors from
+/// [towerHeatUpperFloor] (the top boss's floor has no Elite).
+double towerEliteChanceOf(int heat, int floor, double base) =>
+    heat >= towerHeatFlame && floor >= towerHeatUpperFloor && floor < towerTop
+        ? base + towerHeatEliteBonus
+        : base;
+
+/// The floors whose win offers a boon at [heat].
+Set<int> towerBoonFloorsOf(int heat) => heat >= towerHeatPyre
+    ? towerBoonFloors.difference(towerHeatCutBoons)
+    : towerBoonFloors;
+
+/// The floors whose win offers nothing at all at [heat] (Pyre's
+/// [towerHeatCutBoons]: no boon, no clan's offer, no oath).
+Set<int> towerHeatEmptyFloorsOf(int heat) =>
+    heat >= towerHeatPyre ? towerHeatCutBoons : const {};
+
+/// The late oath's floor at [heat].
+int towerPityOathFloorOf(int heat) =>
+    heat >= towerHeatPyre ? towerHeatPityOathFloor : towerPityOathFloor;
+
+/// The standing a gift takes from each rival clan at [heat].
+int towerRivalStandingOf(int heat) =>
+    heat >= towerHeatAsh ? towerHeatRivalStanding : towerRivalStanding;
+
+/// The marks multiplier at [heat]: 1, 1.25, 1.5 ... 2.25 (for the screens'
+/// "Marks ×1.25"; [towerHeatMarksOf] pays them).
+double towerHeatMarksFactor(int heat) => 1 + towerHeatMarks * heat;
+
+/// [marks] raised for [heat] ([towerHeatMarks] a level, rounded down).
+int towerHeatMarksOf(int marks, int heat) =>
+    heat <= 0 ? marks : (marks * towerHeatMarksFactor(heat)).floor();
+
+/// The curses in force at [heat], lowest first (the curse list's rows: its
+/// levels' line keys; the last is the one [heat] added).
+List<TowerHeatLevel> towerHeatCursesOf(int heat) => [
+      for (final level in towerHeatLevels)
+        if (level.heat <= heat) level,
+    ];

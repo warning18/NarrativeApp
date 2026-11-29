@@ -4,7 +4,6 @@
 // once, and a way to another place rolled its road and its detour: the
 // wreck's "Walk on" (1101_scarred) to the Sleeper's Face.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,14 +12,13 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart'
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   testWidgets(
       'a tap on the mark of a way the game picked does not take it; Go does',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
     tester.platformDispatcher.accessibilityFeaturesTestValue =
