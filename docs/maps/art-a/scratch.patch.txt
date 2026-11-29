@@ -1,0 +1,118 @@
+diff --git a/lib/data/map_art_proto.dart b/lib/data/map_art_proto.dart
+new file mode 100644
+index 00000000..e8ca7578
+--- /dev/null
++++ b/lib/data/map_art_proto.dart
+@@ -0,0 +1,11 @@
++/// Scratch switches for the maps' art study (step A): never merged.
++class MapArtProto {
++  /// 0 everything, 1 the ground only, 2 everything but the names.
++  static int layer = 0;
++
++  /// Soft light and washes off.
++  static bool flat = false;
++
++  /// Where the marks were drawn, in the painter's pixels: "kind x y".
++  static final List<String> marks = [];
++}
+diff --git a/lib/widgets/chart_map_painter.dart b/lib/widgets/chart_map_painter.dart
+index 337e0c37..bed28b78 100644
+--- a/lib/widgets/chart_map_painter.dart
++++ b/lib/widgets/chart_map_painter.dart
+@@ -1,5 +1,6 @@
+ import 'dart:async';
+ import 'dart:math' as math;
++import '../data/map_art_proto.dart';
+ import 'dart:typed_data';
+ import 'dart:ui' as ui;
+ 
+@@ -1011,6 +1012,7 @@ class ChartMapPainter extends CustomPainter {
+   /// light in the upper left, a soft highlight toward it, a thin pale air
+   /// round the edge, and the limb drawn.
+   void _globeLight(Canvas canvas, GlobeView g) {
++    if (MapArtProto.flat) return;
+     final c = g.centre, r = g.radius;
+     canvas.drawCircle(
+         c,
+@@ -1768,7 +1770,7 @@ class ChartMapPainter extends CustomPainter {
+   /// inside the chart and clear of the other names and marks), then the
+   /// regions' names where there is room for them.
+   void _names(Canvas canvas, Landmark? standing) {
+-    if (!names) return;
++    if (!names || MapArtProto.layer != 0) return;
+     final bounds = Rect.fromLTRB(_whole.left + 1, _whole.top + 1,
+         _whole.right - 1 - labelInsetRight / _k, _whole.bottom - 1);
+     final reached = [
+@@ -2339,6 +2341,10 @@ class ChartMapPainter extends CustomPainter {
+     }
+     if (calque.climate && detail) _climateLegend(canvas, whole);
+ 
++    if (MapArtProto.layer == 1) {
++      canvas.restore();
++      return;
++    }
+     // The way on, dotted, to the next place the story goes.
+     final next = ahead;
+     final standing = here;
+@@ -2385,6 +2391,8 @@ class ChartMapPainter extends CustomPainter {
+       final p = _at(geography.of(l));
+       final isHere = l.id == standing?.id;
+       final opacity = _active(l) ? 1.0 : 0.35;
++      MapArtProto.marks.add(
++          '${isHere ? 'here' : l.atSea ? 'sea' : l.big ? 'big' : 'town'} ${p.dx * _k} ${p.dy * _k}');
+       final color = (_voidPlaces.contains(l.id)
+               ? palette.voidColor
+               : chapterColor(l.chapter))
+diff --git a/lib/widgets/city_chart/city_chart_painter.dart b/lib/widgets/city_chart/city_chart_painter.dart
+index 0f966ab4..b1e151c7 100644
+--- a/lib/widgets/city_chart/city_chart_painter.dart
++++ b/lib/widgets/city_chart/city_chart_painter.dart
+@@ -4,6 +4,7 @@
+ // zoomed in -- the names and the pins of the ways. All in the Map look's
+ // chart colours.
+ import 'dart:math' as math;
++import '../../data/map_art_proto.dart';
+ 
+ import 'package:flutter/foundation.dart'
+     show ValueListenable, mapEquals, setEquals;
+@@ -142,7 +143,7 @@ class CityChartPainter extends CustomPainter {
+     canvas.translate(offset.dx, offset.dy);
+     canvas.scale(scale);
+     if (layer == CityChartLayer.party) {
+-      _partyMark(canvas);
++      if (MapArtProto.layer != 1) _partyMark(canvas);
+       canvas.restore();
+       return;
+     }
+@@ -408,9 +409,11 @@ class CityChartPainter extends CustomPainter {
+     _hour(canvas);
+ 
+     // Names and pins sit on the plan but are drawn at the screen's size.
+-    _labels(canvas);
+-    _services(canvas);
+-    _pins(canvas);
++    if (MapArtProto.layer == 0) _labels(canvas);
++    if (MapArtProto.layer != 1) {
++      _services(canvas);
++      _pins(canvas);
++    }
+     canvas.restore();
+   }
+ 
+@@ -494,6 +497,7 @@ class CityChartPainter extends CustomPainter {
+ 
+   /// The padlock of a shut district, on a small round plate.
+   void _lockGlyph(Canvas canvas, Offset c) {
++    MapArtProto.marks.add('lock ${c.dx} ${c.dy}');
+     final p = palette;
+     canvas.drawCircle(c, 11, Paint()..color = p.fog.withValues(alpha: 0.9));
+     canvas.drawCircle(
+@@ -962,6 +966,8 @@ class CityChartPainter extends CustomPainter {
+   void _partyMark(Canvas canvas) {
+     final here = partyPoint;
+     if (here == null) return;
++    MapArtProto.marks.add(
++        'here ${offset.dx + here.dx * scale} ${offset.dy + here.dy * scale}');
+     canvas.save();
+     canvas.translate(here.dx, here.dy);
+     canvas.scale(1 / scale);
