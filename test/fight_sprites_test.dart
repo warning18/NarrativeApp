@@ -72,15 +72,10 @@ void main() {
       expect(data.getUint32(20), 60, reason: id);
     }
     expect(enemyFightSprite('sore_loser'), isNull);
-    // The Male-Peasant foes of the user's PixelLab account: 64 x 64, west.
+    // The Male-Peasant foes still in their stand-ins: 64 x 64, west.
     const peasants = {
-      'claimant_morrow': 'knight_cape',
       'inquisition_high_warden': 'pole_arm',
-      'dock_overseer': 'pole_arm',
-      'inquisition_legate': 'watchman',
-      'purifier_vell': 'hooded_merc',
       'champion_mire': 'hooded_merc',
-      'hollow_court_zealot': 'hooded_merc',
       'brine_jack': 'spear_merc',
       'champion_compact': 'axe_soldier',
       'compact_quarryman_brodin': 'axe_soldier',
@@ -95,6 +90,37 @@ void main() {
       final data = ByteData.sublistView(File(set.idleAsset).readAsBytesSync());
       expect(data.getUint32(16), 64, reason: id);
       expect(data.getUint32(20), 64, reason: id);
+    });
+    // The Tower's wardens, bosses and the rest, each in a figure of its own
+    // (Art's hand-off, v2.10.51): the file is the size the set says.
+    const own = {
+      'smuggler_captain': 48,
+      'kroll_the_branded': 48,
+      'hollow_court_inquisitor': 48,
+      'knell_keeper': 48,
+      'horn_taker': 48,
+      'strand_colossus': 48,
+      'glass_shepherd': 48,
+      'white_admiral': 60,
+      'tear_spawn': 60,
+      'void_manifestation': 48,
+      'inquisition_penitent': 48,
+      'cultist_acolyte': 60,
+      'void_wisp': 48,
+      'inquisition_legate': 48,
+      'claimant_morrow': 60,
+      'dock_overseer': 48,
+      'hollow_court_zealot': 48,
+      'purifier_vell': 48,
+    };
+    own.forEach((id, size) {
+      final set = enemyFightSprite(id)!;
+      expect(set.id, id, reason: id);
+      expect(set.facesEast, isFalse, reason: id);
+      expect(set.frameWidth, size, reason: id);
+      final data = ByteData.sublistView(File(set.idleAsset).readAsBytesSync());
+      expect(data.getUint32(16), size, reason: id);
+      expect(data.getUint32(20), size, reason: id);
     });
     // Two ranks wear the two soldier variants.
     expect(enemyFightSprite('inquisition_soldier')!.id,
