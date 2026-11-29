@@ -21,7 +21,7 @@ How the Tower draws a foe: `enemyFightSprite(id)` (fight_sprites.dart, the table
 | Ordinary pool | void_wisp | no line | sprite | wiring only (`art/pixellab-chars7/final_dark/void_wisp/west.png`) |
 | Every boss / warden fight | the foe facing south and the hero facing north | only west and east frames bundled | south and north frames | wiring only: `art/pixellab-boss-rotations/handoff/<id>_{south,north,east,west}.png` for all 20 bosses and wardens, and the 7 heroes' north |
 | Event pictures | the rival duel, the setback, the shortcut | tags with a stock icon only; no plate, no figure (`towerEventPlate` has parley, merchant, bargain only) | a picture for each | PixelLab, about 3 vignettes (96 x 64, tarot style) = 3 to 4 generations; or leave as tags |
-Count: of the **20 Tower bosses and wardens**, only rat_matriarch, plague_hound and void_sovereign wear their own sprite; **11 have none** (above, with the two ordinary foes), and **6 wear another foe's** (section 2).
+Count: of the **20 Tower bosses and wardens**, only rat_matriarch, plague_hound and void_sovereign wear their own sprite; **11 have none** (the wardens above; plus two ordinary foes with none), and **6 wear another foe's** (section 2: the legate, Morrow, Renn, brine_jack, the zealot, the purifier).
 
 ## 2. Stand-in art (code-drawn, borrowed, or a placeholder)
 | Screen / element | What is there now | What is missing | Needs |
