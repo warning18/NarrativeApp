@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.50+1132]
+
+- **City plan page: the Town view enlarged.** The full-page plan of a town now carries the same World / Town / District / Room ladder at its foot as the Journey, with Town lit: tap a rung to go straight there instead of going back first. The + and − buttons sit at the foot above the ladder, within thumb reach, instead of the top corner. No rule, number or colour changes; the plan's art is left for a later pass.
+
 ## [2.10.49+1131]
 
 - **Cleanup: six symbols nothing reads are gone.** The clan-leading provider and its two helpers, the Tower stall's buy method (the screens call the rule directly), the snow-drift test helper, the unused sky provider, the band text colour helper and the level-up label alias, signed off by Core and UX. The story half of the leading-clan test went with its code (the Tower-run half stays). No change on screen or in a number.
