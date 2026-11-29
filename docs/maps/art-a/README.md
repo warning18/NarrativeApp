@@ -1,4 +1,87 @@
-# Maps' art, step A: today | pixel grid | vector + pixel marks
+# Maps' art, step A
+
+## Second round: Saltmouth really redrawn, two ways (Night, 360)
+
+The user's answer to the first sheets was "neither yet": a real redraw of
+each way first. This is it, drawn by the painter itself on the scratch
+branch (`claude/maps-2`, never for main).
+
+| Sheet | Shows |
+|---|---|
+| `03-saltmouth-redrawn-night-360.png` | today, 1 pixel grid, 2 smooth shapes: the Town view, then the plan page zoomed in |
+| `04-saltmouth-redrawn-crops.png` | the same three, cropped and doubled, to judge the line |
+
+Both ways: flat colours, one ink line (`0A0807`) round the coast, the town,
+the water, bridges, story buildings, the wall and its towers; houses get
+their ink line once zoomed in. 24 px pixel marks for the party, a shut
+district's padlock and an unknown district's "?" (hand-drawn placeholders,
+0 generations). Names, plates and fonts are today's; the 12 px floor holds.
+
+- **1. Pixel grid:** the plan is drawn without smoothing on a grid of 2 px
+  cells (lines one cell wide) and shown enlarged with hard edges. It is
+  drawn on the grid, not sampled from a picture.
+- **2. Smooth shapes:** the same drawing at the screen's own sharpness, ink
+  1.3 px.
+
+### Colours used (shared palette) and the gaps
+
+Land `28282E`, town ground `4E4B47`, shut block `3B3743`, roofs `483634`,
+streets `62687C`, water `2D528A`, wood `887051`, stone `7B705A`, dashes and
+hatch `8A92A0`, marks `F2C14E` `C4A34A` `CFC4AE` `FAF2DA`; story buildings
+take the shared colour nearest their district's.
+
+Gaps for UX (step B):
+- **Sea at Night:** no deep sea tone in the shared palette; `2C2044`
+  (indigo) stands in for today's dark teal.
+- **A holder's tint:** the block under a held district is the clan's hue
+  mixed 40 % into the block tone (Crows here), which is not a palette
+  colour. Each clan needs a named dark tone, or the tint must be shown
+  another way (an outline, a banner).
+
+### Not done in this round
+
+- The flag crests over the districts and the story pins are today's.
+- Lanterns, stalls, trees, boats, fields and the hour's wash are left out.
+- Parchment, and the chart view (skipped: it is a second painter, about
+  the same work again).
+
+### Timings
+
+`timings.txt`. Time to build and paint one frame while dragging the zoomed
+plan (40 frames) and after zoom taps (60 frames), in the test runner on
+this machine:
+
+| | pan, median | pan, worst | zoom, median | zoom, worst |
+|---|---|---|---|---|
+| today | 6.1 ms | 18.1 ms | 5.7 ms | 17.5 ms |
+| 1 pixel grid | 6.5 ms | 12.4 ms | 6.1 ms | 19.4 ms |
+| 2 smooth shapes | 4.5 ms | 12.9 ms | 5.0 ms | 10.5 ms |
+
+**These are not slow-phone numbers.** No phone or slow-phone profile is
+available to this session; the test runner does not rasterise on a GPU, so
+the figures compare the three ways with each other and nothing more. What
+they do say: neither way costs more than today on the CPU side; the pixel
+grid redraws its small picture on every frame of a drag (94 redraws in the
+run) and still stays level with today; smooth is the lightest, mostly
+because it leaves out today's washes and small marks. A real device run is
+still owed before a direction is fixed.
+
+### What I see
+
+- Both read as the game's look far more than today's plan does: the ink
+  line and the flat roofs do most of it.
+- **Pixel grid:** strongest match to the sprites and icons, and names stay
+  crisp over it. Weak points: at the whole-town size houses are 2 to 3
+  cells and lose their shapes; curves (coast, wall) stair-step; the grid
+  would shimmer while dragging unless the view snaps to cells.
+- **Smooth:** keeps every house's shape at any zoom and pans cleanly; reads
+  a little more "vector map" than "pixel game", though the ink line pulls
+  it close.
+- The hatch on shut districts is too loud in both and needs toning down.
+
+---
+
+## First round: mock-ups (superseded)
 
 A first look for the user to choose a direction. Nothing shipped; nothing in
 `lib/` on main.
@@ -85,5 +168,7 @@ outlines and drawing can be judged fairly, and time it.
 
 - `generator.py.txt`: the generator.
 - `capture_test.dart.txt`: the throw-away test that takes the layer captures.
-- `scratch.patch.txt`: the layer switches added to the two painters on the
-  scratch branch (`claude/maps-2`); never to be merged.
+- `scratch.patch.txt`: everything the scratch branch (`claude/maps-2`) adds
+  to `lib/`: the layer switches and the two redraws; never to be merged.
+- `redraw_test.dart.txt`: the throw-away test that takes the second round's
+  pictures and timings.
