@@ -24,18 +24,10 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/overflow.dart';
 
 List<String> _collectOverflows(WidgetTester tester) {
-  final seen = <String>[];
-  final previous = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      seen.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previous?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previous);
+  final seen = captureOverflows();
   return seen;
 }
 
