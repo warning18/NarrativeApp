@@ -59,13 +59,7 @@ final _full = TowerProgress(
 
 String _prog(TowerProgress p) => jsonEncode(p.toJson());
 
-Future<void> _settle(WidgetTester t) async {
-  for (var i = 0; i < 12; i++) {
-    await t
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await t.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester t) => settleRounds(t, rounds: 12, realMs: 30);
 
 /// The Level Up a cleared floor owes, closed (the table is under it).
 Future<void> _noLevelUp(WidgetTester t) async {

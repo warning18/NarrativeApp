@@ -40,13 +40,8 @@ class _Faces extends _Face {
   int nextInt(int max) => faces[_next++ % faces.length] - 1;
 }
 
-Future<void> _settle(WidgetTester tester, {int n = 4}) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int n = 4}) =>
+    settleRounds(tester, rounds: n, realMs: 100);
 
 /// Takes the piece; the dialog's own exit needs a frame to start and one to run.
 Future<void> _takeIt(WidgetTester tester) async {

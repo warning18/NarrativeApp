@@ -28,6 +28,7 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final out = Platform.environment['QA_SHOTS'];
@@ -72,13 +73,8 @@ void main() {
       towerFightLauncherProvider.overrideWithValue((context, run, data) async =>
           TowerFightResult(won: true, healthLeft: run.health)),
     ], child: RepaintBoundary(key: boundary, child: const MyApp())));
-    Future<void> settle([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 6]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     // The run is dealt from a random seed, so the file draws every step and
     // keeps these pictures (the README names what each shows).

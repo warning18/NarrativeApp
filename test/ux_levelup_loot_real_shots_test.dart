@@ -77,13 +77,8 @@ void main() {
                 home: const TowerFloorScreen()),
           ),
         ));
-        Future<void> settle([int n = 8]) async {
-          for (var i = 0; i < n; i++) {
-            await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 80)));
-            await tester.pump(const Duration(milliseconds: 100));
-          }
-        }
+        Future<void> settle([int n = 8]) =>
+            settleRounds(tester, rounds: n, realMs: 80);
 
         Future<void> shot(String name) async {
           await tester.runAsync(() async {

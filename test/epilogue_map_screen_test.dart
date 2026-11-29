@@ -26,13 +26,8 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester, {int n = 5}) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int n = 5}) =>
+    settleRounds(tester, rounds: n, realMs: 100);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

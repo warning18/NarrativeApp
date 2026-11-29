@@ -41,13 +41,8 @@ const _onlyVica = {
   ],
 };
 
-Future<void> _settle(WidgetTester tester, {int n = 4}) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int n = 4}) =>
+    settleRounds(tester, rounds: n, realMs: 100);
 
 Future<ProviderContainer> _open(WidgetTester tester, Map<String, dynamic> save,
     {double width = 412, bool french = false}) async {

@@ -13,13 +13,8 @@ import 'package:narrative_data_app/providers/tab_badges_provider.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 6; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 150));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 6, realMs: 30, frameMs: 150);
 
 PlayerSession _session([Map<String, dynamic> fields = const {}]) =>
     PlayerSession.fromJson({

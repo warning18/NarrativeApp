@@ -114,13 +114,7 @@ void main() {
       File('$shots/$name.png').writeAsBytesSync(bytes);
     }
 
-    Future<void> settle() async {
-      for (var i = 0; i < 30; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
     for (final (lang, width, tag) in [
       (AppLanguage.fr, 360.0, 'fr360'),

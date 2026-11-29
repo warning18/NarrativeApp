@@ -32,13 +32,8 @@ const _bounty = <String, dynamic>{
   ],
 };
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 3; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 3, realMs: 30);
 
 Future<void> _closeDialogs(WidgetTester tester) async {
   final button = find.descendant(

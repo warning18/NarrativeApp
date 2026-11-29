@@ -25,13 +25,8 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 2; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 2, realMs: 20);
 
 void anomalyChipTest(AppLanguage language) {
   testWidgets('every anomaly chip fits a 360 px fight (${language.name})',

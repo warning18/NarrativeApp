@@ -141,13 +141,8 @@ void main() {
               theme: buildAppTheme(
                   c.read(appPaletteProvider).schemeFor(Brightness.light)),
               home: const TowerFloorScreen())));
-      Future<void> settle([int n = 8]) async {
-        for (var i = 0; i < n; i++) {
-          await t.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 80)));
-          await t.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settle([int n = 8]) =>
+          settleRounds(t, rounds: n, realMs: 80);
 
       await settle(30);
       for (var i = 0; i < 6; i++) {

@@ -48,13 +48,8 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = cfg.$3;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(const ProviderScope(child: MyApp()));
-      Future<void> settle([int n = 8]) async {
-        for (var i = 0; i < n; i++) {
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settle([int n = 8]) =>
+          settleRounds(tester, rounds: n, realMs: 40);
 
       await settle(10);
       final c =
