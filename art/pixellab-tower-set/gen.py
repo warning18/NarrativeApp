@@ -21,6 +21,7 @@ GLYPH={
 'merchant':GB+"gold: a small cloth purse with a coin and a striped awning above",
 'bargain':GB+"teal: a pair of balance scales, one pan lower",
 'parley':GB+"blue: a white flag on a short pole, waving",
+'parley2':GB+"blue: a big wide white flag filling most of the glyph on a thick short pole, two hands clasped below it",
 'boon':GB+"gold: a bright star with small sparkles around it",
 'heat':GB+"orange: a single flame with a hot core",
 }
@@ -28,6 +29,7 @@ CP="cut paper, shapes cut from black paper on cream paper, strong hard shadows, 
 EVENT={
 'rival':CP+"mostly black and dark navy with red accents, two huge crossed sabres over a thick red ring painted on a stone floor",
 'setback':CP+"mostly black and dark navy with red accents, a huge cracked stone stair step breaking away with a thick red downward arrow",
+'shortcut2':CP+"mostly bright cream and beige with black outlines, only a narrow stone doorway with a short stair going up inside it and one big red arrow pointing up the stair, no plants, no leaves, no flowers",
 'shortcut':CP+"mostly bright cream and beige with black outlines, a narrow doorway in a stone wall with a short stair going up and a red arrow pointing in",
 }
 def b64(im):
