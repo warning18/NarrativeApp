@@ -19,6 +19,7 @@ class DieTile extends StatelessWidget {
     required this.faces,
     this.size = 48,
     this.glowing = true,
+    this.cutPaper = false,
   });
 
   /// The die's id (dice.json key), for its skin and its mark.
@@ -33,6 +34,11 @@ class DieTile extends StatelessWidget {
   /// Whether the skin's glow shows (a die in play), or not.
   final bool glowing;
 
+  /// Drawn as Art's cut-paper die with the die's mark on it (the Tower's one
+  /// dice style, v2.10.51), when the shape has one (d4, d6, d8, d10, d12,
+  /// d20); the solid otherwise.
+  final bool cutPaper;
+
   @override
   Widget build(BuildContext context) {
     final shape = dieShapeOf(faces);
@@ -40,6 +46,9 @@ class DieTile extends StatelessWidget {
     final tone = glowing || skin.glow == null
         ? skin
         : DieSkin(skin.material, skin.base, skin.edge, skin.pattern);
+    if (cutPaper && const {4, 6, 8, 10, 12, 20}.contains(faces)) {
+      return _cutPaperTile(shape, skin);
+    }
     // The solids are drawn bigger than their square: fit them in this one.
     final fit = size / dieSolidScale(shape);
     final front = DieCubeFace(
@@ -72,6 +81,42 @@ class DieTile extends StatelessWidget {
       ),
     );
   }
+}
+
+const DieSkin _paperInk =
+    DieSkin('Cut paper', Color(0xFF1B1A22), Color(0xFF1B1A22), DiePattern.none);
+
+extension on DieTile {
+  /// Art's blank cut-paper die with the die's own mark drawn on it, and the
+  /// skin's glow behind it when the die is in play.
+  Widget _cutPaperTile(DieShape shape, DieSkin skin) => SizedBox(
+        key: Key('die_tile_${dieId ?? 'plain'}'),
+        width: size,
+        height: size,
+        child: Stack(alignment: Alignment.center, children: [
+          if (glowing && skin.glow != null)
+            DecoratedBox(
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(size * 0.22),
+                    boxShadow: [
+                  BoxShadow(
+                      color: skin.glow!.withValues(alpha: 0.7),
+                      blurRadius: size * 0.16)
+                ])),
+          Image.asset('assets/visuals/dice/die_d${faces}_cutpaper_44.png',
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.none,
+              isAntiAlias: false,
+              gaplessPlayback: true),
+          SizedBox(
+              width: size * 0.62,
+              height: size * 0.62,
+              child:
+                  CustomPaint(painter: _MarkPainter(dieId, _paperInk, shape))),
+        ]),
+      );
 }
 
 /// The die's art over a facet: [paintDieArt] in the box, with a ring of

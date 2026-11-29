@@ -229,4 +229,29 @@ void main() {
     await _settle(tester, 12);
     await shot(tester, 'marks');
   });
+
+  testWidgets('scene: pedlar', skip: shots == null, (tester) async {
+    final json = jsonDecode(jsonEncode(start(4).copyWith(coins: 12).toJson()))
+        as Map<String, dynamic>;
+    json['perks'] = ['purse'];
+    await boot(tester, TowerRun.fromJson(json));
+    expect(find.byKey(const Key('tower_buy_potion')), findsOneWidget);
+    await shot(tester, 'pedlar');
+  });
+
+  testWidgets('scene: bookmark dice', skip: shots == null, (tester) async {
+    final run = start(1).copyWith(
+        floor: 5,
+        coins: 12,
+        taken: {
+          1: const TowerReward(TowerRewardKind.die, id: 'void_die'),
+          2: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
+          3: const TowerReward(TowerRewardKind.die, id: 'storm_die'),
+        },
+        crest: 4);
+    await boot(tester, run);
+    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    await _settle(tester, 10);
+    await shot(tester, 'bookmark-dice');
+  });
 }

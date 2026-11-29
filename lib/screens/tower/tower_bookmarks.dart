@@ -488,6 +488,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                     dieId: d,
                     faces: hero.ownedDice[d]!.length,
                     size: 52,
+                    cutPaper: true,
                     glowing: d == inPlay),
               ),
             ),
@@ -498,7 +499,8 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         child: DieSlotRing(
           count: faces.length,
           slot: (i, side, compact) => disc(i, side),
-          center: DieTile(dieId: id, faces: faces.length, size: 96),
+          center:
+              DieTile(dieId: id, faces: faces.length, size: 96, cutPaper: true),
         ),
       ),
       Container(
