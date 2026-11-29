@@ -22,6 +22,7 @@ import 'package:narrative_data_app/widgets/choice_card.dart' show ChoiceCard;
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/overflow.dart';
 
 void main() {
   final out = Platform.environment['QA_PLAY'];
@@ -44,16 +45,7 @@ void main() {
       debugPrint('PLAY $text');
     }
 
-    final overflows = <String>[];
-    final previousHandler = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previousHandler?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previousHandler);
+    final overflows = captureOverflows();
 
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(

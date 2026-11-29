@@ -52,6 +52,7 @@ import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/overflow.dart';
 
 Finder _key(String k) => find.byKey(ValueKey(k));
 
@@ -83,16 +84,7 @@ void main() {
         ? AppLanguage.fr
         : AppLanguage.en;
     tester.view.physicalSize = phone;
-    final overflows = <String>[];
-    final previousHandler = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previousHandler?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previousHandler);
+    final overflows = captureOverflows();
     Directory(out).createSync(recursive: true);
 
     final boundary = GlobalKey();

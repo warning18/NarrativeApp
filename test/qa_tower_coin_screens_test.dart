@@ -33,6 +33,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/overflow.dart';
 
 final _data = towerDataFromAssets();
 
@@ -66,16 +67,7 @@ void main() {
 
   testWidgets('the Tower\'s coin screens fit the small phones', (tester) async {
     await tester.runAsync(loadAppFonts);
-    final overflows = <String>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previous?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previous);
+    final overflows = captureOverflows();
 
     Future<void> settle([int n = 10]) =>
         settleRounds(tester, rounds: n, realMs: 30);

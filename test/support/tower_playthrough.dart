@@ -28,6 +28,7 @@ import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'fonts.dart';
 import '../support/mocks.dart';
 import '../support/pump.dart';
+import '../support/overflow.dart';
 
 /// What a run saw: the lines of its trace (STUCK and FINDING among them) and
 /// the distinct "overflowed" errors.
@@ -91,16 +92,7 @@ Future<TowerPlay> playTower(
     debugPrint('PLAY $text');
   }
 
-  final overflows = <String>[];
-  final previousHandler = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      overflows.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previousHandler?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previousHandler);
+  final overflows = captureOverflows();
 
   final boundary = GlobalKey();
   await tester.pumpWidget(ProviderScope(overrides: [
