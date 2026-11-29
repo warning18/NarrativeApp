@@ -64,13 +64,19 @@ String towerCardVignette(String kind,
   return art[kind] ?? towerCardStandIn[kind] ?? towerCardStandIn['skill']!;
 }
 
+/// The cut-paper die of [faces] sides (Art's blank-faced 44 px picture; the
+/// card or the panel draws the mark on it), or null for a shape with none: the
+/// d4, d6, d8, d10, d12 and d20.
+String? towerCutPaperDie(int faces) =>
+    const {4, 6, 8, 10, 12, 20}.contains(faces)
+        ? 'assets/visuals/dice/die_d${faces}_cutpaper_44.png'
+        : null;
+
 /// The small picture of a skill or a spell: its icon when it has one.
 String? towerCardIcon(String kind, String id, {int? faces}) {
   switch (kind) {
     case 'die':
-      return faces == null
-          ? null
-          : 'assets/visuals/dice/die_d${faces}_bone_44.png';
+      return faces == null ? null : towerCutPaperDie(faces);
     default:
       return SkillIcons.allIds.contains(id) ? SkillIcons.pathFor(id) : null;
   }

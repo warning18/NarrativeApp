@@ -129,7 +129,8 @@ class _State extends ConsumerState<TowerOathMoment> {
               Expanded(
                 child: _Box(
                   child: Row(children: [
-                    DieTile(dieId: dieId, faces: faces, size: 44),
+                    DieTile(
+                        dieId: dieId, faces: faces, size: 44, cutPaper: true),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(

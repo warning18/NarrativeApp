@@ -1,8 +1,8 @@
 // The Tower's coins on its screens (v2.10.1, UX-2): the chip under the floor's
 // number and the card table's Reroll and Banish. Prices, rules and words are
 // Core's and Narrative's (tower_coins.dart, tower_* strings); this file draws
-// them. Coins are a gold disc, marks a pale square, so the two never read
-// alike; numbers are in the prose face (the pixel face reads a 5 like an S).
+// them. Coins are the fate coin's picture, marks the ash scrap, so the two
+// never read alike; numbers are in the prose face (the pixel face reads a 5 like an S).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,28 +11,32 @@ import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart';
+import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
+import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_heat_view.dart' show towerSeamRadius;
 
-/// The coin's gold: the one warm spot of the coin chip and the spoils line.
-const Color _gold = Color(0xFFD9B44A);
-
-/// A gold disc: the coin.
+/// The coin: the fate coin's pixel picture (assets/icons/items/fate_coin.png).
 class TowerCoinDisc extends StatelessWidget {
   const TowerCoinDisc({super.key, this.size = IconSize.s16});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: _gold,
-            border: Border.all(color: inkBlack, width: 1.5)),
-      );
+  Widget build(BuildContext context) =>
+      PixelIcon(ItemIcons.pathFor('fate_coin'), size: size);
+}
+
+/// The marks: the ash paper scrap (assets/icons/items/marks.png).
+class TowerMarksIcon extends StatelessWidget {
+  const TowerMarksIcon({super.key, this.size = IconSize.s16});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      PixelIcon(ItemIcons.pathFor('marks'), size: size);
 }
 
 /// The run's coins, from the first floor: the disc and the number.
