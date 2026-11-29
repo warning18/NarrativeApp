@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.49+1131]
+
+- **Cleanup: six symbols nothing reads are gone.** The clan-leading provider and its two helpers, the Tower stall's buy method (the screens call the rule directly), the snow-drift test helper, the unused sky provider, the band text colour helper and the level-up label alias, signed off by Core and UX. The story half of the leading-clan test went with its code (the Tower-run half stays). No change on screen or in a number.
+
 ## [2.10.48+1130]
 
 - **Cleanup: names that only their own file uses are now private, in the screens and widgets.** Sixteen files (the Tower screens and their ink, the fight figures and a few helpers); no behaviour, number, string or layout changes. The analyzer proves each rename: a name used from another file would not compile.

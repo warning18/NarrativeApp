@@ -310,8 +310,8 @@ first floor. Strings `tower_coins_name`, `tower_coins_chip` (`{n}`).
   the bundle as before, prices in coins.
 - `view.boon` (`TowerStockView`, id `towerStallBoonId` = `'boon'`, kind
   `TowerStockKind.boon`): `price` (15, 8 sworn), `amount` (3 cards),
-  `bought`, `affordable`. Buy: `notifier.buyAtStall('boon', data: data)`
-  (the salve and the bundle too: `buyAtStall('salve' | 'potions', ...)`).
+  `bought`, `affordable`. Buy: `notifier.setRun(towerBuy(run, data, 'boon'))`
+  (the salve and the bundle too: `towerBuy(run, data, 'salve' | 'potions')`).
   The three cards are then `run.stallOffer` (`List<TowerReward>`, drawn like
   a boon floor's): show them as the card table; take one with
   `notifier.takeStallBoon(i)`. Leave (`towerLeaveStore`) with them unchosen

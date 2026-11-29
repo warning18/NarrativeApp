@@ -248,12 +248,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// Card [index] of the table banished for its price (towerBanish).
   Future<void> banish(int index) => _moveRun((run) => towerBanish(run, index));
 
-  /// [stockId] ('salve', 'potions' or towerStallBoonId) bought at the open
-  /// stall for coins (towerBuy); the boon's cards then wait on
-  /// TowerRun.stallOffer for [takeStallBoon].
-  Future<void> buyAtStall(String stockId, {required TowerData data}) =>
-      _moveRun((run) => towerBuy(run, data, stockId));
-
   /// Card [index] of the stall's boon taken (towerTakeStallBoon).
   Future<void> takeStallBoon(int index) =>
       _moveRun((run) => towerTakeStallBoon(run, index));

@@ -17,10 +17,6 @@ import 'tower_tarot_card.dart' show TowerOutlinedIcon, TowerSeal;
 const double _towerClanCardWidth = 210;
 const double _towerClanCardHeight = 346;
 
-/// The text colour on a band of [colour]: ink on a light one, paper on a dark.
-Color towerOnBand(Color colour) =>
-    colour.computeLuminance() > 0.3 ? inkOnPaper : inkPaper;
-
 /// The Ashen Ink card corner (docs: radius-card 12) and its plate (6).
 const double _towerCardRadius = 12;
 const double _towerPlateRadius = 6;

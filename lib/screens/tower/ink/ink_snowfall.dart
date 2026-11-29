@@ -356,14 +356,6 @@ class _FlakesPainter extends CustomPainter {
   bool shouldRepaint(_FlakesPainter old) => old.field != field;
 }
 
-/// The live drifts as a list (for tests): each edge's thickness at its middle.
-List<double> snowMiddles(SnowField field) => [
-      for (final p in field.pieces)
-        if (p.snowEdge() != null)
-          snowThickness(p.snowId, 0.5, field.time.value,
-              cap: field.cap, slow: field.slow, knocks: p.snowKnocks),
-    ];
-
 /// The box under [key], or null when the element is gone or not laid out
 /// (a layer torn down while its last frame is still painting).
 RenderBox? snowBox(GlobalKey key) {
