@@ -75,13 +75,7 @@ void main() {
       File('$shots/$name.png').writeAsBytesSync(bytes);
     }
 
-    Future<void> settle() async {
-      for (var i = 0; i < 12; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle() => settleRounds(tester, rounds: 12, realMs: 20);
 
     const run = TowerRun(
       seed: 1,
@@ -142,13 +136,7 @@ void main() {
       await shot('4-marks-$tag');
       Map<String, Object> saved(TowerRun r) =>
           {'tower_run_v1': jsonEncode(r.toJson())};
-      Future<void> settleLong() async {
-        for (var i = 0; i < 40; i++) {
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 20)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settleLong() => settleRounds(tester, rounds: 40, realMs: 20);
 
       // A floor that gained a level opens the Level Up first: drawn once,
       // then closed so the cards behind it show.

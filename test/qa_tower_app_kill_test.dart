@@ -11,7 +11,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,17 +26,13 @@ import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   String t(String key) => trFor(AppLanguage.en, key);
 
-  Future<void> settle(WidgetTester tester, [int n = 8]) async {
-    for (var i = 0; i < n; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester, [int n = 8]) =>
+      settleRounds(tester, rounds: n, realMs: 40);
 
   /// The app opened afresh on the saves as they are (the process killed).
   Future<void> openApp(WidgetTester tester) async {
@@ -105,9 +100,7 @@ void main() {
   }
 
   Future<void> setup(WidgetTester tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     final initial = <String, Object>{
       'tutorial_enabled': false,

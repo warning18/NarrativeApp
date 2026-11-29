@@ -6,11 +6,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_event_outcomes.dart' show towerCheckResultOf;
 import '../../data/tower/tower_events.dart';
+import '../../widgets/d20_roll.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
+import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
-import 'ink/ink_kit.dart' show InkBar;
+import 'ink/ink_kit.dart' show InkBar, InkButton;
 import 'ink/ink_palette.dart';
 import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
@@ -29,6 +32,7 @@ class TowerEventCard extends ConsumerWidget {
       this.onBuy,
       this.onLeaveStore,
       this.onBargain,
+      this.onFace,
       this.foeId});
 
   final TowerEventView view;
@@ -49,6 +53,9 @@ class TowerEventCard extends ConsumerWidget {
   final VoidCallback? onLeaveStore;
   final void Function(bool accept)? onBargain;
 
+  /// The setback's check waiting (the event modal): Face it rolls it.
+  final VoidCallback? onFace;
+
   /// The floor's first foe, whose figure the parley card shows for a clan
   /// with no picture of its own.
   final String? foeId;
@@ -57,7 +64,7 @@ class TowerEventCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     switch (view.kind) {
       case TowerEventKind.test:
-        return _TestCard(view, bagFull);
+        return _TestCard(view, bagFull, onFace);
       case TowerEventKind.rival:
         return _RivalCard(view);
       case TowerEventKind.shortcut:
@@ -88,12 +95,22 @@ class TowerEventCard extends ConsumerWidget {
           clanId: view.clanId,
           discount: view.discount ?? false,
           stock: [
-            for (final item in view.stock ?? const <TowerStockView>[])
+            for (final item in [
+              ...?view.stock,
+              if (view.boon case final b?) b,
+            ])
               TowerStallItem(
                 id: item.id,
-                icon: item.kind == TowerStockKind.salve
-                    ? Icons.healing
-                    : Icons.local_drink_outlined,
+                iconId: switch (item.kind) {
+                  TowerStockKind.salve => 'salve',
+                  TowerStockKind.potions => 'potion_bundle',
+                  _ => null,
+                },
+                icon: switch (item.kind) {
+                  TowerStockKind.salve => Icons.healing,
+                  TowerStockKind.boon => Icons.auto_awesome_outlined,
+                  _ => Icons.local_drink_outlined,
+                },
                 price: item.price,
                 // The salve's text says a share of the health, not points.
                 amount: item.kind == TowerStockKind.salve
@@ -120,6 +137,39 @@ class TowerEventCard extends ConsumerWidget {
   }
 }
 
+/// The setback ahead, one line on the floor before its fight: the test, d20
+/// plus the modifier against the difficulty, and the chance. It rolls when the
+/// climb goes on, in the event modal.
+class TowerEventRecap extends ConsumerWidget {
+  const TowerEventRecap(this.view, {super.key});
+
+  final TowerEventView view;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final modifier = view.modifier ?? 0;
+    final text = tr(ref, 'tower_event_recap_test')
+        .replaceAll('{ability}', tr(ref, '${view.ability}_label'))
+        .replaceAll('{mod}', modifier >= 0 ? '+$modifier' : '$modifier')
+        .replaceAll('{dc}', '${view.dc ?? 0}')
+        .replaceAll('{pct}', '${((view.chance ?? 0) * 100).round()}');
+    return Row(
+      key: const Key('tower_event_recap'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.casino_outlined, size: IconSize.s16, color: inkPaper),
+        const SizedBox(width: 8),
+        Expanded(
+            child: Text(text,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: inkPaper))),
+      ],
+    );
+  }
+}
+
 class TowerEventTag extends StatelessWidget {
   const TowerEventTag(this.icon, this.text, this.color, {super.key});
 
@@ -138,6 +188,36 @@ class TowerEventTag extends StatelessWidget {
               ?.copyWith(color: color, letterSpacing: 1.2)),
     ]);
   }
+}
+
+/// One choice of an event card: its button, then under it what it asks and
+/// what it leads to ([pre] the stat and odds, [lines] the outcomes), so each
+/// button says for itself what it does, costs and risks.
+class TowerChoiceBlock extends StatelessWidget {
+  const TowerChoiceBlock(
+      {super.key,
+      required this.button,
+      this.pre = const [],
+      this.lines = const []});
+
+  final Widget button;
+  final List<Widget> pre, lines;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+        decoration: BoxDecoration(
+          border: Border.all(color: inkSlate),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: double.infinity, child: button),
+          if (pre.isNotEmpty) const SizedBox(height: 8),
+          ...pre,
+          ...lines,
+        ]),
+      );
 }
 
 class TowerEventOutcome extends StatelessWidget {
@@ -171,10 +251,11 @@ class TowerEventOutcome extends StatelessWidget {
 }
 
 class _TestCard extends ConsumerWidget {
-  const _TestCard(this.view, this.bagFull);
+  const _TestCard(this.view, this.bagFull, this.onFace);
 
   final TowerEventView view;
   final bool bagFull;
+  final VoidCallback? onFace;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -213,8 +294,24 @@ class _TestCard extends ConsumerWidget {
             child: InkBar(value: chance, height: 8),
           ),
         ]),
-        Text(sub('tower_event_chance', {'mod': signed, 'dc': dc}),
+        Text(
+            '${tr(ref, '${view.ability}_label')} · '
+            '${sub('tower_event_chance', {'mod': signed, 'dc': dc})}',
             style: theme.textTheme.bodySmall),
+        if ((view.picksBeforeCheck ?? 0) > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+                sub(
+                    view.picksBeforeCheck == 1
+                        ? 'tower_event_picks_note_one'
+                        : 'tower_event_picks_note',
+                    {'n': view.picksBeforeCheck!}),
+                key: const Key('tower_event_picks_note'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    color: theme.colorScheme.onSurfaceVariant)),
+          ),
         TowerEventOutcome(
             Icons.check_circle_outline,
             inkPaper,
@@ -236,6 +333,14 @@ class _TestCard extends ConsumerWidget {
                 {'n': view.setbacksLeft}),
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        if (onFace != null) ...[
+          const SizedBox(height: 10),
+          InkButton(
+              buttonKey: const Key('tower_event_face'),
+              label: tr(ref, 'tower_event_face'),
+              onPressed: onFace,
+              primary: true),
+        ],
       ]),
     );
   }
@@ -249,6 +354,23 @@ class _ShortcutCard extends ConsumerWidget {
 
   final TowerEventView view;
   final void Function(bool take)? onChoose;
+
+  List<Widget> _stairLines(
+          WidgetRef ref, String Function(String) sub, int skip) =>
+      [
+        TowerEventOutcome(
+            Icons.north,
+            inkPaper,
+            tr(ref, 'tower_event_shortcut_win'),
+            sub(skip == 1
+                ? 'tower_event_shortcut_win_one'
+                : 'tower_event_shortcut_win_many')),
+        TowerEventOutcome(
+            Icons.south,
+            inkRed,
+            tr(ref, 'tower_event_shortcut_lose'),
+            tr(ref, 'tower_event_shortcut_lose_text')),
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -305,40 +427,29 @@ class _ShortcutCard extends ConsumerWidget {
                 dense: true),
           ),
         ],
-        TowerEventOutcome(
-            Icons.north,
-            inkPaper,
-            tr(ref, 'tower_event_shortcut_win'),
-            sub(skip == 1
-                ? 'tower_event_shortcut_win_one'
-                : 'tower_event_shortcut_win_many')),
-        TowerEventOutcome(
-            Icons.south,
-            inkRed,
-            tr(ref, 'tower_event_shortcut_lose'),
-            tr(ref, 'tower_event_shortcut_lose_text')),
         if (onChoose != null) ...[
-          const SizedBox(height: 12),
-          // Full width, the stair first and the door under it: neither wraps
-          // and both stand as tall.
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
+          // The stair and the door, each with its own outcome under it.
+          TowerChoiceBlock(
+            button: FilledButton(
               key: const Key('tower_shortcut_take'),
               onPressed: () => onChoose!(true),
               child: Text(tr(ref, 'tower_event_shortcut_take')),
             ),
+            lines: _stairLines(ref, sub, skip),
           ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
+          TowerChoiceBlock(
+            button: OutlinedButton(
               key: const Key('tower_shortcut_decline'),
               onPressed: () => onChoose!(false),
               child: Text(tr(ref, 'tower_event_shortcut_decline')),
             ),
+            lines: [
+              TowerEventOutcome(Icons.check, inkPaper,
+                  tr(ref, 'tower_event_shortcut_door_text'), ''),
+            ],
           ),
-        ],
+        ] else
+          ..._stairLines(ref, sub, skip),
       ]),
     );
   }
@@ -411,14 +522,41 @@ class _RivalCard extends ConsumerWidget {
 }
 
 /// How the last event ended, and where the run now stands.
-class TowerEventResultLine extends ConsumerWidget {
-  const TowerEventResultLine(this.result, {super.key});
+///
+/// A check (a setback, a parley) plays the real d20 first: it tumbles, lands on
+/// the roll with the bonus, the total and the DC beside it, and only then do
+/// the verdict and the result line show. Reduce motion sets the die down at
+/// once, as the die does everywhere.
+class TowerEventResultLine extends ConsumerStatefulWidget {
+  const TowerEventResultLine(this.result,
+      {super.key, this.rolls = true, this.onShown});
 
   final TowerEventResult result;
 
+  /// The d20 tumbles (a result just made); false sets it down at once (a
+  /// result read back on Continue climb: rolled once, never seemingly again).
+  final bool rolls;
+
+  /// Called once the die has landed after its tumble.
+  final VoidCallback? onShown;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TowerEventResultLine> createState() =>
+      _TowerEventResultLineState();
+}
+
+class _TowerEventResultLineState extends ConsumerState<TowerEventResultLine> {
+  late bool _landed = widget.result.roll == null ||
+      !widget.rolls ||
+      WidgetsBinding
+          .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+
+  @override
+  Widget build(BuildContext context) {
+    final result = widget.result;
+    final ref = this.ref;
     final theme = Theme.of(context);
+    final check = towerCheckResultOf(result);
     // A slip on the same floor is a failure too: the mark follows the roll.
     final failed = !result.passed;
     final fell = failed && result.kind == TowerEventKind.test;
@@ -458,37 +596,84 @@ class TowerEventResultLine extends ConsumerWidget {
             .replaceAll('{roll}', '${result.roll}')
             .replaceAll('{total}', '${result.total}')
             .replaceAll('{dc}', '${towerSetbackDcOf(result.from)}');
+    final signedMod = check == null
+        ? ''
+        : (check.modifier >= 0
+            ? '+ ${check.modifier}'
+            : '- ${-check.modifier}');
+    final row = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(
+          result.kind == TowerEventKind.shortcut
+              ? Icons.north
+              : failed
+                  ? (fell ? Icons.south : Icons.close)
+                  : (skipped ? Icons.north : Icons.check),
+          color: color,
+          size: IconSize.s16),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // The stair's notes (taken, won, landed) share one face.
+          Text(headline,
+              style: result.kind == TowerEventKind.shortcut
+                  ? theme.textTheme.bodyMedium
+                  : theme.textTheme.titleSmall?.copyWith(color: color)),
+          if (rolled != null)
+            Text(rolled,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          if (fell)
+            Text(tr(ref, 'tower_event_nothing_again'),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ]),
+      ),
+    ]);
     return InkPanel(
       key: const Key('tower_event_result'),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(
-            result.kind == TowerEventKind.shortcut
-                ? Icons.north
-                : failed
-                    ? (fell ? Icons.south : Icons.close)
-                    : (skipped ? Icons.north : Icons.check),
-            color: color,
-            size: IconSize.s16),
-        const SizedBox(width: 10),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // The stair's notes (taken, won, landed) share one face.
-            Text(headline,
-                style: result.kind == TowerEventKind.shortcut
-                    ? theme.textTheme.bodyMedium
-                    : theme.textTheme.titleSmall?.copyWith(color: color)),
-            if (rolled != null)
-              Text(rolled,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            if (fell)
-              Text(tr(ref, 'tower_event_nothing_again'),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ]),
-        ),
-      ]),
+      child: check == null
+          ? row
+          : Column(children: [
+              D20Roll(
+                key: const Key('tower_event_d20'),
+                roll: check.roll,
+                success: result.passed,
+                size: 110,
+                // Rolled once: a result read back is set down.
+                rolling: widget.rolls,
+                onLanded: () {
+                  if (mounted) setState(() => _landed = true);
+                  widget.onShown?.call();
+                },
+              ),
+              // The roll, the bonus, the total and the DC, once it lands.
+              AnimatedOpacity(
+                opacity: _landed ? 1 : 0,
+                duration: Motion.base,
+                child: Column(children: [
+                  Text(
+                      tr(ref, 'tower_event_roll_line')
+                          .replaceAll('{roll}', '${check.roll}')
+                          .replaceAll('{mod}', signedMod)
+                          .replaceAll('{total}', '${check.total}')
+                          .replaceAll('{dc}', '${check.dc}'),
+                      key: const Key('tower_event_roll_line'),
+                      style:
+                          theme.textTheme.titleMedium?.copyWith(color: color)),
+                  Text(
+                      tr(
+                              ref,
+                              result.passed
+                                  ? 'tower_event_passed'
+                                  : 'tower_event_failed')
+                          .toUpperCase(),
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(color: color, letterSpacing: 2)),
+                  const SizedBox(height: 8),
+                  row,
+                ]),
+              ),
+            ]),
     );
   }
 }

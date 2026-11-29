@@ -4,7 +4,6 @@
 // Load, Settings, Edit Mode and the Tower; a game in progress adds Continue
 // and demotes New Game. Settings and the Tower open from it and come back.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,25 +13,16 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
+import 'support/overflow.dart';
 
 void main() {
   // One test runs every case: the game data is read from the bundle on the
   // first pass, and a read begun inside one test never finishes for the next.
   testWidgets('the ink menu fits and works on a small phone', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
-    final overflows = <String>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = (d) {
-      if (d.exceptionAsString().contains('overflowed')) {
-        overflows.add(d.exceptionAsString().split('\n').first);
-      } else {
-        previous?.call(d);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previous);
+    final overflows = captureOverflows();
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     for (final cfg in const [

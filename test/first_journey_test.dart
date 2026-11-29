@@ -30,6 +30,7 @@ import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/tutorial/guide_tour.dart';
 import 'package:narrative_data_app/tutorial/tutorial_topics.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -201,13 +202,8 @@ const _hiddenInChapters1to3 = <String>[
   '2015_vane',
 ];
 
-Future<void> _settle(WidgetTester tester, {int rounds = 3}) async {
-  for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int rounds = 3}) =>
+    settleRounds(tester, rounds: rounds, realMs: 100);
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 60 && !done(); i++) {
@@ -235,9 +231,7 @@ Future<ProviderContainer> _continueSave(
   bool tours = false,
   List<String> seenTours = const [],
 }) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   usePhone(tester, const Size(420, 900));
   if (!animate) {
     tester.platformDispatcher.accessibilityFeaturesTestValue =

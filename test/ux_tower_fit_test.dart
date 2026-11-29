@@ -17,6 +17,7 @@ import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/fit_title.dart';
 import 'package:narrative_data_app/widgets/stat_pick_picker.dart';
+import 'support/pump.dart';
 
 void main() {
   final paths = trainingPathsFrom(
@@ -26,9 +27,7 @@ void main() {
   testWidgets('the gain cards keep each stat name whole at 320 FR 1.3x',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(320, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 900));
     await tester.pumpWidget(ProviderScope(
       overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
       child: MaterialApp(
@@ -102,9 +101,7 @@ void main() {
 
   testWidgets('a long app-bar title shrinks to its line, never cut',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(320, 568));
     await tester.pumpWidget(MaterialApp(
       builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)

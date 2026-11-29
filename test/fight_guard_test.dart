@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,14 +17,10 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 8, realMs: 30);
 
 /// Pumps until [done] holds (or ~12 s of real time pass): the enemy turn
 /// waits on real async work before its own delay, so a busy machine needs
@@ -63,9 +58,7 @@ void main() {
       }));
 
   testWidgets('an enemy that braces shows its guard', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     usePhone(tester, const Size(390, 844));
 
     await tester.pumpWidget(ProviderScope(

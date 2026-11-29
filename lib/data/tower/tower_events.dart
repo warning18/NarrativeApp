@@ -22,11 +22,13 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/fight_numbers.dart'
     show eliteStatMultiplier, potionHealAmount;
+import '../../combat/stat_rules.dart' show levelStatPicks;
 import '../ability_check.dart' show checkBonusFor, checkChance, checkPasses;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_coins.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
+import 'tower_levelup_loot.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -66,6 +68,94 @@ enum TowerEventKind {
   bargain,
 }
 
+/// The event modal (UX's floor-event modal): a setback's floor stops after
+/// its fight, picks and cards with its check waiting for the player
+/// (TowerRun.checkPending), rolled when the player commits
+/// (towerResolveCheck), instead of rolled as the run moves on. Off until
+/// UX's screen is ready (v2.10.45 flips it); the rule and the roll are the
+/// same either way, only when the roll is applied moves.
+const bool towerEventModalLive = true;
+
+/// The tests' override of [towerEventModalLive] (null: the live switch).
+@visibleForTesting
+bool? towerEventModalOverride;
+
+/// The event modal is on ([towerEventModalOverride], else
+/// [towerEventModalLive]).
+bool get towerEventModalOn => towerEventModalOverride ?? towerEventModalLive;
+
+/// A button of an event's modal (TowerEventView.options), each paired with
+/// the lines of towerChoiceOutcomesOf it leads to (towerOptionOutcomesOf,
+/// tower_event_outcomes.dart).
+enum TowerEventOption {
+  /// A setback: roll the check (towerResolveCheck). Its lines:
+  /// 'tower_event_pass' and 'tower_event_fail'.
+  check,
+
+  /// A rival: the floor's fight ('tower_event_rival_win',
+  /// 'tower_event_rival_slow'); a parley: the fight chosen
+  /// (towerChooseParley false: 'tower_parley_fight').
+  fight,
+
+  /// A shortcut taken (towerChooseShortcut true:
+  /// 'tower_event_shortcut_win', 'tower_event_shortcut_lose').
+  takeShortcut,
+
+  /// A shortcut declined, the standard climb (towerChooseShortcut false:
+  /// 'tower_shortcut_decline').
+  standardClimb,
+
+  /// A parley: talk (towerChooseParley true: 'tower_parley_pass', then
+  /// 'tower_parley_fail' unless the oath passes it).
+  talk,
+
+  /// A bargain taken (towerChooseBargain true: 'tower_bargain_accept').
+  accept,
+
+  /// A bargain refused (towerChooseBargain false: 'tower_bargain_refuse').
+  refuse,
+
+  /// A merchant: its stall opened (towerBuy per line: every
+  /// `tower_stall_buy_<id>`).
+  shop,
+
+  /// A merchant left (towerLeaveStore): no line.
+  leave,
+}
+
+/// The modal's buttons for [kind], in order (TowerEventView.options): a
+/// setback [check]; a rival [fight]; a shortcut [takeShortcut],
+/// [standardClimb]; a parley [talk], [fight]; a bargain [accept],
+/// [refuse]; a merchant [shop], [leave]. None with no event.
+List<TowerEventOption> towerEventOptionsOf(TowerEventKind? kind) =>
+    switch (kind) {
+      null => const [],
+      TowerEventKind.test => const [TowerEventOption.check],
+      TowerEventKind.rival => const [TowerEventOption.fight],
+      TowerEventKind.shortcut => const [
+          TowerEventOption.takeShortcut,
+          TowerEventOption.standardClimb
+        ],
+      TowerEventKind.parley => const [
+          TowerEventOption.talk,
+          TowerEventOption.fight
+        ],
+      TowerEventKind.bargain => const [
+          TowerEventOption.accept,
+          TowerEventOption.refuse
+        ],
+      TowerEventKind.merchant => const [
+          TowerEventOption.shop,
+          TowerEventOption.leave
+        ],
+    };
+
+/// [kind]'s event is forced (TowerEventView.forced): a setback or a rival
+/// has one button and no way around it; a shortcut, a parley, a bargain
+/// and a merchant are a choice.
+bool towerEventForcedOf(TowerEventKind? kind) =>
+    kind == TowerEventKind.test || kind == TowerEventKind.rival;
+
 /// The background picture of each kind's card (UX-2's, drawn by Art): a
 /// plain key per kind.
 String towerEventBackgroundOf(TowerEventKind kind) => switch (kind) {
@@ -89,6 +179,9 @@ class TowerEventResult {
     required this.kind,
     this.roll,
     this.total,
+    this.ability,
+    this.modifier,
+    this.dc,
     required this.passed,
     required this.from,
     required this.to,
@@ -102,6 +195,9 @@ class TowerEventResult {
         kind: TowerEventKind.values.byName(json['kind'] as String),
         roll: (json['roll'] as num?)?.toInt(),
         total: (json['total'] as num?)?.toInt(),
+        ability: json['ability'] as String?,
+        modifier: (json['mod'] as num?)?.toInt(),
+        dc: (json['dc'] as num?)?.toInt(),
         passed: json['passed'] == true,
         from: (json['from'] as num).toInt(),
         to: (json['to'] as num).toInt(),
@@ -118,6 +214,15 @@ class TowerEventResult {
   /// for a rival, a shortcut, a parley passed on the oath.
   final int? roll;
   final int? total;
+
+  /// The check's ability, the modifier the roll was given and its DC, as
+  /// the rule used them (JSON 'ability', 'mod', 'dc'; the check plumbing,
+  /// docs/simulation/tower-check-plumbing.md). Null with no roll, and on a result saved before: towerCheckResultOf then
+  /// rebuilds them (the floor's ability and DC, the modifier
+  /// [total] - [roll]).
+  final String? ability;
+  final int? modifier;
+  final int? dc;
 
   /// The test passed, the rival beaten in time, the parley talked past.
   final bool passed;
@@ -140,6 +245,9 @@ class TowerEventResult {
         'kind': kind.name,
         if (roll != null) 'roll': roll,
         if (total != null) 'total': total,
+        if (ability != null) 'ability': ability,
+        if (modifier != null) 'mod': modifier,
+        if (dc != null) 'dc': dc,
         'passed': passed,
         'from': from,
         'to': to,
@@ -154,6 +262,9 @@ class TowerEventResult {
       other.kind == kind &&
       other.roll == roll &&
       other.total == total &&
+      other.ability == ability &&
+      other.modifier == modifier &&
+      other.dc == dc &&
       other.passed == passed &&
       other.from == from &&
       other.to == to &&
@@ -162,8 +273,8 @@ class TowerEventResult {
       other.healed == healed;
 
   @override
-  int get hashCode => Object.hash(
-      kind, roll, total, passed, from, to, bought.join(','), paid, healed);
+  int get hashCode => Object.hash(kind, roll, total, ability, modifier, dc,
+      passed, from, to, bought.join(','), paid, healed);
 }
 
 /// What a merchant sells (TowerStockView.kind).
@@ -227,6 +338,7 @@ class TowerEventView {
     this.ability,
     this.dc,
     this.modifier,
+    this.picksBeforeCheck,
     this.chance,
     this.fallTo,
     this.gain,
@@ -275,6 +387,18 @@ class TowerEventView {
   final String? ability;
   final int? dc;
   final int? modifier;
+
+  /// A test or a parley: the stat picks still to be taken before the check
+  /// is rolled (towerPicksBeforeSetback). [modifier] is read from the hero
+  /// as it stands now with towerCheckModifierOf, the very read the roll
+  /// makes; it is the roll's modifier exactly when this is 0. A setback is
+  /// rolled after the floor's win, its Level Up picks and its card
+  /// (towerAfterEvent): a card never moves an ability (towerApplyReward),
+  /// but a pick of that Level Up that raises the checked ability raises the
+  /// modifier between a preview shown before the fight and the roll. Once
+  /// the picks are taken (the Level Up opens before the cards), it is 0. A
+  /// parley is rolled at the talk, on the hero as it stands: always 0.
+  final int? picksBeforeCheck;
   final double? chance;
   final int? fallTo;
   final int? gain;
@@ -338,6 +462,14 @@ class TowerEventView {
 
   /// The last event's end (TowerRun.lastEvent), until the next fight ends.
   final TowerEventResult? result;
+
+  /// The event's modal has a single button and no way around it (a setback,
+  /// a rival: towerEventForcedOf); false for a choice and for no event.
+  bool get forced => towerEventForcedOf(kind);
+
+  /// The modal's buttons in order (towerEventOptionsOf); each one's lines
+  /// are towerOptionOutcomesOf(this, option).
+  List<TowerEventOption> get options => towerEventOptionsOf(kind);
 }
 
 /// A floor's event as the seed draws it, before the run's state is read.
@@ -676,6 +808,24 @@ String towerParleyAbilityOf(int floor) =>
 int towerSetbackDcOf(int floor) =>
     towerSetbackDcBase + (floor - 1) ~/ towerSetbackDcFloors;
 
+/// The modifier [hero] brings to a setback's or a parley's check of
+/// [ability] (checkBonusFor its score): the one read the roll
+/// (towerAfterEvent, towerChooseParley) and the view (towerEventOf) share.
+int towerCheckModifierOf(SimCharacter hero, String ability) =>
+    checkBonusFor(hero.abilityScore(ability));
+
+/// The stat picks [run] will take before the setback on its floor is
+/// rolled (TowerEventView.picksBeforeCheck): those its height earns once
+/// the floor is won, less those it took. 0 when the floor's win gives no
+/// level and none waits, or once the Level Up is done (choosing).
+int towerPicksBeforeSetback(TowerRun run) {
+  // Rules 2 has no stat picks (its Level Up is a card table).
+  if (run.rules >= 2) return 0;
+  final height = max(run.floor, run.crest);
+  final earned = (towerLevelAfter(height) - 1) * levelStatPicks;
+  return max(0, earned - run.statPicks.length);
+}
+
 /// The first gate (warden or boss) above [floor], or the top.
 int _nextGate(int floor) {
   for (var g = floor + 1; g < towerTop; g++) {
@@ -709,6 +859,8 @@ TowerFloor towerShortcutFloor(TowerFloor floor) => TowerFloor(
       elitePack: floor.isPack,
       events: floor.events,
       heat: floor.heat,
+      rules: floor.rules,
+      foeScale: floor.foeScale,
     );
 
 /// [run] with its shortcut taken ([accept]) or declined: only before the
@@ -754,14 +906,18 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
     result = TowerEventResult(
         kind: TowerEventKind.parley, passed: true, from: from, to: from + 1);
   } else {
+    final ability = towerParleyAbilityOf(from);
     final dc = towerSetbackDcOf(from);
-    final modifier = checkBonusFor((hero ?? towerHeroOf(run, data))
-        .abilityScore(towerParleyAbilityOf(from)));
+    final modifier =
+        towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability);
     final passed = checkPasses(event.roll, modifier, dc);
     result = TowerEventResult(
       kind: TowerEventKind.parley,
       roll: event.roll,
       total: event.roll + modifier,
+      ability: ability,
+      modifier: modifier,
+      dc: dc,
       passed: passed,
       from: from,
       to: passed ? from + 1 : from,
@@ -816,7 +972,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
       final ability = towerSetbackAbilityOf(floor);
       final dc = towerSetbackDcOf(floor);
       final modifier =
-          checkBonusFor((hero ?? towerHeroOf(run, data)).abilityScore(ability));
+          towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability);
       return TowerEventView(
         kind: TowerEventKind.test,
         floor: floor,
@@ -825,6 +981,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         ability: ability,
         dc: dc,
         modifier: modifier,
+        picksBeforeCheck: towerPicksBeforeSetback(run),
         chance: checkChance(modifier: modifier, dc: dc),
         fallTo: towerSetbackFallTo(floor, event!.fall),
         gain: 1,
@@ -843,8 +1000,8 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         result: run.lastEvent,
       );
     case TowerEventKind.shortcut:
-      final tough = towerShortcutFloor(
-          towerFloorsFor(run.seed, data.enemies, heat: run.heat)[floor - 1]);
+      final tough = towerShortcutFloor(towerFloorsFor(run.seed, data.enemies,
+          heat: run.heat, rules: run.rules)[floor - 1]);
       final landsOn = towerShortcutLandsOn(floor, event!.fall);
       return TowerEventView(
         kind: TowerEventKind.shortcut,
@@ -865,7 +1022,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
       final ability = towerParleyAbilityOf(floor);
       final dc = towerSetbackDcOf(floor);
       final modifier =
-          checkBonusFor((hero ?? towerHeroOf(run, data)).abilityScore(ability));
+          towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability);
       return TowerEventView(
         kind: TowerEventKind.parley,
         floor: floor,
@@ -874,6 +1031,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         ability: ability,
         dc: dc,
         modifier: modifier,
+        picksBeforeCheck: 0,
         chance: checkChance(modifier: modifier, dc: dc),
         clanId: event!.clanId,
         oathPass: run.clanIds.contains(event.clanId),
@@ -965,9 +1123,22 @@ TowerEventView _storeView(
 /// [next] (climbing) landed on floor [to], the floors below it counted in
 /// TowerRun.crest: their level-ups arrive (their max health added; their
 /// picks wait), their spoils and cards are lost.
+///
+/// On rules 2 the floors passed pay their Tower XP here (towerXpFor): their
+/// levels' max health arrives, their Level Up tables wait for the next
+/// floor won (towerDealTable).
 TowerRun _land(TowerRun next, int to, TowerData data) {
   final before = towerHeroOf(next, data).maxHealth;
-  final landed = next.copyWith(floor: to, crest: max(next.crest, to - 1));
+  var landed = next.copyWith(floor: to, crest: max(next.crest, to - 1));
+  if (next.rules >= 2) {
+    final floors = towerFloorsFor(next.seed, data.enemies,
+        events: next.events, heat: next.heat, rules: next.rules);
+    landed = landed.copyWith(xp: {
+      ...next.xp,
+      for (var f = next.heightCleared + 1; f <= to - 1; f++)
+        if (!next.xp.containsKey(f)) f: towerXpFor(floors[f - 1]),
+    });
+  }
   final after = towerHeroOf(landed, data).maxHealth;
   return landed.copyWith(
       health: (next.health + after - before).clamp(1, after));
@@ -993,6 +1164,11 @@ TowerEventResult? towerRivalResultOf(TowerRun run, int? rounds) {
 /// kept in TowerRun.crest), a rival beaten in time landing two floors up
 /// (the skipped floor's level-ups arrive here, their max health added; its
 /// spoils and card are lost). [next] as it is when there is no event.
+///
+/// With the event modal on (towerEventModalOn), a setback's test is not
+/// rolled here: [next] is held on [won]'s floor, TowerStatus.choosing with
+/// no card on the table and TowerRun.checkPending (so its height, its hero
+/// and its marks are [next]'s), until towerResolveCheck rolls it.
 TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
   if (towerIsShortcutLanding(won)) return next;
   final event = _eventOf(won);
@@ -1024,21 +1200,47 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
       // The card on landing (the proposal's "card on landing"): the floor
       // below the landing deals its offer, as the one just won would.
       final hero = towerHeroOf(landed, data);
+      // Rules 2: the floor below the landing deals its loot table (and the
+      // Level Ups waiting), as a floor won does.
+      if (landed.rules >= 2) {
+        final dealt = towerDealTable(
+            landed.copyWith(floor: to - 1, status: TowerStatus.choosing),
+            data,
+            hero,
+            TowerTableKind.loot);
+        return dealt.offer.isEmpty ? landed : dealt;
+      }
       final offer = towerRunOfferFor(landed, data, to - 1, hero);
       if (offer.isEmpty) return landed;
       return landed.copyWith(
           floor: to - 1, status: TowerStatus.choosing, offer: offer);
     case TowerEventKind.test:
+      if (towerEventModalOn &&
+          !won.checkPending &&
+          next.status == TowerStatus.climbing &&
+          next.floor == from + 1) {
+        return next.copyWith(
+            status: TowerStatus.choosing,
+            floor: from,
+            offer: const [],
+            checkPending: true);
+      }
       final hero = towerHeroOf(next, data);
       final ability = towerSetbackAbilityOf(from);
       final dc = towerSetbackDcOf(from);
-      final modifier = checkBonusFor(hero.abilityScore(ability));
+      // The hero after the floor's Level Up picks, spoils and card (the
+      // view's modifier is the same read: towerCheckModifierOf; see
+      // TowerEventView.picksBeforeCheck).
+      final modifier = towerCheckModifierOf(hero, ability);
       final passed = checkPasses(event.roll, modifier, dc);
       final to = passed ? from + 1 : towerSetbackFallTo(from, event.fall);
       final result = TowerEventResult(
         kind: TowerEventKind.test,
         roll: event.roll,
         total: event.roll + modifier,
+        ability: ability,
+        modifier: modifier,
+        dc: dc,
         passed: passed,
         from: from,
         to: to,
@@ -1058,4 +1260,18 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
         lastEvent: result,
       );
   }
+}
+
+/// [run] with the setback's check waiting on its floor rolled (the event
+/// modal, TowerRun.checkPending): exactly what towerAfterEvent rolls with
+/// the modal off, then the store on the landing (towerOpenStore), as the
+/// run moving on from the floor would. The roll is the floor's d20 from
+/// the seed and the modifier is read from the hero as it stands (after the
+/// floor's picks and cards), so the same result however often the run is
+/// saved and loaded. [run] as it is when no check waits.
+TowerRun towerResolveCheck(TowerRun run, TowerData data) {
+  if (!run.checkPending || run.status != TowerStatus.choosing) return run;
+  final next = run.copyWith(
+      status: TowerStatus.climbing, floor: run.floor + 1, checkPending: false);
+  return towerOpenStore(run, towerAfterEvent(run, next, data));
 }

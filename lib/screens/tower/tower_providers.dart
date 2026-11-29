@@ -13,11 +13,14 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
+import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_progress.dart';
+import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
-import '../../data/tower/tower_tables.dart' show towerEventsLive;
+import '../../data/tower/tower_tables.dart'
+    show towerEventsLive, towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -137,6 +140,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       startUnlocks: progress.startUnlocks,
       unlocksOwned: progress.unlocksOwned,
       events: towerEventsLive,
+      // The Level Up and loot rules (Core's rules 2).
+      rules: towerRulesLive,
       heat: progress.isHeatOpen(heat) ? heat : progress.heatOpen,
       perks: progress.wornPerks,
       friend: friend ?? '',
@@ -151,6 +156,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   Future<void> setRun(TowerRun run) async {
     final save = await _opened();
     await save.saveRun(run);
+    final last = run.lastEvent;
+    if (last != null && last != _now.run?.lastEvent) _newEvent = last;
     state = AsyncValue.data(TowerState(progress: _now.progress, run: run));
   }
 
@@ -171,6 +178,18 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     final seen = towerMarkDieSeen(run, dieId);
     if (!identical(seen, run)) await setRun(seen);
   }
+
+  /// The last event's result made by a move of this session (setRun), its
+  /// d20 not yet shown: the only one that tumbles. A result read from the
+  /// save (Continue climb) was rolled and shown already: it is set down.
+  TowerEventResult? _newEvent;
+
+  /// [result] was rolled by a move just made, its d20 still to tumble.
+  bool eventIsNew(TowerEventResult result) => _newEvent == result;
+
+  /// The new result's d20 shown: it is not rolled again (nothing saved: the
+  /// roll itself was saved when it was made).
+  void markEventShown() => _newEvent = null;
 
   /// [run] ended: its marks banked, the run cleared. Returns the record
   /// with them.
@@ -229,15 +248,29 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// Card [index] of the table banished for its price (towerBanish).
   Future<void> banish(int index) => _moveRun((run) => towerBanish(run, index));
 
-  /// [stockId] ('salve', 'potions' or towerStallBoonId) bought at the open
-  /// stall for coins (towerBuy); the boon's cards then wait on
-  /// TowerRun.stallOffer for [takeStallBoon].
-  Future<void> buyAtStall(String stockId, {required TowerData data}) =>
-      _moveRun((run) => towerBuy(run, data, stockId));
-
   /// Card [index] of the stall's boon taken (towerTakeStallBoon).
   Future<void> takeStallBoon(int index) =>
       _moveRun((run) => towerTakeStallBoon(run, index));
+
+  /// The setback's check waiting on the floor (TowerRun.checkPending, the
+  /// event modal) rolled and the run moved on (towerResolveCheck), saved;
+  /// its result is new this session (eventIsNew), so its d20 tumbles once.
+  Future<void> resolveCheck({required TowerData data}) =>
+      _moveRun((run) => towerResolveCheck(run, data));
+
+  /// Rules 4, Purse's pedlar: a potion bought for its coins on the landing
+  /// (towerBuyPotion; the button shows while towerCanBuyPotion).
+  Future<void> buyPotion() => _moveRun(towerBuyPotion);
+
+  /// The loot's piece of gear waiting (TowerRun.pendingGear) worn, even when
+  /// worse (towerEquip); the climb goes on.
+  Future<void> equipGear({required TowerData data}) =>
+      _moveRun((run) => towerEquip(run, data));
+
+  /// The loot's piece of gear waiting dropped (towerDiscard); the climb goes
+  /// on.
+  Future<void> discardGear({required TowerData data}) =>
+      _moveRun((run) => towerDiscard(run, data));
 }
 
 final towerProvider =

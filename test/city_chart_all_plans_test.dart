@@ -22,6 +22,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 final _shotKey = GlobalKey();
 
@@ -46,9 +47,7 @@ void main() {
 
   testWidgets('every stored plan draws, whole and by district', (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.physicalSize = const Size(390, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 700));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     late final Map<String, CityPlanRecord> records;

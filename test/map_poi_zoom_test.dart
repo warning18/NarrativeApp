@@ -19,6 +19,7 @@ import 'package:narrative_data_app/providers/travel_history_provider.dart';
 import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 final _shotKey = GlobalKey();
 
@@ -48,9 +49,7 @@ void main() {
 
   Future<void> open(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(411, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(411, 800));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         travelHistoryProvider.overrideWithValue(travels),

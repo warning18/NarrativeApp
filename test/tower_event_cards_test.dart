@@ -186,13 +186,7 @@ void main() {
         container: container,
         child: const MaterialApp(home: TowerFloorScreen()),
       ));
-      Future<void> settle() async {
-        for (var i = 0; i < 30; i++) {
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 20)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
       await settle();
       // The choice comes first: no fight button until it is made.

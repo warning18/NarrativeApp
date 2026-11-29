@@ -14,6 +14,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/reward_card.dart';
 import 'package:narrative_data_app/widgets/reward_cards.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 void main() {
   for (final (name, width, lang) in [
@@ -22,9 +23,7 @@ void main() {
   ]) {
     testWidgets('the cleared zone is a reward card ($name)', (tester) async {
       if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
-      tester.view.physicalSize = Size(width, 760);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(width, 760));
       var done = 0;
       late RewardCardData data;
       await tester.pumpWidget(MaterialApp(

@@ -14,24 +14,25 @@ import '../../theme/stitched_ink.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 
-/// The flame's colour by level (0 is the plain climb): amber to deep orange,
-/// then pale ash at 5.
-const List<Color> _flame = [
-  inkGrey,
-  Color(0xFFE8B23C),
-  Color(0xFFE8892A),
-  Color(0xFFE86A1E),
-  Color(0xFFD9531E),
-  Color(0xFFC9C6BE),
-];
+/// Ashen Ink's `ember` (the picked level's ring and the chip's line, levels 1
+/// to 4) and `ash` (the last level); the plain climb stays grey. Never red.
+const Color _ember = Color(0xFFE0762B);
+const Color _ash = Color(0xFF8A8478);
 
-Color towerHeatColor(int heat) => _flame[heat.clamp(0, towerHeatMax)];
+/// The Ashen Ink corner of panels, rows, chips and tabs (`radius-seam`, 4 px).
+const double towerSeamRadius = 4;
+
+Color _towerHeatColor(int heat) => heat <= 0
+    ? inkGrey
+    : heat >= towerHeatMax
+        ? _ash
+        : _ember;
 
 /// A level's name; the plain climb for 0.
 String towerHeatName(WidgetRef ref, int heat) =>
     tr(ref, towerHeatLevelOf(heat)?.nameKey ?? towerHeatPlainKey);
 
-String towerHeatLine(WidgetRef ref, int heat) =>
+String _towerHeatLine(WidgetRef ref, int heat) =>
     tr(ref, towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey);
 
 /// "1.25", "1.5", "2": no trailing zero (the French comma comes from the
@@ -45,7 +46,7 @@ String towerHeatMarksText(WidgetRef ref, int heat) {
       : s;
 }
 
-String towerHeatMarksLine(WidgetRef ref, int heat) => tr(
+String _towerHeatMarksLine(WidgetRef ref, int heat) => tr(
       ref,
       'tower_heat_marks',
     ).replaceAll('{n}', towerHeatMarksText(ref, heat));
@@ -98,9 +99,10 @@ class TowerHeatPicker extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(towerSeamRadius),
             color: inkBlack,
             border: Border.all(
-              color: on ? towerHeatColor(h) : (locked ? inkSlate : inkGrey),
+              color: on ? _towerHeatColor(h) : (locked ? inkSlate : inkGrey),
               width: on ? 2.5 : 1,
             ),
           ),
@@ -117,7 +119,7 @@ class TowerHeatPicker extends ConsumerWidget {
                             size: IconSize.s16,
                             color: ink,
                           )
-                        : _flames(h, on ? towerHeatColor(h) : inkPaper),
+                        : _flames(h, on ? _towerHeatColor(h) : inkPaper),
               ),
               Expanded(
                 child: Column(
@@ -136,14 +138,14 @@ class TowerHeatPicker extends ConsumerWidget {
                               ref,
                               'tower_heat_locked',
                             ).replaceAll('{heat}', towerHeatName(ref, h - 1))
-                          : towerHeatLine(ref, h),
+                          : _towerHeatLine(ref, h),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: locked ? inkGrey : inkPaper,
                       ),
                     ),
                     if (h > 0 && !locked)
                       Text(
-                        towerHeatMarksLine(ref, h),
+                        _towerHeatMarksLine(ref, h),
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontFamily: InkFonts.prose,
                           color: inkGrey,
@@ -175,13 +177,14 @@ class TowerHeatChip extends ConsumerWidget {
       alignment: Alignment.centerLeft,
       child: InkWell(
         key: const Key('tower_heat_chip'),
-        onTap: () => showTowerHeatCurses(context, ref, heat),
+        onTap: () => _showTowerHeatCurses(context, ref, heat),
         child: Container(
           margin: const EdgeInsets.only(top: 6),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(towerSeamRadius),
             color: inkBlack,
-            border: Border.all(color: towerHeatColor(heat), width: 1.5),
+            border: Border.all(color: _towerHeatColor(heat), width: 1.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -189,7 +192,7 @@ class TowerHeatChip extends ConsumerWidget {
               Icon(
                 Icons.local_fire_department,
                 size: IconSize.s16,
-                color: towerHeatColor(heat),
+                color: _towerHeatColor(heat),
               ),
               const SizedBox(width: 4),
               Text(
@@ -205,7 +208,7 @@ class TowerHeatChip extends ConsumerWidget {
 }
 
 /// Every curse in force at [heat], the newest tagged.
-Future<void> showTowerHeatCurses(
+Future<void> _showTowerHeatCurses(
   BuildContext context,
   WidgetRef ref,
   int heat,
@@ -217,8 +220,9 @@ Future<void> showTowerHeatCurses(
         final rows = towerHeatCursesOf(heat);
         return Dialog(
           backgroundColor: inkBlack,
-          shape: const RoundedRectangleBorder(
-            side: BorderSide(color: inkPaper, width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(towerSeamRadius),
+            side: const BorderSide(color: inkPaper, width: 1.2),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),

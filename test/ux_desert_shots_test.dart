@@ -16,6 +16,7 @@ import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/desert_pictures.dart';
 import 'package:narrative_data_app/widgets/side_view/kit_hour.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -40,9 +41,7 @@ void main() {
     }
 
     Future<void> show(double width, DayPhase phase, bool painted) async {
-      tester.view.physicalSize = Size(width, 190);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, Size(width, 190));
       final layers =
           painted ? crossingLayers('desert', 0.5) : desertLayers(progress: 0.5);
       await tester.pumpWidget(RepaintBoundary(

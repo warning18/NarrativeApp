@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +25,9 @@ import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/overflow.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -70,23 +72,10 @@ void main() {
   // pass and a read begun inside one test never finishes for the next.
   testWidgets('the fight tips read on a phone, 360 and 320 px, EN and FR',
       (tester) async {
-    final overflows = <String>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previous?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previous);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    final overflows = captureOverflows();
+    mockTts();
     SharedPreferences.setMockInitialValues({});
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    tester.view.physicalSize = const Size(360, 740);
+    usePhone(tester, const Size(360, 740));
     final boundary = GlobalKey();
     final navigatorKey = GlobalKey<NavigatorState>();
     await tester.pumpWidget(ProviderScope(

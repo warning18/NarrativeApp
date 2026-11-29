@@ -671,23 +671,9 @@ void _rays(Canvas canvas, Size size, double t, Color colour, double level) {
 }
 
 void _eclipse(Canvas canvas, Size size, double t, double level) {
-  _veil(canvas, size, const Color(0xFF05060F), 0.4 * level);
-  final at = Offset(size.width * 0.5, size.height * 0.2);
-  canvas.drawCircle(
-    at,
-    52,
-    Paint()
-      ..shader = RadialGradient(colors: [
-        Palette.clear,
-        const Color(0xFFBFB6FF).withValues(alpha: 0.55 * level),
-        Palette.clear,
-      ], stops: const [
-        0.55,
-        0.62,
-        1.0
-      ]).createShader(Rect.fromCircle(center: at, radius: 52)),
-  );
-  canvas.drawCircle(at, 30, Paint()..color = const Color(0xFF05060F));
+  // Only the dim here: the corona and the dark sun are the fight's whole-screen
+  // atmosphere now (anomaly_atmosphere.dart), so no solid disc sits on the board.
+  _veil(canvas, size, Palette.veilNight, 0.4 * level);
 }
 
 void _tide(Canvas canvas, Size size, double t, Color colour, double level) {
@@ -797,7 +783,7 @@ void _paintAnomaly(Canvas canvas, Size size, String id, FightScenery s,
       _sheen(canvas, size, t, level);
       _anomalyGlint(canvas, size, t, const Color(0xFFDDF1FF), level);
     case 'earth_break':
-      _cracksGlow(canvas, size, t, const Color(0xFFE08A3C), level);
+      _cracksGlow(canvas, size, t, Palette.crackEmber, level);
     case 'rockslide':
     case 'cliff_fall':
     case 'collapse':

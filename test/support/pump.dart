@@ -21,13 +21,26 @@ Future<void> settleApp(WidgetTester tester) async {
   }
 }
 
-/// A phone-sized window at pixel ratio 1 for the test, put back after it
-/// (the four lines every layout test began with).
-void usePhone(WidgetTester tester, Size size) {
+/// [rounds] rounds of a real pause of [realMs] (the game's async work and its
+/// bundle loads run in real futures, which `pump` alone never waits for) and a
+/// frame of [frameMs]. The loop that 98 test files wrote out as their own
+/// `settle`.
+Future<void> settleRounds(WidgetTester tester,
+    {int rounds = 8, int realMs = 40, int frameMs = 100}) async {
+  for (var i = 0; i < rounds; i++) {
+    await tester
+        .runAsync(() => Future<void>.delayed(Duration(milliseconds: realMs)));
+    await tester.pump(Duration(milliseconds: frameMs));
+  }
+}
+
+/// A phone-sized window for the test at [pixelRatio] (1 unless a picture is
+/// wanted sharper), put back after it (the three lines every layout test
+/// began with).
+void usePhone(WidgetTester tester, Size size, {double pixelRatio = 1}) {
   tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  tester.view.devicePixelRatio = pixelRatio;
+  addTearDown(tester.view.reset);
 }
 
 /// Lets [steps] frames of 100 ms go by, with a short real pause each for the

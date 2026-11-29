@@ -14,6 +14,7 @@ import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/poly_die.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+import 'support/pump.dart';
 
 Future<void> _loadFonts() async {
   for (final (family, files) in [
@@ -119,9 +120,7 @@ void main() {
               glowing: false),
         );
 
-    tester.view.physicalSize = const Size(760, 520);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(760, 520));
     await tester.pumpWidget(RepaintBoundary(
       key: key,
       child: MaterialApp(

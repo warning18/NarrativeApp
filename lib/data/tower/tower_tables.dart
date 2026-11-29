@@ -3,6 +3,8 @@
 // reward weights and rarities, the marks and the unlocks. The main game's
 // numbers are not read here and none of these is read by it.
 
+import 'dart:math' show pow;
+
 /// The share of max health the hero gets back after each floor won, on top
 /// of what its levels add. The Tower curve review (fix #5): .15 (was .30),
 /// so a hard fight still shows a few floors on (health entering floors 21
@@ -43,6 +45,220 @@ const Map<String, double> towerProfessionScale = {
 const Map<String, double> towerProfessionPeakScale = {
   'cleric': 1.08,
 };
+
+/// The rules a new climb plays (TowerRun.rules, docs/simulation/
+/// tower-levelup-loot.md): 1, the stat picks, the spoils chest, the boon
+/// floors and the clans' tables (every climb saved before the field); 2,
+/// Tower XP and the Level Up card table, the stat nudges, the loot table;
+/// 3, rules 2's systems with the survival curve (docs/simulation/
+/// tower-difficulty-survival.md: slower levels, harder foes from floor 1,
+/// more health an unlock); 4, rules 3 with the round-2 package
+/// (docs/simulation/tower-round2-proposals.md: the gamble card, the perks
+/// redesigned, the stat-pick card, the foes 3% more from floor 11). A climb
+/// keeps the rules it began with.
+///
+/// 5, rules 4 with early floors that threaten (docs/simulation/
+/// tower-early-floors.md: on floors 1 to 3 the foes strike first, their
+/// damage grows with the unlocks' health, a little less health on them and
+/// more health back after those floors).
+///
+/// Set to 4 with UX's rules-4 screens (the gamble card, the stat choice,
+/// the pedlar's button), v2.10.37: a new climb plays rules 4. Set to 5 with
+/// the early floors (the user's call: "the first fights are too easy"; the
+/// app's ambush and fight already exist, no new screen).
+const int towerRulesLive = 5;
+
+/// The newest rules a climb can play (towerStart clamps to it).
+const int towerRulesMax = 5;
+
+/// The first rules of the survival curve (towerRulesLive since it shipped):
+/// rules 2 keeps its numbers for the climbs begun on it.
+const int towerSurvivalRules = 3;
+
+/// Every foe of a rules-2 climb, on top of the rest (the retune of
+/// docs/simulation/tower-levelup-loot.md): the hero no longer grows a stat
+/// point a level, so the foes come down to keep today's tops. .85 (the
+/// proposal's prototype .82, re-measured with the loot table built: seeds
+/// 1 to 2000, the top 14.0% with no unlocks and 22.4% with all, today 11.6%
+/// and 24.7%). Rules 3 keeps it.
+const double towerLootFoeScale = .85;
+
+/// The calling pass of rules 2 (as [towerProfessionScale], on top of it and
+/// of [towerLootFoeScale]): the cleric heals better with gear worn than with
+/// stat points; the ranger, with every unlock, led by 4 points; the rogue
+/// lost most from the stat picks (its Dexterity and Luck). With every
+/// unlock the five within about 5 points (seeds 1 to 2000).
+const Map<String, double> towerLootProfessionScale = {
+  'cleric': 1.05,
+  'ranger': 1.02,
+  'rogue': .97,
+};
+
+/// The calling pass of rules 3, in place of [towerLootProfessionScale]
+/// (docs/simulation/tower-difficulty-survival.md): with no unlocks the
+/// mage, the rogue and the warrior within about 3 points at floors 10, 15
+/// and 20; the cleric and the ranger (unlocks) set with every unlock.
+const Map<String, double> towerSurvivalProfessionScale = {
+  'cleric': .95,
+  'ranger': .96,
+  'rogue': .93,
+  'mage': .96,
+  'warrior': 1.04,
+};
+
+/// The calling pass of rules 3 from floor [towerSurvivalUpperFloor] (the
+/// first boss) on, on top of [towerSurvivalProfessionScale]: the warrior
+/// fell behind at the first boss and after it, the mage pulled ahead.
+const Map<String, double> towerSurvivalProfessionUpperScale = {
+  'warrior': .90,
+  'mage': 1.04,
+};
+const int towerSurvivalUpperFloor = 10;
+
+/// The survival curve of rules 3 (the user's call: a roguelike climb, hard
+/// from floor 1, harder going up): every foe of floor n (index n - 1) this
+/// much more, on top of the floor's extra and the rest. Floors 1 to 4 about
+/// 4 rounds a fight (they fell in 1 or 2), floors 6 to 9 a step up, the
+/// wardens and bosses peaks. Measured with the slower levels
+/// (towerXpCostOf): fewer levels mean foes that grow less
+/// (enemyScaledMaxHealth), so the curve is set with them.
+const List<double> towerSurvivalScale = [
+  3.0, 4.2, 4.5, 3.0, 2.1, // 1-5 (5: warden)
+  2.1, 2.1, 2.1, 2.1, 1.8, // 6-10 (10: boss)
+  1.5, 1.5, 1.5, 1.5, 1.6, // 11-15 (15: warden)
+  1.53, 1.53, 1.53, 1.53, 1.78, // 16-20 (20: boss)
+  1.56, 1.56, 1.56, 1.56, 1.66, // 21-25 (25: warden)
+  1.56, 1.56, 1.56, 1.56, 1.75, // 26-30 (30: boss)
+];
+
+/// The factor rules [rules] put on the foes of floor [floor] for a hero of
+/// [professionId]: 1 on rules 1; [towerLootFoeScale] times the calling's
+/// [towerLootProfessionScale] on rules 2; on rules 3 [towerLootFoeScale],
+/// the calling's [towerSurvivalProfessionScale] (and
+/// [towerSurvivalProfessionUpperScale] from [towerSurvivalUpperFloor]) and
+/// the floor's [towerSurvivalScale] (none for a [floor] of 0).
+double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
+  if (rules < 2) return 1.0;
+  if (rules < towerSurvivalRules) {
+    return towerLootFoeScale * (towerLootProfessionScale[professionId] ?? 1.0);
+  }
+  return towerLootFoeScale *
+      (towerSurvivalProfessionScale[professionId] ?? 1.0) *
+      (floor >= towerSurvivalUpperFloor
+          ? towerSurvivalProfessionUpperScale[professionId] ?? 1.0
+          : 1.0) *
+      (floor >= 1 && floor <= towerSurvivalScale.length
+          ? towerSurvivalScale[floor - 1]
+          : 1.0) *
+      (rules >= towerRoundTwoRules && floor >= towerRoundTwoUpperFloor
+          ? towerRoundTwoUpperScale
+          : 1.0) *
+      (towerEarlyFloorOf(rules, floor) ? towerEarlyScale : 1.0);
+}
+
+/// The first rules of the early floors (docs/simulation/
+/// tower-early-floors.md, approved by the user): on floors 1 to
+/// [towerEarlyFloors] the foes strike first (the app's ambush), their
+/// damage grows with the hero's unlock health ([towerEarlyDamageFor]),
+/// their health is [towerEarlyScale] of the curve's, and the hero gets
+/// [towerEarlyRecoveryShare] of max health back after the floor. Floor 4
+/// and up as rules 4.
+const int towerEarlyRules = 5;
+
+/// The last floor of the early floors (floors 1 to 3).
+const int towerEarlyFloors = 3;
+
+/// The early floors' foes' health on top of the curve (rules 5): 3.0 / 4.2
+/// / 4.5 become 2.55 / 3.57 / 3.83, so that with the ambush and the damage
+/// the climb keeps its survival curve.
+const double towerEarlyScale = .85;
+
+/// The power of the hero's unlock health factor on the early floors' foes'
+/// damage (rules 5): the foes' damage times the factor to this power. ×1
+/// with no unlocks; with all ten, a human warrior's 2.36 health gives ×2.17
+/// (×1.35 to ×2.56 over the peoples and callings). The proposal's 1.0, on
+/// the real code, left every unlock a little harder than its prototype
+/// (seeds 1 to 2000: floor 10 79.2%, the top 8.8%, 4.3% of climbs ending
+/// before floor 5; Heat 3 the top 3.65%); at .9, 80.2%, 9.15%, 3.15% and
+/// 3.9% (the proposal's 80.3%, 9.15%, 3.4% and 3.75%), floors 1 to 3 still
+/// 21.7% of max health a fight won (21.9% with no unlocks).
+const double towerEarlyUnlockDamage = .9;
+
+/// The share of max health back after an early floor won (rules 5), at
+/// every Heat (was .10, .05 from Heat 3).
+const double towerEarlyRecoveryShare = .25;
+
+/// Whether [floor] of a climb on rules [rules] is an early floor (rules 5,
+/// floors 1 to [towerEarlyFloors]).
+bool towerEarlyFloorOf(int rules, int floor) =>
+    rules >= towerEarlyRules && floor >= 1 && floor <= towerEarlyFloors;
+
+/// The early floors' foes' damage factor for a hero of [raceId] and
+/// [professionId] owning [unlocksOwned] unlocks, on [floor] of a climb on
+/// rules [rules]: the hero's unlock health factor (towerHero's
+/// `1 + towerHealthPerUnlockFor × unlocksOwned`) to the power
+/// [towerEarlyUnlockDamage]; 1 off the early floors.
+double towerEarlyDamageFor(int rules, int floor,
+    {required String raceId,
+    required String professionId,
+    required int unlocksOwned}) {
+  if (!towerEarlyFloorOf(rules, floor) || unlocksOwned <= 0) return 1.0;
+  final health = 1 +
+      towerHealthPerUnlockFor(raceId, professionId, rules: rules) *
+          unlocksOwned;
+  return pow(health, towerEarlyUnlockDamage).toDouble();
+}
+
+/// The first rules of the round-2 package (docs/simulation/
+/// tower-round2-proposals.md, approved by the user): the gamble card, the
+/// perks redesigned, the stat-pick card (tower_rules4.dart) and the offset
+/// below. Every knob of it is read behind `rules >= towerRoundTwoRules`.
+const int towerRoundTwoRules = 4;
+
+/// Rules 4's offset: every foe from floor [towerRoundTwoUpperFloor] on this
+/// much more (on top of [towerSurvivalScale]), so every unlock with any one
+/// perk wins the top 9 to 11% (12 to 14% without it).
+const double towerRoundTwoUpperScale = 1.03;
+const int towerRoundTwoUpperFloor = 11;
+
+/// The max health an unlock gives on rules 3: [towerHealthPerUnlockOf]
+/// this many times (the marks' unlocks make the top reachable: about 10%
+/// with all of them, under 0.5% with none), and the calling's share of it
+/// ([towerSurvivalProfessionHealthPerUnlock]).
+const double towerSurvivalHealthPerUnlockScale = 5.33;
+const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
+  'cleric': .90,
+  'rogue': .75,
+  'mage': 1.15,
+  'warrior': .85,
+};
+
+/// The share of max health a hero of [raceId] and [professionId] gains per
+/// unlock owned on rules [rules] (rules 1 and 2: [towerHealthPerUnlockOf]).
+double towerHealthPerUnlockFor(String raceId, String professionId,
+        {required int rules}) =>
+    towerHealthPerUnlockOf(raceId) *
+    (rules >= towerSurvivalRules
+        ? towerSurvivalHealthPerUnlockScale *
+            (towerSurvivalProfessionHealthPerUnlock[professionId] ?? 1.0)
+        : 1.0);
+
+/// The share of max health back after a floor won on rules 3 (rules 1 and
+/// 2: [towerRecoveryShare]): HP is the climb's resource. Heat 3 and up
+/// keep [towerHeatRecoveryShare].
+const double towerSurvivalRecoveryShare = .10;
+
+/// The share of max health back after [floor] won at [heat] on rules
+/// [rules] (rules 1 and 2: [towerRecoveryShareOf]; rules 5's early floors:
+/// [towerEarlyRecoveryShare] at every Heat).
+double towerRecoveryShareFor(int heat, {required int rules, int floor = 0}) =>
+    rules < towerSurvivalRules
+        ? towerRecoveryShareOf(heat)
+        : towerEarlyFloorOf(rules, floor)
+            ? towerEarlyRecoveryShare
+            : heat >= towerHeatFlame
+                ? towerHeatRecoveryShare
+                : towerSurvivalRecoveryShare;
 
 /// The foes' scale for [professionId] (1 for the others; on a warden's or
 /// boss's floor, [peak], its [towerProfessionPeakScale] if it has one),
@@ -476,7 +692,67 @@ const int towerNoRepeatFloors = 3;
 /// face of the die in play becomes a tier for the best skill on it
 /// (combat_engine's applySkillTier, up to maxSkillTier): its id is that
 /// skill's.
-enum TowerRewardKind { die, skill, spell, clanOath, rankUp }
+///
+/// The loot cards of rules 2 (TowerRun.rules, tower_levelup_loot.dart): a
+/// piece of gear ([TowerReward.id] the item), a bundle of potions and
+/// antidotes ([TowerReward.id] its contents, towerBundleOf) and a purse of
+/// coins ([TowerReward.amount] the coins). Added last, so a save's names
+/// keep their meaning.
+enum TowerRewardKind {
+  die,
+  skill,
+  spell,
+  clanOath,
+  rankUp,
+  gear,
+  bundle,
+  purse,
+
+  /// Rules 4 (tower_rules4.dart): a card dealt face down on a loot or a
+  /// Level Up table, its outcome kept apart (TowerRun.gambleOutcome); and
+  /// "+1 to a stat of your choice" on a Level Up table ([TowerReward.id] the
+  /// stat once taken).
+  gamble,
+  statPick,
+}
+
+/// What lies under rules 4's gamble card (tower_rules4.dart): on a loot
+/// table [gilded], [twin], [hoard], [dud], [wound] or [spill]; on a Level Up
+/// table [bright], [twin], [dud], [wound] or [hex]. Saved by name: a value
+/// added later goes last.
+enum TowerGambleOutcome {
+  /// The best piece of gear of a loot draw one chest tier up.
+  gilded,
+
+  /// Both other cards of the table (on a Level Up table each with its nudge).
+  twin,
+
+  /// Coins: 4, 6, 8 by band.
+  hoard,
+
+  /// Nothing.
+  dud,
+
+  /// 20% of max health lost (never below 1).
+  wound,
+
+  /// A potion of the bag lost (none in it: 10% of max health).
+  spill,
+
+  /// A skill card one rarity step up, with its nudge.
+  bright,
+
+  /// The next floor's foes 15% stronger.
+  hex,
+}
+
+/// What the back of a gamble card tells a hero (towerGambleHintOf): nothing,
+/// good, bad, or what it is (TowerRun.gambleOutcome).
+enum TowerGambleHint { none, good, bad, kind }
+
+/// The table on a rules-2 run's floor won (TowerRun.table): the loot table,
+/// a Level Up table, or a clan's oath alone (tower_levelup_loot.dart).
+enum TowerTableKind { loot, levelUp, oath }
 
 /// A clan's offer on the table (v1.855; since the clans' offers their gifts,
 /// docs/simulation/tower-clan-offers.md): always on the first floor won,

@@ -12,6 +12,7 @@ import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'package:narrative_data_app/widgets/motion.dart';
+import 'support/pump.dart';
 
 class _Probe extends StatefulWidget {
   const _Probe();
@@ -79,9 +80,7 @@ void main() {
           home:
               Scaffold(body: CityChartView(chart: chart, look: MapLook.night)),
         );
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
 
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);

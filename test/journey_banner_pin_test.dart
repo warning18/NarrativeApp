@@ -2,7 +2,6 @@
 // a way hangs as a banner in the colour and icon of what it is, a key button
 // opens the legend, and a fight or a roll keeps its round mark.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +18,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/journey_banner_pin.dart';
 import 'package:narrative_data_app/widgets/journey_glyph.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   test('a way folds to one of the seven categories, the main quest first', () {
@@ -57,9 +57,7 @@ void main() {
 
   testWidgets('the Journey hangs its ways as banners; the key opens the legend',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
 

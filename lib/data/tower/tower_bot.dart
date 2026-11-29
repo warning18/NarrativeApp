@@ -25,9 +25,12 @@ import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
 import 'tower_events.dart';
 import 'tower_floors.dart';
+import 'tower_gear_choice.dart' show towerBotGear;
 import 'tower_hero.dart';
+import 'tower_levelup_loot.dart';
 import 'tower_progress.dart';
 import 'tower_rewards.dart';
+import 'tower_rules4.dart';
 import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_tables.dart';
@@ -62,9 +65,13 @@ final ClanData _assetClans = towerClanDataFromAssets();
 /// - the affixes rolled by rollEncounterAffixes under the foes' doctrine,
 ///   the floor's forced ones in place of the first foe's;
 /// - no goal (a fight whose loss goes on, `lossContinues`, rolls none);
-/// - the hero rerolling a weak face, within the round's three rolls.
+/// - the hero rerolling a weak face, within the round's three rolls;
+/// - on rules 5's early floors, the ambush forced (the foes' turn before
+///   round 1) and the foes' damage times the hero's unlock health factor
+///   (TowerFloor.damageFor, EncounterModifiers.damageMultiplier).
 /// Not played (the headless fight has none): the battlefield conditions
-/// the screen rolls, momentum, Quick Resolve.
+/// the screen rolls (a forced ambush is played), the ambush's hidden
+/// intents (the bot never reads them), momentum, Quick Resolve.
 SimFightOutcome towerBotFight({
   required TowerRun run,
   required TowerFloor floor,
@@ -131,6 +138,9 @@ SimFightOutcome towerBotFight({
     affixes: affixes,
     elite: elite,
     rerollWeakFaces: true,
+    ambush: floor.ambush,
+    damageMultiplier:
+        floor.damageFor(run.raceId, run.professionId, run.unlocksOwned),
   );
   hero.diceFaces = ownFaces;
   hero.unlockedSkillIds.removeAll(lent);
@@ -147,7 +157,10 @@ SimFightOutcome towerBotFight({
 /// none, every test's and band's climb as before them). [heat] is the
 /// run's Heat (TowerRun.heat; 0, the plain climb). [perks] are the perks
 /// worn (null: those [progress] wears, TowerProgress.wornPerks); [coins] is
-/// how the bot spends its coins ([TowerBotCoins]).
+/// how the bot spends its coins ([TowerBotCoins]). [rules] is the rules the
+/// climb plays (TowerRun.rules; 1, the stat picks and the spoils chest, as
+/// every test's climb before rules 2; towerRulesLive, the app's): on rules
+/// 2 the bot takes its loot by [towerBotLootChoice].
 TowerRun playTowerRun({
   required int seed,
   required TowerData data,
@@ -160,6 +173,7 @@ TowerRun playTowerRun({
   int heat = 0,
   Iterable<String>? perks,
   TowerBotCoins coins = TowerBotCoins.full,
+  int rules = 1,
 }) {
   final pick = towerRandom(seed, 0, TowerStream.start);
   T draw<T>(List<T> from) => from[pick.nextInt(from.length)];
@@ -177,10 +191,11 @@ TowerRun playTowerRun({
     events: events,
     heat: heat,
     perks: perks ?? progress.wornPerks,
+    rules: rules,
     data: data,
   );
-  final floors =
-      towerFloorsFor(seed, data.enemies, events: events, heat: run.heat);
+  final floors = towerFloorsFor(seed, data.enemies,
+      events: events, heat: run.heat, rules: run.rules);
   // The start's dice (its unlocks', a clan sworn at the start) tried
   // against the calling's own.
   final start = towerHeroOf(run, data);
@@ -211,9 +226,12 @@ TowerRun playTowerRun({
             hero.currentHealth >= towerBotShortcutHealth * hero.maxHealth);
         hero = towerHeroOf(run, data);
       }
-      final floor = run.shortcut ?? false
-          ? towerShortcutFloor(floors[run.floor - 1])
-          : floors[run.floor - 1];
+      // Hexed (rules 4) as the app's fight is (towerFloorOf).
+      final floor = towerHexFloor(
+          run,
+          run.shortcut ?? false
+              ? towerShortcutFloor(floors[run.floor - 1])
+              : floors[run.floor - 1]);
       final maxHealth = hero.maxHealth;
       final outcome = towerBotFight(
         run: run,
@@ -235,12 +253,26 @@ TowerRun playTowerRun({
       if (coins == TowerBotCoins.full) run = _botReroll(run, data);
       final hero = towerHeroOf(run, data);
       final owned = hero.ownedDice.keys.toSet();
-      final index =
-          choice != null ? choice(run) : towerBotChoice(run, clans: data.clans);
+      final index = choice != null
+          ? choice(run)
+          : towerRoundTwoOf(run.rules)
+              ? towerBotRoundTwoChoice(run, hero, data)
+              : run.table == TowerTableKind.loot
+                  ? towerBotLootChoice(run, hero, data)
+                  : towerBotChoice(run, clans: data.clans);
       final card = index != null && index >= 0 && index < run.offer.length
           ? run.offer[index]
           : null;
-      run = towerPick(run, data, index, hero: hero);
+      run = towerPick(run, data, index,
+          hero: hero,
+          stat: card?.kind == TowerRewardKind.statPick
+              ? towerBotStatChoice(hero)
+              : null);
+      // The gear choice (tower_gear_choice.dart): equipped when it is
+      // better, as the automatic rule wears it.
+      run = towerBotGear(run, data);
+      // The setback's check waiting (the event modal on): rolled at once.
+      if (run.checkPending) run = towerResolveCheck(run, data);
       // A skip's landing: the skipped floors' picks, taken there (a
       // shortcut's landing card, if any, is the next pass's choice).
       run = _botStatPicks(run, data);
@@ -277,6 +309,31 @@ enum TowerBotCoins {
 /// skill card (only a rank-up, a die or a spell: the bot takes a skill
 /// first) is rerolled once, when the coins pay it.
 TowerRun _botReroll(TowerRun run, TowerData data) {
+  // Rules 4, Free hand: a loot table with no gear upgrade, rerolled when it
+  // is free (its first reroll, floors 1 to towerFreeHandFloors).
+  if (towerRoundTwoOf(run.rules) &&
+      run.table == TowerTableKind.loot &&
+      towerCanReroll(run) &&
+      towerRerollPriceOf(run) == 0 &&
+      (run.rerolls[run.floor] ?? 0) == 0) {
+    final hero = towerHeroOf(run, data);
+    final i = towerBotLootChoice(run, hero, data);
+    if (i == null || run.offer[i].kind != TowerRewardKind.gear) {
+      return towerReroll(run, data, hero: hero);
+    }
+  }
+  // Rules 2: a Level Up table with no skill card, once a floor.
+  if (run.rules >= 2) {
+    if (!towerBotRerolls ||
+        run.table != TowerTableKind.levelUp ||
+        (run.rerolls[run.floor] ?? 0) > 0 ||
+        run.offer.any((c) => c.kind == TowerRewardKind.skill) ||
+        !towerCanReroll(run) ||
+        towerRerollPriceOf(run) > run.coins) {
+      return run;
+    }
+    return towerReroll(run, data);
+  }
   if (!towerBotRerolls ||
       !towerBoonFloorsOf(run.heat).contains(run.floor) ||
       (run.rerolls[run.floor] ?? 0) > 0 ||
@@ -300,6 +357,11 @@ const bool towerBotRerolls = true;
 /// coins left); a bargain always taken. Then it leaves.
 TowerRun _botStore(TowerRun run, TowerData data, List<TowerFloor> floors,
     TowerBotCoins coins) {
+  // Rules 4, Purse's pedlar: a potion while the bag holds fewer than
+  // [towerBotBundlePotions] and the coins pay it.
+  while (run.potions < towerBotBundlePotions && towerCanBuyPotion(run)) {
+    run = towerBuyPotion(run);
+  }
   switch (towerStoreKindOf(run)) {
     case TowerEventKind.merchant:
       final hero = towerHeroOf(run, data);
@@ -407,7 +469,7 @@ TowerRun towerBotRollBest(TowerRun run, TowerData data, List<TowerFloor> floors,
     if (hero.ownedDice.containsKey(id) && !tried.contains(id)) tried.add(id);
   }
   if (tried.length < 2) return run;
-  final floor = floors[run.floor - 1];
+  final floor = towerHexFloor(run, floors[run.floor - 1]);
   var best = current, bestWins = -1;
   for (final id in tried) {
     final trial = run.copyWith(dieChoice: id);
@@ -476,6 +538,45 @@ int? towerBotChoice(TowerRun run, {TowerClanTables? clans}) {
       0;
 }
 
+/// The loot card the bot takes from [run]'s loot table (rules 2), [hero] as
+/// it stands: the piece of gear that most improves its slot (towerGearScore
+/// over the piece worn there, an empty slot counting 0); else, with
+/// [towerBotBundlePotions] potions or fewer in the bag, the bundle with the
+/// most potions; else the purse; else the first card.
+int? towerBotLootChoice(TowerRun run, SimCharacter hero, TowerData data) {
+  if (run.offer.isEmpty) return null;
+  int? gear;
+  var gain = 0;
+  for (var i = 0; i < run.offer.length; i++) {
+    final card = run.offer[i];
+    if (card.kind != TowerRewardKind.gear) continue;
+    final slot = (data.items[card.id] as Map?)?['equipSlot']?.toString() ?? '';
+    final worn = hero.equippedBySlot[slot];
+    final better = towerGearScore(card.id, data) -
+        (worn == null ? 0 : towerGearScore(worn, data));
+    if (better > gain || (worn == null && gear == null && better >= 0)) {
+      if (better > gain) gain = better;
+      gear = i;
+    }
+  }
+  if (gear != null) return gear;
+  int? bundle;
+  for (var i = 0; i < run.offer.length; i++) {
+    final card = run.offer[i];
+    if (card.kind != TowerRewardKind.bundle) continue;
+    if (bundle == null ||
+        towerBundleOf(card.id).potions >
+            towerBundleOf(run.offer[bundle].id).potions) {
+      bundle = i;
+    }
+  }
+  if (bundle != null && run.potions <= towerBotBundlePotions) return bundle;
+  for (var i = 0; i < run.offer.length; i++) {
+    if (run.offer[i].kind == TowerRewardKind.purse) return i;
+  }
+  return bundle ?? 0;
+}
+
 /// The clans' tables of assets/gamedata/ (factions, relations, skill
 /// trees), read once, for [towerBotChoice] called with none.
 final TowerClanTables _assetClanTables = TowerClanTables.fromTables(
@@ -494,7 +595,8 @@ List<TowerRun> playTowerBatch(Iterable<int> seeds, TowerData data,
         {TowerProgress progress = const TowerProgress(),
         int heat = 0,
         Iterable<String>? perks,
-        TowerBotCoins coins = TowerBotCoins.full}) =>
+        TowerBotCoins coins = TowerBotCoins.full,
+        int rules = 1}) =>
     [
       for (final seed in seeds)
         playTowerRun(
@@ -503,5 +605,60 @@ List<TowerRun> playTowerBatch(Iterable<int> seeds, TowerData data,
             progress: progress,
             heat: heat,
             perks: perks,
-            coins: coins),
+            coins: coins,
+            rules: rules),
     ];
+
+/// The card the bot takes from a rules-4 table (tower_rules4.dart), [hero]
+/// as it stands: an oath first; then a stat-pick card (its point to the
+/// damage stat, towerBotStatChoice); then the gamble card when its back
+/// reads good (a good hint, or a good outcome shown), left when it reads
+/// bad, and with no hint taken on a loot table whose other cards hold no
+/// gear upgrade (it would have taken a bundle or a purse), left on a Level
+/// Up table; else its plain choice among the other cards
+/// ([towerBotLootChoice], [towerBotChoice]).
+int? towerBotRoundTwoChoice(TowerRun run, SimCharacter hero, TowerData data) {
+  int? plain(TowerRun r) => r.table == TowerTableKind.loot
+      ? towerBotLootChoice(r, hero, data)
+      : towerBotChoice(r, clans: data.clans);
+  final special = [
+    for (var i = 0; i < run.offer.length; i++)
+      if (run.offer[i].kind == TowerRewardKind.gamble ||
+          run.offer[i].kind == TowerRewardKind.statPick)
+        i,
+  ];
+  if (special.isEmpty) return plain(run);
+  final rest = [
+    for (var i = 0; i < run.offer.length; i++)
+      if (!special.contains(i)) i,
+  ];
+  int? restChoice;
+  if (rest.isNotEmpty) {
+    final j = plain(run.copyWith(offer: [for (final i in rest) run.offer[i]]));
+    restChoice = j == null ? null : rest[j];
+  }
+  final oath = run.offer.indexWhere((c) => c.kind == TowerRewardKind.clanOath);
+  if (oath >= 0) return oath;
+  for (final i in special) {
+    if (run.offer[i].kind == TowerRewardKind.statPick) return i;
+  }
+  for (final i in special) {
+    if (run.offer[i].kind != TowerRewardKind.gamble) continue;
+    final outcome = run.gambleOutcome;
+    final hint = towerGambleHintOf(run, hero);
+    if (hint != TowerGambleHint.none) {
+      final good = hint == TowerGambleHint.good ||
+          (hint == TowerGambleHint.kind &&
+              outcome != null &&
+              towerGambleIsGood(outcome));
+      if (good) return i;
+      break;
+    }
+    if (run.table == TowerTableKind.loot &&
+        (restChoice == null ||
+            run.offer[restChoice].kind != TowerRewardKind.gear)) {
+      return i;
+    }
+  }
+  return restChoice ?? special.first;
+}

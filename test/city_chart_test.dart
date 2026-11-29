@@ -17,6 +17,7 @@ import 'package:narrative_data_app/screens/city_chart_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+import 'support/pump.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,9 +48,7 @@ void main() {
 
   /// A phone-sized page.
   Widget host(WidgetTester tester, Widget child) {
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     return MaterialApp(home: Scaffold(body: child));
   }
 
@@ -191,9 +190,7 @@ void main() {
       'the screen opens on the whole city and fogs three districts '
       'on request', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     await tester.pumpWidget(const ProviderScope(
         child: MaterialApp(home: CityChartScreen(preview: true))));
     await tester.runAsync(
@@ -228,9 +225,7 @@ void main() {
       }
       await loader.load();
     }
-    tester.view.physicalSize = const Size(780, 860);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(780, 860));
 
     Future<void> shot(String name, MapLook look,
         {Set<String>? explored,

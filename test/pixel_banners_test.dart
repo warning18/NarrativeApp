@@ -15,6 +15,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/character_screen.dart';
 import 'package:narrative_data_app/widgets/pixel_banner.dart';
+import 'support/pump.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -72,9 +73,7 @@ void main() {
 
   testWidgets('the Character tab lays the Shroud out, found pieces named',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 900));
     await tester.pumpWidget(const ProviderScope(
       child: MaterialApp(home: Scaffold(body: CharacterScreen(embedded: true))),
     ));

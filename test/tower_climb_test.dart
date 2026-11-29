@@ -20,13 +20,8 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 40; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester) =>
+    settleRounds(tester, rounds: 40, realMs: 20);
 
 /// The tables, read once: a second container asking the game data again
 /// waits on the first one's load, so the tests hand them over.
@@ -116,7 +111,18 @@ void main() {
     expect(find.byKey(const Key('tower_card_0')), findsOneWidget);
     expect(find.byKey(const Key('tower_card_2')), findsOneWidget);
 
+    // None is in hand until one is tapped: Take is off.
+    expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('tower_take')))
+            .onPressed,
+        isNull);
+    await tester.tap(find.byKey(const Key('tower_card_0')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('tower_take')));
+    await tester.pump();
+    // The pick counts at Confirm.
+    await tester.tap(find.byKey(const Key('tower_confirm')));
     await _settle(tester);
     final run = (await TowerSave.open()).loadRun()!;
     expect(run.floor, 6);
@@ -222,7 +228,12 @@ void main() {
     expect(find.textContaining('+$towerGiftStanding'), findsWidgets);
     expect(find.textContaining('Standing 0/$towerOathStep'), findsWidgets);
     expect(find.text('Not now (+1 mark)'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tower_card_0')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('tower_take')));
+    await tester.pump();
+    // The pick counts at Confirm.
+    await tester.tap(find.byKey(const Key('tower_confirm')));
     await _settle(tester);
     final run = (await TowerSave.open()).loadRun()!;
     expect(run.taken[1]?.clan, offer.first.clan);
@@ -259,6 +270,9 @@ void main() {
     await tester.pump();
     expect(find.text('Swear'), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_take')));
+    await tester.pump();
+    // The pick counts at Confirm.
+    await tester.tap(find.byKey(const Key('tower_confirm')));
     await _settle(tester);
     final run = (await TowerSave.open()).loadRun()!;
     expect(run.clanIds, ['mire']);

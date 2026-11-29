@@ -21,6 +21,7 @@ import 'package:narrative_data_app/widgets/level_up_dialog.dart';
 import 'package:narrative_data_app/widgets/offer_dialog.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 const OfferTicket _level = OfferTicket(source: OfferSource.level);
 
@@ -28,9 +29,7 @@ const OfferTicket _level = OfferTicket(source: OfferSource.level);
 /// an offer is drawn from loaded.
 Future<ProviderContainer> _container(WidgetTester tester,
     {required int offers, List<String> flags = const []}) async {
-  tester.view.physicalSize = const Size(400, 800);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, const Size(400, 800));
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
   final container = ProviderContainer();
   addTearDown(container.dispose);

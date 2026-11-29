@@ -16,9 +16,12 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_clan_cards.dart';
 import 'package:narrative_data_app/screens/tower/tower_tarot_card.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   setUp(() {
@@ -29,9 +32,7 @@ void main() {
   testWidgets('a lone oath card is a third of the width, centred, and short',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final data = towerDataFromAssets();
     final at = towerStart(
         seed: 5, raceId: 'human', professionId: 'warrior', data: data);
@@ -47,17 +48,10 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 780);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 780));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
-    Future<void> settle([int n = 8]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 8]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     await settle(12);
     for (final k in ['menu_tower', 'tower_continue']) {
@@ -75,13 +69,14 @@ void main() {
       await settle(10);
     }
     await settle(18);
-    final card = find.byType(TowerTarotCard);
+    // The clan oath alone is the oath row of the clans' table (a wide, short
+    // paper row), never a screen-high black tarot (#1145).
+    final card = find.byType(TowerClanOathRow);
     expect(card, findsOneWidget);
+    expect(find.byType(TowerTarotCard), findsNothing);
     final size = tester.getSize(card);
-    expect(size.width, lessThan(130), reason: 'a third of 360, not all of it');
-    expect(size.height, lessThan(260));
-    final centre = tester.getCenter(card).dx;
-    expect(centre, closeTo(180, 6), reason: 'centred');
+    expect(size.height, lessThan(220), reason: 'short, not screen-high');
+    expect(size.width, lessThan(360));
     expect(tester.takeException(), isNull);
   });
 }

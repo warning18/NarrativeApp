@@ -9,14 +9,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/screens/fight_lab_screen.dart';
 import 'package:narrative_data_app/screens/vfx_gallery_screen.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets('the fight lab opens the gallery, which plays every tier',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1800));
 
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: FightLabScreen())));

@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +20,9 @@ import 'package:narrative_data_app/providers/theme_mode_provider.dart';
 import 'package:narrative_data_app/widgets/choice_card.dart' show ChoiceCard;
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/overflow.dart';
 
 void main() {
   final out = Platform.environment['QA_PLAY'];
@@ -30,16 +32,12 @@ void main() {
   }
 
   testWidgets('a player starts the story', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({
       'combat_dice_speed': 'quad',
     });
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
+    usePhone(tester, const Size(412, 860));
     Directory(out).createSync(recursive: true);
     final trace = <String>[];
     void note(String text) {
@@ -47,27 +45,13 @@ void main() {
       debugPrint('PLAY $text');
     }
 
-    final overflows = <String>[];
-    final previousHandler = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previousHandler?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previousHandler);
+    final overflows = captureOverflows();
 
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(key: boundary, child: const MyApp())));
-    Future<void> settle([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 6]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     var shots = 0;
     Future<void> shot(String name) async {

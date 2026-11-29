@@ -12,6 +12,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/clans_provider.dart'
     show wardTargetsProvider;
 import 'package:narrative_data_app/widgets/roll_power_row.dart';
+import 'support/pump.dart';
 
 void main() {
   Future<void> pump(
@@ -24,9 +25,7 @@ void main() {
     double width = 320,
   }) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = Size(width, 600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, Size(width, 600));
     // Nobody hunts the party here: Banish keeps to the cards (the ward is
     // tested in ward_ui_test.dart).
     final container = ProviderContainer(

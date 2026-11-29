@@ -25,13 +25,8 @@ void main() {
   final data = towerDataFromAssets();
   const v = towerPeacefulEvents;
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 30; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) =>
+      settleRounds(tester, rounds: 30, realMs: 20);
 
   TowerRun landing(int seed, int floor) {
     final start = towerStart(

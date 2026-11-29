@@ -531,10 +531,13 @@ extension _FightView on _FightScreenState {
               !TowerPanelStyle.of(context))
             _buildLogTicker(),
           const SizedBox(height: 4),
-          TutorialTarget(
-            id: 'fight.actions',
-            child: _buildBottomBar(
-                acting, anyDieAvailable, dice, skills, items, session),
+          KeyedSubtree(
+            key: _actionsKey,
+            child: TutorialTarget(
+              id: 'fight.actions',
+              child: _buildBottomBar(
+                  acting, anyDieAvailable, dice, skills, items, session),
+            ),
           ),
         ],
       ),
@@ -548,8 +551,13 @@ extension _FightView on _FightScreenState {
       child: Stack(
         children: [
           Positioned.fill(child: IgnorePointer(child: _buildBackdrop())),
-          Positioned.fill(child: battle),
+          Positioned.fill(child: PanelFxScreenShake(child: battle)),
+          // The anomaly's atmosphere: over the panels and the board, under the
+          // face row and the action bar.
+          Positioned.fill(child: _buildAnomalyAtmosphere()),
           Positioned.fill(child: _buildWeatherOverlay()),
+          if (TowerPanelStyle.of(context))
+            Positioned.fill(child: PanelFxLayer(targets: _panelFxTargets)),
           Positioned.fill(
             child: IgnorePointer(
               child: CombatVfxLayer(
@@ -558,6 +566,7 @@ extension _FightView on _FightScreenState {
               ),
             ),
           ),
+          _buildAnomalyToast(),
         ],
       ),
     );
@@ -755,6 +764,7 @@ extension _FightView on _FightScreenState {
     _FacePreview? preview, {
     double cube = 46,
     Animation<double>? roll,
+    DieAngles? Function(double u)? tumbleAt,
     bool hideName = false,
   }) {
     final accent = _accentFor(actor);
@@ -776,6 +786,7 @@ extension _FightView on _FightScreenState {
       accent: accent,
       size: cube,
       roll: roll ?? _rollController,
+      tumbleAt: tumbleAt,
       rolling: spinning,
       fx: face == null ? null : dieFxOf(_faceKindOf(face)),
       big: face != null && (face.type == 'Skill' || face.value >= 8),
@@ -828,9 +839,6 @@ extension _FightView on _FightScreenState {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: Palette.goldDark, width: 3),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x88F2C14E), blurRadius: 16)
-                          ],
                         ),
                       ),
                     ),

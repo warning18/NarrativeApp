@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +26,9 @@ import 'package:narrative_data_app/providers/theme_mode_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 
 import 'fonts.dart';
+import '../support/mocks.dart';
+import '../support/pump.dart';
+import '../support/overflow.dart';
 
 /// What a run saw: the lines of its trace (STUCK and FINDING among them) and
 /// the distinct "overflowed" errors.
@@ -53,9 +55,7 @@ Future<TowerPlay> playTower(
   int? fightSeed,
 }) async {
   String t(String key) => trFor(lang, key);
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   await tester.runAsync(loadAppFonts);
   final initial = <String, Object>{
     'tutorial_enabled': false,
@@ -82,9 +82,7 @@ Future<TowerPlay> playTower(
       if (v is String) await prefs.setString(e.key, v);
     }
   });
-  addTearDown(tester.view.reset);
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
+  usePhone(tester, size);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   if (out != null) Directory(out).createSync(recursive: true);
@@ -94,29 +92,15 @@ Future<TowerPlay> playTower(
     debugPrint('PLAY $text');
   }
 
-  final overflows = <String>[];
-  final previousHandler = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      overflows.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previousHandler?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previousHandler);
+  final overflows = captureOverflows();
 
   final boundary = GlobalKey();
   await tester.pumpWidget(ProviderScope(overrides: [
     if (fightSeed != null)
       fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
   ], child: RepaintBoundary(key: boundary, child: const MyApp())));
-  Future<void> settle([int n = 6]) async {
-    for (var i = 0; i < n; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle([int n = 6]) =>
+      settleRounds(tester, rounds: n, realMs: 40);
 
   var shots = 0;
   Future<void> shot(String name) async {
@@ -358,12 +342,12 @@ Future<TowerPlay> playTower(
             shotRolled = true;
             if (!platesChecked) {
               platesChecked = true;
-              // The lighter plates (v1.1009): no health numbers on them,
-              // one tap on the hero's shows them.
+              // The plates' bars carry their numbers (v2.10.43); one tap on
+              // the hero's still opens the sheet.
               final numbers =
                   find.textContaining(RegExp(r'^\d+ / \d+$')).evaluate().length;
-              if (numbers > 0) {
-                note('FINDING plates: $numbers health numbers on the plates');
+              if (numbers == 0) {
+                note('FINDING plates: no health numbers on the bars');
               }
               final plate = find.byWidgetPredicate((w) =>
                   w.key is ValueKey<String> &&
@@ -454,7 +438,13 @@ Future<TowerPlay> playTower(
         note('OFFER card ${size.width.round()}x${size.height.round()}');
       }
       note('OFFER ${seen()}');
+      // None is in hand until a card is tapped.
+      if (has('tower_take') && has('tower_card_0')) {
+        await tapKey('tower_card_0');
+      }
       await tapKey(has('tower_take') ? 'tower_take' : 'tower_refuse');
+      // The pick counts at Confirm.
+      if (has('tower_confirm')) await tapKey('tower_confirm');
       await settle(10);
       continue;
     }

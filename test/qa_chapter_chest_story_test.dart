@@ -16,14 +16,13 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/data/chapter_goals.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   setUp(rootBundle.clear);
 
   testWidgets('the chest comes after the chapter card, once', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(390, 844));
     Future<ProviderContainer> start() async {

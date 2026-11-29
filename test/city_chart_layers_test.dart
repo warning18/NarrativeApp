@@ -12,6 +12,7 @@ import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/city_chart_screen.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
+import 'support/pump.dart';
 
 void main() {
   test('the fog is thin enough for streets and blocks to show through', () {
@@ -22,9 +23,7 @@ void main() {
   testWidgets('the plan is kept, the ring breathes alone, + goes to the party',
       (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {

@@ -2,7 +2,6 @@
 // "Get up and go home" with its price shows the price on its pin in the
 // street and on its place's row, so the player sees it before the tap.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,14 +17,13 @@ import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/choice_card.dart';
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 /// The Journey at scene [scene] as a player stands there: a new human
 /// warrior with [flags], the stored city plans, in English.
 Future<void> _openAt(
     WidgetTester tester, String scene, List<String> flags) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
   usePhone(tester, const Size(412, 915));
   await tester.pumpWidget(

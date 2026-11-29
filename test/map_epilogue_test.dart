@@ -3,7 +3,6 @@
 // sit on each other; a tap on a number brings its line into view.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,14 +17,10 @@ import 'package:narrative_data_app/data/map_charts.dart';
 import 'package:narrative_data_app/data/world_map.dart';
 import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
-Future<void> _settle(WidgetTester tester, {int n = 5}) async {
-  for (var i = 0; i < n; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int n = 5}) =>
+    settleRounds(tester, rounds: n, realMs: 100);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -78,9 +73,7 @@ void main() {
   testWidgets(
       'the page look, no names on the chart, a number leads to its line',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 640));
 

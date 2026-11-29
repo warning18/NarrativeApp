@@ -15,7 +15,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +27,9 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/overflow.dart';
 
 void main() {
   final out = Platform.environment['QA_SHOTS'];
@@ -37,9 +39,7 @@ void main() {
   }
 
   testWidgets('the Tower pictures', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
@@ -57,16 +57,7 @@ void main() {
     tester.view.physicalSize = Size(sizeEnv[0] * 1.0, sizeEnv[1] * 1.0);
     final french = Platform.environment['QA_SHOTS_LANG'] == 'fr';
     final lang = french ? AppLanguage.fr : AppLanguage.en;
-    final overflows = <String>[];
-    final previousHandler = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains('overflowed')) {
-        overflows.add(details.exceptionAsString().split('\n').first);
-      } else {
-        previousHandler?.call(details);
-      }
-    };
-    addTearDown(() => FlutterError.onError = previousHandler);
+    final overflows = captureOverflows();
     Directory(out).createSync(recursive: true);
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(overrides: [
@@ -74,13 +65,8 @@ void main() {
       towerFightLauncherProvider.overrideWithValue((context, run, data) async =>
           TowerFightResult(won: true, healthLeft: run.health)),
     ], child: RepaintBoundary(key: boundary, child: const MyApp())));
-    Future<void> settle([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 6]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     // The run is dealt from a random seed, so the file draws every step and
     // keeps these pictures (the README names what each shows).
@@ -216,7 +202,15 @@ void main() {
         if (take.evaluate().isEmpty) {
           await tapKey('tower_refuse');
         } else {
+          // None is in hand until a card is tapped.
+          if (find.byKey(const Key('tower_card_0')).evaluate().isNotEmpty) {
+            await tapKey('tower_card_0');
+          }
           await tapKey('tower_take');
+          // The pick counts at Confirm.
+          if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
+            await tapKey('tower_confirm');
+          }
         }
         await settle(10);
         debugPrint('STEP $floor.$i ${visible()}');

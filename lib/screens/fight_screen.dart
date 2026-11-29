@@ -12,10 +12,12 @@ import '../data/chapter_goals.dart';
 import '../data/hunter_mercy.dart';
 import '../data/place_traits.dart';
 import '../data/climate.dart' show WeatherKind;
+import '../providers/fight_events_provider.dart';
 import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
 import '../widgets/fit_title.dart';
+import '../widgets/anomaly_atmosphere.dart';
 import '../widgets/fight_backdrop.dart';
 import '../widgets/fight_plates.dart'
     show FightPlateImages, FightPlateOverride, fightPlateAsset;
@@ -134,12 +136,19 @@ import '../theme/palette.dart';
 import '../theme/motion.dart';
 import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
+import '../widgets/hero_sprite.dart' show heroWalkOf;
 import '../widgets/pixel_glyph.dart';
-import 'tower/ink/ink_palette.dart' show inkGrey, inkRed, inkSlate;
+import 'tower/ink/ink_palette.dart' show inkGold, inkGrey, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
+import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
+import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
+import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;
 import 'tower/tower_backdrop.dart' show towerFightScene;
-import 'tower/ink/ink_kit.dart' show InkSlantPanel, InkSplashPainter;
+import 'tower/ink/ink_kit.dart'
+    show InkSlantPanel, InkSplashPainter, TowerPanelLayout, towerPanelLayout;
+import 'fight/fight_boss_scene.dart';
+import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
 
@@ -235,7 +244,13 @@ class FightScreen extends ConsumerStatefulWidget {
     this.random,
     this.landLayers,
     this.onRound,
+    this.rival = false,
   });
+
+  /// A rival's fight (the Tower's rival floor): the two fighters stand in two
+  /// tall panels side by side. False (every other fight) keeps the usual
+  /// layout.
+  final bool rival;
 
   /// Told the number of each round as it starts (1 when the battle begins):
   /// the Tower's rival counts the rounds a fight took. Null (every other
@@ -639,6 +654,21 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
   final GlobalKey _weatherKey = GlobalKey();
+
+  /// The anomaly's atmosphere is drawn above the panels and the board and
+  /// stops at the top of the face row (the Tower) or of the action bar: these
+  /// keys find that line (fight_ground.dart's _AboveControls).
+  final GlobalKey _atmosphereKey = GlobalKey(debugLabel: 'anomaly_layer');
+  final GlobalKey _faceStripKey = GlobalKey(debugLabel: 'fight_face_strip');
+  final GlobalKey _actionsKey = GlobalKey(debugLabel: 'fight_actions');
+
+  /// The warning toast of the anomaly (null: none shown): its omen one round
+  /// ahead, then its break, each for about two seconds.
+  final ValueNotifier<_AnomalyToast?> _anomalyToast = ValueNotifier(null);
+  final LayerLink _toastLink = LayerLink();
+  final OverlayPortalController _toastPortal = OverlayPortalController();
+  double _toastWidth = 0;
+  Timer? _anomalyToastTimer;
   String _throwKey = '';
 
   /// Reduced motion: the dice are not thrown, they are there.
@@ -647,6 +677,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The on-screen effects (see combat_vfx.dart): each card is anchored by
   /// a key so an effect lands on the fighter it belongs to.
   final CombatVfxController _vfx = CombatVfxController();
+
+  /// The fight's hits and poison ticks, as the Tower's panel effects play them
+  /// (fight_panel_fx.dart).
+  StreamSubscription<FightHitEvent>? _fxHitSub;
+  StreamSubscription<FightStatusTickEvent>? _fxTickSub;
   final Map<String, GlobalKey> _cardKeys = {};
 
   GlobalKey _memberCardKey(String id) =>
@@ -667,6 +702,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void initState() {
     super.initState();
     _vfx.addImpactListener(_onVfxImpact);
+    _panelFxStart();
     final session = ref.read(playerSessionProvider);
     _playerLevel = session.level;
     _newGamePlusCycle = session.newGamePlusCycle;
@@ -684,9 +720,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // The dice tumble in 3D for a beat before a roll's result is applied
     // (see Die3D), so a tap reads as "rolling" rather than an instant stat
     // swap; with reduced motion the roll is instant (see _rollDice).
+    // With reduced motion the controller would run 20 times faster by itself;
+    // the reduced throw (a drop of 200 ms) sets its own length.
     _rollController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 650),
+      animationBehavior: AnimationBehavior.preserve,
     );
   }
 
@@ -694,8 +733,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void dispose() {
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
+    _anomalyToastTimer?.cancel();
+    _anomalyToast.dispose();
     _shakeController.dispose();
     _vfx.removeImpactListener(_onVfxImpact);
+    _panelFxStop();
     _vfx.dispose();
     _rollController.dispose();
     super.dispose();

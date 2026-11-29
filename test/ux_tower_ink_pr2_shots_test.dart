@@ -26,6 +26,8 @@ import 'package:narrative_data_app/screens/tower/tower_look.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -41,13 +43,8 @@ void main() {
     });
   }
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 14; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) =>
+      settleRounds(tester, rounds: 14, realMs: 40);
 
   Future<void> show(WidgetTester tester, String name, double width, Widget app,
       {Map<String, Object> prefs = const {},
@@ -80,9 +77,7 @@ void main() {
       (tester) async {
     await tester.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
 
     TowerRun runAt(int seed, int floor, {int events = 0}) => TowerRun(

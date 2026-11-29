@@ -15,6 +15,7 @@ import 'package:narrative_data_app/providers/town_rulers_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'package:narrative_data_app/widgets/town_handover.dart';
+import 'support/pump.dart';
 
 TownRuler _town(String id, String clan, {bool district = false}) => TownRuler(
       placeId: id,
@@ -85,9 +86,7 @@ void main() {
       'the world chart says so when a town changed hands since it was seen',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(360, 640));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {

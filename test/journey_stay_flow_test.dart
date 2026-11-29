@@ -6,7 +6,6 @@
 // another district of the town is walked on the city chart. A carried trip
 // and a hub's one-tap return keep their own views.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +26,7 @@ import 'package:narrative_data_app/widgets/arrival_sheet.dart';
 import 'package:narrative_data_app/widgets/choice_card.dart' show ChoiceCard;
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   group('the view after a choice', () {
@@ -89,9 +89,7 @@ void main() {
   /// The game open on the Journey at scene [nodeId].
   Future<ProviderContainer> openAt(WidgetTester tester, String nodeId,
       {bool motion = true}) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
     if (!motion) {

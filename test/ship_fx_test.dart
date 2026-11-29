@@ -12,6 +12,7 @@ import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/widgets/ship_fx.dart';
+import 'support/pump.dart';
 
 Widget _panel({required bool still, required void Function(bool) done}) {
   final player = ShipState(
@@ -97,9 +98,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<void> tall(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
   }
 
   testWidgets('shots fly both ways and the loser sinks before the result',

@@ -16,6 +16,7 @@ import 'package:narrative_data_app/widgets/chapter_goals_card.dart';
 import 'package:narrative_data_app/widgets/spoils_chest_dialog.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/pump.dart';
 
 Future<ProviderContainer> _mount(
   WidgetTester tester,
@@ -29,9 +30,7 @@ Future<ProviderContainer> _mount(
   Map<String, Object> prefs = const {},
   AppLanguage language = AppLanguage.en,
 }) async {
-  tester.view.physicalSize = const Size(400, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  usePhone(tester, const Size(400, 900));
   SharedPreferences.setMockInitialValues(prefs);
   final container = ProviderContainer();
   addTearDown(container.dispose);
