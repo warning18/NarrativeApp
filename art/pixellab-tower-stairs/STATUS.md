@@ -8,3 +8,6 @@ Board: docs/art/boards/tower-stairs-concept.png
 img2img from the concepts (band3 init cleaned of clouds and banner text in code). Strength 300 changed too little (3 gens); strength 200 seed 64 gave the improved files (3 gens): final/fight_bandN_scene_stairs_improved.png (raw/imp2_*).
 Mistake: gen.py had no main guard and improve.py's import re-ran it, making 5 unplanned concept gens (raw/stray_*, unused). Fixed.
 Gens for the stairs work so far: 5 concept + 5 stray + 6 improve = 16. Board: docs/art/boards/tower-stairs-improved.png
+
+## Detail pass (30 Nov) bands 2 and 3
+4 gens: strength 130 (det1_*) then 70 (det2_*). Band 3 det2 is rich (braziers, crenels, keep); clouds and a small figure painted out in code (det2_band3_clean.png). Band 2 still has a black void around the arch; code fill or one more try needed. Running total for the stairs work: 20.
