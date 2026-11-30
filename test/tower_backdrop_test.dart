@@ -1,6 +1,6 @@
 // The Tower floor's backdrop (v1.895, lib/screens/tower/tower_backdrop.dart):
 // one PixelLab picture a band (floors 1 to 10, 11 to 20, 21 to 30), each a
-// palette PNG of 180 x 320; the page's own colour lies over it.
+// palette PNG of 360 x 640 (Art's staircase, the same as the fight's); the page's own colour lies over it.
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -25,14 +25,14 @@ void main() {
     expect(towerBackdropAsset(9), endsWith('tower_band3.png'));
   });
 
-  test('each band has its picture, a 180 x 320 palette PNG', () {
+  test('each band has its picture, a 360 x 640 palette PNG', () {
     for (final band in [1, 2, 3]) {
       final path = towerBackdropAsset(band);
       final file = File(path);
       expect(file.existsSync(), isTrue, reason: path);
       final data = ByteData.sublistView(file.readAsBytesSync());
-      expect(data.getUint32(16), 180, reason: path);
-      expect(data.getUint32(20), 320, reason: path);
+      expect(data.getUint32(16), 360, reason: path);
+      expect(data.getUint32(20), 640, reason: path);
       // IHDR colour type 3: a palette (the QA palette guard's rule).
       expect(data.getUint8(25), 3, reason: path);
     }

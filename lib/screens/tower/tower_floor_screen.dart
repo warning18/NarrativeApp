@@ -61,7 +61,7 @@ class TowerFloorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const TowerNight(child: _TowerFloorBody());
+      const TowerNight(sky: true, child: _TowerFloorBody());
 }
 
 class _TowerFloorBody extends ConsumerStatefulWidget {

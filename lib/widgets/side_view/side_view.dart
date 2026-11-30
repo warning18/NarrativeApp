@@ -235,7 +235,7 @@ double _rand(int seed) {
   return x - x.floorToDouble();
 }
 
-/// The weather over the scene: [intensity] 0 to 1.
+/// The weather over the scene: [intensity] 0 to 1 (more, for a heavier fall).
 /// The weather's particles over [size] on a grid of [unit]: also the fight's.
 void paintSideParticles(Canvas canvas, Size size, SideParticles kind,
         double intensity, double t, double unit) =>
