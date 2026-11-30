@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Tables from a Tower sweep (test/qa_tower_sweep_test.dart, TOWER_SWEEP_OUT).
+
+    python3 tool/qa_tower_sweep_report.py sweep.jsonl > report.md
+
+Reads one JSON line a climb and prints markdown: the problems and errors the
+sweep found, the win rate and the floor reached by heat, calling and policy,
+where the climbs die (floor, kind, foe, affix), the coins and marks, the cards
+dealt and taken by table, and the events met.
+"""
+import collections
+import json
+import sys
+
+
+def pct(n, d):
+    return '-' if not d else '%.1f%%' % (100.0 * n / d)
+
+
+def mean(xs):
+    xs = list(xs)
+    return '-' if not xs else '%.1f' % (sum(xs) / len(xs))
+
+
+def median(xs):
+    xs = sorted(xs)
+    return '-' if not xs else str(xs[len(xs) // 2])
+
+
+def table(head, rows):
+    out = ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)]
+    out += ['| ' + ' | '.join(str(c) for c in r) + ' |' for r in rows]
+    return '\n'.join(out)
+
+
+def main(path):
+    runs = [json.loads(l) for l in open(path) if l.strip()]
+    ok = [r for r in runs if 'error' not in r]
+    print('Climbs: %d (%d with an error).\n' % (len(runs), len(runs) - len(ok)))
+
+    # problems and errors
+    probs = collections.Counter()
+    ex = {}
+    for r in runs:
+        if 'error' in r:
+            k = 'ERROR ' + r['error'][:90]
+            probs[k] += 1
+            ex.setdefault(k, r)
+        for p in r['problems']:
+            k = p.split(': ', 1)[1][:90] if ': ' in p else p[:90]
+            probs[k] += 1
+            ex.setdefault(k, r)
+    print('## Problems found\n')
+    if not probs:
+        print('None: no exception, no stuck climb, no impossible number, no '
+              'repeated gift, no unresolved gear or check, no run that read '
+              'back differently, no reward missing.\n')
+    for k, n in probs.most_common():
+        r = ex[k]
+        print('- %d x `%s` (first: seed %s, heat %s, %s, %s)' %
+              (n, k, r['seed'], r['heat'], r['policy'], r['unlocks']))
+    print()
+
+    def block(title, sel, key):
+        print('## %s\n' % title)
+        groups = collections.defaultdict(list)
+        for r in sel:
+            groups[key(r)].append(r)
+        rows = []
+        for k in sorted(groups):
+            g = groups[k]
+            wins = sum(1 for r in g if r['status'] == 'won')
+            reach = [r['floorReached'] for r in g]
+            rows.append((k, len(g), pct(wins, len(g)), median(reach),
+                         pct(sum(1 for x in reach if x >= 20), len(g)),
+                         mean(r['marks'] for r in g),
+                         mean(r['coinsEarned'] for r in g)))
+        print(table(['', 'climbs', 'top won', 'median floor', 'reach 20',
+                     'marks', 'coins earned'], rows))
+        print()
+
+    greedy = [r for r in ok if r['policy'] == 'greedy']
+    block('Greedy bot, by Heat and unlocks', greedy,
+          lambda r: 'Heat %d, %s' % (r['heat'], r['unlocks']))
+    block('Greedy bot, every unlock, by calling', [
+        r for r in greedy if r['unlocks'] == 'all'], lambda r: r['calling'])
+    block('Greedy bot, no unlocks, by calling', [
+        r for r in greedy if r['unlocks'] == 'none'], lambda r: r['calling'])
+    block('Every policy (Heat 0 and 1, every unlock)', [
+        r for r in ok if r['heat'] <= 1 and r['unlocks'] == 'all'],
+          lambda r: r['policy'])
+
+    # where they die
+    dead = [r for r in greedy if r['status'] == 'dead']
+    print('## Where the greedy bot dies\n')
+    for unlocks in ('none', 'all'):
+        d = [r for r in dead if r['unlocks'] == unlocks and r['heat'] == 0]
+        n = sum(1 for r in greedy if r['unlocks'] == unlocks and r['heat'] == 0)
+        c = collections.Counter(r['deathFloor'] for r in d)
+        print('Heat 0, %s unlocks: the 10 floors that take the most climbs '
+              '(of %d climbs)\n' % (unlocks, n))
+        print(table(['floor', 'deaths', 'of all climbs', 'kind'], [
+            (f, k, pct(k, n),
+             next(r['deathKind'] for r in d if r['deathFloor'] == f))
+            for f, k in c.most_common(10)]))
+        print()
+    foes = collections.Counter()
+    aff = collections.Counter()
+    for r in dead:
+        foes[' + '.join(sorted(r['deathFoes']))] += 1
+        for a in r['deathAffixes']:
+            aff[a] += 1
+    print('The 12 foes that end the most greedy climbs (all heats):\n')
+    print(table(['foe(s)', 'deaths'], foes.most_common(12)))
+    print()
+    print('Affixes on the floors that ended a climb: ' + ', '.join(
+        '%s %d' % kv for kv in aff.most_common(8)) + '.\n')
+    ambush = sum(1 for r in dead if r['deathAmbush'])
+    elite = sum(1 for r in dead if r['deathElite'])
+    print('Of %d deaths, %s on an ambush floor, %s on an Elite floor.\n' %
+          (len(dead), pct(ambush, len(dead)), pct(elite, len(dead))))
+    byheat = collections.defaultdict(collections.Counter)
+    for r in dead:
+        byheat[r['heat']][r['deathFloor']] += 1
+    print('Median death floor and the share dying before floor 10, by Heat '
+          '(greedy):\n')
+    print(table(['Heat', 'deaths', 'median floor', 'before 10'], [
+        (h, sum(c.values()),
+         median([f for f, k in c.items() for _ in range(k)]),
+         pct(sum(k for f, k in c.items() if f < 10), sum(c.values())))
+        for h, c in sorted(byheat.items())]))
+    print()
+
+    # cards
+    print('## Cards dealt and taken (greedy, all heats)\n')
+    dealt = collections.Counter()
+    took = collections.Counter()
+    tables = collections.Counter()
+    empty = collections.Counter()
+    for r in greedy:
+        for o in r['offers']:
+            t = o['table'] or 'none'
+            tables[t] += 1
+            if not o['cards']:
+                empty[t] += 1
+            for c in o['cards']:
+                dealt[(t, c)] += 1
+            if o['took']:
+                took[(t, o['took'])] += 1
+    rows = []
+    for (t, c), n in sorted(dealt.items()):
+        rows.append((t, c, n, took[(t, c)], pct(took[(t, c)], n)))
+    print(table(['table', 'card', 'dealt', 'taken', 'taken of dealt'], rows))
+    print()
+    print('Tables with no card: ' + ', '.join(
+        '%s %d of %d' % (t, empty[t], tables[t]) for t in tables) + '.\n')
+
+    # events
+    print('## Events met (greedy, all heats)\n')
+    ev = collections.defaultdict(lambda: [0, 0])
+    per_run = collections.defaultdict(list)
+    for r in greedy:
+        kinds = collections.Counter()
+        for e in r['events']:
+            ev[e['kind']][0] += 1
+            ev[e['kind']][1] += 1 if e['passed'] else 0
+            kinds[e['kind']] += 1
+        for k in ('test', 'rival', 'shortcut', 'parley', 'merchant',
+                  'bargain'):
+            per_run[k].append(kinds[k])
+    print(table(['event', 'met', 'passed', 'per climb'], [
+        (k, v[0], pct(v[1], v[0]), mean(per_run[k]))
+        for k, v in sorted(ev.items())]))
+    print()
+    floors = collections.defaultdict(collections.Counter)
+    for r in greedy:
+        for e in r['events']:
+            floors[e['kind']][e['from']] += 1
+    print('Floors each event shows on (top 6 floors): ' + '; '.join(
+        '%s: %s' % (k, ', '.join('%d (%d)' % kv
+                                  for kv in c.most_common(6)))
+        for k, c in sorted(floors.items())) + '.\n')
+    never = [k for k in ('test', 'rival', 'shortcut', 'parley', 'merchant',
+                         'bargain') if k not in ev]
+    print('Event kinds never met: %s.\n' % (', '.join(never) or 'none'))
+
+    # coins
+    print('## Coins (greedy)\n')
+    rows = []
+    for heat in sorted({r['heat'] for r in greedy}):
+        for unl in ('none', 'all'):
+            g = [r for r in greedy if r['heat'] == heat and r['unlocks'] == unl]
+            w = [r for r in g if r['status'] == 'won']
+            rows.append((heat, unl, mean(r['coinsEarned'] for r in g),
+                         mean(r['coinsLeft'] for r in g),
+                         mean(r['coinsEarned'] for r in w),
+                         mean(r['coinsLeft'] for r in w)))
+    print(table(['Heat', 'unlocks', 'earned', 'left unspent',
+                 'earned (won)', 'left (won)'], rows))
+    print()
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
