@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.53+1135]
+
+- **Tower: weather drawn in code, new staircases.** Every floor now has its own sky (rain, fog, dust, ash or snow by band, chosen by the run), seen on the floor screen and in the fight. A floating fall of rain, ash or dust crosses the floor screen; rain and ash fall about three times as heavy in the fights; rain on a warden or boss floor turns to a storm with gusts and a flash of lightning that blacks out the figures for an instant; Heat 1, 2 and 3 throw 6, 14 and 26 embers. Art's new staircases replace the old backgrounds: each band has its own, the same on the floor screen and in the fight, with three new dice plates under the dice. The Crown's floors lie under a darker veil so the text reads. Reduced motion keeps the sky still.
+
 ## [2.10.52+1134]
 
 - **Tower: the snow lies on the button, not on the row.** On the Tower's door, the end screen and the other screens the drift of a button (the Climb tag, Marks, Climb again) was as wide as the row it sat in, so a white rule ran across the screen with nothing under it. The button's drift is now as wide as the button.

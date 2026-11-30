@@ -491,8 +491,7 @@ void paintFightBackdrop(
     _ => SideParticles.none,
   };
   if (weather && particles != SideParticles.none && stage != FightStage.hall) {
-    paintSideParticles(
-        canvas, size, particles, heavy ? 1.8 : 0.6, t,
+    paintSideParticles(canvas, size, particles, heavy ? 1.8 : 0.6, t,
         size.width / pixelStageColumns);
   }
   if (anomalyId != null && level > 0) {
