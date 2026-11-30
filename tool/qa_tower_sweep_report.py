@@ -86,8 +86,11 @@ def main(path):
         r for r in greedy if r['unlocks'] == 'all'], lambda r: r['calling'])
     block('Greedy bot, no unlocks, by calling', [
         r for r in greedy if r['unlocks'] == 'none'], lambda r: r['calling'])
-    block('Every policy (Heat 0 and 1, every unlock)', [
-        r for r in ok if r['heat'] <= 1 and r['unlocks'] == 'all'],
+    block('Every policy (Heat 0, every unlock)', [
+        r for r in ok if r['heat'] == 0 and r['unlocks'] == 'all'],
+          lambda r: r['policy'])
+    block('Every policy (Heat 0, no unlock)', [
+        r for r in ok if r['heat'] == 0 and r['unlocks'] == 'none'],
           lambda r: r['policy'])
 
     # where they die
@@ -156,33 +159,55 @@ def main(path):
         '%s %d of %d' % (t, empty[t], tables[t]) for t in tables) + '.\n')
 
     # events
-    print('## Events met (greedy, all heats)\n')
-    ev = collections.defaultdict(lambda: [0, 0])
-    per_run = collections.defaultdict(list)
+    print('## Events the floors hold (greedy, all heats)\n')
+    planned = collections.defaultdict(collections.Counter)
     for r in greedy:
-        kinds = collections.Counter()
         for e in r['events']:
-            ev[e['kind']][0] += 1
-            ev[e['kind']][1] += 1 if e['passed'] else 0
-            kinds[e['kind']] += 1
-        for k in ('test', 'rival', 'shortcut', 'parley', 'merchant',
-                  'bargain'):
-            per_run[k].append(kinds[k])
-    print(table(['event', 'met', 'passed', 'per climb'], [
-        (k, v[0], pct(v[1], v[0]), mean(per_run[k]))
-        for k, v in sorted(ev.items())]))
+            if e.get('planned'):
+                planned[e['kind']][e['from']] += 1
+    total = {k: sum(c.values()) for k, c in planned.items()}
+    rows = [(k, total[k], mean([sum(1 for e in r['events']
+                                    if e.get('planned') and e['kind'] == k)
+                                for r in greedy]),
+             ', '.join('%d (%d)' % kv for kv in planned[k].most_common(6)))
+            for k in sorted(total)]
+    print(table(['event', 'met', 'per climb', 'floors (top 6)'], rows))
     print()
-    floors = collections.defaultdict(collections.Counter)
+    res = collections.defaultdict(lambda: [0, 0])
     for r in greedy:
         for e in r['events']:
-            floors[e['kind']][e['from']] += 1
-    print('Floors each event shows on (top 6 floors): ' + '; '.join(
-        '%s: %s' % (k, ', '.join('%d (%d)' % kv
-                                  for kv in c.most_common(6)))
-        for k, c in sorted(floors.items())) + '.\n')
-    never = [k for k in ('test', 'rival', 'shortcut', 'parley', 'merchant',
-                         'bargain') if k not in ev]
-    print('Event kinds never met: %s.\n' % (', '.join(never) or 'none'))
+            if not e.get('planned'):
+                res[e['kind']][0] += 1
+                res[e['kind']][1] += 1 if e['passed'] else 0
+    print('Results a choice can see (a rival, a shortcut; a check\'s result '
+          'is cleared by the next fight before a choice sees it): ' +
+          '; '.join('%s %d, passed %s' % (k, v[0], pct(v[1], v[0]))
+                    for k, v in sorted(res.items())) + '.\n')
+    print('Falls from a failed check (setbacks) per climb: ' +
+          ', '.join('Heat %d %s' % (h, mean(r['setbacks'] for r in greedy
+                                            if r['heat'] == h))
+                    for h in sorted({r['heat'] for r in greedy})) + '.\n')
+    never = [k for k in ('test', 'rival', 'shortcut', 'parley')
+             if k not in total]
+    print('Floor-event kinds never held: %s. (The merchant and the bargain '
+          'open on a landing after the pick and are closed by the bot before '
+          'a choice: not seen here.)\n' % (', '.join(never) or 'none'))
+
+    # gambles
+    print('## Gamble cards (greedy, all heats)\n')
+    g = collections.defaultdict(lambda: [0, 0])
+    for r in greedy:
+        for x in r['gambles']:
+            k = (x['table'], x['outcome'])
+            g[k][0] += 1
+            g[k][1] += 1 if x['took'] else 0
+    tot = collections.Counter()
+    for (t, o), v in g.items():
+        tot[t] += v[0]
+    print(table(['table', 'outcome', 'dealt', 'share', 'taken'], [
+        (t, o, v[0], pct(v[0], tot[t]), v[1])
+        for (t, o), v in sorted(g.items())]))
+    print()
 
     # coins
     print('## Coins (greedy)\n')
