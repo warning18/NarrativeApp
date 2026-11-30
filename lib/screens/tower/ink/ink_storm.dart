@@ -4,6 +4,7 @@
 // (IgnorePointer), on a ticker that stops when the screen is gone. Under
 // reduce motion nothing moves: the storm shows still rain and no flash, the
 // embers a few still sparks.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -84,8 +85,12 @@ class _InkStormLayerState extends State<InkStormLayer>
   @override
   void dispose() {
     _ticker?.dispose();
-    towerFlash.value = 0;
-    towerGust.value = 0;
+    // Not now: the tree is locked while an element unmounts, and the
+    // listeners below must not be asked to rebuild.
+    scheduleMicrotask(() {
+      towerFlash.value = 0;
+      towerGust.value = 0;
+    });
     _time.dispose();
     super.dispose();
   }
