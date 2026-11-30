@@ -11,3 +11,7 @@ Gens for the stairs work so far: 5 concept + 5 stray + 6 improve = 16. Board: do
 
 ## Detail pass (30 Nov) bands 2 and 3
 4 gens: strength 130 (det1_*) then 70 (det2_*). Band 3 det2 is rich (braziers, crenels, keep); clouds and a small figure painted out in code (det2_band3_clean.png). Band 2 still has a black void around the arch; code fill or one more try needed. Running total for the stairs work: 20.
+
+## Final scenes (30 Nov)
+Band 2 retry (strength 60, seed 67, 1 gen): walls, carpet, sconce, statue, rubble (raw/det3_band2). Band 3 cloud edges cleaned in code.
+Final files: final/fight_band{1,2,3}_scene_stairs_final.png (360x640; band1 = the improved one). Board: docs/art/boards/tower-stairs-final.png. Stairs total 21 gens. Dice plates wait for a new OK.
