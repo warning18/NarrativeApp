@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.54+1136]
+
+- **Tower: Art's second set wired in.** Six foes stop wearing a borrowed face (Claimant Morrow, the Wreck Scavenger, the Knell-Keeper, Purifier Vell, the Glass Shepherd, Brine Jack). The Tower's tags (setback, shortcut, rival, parley, merchant, bargain, boon, Heat) and the stall's boon carry Art's pictorial glyphs, on a small paper chip so they read on the dark cards; the timer, the revisit mark, the leave door, the warning and the missing-die stand-in are Art's too. The rival, setback and shortcut events each show their own picture above the card. No rule, number or text changes.
+
 ## [2.10.53+1135]
 
 - **Tower: weather drawn in code, new staircases.** Every floor now has its own sky (rain, fog, dust, ash or snow by band, chosen by the run), seen on the floor screen and in the fight. A floating fall of rain, ash or dust crosses the floor screen; rain and ash fall about three times as heavy in the fights; rain on a warden or boss floor turns to a storm with gusts and a flash of lightning that blacks out the figures for an instant; Heat 1, 2 and 3 throw 6, 14 and 26 embers. Art's new staircases replace the old backgrounds: each band has its own, the same on the floor screen and in the fight, with three new dice plates under the dice. The Crown's floors lie under a darker veil so the text reads. Reduced motion keeps the sky still.
