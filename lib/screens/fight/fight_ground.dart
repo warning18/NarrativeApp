@@ -478,6 +478,7 @@ extension _FightGround on _FightScreenState {
               ? FightStage.fields
               : _stage,
           sky: kind,
+          heavy: FightPlateOverride.maybeOf(context) != null,
           ground: false,
           events: false,
         ),
