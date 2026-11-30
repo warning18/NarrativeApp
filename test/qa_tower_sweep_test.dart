@@ -14,7 +14,10 @@
 //
 // The policies vary what is taken at a table: `greedy` is the bot's own
 // (balance), `random` picks a card (one time in ten, none), `first` and `last`
-// take the first or the last card, `refuse` takes none where it may.
+// take the first or the last card, `refuse` takes none where it may, and `die`,
+// `spell` and `gamble` take that kind of card whenever one is dealt (the
+// bot's own choice otherwise), to see what a card the bot never takes is
+// worth.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -23,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -50,9 +54,9 @@ void main() {
   final first = int.parse(_env('TOWER_SWEEP_FIRST', '1'));
   final count = int.parse(_env('TOWER_SWEEP_COUNT', '100'));
   final heats = _env('TOWER_SWEEP_HEATS', '0,1,2,3').split(',').map(int.parse);
-  final policies =
-      _env('TOWER_SWEEP_POLICIES', 'greedy,random,first,last,refuse')
-          .split(',');
+  final policies = _env('TOWER_SWEEP_POLICIES',
+          'greedy,random,first,last,refuse,die,spell,gamble')
+      .split(',');
   final unlocksSet = _env('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final resumeEvery = int.parse(_env('TOWER_SWEEP_RESUME', '8'));
   final data = towerDataFromAssets();
@@ -102,6 +106,9 @@ Map<String, dynamic> _climb(int seed, int heat, String policy, String unlocks,
   var decisions = 0;
   String? lastEvent;
   TowerRun? last;
+  TowerGambleOutcome? gambled;
+  final floorsSeen = <int>{};
+  final gambles = <Map<String, dynamic>>[];
   void problem(String where, String what) {
     if (problems.length < 12) {
       problems.add('floor ${last?.floor ?? '?'} $where: $what');
@@ -197,6 +204,24 @@ Map<String, dynamic> _climb(int seed, int heat, String policy, String unlocks,
         'roll': ev.roll,
       });
     }
+    // The event the floor holds (the result of a check or a store is cleared
+    // by the next fight before a choice sees it: the floor's own kind is read
+    // here, once a floor).
+    if (floorsSeen.add(run.floor)) {
+      final k = towerEventKindOf(run);
+      if (k != null) {
+        events.add({'kind': k.name, 'from': run.floor, 'planned': true});
+      }
+    }
+    // A gamble taken last time shows what it gave (lastGamble): it is what
+    // was drawn under the card.
+    if (gambled != null &&
+        run.lastGamble != null &&
+        run.lastGamble != gambled) {
+      problem('gamble',
+          'took ${gambled!.name}, the reveal says ${run.lastGamble!.name}');
+    }
+    if (run.lastGamble != null) gambled = null;
     // --- the policy ---
     int? index;
     if (run.offer.isNotEmpty) {
@@ -205,12 +230,31 @@ Map<String, dynamic> _climb(int seed, int heat, String policy, String unlocks,
         'first' => 0,
         'last' => run.offer.length - 1,
         'refuse' => null,
+        'die' || 'spell' || 'gamble' => _preferring(
+            policy,
+            run,
+            towerRoundTwoOf(run.rules)
+                ? towerBotRoundTwoChoice(run, hero, data)
+                : towerBotChoice(run, clans: data.clans)),
         _ => towerRoundTwoOf(run.rules)
             ? towerBotRoundTwoChoice(run, hero, data)
             : run.table == TowerTableKind.loot
                 ? towerBotLootChoice(run, hero, data)
                 : towerBotChoice(run, clans: data.clans),
       };
+    }
+    final tookCard =
+        index == null || index >= run.offer.length ? null : run.offer[index];
+    if (run.gambleOutcome != null &&
+        run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
+      final took = tookCard?.kind == TowerRewardKind.gamble;
+      gambles.add({
+        'floor': run.floor,
+        'table': run.table?.name,
+        'outcome': run.gambleOutcome!.name,
+        'took': took,
+      });
+      if (took) gambled = run.gambleOutcome;
     }
     offers.add({
       'floor': run.floor,
@@ -250,6 +294,7 @@ Map<String, dynamic> _climb(int seed, int heat, String policy, String unlocks,
     'problems': problems,
     'events': events,
     'offers': offers,
+    'gambles': gambles,
   };
   if (error != null) {
     rec['error'] = error;
@@ -282,4 +327,16 @@ Map<String, dynamic> _climb(int seed, int heat, String policy, String unlocks,
   }
   if (!run.isOver) problem('end', 'the climb ended not over');
   return rec;
+}
+
+/// [policy] (`die`, `spell`, `gamble`): the first card of that kind when the
+/// table deals one, else [greedy] (the bot's own pick).
+int? _preferring(String policy, TowerRun run, int? greedy) {
+  final kind = switch (policy) {
+    'die' => TowerRewardKind.die,
+    'spell' => TowerRewardKind.spell,
+    _ => TowerRewardKind.gamble,
+  };
+  final i = run.offer.indexWhere((c) => c.kind == kind);
+  return i >= 0 ? i : greedy;
 }
