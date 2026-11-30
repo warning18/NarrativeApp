@@ -77,6 +77,10 @@ const Set<String> _npcHeads = {
   'dorran_quill',
 };
 
+/// Foes that have their own icon but no head yet: the head of the one they
+/// stood in for (Brine Jack's icon is Art's since v2.10.54).
+const Map<String, String> _headBorrowed = {'brine_jack': 'smuggler_captain'};
+
 /// The head image of character [id] (hero, a companion, an enemy, an NPC),
 /// or null when none can exist (the asset may still be missing: the widget
 /// falls back to the letter then).
@@ -84,7 +88,8 @@ String headAssetOf(String id) {
   if (id.isEmpty) return '';
   final name = _ownHeads.contains(id)
       ? id
-      : EnemyIcons.pathFor(id).split('/').last.replaceAll('.png', '');
+      : _headBorrowed[id] ??
+          EnemyIcons.pathFor(id).split('/').last.replaceAll('.png', '');
   return 'assets/visuals/heads/$name.png';
 }
 
