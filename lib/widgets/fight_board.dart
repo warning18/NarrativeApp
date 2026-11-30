@@ -512,9 +512,7 @@ class FightBoardSurface extends StatelessWidget {
                       child: Image.asset(
                         key: const Key('fight_board_skin'),
                         towerFightDicePlate(
-                            FightPlateOverride.maybeOf(context)?.floor ?? 1,
-                            snowy: FightPlateOverride.maybeOf(context)?.snowy ??
-                                true),
+                            FightPlateOverride.maybeOf(context)?.floor ?? 1),
                         fit: BoxFit.cover,
                         alignment: Alignment.bottomCenter,
                         filterQuality: FilterQuality.none,

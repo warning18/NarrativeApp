@@ -90,7 +90,6 @@ class FightPlateOverride extends InheritedWidget {
     required this.asset,
     required this.boardStage,
     required this.floor,
-    this.snowy = true,
     required super.child,
   });
 
@@ -98,19 +97,12 @@ class FightPlateOverride extends InheritedWidget {
   final FightStage boardStage;
   final int floor;
 
-  /// Whether the floor's sky has snow: the plates with snow painted in give
-  /// way to their snowless twins when it has none (towerSnowlessTwins).
-  final bool snowy;
-
   static FightPlateOverride? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FightPlateOverride>();
 
   @override
   bool updateShouldNotify(FightPlateOverride old) =>
-      old.asset != asset ||
-      old.boardStage != boardStage ||
-      old.floor != floor ||
-      old.snowy != snowy;
+      old.asset != asset || old.boardStage != boardStage || old.floor != floor;
 }
 
 /// The pictures, decoded once. [loaded] changes when one arrives.

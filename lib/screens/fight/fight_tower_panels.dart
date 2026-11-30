@@ -16,9 +16,8 @@ extension _TowerPanels on _FightScreenState {
       Map<String, dynamic> items, Map<String, _FacePreview> previews) {
     // Art's painted scene of the band: the foes' panel shows its middle, the
     // hero's its floor (v1.1008).
-    final tower = FightPlateOverride.maybeOf(context);
     final plate =
-        towerFightScene(tower?.floor ?? 1, snowy: tower?.snowy ?? true);
+        towerFightScene(FightPlateOverride.maybeOf(context)?.floor ?? 1);
     // A short phone has no room for the figures under the plates.
     final figures = !_shortPhone;
     // A tall phone gives the pictures more room, so the figures stand bigger.
