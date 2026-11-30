@@ -11,6 +11,7 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart';
+import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 
@@ -55,7 +56,7 @@ Widget _flames(int n, Color color) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < n; i++)
-          Icon(Icons.local_fire_department, size: IconSize.s16, color: color),
+          const PixelGlyph(PixelGlyphs.towerHeat, size: IconSize.s24),
       ],
     );
 
@@ -189,11 +190,7 @@ class TowerHeatChip extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.local_fire_department,
-                size: IconSize.s16,
-                color: _towerHeatColor(heat),
-              ),
+              const PixelGlyph(PixelGlyphs.towerHeat, size: IconSize.s24),
               const SizedBox(width: 4),
               Text(
                 towerHeatName(ref, heat),

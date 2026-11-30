@@ -17,6 +17,7 @@ import 'ink/ink_kit.dart' show InkBar, InkButton;
 import 'ink/ink_palette.dart';
 import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
+import '../../widgets/pixel_glyph.dart';
 import '../../data/tower/tower_tables.dart' show towerSalveShare;
 import 'tower_peaceful_cards.dart'
     show TowerBargainCard, TowerMerchantRoom, TowerParleyCard, TowerStallItem;
@@ -111,6 +112,9 @@ class TowerEventCard extends ConsumerWidget {
                   TowerStockKind.boon => Icons.auto_awesome_outlined,
                   _ => Icons.local_drink_outlined,
                 },
+                glyph: item.kind == TowerStockKind.boon
+                    ? PixelGlyphs.towerBoon32
+                    : null,
                 price: item.price,
                 // The salve's text says a share of the health, not points.
                 amount: item.kind == TowerStockKind.salve
@@ -170,10 +174,39 @@ class TowerEventRecap extends ConsumerWidget {
   }
 }
 
-class TowerEventTag extends StatelessWidget {
-  const TowerEventTag(this.icon, this.text, this.color, {super.key});
+/// Art's picture of an event ('rival', 'setback' or 'shortcut': 96 x 64 art
+/// pixels drawn at 2x, whole pixels), above its card's tag.
+class TowerEventVignette extends StatelessWidget {
+  const TowerEventVignette(this.name, {super.key});
 
-  final IconData icon;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Center(
+          child: DecoratedBox(
+            decoration: BoxDecoration(border: Border.all(color: inkSlate)),
+            child: Image.asset(
+              'assets/visuals/tower_ink/event_$name.png',
+              key: Key('tower_event_vignette_$name'),
+              width: 192,
+              height: 128,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) =>
+                  const SizedBox(width: 192, height: 128),
+            ),
+          ),
+        ),
+      );
+}
+
+class TowerEventTag extends StatelessWidget {
+  const TowerEventTag(this.glyph, this.text, this.color, {super.key});
+
+  /// Art's picture of the event (its own colours; [color] tints the words).
+  final PixelGlyphs glyph;
   final String text;
   final Color color;
 
@@ -181,8 +214,15 @@ class TowerEventTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: IconSize.s16, color: color),
-      const SizedBox(width: 6),
+      // Art drew them dark on paper: they sit on a paper chip, as the cards'
+      // badges do.
+      Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+            color: inkPaper, borderRadius: BorderRadius.circular(2)),
+        child: PixelGlyph(glyph, size: IconSize.s24, color: inkOnPaper),
+      ),
+      const SizedBox(width: 8),
       Text(text.toUpperCase(),
           style: theme.textTheme.labelMedium
               ?.copyWith(color: color, letterSpacing: 1.2)),
@@ -222,9 +262,12 @@ class TowerChoiceBlock extends StatelessWidget {
 
 class TowerEventOutcome extends StatelessWidget {
   const TowerEventOutcome(this.icon, this.color, this.label, this.text,
-      {super.key});
+      {super.key, this.glyph});
 
   final IconData icon;
+
+  /// Art's picture in place of [icon], when it has one.
+  final PixelGlyphs? glyph;
   final Color color;
   final String label;
   final String text;
@@ -235,7 +278,10 @@ class TowerEventOutcome extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: IconSize.s16, color: color),
+        if (glyph case final g?)
+          PixelGlyph(g, size: IconSize.s24)
+        else
+          Icon(icon, size: IconSize.s16, color: color),
         const SizedBox(width: 8),
         Expanded(
           child: Text.rich(TextSpan(children: [
@@ -275,8 +321,9 @@ class _TestCard extends ConsumerWidget {
       key: const Key('tower_event_test'),
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const TowerEventVignette('setback'),
         TowerEventTag(
-            Icons.trending_down, tr(ref, 'tower_event_setback'), inkRed),
+            PixelGlyphs.towerSetback, tr(ref, 'tower_event_setback'), inkRed),
         const SizedBox(height: 6),
         Text(sub('tower_event_test_title', {'ability': ability}),
             style: theme.textTheme.titleMedium
@@ -399,7 +446,9 @@ class _ShortcutCard extends ConsumerWidget {
       key: const Key('tower_event_shortcut'),
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TowerEventTag(Icons.stairs, tr(ref, 'tower_event_shortcut'), inkPaper),
+        const TowerEventVignette('shortcut'),
+        TowerEventTag(PixelGlyphs.towerShortcut,
+            tr(ref, 'tower_event_shortcut'), inkPaper),
         const SizedBox(height: 6),
         Text(tr(ref, 'tower_event_shortcut_title'),
             style: theme.textTheme.titleMedium
@@ -497,7 +546,9 @@ class _RivalCard extends ConsumerWidget {
       key: const Key('tower_event_rival'),
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TowerEventTag(Icons.bolt, tr(ref, 'tower_event_rival'), inkPaper),
+        const TowerEventVignette('rival'),
+        TowerEventTag(
+            PixelGlyphs.towerRival, tr(ref, 'tower_event_rival'), inkPaper),
         const SizedBox(height: 6),
         Text(tr(ref, 'tower_event_rival_title'),
             style: theme.textTheme.titleMedium
@@ -510,7 +561,8 @@ class _RivalCard extends ConsumerWidget {
             inkPaper,
             sub('tower_event_rival_win', {'n': view.rounds ?? 3}),
             sub('tower_event_rival_win_text',
-                {'n': view.landsOn ?? view.floor + 2})),
+                {'n': view.landsOn ?? view.floor + 2}),
+            glyph: PixelGlyphs.towerTimer),
         TowerEventOutcome(
             Icons.arrow_forward,
             theme.colorScheme.onSurfaceVariant,
@@ -689,8 +741,7 @@ class TowerRevisitLine extends ConsumerWidget {
       key: const Key('tower_event_revisit'),
       dim: true,
       child: Row(children: [
-        Icon(Icons.history,
-            size: IconSize.s16, color: theme.colorScheme.onSurfaceVariant),
+        const PixelGlyph(PixelGlyphs.towerHistory, size: IconSize.s24),
         const SizedBox(width: 8),
         Expanded(
             child: Text(tr(ref, 'tower_event_nothing'),

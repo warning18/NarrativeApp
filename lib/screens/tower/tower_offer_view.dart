@@ -31,7 +31,6 @@ import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart';
-import '../../theme/stitched_ink.dart';
 import '../../data/tower/tower_clans.dart' show towerClanRipple;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
@@ -267,7 +266,7 @@ Widget towerStyledCardFor(
                 ? int.tryParse(t.text)
                 : null),
         16,
-        fallback: const Icon(Icons.casino, size: 16, color: inkOnPaper));
+        fallback: towerDiceFallback(16));
     badge = skillLike && !gift ? TowerOutlinedIcon(child: icon) : icon;
   }
   final faction = factions[reward.clan];
@@ -468,8 +467,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           towerCardIcon(k, reward.id,
               faces: isDie ? int.tryParse(t.text) : null),
           iconSize,
-          fallback: Icon(Icons.casino,
-              size: iconSize, color: InkColors.of(context).gold));
+          fallback: towerDiceFallback(iconSize));
     }
     if (tarot) {
       // A lone card (the oath alone) is one of three, centred: not a
