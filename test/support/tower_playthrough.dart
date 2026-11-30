@@ -430,6 +430,15 @@ Future<TowerPlay> playTower(
       await settle(10);
       continue;
     }
+    // The gear step (v2.10.46): a piece taken asks one question: put on (or
+    // replace), keep what is worn, or change the pick.
+    if (has('tower_gear_replace_yes')) {
+      await shot('gear-step');
+      note('GEAR STEP ${seen()}');
+      await tapKey('tower_gear_replace_yes');
+      await settle(10);
+      continue;
+    }
     if (has('tower_take') || has('tower_refuse')) {
       await shot('offer');
       final first = find.byKey(const Key('tower_card_0'));
