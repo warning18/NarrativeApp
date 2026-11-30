@@ -18,10 +18,12 @@ S={
 }
 def b64(im):
     b=io.BytesIO();im.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
-jf='art/pixellab-tower-stairs/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
-only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else []
-seed=int(sys.argv[2]) if len(sys.argv)>2 else 61
-for k,t in S.items():
-    if only and k not in only:continue
-    r=A.call('create_image_pixflux',{"description":STYLE+t,"width":180,"height":320,"no_background":False,"view":"side","color_image_base64":b64(pal_img()),"outline":"lineless","shading":"basic shading","detail":"medium detail","seed":seed})
-    jobs.setdefault(k,[]).append(A.field(r,'job_id'));print(k,jobs[k][-1],flush=True);json.dump(jobs,open(jf,'w'))
+def main():
+    jf='art/pixellab-tower-stairs/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
+    only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else []
+    seed=int(sys.argv[2]) if len(sys.argv)>2 else 61
+    for k,t in S.items():
+        if only and k not in only:continue
+        r=A.call('create_image_pixflux',{"description":STYLE+t,"width":180,"height":320,"no_background":False,"view":"side","color_image_base64":b64(pal_img()),"outline":"lineless","shading":"basic shading","detail":"medium detail","seed":seed})
+        jobs.setdefault(k,[]).append(A.field(r,'job_id'));print(k,jobs[k][-1],flush=True);json.dump(jobs,open(jf,'w'))
+if __name__=='__main__':main()
