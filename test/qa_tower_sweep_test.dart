@@ -47,10 +47,14 @@ String _gift(TowerReward c) => switch (c.kind) {
 
 void main() {
   final out = Platform.environment['TOWER_SWEEP_OUT'];
-  if (out == null || out.isEmpty) {
+  final career = Platform.environment['TOWER_CAREER_OUT'];
+  if ((out == null || out.isEmpty) && (career == null || career.isEmpty)) {
     test('the Tower sweep runs only with TOWER_SWEEP_OUT', () {});
     return;
   }
+  final data = towerDataFromAssets();
+  if (career != null && career.isNotEmpty) _careers(career, data);
+  if (out == null || out.isEmpty) return;
   final first = int.parse(_env('TOWER_SWEEP_FIRST', '1'));
   final count = int.parse(_env('TOWER_SWEEP_COUNT', '100'));
   final heats = _env('TOWER_SWEEP_HEATS', '0,1,2,3').split(',').map(int.parse);
@@ -59,8 +63,6 @@ void main() {
       .split(',');
   final unlocksSet = _env('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final resumeEvery = int.parse(_env('TOWER_SWEEP_RESUME', '8'));
-  final data = towerDataFromAssets();
-
   test('the Tower sweep', () {
     final sink = File(out)..createSync(recursive: true);
     final lines = StringBuffer();
@@ -339,4 +341,96 @@ int? _preferring(String policy, TowerRun run, int? greedy) {
   };
   final i = run.offer.indexWhere((c) => c.kind == kind);
   return i >= 0 ? i : greedy;
+}
+
+/// Careers (TOWER_CAREER_OUT=file.json, TOWER_CAREERS=60 players,
+/// TOWER_CAREER_CLIMBS=150): a player with nothing climbs with the greedy bot,
+/// spending the marks as they come (the cheapest unlock open first, then the
+/// perks, then the trims), at Heat 0 or climbing the Heat as it opens; the
+/// file holds the climb on which each was reached: the first unlock, the full
+/// tree, the whole shop, and the marks a climb paid.
+void _careers(String out, TowerData data) {
+  final players = int.parse(_env('TOWER_CAREERS', '60'));
+  final maxClimbs = int.parse(_env('TOWER_CAREER_CLIMBS', '150'));
+  test('the Tower careers', () {
+    final rows = <Map<String, dynamic>>[];
+    for (final climbHeat in [false, true]) {
+      for (var p = 1; p <= players; p++) {
+        var progress = const TowerProgress();
+        var spent = 0;
+        int? firstUnlock, treeFull, shop, firstWin;
+        final paid = <int>[];
+        for (var c = 1; c <= maxClimbs && shop == null; c++) {
+          final heat = climbHeat ? progress.heatOpen : 0;
+          final run = playTowerRun(
+              seed: p * 1000 + c,
+              data: data,
+              progress: progress,
+              events: towerEventsLive,
+              rules: towerRulesLive,
+              heat: heat);
+          final before = progress.marks;
+          progress = progress.afterRun(run);
+          paid.add(progress.marks - before);
+          if (run.status == TowerStatus.won) firstWin ??= c;
+          // Buy: unlocks (cheapest first), then perks, then trims.
+          bool bought;
+          do {
+            bought = false;
+            final options = [
+              for (final u in towerUnlocks)
+                if (progress.canBuy(u.id)) u
+            ]..sort((a, b) => a.cost.compareTo(b.cost));
+            if (options.isNotEmpty) {
+              progress = progress.buy(options.first.id);
+              spent += options.first.cost;
+              bought = true;
+            } else if (progress.treeFull) {
+              for (final perk in towerPerks) {
+                if (progress.canBuyPerk(perk.id)) {
+                  progress = progress.buyPerk(perk.id);
+                  spent += perk.cost;
+                  bought = true;
+                  break;
+                }
+              }
+              if (!bought) {
+                for (final trim in towerTrims) {
+                  if (progress.canBuyTrim(trim.id)) {
+                    progress = progress.buyTrim(trim.id);
+                    spent += trim.cost;
+                    bought = true;
+                    break;
+                  }
+                }
+              }
+            }
+          } while (bought);
+          if (progress.unlocked.isNotEmpty) firstUnlock ??= c;
+          if (progress.treeFull) treeFull ??= c;
+          if (progress.treeFull &&
+              progress.perks.length == towerPerks.length &&
+              progress.trims.length == towerTrims.length) {
+            shop = c;
+          }
+        }
+        rows.add({
+          'player': p,
+          'climbHeat': climbHeat,
+          'firstUnlock': firstUnlock,
+          'treeFull': treeFull,
+          'shop': shop,
+          'firstWin': firstWin,
+          'spent': spent,
+          'avgMarks':
+              paid.isEmpty ? 0 : paid.reduce((a, b) => a + b) / paid.length,
+          'heatWon': progress.heatWon,
+          'climbs': paid.length,
+        });
+      }
+    }
+    File(out)
+      ..createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode(rows));
+  }, timeout: const Timeout(Duration(minutes: 55)));
 }
