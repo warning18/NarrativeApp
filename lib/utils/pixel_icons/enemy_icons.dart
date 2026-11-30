@@ -14,17 +14,11 @@ class EnemyIcons {
     'den_bouncer': 'slum_thug',
     'den_looter': 'street_bandit',
     'sore_loser': 'slum_thug',
-    'wreck_scavenger': 'street_bandit',
     'aurel_vane': 'inquisition_high_warden',
-    'brine_jack': 'smuggler_captain',
-    'glass_shepherd': 'hollow_reflection',
-    'knell_keeper': 'hollow_court_zealot',
-    'purifier_vell': 'inquisition_warden',
     'rime_bailiff': 'bone_sexton',
     // v1.196's chapter 7-8 bosses: the other two claimants to the Lantern
     // Throne and the Tear-Herald (the Regent, claimant_vane, has his own
     // icon since v1.456).
-    'claimant_morrow': 'inquisition_high_warden',
     'claimant_tallis': 'angel_sentinel',
     'tear_herald': 'void_archon',
     // v1.413's Brother Clement (Lysa's arc), the porcelain mask, until UX

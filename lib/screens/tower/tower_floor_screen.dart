@@ -52,6 +52,7 @@ import 'tower_bookmarks.dart';
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
 import '../../widgets/ink_panel.dart';
+import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 
@@ -282,7 +283,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           IconButton(
             key: const Key('tower_leave'),
             tooltip: tr(ref, 'tower_leave'),
-            icon: const Icon(Icons.logout),
+            icon: const PixelGlyph(PixelGlyphs.towerLeave, size: IconSize.s24),
             onPressed: _busy ? null : () => _leave(run),
           ),
         ],

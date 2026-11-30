@@ -18,6 +18,7 @@ import '../../theme/icon_sizes.dart';
 import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
+import '../../widgets/pixel_glyph.dart';
 import '../../widgets/level_up_art.dart' show LevelUpStatsArea;
 import 'ink/ink_palette.dart';
 import 'tower_bookmarks.dart' show towerAbilitiesOf;
@@ -166,8 +167,13 @@ Widget _towerOutcomeCard(WidgetRef ref, TowerGambleOutcome outcome,
     hue: good ? inkGold : inkRed,
     darkBadge: !good,
     vignette: 'assets/visuals/tower_cards/gamble_${outcome.name}.png',
-    badge: Icon(good ? Icons.auto_awesome : Icons.warning_amber,
-        size: IconSize.s16, color: good ? inkOnPaper : inkPaper),
+    // Art's 24-pixel boon star and warning in the 22-pixel badge, whole pixels.
+    badge: OverflowBox(
+        maxWidth: IconSize.s24,
+        maxHeight: IconSize.s24,
+        child: PixelGlyph(
+            good ? PixelGlyphs.towerBoon : PixelGlyphs.towerWarning,
+            size: IconSize.s24)),
   );
 }
 
