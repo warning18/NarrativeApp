@@ -2054,9 +2054,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Ash Marks',
     AppLanguage.fr: 'Marques de cendre',
   },
+  'tower_marks_name_one': {
+    AppLanguage.en: 'Ash Mark',
+    AppLanguage.fr: 'Marque de cendre',
+  },
   'tower_earned': {
     AppLanguage.en: 'You earn {n} Ash Marks.',
     AppLanguage.fr: 'Vous gagnez {n} marques de cendre.',
+  },
+  'tower_earned_one': {
+    AppLanguage.en: 'You earn 1 Ash Mark.',
+    AppLanguage.fr: 'Vous gagnez 1 marque de cendre.',
   },
   'tower_marks_title': {
     AppLanguage.en: 'Marks and unlocks',

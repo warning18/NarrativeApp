@@ -261,6 +261,7 @@ class InkWeatherPiece extends StatefulWidget {
     required this.seed,
     required this.child,
     this.edge,
+    this.edgeInset,
     this.knockOn,
     this.knockWhen,
   });
@@ -272,6 +273,12 @@ class InkWeatherPiece extends StatefulWidget {
   /// left end to its right; the whole top by default (a slanted panel gives
   /// its slanted top).
   final (Offset, Offset)? edge;
+
+  /// Without an [edge]: how far the drift's ends sit in from the piece's box,
+  /// and how far down its top lies (`left`, `top`, `right`), for a piece whose
+  /// painted top edge is inside its box (a frame with a clear margin). The
+  /// drift never reaches past the corners of what is drawn.
+  final EdgeInsets? edgeInset;
 
   /// Knocks the snow off whenever [knockOn] notifies and [knockWhen] says so
   /// (a blow landing on a panel).
@@ -311,8 +318,12 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     if (_route != null && !_route!.isCurrent) return null;
     final box = snowBox(_boxKey);
     if (box == null) return null;
+    final inset = widget.edgeInset ?? const EdgeInsets.fromLTRB(4, 0, 4, 0);
     final e = widget.edge ??
-        (const Offset(2, 0), Offset(math.max(2.0, box.size.width - 2), 0));
+        (
+          Offset(inset.left, inset.top),
+          Offset(math.max(inset.left, box.size.width - inset.right), inset.top)
+        );
     return (box.localToGlobal(e.$1), box.localToGlobal(e.$2));
   }
 
