@@ -1,0 +1,11 @@
+pouches,calling,climbs,win_rate,rounds_fight_1_10,rounds_fight_11_20,rounds_fight_21_30,rounds_boss_warden,dealt_per_round_est,taken_per_round_net,max_health_median,median_death_floor,dies_before_10,deadliest_foe
+off,cleric,400,13.750,5.169,7.034,8.117,10.071,13.166,2.127,66,20,11.500,inquisition_soldier (45)
+off,mage,400,11.750,3.947,5.427,6.587,7.873,10.035,1.946,38.000,17,15.750,inquisition_soldier (41)
+off,rogue,400,12.000,4.692,6.274,6.950,9.989,11.062,2.206,52.000,18.000,11.000,claimant_morrow (66)
+off,warrior,400,10.750,5.587,6.764,6.995,10.356,9.755,2.372,62.000,19,14.500,claimant_morrow (72)
+off,ranger,400,8.750,5.262,6.651,6.899,10.627,10.391,2.039,54.000,18,13.750,claimant_morrow (75)
+on,cleric,400,21.000,5.088,6.699,7.628,9.895,14.046,1.443,66,20.000,9.250,claimant_morrow (42)
+on,mage,400,15.000,3.977,5.477,6.839,8.197,10.155,1.304,38.000,19.000,11.250,void_sovereign (44)
+on,rogue,400,18.000,4.732,6.424,7.092,10.197,11.300,1.538,52.000,20.000,6.000,claimant_morrow (80)
+on,warrior,400,8.750,5.415,6.675,7.140,10.321,9.987,1.798,62,20,7.500,claimant_morrow (105)
+on,ranger,400,12.000,5.458,6.765,7.059,10.796,10.259,1.484,54.000,20.000,11.500,claimant_morrow (92)
