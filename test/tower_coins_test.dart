@@ -127,6 +127,29 @@ void main() {
             {int coins = 30, List<String> perks = const []}) =>
         win(at(seed, 5, perks: perks)).copyWith(coins: coins);
 
+    test('the reroll draws: 15 a floor, then the last repeats (a known limit)',
+        () {
+      for (final floor in [1, 7, 30]) {
+        final draws = [
+          for (var n = 0; n < towerRerollDrawsPerFloor; n++)
+            towerRerollDrawOf(floor, n),
+        ];
+        // Distinct, inside the floor's 16 indices, clear of the stall's
+        // boon (the 16th) and of the next floor's.
+        expect(draws.toSet(), hasLength(towerRerollDrawsPerFloor));
+        expect(
+            draws.every((d) => d >= floor * 16 && d < floor * 16 + 15), isTrue);
+        // From the 15th reroll on, the same draw (documented on
+        // towerRerollDrawsPerFloor); the price then is already 31 coins.
+        for (var n = towerRerollDrawsPerFloor; n < 40; n++) {
+          expect(towerRerollDrawOf(floor, n), draws.last);
+        }
+      }
+      expect(
+          towerRerollPrice + towerRerollStep * (towerRerollDrawsPerFloor - 1),
+          31);
+    });
+
     test('reroll: 3, then 5, 7 on the same table; a new draw; never short', () {
       final table = boonTable(3);
       expect(towerCanReroll(table), isTrue);
