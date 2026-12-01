@@ -16,6 +16,10 @@
 // as qa_tower_dead_cards_test's list was). With the sweep's hero mix the
 // steps are 4.3, -0.2, 3.3, 2.3, 0.7 (docs/qa/tower-pouch-2.10.72.md): Smoke
 // is the one that is free on both.
+// Rules 9 (Core's Heat ladder, every step about 2 points or more on seeds
+// 1 to 4000 pooled: 2.33 / 2.57 / 2.22 / 2.23 / 2.37): won 68 / 52 / 53 /
+// 34 / 16 / 1, steps 2.7, -0.2, 3.2, 3.0, 2.5. Pyre and Ash off the list;
+// Smoke stays on it (2.57 points on 4,000 seeds, -0.2 on these 600).
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
@@ -29,7 +33,7 @@ const _seeds = 600;
 const _minStep = 2.0;
 
 /// Steps (the Heat entered) that cost under [_minStep] points today.
-const _knownCheap = {2, 4, 5};
+const _knownCheap = {2};
 
 void main() {
   test('every Heat step costs the bot at least 2 points of top', () {

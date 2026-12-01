@@ -327,7 +327,7 @@ int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
   final index = run.pouches && run.table == TowerTableKind.levelUp
       ? towerBotPouchCardChoice(run, hero, data)
       : run.pouch == TowerPouchKind.purse.name
-          ? towerBotPurseChoice(run, hero)
+          ? towerBotPurseChoice(run, hero, data: data)
           : towerRoundTwoOf(run.rules)
               ? towerBotRoundTwoChoice(run, hero, data)
               : run.table == TowerTableKind.loot
