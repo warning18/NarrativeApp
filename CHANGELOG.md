@@ -8,11 +8,19 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.76+1158]
+## [2.10.75+1157]
 
 - **Tower: a Heat record for each calling.** The game now remembers the highest Heat won with each calling, not just one record for the whole account. Nothing changes on screen yet: the Heat screen will show it once UX's design is approved.
   - A save from before this version copies its old record to every calling unlocked then.
   - The account-wide record still opens the Heat levels and the Ash trim, so nothing new is locked.
+## [2.10.74+1156]
+
+- **Tower: darker ward and boss rooms.** The six rooms of the ward and boss floors (5, 10, 15, 20, 25, 30) are redrawn darker, so the panels and the boss's words read better over them.
+
+## [2.10.73+1155]
+
+- **Cleanup: Tower names used by one file are now private, three old art boards removed.** Files that only their own file uses (rule constants and helpers in the Tower's data and one tabs helper) are private; the names the balance docs call tuning knobs stay public. Three old Tower art sheets in `docs/art/boards/` (1.8 MB, Art approved) are gone, and the Maps Tower README says its files live on the prototype branch. Nothing changes on screen or in a number.
+
 ## [2.10.72+1154]
 
 - **Tower: Heat bites from its first steps (ruleset 8, new climbs only).** Climbs already started keep their rules.
