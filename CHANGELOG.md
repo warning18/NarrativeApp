@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.55+1137]
+
+- **Tower: fight and event records for the simulator (no change for players).** The bot's climbs can now report each fight (rounds, health lost, potions, ambush, Elite, foes) and each event (checks, stores, bargains, parleys, shortcuts, rivals), so QA can measure fight lengths and damage by floor. The climbs themselves are unchanged.
+
 ## [2.10.54+1136]
 
 - **Tower: Art's second set wired in.** Six foes stop wearing a borrowed face (Claimant Morrow, the Wreck Scavenger, the Knell-Keeper, Purifier Vell, the Glass Shepherd, Brine Jack). The Tower's tags (setback, shortcut, rival, parley, merchant, bargain, boon, Heat) and the stall's boon carry Art's pictorial glyphs, on a small paper chip so they read on the dark cards; the timer, the revisit mark, the leave door, the warning and the missing-die stand-in are Art's too. The rival, setback and shortcut events each show their own picture above the card. No rule, number or text changes.
