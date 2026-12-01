@@ -491,8 +491,16 @@ void paintFightBackdrop(
     _ => SideParticles.none,
   };
   if (weather && particles != SideParticles.none && stage != FightStage.hall) {
-    paintSideParticles(canvas, size, particles, heavy ? 1.8 : 0.6, t,
-        size.width / pixelStageColumns);
+    // The Tower's fights (heavy) fill the whole screen: rain and ash fall
+    // heavier, the rest at their usual strength, and none as a wash or slab.
+    final strength = !heavy
+        ? 0.6
+        : (particles == SideParticles.rain || particles == SideParticles.ash)
+            ? 1.8
+            : 1.0;
+    paintSideParticles(
+        canvas, size, particles, strength, t, size.width / pixelStageColumns,
+        soft: heavy);
   }
   if (anomalyId != null && level > 0) {
     _paintAnomaly(canvas, size, anomalyId, scenery, t, level);

@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.57+1139]
+
+- **Tower fights: the fog is a veil, not white bars.** In a Tower fight the fog was drawn as hard-edged slabs that went opaque grey across the board, the dice and the Roll Dice button, and the dust tinted the whole screen. The fog is now three slow, soft veils kept to the upper half of the screen, so the dice and the controls stay clear; the dust is its motes alone; only rain and ash fall heavier. The small side-view scenes look as before.
+
 ## [2.10.56+1138]
 
 - **Tower: ruleset 6, the sweep's fixes (new climbs only).** Every people now gets the same health from its unlocks (the elf and dwarf no longer fall far behind); floor 4 is gentler and the mage and rogue get softer first floors, so a new hero dies far less before floor 5; the callings sit closer together; each Heat step bites about the same; the Level Up table's third card is a spell, never a die you would regret; and a climb pays a quarter more Ash Marks, so the shop fills in about 22 climbs instead of 30. Climbs already in progress keep their rules.
