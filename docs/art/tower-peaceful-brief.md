@@ -1,5 +1,5 @@
 # Tower peaceful floors: staged plates and brief for UX-2 (nothing under assets/)
-Three plates, 180x320 like the eight Tower plates in `assets/visuals/tower/` (PixelLab pixen, muted world palette, the Tower's stone, no figures, the floor left empty for the cards). Picks marked on `docs/art/boards/tower-peaceful-floors.png`.
+Three plates, 180x320 like the eight Tower plates in `assets/visuals/tower/` (PixelLab pixen, muted world palette, the Tower's stone, no figures, the floor left empty for the cards). Picks were marked on a sheet (`tower-peaceful-floors.png`, since removed).
 | floor | file (staged) | what it shows |
 |---|---|---|
 | Parley (the guardian's landing) | `art/pixellab-backgrounds/peaceful/staged/tower_parley.png` | a stone arch with a lowered iron portcullis and a wooden bar barring the stair, lanterns either side, a faded rug on an empty landing: a place to stand and speak. The foe's sprite stands in front of the gate. |

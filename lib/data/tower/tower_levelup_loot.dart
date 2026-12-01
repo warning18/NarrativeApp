@@ -75,18 +75,18 @@ int towerXpCostOf(int level, {required int rules}) =>
 /// Elite by the floor, a shortcut's Elite or Elite pack), a warden's and a
 /// boss's.
 const int towerXpFight = 2;
-const int towerXpElite = 3;
+const int _towerXpElite = 3;
 const int towerXpWarden = 4;
-const int towerXpBoss = 4;
+const int _towerXpBoss = 4;
 
 /// The Tower XP [floor] pays when won for the first time. (An Elite the
 /// fight rolls on its own, beside the floor's, is not known here: it pays
 /// as an ordinary floor.)
 int towerXpFor(TowerFloor floor) => switch (floor.kind) {
       TowerFloorKind.warden => towerXpWarden,
-      TowerFloorKind.boss => towerXpBoss,
+      TowerFloorKind.boss => _towerXpBoss,
       TowerFloorKind.fight =>
-        floor.elite || floor.elitePack ? towerXpElite : towerXpFight,
+        floor.elite || floor.elitePack ? _towerXpElite : towerXpFight,
     };
 
 /// The level a climb on rules [rules] stands at with [xp] Tower XP (its
@@ -219,7 +219,7 @@ String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
             towerNudgeStatCapOf(rules)) {
       return null;
     }
-    hero.trainingTaken[towerStatCardKey(stat)] =
+    hero.trainingTaken[_towerStatCardKey(stat)] =
         towerStatCardPointsOf(hero, stat) + 1;
     hero.addAbilities({stat: 1});
     return stat;
@@ -249,11 +249,11 @@ String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
 /// Where a hero keeps the points rules 7's clan stat cards gave [stat]
 /// (SimCharacter.trainingTaken, which the Tower's rules 2 and up use for
 /// nothing else: copied with the hero, never in the nudges' climb cap).
-String towerStatCardKey(String stat) => 'tower_stat_card:$stat';
+String _towerStatCardKey(String stat) => 'tower_stat_card:$stat';
 
 /// The points rules 7's clan stat cards gave [hero]'s [stat].
 int towerStatCardPointsOf(SimCharacter hero, String stat) =>
-    hero.trainingTaken[towerStatCardKey(stat)] ?? 0;
+    hero.trainingTaken[_towerStatCardKey(stat)] ?? 0;
 
 // ---------------------------------------------------------------------------
 // The loot table.
@@ -267,9 +267,9 @@ const int towerLootCards = 3;
 /// (The proposal's 45 / 30 / 25 took the coins a climb from 49 to 87 with
 /// every unlock: 50 / 35 / 15 and the small purses below keep them near
 /// 60.)
-const int towerLootGearWeight = 50;
-const int towerLootBundleWeight = 35;
-const int towerLootPurseWeight = 15;
+const int _towerLootGearWeight = 50;
+const int _towerLootBundleWeight = 35;
+const int _towerLootPurseWeight = 15;
 
 /// The tier steps a loot table's chest roll is raised, by band (floors
 /// 1-10, 11-20, 21-29) on rules 2: the gear knob.
@@ -300,7 +300,7 @@ const List<List<(int, int)>> towerLootBundles = [
 /// the coins a climb; these keep them near today's (the floors' own coins,
 /// towerCoinsFor, unchanged).
 const List<int> towerLootPurse = [1, 1, 2, 2, 3];
-const int towerLootPurseBand = 0;
+const int _towerLootPurseBand = 0;
 
 /// The id of the bundle of [potions] and [antidotes] ("p2a1").
 String towerBundleId(int potions, int antidotes) => 'p${potions}a$antidotes';
@@ -381,9 +381,9 @@ List<TowerReward> towerLootFor({
   var purse = false;
   while (cards.length < cardCount) {
     final options = <TowerRewardKind, int>{
-      if (gear.isNotEmpty) TowerRewardKind.gear: towerLootGearWeight,
-      if (bundles.isNotEmpty) TowerRewardKind.bundle: towerLootBundleWeight,
-      if (!purse) TowerRewardKind.purse: towerLootPurseWeight,
+      if (gear.isNotEmpty) TowerRewardKind.gear: _towerLootGearWeight,
+      if (bundles.isNotEmpty) TowerRewardKind.bundle: _towerLootBundleWeight,
+      if (!purse) TowerRewardKind.purse: _towerLootPurseWeight,
     };
     if (options.isEmpty) break;
     final total = options.values.fold<int>(0, (n, w) => n + w);
@@ -418,9 +418,9 @@ ChestTier towerLootTierFor(LootContext context, Random random) => finalTierFor(
     context, tierForRoll(fortuneRollFor(context, 1 + random.nextInt(100))));
 
 /// A purse's coins at [tier] on [floor]: [towerLootPurse], and
-/// [towerLootPurseBand] for each band above the first.
+/// [_towerLootPurseBand] for each band above the first.
 int towerPurseCoinsOf(ChestTier tier, int floor) =>
-    towerLootPurse[tier.index] + towerLootPurseBand * towerLootBandOf(floor);
+    towerLootPurse[tier.index] + _towerLootPurseBand * towerLootBandOf(floor);
 
 String _pickWeighted(
     List<String> ids, Map<String, double> weights, Random random) {
