@@ -2,9 +2,9 @@
 // Tower's tables load lazily through the shared rootBundle; a load started in
 // the first test's fake-async zone was cached and the second test waited on
 // "Still gathering the pages..." for ever, which is why the Tower's scenario
-// files ran everything in one test. test/flutter_test_config.dart now empties
-// the bundle before each test; this fails if that goes (the first test passing
-// and the second hanging is the sign).
+// files ran everything in one test. freshBundlePerTest (test/support/
+// bundle.dart) empties the bundle before each test; this fails if that stops
+// working (the first test passing and the second hanging is the sign).
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 
+import 'support/bundle.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
@@ -47,6 +48,7 @@ Future<void> _openFloor(WidgetTester tester) async {
 }
 
 void main() {
+  freshBundlePerTest();
   testWidgets('the Tower opens in the first test', _openFloor);
   testWidgets('and in the second', _openFloor);
   testWidgets('and in the third', _openFloor);
