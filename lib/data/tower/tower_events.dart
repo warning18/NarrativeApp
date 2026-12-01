@@ -761,7 +761,7 @@ TowerRun towerLeaveStore(TowerRun run) {
 bool towerIsShortcutLanding(TowerRun run) =>
     run.status == TowerStatus.choosing &&
     run.floor <= run.crest &&
-    run.offer.isNotEmpty;
+    run.hasTable;
 
 /// [run]'s floor is met again (at or below TowerRun.crest): it pays
 /// nothing (towerAfterFight) and holds no event. (A shortcut's landing
@@ -1208,7 +1208,7 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
             data,
             hero,
             TowerTableKind.loot);
-        return dealt.offer.isEmpty ? landed : dealt;
+        return dealt.hasTable ? dealt : landed;
       }
       final offer = towerRunOfferFor(landed, data, to - 1, hero);
       if (offer.isEmpty) return landed;

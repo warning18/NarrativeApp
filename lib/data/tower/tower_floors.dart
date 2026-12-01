@@ -147,12 +147,15 @@ class TowerFloor {
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
   /// on rules 5's early floors the hero's unlock health factor
-  /// (towerEarlyDamageFor); 1 elsewhere.
-  double damageFor(String raceId, String professionId, int unlocksOwned) =>
-      towerEarlyDamageFor(rules, floor,
-          raceId: raceId,
-          professionId: professionId,
-          unlocksOwned: unlocksOwned);
+  /// (towerEarlyDamageFor); 1 elsewhere. On rules 7 the people's factor of
+  /// its first floors too (K3, towerR7EarlyRaceDamageOf).
+  double damageFor(String raceId, String professionId, int unlocksOwned) {
+    final early = towerEarlyDamageFor(rules, floor,
+        raceId: raceId, professionId: professionId, unlocksOwned: unlocksOwned);
+    return rules >= towerKnobRules
+        ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
+        : early;
+  }
 
   /// What the fight screen is handed for this floor, for a hero of
   /// [professionId] (the Tower's context: no scene, no chest, no gold or

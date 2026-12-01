@@ -15,6 +15,8 @@ import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_pouch.dart'
+    show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
@@ -91,6 +93,13 @@ class TowerRun {
     this.startGear,
     this.pendingGear,
     this.gearKept = const {},
+    this.pouches = false,
+    this.lootPouches = false,
+    this.pouch,
+    this.gambleOutcomes = const [],
+    this.tableKey,
+    this.tableRerolls = 0,
+    this.tableBanished = false,
   });
 
   /// A saved run. A save from an older version is brought up to date once,
@@ -273,6 +282,20 @@ class TowerRun {
             in ((json['gearKept'] as Map?) ?? const {}).entries)
           int.parse(key.toString()): value == true,
       },
+      // The clan pouches (rules 7, tower_pouch.dart): absent in a run saved
+      // before, none.
+      pouches: json['pouches'] == true,
+      lootPouches: json['lootPouches'] == true,
+      pouch: json['pouch']?.toString(),
+      gambleOutcomes: [
+        for (final o in (json['gambleOutcomes'] as List?) ?? const [])
+          if (_gambleOutcomeOf(o) case final outcome?) outcome,
+      ],
+      // Rules 7's rerolls and banish counted by table (towerTableKeyOf):
+      // absent in a run saved before, no table counted yet.
+      tableKey: json['tableKey']?.toString(),
+      tableRerolls: (json['tableRerolls'] as num?)?.toInt() ?? 0,
+      tableBanished: json['tableBanished'] == true,
     );
     if (json.containsKey('picks')) return run;
     final earned = (towerLevelAfter(run.floorsCleared) - 1) * levelStatPicks;
@@ -520,6 +543,49 @@ class TowerRun {
   /// saved before).
   final Map<int, bool> gearKept;
 
+  /// Rules 7 (tower_pouch.dart): the climb deals its tables as pouches
+  /// (towerPouchOn when it began, kept for the climb). False on a run saved
+  /// before and on rules 1 to 6.
+  final bool pouches;
+
+  /// Rules 7: the loot table dealt as pouches too (towerLootPouchOn when the
+  /// climb began, with [pouches]). False on a run saved before.
+  final bool lootPouches;
+
+  /// The pouch opened on [table] (towerOpenPouch): a clan's id on a Level
+  /// Up table, the loot pouch's kind on the loot table ('gear',
+  /// 'supplies', 'purse', 'gamble'); null at the pouch step (the pouches
+  /// shown, none opened: [atPouchStep]) and off a table.
+  final String? pouch;
+
+  /// The Gamble pouch with every card face down (towerGambleLayout
+  /// threeFaceDown): each card's outcome, in [offer]'s order; empty
+  /// otherwise ([gambleOutcome] holds a lone face-down card's).
+  final List<TowerGambleOutcome> gambleOutcomes;
+
+  /// Rules 7: the table [tableRerolls] and [tableBanished] count for
+  /// (towerTableKeyOf when they were set); null before any. On another
+  /// table they read 0 and false (tower_coins.dart's towerTableRerollsOf):
+  /// the first reroll of each table and its banish are its own, as Free
+  /// hand's line says (rules 4 to 6 count them by floor).
+  final String? tableKey;
+  final int tableRerolls;
+  final bool tableBanished;
+
+  /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
+  /// its pouches shown (towerPouchesOf), none opened, no card on the table.
+  bool get atPouchStep =>
+      pouches &&
+      status == TowerStatus.choosing &&
+      pouch == null &&
+      offer.isEmpty &&
+      (table == TowerTableKind.loot || table == TowerTableKind.levelUp) &&
+      pendingGear == null &&
+      !checkPending;
+
+  /// A table waits on the player: cards on it, or its pouches.
+  bool get hasTable => offer.isNotEmpty || atPouchStep;
+
   /// The ids banished ([banished]'s cards).
   Set<String> get banishedIds => banished.values.toSet();
 
@@ -609,6 +675,12 @@ class TowerRun {
     TowerPendingGear? pendingGear,
     bool clearPendingGear = false,
     Map<int, bool>? gearKept,
+    String? pouch,
+    bool clearPouch = false,
+    List<TowerGambleOutcome>? gambleOutcomes,
+    String? tableKey,
+    int? tableRerolls,
+    bool? tableBanished,
   }) =>
       TowerRun(
         seed: seed,
@@ -661,6 +733,13 @@ class TowerRun {
         startGear: startGear,
         pendingGear: clearPendingGear ? null : pendingGear ?? this.pendingGear,
         gearKept: gearKept ?? this.gearKept,
+        pouches: pouches,
+        lootPouches: lootPouches,
+        pouch: clearPouch ? null : pouch ?? this.pouch,
+        gambleOutcomes: gambleOutcomes ?? this.gambleOutcomes,
+        tableKey: tableKey ?? this.tableKey,
+        tableRerolls: tableRerolls ?? this.tableRerolls,
+        tableBanished: tableBanished ?? this.tableBanished,
       );
 
   Map<String, dynamic> toJson() => {
@@ -759,6 +838,14 @@ class TowerRun {
             for (final MapEntry(:key, :value) in gearKept.entries)
               '$key': value,
           },
+        if (pouches) 'pouches': true,
+        if (lootPouches) 'lootPouches': true,
+        if (pouch != null) 'pouch': pouch,
+        if (gambleOutcomes.isNotEmpty)
+          'gambleOutcomes': [for (final o in gambleOutcomes) o.name],
+        if (tableKey != null) 'tableKey': tableKey,
+        if (tableRerolls != 0) 'tableRerolls': tableRerolls,
+        if (tableBanished) 'tableBanished': true,
       };
 }
 
@@ -825,7 +912,8 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// points to). On rules 4 (tower_rules4.dart) Purse's coins are
 /// towerRoundTwoPurseCoins and Old friend gives a piece of gear too
 /// (TowerRun.startGear, towerOldFriendGearFor). [rules] is clamped to
-/// 1..towerRulesMax.
+/// 1..towerRulesMax. On rules 7 the climb deals pouches (TowerRun.pouches)
+/// when towerPouchOn says so as it begins.
 TowerRun towerStart({
   required int seed,
   required String raceId,
@@ -879,6 +967,10 @@ TowerRun towerStart({
         ? (pool.contains(friend) ? friend : pool[seed.abs() % pool.length])
         : '',
     rules: rules.clamp(1, towerRulesMax),
+    pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
+    lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
+        towerPouchOn &&
+        towerLootPouchOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(seed, professionId, hero, data,
             events: events, heat: heat.clamp(0, towerHeatMax), rules: rules)
@@ -1040,9 +1132,17 @@ TowerRun towerFightLost(TowerRun run) => run.status != TowerStatus.climbing
 /// tower-clan-offers.md): replayed from the cards it took, floor by floor
 /// (towerStandingFrom), 0 to [towerOathStep]. A run saved before the clans'
 /// offers took no clan's card: 0 with every clan.
+///
+/// A climb dealing pouches (rules 7) gains [towerPouchOathPaceOn] of the
+/// standing a Level Up card gives (Old friend's start gift in full).
 Map<String, int> towerStandingOf(TowerRun run, TowerData data) {
-  final all =
-      towerStandingFrom(towerStandingCardsOf(run), data.clans, heat: run.heat);
+  final all = run.pouches
+      ? towerStandingFrom(towerStandingCardsOf(run), data.clans,
+          heat: run.heat,
+          scale: towerPouchOathPaceOn,
+          fullFirst: run.friend.isNotEmpty ? 1 : 0)
+      : towerStandingFrom(towerStandingCardsOf(run), data.clans,
+          heat: run.heat);
   return {for (final c in run.clanPool) c: all[c] ?? 0};
 }
 
@@ -1128,6 +1228,8 @@ TowerRun towerPick(TowerRun run, TowerData data, int? index,
   if (run.status != TowerStatus.choosing) return run;
   // The gear choice waits (towerEquip, towerDiscard): no other pick.
   if (run.pendingGear != null) return run;
+  // The pouch step (rules 7): a pouch is opened first (towerOpenPouch).
+  if (run.atPouchStep) return run;
   // The setback's check waiting (the event modal, TowerRun.checkPending):
   // no card is on the table; moving on rolls it, as towerResolveCheck.
   if (run.checkPending) return towerResolveCheck(run, data);

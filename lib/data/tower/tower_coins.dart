@@ -17,6 +17,7 @@ import '../sim_combat.dart' show SimCharacter;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_pouch.dart' show towerRedrawPouch;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -97,8 +98,13 @@ bool towerCanReroll(TowerRun run) =>
 /// with Free hand worn (on rules 4, the first of each table on floors 1 to
 /// towerFreeHandFloors too), else [towerRerollPrice] and [towerRerollStep]
 /// more for each reroll already bought on this table.
+///
+/// On rules 7 ([towerKnobRules]) the rerolls are counted by table
+/// ([towerTableRerollsOf]), not by floor.
 int towerRerollPriceOf(TowerRun run) {
-  final done = run.rerolls[run.floor] ?? 0;
+  final done = run.rules >= towerKnobRules
+      ? towerTableRerollsOf(run)
+      : run.rerolls[run.floor] ?? 0;
   final any = run.rerolls.values.fold<int>(0, (n, r) => n + r);
   if (run.wears(towerPerkFreeHand) && any == 0) return 0;
   if (towerFreeHandTableOf(run)) return 0;
@@ -118,6 +124,32 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
   final price = towerRerollPriceOf(run);
   if (price > run.coins) return run;
   final done = run.rerolls[run.floor] ?? 0;
+  // Rules 7: the table's own count (towerTableRerollsOf); the draw stays
+  // the floor's, so no two rerolls of a floor draw alike.
+  if (run.rules >= towerKnobRules) {
+    run = run.copyWith(
+        tableKey: towerTableKeyOf(run),
+        tableRerolls: towerTableRerollsOf(run) + 1,
+        tableBanished: towerTableBanishedOf(run));
+  }
+  // Rules 7's pouches (tower_pouch.dart): the opened pouch's cards drawn
+  // again, a Gamble pouch's face-down cards with fresh outcomes.
+  if (run.pouches && run.pouch != null) {
+    final redrawn = towerRedrawPouch(
+        run,
+        data,
+        hero ?? towerHeroOf(run, data),
+        towerRandom(
+            run.seed, _rerollDraw(run.floor, done), TowerStream.reroll));
+    return run.copyWith(
+      coins: run.coins - price,
+      rerolls: {...run.rerolls, run.floor: done + 1},
+      offer: redrawn.offer,
+      gambleOutcome: redrawn.outcome,
+      clearGamble: redrawn.outcome == null,
+      gambleOutcomes: redrawn.outcomes,
+    );
+  }
   // Rules 2: the loot table or the Level Up table drawn again
   // (tower_levelup_loot.dart), the oaths in front kept.
   if (run.rules >= 2) {
@@ -171,21 +203,57 @@ bool towerCanBanish(TowerRun run, int index) =>
       TowerRewardKind.die,
       TowerRewardKind.spell,
     }.contains(run.offer[index].kind) &&
-    !run.banished.containsKey(run.floor) &&
+    (run.rules >= towerKnobRules
+        ? !towerTableBanishedOf(run)
+        : !run.banished.containsKey(run.floor)) &&
     run.banished.length < towerBanishesPerRun &&
     run.coins >= towerBanishPrice;
 
 /// [run] with card [index] of its table banished ([towerCanBanish]): off
 /// the table (not refilled: a reroll does that), never offered again this
 /// run (TowerHeroView.takenIds), its price paid. [run] as it is otherwise.
+///
+/// On rules 7 one a table ([towerTableBanishedOf]): a floor's second is
+/// kept under the floor plus [towerBanishFloorStep] (and so on), so
+/// TowerRun.banished still holds every id.
 TowerRun towerBanish(TowerRun run, int index) {
   if (!towerCanBanish(run, index)) return run;
+  if (run.rules >= towerKnobRules) {
+    var key = run.floor;
+    while (run.banished.containsKey(key)) {
+      key += towerBanishFloorStep;
+    }
+    return run.copyWith(
+      coins: run.coins - towerBanishPrice,
+      banished: {...run.banished, key: run.offer[index].id},
+      offer: [...run.offer]..removeAt(index),
+      tableKey: towerTableKeyOf(run),
+      tableRerolls: towerTableRerollsOf(run),
+      tableBanished: true,
+    );
+  }
   return run.copyWith(
     coins: run.coins - towerBanishPrice,
     banished: {...run.banished, run.floor: run.offer[index].id},
     offer: [...run.offer]..removeAt(index),
   );
 }
+
+/// Rules 7: the key of the table on [run] (its floor, its kind, the Level
+/// Ups dealt so far): a new table, a new key.
+String towerTableKeyOf(TowerRun run) => '${run.floor}:'
+    '${run.table?.name ?? '-'}:${towerLevelUpsTaken(run)}';
+
+/// Rules 7: the rerolls bought on the table on [run] (0 on a new table).
+int towerTableRerollsOf(TowerRun run) =>
+    run.tableKey == towerTableKeyOf(run) ? run.tableRerolls : 0;
+
+/// Rules 7: whether a card of the table on [run] was banished.
+bool towerTableBanishedOf(TowerRun run) =>
+    run.tableKey == towerTableKeyOf(run) && run.tableBanished;
+
+/// Rules 7: a floor's second banish is kept under its floor plus this.
+const int towerBanishFloorStep = 1000;
 
 /// The stall's boon for [run] at the merchant of [storeFloor]: three cards
 /// (a skill, a die and a spell, as a boon floor's), drawn on
