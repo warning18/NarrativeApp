@@ -2895,6 +2895,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'La haute Tour est plus féroce encore, et un don braque plus fort les clans rivaux contre vous.',
   },
+  'tower_heat_by_calling': {
+    AppLanguage.en: 'Best Heat by calling',
+    AppLanguage.fr: 'Meilleur niveau de Chaleur par vocation',
+  },
   'tower_heat_locked': {
     AppLanguage.en: 'Win the top at {heat} to open',
     AppLanguage.fr: 'Gagnez au sommet (niveau {heat}) pour ouvrir',
