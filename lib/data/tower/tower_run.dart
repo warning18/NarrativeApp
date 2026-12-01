@@ -1290,7 +1290,7 @@ TowerRun towerAbandon(TowerRun run) =>
 
 /// The run's leading clan (v2.6.0, the ink accent's colour, UX's): the
 /// sworn clan once sworn; before, the clan with the highest run standing if
-/// it is [towerLeadingClanMinStanding] or more and strictly ahead of every
+/// it is [_towerLeadingClanMinStanding] or more and strictly ahead of every
 /// other; else null.
 String? towerLeadingClan(TowerRun run, TowerData data) {
   if (run.mainClanId.isNotEmpty) return run.mainClanId;
@@ -1306,13 +1306,13 @@ String? towerLeadingClan(TowerRun run, TowerData data) {
       tied = true;
     }
   }
-  return best == null || tied || top < towerLeadingClanMinStanding
+  return best == null || tied || top < _towerLeadingClanMinStanding
       ? null
       : best;
 }
 
 /// The least run standing a clan needs to lead: two gifts taken.
-const int towerLeadingClanMinStanding = 4;
+const int _towerLeadingClanMinStanding = 4;
 
 /// [run]'s floor is a rules-5 early floor (towerEarlyFloorOf: floors 1 to
 /// [towerEarlyFloors]): its fight is the forced ambush, the foes striking

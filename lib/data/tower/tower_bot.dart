@@ -50,12 +50,12 @@ TowerData towerDataFromAssets([String dir = 'assets/gamedata']) =>
 
 /// The clans' records read from assets/gamedata/factions.json (the
 /// standings of the clans not sworn start where the story's do).
-ClanData towerClanDataFromAssets([String dir = 'assets/gamedata']) =>
+ClanData _towerClanDataFromAssets([String dir = 'assets/gamedata']) =>
     ClanData.fromTables(
         factions: jsonDecode(File('$dir/factions.json').readAsStringSync())
             as Map<String, dynamic>);
 
-final ClanData _assetClans = towerClanDataFromAssets();
+final ClanData _assetClans = _towerClanDataFromAssets();
 
 /// [floor] of [run] fought by [hero] on the headless fight, set up as the
 /// app's Tower fight sets it (tower_fight_launcher.dart, FightScreen with
@@ -234,7 +234,8 @@ TowerRun playTowerRun({
       if (towerEventKindOf(run) == TowerEventKind.parley &&
           run.parley == null) {
         final floor = run.floor;
-        final talk = hero.currentHealth < towerBotParleyHealth * hero.maxHealth;
+        final talk =
+            hero.currentHealth < _towerBotParleyHealth * hero.maxHealth;
         final before = run;
         run = towerChooseParley(run, data, talk, hero: hero);
         if (!talk && onEvent != null && run.parley == false) {
@@ -428,7 +429,7 @@ enum TowerBotCoins {
 
   /// The stall's salve and bundle, its boon whenever the coins are there
   /// (taken as a boon floor's card), and one reroll of a boon table that
-  /// deals no new skill ([towerBotRerolls]). It never banishes: it has no
+  /// deals no new skill ([_towerBotRerolls]). It never banishes: it has no
   /// notion of a card it does not want.
   full,
 }
@@ -453,7 +454,7 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
   }
   // Rules 2: a Level Up table with no skill card, once a floor.
   if (run.rules >= 2) {
-    if (!towerBotRerolls ||
+    if (!_towerBotRerolls ||
         run.table != TowerTableKind.levelUp ||
         (run.rerolls[run.floor] ?? 0) > 0 ||
         run.offer.any((c) => c.kind == TowerRewardKind.skill) ||
@@ -463,7 +464,7 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
     }
     return towerReroll(run, data);
   }
-  if (!towerBotRerolls ||
+  if (!_towerBotRerolls ||
       !towerBoonFloorsOf(run.heat).contains(run.floor) ||
       (run.rerolls[run.floor] ?? 0) > 0 ||
       run.offer.any((c) => c.kind == TowerRewardKind.skill) ||
@@ -475,14 +476,14 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
 }
 
 /// Whether the bot rerolls (TowerBotCoins.full).
-const bool towerBotRerolls = true;
+const bool _towerBotRerolls = true;
 
 /// [run] after the store open on its landing, as the bot shops (floor
 /// events PR 4; in coins from v2.10.0): at a merchant, the salve under
-/// [towerBotSalveHealth] of its health, then (TowerBotCoins.full) the boon
+/// [_towerBotSalveHealth] of its health, then (TowerBotCoins.full) the boon
 /// when the coins are there, its card taken as a boon floor's
 /// (towerBotChoice) and a die gained tried, then the bundle with
-/// [towerBotBundlePotions] potions or fewer in the bag (each within the
+/// [_towerBotBundlePotions] potions or fewer in the bag (each within the
 /// coins left); a bargain always taken. Then it leaves.
 /// [onEvent], when given, is told the pedlar's potions, the merchant's
 /// sales (as the bot leaves) and the bargain's choice.
@@ -490,9 +491,9 @@ TowerRun _botStore(
     TowerRun run, TowerData data, List<TowerFloor> floors, TowerBotCoins coins,
     [TowerEventHook? onEvent]) {
   // Rules 4, Purse's pedlar: a potion while the bag holds fewer than
-  // [towerBotBundlePotions] and the coins pay it.
+  // [_towerBotBundlePotions] and the coins pay it.
   final pedlar = run;
-  while (run.potions < towerBotBundlePotions && towerCanBuyPotion(run)) {
+  while (run.potions < _towerBotBundlePotions && towerCanBuyPotion(run)) {
     run = towerBuyPotion(run);
   }
   if (onEvent != null && run.potions != pedlar.potions) {
@@ -508,7 +509,7 @@ TowerRun _botStore(
   switch (towerStoreKindOf(run)) {
     case TowerEventKind.merchant:
       final hero = towerHeroOf(run, data);
-      if (hero.currentHealth < towerBotSalveHealth * hero.maxHealth) {
+      if (hero.currentHealth < _towerBotSalveHealth * hero.maxHealth) {
         run = towerBuy(run, data, 'salve', hero: hero);
       }
       if (coins == TowerBotCoins.full) {
@@ -529,7 +530,7 @@ TowerRun _botStore(
           }
         }
       }
-      if (run.potions <= towerBotBundlePotions) {
+      if (run.potions <= _towerBotBundlePotions) {
         run = towerBuy(run, data, 'potions');
       }
       if (onEvent != null) {
@@ -606,25 +607,25 @@ const double towerBotShortcutHealth = .80;
 /// PR 3; the proposal measured under 50%, under 70% and always: under 70%
 /// it gets past about 0.3 floors a run, the top within the noise). On the
 /// oath it passes with no roll, under the same share.
-const double towerBotParleyHealth = .70;
+const double _towerBotParleyHealth = .70;
 
 /// The health share under which the bot buys a merchant's salve, and the
 /// potions in the bag at or under which it buys the bundle (floor events
 /// PR 4, the proposal's policy).
-const double towerBotSalveHealth = .60;
-const int towerBotBundlePotions = 3;
+const double _towerBotSalveHealth = .60;
+const int _towerBotBundlePotions = 3;
 
 /// The trial fights the bot gives each die it tries ([towerBotRollBest]).
-const int towerBotDieTrialFights = 4;
+const int _towerBotDieTrialFights = 4;
 
 /// The most dice the bot tries at once: the one in play, those just gained,
 /// then the others owned.
-const int towerBotDiceTried = 3;
+const int _towerBotDiceTried = 3;
 
 /// [run] rolling the die its bot would choose after gaining [gained] (a
 /// player's sensible choice, as the story's competent player tries a die
-/// before it rolls it): each die tried ([towerBotDiceTried] at most) fights
-/// [run]'s next floor [towerBotDieTrialFights] times at full health, on the
+/// before it rolls it): each die tried ([_towerBotDiceTried] at most) fights
+/// [run]'s next floor [_towerBotDieTrialFights] times at full health, on the
 /// Tower's own trial stream; the most wins is rolled, the die in play
 /// keeping a tie. [run] as it is when it is over, saved before the bag, or
 /// has nothing to try.
@@ -635,7 +636,7 @@ TowerRun towerBotRollBest(TowerRun run, TowerData data, List<TowerFloor> floors,
   final current = hero.diceId;
   final tried = <String>[current];
   for (final id in [...gained, ...hero.ownedDice.keys.toList()..sort()]) {
-    if (tried.length >= towerBotDiceTried) break;
+    if (tried.length >= _towerBotDiceTried) break;
     if (hero.ownedDice.containsKey(id) && !tried.contains(id)) tried.add(id);
   }
   if (tried.length < 2) return run;
@@ -645,14 +646,14 @@ TowerRun towerBotRollBest(TowerRun run, TowerData data, List<TowerFloor> floors,
     final trial = run.copyWith(dieChoice: id);
     final rolled = towerHeroOf(trial, data);
     var wins = 0;
-    for (var i = 0; i < towerBotDieTrialFights; i++) {
+    for (var i = 0; i < _towerBotDieTrialFights; i++) {
       final fighter = rolled.copy()..currentHealth = rolled.maxHealth;
       if (towerBotFight(
         run: trial,
         floor: floor,
         hero: fighter,
         data: data,
-        random: towerRandom(run.seed, run.floor * towerBotDieTrialFights + i,
+        random: towerRandom(run.seed, run.floor * _towerBotDieTrialFights + i,
             TowerStream.dieTrial),
       ).won) {
         wins++;
@@ -711,7 +712,7 @@ int? towerBotChoice(TowerRun run, {TowerClanTables? clans}) {
 /// The loot card the bot takes from [run]'s loot table (rules 2), [hero] as
 /// it stands: the piece of gear that most improves its slot (towerGearScore
 /// over the piece worn there, an empty slot counting 0); else, with
-/// [towerBotBundlePotions] potions or fewer in the bag, the bundle with the
+/// [_towerBotBundlePotions] potions or fewer in the bag, the bundle with the
 /// most potions; else the purse; else the first card.
 int? towerBotLootChoice(TowerRun run, SimCharacter hero, TowerData data) {
   if (run.offer.isEmpty) return null;
@@ -740,7 +741,7 @@ int? towerBotLootChoice(TowerRun run, SimCharacter hero, TowerData data) {
       bundle = i;
     }
   }
-  if (bundle != null && run.potions <= towerBotBundlePotions) return bundle;
+  if (bundle != null && run.potions <= _towerBotBundlePotions) return bundle;
   for (var i = 0; i < run.offer.length; i++) {
     if (run.offer[i].kind == TowerRewardKind.purse) return i;
   }
@@ -846,7 +847,7 @@ const int towerBotSpellsWanted = 2;
 
 /// The health share under which a bargain's cut would leave the bot: it
 /// refuses it (K5).
-const double towerBotBargainHealth = .50;
+const double _towerBotBargainHealth = .50;
 
 /// K4 (rules 7): [index], the card the bot chose from [offer] ([run]'s
 /// table when not given), or a spell of it in its place when the bot chose
@@ -872,12 +873,12 @@ int? towerBotSpellFirst(TowerRun run, SimCharacter hero, int? index,
 
 /// K5 (rules 7): whether the bot takes the bargain open on [run]'s landing:
 /// always on rules 1 to 6; on rules 7 not when its cut would leave the hero
-/// under [towerBotBargainHealth] of its max health.
+/// under [_towerBotBargainHealth] of its max health.
 bool towerBotTakesBargain(TowerRun run, TowerData data) {
   if (run.rules < towerKnobRules) return true;
   final hero = towerHeroOf(run, data);
   final max = hero.maxHealth - towerBargainCostOf(hero);
-  return hero.currentHealth.clamp(0, max) >= towerBotBargainHealth * max;
+  return hero.currentHealth.clamp(0, max) >= _towerBotBargainHealth * max;
 }
 
 /// The pouch bot's rank of [card] for [hero] (lower first): a stat card of
@@ -931,7 +932,7 @@ int? towerBotPouchCardChoice(TowerRun run, SimCharacter hero, TowerData data) {
 /// first (towerBotPouchRank), a tie to the higher standing, then the first;
 /// on the loot, the Gear pouch when it holds an upgrade, the Gamble pouch
 /// when the bot would take its face-down card or an upgrade in it, the
-/// Supplies with [towerBotBundlePotions] potions or fewer in the bag, else
+/// Supplies with [_towerBotBundlePotions] potions or fewer in the bag, else
 /// the Purse.
 TowerRun towerBotOpenPouch(TowerRun run, TowerData data) {
   final hero = towerHeroOf(run, data);
@@ -981,7 +982,7 @@ TowerRun towerBotOpenPouch(TowerRun run, TowerData data) {
     }
   }
   final supplies = at(TowerPouchKind.supplies);
-  if (supplies >= 0 && run.potions <= towerBotBundlePotions) {
+  if (supplies >= 0 && run.potions <= _towerBotBundlePotions) {
     return open(supplies);
   }
   final purse = at(TowerPouchKind.purse);
@@ -991,15 +992,15 @@ TowerRun towerBotOpenPouch(TowerRun run, TowerData data) {
 
 /// The health share from which the bot takes the Purse pouch's large purse
 /// and its catch.
-const double towerBotPurseCatchHealth = .60;
+const double _towerBotPurseCatchHealth = .60;
 
 /// The purse the bot takes from [run]'s opened Purse pouch: the large one
-/// (its catch) with [towerBotPurseCatchHealth] of its health or more, else
+/// (its catch) with [_towerBotPurseCatchHealth] of its health or more, else
 /// the largest without a catch.
 int? towerBotPurseChoice(TowerRun run, SimCharacter hero) {
   int? best;
   final healthy =
-      hero.currentHealth >= towerBotPurseCatchHealth * hero.maxHealth;
+      hero.currentHealth >= _towerBotPurseCatchHealth * hero.maxHealth;
   for (var i = 0; i < run.offer.length; i++) {
     final card = run.offer[i];
     if (card.kind != TowerRewardKind.purse) continue;

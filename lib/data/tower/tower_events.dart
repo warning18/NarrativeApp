@@ -55,7 +55,7 @@ enum TowerEventKind {
   parley,
 
   /// The merchant (floor events PR 4), a store on the landing after the
-  /// floor's win and card: its stock (towerStockIds, and the boon) for the
+  /// floor's win and card: its stock (_towerStockIds, and the boon) for the
   /// run's coins (v2.10.0; its marks before),
   /// half price when sworn to its clan (towerBuy), until the player leaves
   /// (towerLeaveStore) or fights.
@@ -158,7 +158,7 @@ bool towerEventForcedOf(TowerEventKind? kind) =>
 
 /// The background picture of each kind's card (UX-2's, drawn by Art): a
 /// plain key per kind.
-String towerEventBackgroundOf(TowerEventKind kind) => switch (kind) {
+String _towerEventBackgroundOf(TowerEventKind kind) => switch (kind) {
       TowerEventKind.test => 'setback',
       TowerEventKind.rival => 'rival',
       TowerEventKind.shortcut => 'shortcut',
@@ -299,13 +299,13 @@ enum TowerStockKind {
   potions,
 
   /// A boon (v2.10.0): a skill, a die and a spell to choose one from
-  /// (towerTakeStallBoon). Sold apart from [towerStockIds]
+  /// (towerTakeStallBoon). Sold apart from [_towerStockIds]
   /// (TowerEventView.boon, the id towerStallBoonId).
   boon,
 }
 
 /// The merchant's stock, by id (TowerRun.bought), in the order shown.
-const Map<String, TowerStockKind> towerStockIds = {
+const Map<String, TowerStockKind> _towerStockIds = {
   'salve': TowerStockKind.salve,
   'potions': TowerStockKind.potions,
 };
@@ -321,7 +321,7 @@ class TowerStockView {
     required this.affordable,
   });
 
-  /// The stock's id (towerStockIds) and what it is.
+  /// The stock's id (_towerStockIds) and what it is.
   final String id;
   final TowerStockKind kind;
 
@@ -447,7 +447,7 @@ class TowerEventView {
   /// A merchant (floor events PR 4): its clan ([clanId]), sworn to it
   /// ([discount]: half price, rounded up), the coins in hand ([wallet]:
   /// TowerRun.coins, v2.10.0; the run's marks before) and its [stock]
-  /// (towerStockIds' order). The [boon] (v2.10.0) is its own line, apart
+  /// (_towerStockIds' order). The [boon] (v2.10.0) is its own line, apart
   /// from [stock] until the stall's screen shows it.
   final bool? discount;
   final int? wallet;
@@ -468,7 +468,7 @@ class TowerEventView {
   /// below. Left (towerLeaveStore), the view is the landing's own event.
   final bool storeOpen;
 
-  /// The key of the card's background picture (towerEventBackgroundOf:
+  /// The key of the card's background picture (_towerEventBackgroundOf:
   /// 'setback', 'rival', 'shortcut', 'parley', 'merchant', 'bargain'); ''
   /// when the floor holds no event.
   final String background;
@@ -638,7 +638,7 @@ bool _canTake(TowerRun run, TowerStockKind kind) =>
     kind != TowerStockKind.potions || run.potions < towerBagCapOf(run);
 
 /// The health a salve heals [hero]: [towerSalveShare] of its max health.
-int towerSalveHealOf(SimCharacter hero) =>
+int _towerSalveHealOf(SimCharacter hero) =>
     (hero.maxHealth * towerSalveShare).round();
 
 /// The max health a bargain costs [hero] now: [towerBargainHealthShare] of
@@ -646,11 +646,11 @@ int towerSalveHealOf(SimCharacter hero) =>
 int towerBargainCostOf(SimCharacter hero) =>
     max(1, (hero.maxHealth * towerBargainHealthShare).round());
 
-/// [run] buying [stockId] (towerStockIds, or towerStallBoonId) at the
+/// [run] buying [stockId] (_towerStockIds, or towerStallBoonId) at the
 /// merchant open on its landing (floor events PR 4): only once a store, only
 /// within its coins (v2.10.0, TowerRun.coins; brief 6's option A: the stall
 /// takes coins, marks buy the lasting shop only), a bundle only with room in
-/// the bag; [run] as it is otherwise. The salve heals ([towerSalveHealOf],
+/// the bag; [run] as it is otherwise. The salve heals ([_towerSalveHealOf],
 /// up to the max health), the bundle fills the bag (up to towerBagCapOf),
 /// the boon deals its three cards (TowerRun.stallOffer, towerStallBoonFor:
 /// one is taken with [towerTakeStallBoon]). The price comes off the coins,
@@ -662,7 +662,7 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
   final store = _openStore(run);
   final kind = stockId == towerStallBoonId
       ? TowerStockKind.boon
-      : towerStockIds[stockId];
+      : _towerStockIds[stockId];
   if (store == null || store.kind != TowerEventKind.merchant || kind == null) {
     return run;
   }
@@ -677,7 +677,7 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
   switch (kind) {
     case TowerStockKind.salve:
       final built = hero ?? towerHeroOf(run, data);
-      health = min(built.maxHealth, run.health + towerSalveHealOf(built));
+      health = min(built.maxHealth, run.health + _towerSalveHealOf(built));
     case TowerStockKind.potions:
       potions = min(towerBagCapOf(run), run.potions + towerBundlePotions);
     case TowerStockKind.boon:
@@ -849,7 +849,7 @@ int _nextGate(int floor) {
 
 /// Where a shortcut on [floor] skipping [skip] floors lands: [skip] floors
 /// past the next one, never past the floor before the next gate.
-int towerShortcutLandsOn(int floor, int skip) =>
+int _towerShortcutLandsOn(int floor, int skip) =>
     min(floor + 1 + skip, _nextGate(floor) - 1);
 
 /// [floor] made tougher for a shortcut (the proposal's option (a)): a lone
@@ -959,7 +959,7 @@ int towerFloorAfterGate(int floor) {
 /// Where a setback on [floor] falling [fall] floors lands: the next floor
 /// would be [floor] + 1, so [fall] floors down is [floor] - [fall] + 1,
 /// never below the floor after the last gate.
-int towerSetbackFallTo(int floor, int fall) =>
+int _towerSetbackFallTo(int floor, int fall) =>
     max(towerFloorAfterGate(floor), floor - fall + 1);
 
 /// What the floor screen shows of [run]'s floor and its event (floor events
@@ -996,9 +996,9 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         modifier: modifier,
         picksBeforeCheck: towerPicksBeforeSetback(run),
         chance: checkChance(modifier: modifier, dc: dc),
-        fallTo: towerSetbackFallTo(floor, event!.fall),
+        fallTo: _towerSetbackFallTo(floor, event!.fall),
         gain: 1,
-        background: towerEventBackgroundOf(TowerEventKind.test),
+        background: _towerEventBackgroundOf(TowerEventKind.test),
         result: run.lastEvent,
       );
     case TowerEventKind.rival:
@@ -1009,13 +1009,13 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         setbacksLeft: setbacksLeft,
         rounds: towerRivalRounds,
         landsOn: floor + 2,
-        background: towerEventBackgroundOf(TowerEventKind.rival),
+        background: _towerEventBackgroundOf(TowerEventKind.rival),
         result: run.lastEvent,
       );
     case TowerEventKind.shortcut:
       final tough = towerShortcutFloor(towerFloorsFor(run.seed, data.enemies,
           heat: run.heat, rules: run.rules)[floor - 1]);
-      final landsOn = towerShortcutLandsOn(floor, event!.fall);
+      final landsOn = _towerShortcutLandsOn(floor, event!.fall);
       return TowerEventView(
         kind: TowerEventKind.shortcut,
         floor: floor,
@@ -1028,7 +1028,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         landsOn: landsOn,
         lossEndsRun: true,
         accepted: run.shortcut,
-        background: towerEventBackgroundOf(TowerEventKind.shortcut),
+        background: _towerEventBackgroundOf(TowerEventKind.shortcut),
         result: run.lastEvent,
       );
     case TowerEventKind.parley:
@@ -1051,7 +1051,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         landsOn: floor + 1,
         forgoes: towerParleyForgoes,
         accepted: run.parley,
-        background: towerEventBackgroundOf(TowerEventKind.parley),
+        background: _towerEventBackgroundOf(TowerEventKind.parley),
         result: run.lastEvent,
       );
     // A store is shown by _storeView (_eventOf never holds one).
@@ -1087,7 +1087,7 @@ TowerEventView _storeView(
       points: towerBargainPoints,
       accepted: chosen == null ? null : chosen > 0,
       storeOpen: true,
-      background: towerEventBackgroundOf(TowerEventKind.bargain),
+      background: _towerEventBackgroundOf(TowerEventKind.bargain),
       result: run.lastEvent,
     );
   }
@@ -1103,13 +1103,13 @@ TowerEventView _storeView(
     discount: run.clanIds.contains(store.clanId),
     wallet: wallet,
     stock: [
-      for (final MapEntry(key: id, value: kind) in towerStockIds.entries)
+      for (final MapEntry(key: id, value: kind) in _towerStockIds.entries)
         TowerStockView(
           id: id,
           kind: kind,
           price: towerStockPriceOf(run, kind, store.clanId),
           amount: switch (kind) {
-            TowerStockKind.salve => towerSalveHealOf(built),
+            TowerStockKind.salve => _towerSalveHealOf(built),
             TowerStockKind.potions => towerBundlePotions,
             TowerStockKind.boon => towerBoonKinds.length,
           },
@@ -1128,7 +1128,7 @@ TowerEventView _storeView(
       affordable: !sold.contains(towerStallBoonId) && boonPrice <= wallet,
     ),
     storeOpen: true,
-    background: towerEventBackgroundOf(TowerEventKind.merchant),
+    background: _towerEventBackgroundOf(TowerEventKind.merchant),
     result: run.lastEvent,
   );
 }
@@ -1206,7 +1206,7 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
       return _land(next, from + 2, data);
     case TowerEventKind.shortcut:
       if (won.shortcut != true) return next;
-      final to = towerShortcutLandsOn(from, event.fall);
+      final to = _towerShortcutLandsOn(from, event.fall);
       final landed = _land(next, to, data).copyWith(
           lastEvent: TowerEventResult(
               kind: TowerEventKind.shortcut, passed: true, from: from, to: to));
@@ -1246,7 +1246,7 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
       // TowerEventView.picksBeforeCheck).
       final modifier = towerCheckModifierOf(hero, ability);
       final passed = checkPasses(event.roll, modifier, dc);
-      final to = passed ? from + 1 : towerSetbackFallTo(from, event.fall);
+      final to = passed ? from + 1 : _towerSetbackFallTo(from, event.fall);
       final result = TowerEventResult(
         kind: TowerEventKind.test,
         roll: event.roll,
