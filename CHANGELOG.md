@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.64+1146]
+
+- **Tower: the oath card reads in full on small phones.**
+  - On a 360 px French phone the oath's last line ("Leur dé : …") and its title were cut with "…"; they now show in full.
+  - On the clans' rows the floor's title and the line under it no longer run under the bookmark tabs.
+
 ## [2.10.63+1145]
 
 - **Tower: seasons, ready but off.**
