@@ -7,7 +7,7 @@ P='art/pixellab-cutpaper/tarot/pouch/clans/'
 RED=(165,48,48);REDS=(117,36,56);INK=(9,10,20)
 # clan: (hue deg, source cloth colour(s))
 # clan: (hue deg or None, cloth colours, (x0, x1, y0, y1) box of the cloth, without the rod)
-CLAN={'dominion':(215,[INK],(35,62,8,46)),'vigil':(188,[INK],(36,62,16,54)),'compact':(22,[INK],(36,63,16,54)),'mire':(105,[INK],(35,63,16,56)),'crows':(None,[RED,REDS],None),'penitents':(42,[RED,REDS],(0,96,10,64))}
+CLAN={'dominion':(215,[INK],(33,63,1,52)),'vigil':(188,[INK],(36,62,16,54)),'compact':(22,[INK],(33,62,4,47)),'mire':(105,[INK],(35,63,16,56)),'crows':(None,[RED,REDS],None),'penitents':(42,[RED,REDS],(0,96,10,64))}
 S,V,VS=0.58,0.62,0.42
 def tone(h,v):
     return tuple(round(c*255) for c in colorsys.hsv_to_rgb(h/360,S,v))
@@ -32,7 +32,7 @@ if __name__=='__main__':
         im.save(f'{P}pouch_clan_{k}_tone.png');print(k,m,s)
 
 # --- touches version: the cloth stays dark, the clan colour only on the hem, the rod ends and the trim (0 gens) ---
-ROD={'dominion':(26,70,2,7),'vigil':(24,74,6,15),'compact':(22,75,6,14),'mire':(24,74,6,15),'penitents':(24,76,2,10)}
+ROD={'dominion':(20,76,0,5),'vigil':(24,74,6,15),'compact':(20,76,0,5),'mire':(24,74,6,15),'penitents':(24,76,2,10)}
 def touches():
     out={}
     for k,(h,src,box) in CLAN.items():

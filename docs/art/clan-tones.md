@@ -15,3 +15,6 @@ Done in code by `art/pixellab-cutpaper/tarot/pouch/clan_tones.py` (0 gens). File
 
 ## Touches version (user: "small identifiable touches, not fully coloured")
 The cloth stays dark (red only for Crows). The clan colour sits on the hem of the cloth (one pixel edge along the swallowtail), the rod's finials, Compact's trim and, for Penitents, the header strip. Same tones as the table above. Files: `pouch_clan_<id>_touch.png`; function `touches()` in `clan_tones.py`; board `docs/art/boards/tower-pouch-clan-touches.png` (today | full colour | touches). Penitents' cloth turns dark (it was red). 0 gens.
+
+## Compact and Dominion redone (1 Dec 2026, 4 gens)
+Generated with a red banner and a cream emblem (the dark cloth swallowed the emblem before), then the red cloth turned dark in code. Dominion: a cream lantern, a ledger with a seal and a brazier at its foot. Compact: a cream hammer and anvil, an anvil and a crate of tools at its foot. Prompts and seeds: `art/pixellab-cutpaper/tarot/pouch/gen.py` (e_/f_ keys, seeds 86, 87); raw: `art/pixellab-tower-stairs/raw/pouch8_*`, `pouch9_*`. The first versions are kept as `*_v1.png`; the red-cloth versions as `pouch_clan_<id>_red.png`. Known: compact's hem line sits where the cloth was cut at the crate (y 47).
