@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_tables.dart';
+import '../../gamedata/db_schema.dart' show professionsSchema;
+import '../../providers/game_db_providers.dart' show localizedDbProvider;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
@@ -120,7 +122,12 @@ class TowerHeatPicker extends ConsumerWidget {
                             size: IconSize.s16,
                             color: ink,
                           )
-                        : _flames(h, on ? _towerHeatColor(h) : inkPaper),
+                        // Up to four 24 px flames in 88 px: they shrink to fit.
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child:
+                                _flames(h, on ? _towerHeatColor(h) : inkPaper)),
               ),
               Expanded(
                 child: Column(
@@ -160,6 +167,68 @@ class TowerHeatPicker extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The best Heat each calling has won (TowerProgress.heatWonBy), one chip a
+/// calling that has a win: its name and the level's. The levels a new climb
+/// may take stay account-wide (the picker above). Nothing while no calling
+/// has won.
+class TowerHeatRecord extends ConsumerWidget {
+  const TowerHeatRecord({super.key, required this.wonBy});
+
+  /// Calling id to the highest Heat won with it (a calling with no win is
+  /// absent or below 0).
+  final Map<String, int> wonBy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entries = [
+      for (final e in wonBy.entries)
+        if (e.value >= 0) e,
+    ]..sort((a, b) => b.value.compareTo(a.value));
+    if (entries.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final professions =
+        ref.watch(localizedDbProvider(professionsSchema)).value ?? const {};
+    String name(String id) =>
+        (professions[id] as Map<String, dynamic>?)?['professionName']
+            ?.toString() ??
+        id;
+    return Column(
+      key: const Key('tower_heat_record'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(tr(ref, 'tower_heat_by_calling'),
+            style: theme.textTheme.labelMedium?.copyWith(color: inkGrey)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final e in entries)
+            Container(
+              key: Key('tower_heat_record_${e.key}'),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(towerSeamRadius),
+                color: inkBlack,
+                border: Border.all(color: _towerHeatColor(e.value), width: 1.5),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (e.value > 0) ...[
+                  const PixelGlyph(PixelGlyphs.towerHeat, size: IconSize.s16),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    '${name(e.key)} · ${towerHeatName(ref, e.value)}',
+                    style:
+                        theme.textTheme.labelLarge?.copyWith(color: inkPaper),
+                  ),
+                ),
+              ]),
+            ),
+        ]),
+      ],
     );
   }
 }

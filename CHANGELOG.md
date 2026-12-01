@@ -14,6 +14,11 @@ isn't reconstructable from git history alone.
   - Four rare cards that change a rule: Overflow, Spare die, Grudge and Hexborn.
   - The fuse card: holding both skills of a Skillwright recipe can offer to fuse them into its result.
   - The filler cut: cards the climb almost never takes leave the loot tables, and live ones take their places.
+## [2.10.85+1167]
+
+- **Tower: your best Heat for each calling, on the door.** Above the Heat picker, a row of chips shows the highest Heat each calling has won (for example "Warrior · Flame"), when there is one. The levels stay open account-wide; the row only reminds you where each calling got to.
+
+
 ## [2.10.84+1166]
 
 - **Tower: the clan pouches are on (new climbs only).** Climbs already started keep the tables they began with.
