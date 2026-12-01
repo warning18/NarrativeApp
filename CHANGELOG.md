@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.81+1163]
+
+- **Tower: an even Heat ladder (ruleset 9, new climbs only).** Climbs already started keep their rules.
+  - Every Heat step now costs about the same: Embers foes ×1.022 (was 1.035), Flame Elites +25% (was +60%), Ash ×1.30 (was 1.09).
+  - With every unlock, the share of climbs reaching the top by Heat 0 to 5 is about 12 / 9.6 / 7 / 4.8 / 2.6 / 0.2%.
+- **Tower: pouches balanced by calling, gear in every loot pouch (still switched off).**
+  - A cleric, mage or ranger is never offered a clan stat card for their own damage stat.
+  - The rogue and warrior see three pieces in the Gear pouch (the warrior's a tier lower).
+  - Supplies now holds one piece of gear, and Purse two lesser pieces, so each loot pouch can be the right pick.
 ## [2.10.79+1161]
 
 - **Tower: your best floor on the rail.** A small gold pennant sits beside the notch of the best floor you ever reached, so you can see what you are climbing to beat. It leaves once you are above it, and there is none before your first climb or when your best is the top floor.
