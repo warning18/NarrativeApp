@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:narrative_data_app/combat/combat_engine.dart'
+    show difficultyCurveFor, isBossEnemy;
 import 'package:narrative_data_app/data/sim_combat.dart' show SimCharacter;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
@@ -50,6 +52,11 @@ TowerPouchChoice? sweepPouchForce(String force) {
   };
 }
 
+/// A policy of the speed sweep: the card to take (an index, or null to refuse)
+/// from [run]'s table, given the bot's own pick [bot].
+typedef SweepCustomPick = int? Function(
+    TowerRun run, SimCharacter hero, TowerData data, int? bot);
+
 Map<String, dynamic> sweepClimb(
     int seed,
     int heat,
@@ -59,7 +66,9 @@ Map<String, dynamic> sweepClimb(
     String calling,
     TowerData data,
     bool resume,
-    {int? rules}) {
+    {int? rules,
+    TowerBotCoins coins = TowerBotCoins.full,
+    SweepCustomPick? custom}) {
   final problems = <String>[];
   final offers = <Map<String, dynamic>>[];
   final events = <Map<String, dynamic>>[];
@@ -205,6 +214,7 @@ Map<String, dynamic> sweepClimb(
         'first' => 0,
         'last' => run.offer.length - 1,
         'refuse' => null,
+        'custom' => custom!(run, hero, data, sweepBotIndex(run, hero, data)),
         'die' ||
         'spell' ||
         'gamble' =>
@@ -245,9 +255,31 @@ Map<String, dynamic> sweepClimb(
   TowerRun? end;
   String? error;
   String? trace;
+  // The foes' health as the curve scales it (ESTIMATE: the base health x the
+  // chapter and floor curve and the calling's scale; no Elite, affix or
+  // refight scaling): the damage a won fight dealt, with the rounds.
+  final floorList = towerFloorsFor(seed, data.enemies,
+      events: towerEventsLive, heat: heat, rules: rules ?? towerRulesLive);
+  int foeHp(int floor) {
+    if (floor < 1 || floor > floorList.length) return 0;
+    final fl = floorList[floor - 1];
+    var hp = 0.0;
+    for (final id in fl.enemyIds) {
+      final e = data.enemies[id] as Map<String, dynamic>;
+      hp += ((e['maxHealth'] as num?) ?? 0) *
+          difficultyCurveFor(
+                  chapter: fl.chapter,
+                  zoneMultiplier: fl.extraFor(calling),
+                  isBoss: isBossEnemy(id, e))
+              .health;
+    }
+    return hp.round();
+  }
+
   try {
     end = playTowerRun(
         onFight: (run, f) => fights.add({
+              'foeHp': foeHp(f.floor),
               'floor': f.floor,
               'won': f.won,
               'rounds': f.rounds,
@@ -267,6 +299,7 @@ Map<String, dynamic> sweepClimb(
         rules: rules ?? towerRulesLive,
         heat: heat,
         pouchChoice: sweepPouchChoice,
+        coins: coins,
         choice: pick);
   } catch (e, st) {
     error = '${e.runtimeType}: $e';
@@ -301,6 +334,7 @@ Map<String, dynamic> sweepClimb(
   rec['coinsEarned'] = run.coinsEarned;
   rec['coinsLeft'] = run.coins;
   rec['setbacks'] = run.setbacks;
+  rec['rerolls'] = run.rerolls.values.fold<int>(0, (a, b) => a + b);
   if (run.status == TowerStatus.won && run.floorsCleared != towerTop) {
     problem('end', 'won with ${run.floorsCleared} floors cleared');
   }
@@ -327,7 +361,7 @@ int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
   final index = run.pouches && run.table == TowerTableKind.levelUp
       ? towerBotPouchCardChoice(run, hero, data)
       : run.pouch == TowerPouchKind.purse.name
-          ? towerBotPurseChoice(run, hero)
+          ? towerBotPurseChoice(run, hero, data: data)
           : towerRoundTwoOf(run.rules)
               ? towerBotRoundTwoChoice(run, hero, data)
               : run.table == TowerTableKind.loot

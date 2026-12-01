@@ -8,6 +8,31 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.83+1165]
+
+- **Tower: what a pouch holds, said on its face.** The Supplies pouch says it holds potions and one piece of gear, the Purse coins and two lesser pieces, and a clan's pouch lists the stats it can give (a mage's Dominion pouch no longer names the stat the calling already raises). No rule changes; the pouches themselves are still switched by Core.
+
+## [2.10.82+1164]
+
+- **Cleanup: more Tower names used by one file are now private.** 35 helpers and constants in the Tower's bot, pouch and tables files that only their own file uses; names the balance docs call tuning knobs stay public. Nothing changes on screen or in a number.
+
+## [2.10.81+1163]
+
+- **Tower: an even Heat ladder (ruleset 9, new climbs only).** Climbs already started keep their rules.
+  - Every Heat step now costs about the same: Embers foes ×1.022 (was 1.035), Flame Elites +25% (was +60%), Ash ×1.30 (was 1.09).
+  - With every unlock, the share of climbs reaching the top by Heat 0 to 5 is about 12 / 9.6 / 7 / 4.8 / 2.6 / 0.2%.
+- **Tower: pouches balanced by calling, gear in every loot pouch (still switched off).**
+  - A cleric, mage or ranger is never offered a clan stat card for their own damage stat.
+  - The rogue and warrior see three pieces in the Gear pouch (the warrior's a tier lower).
+  - Supplies now holds one piece of gear, and Purse two lesser pieces, so each loot pouch can be the right pick.
+## [2.10.79+1161]
+
+- **Tower: your best floor on the rail.** A small gold pennant sits beside the notch of the best floor you ever reached, so you can see what you are climbing to beat. It leaves once you are above it, and there is none before your first climb or when your best is the top floor.
+
+## [2.10.78+1160]
+
+- **Tower: a shorter screen before a fight.** The doctrine and the ground (Ambush and the like) are now one-line chips with an info icon: a tap opens the rule's words under them, a second tap closes them. The mana line keeps one line, its note behind an info icon. Enter Battle sits higher, so on a small phone the screen no longer scrolls. Fights outside the Tower keep their banners.
+
 ## [2.10.77+1159]
 
 - **Tower: bigger fighters in the fight.** On a tall phone the two panels of the fight (the foes' and yours) take the spare height, so the foes, the hero and the stairs behind them show bigger; the dice board keeps the rest. It holds for every layout (one foe or several, an Elite, a boss with its tall panel and the hero's strip, a rival side by side). On a short phone nothing changes.
