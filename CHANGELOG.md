@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.68+1150]
+
+- **Tower: lighter weather.** The rain, ash, dust, embers, storm and seasons now share one clock and one timer instead of one each, and keep their flakes and drops ready instead of working them out every frame; the snow draws its flakes in four batches instead of one at a time. Nothing looks different (the pictures are pixel for pixel the same at the same moment); it costs the phone less.
+
 ## [2.10.67+1149]
 
 - **Tower: the equip question is shorter on an empty slot.** The "Nothing is worn in this slot: nothing is lost." line is gone; the "Equip" title and the empty tile say it. A swap keeps its warning.
