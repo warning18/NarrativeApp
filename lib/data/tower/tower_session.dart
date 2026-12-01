@@ -9,7 +9,7 @@ import 'tower_run.dart';
 
 /// The standing the run's clan is held at: Friend, the tier its die
 /// resonates from (tower-mechanics.md §6).
-const double towerClanStanding = 22;
+const double _towerClanStanding = 22;
 
 /// [run]'s hero as a session: its race, profession, level, health, stats,
 /// dice (the one in play and its skills on its faces), skills, spells,
@@ -72,5 +72,5 @@ PlayerSession towerSessionOf(TowerRun run, TowerData data) {
 /// bot's fights read the same (tower_bot.dart).
 PoliticsState towerPoliticsOf(TowerRun run) => PoliticsState(standings: {
       for (final c in run.clanIds)
-        c: c == run.mainClanId ? towerClanStanding + 1 : towerClanStanding,
+        c: c == run.mainClanId ? _towerClanStanding + 1 : _towerClanStanding,
     });
