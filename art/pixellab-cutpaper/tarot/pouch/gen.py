@@ -6,6 +6,9 @@ P={
 'clan':CP+"a tall red clan banner on a pole with a pointed swallowtail end, a few wrapped gifts and a small sack at its foot",
 'clan2':CP+"an extreme close-up, only a huge red banner hanging from a short black pole with a swallowtail end and a black emblem, and below it two wrapped parcels tied with string, on a plain cream background, no trees, no forest, no landscape",
 'clan3':CP+"indoors in a stone hall, a tall red heraldic banner with a black emblem hanging flat against a plain cream stone wall, and below it a small wooden chest and two wrapped parcels on the floor, only these objects",
+'trainA':CP+"an extreme close-up of a training dummy, a straw-stuffed sack body on a wooden post with a wooden crossbar for arms, a round red target patch on its chest, one sword stuck in its chest, plain cream background, no trees",
+'trainB':CP+"an extreme close-up of a long flat rectangular grey whetstone block with bright cream edge highlights, a sword lying along it, a few big bright sparks above, only a few big simple shapes, plain cream background",
+'trainB2':CP+"a large pale beige rectangular whetstone block filling the middle of the frame with a thick black outline and bright cream top edge, a black sword lying across it with a red grip, three small bright sparks above, a plain cream background, only these shapes",
 'training':CP+"a flat grey whetstone with a short dagger lying across it, a few sparks, a folded cloth beside it",
 }
 only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else []
