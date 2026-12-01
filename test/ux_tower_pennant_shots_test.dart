@@ -20,6 +20,7 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 
 import 'support/fonts.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
