@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -59,6 +60,12 @@ final _full = TowerProgress(
     worn: const ['purse']);
 
 void main() {
+  // Not about the clan pouches (on since v2.10.82): pinned off so the
+  // screens walked here meet no pouch step (ux_tower_pouch_screen_test
+  // holds that step).
+  setUp(() => towerPouchOverride = false);
+  tearDown(() => towerPouchOverride = null);
+
   const configs = [
     (Size(320, 568), AppLanguage.fr, 1.3),
     (Size(360, 740), AppLanguage.en, 1.3),

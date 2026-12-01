@@ -7,13 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart'
+    show towerPouchOverride;
 import 'support/tower_data.dart';
 
 void main() {
   group('a Tower run', () {
     final tower = towerDataFromAssets();
+    // A climb without the pouches (on since v2.10.84, where a pouch card
+    // gives half the standing): the rule measured is the standing's own.
+    towerPouchOverride = false;
     final start = towerStart(
         seed: 5, raceId: 'human', professionId: 'warrior', data: tower);
+    towerPouchOverride = null;
     TowerRun withGifts(Map<int, String> clans) => start.copyWith(
           floor: clans.length + 1,
           taken: {

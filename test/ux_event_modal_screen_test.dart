@@ -20,6 +20,8 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart'
+    show towerPouchOverride;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
@@ -33,6 +35,10 @@ Future<void> _settle(WidgetTester tester, [int n = 10]) =>
     settleRounds(tester, rounds: n, realMs: 40);
 
 void main() {
+  // Not about the pouches (on since v2.10.84): pinned off so the test keeps
+  // what it checks; ux_tower_pouch_screen_test covers the pouch step.
+  setUp(() => towerPouchOverride = false);
+  tearDown(() => towerPouchOverride = null);
   final shots = Platform.environment['UX_SHOTS'];
   final shotKey = GlobalKey();
   final data = towerDataFromAssets();
