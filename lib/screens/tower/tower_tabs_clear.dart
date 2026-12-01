@@ -13,10 +13,6 @@ const double towerTabsReach = 140;
 /// below).
 const double towerTabsDrop = 58;
 
-/// The least width a wrapped heading may be left with beside the tabs; under
-/// that it drops below them instead (the spoils' title, which wraps).
-const double towerTabsMinRoom = 120;
-
 /// The widest a line of [text] in [style] runs on one line.
 double towerLineWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(
