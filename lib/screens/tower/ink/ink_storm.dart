@@ -141,12 +141,12 @@ class _StormPainter extends CustomPainter {
     ..strokeCap = StrokeCap.butt
     ..isAntiAlias = false
     ..strokeWidth = 2
-    ..color = const Color(0xFFC9B27C).withValues(alpha: 0.62);
+    ..color = inkSand.withValues(alpha: 0.7);
   static final Paint _sandFar = Paint()
     ..strokeCap = StrokeCap.butt
     ..isAntiAlias = false
     ..strokeWidth = 1
-    ..color = const Color(0xFF9C8660).withValues(alpha: 0.5);
+    ..color = inkSand.withValues(alpha: 0.4);
 
   /// The sand: streaks blown nearly flat (a little downward), faster and
   /// longer in a gust.
