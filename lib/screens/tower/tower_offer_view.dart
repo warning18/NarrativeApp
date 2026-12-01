@@ -925,6 +925,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         const SizedBox(height: 14),
         TowerPouchStep(
             pouches: pouches,
+            professionId: run.professionId,
+            preferredStat: towerHeroOf(run, widget.data).preferredStat,
             onOpen: (i) => tower.openPouch(i, data: widget.data)),
       ],
     );
