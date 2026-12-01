@@ -274,6 +274,21 @@ supply the wording.
 
 **R3. Doors.** Gated on ruleset 8, after ruleset 7, which is in flight.
 
+For Maps and UX: how doors work, in short.
+
+- **Which floors fork.** Six, after floors 3, 7, 12, 17, 22 and 27, the same
+  floors on every climb and at every Heat.
+- **How many doors.** Always three: Rest, Elite and Market.
+- **Where the door sits.** Between two floors: after the player wins floor N and
+  before floor N+1. It never replaces a fight. Elite changes the next floor's
+  fight (stronger foes, a better reward); it adds no fight. On the rail a fork is
+  a marker between two floor marks, not a floor of its own.
+- **What is known when.** The six fork positions and the three door kinds are
+  known from the start, so the rail can show every fork from floor 1. What lies
+  behind a door is shown only when the player reaches that fork: Elite's foes,
+  and whether Market opens the merchant or an event. After the choice, the rail
+  keeps the door that was taken.
+
 When the doors come:
 
 - After winning floors 3, 7, 12, 17, 22 and 27, the player chooses one of three
@@ -298,8 +313,9 @@ Rules that apply to all doors:
 
 Save fields:
 
-- `doors: Map<int, String>`, floor to door id. It is read with a fallback, and
-  an unknown id is read as rest.
+- `doors: List<String>`, the door taken at each fork, in fork order. It is a
+  list, not a map keyed by floor, because JSON maps have string keys. It is read
+  with a fallback, and an unknown id is read as rest.
 - `doorOffer: bool`, true while the player is choosing.
 
 Bot policy, for each door choice:
