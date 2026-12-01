@@ -242,7 +242,7 @@ class _SettlePainter extends CustomPainter {
     if (reach < 1.5) return;
     final r = math.Random(seed.n * 17 + 5);
     const body = Color(0xFFD2E6F6);
-    const tip = Color(0xFFFFFFFF);
+    const tip = Colors.white;
     for (var c = 0; c < 4; c++) {
       final sx = c.isEven ? 1.0 : -1.0;
       final sy = c < 2 ? 1.0 : -1.0;
