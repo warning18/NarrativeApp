@@ -182,6 +182,12 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
               ],
               if (progress.heatOpen > 0) ...[
                 const SizedBox(height: 14),
+                // The best Heat each calling has won, above the levels (a small
+                // phone scrolls past six rows to find anything under them).
+                if (progress.heatWonBy.values.any((h) => h >= 0)) ...[
+                  TowerHeatRecord(wonBy: progress.heatWonBy),
+                  const SizedBox(height: 10),
+                ],
                 TowerHeatPicker(
                     open: progress.heatOpen,
                     selected: _heat ?? progress.heatOpen,
