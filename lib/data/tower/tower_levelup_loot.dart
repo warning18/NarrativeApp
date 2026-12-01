@@ -351,10 +351,10 @@ LootContext towerLootContextOf(TowerFloor floor,
 /// keeps those gear pieces off while others are left. [tierBonus] raises
 /// the chest tier (towerLootContextOf); [cardCount] cards in place of
 /// [towerLootCards] (rules 4's Fourth card). [fillerCut] (rules 10,
-/// tower_rare_cards.dart): the table's dead bundles
-/// (towerFillerDeadBundles) and filler gear (towerFillerGear) taken off it,
-/// or, with towerFillerRefill, never drawn (live cards in their places,
-/// a dead bundle only when nothing else is left).
+/// tower_rare_cards.dart, the user's cut B): the dead bundles
+/// (towerFillerDeadBundles) and filler gear (towerFillerGear) never drawn,
+/// live cards in their places (a dead bundle only when nothing else is left
+/// to fill the table).
 List<TowerReward> towerLootFor({
   required int seed,
   required TowerFloor floor,
@@ -376,9 +376,9 @@ List<TowerReward> towerLootFor({
       tierBonus: tierBonus);
   final tier = towerLootTierFor(context, drawn);
   final weights = gearWeightsFor(context, items, tier);
-  // Rules 10's filler cut, refilled (towerFillerRefill): the filler gear
-  // and the dead bundles never drawn, live cards in their places.
-  final refill = fillerCut && towerFillerRefill;
+  // Rules 10's filler cut (refilled): the filler gear and the dead bundles
+  // never drawn, live cards in their places.
+  final refill = fillerCut;
   if (refill) weights.removeWhere((id, _) => towerFillerGear.contains(id));
   final gear = (weights.keys.where((id) => !avoid.contains(id)).isEmpty
       ? weights.keys.toList()
@@ -432,12 +432,6 @@ List<TowerReward> towerLootFor({
         cards.add(TowerReward(TowerRewardKind.purse,
             amount: towerPurseCoinsOf(tier, floor.floor)));
     }
-  }
-  // Rules 10's filler cut (not refilled): the table dealt as ever, its
-  // filler cards taken off it (a table of two where one was dealt; never
-  // all of it).
-  if (fillerCut && !refill && cards.any((c) => !towerIsFillerLoot(c))) {
-    cards.removeWhere(towerIsFillerLoot);
   }
   return cards;
 }

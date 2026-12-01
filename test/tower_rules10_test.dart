@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/loot_box.dart' show ChestTier;
 import 'package:narrative_data_app/combat/fight_numbers.dart'
     show potionHealAmount;
 import 'package:narrative_data_app/data/sim_combat.dart';
@@ -15,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
@@ -346,10 +348,16 @@ void main() {
   });
 
   group('the filler cut', () {
-    test('the loot: its dead bundles and filler gear taken off, no draw moved',
+    bool filler(TowerReward c) =>
+        (c.kind == TowerRewardKind.bundle &&
+            towerFillerDeadBundles.contains(c.id)) ||
+        (c.kind == TowerRewardKind.gear && towerFillerGear.contains(c.id));
+
+    test('the loot: its filler never drawn, live cards in its places (cut B)',
         () {
-      expect(towerFillerRefill, isFalse);
-      var cut = 0;
+      var refilled = 0;
+      var fillerBefore = 0;
+      var fillerAfter = 0;
       for (var seed = 1; seed <= 60; seed++) {
         final floors = towerFloorsFor(seed, data.enemies, rules: 10);
         for (final floor in floors) {
@@ -357,21 +365,83 @@ void main() {
               towerLootFor(seed: seed, floor: floor, items: data.items);
           final cards = towerLootFor(
               seed: seed, floor: floor, items: data.items, fillerCut: true);
-          final live = [
-            for (final c in plain)
-              if (!towerIsFillerLoot(c)) c,
-          ];
-          expect(cards, live.isEmpty ? plain : live,
+          // Always as many cards as without the cut; filler only to fill
+          // a table with nothing else left.
+          expect(cards, hasLength(plain.length),
               reason: 'seed $seed floor ${floor.floor}');
-          if (cards.length < plain.length) cut++;
-          for (final c in cards) {
-            if (live.isNotEmpty) expect(towerIsFillerLoot(c), isFalse);
+          expect(cards.where(filler).length,
+              lessThanOrEqualTo(plain.where(filler).length),
+              reason: 'seed $seed floor ${floor.floor}');
+          fillerBefore += plain.where(filler).length;
+          fillerAfter += cards.where(filler).length;
+          if (cards.where(filler).length < plain.where(filler).length) {
+            refilled++;
           }
         }
       }
-      expect(cut, greaterThan(0));
+      expect(refilled, greaterThan(0));
+      expect(fillerAfter, lessThan(fillerBefore ~/ 10));
       expect(towerFillerDeadBundles, {'p0a1', 'p2a1', 'p3a1'});
       expect(towerFillerGear, hasLength(7));
+    });
+
+    test('the pouches: the same rule, each keeps its count', () {
+      final plain = start(professionId: 'warrior');
+      expect(plain.fillerCut, isFalse);
+      towerFillerCutOverride = true;
+      final cut = start(professionId: 'warrior');
+      expect(cut.fillerCut, isTrue);
+      var refilled = 0;
+      var fillerBefore = 0;
+      var fillerAfter = 0;
+      for (final tier in ChestTier.values) {
+        for (final kind in [
+          TowerPouchKind.gear,
+          TowerPouchKind.supplies,
+          TowerPouchKind.purse,
+        ]) {
+          for (var floor = 1; floor <= 30; floor++) {
+            List<TowerReward> deal(TowerRun run) {
+              final at = run.copyWith(floor: floor);
+              return towerDealPouch(at, data, towerHeroOf(at, data),
+                      TowerPouch(kind: kind, id: kind.name, tier: tier.index),
+                      random: Random(floor * 31 + tier.index))
+                  .offer;
+            }
+
+            final before = deal(plain);
+            final after = deal(cut);
+            expect(after, hasLength(before.length),
+                reason: '${kind.name} ${tier.name} floor $floor');
+            // A dead bundle only when no piece of gear can take its place;
+            // filler gear only with nothing else left.
+            if (after.any((c) => c.kind == TowerRewardKind.gear)) {
+              expect(
+                  after.where(
+                      (c) => c.kind == TowerRewardKind.bundle && filler(c)),
+                  isEmpty,
+                  reason: '${kind.name} ${tier.name} floor $floor');
+            }
+            expect(after.where(filler).length,
+                lessThanOrEqualTo(before.where(filler).length),
+                reason: '${kind.name} ${tier.name} floor $floor');
+            fillerBefore += before.where(filler).length;
+            fillerAfter += after.where(filler).length;
+            if (after.where(filler).length < before.where(filler).length) {
+              refilled++;
+            }
+          }
+        }
+      }
+      expect(refilled, greaterThan(0));
+      // (Every tier on every floor: some tiers hold no other gear there.)
+      expect(fillerAfter, lessThan(fillerBefore));
+      // The Supplies pouch: the dead bundle's place goes to the tier's
+      // third bundle, the gear piece after it.
+      final at = cut.copyWith(floor: 3);
+      expect(towerSuppliesOf(at, ChestTier.wooden), ['p1a0', 'p0a2']);
+      expect(towerSuppliesOf(plain.copyWith(floor: 3), ChestTier.wooden),
+          ['p1a0', 'p0a1', 'p0a2']);
     });
 
     test('the pool: the trimmed skills, with the trim on, are never dealt', () {

@@ -22,7 +22,8 @@
 // began with, and with none on, rules 10 plays as rules 9. The rare and
 // fuse cards sit at the end of the table, after rules 4's gamble and
 // stat-pick draws, so no draw of the table moves; a reroll keeps them; a
-// Twin never gives them. They are not dealt on rules 7's pouches (off).
+// Twin never gives them. They are not dealt on rules 7's pouches: with the pouches on
+// they never appear (docs/proposals/tower-rare-cards.md).
 // Pure, as the rest of lib/data/tower/.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -291,6 +292,23 @@ String? towerSpareDieOf(TowerRun run, SimCharacter hero, TowerData data) {
   return best;
 }
 
+/// Spare die in the app's fight: the faces of the die [run]'s hero rolls
+/// once as each fight opens ([towerSpareDieOf], the bot's own pick) and the
+/// skills placed on them (EncounterModifiers.openingDieFaces and
+/// openingDieAssignments, through the Tower's fight launcher); null without
+/// the card or a die in the bag.
+({List<Map<String, dynamic>> faces, Map<String, String> placed})?
+    towerOpeningDieOf(TowerRun run, TowerData data) {
+  if (!towerHoldsRare(run, towerRareSpareDie)) return null;
+  final hero = towerHeroOf(run, data);
+  final id = towerSpareDieOf(run, hero, data);
+  if (id == null) return null;
+  return (
+    faces: hero.ownedDice[id]!,
+    placed: towerSpareDiePlaced(hero, id, data),
+  );
+}
+
 /// The skills on spare die [dieId]'s faces, placed as when it is rolled.
 Map<String, String> towerSpareDiePlaced(
         SimCharacter hero, String dieId, TowerData data) =>
@@ -312,13 +330,13 @@ Map<String, String> towerSpareDiePlaced(
 /// p1a1 and p4a1, are taken 20% of the time or more and stay.
 const Set<String> towerFillerDeadBundles = {'p0a1', 'p2a1', 'p3a1'};
 
-/// How the filler cut cuts the loot: false, the table is dealt as without
-/// it and its filler cards are taken off (a table of two where one was
-/// dealt: no draw moves, the top unchanged); true, the filler is never drawn
-/// and live cards take its places (always three, but measured +2 points of
-/// top with every unlock: more gear worth taking). See
-/// docs/proposals/tower-rare-cards.md.
-const bool towerFillerRefill = false;
+// How the filler cut cuts the loot (the user's cut B, 1 December 2026): the
+// filler is never drawn and live cards take its places, so every table
+// keeps its three cards. Measured about +2 points of top with every unlock
+// (more gear worth taking); the user accepted it. The other way (the table
+// dealt as ever, its filler taken off, tables of two) was rejected. The
+// pouches follow the same rule (towerFillerGearOf, towerSuppliesOf). See
+// docs/proposals/tower-rare-cards.md.
 
 /// Whether loot card [card] is filler the cut takes off: a dead bundle or a
 /// filler piece of gear.

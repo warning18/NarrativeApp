@@ -669,8 +669,11 @@ extension _FightSetup on _FightScreenState {
     // The party's first round starts here, and the sellsword with it.
     final opening = <_LogEntry>[];
     final sellswordWon = _sellswordStrikes(opening, lang);
+    // The Tower's Spare die, before the first roll (fight_rounds.dart).
+    final spareWon =
+        !sellswordWon && _spareDieOpens(opening, lang, skills, items);
     if (opening.isNotEmpty) _update(() => _log.addAll(opening));
-    if (sellswordWon) _finishFight(won: true);
+    if (sellswordWon || spareWon) _finishFight(won: true);
   }
 
   /// What the signs do as the fight opens: the party's starting block (on

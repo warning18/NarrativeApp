@@ -71,6 +71,8 @@ class EncounterModifiers {
     this.forcedGoal,
     this.forcedSquad,
     this.tower = false,
+    this.openingDieFaces = const [],
+    this.openingDieAssignments = const {},
   });
 
   static const EncounterModifiers none = EncounterModifiers();
@@ -177,6 +179,13 @@ class EncounterModifiers {
   /// the story's next scene; the Tower takes the result.
   final bool tower;
 
+  /// A second die the player rolls once as the party's first round opens,
+  /// before their own (the Tower's rules-10 Spare die,
+  /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
+  /// placed on them by face index. Empty, none (every other fight).
+  final List<Map<String, dynamic>> openingDieFaces;
+  final Map<String, String> openingDieAssignments;
+
   bool get isDefault =>
       forcedAffixes.isEmpty &&
       namedEnemyName == null &&
@@ -201,7 +210,8 @@ class EncounterModifiers {
       !luckyDieReveal &&
       !hostFight &&
       forcedGoal == null &&
-      forcedSquad == null;
+      forcedSquad == null &&
+      openingDieFaces.isEmpty;
 
   /// The same modifiers stamped with a fight's chapter and/or zone-tier
   /// multiplier (an expedition applies its zone's to every draw), or made
@@ -237,6 +247,8 @@ class EncounterModifiers {
         hostFight: hostFight ?? this.hostFight,
         forcedGoal: forcedGoal,
         forcedSquad: forcedSquad,
+        openingDieFaces: openingDieFaces,
+        openingDieAssignments: openingDieAssignments,
       );
 
   /// A zone boss: never below a Gold chest, half again the reward, at the

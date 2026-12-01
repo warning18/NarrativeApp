@@ -3,8 +3,26 @@
 Core, 1 December 2026. The user approved R1 and R2 of
 `docs/proposals/tower-round-core.md`, plus a new fuse card. All three are built
 on branch `claude/core-rare-cards` (code: `lib/data/tower/tower_rare_cards.dart`,
-tests: `test/tower_rules10_test.dart`). Each part has its own switch, and all
-three are **off**, so nothing changes for the player yet.
+tests: `test/tower_rules10_test.dart`, `test/tower_spare_die_fight_test.dart`).
+Each part has its own switch, and all three are **off**, so nothing changes
+for the player yet.
+
+## The user's decisions (1 December 2026)
+
+1. **Filler cut B.** With the cut on, the dead cards (the antidote bundles
+   `p0a1`, `p2a1`, `p3a1` and the seven dead pieces of gear) are never drawn,
+   and live cards take their places: every table keeps its three cards. This
+   is now the cut's only rule (the `towerFillerRefill` constant is gone; the
+   "taken off, tables of two" way is dropped). The ~+2 points of top it was
+   measured at are accepted. The skill trim (`towerPoolTrimLive`) stays off.
+   The pouches follow the same rule, see below.
+2. **Hexborn extended** is the user's approved rule: a gamble's Wound or
+   Spill becomes a Hex (as built, below).
+3. **Spare die in the app's fight:** built (below). No look yet: UX shows it
+   later.
+4. The combined effect with the pouches on is measured below
+   ("With the pouches on"). With the pouches on, the rare and fuse cards are
+   never dealt, so only cut B changes anything: +0.34 of top.
 
 ## How it is switched
 
@@ -29,8 +47,8 @@ table has a 12% chance of adding one rare card **after** its three cards, until
 the climb has taken one (one per climb). It is drawn on a new stream
 (`TowerStream.rare`), after rules 4's gamble and stat-pick draws, so no other
 draw moves. A reroll keeps the card on the table. A Twin gamble never gives
-it. It is not banishable. It is not dealt on pouch tables (the pouches are
-off). Taking it uses up that level's card, and it gives no nudge.
+it. It is not banishable. It is not dealt on pouch tables, so with the
+pouches on it never appears (see "With the pouches on"). Taking it uses up that level's card, and it gives no nudge.
 
 | id | Rule as built |
 |---|---|
@@ -39,7 +57,8 @@ off). Taking it uses up that level's card, and it gives no nudge.
 | `grudge` | +1 to the calling's damage stat for each setback and each bargain taken during the climb, counting those before and after the card. This bonus is outside the nudge caps. |
 | `hexborn` | A gamble's Wound or Spill becomes a Hex. A hexed floor's loot is one chest tier higher, and the floor pays +1 coin. Only on rules 4 and later. |
 
-*Change from R1's text:* R1 only made Hex pay. Hex comes up on about 1.2% of
+*Change from R1's text, approved by the user on 1 December 2026:* R1 only
+made Hex pay. Hex comes up on about 1.2% of
 Level Up tables, so as written the card would almost never do anything.
 Turning the bad outcomes into a Hex gives "a reason to take a gamble". With
 Hexborn, the bot takes every gamble card.
@@ -50,10 +69,31 @@ Hexborn, the bot takes every gamble card.
 - Grudge: taken once a setback or bargain has been taken, or up to floor 15.
 - Hexborn: taken up to floor 20.
 
-**Not yet in the app's fight:** Spare die works only in the headless fight
-(`simulateSimFight` with `spareFaces`). Before its switch is turned on, the
-app's fight (Core's `fight_rounds.dart`) needs the same opening roll, and UX
-needs to show it.
+**Spare die in the app's fight** (the user's call, 1 December 2026): the
+app's fight plays the same opening roll as the headless fight.
+- The Tower's fight launcher (`towerFightScreen`, given the climb's data)
+  hands the fight the die with `towerOpeningDieOf`: the die the bot's
+  `towerSpareDieOf` picks, and the skills placed on it. It reaches the fight
+  as `EncounterModifiers.openingDieFaces` and `openingDieAssignments`
+  (through `TowerFloor.modifiersFor`). Without the card, or no die in the bag,
+  both are empty and the fight is as before.
+- In the fight (`_spareDieOpens`, `fight_rounds.dart`), as the party's first
+  round opens and before the first roll, the die is rolled once (no reroll,
+  no lock). Its face is played by the player, as the headless fight's spare
+  turn does: its skill placed, the signs and the foes' tampering on it, its
+  own critical roll.
+  - A strike lands on the player's target (the first foe standing), with its
+    status.
+  - A heal mends the player.
+  - A block stacks under the first face's own, like a spell's.
+  - Mana joins the pool.
+- After an ambush (the foes strike first) it opens the party's first round
+  instead. A stunned player does not roll it.
+- It publishes its strike on the fight's hit events (`FightHitKind.strike`,
+  round 1), so UX can show it. Its log line is the face's own message; there
+  is no new string.
+- `fight_setup.dart` (shared) gets 3 lines: the call after the sellsword's
+  opening blow.
 
 ## The fuse card
 
@@ -80,16 +120,29 @@ needs to show it.
   | Blazing shadow | Mage (after taking Fireball and Shadow step) |
   | Bastion of stone | Dwarf warrior |
 
-## The filler cut (R2)
+## The filler cut (R2), cut B
 
-The loot table is dealt as it is today. Then its filler cards are taken off
-it, so some tables show two cards instead of three. No draw moves. The filler
-is:
+The filler is never drawn: live cards take its places, and every table keeps
+its three cards (the user's cut B). The filler is:
 
 - **Dead bundles:** `p0a1`, `p2a1` and `p3a1`. Each was taken about 0.3% of
   the time it was offered. `p1a1` and `p4a1` are taken 20% of the time, so
   they stay.
 - **Seven pieces of gear:** the seven gear pieces listed in R2.
+
+A dead bundle comes back only to fill a table that has nothing else left to
+deal (no gear left at its tier).
+
+**The pouches follow the same rule** (`tower_pouch.dart`):
+- **Gear pouch and the Purse pouch's pieces:** filler gear is drawn only when
+  no other piece is left, so each pouch keeps its number of pieces.
+- **Supplies pouch:** a dead bundle is left out. The tier's third bundle (the
+  one that leans to antidotes) moves up into its place, and the gear piece
+  goes after it instead of replacing it. Example, wooden: `p1a0`, `p0a2`, a
+  piece (before: `p1a0`, `p0a1`, a piece). With no piece to deal, the tier's
+  three bundles stay as they are, the dead one included.
+- **Gamble pouch:** its face-up cards are the loot table's, so the cut applies
+  to them already.
 
 The skill trim (`towerPoolTrim`) has 43 skills, offered fewer than 10 times in
 2,000 climbs. It is built but switched **off** (`towerPoolTrimLive`). The
@@ -101,18 +154,20 @@ measurement shows these skills are rare, not filler:
 
 Rank-ups are not cut, because a rank-up raises a skill already on the die.
 
-**Rejected variant (`towerFillerRefill`, kept as a constant, false):** never
-draw the filler, so live cards fill its places and every table keeps three
-cards. It costs about +2 points of top with every unlock (10.4% against
-8.4%), because the table then holds more gear worth taking. This is the main
-finding: in this design, removing dead cards adds power unless the empty
-places stay empty.
+**Dropped way (cut A):** the table dealt as without the cut, then its filler
+taken off, so some tables show two cards. It was neutral on the top (-0.09),
+but the user chose B. The measurements below marked "Filler cut" in the
+first tables are cut A, measured with the pouches off.
 
 ## Measurements
 
 The bot played rules 10. Each case is Heat 0 and Heat 3 pooled, seeds 1 to
 4,000 at each Heat, so 8,000 climbs per case. Tops are in %. The spread is the
 difference between the best and worst calling's top.
+
+The tables of this section were measured **with the pouches off**, and their
+"Filler cut" is cut A (the dropped way). The numbers the player will see,
+with the pouches on and cut B, are in "With the pouches on" below.
 
 **Every unlock:**
 
@@ -201,13 +256,46 @@ single calling's top about 0.7 points.
 | Rare cards plus fuse: top +1.5 at most | +0.25 (all three together) |
 | Filler cut: about neutral | -0.09 |
 
+## With the pouches on (what the player will see after the pouch flip)
+
+`towerPouchLive` is about to become true on main. Measured with the pouches
+on (`towerPouchOverride` true, as `TOWER_POUCH=1`), rules 10, every unlock,
+Heat 0 and Heat 3, seeds 1 to 4,000 at each Heat (8,000 climbs per case).
+Cut B is the filler cut as the user decided it.
+
+| Case | Top | Heat 0 / 3 | Median floor | Cleric | Mage | Ranger | Rogue | Warrior | Spread |
+|---|---|---|---|---|---|---|---|---|---|
+| All off | 11.50 | 15.10 / 7.90 | 20 | 12.38 | 10.06 | 9.76 | 13.07 | 12.25 | 3.31 |
+| All on (rare cards, fuse, cut B) | 11.84 | 15.12 / 8.55 | 20 | 12.65 | 9.75 | 9.94 | 14.21 | 12.62 | 4.46 |
+| Rare cards alone | 11.50 | 15.10 / 7.90 | 20 | 12.38 | 10.06 | 9.76 | 13.07 | 12.25 | 3.31 |
+| Fuse alone | 11.50 | 15.10 / 7.90 | 20 | 12.38 | 10.06 | 9.76 | 13.07 | 12.25 | 3.31 |
+| Cut B alone | 11.84 | 15.12 / 8.55 | 20 | 12.65 | 9.75 | 9.94 | 14.21 | 12.62 | 4.46 |
+
+**The main finding: with the pouches on, the rare cards and the fuse card are
+never dealt.** They are added only to a plain Level Up table
+(`towerDealRareCards`, from `_dealt`). With the pouches on, a Level Up is a
+clan pouch, and its cards (`_clanCards`) never get them. "Rare cards alone"
+and "Fuse alone" are byte for byte "All off", and "All on" is "Cut B alone".
+So after the pouch flip, turning R1 on would change nothing until the rare
+and fuse cards have a place in the pouch step. That needs the user's call
+(for example: added after the clan pouch's cards, or a pouch of their own),
+then a measurement.
+
+What the player would see now is cut B alone: **+0.34** of top (Heat 0
++0.02, Heat 3 +0.65). The spread widens from 3.31 to 4.46, mostly because
+the rogue gains (+1.14). With the pouches on, the gain is much smaller than
+the +2 measured with the pouches off. The loot table is then mostly pouches,
+and in a pouch the cut changes only the gear's filler pieces and the
+Supplies pouch's dead bundle.
+
 ## What UX and Narrative need before a switch is turned on
 
 **UX:**
 - A face for a rare card and for the fuse card (`TowerRewardKind.rare` and
   `fuse`). Today they use the plain styled card with Core's draft words.
-- A loot table of two cards, from the filler cut.
-- Spare die's opening roll in the app's fight. This one also needs Core.
+- Spare die's opening roll in the app's fight: Core's rule is built (above);
+  UX shows it (the hit event is published).
+- No more two-card loot tables: cut B keeps three.
 
 **Narrative:** the keys below are already in `app_strings.dart`, with Core's
 English and French drafts. Narrative writes the final text.
@@ -217,6 +305,8 @@ English and French drafts. Narrative writes the final text.
 - `tower_fuse_text`, which takes `{a}` and `{b}` (the two skills' names). The
   fuse card's name is the result skill's name.
 
-**Proof that nothing changes now:** batches with all switches off are
-byte-identical to `origin/main` for rules 8 and 9, at Heat 0 and 3
-(`qa_tower_sim_test.dart` batch, `TOWER_SEEDS=1000`, compared with `cmp`).
+**Proof that nothing changes now:** batches with all switches off and the
+pouches unset are byte-identical to `origin/main` for rules 8 and 9, at Heat 0
+and 3 (`qa_tower_sim_test.dart` batch, `TOWER_SEEDS=1000`, compared with
+`cmp`). Checked again on 1 December 2026, after cut B, the pouches' rule and
+the Spare die in the app's fight.
