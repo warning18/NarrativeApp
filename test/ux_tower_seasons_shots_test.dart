@@ -98,60 +98,24 @@ void main() {
     }
   }
 
-  // One floor per band, in the season of its band (none: the plain sky).
-  for (final (name, season, sky, floor)
-      in <(String, TowerSeason?, TowerSky, int)>[
-    ('b1-none-rain', null, const TowerSky(WeatherKind.rain, fall: 0.5), 3),
-    (
-      'b1-spring-rain',
-      TowerSeason.spring,
-      const TowerSky(WeatherKind.rain, fall: 0.5),
-      3
-    ),
-    (
-      'b1-spring-fog',
-      TowerSeason.spring,
-      const TowerSky(WeatherKind.fog, fall: 0.5),
-      4
-    ),
-    ('b2-none-dust', null, const TowerSky(WeatherKind.dust, fall: 0.75), 13),
-    (
-      'b2-autumn-dust',
-      TowerSeason.autumn,
-      const TowerSky(WeatherKind.dust, fall: 0.75),
-      13
-    ),
-    (
-      'b2-summer-dust',
-      TowerSeason.summer,
-      const TowerSky(WeatherKind.dust, fall: 0.75),
-      13
-    ),
-    (
-      'b2-autumn-fog',
-      TowerSeason.autumn,
-      const TowerSky(WeatherKind.fog, fall: 0.75),
-      14
-    ),
-    ('b3-none-clear', null, const TowerSky(WeatherKind.clear), 24),
-    (
-      'b3-winter-clear',
-      TowerSeason.winter,
-      const TowerSky(WeatherKind.clear),
-      24
-    ),
+  // The four floors of the board, in the season the climb gives them (no
+  // override): 3 spring, 13 summer, 18 autumn, 24 winter.
+  for (final (name, sky, floor) in <(String, TowerSky, int)>[
+    ('f3-spring', const TowerSky(WeatherKind.rain, fall: 0.5), 3),
+    ('f13-summer', const TowerSky(WeatherKind.dust, fall: 0.75), 13),
+    ('f18-autumn', const TowerSky(WeatherKind.fog, fall: 0.75), 18),
+    ('f24-winter', const TowerSky(WeatherKind.clear), 24),
   ]) {
-    testWidgets('band $name', skip: shots == null, (t) async {
-      towerSeasonsLive = season != null;
-      towerSeasonOverride = season;
-      addTearDown(() {
-        towerSeasonsLive = false;
-        towerSeasonOverride = null;
+    testWidgets('floor $name', skip: shots == null, (t) async {
+      towerSeasonsLive = true;
+      towerSeasonOverride = null;
+      await t.runAsync(() async {
+        for (final s in TowerSeason.values) {
+          await InkSeasonLayer.preload(s);
+        }
       });
-      await t
-          .runAsync(() => InkSeasonLayer.preload(season ?? TowerSeason.winter));
       await boot(t, sky, floor: floor);
-      await still(t, 'band-$name');
+      await still(t, 'season-$name');
     });
   }
 }

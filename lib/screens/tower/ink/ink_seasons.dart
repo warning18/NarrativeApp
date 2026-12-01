@@ -2,7 +2,7 @@
 // flakes falling over the floor, from Art's sprites (assets/visuals/
 // tower_seasons/) and a few code-drawn flakes. A look only: no rule, no number.
 //
-// - Behind [towerSeasonsLive] (off until the user confirms the source).
+// - Behind [towerSeasonsLive] (on since v2.10.69: a season for each part of the climb).
 // - ONE source of the season: [seasonOfFloor]. Swap that function to change it.
 // - A light accent under the floor's weather: nothing on a storm, ash or snow
 //   floor (the floor's own fall is already the picture there).
@@ -23,20 +23,22 @@ import 'ink_frame_time.dart';
 enum TowerSeason { winter, spring, summer, autumn }
 
 /// Whether the seasons show at all.
-bool towerSeasonsLive = false;
+bool towerSeasonsLive = true;
 
-/// The season of floor [floor] of a climb: one for each band of ten floors,
-/// so a climb passes through three of the four. The only place that decides
-/// it. Spring over the damp Lower Stairs, autumn over the dry Middle Halls,
-/// winter over the Crown.
+/// The season of floor [floor] of a climb, in the order of the year: spring
+/// over the Lower Stairs (1 to 10), summer then autumn over the Middle Halls
+/// (11 to 15, 16 to 20), winter over the Crown (21 to 30). The only place that
+/// decides it.
 TowerSeason seasonOfFloor(int floor) {
   final f = towerSeasonOverride;
   if (f != null) return f;
   return floor <= 10
       ? TowerSeason.spring
-      : floor <= 20
-          ? TowerSeason.autumn
-          : TowerSeason.winter;
+      : floor <= 15
+          ? TowerSeason.summer
+          : floor <= 20
+              ? TowerSeason.autumn
+              : TowerSeason.winter;
 }
 
 /// Tests and pictures only: the season of every floor.

@@ -8,13 +8,19 @@ import 'package:narrative_data_app/screens/tower/ink/ink_seasons.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 
 void main() {
-  test('each band of ten floors has its own season', () {
-    expect(seasonOfFloor(1), TowerSeason.spring);
-    expect(seasonOfFloor(10), TowerSeason.spring);
-    expect(seasonOfFloor(11), TowerSeason.autumn);
-    expect(seasonOfFloor(20), TowerSeason.autumn);
-    expect(seasonOfFloor(21), TowerSeason.winter);
-    expect(seasonOfFloor(30), TowerSeason.winter);
+  test('the climb passes spring, summer, autumn, winter in order', () {
+    for (final f in [1, 5, 10]) {
+      expect(seasonOfFloor(f), TowerSeason.spring, reason: 'floor $f');
+    }
+    for (final f in [11, 13, 15]) {
+      expect(seasonOfFloor(f), TowerSeason.summer, reason: 'floor $f');
+    }
+    for (final f in [16, 18, 20]) {
+      expect(seasonOfFloor(f), TowerSeason.autumn, reason: 'floor $f');
+    }
+    for (final f in [21, 25, 30]) {
+      expect(seasonOfFloor(f), TowerSeason.winter, reason: 'floor $f');
+    }
   });
 
   test('a storm, ash or snow floor takes no season', () {
@@ -27,7 +33,7 @@ void main() {
     expect(towerSeasonFits(const TowerSky(WeatherKind.snow)), isFalse);
   });
 
-  test('the layer is off by default', () => expect(towerSeasonsLive, isFalse));
+  test('the seasons are on', () => expect(towerSeasonsLive, isTrue));
 
   testWidgets('the layer paints and stops under reduce motion', (t) async {
     await t.pumpWidget(
