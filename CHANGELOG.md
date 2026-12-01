@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.72+1154]
+
+- **Tower: Heat bites from its first steps (ruleset 8, new climbs only).** Climbs already started keep their rules.
+  - Embers: foes are a little tougher (×1.035, was ×1.02).
+  - Flame: Elites are much tougher (+60%, was +10%).
+  - With every unlock, the share of climbs reaching the top by Heat 0 to 5 is now about 12 / 9 / 6 / 3 / 1.7 / 1% (was 12 / 9.5 / 7 / 5 / 3 / 1.5).
+- **Tower: clan pouches toned down (still switched off).**
+  - The Gear pouch shows two pieces, the second one chest tier lower.
+  - A clan's Level Up pouch no longer deals a gear card.
+  - The bot picks between clan pouches more evenly.
 ## [2.10.69+1151]
 
 - **Cleanup: one unread Tower string and one unused constant removed.** `tower_gear_empty_line` (English and French), unread since the gear step was reworked, and `towerTabsMinRoom`, which nothing reads. Nothing changes on screen or in a number.
