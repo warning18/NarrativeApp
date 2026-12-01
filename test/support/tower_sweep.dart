@@ -30,6 +30,26 @@ String sweepGift(TowerReward c) => switch (c.kind) {
       _ => '${c.kind.name}:${c.id}',
     };
 
+/// The pouch the sweep forces open (TOWER_SWEEP_FORCE): null, the bot's own
+/// pick. A forced kind or clan id is opened whenever it is dealt; `never_gear`
+/// opens the bot's pick unless it is the Gear pouch, then the first other.
+TowerPouchChoice? sweepPouchChoice;
+
+/// [sweepPouchChoice] for [force]: `gear`, `supplies`, `purse`, `gamble`, a
+/// clan's id, or `never_gear`; empty, the bot's own.
+TowerPouchChoice? sweepPouchForce(String force) {
+  if (force.isEmpty) return null;
+  return (run, pouches, bot) {
+    if (force == 'never_gear') {
+      if (pouches[bot].kind != TowerPouchKind.gear) return bot;
+      final other = pouches.indexWhere((p) => p.kind != TowerPouchKind.gear);
+      return other >= 0 ? other : bot;
+    }
+    final i = pouches.indexWhere((p) => p.id == force);
+    return i >= 0 ? i : bot;
+  };
+}
+
 Map<String, dynamic> sweepClimb(
     int seed,
     int heat,
@@ -246,6 +266,7 @@ Map<String, dynamic> sweepClimb(
         events: towerEventsLive,
         rules: rules ?? towerRulesLive,
         heat: heat,
+        pouchChoice: sweepPouchChoice,
         choice: pick);
   } catch (e, st) {
     error = '${e.runtimeType}: $e';
