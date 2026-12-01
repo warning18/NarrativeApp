@@ -42,6 +42,10 @@ enum TowerStream {
   /// Rules 4's gamble and stat-pick cards (tower_rules4.dart): whether a
   /// table holds one, its outcome, what it gives; Old friend's start gear.
   gamble,
+
+  /// Rules 10's rare and fuse cards (tower_rare_cards.dart): whether a Level
+  /// Up table deals one, and which.
+  rare,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by

@@ -29,6 +29,7 @@ import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_pouch.dart';
 import 'tower_progress.dart';
+import 'tower_rare_cards.dart';
 import 'tower_records.dart';
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
@@ -61,6 +62,8 @@ export 'tower_records.dart';
 /// [data]'s (TowerData.clanData).
 /// [onRolled], when given, is told the fight's Elite and affixes as rolled
 /// (the bot's onFight record); it draws nothing.
+/// On rules 10, Spare die's die (towerSpareDieOf) is rolled once as the
+/// fight opens.
 SimFightOutcome towerBotFight({
   required TowerRun run,
   required TowerFloor floor,
@@ -116,6 +119,8 @@ SimFightOutcome towerBotFight({
         data.dice[hero.diceId] as Map<String, dynamic>?))
       if (id.isNotEmpty && hero.unlockedSkillIds.add(id)) id,
   ];
+  // Rules 10's Spare die (tower_rare_cards.dart): its die rolled once.
+  final spare = towerSpareDieOf(run, hero, data);
   final outcome = simulateSimFight(
     character: hero,
     enemies: enemies,
@@ -132,6 +137,9 @@ SimFightOutcome towerBotFight({
     ambush: floor.ambush,
     damageMultiplier:
         floor.damageFor(run.raceId, run.professionId, run.unlocksOwned),
+    spareFaces: spare == null ? const [] : hero.ownedDice[spare]!,
+    spareAssignments:
+        spare == null ? const {} : towerSpareDiePlaced(hero, spare, data),
   );
   hero.diceFaces = ownFaces;
   hero.unlockedSkillIds.removeAll(lent);
@@ -157,7 +165,9 @@ SimFightOutcome towerBotFight({
 /// each fight the bot plays and each floor event it settles; they only
 /// read the run, which plays the same with or without them. [pouchChoice]
 /// (rules 7's pouches) is asked at each pouch step which pouch to open
-/// (TowerPouchChoice); without it the bot opens its own.
+/// (TowerPouchChoice); without it the bot opens its own. [onTable] (the
+/// rules-10 measures) is told each table the bot chooses from and the index
+/// it takes (null: refused); it only reads.
 TowerRun playTowerRun({
   required int seed,
   required TowerData data,
@@ -174,6 +184,7 @@ TowerRun playTowerRun({
   TowerFightHook? onFight,
   TowerEventHook? onEvent,
   TowerPouchChoice? pouchChoice,
+  void Function(TowerRun run, int? index)? onTable,
 }) {
   // A new floor event's result on [after] (TowerRun.lastEvent), reported.
   void reportEvent(TowerRun before, TowerRun after, {int? rounds}) {
@@ -326,18 +337,34 @@ TowerRun playTowerRun({
       if (coins == TowerBotCoins.full) run = _botReroll(run, data);
       final hero = towerHeroOf(run, data);
       final owned = hero.ownedDice.keys.toSet();
-      var index = choice != null
-          ? choice(run)
-          : run.pouches && run.table == TowerTableKind.levelUp
-              ? towerBotPouchCardChoice(run, hero, data)
-              : run.pouch == TowerPouchKind.purse.name
-                  ? towerBotPurseChoice(run, hero, data: data)
-                  : towerRoundTwoOf(run.rules)
-                      ? towerBotRoundTwoChoice(run, hero, data)
-                      : run.table == TowerTableKind.loot
-                          ? towerBotLootChoice(run, hero, data)
-                          : towerBotChoice(run, clans: data.clans);
-      if (choice == null) index = towerBotSpellFirst(run, hero, index);
+      // Rules 10's rare and fuse cards (tower_rare_cards.dart), last on the
+      // table: taken by their own rules, else the plain choice among the
+      // others.
+      final rare = choice == null && run.offer.any(towerIsRareCard)
+          ? towerBotRareChoice(run, hero, data)
+          : null;
+      final plain = choice == null && run.offer.any(towerIsRareCard)
+          ? run.copyWith(offer: [
+              for (final c in run.offer)
+                if (!towerIsRareCard(c)) c,
+            ])
+          : run;
+      var index = rare ??
+          (choice != null
+              ? choice(run)
+              : plain.pouches && plain.table == TowerTableKind.levelUp
+                  ? towerBotPouchCardChoice(plain, hero, data)
+                  : plain.pouch == TowerPouchKind.purse.name
+                      ? towerBotPurseChoice(plain, hero, data: data)
+                      : towerRoundTwoOf(plain.rules)
+                          ? towerBotRoundTwoChoice(plain, hero, data)
+                          : plain.table == TowerTableKind.loot
+                              ? towerBotLootChoice(plain, hero, data)
+                              : towerBotChoice(plain, clans: data.clans));
+      if (choice == null && rare == null) {
+        index = towerBotSpellFirst(plain, hero, index);
+      }
+      onTable?.call(run, index);
       final card = index != null && index >= 0 && index < run.offer.length
           ? run.offer[index]
           : null;
@@ -795,6 +822,8 @@ int? towerBotRoundTwoChoice(TowerRun run, SimCharacter hero, TowerData data) {
   }
   for (final i in special) {
     if (run.offer[i].kind != TowerRewardKind.gamble) continue;
+    // Rules 10's Hexborn: its worst is a Dud or a Hex that pays.
+    if (towerBotGamblesFreely(run)) return i;
     final outcome = run.gambleOutcome;
     final hint = towerGambleHintOf(run, hero);
     if (hint != TowerGambleHint.none) {

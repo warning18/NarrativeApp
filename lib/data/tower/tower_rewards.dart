@@ -399,6 +399,9 @@ List<TowerReward> towerOfferFor({
       // Rules 4's cards are dealt over a table's (tower_rules4.dart).
       case TowerRewardKind.gamble:
       case TowerRewardKind.statPick:
+      // Rules 10's are dealt after a Level Up table's (tower_rare_cards.dart).
+      case TowerRewardKind.rare:
+      case TowerRewardKind.fuse:
         return null;
     }
   }

@@ -49,11 +49,11 @@ void main() {
   test('a climb begun on rules 7 stays; older rules stay; the pouches are off',
       () {
     expect(towerRulesLive, 9);
-    expect(towerRulesMax, 9);
+    expect(towerRulesMax, 10);
     expect(towerKnobRules, 7);
     expect(towerPouchLive, isFalse);
     expect(start(rules: 7).rules, 7);
-    expect(start(rules: 10).rules, towerRulesMax);
+    expect(start(rules: 99).rules, towerRulesMax);
     expect(start().pouches, isFalse);
     for (final rules in [1, 2, 3, 4, 5, 6]) {
       expect(start(rules: rules).rules, rules);

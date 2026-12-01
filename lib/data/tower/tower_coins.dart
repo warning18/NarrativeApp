@@ -184,6 +184,10 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
           if (c.kind == TowerRewardKind.clanOath) c,
         for (final c in redrawn)
           if (c.kind != TowerRewardKind.clanOath) c,
+        // Rules 10's rare and fuse cards stay, last (tower_rare_cards.dart).
+        for (final c in run.offer)
+          if (c.kind == TowerRewardKind.rare || c.kind == TowerRewardKind.fuse)
+            c,
       ],
       clearGamble: true,
     );

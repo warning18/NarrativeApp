@@ -17,6 +17,8 @@ import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_pouch.dart'
     show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
+import 'tower_rare_cards.dart'
+    show towerFillerCutOn, towerFuseCardOn, towerRareCardsOn, towerRareRules;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
@@ -100,6 +102,9 @@ class TowerRun {
     this.tableKey,
     this.tableRerolls = 0,
     this.tableBanished = false,
+    this.rareCards = false,
+    this.fuseCards = false,
+    this.fillerCut = false,
   });
 
   /// A saved run. A save from an older version is brought up to date once,
@@ -298,6 +303,10 @@ class TowerRun {
       tableKey: json['tableKey']?.toString(),
       tableRerolls: (json['tableRerolls'] as num?)?.toInt() ?? 0,
       tableBanished: json['tableBanished'] == true,
+      // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
+      rareCards: json['rareCards'] == true,
+      fuseCards: json['fuseCards'] == true,
+      fillerCut: json['fillerCut'] == true,
     );
     if (json.containsKey('picks')) return run;
     final earned = (towerLevelAfter(run.floorsCleared) - 1) * levelStatPicks;
@@ -578,6 +587,14 @@ class TowerRun {
   final int tableRerolls;
   final bool tableBanished;
 
+  /// Rules 10 (tower_rare_cards.dart): the climb deals the rare rule cards
+  /// (towerRareCardsOn), the fuse card (towerFuseCardOn) and plays the
+  /// filler cut (towerFillerCutOn), as each switch stood when it began on
+  /// rules 10 or more. False on a run saved before and on rules 1 to 9.
+  final bool rareCards;
+  final bool fuseCards;
+  final bool fillerCut;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -746,6 +763,9 @@ class TowerRun {
         tableKey: tableKey ?? this.tableKey,
         tableRerolls: tableRerolls ?? this.tableRerolls,
         tableBanished: tableBanished ?? this.tableBanished,
+        rareCards: rareCards,
+        fuseCards: fuseCards,
+        fillerCut: fillerCut,
       );
 
   Map<String, dynamic> toJson() => {
@@ -852,6 +872,9 @@ class TowerRun {
         if (tableKey != null) 'tableKey': tableKey,
         if (tableRerolls != 0) 'tableRerolls': tableRerolls,
         if (tableBanished) 'tableBanished': true,
+        if (rareCards) 'rareCards': true,
+        if (fuseCards) 'fuseCards': true,
+        if (fillerCut) 'fillerCut': true,
       };
 }
 
@@ -920,7 +943,8 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// (TowerRun.startGear, towerOldFriendGearFor). [rules] is clamped to
 /// 1..towerRulesMax, towerRulesLive (the app's) by default. On rules 7 the
 /// climb deals pouches (TowerRun.pouches) when towerPouchOn says so as it
-/// begins.
+/// begins; on rules 10 the rare cards, the fuse card and the filler cut
+/// (tower_rare_cards.dart) when their switches say so.
 TowerRun towerStart({
   required int seed,
   required String raceId,
@@ -978,6 +1002,12 @@ TowerRun towerStart({
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
         towerLootPouchOn,
+    rareCards:
+        rules.clamp(1, towerRulesMax) >= towerRareRules && towerRareCardsOn,
+    fuseCards:
+        rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
+    fillerCut:
+        rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(seed, professionId, hero, data,
             events: events, heat: heat.clamp(0, towerHeatMax), rules: rules)

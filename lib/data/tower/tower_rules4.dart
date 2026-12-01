@@ -225,6 +225,9 @@ List<TowerReward> _others(TowerRun run, {bool oaths = true}) => [
       for (final c in run.offer)
         if (c.kind != TowerRewardKind.gamble &&
             c.kind != TowerRewardKind.statPick &&
+            // Rules 10's rare and fuse cards: never a Twin's.
+            c.kind != TowerRewardKind.rare &&
+            c.kind != TowerRewardKind.fuse &&
             (oaths || c.kind != TowerRewardKind.clanOath))
           c,
     ];
@@ -293,6 +296,13 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
       }
       _wound(hero, _towerGambleSpillShare);
       return run.copyWith(loot: mark);
+    // Rules 10's Hexborn (tower_rare_cards.dart): a Wound or a Spill turned
+    // Hex, its mark as a Level Up's.
+    case TowerGambleOutcome.hex:
+      return run.copyWith(loot: mark, gambles: {
+        ...run.gambles,
+        run.floor: [...?run.gambles[run.floor], towerHexMark],
+      });
     default:
       return run.copyWith(loot: mark);
   }

@@ -15,6 +15,13 @@ import '../training.dart';
 import 'tower_clans.dart' show TowerClanTables;
 import 'tower_floors.dart' show TowerStream, towerRandom;
 import 'tower_levelup_loot.dart';
+import 'tower_rare_cards.dart'
+    show
+        towerApplyFuse,
+        towerFusedSkillsOf,
+        towerGrudgePointsOf,
+        towerPoolTrim,
+        towerPoolTrimOn;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerFlaskOf;
 import 'tower_run.dart';
@@ -36,6 +43,7 @@ class TowerData {
     this.trainingPaths = const {},
     this.clans = const TowerClanTables(),
     this.factions = const {},
+    this.merges = const {},
   })  : dice = towerDiceTable(dice),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
@@ -59,6 +67,7 @@ class TowerData {
           skillTrees: tables['skill_trees'] ?? const {},
         ),
         factions: tables['factions'] ?? const {},
+        merges: tables['skill_merges'] ?? const {},
       );
 
   /// The tables [TowerData.fromTables] reads.
@@ -75,6 +84,7 @@ class TowerData {
     'factions',
     'relations',
     'skill_trees',
+    'skill_merges',
   ];
 
   final Map<String, dynamic> races;
@@ -105,6 +115,10 @@ class TowerData {
 
   /// The clans' records (factions.json), raw.
   final Map<String, dynamic> factions;
+
+  /// The skill recipes (skill_merges.json): rules 10's fuse card
+  /// (tower_rare_cards.dart). Empty, no fuse card is dealt.
+  final Map<String, dynamic> merges;
 
   /// The clans' records parsed (the bot's fights: the standings of the
   /// clans not sworn start where the story's do), built once.
@@ -263,6 +277,13 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
       if (reward.id.isNotEmpty && reward.clan.isEmpty) {
         hero.addAbilities({reward.id: 1});
       }
+    // Rules 10 (tower_rare_cards.dart): a rare rule card is the run's rule
+    // (read from TowerRun.levelUps), nothing of the hero's; the fuse card
+    // fuses its recipe's two skills.
+    case TowerRewardKind.rare:
+      break;
+    case TowerRewardKind.fuse:
+      towerApplyFuse(hero, reward.id, data);
   }
 }
 
@@ -499,6 +520,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     hero.addAbilities({hero.preferredStat: towerBargainPoints});
     hero.maxHealth = max(1, hero.maxHealth - cut);
   }
+  // Rules 10's Grudge (tower_rare_cards.dart): a point to the damage stat a
+  // setback and a bargain taken, outside the nudges' caps.
+  final grudge = towerGrudgePointsOf(run);
+  if (grudge > 0) hero.addAbilities({hero.preferredStat: grudge});
   hero.currentHealth = run.health.clamp(0, hero.maxHealth);
   hero.mana = hero.maxMana;
   // The flask, filled every floor (towerFlaskOf: rules 4's perks too), and
@@ -551,5 +576,9 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
             if (r.kind != TowerRewardKind.gamble && r.id.isNotEmpty) r.id,
         if (run.startGear case final gear?) gear.id,
         ...run.banishedIds,
+        // Rules 10 (tower_rare_cards.dart): the skills fused away, and with
+        // the filler cut the skills the climb almost never deals.
+        ...towerFusedSkillsOf(hero),
+        if (run.fillerCut && towerPoolTrimOn) ...towerPoolTrim,
       },
     );

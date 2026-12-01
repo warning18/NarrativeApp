@@ -34,6 +34,8 @@ class _SimFight {
     this.rerollWeakFaces = false,
     this.ambush = false,
     this.damageMultiplier = 1.0,
+    this.spareFaces = const [],
+    this.spareAssignments = const {},
   });
 
   // simulateSimFight's arguments ([c] the character, [s] its signs).
@@ -73,6 +75,13 @@ class _SimFight {
   /// A damage-only multiplier on every enemy, after the curve (the fight
   /// screen's EncounterModifiers.damageMultiplier).
   final double damageMultiplier;
+
+  /// The spare die rolled once in the first round, before the hero's own
+  /// (see [simulateSimFight]); none when empty. [spareTurn] is set while it
+  /// is played.
+  final List<Map<String, dynamic>> spareFaces;
+  final Map<String, String> spareAssignments;
+  bool spareTurn = false;
 
   // What the fight keeps from round to round, set in _setup (where each
   // is explained), in the order it sets them.
@@ -341,6 +350,10 @@ extension _SimFightRun on _SimFight {
       rounds++;
       final opened = _openRound();
       if (opened != null) return opened;
+      if (rounds == 1 && !stunned && spareFaces.isNotEmpty) {
+        _spareDieTurn();
+        if (allDead()) return finish(true);
+      }
       if (!stunned && c.diceFaces.isNotEmpty) _heroTurn();
       _companionsTurn();
       final answered = _answerPartyTurn();

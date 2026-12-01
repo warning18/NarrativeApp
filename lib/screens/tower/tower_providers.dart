@@ -52,6 +52,8 @@ final towerDataProvider = FutureProvider<TowerData>((ref) async {
     // The clans' offers (docs/simulation/tower-clan-offers.md): the
     // branches each clan sponsors, the steps between them, the trees.
     'factions': await table(factionsSchema),
+    // Rules 10's fuse card (tower_rare_cards.dart): the skill recipes.
+    'skill_merges': await table(skillMergesSchema),
     for (final name in const ['relations', 'skill_trees'])
       name:
           jsonDecode(await rootBundle.loadString('assets/gamedata/$name.json'))
