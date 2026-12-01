@@ -27,3 +27,6 @@ The user asked for the approved banner emblems. The cream shapes and the coloure
 
 ## Wider banners, 6 clans (1 Dec 2026, 0 gens)
 User: more detail on Mire and Compact, matching the originals. The pouch plate is 96x64 and an original emblem is 40x88, so native size cannot fit; the largest clean scale that fits is 1/2 (20x44, each pixel from a 2x2 block). The cloth is redrawn in code 40 px wide (was about 26), swallowtail, rod, finials, hem touches, foot objects kept. Two rows: `wide/current_<id>.png` (the approved emblems, scaled by a whole number) and `wide/original_<id>.png` (the emblem of `assets/visuals/banners/clan_<id>.png` at 1/2). Script: `clan_wide.py`. Board: `docs/art/boards/tower-pouch-clans-wide.png`.
+
+## Hand-off (1 Dec 2026)
+The user chose the wider banners with the original emblems. Handed to UX: `art/pixellab-cutpaper/tarot/pouch/handoff_clans/pouch_clan_<id>.png` (copies of `wide/original_<id>.png`, 96x64), ids dominion, vigil, compact, mire, crows, penitents. The Training emblems (`pouch_training_a/b`) are not used (stats live in the clan pouches); kept as a record. Pouch emblem work in all: 4 + 3 + 9 + 4 + 2 gens = 22.

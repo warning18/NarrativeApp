@@ -79,3 +79,7 @@ Strips `art/pixellab-vfx/staged-rawer/` (flame, frost, lightning, heal, void_rif
 
 ## Balance
 16 November 2026: the user confirmed the PixelLab allowance was reset. `get_balance`: 1958 generations left of 2000 (42 used since the reset: 30 for the card tiers, 12 for epic and legendary). Earlier figures in these docs (796.5 and so on) are from the previous period.
+
+
+## Tower pouch emblems (1 Dec 2026)
+Six clan pouches (dominion, vigil, compact, mire, crows, penitents), 96x64 cut paper, wide banner with the original clan emblem at 1/2 scale, dark cloth (red for Crows), clan-colour touches. Hand-off: `art/pixellab-cutpaper/tarot/pouch/handoff_clans/`. Prompts and seeds: `art/pixellab-cutpaper/tarot/pouch/gen.py` (seeds 81 to 88), tones and method: `docs/art/clan-tones.md`. 22 gens in all (clan 4, training 3, six clans 9, dominion and compact redo 4, mire and compact 2); training emblems not used. The rest is code: recolour, touches, wider banner, original emblems.
