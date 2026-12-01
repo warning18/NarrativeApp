@@ -17,6 +17,20 @@ P={
 'blossom':(16,16,B+"a small five-petal cherry blossom flower seen from above, pale pink petals, a tiny dark pink centre with a few yellow dots"),
 'rain':(24,24,B+"a thin blue raindrop falling streak above a tiny splash ring, pale blue and white"),
 }
+
+L={
+'a_ginkgo':(20,20,B+"a single autumn ginkgo leaf, a golden yellow fan shape with a thin stem"),
+'a_elm':(20,20,B+"a single autumn elm leaf, long oval with a pointed tip and a toothed edge, brown and orange"),
+'a_willow':(20,20,B+"a single long thin willow leaf, narrow and pointed, yellow green and ochre"),
+'a_aspen':(16,16,B+"a single small round aspen leaf, bright yellow with a short stem"),
+'a_curled':(16,16,B+"a single dry curled brown autumn leaf, shrivelled, dark brown and tan"),
+'s_fresh':(16,16,B+"a single fresh spring green leaf, bright green with a light vein"),
+'s_pair':(20,20,B+"a small cluster of two fresh green leaves on one short twig"),
+'s_samara':(16,16,B+"a single maple samara seed, a seed with one papery wing, pale green and tan"),
+'w_holly':(20,20,B+"a single dry holly-like leaf with spiky points, dark green and brown"),
+'w_pine':(20,20,B+"a short pine needle twig with a few long thin needles, dark green and brown"),
+}
+P.update(L)
 jf='art/pixellab-particles/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
 def main():
     only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else []

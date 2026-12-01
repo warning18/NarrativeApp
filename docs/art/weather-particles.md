@@ -24,3 +24,23 @@ Good: the leaves, the ember, the snowflake, the fog strip and the smoke read as 
 ## Accent set and spring set (1 Dec 2026)
 The user chose the accents: the 3 autumn leaves, the petal, the ember and the fog strip (rain, snow and smoke stay in code; the smoke sprite and the big snowflake are not used). Handed to UX: `art/pixellab-particles/handoff/` (leaf1, leaf2, leaf3, petal, ember, fog_strip), with this note.
 The user also asked for cherry blossom: 3 gens (seed 111): `sakura2` (11x11), `sakura3` (14x12), `blossom` (14x14, five petals), pink in the Apollo palette, kept in `art/pixellab-particles/hold/` until the user picks. Board: `docs/art/boards/weather-accents.png`. Total for the weather work: 14 gens.
+
+## Wider leaf set and the spring set handed over (1 Dec 2026)
+The user keeps all three sakura pieces: handed to UX (`handoff/sakura2.png`, `sakura3.png`, `blossom.png`, spring).
+More leaves, 10 gens (seed 121, cap 10): board `docs/art/boards/leaves-all.png`. All in `art/pixellab-particles/handoff/`, transparent, Apollo palette, ink outline:
+
+| File | Size | Season | What |
+|---|---|---|---|
+| `leaf1`, `leaf2`, `leaf3` | 16x13, 16x15, 12x12 | autumn | maple (orange-red), oak (gold), birch (rust) |
+| `a_ginkgo` | 16x16 | autumn | golden ginkgo fan |
+| `a_elm` | 16x16 | autumn | brown and orange elm (reads as a round toothed leaf) |
+| `a_willow` | 14x16 | autumn | a willow twig with long leaves, yellow-green and ochre (a twig, not a single leaf) |
+| `a_aspen` | 10x12 | autumn | small round yellow aspen leaf |
+| `a_curled` | 10x10 | autumn | dry curled brown leaf |
+| `s_fresh` | 8x10 | spring, summer | fresh green leaf |
+| `s_pair` | 14x14 | spring, summer | two green leaves on a twig |
+| `s_samara` | 10x10 | spring, summer | a seed with one papery wing, pale green and tan |
+| `petal`, `sakura2`, `sakura3`, `blossom` | 10x10, 11x11, 14x12, 14x14 | spring | pink petals and a five-petal blossom |
+| `w_holly` | 16x16 | winter | dark spiky holly-like leaf |
+| `w_pine` | 16x16 | winter | pine needle twig |
+Use: pick at random from the season's list, rotate and sway in code. Weather work in all: 24 gens (11 + 3 + 10).
