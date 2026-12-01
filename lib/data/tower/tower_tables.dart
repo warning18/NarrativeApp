@@ -115,6 +115,12 @@ const Map<String, double> towerR7BossScale = {
   'ranger': .84,
 };
 
+/// K6: every floor of a climb on rules 7, for a calling (on top of the
+/// others): K2 and the bot's spells (K4) left the ranger ahead (every
+/// unlock, Heat 0, seeds 1 to 4000: top 15.3 against 11.0 to 13.5; with
+/// K6, 12.1 and the callings within 2.5 points).
+const Map<String, double> towerR7ProfessionScale = {'ranger': 1.05};
+
 /// The floor K2 reads ([towerR7BossScale]).
 const int towerR7BossFloor = 10;
 
@@ -275,7 +281,8 @@ double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
             rules, professionId, floor, towerR7SurvivalScale[floor]) *
         (floor == towerR7BossFloor
             ? towerR7BossScale[professionId] ?? 1.0
-            : 1.0);
+            : 1.0) *
+        (towerR7ProfessionScale[professionId] ?? 1.0);
   }
   return _survivalScaleOf(rules, professionId, floor, null);
 }

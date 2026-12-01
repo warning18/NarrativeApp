@@ -132,7 +132,7 @@ void main() {
   // to 4 ×.85 damage, the bot's K4 spell first and K5 bargain refused; the
   // pouches off): on rules 6 these were 1 / 21 / 4587 and 55 / 237 / 9361.
   const none = (top: 0, floor20: 27, floorSum: 4742);
-  const all = (top: 56, floor20: 252, floorSum: 9653);
+  const all = (top: 55, floor20: 242, floorSum: 9488);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

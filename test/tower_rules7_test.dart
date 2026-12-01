@@ -67,7 +67,8 @@ void main() {
           final seven = towerRulesScaleOf(7, p, floor: floor);
           final knob = towerR7SurvivalScale[floor];
           final boss =
-              floor == towerR7BossFloor ? towerR7BossScale[p] ?? 1.0 : 1.0;
+              (floor == towerR7BossFloor ? towerR7BossScale[p] ?? 1.0 : 1.0) *
+                  (towerR7ProfessionScale[p] ?? 1.0);
           final expected = knob == null
               ? six * boss
               : six / towerSurvivalScale[floor - 1] * knob * boss;
@@ -82,9 +83,14 @@ void main() {
       for (final p in callings) {
         final ten = towerRulesScaleOf(7, p, floor: 10) /
             towerRulesScaleOf(6, p, floor: 10) /
-            (towerR7SurvivalScale[10]! / towerSurvivalScale[9]);
+            (towerR7SurvivalScale[10]! / towerSurvivalScale[9]) /
+            (towerR7ProfessionScale[p] ?? 1.0);
         expect(ten, closeTo(towerR7BossScale[p] ?? 1.0, 1e-9), reason: p);
       }
+    });
+
+    test('K6: the ranger ×1.05 on every floor, the others ×1', () {
+      expect(towerR7ProfessionScale, {'ranger': 1.05});
     });
   });
 
