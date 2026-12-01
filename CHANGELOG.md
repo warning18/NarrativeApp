@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.60+1142]
+
+- **Tower text: the oath cards read right.** The oath offer, the "Swear to…" question and the merchant's half-price line now take the clan's full name ("Le Pacte des Cendres", "The Cinder Compact") instead of a bare word, so the French no longer reads « Veille vous offrent leur serment » or « Jurer à Marais ? ». The merchant's receipt no longer says "marks" (it is coins), "Un Élite" becomes "un adversaire d’élite", the Vigil/Mire/Penitents unlock banners agree in number, and four lines lose a figure Core may tune (the rank-up "+25%", the hex "x1.15", the Tally-Clerk's "tenth", the chapter chest's "(s)"). French vocabulary is aligned: adversaires, ascension, « Échoué », « Mauvais sort ».
+
 ## [2.10.59+1141]
 
 - **Cleanup: Tower leftovers removed.** Four Tower strings no screen reads (English and French), one unused getter of the parley record, ten old colour plates in `assets/visuals/tower/` that the ink plates replaced, and five numbered wax seals (the cards draw their pips over the blank seal) are gone, with the test line that only checked the seals existed. Each was checked unused; the four plates the card stand-ins read stay. Nothing changes on screen or in a number.

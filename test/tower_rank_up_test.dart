@@ -353,8 +353,9 @@ void main() {
       expect(
           find.textContaining(fr ? 'Rang 1 à 2' : 'Rank 1 to 2'), findsWidgets);
       expect(
-          find.textContaining(
-              fr ? 'Votre dé n’a plus de face libre' : 'Your die has no free'),
+          find.textContaining(fr
+              ? 'Plus de face libre sur votre dé'
+              : 'No free face left on your die'),
           findsWidgets);
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
