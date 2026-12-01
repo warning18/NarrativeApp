@@ -8,7 +8,7 @@ The user: "allow its own clan colour, but it should match the red". Each clan ba
 | vigil | 188° teal | `42929E` | `2D636B` | pale slate band, taken to teal so it stays apart from the others |
 | compact | 22° copper | `9E6442` | `6B442D` | the copper band |
 | mire | 105° green | `599E42` | `3D6B2D` | the green band |
-| crows | red | `A53030` | `753824` | really red (the band is the palette red): unchanged |
+| crows | red | `A53030` | `752438` | really red (the band is the palette red): unchanged |
 | penitents | 42° gold | `9E8342` | `6B582D` | the amber and brown of the band, moved to gold so it stays apart from compact |
 
 Done in code by `art/pixellab-cutpaper/tarot/pouch/clan_tones.py` (0 gens). Files: `art/pixellab-cutpaper/tarot/pouch/clans/pouch_clan_<id>_tone.png` (96x64); the five-tone ones without `_tone` are the earlier versions. Board: `docs/art/boards/tower-pouch-clan-tones.png`.
