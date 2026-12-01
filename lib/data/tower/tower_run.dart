@@ -114,14 +114,16 @@ class TowerRun {
     final spoils = <int, List<String>>{
       for (final MapEntry(:key, :value)
           in ((json['spoils'] as Map?) ?? const {}).entries)
-        int.parse(key.toString()): [
-          for (final id in value as List) id.toString(),
-        ],
+        if (_floorKey(key) case final f?)
+          f: [
+            for (final id in value as List) id.toString(),
+          ],
     };
     final taken = <int, TowerReward>{};
     for (final MapEntry(:key, :value)
         in ((json['taken'] as Map?) ?? const {}).entries) {
-      final floor = int.parse(key.toString());
+      final floor = _floorKey(key);
+      if (floor == null) continue;
       final card = value as Map<String, dynamic>;
       final id = card['id']?.toString() ?? '';
       switch (card['kind']) {
@@ -134,7 +136,10 @@ class TowerRun {
         case 'heal':
           break;
         default:
-          taken[floor] = TowerReward.fromJson(card);
+          // A kind this version doesn't know: the card is dropped.
+          if (TowerReward.tryFromJson(card) case final reward?) {
+            taken[floor] = reward;
+          }
       }
     }
     final startClan = json['clan']?.toString() ?? '';
@@ -155,7 +160,9 @@ class TowerRun {
       unlocksOwned: (json['owned'] as num?)?.toInt() ?? 0,
       floor: (json['floor'] as num?)?.toInt() ?? 1,
       health: (json['health'] as num?)?.toInt() ?? 0,
-      status: TowerStatus.values.byName(json['status'] as String),
+      // A status this version doesn't know (or none): climbing.
+      status:
+          towerEnumOr(TowerStatus.values, json['status'], TowerStatus.climbing),
       taken: taken,
       refused: {
         for (final f in (json['refused'] as List?) ?? const [])
@@ -164,7 +171,7 @@ class TowerRun {
       offer: [
         for (final r in (json['offer'] as List?) ?? const [])
           if (!_oldCards.contains((r as Map)['kind']))
-            TowerReward.fromJson(r as Map<String, dynamic>),
+            if (TowerReward.tryFromJson(r) case final card?) card,
       ],
       statPicks: [
         for (final p in (json['picks'] as List?) ?? const [])
@@ -180,24 +187,23 @@ class TowerRun {
       crest: (json['crest'] as num?)?.toInt() ?? 0,
       events: (json['events'] as num?)?.toInt() ?? 0,
       setbacks: (json['setbacks'] as num?)?.toInt() ?? 0,
-      lastEvent: json['last'] is Map<String, dynamic>
-          ? TowerEventResult.fromJson(json['last'] as Map<String, dynamic>)
-          : null,
+      lastEvent: TowerEventResult.tryFromJson(json['last']),
       shortcut: json['shortcut'] as bool?,
       parley: json['parley'] as bool?,
       marksSpent: (json['spent'] as num?)?.toInt() ?? 0,
       bought: {
         for (final MapEntry(:key, :value)
             in ((json['bought'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): [
-            for (final id in value as List) id.toString(),
-          ],
+          if (_floorKey(key) case final f?)
+            f: [
+              for (final id in value as List) id.toString(),
+            ],
       },
       store: (json['store'] as num?)?.toInt(),
       bargains: {
         for (final MapEntry(:key, :value)
             in ((json['bargains'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): (value as num).toInt(),
+          if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       fightBegun: json['fighting'] == true,
       // The setback's check left for the player (the event modal): absent
@@ -211,12 +217,12 @@ class TowerRun {
       rerolls: {
         for (final MapEntry(:key, :value)
             in ((json['rerolls'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): (value as num).toInt(),
+          if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       banished: {
         for (final MapEntry(:key, :value)
             in ((json['banished'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): value.toString(),
+          if (_floorKey(key) case final f?) f: value.toString(),
       },
       perks: [
         for (final p in (json['perks'] as List?) ?? const [])
@@ -226,12 +232,12 @@ class TowerRun {
       stallBoons: {
         for (final MapEntry(:key, :value)
             in ((json['stallBoons'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()):
-              TowerReward.fromJson(value as Map<String, dynamic>),
+          if (_floorKey(key) case final f?)
+            if (TowerReward.tryFromJson(value) case final card?) f: card,
       },
       stallOffer: [
         for (final r in (json['stallOffer'] as List?) ?? const [])
-          TowerReward.fromJson(r as Map<String, dynamic>),
+          if (TowerReward.tryFromJson(r) case final card?) card,
       ],
       // Rules 2 (docs/simulation/tower-levelup-loot.md): a climb saved
       // before the field plays out on rules 1.
@@ -239,48 +245,44 @@ class TowerRun {
       xp: {
         for (final MapEntry(:key, :value)
             in ((json['xp'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): (value as num).toInt(),
+          if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       levelUps: {
         for (final MapEntry(:key, :value)
             in ((json['levelUps'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): [
-            for (final c in value as List)
-              c == null
-                  ? null
-                  : TowerReward.fromJson(c as Map<String, dynamic>),
-          ],
+          if (_floorKey(key) case final f?)
+            f: [
+              for (final c in value as List)
+                c == null ? null : TowerReward.tryFromJson(c),
+            ],
       },
       loot: {
         for (final MapEntry(:key, :value)
             in ((json['loot'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()):
-              TowerReward.fromJson(value as Map<String, dynamic>),
+          if (_floorKey(key) case final f?)
+            if (TowerReward.tryFromJson(value) case final card?) f: card,
       },
-      table: json['table'] == null
-          ? null
-          : TowerTableKind.values.byName(json['table'] as String),
+      table: towerEnumOrNull(TowerTableKind.values, json['table']),
       // Rules 4 (tower_rules4.dart): absent in a run saved before, none.
       gambleOutcome: _gambleOutcomeOf(json['gamble']),
       lastGamble: _gambleOutcomeOf(json['lastGamble']),
       gambles: {
         for (final MapEntry(:key, :value)
             in ((json['gambles'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): [
-            for (final c in value as List)
-              TowerReward.fromJson(c as Map<String, dynamic>),
-          ],
+          if (_floorKey(key) case final f?)
+            f: [
+              for (final c in value as List)
+                if (TowerReward.tryFromJson(c) case final card?) card,
+            ],
       },
-      startGear: json['startGear'] == null
-          ? null
-          : TowerReward.fromJson(json['startGear'] as Map<String, dynamic>),
+      startGear: TowerReward.tryFromJson(json['startGear']),
       // The gear choice (tower_gear_choice.dart): absent in a run saved
       // before, none waiting and every piece worn by the automatic rule.
       pendingGear: TowerPendingGear.fromJson(json['pendingGear']),
       gearKept: {
         for (final MapEntry(:key, :value)
             in ((json['gearKept'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): value == true,
+          if (_floorKey(key) case final f?) f: value == true,
       },
       // The clan pouches (rules 7, tower_pouch.dart): absent in a run saved
       // before, none.
@@ -301,6 +303,10 @@ class TowerRun {
     final earned = (towerLevelAfter(run.floorsCleared) - 1) * levelStatPicks;
     return run.copyWith(statPicks: List.filled(max(0, earned), 0));
   }
+
+  /// A floor's key in a saved map, or null when it is not a number (the
+  /// entry is skipped).
+  static int? _floorKey(Object? key) => int.tryParse(key.toString());
 
   static TowerGambleOutcome? _gambleOutcomeOf(Object? name) {
     for (final o in TowerGambleOutcome.values) {
