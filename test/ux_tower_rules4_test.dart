@@ -104,7 +104,7 @@ void main() {
       1: [towerHexMark]
     });
     await boot(tester, run);
-    expect(find.text('Hex: foes x1.15'), findsOneWidget);
+    expect(find.text('Hex: foes stronger'), findsOneWidget);
   });
 
   testWidgets('the gamble card: No turning back, then the reveal',
