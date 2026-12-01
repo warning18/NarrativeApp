@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_seasons.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 
 import 'support/fonts.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];

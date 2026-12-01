@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -18,6 +17,7 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
+import 'support/tower_data.dart';
 
 void main() {
   testWidgets('Climb again, same hero starts the next climb at once',

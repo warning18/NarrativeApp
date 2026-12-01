@@ -17,13 +17,31 @@ class TowerProgress {
     this.runs = 0,
     this.wins = 0,
     this.heatWon = -1,
+    this.heatWonBy = const {},
     this.perks = const {},
     this.worn = const [],
     this.trims = const {},
     this.trim,
   });
 
-  factory TowerProgress.fromJson(Map<String, dynamic> json) => TowerProgress(
+  factory TowerProgress.fromJson(Map<String, dynamic> json) {
+    final read = TowerProgress._fromJson(json);
+    final by = json['heatWonBy'];
+    if (by is Map) {
+      return read.copyWith(heatWonBy: {
+        for (final e in by.entries)
+          if (e.value is num)
+            e.key.toString(): (e.value as num).toInt().clamp(0, towerHeatMax),
+      });
+    }
+    // A save from before the record per calling (R6): it never kept which
+    // calling won, so every calling open now takes the old heatWon.
+    if (read.heatWon < 0) return read;
+    return read.copyWith(
+        heatWonBy: {for (final p in read.professions) p: read.heatWon});
+  }
+
+  factory TowerProgress._fromJson(Map<String, dynamic> json) => TowerProgress(
         marks: (json['marks'] as num?)?.toInt() ?? 0,
         unlocked: {
           for (final u in (json['unlocked'] as List?) ?? const []) u.toString(),
@@ -65,6 +83,14 @@ class TowerProgress {
   /// The highest Heat whose top was won (v2.9.0, TowerRun.heat): -1, none
   /// yet; 0, the plain climb's.
   final int heatWon;
+
+  /// The highest Heat won with each calling (R6): calling (profession) id
+  /// to Heat. A calling with no win is absent. [heatWon] stays the record
+  /// that opens the Heats and the Ash trim; this one is shown per calling.
+  final Map<String, int> heatWonBy;
+
+  /// The highest Heat won with calling [callingId], -1 when none.
+  int heatWonByCalling(String callingId) => heatWonBy[callingId] ?? -1;
 
   /// The perks bought (v2.10.0, tower_coins.dart's towerPerks).
   final Set<String> perks;
@@ -229,6 +255,10 @@ class TowerProgress {
           heatWon: run.status == TowerStatus.won && run.heat > heatWon
               ? run.heat
               : heatWon,
+          heatWonBy: run.status == TowerStatus.won &&
+                  run.heat > heatWonByCalling(run.professionId)
+              ? {...heatWonBy, run.professionId: run.heat}
+              : heatWonBy,
         );
 
   /// The professions a new run may take.
@@ -267,6 +297,7 @@ class TowerProgress {
     int? runs,
     int? wins,
     int? heatWon,
+    Map<String, int>? heatWonBy,
     Set<String>? perks,
     List<String>? worn,
     Set<String>? trims,
@@ -280,6 +311,7 @@ class TowerProgress {
         runs: runs ?? this.runs,
         wins: wins ?? this.wins,
         heatWon: heatWon ?? this.heatWon,
+        heatWonBy: heatWonBy ?? this.heatWonBy,
         perks: perks ?? this.perks,
         worn: worn ?? this.worn,
         trims: trims ?? this.trims,
@@ -293,6 +325,12 @@ class TowerProgress {
         'runs': runs,
         'wins': wins,
         if (heatWon >= 0) 'heatWon': heatWon,
+        // Written whenever a Heat was won, even empty, so that loading never
+        // takes it for a save from before the record per calling.
+        if (heatWon >= 0 || heatWonBy.isNotEmpty)
+          'heatWonBy': {
+            for (final k in heatWonBy.keys.toList()..sort()) k: heatWonBy[k],
+          },
         if (perks.isNotEmpty) 'perks': (perks.toList()..sort()),
         if (worn.isNotEmpty) 'worn': worn,
         if (trims.isNotEmpty) 'trims': (trims.toList()..sort()),

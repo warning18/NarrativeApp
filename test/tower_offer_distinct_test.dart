@@ -16,13 +16,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart' show maxSkillTier;
-import 'package:narrative_data_app/data/tower/tower_bot.dart'
-    show towerDataFromAssets;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 const int _seeds = 500;
 const _heroes = [
@@ -65,7 +64,9 @@ void main() {
         raceId: race,
         professionId: profession,
         perks: perks,
-        data: data);
+        data: data,
+        events: 0,
+        rules: 1);
   }
 
   test('the heroes of the test exist', () {

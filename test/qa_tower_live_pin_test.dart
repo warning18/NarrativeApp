@@ -22,6 +22,7 @@ import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 /// (won the top, reached floor 20, sum of the floors reached) over seeds 1..500.
 typedef _Pin = ({int top, int floor20, int floorSum});

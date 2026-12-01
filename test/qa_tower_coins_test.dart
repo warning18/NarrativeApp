@@ -28,6 +28,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +42,8 @@ void main() {
           clanId: clan,
           perks: perks,
           events: towerEventsLive,
-          data: data);
+          data: data,
+          rules: 1);
 
   /// [run] on [floor] at full health, the floor fought and won: its table.
   TowerRun table(TowerRun run, int floor) {
@@ -213,7 +215,8 @@ void main() {
             data: data,
             progress: towerAllUnlocked,
             events: towerEventsLive,
-            heat: heat));
+            heat: heat,
+            rules: 1));
       }
     }
     for (final run in coinsOf) {
@@ -253,7 +256,8 @@ void main() {
           raceId: 'human',
           professionId: 'warrior',
           events: towerEventsLive,
-          data: data);
+          data: data,
+          rules: 1);
       expect(next.coins, 0);
     }
     // About 50 a climb with every unlock, 80 in a won one (the changelog).
