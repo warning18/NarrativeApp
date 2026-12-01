@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.78+1160]
+
+- **Tower: a shorter screen before a fight.** The doctrine and the ground (Ambush and the like) are now one-line chips with an info icon: a tap opens the rule's words under them, a second tap closes them. The mana line keeps one line, its note behind an info icon. Enter Battle sits higher, so on a small phone the screen no longer scrolls. Fights outside the Tower keep their banners.
+
 ## [2.10.77+1159]
 
 - **Tower: bigger fighters in the fight.** On a tall phone the two panels of the fight (the foes' and yours) take the spare height, so the foes, the hero and the stairs behind them show bigger; the dice board keeps the rest. It holds for every layout (one foe or several, an Elite, a boss with its tall panel and the hero's strip, a rival side by side). On a short phone nothing changes.
