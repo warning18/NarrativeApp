@@ -81,7 +81,14 @@ extension _FightRounds on _FightScreenState {
       _rollController.duration = _still
           ? const Duration(milliseconds: diceDropReducedMs)
           : diceTimeFor(diceThrowBase, ref.read(diceSpeedProvider));
-      await _rollController.forward(from: 0);
+      // A tap on the board lands them at once (_landDiceNow): the throw's
+      // future is then left to be forgotten, the dice already at rest.
+      final landNow = _landNow = Completer<void>();
+      await Future.any<void>([
+        _rollController.forward(from: 0),
+        landNow.future,
+      ]);
+      _landNow = null;
     }
     if (!mounted) return;
 
@@ -128,6 +135,15 @@ extension _FightRounds on _FightScreenState {
       if (!mounted) return;
       await _confirmRoll(skills, items);
     }
+  }
+
+  /// A tap on the board while the dice tumble: they land now (the face reads
+  /// and the rest follow as after a full throw).
+  void _landDiceNow() {
+    final landNow = _landNow;
+    if (!_rolling || landNow == null || landNow.isCompleted) return;
+    _rollController.value = 1;
+    landNow.complete();
   }
 
   /// Aims every acting member whose played face strikes (see

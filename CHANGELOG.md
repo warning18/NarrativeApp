@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.65+1147]
+
+- **Tower: small screens, the rail, and one more run in fewer taps.**
+  - On a 320 px French phone at 1.3x text, and on 375 px phones, the floor title ("Étage 1 sur 30"), the spoils title and the bookmark tabs no longer collide: the title shrinks to the room beside the tabs, or starts below them when it would shrink too much. The door's marks panel no longer breaks "0 Marque de cendre" a word a line (the button goes under the count), and the Level Up title fits ("Monter de niveau").
+  - The rail marks the ward floors (5, 15, 25) with a red diamond, draws a thin bracket along each band (the band you are in in paper), and on short screens the floor-number tag moves onto the hero's head instead of lying over the notches around it.
+  - A tap on the board while the dice tumble lands them at once.
+  - The end screen's first button is now "Climb again, same hero": it starts the next climb with the same hero and the same Heat in one tap; the other button ("Climb again, other hero") goes to the start screen as before.
+  - Two fights alive at once (a route stacked over another) no longer share the panel effects' keys (a debug assertion).
+
 ## [2.10.58+1140]
 
 - **Tower: the snow stays on its panels; "1 Ash Mark".** On the end screen the white snow line above the paper panels ran past both ends of the painted frame (about 10 px each side) and the Ash Marks panel's line ran under its tab; the drift now starts and ends inside the frame, a few pixels in from its corners, and every other Tower piece keeps 4 px in from its corners. "You earn 1 Ash Marks." sat in red on the red blood splash and "You" could not be read: it is now white on a black strip. One mark reads "1 Ash Mark" (and "1 marque de cendre") on the end screen and the door, in English and French. No rule or number changes.

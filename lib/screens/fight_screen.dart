@@ -656,6 +656,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   late final AnimationController _shakeController;
   late final AnimationController _rollController;
 
+  /// Completes when a tap on the board lands the dice at once (the throw in
+  /// flight is cut short).
+  Completer<void>? _landNow;
+
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
   final GlobalKey _weatherKey = GlobalKey();
