@@ -122,6 +122,7 @@ flutter:
     # The Tower's ink look (v1.1004): its plates in the ink greys, Art's brush frames.
     - assets/visuals/tower_cards/
     - assets/visuals/tower_ink/
+    - assets/visuals/tower_seasons/
     - assets/visuals/ink/
     - assets/visuals/crossing/desert/
     - assets/visuals/life/
