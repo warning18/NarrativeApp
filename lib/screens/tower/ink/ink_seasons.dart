@@ -2,8 +2,8 @@
 // flakes falling over the floor, from Art's sprites (assets/visuals/
 // tower_seasons/) and a few code-drawn flakes. A look only: no rule, no number.
 //
-// - Behind [towerSeasonsLive] (off until the user confirms the source).
-// - ONE source of the season: [seasonNow]. Swap that function to change it.
+// - Behind [towerSeasonsLive] (on since v2.10.69: a season for each part of the climb).
+// - ONE source of the season: [seasonOfFloor]. Swap that function to change it.
 // - A light accent under the floor's weather: nothing on a storm, ash or snow
 //   floor (the floor's own fall is already the picture there).
 // - Off under reduce motion. One painter, one 30 fps timer, no widgets per
@@ -19,28 +19,58 @@ import '../../../data/climate.dart' show WeatherKind;
 import '../tower_sky.dart';
 import 'ink_frame_time.dart';
 
+/// The seasons' sprites (Art's), decoded once and shared by the falling layer
+/// and the pieces that leaves rest on.
+class InkSeasonSprites {
+  InkSeasonSprites._();
+  static final Map<String, Future<ui.Image>> _cache = {};
+
+  static Future<ui.Image> load(String name) =>
+      _cache.putIfAbsent(name, () async {
+        final data =
+            await rootBundle.load('assets/visuals/tower_seasons/$name.png');
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        return (await codec.getNextFrame()).image;
+      });
+}
+
 /// The four seasons.
 enum TowerSeason { winter, spring, summer, autumn }
 
 /// Whether the seasons show at all.
-bool towerSeasonsLive = false;
+bool towerSeasonsLive = true;
 
-/// The season shown now. The only place that decides it: the phone's calendar
-/// for now (Northern Hemisphere months).
-TowerSeason seasonNow([DateTime? now]) =>
-    towerSeasonOverride ?? seasonOfMonth((now ?? DateTime.now()).month);
+/// The season of floor [floor] of a climb, in the order of the year: spring
+/// over the Lower Stairs (1 to 10), summer then autumn over the Middle Halls
+/// (11 to 15, 16 to 20), winter over the Crown (21 to 30). The only place that
+/// decides it.
+TowerSeason seasonOfFloor(int floor) {
+  final f = towerSeasonOverride;
+  if (f != null) return f;
+  return floor <= 10
+      ? TowerSeason.spring
+      : floor <= 15
+          ? TowerSeason.summer
+          : floor <= 20
+              ? TowerSeason.autumn
+              : TowerSeason.winter;
+}
 
 /// Tests and pictures only: the season of every floor.
 @visibleForTesting
 TowerSeason? towerSeasonOverride;
 
-/// The season of a calendar [month] (1 to 12), Northern Hemisphere.
-TowerSeason seasonOfMonth(int month) => switch (month) {
-      12 || 1 || 2 => TowerSeason.winter,
-      3 || 4 || 5 => TowerSeason.spring,
-      6 || 7 || 8 => TowerSeason.summer,
-      _ => TowerSeason.autumn,
-    };
+/// How far in from the left the falling pieces keep (the floor ladder's
+/// column, 40 px, and the half of a leaf).
+const double _ladderClear = 64;
+
+/// Where a falling piece at [x] (counted from the ladder's edge) is drawn on a
+/// screen [width] wide: always right of the ladder's column, wrapping at the
+/// right edge.
+double inkSeasonFallX(double x, double width) {
+  final room = width - _ladderClear;
+  return _ladderClear + ((x % room) + room) % room;
+}
 
 /// Whether the sky of a floor takes a season on top.
 bool towerSeasonFits(TowerSky sky) =>
@@ -78,8 +108,6 @@ const Map<TowerSeason, int> _counts = {
   TowerSeason.winter: 0,
 };
 
-const int _winterFlakes = 70;
-
 class InkSeasonLayer extends StatefulWidget {
   const InkSeasonLayer({super.key, required this.season, this.startAt = 0});
 
@@ -89,7 +117,7 @@ class InkSeasonLayer extends StatefulWidget {
   /// once, and a picture does not depend on timing).
   static Future<void> preload(TowerSeason season) async {
     for (final n in _sprites[season]!.toSet()) {
-      await _InkSeasonLayerState._load(n);
+      await InkSeasonSprites.load(n);
     }
   }
 
@@ -103,14 +131,6 @@ class InkSeasonLayer extends StatefulWidget {
 class _InkSeasonLayerState extends State<InkSeasonLayer>
     with InkFrameTime<InkSeasonLayer> {
   Map<String, ui.Image> _images = const {};
-  static final Map<String, Future<ui.Image>> _cache = {};
-
-  static Future<ui.Image> _load(String n) => _cache.putIfAbsent(n, () async {
-        final data =
-            await rootBundle.load('assets/visuals/tower_seasons/$n.png');
-        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-        return (await codec.getNextFrame()).image;
-      });
 
   @override
   double get frameStartAt => widget.startAt;
@@ -128,7 +148,7 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
     final names = _sprites[widget.season]!.toSet();
     final out = <String, ui.Image>{};
     await Future.wait([
-      for (final n in names) _load(n).then((i) => out[n] = i),
+      for (final n in names) InkSeasonSprites.load(n).then((i) => out[n] = i),
     ]);
     if (mounted) setState(() => _images = out);
   }
@@ -191,7 +211,6 @@ class InkSeasonPainter extends CustomPainter {
         return t;
       });
 
-  static final Paint _flake = Paint()..isAntiAlias = false;
   static final Paint _sprite = Paint()
     ..filterQuality = FilterQuality.none
     ..isAntiAlias = false;
@@ -200,10 +219,7 @@ class InkSeasonPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = time.value;
     final w = size.width, h = size.height;
-    if (season == TowerSeason.winter) {
-      _paintFlakes(canvas, w, h, t);
-      return;
-    }
+    if (season == TowerSeason.winter) return; // frost on the pieces instead
     final names = _sprites[season]!;
     if (images.length < names.toSet().length) return;
     final tb = _table(season);
@@ -215,11 +231,12 @@ class InkSeasonPainter extends CustomPainter {
       var y = (t * tb[i * 7 + 2] + phase * span) % span;
       if (summer) y = span - y; // summer leaves drift up
       y -= 20;
-      final x = tb[i * 7 + 1] * w +
+      // Falling leaves keep off the floor ladder's column on the left.
+      final x = tb[i * 7 + 1] * (w - _ladderClear) +
           math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4] +
           (summer ? t * 6 : 0);
       canvas.save();
-      canvas.translate(x % w, y);
+      canvas.translate(inkSeasonFallX(x, w), y);
       canvas.rotate(summer
           ? math.sin(t + phase * 6) * 0.6
           : t * tb[i * 7 + 5] + phase * 6.2832);
@@ -227,53 +244,6 @@ class InkSeasonPainter extends CustomPainter {
       canvas.drawImage(img, Offset(-img.width / 2, -img.height / 2), _sprite);
       canvas.restore();
     }
-  }
-
-  /// The winter flakes' constants (x, phase, speed, big), drawn once.
-  static final Float64List _winter = () {
-    final r = math.Random(TowerSeason.winter.index * 31 + 7);
-    final t = Float64List(_winterFlakes * 4);
-    for (var i = 0; i < _winterFlakes; i++) {
-      t[i * 4] = r.nextDouble();
-      t[i * 4 + 1] = r.nextDouble();
-      t[i * 4 + 2] = 18 + r.nextDouble() * 26;
-      t[i * 4 + 3] = r.nextDouble() < 0.25 ? 1 : 0;
-    }
-    return t;
-  }();
-
-  static final Float32List _small = Float32List(_winterFlakes * 2);
-  static final Float32List _big = Float32List(_winterFlakes * 2);
-
-  /// Winter: code flakes, 2 and 3 px, drawn as two point batches.
-  void _paintFlakes(Canvas canvas, double w, double h, double t) {
-    var ns = 0, nb = 0;
-    for (var i = 0; i < _winterFlakes; i++) {
-      final phase = _winter[i * 4 + 1];
-      final isBig = _winter[i * 4 + 3] == 1;
-      final y = (t * _winter[i * 4 + 2] + phase * h) % h;
-      final x = _winter[i * 4] * w + math.sin(t * 0.7 + phase * 6.2832) * 10;
-      final px = (x / 2).floorToDouble() * 2 + (isBig ? 1.5 : 1);
-      final py = (y / 2).floorToDouble() * 2 + (isBig ? 1.5 : 1);
-      if (isBig) {
-        _big[nb++] = px;
-        _big[nb++] = py;
-      } else {
-        _small[ns++] = px;
-        _small[ns++] = py;
-      }
-    }
-    _flake
-      ..strokeCap = StrokeCap.square
-      ..strokeWidth = 2
-      ..color = Colors.white.withValues(alpha: 0.7);
-    canvas.drawRawPoints(
-        ui.PointMode.points, Float32List.sublistView(_small, 0, ns), _flake);
-    _flake
-      ..strokeWidth = 3
-      ..color = Colors.white.withValues(alpha: 0.95);
-    canvas.drawRawPoints(
-        ui.PointMode.points, Float32List.sublistView(_big, 0, nb), _flake);
   }
 
   @override
