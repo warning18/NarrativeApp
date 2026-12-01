@@ -246,7 +246,7 @@ Widget towerStyledCardFor(
       vignette: towerCardVignette(fuse ? 'fuse' : 'rare'),
       badge: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
           size: IconSize.s16, color: inkOnPaper),
-      small: true,
+      small: fuse,
     );
   }
   final factions = ref.watch(factionsProvider);
