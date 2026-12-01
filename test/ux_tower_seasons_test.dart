@@ -8,13 +8,13 @@ import 'package:narrative_data_app/screens/tower/ink/ink_seasons.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 
 void main() {
-  test('the calendar gives the northern seasons', () {
-    expect(seasonOfMonth(12), TowerSeason.winter);
-    expect(seasonOfMonth(2), TowerSeason.winter);
-    expect(seasonOfMonth(3), TowerSeason.spring);
-    expect(seasonOfMonth(7), TowerSeason.summer);
-    expect(seasonOfMonth(11), TowerSeason.autumn);
-    expect(seasonNow(DateTime(2026, 10, 3)), TowerSeason.autumn);
+  test('each band of ten floors has its own season', () {
+    expect(seasonOfFloor(1), TowerSeason.spring);
+    expect(seasonOfFloor(10), TowerSeason.spring);
+    expect(seasonOfFloor(11), TowerSeason.autumn);
+    expect(seasonOfFloor(20), TowerSeason.autumn);
+    expect(seasonOfFloor(21), TowerSeason.winter);
+    expect(seasonOfFloor(30), TowerSeason.winter);
   });
 
   test('a storm, ash or snow floor takes no season', () {

@@ -3,7 +3,7 @@
 // tower_seasons/) and a few code-drawn flakes. A look only: no rule, no number.
 //
 // - Behind [towerSeasonsLive] (off until the user confirms the source).
-// - ONE source of the season: [seasonNow]. Swap that function to change it.
+// - ONE source of the season: [seasonOfFloor]. Swap that function to change it.
 // - A light accent under the floor's weather: nothing on a storm, ash or snow
 //   floor (the floor's own fall is already the picture there).
 // - Off under reduce motion. One painter, one 30 fps timer, no widgets per
@@ -25,22 +25,23 @@ enum TowerSeason { winter, spring, summer, autumn }
 /// Whether the seasons show at all.
 bool towerSeasonsLive = false;
 
-/// The season shown now. The only place that decides it: the phone's calendar
-/// for now (Northern Hemisphere months).
-TowerSeason seasonNow([DateTime? now]) =>
-    towerSeasonOverride ?? seasonOfMonth((now ?? DateTime.now()).month);
+/// The season of floor [floor] of a climb: one for each band of ten floors,
+/// so a climb passes through three of the four. The only place that decides
+/// it. Spring over the damp Lower Stairs, autumn over the dry Middle Halls,
+/// winter over the Crown.
+TowerSeason seasonOfFloor(int floor) {
+  final f = towerSeasonOverride;
+  if (f != null) return f;
+  return floor <= 10
+      ? TowerSeason.spring
+      : floor <= 20
+          ? TowerSeason.autumn
+          : TowerSeason.winter;
+}
 
 /// Tests and pictures only: the season of every floor.
 @visibleForTesting
 TowerSeason? towerSeasonOverride;
-
-/// The season of a calendar [month] (1 to 12), Northern Hemisphere.
-TowerSeason seasonOfMonth(int month) => switch (month) {
-      12 || 1 || 2 => TowerSeason.winter,
-      3 || 4 || 5 => TowerSeason.spring,
-      6 || 7 || 8 => TowerSeason.summer,
-      _ => TowerSeason.autumn,
-    };
 
 /// Whether the sky of a floor takes a season on top.
 bool towerSeasonFits(TowerSky sky) =>

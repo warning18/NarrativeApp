@@ -132,7 +132,8 @@ class TowerNight extends ConsumerWidget {
                   drift &&
                   floorSky != null &&
                   towerSeasonFits(floorSky))
-                Positioned.fill(child: InkSeasonLayer(season: seasonNow())),
+                Positioned.fill(
+                    child: InkSeasonLayer(season: seasonOfFloor(floorNow))),
               if (embers > 0)
                 Positioned.fill(child: InkEmberLayer(count: embers)),
             ])),

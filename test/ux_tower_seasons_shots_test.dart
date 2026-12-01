@@ -98,17 +98,60 @@ void main() {
     }
   }
 
-  for (final s in [null, ...TowerSeason.values]) {
-    testWidgets('season ${s?.name}', skip: shots == null, (t) async {
-      towerSeasonsLive = s != null;
-      towerSeasonOverride = s;
+  // One floor per band, in the season of its band (none: the plain sky).
+  for (final (name, season, sky, floor)
+      in <(String, TowerSeason?, TowerSky, int)>[
+    ('b1-none-rain', null, const TowerSky(WeatherKind.rain, fall: 0.5), 3),
+    (
+      'b1-spring-rain',
+      TowerSeason.spring,
+      const TowerSky(WeatherKind.rain, fall: 0.5),
+      3
+    ),
+    (
+      'b1-spring-fog',
+      TowerSeason.spring,
+      const TowerSky(WeatherKind.fog, fall: 0.5),
+      4
+    ),
+    ('b2-none-dust', null, const TowerSky(WeatherKind.dust, fall: 0.75), 13),
+    (
+      'b2-autumn-dust',
+      TowerSeason.autumn,
+      const TowerSky(WeatherKind.dust, fall: 0.75),
+      13
+    ),
+    (
+      'b2-summer-dust',
+      TowerSeason.summer,
+      const TowerSky(WeatherKind.dust, fall: 0.75),
+      13
+    ),
+    (
+      'b2-autumn-fog',
+      TowerSeason.autumn,
+      const TowerSky(WeatherKind.fog, fall: 0.75),
+      14
+    ),
+    ('b3-none-clear', null, const TowerSky(WeatherKind.clear), 24),
+    (
+      'b3-winter-clear',
+      TowerSeason.winter,
+      const TowerSky(WeatherKind.clear),
+      24
+    ),
+  ]) {
+    testWidgets('band $name', skip: shots == null, (t) async {
+      towerSeasonsLive = season != null;
+      towerSeasonOverride = season;
       addTearDown(() {
         towerSeasonsLive = false;
         towerSeasonOverride = null;
       });
-      await t.runAsync(() => InkSeasonLayer.preload(s ?? TowerSeason.winter));
-      await boot(t, const TowerSky(WeatherKind.clear), floor: 5);
-      await still(t, 'season-${s?.name ?? 'none'}');
+      await t
+          .runAsync(() => InkSeasonLayer.preload(season ?? TowerSeason.winter));
+      await boot(t, sky, floor: floor);
+      await still(t, 'band-$name');
     });
   }
 }
