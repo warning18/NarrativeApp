@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.82+1164]
+
+- **Cleanup: more Tower names used by one file are now private.** 35 helpers and constants in the Tower's bot, pouch and tables files that only their own file uses; names the balance docs call tuning knobs stay public. Nothing changes on screen or in a number.
+
 ## [2.10.81+1163]
 
 - **Tower: an even Heat ladder (ruleset 9, new climbs only).** Climbs already started keep their rules.
