@@ -224,6 +224,76 @@ def main(path):
                  'earned (won)', 'left (won)'], rows))
     print()
 
+    fight_sections(greedy)
+
+
+def fight_sections(greedy):
+    """Fight length and cost by floor band and kind, and the events' results."""
+    fights = [(r, f) for r in greedy for f in r.get('fights', [])]
+    if not fights:
+        return
+    print('## Fights (greedy, every unlock)\n')
+    bands = [(1, 3), (4, 6), (7, 10), (11, 15), (16, 20), (21, 99)]
+    rows = []
+    for heat in sorted({r['heat'] for r, _ in fights}):
+        for lo, hi in bands:
+            g = [f for r, f in fights if r['heat'] == heat
+                 and r['unlocks'] == 'all' and lo <= f['floor'] <= hi]
+            if not g:
+                continue
+            lost = [f for f in g if not f['won']]
+            rows.append((heat, '%d-%d' % (lo, hi), len(g),
+                         mean(f['rounds'] for f in g),
+                         mean(f['lost'] for f in g if f['won']),
+                         pct(len(lost), len(g))))
+    print(table(['Heat', 'floors', 'fights', 'rounds', 'health lost (won)',
+                 'lost'], rows))
+    print()
+    rows = []
+    for kind in ('fight', 'warden', 'boss'):
+        g = [f for r, f in fights if f['kind'] == kind and r['unlocks'] == 'all']
+        rows.append((kind, len(g), mean(f['rounds'] for f in g),
+                     mean(f['lost'] for f in g if f['won']),
+                     pct(sum(1 for f in g if not f['won']), len(g))))
+    for label, key in (('elite', 'elite'), ('ambush', 'ambush'),
+                       ('shortcut', 'shortcut')):
+        g = [f for r, f in fights if f[key] and r['unlocks'] == 'all']
+        rows.append((label, len(g), mean(f['rounds'] for f in g),
+                     mean(f['lost'] for f in g if f['won']),
+                     pct(sum(1 for f in g if not f['won']), len(g))))
+    print(table(['kind', 'fights', 'rounds', 'health lost (won)', 'lost'], rows))
+    print()
+
+    print('## Event results (greedy, every unlock)\n')
+    ev = [e for r in greedy if r['unlocks'] == 'all'
+          for e in r.get('records', [])]
+    rows = []
+    checks = [e for e in ev if e['event'] == 'check']
+    for ab in sorted({e['ability'] for e in checks}):
+        g = [e for e in checks if e['ability'] == ab]
+        rows.append(('check ' + ab, len(g), pct(sum(e['passed'] for e in g), len(g)),
+                     'dc %s, fell %s' % (mean(e['dc'] for e in g),
+                                         mean(e['fell'] for e in g))))
+    stores = [e for e in ev if e['event'] == 'store']
+    rows.append(('store', len(stores),
+                 pct(sum(1 for e in stores if e['bought']), len(stores)),
+                 'paid %s, healed %s' % (mean(e['paid'] for e in stores),
+                                         mean(e['healed'] for e in stores))))
+    sc = [e for e in ev if e['event'] == 'shortcut' and e['taken']]
+    rows.append(('shortcut taken', len(sc),
+                 pct(sum(1 for e in sc if e.get('won')), len(sc)), 'won'))
+    rv = [e for e in ev if e['event'] == 'rival']
+    rows.append(('rival', len(rv), pct(sum(e['outrun'] for e in rv), len(rv)),
+                 'outrun; won %s' % pct(sum(e['won'] for e in rv), len(rv))))
+    pl = [e for e in ev if e['event'] == 'parley']
+    rows.append(('parley', len(pl), pct(sum(e['talked'] for e in pl), len(pl)),
+                 'talked; passed %s' % pct(sum(e['passed'] for e in pl), len(pl))))
+    bg = [e for e in ev if e['event'] == 'bargain']
+    rows.append(('bargain', len(bg), pct(sum(e['taken'] for e in bg), len(bg)),
+                 'taken'))
+    print(table(['event', 'n', 'rate', 'note'], rows))
+    print()
+
 
 if __name__ == '__main__':
     main(sys.argv[1])

@@ -269,11 +269,25 @@ Map<String, dynamic> _climb(int seed, int heat, String policy, String unlocks,
     return index;
   }
 
+  final fights = <Map<String, dynamic>>[];
+  final records = <Map<String, dynamic>>[];
   TowerRun? end;
   String? error;
   String? trace;
   try {
     end = playTowerRun(
+        onFight: (run, f) => fights.add({
+              'floor': f.floor,
+              'won': f.won,
+              'rounds': f.rounds,
+              'lost': f.healthBefore - f.healthAfter,
+              'max': f.maxHealth,
+              'kind': f.kind.name,
+              'ambush': f.ambush,
+              'elite': f.elite,
+              'shortcut': f.shortcut,
+            }),
+        onEvent: (run, e) => records.add(e.toJson()),
         seed: seed,
         data: data,
         progress: progress,
@@ -297,6 +311,8 @@ Map<String, dynamic> _climb(int seed, int heat, String policy, String unlocks,
     'events': events,
     'offers': offers,
     'gambles': gambles,
+    'fights': fights,
+    'records': records,
   };
   if (error != null) {
     rec['error'] = error;
