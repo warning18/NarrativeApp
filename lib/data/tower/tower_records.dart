@@ -5,6 +5,7 @@
 // untouched, and a climb plays the same with or without them.
 
 import '../../combat/enemy_affix.dart';
+import 'tower_pouch.dart' show TowerPouch;
 import 'tower_run.dart' show TowerRun;
 import 'tower_tables.dart' show TowerFloorKind;
 
@@ -306,3 +307,12 @@ typedef TowerFightHook = void Function(TowerRun run, TowerFightRecord fight);
 
 /// Called once per floor event the bot settles, with the run as it stands.
 typedef TowerEventHook = void Function(TowerRun run, TowerEventRecord event);
+
+/// Asked at each pouch step of the climb (rules 7's pouches, TowerRun
+/// .atPouchStep), with the run at the step, the pouches shown
+/// (towerPouchesOf) and the index the bot would open (towerBotPouchIndex):
+/// returns the index to open (botIndex to leave the bot's choice; out of
+/// range, the bot's). QA's hook to record or force the pouch opened; the
+/// cards taken after it are still the bot's.
+typedef TowerPouchChoice = int Function(
+    TowerRun run, List<TowerPouch> pouches, int botIndex);

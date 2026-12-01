@@ -41,7 +41,7 @@ const int towerCoinsWarden = 3;
 const int towerCoinsBoss = 5;
 
 /// The coin band of [floor]: 1 for floors 1-10, 2 for 11-20, 3 for 21-30.
-int towerCoinBandOf(int floor) => ((floor - 1) ~/ 10 + 1).clamp(1, 3);
+int _towerCoinBandOf(int floor) => ((floor - 1) ~/ 10 + 1).clamp(1, 3);
 
 /// The coins [floor] pays when won for the first time (brief 6): its kind's
 /// coins times its band, an Elite's bonus on top; none for the top.
@@ -49,7 +49,7 @@ int towerCoinBandOf(int floor) => ((floor - 1) ~/ 10 + 1).clamp(1, 3);
 /// floor skipped pay none (they never reach that point).
 int towerCoinsFor(TowerFloor floor) {
   if (floor.floor >= towerTop) return 0;
-  final band = towerCoinBandOf(floor.floor);
+  final band = _towerCoinBandOf(floor.floor);
   final base = switch (floor.kind) {
     TowerFloorKind.fight => towerCoinsPerBand,
     TowerFloorKind.warden => towerCoinsWarden,
@@ -128,9 +128,9 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
   // the floor's, so no two rerolls of a floor draw alike.
   if (run.rules >= towerKnobRules) {
     run = run.copyWith(
-        tableKey: towerTableKeyOf(run),
+        tableKey: _towerTableKeyOf(run),
         tableRerolls: towerTableRerollsOf(run) + 1,
-        tableBanished: towerTableBanishedOf(run));
+        tableBanished: _towerTableBanishedOf(run));
   }
   // Rules 7's pouches (tower_pouch.dart): the opened pouch's cards drawn
   // again, a Gamble pouch's face-down cards with fresh outcomes.
@@ -204,7 +204,7 @@ bool towerCanBanish(TowerRun run, int index) =>
       TowerRewardKind.spell,
     }.contains(run.offer[index].kind) &&
     (run.rules >= towerKnobRules
-        ? !towerTableBanishedOf(run)
+        ? !_towerTableBanishedOf(run)
         : !run.banished.containsKey(run.floor)) &&
     run.banished.length < towerBanishesPerRun &&
     run.coins >= towerBanishPrice;
@@ -213,21 +213,21 @@ bool towerCanBanish(TowerRun run, int index) =>
 /// the table (not refilled: a reroll does that), never offered again this
 /// run (TowerHeroView.takenIds), its price paid. [run] as it is otherwise.
 ///
-/// On rules 7 one a table ([towerTableBanishedOf]): a floor's second is
-/// kept under the floor plus [towerBanishFloorStep] (and so on), so
+/// On rules 7 one a table ([_towerTableBanishedOf]): a floor's second is
+/// kept under the floor plus [_towerBanishFloorStep] (and so on), so
 /// TowerRun.banished still holds every id.
 TowerRun towerBanish(TowerRun run, int index) {
   if (!towerCanBanish(run, index)) return run;
   if (run.rules >= towerKnobRules) {
     var key = run.floor;
     while (run.banished.containsKey(key)) {
-      key += towerBanishFloorStep;
+      key += _towerBanishFloorStep;
     }
     return run.copyWith(
       coins: run.coins - towerBanishPrice,
       banished: {...run.banished, key: run.offer[index].id},
       offer: [...run.offer]..removeAt(index),
-      tableKey: towerTableKeyOf(run),
+      tableKey: _towerTableKeyOf(run),
       tableRerolls: towerTableRerollsOf(run),
       tableBanished: true,
     );
@@ -241,19 +241,19 @@ TowerRun towerBanish(TowerRun run, int index) {
 
 /// Rules 7: the key of the table on [run] (its floor, its kind, the Level
 /// Ups dealt so far): a new table, a new key.
-String towerTableKeyOf(TowerRun run) => '${run.floor}:'
+String _towerTableKeyOf(TowerRun run) => '${run.floor}:'
     '${run.table?.name ?? '-'}:${towerLevelUpsTaken(run)}';
 
 /// Rules 7: the rerolls bought on the table on [run] (0 on a new table).
 int towerTableRerollsOf(TowerRun run) =>
-    run.tableKey == towerTableKeyOf(run) ? run.tableRerolls : 0;
+    run.tableKey == _towerTableKeyOf(run) ? run.tableRerolls : 0;
 
 /// Rules 7: whether a card of the table on [run] was banished.
-bool towerTableBanishedOf(TowerRun run) =>
-    run.tableKey == towerTableKeyOf(run) && run.tableBanished;
+bool _towerTableBanishedOf(TowerRun run) =>
+    run.tableKey == _towerTableKeyOf(run) && run.tableBanished;
 
 /// Rules 7: a floor's second banish is kept under its floor plus this.
-const int towerBanishFloorStep = 1000;
+const int _towerBanishFloorStep = 1000;
 
 /// The stall's boon for [run] at the merchant of [storeFloor]: three cards
 /// (a skill, a die and a spell, as a boon floor's), drawn on
@@ -426,7 +426,7 @@ List<String> towerWornPerks(Iterable<String> ids) {
 const int towerPurseCoins = 5;
 
 /// Deep pockets: potions more in the bag (towerBagCap 5 to 6).
-const int towerDeepPocketsPotions = 1;
+const int _towerDeepPocketsPotions = 1;
 
 /// Early word: the late oath this many floors sooner (15 to 12; 18 to 15
 /// at Pyre).
@@ -449,7 +449,7 @@ const int towerFourthCardExtra = 1;
 /// pockets.
 int towerBagCapOf(TowerRun run) =>
     towerBagCap +
-    (run.wears(towerPerkDeepPockets) ? towerDeepPocketsPotions : 0);
+    (run.wears(towerPerkDeepPockets) ? _towerDeepPocketsPotions : 0);
 
 /// Second wind's share back after [run]'s floor (a warden or a boss; on
 /// rules 4 every other floor too, towerSecondWindFloorShare), else 0.

@@ -11,10 +11,10 @@ const double towerTabsReach = 140;
 
 /// How far down the tabs hang (a heading with no room beside them starts
 /// below).
-const double towerTabsDrop = 58;
+const double _towerTabsDrop = 58;
 
 /// The widest a line of [text] in [style] runs on one line.
-double towerLineWidth(BuildContext context, String text, TextStyle? style) {
+double _towerLineWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(
     text: TextSpan(
         text: text, style: DefaultTextStyle.of(context).style.merge(style)),
@@ -28,7 +28,7 @@ double towerLineWidth(BuildContext context, String text, TextStyle? style) {
 }
 
 /// How [TowerTabsClear] gives way.
-enum TowerTabsFit { beside, shrink, below }
+enum _TowerTabsFit { beside, shrink, below }
 
 /// [child] (the words at the top of the page) kept clear of the tabs. [lines]
 /// are those words, to measure; [builder] draws them with `shrink` true when
@@ -45,22 +45,22 @@ class TowerTabsClear extends StatelessWidget {
           final room = box.maxWidth - towerTabsReach;
           var worst = 1.0;
           for (final l in lines) {
-            final need = towerLineWidth(context, l.$1, l.$2);
+            final need = _towerLineWidth(context, l.$1, l.$2);
             if (need > room) worst = worst < room / need ? worst : room / need;
           }
           final fit = worst >= 1
-              ? TowerTabsFit.beside
+              ? _TowerTabsFit.beside
               : worst >= 0.72
-                  ? TowerTabsFit.shrink
-                  : TowerTabsFit.below;
+                  ? _TowerTabsFit.shrink
+                  : _TowerTabsFit.below;
           return Padding(
             padding: switch (fit) {
-              TowerTabsFit.beside => EdgeInsets.zero,
-              TowerTabsFit.shrink =>
+              _TowerTabsFit.beside => EdgeInsets.zero,
+              _TowerTabsFit.shrink =>
                 const EdgeInsets.only(right: towerTabsReach),
-              TowerTabsFit.below => const EdgeInsets.only(top: towerTabsDrop),
+              _TowerTabsFit.below => const EdgeInsets.only(top: _towerTabsDrop),
             },
-            child: builder(fit == TowerTabsFit.shrink),
+            child: builder(fit == _TowerTabsFit.shrink),
           );
         },
       );
