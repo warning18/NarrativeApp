@@ -101,6 +101,66 @@ is cut or overflows on the rail itself.
 2 and 3 first (both fix something that is hard to read today), then 1.
 4 and 5 only with a picture and the user's taste.
 
+## Addition: doors on the rail (the user's roguelike checklist)
+
+Asked: every few floors a choice between doors (rest, an elite for better
+loot, a shop or an event), shown on the floor rail. This is how the rail
+would show it. A hand sketch, no code:
+`tower-round/doors-on-the-rail-sketch.png` (412 above, 320 below; three
+moments each).
+
+### 6. Doors on the rail (M for the rail; the doors themselves are Core's)
+
+**What the rail shows**
+
+- **Doors ahead.** The next fork's notch is split into its doors, side by
+  side inside the rail: one small box per door with its sign (a fire for
+  rest, a skull for the elite, a coin for the shop, "?" for an event).
+  Two or three doors fit; the rail stays 40 px wide and nothing is drawn
+  outside it. Forks further up show only that they are forks (a notch
+  with a broken bar), not what they hold, until they are the next one.
+- **Choosing.** When the floor under a fork is won, the split notch
+  lights, and the screen beside it shows one card per door with the same
+  sign, its name and one line on what it holds ("Rest: + health",
+  "Elite: better loot", "Shop: spend coins"). The words live on the
+  cards; the rail only carries the signs. The door under the finger
+  lights on both.
+- **The path taken.** Once through, the notch closes to one box holding
+  the sign of the door taken, in gold. Looking down the rail then reads
+  as the story of the climb: fight, fight, elite, fight, rest...
+
+**Sizes.** At 412 a floor is 26 px on the rail: three door boxes of 11 px
+with an 8 px sign each. At 320 a floor is 19 px: the same three boxes fit,
+the sign stays 8 px. An 8 px sign is small: it is a reminder of the card,
+not the place to learn what a door is. The taken door's sign has the
+whole notch and is 12 px.
+
+**Why this way.** It keeps the rail a single straight stair with a few
+marked landings, so it stays readable at a glance. A drawn web of
+branching paths (the usual roguelike map) does not fit 40 px and would
+turn the rail into a second screen; with doors that rejoin at the next
+floor there is no web to draw anyway.
+
+**Risk.** Medium. The head and its number tag cover the notch above the
+party (item 3), so on the floor just under a fork they hide the doors;
+the sketch shows it at 412 in the middle picture. Item 3, or keeping the
+tag below the head near a fork, has to come with this. Four signs to
+learn; colour must not be the only difference between them. The rail is
+UX's widget and the signs want Art's hand (the sketch's are placeholders).
+
+**The player would notice:** a choice coming two or three floors before
+it arrives, and afterwards the shape of their own climb on the rail.
+
+**Open questions for Core** (they change the drawing):
+- Which floors fork, and are they fixed or drawn per climb? Fixed floors
+  could be marked from the start of the climb.
+- Two doors or three, and can the same kind appear twice?
+- Does a door replace the floor's fight, or come between two floors? The
+  sketch assumes it replaces a floor.
+- Are the doors of a fork known from the start, or only when it is next?
+  The sketch assumes "only when next", which also keeps the rail quiet.
+- Wardens and bosses: never a fork (assumed).
+
 ## Seen on the way, not Maps'
 
 - **UX:** at 320 the floor's title is cut by the STATS / GEAR / DICE
