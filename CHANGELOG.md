@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.66+1148]
+## [2.10.59+1141]
 
 - **Cleanup: Tower leftovers removed.** Four Tower strings no screen reads (English and French), one unused getter of the parley record, ten old colour plates in `assets/visuals/tower/` that the ink plates replaced, and five numbered wax seals (the cards draw their pips over the blank seal) are gone, with the test line that only checked the seals existed. Each was checked unused; the four plates the card stand-ins read stay. Nothing changes on screen or in a number.
 
