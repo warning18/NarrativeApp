@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.69+1151]
+## [2.10.70+1152]
 
 - **Tower: the seasons, and a sandstorm.**
   - A light fall of the season drifts over a floor under its weather: spring petals on floors 1 to 10, summer leaves on 11 to 15, autumn leaves on 16 to 20, and on 21 to 30 winter, which draws frost creeping in at the corners of the panels (no falling flakes: the snow floors already have them). Nothing on a storm, ash or snow floor.

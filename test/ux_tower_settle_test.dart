@@ -1,6 +1,8 @@
 // The seasons on the pieces and the sandstorm (UX-2): leaves and petals rest
 // on a panel's top edge (never a pile), a tap knocks them off, summer rests
 // nothing, winter frosts the corners; floors 15 and 20 are a sandstorm.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,6 +44,14 @@ Future<void> _load(WidgetTester t) => t.runAsync(() async {
 void main() {
   setUp(InkWeatherStore.reset);
 
+  test('falling leaves keep off the ladder column', () {
+    for (var x = -500.0; x < 900; x += 7) {
+      final px = inkSeasonFallX(x, 412);
+      expect(px, greaterThanOrEqualTo(64));
+      expect(px, lessThan(412));
+    }
+  });
+
   test('floors 15 and 20 are a sandstorm, whatever the seed', () {
     for (var seed = 0; seed < 60; seed++) {
       for (final f in [15, 20]) {
@@ -61,11 +71,12 @@ void main() {
       (t) async {
     await _load(t);
     await t.pumpWidget(_app(TowerSeason.autumn));
+    final most = inkSettleMost(_settle(t).widget.seed, 3);
     expect(_settle(t).resting, 0);
     await t.pump(const Duration(seconds: 12));
     expect(_settle(t).resting, 1);
     await t.pump(const Duration(seconds: 60));
-    expect(_settle(t).resting, 3);
+    expect(_settle(t).resting, most);
     await t.tap(find.text('Fight'));
     await t.pump();
     expect(_settle(t).knocking, isTrue);
@@ -75,14 +86,16 @@ void main() {
     await t.pump(const Duration(seconds: 10));
     expect(_settle(t).resting, 1);
     await t.pump(const Duration(seconds: 120));
-    expect(_settle(t).resting, 3, reason: 'never a pile');
+    expect(_settle(t).resting, most, reason: 'never a pile');
+    expect(most, inInclusiveRange(1, 3));
   });
 
   testWidgets('spring rests two petals at most', (t) async {
     await _load(t);
     await t.pumpWidget(_app(TowerSeason.spring));
     await t.pump(const Duration(seconds: 90));
-    expect(_settle(t).resting, 2);
+    expect(_settle(t).resting, inkSettleMost(_settle(t).widget.seed, 2));
+    expect(_settle(t).resting, inInclusiveRange(1, 2));
   });
 
   testWidgets('summer rests nothing; winter frosts and takes no knock',
@@ -102,9 +115,10 @@ void main() {
   testWidgets('reduce motion: a fixed state, no clock', (t) async {
     await _load(t);
     await t.pumpWidget(_app(TowerSeason.autumn, reduce: true));
-    expect(_settle(t).resting, 2);
+    final fixed = math.min(2, inkSettleMost(_settle(t).widget.seed, 3));
+    expect(_settle(t).resting, fixed);
     await t.pump(const Duration(seconds: 30));
-    expect(_settle(t).resting, 2);
+    expect(_settle(t).resting, fixed);
   });
 
   testWidgets('the sandstorm has no lightning and gusts the pieces', (t) async {

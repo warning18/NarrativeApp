@@ -26,6 +26,14 @@ const List<double> _petalAt = [10, 30];
 /// The seconds frost takes to reach its full reach.
 const double _frostSeconds = 90;
 
+/// The narrowest piece that wears a season: a panel or a button, not a tick of
+/// the floor ladder or a small tag (those would make a pile).
+const double inkSettleMinWidth = 96;
+
+/// How many of the leaves or petals this piece wears: 1 to [most], by its seed
+/// (a screen of panels does not all wear the full number).
+int inkSettleMost(InkSeed seed, int most) => 1 + seed.n % most;
+
 /// The sprites a season rests (the first ones are the likeliest).
 const Map<TowerSeason, List<String>> _restSprites = {
   TowerSeason.autumn: ['leaf1', 'leaf2', 'leaf3', 'a_ginkgo', 'a_elm'],
@@ -60,7 +68,9 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
   bool get knocking => _knock != null;
 
   /// How many leaves or petals rest now (what the tests read).
-  int get resting => settledCount(widget.season, _seconds, widget.clock);
+  int get resting => math.min(
+      settledCount(widget.season, _seconds, widget.clock),
+      inkSettleMost(widget.seed, widget.season == TowerSeason.autumn ? 3 : 2));
 
   double get _seconds => widget.clock.seconds.value - _baseline;
 
@@ -187,6 +197,7 @@ class _SettlePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size s) {
+    if (s.width < inkSettleMinWidth) return;
     if (season == TowerSeason.winter) {
       _frost(canvas, s);
       return;
@@ -197,13 +208,14 @@ class _SettlePainter extends CustomPainter {
     final t = seconds();
     final k = knock();
     final r = math.Random(seed.n * 131 + season.index);
+    final most = inkSettleMost(seed, times.length);
     for (var i = 0; i < times.length; i++) {
       // The draws stay in step whether or not the piece is shown yet.
       final img = images[names[r.nextInt(names.length)]]!;
       final x = (0.12 + 0.76 * r.nextDouble()) * s.width;
       final angle = (r.nextDouble() - 0.5) * 1.1;
       final shown = reduce ? i < (times.length == 3 ? 2 : 1) : t >= times[i];
-      if (!shown) continue;
+      if (!shown || i >= most) continue;
       // A step of drop in the half second after it lands.
       final since = reduce ? 9.0 : t - times[i];
       final drop = since < 0.5 ? -7.0 : 0.0;
@@ -221,16 +233,16 @@ class _SettlePainter extends CustomPainter {
   }
 
   /// Frost creeping in at the four corners: thin pixel runs along both edges
-  /// and a few short diagonal twigs, white-blue, never more than 14 px in.
+  /// and a few short diagonal twigs, white-blue, never more than 19 px in.
   void _frost(Canvas canvas, Size s) {
     final level = reduce
         ? 0.5
         : (0.12 + 0.88 * (seconds() / _frostSeconds)).clamp(0.12, 1.0);
-    final reach = 14 * level;
+    final reach = 19 * level;
     if (reach < 1.5) return;
     final r = math.Random(seed.n * 17 + 5);
-    const body = Color(0xFFBCD6EA);
-    const tip = Color(0xFFF4FAFF);
+    const body = Color(0xFFD2E6F6);
+    const tip = Color(0xFFFFFFFF);
     for (var c = 0; c < 4; c++) {
       final sx = c.isEven ? 1.0 : -1.0;
       final sy = c < 2 ? 1.0 : -1.0;
@@ -249,26 +261,27 @@ class _SettlePainter extends CustomPainter {
       final runY = reach * (0.8 + 0.4 * r.nextDouble());
       for (var d = 0.0; d < runX; d += 2) {
         if (r.nextDouble() < 0.18) continue;
-        dot(d, 0, body, 0.85 - 0.5 * d / runX);
+        dot(d, 0, body, 0.95 - 0.4 * d / runX);
       }
       for (var d = 2.0; d < runY; d += 2) {
         if (r.nextDouble() < 0.18) continue;
-        dot(0, d, body, 0.85 - 0.5 * d / runY);
+        dot(0, d, body, 0.95 - 0.4 * d / runY);
       }
       // Twigs: diagonals from the edges into the panel, ending in a bright dot.
-      for (var tw = 0; tw < 3; tw++) {
-        final from = 3 + tw * 4.0 + r.nextDouble() * 2;
+      for (var tw = 0; tw < 4; tw++) {
+        final from = 3 + tw * 4.5 + r.nextDouble() * 2;
         final len =
             (reach * 0.55 * (0.6 + 0.6 * r.nextDouble())).floorToDouble();
         if (len < 2 || from > reach) continue;
         final onX = tw.isEven;
         for (var d = 1.0; d <= len; d += 1.5) {
           dot(onX ? from + d : d, onX ? d : from + d, body,
-              0.7 - 0.4 * d / len);
+              0.85 - 0.35 * d / len);
         }
         dot(onX ? from + len : len, onX ? len : from + len, tip, 0.95);
       }
-      dot(0, 0, tip, 0.95);
+      dot(0, 0, tip, 1);
+      dot(2, 2, tip, 0.9);
     }
   }
 

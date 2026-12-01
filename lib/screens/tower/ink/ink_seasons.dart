@@ -60,6 +60,18 @@ TowerSeason seasonOfFloor(int floor) {
 @visibleForTesting
 TowerSeason? towerSeasonOverride;
 
+/// How far in from the left the falling pieces keep (the floor ladder's
+/// column, 40 px, and the half of a leaf).
+const double _ladderClear = 64;
+
+/// Where a falling piece at [x] (counted from the ladder's edge) is drawn on a
+/// screen [width] wide: always right of the ladder's column, wrapping at the
+/// right edge.
+double inkSeasonFallX(double x, double width) {
+  final room = width - _ladderClear;
+  return _ladderClear + ((x % room) + room) % room;
+}
+
 /// Whether the sky of a floor takes a season on top.
 bool towerSeasonFits(TowerSky sky) =>
     !sky.storm && sky.kind != WeatherKind.ash && sky.kind != WeatherKind.snow;
@@ -219,11 +231,12 @@ class InkSeasonPainter extends CustomPainter {
       var y = (t * tb[i * 7 + 2] + phase * span) % span;
       if (summer) y = span - y; // summer leaves drift up
       y -= 20;
-      final x = tb[i * 7 + 1] * w +
+      // Falling leaves keep off the floor ladder's column on the left.
+      final x = tb[i * 7 + 1] * (w - _ladderClear) +
           math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4] +
           (summer ? t * 6 : 0);
       canvas.save();
-      canvas.translate(x % w, y);
+      canvas.translate(inkSeasonFallX(x, w), y);
       canvas.rotate(summer
           ? math.sin(t + phase * 6) * 0.6
           : t * tb[i * 7 + 5] + phase * 6.2832);
