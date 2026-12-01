@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -29,6 +28,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 final _data = towerDataFromAssets();
 
@@ -37,7 +37,9 @@ TowerRun _table({int coins = 20, int heat = 0}) => towerStart(
             raceId: 'human',
             professionId: 'warrior',
             data: _data,
-            heat: heat)
+            heat: heat,
+            events: 0,
+            rules: 1)
         .copyWith(
             floor: 5,
             coins: coins,

@@ -12,6 +12,13 @@ isn't reconstructable from git history alone.
 
 - **Tower: a shorter screen before a fight.** The doctrine and the ground (Ambush and the like) are now one-line chips with an info icon: a tap opens the rule's words under them, a second tap closes them. The mana line keeps one line, its note behind an info icon. Enter Battle sits higher, so on a small phone the screen no longer scrolls. Fights outside the Tower keep their banners.
 
+## [2.10.76+1158]
+
+- **Tower: tidy-up under the hood.** Nothing changes in play.
+  - Three switches that no longer did anything are gone.
+  - The Tower's bot no longer reads files from inside the app's code; only the tests do.
+  - The Tower's test helpers now play the live rules unless a test names older ones.
+  - A note and a test document the reroll draw, which repeats after the 15th reroll of a floor (by then a reroll costs 31 coins).
 ## [2.10.75+1157]
 
 - **Tower: a Heat record for each calling.** The game now remembers the highest Heat won with each calling, not just one record for the whole account. Nothing changes on screen yet: the Heat screen will show it once UX's design is approved.

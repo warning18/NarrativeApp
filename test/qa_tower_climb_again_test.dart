@@ -14,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -23,6 +22,7 @@ import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 import 'support/bundle.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 const _otherHero = [
   'tower_end_again',

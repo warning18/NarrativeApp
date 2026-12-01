@@ -14,12 +14,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'dart:convert';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 Future<void> _loadFonts() async {
   for (final (family, files) in [

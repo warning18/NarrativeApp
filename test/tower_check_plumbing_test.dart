@@ -11,13 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/stat_rules.dart' show levelStatPicks;
 import 'package:narrative_data_app/data/ability_check.dart' show checkPasses;
-import 'package:narrative_data_app/data/tower/tower_bot.dart'
-    show towerDataFromAssets;
 import 'package:narrative_data_app/data/tower/tower_event_outcomes.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   // These test the rule as it rolls when the run moves on (the event modal off).
@@ -36,7 +35,8 @@ void main() {
             professionId: 'warrior',
             clanId: clanId,
             events: events,
-            data: data)
+            data: data,
+            rules: 1)
         .copyWith(floor: floor, statPicks: List.filled(picks, 0));
     return run.copyWith(health: towerHeroOf(run, data).maxHealth);
   }

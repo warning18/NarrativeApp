@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   // These test the rule as it rolls when the run moves on (the event modal off).
@@ -38,7 +39,8 @@ void main() {
       raceId: 'human',
       professionId: 'warrior',
       events: events,
-      data: data);
+      data: data,
+      rules: 1);
 
   /// [seed]'s run standing on [floor] (climbing), the floors below won with
   /// no cards.
@@ -71,7 +73,7 @@ void main() {
   group('a run with its events off', () {
     test('a save without the new keys loads, round-trips and has no events',
         () {
-      final run = playTowerRun(seed: 3, data: data);
+      final run = playTowerRun(seed: 3, data: data, events: 0, rules: 1);
       final json = jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>;
       for (final key in [
         'crest',
@@ -107,9 +109,10 @@ void main() {
     test('playTowerRun with no events writes none of the new keys', () {
       for (var seed = 1; seed <= 60; seed++) {
         for (final progress in [const TowerProgress(), towerAllUnlocked]) {
-          final off = playTowerRun(seed: seed, data: data, progress: progress);
+          final off = playTowerRun(
+              seed: seed, data: data, progress: progress, events: 0, rules: 1);
           final zero = playTowerRun(
-              seed: seed, data: data, progress: progress, events: 0);
+              seed: seed, data: data, progress: progress, events: 0, rules: 1);
           final json = off.toJson();
           for (final key in [
             'crest',
@@ -630,7 +633,8 @@ void main() {
               professionId: 'warrior',
               clanId: clan,
               events: towerPeacefulEvents,
-              data: data)
+              data: data,
+              rules: 1)
           .copyWith(floor: floor);
       return run.copyWith(health: towerHeroOf(run, data).maxHealth);
     }
@@ -861,7 +865,8 @@ void main() {
           seed: seed,
           data: data,
           events: towerPeacefulEvents,
-          choice: towerBotChoice);
+          choice: (r) => towerBotChoice(r, clans: data.clans),
+          rules: 1);
       expect(run.isOver, isTrue);
       expect(run.events, towerPeacefulEvents);
       for (var floor = 1; floor <= run.floorReached; floor++) {
@@ -897,7 +902,8 @@ void main() {
               professionId: 'warrior',
               clanId: clan,
               events: v,
-              data: data)
+              data: data,
+              rules: 1)
           .copyWith(floor: floor);
       return run.copyWith(health: towerHeroOf(run, data).maxHealth);
     }
@@ -1226,7 +1232,7 @@ void main() {
     test('the bot shops in coins, strikes every bargain and leaves', () {
       var shopped = 0, bargained = 0;
       for (var seed = 1; seed <= 20; seed++) {
-        final run = playTowerRun(seed: seed, data: data, events: v);
+        final run = playTowerRun(seed: seed, data: data, events: v, rules: 1);
         expect(run.isOver, isTrue);
         expect(run.store, isNull);
         expect(run.marksSpent, 0);
@@ -1259,8 +1265,9 @@ void main() {
             marks = run.marks;
             level = now;
             if (towerIsRevisit(run)) expect(run.offer, isEmpty);
-            return towerBotChoice(run);
-          });
+            return towerBotChoice(run, clans: data.clans);
+          },
+          rules: 1);
       expect(run.isOver, isTrue);
       expect(run.setbacks, lessThanOrEqualTo(towerSetbacksPerRun));
       expect(run.marks, greaterThanOrEqualTo(marks));

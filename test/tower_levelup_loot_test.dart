@@ -19,6 +19,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -40,7 +41,8 @@ void main() {
           rules: rules,
           heat: heat,
           perks: perks,
-          data: data);
+          data: data,
+          events: 0);
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
 
@@ -413,8 +415,7 @@ void main() {
           },
         );
 
-    test('the flag keeps today\'s oath: alone, or in front of a Level Up', () {
-      expect(towerOathInLevelUp, isFalse);
+    test('rules 2 keeps today\'s oath: alone, or in front of a Level Up', () {
       // Floor 4 won: 2 XP more, no level (10 XP, level 3, both dealt):
       // after the loot, the oath alone.
       var run = won(due(start(4), 'mire'));
@@ -619,7 +620,7 @@ void main() {
       expect(after.offer.every((c) => c.clan.isNotEmpty), isTrue);
       // The same climb, played whole, on rules 1 by default.
       final played =
-          playTowerRun(seed: 12, data: data, events: towerEventsLive);
+          playTowerRun(seed: 12, data: data, events: towerEventsLive, rules: 1);
       expect(played.rules, 1);
       expect(played.loot, isEmpty);
       expect(played.xp, isEmpty);

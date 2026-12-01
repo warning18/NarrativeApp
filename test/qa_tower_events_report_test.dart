@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final out = Platform.environment['TOWER_EVENTS_OUT'];
@@ -70,7 +71,7 @@ void main() {
               add(run.shortcut! ? 'shortcut_taken_won' : 'shortcut_declined');
               if (run.shortcut!) addAt('shortcut_taken', run.floor);
             }
-            return towerBotChoice(run);
+            return towerBotChoice(run, clans: data.clans);
           },
         );
         if (run.status == TowerStatus.dead && run.parley != null) {
