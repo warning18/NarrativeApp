@@ -38,12 +38,12 @@ void main() {
           rules: rules,
           data: data);
 
-  test('a new climb plays rules 6; older rules stay', () {
-    expect(towerRulesLive, 6);
-    expect(towerRulesMax, 6);
+  test('a climb begun on rules 6 stays on rules 6 (rules 7 is live)', () {
+    expect(towerRulesLive, 7);
+    expect(towerRulesMax, 7);
     expect(towerRetuneRules, 6);
-    expect(start(rules: towerRulesLive).rules, 6);
-    expect(start(rules: 9).rules, 6);
+    expect(start(rules: 6).rules, 6);
+    expect(start(rules: 9).rules, towerRulesMax);
     for (final rules in [1, 2, 3, 4, 5]) {
       expect(start(rules: rules).rules, rules);
     }

@@ -28,6 +28,7 @@ import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerBotGear;
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_pouch.dart';
 import 'tower_progress.dart';
 import 'tower_records.dart';
 import 'tower_rewards.dart';
@@ -330,16 +331,23 @@ TowerRun playTowerRun({
     if (run.status == TowerStatus.choosing) {
       // The level-up first, as the story's bot takes its picks.
       run = _botStatPicks(run, data);
+      // Rules 7's pouches: one opened first (towerBotOpenPouch).
+      if (run.atPouchStep) run = towerBotOpenPouch(run, data);
       if (coins == TowerBotCoins.full) run = _botReroll(run, data);
       final hero = towerHeroOf(run, data);
       final owned = hero.ownedDice.keys.toSet();
-      final index = choice != null
+      var index = choice != null
           ? choice(run)
-          : towerRoundTwoOf(run.rules)
-              ? towerBotRoundTwoChoice(run, hero, data)
-              : run.table == TowerTableKind.loot
-                  ? towerBotLootChoice(run, hero, data)
-                  : towerBotChoice(run, clans: data.clans);
+          : run.pouches && run.table == TowerTableKind.levelUp
+              ? towerBotPouchCardChoice(run, hero, data)
+              : run.pouch == TowerPouchKind.purse.name
+                  ? towerBotPurseChoice(run, hero)
+                  : towerRoundTwoOf(run.rules)
+                      ? towerBotRoundTwoChoice(run, hero, data)
+                      : run.table == TowerTableKind.loot
+                          ? towerBotLootChoice(run, hero, data)
+                          : towerBotChoice(run, clans: data.clans);
+      if (choice == null) index = towerBotSpellFirst(run, hero, index);
       final card = index != null && index >= 0 && index < run.offer.length
           ? run.offer[index]
           : null;
@@ -433,6 +441,7 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
   // is free (its first reroll, floors 1 to towerFreeHandFloors).
   if (towerRoundTwoOf(run.rules) &&
       run.table == TowerTableKind.loot &&
+      (!run.pouches || run.pouch == TowerPouchKind.gear.name) &&
       towerCanReroll(run) &&
       towerRerollPriceOf(run) == 0 &&
       (run.rerolls[run.floor] ?? 0) == 0) {
@@ -506,9 +515,12 @@ TowerRun _botStore(
         final owned = hero.ownedDice.keys.toSet();
         final bought = towerBuy(run, data, towerStallBoonId);
         if (!identical(bought, run) && bought.stallOffer.isNotEmpty) {
-          final index = towerBotChoice(
-                  bought.copyWith(offer: bought.stallOffer),
-                  clans: data.clans) ??
+          final index = towerBotSpellFirst(
+                  bought,
+                  hero,
+                  towerBotChoice(bought.copyWith(offer: bought.stallOffer),
+                      clans: data.clans),
+                  offer: bought.stallOffer) ??
               0;
           final card = bought.stallOffer[index];
           run = towerTakeStallBoon(bought, index);
@@ -538,7 +550,7 @@ TowerRun _botStore(
                     : 0));
       }
     case TowerEventKind.bargain:
-      run = towerChooseBargain(run, data, true);
+      run = towerChooseBargain(run, data, towerBotTakesBargain(run, data));
       if (onEvent != null) {
         final result = run.lastEvent;
         if (result != null && !identical(result, entered.lastEvent)) {
@@ -823,4 +835,176 @@ int? towerBotRoundTwoChoice(TowerRun run, SimCharacter hero, TowerData data) {
     }
   }
   return restChoice ?? special.first;
+}
+
+// ---------------------------------------------------------------------------
+// Rules 7 (docs/proposals/tower-clan-pouches.md): the bot's rules K4 and K5,
+// and the pouch bot.
+
+/// The spells under which the bot takes a spell before a skill (K4).
+const int towerBotSpellsWanted = 2;
+
+/// The health share under which a bargain's cut would leave the bot: it
+/// refuses it (K5).
+const double towerBotBargainHealth = .50;
+
+/// K4 (rules 7): [index], the card the bot chose from [offer] ([run]'s
+/// table when not given), or a spell of it in its place when the bot chose
+/// a skill or a rank-up and [hero] knows fewer than [towerBotSpellsWanted]
+/// spells. [index] as it is on rules 1 to 6.
+int? towerBotSpellFirst(TowerRun run, SimCharacter hero, int? index,
+    {List<TowerReward>? offer}) {
+  final cards = offer ?? run.offer;
+  if (run.rules < towerKnobRules ||
+      index == null ||
+      index < 0 ||
+      index >= cards.length ||
+      hero.knownSpells.length >= towerBotSpellsWanted) {
+    return index;
+  }
+  final kind = cards[index].kind;
+  if (kind != TowerRewardKind.skill && kind != TowerRewardKind.rankUp) {
+    return index;
+  }
+  final spell = cards.indexWhere((c) => c.kind == TowerRewardKind.spell);
+  return spell >= 0 ? spell : index;
+}
+
+/// K5 (rules 7): whether the bot takes the bargain open on [run]'s landing:
+/// always on rules 1 to 6; on rules 7 not when its cut would leave the hero
+/// under [towerBotBargainHealth] of its max health.
+bool towerBotTakesBargain(TowerRun run, TowerData data) {
+  if (run.rules < towerKnobRules) return true;
+  final hero = towerHeroOf(run, data);
+  final max = hero.maxHealth - towerBargainCostOf(hero);
+  return hero.currentHealth.clamp(0, max) >= towerBotBargainHealth * max;
+}
+
+/// The pouch bot's rank of [card] for [hero] (lower first): a stat card of
+/// its damage stat; on rules 7 a spell while it knows fewer than
+/// [towerBotSpellsWanted] (K4); a skill or a rank-up; the clan's die; a gear
+/// upgrade; a spell; another stat card; other gear.
+int towerBotPouchRank(
+    TowerReward card, SimCharacter hero, TowerData data, int rules) {
+  switch (card.kind) {
+    case TowerRewardKind.statPick:
+      return card.id == hero.preferredStat ? 0 : 6;
+    case TowerRewardKind.spell:
+      return rules >= towerKnobRules &&
+              hero.knownSpells.length < towerBotSpellsWanted
+          ? 1
+          : 5;
+    case TowerRewardKind.skill || TowerRewardKind.rankUp:
+      return 2;
+    case TowerRewardKind.die:
+      return 3;
+    case TowerRewardKind.gear:
+      final slot =
+          (data.items[card.id] as Map?)?['equipSlot']?.toString() ?? '';
+      final worn = hero.equippedBySlot[slot];
+      return worn == null ||
+              towerGearScore(card.id, data) > towerGearScore(worn, data)
+          ? 4
+          : 7;
+    default:
+      return 8;
+  }
+}
+
+/// The card the pouch bot takes from [run]'s opened clan pouch: the first
+/// of the lowest [towerBotPouchRank].
+int? towerBotPouchCardChoice(TowerRun run, SimCharacter hero, TowerData data) {
+  int? best;
+  var rank = 1 << 20;
+  for (var i = 0; i < run.offer.length; i++) {
+    final r = towerBotPouchRank(run.offer[i], hero, data, run.rules);
+    if (r < rank) {
+      rank = r;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/// [run] with the pouch the bot opens at the pouch step (TowerRun
+/// .atPouchStep): on a Level Up, the clan's pouch whose best card ranks
+/// first (towerBotPouchRank), a tie to the higher standing, then the first;
+/// on the loot, the Gear pouch when it holds an upgrade, the Gamble pouch
+/// when the bot would take its face-down card or an upgrade in it, the
+/// Supplies with [towerBotBundlePotions] potions or fewer in the bag, else
+/// the Purse.
+TowerRun towerBotOpenPouch(TowerRun run, TowerData data) {
+  final hero = towerHeroOf(run, data);
+  final pouches = towerPouchesOf(run, data, hero: hero);
+  if (pouches.isEmpty) return run;
+  TowerRun open(int i) => towerOpenPouch(run, data, i, hero: hero);
+  if (run.table == TowerTableKind.levelUp) {
+    var best = 0, bestRank = 1 << 20, bestStanding = -1;
+    for (var i = 0; i < pouches.length; i++) {
+      final opened = open(i);
+      final choice = towerBotPouchCardChoice(opened, hero, data);
+      final rank = choice == null
+          ? 1 << 19
+          : towerBotPouchRank(opened.offer[choice], hero, data, run.rules);
+      if (rank < bestRank ||
+          (rank == bestRank && pouches[i].standing > bestStanding)) {
+        best = i;
+        bestRank = rank;
+        bestStanding = pouches[i].standing;
+      }
+    }
+    return open(best);
+  }
+  int at(TowerPouchKind kind) => pouches.indexWhere((p) => p.kind == kind);
+  bool upgrade(TowerRun opened, int? i) {
+    if (i == null || i < 0 || i >= opened.offer.length) return false;
+    final card = opened.offer[i];
+    if (card.kind != TowerRewardKind.gear) return false;
+    return towerBotPouchRank(card, hero, data, run.rules) == 4;
+  }
+
+  final gear = at(TowerPouchKind.gear);
+  if (gear >= 0) {
+    final opened = open(gear);
+    if (upgrade(opened, towerBotLootChoice(opened, hero, data))) return opened;
+  }
+  final gamble = at(TowerPouchKind.gamble);
+  if (gamble >= 0) {
+    final opened = open(gamble);
+    final i = towerBotRoundTwoChoice(opened, hero, data);
+    if (i != null &&
+        i >= 0 &&
+        i < opened.offer.length &&
+        (opened.offer[i].kind == TowerRewardKind.gamble ||
+            upgrade(opened, i))) {
+      return opened;
+    }
+  }
+  final supplies = at(TowerPouchKind.supplies);
+  if (supplies >= 0 && run.potions <= towerBotBundlePotions) {
+    return open(supplies);
+  }
+  final purse = at(TowerPouchKind.purse);
+  if (purse >= 0) return open(purse);
+  return open(supplies >= 0 ? supplies : 0);
+}
+
+/// The health share from which the bot takes the Purse pouch's large purse
+/// and its catch.
+const double towerBotPurseCatchHealth = .60;
+
+/// The purse the bot takes from [run]'s opened Purse pouch: the large one
+/// (its catch) with [towerBotPurseCatchHealth] of its health or more, else
+/// the largest without a catch.
+int? towerBotPurseChoice(TowerRun run, SimCharacter hero) {
+  int? best;
+  final healthy =
+      hero.currentHealth >= towerBotPurseCatchHealth * hero.maxHealth;
+  for (var i = 0; i < run.offer.length; i++) {
+    final card = run.offer[i];
+    if (card.kind != TowerRewardKind.purse) continue;
+    if (!healthy && card.id == towerPurseCatchId) continue;
+    if (best == null || card.amount > run.offer[best].amount) best = i;
+  }
+  return best ?? (run.offer.isEmpty ? null : 0);
 }

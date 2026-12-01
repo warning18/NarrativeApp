@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.62+1144]
+
+- **Tower: ruleset 7 for new climbs.** Climbs already started keep their rules.
+  - Floors 6 to 10 are retuned, so new players hit less of a wall there.
+  - The floor-10 boss is easier for the rogue and the ranger, and the elf takes less damage on floors 1 to 4.
+  - The ranger's foes are 5% tougher on every floor, so the five callings now reach the top within about 2.5 points of each other.
+  - Free hand and banish now count per table, as the card says: after a free loot reroll, the Level Up's first reroll is free too.
+  - The clan pouches are built but stay switched off.
 ## [2.10.61+1143]
 
 - **Tower: small screens, the rail, and one more run in fewer taps.**

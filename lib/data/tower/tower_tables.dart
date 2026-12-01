@@ -73,10 +73,69 @@ const Map<String, double> towerProfessionPeakScale = {
 /// rogue's first floors, the callings' peaks, the Heat ladder, a spell (no
 /// die) in the Level Up table's third place, marks ×1.25. Numbers only, no
 /// new screen: a new climb plays rules 6.
-const int towerRulesLive = 6;
+///
+/// 7, rules 6 with the balance knobs of docs/proposals/
+/// tower-clan-pouches.md ([towerKnobRules]: K1 the survival curve of
+/// floors 6 to 10, K2 the floor-10 boss for the rogue and the ranger, K3
+/// the elf's first floors; K4 and K5 the bot's), and the clan pouches on
+/// the Level Up and the loot (tower_pouch.dart) behind their own switch,
+/// towerPouchLive, off. A new climb plays rules 7.
+const int towerRulesLive = 7;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 6;
+const int towerRulesMax = 7;
+
+/// The first rules of the clan-pouch package's balance knobs (docs/
+/// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
+/// below is read behind `rules >= towerKnobRules`, so a climb begun on
+/// rules 1 to 6 keeps its numbers. They work with the pouches off.
+const int towerKnobRules = 7;
+
+/// K1: the floors of [towerSurvivalScale] that differ on rules 7 (floor ->
+/// factor), the wall of floors 8 to 10 with no unlocks (rules 6: 2.1 on
+/// floors 6 to 9, 1.8 on the boss). The proposal's 2.0 / 2.0 / 1.95 / 1.9
+/// / 1.7 was measured with the pouches; with them off it took the top with
+/// every unlock from 12.05 to 13.9 (seeds 1 to 2000, events on). Trimmed
+/// to 2.05 / 2.05 / 2.0 / 1.95 / 1.85: the top 12.7 (12.5 on seeds 2001 to
+/// 4000), with no unlocks 59.4% of the climbs ending before floor 10 (rules
+/// 6: 63.9%). Lowering the boss's 1.8 is what lifts the top most.
+const Map<int, double> towerR7SurvivalScale = {
+  6: 2.05,
+  7: 2.05,
+  8: 2.0,
+  9: 1.95,
+  10: 1.85,
+};
+
+/// K2: the floor-10 boss for a calling on rules 7 (on top of its peak
+/// scale, towerRetuneProfessionPeakScale): the rogue and the ranger ended
+/// on it far more often than the others (#1241).
+const Map<String, double> towerR7BossScale = {
+  'rogue': .90,
+  'ranger': .84,
+};
+
+/// K6: every floor of a climb on rules 7, for a calling (on top of the
+/// others): K2 and the bot's spells (K4) left the ranger ahead (every
+/// unlock, Heat 0, seeds 1 to 4000: top 15.3 against 11.0 to 13.5; with
+/// K6, 12.1 and the callings within 2.5 points).
+const Map<String, double> towerR7ProfessionScale = {'ranger': 1.05};
+
+/// The floor K2 reads ([towerR7BossScale]).
+const int towerR7BossFloor = 10;
+
+/// K3: the foes' damage against a hero of a people on floors 1 to
+/// [towerR7EarlyRaceFloors] on rules 7 (TowerFloor.damageFor): the elf with
+/// no unlocks ended before floor 5 in 14 to 20% of its climbs.
+const Map<String, double> towerR7EarlyRaceDamage = {'elf': .85};
+const int towerR7EarlyRaceFloors = 4;
+
+/// K3's factor on the foes' damage of [floor] against a hero of [raceId]
+/// on rules [rules]: 1 off rules 7's first floors or for another people.
+double towerR7EarlyRaceDamageOf(int rules, int floor, String raceId) =>
+    rules >= towerKnobRules && floor >= 1 && floor <= towerR7EarlyRaceFloors
+        ? towerR7EarlyRaceDamage[raceId] ?? 1.0
+        : 1.0;
 
 /// The first rules of the sweep's retune (docs/proposals/
 /// tower-plan-rules6.md, "Now"). Every knob below named `towerRetune...`
@@ -209,11 +268,27 @@ const List<double> towerSurvivalScale = [
 /// On rules 6 ([towerRetuneRules]): [towerRetuneSurvivalProfessionScale],
 /// [towerRetuneSurvivalScale]'s floors and, on floors 1 to
 /// [towerEarlyCallingFloors], the calling's [towerEarlyCallingScale].
+///
+/// On rules 7 ([towerKnobRules]): [towerR7SurvivalScale]'s floors (K1) and,
+/// on floor [towerR7BossFloor], the calling's [towerR7BossScale] (K2).
 double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
   if (rules < 2) return 1.0;
   if (rules < towerSurvivalRules) {
     return towerLootFoeScale * (towerLootProfessionScale[professionId] ?? 1.0);
   }
+  if (rules >= towerKnobRules) {
+    return _survivalScaleOf(
+            rules, professionId, floor, towerR7SurvivalScale[floor]) *
+        (floor == towerR7BossFloor
+            ? towerR7BossScale[professionId] ?? 1.0
+            : 1.0) *
+        (towerR7ProfessionScale[professionId] ?? 1.0);
+  }
+  return _survivalScaleOf(rules, professionId, floor, null);
+}
+
+double _survivalScaleOf(
+    int rules, String professionId, int floor, double? knob) {
   final retune = rules >= towerRetuneRules;
   return towerLootFoeScale *
       ((retune
@@ -224,7 +299,8 @@ double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
           ? towerSurvivalProfessionUpperScale[professionId] ?? 1.0
           : 1.0) *
       (floor >= 1 && floor <= towerSurvivalScale.length
-          ? (retune ? towerRetuneSurvivalScale[floor] : null) ??
+          ? knob ??
+              (retune ? towerRetuneSurvivalScale[floor] : null) ??
               towerSurvivalScale[floor - 1]
           : 1.0) *
       (rules >= towerRoundTwoRules && floor >= towerRoundTwoUpperFloor
