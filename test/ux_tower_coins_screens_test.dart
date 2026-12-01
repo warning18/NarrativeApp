@@ -37,7 +37,9 @@ TowerRun _table({int coins = 20, int heat = 0}) => towerStart(
             raceId: 'human',
             professionId: 'warrior',
             data: _data,
-            heat: heat)
+            heat: heat,
+            events: 0,
+            rules: 1)
         .copyWith(
             floor: 5,
             coins: coins,

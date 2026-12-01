@@ -29,7 +29,12 @@ void main() {
     mockTts();
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1);
     final owned = {for (final d in towerDiceOf(start, data)) d.id};
     final startInPlay = towerDiceOf(start, data).firstWhere((d) => d.inPlay).id;
     final gained = ['void_die', 'iron_die', 'flame_die', 'tide_die']

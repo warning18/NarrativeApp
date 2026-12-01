@@ -52,7 +52,12 @@ void main() {
       mockTts();
       final data = towerDataFromAssets();
       final at = towerStart(
-              seed: 5, raceId: 'human', professionId: 'warrior', data: data)
+              seed: 5,
+              raceId: 'human',
+              professionId: 'warrior',
+              data: data,
+              events: 0,
+              rules: 1)
           .copyWith(floor: 5);
       final offer = towerOfferFor(
         seed: at.seed,

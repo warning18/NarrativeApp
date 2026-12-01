@@ -24,7 +24,12 @@ void main() {
       (t) async {
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1);
     final run = start.copyWith(status: TowerStatus.choosing, offer: const [
       TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
       TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),

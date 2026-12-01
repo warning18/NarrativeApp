@@ -37,7 +37,12 @@ void main() {
         reason: 'seed $seed floor $floorNo no longer repeats a foe: $foes');
 
     final run = towerStart(
-            seed: seed, raceId: 'human', professionId: 'warrior', data: data)
+            seed: seed,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data,
+            events: 0,
+            rules: 1)
         .copyWith(floor: floorNo);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),

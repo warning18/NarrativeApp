@@ -81,7 +81,12 @@ void main() {
         as Map<String, dynamic>);
     final run = towerAfterFight(
         towerStart(
-            seed: 5, raceId: 'human', professionId: 'warrior', data: data),
+            seed: 5,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data,
+            events: 0,
+            rules: 1),
         data,
         won: true,
         healthLeft: 30);

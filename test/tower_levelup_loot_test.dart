@@ -41,7 +41,8 @@ void main() {
           rules: rules,
           heat: heat,
           perks: perks,
-          data: data);
+          data: data,
+          events: 0);
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
 
@@ -619,7 +620,7 @@ void main() {
       expect(after.offer.every((c) => c.clan.isNotEmpty), isTrue);
       // The same climb, played whole, on rules 1 by default.
       final played =
-          playTowerRun(seed: 12, data: data, events: towerEventsLive);
+          playTowerRun(seed: 12, data: data, events: towerEventsLive, rules: 1);
       expect(played.rules, 1);
       expect(played.loot, isEmpty);
       expect(played.xp, isEmpty);

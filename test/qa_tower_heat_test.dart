@@ -145,7 +145,12 @@ void main() {
           reason: 'Heat $h');
     }
     final run = playTowerRun(
-        seed: 3, data: data, progress: towerAllUnlocked, events: 2, heat: 3);
+        seed: 3,
+        data: data,
+        progress: towerAllUnlocked,
+        events: 2,
+        heat: 3,
+        rules: 1);
     expect(run.marksEarned,
         towerMarksOf(run.heightCleared, run.refused.length, heat: 3));
     expect(
@@ -163,7 +168,8 @@ void main() {
             data: data,
             progress: towerAllUnlocked,
             events: 2,
-            heat: heat);
+            heat: heat,
+            rules: 1);
         if (r.status == status) return r;
       }
       return null;
@@ -258,7 +264,8 @@ void main() {
             data: data,
             progress: towerAllUnlocked,
             events: 2,
-            heat: h);
+            heat: h,
+            rules: 1);
         if (r.status == TowerStatus.won) won++;
       }
       top.add(won / climbs);
@@ -280,4 +287,6 @@ TowerRun playUnfinished() => towerStart(
     seed: 1,
     raceId: 'human',
     professionId: 'warrior',
-    data: towerDataFromAssets());
+    data: towerDataFromAssets(),
+    events: 0,
+    rules: 1);

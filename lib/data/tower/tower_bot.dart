@@ -143,14 +143,14 @@ SimFightOutcome towerBotFight({
 /// among those open, unless given; it starts unsworn ([clanId] swears one
 /// from the start) and takes the first oath it is offered ([choice], when
 /// given, picks its cards instead: an offer's index, or null to refuse).
-/// [events] is the floor events' version the run plays (towerStart; 0,
-/// none, every test's and band's climb as before them). [heat] is the
-/// run's Heat (TowerRun.heat; 0, the plain climb). [perks] are the perks
-/// worn (null: those [progress] wears, TowerProgress.wornPerks); [coins] is
-/// how the bot spends its coins ([TowerBotCoins]). [rules] is the rules the
-/// climb plays (TowerRun.rules; 1, the stat picks and the spoils chest, as
-/// every test's climb before rules 2; towerRulesLive, the app's): on rules
-/// 2 the bot takes its loot by [towerBotLootChoice].
+/// [events] is the floor events' version the run plays (towerStart; by
+/// default towerEventsLive, the app's; 0, none). [heat] is the run's Heat
+/// (TowerRun.heat; 0, the plain climb). [perks] are the perks worn (null:
+/// those [progress] wears, TowerProgress.wornPerks); [coins] is how the bot
+/// spends its coins ([TowerBotCoins]). [rules] is the rules the climb plays
+/// (TowerRun.rules; by default towerRulesLive, the app's; 1, the stat picks
+/// and the spoils chest): on rules 2 and up the bot takes its loot by
+/// [towerBotLootChoice].
 ///
 /// [onFight] and [onEvent] (tower_records.dart, for QA's sweeps) are told
 /// each fight the bot plays and each floor event it settles; they only
@@ -163,11 +163,11 @@ TowerRun playTowerRun({
   String? professionId,
   String? clanId,
   int? Function(TowerRun run)? choice,
-  int events = 0,
+  int events = towerEventsLive,
   int heat = 0,
   Iterable<String>? perks,
   TowerBotCoins coins = TowerBotCoins.full,
-  int rules = 1,
+  int rules = towerRulesLive,
   TowerFightHook? onFight,
   TowerEventHook? onEvent,
 }) {
@@ -724,13 +724,15 @@ int? towerBotLootChoice(TowerRun run, SimCharacter hero, TowerData data) {
 }
 
 /// A batch of [seeds] runs (QA's balance report): each run's floor
-/// reached, and whether it won.
+/// reached, and whether it won. [events] and [rules] as [playTowerRun]'s
+/// (the live ones by default).
 List<TowerRun> playTowerBatch(Iterable<int> seeds, TowerData data,
         {TowerProgress progress = const TowerProgress(),
+        int events = towerEventsLive,
         int heat = 0,
         Iterable<String>? perks,
         TowerBotCoins coins = TowerBotCoins.full,
-        int rules = 1,
+        int rules = towerRulesLive,
         TowerFightHook? onFight,
         TowerEventHook? onEvent}) =>
     [
@@ -739,6 +741,7 @@ List<TowerRun> playTowerBatch(Iterable<int> seeds, TowerData data,
             seed: seed,
             data: data,
             progress: progress,
+            events: events,
             heat: heat,
             perks: perks,
             coins: coins,

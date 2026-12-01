@@ -21,7 +21,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5, raceId: 'human', professionId: 'warrior', data: data, rules: 2);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+      rules: 2,
+      events: 0);
 
   Future<void> open(WidgetTester tester, TowerRun run) async {
     mockTts();

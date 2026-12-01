@@ -34,7 +34,8 @@ void main() {
           perks: perks,
           friend: friend,
           heat: heat,
-          data: data);
+          data: data,
+          rules: 1);
 
   /// [seed]'s run climbing [floor], at full health.
   TowerRun at(int seed, int floor,
@@ -113,7 +114,7 @@ void main() {
 
     test('a climb earns coins along the way, in hand less spent', () {
       for (var seed = 1; seed <= 6; seed++) {
-        final run = playTowerRun(seed: seed, data: data, events: v);
+        final run = playTowerRun(seed: seed, data: data, events: v, rules: 1);
         expect(run.coinsEarned, greaterThan(0), reason: 'seed $seed');
         expect(run.coins, lessThanOrEqualTo(run.coinsEarned));
         expect(run.coins, greaterThanOrEqualTo(0));

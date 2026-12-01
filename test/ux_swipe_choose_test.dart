@@ -116,7 +116,12 @@ void main() {
   group('the Tower offer', () {
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1);
     final run =
         start.copyWith(floor: 6, status: TowerStatus.choosing, offer: const [
       TowerReward(TowerRewardKind.skill, id: 'fireball'),

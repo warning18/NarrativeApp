@@ -35,7 +35,8 @@ void main() {
             professionId: 'warrior',
             clanId: clanId,
             events: events,
-            data: data)
+            data: data,
+            rules: 1)
         .copyWith(floor: floor, statPicks: List.filled(picks, 0));
     return run.copyWith(health: towerHeroOf(run, data).maxHealth);
   }

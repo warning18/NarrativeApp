@@ -38,7 +38,9 @@ void main() {
       raceId: 'human',
       professionId: 'mage',
       clanId: 'dominion',
-      data: data);
+      data: data,
+      events: 0,
+      rules: 1);
   final dominionDie = towerClanDieOf('dominion', data.dice)!;
 
   /// [run] on floor 1 won, [card] the one card on the table, taken.

@@ -55,7 +55,8 @@ void main() {
         raceId: 'human',
         professionId: 'warrior',
         rules: 4,
-        data: data);
+        data: data,
+        events: 0);
     final hero = towerHeroOf(start, data);
     final run = towerAfterFight(start, data,
         won: true,

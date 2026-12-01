@@ -41,7 +41,9 @@ void main() {
         seed: 5,
         raceId: 'human',
         professionId: 'warrior',
-        data: towerDataFromAssets());
+        data: towerDataFromAssets(),
+        events: 0,
+        rules: 1);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,

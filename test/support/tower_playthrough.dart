@@ -68,6 +68,8 @@ Future<TowerPlay> playTower(
         raceId: race,
         professionId: calling,
         data: towerDataFromAssets(),
+        events: 0,
+        rules: 1,
       ).toJson()),
   };
   SharedPreferences.setMockInitialValues(initial);

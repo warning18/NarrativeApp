@@ -64,7 +64,9 @@ void main() {
         raceId: race,
         professionId: profession,
         perks: perks,
-        data: data);
+        data: data,
+        events: 0,
+        rules: 1);
   }
 
   test('the heroes of the test exist', () {

@@ -26,7 +26,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+      events: 0,
+      rules: 1);
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
 
@@ -89,7 +94,7 @@ void main() {
 
   test('the bot takes its picks the story\'s way, and none is left waiting',
       () {
-    final run = playTowerRun(seed: 11, data: data);
+    final run = playTowerRun(seed: 11, data: data, events: 0, rules: 1);
     expect(towerPendingPicks(run), 0);
     expect(run.statPicks.length,
         greaterThanOrEqualTo(towerLevelAfter(run.floorsCleared - 1) - 1));

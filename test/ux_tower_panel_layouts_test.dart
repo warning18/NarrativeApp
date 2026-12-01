@@ -52,7 +52,12 @@ void main() {
       towerPanelLayout.value = shape;
       final data = towerDataFromAssets();
       var run = towerStart(
-          seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+          seed: 5,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+          events: 0,
+          rules: 1);
       if (floor > 1) run = run.copyWith(floor: floor);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),

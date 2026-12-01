@@ -29,8 +29,13 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  final start =
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+  final start = towerStart(
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+      events: 0,
+      rules: 1);
   final shots = Platform.environment['UX_SHOTS'];
 
   // The gifts of the three start clans; and a run whose Mire stands at the
