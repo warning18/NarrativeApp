@@ -25,6 +25,8 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../data/climate.dart' show WeatherKind;
 import 'ink_palette.dart';
+import 'ink_season_settle.dart';
+import 'ink_seasons.dart' show TowerSeason;
 import 'ink_seed.dart';
 import 'ink_snowfall.dart';
 import 'ink_storm.dart' show towerGust;
@@ -65,17 +67,19 @@ class InkWeatherStore {
 
 /// The one clock of a screen. The pieces below read it.
 class InkWeatherClock {
-  InkWeatherClock._(
-      this.kind, this.fall, this.reduceMotion, this.snow, this.seconds);
+  InkWeatherClock._(this.kind, this.fall, this.reduceMotion, this.snow,
+      this.seconds, this.season);
 
   factory InkWeatherClock(WeatherKind kind, double fall,
-      {required double start, required bool reduceMotion}) {
+      {required double start,
+      required bool reduceMotion,
+      TowerSeason? season}) {
     // Snow runs on the field's own clock.
     final snow = kind == WeatherKind.snow
         ? SnowField(fall: fall, reduceMotion: reduceMotion, start: start)
         : null;
     return InkWeatherClock._(kind, fall, reduceMotion, snow,
-        snow?.time ?? ValueNotifier<double>(start));
+        snow?.time ?? ValueNotifier<double>(start), season);
   }
 
   /// Screen seconds, for the layers that move every frame (the drift, the
@@ -109,6 +113,10 @@ class InkWeatherClock {
   final double fall;
   final bool reduceMotion;
 
+  /// The season the pieces wear (leaves and petals resting on their top edge,
+  /// frost at their corners), or null (no season on this floor).
+  final TowerSeason? season;
+
   /// Seconds on screen, steps of half a second (a fixed one under reduce
   /// motion). Pieces repaint when it moves.
   final ValueNotifier<double> seconds;
@@ -117,6 +125,10 @@ class InkWeatherClock {
   static int live = 0;
 
   bool get active => kind != WeatherKind.clear && kind != WeatherKind.cloud;
+
+  /// Whether the half-second clock runs (a weather that builds up on the
+  /// pieces, or a season that settles on them).
+  bool get steps => active || season != null;
 }
 
 class _InkWeather extends InheritedWidget {
@@ -129,6 +141,7 @@ class _InkWeather extends InheritedWidget {
   @override
   bool updateShouldNotify(_InkWeather old) =>
       old.clock.kind != clock.kind ||
+      old.clock.season != clock.season ||
       old.clock.fall != clock.fall ||
       old.clock.reduceMotion != clock.reduceMotion;
 }
@@ -186,7 +199,11 @@ class WeatherScope extends StatefulWidget {
     required this.kind,
     required this.fall,
     required this.child,
+    this.season,
   });
+
+  /// The season the pieces wear (null: none).
+  final TowerSeason? season;
 
   /// What keeps the level between visits (the Tower's screens share one).
   final String id;
@@ -219,7 +236,9 @@ class _WeatherScopeState extends State<WeatherScope>
   @override
   void didUpdateWidget(WeatherScope old) {
     super.didUpdateWidget(old);
-    if (old.kind != widget.kind || old.fall != widget.fall) {
+    if (old.kind != widget.kind ||
+        old.fall != widget.fall ||
+        old.season != widget.season) {
       _start(_reduce ?? false, keepSeconds: true);
     }
   }
@@ -232,7 +251,7 @@ class _WeatherScopeState extends State<WeatherScope>
         ? inkMediumLevel * _inkSecondsToHeavy(widget.fall)
         : (had ?? InkWeatherStore.restore(widget.id, widget.fall));
     final clock = InkWeatherClock(widget.kind, widget.fall,
-        start: start, reduceMotion: reduce);
+        start: start, reduceMotion: reduce, season: widget.season);
     _clock = clock;
     InkWeatherClock.live++;
     if (!reduce && clock.snow == null) {
@@ -251,7 +270,7 @@ class _WeatherScopeState extends State<WeatherScope>
       };
       clock._framesOff = _stopFrameTimer;
     }
-    if (clock.active && !reduce) {
+    if (clock.steps && !reduce) {
       if (clock.snow != null) {
         // The snow moves: thirty frames a second, time on screen.
         _timer = Timer.periodic(const Duration(milliseconds: 33),
@@ -472,6 +491,18 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     _clock = clock;
     _route = ModalRoute.of(context);
     _useField(clock?.snow);
+    final body = _weatherBody(context, clock);
+    final season = clock?.season;
+    // A season settles on the piece: leaves and petals on its top edge, frost
+    // at its corners (ink_season_settle.dart).
+    if (clock == null || season == null || !inkSeasonSettles(season)) {
+      return body;
+    }
+    return InkSeasonSettle(
+        clock: clock, season: season, seed: widget.seed, child: body);
+  }
+
+  Widget _weatherBody(BuildContext context, InkWeatherClock? clock) {
     if (clock == null || !clock.active) return widget.child;
     // Snow: the piece only registers its edge and takes a tap as a knock; the
     // scope draws the drift and the flakes.
@@ -507,7 +538,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
       repaint: Listenable.merge([clock.seconds, if (_knock != null) _knock!]),
     );
     // A storm's gusts lean the piece a pixel or two (ink_storm.dart).
-    if (kind == WeatherKind.rain) {
+    if (kind == WeatherKind.rain || kind == WeatherKind.dust) {
       body = ValueListenableBuilder<double>(
           valueListenable: towerGust,
           builder: (context, gust, child) => Transform.translate(

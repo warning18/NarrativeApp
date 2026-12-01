@@ -44,9 +44,14 @@ double towerGustAt(double t) {
 
 /// Rain driven by wind, over the whole screen, with the lightning.
 class InkStormLayer extends StatefulWidget {
-  const InkStormLayer({super.key, this.seed = 1, this.startAt = 0});
+  const InkStormLayer(
+      {super.key, this.seed = 1, this.startAt = 0, this.sand = false});
 
   final int seed;
+
+  /// A sandstorm: sand blown sideways in yellow-grey streaks, the same gusts,
+  /// no lightning.
+  final bool sand;
 
   /// Seconds into the storm to start at (pictures).
   final double startAt;
@@ -62,8 +67,10 @@ class _InkStormLayerState extends State<InkStormLayer>
 
   @override
   void onFrame(double t) {
-    final flash = towerLightningAt(t, seed: widget.seed);
-    if ((flash - towerFlash.value).abs() > 0.01) towerFlash.value = flash;
+    if (!widget.sand) {
+      final flash = towerLightningAt(t, seed: widget.seed);
+      if ((flash - towerFlash.value).abs() > 0.01) towerFlash.value = flash;
+    }
     final gust = towerGustAt(t);
     if ((gust - towerGust.value).abs() > 0.03) towerGust.value = gust;
   }
@@ -83,20 +90,23 @@ class _InkStormLayerState extends State<InkStormLayer>
   Widget build(BuildContext context) => IgnorePointer(
         child: RepaintBoundary(
           child: CustomPaint(
-            key: const Key('tower_storm'),
+            key: Key(widget.sand ? 'tower_sandstorm' : 'tower_storm'),
             size: Size.infinite,
-            painter: _StormPainter(time, widget.seed, frameReduce ?? false),
+            painter: _StormPainter(
+                time, widget.seed, frameReduce ?? false, widget.sand),
           ),
         ),
       );
 }
 
 class _StormPainter extends CustomPainter {
-  _StormPainter(this.time, this.seed, this.still) : super(repaint: time);
+  _StormPainter(this.time, this.seed, this.still, this.sand)
+      : super(repaint: time);
 
   final ValueNotifier<double> time;
   final int seed;
   final bool still;
+  final bool sand;
 
   static const int _drops = 110;
 
@@ -127,10 +137,42 @@ class _StormPainter extends CustomPainter {
     ..strokeWidth = 1
     ..color = inkSlate.withValues(alpha: 0.5);
 
+  static final Paint _sandNear = Paint()
+    ..strokeCap = StrokeCap.butt
+    ..isAntiAlias = false
+    ..strokeWidth = 2
+    ..color = inkSand.withValues(alpha: 0.7);
+  static final Paint _sandFar = Paint()
+    ..strokeCap = StrokeCap.butt
+    ..isAntiAlias = false
+    ..strokeWidth = 1
+    ..color = inkSand.withValues(alpha: 0.4);
+
+  /// The sand: streaks blown nearly flat (a little downward), faster and
+  /// longer in a gust.
+  void _paintSand(Canvas canvas, Size size, double t, double gust) {
+    final tb = _table(seed);
+    final w = size.width, h = size.height;
+    final wind = 1.1 + 1.4 * gust;
+    for (var i = 0; i < _drops; i++) {
+      final speed = tb[i * 5 + 1] * 0.9 * wind;
+      final len = tb[i * 5 + 2] * (1.3 + 1.2 * gust);
+      final span = w + len * 2;
+      final x = ((t * speed + tb[i * 5 + 3] * span) % span) - len;
+      final y = (tb[i * 5] * h + 0.12 * x) % h;
+      canvas.drawLine(Offset(x, y), Offset(x + len, y + 0.12 * len),
+          tb[i * 5 + 4] == 1 ? _sandFar : _sandNear);
+    }
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final t = still ? 0.0 : time.value;
     final gust = still ? 0.3 : towerGustAt(t);
+    if (sand) {
+      _paintSand(canvas, size, t, gust);
+      return;
+    }
     final slant = 0.25 + 0.95 * gust;
     final tb = _table(seed);
     final w = size.width, h = size.height;
@@ -152,7 +194,7 @@ class _StormPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StormPainter old) =>
-      old.seed != seed || old.still != still;
+      old.seed != seed || old.still != still || old.sand != sand;
 }
 
 /// Sparks rising from the bottom of the screen: [count] of them (the Heat's).

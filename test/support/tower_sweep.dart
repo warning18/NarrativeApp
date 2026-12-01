@@ -38,7 +38,8 @@ Map<String, dynamic> sweepClimb(
     TowerProgress progress,
     String calling,
     TowerData data,
-    bool resume) {
+    bool resume,
+    {int? rules}) {
   final problems = <String>[];
   final offers = <Map<String, dynamic>>[];
   final events = <Map<String, dynamic>>[];
@@ -243,7 +244,7 @@ Map<String, dynamic> sweepClimb(
         progress: progress,
         professionId: calling,
         events: towerEventsLive,
-        rules: towerRulesLive,
+        rules: rules ?? towerRulesLive,
         heat: heat,
         choice: pick);
   } catch (e, st) {
