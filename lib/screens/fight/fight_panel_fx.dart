@@ -171,10 +171,33 @@ class PanelFxPlayer extends ChangeNotifier {
 /// The one player (one fight is played at a time).
 final PanelFxPlayer panelFx = PanelFxPlayer();
 
-/// The two panels' keys (set on the fighter panels).
-final GlobalKey towerFoePanelKey = GlobalKey(debugLabel: 'tower_foe_panel');
-final GlobalKey towerPartyPanelKey = GlobalKey(debugLabel: 'tower_party_panel');
-final GlobalKey _layerKey = GlobalKey(debugLabel: 'panel_fx_layer');
+/// The keys of one fight's two fighter panels and of its effects layer. Each
+/// fight screen owns a set (PanelFxKeysScope), so two fights alive at once (a
+/// route stacked over another) never share a GlobalKey; code outside a fight
+/// gets the shared set.
+class PanelFxKeys {
+  PanelFxKeys();
+
+  final GlobalKey foe = GlobalKey(debugLabel: 'tower_foe_panel');
+  final GlobalKey party = GlobalKey(debugLabel: 'tower_party_panel');
+  final GlobalKey layer = GlobalKey(debugLabel: 'panel_fx_layer');
+
+  static final PanelFxKeys shared = PanelFxKeys();
+
+  /// The keys of the fight [context] is in.
+  static PanelFxKeys of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<PanelFxKeysScope>()?.keys ?? shared;
+}
+
+/// Hands a fight's [PanelFxKeys] to its panels and its effects layer.
+class PanelFxKeysScope extends InheritedWidget {
+  const PanelFxKeysScope({super.key, required this.keys, required super.child});
+
+  final PanelFxKeys keys;
+
+  @override
+  bool updateShouldNotify(PanelFxKeysScope old) => old.keys != keys;
+}
 
 /// A pixel shake: whole pixels, decaying, alternating.
 double _shake(double ms, double hit, double amp, {double len = 240}) {
@@ -308,13 +331,15 @@ class _PanelFxLayerState extends ConsumerState<PanelFxLayer>
     final tint = ref.watch(trembleEnabledProvider) &&
         !MediaQuery.disableAnimationsOf(context);
     if (!on) return const SizedBox.shrink();
+    final keys = PanelFxKeys.of(context);
+    final layerKey = keys.layer;
     return IgnorePointer(
       child: SizedBox.expand(
-        key: _layerKey,
+        key: layerKey,
         child: ValueListenableBuilder<int>(
           valueListenable: _frame,
           builder: (context, _, __) {
-            final box = _layerKey.currentContext?.findRenderObject();
+            final box = layerKey.currentContext?.findRenderObject();
             if (box is! RenderBox || !box.hasSize) {
               return const SizedBox.shrink();
             }
@@ -331,8 +356,8 @@ class _PanelFxLayerState extends ConsumerState<PanelFxLayer>
                   box.globalToLocal(g.bottomRight));
             }
 
-            final foe = local(towerFoePanelKey);
-            final party = local(towerPartyPanelKey);
+            final foe = local(keys.foe);
+            final party = local(keys.party);
             if (foe == null || party == null) return const SizedBox.shrink();
             return CustomPaint(
               painter: _FxPainter(

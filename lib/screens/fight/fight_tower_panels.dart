@@ -94,7 +94,9 @@ extension _TowerPanels on _FightScreenState {
             child: PanelFxShake(
               foe: foes,
               child: InkSlantPanel(
-                key: foes ? towerFoePanelKey : towerPartyPanelKey,
+                key: foes
+                    ? PanelFxKeys.of(context).foe
+                    : PanelFxKeys.of(context).party,
                 size: Size(w, height),
                 points: pts,
                 knockOn: panelFx,

@@ -304,6 +304,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   late final Random _random = widget.random ?? ref.read(fightRandomProvider)();
   final List<_LogEntry> _log = [];
 
+  /// This fight's panel keys (two fights alive at once never share one).
+  final PanelFxKeys _panelFxKeys = PanelFxKeys();
+
   bool _started = false;
   bool _over = false;
   bool _won = false;
