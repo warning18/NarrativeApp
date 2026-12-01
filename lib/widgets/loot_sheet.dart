@@ -86,12 +86,18 @@ class LootSheet extends StatelessWidget {
     this.footer,
     this.showHandle = true,
     this.chestSize = 60,
+    this.titleClearOf = 0,
   });
 
   final AppLanguage language;
   final String title;
   final String chestAsset;
   final double chestSize;
+
+  /// How far in from the right edge something hangs over the top of the page
+  /// (the Tower's bookmark tabs): a title that would run under it wraps
+  /// instead. 0 when nothing does.
+  final double titleClearOf;
   final String tierLabel;
   final Color? tierColor;
   final List<LootSheetLine> changes;
@@ -141,21 +147,46 @@ class LootSheet extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               children: [
-                Row(children: [
-                  _ink(context, PixelIcon(chestAsset, size: chestSize)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: theme.textTheme.headlineSmall),
-                          const SizedBox(height: 2),
-                          Text(tierLabel,
-                              key: const Key('loot_sheet_tier'),
-                              style: label?.copyWith(color: tier)),
-                        ]),
-                  ),
-                ]),
+                LayoutBuilder(builder: (context, box) {
+                  // The title keeps clear of what hangs over the top right.
+                  final painter = TextPainter(
+                    text: TextSpan(
+                        text: title,
+                        style: DefaultTextStyle.of(context)
+                            .style
+                            .merge(theme.textTheme.headlineSmall)),
+                    textDirection: Directionality.of(context),
+                    textScaler: MediaQuery.textScalerOf(context),
+                    maxLines: 1,
+                  )..layout();
+                  final room = box.maxWidth - chestSize - 12 - titleClearOf;
+                  final under = titleClearOf > 0 && painter.width > room;
+                  painter.dispose();
+                  // No room beside it (under 120 px): it starts below instead.
+                  final drop = under && room < 120;
+                  return Padding(
+                      padding: EdgeInsets.only(top: drop ? 58 : 0),
+                      child: Row(children: [
+                        _ink(context, PixelIcon(chestAsset, size: chestSize)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                                right: under && !drop ? titleClearOf : 0),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(title,
+                                      style: theme.textTheme.headlineSmall),
+                                  const SizedBox(height: 2),
+                                  Text(tierLabel,
+                                      key: const Key('loot_sheet_tier'),
+                                      style: label?.copyWith(color: tier)),
+                                ]),
+                          ),
+                        ),
+                      ]));
+                }),
                 const SizedBox(height: 14),
                 Text(_t('loot_sheet_changes'), style: label),
                 const SizedBox(height: 8),

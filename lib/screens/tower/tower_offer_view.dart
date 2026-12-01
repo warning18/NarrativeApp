@@ -424,7 +424,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     if (reward.kind == TowerRewardKind.clanOath) {
       final faction = ref.watch(factionsProvider)[reward.id];
       final lang = ref.watch(appLanguageProvider);
-      final clan = faction?.shortFor(lang) ?? reward.id;
+      final clan = faction?.nameFor(lang) ?? reward.id;
       final die = towerClanDieOf(reward.id, widget.data.dice);
       kind = tr(ref, 'tower_kind_oath');
       name = tr(ref, 'tower_oath_title').replaceAll('{clan}', clan);
@@ -547,6 +547,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           final colour = colourOf(reward.id);
           final faction = factions[reward.id];
           final clan = faction?.shortFor(lang) ?? reward.id;
+          // The sentence takes the full name ("Le Pacte des Cendres"): the
+          // one-word name has no article to agree with.
+          final clanFull = faction?.nameFor(lang) ?? reward.id;
           final die = towerClanDieOf(reward.id, widget.data.dice);
           return _swipable(
               i,
@@ -557,7 +560,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 icon: faction == null
                     ? const SizedBox(width: 32, height: 32)
                     : ClanDisc(faction, size: 32),
-                name: tr(ref, 'tower_oath_title').replaceAll('{clan}', clan),
+                name:
+                    tr(ref, 'tower_oath_title').replaceAll('{clan}', clanFull),
                 tags: [towerClanTag(tr(ref, 'tower_kind_oath'))],
                 text: [
                   tr(ref, 'tower_oath_line_${reward.id}'),
@@ -664,7 +668,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     if (reward.kind == TowerRewardKind.clanOath) {
       final faction = ref.watch(factionsProvider)[reward.id];
       final clan =
-          faction?.shortFor(ref.watch(appLanguageProvider)) ?? reward.id;
+          faction?.nameFor(ref.watch(appLanguageProvider)) ?? reward.id;
       final die = towerClanDieOf(reward.id, widget.data.dice);
       name = tr(ref, 'tower_oath_title').replaceAll('{clan}', clan);
       text = [
