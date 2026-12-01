@@ -346,42 +346,42 @@ void main() {
   });
 
   group('the filler cut', () {
-    test('the loot: one bundle a tier, the antidote folded in; no filler gear',
+    test('the loot: its dead bundles and filler gear taken off, no draw moved',
         () {
+      expect(towerFillerRefill, isFalse);
+      var cut = 0;
       for (var seed = 1; seed <= 60; seed++) {
         final floors = towerFloorsFor(seed, data.enemies, rules: 10);
         for (final floor in floors) {
+          final plain =
+              towerLootFor(seed: seed, floor: floor, items: data.items);
           final cards = towerLootFor(
               seed: seed, floor: floor, items: data.items, fillerCut: true);
-          expect(cards, hasLength(towerLootCards),
+          final live = [
+            for (final c in plain)
+              if (!towerIsFillerLoot(c)) c,
+          ];
+          expect(cards, live.isEmpty ? plain : live,
               reason: 'seed $seed floor ${floor.floor}');
+          if (cards.length < plain.length) cut++;
           for (final c in cards) {
-            if (c.kind == TowerRewardKind.gear) {
-              expect(towerFillerGear, isNot(contains(c.id)));
-            }
+            if (live.isNotEmpty) expect(towerIsFillerLoot(c), isFalse);
           }
-          // The folded bundle first; the plain one only with no gear left.
-          final bundles = [
-            for (final c in cards)
-              if (c.kind == TowerRewardKind.bundle) c.id,
-          ];
-          final tiers = [
-            for (final b in towerFillerBundles) towerBundleId(b.$1, b.$2),
-          ];
-          if (bundles.isNotEmpty) expect(tiers, contains(bundles.first));
-          if (bundles.length > 1) {
-            expect(cards.any((c) => c.kind == TowerRewardKind.gear), isFalse);
-            expect(towerBundleOf(bundles[1]).antidotes, 0);
-          }
-          expect(bundles.length, lessThanOrEqualTo(2));
         }
       }
+      expect(cut, greaterThan(0));
+      expect(towerFillerDeadBundles, {'p0a1', 'p2a1', 'p3a1'});
+      expect(towerFillerGear, hasLength(7));
     });
 
-    test('the pool: the trimmed skills are never dealt', () {
+    test('the pool: the trimmed skills, with the trim on, are never dealt', () {
       towerFillerCutOverride = true;
       final run = start(professionId: 'cleric');
       expect(run.fillerCut, isTrue);
+      expect(towerPoolTrimLive, isFalse);
+      final off = towerHeroView(run, towerHeroOf(run, data));
+      expect(off.takenIds.intersection(towerPoolTrim), isEmpty);
+      towerPoolTrimOverride = true;
       final view = towerHeroView(run, towerHeroOf(run, data));
       expect(view.takenIds, containsAll(towerPoolTrim));
       // No trimmed skill is a fuse recipe's, nor needed by another skill.

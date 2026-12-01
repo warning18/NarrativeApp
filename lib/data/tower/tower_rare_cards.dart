@@ -12,10 +12,10 @@
 //   skills gone (and their ranks: the story's Skillwright rule,
 //   PlayerSessionNotifier.mergeSkills), the recipe's skill learned at rank 1.
 // - The filler cut (R2, [towerFillerCutOn]): the loot table's antidote
-//   bundles folded into the potion bundles ([towerFillerBundles]), seven
-//   pieces of gear never dealt by the loot ([towerFillerGear]), and the
-//   skills the climb almost never deals left out of the pool
-//   ([towerPoolTrim]).
+//   bundles no one takes left out ([towerFillerDeadBundles]), seven
+//   pieces of gear taken off the loot ([towerFillerGear]); the skills the
+//   climb almost never deals ([towerPoolTrim]) only with [towerPoolTrimOn]
+//   (off: measured, they are rare, not filler).
 //
 // A switch is read once, when a climb begins on rules [towerRareRules] or
 // more (TowerRun.rareCards, fuseCards, fillerCut): a climb keeps the deal it
@@ -304,16 +304,28 @@ Map<String, String> towerSpareDiePlaced(
 // ---------------------------------------------------------------------------
 // The filler cut.
 
-/// The loot table's bundles by chest tier with the cut: one, the potions of
-/// the tier's bundle without an antidote, the antidote folded in (the bot
-/// over 2,000 climbs: an antidote bundle picked 13 times in 5,388 offers).
-const List<(int, int)> towerFillerBundles = [
-  (1, 1),
-  (2, 1),
-  (3, 1),
-  (4, 1),
-  (5, 1),
-];
+/// The bundles the loot table never deals with the cut (unless nothing else
+/// is left to fill its third place): the antidote bundles no one takes,
+/// each the second of its chest tier (the bot, rules 10 off, every unlock,
+/// Heat 0 and 3, seeds 1 to 4000: p0a1 taken 26 times in 8,116 offers,
+/// p2a1 28 in 12,729, p3a1 27 in 7,541). The tiers' other antidote bundles,
+/// p1a1 and p4a1, are taken 20% of the time or more and stay.
+const Set<String> towerFillerDeadBundles = {'p0a1', 'p2a1', 'p3a1'};
+
+/// How the filler cut cuts the loot: false, the table is dealt as without
+/// it and its filler cards are taken off (a table of two where one was
+/// dealt: no draw moves, the top unchanged); true, the filler is never drawn
+/// and live cards take its places (always three, but measured +2 points of
+/// top with every unlock: more gear worth taking). See
+/// docs/proposals/tower-rare-cards.md.
+const bool towerFillerRefill = false;
+
+/// Whether loot card [card] is filler the cut takes off: a dead bundle or a
+/// filler piece of gear.
+bool towerIsFillerLoot(TowerReward card) =>
+    (card.kind == TowerRewardKind.bundle &&
+        towerFillerDeadBundles.contains(card.id)) ||
+    (card.kind == TowerRewardKind.gear && towerFillerGear.contains(card.id));
 
 /// The gear the loot never deals with the cut: offered often, picked under
 /// 5% of the time, no better on towerGearScore than what is worn at its
@@ -331,7 +343,7 @@ const Set<String> towerFillerGear = {
 /// The skills the climb almost never deals (the bot, rules 10 with its
 /// switches off, Heat 0, seeds 1 to 1000 with no unlock and with every one:
 /// offered under 10 times in those 2,000 climbs), left out of every table
-/// with the cut ([towerPoolTrimOn]). Not cut: a calling's or a people's own
+/// with the cut when [towerPoolTrimOn] (off). Not cut: a calling's or a people's own
 /// start skill (never offered: already learned), a skill of a fuse recipe,
 /// and a skill another one needs first. Rank-ups are not cut: one raises a
 /// skill already on the die.
@@ -381,13 +393,20 @@ const Set<String> towerPoolTrim = {
   'warrior_writ_banner',
 };
 
-/// Tests and the simulator only: the filler cut without its skill trim
-/// (false); null, with it.
+/// The skill trim with the filler cut: off. Measured, these skills are
+/// rare, not filler: offered 1,189 times in 16,000 climbs and taken 34% of
+/// those (every skill card: 24%); with the trim the warrior's top fell
+/// about 1.5 points (its execute and writ banner gone). Kept for the user's
+/// call (docs/proposals/tower-rare-cards.md).
+const bool towerPoolTrimLive = false;
+
+/// Tests and the simulator only: in place of [towerPoolTrimLive]; null, as
+/// it says.
 @visibleForTesting
 bool? towerPoolTrimOverride;
 
 /// Whether the filler cut leaves [towerPoolTrim] out of the tables.
-bool get towerPoolTrimOn => towerPoolTrimOverride ?? true;
+bool get towerPoolTrimOn => towerPoolTrimOverride ?? towerPoolTrimLive;
 
 /// Whether [run]'s loot never deals gear [itemId] (the filler cut).
 bool towerFillerGearOf(TowerRun run, String itemId) =>

@@ -351,8 +351,10 @@ LootContext towerLootContextOf(TowerFloor floor,
 /// keeps those gear pieces off while others are left. [tierBonus] raises
 /// the chest tier (towerLootContextOf); [cardCount] cards in place of
 /// [towerLootCards] (rules 4's Fourth card). [fillerCut] (rules 10,
-/// tower_rare_cards.dart): one bundle a tier, the antidote folded in
-/// (towerFillerBundles), and none of towerFillerGear.
+/// tower_rare_cards.dart): the table's dead bundles
+/// (towerFillerDeadBundles) and filler gear (towerFillerGear) taken off it,
+/// or, with towerFillerRefill, never drawn (live cards in their places,
+/// a dead bundle only when nothing else is left).
 List<TowerReward> towerLootFor({
   required int seed,
   required TowerFloor floor,
@@ -374,25 +376,26 @@ List<TowerReward> towerLootFor({
       tierBonus: tierBonus);
   final tier = towerLootTierFor(context, drawn);
   final weights = gearWeightsFor(context, items, tier);
-  if (fillerCut) weights.removeWhere((id, _) => towerFillerGear.contains(id));
+  // Rules 10's filler cut, refilled (towerFillerRefill): the filler gear
+  // and the dead bundles never drawn, live cards in their places.
+  final refill = fillerCut && towerFillerRefill;
+  if (refill) weights.removeWhere((id, _) => towerFillerGear.contains(id));
   final gear = (weights.keys.where((id) => !avoid.contains(id)).isEmpty
       ? weights.keys.toList()
       : weights.keys.where((id) => !avoid.contains(id)).toList())
     ..sort();
-  final bundles = fillerCut
-      ? [
-          towerBundleId(towerFillerBundles[tier.index].$1,
-              towerFillerBundles[tier.index].$2),
-        ]
-      : [
-          for (final (p, a) in towerLootBundles[tier.index])
-            towerBundleId(p, a),
-        ];
-  // The filler cut's one bundle: with no gear left, the tier's potions
-  // without the antidote fill the third place (always three).
-  final spare = fillerCut
-      ? [towerBundleId(towerFillerBundles[tier.index].$1, 0)]
-      : <String>[];
+  final bundles = [
+    for (final (p, a) in towerLootBundles[tier.index])
+      if (!refill || !towerFillerDeadBundles.contains(towerBundleId(p, a)))
+        towerBundleId(p, a),
+  ];
+  // The filler cut's dead bundle comes back only to fill the third place
+  // with no gear left (always three).
+  final spare = [
+    for (final (p, a) in towerLootBundles[tier.index])
+      if (refill && towerFillerDeadBundles.contains(towerBundleId(p, a)))
+        towerBundleId(p, a),
+  ];
   final cards = <TowerReward>[];
   var purse = false;
   while (cards.length < cardCount) {
@@ -429,6 +432,12 @@ List<TowerReward> towerLootFor({
         cards.add(TowerReward(TowerRewardKind.purse,
             amount: towerPurseCoinsOf(tier, floor.floor)));
     }
+  }
+  // Rules 10's filler cut (not refilled): the table dealt as ever, its
+  // filler cards taken off it (a table of two where one was dealt; never
+  // all of it).
+  if (fillerCut && !refill && cards.any((c) => !towerIsFillerLoot(c))) {
+    cards.removeWhere(towerIsFillerLoot);
   }
   return cards;
 }
