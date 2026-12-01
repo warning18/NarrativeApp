@@ -20,6 +20,7 @@ import 'ink/ink_kit.dart' show InkBar;
 import 'ink/ink_palette.dart';
 import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
+import '../../widgets/pixel_glyph.dart';
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import 'tower_event_card.dart'
     show TowerChoiceBlock, TowerEventOutcome, TowerEventTag;
@@ -237,7 +238,7 @@ class TowerParleyCard extends ConsumerWidget {
                   : TowerFoeFigure(foeId!, size: towerParleyFoeSize),
           children: [
             TowerEventTag(
-                Icons.forum_outlined, tr(ref, 'tower_parley'), inkPaper),
+                PixelGlyphs.towerParley, tr(ref, 'tower_parley'), inkPaper),
             const SizedBox(height: 6),
             Text(tr(ref, 'tower_parley_title'),
                 style: theme.textTheme.titleMedium
@@ -312,6 +313,7 @@ class TowerStallItem {
     required this.id,
     required this.icon,
     this.iconId,
+    this.glyph,
     required this.price,
     required this.amount,
     this.bought = false,
@@ -324,6 +326,9 @@ class TowerStallItem {
 
   /// The item icon that stands for it (Art's wave 2), when it has one.
   final String? iconId;
+
+  /// Art's picture of the item (the boon's star), when it has one.
+  final PixelGlyphs? glyph;
 
   /// The marks it costs now (half, when sworn).
   final int price;
@@ -368,7 +373,7 @@ class TowerMerchantRoom extends ConsumerWidget {
           _Head(
             figure: const TowerNpcFigure('chandler'),
             children: [
-              TowerEventTag(Icons.storefront_outlined,
+              TowerEventTag(PixelGlyphs.towerMerchant,
                   tr(ref, 'tower_merchant'), inkPaper),
               const SizedBox(height: 6),
               Text(tr(ref, 'tower_merchant_title'),
@@ -404,10 +409,12 @@ class TowerMerchantRoom extends ConsumerWidget {
             key: Key('tower_stall_${item.id}'),
             dim: item.bought,
             child: Row(children: [
-              item.iconId == null
-                  ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
-                  : PixelIcon(ItemIcons.pathFor(item.iconId!),
-                      size: IconSize.s32),
+              item.glyph != null
+                  ? PixelGlyph(item.glyph!, size: IconSize.s32)
+                  : item.iconId == null
+                      ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
+                      : PixelIcon(ItemIcons.pathFor(item.iconId!),
+                          size: IconSize.s32),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -513,7 +520,8 @@ class TowerBargainCard extends ConsumerWidget {
         _Head(
           figure: const TowerNpcFigure('clerk'),
           children: [
-            TowerEventTag(Icons.balance, tr(ref, 'tower_bargain'), inkPaper),
+            TowerEventTag(
+                PixelGlyphs.towerBargain, tr(ref, 'tower_bargain'), inkPaper),
             const SizedBox(height: 6),
             Text(tr(ref, 'tower_bargain_title'),
                 style: theme.textTheme.titleMedium

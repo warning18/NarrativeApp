@@ -49,11 +49,10 @@ void main() {
   }
 
   group('the early floors', () {
-    test('a new climb plays rules 5', () {
-      expect(towerRulesLive, 5);
-      expect(towerRulesMax, 5);
-      expect(start(rules: towerRulesLive).rules, 5);
-      expect(start(rules: 9).rules, 5);
+    test('a climb begun on rules 5 stays on rules 5 (rules 6 is live)', () {
+      expect(towerRulesLive, 6);
+      expect(start(rules: 5).rules, 5);
+      expect(start(rules: 9).rules, towerRulesMax);
     });
 
     test('floors 1 to 3 of a rules-5 climb open with the ambush', () {

@@ -14,10 +14,12 @@ import '../../theme/stitched_ink.dart';
 import '../race_profession_screen.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import 'tower_marks_text.dart';
 import 'tower_backdrop.dart';
 import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
 import 'tower_heat_view.dart';
+import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_marks_shop.dart' show TowerDoorPerks;
 import 'tower_look.dart';
 import 'tower_marks_screen.dart';
@@ -135,10 +137,15 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                              '${progress.marks} ${tr(ref, 'tower_marks_name')}',
-                              key: const Key('tower_marks_total'),
-                              style: paper.titleMedium),
+                          Row(children: [
+                            const TowerMarksIcon(),
+                            const SizedBox(width: 6),
+                            Flexible(
+                                child: Text(
+                                    towerMarksCountText(ref, progress.marks),
+                                    key: const Key('tower_marks_total'),
+                                    style: paper.titleMedium)),
+                          ]),
                           Text(
                               [
                                 _fill(tr(ref, 'tower_best'),

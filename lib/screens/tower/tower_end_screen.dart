@@ -13,7 +13,9 @@ import 'tower_backdrop.dart';
 import 'tower_end_tally.dart';
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
+import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_marks_screen.dart';
+import 'tower_marks_text.dart';
 import 'tower_start_screen.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
@@ -131,16 +133,24 @@ class _TowerEndBody extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                        tr(ref, 'tower_earned')
-                            .replaceAll('{n}', '${run.marks}'),
-                        key: const Key('tower_end_earned'),
-                        style: paper.titleMedium?.copyWith(color: inkRed)),
+                    // On a black strip: the frame's red splash lies behind it.
+                    Container(
+                      color: inkBlack,
+                      padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
+                      child: Text(towerEarnedText(ref, run.marks),
+                          key: const Key('tower_end_earned'),
+                          style: paper.titleMedium?.copyWith(color: inkPaper)),
+                    ),
                     const SizedBox(height: 4),
-                    Text(
-                        '${progress.marks} ${tr(ref, 'tower_marks_name')} · '
-                        '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
-                        style: paper.bodySmall),
+                    Row(children: [
+                      const TowerMarksIcon(),
+                      const SizedBox(width: 6),
+                      Flexible(
+                          child: Text(
+                              '${towerMarksCountText(ref, progress.marks)} · '
+                              '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
+                              style: paper.bodySmall)),
+                    ]),
                     const SizedBox(height: 4),
                     TowerHeatEndLines(
                         heat: run.heat,

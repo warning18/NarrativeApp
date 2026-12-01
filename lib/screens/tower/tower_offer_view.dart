@@ -29,7 +29,8 @@ import '../../widgets/pixel_banner.dart' show clanBannerId;
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
-import '../../theme/stitched_ink.dart';
+import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
+import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../data/tower/tower_clans.dart' show towerClanRipple;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
@@ -103,12 +104,12 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
           '${tr(ref, 'tower_rank_up_step').replaceAll('{from}', '${tier + 1}').replaceAll('{to}', '${tier + 2}')}\n'
           '${tr(ref, 'tower_rank_up_text')}');
     case TowerRewardKind.clanOath:
-      // A clan offers its oath (Core's v1.855; UX-2 dresses the card).
+      // A clan offers its oath (Core's rule, v1.855; the card is the styled one).
       return TowerCardText(
           tr(ref, 'tower_kind_oath'),
           ref.watch(factionsProvider)[reward.id]?.shortFor(lang) ?? reward.id,
           tr(ref, 'tower_oath_text'));
-    // Rules 2's loot cards (Core's placeholder words; UX draws them).
+    // Rules 2's loot cards (the words are Core's; the styled card draws them).
     case TowerRewardKind.gear:
       final item = row(itemsSchema, reward.id);
       return TowerCardText(tr(ref, 'tower_kind_gear'),
@@ -130,7 +131,7 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
                       : 'tower_purse_name')
               .replaceAll('{n}', '${reward.amount}'),
           '');
-    // Rules 4's cards (Core's placeholder words; UX draws them): the gamble
+    // Rules 4's cards (the words are Core's; the styled card draws them): the gamble
     // face down (never its outcome), the stat pick (its stat once chosen).
     case TowerRewardKind.gamble:
       return TowerCardText(
@@ -244,14 +245,14 @@ Widget towerStyledCardFor(
   final Widget badge;
   if (loot) {
     vignette = towerCardVignette(reward.kind.name);
-    badge = Icon(
-        switch (reward.kind) {
-          TowerRewardKind.gear => Icons.shield,
-          TowerRewardKind.bundle => Icons.local_pharmacy,
-          _ => Icons.monetization_on,
-        },
-        size: IconSize.s16,
-        color: inkOnPaper);
+    badge = switch (reward.kind) {
+      TowerRewardKind.bundle =>
+        PixelIcon(ItemIcons.pathFor('potion_bundle'), size: IconSize.s16),
+      TowerRewardKind.gear =>
+        const Icon(Icons.shield, size: IconSize.s16, color: inkOnPaper),
+      _ => const Icon(Icons.monetization_on,
+          size: IconSize.s16, color: inkOnPaper),
+    };
   } else {
     vignette = towerCardVignette(k,
         variant: skillLike
@@ -265,7 +266,7 @@ Widget towerStyledCardFor(
                 ? int.tryParse(t.text)
                 : null),
         16,
-        fallback: const Icon(Icons.casino, size: 16, color: inkOnPaper));
+        fallback: towerDiceFallback(16));
     badge = skillLike && !gift ? TowerOutlinedIcon(child: icon) : icon;
   }
   final faction = factions[reward.clan];
@@ -466,8 +467,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           towerCardIcon(k, reward.id,
               faces: isDie ? int.tryParse(t.text) : null),
           iconSize,
-          fallback: Icon(Icons.casino,
-              size: iconSize, color: InkColors.of(context).gold));
+          fallback: towerDiceFallback(iconSize));
     }
     if (tarot) {
       // A lone card (the oath alone) is one of three, centred: not a

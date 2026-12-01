@@ -151,6 +151,8 @@ import 'fight/fight_boss_scene.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
+import 'tower/tower_providers.dart' show towerProvider;
+import 'tower/tower_sky.dart' show towerSkyOf;
 
 part 'fight/fight_actions.dart';
 part 'fight/fight_board_view.dart';

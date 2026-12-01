@@ -42,6 +42,8 @@ import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerCanBuyPotion, towerHexedOf, towerPedlarPrice;
 import '../../theme/icon_sizes.dart';
+import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
+import '../../utils/pixel_icons/pixel_icon.dart';
 import 'tower_oath_moment.dart';
 import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
@@ -50,6 +52,7 @@ import 'tower_bookmarks.dart';
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
 import '../../widgets/ink_panel.dart';
+import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
 
@@ -59,7 +62,7 @@ class TowerFloorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const TowerNight(child: _TowerFloorBody());
+      const TowerNight(sky: true, child: _TowerFloorBody());
 }
 
 class _TowerFloorBody extends ConsumerStatefulWidget {
@@ -280,7 +283,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           IconButton(
             key: const Key('tower_leave'),
             tooltip: tr(ref, 'tower_leave'),
-            icon: const Icon(Icons.logout),
+            icon: const PixelGlyph(PixelGlyphs.towerLeave, size: IconSize.s24),
             onPressed: _busy ? null : () => _leave(run),
           ),
         ],
@@ -723,8 +726,8 @@ class _FloorIntro extends ConsumerWidget {
                 child: TextButton.icon(
                   key: const Key('tower_buy_potion'),
                   onPressed: () => ref.read(towerProvider.notifier).buyPotion(),
-                  icon: const Icon(Icons.local_pharmacy,
-                      size: IconSize.s16, color: inkGold),
+                  icon: PixelIcon(ItemIcons.pathFor('potion_minor'),
+                      size: IconSize.s16),
                   label: Text(
                       tr(ref, 'tower_buy_potion')
                           .replaceAll('{n}', '$towerPedlarPrice'),

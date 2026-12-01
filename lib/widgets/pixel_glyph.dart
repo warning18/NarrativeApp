@@ -21,7 +21,24 @@ enum PixelGlyphs {
   slotLegs('slot_legs', Icons.airline_seat_legroom_normal),
   slotFeet('slot_feet', Icons.hiking),
   slotBanner('slot_banner', Icons.flag_outlined),
-  slotBag('slot_bag', Icons.inventory_2_outlined);
+  slotBag('slot_bag', Icons.inventory_2_outlined),
+
+  // The Tower's own glyphs (v2.10.54, Art's tower-set board): pictures with
+  // their own colours, 24 px drawn 1x (IconSize.s24); the boon also at 32.
+  towerSetback('tower_setback24', Icons.trending_down, tinted: false),
+  towerShortcut('tower_shortcut24', Icons.stairs, tinted: false),
+  towerRival('tower_rival24', Icons.bolt, tinted: false),
+  towerMerchant('tower_merchant24', Icons.storefront_outlined, tinted: false),
+  towerBargain('tower_bargain24', Icons.balance, tinted: false),
+  towerBoon('tower_boon24', Icons.auto_awesome_outlined, tinted: false),
+  towerBoon32('tower_boon32', Icons.auto_awesome_outlined, tinted: false),
+  towerHeat('tower_heat24', Icons.local_fire_department, tinted: false),
+  towerParley('tower_parley24', Icons.forum_outlined, tinted: false),
+  towerTimer('tower_timer24', Icons.timer_outlined, tinted: false),
+  towerHistory('tower_history24', Icons.history, tinted: false),
+  towerLeave('tower_leave24', Icons.logout, tinted: false),
+  towerWarning('tower_warning24', Icons.warning_amber, tinted: false),
+  towerDiceFallback('tower_dice_fallback24', Icons.casino, tinted: false);
 
   const PixelGlyphs(this.file, this.fallback, {this.tinted = true});
 

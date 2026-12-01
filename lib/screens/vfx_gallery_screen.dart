@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/palette.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/dice_faces.dart';
@@ -149,7 +150,7 @@ class _VfxGalleryScreenState extends ConsumerState<VfxGalleryScreen> {
             height: 280,
             child: ClipRect(
               child: ColoredBox(
-                color: const Color(0xFF1B1A22),
+                color: Palette.paperInk,
                 child: Stack(
                   children: [
                     Positioned(

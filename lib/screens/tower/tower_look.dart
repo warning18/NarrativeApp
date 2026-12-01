@@ -14,7 +14,9 @@ import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_images.dart';
 import 'ink/ink_palette.dart';
+import 'ink/ink_storm.dart';
 import 'ink/ink_weather.dart';
+import 'tower_sky.dart';
 import 'tower_providers.dart';
 import '../../widgets/fight_sprites.dart';
 
@@ -46,10 +48,24 @@ FrameMaterial towerMaterialOf({required int floor, required bool climbed}) {
 /// end screen, where the run is already cleared).
 class TowerNight extends ConsumerWidget {
   const TowerNight(
-      {super.key, required this.child, this.floor, this.frames = true});
+      {super.key,
+      required this.child,
+      this.floor,
+      this.frames = true,
+      this.sky = false,
+      this.drift = true});
 
   final Widget child;
   final int? floor;
+
+  /// Whether the weather follows the floor (the floor and the fight): its
+  /// sky, with the storm and the Heat's embers (v2.10.53). The door, the marks
+  /// and the end screen have no floor and keep the Tower's snow.
+  final bool sky;
+
+  /// Whether a sky with no storm adds the light fall layer (the fight's
+  /// backdrop draws its own particles).
+  final bool drift;
 
   /// Whether the theme carries the wood, iron and silver frame pieces (the
   /// fight, in ink, has none).
@@ -65,6 +81,9 @@ class TowerNight extends ConsumerWidget {
     // The band's own decorations on the frame: the night rooms, the stone
     // stairs, the void.
     final floorNow = floor ?? state?.run?.floor ?? 1;
+    final runSeed = state?.run?.seed ?? 0;
+    final floorSky = sky ? towerSkyOf(runSeed, floorNow) : null;
+    final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
     final env = floorNow <= 10
         ? EnvDecor.towerNight
         : floorNow <= 20
@@ -87,16 +106,30 @@ class TowerNight extends ConsumerWidget {
                     compactScale: 2,
                     seed: floorNow)
                 : null)),
-        // Snow on the ink pieces, harder with the band: 0.4, 0.7, 1.0.
+        // Snow on the ink pieces, harder with the band: 0.4, 0.7, 1.0; on the
+        // floor and in the fight, the floor's own sky (tower_sky.dart).
         child: WeatherScope(
             id: 'tower',
-            kind: WeatherKind.snow,
-            fall: floorNow <= 10
-                ? 0.4
-                : floorNow <= 20
-                    ? 0.7
-                    : 1.0,
-            child: TowerPanelStyle(child: child)),
+            kind: floorSky?.kind ?? WeatherKind.snow,
+            fall: floorSky?.fall ??
+                (floorNow <= 10
+                    ? 0.4
+                    : floorNow <= 20
+                        ? 0.7
+                        : 1.0),
+            child: Stack(fit: StackFit.passthrough, children: [
+              TowerPanelStyle(child: child),
+              if (floorSky?.storm ?? false)
+                Positioned.fill(child: InkStormLayer(seed: runSeed + floorNow))
+              else if (towerDriftOn &&
+                  drift &&
+                  (floorSky?.kind == WeatherKind.rain ||
+                      floorSky?.kind == WeatherKind.ash ||
+                      floorSky?.kind == WeatherKind.dust))
+                Positioned.fill(child: InkDriftLayer(kind: floorSky!.kind)),
+              if (embers > 0)
+                Positioned.fill(child: InkEmberLayer(count: embers)),
+            ])),
       ),
     );
   }

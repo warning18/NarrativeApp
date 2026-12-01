@@ -28,6 +28,10 @@ abstract final class Palette {
   static const Color apolloOutline = Color(0xFF090A14);
   static const Color apolloCream = Color(0xFFEBEDE9);
 
+  /// The dark ink of a mark cut on paper (the cut-paper dice) and of the VFX
+  /// gallery's panels.
+  static const Color paperInk = Color(0xFF1B1A22);
+
   /// The night veil, the deep blue of dice pips and the ember of cracks,
   /// drawn by the fight backdrop, the field effects and the dice.
   static const Color veilNight = Color(0xFF05060F);

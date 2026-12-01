@@ -95,6 +95,9 @@ class InkPaperPanel extends StatelessWidget {
     return Stack(clipBehavior: Clip.none, children: [
       InkWeatherPiece(
           seed: seed,
+          // The frame's ragged border starts 4 to 6 dp inside the box: the
+          // drift rests on the painted top and stops short of its corners.
+          edgeInset: const EdgeInsets.fromLTRB(11, 5, 12, 0),
           child: InkWorn(
               seed: seed, tilt: false, chip: false, child: _body(dark, seed))),
       if (title != null)
@@ -181,8 +184,15 @@ class InkButton extends StatelessWidget {
     final red = seed.red;
     final fill = primary ? red : (onPaper ? inkOnPaper : inkBlack);
     final line = primary ? red : (onPaper ? inkOnPaper : seed.paper);
-    return InkWeatherPiece(
-        seed: seed, child: InkWorn(seed: seed, child: _button(fill, line)));
+    // The piece is as wide as the button (left, as the button always sat), not
+    // the row it is in: the snow rests on the button, never on a rule of the
+    // screen's width.
+    return Align(
+        alignment: Alignment.centerLeft,
+        heightFactor: 1,
+        child: InkWeatherPiece(
+            seed: seed,
+            child: InkWorn(seed: seed, child: _button(fill, line))));
   }
 
   Widget _button(Color fill, Color line) {

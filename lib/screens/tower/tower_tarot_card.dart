@@ -12,7 +12,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart';
+import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
 import 'tower_card_art.dart';
 
@@ -145,6 +147,20 @@ Widget towerCardPicture(String? asset, double size, {Widget? fallback}) =>
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) =>
                 fallback ?? SizedBox(width: size, height: size));
+
+/// Art's die for a card whose picture is missing, in a [size] box: its 24
+/// pixels drawn whole (1x, or 2x from 44 up), so a little over or under the
+/// box rather than smeared.
+Widget towerDiceFallback(double size) {
+  final side = size >= 44 ? IconSize.s48 : IconSize.s24;
+  return SizedBox(
+      width: size,
+      height: size,
+      child: OverflowBox(
+          maxWidth: side,
+          maxHeight: side,
+          child: PixelGlyph(PixelGlyphs.towerDiceFallback, size: side)));
+}
 
 /// One card as a tarot card, [width] wide (its height follows).
 class TowerTarotCard extends StatelessWidget {

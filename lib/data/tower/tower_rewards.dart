@@ -217,6 +217,12 @@ String? towerClanDieOf(String clanId, Map<String, dynamic> dice) {
 /// when the draws come short, a clan left without a card tries all its
 /// gifts, then a clan of the pool not dealt, then a boon card (a skill, a
 /// die, a spell) takes the place. Only a short table draws more.
+///
+/// On rules [rules] 6 and up (towerRetuneRules, docs/proposals/
+/// tower-plan-rules6.md N5) the Level Up table's third place deals a spell
+/// only (the die was a trap: forced, it cost 4 points of top); when no
+/// spell is left, the fill deals a skill, then a spell, and a die only when
+/// nothing else is left, so the table still deals three.
 List<TowerReward> towerOfferFor({
   required int seed,
   required int floor,
@@ -239,7 +245,9 @@ List<TowerReward> towerOfferFor({
   int oathSooner = 0,
   bool levelUp = false,
   bool levelUpOaths = true,
+  int rules = 1,
 }) {
+  final spellSlot = levelUp && rules >= towerRetuneRules;
   final drawn = random ?? towerRandom(seed, floor, TowerStream.offer);
 
   String? pick(List<String> pool) {
@@ -385,13 +393,16 @@ List<TowerReward> towerOfferFor({
 
   // A boon card for [table] that is none of its cards ("Always three"'s
   // second fill): a skill (or a rank-up) not on it, else a die, else a
-  // spell; null when none is left.
+  // spell (rules 6's Level Up table: a spell before a die); null when none
+  // is left.
   TowerReward? boonFill(List<TowerReward> table) {
     final ids = {for (final c in table) c.id};
     for (final id in poolSkillsAll(ids)) {
       if (cardOf(id, table) case final card?) return card;
     }
-    for (final kind in [TowerRewardKind.die, TowerRewardKind.spell]) {
+    for (final kind in spellSlot
+        ? [TowerRewardKind.spell, TowerRewardKind.die]
+        : [TowerRewardKind.die, TowerRewardKind.spell]) {
       if (draw(kind, besides: ids) case final card?) return card;
     }
     return null;
@@ -448,11 +459,14 @@ List<TowerReward> towerOfferFor({
         break;
       }
     }
-    // A die or a spell, even odds; the other when the first has none.
+    // A die or a spell, even odds; the other when the first has none. On
+    // rules 6, a spell only (the fill below when none is left).
     final ids = {for (final c in cards) c.id};
-    final kinds = drawn.nextBool()
-        ? [TowerRewardKind.die, TowerRewardKind.spell]
-        : [TowerRewardKind.spell, TowerRewardKind.die];
+    final kinds = spellSlot
+        ? [TowerRewardKind.spell]
+        : drawn.nextBool()
+            ? [TowerRewardKind.die, TowerRewardKind.spell]
+            : [TowerRewardKind.spell, TowerRewardKind.die];
     for (final kind in kinds) {
       if (draw(kind, besides: ids) case final card?) {
         cards.add(card);

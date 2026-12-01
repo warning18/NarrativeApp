@@ -4,6 +4,7 @@
 // scene and nothing over the words around it. A kit (desert_kit.dart, and
 // the sea's, later) is a list of layers; the engine only moves them.
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -235,23 +236,32 @@ double _rand(int seed) {
   return x - x.floorToDouble();
 }
 
-/// The weather over the scene: [intensity] 0 to 1.
+/// The weather over the scene: [intensity] 0 to 1 (more, for a heavier fall).
 /// The weather's particles over [size] on a grid of [unit]: also the fight's.
+///
+/// [soft] is for a whole screen (the Tower's fights): no wash over everything
+/// and no hard-edged slabs. Dust is its motes alone; fog is a few slow, soft
+/// veils kept to the upper part of the screen, clear of the dice and the
+/// controls. The small side-view scenes keep their look ([soft] false).
 void paintSideParticles(Canvas canvas, Size size, SideParticles kind,
-        double intensity, double t, double unit) =>
-    _paintSideParticles(canvas, size, kind, intensity, t, unit);
+        double intensity, double t, double unit,
+        {bool soft = false}) =>
+    _paintSideParticles(canvas, size, kind, intensity, t, unit, soft);
 
 void _paintSideParticles(Canvas canvas, Size size, SideParticles kind,
-    double intensity, double t, double unit) {
+    double intensity, double t, double unit,
+    [bool soft = false]) {
   if (kind == SideParticles.none || intensity <= 0) return;
   final w = size.width, h = size.height;
   switch (kind) {
     case SideParticles.dust:
-      canvas.drawRect(
-          Rect.fromLTWH(0, 0, w, h),
-          Paint()
-            ..color =
-                const Color(0xFFD9A25E).withValues(alpha: 0.22 * intensity));
+      if (!soft) {
+        canvas.drawRect(
+            Rect.fromLTWH(0, 0, w, h),
+            Paint()
+              ..color =
+                  const Color(0xFFD9A25E).withValues(alpha: 0.22 * intensity));
+      }
       final paint = Paint();
       final n = (70 * intensity).round();
       for (var i = 0; i < n; i++) {
@@ -318,6 +328,32 @@ void _paintSideParticles(Canvas canvas, Size size, SideParticles kind,
             paint);
       }
     case SideParticles.fog:
+      if (soft) {
+        // Three slow veils across the upper half: a vertical gradient (clear,
+        // grey, clear) so no edge shows, drifting sideways.
+        for (var i = 0; i < 3; i++) {
+          final bandH = h * 0.16;
+          final y = h * (0.10 + i * 0.17);
+          final drift = (math.sin(t * (0.10 + i * 0.04) + i * 2.1) + 1) / 2;
+          final x = -w * 0.3 + drift * w * 0.6;
+          final rect = Rect.fromLTWH(x, y, w * 1.3, bandH);
+          const c = Color(0xFFDDE3E1);
+          canvas.drawRect(
+              rect,
+              Paint()
+                ..shader =
+                    ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+                  c.withValues(alpha: 0),
+                  c.withValues(alpha: 0.10 * math.min(intensity, 1)),
+                  c.withValues(alpha: 0),
+                ], const [
+                  0,
+                  0.5,
+                  1
+                ]));
+        }
+        break;
+      }
       for (var i = 0; i < 4; i++) {
         final y = h * (0.35 + i * 0.16);
         final x = ((t * (6 + i * 3)) % (w * 1.4)) - w * 0.2;

@@ -52,6 +52,10 @@ String towerEndPlate({required bool won}) =>
 /// How much of the page's colour lies over the picture.
 const double _towerBackdropVeil = 0.58;
 
+/// The Crown's floors (band 3) lie under a thicker veil: its pale stairs make
+/// the text hard to read otherwise.
+const double _towerCrownVeil = 0.7;
+
 class TowerBackdrop extends StatelessWidget {
   const TowerBackdrop(
       {super.key, required this.floor, required this.child, this.asset});
@@ -78,7 +82,26 @@ class TowerBackdrop extends StatelessWidget {
           gaplessPlayback: true,
           errorBuilder: (context, error, stack) => const SizedBox.shrink(),
         ),
-        ColoredBox(color: ground.withValues(alpha: _towerBackdropVeil)),
+        ColoredBox(
+          color: ground.withValues(
+            alpha:
+                towerBandOf(floor) == 3 ? _towerCrownVeil : _towerBackdropVeil,
+          ),
+        ),
+        if (towerBandOf(floor) == 3)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, 0.4],
+                colors: [
+                  ground.withValues(alpha: 0.5),
+                  ground.withValues(alpha: 0)
+                ],
+              ),
+            ),
+          ),
         child,
       ],
     );

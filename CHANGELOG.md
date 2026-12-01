@@ -8,6 +8,38 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.58+1140]
+
+- **Tower: the snow stays on its panels; "1 Ash Mark".** On the end screen the white snow line above the paper panels ran past both ends of the painted frame (about 10 px each side) and the Ash Marks panel's line ran under its tab; the drift now starts and ends inside the frame, a few pixels in from its corners, and every other Tower piece keeps 4 px in from its corners. "You earn 1 Ash Marks." sat in red on the red blood splash and "You" could not be read: it is now white on a black strip. One mark reads "1 Ash Mark" (and "1 marque de cendre") on the end screen and the door, in English and French. No rule or number changes.
+
+## [2.10.57+1139]
+
+- **Tower fights: the fog is a veil, not white bars.** In a Tower fight the fog was drawn as hard-edged slabs that went opaque grey across the board, the dice and the Roll Dice button, and the dust tinted the whole screen. The fog is now three slow, soft veils kept to the upper half of the screen, so the dice and the controls stay clear; the dust is its motes alone; only rain and ash fall heavier. The small side-view scenes look as before.
+
+## [2.10.56+1138]
+
+- **Tower: ruleset 6, the sweep's fixes (new climbs only).** Every people now gets the same health from its unlocks (the elf and dwarf no longer fall far behind); floor 4 is gentler and the mage and rogue get softer first floors, so a new hero dies far less before floor 5; the callings sit closer together; each Heat step bites about the same; the Level Up table's third card is a spell, never a die you would regret; and a climb pays a quarter more Ash Marks, so the shop fills in about 22 climbs instead of 30. Climbs already in progress keep their rules.
+
+## [2.10.55+1137]
+
+- **Tower: fight and event records for the simulator (no change for players).** The bot's climbs can now report each fight (rounds, health lost, potions, ambush, Elite, foes) and each event (checks, stores, bargains, parleys, shortcuts, rivals), so QA can measure fight lengths and damage by floor. The climbs themselves are unchanged.
+
+## [2.10.54+1136]
+
+- **Tower: Art's second set wired in.** Six foes stop wearing a borrowed face (Claimant Morrow, the Wreck Scavenger, the Knell-Keeper, Purifier Vell, the Glass Shepherd, Brine Jack). The Tower's tags (setback, shortcut, rival, parley, merchant, bargain, boon, Heat) and the stall's boon carry Art's pictorial glyphs, on a small paper chip so they read on the dark cards; the timer, the revisit mark, the leave door, the warning and the missing-die stand-in are Art's too. The rival, setback and shortcut events each show their own picture above the card. No rule, number or text changes.
+
+## [2.10.53+1135]
+
+- **Tower: weather drawn in code, new staircases.** Every floor now has its own sky (rain, fog, dust, ash or snow by band, chosen by the run), seen on the floor screen and in the fight. A floating fall of rain, ash or dust crosses the floor screen; rain and ash fall about three times as heavy in the fights; rain on a warden or boss floor turns to a storm with gusts and a flash of lightning that blacks out the figures for an instant; Heat 1, 2 and 3 throw 6, 14 and 26 embers. Art's new staircases replace the old backgrounds: each band has its own, the same on the floor screen and in the fight, with three new dice plates under the dice. The Crown's floors lie under a darker veil so the text reads. Reduced motion keeps the sky still.
+
+## [2.10.52+1134]
+
+- **Tower: the snow lies on the button, not on the row.** On the Tower's door, the end screen and the other screens the drift of a button (the Climb tag, Marks, Climb again) was as wide as the row it sat in, so a white rule ran across the screen with nothing under it. The button's drift is now as wide as the button.
+
+## [2.10.51+1133]
+
+- **Tower: Art's missing pictures wired in.** Thirteen foes that showed only a card (the Smuggler Captain, Inquisitor Clement, the Hollow Court Inquisitor, the Knell-Keeper, the Horn-Taker, the Strand Colossus, the Glass Shepherd, the White Admiral, the Tear Spawn, the Void Manifestation, the Inquisition Penitent, the Cultist Acolyte and the Void Wisp) now stand in the fight, and five bosses stop wearing a stand-in's figure (the Inquisition Legate, Hesk Morrow, the Dock Overseer, the Hollow Court Zealot, Purifier Vell). 47 heads are cut on one canvas so every portrait is the same scale. The coin chip, the spoils line and the pedlar use the fate coin and the potion icons, the marks total carries the marks scrap, and the dice (panel, cards, bookmarks, oath) are Art's cut-paper dice.
+
 ## [2.10.50+1132]
 
 - **City plan page: the Town view enlarged.** The full-page plan of a town now carries the same World / Town / District / Room ladder at its foot as the Journey, with Town lit: tap a rung to go straight there instead of going back first. The + and − buttons sit at the foot above the ladder, within thumb reach, instead of the top corner. No rule, number or colour changes; the plan's art is left for a later pass.

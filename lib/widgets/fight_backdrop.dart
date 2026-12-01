@@ -234,7 +234,12 @@ class FightBackdrop extends StatefulWidget {
     this.weather = true,
     this.events = true,
     this.plate,
+    this.heavy = false,
   });
+
+  /// A heavier fall of the day's rain and ash (the Tower's fights, whose
+  /// plates carry no weather of their own).
+  final bool heavy;
 
   /// The asset of this stage's picture at this place (fightPlateAsset), if
   /// it has one: drawn full-bleed in place of the code painter.
@@ -389,6 +394,7 @@ class _FightBackdropState extends State<FightBackdrop>
           ground: widget.ground,
           weather: widget.weather,
           plate: _plate,
+          heavy: widget.heavy,
         ),
       ),
     );
@@ -404,6 +410,7 @@ class _FightBackdropPainter extends CustomPainter {
     required this.light,
     this.ground = true,
     this.weather = true,
+    this.heavy = false,
     this.plate,
   })  : _frame = frame,
         super(repaint: frame);
@@ -415,6 +422,7 @@ class _FightBackdropPainter extends CustomPainter {
   final double light;
   final bool ground;
   final bool weather;
+  final bool heavy;
   final ui.Image? plate;
 
   @override
@@ -430,6 +438,7 @@ class _FightBackdropPainter extends CustomPainter {
       light: light,
       ground: ground,
       weather: weather,
+      heavy: heavy,
       plate: plate,
     );
   }
@@ -442,7 +451,8 @@ class _FightBackdropPainter extends CustomPainter {
       old.anomalyId != anomalyId ||
       old.light != light ||
       old.ground != ground ||
-      old.weather != weather;
+      old.weather != weather ||
+      old.heavy != heavy;
 }
 
 /// One frame of the backdrop, from time and level alone (so a test can draw
@@ -458,6 +468,7 @@ void paintFightBackdrop(
   double light = 1,
   bool ground = true,
   bool weather = true,
+  bool heavy = false,
   ui.Image? plate,
 }) {
   if (size.isEmpty) return;
@@ -480,8 +491,16 @@ void paintFightBackdrop(
     _ => SideParticles.none,
   };
   if (weather && particles != SideParticles.none && stage != FightStage.hall) {
+    // The Tower's fights (heavy) fill the whole screen: rain and ash fall
+    // heavier, the rest at their usual strength, and none as a wash or slab.
+    final strength = !heavy
+        ? 0.6
+        : (particles == SideParticles.rain || particles == SideParticles.ash)
+            ? 1.8
+            : 1.0;
     paintSideParticles(
-        canvas, size, particles, 0.6, t, size.width / pixelStageColumns);
+        canvas, size, particles, strength, t, size.width / pixelStageColumns,
+        soft: heavy);
   }
   if (anomalyId != null && level > 0) {
     _paintAnomaly(canvas, size, anomalyId, scenery, t, level);

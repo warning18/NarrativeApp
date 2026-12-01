@@ -14,9 +14,50 @@ import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import 'fight_sprites.dart';
 import 'hero_sprite.dart';
 
+/// The characters whose head is Art's one-canvas crop (v2.10.51): the top of
+/// the full figure's west frame on a 32 x 24 canvas, in native pixels, so every
+/// head fills a slot at one scale. Drawn from the file (not measured off the
+/// sprite), borrowed icons or not.
+const Set<String> _canvasHeads = {
+  'aurel_vane',
+  'bone_warden',
+  'catacomb_ghoul',
+  'claimant_morrow',
+  'claimant_vane',
+  'cultist_acolyte',
+  'dock_overseer',
+  'frost_kept_giant',
+  'glass_shepherd',
+  'hollow_court_inquisitor',
+  'hollow_court_zealot',
+  'hollow_reflection',
+  'horn_taker',
+  'inquisition_high_warden',
+  'inquisition_legate',
+  'inquisition_penitent',
+  'inquisition_warden',
+  'iron_golem',
+  'knell_keeper',
+  'kroll_the_branded',
+  'plague_hound',
+  'purifier_vell',
+  'rat_matriarch',
+  'smuggler_captain',
+  'strand_colossus',
+  'street_bandit',
+  'tear_spawn',
+  'void_manifestation',
+  'void_sovereign',
+  'void_stalker',
+  'void_wisp',
+  'white_admiral',
+  'white_soldier',
+  'wreck_scavenger',
+};
+
 /// Heads of figures that have a sprite of their own though their enemy
 /// record borrows another icon (the borrowed one would be the wrong face).
-const Set<String> _ownHeads = {'aurel_vane', ..._npcHeads};
+const Set<String> _ownHeads = {..._canvasHeads, ..._npcHeads};
 
 /// The story's people who have a head cut from their own figure
 /// (tool/gen_fight_heads.py, art/npc-heads).
@@ -36,6 +77,10 @@ const Set<String> _npcHeads = {
   'dorran_quill',
 };
 
+/// Foes that have their own icon but no head yet: the head of the one they
+/// stood in for (Brine Jack's icon is Art's since v2.10.54).
+const Map<String, String> _headBorrowed = {'brine_jack': 'smuggler_captain'};
+
 /// The head image of character [id] (hero, a companion, an enemy, an NPC),
 /// or null when none can exist (the asset may still be missing: the widget
 /// falls back to the letter then).
@@ -43,7 +88,8 @@ String headAssetOf(String id) {
   if (id.isEmpty) return '';
   final name = _ownHeads.contains(id)
       ? id
-      : EnemyIcons.pathFor(id).split('/').last.replaceAll('.png', '');
+      : _headBorrowed[id] ??
+          EnemyIcons.pathFor(id).split('/').last.replaceAll('.png', '');
   return 'assets/visuals/heads/$name.png';
 }
 
@@ -130,7 +176,7 @@ class HeadAvatar extends StatelessWidget {
             isAntiAlias: false,
             errorBuilder: (_, __, ___) => letter,
           );
-    if (set == null) return old;
+    if (set == null || _canvasHeads.contains(id)) return old;
     return ValueListenableBuilder<int>(
       valueListenable: FightSpriteImages.loaded,
       builder: (context, _, __) {

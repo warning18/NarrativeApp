@@ -121,8 +121,13 @@ void main() {
   // on floors 1 to 3 the foes strike first, their damage times the unlock
   // health factor to the power .9, their health ×.85, 25% health back):
   // on rules 4 these were 1 / 19 / 3983 and 43 / 214 / 9013.
-  const none = (top: 0, floor20: 15, floorSum: 4144);
-  const all = (top: 40, floor20: 210, floorSum: 8889);
+  // Rules 6 live (docs/proposals/tower-plan-rules6.md "Now", N1 to N6, the
+  // user's yes: the peoples' health an unlock, floor 4 2.4 and the mage's
+  // and rogue's floors 1 to 4, the callings' peaks, the Heat ladder, a
+  // spell in the Level Up table's third place, marks ×1.25): on rules 5
+  // these were 0 / 15 / 4144 and 40 / 210 / 8889.
+  const none = (top: 1, floor20: 21, floorSum: 4587);
+  const all = (top: 55, floor20: 237, floorSum: 9361);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());
