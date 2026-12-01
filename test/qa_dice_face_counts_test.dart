@@ -19,7 +19,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'support/tower_data.dart';
 
 const _allowed = {4, 6, 8, 10, 12};
 

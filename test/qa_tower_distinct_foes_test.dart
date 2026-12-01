@@ -14,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -22,6 +21,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   testWidgets('a Tower floor with the same foe twice starts its fight',
@@ -37,7 +37,12 @@ void main() {
         reason: 'seed $seed floor $floorNo no longer repeats a foe: $foes');
 
     final run = towerStart(
-            seed: seed, raceId: 'human', professionId: 'warrior', data: data)
+            seed: seed,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data,
+            events: 0,
+            rules: 1)
         .copyWith(floor: floorNo);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),

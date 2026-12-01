@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
@@ -26,6 +25,7 @@ import 'package:narrative_data_app/widgets/pixel_banner.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
     fontFamily: InkFonts.prose,

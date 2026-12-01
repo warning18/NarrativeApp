@@ -3,9 +3,9 @@
 // and what it returns can't be changed by a caller.
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();

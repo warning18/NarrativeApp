@@ -13,6 +13,8 @@
 
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
@@ -81,9 +83,24 @@ const int towerBoonPrice = 15;
 /// and 'potions' (towerStockIds), sold apart (TowerEventView.boon).
 const String towerStallBoonId = 'boon';
 
-/// The draw index of [floor]'s nth reroll (0 the first) and of its
-/// stall's boon on TowerStream.reroll.
-int _rerollDraw(int floor, int n) => floor * 16 + min(n, 14);
+/// The distinct reroll draws of one floor on TowerStream.reroll: each floor
+/// has 16 indices, the last ([_stallDraw]) its stall's boon, so its rerolls
+/// draw from 15.
+///
+/// Known limit, kept on purpose: from the 15th reroll of a floor
+/// (n >= towerRerollDrawsPerFloor - 1) every reroll reuses the last draw,
+/// so the table comes back as the 15th dealt it, less the cards it avoids.
+/// The price stops a player long before (it reaches 31 coins at the 15th
+/// reroll of a table) and the bot rerolls at most once a floor. Widening
+/// the stream would move every floor's reroll draws and so every saved
+/// climb's replay: change it only behind a new ruleset.
+const int towerRerollDrawsPerFloor = 15;
+
+/// The draw index of [floor]'s nth reroll (0 the first) on
+/// TowerStream.reroll (see [towerRerollDrawsPerFloor] for its limit).
+@visibleForTesting
+int towerRerollDrawOf(int floor, int n) =>
+    floor * 16 + min(n, towerRerollDrawsPerFloor - 1);
 int _stallDraw(int floor) => floor * 16 + 15;
 
 /// Whether [run]'s table can be rerolled: [run] is choosing and its table
@@ -140,7 +157,7 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
         data,
         hero ?? towerHeroOf(run, data),
         towerRandom(
-            run.seed, _rerollDraw(run.floor, done), TowerStream.reroll));
+            run.seed, towerRerollDrawOf(run.floor, done), TowerStream.reroll));
     return run.copyWith(
       coins: run.coins - price,
       rerolls: {...run.rerolls, run.floor: done + 1},
@@ -158,7 +175,7 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
         data,
         hero ?? towerHeroOf(run, data),
         towerRandom(
-            run.seed, _rerollDraw(run.floor, done), TowerStream.reroll));
+            run.seed, towerRerollDrawOf(run.floor, done), TowerStream.reroll));
     return run.copyWith(
       coins: run.coins - price,
       rerolls: {...run.rerolls, run.floor: done + 1},
@@ -175,7 +192,7 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
       run, data, run.floor, hero ?? towerHeroOf(run, data),
       clansDue: run.offer.any((c) => c.clan.isNotEmpty),
       random: towerRandom(
-          run.seed, _rerollDraw(run.floor, done), TowerStream.reroll),
+          run.seed, towerRerollDrawOf(run.floor, done), TowerStream.reroll),
       avoid: {for (final c in run.offer) c.id});
   // The oaths on the table stay, first, as they were.
   return run.copyWith(

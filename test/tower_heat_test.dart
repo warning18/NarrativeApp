@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -25,7 +26,9 @@ void main() {
           raceId: 'human',
           professionId: profession,
           heat: heat,
-          data: data);
+          data: data,
+          events: 0,
+          rules: 1);
   TowerRun won(TowerRun run, {int? healthLeft}) => towerAfterFight(run, data,
       won: true, healthLeft: healthLeft ?? run.health);
   TowerReward gift(String clan) =>
@@ -62,8 +65,9 @@ void main() {
 
     test('the bot plays the same run, and saves it the same', () {
       for (var seed = 1; seed <= 3; seed++) {
-        final plain = playTowerRun(seed: seed, data: data, events: 2);
-        final zero = playTowerRun(seed: seed, data: data, events: 2, heat: 0);
+        final plain = playTowerRun(seed: seed, data: data, events: 2, rules: 1);
+        final zero =
+            playTowerRun(seed: seed, data: data, events: 2, heat: 0, rules: 1);
         expect(jsonEncode(zero.toJson()), jsonEncode(plain.toJson()));
         expect(plain.toJson().containsKey('heat'), isFalse);
       }
@@ -390,7 +394,7 @@ void main() {
   });
 
   test('the bot climbs at a given heat', () {
-    final run = playTowerRun(seed: 2, data: data, events: 2, heat: 4);
+    final run = playTowerRun(seed: 2, data: data, events: 2, heat: 4, rules: 1);
     expect(run.heat, 4);
     expect(run.isOver, isTrue);
     expect(run.marksEarned,

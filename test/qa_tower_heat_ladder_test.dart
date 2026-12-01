@@ -23,6 +23,8 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
+import 'support/tower_data.dart';
+
 const _seeds = 600;
 const _minStep = 2.0;
 

@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -18,13 +17,19 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   testWidgets('a swipe up on the clan fan takes the gift and closes the offer',
       (t) async {
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1);
     final run = start.copyWith(status: TowerStatus.choosing, offer: const [
       TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
       TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),

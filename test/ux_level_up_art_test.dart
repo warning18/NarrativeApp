@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/stat_pick_text.dart';
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/training.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/widgets/level_up_art.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   test('the plate turns with the level, the same one when reopened', () {
@@ -81,7 +81,12 @@ void main() {
         as Map<String, dynamic>);
     final run = towerAfterFight(
         towerStart(
-            seed: 5, raceId: 'human', professionId: 'warrior', data: data),
+            seed: 5,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data,
+            events: 0,
+            rules: 1),
         data,
         won: true,
         healthLeft: 30);
