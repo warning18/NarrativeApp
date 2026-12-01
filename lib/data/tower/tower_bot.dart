@@ -17,6 +17,7 @@ import '../../combat/enemy_affix.dart';
 import '../../combat/fight_numbers.dart';
 import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
+import '../sim_growth.dart' show simSkillScore;
 import '../training.dart' show statPickForShares;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
@@ -154,7 +155,9 @@ SimFightOutcome towerBotFight({
 ///
 /// [onFight] and [onEvent] (tower_records.dart, for QA's sweeps) are told
 /// each fight the bot plays and each floor event it settles; they only
-/// read the run, which plays the same with or without them.
+/// read the run, which plays the same with or without them. [pouchChoice]
+/// (rules 7's pouches) is asked at each pouch step which pouch to open
+/// (TowerPouchChoice); without it the bot opens its own.
 TowerRun playTowerRun({
   required int seed,
   required TowerData data,
@@ -170,6 +173,7 @@ TowerRun playTowerRun({
   int rules = towerRulesLive,
   TowerFightHook? onFight,
   TowerEventHook? onEvent,
+  TowerPouchChoice? pouchChoice,
 }) {
   // A new floor event's result on [after] (TowerRun.lastEvent), reported.
   void reportEvent(TowerRun before, TowerRun after, {int? rounds}) {
@@ -314,7 +318,11 @@ TowerRun playTowerRun({
       // The level-up first, as the story's bot takes its picks.
       run = _botStatPicks(run, data);
       // Rules 7's pouches: one opened first (towerBotOpenPouch).
-      if (run.atPouchStep) run = towerBotOpenPouch(run, data);
+      if (run.atPouchStep) {
+        run = pouchChoice == null
+            ? towerBotOpenPouch(run, data)
+            : _openChosenPouch(run, data, pouchChoice);
+      }
       if (coins == TowerBotCoins.full) run = _botReroll(run, data);
       final hero = towerHeroOf(run, data);
       final owned = hero.ownedDice.keys.toSet();
@@ -734,7 +742,8 @@ List<TowerRun> playTowerBatch(Iterable<int> seeds, TowerData data,
         TowerBotCoins coins = TowerBotCoins.full,
         int rules = towerRulesLive,
         TowerFightHook? onFight,
-        TowerEventHook? onEvent}) =>
+        TowerEventHook? onEvent,
+        TowerPouchChoice? pouchChoice}) =>
     [
       for (final seed in seeds)
         playTowerRun(
@@ -747,7 +756,8 @@ List<TowerRun> playTowerBatch(Iterable<int> seeds, TowerData data,
             coins: coins,
             rules: rules,
             onFight: onFight,
-            onEvent: onEvent),
+            onEvent: onEvent,
+            pouchChoice: pouchChoice),
     ];
 
 /// The card the bot takes from a rules-4 table (tower_rules4.dart), [hero]
@@ -878,6 +888,21 @@ int towerBotPouchRank(
   }
 }
 
+/// K6 (rules 7's pouches): the value the pouch bot puts on [card] between
+/// two clans' pouches whose best cards rank alike (towerBotPouchRank): a
+/// skill's or a rank-up's simSkillScore, 0 for any other card. As built the
+/// bot broke a tie to the higher standing, then the pool's first: the
+/// clan it opened first (Dominion, first of towerStartClanPool) gained the
+/// standing that won it the next tie. Dominion was opened 38% of the clan
+/// pouches against 19% of those dealt, the Penitents 5% against 15%; by
+/// value, then the lower standing, 27% against 18% and 11% against 15%
+/// (the clans' pouches alone, every unlock, Heat 0, seeds 1 to 4000; the
+/// top 9.78% to 12.32%, the bot taking better skills).
+double towerBotPouchCardValue(TowerReward card, TowerData data) =>
+    card.kind == TowerRewardKind.skill || card.kind == TowerRewardKind.rankUp
+        ? simSkillScore(data.skills[card.id] as Map<String, dynamic>?)
+        : 0.0;
+
 /// The card the pouch bot takes from [run]'s opened clan pouch: the first
 /// of the lowest [towerBotPouchRank].
 int? towerBotPouchCardChoice(TowerRun run, SimCharacter hero, TowerData data) {
@@ -895,32 +920,49 @@ int? towerBotPouchCardChoice(TowerRun run, SimCharacter hero, TowerData data) {
 
 /// [run] with the pouch the bot opens at the pouch step (TowerRun
 /// .atPouchStep): on a Level Up, the clan's pouch whose best card ranks
-/// first (towerBotPouchRank), a tie to the higher standing, then the first;
+/// first (towerBotPouchRank), a tie to the better card
+/// (towerBotPouchCardValue, K6), then the lower standing, then the first;
 /// on the loot, the Gear pouch when it holds an upgrade, the Gamble pouch
 /// when the bot would take its face-down card or an upgrade in it, the
 /// Supplies with [towerBotBundlePotions] potions or fewer in the bag, else
 /// the Purse.
 TowerRun towerBotOpenPouch(TowerRun run, TowerData data) {
   final hero = towerHeroOf(run, data);
+  final index = towerBotPouchIndex(run, data, built: hero);
+  return index == null ? run : towerOpenPouch(run, data, index, hero: hero);
+}
+
+/// The index of the pouch [towerBotOpenPouch] opens on [run]'s pouch step;
+/// null when no pouch is shown. [built], when given, is [run]'s hero built.
+int? towerBotPouchIndex(TowerRun run, TowerData data, {SimCharacter? built}) {
+  final hero = built ?? towerHeroOf(run, data);
   final pouches = towerPouchesOf(run, data, hero: hero);
-  if (pouches.isEmpty) return run;
+  if (pouches.isEmpty) return null;
   TowerRun open(int i) => towerOpenPouch(run, data, i, hero: hero);
   if (run.table == TowerTableKind.levelUp) {
-    var best = 0, bestRank = 1 << 20, bestStanding = -1;
+    var best = 0, bestRank = 1 << 20, bestStanding = 1 << 20;
+    var bestValue = -1.0;
     for (var i = 0; i < pouches.length; i++) {
       final opened = open(i);
       final choice = towerBotPouchCardChoice(opened, hero, data);
       final rank = choice == null
           ? 1 << 19
           : towerBotPouchRank(opened.offer[choice], hero, data, run.rules);
+      final value = choice == null
+          ? 0.0
+          : towerBotPouchCardValue(opened.offer[choice], data);
       if (rank < bestRank ||
-          (rank == bestRank && pouches[i].standing > bestStanding)) {
+          (rank == bestRank && value > bestValue) ||
+          (rank == bestRank &&
+              value == bestValue &&
+              pouches[i].standing < bestStanding)) {
         best = i;
         bestRank = rank;
+        bestValue = value;
         bestStanding = pouches[i].standing;
       }
     }
-    return open(best);
+    return best;
   }
   int at(TowerPouchKind kind) => pouches.indexWhere((p) => p.kind == kind);
   bool upgrade(TowerRun opened, int? i) {
@@ -933,7 +975,7 @@ TowerRun towerBotOpenPouch(TowerRun run, TowerData data) {
   final gear = at(TowerPouchKind.gear);
   if (gear >= 0) {
     final opened = open(gear);
-    if (upgrade(opened, towerBotLootChoice(opened, hero, data))) return opened;
+    if (upgrade(opened, towerBotLootChoice(opened, hero, data))) return gear;
   }
   final gamble = at(TowerPouchKind.gamble);
   if (gamble >= 0) {
@@ -944,16 +986,30 @@ TowerRun towerBotOpenPouch(TowerRun run, TowerData data) {
         i < opened.offer.length &&
         (opened.offer[i].kind == TowerRewardKind.gamble ||
             upgrade(opened, i))) {
-      return opened;
+      return gamble;
     }
   }
   final supplies = at(TowerPouchKind.supplies);
   if (supplies >= 0 && run.potions <= towerBotBundlePotions) {
-    return open(supplies);
+    return supplies;
   }
   final purse = at(TowerPouchKind.purse);
-  if (purse >= 0) return open(purse);
-  return open(supplies >= 0 ? supplies : 0);
+  if (purse >= 0) return purse;
+  return supplies >= 0 ? supplies : 0;
+}
+
+/// [run] with the pouch [choice] picks opened (playTowerRun's
+/// pouchChoice): told the pouches shown and the bot's own index; an index
+/// out of range opens the bot's.
+TowerRun _openChosenPouch(
+    TowerRun run, TowerData data, TowerPouchChoice choice) {
+  final hero = towerHeroOf(run, data);
+  final pouches = towerPouchesOf(run, data, hero: hero);
+  final bot = towerBotPouchIndex(run, data, built: hero);
+  if (bot == null) return run;
+  final picked = choice(run, pouches, bot);
+  final index = picked >= 0 && picked < pouches.length ? picked : bot;
+  return towerOpenPouch(run, data, index, hero: hero);
 }
 
 /// The health share from which the bot takes the Purse pouch's large purse

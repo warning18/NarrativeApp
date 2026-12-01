@@ -8,6 +8,35 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.73+1155]
+
+- **Cleanup: Tower names used by one file are now private, three old art boards removed.** Files that only their own file uses (rule constants and helpers in the Tower's data and one tabs helper) are private; the names the balance docs call tuning knobs stay public. Three old Tower art sheets in `docs/art/boards/` (1.8 MB, Art approved) are gone, and the Maps Tower README says its files live on the prototype branch. Nothing changes on screen or in a number.
+
+## [2.10.72+1154]
+
+- **Tower: Heat bites from its first steps (ruleset 8, new climbs only).** Climbs already started keep their rules.
+  - Embers: foes are a little tougher (×1.035, was ×1.02).
+  - Flame: Elites are much tougher (+60%, was +10%).
+  - With every unlock, the share of climbs reaching the top by Heat 0 to 5 is now about 12 / 9 / 6 / 3 / 1.7 / 1% (was 12 / 9.5 / 7 / 5 / 3 / 1.5).
+- **Tower: clan pouches toned down (still switched off).**
+  - The Gear pouch shows two pieces, the second one chest tier lower.
+  - A clan's Level Up pouch no longer deals a gear card.
+  - The bot picks between clan pouches more evenly.
+## [2.10.71+1153]
+
+- **Tower: the pouch screen, ready but off.** On a climb that deals pouches (rules 7, switched off for now) a table now starts with its pouches face down as tall cards, each with its clan's own emblem (the loot's with their pictures); a tap opens one and its cards come on the table. Nothing changes in this version. The line under the floor's title no longer runs under the bookmark tabs on a narrow phone.
+
+## [2.10.70+1152]
+
+- **Tower: the seasons, and a sandstorm.**
+  - A light fall of the season drifts over a floor under its weather: spring petals on floors 1 to 10, summer leaves on 11 to 15, autumn leaves on 16 to 20, and on 21 to 30 winter, which draws frost creeping in at the corners of the panels (no falling flakes: the snow floors already have them). Nothing on a storm, ash or snow floor.
+  - A few autumn leaves (3 at most) and spring petals (2 at most) come to rest on the top edge of a panel; a tap knocks them off and they come back slowly. Summer's leaves do not settle.
+  - Floors 15 and 20 of the Middle Halls are a sandstorm, the dry twin of the rain storm: sand blown sideways, gusts that shake the panels, no lightning, and the dust builds up faster.
+
+## [2.10.69+1151]
+
+- **Cleanup: one unread Tower string and one unused constant removed.** `tower_gear_empty_line` (English and French), unread since the gear step was reworked, and `towerTabsMinRoom`, which nothing reads. Nothing changes on screen or in a number.
+
 ## [2.10.68+1150]
 
 - **Tower: lighter weather.** The rain, ash, dust, embers, storm and seasons now share one clock and one timer instead of one each, and keep their flakes and drops ready instead of working them out every frame; the snow draws its flakes in four batches instead of one at a time. Nothing looks different (the pictures are pixel for pixel the same at the same moment); it costs the phone less.

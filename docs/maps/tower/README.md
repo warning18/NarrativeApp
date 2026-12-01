@@ -44,7 +44,7 @@ jumps, a few numbers each). Not needed for these pictures.
   paper panel, which has blood on its right edge. Three screens of UX's and Core's are touched in a few
   lines each: `tower_floor_screen.dart` (the rail takes a tap, 15 lines), `tower_end_screen.dart` (the
   trace beside the words, 20 lines), `tower_start_screen.dart` (the ball beside the tagline, 15 lines). The
-  drawing itself is in Maps' own files (`lib/widgets/tower_cut.dart`, `tower_on_globe.dart`,
+  drawing itself is in Maps' own files, on the branch `claude/maps-3` only, so these paths do not exist on main (`lib/widgets/tower_cut.dart`, `tower_on_globe.dart`,
   `lib/screens/tower_cut_screen.dart`).
 - **Core**: a tap on the rail was free until now (the rail only skipped the hero's walk on a tap somewhere
   on the screen). And, if the whole climb is wanted on the cut: the log of jumps above.
@@ -54,7 +54,7 @@ jumps, a few numbers each). Not needed for these pictures.
 
 ## Checked
 
-Format and analyze clean. A new test file (`test/map_tower_cut_test.dart`: what the cut reads off a run,
+Format and analyze clean. A new test file on that branch (`test/map_tower_cut_test.dart`: what the cut reads off a run,
 the page opening on the run's floor, the trace on the end screen), and all the Tower's own test files pass
 with the prototype in (212 tests). Not tried on a real phone.
 

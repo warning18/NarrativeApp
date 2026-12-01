@@ -46,13 +46,14 @@ void main() {
   TowerRun asRules(TowerRun run, int rules) =>
       TowerRun.fromJson({...run.toJson(), 'rules': rules});
 
-  test('a new climb plays rules 7; older rules stay; the pouches are off', () {
-    expect(towerRulesLive, 7);
-    expect(towerRulesMax, 7);
+  test('a climb begun on rules 7 stays; older rules stay; the pouches are off',
+      () {
+    expect(towerRulesLive, 8);
+    expect(towerRulesMax, 8);
     expect(towerKnobRules, 7);
     expect(towerPouchLive, isFalse);
-    expect(start(rules: towerRulesLive).rules, 7);
-    expect(start(rules: 9).rules, 7);
+    expect(start(rules: 7).rules, 7);
+    expect(start(rules: 9).rules, towerRulesMax);
     expect(start().pouches, isFalse);
     for (final rules in [1, 2, 3, 4, 5, 6]) {
       expect(start(rules: rules).rules, rules);

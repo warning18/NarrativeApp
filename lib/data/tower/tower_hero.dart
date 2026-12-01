@@ -205,7 +205,7 @@ List<StatPickOffer> towerStatPickDraw(
 
 /// [pick] taken by [hero]: its gains, its path counted (as the session's
 /// takeStatPick and the simulator's takeStatPicks).
-void towerTakePickOn(SimCharacter hero, StatPickOffer pick) {
+void _towerTakePickOn(SimCharacter hero, StatPickOffer pick) {
   hero.trainingTaken[pick.pathId] = (hero.trainingTaken[pick.pathId] ?? 0) + 1;
   for (final MapEntry(:key, :value) in pick.gains.entries) {
     hero.pickedPoints[key] = (hero.pickedPoints[key] ?? 0) + value;
@@ -278,7 +278,7 @@ void towerWearSpoils(
 /// [equip], worn in its slot whatever its score (the piece it replaces off);
 /// else not worn. Either way among the gear owned, as a piece the automatic
 /// rule does not wear (the loot never deals it again).
-void towerWearChosen(
+void _towerWearChosen(
     SimCharacter hero, String itemId, TowerData data, bool equip) {
   final item = data.items[itemId] as Map<String, dynamic>?;
   if (item == null) return;
@@ -442,7 +442,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         if (card.kind != TowerRewardKind.gear || (!waits && kept == null)) {
           towerApplyReward(hero, card, data, bag: bag);
         } else if (!waits) {
-          towerWearChosen(hero, card.id, data, kept!);
+          _towerWearChosen(hero, card.id, data, kept!);
         }
       }
       if (run.taken[floor] case final card?) {
@@ -474,7 +474,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     for (final index in picksAt[floor]) {
       final offer = towerStatPickDraw(hero, run.seed, pick, data);
       if (index >= 0 && index < offer.length) {
-        towerTakePickOn(hero, offer[index]);
+        _towerTakePickOn(hero, offer[index]);
       }
       pick++;
     }
