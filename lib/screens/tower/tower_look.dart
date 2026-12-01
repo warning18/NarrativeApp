@@ -14,6 +14,7 @@ import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_images.dart';
 import 'ink/ink_palette.dart';
+import 'ink/ink_seasons.dart';
 import 'ink/ink_storm.dart';
 import 'ink/ink_weather.dart';
 import 'tower_sky.dart';
@@ -127,6 +128,11 @@ class TowerNight extends ConsumerWidget {
                       floorSky?.kind == WeatherKind.ash ||
                       floorSky?.kind == WeatherKind.dust))
                 Positioned.fill(child: InkDriftLayer(kind: floorSky!.kind)),
+              if (towerSeasonsLive &&
+                  drift &&
+                  floorSky != null &&
+                  towerSeasonFits(floorSky))
+                Positioned.fill(child: InkSeasonLayer(season: seasonNow())),
               if (embers > 0)
                 Positioned.fill(child: InkEmberLayer(count: embers)),
             ])),
