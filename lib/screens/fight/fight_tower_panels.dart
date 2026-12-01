@@ -26,10 +26,16 @@ extension _TowerPanels on _FightScreenState {
     // line; several stand under theirs.
     final foeLone = _enemies.length == 1;
     final partyLone = _party.length == 1;
-    final foeH = figures ? (foeLone ? 128.0 : (tall ? 184.0 : 128.0)) : 84.0;
+    // A tall phone's spare height goes to the two panels (the dice board keeps
+    // the rest): up to about 120 px more, a little more to the foe's.
+    final spare =
+        figures ? towerPanelSpare(MediaQuery.sizeOf(context).height) : 0.0;
+    final foeH = (figures ? (foeLone ? 128.0 : (tall ? 184.0 : 128.0)) : 84.0) +
+        spare * 0.55;
     final partyH =
-        figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0;
-    final figureH = tall ? 84.0 : 56.0;
+        (figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0) +
+            spare * 0.45;
+    final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
     // The foe the picked die is aimed at (its index in the row), if any.
     final aimed = _towerAimedFoe();
     // The layout of the two panels (null: today's, foe above and "You" under).
@@ -461,3 +467,9 @@ extension _TowerPanels on _FightScreenState {
     );
   }
 }
+
+/// How much taller the Tower fight's two panels stand on a screen
+/// [screenHeight] tall: nothing under 780 px, then 0.6 px for every px of
+/// height above, up to 120 px (a 980 px screen). The dice board keeps the rest.
+double towerPanelSpare(double screenHeight) =>
+    (screenHeight - 780).clamp(0.0, 200.0) * 0.6;

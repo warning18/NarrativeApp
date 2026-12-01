@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/tower/tower_tables.dart';
 import '../../widgets/head_avatar.dart';
+import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 
@@ -16,7 +17,12 @@ import 'ink/ink_palette.dart';
 const double towerLadderWidth = 40;
 
 class TowerLadder extends StatefulWidget {
-  const TowerLadder({super.key, required this.floor, this.jump});
+  const TowerLadder({super.key, required this.floor, this.jump, this.best = 0});
+
+  /// The best floor any run reached (TowerProgress.bestFloor), or 0 for none:
+  /// a small gold pennant in the margin left of its notch, until the climb
+  /// passes it. None with no best yet, or a best of 30.
+  final int best;
 
   /// How the last event moved the run: from this floor to [floor] (a skip up,
   /// a fall down), drawn as an arrow beside the rail.
@@ -150,8 +156,20 @@ class TowerLadderState extends State<TowerLadder>
       ),
     );
     final jump = widget.jump;
-    return Stack(children: [
+    final best = widget.best;
+    return Stack(clipBehavior: Clip.none, children: [
       rail,
+      // The best floor ever reached (Maps' design, option A): a small gold
+      // pennant in the margin left of the rail, pointing at its notch; it
+      // goes once the party is above it.
+      if (best >= 1 && best < towerTop)
+        Positioned.fill(
+            child: IgnorePointer(
+                child: AnimatedOpacity(
+                    key: const Key('tower_ladder_best'),
+                    opacity: floor <= best ? 1 : 0,
+                    duration: Motion.slow,
+                    child: CustomPaint(painter: _BestPainter(best))))),
       // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
       // band the climb is in is drawn in paper, the others in slate.
       Positioned.fill(
@@ -291,4 +309,33 @@ class _BandBracketPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BandBracketPainter old) => old.floor != floor;
+}
+
+/// The best floor's pennant: 7 px wide and 8 px tall, gold with an ink edge,
+/// in the margin left of the rail, its point at the notch of floor [best].
+class _BestPainter extends CustomPainter {
+  _BestPainter(this.best);
+
+  final int best;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final row = size.height / towerTop;
+    final y = (towerTop - best) * row + row / 2;
+    final path = Path()
+      ..moveTo(-8, y - 4)
+      ..lineTo(-1, y)
+      ..lineTo(-8, y + 4)
+      ..close();
+    canvas.drawPath(path, Paint()..color = inkGold);
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = inkBlack);
+  }
+
+  @override
+  bool shouldRepaint(_BestPainter old) => old.best != best;
 }

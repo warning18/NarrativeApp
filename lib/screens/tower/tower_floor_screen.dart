@@ -328,7 +328,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                       child: TowerLadder(
                                           key: _ladder,
                                           floor: headFloor,
-                                          jump: jump),
+                                          jump: jump,
+                                          best: ref
+                                                  .watch(towerProvider)
+                                                  .value
+                                                  ?.progress
+                                                  .bestFloor ??
+                                              0),
                                     ),
                                   ),
                                 ),
