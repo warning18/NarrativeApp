@@ -47,7 +47,7 @@ With pouches on the table has the same shape (base 14.2% and 147 minutes per win
 
 ## Shortcuts, and who wins fastest
 
-Wins with **0 / 1 / 2 / 3+ shortcuts** taken: median 31.7 / 29.8 / 30.2 / 28.6 minutes (30 / 29 / 28 / 27 fights): **about 1 minute a shortcut** (a shortcut skips a floor or three; the bot takes them when it is healthy). By calling (every unlock, live; minutes of play per win): **mage 137** (a win in 27.0 minutes median, p10 24.1), rogue 149, cleric 155, warrior 184, ranger 208; with pouches on cleric 108, mage 128, rogue 148, warrior 154, **ranger 285**. The fastest wins belong to the mage and the cleric (fewest rounds, 151 to 182); the ranger's 175 to 180 rounds are as many but it wins half as often.
+Wins with **0 / 1 / 2 / 3+ shortcuts** taken: median 31.7 / 29.8 / 30.2 / 28.6 minutes (30 / 29 / 28 / 27 fights): **about 1 minute a shortcut** (a shortcut skips a floor or three; the bot takes them when it is healthy). By calling (every unlock, live; minutes of play per win): **mage 137** (a win in 27.0 minutes median, p10 24.1), rogue 149, cleric 155, warrior 184, ranger 208; with pouches on cleric 108, mage 128, rogue 148, warrior 154, **ranger 285**. The fastest wins belong to the mage and the cleric (fewest rounds, 151 to 182); the ranger's 175 to 180 rounds are as many as the warrior's but it wins least often (8.8% live, 7.0% on), which is what makes its minutes of play per win the longest.
 
 ## The fastest winning climbs found (every unlock)
 
