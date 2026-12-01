@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.65+1147]
+## [2.10.61+1143]
 
 - **Tower: small screens, the rail, and one more run in fewer taps.**
   - On a 320 px French phone at 1.3x text, and on 375 px phones, the floor title ("Étage 1 sur 30"), the spoils title and the bookmark tabs no longer collide: the title shrinks to the room beside the tabs, or starts below them when it would shrink too much. The door's marks panel no longer breaks "0 Marque de cendre" a word a line (the button goes under the count), and the Level Up title fits ("Monter de niveau").
@@ -16,6 +16,9 @@ isn't reconstructable from git history alone.
   - A tap on the board while the dice tumble lands them at once.
   - The end screen's first button is now "Climb again, same hero": it starts the next climb with the same hero and the same Heat in one tap; the other button ("Climb again, other hero") goes to the start screen as before.
   - Two fights alive at once (a route stacked over another) no longer share the panel effects' keys (a debug assertion).
+## [2.10.59+1141]
+
+- **Cleanup: Tower leftovers removed.** Four Tower strings no screen reads (English and French), one unused getter of the parley record, ten old colour plates in `assets/visuals/tower/` that the ink plates replaced, and five numbered wax seals (the cards draw their pips over the blank seal) are gone, with the test line that only checked the seals existed. Each was checked unused; the four plates the card stand-ins read stay. Nothing changes on screen or in a number.
 
 ## [2.10.58+1140]
 

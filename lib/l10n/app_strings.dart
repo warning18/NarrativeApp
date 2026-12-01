@@ -1976,18 +1976,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Floor {n}: spoils',
     AppLanguage.fr: 'Étage {n}\u00a0: butin',
   },
-  'tower_spoils_loot_took': {
-    AppLanguage.en: 'You took one card from the loot table.',
-    AppLanguage.fr: 'Vous avez pris une carte de la table de butin.',
-  },
-  'tower_spoils_loot_none': {
-    AppLanguage.en: 'You left the loot table.',
-    AppLanguage.fr: 'Vous avez laissé la table de butin.',
-  },
-  'tower_spoils_continue': {
-    AppLanguage.en: 'Continue',
-    AppLanguage.fr: 'Continuer',
-  },
   'tower_event_shortcut_landed': {
     AppLanguage.en: 'The shortcut holds: you land on floor {to}',
     AppLanguage.fr: 'Le raccourci tient : vous arrivez à l’étage {to}',
@@ -3217,10 +3205,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_stall_boon_line': {
     AppLanguage.en: 'A skill, a die or a spell, your pick of three.',
     AppLanguage.fr: 'Une compétence, un dé ou un sort, au choix parmi trois.',
-  },
-  'tower_end_fell': {
-    AppLanguage.en: 'You fell on floor {n}',
-    AppLanguage.fr: 'Vous tombez à l’étage {n}',
   },
   'tower_end_floors': {
     AppLanguage.en: 'Floors',
