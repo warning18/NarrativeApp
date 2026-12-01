@@ -561,11 +561,12 @@ bool _isStore(TowerEventKind kind) =>
 
 /// The store (floor events PR 4) on the landing after the run of [seed]
 /// wins [floor]: a merchant or a bargain of the peaceful draw
-/// (_peacefulDrawn), or a merchant after each boss of [towerShopFloors],
+/// (_peacefulDrawn), or a merchant after each boss of [towerShopFloors]
+/// (rules 11, towerShopFloorsOf: and before the floor-20 boss),
 /// its clan drawn on that floor's own index of the draw (after its first
 /// draw, as _peacefulDrawn reads them).
-_Drawn? _storeDrawn(int seed, int floor) {
-  if (towerShopFloors.contains(floor)) {
+_Drawn? _storeDrawn(int seed, int floor, int rules) {
+  if (towerShopFloorsOf(rules).contains(floor)) {
     final random =
         towerRandom(seed, towerPeacefulDraw + floor, TowerStream.board)
           ..nextDouble();
@@ -590,7 +591,7 @@ TowerRun towerOpenStore(TowerRun chose, TowerRun next) {
       towerIsShortcutLanding(chose) ||
       next.status != TowerStatus.climbing ||
       next.floor != chose.floor + 1 ||
-      _storeDrawn(chose.seed, chose.floor) == null) {
+      _storeDrawn(chose.seed, chose.floor, chose.rules) == null) {
     return next;
   }
   return next.copyWith(store: chose.floor);
@@ -606,7 +607,7 @@ _Drawn? _openStore(TowerRun run) {
       run.floor != floor + 1) {
     return null;
   }
-  return _storeDrawn(run.seed, floor);
+  return _storeDrawn(run.seed, floor, run.rules);
 }
 
 /// The kind of store open on [run]'s landing (merchant or bargain), or

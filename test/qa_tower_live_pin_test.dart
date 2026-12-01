@@ -135,8 +135,12 @@ void main() {
   // The clan pouches on (towerPouchLive, v2.10.82, the user's call after
   // QA's sweep, docs/qa/tower-pouch-2.10.81.md): with them off these were
   // 0 / 27 / 4742 and 55 / 242 / 9488.
-  const none = (top: 3, floor20: 64, floorSum: 5576);
-  const all = (top: 81, floor20: 296, floorSum: 10392);
+  // Rules 11 live (docs/proposals/tower-callings.md, the calling pass: the
+  // callings' foe scales, a merchant before the floor-20 boss, the weak
+  // gift branches' max health): on rules 9 these were 3 / 64 / 5576 and
+  // 81 / 296 / 10392.
+  const none = (top: 5, floor20: 54, floorSum: 5285);
+  const all = (top: 82, floor20: 279, floorSum: 10276);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

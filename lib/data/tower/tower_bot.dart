@@ -928,10 +928,27 @@ int towerBotPouchRank(
 /// value, then the lower standing, 27% against 18% and 11% against 15%
 /// (the clans' pouches alone, every unlock, Heat 0, seeds 1 to 4000; the
 /// top 9.78% to 12.32%, the bot taking better skills).
-double towerBotPouchCardValue(TowerReward card, TowerData data) =>
-    card.kind == TowerRewardKind.skill || card.kind == TowerRewardKind.rankUp
-        ? simSkillScore(data.skills[card.id] as Map<String, dynamic>?)
-        : 0.0;
+///
+/// On rules 11 a gift that adds max health (towerGiftHealthOf) is worth
+/// [towerBotGiftHealthValue] more: the bot reads the whole card.
+double towerBotPouchCardValue(TowerReward card, TowerData data,
+    {int rules = 1}) {
+  if (card.kind != TowerRewardKind.skill &&
+      card.kind != TowerRewardKind.rankUp) {
+    return 0.0;
+  }
+  return simSkillScore(data.skills[card.id] as Map<String, dynamic>?) +
+      (towerGiftHealthOf(card, data.clans, rules) > 0
+          ? towerBotGiftHealthValue
+          : 0);
+}
+
+/// What a gift's max health (rules 11) adds to its value in
+/// [towerBotPouchCardValue]: about a skill's heal of 4 (simSkillScore's .7
+/// a point) more, so the bot opens the pouch of a weak branch's gift over
+/// another of the same rank about twice as often (pick rate 3 to 20% to 10
+/// to 37%).
+const double towerBotGiftHealthValue = 4;
 
 /// The card the pouch bot takes from [run]'s opened clan pouch: the first
 /// of the lowest [towerBotPouchRank].
@@ -983,7 +1000,8 @@ int? towerBotPouchIndex(TowerRun run, TowerData data, {SimCharacter? built}) {
           : towerBotPouchRank(opened.offer[choice], hero, data, run.rules);
       final value = choice == null
           ? 0.0
-          : towerBotPouchCardValue(opened.offer[choice], data);
+          : towerBotPouchCardValue(opened.offer[choice], data,
+              rules: run.rules);
       if (rank < bestRank ||
           (rank == bestRank && value > bestValue) ||
           (rank == bestRank &&

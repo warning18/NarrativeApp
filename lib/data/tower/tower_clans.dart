@@ -9,7 +9,7 @@
 
 import 'dart:math';
 
-import '../skill_tree.dart' show skillBranchesFor;
+import '../skill_tree.dart' show SkillBranch, skillBranchesFor;
 import 'tower_rewards.dart' show TowerReward;
 import 'tower_tables.dart';
 
@@ -162,4 +162,26 @@ List<String> towerClanSkillsFor(
     }
   }
   return out;
+}
+
+/// The branch [card] is a gift of: a skill card of a clan, on a branch that
+/// clan sponsors; null for any other card.
+String? towerGiftBranchOf(TowerReward card, TowerClanTables tables) {
+  if (card.clan.isEmpty || card.kind != TowerRewardKind.skill) return null;
+  for (final branch in tables.sponsors[card.clan] ?? const <String>{}) {
+    final record = tables.skillTrees[branch];
+    if (record is Map<String, dynamic> &&
+        SkillBranch.fromRecord(branch, record).skillIds.contains(card.id)) {
+      return branch;
+    }
+  }
+  return null;
+}
+
+/// The share of max health [card] adds for the rest of a climb on rules
+/// [rules]: its branch's [towerR11GiftHealth] on rules 11, else 0.
+double towerGiftHealthOf(TowerReward card, TowerClanTables tables, int rules) {
+  if (rules < towerCallingRules) return 0;
+  final branch = towerGiftBranchOf(card, tables);
+  return branch == null ? 0 : towerR11GiftHealth[branch] ?? 0;
 }

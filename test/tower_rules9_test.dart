@@ -18,10 +18,10 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test('rules 9 is live; a climb begun on rules 8 or older keeps its rules',
+  test('rules 9 was live; a climb begun on rules 8 or older keeps its rules',
       () {
-    expect(towerRulesLive, 9);
-    expect(towerRulesMax, 10);
+    expect(towerRulesLive, 11);
+    expect(towerRulesMax, 11);
     expect(towerHeatRules9, 9);
     for (final rules in [1, 6, 7, 8, 9]) {
       expect(
