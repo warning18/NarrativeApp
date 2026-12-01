@@ -8,18 +8,16 @@ Scope: the tests, the guards, the sweep tooling and the suite's speed for the To
 
 The ten dearest: `tower_climb_test` 29.7 s (8 tests), `qa_tower_boss_win` 29.1 (2), `qa_tower_ink_screens` 26.3 (2), `qa_tower_app_kill` 25.3 (2), `ux_tower_panel_layouts` 25.2 (7), `ux_tower_cards` 24.7 (6), `qa_tower_ink_412` 21.7 (2), `qa_tower_sim` 21.6 (6), `qa_tower_resume_no_reroll` 20.2 (3), `qa_tower_coin_screens` 18.6 (2). The nine files whose real-app tests dominate (boss_win, ink x3, app_kill, coin_screens, resume, climb, snow) are 190 s: they pay for what only the real app can show; the savings are in the engine files that repeat each other.
 
-## A. Speed and duplicates (counts most)
+## A. Speed and duplicates: checked, and mostly retracted
 
-| # | What | Why | Size | Risk | Saves |
-|---|---|---|---|---|---|
-| A1 | `tower_heat_test` (19 tests) and `qa_tower_heat_test` (13) check the same things: the five levels and their curses, Embers x1.05, Flame healing and Elites, Pyre's no-boon floors and late oath, Ash's gift cost, the marks x1 to x2.25, the Heat that a win opens, the Heat saved with the run and an old save, and **both** carry "the bot climbs lower at every Heat, and every Heat can be won" (the dearest test of the pair, 13.5 s). Keep the unit file's tests (they pin the numbers), keep the QA file's two tests that the unit file does not have (the real-screen heat and the live pin) and delete the repeated nine and the second bot climb. | one source of truth for each number; two files to change when a Heat is retuned | S | low: each deleted test is matched by name and by assertion to one kept; mutation check before deleting (change a Heat number, both fail, then one fails) | about 14 s |
-| A2 | `tower_coins_test` (19) and `qa_tower_coins_test` (7): stall prices (salve 4, bundle 5, boon 15; 2, 3, 8 sworn), one perk slot and eight perks at 40 to 70 marks sold after the tree, "coins end with the climb, no coin is marks", the real-screen floor paying coins. The first three are asserted in both. Keep the unit ones, drop the QA copies, keep the QA real-screen test. | same | S | low (same mutation check) | about 5 s |
-| A3 | `tower_warden_win_test` (12.6 s) and `qa_tower_boss_win_test` (28.5 s): both win a warden in a real fight and check the hero leaves the fight. The QA one is seeded and goes through the real launcher; the older one is the same assertion through the fight screen. Make the older one a 3-line unit check of the launcher's result, or drop it after proving the QA test fails when the old one does. | | S | medium: a mutation check in `tower_fight_launcher.dart` must fail the QA test alone | about 12 s |
-| A4 | `qa_tower_sim_test` (6 tests, 21.6 s): "the balance holds with the floor events off" takes 10 s for the same bands as the events-on test; run the events-off one on a third of the seeds (the band only needs to hold, not be tight). | | S | low (bands widen by the sample noise: say so in the test) | about 6 s |
-| A5 | `tower_climb_test` (8 tests, 29.7 s) climbs the real screens eight times from the door; three of them (leaving all the cards, a lost fight ends the run, a boss floor is marked) share the same first 15 floors of set-up. A shared helper that boots once per file (the Tower's saves outlive a run inside one test, so these cannot be separate `testWidgets` today; see C3) would save the boots. | | M | medium: needs the helper QA already uses in `qa_tower_app_kill` (sequential scenarios in one test) | about 8 s |
-| A6 | `qa_tower_offer_distinct` (9.6 s, on Core's branch, not yet on main) and `tower_offer_distinct_test` both check "no table holds the same gift twice" over many seeds; when Core publishes the first, make it the one that checks both (keep the unit file's boon / stall / reroll / shortcut cases, drop the QA copy's loop and keep its 600-seed sweep). | | S | low | about 4 s |
+I first listed six duplicate pairs (A1 to A6). Before changing any file I read each pair side by side; **they are not duplicates**, and the first version of this section was wrong:
 
-Total A: about **49 s of 586 (8%)**, nothing weakened. The bigger lever is a per-PR sweep slice (B1) that is cheap: it adds 10 s and replaces nothing.
+- `tower_heat_test` and `qa_tower_heat_test`: the QA file was written "from the changelog's numbers, not from Core's constants, so a retune of either is seen" (its own header). The curse tests overlap in subject on purpose (an independent pin), cost under a second each, and the one dear test in the QA file (the bot's top falls at every Heat, every Heat can be won, 13.5 s) is **not** in the unit file (its "the bot climbs at a given heat" is a three-line cheap check of the marks). Nothing to drop.
+- `tower_coins_test` and `qa_tower_coins_test`: the same design (an independent pin of the stall's prices and the perk slot from the changelog). Dropping the QA copies would save about 5 s of 586 and remove the pin.
+- `tower_warden_win_test` and `qa_tower_boss_win_test`: different tests. The first builds a warden fight directly on a `TowerFightSession` with a hunter's clan and asserts no mercy dialog (QA #956); the second plays floors 1 to 4 through the real screens and then the warden through the real launcher (#949). Both stay.
+- The ink files (`qa_tower_ink_360`, `_412`, `_screens`) look alike but differ in phone, language and text scale, and run one phone to a file on purpose.
+
+So the Tower's tests have **no duplicate worth removing**; the 586 s are real-app playthroughs, which pay for what only the app shows. What remains is small: `qa_tower_sim`'s events-off test (10 s) could run a third of its seeds (about 6 s), and `qa_tower_boss_win` / `app_kill` spend most of their time in real-time waits (`settleRounds(realMs: 40)` for asset loading) that a measured trim might shorten; neither is worth a PR on its own. The suite-speed lever for the Tower is therefore **not** removing tests but what B1 adds: nothing, in 5 s.
 
 ## B. Missing guards
 
@@ -42,7 +40,7 @@ Total A: about **49 s of 586 (8%)**, nothing weakened. The bigger lever is a per
 
 ## Order I suggest
 
-B1 (a day's work, replaces nothing, finds the next regression soonest), then A1, A2 and A3 together (about 31 s), then B3 and B4, then B2, then B6 and B7 before the pouch flip. A4 to A6 and B5 when someone is already in those files. Everything is mine to do except C3 (Core's file) and C4 (UX's).
+B1 (done: PR #1252, 360 climbs in 5 s), then B3 and B4, then B2, then B6 and B7 before the pouch flip. B5 when someone is already in the marks shop. Everything is mine to do except C3 (Core's file) and C4 (UX's).
 
 ---
 
