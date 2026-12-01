@@ -31,3 +31,19 @@ The analyzer's default warnings on the Tower files: 0. `flutter analyze` on the 
 5. 8 goes to UX and Core; 7 stays as it is.
 
 Nothing here needs the simulator, and nothing changes a number, a rule or a visible pixel.
+
+## Addendum: "no filler in the pool" (what is provably unreachable)
+
+Method: static reachability on main v2.10.58. For every enum of `lib/data/tower/` and `lib/screens/tower/` I counted, per value, the places that build it and the places that only read it (a `case`, a `==`, a `switch` arm), then looked by hand at anything with no producer. Rulesets 1 to 5 stay: a branch that only a rules 1 to 4 climb reaches is **reachable** (old saves and climbs in progress) and is not listed.
+
+| Pool | Result |
+|---|---|
+| `TowerRewardKind` (10 kinds: die, skill, spell, clanOath, rankUp, gear, bundle, purse, gamble, statPick) | all 10 are built by a generator in `tower_rewards.dart`, `tower_levelup_loot.dart` or `tower_rules4.dart`, and all 10 are read by a screen. No unused reward kind. |
+| `TowerEventKind` and `TowerEventOption` (check, fight, takeShortcut, standardClimb, talk, accept, refuse, shop, leave) | every value is built in `towerEventOptionsOf` or by its event; every one has outcome lines in `towerOptionOutcomesOf`. No dead option. |
+| `TowerStream` (the seeded streams: foes, affix, offer, fight, start, oath, pick, dieTrial) | each is drawn from in one place; none is unused. |
+| `TowerBotCoins.stall` | no producer in `lib/`, but it is chosen by name from the `TOWER_BOT_COINS` environment variable in `test/qa_tower_sim_test.dart:137` and described in `docs/simulation/tower-coins.md:146, 275`. A simulator switch: **keep**. |
+| Strings (see finding 1) | 4 keys no path reaches: `tower_spoils_loot_took`, `tower_spoils_loot_none`, `tower_spoils_continue`, `tower_end_fell`. The first three belong to the rules 1 spoils chest as it was designed; the spoils screen reads other keys (`tower_spoils_title`, `tower_spoils_none`, `tower_spoils_worn`). |
+| Assets (findings 2 and 3) | 10 old plates in `assets/visuals/tower/` and 5 wax seals in `tower_cards/`. |
+| Dead symbol (finding 4) | `TowerParleyRecord.onOath`. |
+
+**What static analysis cannot show.** A card that exists and can be dealt, but that nobody ever takes (the user's example: the Level Up die slot), is not unreachable: it is reachable and unpicked. Only a simulation can say that. The bot's pick counts in `docs/qa/tower-sweep-2.10.55-addendum.md` and the `qa_tower_sim_test.dart` batch are the place to read it; I did not run them, and nothing in this note changes a table. If the user wants such a card removed or replaced, that is a rules decision for Core, not a cleanup.
