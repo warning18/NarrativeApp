@@ -4,8 +4,9 @@
 // before a skill) and K5 (a bargain refused when it would leave it under
 // half its health), and Free hand's reroll and the banish counted by table.
 // A new climb plays rules 7; a climb begun on rules 1 to 6 keeps its
-// numbers. The pouches (tower_pouch.dart) stay off: rules 7 deals rules 6's
-// tables (their own test is tower_pouch_test.dart).
+// numbers. The pouches (tower_pouch.dart) are on for new climbs since
+// v2.10.82; with them off rules 7 deals rules 6's tables (their own test is
+// tower_pouch_test.dart).
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -46,15 +47,24 @@ void main() {
   TowerRun asRules(TowerRun run, int rules) =>
       TowerRun.fromJson({...run.toJson(), 'rules': rules});
 
-  test('a climb begun on rules 7 stays; older rules stay; the pouches are off',
+  test('a climb begun on rules 7 stays; older rules stay; the pouches are on',
       () {
     expect(towerRulesLive, 9);
     expect(towerRulesMax, 9);
     expect(towerKnobRules, 7);
-    expect(towerPouchLive, isFalse);
+    // On since v2.10.82 (the user's call, docs/qa/tower-pouch-2.10.81.md).
+    expect(towerPouchLive, isTrue);
     expect(start(rules: 7).rules, 7);
     expect(start(rules: 10).rules, towerRulesMax);
-    expect(start().pouches, isFalse);
+    expect(start().pouches, isTrue);
+    // A climb saved before the pouches (no 'pouches' nor 'lootPouches')
+    // keeps them off.
+    final saved = start().toJson()
+      ..remove('pouches')
+      ..remove('lootPouches');
+    final old = TowerRun.fromJson(saved);
+    expect(old.pouches, isFalse);
+    expect(old.lootPouches, isFalse);
     for (final rules in [1, 2, 3, 4, 5, 6]) {
       expect(start(rules: rules).rules, rules);
     }
