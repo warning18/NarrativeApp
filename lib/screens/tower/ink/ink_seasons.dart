@@ -266,12 +266,12 @@ class InkSeasonPainter extends CustomPainter {
     _flake
       ..strokeCap = StrokeCap.square
       ..strokeWidth = 2
-      ..color = const Color(0xB3FFFFFF);
+      ..color = Colors.white.withValues(alpha: 0.7);
     canvas.drawRawPoints(
         ui.PointMode.points, Float32List.sublistView(_small, 0, ns), _flake);
     _flake
       ..strokeWidth = 3
-      ..color = const Color(0xF2FFFFFF);
+      ..color = Colors.white.withValues(alpha: 0.95);
     canvas.drawRawPoints(
         ui.PointMode.points, Float32List.sublistView(_big, 0, nb), _flake);
   }
