@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:narrative_data_app/combat/combat_engine.dart'
+    show difficultyCurveFor, isBossEnemy;
 import 'package:narrative_data_app/data/sim_combat.dart' show SimCharacter;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
@@ -253,9 +255,31 @@ Map<String, dynamic> sweepClimb(
   TowerRun? end;
   String? error;
   String? trace;
+  // The foes' health as the curve scales it (ESTIMATE: the base health x the
+  // chapter and floor curve and the calling's scale; no Elite, affix or
+  // refight scaling): the damage a won fight dealt, with the rounds.
+  final floorList = towerFloorsFor(seed, data.enemies,
+      events: towerEventsLive, heat: heat, rules: rules ?? towerRulesLive);
+  int foeHp(int floor) {
+    if (floor < 1 || floor > floorList.length) return 0;
+    final fl = floorList[floor - 1];
+    var hp = 0.0;
+    for (final id in fl.enemyIds) {
+      final e = data.enemies[id] as Map<String, dynamic>;
+      hp += ((e['maxHealth'] as num?) ?? 0) *
+          difficultyCurveFor(
+                  chapter: fl.chapter,
+                  zoneMultiplier: fl.extraFor(calling),
+                  isBoss: isBossEnemy(id, e))
+              .health;
+    }
+    return hp.round();
+  }
+
   try {
     end = playTowerRun(
         onFight: (run, f) => fights.add({
+              'foeHp': foeHp(f.floor),
               'floor': f.floor,
               'won': f.won,
               'rounds': f.rounds,

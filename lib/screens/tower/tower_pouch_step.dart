@@ -26,7 +26,7 @@ String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
         : tr(ref, 'tower_pouch_${pouch.id}');
 
 /// The pouch's colour band: the clan's, or the loot pouch's own.
-Color towerPouchTint(WidgetRef ref, TowerPouch pouch) {
+Color _towerPouchTint(WidgetRef ref, TowerPouch pouch) {
   switch (pouch.kind) {
     case TowerPouchKind.clan:
       final f = ref.watch(factionsProvider)[pouch.id];
@@ -43,7 +43,7 @@ Color towerPouchTint(WidgetRef ref, TowerPouch pouch) {
 }
 
 /// The emblem at a pouch back's heart, 98 card units wide.
-Widget towerPouchEmblem(TowerPouch pouch) {
+Widget _towerPouchEmblem(TowerPouch pouch) {
   Widget framed(Widget child, double height) => Container(
         width: 98,
         height: height,
@@ -85,9 +85,9 @@ class TowerPouchBack extends ConsumerWidget {
         child: FittedBox(
           child: TowerCardBack(
             height: towerPouchBackHeight,
-            band: towerPouchTint(ref, pouch),
+            band: _towerPouchTint(ref, pouch),
             name: plate ? towerPouchLabel(ref, pouch) : null,
-            emblem: towerPouchEmblem(pouch),
+            emblem: _towerPouchEmblem(pouch),
           ),
         ),
       );
