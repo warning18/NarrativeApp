@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.83+1165]
+
+- **Tower: what a pouch holds, said on its face.** The Supplies pouch says it holds potions and one piece of gear, the Purse coins and two lesser pieces, and a clan's pouch lists the stats it can give (a mage's Dominion pouch no longer names the stat the calling already raises). No rule changes; the pouches themselves are still switched by Core.
+
 ## [2.10.81+1163]
 
 - **Tower: an even Heat ladder (ruleset 9, new climbs only).** Climbs already started keep their rules.
