@@ -24,10 +24,12 @@ import 'package:narrative_data_app/data/tower/tower_clans.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  final runs = playTowerBatch(List.generate(200, (i) => i + 1), data);
+  final runs = playTowerBatch(List.generate(200, (i) => i + 1), data,
+      events: 0, rules: 1);
 
   test('standing comes from the gifts taken, within 0 to 6; oaths only at 6',
       () {

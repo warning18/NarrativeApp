@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.77+1159]
+
+- **Tower: bigger fighters in the fight.** On a tall phone the two panels of the fight (the foes' and yours) take the spare height, so the foes, the hero and the stairs behind them show bigger; the dice board keeps the rest. It holds for every layout (one foe or several, an Elite, a boss with its tall panel and the hero's strip, a rival side by side). On a short phone nothing changes.
+
+## [2.10.76+1158]
+
+- **Tower: tidy-up under the hood.** Nothing changes in play.
+  - Three switches that no longer did anything are gone.
+  - The Tower's bot no longer reads files from inside the app's code; only the tests do.
+  - The Tower's test helpers now play the live rules unless a test names older ones.
+  - A note and a test document the reroll draw, which repeats after the 15th reroll of a floor (by then a reroll costs 31 coins).
 ## [2.10.75+1157]
 
 - **Tower: a Heat record for each calling.** The game now remembers the highest Heat won with each calling, not just one record for the whole account. Nothing changes on screen yet: the Heat screen will show it once UX's design is approved.

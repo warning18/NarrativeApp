@@ -42,6 +42,7 @@ import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 /// What the design asks of a naive bot (tower-mechanics.md §11): the median
 /// floor it reaches, how many reach floor 20, how many win floor 30.

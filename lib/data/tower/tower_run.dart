@@ -537,7 +537,7 @@ class TowerRun {
   /// (towerOldFriendGearFor), worn from floor 1; null otherwise.
   final TowerReward? startGear;
 
-  /// The gear choice (tower_gear_choice.dart, towerGearChoiceLive): the
+  /// The gear choice (tower_gear_choice.dart, towerGearChoiceOn): the
   /// loot card's piece of gear taken and not yet equipped or discarded
   /// (towerEquip, towerDiscard). While it waits, the floor's next table is
   /// not dealt and towerPick does nothing; the hero does not wear it.
@@ -909,8 +909,8 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// to no clan (v1.855): the clans of [clanPool] (TowerProgress.clans)
 /// offer their oaths on the way up. A [clanId] swears one from the start:
 /// its oath taken on floor 0 (the bot's and the tests'). [events] is the
-/// floor events' version it plays (TowerRun.events; the app's
-/// towerEventsLive), 0 none. [heat] is its Heat (TowerRun.heat, clamped
+/// floor events' version it plays (TowerRun.events; by default
+/// towerEventsLive, the app's), 0 none. [heat] is its Heat (TowerRun.heat, clamped
 /// to 0..towerHeatMax; the caller checks it is open,
 /// TowerProgress.heatOpen). [perks] are the perks worn (tower_coins.dart,
 /// the first towerPerkSlots known ones kept): Purse's coins in hand, Old
@@ -918,8 +918,9 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// points to). On rules 4 (tower_rules4.dart) Purse's coins are
 /// towerRoundTwoPurseCoins and Old friend gives a piece of gear too
 /// (TowerRun.startGear, towerOldFriendGearFor). [rules] is clamped to
-/// 1..towerRulesMax. On rules 7 the climb deals pouches (TowerRun.pouches)
-/// when towerPouchOn says so as it begins.
+/// 1..towerRulesMax, towerRulesLive (the app's) by default. On rules 7 the
+/// climb deals pouches (TowerRun.pouches) when towerPouchOn says so as it
+/// begins.
 TowerRun towerStart({
   required int seed,
   required String raceId,
@@ -928,11 +929,11 @@ TowerRun towerStart({
   Iterable<String> clanPool = towerStartClanPool,
   Iterable<String> startUnlocks = const [],
   int unlocksOwned = 0,
-  int events = 0,
+  int events = towerEventsLive,
   int heat = 0,
   Iterable<String> perks = const [],
   String friend = '',
-  int rules = 1,
+  int rules = towerRulesLive,
   required TowerData data,
 }) {
   final worn = towerWornPerks(perks);

@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 /// A rules-2 climb mid-way, as v2.10.27 saved it: the bot's seed 21 with
 /// every unlock (an orc mage), on floor 7, its floors 1 to 6 paid in Tower
@@ -167,7 +168,12 @@ void main() {
   group('rules 1 and 3', () {
     test('a save without the field is rules 1', () {
       final old = towerStart(
-          seed: 12, raceId: 'human', professionId: 'warrior', data: data);
+          seed: 12,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+          events: 0,
+          rules: 1);
       expect(old.rules, 1);
       final json = old.toJson()..remove('rules');
       final back = TowerRun.fromJson(
@@ -188,7 +194,8 @@ void main() {
           raceId: 'human',
           professionId: 'rogue',
           rules: 3,
-          data: data);
+          data: data,
+          events: 0);
       expect(run.rules, 3);
       final back = TowerRun.fromJson(
           jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
@@ -209,7 +216,8 @@ void main() {
           professionId: 'mage',
           unlocksOwned: 10,
           rules: rules,
-          data: data);
+          data: data,
+          events: 0);
       final two = towerHeroOf(of(2), data).maxHealth;
       final three = towerHeroOf(of(3), data).maxHealth;
       expect(three, greaterThan(two));

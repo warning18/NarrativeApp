@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/training.dart';
 import 'package:narrative_data_app/providers/tower_level_up_session.dart';
@@ -22,6 +21,7 @@ import 'package:narrative_data_app/screens/tower/tower_look.dart'
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];

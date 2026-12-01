@@ -33,6 +33,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -272,7 +273,7 @@ void main() {
       const TowerReward(TowerRewardKind.spell, id: 'x'),
       TowerReward(TowerRewardKind.rankUp, id: onDie),
     ]);
-    expect(towerBotChoice(run), 1);
+    expect(towerBotChoice(run, clans: data.clans), 1);
   });
 
   // The card as the player reads it, on the cards of a won floor.
