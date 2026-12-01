@@ -234,6 +234,59 @@ const int towerPouchDieStanding = 5;
 const int towerStatCardCap = 4;
 
 // ---------------------------------------------------------------------------
+// The calling pass (the pouches only: a climb without them never reads it).
+//
+// With the pouches on (clans' and loot's), every unlock, Heat 0, seeds 1 to
+// 4000 pooled, the callings' tops ran 19.3% (cleric), 17.9% (warrior),
+// 12.4% (mage), 11.9% (rogue), 10.7% (ranger): 8.6 points apart (the
+// clans' alone 9.5, the pouches off 2.5). Two causes:
+// - the clans' stat cards: the bot takes one of its damage stat first, so
+//   it opens the clans that deal it; a cleric's Intelligence (its damage stat)
+//   lifted it, a ranger's Dexterity drew it from Dominion's better gifts
+//   (the clans' alone, no stat card: cleric 16.7% to 13.8%, ranger 7.3% to
+//   13.1%, the spread 9.5 to 2.8);
+// - the Gear pouch: a warrior gains the most from gear (the clans' alone
+//   13.7%, with the loot's 19.3% without stat cards), a rogue the least
+//   (13.7% to 12.2%).
+// With the pass, the pouches on 14.72% (off 11.95%), the callings 15.9%
+// (rogue), 15.8% (cleric), 15.5% (warrior), 13.8% (mage), 12.6% (ranger):
+// 3.3 points; the clans' alone 13.38% (3.8 points); Heat 3 4.72% (off
+// 3.17%, as built 4.08%).
+
+/// The callings a clan's stat card never gives their damage stat
+/// (SimCharacter.preferredStat): the clan's other stat only.
+const Set<String> towerStatCardOffDamageStat = {'cleric', 'mage', 'ranger'};
+
+/// The Gear pouch's pieces [towerGearPouchFewer] takes off, by calling
+/// (the others: [towerGearPouchFewer]): a rogue's and a warrior's pouch
+/// shows the loot table's three pieces.
+const Map<String, int> towerGearPouchFewerByCalling = {
+  'rogue': 0,
+  'warrior': 0,
+};
+
+/// The chest tiers under the table's a calling's first Gear pouch piece is
+/// drawn (the others: 0, at the tier): a warrior's three pieces all a step
+/// down.
+const Map<String, int> towerGearPouchFirstDropByCalling = {'warrior': 1};
+
+/// Whether a clan's stat card may give a hero of [professionId] [stat],
+/// [preferredStat] its damage stat ([towerStatCardOffDamageStat]).
+bool towerStatCardGives(
+        String professionId, String preferredStat, String stat) =>
+    !(towerStatCardOffDamageStat.contains(professionId) &&
+        stat == preferredStat);
+
+/// The pieces taken off a climb of [professionId]'s Gear pouch.
+int towerGearPouchFewerOf(String professionId) =>
+    towerGearPouchFewerByCalling[professionId] ?? towerGearPouchFewer;
+
+/// The chest tiers under the table's a climb of [professionId]'s first
+/// Gear pouch piece is drawn.
+int towerGearPouchFirstDropOf(String professionId) =>
+    towerGearPouchFirstDropByCalling[professionId] ?? 0;
+
+// ---------------------------------------------------------------------------
 // The loot's pouches.
 
 /// The Gear pouch on the loot table (with [towerLootPouchOn]). Off, the
@@ -613,8 +666,9 @@ String _scalingStatOf(TowerRun run, TowerData data) =>
         ?.toString() ??
     '';
 
-/// [run]'s Gear pouch: towerLootCardsOf less [towerGearPouchFewer] pieces,
-/// the first at [tier], the others [towerGearPouchTierDrop] under it, each
+/// [run]'s Gear pouch: towerLootCardsOf less [towerGearPouchFewerOf]
+/// pieces, the first at [tier] ([towerGearPouchFirstDropOf] under it), the
+/// others [towerGearPouchTierDrop] under it, each
 /// of a slot not on the pouch yet while one is left, none owned, none twice.
 List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     ChestTier tier, Random random, Set<String> avoid) {
@@ -623,7 +677,9 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
       ownedItemIds: hero.ownedItemIds,
       preferredScalingStat: _scalingStatOf(run, data),
       tierBonus: towerLootTierBonusOf(run));
-  final atTier = gearWeightsFor(context, data.items, tier);
+  final firstDrop = towerGearPouchFirstDropOf(run.professionId);
+  final atTier = gearWeightsFor(context, data.items,
+      ChestTier.values[(tier.index - firstDrop).clamp(0, tier.index)]);
   final under = gearWeightsFor(
       context,
       data.items,
@@ -631,7 +687,7 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
           .values[(tier.index - towerGearPouchTierDrop).clamp(0, tier.index)]);
   final cards = <TowerReward>[];
   final slots = <String>{};
-  final count = towerLootCardsOf(run) - towerGearPouchFewer;
+  final count = towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId);
   while (cards.length < count) {
     final weights = cards.isEmpty ? atTier : under;
     bool dealt(String id) => cards.any((c) => c.id == id);
@@ -827,7 +883,8 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
     }
     final open = [
       for (final stat in spec.stats)
-        if ((hero.pickedPoints[stat] ?? 0) + towerStatCardPointsOf(hero, stat) <
+        if (towerStatCardGives(run.professionId, hero.preferredStat, stat) &&
+            (hero.pickedPoints[stat] ?? 0) + towerStatCardPointsOf(hero, stat) <
                 towerNudgeStatCapOf(run.rules) &&
             !cards.any((c) => _isStatCard(c) && c.id == stat))
           stat,

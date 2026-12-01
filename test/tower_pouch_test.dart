@@ -121,7 +121,8 @@ void main() {
     });
 
     test('Gear: two pieces of different slots; Equip or Keep follows', () {
-      final run = win(start());
+      // A mage: no calling pass on its Gear pouch (the calling pass below).
+      final run = win(start(professionId: 'mage'));
       final gear = towerOpenPouch(run, data, indexOf(run, TowerPouchKind.gear));
       expect(gear.pouch, 'gear');
       expect(towerGearPouchFewer, 1);
@@ -149,7 +150,7 @@ void main() {
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
       var under = 0, dealt = 0;
       for (var seed = 1; seed <= 40; seed++) {
-        TowerRun? run = start(seed: seed);
+        TowerRun? run = start(seed: seed, professionId: 'mage');
         for (var from = 1; from <= 13; from += 4) {
           run = toStep(run!, TowerTableKind.loot, from: from);
           if (run == null) break;
@@ -435,6 +436,91 @@ void main() {
                 .offer
                 .any((c) => c.kind == TowerRewardKind.statPick),
             isFalse);
+      }
+    });
+  });
+
+  group('the calling pass', () {
+    test('Gear: a rogue\'s and a warrior\'s pouch three pieces, the others two',
+        () {
+      for (final (calling, fewer) in const [
+        ('cleric', 1),
+        ('mage', 1),
+        ('ranger', 1),
+        ('rogue', 0),
+        ('warrior', 0),
+      ]) {
+        expect(towerGearPouchFewerOf(calling), fewer, reason: calling);
+        final run = win(start(professionId: calling));
+        final gear =
+            towerOpenPouch(run, data, indexOf(run, TowerPouchKind.gear));
+        expect(gear.offer, hasLength(towerLootCardsOf(run) - fewer),
+            reason: calling);
+        expect(
+            gear.offer.map((c) => c.id).toSet(), hasLength(gear.offer.length),
+            reason: calling);
+      }
+    });
+
+    test('Gear: a warrior\'s first piece a tier under the table\'s too', () {
+      expect(towerGearPouchFirstDropOf('warrior'), 1);
+      expect(towerGearPouchFirstDropOf('rogue'), 0);
+      String rarity(String id) =>
+          (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
+      var under = 0;
+      for (var seed = 1; seed <= 40; seed++) {
+        TowerRun? run = start(seed: seed);
+        for (var from = 1; from <= 13; from += 4) {
+          run = toStep(run!, TowerTableKind.loot, from: from);
+          if (run == null) break;
+          final at = indexOf(run, TowerPouchKind.gear);
+          if (at < 0) continue;
+          final tier = towerPouchesOf(run, data)[at].tier;
+          final lower = (tier - 1).clamp(0, tier);
+          final offer = towerOpenPouch(run, data, at).offer;
+          for (final c in offer) {
+            expect(gearRaritiesFor(ChestTier.values[lower]),
+                contains(rarity(c.id)),
+                reason: 'seed $seed floor ${run.floor}');
+          }
+          if (lower < tier && offer.isNotEmpty) under++;
+        }
+      }
+      expect(under, greaterThan(0), reason: 'a table above wooden is read');
+    });
+
+    test('a cleric\'s, a mage\'s, a ranger\'s stat card: never its damage stat',
+        () {
+      expect(towerStatCardOffDamageStat, {'cleric', 'mage', 'ranger'});
+      final dealt = <String, Set<String>>{};
+      for (final calling in towerStatCardOffDamageStat
+          .followedBy(const ['rogue', 'warrior'])) {
+        for (var seed = 1; seed <= 40; seed++) {
+          final run = toStep(
+              start(seed: seed, pool: towerClans, professionId: calling),
+              TowerTableKind.levelUp);
+          if (run == null) continue;
+          final damage = towerHeroOf(run, data).preferredStat;
+          final pouches = towerPouchesOf(run, data);
+          for (var i = 0; i < pouches.length; i++) {
+            for (final c in towerOpenPouch(run, data, i).offer) {
+              if (c.kind != TowerRewardKind.statPick) continue;
+              (dealt[calling] ??= {}).add(c.id);
+              expect(towerStatCardGives(calling, damage, c.id), isTrue,
+                  reason: '$calling seed $seed');
+              if (towerStatCardOffDamageStat.contains(calling)) {
+                expect(c.id, isNot(damage), reason: '$calling seed $seed');
+              }
+            }
+          }
+        }
+      }
+      // The others keep theirs: a rogue's Dexterity, a warrior's Strength.
+      expect(dealt['rogue'], contains('dexterity'));
+      expect(dealt['warrior'], contains('strength'));
+      // The three still find the clans' other stats.
+      for (final calling in towerStatCardOffDamageStat) {
+        expect(dealt[calling], isNotEmpty, reason: calling);
       }
     });
   });
