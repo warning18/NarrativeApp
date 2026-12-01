@@ -46,13 +46,9 @@ void main() {
         won: true, healthLeft: start.health);
   }
 
-  TowerRun levelUp() {
+  TowerRun levelUp([String calling = 'warrior']) {
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
+        seed: 5, raceId: 'human', professionId: calling, rules: 7, data: data);
     return start.copyWith(
         floor: 12, status: TowerStatus.choosing, table: TowerTableKind.levelUp);
   }
@@ -68,6 +64,8 @@ void main() {
       ('levelup', levelUp, AppLanguage.en, 412),
       ('loot', loot, AppLanguage.fr, 360),
       ('levelup', levelUp, AppLanguage.fr, 360),
+      ('levelup-mage', () => levelUp('mage'), AppLanguage.en, 412),
+      ('levelup-mage', () => levelUp('mage'), AppLanguage.fr, 360),
     ]) {
       final run = make();
       expect(run.atPouchStep, isTrue);
