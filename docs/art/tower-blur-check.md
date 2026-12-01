@@ -121,3 +121,6 @@ Superseded series to drop first: `tower-ink-pr1`, `tower-ink-pr2`, `tower-ink-pr
 
 ### Art (`docs/art/boards`, 2.3 MB in the Tower files)
 My own boards: `tower-peaceful-floors`, `backgrounds-round3-tower` and `-2x` (1.8 MB between them) are the old colour plates and can go; Removed on 1 Dec 2026 with the Manager's OK (they stay in git history). The newer boards (stairs, clans, weather) stay.
+
+## Outcome (1 Dec 2026)
+UX measured the items. The vignettes sit in the tilted fan, so they cannot be pixel-aligned at any slot size. The plates scale by height (cover, x1.22 to x1.34 on every phone), so a x1 letterbox would leave 140 px bars. The glyphs already use the 32 px files. No blur fix is built; only the ward and boss B swap ships. The findings above stay as a record; the fixes proposed are withdrawn.
