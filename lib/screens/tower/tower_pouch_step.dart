@@ -10,6 +10,7 @@ import '../../data/tower/tower_pouch.dart';
 import '../../l10n/app_strings.dart';
 import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../providers/clans_provider.dart';
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'ink/ink_palette.dart';
 import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
@@ -95,14 +96,33 @@ class TowerPouchBack extends ConsumerWidget {
 /// The pouches of a table, side by side; a tap on one opens it.
 class TowerPouchStep extends ConsumerWidget {
   const TowerPouchStep(
-      {super.key, required this.pouches, required this.onOpen});
+      {super.key,
+      required this.pouches,
+      required this.onOpen,
+      this.professionId = '',
+      this.preferredStat = ''});
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
 
-  String _hint(WidgetRef ref, TowerPouch p) => p.kind == TowerPouchKind.clan
-      ? towerStandingLabel(ref, p.standing)
-      : tr(ref, 'tower_pouch_${p.id}_hint');
+  /// The hero's calling and its damage stat: a clan's stat card never gives
+  /// a cleric, a mage or a ranger their own ([towerStatCardGives]), so the
+  /// hint names only the stats it can give.
+  final String professionId;
+  final String preferredStat;
+
+  String _hint(WidgetRef ref, TowerPouch p) {
+    if (p.kind != TowerPouchKind.clan) {
+      return tr(ref, 'tower_pouch_${p.id}_hint');
+    }
+    final stats = [
+      for (final s in p.spec?.stats ?? const <String>[])
+        if (towerStatCardGives(professionId, preferredStat, s))
+          tr(ref, abilityAbbrevKey(s)),
+    ];
+    final standing = towerStandingLabel(ref, p.standing);
+    return stats.isEmpty ? standing : '$standing\n${stats.join(' · ')}';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
