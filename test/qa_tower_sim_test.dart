@@ -27,6 +27,9 @@
 // card table and the loot table; 1, the stat picks and the spoils chest,
 // Core's rules PR, docs/simulation/tower-levelup-loot.md) is the rules the
 // batch and the guards play (the bands are set for the live rules).
+// TOWER_POUCH, TOWER_LOOT_POUCH and TOWER_GEAR_POUCH (1 on, 0 off; unset,
+// as the app: tower_pouch.dart's switches) force rules 7's pouches, the
+// loot's pouches and the Gear pouch, for the batch and the guards.
 import 'dart:convert';
 import 'dart:io';
 
@@ -35,6 +38,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -141,6 +145,14 @@ final _coins = TowerBotCoins.values
 final _rules =
     int.tryParse(Platform.environment['TOWER_RULES'] ?? '') ?? towerRulesLive;
 
+/// A pouch switch forced by [name] (1 on, 0 off), or null (unset: as the
+/// app).
+bool? _pouchSwitch(String name) => switch (Platform.environment[name]) {
+      '1' => true,
+      '0' => false,
+      _ => null,
+    };
+
 /// The first seeds of the in-suite batch (the full batch is TOWER_SEEDS).
 const _guardSeeds = 500;
 
@@ -205,6 +217,9 @@ Map<String, dynamic> _json(TowerRun run) => {
     };
 
 void main() {
+  towerPouchOverride = _pouchSwitch('TOWER_POUCH');
+  towerLootPouchOverride = _pouchSwitch('TOWER_LOOT_POUCH');
+  towerGearPouchOverride = _pouchSwitch('TOWER_GEAR_POUCH');
   final none = _play(1, _guardSeeds, const TowerProgress());
   final all = _play(1, _guardSeeds, towerAllUnlocked);
 
