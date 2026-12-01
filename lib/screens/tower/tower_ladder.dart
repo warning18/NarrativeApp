@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/tower/tower_tables.dart';
 import '../../widgets/head_avatar.dart';
+import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 
@@ -167,7 +168,7 @@ class TowerLadderState extends State<TowerLadder>
                 child: AnimatedOpacity(
                     key: const Key('tower_ladder_best'),
                     opacity: floor <= best ? 1 : 0,
-                    duration: const Duration(milliseconds: 400),
+                    duration: Motion.slow,
                     child: CustomPaint(painter: _BestPainter(best))))),
       // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
       // band the climb is in is drawn in paper, the others in slate.
