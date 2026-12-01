@@ -71,6 +71,7 @@ void main() {
           'greedy,random,first,last,refuse,die,spell,gamble')
       .split(',');
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
+  final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
   final resumeEvery = int.parse(sweepEnv('TOWER_SWEEP_RESUME', '8'));
   test('the Tower sweep', () {
     final sink = File(out)..createSync(recursive: true);
@@ -83,17 +84,23 @@ void main() {
             final progress =
                 unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
             final callings = progress.professions.toList()..sort();
-            final calling = callings[seed % callings.length];
-            lines.writeln(jsonEncode(sweepClimb(
-                seed,
-                heat,
-                policy,
-                unlocks,
-                progress,
-                calling,
-                data,
-                resumeEvery > 0 && seed % resumeEvery == 0)));
-            runs++;
+            // TOWER_SWEEP_CROSS=1: every calling plays every seed (the same
+            // seeds, so the callings are compared on equal ground); else one
+            // calling a seed (seed % callings), a cheaper sweep whose
+            // per-calling cells are each a different slice of the seeds.
+            for (final calling
+                in cross ? callings : [callings[seed % callings.length]]) {
+              lines.writeln(jsonEncode(sweepClimb(
+                  seed,
+                  heat,
+                  policy,
+                  unlocks,
+                  progress,
+                  calling,
+                  data,
+                  resumeEvery > 0 && seed % resumeEvery == 0)));
+              runs++;
+            }
           }
         }
       }

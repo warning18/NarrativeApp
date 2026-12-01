@@ -12,6 +12,12 @@ isn't reconstructable from git history alone.
 
 - **Tower: your best Heat for each calling, on the door.** Above the Heat picker, a row of chips shows the highest Heat each calling has won (for example "Warrior · Flame"), when there is one. The levels stay open account-wide; the row only reminds you where each calling got to.
 
+
+## [2.10.84+1166]
+
+- **Tower: the clan pouches are on (new climbs only).** Climbs already started keep the tables they began with.
+  - On a Level Up, choose a clan's pouch, then a card from it. On the loot table, choose Gear, Supplies, Purse or a Gamble.
+  - With every unlock, about 15% of climbs now reach the top at Heat 0 (was about 12%). A new player reaches floor 20 more often (about 12% of climbs, was about 4%).
 ## [2.10.83+1165]
 
 - **Tower: what a pouch holds, said on its face.** The Supplies pouch says it holds potions and one piece of gear, the Purse coins and two lesser pieces, and a clan's pouch lists the stats it can give (a mage's Dominion pouch no longer names the stat the calling already raises). No rule changes; the pouches themselves are still switched by Core.
