@@ -83,3 +83,6 @@ Strips `art/pixellab-vfx/staged-rawer/` (flame, frost, lightning, heal, void_rif
 
 ## Tower pouch emblems (1 Dec 2026)
 Six clan pouches (dominion, vigil, compact, mire, crows, penitents), 96x64 cut paper, wide banner with the original clan emblem at 1/2 scale, dark cloth (red for Crows), clan-colour touches. Hand-off: `art/pixellab-cutpaper/tarot/pouch/handoff_clans/`. Prompts and seeds: `art/pixellab-cutpaper/tarot/pouch/gen.py` (seeds 81 to 88), tones and method: `docs/art/clan-tones.md`. 22 gens in all (clan 4, training 3, six clans 9, dominion and compact redo 4, mire and compact 2); training emblems not used. The rest is code: recolour, touches, wider banner, original emblems.
+
+## Tower death recap vignette "the fall" (1 Dec 2026)
+`art/pixellab-tower-set/handoff/events/event_fall.png`, 96x64 cut paper, five tones plus red: a fallen black helmet on cracked stone, a snapped sword, a torn red cloth scrap. Prompt and seeds: `art/pixellab-tower-set/fall/gen.py` (seed 91 first try, 92 stair, 93 helmet, kept). 3 gens in all (the first two, a murky heap and a stair too close to the setback picture, are kept as `fall_v1.png` and `fall_stair_v2.png`). Board: `docs/art/boards/tower-fall.png`. For the death recap on the lose screen.
