@@ -327,6 +327,35 @@ const int towerGearPouchFewer = 1;
 /// table shows, the others a step down.
 const int towerGearPouchTierDrop = 1;
 
+// Gear in every loot pouch (the Manager's brief after QA's re-sweep,
+// docs/qa/tower-pouch-2.10.72.md: the pouch step had one right answer, the
+// Gear pouch, as a climb finds almost no gear elsewhere). Every unlock,
+// Heat 0, seeds 1 to 4000, the calling pass on, the bot's top and forced
+// to one loot pouch whenever it is dealt (playTowerRun's pouchChoice):
+// - as built: the bot 14.72%, always Gear 11.00%, always Supplies 0.70%,
+//   always Purse 0.07% (off 11.95%);
+// - a piece a tier under in the Supplies and the Purse: 15.15 / 10.97 /
+//   7.50 / 3.00%;
+// - a piece at the tier in each: 14.62 / 11.05 / 10.88 / 5.35% (twice the
+//   coins in the Purse: 5.70%; coins are not what it lacks);
+// - this, a piece at the tier in the Supplies, two a tier under in the
+//   Purse: 15.10 / 11.07 / 10.90 / 7.67% (two at the tier in the Purse
+//   too: 15.10 / 11.07 / 10.93 / 10.78%, but the Purse then holds the
+//   Gear pouch's pieces and a purse besides).
+// Each pouch keeps its trade: the Gear pouch the table's best piece and a
+// choice of slot, the Supplies potions and one piece, the Purse coins and
+// two lesser pieces.
+
+/// The Supplies pouch: its last bundle is a piece of gear at the table's
+/// tier (a warrior's a tier under, [towerGearPouchFirstDropOf]).
+const bool towerSuppliesGear = true;
+
+/// The Purse pouch: its small and middle purses are this many pieces of
+/// gear, [towerPurseGearDrop] chest tiers under the table's; the large
+/// purse and its catch stay.
+const int towerPursePieces = 2;
+const int towerPurseGearDrop = 1;
+
 /// The Supplies pouch's bundles by chest tier (wooden to void): the loot
 /// table's two (towerLootBundles) and one that leans to antidotes.
 const List<List<(int, int)>> towerPouchSupplies = [
@@ -561,30 +590,50 @@ int _pouchDraw(TowerRun run) =>
       );
     case TowerPouchKind.gear:
       return (
-        offer: _gearCards(run, data, hero, tier, random, avoid),
+        offer: _gearCards(run, data, hero, tier, random, avoid,
+            count:
+                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
+            firstDrop: towerGearPouchFirstDropOf(run.professionId)),
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
       );
     case TowerPouchKind.supplies:
+      final bundles = [
+        for (final (p, a) in towerPouchSupplies[tier.index])
+          TowerReward(TowerRewardKind.bundle,
+              id: towerBundleId(p, a), amount: tier.index),
+      ];
+      if (towerSuppliesGear) {
+        final piece = _gearCards(run, data, hero, tier, random, avoid,
+            count: 1, firstDrop: towerGearPouchFirstDropOf(run.professionId));
+        if (piece.isNotEmpty) bundles[bundles.length - 1] = piece.first;
+      }
       return (
-        offer: [
-          for (final (p, a) in towerPouchSupplies[tier.index])
-            TowerReward(TowerRewardKind.bundle,
-                id: towerBundleId(p, a), amount: tier.index),
-        ],
+        offer: bundles,
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
       );
     case TowerPouchKind.purse:
       final small = towerPurseCoinsOf(tier, run.floor);
+      final purses = [
+        TowerReward(TowerRewardKind.purse, amount: small),
+        TowerReward(TowerRewardKind.purse,
+            amount: small + towerPurseMiddleExtra),
+        TowerReward(TowerRewardKind.purse,
+            id: towerPurseCatchId, amount: 2 * small + towerPurseLargeExtra),
+      ];
+      if (towerPursePieces > 0) {
+        final pieces = _gearCards(run, data, hero, tier, random, avoid,
+            count: min(towerPursePieces, purses.length - 1),
+            firstDrop: max(towerPurseGearDrop,
+                towerGearPouchFirstDropOf(run.professionId)));
+        // The middle purse first, then the small one.
+        for (var i = 0; i < pieces.length; i++) {
+          purses[i == 0 ? 1 : 0] = pieces[i];
+        }
+      }
       return (
-        offer: [
-          TowerReward(TowerRewardKind.purse, amount: small),
-          TowerReward(TowerRewardKind.purse,
-              amount: small + towerPurseMiddleExtra),
-          TowerReward(TowerRewardKind.purse,
-              id: towerPurseCatchId, amount: 2 * small + towerPurseLargeExtra),
-        ],
+        offer: purses,
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
       );
@@ -666,18 +715,18 @@ String _scalingStatOf(TowerRun run, TowerData data) =>
         ?.toString() ??
     '';
 
-/// [run]'s Gear pouch: towerLootCardsOf less [towerGearPouchFewerOf]
-/// pieces, the first at [tier] ([towerGearPouchFirstDropOf] under it), the
-/// others [towerGearPouchTierDrop] under it, each
+/// [count] pieces of gear for [run] (the Gear pouch's: towerLootCardsOf
+/// less [towerGearPouchFewerOf]), the first [firstDrop] chest tiers under
+/// [tier], the others [towerGearPouchTierDrop] under it, each
 /// of a slot not on the pouch yet while one is left, none owned, none twice.
 List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
-    ChestTier tier, Random random, Set<String> avoid) {
+    ChestTier tier, Random random, Set<String> avoid,
+    {required int count, required int firstDrop}) {
   final context = towerLootContextOf(towerFloorOf(run, data),
       luck: hero.luck,
       ownedItemIds: hero.ownedItemIds,
       preferredScalingStat: _scalingStatOf(run, data),
       tierBonus: towerLootTierBonusOf(run));
-  final firstDrop = towerGearPouchFirstDropOf(run.professionId);
   final atTier = gearWeightsFor(context, data.items,
       ChestTier.values[(tier.index - firstDrop).clamp(0, tier.index)]);
   final under = gearWeightsFor(
@@ -687,7 +736,6 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
           .values[(tier.index - towerGearPouchTierDrop).clamp(0, tier.index)]);
   final cards = <TowerReward>[];
   final slots = <String>{};
-  final count = towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId);
   while (cards.length < count) {
     final weights = cards.isEmpty ? atTier : under;
     bool dealt(String id) => cards.any((c) => c.id == id);

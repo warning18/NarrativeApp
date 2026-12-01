@@ -83,11 +83,15 @@ const Map<String, double> towerProfessionPeakScale = {
 ///
 /// 8, rules 7 with a Heat ladder whose Embers and Flame bite
 /// ([towerHeatRules]: Embers' foe factor and Flame's Elites; the user's
-/// call). A new climb plays rules 8.
-const int towerRulesLive = 8;
+/// call).
+///
+/// 9, rules 8 with a Heat ladder whose every step costs about two points of
+/// top or more ([towerHeatRules9]: Embers and Flame eased, Pyre's foes as
+/// rules 6's, Ash's harder). A new climb plays rules 9.
+const int towerRulesLive = 9;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 8;
+const int towerRulesMax = 9;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -1471,6 +1475,36 @@ const double towerR8HeatFoeScale = 1.035;
 /// 4.50% at .03, 3.95% at 0.
 const double towerR8HeatEliteBonus = .60;
 
+/// Rules 9's Heat (the Manager's brief after QA's re-sweep, docs/qa/
+/// tower-pouch-2.10.72.md: Smoke, Pyre and Ash cheap): every step costs at
+/// least two points of top, with every unlock and the pouches off. Rules
+/// 8 cost 3.10 / 2.60 / 3.08 / 1.49 / 0.71 points from Embers to Ash
+/// (11.95 / 8.85 / 6.25 / 3.17 / 1.68 / 0.97%, seeds 1 to 4000 pooled), so
+/// Ash had nothing left to take: the top of the first steps is raised and
+/// the last made harder. Read behind `rules >= towerHeatRules9`: a climb
+/// begun on rules 1 to 8 keeps its ladder; Heat 0 is rules 8's.
+/// Measured (the same seeds): 11.95 / 9.62 / 7.05 / 4.83 / 2.60 / 0.23%,
+/// steps 2.33 / 2.57 / 2.22 / 2.23 / 2.37. Tried: Embers 1.025, Flame
+/// .30, Pyre 1.06, Ash 1.20: 9.22 / 6.65 / 4.42 / 1.80 / 0.30 (Ash 1.50);
+/// Flame .25, Pyre 1.05, Ash 1.24: Heat 3 to 5 4.47 / 1.88 / 0.28 (the
+/// Pyre factor moves little: its cost is the boons it cuts).
+const int towerHeatRules9 = 9;
+
+/// Rules 9's Embers: every foe this factor (rules 8: [towerR8HeatFoeScale]).
+const double towerR9HeatFoeScale = 1.022;
+
+/// Rules 9's Flame: the Elite chance added on an ordinary floor of the
+/// upper Tower (rules 8: [towerR8HeatEliteBonus]).
+const double towerR9HeatEliteBonus = .25;
+
+/// Rules 9's Pyre: the upper Tower's foes this factor (rules 6 to 8:
+/// [towerRetuneHeatPyreFoeScale], the same).
+const double towerR9HeatPyreFoeScale = 1.03;
+
+/// Rules 9's Ash: the upper Tower's foes this factor in place of Embers'
+/// (rules 6 to 8: [towerRetuneHeatAshFoeScale], 1.09).
+const double towerR9HeatAshFoeScale = 1.30;
+
 /// Pyre's boon floors taken away. Since v2.9.x (the user's option (a),
 /// docs/simulation/tower-heat.md) they give nothing at all: with the clans'
 /// offer dealt in the boon's place, Pyre cost 0.7 points of top.
@@ -1492,17 +1526,28 @@ const double towerHeatMarks = .25;
 /// Embers' is [towerR8HeatFoeScale].
 double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
   final retune = rules >= towerRetuneRules;
+  final nine = rules >= towerHeatRules9;
   return (heat >= towerHeatAsh && floor >= towerHeatUpperFloor
-          ? (retune ? towerRetuneHeatAshFoeScale : towerHeatAshFoeScale)
+          ? (nine
+              ? towerR9HeatAshFoeScale
+              : retune
+                  ? towerRetuneHeatAshFoeScale
+                  : towerHeatAshFoeScale)
           : heat >= towerHeatEmbers
-              ? (rules >= towerHeatRules
-                  ? towerR8HeatFoeScale
-                  : retune
-                      ? towerRetuneHeatFoeScale
-                      : towerHeatFoeScale)
+              ? (nine
+                  ? towerR9HeatFoeScale
+                  : rules >= towerHeatRules
+                      ? towerR8HeatFoeScale
+                      : retune
+                          ? towerRetuneHeatFoeScale
+                          : towerHeatFoeScale)
               : 1.0) *
       (heat >= towerHeatPyre && floor >= towerHeatUpperFloor
-          ? (retune ? towerRetuneHeatPyreFoeScale : towerHeatPyreFoeScale)
+          ? (nine
+              ? towerR9HeatPyreFoeScale
+              : retune
+                  ? towerRetuneHeatPyreFoeScale
+                  : towerHeatPyreFoeScale)
           : 1.0);
 }
 
@@ -1526,11 +1571,13 @@ double towerRecoveryShareOf(int heat) =>
 double towerEliteChanceOf(int heat, int floor, double base, {int rules = 1}) =>
     heat >= towerHeatFlame && floor >= towerHeatUpperFloor && floor < towerTop
         ? base +
-            (rules >= towerHeatRules
-                ? towerR8HeatEliteBonus
-                : rules >= towerRetuneRules
-                    ? towerRetuneHeatEliteBonus
-                    : towerHeatEliteBonus)
+            (rules >= towerHeatRules9
+                ? towerR9HeatEliteBonus
+                : rules >= towerHeatRules
+                    ? towerR8HeatEliteBonus
+                    : rules >= towerRetuneRules
+                        ? towerRetuneHeatEliteBonus
+                        : towerHeatEliteBonus)
         : base;
 
 /// The floors whose win offers a boon at [heat].
