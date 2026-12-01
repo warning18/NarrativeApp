@@ -477,7 +477,9 @@ int _pouchDraw(TowerRun run) =>
       : TowerPouch(
           kind: run.table == TowerTableKind.levelUp
               ? TowerPouchKind.clan
-              : TowerPouchKind.values.byName(id),
+              // A name this version doesn't know (a save from a later
+              // one): the supplies' pouch.
+              : towerEnumOr(TowerPouchKind.values, id, TowerPouchKind.supplies),
           id: id,
           tier: _lootTierOf(run, data, hero).index);
   if (pouch == null) return (offer: run.offer, outcome: null, outcomes: []);

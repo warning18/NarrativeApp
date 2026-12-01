@@ -8,6 +8,30 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.69+1151]
+
+- **Cleanup: one unread Tower string and one unused constant removed.** `tower_gear_empty_line` (English and French), unread since the gear step was reworked, and `towerTabsMinRoom`, which nothing reads. Nothing changes on screen or in a number.
+
+## [2.10.68+1150]
+
+- **Tower: lighter weather.** The rain, ash, dust, embers, storm and seasons now share one clock and one timer instead of one each, and keep their flakes and drops ready instead of working them out every frame; the snow draws its flakes in four batches instead of one at a time. Nothing looks different (the pictures are pixel for pixel the same at the same moment); it costs the phone less.
+
+## [2.10.67+1149]
+
+- **Tower: the equip question is shorter on an empty slot.** The "Nothing is worn in this slot: nothing is lost." line is gone; the "Equip" title and the empty tile say it. A swap keeps its warning.
+
+## [2.10.66+1148]
+
+- **Tower: safer saves and faster climbs under the hood.** Nothing changes in play.
+  - A Tower save with a value this version doesn't know (from a later version) now loads, with that value read as a safe default, instead of losing the climb.
+  - A save that still can't be read is kept aside, its marks are banked when they can be read, and the error is reported instead of being silently dropped. The same goes for an unreadable marks save.
+  - The 30 floors of a climb are built once instead of up to 37 times: the bot's batch runs about 40% faster.
+## [2.10.65+1147]
+
+- **Tower: the oath card reads in full on small phones.**
+  - On a 360 px French phone the oath's last line ("Leur dé : …") and its title were cut with "…"; they now show in full.
+  - On the clans' rows the floor's title and the line under it no longer run under the bookmark tabs.
+
 ## [2.10.64+1146]
 
 - **Tower text: French lines that fit the small screen.** On a 360 px phone the oath cards cut their line off and the clan-offer title ("Les Cours du Marais : un serme…") ran out of room. The oath title is now the clan's name alone (the card's tag already says "Oath"), the six clan oath lines and the six late-oath lines are rewritten to fit in both languages, and the merchant, offer-frame, Penitents, Mire, Pyre and Early-word lines are shorter. The Tower menu line no longer says "no story". Seven unused stall strings are removed.

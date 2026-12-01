@@ -1020,14 +1020,27 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
               padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
               children: [
-                Text(
-                    tr(ref, 'tower_cleared')
-                        .replaceAll('{n}', '${widget.run.floor}'),
-                    key: const Key('tower_cleared'),
-                    style: theme.textTheme.headlineSmall),
-                Text(tr(ref, 'tower_choose_one'),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                // Clear of the bookmark tabs at the top right (the title
+                // shrinks to the room beside them, the line under it wraps).
+                Padding(
+                  padding: const EdgeInsets.only(right: 150),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                              tr(ref, 'tower_cleared')
+                                  .replaceAll('{n}', '${widget.run.floor}'),
+                              key: const Key('tower_cleared'),
+                              style: theme.textTheme.headlineSmall),
+                        ),
+                        Text(tr(ref, 'tower_choose_one'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ]),
+                ),
                 Align(
                     alignment: Alignment.centerLeft,
                     child: TowerCoinChip(coins: widget.run.coins)),
