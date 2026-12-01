@@ -11,7 +11,8 @@ import '../sim_combat.dart' show SimCharacter;
 import '../training.dart' show StatPickOffer;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
-import 'tower_doors.dart' show towerDoorEliteOf, towerDoorRules, towerDoorsOn;
+import 'tower_doors.dart'
+    show towerDoorEliteOf, towerDoorFloorOf, towerDoorRules, towerDoorsOn;
 import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
@@ -1065,13 +1066,15 @@ TowerRun towerStart({
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   final floor = towerFloorsFor(run.seed, data.enemies,
       events: run.events, heat: run.heat, rules: run.rules)[run.floor - 1];
-  return towerHexFloor(
+  return towerDoorFloorOf(
       run,
-      ((run.shortcut ?? false) &&
-                  towerEventKindOf(run) == TowerEventKind.shortcut) ||
-              towerDoorEliteOf(run)
-          ? towerShortcutFloor(floor)
-          : floor);
+      towerHexFloor(
+          run,
+          ((run.shortcut ?? false) &&
+                      towerEventKindOf(run) == TowerEventKind.shortcut) ||
+                  towerDoorEliteOf(run)
+              ? towerShortcutFloor(floor)
+              : floor));
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,

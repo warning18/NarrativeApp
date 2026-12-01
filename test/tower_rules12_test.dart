@@ -235,6 +235,31 @@ void main() {
     expect(towerDoorEliteOf(towerTakeDoor(run, data, (i + 1) % 3)), isFalse);
   });
 
+  test('a door climb\'s foes: the calling\'s door scale, on door climbs only',
+      () {
+    for (final calling in ['cleric', 'mage', 'ranger', 'rogue', 'warrior']) {
+      TowerRun on(bool doors) {
+        towerDoorsOverride = doors;
+        return towerStart(
+                seed: 3,
+                raceId: 'human',
+                professionId: calling,
+                rules: 12,
+                data: data)
+            .copyWith(floor: 6);
+      }
+
+      final withDoors = towerFloorOf(on(true), data);
+      final without = towerFloorOf(on(false), data);
+      expect(
+          withDoors.foeScale,
+          closeTo(
+              without.foeScale * (towerDoorCallingScale[calling] ?? 1), 1e-12),
+          reason: calling);
+    }
+    expect(towerDoorCallingScale['mage'], isNull);
+  });
+
   test('Event: the event named on the door plays on this floor', () {
     // A skill test: the setback on the landing; passed, the next floor's
     // loot a tier up (the climb never stood above the test's floor).

@@ -94,6 +94,26 @@ const int towerDoorTestTiers = 1;
 const int towerDoorDraw = 4000;
 const int _towerDoorNumbersDraw = 100;
 
+/// A door climb's foes, for a calling, on every floor (on top of rules 11's
+/// towerR11ProfessionScale): the doors lifted the warrior's top and cut the
+/// cleric's by about two points each (every unlock, Heat 0, the same seeds
+/// 1 to 4000), the spread 2.3 to 4.8 points; with these, rules 11's scale
+/// read as cleric 1.022, ranger 1.022, rogue 1.045, warrior 1.054, the
+/// spread 2.7 (docs/proposals/tower-doors.md, variant S2).
+const Map<String, double> towerDoorCallingScale = {
+  'cleric': 1.022 / 1.035,
+  'ranger': 1.022 / 1.018,
+  'rogue': 1.045 / 1.042,
+  'warrior': 1.054 / 1.045,
+};
+
+/// [floor] as [run] fights it: on a door climb its foes times the calling's
+/// [towerDoorCallingScale] (towerFloorOf, the bot's fight).
+TowerFloor towerDoorFloorOf(TowerRun run, TowerFloor floor) {
+  final scale = run.doorsOn ? towerDoorCallingScale[run.professionId] : null;
+  return scale == null ? floor : floor.scaledBy(scale);
+}
+
 // ---------------------------------------------------------------------------
 // The doors.
 

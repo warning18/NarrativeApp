@@ -265,11 +265,13 @@ TowerRun playTowerRun({
       }
       // Hexed (rules 4) and behind an Elite door (rules 12) as the app's
       // fight is (towerFloorOf).
-      final floor = towerHexFloor(
+      final floor = towerDoorFloorOf(
           run,
-          (run.shortcut ?? false) || towerDoorEliteOf(run)
-              ? towerShortcutFloor(floors[run.floor - 1])
-              : floors[run.floor - 1]);
+          towerHexFloor(
+              run,
+              (run.shortcut ?? false) || towerDoorEliteOf(run)
+                  ? towerShortcutFloor(floors[run.floor - 1])
+                  : floors[run.floor - 1]));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
       var elite = false;
