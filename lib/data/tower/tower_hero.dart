@@ -248,7 +248,11 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     case TowerRewardKind.gamble:
       break;
     case TowerRewardKind.statPick:
-      if (reward.id.isNotEmpty) hero.addAbilities({reward.id: 1});
+      // Rules 7's clan stat card (its clan set): its point is its nudge's
+      // (towerNudgeOn, the stat's cap), not given here.
+      if (reward.id.isNotEmpty && reward.clan.isEmpty) {
+        hero.addAbilities({reward.id: 1});
+      }
   }
 }
 

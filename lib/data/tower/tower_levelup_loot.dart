@@ -32,6 +32,8 @@ import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerGearChoiceOn;
 import 'tower_hero.dart';
+import 'tower_pouch.dart'
+    show towerPouchesOf, towerPurseCatchId, towerPurseCatchShare;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -200,8 +202,28 @@ String towerNudgeStatOf(Map<String, dynamic> skill, String professionId,
 /// had fewer than its cap and the climb fewer than its cap on rules
 /// [rules] ([towerNudgeStatCapOf], [towerNudgeClimbCapOf]; counted in SimCharacter.pickedPoints, which rules
 /// 2 keeps for the nudges alone). Returns the stat raised, or null.
+///
+/// Rules 7's clan stat card (TowerReward(statPick, id: stat, clan: a
+/// clan), tower_pouch.dart): its point while the stat has had fewer than its
+/// cap, counted against that cap only, never the climb's (kept apart,
+/// [towerStatCardPointsOf]); on rules 7 a skill's nudge reads those points
+/// against the stat's cap too.
 String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
     {required int rules}) {
+  if (card.kind == TowerRewardKind.statPick &&
+      card.clan.isNotEmpty &&
+      rules >= towerKnobRules) {
+    final stat = card.id;
+    if (stat.isEmpty ||
+        (hero.pickedPoints[stat] ?? 0) + towerStatCardPointsOf(hero, stat) >=
+            towerNudgeStatCapOf(rules)) {
+      return null;
+    }
+    hero.trainingTaken[towerStatCardKey(stat)] =
+        towerStatCardPointsOf(hero, stat) + 1;
+    hero.addAbilities({stat: 1});
+    return stat;
+  }
   if (card.kind != TowerRewardKind.skill &&
       card.kind != TowerRewardKind.rankUp) {
     return null;
@@ -212,13 +234,26 @@ String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
       towerNudgeStatOf(skill, hero.professionId, fallback: hero.preferredStat);
   final total = hero.pickedPoints.values.fold<int>(0, (n, p) => n + p);
   if (total >= towerNudgeClimbCapOf(rules) ||
-      (hero.pickedPoints[stat] ?? 0) >= towerNudgeStatCapOf(rules)) {
+      (hero.pickedPoints[stat] ?? 0) +
+              (rules >= towerKnobRules
+                  ? towerStatCardPointsOf(hero, stat)
+                  : 0) >=
+          towerNudgeStatCapOf(rules)) {
     return null;
   }
   hero.pickedPoints[stat] = (hero.pickedPoints[stat] ?? 0) + 1;
   hero.addAbilities({stat: 1});
   return stat;
 }
+
+/// Where a hero keeps the points rules 7's clan stat cards gave [stat]
+/// (SimCharacter.trainingTaken, which the Tower's rules 2 and up use for
+/// nothing else: copied with the hero, never in the nudges' climb cap).
+String towerStatCardKey(String stat) => 'tower_stat_card:$stat';
+
+/// The points rules 7's clan stat cards gave [hero]'s [stat].
+int towerStatCardPointsOf(SimCharacter hero, String stat) =>
+    hero.trainingTaken[towerStatCardKey(stat)] ?? 0;
 
 // ---------------------------------------------------------------------------
 // The loot table.
@@ -495,7 +530,21 @@ TowerRun towerDealTable(
     {bool oathShown = false}) {
   final empty = towerHeatEmptyFloorsOf(run.heat).contains(run.floor);
   final ownStep = towerOathOwnStepOf(run.rules);
+  // Rules 7's pouches (tower_pouch.dart): the table's pouches shown, no card
+  // yet (TowerRun.atPouchStep); towerOpenPouch deals the cards.
+  TowerRun? pouchStep(TowerTableKind table) {
+    if (!run.pouches) return null;
+    final step = run.copyWith(
+        offer: const [],
+        table: table,
+        clearPouch: true,
+        clearGamble: true,
+        gambleOutcomes: const []);
+    return towerPouchesOf(step, data).isEmpty ? null : step;
+  }
+
   if (from == TowerTableKind.loot && !empty) {
+    if (pouchStep(TowerTableKind.loot) case final step?) return step;
     final cards = towerRunLootFor(run, data, hero);
     if (cards.isNotEmpty) {
       return _dealt(run, cards, TowerTableKind.loot);
@@ -522,6 +571,7 @@ TowerRun towerDealTable(
   }
   if ((ownStep || from != TowerTableKind.oath) &&
       towerLevelUpsPending(run) > 0) {
+    if (pouchStep(TowerTableKind.levelUp) case final step?) return step;
     final cards = towerRunOfferFor(run, data, run.floor, hero,
         levelUp: true, levelUpOaths: !ownStep && !oathShown);
     if (cards.isNotEmpty) {
@@ -587,6 +637,13 @@ TowerRun towerTakeLoot(
       next = next.copyWith(
           coins: run.coins + card.amount,
           coinsEarned: run.coinsEarned + card.amount);
+      // Rules 7's Purse pouch: the large purse's catch, health lost.
+      if (card.id == towerPurseCatchId) {
+        hero.currentHealth = max(
+            1,
+            hero.currentHealth -
+                (hero.maxHealth * towerPurseCatchShare).round());
+      }
     default:
       break;
   }
@@ -612,13 +669,19 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
   var card = index != null && index >= 0 && index < run.offer.length
       ? run.offer[index]
       : null;
-  if (card != null && card.kind == TowerRewardKind.statPick) {
+  if (card != null &&
+      card.kind == TowerRewardKind.statPick &&
+      card.clan.isEmpty) {
     final chosen = stat ?? towerBotStatChoice(built);
     if (!towerStatPickStats.contains(chosen)) return run;
     card = TowerReward(TowerRewardKind.statPick, id: chosen);
   }
+  // A Gamble pouch of face-down cards (rules 7): each card's own outcome.
   final gamble = card != null && card.kind == TowerRewardKind.gamble
-      ? run.gambleOutcome ?? TowerGambleOutcome.dud
+      ? (run.gambleOutcomes.length == run.offer.length
+              ? run.gambleOutcomes[index!]
+              : run.gambleOutcome) ??
+          TowerGambleOutcome.dud
       : null;
   var next = run;
   TowerTableKind? from;
@@ -652,6 +715,9 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
         if (card != null) {
           towerApplyReward(built, card, data, bag: run.dieChoice != null);
           towerNudgeOn(built, card, data, rules: run.rules);
+        } else if (run.pouches) {
+          // Not now on a pouch's cards (rules 7): a mark, as the loot's.
+          refuse();
         }
       }
       next = next.copyWith(levelUps: {...run.levelUps, run.floor: level});
@@ -673,6 +739,10 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
       break;
   }
   next = next.copyWith(health: built.currentHealth.clamp(1, built.maxHealth));
+  // The pouch closes with its table (rules 7).
+  if (run.pouches) {
+    next = next.copyWith(clearPouch: true, gambleOutcomes: const []);
+  }
   if (towerRoundTwoOf(run.rules)) {
     // The table closes: its gamble's outcome goes, the reveal stays.
     next = next.copyWith(
@@ -700,7 +770,7 @@ TowerRun towerAfterTable(TowerRun chose, TowerRun next, TowerData data,
     {bool oathShown = false}) {
   if (from != null) {
     final dealt = towerDealTable(next, data, hero, from, oathShown: oathShown);
-    if (dealt.offer.isNotEmpty) return dealt;
+    if (dealt.hasTable) return dealt;
     next = dealt;
   }
   return towerOpenStore(

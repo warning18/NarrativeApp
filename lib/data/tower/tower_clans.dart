@@ -82,9 +82,16 @@ Map<String, int> towerClanRipple(String clanId, TowerClanTables tables,
 /// were taken): each clan's gift's ripple ([towerClanRipple]), clamped to
 /// 0..[towerOathStep] after each card. A card with no clan moves nothing.
 /// [heat] is the run's (TowerRun.heat: Ash's rival ripple).
+///
+/// [scale] (rules 7's pouches, the oath's pace): each card's ripple times
+/// this, the standing kept in fractions and read rounded down; the first
+/// [fullFirst] cards (Old friend's start gift) in full. 1, as before.
 Map<String, int> towerStandingFrom(
     Iterable<TowerReward> cards, TowerClanTables tables,
-    {int heat = 0}) {
+    {int heat = 0, double scale = 1.0, int fullFirst = 0}) {
+  if (scale != 1.0) {
+    return _scaledStandingFrom(cards, tables, heat, scale, fullFirst);
+  }
   final standing = {for (final c in towerClans) c: 0};
   for (final card in cards) {
     if (card.clan.isEmpty) continue;
@@ -94,6 +101,26 @@ Map<String, int> towerStandingFrom(
     }
   }
   return standing;
+}
+
+Map<String, int> _scaledStandingFrom(Iterable<TowerReward> cards,
+    TowerClanTables tables, int heat, double scale, int fullFirst) {
+  final standing = {for (final c in towerClans) c: 0.0};
+  var i = 0;
+  for (final card in cards) {
+    final factor = i++ < fullFirst ? 1.0 : scale;
+    if (card.clan.isEmpty) continue;
+    for (final MapEntry(:key, :value)
+        in towerClanRipple(card.clan, tables, heat: heat).entries) {
+      standing[key] = ((standing[key] ?? 0) + value * factor)
+          .clamp(0.0, towerOathStep.toDouble());
+    }
+  }
+  // A hair over the floor, so 0.5 + 0.5 reads 1 whatever the rounding.
+  return {
+    for (final MapEntry(:key, :value) in standing.entries)
+      key: (value + 1e-9).floor(),
+  };
 }
 
 /// The deepest skill (its index on a branch) a clan at [standing] gives:

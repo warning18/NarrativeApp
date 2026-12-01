@@ -191,6 +191,12 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
   return (offer: out, outcome: outcome);
 }
 
+/// The outcome [roll] draws among [weights] (a gamble card's; rules 7's
+/// Gamble pouch draws its own with it).
+TowerGambleOutcome towerDrawGambleOutcome(
+        Map<TowerGambleOutcome, int> weights, int roll) =>
+    _drawOutcome(weights, roll);
+
 TowerGambleOutcome _drawOutcome(
     Map<TowerGambleOutcome, int> weights, int roll) {
   final total = weights.values.fold<int>(0, (n, w) => n + w);
@@ -235,7 +241,12 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
     ...run.loot,
     run.floor: TowerReward(TowerRewardKind.gamble, id: outcome.name),
   };
-  final others = _others(run);
+  var others = _others(run);
+  // Rules 7's Gamble pouch of three face-down cards: a Twin's two cards come
+  // from a loot draw of their own.
+  if (others.isEmpty && run.pouches && outcome == TowerGambleOutcome.twin) {
+    others = towerRunLootFor(run, data, hero, random: _gambleRandom(run, 2));
+  }
   switch (outcome) {
     case TowerGambleOutcome.gilded:
       final drawn = towerRunLootFor(run, data, hero,
@@ -445,10 +456,15 @@ int towerLootCardsOf(TowerRun run) =>
 
 /// Whether [run]'s next reroll is free by Free hand's rules-4 effect: the
 /// first of each table, floors 1 to [towerFreeHandFloors].
+/// On rules 7 the table's own rerolls (towerTableRerollsOf), not the
+/// floor's: a free loot reroll leaves the Level Up's first free too.
 bool towerFreeHandTableOf(TowerRun run) =>
     towerRoundTwoOf(run.rules) &&
     run.wears(towerPerkFreeHand) &&
-    (run.rerolls[run.floor] ?? 0) == 0 &&
+    (run.rules >= towerKnobRules
+            ? towerTableRerollsOf(run)
+            : run.rerolls[run.floor] ?? 0) ==
+        0 &&
     run.floor <= towerFreeHandFloors;
 
 /// Old friend's piece of gear for a climb of [seed] by [hero] (its start):

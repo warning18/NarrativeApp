@@ -12,6 +12,12 @@ isn't reconstructable from git history alone.
 
 - **Tower text: French lines that fit the small screen.** On a 360 px phone the oath cards cut their line off and the clan-offer title ("Les Cours du Marais : un serme…") ran out of room. The oath title is now the clan's name alone (the card's tag already says "Oath"), the six clan oath lines and the six late-oath lines are rewritten to fit in both languages, and the merchant, offer-frame, Penitents, Mire, Pyre and Early-word lines are shorter. The Tower menu line no longer says "no story". Seven unused stall strings are removed.
 
+- **Tower: ruleset 7 for new climbs.** Climbs already started keep their rules.
+  - Floors 6 to 10 are retuned, so new players hit less of a wall there.
+  - The floor-10 boss is easier for the rogue and the ranger, and the elf takes less damage on floors 1 to 4.
+  - The ranger's foes are 5% tougher on every floor, so the five callings now reach the top within about 2.5 points of each other.
+  - Free hand and banish now count per table, as the card says: after a free loot reroll, the Level Up's first reroll is free too.
+  - The clan pouches are built but stay switched off.
 ## [2.10.61+1143]
 
 - **Tower: small screens, the rail, and one more run in fewer taps.**

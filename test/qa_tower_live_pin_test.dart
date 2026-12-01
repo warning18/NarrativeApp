@@ -126,8 +126,13 @@ void main() {
   // and rogue's floors 1 to 4, the callings' peaks, the Heat ladder, a
   // spell in the Level Up table's third place, marks ×1.25): on rules 5
   // these were 0 / 15 / 4144 and 40 / 210 / 8889.
-  const none = (top: 1, floor20: 21, floorSum: 4587);
-  const all = (top: 55, floor20: 237, floorSum: 9361);
+  // Rules 7 live (docs/proposals/tower-clan-pouches.md "The knobs", Core's
+  // PR: K1 floors 6 to 10 at 2.05 / 2.05 / 2.0 / 1.95 / 1.85, K2 the
+  // rogue's and ranger's floor-10 boss ×.90 and ×.84, K3 an elf's floors 1
+  // to 4 ×.85 damage, the bot's K4 spell first and K5 bargain refused; the
+  // pouches off): on rules 6 these were 1 / 21 / 4587 and 55 / 237 / 9361.
+  const none = (top: 0, floor20: 27, floorSum: 4742);
+  const all = (top: 55, floor20: 242, floorSum: 9488);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

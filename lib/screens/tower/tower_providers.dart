@@ -15,6 +15,7 @@ import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_pouch.dart' show towerOpenPouch;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
 import '../../data/tower/tower_run.dart';
@@ -240,6 +241,11 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     final moved = move(run);
     if (!identical(moved, run)) await setRun(moved);
   }
+
+  /// Pouch [index] of the table opened (rules 7's pouches, towerOpenPouch):
+  /// its cards on the table, saved.
+  Future<void> openPouch(int index, {required TowerData data}) =>
+      _moveRun((run) => towerOpenPouch(run, data, index));
 
   /// The table rerolled for its price in coins (towerReroll).
   Future<void> reroll({required TowerData data}) =>
