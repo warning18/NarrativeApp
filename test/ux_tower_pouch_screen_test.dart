@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -23,6 +22,8 @@ import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
     show towerPouchBackHeight;
 import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
+import 'support/tower_data.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';

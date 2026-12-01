@@ -15,7 +15,8 @@
 //   floors 13 and 23 deal none.
 // - The clans' tables and the boon floors are gone: one clan's card sits on
 //   every Level Up table. The oath: on rules 3 its own step after the loot
-//   ([towerOathOwnStepOf]); on rules 2 as before ([towerOathInLevelUp]).
+//   ([towerOathOwnStepOf]); on rules 2 as before (in front of a Level Up
+//   table, else alone after the loot).
 //
 // Only a climb with TowerRun.rules 2 plays these; a climb on rules 1 (every
 // one saved before the field) plays the stat picks, the spoils chest, the
@@ -459,20 +460,15 @@ List<TowerReward> towerRunLootFor(
 // ---------------------------------------------------------------------------
 // The oath.
 
-/// Where the oath is dealt on rules 2 (the user's open question): false,
-/// as today, on every floor won once it is due (standing [towerOathStep],
-/// or the late oath of towerPityOathFloorOf): in front of that floor's
-/// first Level Up table when one is dealt (taken, it takes that level's
-/// card, as it took the clans' gifts), else on a table of its own after
-/// the loot (taken, it costs nothing; refused, a mark, as today). True:
-/// only in front of a Level Up table, never alone.
-const bool towerOathInLevelUp = false;
-
 /// The oath its own step on [rules] (rules 3, the user's call: "Its own
 /// Yes/No screen"): on the floor it is due, after the loot and before the
 /// Level Ups, Swear or Not now (a mark, as today); never a card of a Level
-/// Up table, and swearing never spends a level. Rules 2 keeps
-/// [towerOathInLevelUp]'s placement.
+/// Up table, and swearing never spends a level. Rules 2 deals it on every
+/// floor won once it is due (standing [towerOathStep], or the late oath of
+/// towerPityOathFloorOf): in front of that floor's first Level Up table
+/// when one is dealt (taken, it takes that level's card, as it took the
+/// clans' gifts), else on a table of its own after the loot (taken, it
+/// costs nothing; refused, a mark).
 bool towerOathOwnStepOf(int rules) => rules >= towerSurvivalRules;
 
 // ---------------------------------------------------------------------------
@@ -521,8 +517,7 @@ TowerRun towerAfterFightRules2(TowerRun run, TowerRun leveled, TowerData data,
 /// floor's oath not yet dealt, not on Pyre's empty floors), then a Level Up
 /// table while one is earned and not dealt. On rules 2 the oaths due sit in
 /// front of the Level Up table unless [oathShown] (the floor's oath already
-/// dealt), and come alone after the Level Ups otherwise
-/// ([towerOathInLevelUp] false). The offer empty (TowerRun.table null) when
+/// dealt), and come alone after the Level Ups otherwise. The offer empty (TowerRun.table null) when
 /// none is left: towerPick then moves on. [hero] is [run]'s hero as it
 /// stands.
 TowerRun towerDealTable(
@@ -578,7 +573,7 @@ TowerRun towerDealTable(
       return _dealt(run, cards, TowerTableKind.levelUp);
     }
   }
-  if (!ownStep && !towerOathInLevelUp) {
+  if (!ownStep) {
     if (oathAlone() case final alone?) return alone;
   }
   return run.copyWith(offer: const [], clearTable: true);

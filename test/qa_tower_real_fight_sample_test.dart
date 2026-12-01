@@ -31,6 +31,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'skill_fight_harness.dart' show settle;
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final out = Platform.environment['QA_REAL_SAMPLE'];

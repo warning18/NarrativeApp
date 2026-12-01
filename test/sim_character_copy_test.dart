@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'support/tower_data.dart';
 
 const _statements = {'return', 'break', 'continue'};
 
