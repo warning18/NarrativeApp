@@ -72,3 +72,53 @@ under "Frame cost" below pay most.
 together (one small PR, measurable), then 9. Items 6 to 8 only after a device
 profile says the weather still costs too much; 10 is a design question for the
 user (it changes how a fight looks).
+
+## Addendum: the roguelike checklist, UX part
+
+The frame is the user's checklist. Below only what is UX's: the screens of the
+branching doors and of the death recap, and the feel of fights. New items only.
+Core leads the rules of each; every item names what it needs from them.
+
+### Fight length and feel (gap 4, "pacing and one more run")
+
+Measured on the real Tower fight (simulated time, taps instant, so the game's own
+animation and waits only, no thinking time): a round with **no reroll costs about
+2.7 s at the default speed** (the throw 1.7 s and the rest 0.45 s before Confirm
+works, then 0.45 s for the hit and the foe's answer); **each reroll adds 2.25 s**.
+At 2x: 1.65 s and +1.2 s; at 4x: 1.1 s and +0.65 s. That is a floor: the resolve
+wait grows with the number of hits ((hits − 1) × 160 ms + 450 ms) and the foe's
+answer comes on top. A fight of 6 rounds and 3 rerolls is about 23 s of animation
+at the default speed; 4x cuts it to about 9 s. (Sent to QA with the method.)
+
+| # | What | Why | Size | Risk | The player notices |
+|---|---|---|---|---|---|
+| 11 | **Tap to land.** A tap on the board while the dice tumble lands them at once (the roll controller jumps to its end, then the usual 0.45 s rest or none). The tumble still plays in full the first time | The throw is 1.7 s of the 2.25 s of every roll; a veteran waits for it 20 times a climb | S | low (`_rollController.value = 1` is what a quick resolve already does) | Fights as fast as the player wants, the show kept for the first fights |
+| 12 | **Keep-the-best, one tap.** After the first roll, a "Keep all" chip next to Reroll/Confirm that confirms the faces as they are | The common choice (a good roll) takes two taps today (a die, then Confirm) | S | low | One tap less on most rounds |
+| 13 | **Skip the foe's answer pause on a lethal blow** (and on a round with no foe left standing the 450 ms wait is already 60 ms in a quick resolve; make the Tower's last hit the same) | The last blow of a fight waits for effects that no longer matter | S | low | The victory screen arrives sooner |
+| 14 | **Climb again on the last settings.** The end screen's button goes to the start screen; add "Climb again · same Heat and calling" that starts the run straight away (the start screen stays one tap away) | "Restart in one tap" for the one-more-run loop; today it is Climb again, then the Heat, then Climb | S | low (UX only: the start screen's last choices are already stored) | The next run starts in one tap |
+
+### The death recap (gap 3, screens; the rules and the hint are Core's, the words Narrative's)
+
+| # | What | Why | Size | Risk | The player notices |
+|---|---|---|---|---|---|
+| 15 | **A recap panel on the end screen**: what ended the climb (the foe's figure and name, the round it fell on, the last blow's line), your build as the existing icon strip (clan standing and gifts, dice, gear, skills) and one line of hint | Today the end screen counts floors and marks and says nothing about the loss, so a lost run teaches nothing | M | low for the layout; needs Core to keep the last blow and the round in the run's record (the v2.10.55 fight records have the fight, not yet the killing blow's text) and a hint table (Core + Narrative) | A loss that says what happened and what to try next |
+| 16 | **The recap as a share/"learn" card**: the same panel, one tap to see the whole build full screen (the hero sheet's layout, read-only) | The hero sheet already exists mid-run; reuse it after the death | S | low | The build you died with, readable |
+
+### Branching doors (gap 2, screens; the rail is Maps', the rules Core's, the words Narrative's)
+
+| # | What | Why | Size | Risk | The player notices |
+|---|---|---|---|---|---|
+| 17 | **A door step between floors** every few floors: two or three face-down cards in the pouch screen's own style (card back + the type's picture: rest, elite for better loot, shop or event), pick one, with the same Back and Confirm as the pouches | Reuses the pouch screen's widgets (one component, two uses), so the cost is the data; the climb gets a path choice | M (UX), L overall | medium (a new step in the floor flow: the floor screen's state machine and the resume/save need Core's `towerDoorsOf(run)`) | A real choice of path, in the same visual language |
+| 18 | **The rail remembers the doors**: a small icon on each notch of the floors already climbed (rest, elite, shop), and a fork mark on the next choice | The rail is the run's map; a choice you cannot see afterwards is not a path | M | medium (the rail is Maps' and Core's rules decide the data: needs the fork field in the run and a notch-icon API from the rail) | The climb reads as a route |
+
+### Synergies and builds (gap 1, only the screen side)
+
+| # | What | Why | Size | Risk | The player notices |
+|---|---|---|---|---|---|
+| 19 | **A "combines with" mark on offered cards.** The offer view already has a clean slot for a tag on a card (`cardTag`, meant for "a new synergy"); fill it with a small mark when a card works with something you own, and a line under the card saying with what | Rule-changing cards only matter if the player can see what they combine with; a clear build direction early | S for UX once Core exposes `towerSynergyOf(card, run)` | low | Cards that point at your build |
+
+### Order for the addendum
+
+11 and 12 first (small, immediate, no rules), then 14. 15 as soon as Core keeps the
+killing blow in the run record. 17 and 18 after the pouch screen ships (they reuse
+it). 19 whenever Core has the synergy query. Item 13 rides with 11.
