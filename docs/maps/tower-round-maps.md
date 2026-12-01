@@ -107,6 +107,7 @@ is cut or overflows on the rail itself.
   bookmarks: "Floor 1 o", "Floor 14" and the part's name "The Lower
   Stair", "The Middle Hall" lose their end (see the 320 picture).
 - **QA:** the opt-in picture walk `test/qa_hand_test_shots_tower_test.dart`
-  (run with `QA_SHOTS`) stops after floor 1 on main: it taps a key the
-  screen no longer has, at the equip step of the first reward. It is not
-  part of CI, so nothing is red.
+  (run with `QA_SHOTS`) fails on main during the first floors: its loop
+  taps `tower_fight` (line 158) when that button is not on screen, and only
+  the pictures up to "floor 1" are written. I did not look further into
+  why. It is not part of CI, so nothing is red.
