@@ -10,6 +10,7 @@ import '../../data/tower/tower_pouch.dart';
 import '../../l10n/app_strings.dart';
 import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../providers/clans_provider.dart';
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'ink/ink_palette.dart';
 import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
@@ -25,7 +26,7 @@ String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
         : tr(ref, 'tower_pouch_${pouch.id}');
 
 /// The pouch's colour band: the clan's, or the loot pouch's own.
-Color towerPouchTint(WidgetRef ref, TowerPouch pouch) {
+Color _towerPouchTint(WidgetRef ref, TowerPouch pouch) {
   switch (pouch.kind) {
     case TowerPouchKind.clan:
       final f = ref.watch(factionsProvider)[pouch.id];
@@ -42,7 +43,7 @@ Color towerPouchTint(WidgetRef ref, TowerPouch pouch) {
 }
 
 /// The emblem at a pouch back's heart, 98 card units wide.
-Widget towerPouchEmblem(TowerPouch pouch) {
+Widget _towerPouchEmblem(TowerPouch pouch) {
   Widget framed(Widget child, double height) => Container(
         width: 98,
         height: height,
@@ -84,9 +85,9 @@ class TowerPouchBack extends ConsumerWidget {
         child: FittedBox(
           child: TowerCardBack(
             height: towerPouchBackHeight,
-            band: towerPouchTint(ref, pouch),
+            band: _towerPouchTint(ref, pouch),
             name: plate ? towerPouchLabel(ref, pouch) : null,
-            emblem: towerPouchEmblem(pouch),
+            emblem: _towerPouchEmblem(pouch),
           ),
         ),
       );
@@ -95,14 +96,33 @@ class TowerPouchBack extends ConsumerWidget {
 /// The pouches of a table, side by side; a tap on one opens it.
 class TowerPouchStep extends ConsumerWidget {
   const TowerPouchStep(
-      {super.key, required this.pouches, required this.onOpen});
+      {super.key,
+      required this.pouches,
+      required this.onOpen,
+      this.professionId = '',
+      this.preferredStat = ''});
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
 
-  String _hint(WidgetRef ref, TowerPouch p) => p.kind == TowerPouchKind.clan
-      ? towerStandingLabel(ref, p.standing)
-      : tr(ref, 'tower_pouch_${p.id}_hint');
+  /// The hero's calling and its damage stat: a clan's stat card never gives
+  /// a cleric, a mage or a ranger their own ([towerStatCardGives]), so the
+  /// hint names only the stats it can give.
+  final String professionId;
+  final String preferredStat;
+
+  String _hint(WidgetRef ref, TowerPouch p) {
+    if (p.kind != TowerPouchKind.clan) {
+      return tr(ref, 'tower_pouch_${p.id}_hint');
+    }
+    final stats = [
+      for (final s in p.spec?.stats ?? const <String>[])
+        if (towerStatCardGives(professionId, preferredStat, s))
+          tr(ref, abilityAbbrevKey(s)),
+    ];
+    final standing = towerStandingLabel(ref, p.standing);
+    return stats.isEmpty ? standing : '$standing\n${stats.join(' · ')}';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

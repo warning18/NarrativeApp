@@ -2719,12 +2719,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Trois pièces d’équipement',
   },
   'tower_pouch_supplies_hint': {
-    AppLanguage.en: 'Potions and antidotes',
-    AppLanguage.fr: 'Potions et antidotes',
+    AppLanguage.en: 'Potions and one piece of gear',
+    AppLanguage.fr: 'Des potions et une pièce d’équipement',
   },
   'tower_pouch_purse_hint': {
-    AppLanguage.en: 'Coins, one with a catch',
-    AppLanguage.fr: 'Des pièces, une avec un piège',
+    AppLanguage.en: 'Coins and two lesser pieces of gear',
+    AppLanguage.fr: 'Des pièces et deux pièces mineures',
   },
   'tower_pouch_gamble_hint': {
     AppLanguage.en: 'A wager: one card hidden',
