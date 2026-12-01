@@ -2498,28 +2498,27 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Rules 10 (tower_rare_cards.dart, off in the app): the rare rule cards
   // and the fuse card. Core's drafts; Narrative words them.
   'tower_kind_rare': {
-    AppLanguage.en: 'Rare',
-    AppLanguage.fr: 'Rare',
+    AppLanguage.en: 'Rule',
+    AppLanguage.fr: 'Règle',
   },
   'tower_rare_overflow_name': {
-    AppLanguage.en: 'Overflow',
-    AppLanguage.fr: 'Trop-plein',
+    AppLanguage.en: 'Brimming',
+    AppLanguage.fr: 'À ras bord',
   },
   'tower_rare_overflow_text': {
     AppLanguage.en:
-        'Potions drunk because the bag is full heal double and give 1 coin each.',
+        'A potion drunk for want of room heals far more, and pays in coin.',
     AppLanguage.fr:
-        'Les potions bues faute de place dans le sac soignent deux fois plus et rapportent 1 pièce chacune.',
+        'Une potion bue faute de place soigne bien plus, et rapporte des pièces.',
   },
   'tower_rare_spare_die_name': {
     AppLanguage.en: 'Spare die',
     AppLanguage.fr: 'Dé de rechange',
   },
   'tower_rare_spare_die_text': {
-    AppLanguage.en:
-        'At the start of each fight, the best die in your bag is rolled once and its face is played.',
+    AppLanguage.en: 'Each fight opens with a free roll of your best die.',
     AppLanguage.fr:
-        'Au début de chaque combat, le meilleur dé de votre sac est lancé une fois et sa face est jouée.',
+        'Chaque combat s’ouvre sur un lancer gratuit de votre meilleur dé.',
   },
   'tower_rare_grudge_name': {
     AppLanguage.en: 'Grudge',
@@ -2527,19 +2526,19 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_rare_grudge_text': {
     AppLanguage.en:
-        '+1 to your damage stat for each setback and each bargain taken this climb, before and after.',
+        'Every setback and every bargain sharpens your blows, before and after.',
     AppLanguage.fr:
-        '+1 à votre caractéristique de dégâts pour chaque revers et chaque marché subis pendant l’ascension, avant comme après.',
+        'Chaque revers et chaque marché aiguise vos coups, avant comme après.',
   },
   'tower_rare_hexborn_name': {
     AppLanguage.en: 'Hexborn',
-    AppLanguage.fr: 'Né du maléfice',
+    AppLanguage.fr: 'Né du mauvais sort',
   },
   'tower_rare_hexborn_text': {
     AppLanguage.en:
-        'A gamble\'s Wound or Spill becomes a Hex. A hexed floor pays 1 more coin and its loot one chest tier up.',
+        'A gamble’s Wound or Spill turns to Hex; a hexed floor pays more: coin, a finer chest.',
     AppLanguage.fr:
-        'Une Blessure ou un Gâchis du pari devient un Maléfice. Un étage maudit rapporte 1 pièce de plus et son butin monte d’un rang de coffre.',
+        'Blessure ou Fiole brisée tourne en mauvais sort\u00a0; l’étage maudit paie plus\u00a0: pièces, coffre.',
   },
   // The Spare die's opening roll, told in the fight's log (UX).
   'tower_spare_die_log': {

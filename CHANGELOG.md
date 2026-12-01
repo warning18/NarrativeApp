@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.87+1169]
+
+- **Tower: the rare cards' words.** The four rule cards, their tag and the fuse card get their final English and French wording, with no figure in the text (so the numbers can still be tuned): the tag now reads "Rule" / « Règle » (it no longer clashes with the skills' "Rare" rarity), Overflow is "Brimming" / « À ras bord », and Hexborn, now "Né du mauvais sort", says it turns a gamble's Wound or Spill into a Hex and that a hexed floor pays more. The cards are still switched off.
+
 ## [2.10.86+1168]
 
 - **Tower: rare cards, the fuse card and the filler cut, built and switched off.** Nothing changes in play yet; they go live once the callings are rebalanced.
