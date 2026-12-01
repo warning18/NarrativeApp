@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.68+1150]
+
+- **Cleanup: one more unread Tower string removed.** `tower_gear_empty_line` (English and French), unread since the gear step was reworked. Nothing changes on screen or in a number.
+
 ## [2.10.67+1149]
 
 - **Tower: the equip question is shorter on an empty slot.** The "Nothing is worn in this slot: nothing is lost." line is gone; the "Equip" title and the empty tile say it. A swap keeps its warning.
