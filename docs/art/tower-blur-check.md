@@ -120,4 +120,4 @@ Superseded series to drop first: `tower-ink-pr1`, `tower-ink-pr2`, `tower-ink-pr
 | `docs/maps/tower` | 1.92 MB | 11 | can go |
 
 ### Art (`docs/art/boards`, 2.3 MB in the Tower files)
-My own boards: `tower-peaceful-floors`, `backgrounds-round3-tower` and `-2x` (1.8 MB between them) are the old colour plates and can go; I will remove them in my next docs commit if the Manager agrees. The newer boards (stairs, clans, weather) stay.
+My own boards: `tower-peaceful-floors`, `backgrounds-round3-tower` and `-2x` (1.8 MB between them) are the old colour plates and can go; Removed on 1 Dec 2026 with the Manager's OK (they stay in git history). The newer boards (stairs, clans, weather) stay.
