@@ -120,7 +120,7 @@ class TowerFloor {
   double extraFor(String professionId) =>
       extra *
       towerProfessionScaleOf(professionId,
-          events: events, peak: kind != TowerFloorKind.fight) *
+          events: events, peak: kind != TowerFloorKind.fight, rules: rules) *
       towerRulesScaleOf(rules, professionId, floor: floor) *
       foeScale;
 
@@ -220,9 +220,10 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           : events >= 1
               ? towerEventsExtras[floor] ?? budget.extra
               : budget.extra);
-  final extra = heat > 0 ? climb * towerHeatScaleOf(heat, floor) : climb;
+  final extra =
+      heat > 0 ? climb * towerHeatScaleOf(heat, floor, rules: rules) : climb;
   // Smoke: one affix more on a warden's or a boss's floor.
-  final more = towerHeatAffixesOf(heat, budget.kind);
+  final more = towerHeatAffixesOf(heat, budget.kind, rules: rules);
   final random = towerRandom(seed, floor, TowerStream.foes);
   final affixRandom = towerRandom(seed, floor, TowerStream.affix);
   List<EnemyAffix> affixes(bool pack) {
@@ -288,7 +289,7 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           (a, b) => _healthOf(b, enemies).compareTo(_healthOf(a, enemies)));
       final elite = !pack &&
           random.nextDouble() <
-              towerEliteChanceOf(heat, floor, budget.eliteChance);
+              towerEliteChanceOf(heat, floor, budget.eliteChance, rules: rules);
       return TowerFloor(
           floor: floor,
           kind: budget.kind,

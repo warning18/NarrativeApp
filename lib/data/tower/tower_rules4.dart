@@ -315,6 +315,7 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
         avoid: {for (final c in run.offer) c.id},
         levelUp: true,
         levelUpOaths: false,
+        rules: run.rules,
         rarityBonus: towerGambleBrightSteps,
       );
       final skills = drawn.where((c) =>

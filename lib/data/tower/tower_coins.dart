@@ -190,7 +190,8 @@ TowerRun towerBanish(TowerRun run, int index) {
 /// The stall's boon for [run] at the merchant of [storeFloor]: three cards
 /// (a skill, a die and a spell, as a boon floor's), drawn on
 /// TowerStream.reroll. On rules 2, a Level Up table bought: no clan's card
-/// (a stall's boon is no clan's), so its first place is a second skill.
+/// (a stall's boon is no clan's), so its first place is a second skill
+/// (rules 6: its third a spell, as the Level Up table's).
 List<TowerReward> towerStallBoonFor(
         TowerRun run, TowerData data, int storeFloor, SimCharacter hero) =>
     towerRunOfferFor(run, data, storeFloor, hero,
@@ -239,6 +240,7 @@ List<TowerReward> towerRunOfferFor(
       avoid: avoid,
       levelUp: true,
       levelUpOaths: levelUpOaths && !boon,
+      rules: run.rules,
       extraSkills: run.wears(towerPerkFourthCard) &&
               rank >= 0 &&
               rank < towerFourthCardTables

@@ -552,7 +552,7 @@ class TowerRun {
   /// before the stores (floor events PR 4), raised for its [heat]
   /// (towerHeatMarksOf).
   int get marksEarned =>
-      towerMarksOf(heightCleared, refused.length, heat: heat);
+      towerMarksOf(heightCleared, refused.length, heat: heat, rules: rules);
 
   /// The marks the run banks when it ends: those it earned, less those it
   /// spent in the stores ([marksSpent]). Also what a store may still take.
@@ -794,8 +794,10 @@ class TowerPendingGear {
 /// The marks of a run that cleared [floorsCleared] floors and refused
 /// [refusals] offers (§7): 1 a floor, 2 a warden, 5 a boss of 10 or 20, 15
 /// the top, 1 a refusal. A won run: 61 and its refusals. At Heat [heat],
-/// raised [towerHeatMarks] a level, rounded down (towerHeatMarksOf).
-int towerMarksOf(int floorsCleared, int refusals, {int heat = 0}) {
+/// raised [towerHeatMarks] a level, rounded down (towerHeatMarksOf); on
+/// rules [rules] 6 and up times towerMarksScale too.
+int towerMarksOf(int floorsCleared, int refusals,
+    {int heat = 0, int rules = 1}) {
   var marks =
       floorsCleared * towerMarksPerFloor + refusals * towerMarksPerRefusal;
   for (var floor = 1; floor <= floorsCleared; floor++) {
@@ -805,7 +807,7 @@ int towerMarksOf(int floorsCleared, int refusals, {int heat = 0}) {
       marks += floor == towerTop ? towerMarksForTop : towerMarksPerBoss;
     }
   }
-  return towerHeatMarksOf(marks, heat);
+  return towerHeatMarksOf(marks, heat, rules: rules);
 }
 
 /// A new run of [seed]: floor 1, the hero at full health, with the power
