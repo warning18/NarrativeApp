@@ -122,7 +122,8 @@ void main() {
     });
 
     test('Gear: two pieces of different slots; Equip or Keep follows', () {
-      final run = win(start());
+      // A mage: no calling pass on its Gear pouch (the calling pass below).
+      final run = win(start(professionId: 'mage'));
       final gear = towerOpenPouch(run, data, indexOf(run, TowerPouchKind.gear));
       expect(gear.pouch, 'gear');
       expect(towerGearPouchFewer, 1);
@@ -150,7 +151,7 @@ void main() {
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
       var under = 0, dealt = 0;
       for (var seed = 1; seed <= 40; seed++) {
-        TowerRun? run = start(seed: seed);
+        TowerRun? run = start(seed: seed, professionId: 'mage');
         for (var from = 1; from <= 13; from += 4) {
           run = toStep(run!, TowerTableKind.loot, from: from);
           if (run == null) break;
@@ -194,25 +195,90 @@ void main() {
           indexOf(win(start()), TowerPouchKind.gear), greaterThanOrEqualTo(0));
     });
 
-    test('Supplies: three bundles; Purse: three, the large one with a catch',
-        () {
-      final run = win(start());
+    test(
+        'Supplies: two bundles and a piece of gear; Purse: two pieces and the '
+        'large purse with its catch', () {
+      expect(towerSuppliesGear, isTrue);
+      expect(towerPursePieces, 2);
+      final run = win(start(professionId: 'mage'));
       final supplies =
           towerOpenPouch(run, data, indexOf(run, TowerPouchKind.supplies));
-      expect(supplies.offer.map((c) => c.kind),
+      expect(supplies.offer, hasLength(3));
+      expect(supplies.offer.take(2).map((c) => c.kind),
           everyElement(TowerRewardKind.bundle));
-      expect(supplies.offer.map((c) => c.id).toSet(), hasLength(3));
+      expect(supplies.offer.take(2).map((c) => c.id).toSet(), hasLength(2));
+      expect(supplies.offer.last.kind, TowerRewardKind.gear);
       final purse =
           towerOpenPouch(run, data, indexOf(run, TowerPouchKind.purse));
-      expect(
-          purse.offer.map((c) => c.kind), everyElement(TowerRewardKind.purse));
+      expect(purse.offer, hasLength(3));
+      expect(purse.offer.take(2).map((c) => c.kind),
+          everyElement(TowerRewardKind.gear));
+      expect(purse.offer.take(2).map((c) => c.id).toSet(), hasLength(2));
+      expect(purse.offer.last.kind, TowerRewardKind.purse);
       expect(purse.offer.last.id, towerPurseCatchId);
-      expect(purse.offer.last.amount, greaterThan(purse.offer[1].amount));
       final hero = towerHeroOf(purse, data);
       final large = towerPick(purse, data, 2);
       expect(large.coins, purse.coins + purse.offer.last.amount);
       expect(large.health,
           purse.health - (hero.maxHealth * towerPurseCatchShare).round());
+      // A piece taken from the Purse waits to be equipped, as the Gear
+      // pouch's.
+      final piece = towerPick(purse, data, 0);
+      expect(piece.pendingGear?.itemId, purse.offer[0].id);
+    });
+
+    test(
+        'the Supplies\' piece at the table\'s tier, the Purse\'s a tier '
+        'under', () {
+      String rarity(String id) =>
+          (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
+      var under = 0;
+      for (var seed = 1; seed <= 40; seed++) {
+        TowerRun? run = start(seed: seed, professionId: 'mage');
+        for (var from = 1; from <= 13; from += 4) {
+          run = toStep(run!, TowerTableKind.loot, from: from);
+          if (run == null) break;
+          final s = indexOf(run, TowerPouchKind.supplies);
+          final p = indexOf(run, TowerPouchKind.purse);
+          if (s < 0 || p < 0) continue;
+          final tier = towerPouchesOf(run, data)[s].tier;
+          final lower = (tier - towerPurseGearDrop).clamp(0, tier);
+          final piece = towerOpenPouch(run, data, s)
+              .offer
+              .where((c) => c.kind == TowerRewardKind.gear);
+          for (final c in piece) {
+            expect(
+                gearRaritiesFor(ChestTier.values[tier]), contains(rarity(c.id)),
+                reason: 'seed $seed floor ${run.floor}');
+          }
+          for (final c in towerOpenPouch(run, data, p)
+              .offer
+              .where((c) => c.kind == TowerRewardKind.gear)) {
+            expect(gearRaritiesFor(ChestTier.values[lower]),
+                contains(rarity(c.id)),
+                reason: 'seed $seed floor ${run.floor}');
+            if (lower < tier) under++;
+          }
+        }
+      }
+      expect(under, greaterThan(0), reason: 'a table above wooden is read');
+    });
+
+    test('the bot takes the Purse\'s piece when it is an upgrade', () {
+      final run = win(start(professionId: 'mage'));
+      final purse =
+          towerOpenPouch(run, data, indexOf(run, TowerPouchKind.purse));
+      final hero = towerHeroOf(purse, data);
+      final i = towerBotPurseChoice(purse, hero, data: data)!;
+      final loot = towerBotLootChoice(purse, hero, data);
+      if (loot != null && purse.offer[loot].kind == TowerRewardKind.gear) {
+        expect(i, loot);
+      } else {
+        expect(purse.offer[i].kind, TowerRewardKind.purse);
+      }
+      // Without the data, a purse as before.
+      expect(purse.offer[towerBotPurseChoice(purse, hero)!].kind,
+          TowerRewardKind.purse);
     });
 
     TowerRun gambleStep() {
@@ -440,6 +506,91 @@ void main() {
     });
   });
 
+  group('the calling pass', () {
+    test('Gear: a rogue\'s and a warrior\'s pouch three pieces, the others two',
+        () {
+      for (final (calling, fewer) in const [
+        ('cleric', 1),
+        ('mage', 1),
+        ('ranger', 1),
+        ('rogue', 0),
+        ('warrior', 0),
+      ]) {
+        expect(towerGearPouchFewerOf(calling), fewer, reason: calling);
+        final run = win(start(professionId: calling));
+        final gear =
+            towerOpenPouch(run, data, indexOf(run, TowerPouchKind.gear));
+        expect(gear.offer, hasLength(towerLootCardsOf(run) - fewer),
+            reason: calling);
+        expect(
+            gear.offer.map((c) => c.id).toSet(), hasLength(gear.offer.length),
+            reason: calling);
+      }
+    });
+
+    test('Gear: a warrior\'s first piece a tier under the table\'s too', () {
+      expect(towerGearPouchFirstDropOf('warrior'), 1);
+      expect(towerGearPouchFirstDropOf('rogue'), 0);
+      String rarity(String id) =>
+          (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
+      var under = 0;
+      for (var seed = 1; seed <= 40; seed++) {
+        TowerRun? run = start(seed: seed);
+        for (var from = 1; from <= 13; from += 4) {
+          run = toStep(run!, TowerTableKind.loot, from: from);
+          if (run == null) break;
+          final at = indexOf(run, TowerPouchKind.gear);
+          if (at < 0) continue;
+          final tier = towerPouchesOf(run, data)[at].tier;
+          final lower = (tier - 1).clamp(0, tier);
+          final offer = towerOpenPouch(run, data, at).offer;
+          for (final c in offer) {
+            expect(gearRaritiesFor(ChestTier.values[lower]),
+                contains(rarity(c.id)),
+                reason: 'seed $seed floor ${run.floor}');
+          }
+          if (lower < tier && offer.isNotEmpty) under++;
+        }
+      }
+      expect(under, greaterThan(0), reason: 'a table above wooden is read');
+    });
+
+    test('a cleric\'s, a mage\'s, a ranger\'s stat card: never its damage stat',
+        () {
+      expect(towerStatCardOffDamageStat, {'cleric', 'mage', 'ranger'});
+      final dealt = <String, Set<String>>{};
+      for (final calling in towerStatCardOffDamageStat
+          .followedBy(const ['rogue', 'warrior'])) {
+        for (var seed = 1; seed <= 40; seed++) {
+          final run = toStep(
+              start(seed: seed, pool: towerClans, professionId: calling),
+              TowerTableKind.levelUp);
+          if (run == null) continue;
+          final damage = towerHeroOf(run, data).preferredStat;
+          final pouches = towerPouchesOf(run, data);
+          for (var i = 0; i < pouches.length; i++) {
+            for (final c in towerOpenPouch(run, data, i).offer) {
+              if (c.kind != TowerRewardKind.statPick) continue;
+              (dealt[calling] ??= {}).add(c.id);
+              expect(towerStatCardGives(calling, damage, c.id), isTrue,
+                  reason: '$calling seed $seed');
+              if (towerStatCardOffDamageStat.contains(calling)) {
+                expect(c.id, isNot(damage), reason: '$calling seed $seed');
+              }
+            }
+          }
+        }
+      }
+      // The others keep theirs: a rogue's Dexterity, a warrior's Strength.
+      expect(dealt['rogue'], contains('dexterity'));
+      expect(dealt['warrior'], contains('strength'));
+      // The three still find the clans' other stats.
+      for (final calling in towerStatCardOffDamageStat) {
+        expect(dealt[calling], isNotEmpty, reason: calling);
+      }
+    });
+  });
+
   group('the moves', () {
     test('open, pick (the clan\'s gift), Not now (a mark), reroll', () {
       final run = toStep(start(), TowerTableKind.levelUp)!;
@@ -569,6 +720,7 @@ void main() {
 
     test('pouchChoice forces the pouch opened: never the Gear pouch', () {
       for (var seed = 1; seed <= 3; seed++) {
+        final opened = <TowerPouchKind>[];
         final run = playTowerRun(
             seed: seed,
             data: data,
@@ -578,15 +730,26 @@ void main() {
             pouchChoice: (run, pouches, bot) {
               final purse =
                   pouches.indexWhere((p) => p.kind == TowerPouchKind.purse);
-              return purse >= 0
+              final i = purse >= 0
                   ? purse
                   : pouches
                       .indexWhere((p) => p.kind == TowerPouchKind.supplies);
+              if (i >= 0) opened.add(pouches[i].kind);
+              return i;
             });
         expect(run.isOver, isTrue);
         expect(run.loot, isNotEmpty);
-        expect(run.loot.values.every((c) => c.kind != TowerRewardKind.gear),
-            isTrue);
+        expect(opened, isNotEmpty);
+        expect(opened, isNot(contains(TowerPouchKind.gear)));
+        // No Gear pouch, still gear: the Purse's and the Supplies' pieces
+        // (towerPursePieces, towerSuppliesGear), and purses.
+        expect(
+            run.loot.values.map((c) => c.kind),
+            everyElement(isIn(const [
+              TowerRewardKind.purse,
+              TowerRewardKind.bundle,
+              TowerRewardKind.gear,
+            ])));
       }
     });
   });

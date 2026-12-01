@@ -332,7 +332,7 @@ TowerRun playTowerRun({
           : run.pouches && run.table == TowerTableKind.levelUp
               ? towerBotPouchCardChoice(run, hero, data)
               : run.pouch == TowerPouchKind.purse.name
-                  ? towerBotPurseChoice(run, hero)
+                  ? towerBotPurseChoice(run, hero, data: data)
                   : towerRoundTwoOf(run.rules)
                       ? towerBotRoundTwoChoice(run, hero, data)
                       : run.table == TowerTableKind.loot
@@ -1019,8 +1019,15 @@ const double _towerBotPurseCatchHealth = .60;
 
 /// The purse the bot takes from [run]'s opened Purse pouch: the large one
 /// (its catch) with [_towerBotPurseCatchHealth] of its health or more, else
-/// the largest without a catch.
-int? towerBotPurseChoice(TowerRun run, SimCharacter hero) {
+/// the largest without a catch; with [data], a piece of gear first when it
+/// is an upgrade.
+int? towerBotPurseChoice(TowerRun run, SimCharacter hero, {TowerData? data}) {
+  // A piece of gear in the pouch (towerPursePieces): taken when it is an
+  // upgrade, as on the loot table (towerBotLootChoice).
+  if (data != null && run.offer.any((c) => c.kind == TowerRewardKind.gear)) {
+    final i = towerBotLootChoice(run, hero, data);
+    if (i != null && run.offer[i].kind == TowerRewardKind.gear) return i;
+  }
   int? best;
   final healthy =
       hero.currentHealth >= _towerBotPurseCatchHealth * hero.maxHealth;
