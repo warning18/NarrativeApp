@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.63+1145]
+
+- **Tower: seasons, ready but off.**
+  - A light fall of autumn leaves, spring petals, summer leaves or winter flakes can now drift over a floor, from Art's sprites. It sits under the floor's weather and adds nothing on storm, ash or snow floors.
+  - It is behind a switch (`towerSeasonsLive`, off), so nothing changes in this version. The season comes from one function, `seasonNow()` (the phone's calendar for now).
+
 ## [2.10.62+1144]
 
 - **Tower: ruleset 7 for new climbs.** Climbs already started keep their rules.
@@ -16,6 +22,7 @@ isn't reconstructable from git history alone.
   - The ranger's foes are 5% tougher on every floor, so the five callings now reach the top within about 2.5 points of each other.
   - Free hand and banish now count per table, as the card says: after a free loot reroll, the Level Up's first reroll is free too.
   - The clan pouches are built but stay switched off.
+
 ## [2.10.61+1143]
 
 - **Tower: small screens, the rail, and one more run in fewer taps.**
