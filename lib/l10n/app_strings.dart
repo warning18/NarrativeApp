@@ -1487,8 +1487,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La Tour',
   },
   'tower_menu_sub': {
-    AppLanguage.en: 'Thirty floors, no story.',
-    AppLanguage.fr: 'Trente étages, sans histoire.',
+    AppLanguage.en: 'A climb apart from your story.',
+    AppLanguage.fr: 'Une ascension à part de votre histoire.',
   },
   'tower_name': {
     AppLanguage.en: 'The Ashen Tower',
@@ -1759,9 +1759,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_merchant_body': {
     AppLanguage.en:
-        'Salves, potions and the odd boon by candlelight, paid in Tower coins. Nothing here leaves the Tower, and neither do the coins.',
+        'Salves, potions, the odd boon: by candlelight, for coins. Nothing here leaves the Tower.',
     AppLanguage.fr:
-        'Onguents, potions et parfois une faveur, à la lueur d’une chandelle, payés en pièces de la Tour. Rien d’ici ne quitte la Tour, pas même les pièces.',
+        'Onguents, potions, parfois une faveur\u00a0: à la chandelle, contre des pièces. Rien ne quitte la Tour.',
   },
   'tower_merchant_wallet': {
     AppLanguage.en: 'Coins to spend: {n}',
@@ -2580,8 +2580,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // A clan offers its oath on the way up (v1.855).
   'tower_oath_title': {
-    AppLanguage.en: '{clan}: an oath offered',
-    AppLanguage.fr: '{clan}\u00a0: un serment offert',
+    AppLanguage.en: '{clan}',
+    AppLanguage.fr: '{clan}',
   },
   'tower_oath_die': {
     AppLanguage.en: 'Their die: {die}',
@@ -2646,39 +2646,38 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // standing 6/6, in the clan's envoy's voice (Narrative).
   'tower_oath_late_dominion': {
     AppLanguage.en:
-        'You have climbed far with no banner. The Dominion does not leave a lamp unlit.',
+        'You climb with no banner. The Dominion leaves no lamp unlit.',
     AppLanguage.fr:
-        'Vous avez gravi bien des étages sans bannière. Le Dominion ne laisse aucune lampe éteinte.',
+        'Vous montez sans bannière. Le Dominion ne laisse aucune lampe éteinte.',
   },
   'tower_oath_late_vigil': {
     AppLanguage.en:
-        'Halfway up the Tower, and nobody has kept your count. The Vigil will.',
+        'Halfway up, and nobody has kept your count. The Vigil will.',
     AppLanguage.fr:
-        'À mi-hauteur de la Tour, et personne n’a tenu votre compte. La Veille le tiendra.',
+        'À mi-hauteur, et personne n’a tenu votre compte. La Veille le tiendra.',
   },
   'tower_oath_late_compact': {
     AppLanguage.en:
-        'Whoever climbs with no sworn ledger is a debt nobody holds. The Compact will hold yours.',
+        'A climber with no ledger is a debt nobody holds. The Compact will.',
     AppLanguage.fr:
-        'Qui monte sans livre juré est une dette que personne ne tient. Le Pacte tiendra la vôtre.',
+        'Qui monte sans livre est une dette que nul ne tient. Le Pacte la tiendra.',
   },
   'tower_oath_late_mire': {
     AppLanguage.en:
-        'You have climbed far without a banner. The Mire will not wait for you to ask.',
+        'You climb far without a banner. The Mire will not wait to be asked.',
     AppLanguage.fr:
-        'Vous avez gravi bien haut sans bannière. Les Cours du Marais n’attendront pas que vous demandiez.',
+        'Sans bannière si haut\u00a0? Les Cours n’attendront pas que vous demandiez.',
   },
   'tower_oath_late_crows': {
     AppLanguage.en:
         'Far up, with no flag to carry. The Crows keep a perch for that.',
     AppLanguage.fr:
-        'Si haut, et sans pavillon à porter. Les Corneilles gardent un perchoir pour cela.',
+        'Si haut, sans pavillon à porter. Les Corneilles gardent un perchoir.',
   },
   'tower_oath_late_penitents': {
-    AppLanguage.en:
-        'You climb as if you owed someone. The Penitents know the feeling, and they have room to kneel.',
+    AppLanguage.en: 'You climb in debt. The Penitents will make room.',
     AppLanguage.fr:
-        'Vous montez comme si vous deviez quelque chose à quelqu’un. Les Pénitents connaissent cela, et ils ont de quoi s’agenouiller.',
+        'Vous montez en dette. Les Pénitents vous font de la place.',
   },
   'tower_one_oath': {
     AppLanguage.en: 'One oath a climb.',
@@ -2690,9 +2689,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_offer_frame_body': {
     AppLanguage.en:
-        'Word travels up a staircase faster than a climber. Those who watched you pass have sent someone to the landing.',
+        'News climbs a stair faster than a climber. Those who watched you pass have sent someone to the landing.',
     AppLanguage.fr:
-        'La rumeur monte un escalier plus vite qu’un grimpeur. Ceux qui vous ont vu passer ont envoyé quelqu’un sur le palier.',
+        'La rumeur monte un escalier plus vite qu’un grimpeur. On vous a vu passer\u00a0: quelqu’un attend sur le palier.',
   },
   'tower_standing_toast_dominion': {
     AppLanguage.en: 'The Dominion thinks more of you.',
@@ -2704,10 +2703,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Une porte s’ouvre\u00a0: le Dominion vous juge digne de son serment.',
   },
   'tower_oath_line_dominion': {
-    AppLanguage.en:
-        'The Dominion keeps the lamps lit and the books closed. Swear, and you are written in both.',
-    AppLanguage.fr:
-        'Le Dominion garde les lampes allumées et les livres fermés. Prêtez serment, et vous figurerez dans les deux.',
+    AppLanguage.en: 'Lamps lit, books closed: it will keep you.',
+    AppLanguage.fr: 'Lampes allumées, livres fermés\u00a0: il vous gardera.',
   },
   'tower_standing_toast_vigil': {
     AppLanguage.en: 'The Vigil thinks more of you.',
@@ -2719,10 +2716,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Une porte s’ouvre\u00a0: la Veille vous juge digne de son serment.',
   },
   'tower_oath_line_vigil': {
-    AppLanguage.en:
-        'The Vigil keeps the count of the dead. Swear, and yours will be kept too.',
-    AppLanguage.fr:
-        'La Veille tient le compte des morts. Prêtez serment, et le vôtre sera tenu aussi.',
+    AppLanguage.en: 'The Vigil keeps the count. Swear, and yours is kept.',
+    AppLanguage.fr: 'La Veille tient le compte. Jurez\u00a0: le vôtre aussi.',
   },
   'tower_standing_toast_compact': {
     AppLanguage.en: 'The Compact thinks more of you.',
@@ -2734,10 +2729,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Une porte s’ouvre\u00a0: le Pacte vous juge digne de son serment.',
   },
   'tower_oath_line_compact': {
-    AppLanguage.en:
-        'The Compact trades in what burns down. Swear, and it will not trade you.',
-    AppLanguage.fr:
-        'Le Pacte commerce ce qui brûle. Prêtez serment, et il ne vous vendra pas.',
+    AppLanguage.en: 'It trades in ash, but not in you.',
+    AppLanguage.fr: 'Il commerce la cendre, mais pas vous.',
   },
   'tower_standing_toast_mire': {
     AppLanguage.en: 'The Mire Courts think more of you.',
@@ -2750,10 +2743,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Une porte s’ouvre\u00a0: les Cours du Marais vous jugent digne de leur serment.',
   },
   'tower_oath_line_mire': {
-    AppLanguage.en:
-        'The Courts of the Mire forgive nothing and forget nothing. Swear, and they will remember you kindly.',
-    AppLanguage.fr:
-        'Les Cours du Marais ne pardonnent rien et n’oublient rien. Prêtez serment, et elles se souviendront de vous avec bonté.',
+    AppLanguage.en: 'Nothing forgotten. Swear, and be remembered kindly.',
+    AppLanguage.fr: 'Elles n’oublient rien. Jurez, et c’est en bien.',
   },
   'tower_standing_toast_crows': {
     AppLanguage.en: 'The Crows think more of you.',
@@ -2765,10 +2756,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Une porte s’ouvre\u00a0: les Corneilles vous jugent digne de leur serment.',
   },
   'tower_oath_line_crows': {
-    AppLanguage.en:
-        'Salt on the rope and a debt on the tide: the Crows will carry you if you carry them.',
+    AppLanguage.en: 'Salt on the rope: they carry you if you carry them.',
     AppLanguage.fr:
-        'Du sel sur la corde, une dette sur la marée\u00a0: les Corneilles vous porteront si vous les portez.',
+        'Du sel sur la corde\u00a0: portez-les, elles vous porteront.',
   },
   'tower_standing_toast_penitents': {
     AppLanguage.en: 'The Penitents think more of you.',
@@ -2781,10 +2771,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Une porte s’ouvre\u00a0: les Pénitents vous jugent digne de leur serment.',
   },
   'tower_oath_line_penitents': {
-    AppLanguage.en:
-        'The Penitents climb on their knees. Swear, and they will make room on the stair.',
-    AppLanguage.fr:
-        'Les Pénitents montent à genoux. Prêtez serment, et ils vous feront de la place dans l’escalier.',
+    AppLanguage.en: 'They climb on their knees: they will make room.',
+    AppLanguage.fr: 'Ils montent à genoux\u00a0: ils vous feront place.',
   },
   // The Tower's dice bag (towerDiceOf): a die gained waits in it.
   'tower_dice_title': {
@@ -2852,10 +2840,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Bûcher',
   },
   'tower_heat_pyre_line': {
-    AppLanguage.en:
-        'Floors that once rewarded you give nothing, and foes are tougher in the upper Tower.',
+    AppLanguage.en: 'Some floors give nothing now, and foes are tougher above.',
     AppLanguage.fr:
-        'Des étages qui vous récompensaient ne donnent plus rien, et les adversaires sont plus coriaces dans la haute Tour.',
+        'Certains étages ne donnent plus rien, et les adversaires sont plus coriaces plus haut.',
   },
   'tower_heat_ash': {
     AppLanguage.en: 'Ash',
@@ -2942,9 +2929,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_early_word_line_r4': {
     AppLanguage.en:
-        'Warden and boss floors give extra flask potions, and the late oath still comes sooner.',
+        'Wardens and bosses give extra flask potions; the late oath comes sooner.',
     AppLanguage.fr:
-        'Les étages de gardien et de boss donnent des potions de fiole en plus, et le serment tardif vient toujours plus tôt.',
+        'Gardiens et boss donnent des potions en plus\u00a0; le serment tardif vient plus tôt.',
   },
   'tower_perk_old_friend': {
     AppLanguage.en: 'Old friend',
@@ -3175,34 +3162,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_door_slot': {
     AppLanguage.en: 'Slot {n}: choose',
     AppLanguage.fr: 'Emplacement {n}\u00a0: choisir',
-  },
-  'tower_stall_coins_only': {
-    AppLanguage.en: 'Coins only. The Tower takes no silver.',
-    AppLanguage.fr: 'Des pièces seulement. La Tour ne prend pas l’argent.',
-  },
-  'tower_stall_salve': {
-    AppLanguage.en: 'Salve',
-    AppLanguage.fr: 'Onguent',
-  },
-  'tower_stall_salve_line': {
-    AppLanguage.en: 'Heals a good part of your health.',
-    AppLanguage.fr: 'Rend une bonne part de vos forces.',
-  },
-  'tower_stall_potions': {
-    AppLanguage.en: 'Potion bundle',
-    AppLanguage.fr: 'Lot de potions',
-  },
-  'tower_stall_potions_line': {
-    AppLanguage.en: 'A few for the bag.',
-    AppLanguage.fr: 'Quelques-unes pour le sac.',
-  },
-  'tower_stall_boon': {
-    AppLanguage.en: 'A boon',
-    AppLanguage.fr: 'Une faveur',
-  },
-  'tower_stall_boon_line': {
-    AppLanguage.en: 'A skill, a die or a spell, your pick of three.',
-    AppLanguage.fr: 'Une compétence, un dé ou un sort, au choix parmi trois.',
   },
   'tower_end_floors': {
     AppLanguage.en: 'Floors',
