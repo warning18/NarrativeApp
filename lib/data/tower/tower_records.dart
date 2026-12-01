@@ -239,9 +239,6 @@ class TowerParleyRecord extends TowerEventRecord {
   final int? modifier;
   final int? dc;
 
-  /// Passed on the oath, with no roll.
-  bool get onOath => passed && roll == null;
-
   @override
   Map<String, dynamic> toJson() => {
         'event': 'parley',
