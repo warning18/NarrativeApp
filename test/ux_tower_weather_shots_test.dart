@@ -157,6 +157,9 @@ void main() {
     ('clear', const TowerSky(WeatherKind.clear)),
     ('rain', const TowerSky(WeatherKind.rain, fall: 0.5)),
     ('ash', const TowerSky(WeatherKind.ash, fall: 0.75)),
+    ('fog', const TowerSky(WeatherKind.fog, fall: 0.75)),
+    ('dust', const TowerSky(WeatherKind.dust, fall: 0.75)),
+    ('snow', const TowerSky(WeatherKind.snow, fall: 1)),
     ('storm', const TowerSky(WeatherKind.rain, storm: true, fall: 1)),
   ]) {
     testWidgets('fight $name', skip: shots == null, (t) async {
