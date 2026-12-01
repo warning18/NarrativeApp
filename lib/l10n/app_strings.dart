@@ -2547,10 +2547,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'La pièce portée est perdue\u00a0: la Tour n’a pas d’inventaire.',
   },
-  'tower_gear_empty_line': {
-    AppLanguage.en: 'Nothing is worn in this slot: nothing is lost.',
-    AppLanguage.fr: 'Rien n’est porté ici\u00a0: rien n’est perdu.',
-  },
   'tower_gear_worn': {AppLanguage.en: 'Worn', AppLanguage.fr: 'Portée'},
   'tower_gear_new': {AppLanguage.en: 'New', AppLanguage.fr: 'Nouvelle'},
   'tower_gear_empty_slot': {
