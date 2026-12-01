@@ -8,11 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.64+1146]
+## [2.10.65+1147]
 
 - **Tower: the oath card reads in full on small phones.**
   - On a 360 px French phone the oath's last line ("Leur dé : …") and its title were cut with "…"; they now show in full.
   - On the clans' rows the floor's title and the line under it no longer run under the bookmark tabs.
+
+## [2.10.64+1146]
+
+- **Tower text: French lines that fit the small screen.** On a 360 px phone the oath cards cut their line off and the clan-offer title ("Les Cours du Marais : un serme…") ran out of room. The oath title is now the clan's name alone (the card's tag already says "Oath"), the six clan oath lines and the six late-oath lines are rewritten to fit in both languages, and the merchant, offer-frame, Penitents, Mire, Pyre and Early-word lines are shorter. The Tower menu line no longer says "no story". Seven unused stall strings are removed.
 
 ## [2.10.63+1145]
 

@@ -80,7 +80,7 @@ void main() {
     final paragraph = tester.renderObject<RenderParagraph>(die);
     expect(paragraph.didExceedMaxLines, isFalse);
     final title = tester.renderObject<RenderParagraph>(
-        find.textContaining('SERMENT', findRichText: true).first);
+        find.textContaining('COURS DU MARAIS').first);
     expect(title.didExceedMaxLines, isFalse);
   });
 }
