@@ -8,8 +8,8 @@
 //   floor (the floor's own fall is already the picture there).
 // - Off under reduce motion. One painter, one 30 fps timer, no widgets per
 //   particle.
-import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 
 import '../../../data/climate.dart' show WeatherKind;
 import '../tower_sky.dart';
+import 'ink_frame_time.dart';
 
 /// The four seasons.
 enum TowerSeason { winter, spring, summer, autumn }
@@ -99,11 +100,9 @@ class InkSeasonLayer extends StatefulWidget {
   State<InkSeasonLayer> createState() => _InkSeasonLayerState();
 }
 
-class _InkSeasonLayerState extends State<InkSeasonLayer> {
-  final ValueNotifier<double> _time = ValueNotifier(0);
-  Timer? _timer;
+class _InkSeasonLayerState extends State<InkSeasonLayer>
+    with InkFrameTime<InkSeasonLayer> {
   Map<String, ui.Image> _images = const {};
-  bool? _reduce;
   static final Map<String, Future<ui.Image>> _cache = {};
 
   static Future<ui.Image> _load(String n) => _cache.putIfAbsent(n, () async {
@@ -114,9 +113,14 @@ class _InkSeasonLayerState extends State<InkSeasonLayer> {
       });
 
   @override
+  double get frameStartAt => widget.startAt;
+
+  @override
+  double get frameMinStep => 0.03;
+
+  @override
   void initState() {
     super.initState();
-    _time.value = widget.startAt;
     _loadAll();
   }
 
@@ -139,35 +143,14 @@ class _InkSeasonLayerState extends State<InkSeasonLayer> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (reduce == _reduce) return;
-    _reduce = reduce;
-    _timer?.cancel();
-    _timer = null;
-    if (!reduce) {
-      _timer = Timer.periodic(
-          const Duration(milliseconds: 33), (_) => _time.value += 0.033);
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _time.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => (_reduce ?? false)
+  Widget build(BuildContext context) => (frameReduce ?? false)
       ? const SizedBox.shrink()
       : IgnorePointer(
           child: RepaintBoundary(
             child: CustomPaint(
               key: Key('tower_season_${widget.season.name}'),
               size: Size.infinite,
-              painter: InkSeasonPainter(widget.season, _time, _images),
+              painter: InkSeasonPainter(widget.season, time, _images),
             ),
           ),
         );
@@ -181,62 +164,116 @@ class InkSeasonPainter extends CustomPainter {
   final ValueNotifier<double> time;
   final Map<String, ui.Image> images;
 
+  /// The pieces' constants, drawn once per season: the sprite's index in the
+  /// season's list, then x, speed, phase, sway, spin, scale (seven numbers).
+  static final Map<TowerSeason, Float64List> _tables = {};
+
+  static Float64List _table(TowerSeason season) =>
+      _tables.putIfAbsent(season, () {
+        final r = math.Random(season.index * 31 + 7);
+        final names = _sprites[season]!;
+        final n = _counts[season]!;
+        final base = switch (season) {
+          TowerSeason.autumn => 28.0,
+          TowerSeason.spring => 22.0,
+          _ => 10.0,
+        };
+        final t = Float64List(n * 7);
+        for (var i = 0; i < n; i++) {
+          t[i * 7] = names.isEmpty ? 0 : r.nextInt(names.length).toDouble();
+          t[i * 7 + 1] = r.nextDouble();
+          t[i * 7 + 2] = base * (0.7 + r.nextDouble() * 0.7);
+          t[i * 7 + 3] = r.nextDouble();
+          t[i * 7 + 4] = 14 + r.nextDouble() * 22;
+          t[i * 7 + 5] = (r.nextDouble() - 0.5) * 2.2;
+          t[i * 7 + 6] = r.nextDouble() < 0.5 ? 2.0 : 1.5;
+        }
+        return t;
+      });
+
+  static final Paint _flake = Paint()..isAntiAlias = false;
+  static final Paint _sprite = Paint()
+    ..filterQuality = FilterQuality.none
+    ..isAntiAlias = false;
+
   @override
   void paint(Canvas canvas, Size size) {
     final t = time.value;
     final w = size.width, h = size.height;
-    final r = math.Random(season.index * 31 + 7);
     if (season == TowerSeason.winter) {
-      final p = Paint()..isAntiAlias = false;
-      for (var i = 0; i < _winterFlakes; i++) {
-        final x0 = r.nextDouble(), phase = r.nextDouble();
-        final sp = 18 + r.nextDouble() * 26;
-        final y = (t * sp + phase * h) % h;
-        final x = x0 * w + math.sin(t * 0.7 + phase * 6.2832) * 10;
-        final big = r.nextDouble() < 0.25;
-        p.color = Colors.white.withValues(alpha: big ? 0.95 : 0.7);
-        final s = big ? 3.0 : 2.0;
-        canvas.drawRect(
-            Rect.fromLTWH(
-                (x / 2).floorToDouble() * 2, (y / 2).floorToDouble() * 2, s, s),
-            p);
-      }
+      _paintFlakes(canvas, w, h, t);
       return;
     }
     final names = _sprites[season]!;
     if (images.length < names.toSet().length) return;
-    final paint = Paint()
-      ..filterQuality = FilterQuality.none
-      ..isAntiAlias = false;
+    final tb = _table(season);
     final summer = season == TowerSeason.summer;
-    final base = switch (season) {
-      TowerSeason.autumn => 28.0,
-      TowerSeason.spring => 22.0,
-      _ => 10.0,
-    };
     final span = h + 40;
     for (var i = 0; i < _counts[season]!; i++) {
-      final img = images[names[r.nextInt(names.length)]]!;
-      final x0 = r.nextDouble();
-      final speed = base * (0.7 + r.nextDouble() * 0.7);
-      final phase = r.nextDouble();
-      final sway = 14 + r.nextDouble() * 22;
-      final spin = (r.nextDouble() - 0.5) * 2.2;
-      final scale = r.nextDouble() < 0.5 ? 2.0 : 1.5;
-      var y = (t * speed + phase * span) % span;
+      final img = images[names[tb[i * 7].toInt()]]!;
+      final phase = tb[i * 7 + 3];
+      var y = (t * tb[i * 7 + 2] + phase * span) % span;
       if (summer) y = span - y; // summer leaves drift up
       y -= 20;
-      final x = x0 * w +
-          math.sin(t * 0.9 + phase * 6.2832) * sway +
+      final x = tb[i * 7 + 1] * w +
+          math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4] +
           (summer ? t * 6 : 0);
       canvas.save();
       canvas.translate(x % w, y);
-      canvas.rotate(
-          summer ? math.sin(t + phase * 6) * 0.6 : t * spin + phase * 6.2832);
-      canvas.scale(scale);
-      canvas.drawImage(img, Offset(-img.width / 2, -img.height / 2), paint);
+      canvas.rotate(summer
+          ? math.sin(t + phase * 6) * 0.6
+          : t * tb[i * 7 + 5] + phase * 6.2832);
+      canvas.scale(tb[i * 7 + 6]);
+      canvas.drawImage(img, Offset(-img.width / 2, -img.height / 2), _sprite);
       canvas.restore();
     }
+  }
+
+  /// The winter flakes' constants (x, phase, speed, big), drawn once.
+  static final Float64List _winter = () {
+    final r = math.Random(TowerSeason.winter.index * 31 + 7);
+    final t = Float64List(_winterFlakes * 4);
+    for (var i = 0; i < _winterFlakes; i++) {
+      t[i * 4] = r.nextDouble();
+      t[i * 4 + 1] = r.nextDouble();
+      t[i * 4 + 2] = 18 + r.nextDouble() * 26;
+      t[i * 4 + 3] = r.nextDouble() < 0.25 ? 1 : 0;
+    }
+    return t;
+  }();
+
+  static final Float32List _small = Float32List(_winterFlakes * 2);
+  static final Float32List _big = Float32List(_winterFlakes * 2);
+
+  /// Winter: code flakes, 2 and 3 px, drawn as two point batches.
+  void _paintFlakes(Canvas canvas, double w, double h, double t) {
+    var ns = 0, nb = 0;
+    for (var i = 0; i < _winterFlakes; i++) {
+      final phase = _winter[i * 4 + 1];
+      final isBig = _winter[i * 4 + 3] == 1;
+      final y = (t * _winter[i * 4 + 2] + phase * h) % h;
+      final x = _winter[i * 4] * w + math.sin(t * 0.7 + phase * 6.2832) * 10;
+      final px = (x / 2).floorToDouble() * 2 + (isBig ? 1.5 : 1);
+      final py = (y / 2).floorToDouble() * 2 + (isBig ? 1.5 : 1);
+      if (isBig) {
+        _big[nb++] = px;
+        _big[nb++] = py;
+      } else {
+        _small[ns++] = px;
+        _small[ns++] = py;
+      }
+    }
+    _flake
+      ..strokeCap = StrokeCap.square
+      ..strokeWidth = 2
+      ..color = const Color(0xB3FFFFFF);
+    canvas.drawRawPoints(
+        ui.PointMode.points, Float32List.sublistView(_small, 0, ns), _flake);
+    _flake
+      ..strokeWidth = 3
+      ..color = const Color(0xF2FFFFFF);
+    canvas.drawRawPoints(
+        ui.PointMode.points, Float32List.sublistView(_big, 0, nb), _flake);
   }
 
   @override
