@@ -21,8 +21,11 @@ for the player yet.
 3. **Spare die in the app's fight:** built (below). No look yet: UX shows it
    later.
 4. The combined effect with the pouches on is measured below
-   ("With the pouches on"). With the pouches on, the rare and fuse cards are
-   never dealt, so only cut B changes anything: +0.34 of top.
+   ("With the pouches on").
+5. **Option A** (later on 1 December 2026): with the pouches on, the rare
+   card and the fuse card come as an **extra card inside whichever clan
+   pouch is opened**, at the same deal rates. With the pouches off they are
+   dealt on the plain Level Up table, as before. Built; measured below.
 
 ## How it is switched
 
@@ -47,8 +50,9 @@ table has a 12% chance of adding one rare card **after** its three cards, until
 the climb has taken one (one per climb). It is drawn on a new stream
 (`TowerStream.rare`), after rules 4's gamble and stat-pick draws, so no other
 draw moves. A reroll keeps the card on the table. A Twin gamble never gives
-it. It is not banishable. It is not dealt on pouch tables, so with the
-pouches on it never appears (see "With the pouches on"). Taking it uses up that level's card, and it gives no nudge.
+it. It is not banishable. With the pouches on, it comes last in the clan
+pouch the player opens (option A, see "With the pouches on"). Taking it uses
+up that level's card, and it gives no nudge.
 
 | id | Rule as built |
 |---|---|
@@ -258,35 +262,78 @@ single calling's top about 0.7 points.
 
 ## With the pouches on (what the player will see after the pouch flip)
 
-`towerPouchLive` is about to become true on main. Measured with the pouches
-on (`towerPouchOverride` true, as `TOWER_POUCH=1`), rules 10, every unlock,
-Heat 0 and Heat 3, seeds 1 to 4,000 at each Heat (8,000 climbs per case).
-Cut B is the filler cut as the user decided it.
+### How option A is built
 
-| Case | Top | Heat 0 / 3 | Median floor | Cleric | Mage | Ranger | Rogue | Warrior | Spread |
-|---|---|---|---|---|---|---|---|---|---|
-| All off | 11.50 | 15.10 / 7.90 | 20 | 12.38 | 10.06 | 9.76 | 13.07 | 12.25 | 3.31 |
-| All on (rare cards, fuse, cut B) | 11.84 | 15.12 / 8.55 | 20 | 12.65 | 9.75 | 9.94 | 14.21 | 12.62 | 4.46 |
-| Rare cards alone | 11.50 | 15.10 / 7.90 | 20 | 12.38 | 10.06 | 9.76 | 13.07 | 12.25 | 3.31 |
-| Fuse alone | 11.50 | 15.10 / 7.90 | 20 | 12.38 | 10.06 | 9.76 | 13.07 | 12.25 | 3.31 |
-| Cut B alone | 11.84 | 15.12 / 8.55 | 20 | 12.65 | 9.75 | 9.94 | 14.21 | 12.62 | 4.46 |
+- With the pouches on, a Level Up is a clan pouch. When the player opens a
+  pouch (`towerOpenPouch`), the rare and fuse cards are added after the
+  pouch's own cards (`towerDealRareCards`, the same call as the plain
+  table's).
+- **One roll per Level Up table, not per pouch.** The draw is on
+  `TowerStream.rare`, from the floor and the Level Up's number only. It does
+  not depend on which pouch is opened, and the hero is the same whichever
+  pouch is opened. So every clan pouch of a table holds the same rare or fuse
+  card, or none: opening another pouch cannot fish for one.
+- No other draw moves: the pouch's own cards are drawn as before, on their
+  own stream.
+- A reroll of the pouch (`towerRedrawPouch`) keeps the rare and fuse cards,
+  last, as the plain table's reroll does.
+- **Save and resume:** at the pouch step nothing is saved for the card; the
+  same roll deals it again when the pouch is opened. At the card step it is
+  saved in the table's cards (`TowerRun.offer`).
+- **Bot:** the same take rules as on the plain table (`towerBotRareChoice`).
+  Its choice of pouch, and of a card inside the pouch, ignores the rare and
+  fuse cards (they are the same in every pouch), so it opens the pouch it
+  opened before.
+- With the pouches off, nothing changes: the cards are dealt on the plain
+  Level Up table (proof below).
 
-**The main finding: with the pouches on, the rare cards and the fuse card are
-never dealt.** They are added only to a plain Level Up table
-(`towerDealRareCards`, from `_dealt`). With the pouches on, a Level Up is a
-clan pouch, and its cards (`_clanCards`) never get them. "Rare cards alone"
-and "Fuse alone" are byte for byte "All off", and "All on" is "Cut B alone".
-So after the pouch flip, turning R1 on would change nothing until the rare
-and fuse cards have a place in the pouch step. That needs the user's call
-(for example: added after the clan pouch's cards, or a pouch of their own),
-then a measurement.
+### Measurements
 
-What the player would see now is cut B alone: **+0.34** of top (Heat 0
-+0.02, Heat 3 +0.65). The spread widens from 3.31 to 4.46, mostly because
-the rogue gains (+1.14). With the pouches on, the gain is much smaller than
-the +2 measured with the pouches off. The loot table is then mostly pouches,
-and in a pouch the cut changes only the gear's filler pieces and the
-Supplies pouch's dead bundle.
+Pouches on (`TOWER_POUCH=1`), rules 10, Heat 0 and Heat 3, seeds 1 to 4,000
+at each Heat (8,000 climbs per case). Tops are in %. Cut B is the filler cut
+as the user decided it. "All off" is the same as the measurement before
+option A, as it should be.
+
+| Case | Top | Heat 0 / 3 | Median floor | Cleric | Mage | Ranger | Rogue | Warrior | Spread | No unlocks top |
+|---|---|---|---|---|---|---|---|---|---|---|
+| All off | 11.50 | 15.10 / 7.90 | 20 | 12.38 | 10.06 | 9.76 | 13.07 | 12.25 | 3.31 | 0.46 |
+| All on (rare, fuse, cut B) | 12.75 | 16.70 / 8.80 | 20 | 14.79 | 12.59 | 9.70 | 15.05 | 11.75 | 5.35 | 0.39 |
+| Rare cards alone | 11.94 | 15.38 / 8.50 | 20 | 14.32 | 10.63 | 9.70 | 13.97 | 11.19 | 4.63 | 0.54 |
+| Fuse alone | 11.69 | 15.47 / 7.90 | 20 | 12.32 | 11.14 | 9.76 | 13.13 | 12.13 | 3.37 | 0.47 |
+| Cut B alone | 11.84 | 15.12 / 8.55 | 20 | 12.65 | 9.75 | 9.94 | 14.21 | 12.62 | 4.46 | 0.46 |
+
+- **All on: +1.25 of top** (Heat 0 +1.60, Heat 3 +0.90), under the +1.5
+  target. Rare cards alone +0.44, fuse alone +0.19, cut B alone +0.34.
+- **The spread widens** from 3.31 to 5.35. The cleric (+2.41), the mage
+  (+2.53) and the rogue (+1.98) gain; the ranger (-0.06) and the warrior
+  (-0.50) do not. The warrior's loss comes with the rare cards (-1.06
+  alone); with one calling's top at about 0.7 points of standard error, it
+  is at the edge of noise.
+- **No unlocks:** the top stays between 0.39 and 0.54 in every case.
+
+**Each card (every unlock, all on):** 40.7% of climbs see a rare or fuse
+card, and the bot takes one in 38.5% of climbs. Every one was seen in a
+pouch.
+
+| Card | Climbs that see it | Taken (of the climbs that see it) |
+|---|---|---|
+| Overflow | 9.94% | 89% |
+| Spare die | 9.55% | 99% |
+| Grudge | 8.96% | 94% |
+| Hexborn | 10.30% | 89% |
+| Fuse: Arcane convergence | 2.52% | 94% |
+| Fuse: Unbreakable will | 0.82% | 94% |
+| Fuse: Wrath of dawn | 0.55% | 91% |
+| Fuse: Venomous ambush | 0.35% | 93% |
+| Fuse: Bastion of stone | 0.03% | 100% |
+| Fuse: Blazing shadow | 0% (0.01% with the fuse alone, refused) | — |
+
+- Rare cards alone: 38.2% of climbs see one; Overflow 90%, Spare die 100%,
+  Grudge 94%, Hexborn 91% taken.
+- Fuse alone: 4.2% of climbs see a fuse card, 3.9% take it.
+- **No unlocks, all on:** 15.3% of climbs see one and 13.3% take one.
+  Overflow is taken 55% of the time (the bag is rarely full), the others
+  88% to 100%.
 
 ## What UX and Narrative need before a switch is turned on
 
@@ -309,4 +356,10 @@ English and French drafts. Narrative writes the final text.
 pouches unset are byte-identical to `origin/main` for rules 8 and 9, at Heat 0
 and 3 (`qa_tower_sim_test.dart` batch, `TOWER_SEEDS=1000`, compared with
 `cmp`). Checked again on 1 December 2026, after cut B, the pouches' rule and
-the Spare die in the app's fight.
+the Spare die in the app's fight, and again after option A.
+
+**Proof that option A changes nothing with the pouches off:** rules 10, the
+rare cards and the fuse card on, the pouches off, every unlock, Heat 0 and
+Heat 3, seeds 1 to 2,000: every climb's saved state is byte-identical to the
+branch before option A (`cmp`). In those climbs the cards are still dealt, on
+the plain Level Up table (37% of climbs see one).

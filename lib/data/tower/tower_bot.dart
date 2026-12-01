@@ -939,6 +939,9 @@ int? towerBotPouchCardChoice(TowerRun run, SimCharacter hero, TowerData data) {
   int? best;
   var rank = 1 << 20;
   for (var i = 0; i < run.offer.length; i++) {
+    // Rules 10's rare and fuse cards (the same in every pouch of the table)
+    // go by their own rules (towerBotRareChoice).
+    if (towerIsRareCard(run.offer[i])) continue;
     final r = towerBotPouchRank(run.offer[i], hero, data, run.rules);
     if (r < rank) {
       rank = r;

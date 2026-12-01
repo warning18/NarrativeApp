@@ -22,8 +22,10 @@
 // began with, and with none on, rules 10 plays as rules 9. The rare and
 // fuse cards sit at the end of the table, after rules 4's gamble and
 // stat-pick draws, so no draw of the table moves; a reroll keeps them; a
-// Twin never gives them. They are not dealt on rules 7's pouches: with the pouches on
-// they never appear (docs/proposals/tower-rare-cards.md).
+// Twin never gives them. With rules 7's pouches (the user's option A), they
+// come last in whichever clan pouch of the Level Up is opened: rolled once
+// for the table, not per pouch (towerOpenPouch), kept by a reroll of the
+// pouch (towerRedrawPouch). See docs/proposals/tower-rare-cards.md.
 // Pure, as the rest of lib/data/tower/.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -157,6 +159,8 @@ List<TowerFuseRecipe> towerFuseRecipesFor(SimCharacter hero, TowerData data) =>
 /// [hero] can fuse (the first recipe drawn). Drawn on TowerStream.rare from
 /// the floor and the Level Up's number, every draw made whatever comes of
 /// it, so a reload deals the same. [offer] as it is with neither switch on.
+/// With the pouches, [offer] is the opened clan pouch's cards: the draw
+/// does not depend on the pouch, so each pouch of the table deals the same.
 List<TowerReward> towerDealRareCards(
     TowerRun run, List<TowerReward> offer, SimCharacter hero, TowerData data) {
   if (!run.rareCards && !run.fuseCards) return offer;

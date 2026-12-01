@@ -33,6 +33,7 @@ void main() {
     towerFuseCardOverride = null;
     towerFillerCutOverride = null;
     towerPoolTrimOverride = null;
+    towerPouchOverride = null;
   });
 
   TowerRun start(
@@ -128,6 +129,116 @@ void main() {
         expect(taken.length, lessThanOrEqualTo(1));
       }
       expect(dealt, greaterThan(0));
+    });
+
+    test('with the pouches off, dealt on the plain Level Up table', () {
+      towerPouchOverride = false;
+      towerRareCardsOverride = true;
+      var dealt = 0;
+      for (var seed = 1; seed <= 20; seed++) {
+        playTowerRun(
+            seed: seed,
+            data: data,
+            progress: towerAllUnlocked,
+            rules: 10,
+            onTable: (run, _) {
+              expect(run.pouch, isNull);
+              if (run.offer.any(towerIsRareCard)) dealt++;
+            });
+      }
+      expect(dealt, greaterThan(0));
+    });
+
+    // The user's option A (1 December 2026): with the pouches on, the rare
+    // and fuse cards come last in whichever clan pouch is opened, rolled
+    // once for the Level Up table, not per pouch.
+    test('with the pouches on: the same card in every clan pouch of a table',
+        () {
+      towerPouchOverride = true;
+      towerRareCardsOverride = true;
+      towerFuseCardOverride = true;
+      var tables = 0;
+      var withRare = 0;
+      var taken = 0;
+      for (var seed = 1; seed <= 30; seed++) {
+        final end = playTowerRun(
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          rules: 10,
+          pouchChoice: (run, pouches, bot) {
+            if (run.table != TowerTableKind.levelUp) return bot;
+            tables++;
+            expect(run.atPouchStep, isTrue);
+            List<TowerReward> rareOf(TowerRun opened) => [
+                  for (final c in opened.offer)
+                    if (towerIsRareCard(c)) c
+                ];
+            final opened = [
+              for (var i = 0; i < pouches.length; i++)
+                towerOpenPouch(run, data, i),
+            ];
+            final first = rareOf(opened.first);
+            for (final o in opened) {
+              // The clan pouch's own cards as ever, the rare ones after.
+              expect(o.offer.sublist(0, o.offer.length - first.length),
+                  isNot(contains(predicate<TowerReward>(towerIsRareCard))));
+              expect(rareOf(o), first, reason: 'seed $seed floor ${run.floor}');
+              expect(o.offer.sublist(o.offer.length - first.length), first);
+            }
+            if (first.isEmpty) return bot;
+            withRare++;
+            // Saved at the pouch step and resumed: the same card.
+            final back = TowerRun.fromJson(
+                jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+            expect(back.atPouchStep, isTrue);
+            for (var i = 0; i < pouches.length; i++) {
+              expect(towerOpenPouch(back, data, i).offer, opened[i].offer);
+            }
+            // Saved at the card step and resumed: the table as it was.
+            final card = TowerRun.fromJson(
+                jsonDecode(jsonEncode(opened[bot].toJson()))
+                    as Map<String, dynamic>);
+            expect(card.offer, opened[bot].offer);
+            return bot;
+          },
+        );
+        taken += end.levelUps.values
+            .expand((c) => c)
+            .where((c) => c != null && towerIsRareCard(c))
+            .length;
+      }
+      expect(tables, greaterThan(0));
+      expect(withRare, greaterThan(0));
+      expect(taken, greaterThan(0));
+    });
+
+    test('with the pouches on: a reroll of the pouch keeps the card', () {
+      towerPouchOverride = true;
+      towerRareCardsOverride = true;
+      var checked = 0;
+      for (var seed = 1; seed <= 30 && checked == 0; seed++) {
+        playTowerRun(
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          rules: 10,
+          choice: (run) {
+            final i = run.offer.indexWhere(towerIsRareCard);
+            if (i >= 0 && run.pouch != null) {
+              final rich = run.copyWith(coins: 999);
+              final rolled = towerReroll(rich, data);
+              if (!identical(rolled, rich)) {
+                expect(rolled.offer.last, run.offer[i]);
+                expect(rolled.offer.where(towerIsRareCard), hasLength(1));
+                checked++;
+              }
+            }
+            return run.offer.isEmpty ? null : 0;
+          },
+        );
+      }
+      expect(checked, greaterThan(0));
     });
 
     test('none is dealt with the switch off', () {

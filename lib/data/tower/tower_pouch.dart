@@ -31,7 +31,12 @@ import 'tower_coins.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
-import 'tower_rare_cards.dart' show towerFillerDeadBundles, towerFillerGearOf;
+import 'tower_rare_cards.dart'
+    show
+        towerDealRareCards,
+        towerFillerDeadBundles,
+        towerFillerGearOf,
+        towerIsRareCard;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -545,9 +550,17 @@ TowerRun towerOpenPouch(TowerRun run, TowerData data, int index,
   final pouch = pouches[index];
   final dealt = towerDealPouch(run, data, built, pouch,
       random: towerRandom(run.seed, _pouchDraw(run), TowerStream.boon));
+  // Rules 10 (the user's option A): a Level Up's rare or fuse card comes
+  // last in whichever clan pouch is opened. Its roll is the table's
+  // (towerDealRareCards: the floor and the Level Up's number on
+  // TowerStream.rare, not the pouch), so every pouch of the table holds the
+  // same one, and a reload deals it again.
+  final offer = run.table == TowerTableKind.levelUp
+      ? towerDealRareCards(run, dealt.offer, built, data)
+      : dealt.offer;
   return run.copyWith(
     pouch: pouch.id,
-    offer: dealt.offer,
+    offer: offer,
     gambleOutcome: dealt.outcome,
     clearGamble: dealt.outcome == null,
     gambleOutcomes: dealt.outcomes,
@@ -582,8 +595,19 @@ int _pouchDraw(TowerRun run) =>
           id: id,
           tier: _lootTierOf(run, data, hero).index);
   if (pouch == null) return (offer: run.offer, outcome: null, outcomes: []);
-  return towerDealPouch(run, data, hero, pouch,
+  final dealt = towerDealPouch(run, data, hero, pouch,
       random: random, avoid: {for (final c in run.offer) c.id});
+  // Rules 10's rare and fuse cards stay, last, as on a plain table.
+  final kept = [
+    for (final c in run.offer)
+      if (towerIsRareCard(c)) c,
+  ];
+  if (kept.isEmpty) return dealt;
+  return (
+    offer: [...dealt.offer, ...kept],
+    outcome: dealt.outcome,
+    outcomes: dealt.outcomes,
+  );
 }
 
 /// The cards [pouch] of [run]'s table deals [hero], drawn with [random];
