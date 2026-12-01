@@ -14,6 +14,7 @@ import '../../theme/stitched_ink.dart';
 import '../race_profession_screen.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import 'tower_marks_text.dart';
 import 'tower_backdrop.dart';
 import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
@@ -141,7 +142,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
                             const SizedBox(width: 6),
                             Flexible(
                                 child: Text(
-                                    '${progress.marks} ${tr(ref, 'tower_marks_name')}',
+                                    towerMarksCountText(ref, progress.marks),
                                     key: const Key('tower_marks_total'),
                                     style: paper.titleMedium)),
                           ]),
