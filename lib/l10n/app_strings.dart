@@ -1146,7 +1146,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'chapter_chest_met': {
     AppLanguage.en: '{m} of 3 goals met',
-    AppLanguage.fr: '{m} objectif(s) sur 3 atteint(s)',
+    AppLanguage.fr: '{m} sur 3 objectifs atteints',
   },
   'chapter_chest_open': {
     AppLanguage.en: 'Open the chest',
@@ -1654,12 +1654,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Un étroit escalier monte au-delà des prochains étages. Un garde plus coriace le tient.',
   },
   'tower_event_shortcut_elite': {
-    AppLanguage.en: 'An Elite stands in the fight\'s place.',
-    AppLanguage.fr: 'Un Élite prend la place du combat.',
+    AppLanguage.en: 'An Elite stands in the fight’s place.',
+    AppLanguage.fr: 'Un adversaire d’élite prend la place du combat.',
   },
   'tower_event_shortcut_pack': {
     AppLanguage.en: 'The whole pack fights as Elites.',
-    AppLanguage.fr: 'Toute la meute combat en Élites.',
+    AppLanguage.fr: 'Toute la meute combat en élite.',
   },
   'tower_event_shortcut_win': {
     AppLanguage.en: 'Win',
@@ -1773,7 +1773,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_merchant_half_price': {
     AppLanguage.en: 'Half price for those sworn to {clan}',
-    AppLanguage.fr: 'Moitié prix pour qui a prêté serment à {clan}',
+    AppLanguage.fr: 'Moitié prix pour qui a prêté serment\u00a0: {clan}',
   },
   'tower_merchant_salve': {
     AppLanguage.en: 'Salve',
@@ -1821,9 +1821,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_bargain_body': {
     AppLanguage.en:
-        'He will enter a tenth of your health in his ledger, and a point where you strike, for the rest of the climb.',
+        'He enters some of your health in his ledger, and a point where you strike, until the climb ends.',
     AppLanguage.fr:
-        'Il inscrira dans son registre un dixième de votre santé, et un point là où vous frappez, pour le reste de l’ascension.',
+        'Il inscrit dans son registre un peu de votre santé, et un point là où vous frappez, jusqu’à la fin.',
   },
   'tower_bargain_gain': {
     AppLanguage.en: 'Gain',
@@ -1901,7 +1901,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_event_failed': {
     AppLanguage.en: 'Failed',
-    AppLanguage.fr: 'Raté',
+    AppLanguage.fr: 'Échoué',
   },
   'tower_purse_name_one': {
     AppLanguage.en: '{n} coin',
@@ -1994,8 +1994,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Il connaît votre serment\u00a0: il s’écarte, sans jet.',
   },
   'tower_event_merchant_paid': {
-    AppLanguage.en: 'Bought from the merchant: {paid} marks.',
-    AppLanguage.fr: 'Acheté au marchand\u00a0: {paid} marques.',
+    AppLanguage.en: 'Bought from the merchant.',
+    AppLanguage.fr: 'Acheté au marchand.',
   },
   'tower_event_bargain_taken': {
     AppLanguage.en: 'The bargain is struck.',
@@ -2035,8 +2035,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Reprendre l’ascension',
   },
   'tower_climb_again': {
-    AppLanguage.en: 'Climb again',
-    AppLanguage.fr: 'Gravir de nouveau',
+    AppLanguage.en: 'Climb again, other hero',
+    AppLanguage.fr: 'Gravir de nouveau, autre héros',
+  },
+  'tower_climb_same': {
+    AppLanguage.en: 'Climb again, same hero',
+    AppLanguage.fr: 'Gravir de nouveau, même héros',
   },
   'tower_marks_name': {
     AppLanguage.en: 'Ash Marks',
@@ -2089,7 +2093,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_leave_confirm': {
     AppLanguage.en: 'Leave the Tower? The climb ends and earns its marks.',
     AppLanguage.fr:
-        'Quitter la Tour ? La montée s’arrête et rapporte ses marques.',
+        'Quitter la Tour\u00a0? L’ascension s’arrête et rapporte ses marques.',
   },
   'tower_back': {
     AppLanguage.en: 'Back to the menu',
@@ -2425,11 +2429,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_rank_up_text': {
     AppLanguage.en:
-        'Your die has no free face for a new skill: this one on it grows '
-            'a rank stronger (+25% to its numbers).',
+        'No free face left on your die: this skill grows a rank stronger.',
     AppLanguage.fr:
-        'Votre dé n’a plus de face libre pour une nouvelle compétence\u00a0: '
-            'celle-ci y gagne un rang (+25\u00a0% à ses valeurs).',
+        'Plus de face libre sur votre dé\u00a0: cette compétence gagne un rang.',
   },
   // Rules 2's loot cards (Core's rules PR, placeholder words: Narrative
   // words them, UX draws them): a piece of gear, a bundle of potions and
@@ -2570,24 +2572,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_ambush_tag': {
     AppLanguage.en: 'Ambush: foes strike first',
-    AppLanguage.fr: 'Embuscade\u00a0: les ennemis frappent d’abord',
+    AppLanguage.fr: 'Embuscade\u00a0: les adversaires frappent d’abord',
   },
   'tower_hex_tag': {
-    AppLanguage.en: 'Hex: foes x1.15',
-    AppLanguage.fr: 'Maléfice\u00a0: ennemis ×1,15',
+    AppLanguage.en: 'Hex: foes stronger',
+    AppLanguage.fr: 'Mauvais sort\u00a0: adversaires plus forts',
   },
   // A clan offers its oath on the way up (v1.855).
   'tower_oath_title': {
-    AppLanguage.en: '{clan} offer you their oath',
-    AppLanguage.fr: '{clan} vous offrent leur serment',
+    AppLanguage.en: '{clan}: an oath offered',
+    AppLanguage.fr: '{clan}\u00a0: un serment offert',
   },
   'tower_oath_die': {
     AppLanguage.en: 'Their die: {die}',
     AppLanguage.fr: 'Leur dé : {die}',
   },
   'tower_oath_ask': {
-    AppLanguage.en: 'Swear to the {clan}?',
-    AppLanguage.fr: 'Jurer à {clan}\u00a0?',
+    AppLanguage.en: 'Swear to {clan}?',
+    AppLanguage.fr: 'Prêter serment\u00a0: {clan}\u00a0?',
   },
   'tower_oath_their_die': {
     AppLanguage.en: 'Their die',
@@ -2712,7 +2714,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La Veille vous estime davantage.',
   },
   'tower_unlock_banner_vigil': {
-    AppLanguage.en: 'A door opens: the Vigil think you worthy of their oath.',
+    AppLanguage.en: 'A door opens: the Vigil thinks you worthy of its oath.',
     AppLanguage.fr:
         'Une porte s’ouvre\u00a0: la Veille vous juge digne de son serment.',
   },
@@ -2745,7 +2747,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'A door opens: the Mire Courts think you worthy of their oath.',
     AppLanguage.fr:
-        'Une porte s’ouvre\u00a0: les Cours du Marais vous jugent dignes de leur serment.',
+        'Une porte s’ouvre\u00a0: les Cours du Marais vous jugent digne de leur serment.',
   },
   'tower_oath_line_mire': {
     AppLanguage.en:
@@ -2776,7 +2778,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'A door opens: the Penitents think you worthy of their oath.',
     AppLanguage.fr:
-        'Une porte s’ouvre\u00a0: les Pénitents vous jugent dignes de leur serment.',
+        'Une porte s’ouvre\u00a0: les Pénitents vous jugent digne de leur serment.',
   },
   'tower_oath_line_penitents': {
     AppLanguage.en:

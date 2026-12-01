@@ -544,32 +544,34 @@ extension _FightView on _FightScreenState {
     );
     // Effects draw over the whole battle and never take a touch. The
     // fight's tour plays the first time a battle is on screen.
-    return TutorialTrigger(
-      topic: TutorialTopic.fight,
-      // The first fight's tour waits for the lucky die to strike.
-      ready: !widget.modifiers.luckyDieReveal || _luckyDieTourReady,
-      child: Stack(
-        children: [
-          Positioned.fill(child: IgnorePointer(child: _buildBackdrop())),
-          Positioned.fill(child: PanelFxScreenShake(child: battle)),
-          // The anomaly's atmosphere: over the panels and the board, under the
-          // face row and the action bar.
-          Positioned.fill(child: _buildAnomalyAtmosphere()),
-          Positioned.fill(child: _buildWeatherOverlay()),
-          if (TowerPanelStyle.of(context))
-            Positioned.fill(child: PanelFxLayer(targets: _panelFxTargets)),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CombatVfxLayer(
-                controller: _vfx,
-                reducedMotion: MediaQuery.of(context).disableAnimations,
+    return PanelFxKeysScope(
+        keys: _panelFxKeys,
+        child: TutorialTrigger(
+          topic: TutorialTopic.fight,
+          // The first fight's tour waits for the lucky die to strike.
+          ready: !widget.modifiers.luckyDieReveal || _luckyDieTourReady,
+          child: Stack(
+            children: [
+              Positioned.fill(child: IgnorePointer(child: _buildBackdrop())),
+              Positioned.fill(child: PanelFxScreenShake(child: battle)),
+              // The anomaly's atmosphere: over the panels and the board, under the
+              // face row and the action bar.
+              Positioned.fill(child: _buildAnomalyAtmosphere()),
+              Positioned.fill(child: _buildWeatherOverlay()),
+              if (TowerPanelStyle.of(context))
+                Positioned.fill(child: PanelFxLayer(targets: _panelFxTargets)),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CombatVfxLayer(
+                    controller: _vfx,
+                    reducedMotion: MediaQuery.of(context).disableAnimations,
+                  ),
+                ),
               ),
-            ),
+              _buildAnomalyToast(),
+            ],
           ),
-          _buildAnomalyToast(),
-        ],
-      ),
-    );
+        ));
   }
 
   // --- Top strip -----------------------------------------------------------

@@ -304,6 +304,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   late final Random _random = widget.random ?? ref.read(fightRandomProvider)();
   final List<_LogEntry> _log = [];
 
+  /// This fight's panel keys (two fights alive at once never share one).
+  final PanelFxKeys _panelFxKeys = PanelFxKeys();
+
   bool _started = false;
   bool _over = false;
   bool _won = false;
@@ -652,6 +655,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   late final AnimationController _shakeController;
   late final AnimationController _rollController;
+
+  /// Completes when a tap on the board lands the dice at once (the throw in
+  /// flight is cut short).
+  Completer<void>? _landNow;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;

@@ -14,6 +14,8 @@ import 'tower_end_tally.dart';
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'tower_coin_view.dart' show TowerMarksIcon;
+import 'tower_floor_screen.dart';
+import 'tower_providers.dart';
 import 'tower_marks_screen.dart';
 import 'tower_marks_text.dart';
 import 'tower_start_screen.dart';
@@ -72,6 +74,19 @@ class _TowerEndBody extends ConsumerWidget {
   final TowerRun run;
   final TowerProgress progress;
   final bool fightLeft;
+
+  /// A new climb with the hero and the Heat that just ended, started at once.
+  Future<void> _climbSame(BuildContext context, WidgetRef ref) async {
+    final data = await ref.read(towerDataProvider.future);
+    await ref.read(towerProvider.notifier).start(
+        data: data,
+        raceId: run.raceId,
+        professionId: run.professionId,
+        heat: run.heat);
+    if (!context.mounted) return;
+    await Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const TowerFloorScreen()));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,10 +180,17 @@ class _TowerEndBody extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              // One tap: the same hero and the same Heat go up again.
               InkButton(
-                buttonKey: const Key('tower_end_again'),
+                buttonKey: const Key('tower_end_again_same'),
                 primary: true,
                 height: 46,
+                label: tr(ref, 'tower_climb_same'),
+                onPressed: () => _climbSame(context, ref),
+              ),
+              const SizedBox(height: 8),
+              InkButton(
+                buttonKey: const Key('tower_end_again'),
                 label: tr(ref, 'tower_climb_again'),
                 onPressed: () => Navigator.of(context).pushReplacement(
                     MaterialPageRoute(

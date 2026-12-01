@@ -29,6 +29,7 @@ import 'ink/ink_bands.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
+import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
 import 'tower_backdrop.dart';
 import 'tower_dice_panel.dart';
@@ -705,16 +706,50 @@ class _FloorIntro extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(tr(ref, 'tower_band_$band').toUpperCase(),
-                style: theme.textTheme.labelMedium
-                    ?.copyWith(letterSpacing: 1.2, color: inkGrey)),
-            // The floor's number, large and paper white (v1.1005).
-            Text(tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}'),
-                key: const Key('tower_floor_label'),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                    color: inkPaper,
-                    fontWeight: FontWeight.w800,
-                    shadows: const [Shadow(blurRadius: 8, color: inkBlack)])),
+            // The band and the floor's number clear of the bookmark tabs
+            // (on a narrow phone they wrap instead of running under them).
+            TowerTabsClear(
+              lines: [
+                (
+                  tr(ref, 'tower_band_$band').toUpperCase(),
+                  theme.textTheme.labelMedium
+                      ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+                ),
+                (
+                  tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}'),
+                  theme.textTheme.headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.w800)
+                ),
+              ],
+              builder: (shrink) {
+                Widget fit(Widget text) => shrink
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: text)
+                    : text;
+                return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
+                          maxLines: shrink ? 1 : null,
+                          style: theme.textTheme.labelMedium
+                              ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+                      // The floor's number, large and paper white (v1.1005).
+                      fit(Text(
+                          tr(ref, 'tower_floor_of')
+                              .replaceAll('{n}', '${run.floor}'),
+                          key: const Key('tower_floor_label'),
+                          maxLines: shrink ? 1 : null,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                              color: inkPaper,
+                              fontWeight: FontWeight.w800,
+                              shadows: const [
+                                Shadow(blurRadius: 8, color: inkBlack)
+                              ]))),
+                    ]);
+              },
+            ),
             Wrap(spacing: 8, children: [
               TowerCoinChip(coins: run.coins),
               if (run.heat > 0) TowerHeatChip(heat: run.heat),
