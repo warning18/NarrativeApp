@@ -12,7 +12,7 @@ import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
-import 'tower_clans.dart' show TowerClanTables;
+import 'tower_clans.dart' show TowerClanTables, towerGiftHealthOf;
 import 'tower_floors.dart' show TowerStream, towerRandom;
 import 'tower_levelup_loot.dart';
 import 'tower_rare_cards.dart'
@@ -512,6 +512,19 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The die the player chose (the floors' heroes are kept on the calling's
   // own, so a new choice rebuilds nothing).
   if (run.dieChoice case final die?) towerRollDie(hero, die, data);
+  // Rules 11 (towerR11GiftHealth): each gift of a weak branch taken, its
+  // share of max health, after the levels and before the bargains' cuts.
+  if (run.rules >= towerCallingRules) {
+    var share = 0.0;
+    for (final card in [
+      ...run.taken.values,
+      for (final cards in run.levelUps.values) ...cards.nonNulls,
+      ...run.stallBoons.values,
+    ]) {
+      share += towerGiftHealthOf(card, data.clans, run.rules);
+    }
+    if (share > 0) hero.maxHealth += (hero.maxHealth * share).round();
+  }
   // The bargains taken (floor events PR 4), after the levels so a later
   // level never gives the cut back: each its point to the calling's damage
   // stat and its max health cut, as saved.

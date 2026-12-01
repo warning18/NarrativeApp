@@ -32,8 +32,10 @@ import 'support/tower_data.dart';
 const _seeds = 600;
 const _minStep = 2.0;
 
-/// Steps (the Heat entered) that cost under [_minStep] points today.
-const _knownCheap = {2};
+/// Steps (the Heat entered) that cost under [_minStep] points today (none
+/// on rules 11, the calling pass: wins 105 / 83 / 63 / 47 / 34 / 2, steps
+/// 3.7 / 3.3 / 2.7 / 2.2 / 5.3 points; Smoke was the cheap one on rules 9).
+const _knownCheap = <int>{};
 
 void main() {
   test('every Heat step costs the bot at least 2 points of top', () {
