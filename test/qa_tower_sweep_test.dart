@@ -53,6 +53,13 @@ void main() {
     case 'off':
       towerPouchOverride = false;
   }
+  // TOWER_SWEEP_GEAR=off: the loot table without its Gear pouch; TOWER_SWEEP_
+  // FORCE=<gear|supplies|purse|gamble|clan id|never_gear>: that pouch is
+  // opened whenever it is dealt.
+  if (sweepEnv('TOWER_SWEEP_GEAR', 'live') == 'off') {
+    towerGearPouchOverride = false;
+  }
+  sweepPouchChoice = sweepPouchForce(sweepEnv('TOWER_SWEEP_FORCE', ''));
   final data = towerDataFromAssets();
   if (career != null && career.isNotEmpty) _careers(career, data);
   if (out == null || out.isEmpty) return;
