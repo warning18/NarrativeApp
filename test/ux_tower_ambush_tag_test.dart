@@ -63,7 +63,7 @@ void main() {
 
   for (final (w, lang, text) in [
     (412.0, 'en', 'Ambush: foes strike first'),
-    (360.0, 'fr', 'Embuscade : les ennemis frappent d’abord'),
+    (360.0, 'fr', 'Embuscade : les adversaires frappent d’abord'),
   ]) {
     testWidgets('floor 2 of rules 5 wears the Ambush tag ($lang $w)',
         (tester) async {

@@ -21,6 +21,7 @@ import '../../widgets/loot_sheet.dart';
 import '../../theme/icon_sizes.dart';
 import 'ink/ink_palette.dart';
 import '../../theme/motion.dart';
+import 'tower_tabs_clear.dart' show towerTabsReach;
 import 'tower_coin_view.dart';
 import 'tower_offer_view.dart' show towerCardText, towerStyledCardFor;
 import 'tower_styled_card.dart';
@@ -59,6 +60,8 @@ class TowerSpoilsView extends ConsumerWidget {
       chestAsset: 'assets/icons/chests/wooden_open.png',
       tierLabel: tr(ref, 'tower_floor_${run.floor}'),
       showHandle: false,
+      // The bookmark tabs hang over the top right.
+      titleClearOf: towerTabsReach,
       // The chest at 96 px (72 on a narrow phone, so a French title fits).
       chestSize: MediaQuery.sizeOf(context).width >= 360 ? 96 : 72,
       changes: [

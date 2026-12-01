@@ -3,6 +3,7 @@
 // (stat-picks.md), and the stats in their four groups.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/fit_title.dart';
 import '../widgets/help_hint.dart';
 
 import '../l10n/app_strings.dart';
@@ -61,7 +62,7 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
     final picksDone = session.pendingStatPicks == 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text(tr(ref, 'level_up')), actions: const [
+      appBar: AppBar(title: FitTitle(tr(ref, 'level_up')), actions: const [
         TourInfoButton(topic: TutorialTopic.levelUp),
       ]),
       // Once every pick is taken, a clear way on (the back arrow still

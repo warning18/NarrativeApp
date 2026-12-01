@@ -623,10 +623,13 @@ extension _FightBoardView on _FightScreenState {
                         Positioned.fill(
                           child: GestureDetector(
                             behavior: HitTestBehavior.translucent,
-                            onTap: _dieLocks.selected == null
-                                ? null
-                                : () =>
-                                    _update(() => _dieLocks.selected = null),
+                            // While the dice tumble a tap lands them at once.
+                            onTap: _rolling
+                                ? _landDiceNow
+                                : _dieLocks.selected == null
+                                    ? null
+                                    : () => _update(
+                                        () => _dieLocks.selected = null),
                           ),
                         ),
                         // The fighters stand along the top edge of the
