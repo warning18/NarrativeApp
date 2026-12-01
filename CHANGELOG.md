@@ -18,6 +18,10 @@ isn't reconstructable from git history alone.
   - The Gear pouch shows two pieces, the second one chest tier lower.
   - A clan's Level Up pouch no longer deals a gear card.
   - The bot picks between clan pouches more evenly.
+## [2.10.71+1153]
+
+- **Tower: the pouch screen, ready but off.** On a climb that deals pouches (rules 7, switched off for now) a table now starts with its pouches face down as tall cards, each with its clan's own emblem (the loot's with their pictures); a tap opens one and its cards come on the table. Nothing changes in this version. The line under the floor's title no longer runs under the bookmark tabs on a narrow phone.
+
 ## [2.10.70+1152]
 
 - **Tower: the seasons, and a sandstorm.**

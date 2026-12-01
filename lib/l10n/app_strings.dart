@@ -2634,6 +2634,51 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Standing {from} to {to}',
     AppLanguage.fr: 'Estime : {from} à {to}',
   },
+  // The pouch screen (rules 7, behind towerPouchLive).
+  'tower_pouch_pick': {
+    AppLanguage.en: 'Choose a pouch',
+    AppLanguage.fr: 'Choisissez une sacoche',
+  },
+  'tower_pouch_opened': {
+    AppLanguage.en: '{name} pouch opened',
+    AppLanguage.fr: 'Sacoche {name} ouverte',
+  },
+  'tower_pouch_gear': {
+    AppLanguage.en: 'Gear',
+    AppLanguage.fr: 'Équipement',
+  },
+  'tower_pouch_supplies': {
+    AppLanguage.en: 'Supplies',
+    AppLanguage.fr: 'Provisions',
+  },
+  'tower_pouch_purse': {
+    AppLanguage.en: 'Purse',
+    AppLanguage.fr: 'Bourse',
+  },
+  'tower_pouch_gamble': {
+    AppLanguage.en: 'Gamble',
+    AppLanguage.fr: 'Pari',
+  },
+  'tower_pouch_gear_hint': {
+    AppLanguage.en: 'Three pieces of gear',
+    AppLanguage.fr: 'Trois pièces d’équipement',
+  },
+  'tower_pouch_supplies_hint': {
+    AppLanguage.en: 'Potions and antidotes',
+    AppLanguage.fr: 'Potions et antidotes',
+  },
+  'tower_pouch_purse_hint': {
+    AppLanguage.en: 'Coins, one with a catch',
+    AppLanguage.fr: 'Des pièces, une avec un piège',
+  },
+  'tower_pouch_gamble_hint': {
+    AppLanguage.en: 'A wager: one card hidden',
+    AppLanguage.fr: 'Un pari\u00a0: une carte cachée',
+  },
+  'tower_pouch_clan_hint': {
+    AppLanguage.en: 'A skill, a stat, a piece of gear',
+    AppLanguage.fr: 'Une compétence, une stat, une pièce',
+  },
   'tower_not_now': {
     AppLanguage.en: 'Not now (+1 mark)',
     AppLanguage.fr: 'Pas maintenant (+1 marque)',
