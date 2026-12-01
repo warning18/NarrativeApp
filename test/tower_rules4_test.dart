@@ -579,8 +579,8 @@ void main() {
       }
     });
 
-    test('a climb begun on rules 4 stays on rules 4 (rules 6 is live)', () {
-      expect(towerRulesLive, 6);
+    test('a climb begun on rules 4 stays on rules 4 (rules 7 is live)', () {
+      expect(towerRulesLive, 7);
       expect(start().rules, 4);
       expect(start(rules: 9).rules, towerRulesMax);
     });
