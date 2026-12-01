@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.58+1140]
+
+- **Tower: the snow stays on its panels; "1 Ash Mark".** On the end screen the white snow line above the paper panels ran past both ends of the painted frame (about 10 px each side) and the Ash Marks panel's line ran under its tab; the drift now starts and ends inside the frame, a few pixels in from its corners, and every other Tower piece keeps 4 px in from its corners. "You earn 1 Ash Marks." sat in red on the red blood splash and "You" could not be read: it is now white on a black strip. One mark reads "1 Ash Mark" (and "1 marque de cendre") on the end screen and the door, in English and French. No rule or number changes.
+
 ## [2.10.57+1139]
 
 - **Tower fights: the fog is a veil, not white bars.** In a Tower fight the fog was drawn as hard-edged slabs that went opaque grey across the board, the dice and the Roll Dice button, and the dust tinted the whole screen. The fog is now three slow, soft veils kept to the upper half of the screen, so the dice and the controls stay clear; the dust is its motes alone; only rain and ash fall heavier. The small side-view scenes look as before.

@@ -95,6 +95,9 @@ class InkPaperPanel extends StatelessWidget {
     return Stack(clipBehavior: Clip.none, children: [
       InkWeatherPiece(
           seed: seed,
+          // The frame's ragged border starts 4 to 6 dp inside the box: the
+          // drift rests on the painted top and stops short of its corners.
+          edgeInset: const EdgeInsets.fromLTRB(11, 5, 12, 0),
           child: InkWorn(
               seed: seed, tilt: false, chip: false, child: _body(dark, seed))),
       if (title != null)
