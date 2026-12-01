@@ -50,6 +50,11 @@ TowerPouchChoice? sweepPouchForce(String force) {
   };
 }
 
+/// A policy of the speed sweep: the card to take (an index, or null to refuse)
+/// from [run]'s table, given the bot's own pick [bot].
+typedef SweepCustomPick = int? Function(
+    TowerRun run, SimCharacter hero, TowerData data, int? bot);
+
 Map<String, dynamic> sweepClimb(
     int seed,
     int heat,
@@ -59,7 +64,9 @@ Map<String, dynamic> sweepClimb(
     String calling,
     TowerData data,
     bool resume,
-    {int? rules}) {
+    {int? rules,
+    TowerBotCoins coins = TowerBotCoins.full,
+    SweepCustomPick? custom}) {
   final problems = <String>[];
   final offers = <Map<String, dynamic>>[];
   final events = <Map<String, dynamic>>[];
@@ -205,6 +212,7 @@ Map<String, dynamic> sweepClimb(
         'first' => 0,
         'last' => run.offer.length - 1,
         'refuse' => null,
+        'custom' => custom!(run, hero, data, sweepBotIndex(run, hero, data)),
         'die' ||
         'spell' ||
         'gamble' =>
@@ -267,6 +275,7 @@ Map<String, dynamic> sweepClimb(
         rules: rules ?? towerRulesLive,
         heat: heat,
         pouchChoice: sweepPouchChoice,
+        coins: coins,
         choice: pick);
   } catch (e, st) {
     error = '${e.runtimeType}: $e';
@@ -301,6 +310,7 @@ Map<String, dynamic> sweepClimb(
   rec['coinsEarned'] = run.coinsEarned;
   rec['coinsLeft'] = run.coins;
   rec['setbacks'] = run.setbacks;
+  rec['rerolls'] = run.rerolls.values.fold<int>(0, (a, b) => a + b);
   if (run.status == TowerStatus.won && run.floorsCleared != towerTop) {
     problem('end', 'won with ${run.floorsCleared} floors cleared');
   }
