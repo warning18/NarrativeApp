@@ -5,9 +5,8 @@
 // 14.3%, so it is a good card the rule never wants). This plays 240 climbs
 // (40 seeds x Heat 0, 3, 5 x no unlocks and every unlock) on the bot's own
 // rule and lists the cards dealt at least 300 times and taken never. The list
-// is pinned: a NEW dead card fails the test the day it lands, and fixing the
-// known one (the bot takes the spell, or the card is dealt less) fails it too,
-// to remove the line below. A gamble's bad outcome (a dud, a wound) is not a
+// is pinned (empty since v2.10.62): a NEW dead card fails the test the day it
+// lands, and the spell card must stay taken. A gamble's bad outcome (a dud, a wound) is not a
 // card kind here (the card is the gamble), so it is not listed.
 import 'dart:convert';
 
@@ -18,11 +17,13 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 
 import 'support/tower_sweep.dart';
 
-/// Known, with the sweep that found it (docs/qa/tower-sweep-2.10.56.md).
-const _knownDead = {'levelUp:spell'};
+/// None: the spell card was the one (docs/qa/tower-sweep-2.10.56.md), until
+/// v2.10.62's K4 made the bot take a spell first. A line goes here for a
+/// card that stays dead on purpose.
+const _knownDead = <String>{};
 
 void main() {
-  test('no card is dealt a lot and taken never (but the known one)', () {
+  test('no card is dealt a lot and taken never (the pinned list is empty)', () {
     final data = towerDataFromAssets();
     final dealt = <String, int>{}, taken = <String, int>{};
     for (var seed = 1; seed <= 40; seed++) {
@@ -64,7 +65,9 @@ void main() {
     expect(dead, _knownDead,
         reason: 'dealt and taken (240 greedy climbs): ${summary.join(', ')}');
     expect(dealt['levelUp:spell'] ?? 0, greaterThan(300),
-        reason: 'the known dead card is not dealt enough to be seen: the '
-            'guard has gone blind; $summary');
+        reason: 'the spell card is not dealt enough to be seen: the guard '
+            'has gone blind; $summary');
+    expect(taken['levelUp:spell'] ?? 0, greaterThan(0),
+        reason: 'the bot takes the spell card again (K4): $summary');
   });
 }

@@ -5,11 +5,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:narrative_data_app/data/sim_combat.dart' show SimCharacter;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart';
@@ -23,6 +25,8 @@ String sweepEnv(String k, String d) {
 
 String sweepGift(TowerReward c) => switch (c.kind) {
       TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
+      // A purse pouch's cards are sums: the same sum twice is a duplicate.
+      TowerRewardKind.purse => 'purse:${c.id}:${c.amount}',
       _ => '${c.kind.name}:${c.id}',
     };
 
@@ -180,17 +184,11 @@ Map<String, dynamic> sweepClimb(
         'first' => 0,
         'last' => run.offer.length - 1,
         'refuse' => null,
-        'die' || 'spell' || 'gamble' => sweepPreferring(
-            policy,
-            run,
-            towerRoundTwoOf(run.rules)
-                ? towerBotRoundTwoChoice(run, hero, data)
-                : towerBotChoice(run, clans: data.clans)),
-        _ => towerRoundTwoOf(run.rules)
-            ? towerBotRoundTwoChoice(run, hero, data)
-            : run.table == TowerTableKind.loot
-                ? towerBotLootChoice(run, hero, data)
-                : towerBotChoice(run, clans: data.clans),
+        'die' ||
+        'spell' ||
+        'gamble' =>
+          sweepPreferring(policy, run, sweepBotIndex(run, hero, data)),
+        _ => sweepBotIndex(run, hero, data),
       };
     }
     final tookCard =
@@ -209,6 +207,10 @@ Map<String, dynamic> sweepClimb(
     offers.add({
       'floor': run.floor,
       'table': run.table?.name,
+      // Rules 7's pouches: the one opened, and all those dealt.
+      if (run.pouch != null) 'pouch': run.pouch,
+      if (run.pouches)
+        'dealt': [for (final p in towerPouchesOf(run, data, hero: hero)) p.id],
       'cards': [for (final c in run.offer) c.kind.name],
       'took': index == null || index >= run.offer.length
           ? null
@@ -293,6 +295,23 @@ Map<String, dynamic> sweepClimb(
   }
   if (!run.isOver) problem('end', 'the climb ended not over');
   return rec;
+}
+
+/// The card the bot's own rule takes from [run]'s table: the chain
+/// playTowerRun follows when it is given no `choice` (the pouch's cards, the
+/// purse pouch, round two's, the loot table's, the clans', then K4's spell
+/// first). The sweep's `greedy`, so that what it measures is the bot.
+int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
+  final index = run.pouches && run.table == TowerTableKind.levelUp
+      ? towerBotPouchCardChoice(run, hero, data)
+      : run.pouch == TowerPouchKind.purse.name
+          ? towerBotPurseChoice(run, hero)
+          : towerRoundTwoOf(run.rules)
+              ? towerBotRoundTwoChoice(run, hero, data)
+              : run.table == TowerTableKind.loot
+                  ? towerBotLootChoice(run, hero, data)
+                  : towerBotChoice(run, clans: data.clans);
+  return towerBotSpellFirst(run, hero, index);
 }
 
 /// [policy] (`die`, `spell`, `gamble`): the first card of that kind when the
