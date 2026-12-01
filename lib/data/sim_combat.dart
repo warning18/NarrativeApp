@@ -1135,7 +1135,10 @@ const int _maxRolls = maxRollsPerTurn;
 /// BattlefieldCondition.ambush; its hidden intents are not modelled: the
 /// hero here never reads them); [damageMultiplier] is the fight screen's
 /// `EncounterModifiers.damageMultiplier` (the enemies' damage only, after
-/// the curve). Their defaults play the fight as it always was.
+/// the curve). [spareFaces], when given, is a second die rolled once as
+/// the first round's die is played, its face played before it, with the
+/// skills [spareAssignments] places on it (the Tower's rules-10 Spare die,
+/// tower_rare_cards.dart). Their defaults play the fight as it always was.
 SimFightOutcome simulateSimFight({
   required SimCharacter character,
   required List<MapEntry<String, Map<String, dynamic>>> enemies,
@@ -1160,6 +1163,8 @@ SimFightOutcome simulateSimFight({
   bool rerollWeakFaces = false,
   bool ambush = false,
   double damageMultiplier = 1.0,
+  List<Map<String, dynamic>> spareFaces = const [],
+  Map<String, String> spareAssignments = const {},
 }) {
   final fight = _SimFight(
     c: character,
@@ -1185,6 +1190,8 @@ SimFightOutcome simulateSimFight({
     rerollWeakFaces: rerollWeakFaces,
     ambush: ambush,
     damageMultiplier: damageMultiplier,
+    spareFaces: spareFaces,
+    spareAssignments: spareAssignments,
   ).._setup();
   return fight.run();
 }

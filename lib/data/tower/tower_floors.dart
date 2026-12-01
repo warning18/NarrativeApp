@@ -42,6 +42,10 @@ enum TowerStream {
   /// Rules 4's gamble and stat-pick cards (tower_rules4.dart): whether a
   /// table holds one, its outcome, what it gives; Old friend's start gear.
   gamble,
+
+  /// Rules 10's rare and fuse cards (tower_rare_cards.dart): whether a Level
+  /// Up table deals one, and which.
+  rare,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -164,9 +168,13 @@ class TowerFloor {
   /// XP, wounds carried, a loss handed back to the Tower rather than the
   /// death screen). On rules 5's early floors the foes strike first (the
   /// ambush forced) and their damage is [damageFor] the hero of [raceId]
-  /// with [unlocksOwned] unlocks (none given: ×1).
+  /// with [unlocksOwned] unlocks (none given: ×1). [openingDieFaces] and
+  /// [openingDieAssignments]: rules 10's Spare die (towerOpeningDieOf).
   EncounterModifiers modifiersFor(String professionId,
-          {String raceId = '', int unlocksOwned = 0}) =>
+          {String raceId = '',
+          int unlocksOwned = 0,
+          List<Map<String, dynamic>> openingDieFaces = const [],
+          Map<String, String> openingDieAssignments = const {}}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier: extraFor(professionId),
@@ -177,6 +185,8 @@ class TowerFloor {
         keepWounds: true,
         lossContinues: true,
         tower: true,
+        openingDieFaces: openingDieFaces,
+        openingDieAssignments: openingDieAssignments,
       );
 }
 

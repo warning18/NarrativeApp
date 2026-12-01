@@ -31,6 +31,12 @@ import 'tower_coins.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_rare_cards.dart'
+    show
+        towerDealRareCards,
+        towerFillerDeadBundles,
+        towerFillerGearOf,
+        towerIsRareCard;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -353,6 +359,22 @@ const int towerGearPouchTierDrop = 1;
 /// tier (a warrior's a tier under, [towerGearPouchFirstDropOf]).
 const bool towerSuppliesGear = true;
 
+/// The Supplies pouch's bundle ids at [tier] for [run]: _towerPouchSupplies.
+/// With the filler cut (rules 10, the user's cut B: refilled), a dead
+/// bundle (towerFillerDeadBundles) is left out and the bundles after it
+/// move up: the tier's third bundle (the one that leans to antidotes) takes
+/// its place, and the gear piece ([towerSuppliesGear]) is added after it in
+/// place of replacing it, so the pouch keeps its three cards.
+List<String> towerSuppliesOf(TowerRun run, ChestTier tier) {
+  final ids = [
+    for (final (p, a) in _towerPouchSupplies[tier.index]) towerBundleId(p, a),
+  ];
+  return [
+    for (final id in ids)
+      if (!run.fillerCut || !towerFillerDeadBundles.contains(id)) id,
+  ];
+}
+
 /// The Purse pouch: its small and middle purses are this many pieces of
 /// gear, [towerPurseGearDrop] chest tiers under the table's; the large
 /// purse and its catch stay.
@@ -531,9 +553,17 @@ TowerRun towerOpenPouch(TowerRun run, TowerData data, int index,
   final pouch = pouches[index];
   final dealt = towerDealPouch(run, data, built, pouch,
       random: towerRandom(run.seed, _pouchDraw(run), TowerStream.boon));
+  // Rules 10 (the user's option A): a Level Up's rare or fuse card comes
+  // last in whichever clan pouch is opened. Its roll is the table's
+  // (towerDealRareCards: the floor and the Level Up's number on
+  // TowerStream.rare, not the pouch), so every pouch of the table holds the
+  // same one, and a reload deals it again.
+  final offer = run.table == TowerTableKind.levelUp
+      ? towerDealRareCards(run, dealt.offer, built, data)
+      : dealt.offer;
   return run.copyWith(
     pouch: pouch.id,
-    offer: dealt.offer,
+    offer: offer,
     gambleOutcome: dealt.outcome,
     clearGamble: dealt.outcome == null,
     gambleOutcomes: dealt.outcomes,
@@ -568,8 +598,19 @@ int _pouchDraw(TowerRun run) =>
           id: id,
           tier: _lootTierOf(run, data, hero).index);
   if (pouch == null) return (offer: run.offer, outcome: null, outcomes: []);
-  return towerDealPouch(run, data, hero, pouch,
+  final dealt = towerDealPouch(run, data, hero, pouch,
       random: random, avoid: {for (final c in run.offer) c.id});
+  // Rules 10's rare and fuse cards stay, last, as on a plain table.
+  final kept = [
+    for (final c in run.offer)
+      if (towerIsRareCard(c)) c,
+  ];
+  if (kept.isEmpty) return dealt;
+  return (
+    offer: [...dealt.offer, ...kept],
+    outcome: dealt.outcome,
+    outcomes: dealt.outcomes,
+  );
 }
 
 /// The cards [pouch] of [run]'s table deals [hero], drawn with [random];
@@ -601,15 +642,30 @@ int _pouchDraw(TowerRun run) =>
         outcomes: const <TowerGambleOutcome>[],
       );
     case TowerPouchKind.supplies:
-      final bundles = [
-        for (final (p, a) in _towerPouchSupplies[tier.index])
-          TowerReward(TowerRewardKind.bundle,
-              id: towerBundleId(p, a), amount: tier.index),
-      ];
-      if (towerSuppliesGear) {
-        final piece = _gearCards(run, data, hero, tier, random, avoid,
-            count: 1, firstDrop: towerGearPouchFirstDropOf(run.professionId));
-        if (piece.isNotEmpty) bundles[bundles.length - 1] = piece.first;
+      TowerReward bundle(String id) =>
+          TowerReward(TowerRewardKind.bundle, id: id, amount: tier.index);
+      final full = _towerPouchSupplies[tier.index].length;
+      var bundles = [for (final id in towerSuppliesOf(run, tier)) bundle(id)];
+      final piece = towerSuppliesGear
+          ? _gearCards(run, data, hero, tier, random, avoid,
+              count: 1, firstDrop: towerGearPouchFirstDropOf(run.professionId))
+          : const <TowerReward>[];
+      if (piece.isNotEmpty) {
+        // A dead bundle left out (the filler cut): the piece fills its
+        // place; else it takes the last bundle's.
+        if (bundles.length < full) {
+          bundles.add(piece.first);
+        } else {
+          bundles[bundles.length - 1] = piece.first;
+        }
+      }
+      // No piece to fill a dead bundle's place: the tier's bundles as they
+      // stand, the dead one too (three cards as ever).
+      if (bundles.length < full) {
+        bundles = [
+          for (final (p, a) in _towerPouchSupplies[tier.index])
+            bundle(towerBundleId(p, a)),
+        ];
       }
       return (
         offer: bundles,
@@ -746,13 +802,19 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
       for (final id in weights.keys)
         if (!avoid.contains(id) && !dealt(id)) id,
     ];
-    final left = (kept.isEmpty
+    final pool = kept.isEmpty
         ? [
             for (final id in weights.keys)
               if (!dealt(id)) id,
           ]
-        : kept)
-      ..sort();
+        : kept;
+    // The filler cut (rules 10, refilled): its filler gear drawn only when
+    // nothing else is left, so the pouch keeps its count.
+    final live = [
+      for (final id in pool)
+        if (!towerFillerGearOf(run, id)) id,
+    ];
+    final left = (live.isEmpty ? pool : live)..sort();
     if (left.isEmpty) break;
     final fresh = [
       for (final id in left)

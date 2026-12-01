@@ -88,10 +88,17 @@ const Map<String, double> towerProfessionPeakScale = {
 /// 9, rules 8 with a Heat ladder whose every step costs about two points of
 /// top or more ([towerHeatRules9]: Embers and Flame eased, Pyre's foes as
 /// rules 6's, Ash's harder). A new climb plays rules 9.
+///
+/// 10, rules 9 with three parts of the roguelike round, each behind its own
+/// switch (tower_rare_cards.dart: the four rare rule cards, the fuse card,
+/// the filler cut), all off: a climb begun on rules 10 saves which were on
+/// (TowerRun.rareCards, fuseCards, fillerCut) and with none on plays as
+/// rules 9. Not live: the flip sets this to 10 with the switches the user
+/// turns on.
 const int towerRulesLive = 9;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 9;
+const int towerRulesMax = 10;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -900,6 +907,13 @@ enum TowerRewardKind {
   /// stat once taken).
   gamble,
   statPick,
+
+  /// Rules 10 (tower_rare_cards.dart): a rare rule card on a Level Up table
+  /// ([TowerReward.id] one of towerRareCardIds), at most one taken a climb;
+  /// and the fuse card ([TowerReward.id] a skill_merges.json recipe): its
+  /// two skills replaced by the recipe's result.
+  rare,
+  fuse,
 }
 
 /// What lies under rules 4's gamble card (tower_rules4.dart): on a loot

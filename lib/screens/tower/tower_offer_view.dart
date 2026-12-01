@@ -141,6 +141,26 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
     case TowerRewardKind.statPick:
       return TowerCardText(
           tr(ref, 'tower_kind_stat_pick'), tr(ref, 'tower_stat_pick_name'), '');
+    // Rules 10's cards (Core's words, drafts for Narrative; off in the app):
+    // a rare rule card, and the fuse card naming its two skills.
+    case TowerRewardKind.rare:
+      return TowerCardText(
+          tr(ref, 'tower_kind_rare'),
+          tr(ref, 'tower_rare_${reward.id}_name'),
+          tr(ref, 'tower_rare_${reward.id}_text'));
+    case TowerRewardKind.fuse:
+      final inputs = [
+        for (final id
+            in (row(skillMergesSchema, reward.id)['inputSkillIDs'] as List?) ??
+                const [])
+          skillDisplayName('$id', language: lang),
+      ];
+      return TowerCardText(
+          tr(ref, 'tower_kind_fuse'),
+          skillDisplayName(reward.id, language: lang),
+          tr(ref, 'tower_fuse_text')
+              .replaceAll('{a}', inputs.isEmpty ? '' : inputs.first)
+              .replaceAll('{b}', inputs.length < 2 ? '' : inputs[1]));
   }
 }
 

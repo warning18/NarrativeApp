@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.86+1168]
+
+- **Tower: rare cards, the fuse card and the filler cut, built and switched off.** Nothing changes in play yet; they go live once the callings are rebalanced.
+  - Four rare cards that change a rule: Overflow, Spare die, Grudge and Hexborn.
+  - The fuse card: holding both skills of a Skillwright recipe can offer to fuse them into its result.
+  - The filler cut: cards the climb almost never takes leave the loot tables, and live ones take their places.
 ## [2.10.85+1167]
 
 - **Tower: your best Heat for each calling, on the door.** Above the Heat picker, a row of chips shows the highest Heat each calling has won (for example "Warrior · Flame"), when there is one. The levels stay open account-wide; the row only reminds you where each calling got to.

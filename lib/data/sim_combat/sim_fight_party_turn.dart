@@ -144,6 +144,20 @@ extension _SimFightPartyTurn on _SimFight {
     return null;
   }
 
+  /// The spare die ([spareFaces]): rolled once, no reroll, its face played
+  /// as the hero's die's would be, the hero's own die back after it.
+  void _spareDieTurn() {
+    final faces = c.diceFaces;
+    final placed = c.diceSkillAssignments;
+    c.diceFaces = spareFaces;
+    c.diceSkillAssignments = spareAssignments;
+    spareTurn = true;
+    _heroTurn();
+    spareTurn = false;
+    c.diceFaces = faces;
+    c.diceSkillAssignments = placed;
+  }
+
   /// The hero's die: rolled, shaped by the signs, cores and
   /// specialisations, and played.
   void _heroTurn() {
@@ -172,7 +186,7 @@ extension _SimFightPartyTurn on _SimFight {
             mean;
     do {
       rolls++;
-      if (trail != null) {
+      if (trail != null && !spareTurn) {
         final index = trail.draw();
         face = faceFromJson(c.diceFaces[index], index);
         verdict = trail.drewVerdict;
@@ -192,12 +206,15 @@ extension _SimFightPartyTurn on _SimFight {
       // The Second Broadside: once a fight, a face that would not strike
       // goes back, and the Trail draws again.
       redraw = trail != null &&
+          !spareTurn &&
           has(Spec.secondBroadside) &&
           !broadsideUsed &&
           !blank(face) &&
           !faceStrikes(face.type);
       if (redraw) broadsideUsed = true;
-    } while ((blank(face) || redraw || weak(face)) && rolls < _maxRolls);
+    } while (!spareTurn &&
+        (blank(face) || redraw || weak(face)) &&
+        rolls < _maxRolls);
     face = applyFaceAssignment(
       face,
       c.diceFaces[face.faceIndex],

@@ -2495,6 +2495,61 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'A stat of your choice, a little stronger',
     AppLanguage.fr: 'Une caractéristique de votre choix, un peu plus forte',
   },
+  // Rules 10 (tower_rare_cards.dart, off in the app): the rare rule cards
+  // and the fuse card. Core's drafts; Narrative words them.
+  'tower_kind_rare': {
+    AppLanguage.en: 'Rare',
+    AppLanguage.fr: 'Rare',
+  },
+  'tower_rare_overflow_name': {
+    AppLanguage.en: 'Overflow',
+    AppLanguage.fr: 'Trop-plein',
+  },
+  'tower_rare_overflow_text': {
+    AppLanguage.en:
+        'Potions drunk because the bag is full heal double and give 1 coin each.',
+    AppLanguage.fr:
+        'Les potions bues faute de place dans le sac soignent deux fois plus et rapportent 1 pièce chacune.',
+  },
+  'tower_rare_spare_die_name': {
+    AppLanguage.en: 'Spare die',
+    AppLanguage.fr: 'Dé de rechange',
+  },
+  'tower_rare_spare_die_text': {
+    AppLanguage.en:
+        'At the start of each fight, the best die in your bag is rolled once and its face is played.',
+    AppLanguage.fr:
+        'Au début de chaque combat, le meilleur dé de votre sac est lancé une fois et sa face est jouée.',
+  },
+  'tower_rare_grudge_name': {
+    AppLanguage.en: 'Grudge',
+    AppLanguage.fr: 'Rancune',
+  },
+  'tower_rare_grudge_text': {
+    AppLanguage.en:
+        '+1 to your damage stat for each setback and each bargain taken this climb, before and after.',
+    AppLanguage.fr:
+        '+1 à votre caractéristique de dégâts pour chaque revers et chaque marché subis pendant l’ascension, avant comme après.',
+  },
+  'tower_rare_hexborn_name': {
+    AppLanguage.en: 'Hexborn',
+    AppLanguage.fr: 'Né du maléfice',
+  },
+  'tower_rare_hexborn_text': {
+    AppLanguage.en:
+        'A gamble\'s Wound or Spill becomes a Hex. A hexed floor pays 1 more coin and its loot one chest tier up.',
+    AppLanguage.fr:
+        'Une Blessure ou un Gâchis du pari devient un Maléfice. Un étage maudit rapporte 1 pièce de plus et son butin monte d’un rang de coffre.',
+  },
+  'tower_kind_fuse': {
+    AppLanguage.en: 'Fuse',
+    AppLanguage.fr: 'Fusion',
+  },
+  'tower_fuse_text': {
+    AppLanguage.en: '{a} and {b} become one skill. Their ranks are lost.',
+    AppLanguage.fr:
+        '{a} et {b} ne font plus qu’une compétence. Leurs rangs sont perdus.',
+  },
   // Rules 4: the gamble card's hints, its confirm and reveal, the stat
   // choice, the pedlar and the Hex mark (UX words; Narrative may reword).
   'tower_gamble_confirm_title': {

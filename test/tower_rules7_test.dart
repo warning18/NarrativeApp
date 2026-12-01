@@ -50,12 +50,12 @@ void main() {
   test('a climb begun on rules 7 stays; older rules stay; the pouches are on',
       () {
     expect(towerRulesLive, 9);
-    expect(towerRulesMax, 9);
+    expect(towerRulesMax, 10);
     expect(towerKnobRules, 7);
     // On since v2.10.82 (the user's call, docs/qa/tower-pouch-2.10.81.md).
     expect(towerPouchLive, isTrue);
     expect(start(rules: 7).rules, 7);
-    expect(start(rules: 10).rules, towerRulesMax);
+    expect(start(rules: 99).rules, towerRulesMax);
     expect(start().pouches, isTrue);
     // A climb saved before the pouches (no 'pouches' nor 'lootPouches')
     // keeps them off.

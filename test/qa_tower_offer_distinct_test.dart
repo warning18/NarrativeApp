@@ -37,7 +37,9 @@ void main() {
         TowerRewardKind.bundle ||
         TowerRewardKind.purse ||
         TowerRewardKind.gamble ||
-        TowerRewardKind.statPick =>
+        TowerRewardKind.statPick ||
+        TowerRewardKind.rare ||
+        TowerRewardKind.fuse =>
           '${c.kind.name}:${c.id}:${c.amount}',
       };
 
