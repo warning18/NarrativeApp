@@ -33,6 +33,14 @@ def pct(n, d):
     return 100.0 * n / d if d else float('nan')
 
 
+def ci(p, n):
+    """The 95% half-width of a rate of p points over n climbs, in points."""
+    if not n or p != p:
+        return float('nan')
+    q = p / 100.0
+    return 196.0 * (q * (1 - q) / n) ** 0.5
+
+
 def med(xs):
     xs = list(xs)
     return statistics.median(xs) if xs else float('nan')
@@ -101,7 +109,7 @@ def main():
                 fights = [f for r in hs for f in r['fights']]
                 mins_all = [speed.model(as_speed_row(r), P, P['rerolls'])[0] / 60 for r in hs]
                 heat_rows.append(dict(
-                    pouches=pouch, calling=calling, heat=heat, climbs=len(hs), win_rate=pct(len(wins), len(hs)),
+                    pouches=pouch, calling=calling, heat=heat, climbs=len(hs), win_rate=pct(len(wins), len(hs)), win_rate_ci95=ci(pct(len(wins), len(hs)), len(hs)),
                     rounds_per_won_climb=statistics.mean(sum(f['rounds'] for f in r['fights']) for r in wins) if wins else float('nan'),
                     rounds_per_fight=statistics.mean(f['rounds'] for f in fights) if fights else float('nan'),
                     minutes_per_win_est=(sum(mins_all) / len(wins)) if wins else float('nan'),
@@ -120,6 +128,9 @@ def main():
             dead = [r for r in h0 if r['status'] != 'won']
             sum_rows.append(dict(
                 pouches=pouch, calling=calling, climbs=len(h0), win_rate=pct(sum(r['status'] == 'won' for r in h0), len(h0)),
+                win_rate_ci95=ci(pct(sum(r['status'] == 'won' for r in h0), len(h0)), len(h0)),
+                reach_20=pct(sum(1 for r in h0 if r['floorReached'] >= 20), len(h0)),
+                reach_20_ci95=ci(pct(sum(1 for r in h0 if r['floorReached'] >= 20), len(h0)), len(h0)),
                 rounds_fight_1_10=band(1, 10), rounds_fight_11_20=band(11, 20), rounds_fight_21_30=band(21, 30),
                 rounds_boss_warden=band(1, 30, True),
                 dealt_per_round_est=(sum(f['foeHp'] for f in wonf) / wr) if wr else float('nan'),
@@ -140,19 +151,19 @@ def main():
     write('calling_summary.csv', sum_rows)
     f = lambda x, d=1: '-' if x != x else '%.*f' % (d, x)
     print('## Per calling, Heat 0 (every unlock, greedy bot)\n')
-    print('| pouches | calling | win% | rounds/fight 1-10 | 11-20 | 21-30 | boss+warden | dealt/round (est) | taken/round (net) | max health (floors 1-3) | median death floor | dies before 10 | deadliest foe |')
-    print('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+    print('| pouches | calling | win% | rounds/fight 1-10 | 11-20 | 21-30 | boss+warden | dealt/round (est) | taken/round (net) | max health (floors 1-3) | median death floor | dies before 10 | reaches 20 | deadliest foe |')
+    print('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     for r in sum_rows:
-        print('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s%% | %s |' % (
-            r['pouches'], r['calling'], f(r['win_rate']), f(r['rounds_fight_1_10']), f(r['rounds_fight_11_20']),
+        print('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s%% | %s ±%s | %s |' % (
+            r['pouches'], r['calling'], '%s ±%s' % (f(r['win_rate']), f(r['win_rate_ci95'])), f(r['rounds_fight_1_10']), f(r['rounds_fight_11_20']),
             f(r['rounds_fight_21_30']), f(r['rounds_boss_warden']), f(r['dealt_per_round_est']), f(r['taken_per_round_net']),
-            f(r['max_health_median'], 0), f(r['median_death_floor'], 0), f(r['dies_before_10']), r['deadliest_foe']))
+            f(r['max_health_median'], 0), f(r['median_death_floor'], 0), f(r['dies_before_10']), f(r['reach_20']), f(r['reach_20_ci95']), r['deadliest_foe']))
     print('\n## Per calling and Heat\n')
     print('| pouches | calling | Heat | climbs | win% | rounds / won climb | rounds / fight | minutes per win (est) | median death floor |')
     print('|---|---|---|---|---|---|---|---|---|')
     for r in heat_rows:
         print('| %s | %s | %d | %d | %s | %s | %s | %s | %s |' % (
-            r['pouches'], r['calling'], r['heat'], r['climbs'], f(r['win_rate']), f(r['rounds_per_won_climb'], 0),
+            r['pouches'], r['calling'], r['heat'], r['climbs'], '%s ±%s' % (f(r['win_rate']), f(r['win_rate_ci95'])), f(r['rounds_per_won_climb'], 0),
             f(r['rounds_per_fight']), f(r['minutes_per_win_est'], 0), f(r['median_death_floor'], 0)))
 
 
