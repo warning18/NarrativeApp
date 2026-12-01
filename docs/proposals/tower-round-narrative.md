@@ -98,7 +98,7 @@ Size S (Cleanup), risk: low if the grep is done first.
 ### C3. The menu line
 `tower_menu_sub` “Thirty floors, no story.” and `tower_tagline` “Thirty floors. One way up.” both say thirty; the Tower now has a clerk, a stair-chandler, clans and boss lines, so “no story” is no longer true. Proposal: `tower_menu_sub` “One way up.” / « Un seul chemin. » and let `tower_tagline` carry the thirty. Size S, risk none. (Also: `tower_floor_of` writes “of 30” into the string; if the floor count ever moves it must move with it.)
 
-## D. New (a few)
+## D. New (a few; D1 is superseded by F1)
 
 ### D1. A line per band for the death screen
 `tower_death` is one line for 29 floors. Three variants by band (the bands exist: `tower_band_1..3`), no figure, replacing the single line:
@@ -118,3 +118,65 @@ In flight (Core's request); nothing to add here.
 - The banner and the late-oath lines are only as good as the card they sit on: pictures from UX are the real test of length at 320 px.
 - Clan lore: I found no clash. The Vigil's “keeps the count of the dead” matches the Wall of Names; the Compact's “trades in what burns down” its Cinder name; the Mire's “forgets nothing” the Courts; the Crows' salt and tide the ports. The one weak spot is the Dominion, whose line (“lamps lit, books closed”) fits the Lantern but does not yet say what the Tower asks of it.
 - Where the Tower stands in the world is “later” (the user's decision); nothing here depends on it.
+
+## F. The user's roguelike checklist: the words (added)
+
+Core leads the rules, UX the screens, Maps the rail; these are only the words, no figure in any line. Excludes the daily climb, as asked.
+
+### F1. Death recap (gap 3): the words of the end screen, S, new keys
+The recap needs three kinds of text: a heading, labels for the build, and one hint line chosen by what ended the climb. D1 above (a line per band) is superseded by this: if the recap is built, the band line is its first sentence.
+
+| key | EN | FR |
+|---|---|---|
+| `tower_recap_title` | How the climb ended | Comment l’ascension s’est achevée |
+| `tower_recap_killed_by` | Floor {n}: {foe} had the last word | Étage {n} : {foe} a eu le dernier mot |
+| `tower_recap_build` | Your build | Votre équipée |
+| `tower_recap_clan` | Sworn to {clan} | Serment prêté : {clan} |
+| `tower_recap_no_clan` | Sworn to no one | Aucun serment prêté |
+| `tower_recap_gifts` | Gifts taken | Dons reçus |
+| `tower_recap_dice` | Dice in play | Dés en jeu |
+| `tower_recap_gear` | Gear worn | Équipement porté |
+| `tower_recap_coins_left` | Coins unspent: {n} | Pièces non dépensées : {n} |
+
+`tower_recap_killed_by` must not use « Terrassé » (it agrees with the player): use « Étage {n} : {foe} a eu le dernier mot » / EN “Floor {n}: {foe} had the last word”.
+
+One hint by cause (picked by Core from what the run shows; each says what to try, not what to feel):
+
+| cause | EN | FR |
+|---|---|---|
+| fell on a warden or boss | Wardens and bosses hit hard: take the heal before the fight, not after. | Gardiens et boss frappent fort : prenez le soin avant le combat, pas après. |
+| coins left unspent | Coins are lost at the end of a climb: spend them at the stall. | Les pièces se perdent à la fin de l’ascension : dépensez-les à l’étal. |
+| no oath sworn | A clan's oath changes how the stair plays: try one next climb. | Le serment d’un clan change la façon de monter : essayez-en un à la prochaine ascension. |
+| low health on arrival | You reached the floor already worn down: rest at the next landing. | Vous arriviez à l’étage déjà à bout : reposez-vous au prochain palier. |
+| default | The stair is the same every climb; you are not. | L’escalier est le même à chaque ascension ; pas vous. |
+
+Size S for the text (9 keys + 5 hints); the cause detection is Core's. Risk: the hint must be true, so every hint needs a rule Core can test. Player notices: a reason and one thing to try.
+
+### F2. Doors every few floors (gap 2): names and one line each, S
+The door row needs a name, a one-line promise and, on the rail, a short tag. No figures; the better loot of an Elite door is said as “a finer chest”.
+
+| door | tag EN / FR | line EN | line FR |
+|---|---|---|---|
+| Rest | Rest / Repos | A quiet landing. You get your breath back and nothing more. | Un palier calme. Vous reprenez votre souffle, rien de plus. |
+| Hard way | Elite / Élite | A tougher guard, and a finer chest behind him. | Un garde plus coriace, et un coffre plus beau derrière lui. |
+| Stall | Stall / Étal | The Stair-Chandler is lit tonight. | Le Marchand de lumière a allumé sa chandelle. |
+| Event | Chance / Hasard | A door that was not on the stair yesterday. | Une porte qui n’était pas sur l’escalier hier. |
+| Quiet (when nothing else) | Stair / Escalier | Just the stair. | Seulement l’escalier. |
+
+Header: `tower_doors_title` EN “Choose a door” / FR « Choisissez une porte ». A door is a choice, so each line says what you gain and what you risk in a half-sentence (the Elite door says “tougher”). Size S, risk: the Rest line must stay true to Core's rule; the Event door must not hide a loss. Player notices: a real choice with the price on the face.
+
+### F3. Names for the rare rule-changing cards (gap 1): a pattern, S per card
+Core designs the cards; the wording rule so they read as different from a stat boost: the name is a noun phrase (what the card *is*), the line one verb in the present (what it *does to a rule*), no number if a tuning value, never “+”. Pattern and examples:
+
+| name EN / FR | line EN / FR |
+|---|---|
+| Borrowed Hour / L’Heure empruntée | Once a climb, a lost fight is fought again. / Une fois par ascension, un combat perdu se rejoue. |
+| The Open Door / La Porte ouverte | Every door row shows one door more. / Chaque rangée de portes en montre une de plus. |
+| Salt in the Ledger / Du sel dans le registre | Coins you hold when you leave are kept, in part, as marks. / Les pièces qui vous restent en partant se gardent en partie sous forme de marques. |
+| Last Lamp / La Dernière Lampe | At your lowest, a potion drinks itself. / Au plus bas, une potion se boit d’elle-même. |
+| Two-Faced Die / Le Dé à deux faces | A die with a skill on every face rolls twice. / Un dé dont chaque face porte une compétence se lance deux fois. |
+
+Illustrations of the wording, not a design; Core decides the rules. Size S per card, risk: wording written before the rule can promise too much. Player notices: a card that reads like a rule, easy to tell from a +damage.
+
+### F4. Pacing words (gap 4): only if the climb is trimmed
+If QA's measure finds a climb past about 30 minutes and Core trims text-heavy cards: the shortest wording is already in section B; for the parley and bargain cards the body line (“It wants a word, not a blow…”, the Tally-Clerk's offer) can drop to the title and the two buttons. Size S, risk: loses the Tower's small voice. Not recommended unless the measure forces it.
