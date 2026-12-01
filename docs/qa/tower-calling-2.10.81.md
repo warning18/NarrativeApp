@@ -23,10 +23,10 @@ CSVs to chart, in `tower-calling-2.10.81/`: `calling_floor.csv` (a row per pouch
 
 ## Is the mage overkill? No: a glass cannon whose win rate is at the bottom, not the middle
 
-- **It kills 15 to 25% faster than the others** (4.0 rounds a fight on floors 1 to 10 against 4.7 to 5.5; 8.0 against 10.0 to 10.6 on bosses and wardens) **with 38 health** (the cleric 66, the warrior 62, the rogue 52, the ranger 54).
+- **It kills 15 to 27% faster than the others** (4.0 rounds a fight on floors 1 to 10 against 4.7 to 5.5; 8.0 against 10.0 to 10.6 on bosses and wardens) **with 38 health** (the cleric 66, the warrior 62, the rogue 52, the ranger 54).
 - **Its win rate is the lowest (10.5% ±1.3), tied with the ranger**, with the pouches off, and joint third (13.8%) with them on. With the corrected slices it is not "middling": the earlier 11.8% was a kind slice.
 - **It is not the most fragile any more**: the ranger dies before floor 10 more often (16.2% off, 14.4% on) and has the lowest median death floor (16); the mage is 13.8% and floor 17, level with the warrior (13.7%). The mage's weakness is reaching floor 20 (47.5%, the lowest, the ranger 48.0%); its strength is the **floor-20 boss** (6.4% of its climbs end there against 10.8% cleric, 15.1% rogue, 15.8% warrior, 17.6% ranger) and its fault the **top**: it dies on floor 30 in **9.7% of climbs off, 10.1% on**, the most of any calling, to the void sovereign.
-- It faces foes with about 56% of the cleric's health per fight on floors 1 to 10 (dealt per round x rounds: 40 against 67): the calling scale already pays for its speed. **Verdict: a fast glass cannon, balanced; not overkill.** The strong calling is the cleric (15.2% off) and, with the pouches on, the rogue (18.1%).
+- It faces foes with about 60% of the cleric's health per fight on floors 1 to 10 (dealt per round x rounds: 40 against 67): the calling scale already pays for its speed. **Verdict: a fast glass cannon, balanced; not overkill.** The strong calling is the cleric (15.2% off) and, with the pouches on, the rogue (18.1%).
 
 ## What else the same-seed numbers say
 
