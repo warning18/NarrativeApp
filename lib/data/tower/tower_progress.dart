@@ -22,6 +22,7 @@ class TowerProgress {
     this.worn = const [],
     this.trims = const {},
     this.trim,
+    this.lastClimb,
   });
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
@@ -67,7 +68,19 @@ class TowerProgress {
             if (towerTrimOf(t.toString()) != null) t.toString(),
         },
         trim: json['trim']?.toString(),
+        // The death recap (tower_recap.dart): absent in a save from before,
+        // none; one that can't be read, none.
+        lastClimb: _lastClimbOf(json['lastClimb']),
       );
+
+  static TowerRun? _lastClimbOf(Object? json) {
+    if (json is! Map) return null;
+    try {
+      return TowerRun.fromJson(json.cast<String, dynamic>());
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Marks to spend.
   final int marks;
@@ -105,6 +118,14 @@ class TowerProgress {
 
   /// The trim shown on the banner, or null (the plain one).
   final String? trim;
+
+  /// The most recent climb that ended lost or won (the death recap,
+  /// tower_recap.dart): the whole run as it ended, from which its build
+  /// can be replayed (towerHeroOf), and on a climb lost in a fight its
+  /// killer (TowerRun.killer); its coins, which end with it, read 0. Null
+  /// before the first such climb; an
+  /// abandoned one leaves it as it was.
+  final TowerRun? lastClimb;
 
   /// Every unlock of the tree is bought: the perks and the trims are for
   /// sale ([canBuyPerk], [canBuyTrim]).
@@ -259,6 +280,13 @@ class TowerProgress {
                   run.heat > heatWonByCalling(run.professionId)
               ? {...heatWonBy, run.professionId: run.heat}
               : heatWonBy,
+          // An unreadable save's stand-in (no race) is not a climb to show;
+          // its coins end with it, and are not kept.
+          lastClimb: (run.status == TowerStatus.won ||
+                      run.status == TowerStatus.dead) &&
+                  run.raceId.isNotEmpty
+              ? run.copyWith(coins: 0, coinsEarned: 0)
+              : lastClimb,
         );
 
   /// The professions a new run may take.
@@ -303,6 +331,7 @@ class TowerProgress {
     Set<String>? trims,
     String? trim,
     bool clearTrim = false,
+    TowerRun? lastClimb,
   }) =>
       TowerProgress(
         marks: marks ?? this.marks,
@@ -316,6 +345,7 @@ class TowerProgress {
         worn: worn ?? this.worn,
         trims: trims ?? this.trims,
         trim: clearTrim ? null : trim ?? this.trim,
+        lastClimb: lastClimb ?? this.lastClimb,
       );
 
   Map<String, dynamic> toJson() => {
@@ -335,6 +365,7 @@ class TowerProgress {
         if (worn.isNotEmpty) 'worn': worn,
         if (trims.isNotEmpty) 'trims': (trims.toList()..sort()),
         if (trim != null) 'trim': trim,
+        if (lastClimb != null) 'lastClimb': lastClimb!.toJson(),
       };
 }
 

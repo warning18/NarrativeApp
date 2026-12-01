@@ -21,10 +21,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../combat/fight_recap.dart';
 import '../data/tower/tower_hero.dart';
 import '../data/tower/tower_run.dart';
 import '../data/tower/tower_session.dart';
 import '../gamedata/db_schema.dart' show diceSchema;
+import 'fight_events_provider.dart';
 import 'game_db_providers.dart' show gameDbScopedTo;
 import 'player_session_provider.dart';
 
@@ -56,7 +58,39 @@ class TowerFightSession {
   int rounds = 0;
 
   /// What FightScreen's onRound is handed: each round started, its number.
-  void onRound(int round) => rounds = round;
+  void onRound(int round) {
+    rounds = round;
+    _recorder.round(round);
+  }
+
+  /// The blows the hero took (the death recap, fight_recap.dart), recorded
+  /// from the fight's own events ([wrap]): the same shape the headless
+  /// fight's SimFightOutcome.recap has.
+  final FightRecapRecorder _recorder = FightRecapRecorder();
+  FightRecap get recap => _recorder.build();
+
+  /// The fight's events under [wrap]: this fight's own hub, read by the
+  /// screen's looks as the root one is, and recorded into [recap].
+  FightEvents _eventsFor(Ref ref) {
+    final events = FightEvents();
+    ref.onDispose(events.dispose);
+    events.rolled.listen(
+        (e) => _recorder.foesRolled(elite: e.elite, affixes: e.affixes));
+    events.hits.listen((e) {
+      if (e.kind != FightHitKind.foeMove || !e.target.isPlayer) return;
+      _recorder.hit(
+          foe: e.source?.index ?? -1,
+          skill: e.skillId ?? '',
+          damage: e.amount,
+          round: e.round);
+    });
+    events.ticks.listen((e) {
+      if (!e.target.isPlayer) return;
+      _recorder.hit(
+          foe: -1, skill: e.statusId, damage: e.amount, round: e.round);
+    });
+    return events;
+  }
 
   /// [child] (the FightScreen) under the Tower hero's session: every read
   /// of playerSessionProvider below it is the Tower's, every write stays
@@ -65,6 +99,7 @@ class TowerFightSession {
   Widget wrap(Widget child) => ProviderScope(
         overrides: [
           ...gameDbScopedTo(diceSchema, data.dice),
+          fightEventsProvider.overrideWith(_eventsFor),
           playerSessionProvider.overrideWith((ref) {
             final notifier = PlayerSessionNotifier.detached(start);
             notifier.addListener((session) => _last = session);
@@ -77,12 +112,13 @@ class TowerFightSession {
   /// [run] after this fight: [won] (what FightScreen pops) and the health
   /// it left, through towerAfterFight. [rounds], the rounds it took (a
   /// rival's floor, floor events PR 1); null, not counted (FightScreen does
-  /// not say yet: no skip).
+  /// not say yet: no skip). A fight lost leaves its killer ([recap]).
   TowerRun after(TowerRun run, {required bool won, int? rounds}) =>
       towerAfterFight(run, data,
           won: won,
           healthLeft: healthLeft,
           potionsLeft: potionsLeft,
           antidotesLeft: antidotesLeft,
-          rounds: rounds);
+          rounds: rounds,
+          recap: recap);
 }

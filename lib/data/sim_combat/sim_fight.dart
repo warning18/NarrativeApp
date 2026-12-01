@@ -36,6 +36,7 @@ class _SimFight {
     this.damageMultiplier = 1.0,
     this.spareFaces = const [],
     this.spareAssignments = const {},
+    this.recap,
   });
 
   // simulateSimFight's arguments ([c] the character, [s] its signs).
@@ -82,6 +83,10 @@ class _SimFight {
   final List<Map<String, dynamic>> spareFaces;
   final Map<String, String> spareAssignments;
   bool spareTurn = false;
+
+  /// Records the blows the hero takes (the Tower's death recap,
+  /// fight_recap.dart); null, nothing recorded. It reads nothing back.
+  final FightRecapRecorder? recap;
 
   // What the fight keeps from round to round, set in _setup (where each
   // is explained), in the order it sets them.
