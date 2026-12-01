@@ -272,63 +272,71 @@ supply the wording.
   so the sim cannot say whether spells are filler. That finding belongs to QA's
   sweep and is not proposed again here.
 
-**R3. Doors.** Gated on ruleset 8, after ruleset 7, which is in flight.
+**R3. Doors (redesigned, 1 December 2026).** Gated on ruleset 8. The user's
+point: the climb already has choices (the floor events), so the doors are
+built from them instead of stacked on top. A door is today's event chosen in
+advance, plus two new kinds.
 
-For Maps and UX: how doors work, in short.
+*Today, for reference* (`tower_events.dart`, `tower_tables.dart:919-1000`).
+Every ordinary floor (not 5, 10, 15, 20, 25, 30) draws at random: a rival 10%,
+a setback (the d20 skill test) 20%, a shortcut 15%, else from floor 2 a parley
+15%, and on the landing a merchant 5% or a bargain 10%. A merchant always opens
+after floors 10 and 20. The player meets them, but does not choose which.
 
-- **Which floors fork.** Six, after floors 3, 7, 12, 17, 22 and 27, the same
-  floors on every climb and at every Heat.
-- **How many doors.** Always three: Rest, Elite and Market.
-- **Where the door sits.** Between two floors: after the player wins floor N and
-  before floor N+1. It never replaces a fight. Elite changes the next floor's
-  fight (stronger foes, a better reward); it adds no fight. On the rail a fork is
-  a marker between two floor marks, not a floor of its own.
-- **What is known when.** The six fork positions and the three door kinds are
-  known from the start, so the rail can show every fork from floor 1. What lies
-  behind a door is shown only when the player reaches that fork: Elite's foes,
-  and whether Market opens the merchant or an event. After the choice, the rail
-  keeps the door that was taken.
+*The four door kinds:*
 
-When the doors come:
+- **Event** (today's events, chosen in advance). The door's face names the
+  event behind it, one of: skill test, shortcut, parley or rival. Each plays
+  exactly as today on the next floor, with its modal. A skill test taken
+  through a door also pays on a pass (the next floor's loot one chest tier
+  up), since the player chose the risk. A failed test falls as today.
+- **Market** (today's stores). The merchant's stall or the bargain, drawn as
+  today's landing store, opened on this landing.
+- **Rest** (new). Heal 30% of max health (15% at Ash).
+- **Elite** (new). The next floor is fought tougher (×1.35, like a shortcut's
+  foe), for its loot one chest tier up, +2 coins and +1 XP.
 
-- After winning floors 3, 7, 12, 17, 22 and 27, the player chooses one of three
-  doors.
-- Those floors are not warden or boss floors, and they come after rules 5's
-  early ambush floors 1 to 3.
-- A door floor's own floor event is replaced by the door, never added to it.
+*Answers for Maps and UX:*
 
-What each door does:
+- **Which floors fork.** Six forks, on the landing after floors 3, 7, 12, 17,
+  22 and 27: the same every climb and at every Heat, never a warden or boss
+  landing, and not the landings after 10 and 20, which keep their merchant.
+- **How many doors.** Three, of three different kinds, drawn from the seed.
+  There is always one Event door. The other two are drawn from Market, Rest
+  and Elite, so every fork has a "safe" door and a "greedy" one.
+- **A door never replaces a fight.** It sits between two floors: after winning
+  floor N and its card, before floor N+1. On the rail it is a marker between
+  two floor marks, not a floor. Two of today's events still move the climb as
+  they do now, and the rail must show it: a parley passed skips floor N+1's
+  fight (the floor counts as climbed), and a shortcut won skips k floors.
+- **When doors are known.** The six fork markers show from floor 1. The three
+  doors behind a marker are revealed on reaching that landing, with what each
+  holds (which event; Elite's foes; merchant or bargain). After the choice the
+  rail keeps an icon of the door taken.
 
-- **Rest:** heal 30% of max health (15% at Ash), with no Level Up delay.
-- **Elite:** the next floor is fought as `towerShortcutFloor`
-  (×`eliteStatMultiplier` 1.35). Its loot table is one chest tier up, and it
-  pays +2 coins and +1 XP. On Pyre's empty floors it pays coins instead of loot.
-- **Market:** opens the merchant's stall (`towerStoreKindOf` merchant) on the
-  landing. If a merchant is already due, it opens an event instead.
+*No double choice on a floor.* On ruleset 8 the random draw is switched off on
+the fork floors and the floors after them (3/4, 7/8, 12/13, 17/18, 22/23,
+27/28): no random event, no landing store. The only choice there is the door,
+and on N+1 whatever its door holds. Other floors keep today's random draw, so a
+climb keeps about as many events as now (about 8 on a winning climb), but about
+6 of them are now chosen.
 
-Rules that apply to all doors:
+*Save.* `doors: List<String>`, the door taken at each fork in fork order (a
+list, since JSON maps have string keys), with an unknown id read as rest.
+`doorOffer: List<String>?`, the three doors while choosing. The doors are drawn
+on their own index of the board stream, so no other draw moves.
 
-- Heat changes no door except the two cases above. Flame's recovery share still
-  stacks with Rest.
+*Bot.* Under 50% health it takes Rest if offered. Over 80% health, before a
+non-gate floor, it takes Elite. With 15 coins or more it takes Market. Else it
+takes the Event door if it is a shortcut or parley it would take today (today's
+rules), else the first safe door.
 
-Save fields:
-
-- `doors: List<String>`, the door taken at each fork, in fork order. It is a
-  list, not a map keyed by floor, because JSON maps have string keys. It is read
-  with a fallback, and an unknown id is read as rest.
-- `doorOffer: bool`, true while the player is choosing.
-
-Bot policy, for each door choice:
-
-- Under 50% health, take Rest.
-- Over 80% health with the next floor not a warden or boss floor, take Elite.
-- With 15 coins or more, take Market.
-- Otherwise, take Rest.
-
-The sim has to show that the share of climbs reaching the top moves no more
-than ±1 point at Heat 0. UX would need a door screen built from `TowerDoorView`
-(the door ids, the numbers above, the next floor's foes for Elite). Maps would
-need door markers on the rail, and Narrative the door names and lines.
+*Check before shipping.* A sim pass with the doors on and off, behind
+`towerDoorsLive`: the share of climbs reaching the top must stay within about
+±1 point at Heat 0, and the count of events per climb is reported. UX needs a
+door screen (`TowerDoorView`: the three door ids, what each holds, the
+numbers). Maps needs the fork markers. Narrative needs the door names and
+lines. Art needs four door icons (Event, Market, Rest, Elite).
 
 **R4. Death recap.**
 
