@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.80+1162]
+
+- **Cleanup: more Tower names used by one file are now private.** 35 helpers and constants in the Tower's bot, pouch and tables files that only their own file uses; names the balance docs call tuning knobs stay public. Nothing changes on screen or in a number.
+
 ## [2.10.76+1158]
 
 - **Tower: tidy-up under the hood.** Nothing changes in play.
