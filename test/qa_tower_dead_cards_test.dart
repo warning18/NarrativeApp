@@ -12,10 +12,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 
 import 'support/tower_sweep.dart';
+import 'support/tower_data.dart';
 
 /// None: the spell card was the one (docs/qa/tower-sweep-2.10.56.md), until
 /// v2.10.62's K4 made the bot take a spell first. A line goes here for a

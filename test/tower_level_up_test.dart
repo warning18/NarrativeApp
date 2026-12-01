@@ -21,6 +21,7 @@ import 'package:narrative_data_app/providers/tower_level_up_session.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();

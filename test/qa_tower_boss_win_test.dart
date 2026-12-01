@@ -16,7 +16,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
@@ -24,6 +23,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 /// The seed of every fight's dice (env QA_BOSS_SEED to try others).
 final fightSeed = int.tryParse(Platform.environment['QA_BOSS_SEED'] ?? '') ?? 7;

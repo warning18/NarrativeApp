@@ -17,7 +17,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
@@ -29,6 +28,7 @@ import 'fonts.dart';
 import '../support/mocks.dart';
 import '../support/pump.dart';
 import '../support/overflow.dart';
+import 'tower_data.dart';
 
 /// What a run saw: the lines of its trace (STUCK and FINDING among them) and
 /// the distinct "overflowed" errors.

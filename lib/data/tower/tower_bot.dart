@@ -7,8 +7,6 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
-import 'dart:io';
-import 'dart:convert';
 import 'dart:math';
 
 import '../../combat/clan_dice.dart';
@@ -39,24 +37,6 @@ import 'tower_tables.dart';
 
 export 'tower_records.dart';
 
-/// The Tower's tables read from assets/gamedata/ (for tests and tools; the
-/// app reads them from its own database).
-TowerData towerDataFromAssets([String dir = 'assets/gamedata']) =>
-    TowerData.fromTables({
-      for (final name in TowerData.tableNames)
-        name: jsonDecode(File('$dir/$name.json').readAsStringSync())
-            as Map<String, dynamic>,
-    });
-
-/// The clans' records read from assets/gamedata/factions.json (the
-/// standings of the clans not sworn start where the story's do).
-ClanData towerClanDataFromAssets([String dir = 'assets/gamedata']) =>
-    ClanData.fromTables(
-        factions: jsonDecode(File('$dir/factions.json').readAsStringSync())
-            as Map<String, dynamic>);
-
-final ClanData _assetClans = towerClanDataFromAssets();
-
 /// [floor] of [run] fought by [hero] on the headless fight, set up as the
 /// app's Tower fight sets it (tower_fight_launcher.dart, FightScreen with
 /// TowerFloor.modifiersFor, fight_setup.dart's _ensureEnemiesBuilt):
@@ -76,6 +56,8 @@ final ClanData _assetClans = towerClanDataFromAssets();
 /// Not played (the headless fight has none): the battlefield conditions
 /// the screen rolls (a forced ambush is played), the ambush's hidden
 /// intents (the bot never reads them), momentum, Quick Resolve.
+/// [clans], when given, are the clans' records the standings read; else
+/// [data]'s (TowerData.clanData).
 /// [onRolled], when given, is told the fight's Elite and affixes as rolled
 /// (the bot's onFight record); it draws nothing.
 SimFightOutcome towerBotFight({
@@ -87,7 +69,7 @@ SimFightOutcome towerBotFight({
   ClanData? clans,
   void Function(bool elite, List<List<EnemyAffix>> affixes)? onRolled,
 }) {
-  final clanData = clans ?? _assetClans;
+  final clanData = clans ?? data.clanData;
   final politics = towerPoliticsOf(run);
   final enemies = [
     for (final id in floor.enemyIds)
@@ -669,12 +651,12 @@ TowerRun towerBotRollBest(TowerRun run, TowerData data, List<TowerFloor> floors,
 /// The card the bot takes from [run]'s offer: the first of a clan's oath
 /// (a player's habit); else, among the clans' gifts (docs/simulation/
 /// tower-clan-offers.md), the gift of the clan it stands best with
-/// (towerStandingFrom over [run]'s cards, with [clans]' relations: those
-/// of assets/gamedata/ when not given; a tie, the first dealt), so it
+/// (towerStandingFrom over [run]'s cards, with [clans]' relations, the
+/// TowerData.clans of the climb's tables; a tie, the first dealt), so it
 /// climbs toward an oath as the plan's bot did; else a skill or a rank-up
 /// (a boon's first: the measure of v1.860, a die first left the ranger at
 /// 1 top in 70), a die, a spell.
-int? towerBotChoice(TowerRun run, {TowerClanTables? clans}) {
+int? towerBotChoice(TowerRun run, {required TowerClanTables clans}) {
   if (run.offer.isEmpty) return null;
   int? find(bool Function(TowerReward r) test) {
     for (var i = 0; i < run.offer.length; i++) {
@@ -686,9 +668,8 @@ int? towerBotChoice(TowerRun run, {TowerClanTables? clans}) {
   final oath = find((r) => r.kind == TowerRewardKind.clanOath);
   if (oath != null) return oath;
   if (run.offer.any((r) => r.clan.isNotEmpty)) {
-    final standing = towerStandingFrom(
-        towerStandingCardsOf(run), clans ?? _assetClanTables,
-        heat: run.heat);
+    final standing =
+        towerStandingFrom(towerStandingCardsOf(run), clans, heat: run.heat);
     int? best;
     for (var i = 0; i < run.offer.length; i++) {
       final clan = run.offer[i].clan;
@@ -746,18 +727,6 @@ int? towerBotLootChoice(TowerRun run, SimCharacter hero, TowerData data) {
   }
   return bundle ?? 0;
 }
-
-/// The clans' tables of assets/gamedata/ (factions, relations, skill
-/// trees), read once, for [towerBotChoice] called with none.
-final TowerClanTables _assetClanTables = TowerClanTables.fromTables(
-  factions: _assetTable('factions'),
-  relations: _assetTable('relations'),
-  skillTrees: _assetTable('skill_trees'),
-);
-
-Map<String, dynamic> _assetTable(String name) =>
-    jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
-        as Map<String, dynamic>;
 
 /// A batch of [seeds] runs (QA's balance report): each run's floor
 /// reached, and whether it won.

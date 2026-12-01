@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 /// A rules-2 climb mid-way, as v2.10.27 saved it: the bot's seed 21 with
 /// every unlock (an orc mage), on floor 7, its floors 1 to 6 paid in Tower

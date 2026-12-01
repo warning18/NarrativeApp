@@ -28,6 +28,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

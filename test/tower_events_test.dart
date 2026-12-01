@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   // These test the rule as it rolls when the run moves on (the event modal off).
@@ -861,7 +862,7 @@ void main() {
           seed: seed,
           data: data,
           events: towerPeacefulEvents,
-          choice: towerBotChoice);
+          choice: (r) => towerBotChoice(r, clans: data.clans));
       expect(run.isOver, isTrue);
       expect(run.events, towerPeacefulEvents);
       for (var floor = 1; floor <= run.floorReached; floor++) {
@@ -1259,7 +1260,7 @@ void main() {
             marks = run.marks;
             level = now;
             if (towerIsRevisit(run)) expect(run.offer, isEmpty);
-            return towerBotChoice(run);
+            return towerBotChoice(run, clans: data.clans);
           });
       expect(run.isOver, isTrue);
       expect(run.setbacks, lessThanOrEqualTo(towerSetbacksPerRun));

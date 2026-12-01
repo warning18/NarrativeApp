@@ -17,7 +17,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/field_anomaly.dart';
 import 'package:narrative_data_app/combat/fight_goal.dart';
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -37,6 +36,7 @@ import 'package:narrative_data_app/widgets/fight_plates.dart'
     show FightPlateOverride;
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 Future<void> _settle(WidgetTester tester, [int n = 8]) async {
   for (var i = 0; i < n; i++) {

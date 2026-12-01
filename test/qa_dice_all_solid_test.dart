@@ -21,7 +21,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_poly3d.dart';
@@ -29,6 +28,7 @@ import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/die_tile.dart';
 import 'package:narrative_data_app/widgets/poly_die.dart';
 import 'package:narrative_data_app/widgets/rolling_die.dart';
+import 'support/tower_data.dart';
 
 /// The sizes a die is drawn at: the rail's and the loadout ring's small tiles,
 /// the Tower's tiles (48), the fight's party row (46), the big ones.

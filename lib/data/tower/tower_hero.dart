@@ -8,6 +8,7 @@ import 'dart:math';
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../../combat/spells.dart';
 import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
+import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
@@ -34,6 +35,7 @@ class TowerData {
     required this.spells,
     this.trainingPaths = const {},
     this.clans = const TowerClanTables(),
+    this.factions = const {},
   })  : dice = towerDiceTable(dice),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
@@ -56,6 +58,7 @@ class TowerData {
           relations: tables['relations'] ?? const {},
           skillTrees: tables['skill_trees'] ?? const {},
         ),
+        factions: tables['factions'] ?? const {},
       );
 
   /// The tables [TowerData.fromTables] reads.
@@ -99,6 +102,13 @@ class TowerData {
   /// skill trees. Empty, every clan's gift is a skill of the Tower's pool
   /// and a gift moves its clan only.
   final TowerClanTables clans;
+
+  /// The clans' records (factions.json), raw.
+  final Map<String, dynamic> factions;
+
+  /// The clans' records parsed (the bot's fights: the standings of the
+  /// clans not sworn start where the story's do), built once.
+  late final ClanData clanData = ClanData.fromTables(factions: factions);
 
   List<Map<String, dynamic>> facesOf(String dieId) =>
       ((dice[dieId] as Map?)?['faces'] as List?)

@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/sim_policy.dart'
     show simSkillAssignments;
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
@@ -24,6 +23,7 @@ import 'package:narrative_data_app/gamedata/db_schema.dart' show diceSchema;
 import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
