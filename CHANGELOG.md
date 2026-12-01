@@ -15,6 +15,10 @@ isn't reconstructable from git history alone.
   - A few autumn leaves (3 at most) and spring petals (2 at most) come to rest on the top edge of a panel; a tap knocks them off and they come back slowly. Summer's leaves do not settle.
   - Floors 15 and 20 of the Middle Halls are a sandstorm, the dry twin of the rain storm: sand blown sideways, gusts that shake the panels, no lightning, and the dust builds up faster.
 
+## [2.10.69+1151]
+
+- **Cleanup: one unread Tower string and one unused constant removed.** `tower_gear_empty_line` (English and French), unread since the gear step was reworked, and `towerTabsMinRoom`, which nothing reads. Nothing changes on screen or in a number.
+
 ## [2.10.68+1150]
 
 - **Tower: lighter weather.** The rain, ash, dust, embers, storm and seasons now share one clock and one timer instead of one each, and keep their flakes and drops ready instead of working them out every frame; the snow draws its flakes in four batches instead of one at a time. Nothing looks different (the pictures are pixel for pixel the same at the same moment); it costs the phone less.
