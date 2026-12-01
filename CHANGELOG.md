@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.63+1145]
+
+- **Tower: seasons, ready but off.**
+  - A light fall of autumn leaves, spring petals, summer leaves or winter flakes can now drift over a floor, from Art's sprites. It sits under the floor's weather and adds nothing on storm, ash or snow floors.
+  - It is behind a switch (`towerSeasonsLive`, off), so nothing changes in this version. The season comes from one function, `seasonNow()` (the phone's calendar for now).
+
 ## [2.10.61+1143]
 
 - **Tower: small screens, the rail, and one more run in fewer taps.**
