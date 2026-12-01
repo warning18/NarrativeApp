@@ -19,6 +19,21 @@ import '../../../data/climate.dart' show WeatherKind;
 import '../tower_sky.dart';
 import 'ink_frame_time.dart';
 
+/// The seasons' sprites (Art's), decoded once and shared by the falling layer
+/// and the pieces that leaves rest on.
+class InkSeasonSprites {
+  InkSeasonSprites._();
+  static final Map<String, Future<ui.Image>> _cache = {};
+
+  static Future<ui.Image> load(String name) =>
+      _cache.putIfAbsent(name, () async {
+        final data =
+            await rootBundle.load('assets/visuals/tower_seasons/$name.png');
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        return (await codec.getNextFrame()).image;
+      });
+}
+
 /// The four seasons.
 enum TowerSeason { winter, spring, summer, autumn }
 
@@ -81,8 +96,6 @@ const Map<TowerSeason, int> _counts = {
   TowerSeason.winter: 0,
 };
 
-const int _winterFlakes = 70;
-
 class InkSeasonLayer extends StatefulWidget {
   const InkSeasonLayer({super.key, required this.season, this.startAt = 0});
 
@@ -92,7 +105,7 @@ class InkSeasonLayer extends StatefulWidget {
   /// once, and a picture does not depend on timing).
   static Future<void> preload(TowerSeason season) async {
     for (final n in _sprites[season]!.toSet()) {
-      await _InkSeasonLayerState._load(n);
+      await InkSeasonSprites.load(n);
     }
   }
 
@@ -106,14 +119,6 @@ class InkSeasonLayer extends StatefulWidget {
 class _InkSeasonLayerState extends State<InkSeasonLayer>
     with InkFrameTime<InkSeasonLayer> {
   Map<String, ui.Image> _images = const {};
-  static final Map<String, Future<ui.Image>> _cache = {};
-
-  static Future<ui.Image> _load(String n) => _cache.putIfAbsent(n, () async {
-        final data =
-            await rootBundle.load('assets/visuals/tower_seasons/$n.png');
-        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-        return (await codec.getNextFrame()).image;
-      });
 
   @override
   double get frameStartAt => widget.startAt;
@@ -131,7 +136,7 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
     final names = _sprites[widget.season]!.toSet();
     final out = <String, ui.Image>{};
     await Future.wait([
-      for (final n in names) _load(n).then((i) => out[n] = i),
+      for (final n in names) InkSeasonSprites.load(n).then((i) => out[n] = i),
     ]);
     if (mounted) setState(() => _images = out);
   }
@@ -194,7 +199,6 @@ class InkSeasonPainter extends CustomPainter {
         return t;
       });
 
-  static final Paint _flake = Paint()..isAntiAlias = false;
   static final Paint _sprite = Paint()
     ..filterQuality = FilterQuality.none
     ..isAntiAlias = false;
@@ -203,10 +207,7 @@ class InkSeasonPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = time.value;
     final w = size.width, h = size.height;
-    if (season == TowerSeason.winter) {
-      _paintFlakes(canvas, w, h, t);
-      return;
-    }
+    if (season == TowerSeason.winter) return; // frost on the pieces instead
     final names = _sprites[season]!;
     if (images.length < names.toSet().length) return;
     final tb = _table(season);
@@ -230,53 +231,6 @@ class InkSeasonPainter extends CustomPainter {
       canvas.drawImage(img, Offset(-img.width / 2, -img.height / 2), _sprite);
       canvas.restore();
     }
-  }
-
-  /// The winter flakes' constants (x, phase, speed, big), drawn once.
-  static final Float64List _winter = () {
-    final r = math.Random(TowerSeason.winter.index * 31 + 7);
-    final t = Float64List(_winterFlakes * 4);
-    for (var i = 0; i < _winterFlakes; i++) {
-      t[i * 4] = r.nextDouble();
-      t[i * 4 + 1] = r.nextDouble();
-      t[i * 4 + 2] = 18 + r.nextDouble() * 26;
-      t[i * 4 + 3] = r.nextDouble() < 0.25 ? 1 : 0;
-    }
-    return t;
-  }();
-
-  static final Float32List _small = Float32List(_winterFlakes * 2);
-  static final Float32List _big = Float32List(_winterFlakes * 2);
-
-  /// Winter: code flakes, 2 and 3 px, drawn as two point batches.
-  void _paintFlakes(Canvas canvas, double w, double h, double t) {
-    var ns = 0, nb = 0;
-    for (var i = 0; i < _winterFlakes; i++) {
-      final phase = _winter[i * 4 + 1];
-      final isBig = _winter[i * 4 + 3] == 1;
-      final y = (t * _winter[i * 4 + 2] + phase * h) % h;
-      final x = _winter[i * 4] * w + math.sin(t * 0.7 + phase * 6.2832) * 10;
-      final px = (x / 2).floorToDouble() * 2 + (isBig ? 1.5 : 1);
-      final py = (y / 2).floorToDouble() * 2 + (isBig ? 1.5 : 1);
-      if (isBig) {
-        _big[nb++] = px;
-        _big[nb++] = py;
-      } else {
-        _small[ns++] = px;
-        _small[ns++] = py;
-      }
-    }
-    _flake
-      ..strokeCap = StrokeCap.square
-      ..strokeWidth = 2
-      ..color = const Color(0xB3FFFFFF);
-    canvas.drawRawPoints(
-        ui.PointMode.points, Float32List.sublistView(_small, 0, ns), _flake);
-    _flake
-      ..strokeWidth = 3
-      ..color = const Color(0xF2FFFFFF);
-    canvas.drawRawPoints(
-        ui.PointMode.points, Float32List.sublistView(_big, 0, nb), _flake);
   }
 
   @override

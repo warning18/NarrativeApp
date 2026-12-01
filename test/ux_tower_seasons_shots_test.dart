@@ -87,35 +87,47 @@ void main() {
     });
   }
 
-  Future<void> still(WidgetTester t, String name) async {
-    await pumpFor(t, 8, 0.1);
-    await shot(t, '$name-8');
-    await pumpFor(t, 6, 0.1);
-    await shot(t, '$name-14');
-    for (var i = 0; i < 16; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-      await shot(t, '$name-gif/${i.toString().padLeft(2, '0')}', ratio: 1);
-    }
-  }
-
-  // The four floors of the board, in the season the climb gives them (no
-  // override): 3 spring, 13 summer, 18 autumn, 24 winter.
-  for (final (name, sky, floor) in <(String, TowerSky, int)>[
-    ('f3-spring', const TowerSky(WeatherKind.rain, fall: 0.5), 3),
-    ('f13-summer', const TowerSky(WeatherKind.dust, fall: 0.75), 13),
-    ('f18-autumn', const TowerSky(WeatherKind.fog, fall: 0.75), 18),
-    ('f24-winter', const TowerSky(WeatherKind.clear), 24),
+  // The board: the sandstorm of floor 15, then leaves, petals and frost
+  // settled on the pieces after a while on screen.
+  for (final (name, sky, floor, seconds) in <(String, TowerSky, int, double)>[
+    (
+      'sandstorm-f15',
+      const TowerSky(WeatherKind.dust, storm: true, fall: 1),
+      15,
+      30
+    ),
+    ('autumn-f18', const TowerSky(WeatherKind.fog, fall: 0.75), 18, 50),
+    ('spring-f3', const TowerSky(WeatherKind.rain, fall: 0.5), 3, 40),
+    ('winter-f24', const TowerSky(WeatherKind.clear), 24, 80),
   ]) {
-    testWidgets('floor $name', skip: shots == null, (t) async {
+    testWidgets('settle $name', skip: shots == null, (t) async {
       towerSeasonsLive = true;
       towerSeasonOverride = null;
       await t.runAsync(() async {
         for (final s in TowerSeason.values) {
           await InkSeasonLayer.preload(s);
         }
+        for (final n in [
+          'leaf1',
+          'leaf2',
+          'leaf3',
+          'a_ginkgo',
+          'a_elm',
+          'petal',
+          'sakura2',
+          'sakura3'
+        ]) {
+          await InkSeasonSprites.load(n);
+        }
       });
       await boot(t, sky, floor: floor);
-      await still(t, 'season-$name');
+      await pumpFor(t, seconds);
+      await shot(t, 'settle-$name');
+      for (var i = 0; i < 16; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+        await shot(t, 'settle-$name-gif/${i.toString().padLeft(2, '0')}',
+            ratio: 1);
+      }
     });
   }
 }

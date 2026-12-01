@@ -85,6 +85,14 @@ class TowerNight extends ConsumerWidget {
     final runSeed = state?.run?.seed ?? 0;
     final floorSky = sky ? towerSkyOf(runSeed, floorNow) : null;
     final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
+    // The season of the floor (a light accent under its weather: none on a
+    // storm, ash or snow floor).
+    final seasonOnFloor = towerSeasonsLive &&
+            drift &&
+            floorSky != null &&
+            towerSeasonFits(floorSky)
+        ? seasonOfFloor(floorNow)
+        : null;
     final env = floorNow <= 10
         ? EnvDecor.towerNight
         : floorNow <= 20
@@ -111,6 +119,7 @@ class TowerNight extends ConsumerWidget {
         // floor and in the fight, the floor's own sky (tower_sky.dart).
         child: WeatherScope(
             id: 'tower',
+            season: seasonOnFloor,
             kind: floorSky?.kind ?? WeatherKind.snow,
             fall: floorSky?.fall ??
                 (floorNow <= 10
@@ -121,19 +130,17 @@ class TowerNight extends ConsumerWidget {
             child: Stack(fit: StackFit.passthrough, children: [
               TowerPanelStyle(child: child),
               if (floorSky?.storm ?? false)
-                Positioned.fill(child: InkStormLayer(seed: runSeed + floorNow))
+                Positioned.fill(
+                    child: InkStormLayer(
+                        seed: runSeed + floorNow, sand: floorSky!.sandstorm))
               else if (towerDriftOn &&
                   drift &&
                   (floorSky?.kind == WeatherKind.rain ||
                       floorSky?.kind == WeatherKind.ash ||
                       floorSky?.kind == WeatherKind.dust))
                 Positioned.fill(child: InkDriftLayer(kind: floorSky!.kind)),
-              if (towerSeasonsLive &&
-                  drift &&
-                  floorSky != null &&
-                  towerSeasonFits(floorSky))
-                Positioned.fill(
-                    child: InkSeasonLayer(season: seasonOfFloor(floorNow))),
+              if (seasonOnFloor != null && seasonOnFloor != TowerSeason.winter)
+                Positioned.fill(child: InkSeasonLayer(season: seasonOnFloor)),
               if (embers > 0)
                 Positioned.fill(child: InkEmberLayer(count: embers)),
             ])),
