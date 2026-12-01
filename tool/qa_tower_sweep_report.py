@@ -225,6 +225,7 @@ def main(path):
     print()
 
     fight_sections(greedy)
+    climb_length(greedy)
 
 
 def fight_sections(greedy):
@@ -293,6 +294,54 @@ def fight_sections(greedy):
                  'taken'))
     print(table(['event', 'n', 'rate', 'note'], rows))
     print()
+
+
+def climb_length(greedy):
+    """How long a climb runs: rounds and fights from the records, then minutes
+    for an assumed seconds a round and seconds a choice (QA's guess until UX
+    times a real round: set ROUND_S and CHOICE_S, comma separated)."""
+    import os
+    runs = [r for r in greedy if r['unlocks'] == 'all' and r.get('fights')]
+    if not runs:
+        return
+    rs = [float(x) for x in os.environ.get('ROUND_S', '6,8,12').split(',')]
+    cs = float(os.environ.get('CHOICE_S', '12'))
+    print('## Climb length (greedy, every unlock)\n')
+    print('Rounds and fights are measured; minutes = rounds x seconds a round'
+          ' + choices x %d s (seconds a round: %s).\n' % (cs, ', '.join(
+              '%g' % x for x in rs)))
+
+    def q(v, p):
+        v = sorted(v)
+        return v[min(len(v) - 1, int(p * len(v)))]
+
+    rows = []
+    for heat in (0, 3, 5):
+        for label, keep in (('all', lambda r: True),
+                            ('won', lambda r: r['status'] == 'won'),
+                            ('lost', lambda r: r['status'] != 'won')):
+            g = [r for r in runs if r['heat'] == heat and keep(r)]
+            if not g:
+                continue
+            rounds = [sum(f['rounds'] for f in r['fights']) for r in g]
+            mins = [[(sum(f['rounds'] for f in r['fights']) * x
+                      + r['decisions'] * cs) / 60 for r in g] for x in rs]
+            rows.append((heat, label, len(g), len(g) and q(
+                [len(r['fights']) for r in g], .5), q(rounds, .5), q(rounds, .9))
+                + tuple('%d / %d' % (q(m, .5), q(m, .9)) for m in mins))
+    print(table(['Heat', 'climbs', 'n', 'fights (med)', 'rounds (med)',
+                 'rounds (p90)'] + ['min @%gs (med / p90)' % x for x in rs],
+                rows))
+    print()
+    won = [r for r in runs if r['status'] == 'won']
+    if won:
+        bands = [(1, 10), (11, 20), (21, 30)]
+        tot = sum(f['rounds'] for r in won for f in r['fights'])
+        print('Share of a won climb\'s rounds by floors: ' + ', '.join(
+            '%d-%d %s' % (lo, hi, pct(sum(f['rounds'] for r in won
+                                          for f in r['fights']
+                                          if lo <= f['floor'] <= hi), tot))
+            for lo, hi in bands) + '.\n')
 
 
 if __name__ == '__main__':

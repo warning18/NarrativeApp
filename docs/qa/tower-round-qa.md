@@ -43,3 +43,36 @@ Total A: about **49 s of 586 (8%)**, nothing weakened. The bigger lever is a per
 ## Order I suggest
 
 B1 (a day's work, replaces nothing, finds the next regression soonest), then A1, A2 and A3 together (about 31 s), then B3 and B4, then B2, then B6 and B7 before the pouch flip. A4 to A6 and B5 when someone is already in those files. Everything is mine to do except C3 (Core's file) and C4 (UX's).
+
+---
+
+# Addendum: the roguelike checklist, QA's part (gap 4 measured, and the guards that follow)
+
+## Gap 4, measured: how long a climb runs
+
+From the fight and event records of the ruleset-6 sweep (greedy bot, every unlock, 600 seeds a Heat; `python3 tool/qa_tower_sweep_report.py sweep.jsonl`, section "Climb length", seconds a round and a choice settable with `ROUND_S` and `CHOICE_S`). **Rounds and fights are measured; the minutes are an estimate** until UX times a real round: I assumed 6, 8 and 12 s a round (a roll or two, a keep or reroll, the enemy's turn) and 12 s a choice (a card table, an event).
+
+| Heat 0 | share of climbs | fights | rounds, median / p90 | minutes at 8 s a round (median / p90) | at 6 s | at 12 s |
+|---|---|---|---|---|---|---|
+| a climb of a hero with every unlock | | 18 | 99 / 186 | 18 / 32 | 14 / 26 | 24 / 45 |
+| one that is won (floor 30) | 11% | 29 | 179 / 222 | **31 / 37** | 25 / 30 | 43 / 52 |
+| one that is lost | 89% | 16 | 91 / 176 | 16 / 30 | 13 / 24 | 22 / 42 |
+| a new hero with no unlocks (median floor 8) | | | 37 / 72 | about 6 / 12 | | |
+
+Heat 5 climbs are shorter (median 13 min at 8 s: they end sooner) but a win is as long (32 / 40). By floors, **a won climb spends 27% of its rounds on floors 1 to 10, 34% on 11 to 20 and 39% on 21 to 30**: the fights lengthen from 3.0 rounds (floors 1 to 3) to 7.4 (floors 21 to 30; a boss 11.3).
+
+**Reading:** the common climb (a death, 89% of them) is a 15-minute session, which fits; the climb the player is trying for runs **over 30 minutes at 8 s a round** (25 to 43 across 6 to 12 s), and 40% of it is the last ten floors. The user's line (about 30 minutes) is crossed by a win, not by a typical climb. What is needed first is the number I assumed: **UX, please time one real round on a phone** (taps and animation of one roll, the keep or reroll, the enemy turn, at the default dice speed) and tell me the seconds; I will re-run the table and put the real column in.
+
+## New items, in the checklist's frame
+
+| # | Checklist line | What | Why | Size | Risk | The player notices |
+|---|---|---|---|---|---|---|
+| D1 | Pacing | **Measure, then decide the trim.** If a real round is 8 s or more: the options for Core and UX are (a) fewer rounds in the last ten floors (they are 39% of a win: the fights there run 7.4 rounds; a Tide that starts a round or two sooner, or a Heat-neutral damage step, shortens a win by about 5 minutes per round saved on every fight: 10 fights x 1 round x 8 s = 1.3 minutes, so it takes about 3 rounds a fight to save 4 minutes: it is a number change with a big effect on balance, so a sweep before and after is mandatory); (b) a **save-and-leave point at floor 20** that banks the marks (does one exist? the end screen counts floors, I found none): a long climb then fits two sessions; (c) a fast resolve of plain floors 1 to 6 that the hero wins 99.5% of the time (13% of a win's rounds: saves about 3 minutes, and loses the hit feedback the checklist wants, so I would not do it first). I recommend (b), because it adds no rule to the fights. | to keep the climb inside a session without making the fights thinner | M | (b) changes a save rule: Core | a long climb can be left and resumed (the Tower already resumes: the player sees a place to stop) |
+| D2 | Pacing | **"Climb again" in one tap, guarded.** A test that, from the end screen of a lost and of a won climb, reaches floor 1 of a new climb in at most two taps, and that the same holds from the door with a saved Heat. The end screen has "Climb again" today; nothing says it stays one tap. | restart in one tap is the checklist's "one more run"; it is the cheapest thing to lose in a screen change | S | low | nothing (it keeps what exists) |
+| D3 | Synergies | **No dead cards, as a standing guard.** The sweep found cards dealt thousands of times and taken never (the die card 0 of 10,860, the spell card 0 of 25,036 deals); a CI test (in the B1 slice) that fails when a card kind is dealt 200 times or more and no policy takes it once. Policy-proof (the max over the eight policies), so a new card that no bot rule can ever want is flagged on the day it lands, whatever the bot is. | the checklist's "no filler in the pool", enforced where Core and the cleanup session will see it | S | low-medium: a card meant to be a trap (a gamble's dud) must be listed as exempt | nothing |
+| D4 | Readability | **The death recap's data contract, from what the records already give.** `TowerFightRecord` has the foes, the affixes, the kind (fight, warden, boss), the Elite flag and the health before and after. A recap needs: what killed you (foe, its affixes, the floor and kind), the last three rounds' health, and the build (the clan, the gifts, the dice, the gear, the hero's max health). The first is all there; the build is in `TowerRun`. **A hint for the dozen foes that end the most climbs covers 71% of deaths** (inquisition legate 15%, soldier 13%, angel sentinel 11%, white soldier 7%, claimant Morrow 5%, auxiliary, demon imp, void sovereign, knell keeper, warden, catacomb ghoul, void wisp): one line each ("legates strike twice: keep a die for Defend") in Narrative's words is a small table, not a system. And by affix: frenzied, venomous, armored are 70% of the affixes that ended a climb: three more lines. A guard once it lands: the end screen names the killer, shows the build, and does not overflow at 320 x 568 French 1.3x. | the checklist's "a death recap you can learn from", at the lowest cost: the data exists, the words are 15 lines | M | low | after a death the end screen says what killed you and what to do against it |
+| D5 | Risk and reward | **Heat as a fair ladder: a number the sweep prints and a test pins.** The ruleset-6 sweep shows a smooth ladder (top 10.8 / 10.2 / 9.3 / 6.0 / 4.0 / 1.8%, reach 20 46 / 45 / 41 / 35 / 30 / 26%); `qa_tower_heat_test` checks only that the bot climbs lower at each Heat. Add a **per-Heat floor on the cost** to the slice (B1) that no step is free: reach 20 at Heat n+1 is at least 2 points under Heat n (on 600 seeds, off CI; on the 120-seed slice, only that it is not higher). Embers costs almost nothing today (-0.6 top, -1 reach 20), which may be meant: say so in the test. | a later retune cannot flatten the ladder again without a test saying so (it was flat from Heat 1 to 3 before ruleset 6) | S | medium: noise: the CI slice can only check the order, the numbers need the long run | nothing |
+
+## What I added to the sweep tooling for this
+
+`tool/qa_tower_sweep_report.py` prints the "Climb length" table (this branch), reading the fight records already in the sweep's output.
