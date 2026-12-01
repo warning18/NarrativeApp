@@ -410,7 +410,7 @@ enum TowerBotCoins {
 
   /// The stall's salve and bundle, its boon whenever the coins are there
   /// (taken as a boon floor's card), and one reroll of a boon table that
-  /// deals no new skill ([towerBotRerolls]). It never banishes: it has no
+  /// deals no new skill (_botReroll). It never banishes: it has no
   /// notion of a card it does not want.
   full,
 }
@@ -435,8 +435,7 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
   }
   // Rules 2: a Level Up table with no skill card, once a floor.
   if (run.rules >= 2) {
-    if (!towerBotRerolls ||
-        run.table != TowerTableKind.levelUp ||
+    if (run.table != TowerTableKind.levelUp ||
         (run.rerolls[run.floor] ?? 0) > 0 ||
         run.offer.any((c) => c.kind == TowerRewardKind.skill) ||
         !towerCanReroll(run) ||
@@ -445,8 +444,7 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
     }
     return towerReroll(run, data);
   }
-  if (!towerBotRerolls ||
-      !towerBoonFloorsOf(run.heat).contains(run.floor) ||
+  if (!towerBoonFloorsOf(run.heat).contains(run.floor) ||
       (run.rerolls[run.floor] ?? 0) > 0 ||
       run.offer.any((c) => c.kind == TowerRewardKind.skill) ||
       !towerCanReroll(run) ||
@@ -455,9 +453,6 @@ TowerRun _botReroll(TowerRun run, TowerData data) {
   }
   return towerReroll(run, data);
 }
-
-/// Whether the bot rerolls (TowerBotCoins.full).
-const bool towerBotRerolls = true;
 
 /// [run] after the store open on its landing, as the bot shops (floor
 /// events PR 4; in coins from v2.10.0): at a merchant, the salve under

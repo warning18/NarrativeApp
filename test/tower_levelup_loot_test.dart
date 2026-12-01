@@ -414,8 +414,7 @@ void main() {
           },
         );
 
-    test('the flag keeps today\'s oath: alone, or in front of a Level Up', () {
-      expect(towerOathInLevelUp, isFalse);
+    test('rules 2 keeps today\'s oath: alone, or in front of a Level Up', () {
       // Floor 4 won: 2 XP more, no level (10 XP, level 3, both dealt):
       // after the loot, the oath alone.
       var run = won(due(start(4), 'mire'));

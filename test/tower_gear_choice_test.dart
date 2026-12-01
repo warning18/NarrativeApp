@@ -1,7 +1,7 @@
-// The Tower's gear choice (tower_gear_choice.dart, behind
-// towerGearChoiceLive): a loot card's gear waits for the player (equip or
-// discard), saved by floor and replayed; the bot equips exactly what the
-// automatic rule wore, so its climbs are the same with the choice on.
+// The Tower's gear choice (tower_gear_choice.dart, towerGearChoiceOn): a
+// loot card's gear waits for the player (equip or discard), saved by floor
+// and replayed; the bot equips exactly what the automatic rule wore, so its
+// climbs are the same with the choice on.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';

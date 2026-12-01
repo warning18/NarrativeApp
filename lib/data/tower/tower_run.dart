@@ -537,7 +537,7 @@ class TowerRun {
   /// (towerOldFriendGearFor), worn from floor 1; null otherwise.
   final TowerReward? startGear;
 
-  /// The gear choice (tower_gear_choice.dart, towerGearChoiceLive): the
+  /// The gear choice (tower_gear_choice.dart, towerGearChoiceOn): the
   /// loot card's piece of gear taken and not yet equipped or discarded
   /// (towerEquip, towerDiscard). While it waits, the floor's next table is
   /// not dealt and towerPick does nothing; the hero does not wear it.
