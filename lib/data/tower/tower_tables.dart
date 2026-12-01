@@ -79,7 +79,7 @@ const Map<String, double> towerProfessionPeakScale = {
 /// floors 6 to 10, K2 the floor-10 boss for the rogue and the ranger, K3
 /// the elf's first floors; K4 and K5 the bot's), and the clan pouches on
 /// the Level Up and the loot (tower_pouch.dart) behind their own switch,
-/// towerPouchLive, off.
+/// towerPouchLive (on since v2.10.82).
 ///
 /// 8, rules 7 with a Heat ladder whose Embers and Flame bite
 /// ([towerHeatRules]: Embers' foe factor and Flame's Elites; the user's

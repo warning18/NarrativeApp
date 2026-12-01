@@ -48,9 +48,12 @@ import 'tower_tables.dart';
 /// The first rules that may deal pouches.
 const int towerPouchRules = towerKnobRules;
 
-/// The pouches in the app: off until UX's pouch screen ships (the user's
-/// call). A new climb on rules 7 deals rules 6's tables while it is.
-const bool towerPouchLive = false;
+/// The pouches in the app: on since v2.10.82 (the user's call, after QA's
+/// rules 9 sweep, docs/qa/tower-pouch-2.10.81.md: on 14.95 against off
+/// 11.40, every forced pouch viable, the clans even). Read once when a
+/// climb begins and saved with it (TowerRun.pouches): a climb begun before
+/// keeps the tables it began with.
+const bool towerPouchLive = true;
 
 /// Tests and the simulator only: the pouches on (true) or off (false)
 /// whatever [towerPouchLive] says; null, as it says.
