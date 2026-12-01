@@ -88,6 +88,52 @@ Widget _art(_Pouch p) {
           filterQuality: FilterQuality.none);
 }
 
+const _tallRatio = 2.15;
+
+/// The taller card back: the card stretched, the emblem cropped to the banner
+/// and drawn bigger (the real build gives TowerCardBack a height).
+Widget _backTall(_Pouch p, {double w = _cw}) {
+  final f = File('/tmp/pm/wide/original_${p.art}.png');
+  final ew = w * 0.8;
+  return SizedBox(
+    width: w,
+    height: w * _tallRatio,
+    child: Stack(children: [
+      Positioned.fill(
+          child: FittedBox(
+              fit: BoxFit.fill,
+              child: TowerCardBack(band: p.tint, name: p.label))),
+      Positioned(
+        left: (w - ew) / 2,
+        top: w * 0.34,
+        child: Container(
+          width: ew,
+          height: ew * 1.2,
+          decoration: BoxDecoration(
+              color: inkPaper, border: Border.all(color: inkBlack, width: 2)),
+          child: ClipRect(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                  width: 56,
+                  height: 64,
+                  child: OverflowBox(
+                      maxWidth: 96,
+                      child: f.existsSync()
+                          ? Image.file(f,
+                              width: 96,
+                              height: 64,
+                              fit: BoxFit.fill,
+                              filterQuality: FilterQuality.none)
+                          : const SizedBox())),
+            ),
+          ),
+        ),
+      ),
+    ]),
+  );
+}
+
 Widget _back(_Pouch p, {double w = _cw, bool plate = true}) => SizedBox(
       width: w,
       height: w * _ch / _cw,
@@ -249,11 +295,11 @@ Future<void> _show(WidgetTester tester, GlobalKey key, Widget w) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
-Widget _pouchStep(List<_Pouch> ps) => Column(children: [
+Widget _pouchStep(List<_Pouch> ps, {bool tall = false}) => Column(children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         for (final p in ps)
           Column(children: [
-            _back(p),
+            tall ? _backTall(p) : _back(p),
             const SizedBox(height: 6),
             SizedBox(
                 width: _cw,
@@ -268,11 +314,11 @@ Widget _pouchStep(List<_Pouch> ps) => Column(children: [
       ]),
     ]);
 
-Widget _openStep(_Pouch p, {int held = -1}) {
+Widget _openStep(_Pouch p, {int held = -1, bool tall = false}) {
   final cards = _cardsOf(p);
   return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Row(children: [
-      _back(p, w: 40, plate: false),
+      tall ? _backTall(p, w: 40) : _back(p, w: 40, plate: false),
       const SizedBox(width: 10),
       Expanded(child: Text('${p.label} pouch opened', style: _disp(18))),
     ]),
@@ -332,6 +378,24 @@ void main() {
             title: 'Level up',
             sub: 'Choose a pouch',
             body: _pouchStep(const [_crows, _vigil, _mire])));
+    await go(
+        '3t-clan-pouches-tall',
+        _screen(
+            caption: 'Level Up floor: taller pouches, bigger emblems',
+            floor: 12,
+            kicker: 'The Middle Halls',
+            title: 'Level up',
+            sub: 'Choose a pouch',
+            body: _pouchStep(const [_crows, _vigil, _mire], tall: true)));
+    await go(
+        '4t-clan-open-tall',
+        _screen(
+            caption: 'Level Up floor: the Crows pouch opened, taller header',
+            floor: 12,
+            kicker: 'The Middle Halls',
+            title: 'Level up',
+            sub: 'Choose a card',
+            body: _openStep(_crows, held: 1, tall: true)));
     await go(
         '4-clan-open',
         _screen(
