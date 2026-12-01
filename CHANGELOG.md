@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.77+1159]
+
+- **Tower: bigger fighters in the fight.** On a tall phone the two panels of the fight (the foes' and yours) take the spare height, so the foes, the hero and the stairs behind them show bigger; the dice board keeps the rest. It holds for every layout (one foe or several, an Elite, a boss with its tall panel and the hero's strip, a rival side by side). On a short phone nothing changes.
+
 ## [2.10.74+1156]
 
 - **Tower: darker ward and boss rooms.** The six rooms of the ward and boss floors (5, 10, 15, 20, 25, 30) are redrawn darker, so the panels and the boss's words read better over them.
