@@ -2035,8 +2035,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Reprendre l’ascension',
   },
   'tower_climb_again': {
-    AppLanguage.en: 'Climb again',
-    AppLanguage.fr: 'Gravir de nouveau',
+    AppLanguage.en: 'Climb again, other hero',
+    AppLanguage.fr: 'Gravir de nouveau, autre héros',
+  },
+  'tower_climb_same': {
+    AppLanguage.en: 'Climb again, same hero',
+    AppLanguage.fr: 'Gravir de nouveau, même héros',
   },
   'tower_marks_name': {
     AppLanguage.en: 'Ash Marks',

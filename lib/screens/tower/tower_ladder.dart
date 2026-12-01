@@ -103,13 +103,29 @@ class TowerLadderState extends State<TowerLadder>
             ? const SizedBox.shrink()
             : isBoss(n)
                 ? Text('$n', style: label?.copyWith(color: inkGrey, height: 1))
-                : Container(
-                    width: w * 0.36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: lit ? inkPaper : dark,
-                    ),
-                  ),
+                : isWarden(n)
+                    // A ward floor: a red diamond in its wider notch, so the
+                    // rail shows where the wardens stand (5, 15, 25).
+                    ? Transform.rotate(
+                        angle: pi / 4,
+                        child: Container(
+                          key: Key('tower_ladder_ward_$n'),
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: lit ? inkRed : inkRedDeep,
+                            border: Border.all(
+                                color: lit ? inkPaper : dark, width: 0.8),
+                          ),
+                        ),
+                      )
+                    : Container(
+                        width: w * 0.36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: lit ? inkPaper : dark,
+                        ),
+                      ),
       );
     }
 
@@ -136,6 +152,13 @@ class TowerLadderState extends State<TowerLadder>
     final jump = widget.jump;
     return Stack(children: [
       rail,
+      // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
+      // band the climb is in is drawn in paper, the others in slate.
+      Positioned.fill(
+          child: IgnorePointer(
+              child: CustomPaint(
+                  key: const Key('tower_ladder_bands'),
+                  painter: _BandBracketPainter(floor)))),
       if (jump != null)
         Positioned.fill(
             child: IgnorePointer(
@@ -148,6 +171,10 @@ class TowerLadderState extends State<TowerLadder>
           child: LayoutBuilder(builder: (context, box) {
             final row = box.maxHeight / towerTop;
             final size = min(row * 1.15, 26.0);
+            // On a short screen the tag above the head would lie over the
+            // notches around it (and the boss numbers): it moves onto the
+            // head's lower edge as a badge instead.
+            final short = row < 20;
             return AnimatedBuilder(
               animation: _step,
               builder: (context, _) => Stack(children: [
@@ -165,8 +192,12 @@ class TowerLadderState extends State<TowerLadder>
                   key: const Key('tower_ladder_number'),
                   left: 0,
                   right: 0,
-                  top: max(0,
-                      (towerTop - headFloor) * row + row / 2 - size / 2 - 15),
+                  top: max(
+                      0,
+                      (towerTop - headFloor) * row +
+                          row / 2 -
+                          size / 2 -
+                          (short ? -size + 9 : 15)),
                   child: Center(
                     child: DecoratedBox(
                       decoration: const BoxDecoration(color: inkRed),
@@ -228,4 +259,36 @@ class _JumpPainter extends CustomPainter {
   @override
   bool shouldRepaint(_JumpPainter old) =>
       old.from != from || old.to != to || old.up != up || old.down != down;
+}
+
+/// The thin bracket of each band down the rail's left edge: a line with a short
+/// tick at each end, [floor]'s band in paper, the others in slate.
+class _BandBracketPainter extends CustomPainter {
+  _BandBracketPainter(this.floor);
+
+  final int floor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final row = size.height / towerTop;
+    for (var band = 0; band < 3; band++) {
+      final top = (towerTop - (band * 10 + 10)) * row + 1.5;
+      final bottom = (towerTop - (band * 10)) * row - 1.5;
+      final here = (floor - 1) ~/ 10 == band;
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = here ? inkPaper.withValues(alpha: 0.85) : inkSlate;
+      canvas.drawPath(
+          Path()
+            ..moveTo(4, top)
+            ..lineTo(0.75, top)
+            ..lineTo(0.75, bottom)
+            ..lineTo(4, bottom),
+          paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BandBracketPainter old) => old.floor != floor;
 }
