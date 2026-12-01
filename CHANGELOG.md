@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.65+1147]
+
+- **Tower: safer saves and faster climbs under the hood.** Nothing changes in play.
+  - A Tower save with a value this version doesn't know (from a later version) now loads, with that value read as a safe default, instead of losing the climb.
+  - A save that still can't be read is kept aside, its marks are banked when they can be read, and the error is reported instead of being silently dropped. The same goes for an unreadable marks save.
+  - The 30 floors of a climb are built once instead of up to 37 times: the bot's batch runs about 40% faster.
 ## [2.10.63+1145]
 
 - **Tower: seasons, ready but off.**
