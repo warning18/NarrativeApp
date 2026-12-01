@@ -30,3 +30,41 @@ def run():
 if __name__=='__main__':
     for k,(im,m,s) in run().items():
         im.save(f'{P}pouch_clan_{k}_tone.png');print(k,m,s)
+
+# --- touches version: the cloth stays dark, the clan colour only on the hem, the rod ends and the trim (0 gens) ---
+ROD={'dominion':(26,70,2,7),'vigil':(24,74,6,15),'compact':(22,75,6,14),'mire':(24,74,6,15),'penitents':(24,76,2,10)}
+def touches():
+    out={}
+    for k,(h,src,box) in CLAN.items():
+        im=Image.open(f'{P}pouch_clan_{k}.png').convert('RGB');a=np.array(im)
+        if h is None:out[k]=im;continue
+        main,shad=tone(h,V),tone(h,VS)
+        x0,x1,y0,y1=box
+        m=np.zeros(a.shape[:2],bool)
+        for c in src:m|=(a==np.array(c)).all(2)
+        bm=np.zeros_like(m);bm[y0:y1+1,x0:x1+1]=True;m&=bm
+        if k!='penitents':
+            lab,n=ndi.label(m);sizes=ndi.sum(m,lab,range(1,n+1));comp=lab==(1+int(np.argmax(sizes)))
+        else:
+            comp=m;a[m&(a==np.array(RED)).all(2)]=INK;a[m&(a==np.array(REDS)).all(2)]=INK   # red cloth -> dark cloth
+        o=a.copy()
+        # hem: the cloth pixels with no cloth pixel below them
+        below=np.zeros_like(comp);below[:-1]=comp[1:]
+        hem=comp&~below
+        # also the side edges of the swallowtail: pixels with no cloth pixel at left or right in the lower third
+        ys,xs=np.where(comp);low=ys>ys.min()+(ys.max()-ys.min())*0.55
+        o[hem]=main
+        # rod ends: the first/last 5 columns of the dark rod strip
+        rx0,rx1,ry0,ry1=ROD[k]
+        rod=np.zeros_like(comp);rod[ry0:ry1+1,rx0:rx1+1]=True;rod&=(a==np.array(INK)).all(2)
+        rc=np.where(rod.any(0))[0]
+        if len(rc):
+            left=rod.copy();left[:,rc.min()+5:]=False;right=rod.copy();right[:,:rc.max()-4]=False;o[left|right]=main
+        if k=='penitents':
+            hb=np.zeros_like(comp);hb[2:16,24:77]=True;o[hb&(a==np.array(RED)).all(2)]=main;o[hb&(a==np.array(REDS)).all(2)]=shad
+        # the red trim of compact: clan copper
+        if k=='compact':
+            tb=np.zeros_like(comp);tb[8:60,28:72]=True
+            o[tb&(a==np.array(RED)).all(2)]=main;o[tb&(a==np.array(REDS)).all(2)]=shad
+        out[k]=Image.fromarray(o)
+    return out

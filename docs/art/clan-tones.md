@@ -12,3 +12,6 @@ The user: "allow its own clan colour, but it should match the red". Each clan ba
 | penitents | 42° gold | `9E8342` | `6B582D` | the amber and brown of the band, moved to gold so it stays apart from compact |
 
 Done in code by `art/pixellab-cutpaper/tarot/pouch/clan_tones.py` (0 gens). Files: `art/pixellab-cutpaper/tarot/pouch/clans/pouch_clan_<id>_tone.png` (96x64); the five-tone ones without `_tone` are the earlier versions. Board: `docs/art/boards/tower-pouch-clan-tones.png`.
+
+## Touches version (user: "small identifiable touches, not fully coloured")
+The cloth stays dark (red only for Crows). The clan colour sits on the hem of the cloth (one pixel edge along the swallowtail), the rod's finials, Compact's trim and, for Penitents, the header strip. Same tones as the table above. Files: `pouch_clan_<id>_touch.png`; function `touches()` in `clan_tones.py`; board `docs/art/boards/tower-pouch-clan-touches.png` (today | full colour | touches). Penitents' cloth turns dark (it was red). 0 gens.
