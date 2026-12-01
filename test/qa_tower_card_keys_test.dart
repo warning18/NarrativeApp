@@ -41,13 +41,10 @@ void main() {
     }
   });
 
-  test('every rarity of a skill has its seal, and a die has none', () {
+  test('every rarity of a skill has its pips, and a die has none', () {
     final rarities = {for (final s in _records('skills')) '${s['rarity']}'};
     for (final r in rarities) {
-      final i = towerRarityIndex(r);
-      expect(i, isNotNull, reason: 'rarity "$r" has no seal');
-      expect(File('$towerCardsDir/seal_${i! + 1}dots.png').existsSync(), isTrue,
-          reason: 'the seal of $r');
+      expect(towerRarityIndex(r), isNotNull, reason: 'rarity "$r" has no pips');
     }
     expect(rarities.length, 5);
     expect(towerRarityIndex(null), isNull);
