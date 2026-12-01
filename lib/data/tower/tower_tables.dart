@@ -101,10 +101,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// the floor-20 boss, the weak gift branches' max health. A new climb plays
 /// rules 11; with rules 10's switches off it plays as rules 9 with the
 /// calling pass.
+///
+/// 12, rules 11 with the doors (tower_doors.dart, docs/proposals/
+/// tower-doors.md) behind their own switch, towerDoorsLive, off: a climb
+/// begun on rules 12 saves whether it plays them (TowerRun.doorsOn) and
+/// without them plays as rules 11. Not live.
 const int towerRulesLive = 11;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 11;
+const int towerRulesMax = 12;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

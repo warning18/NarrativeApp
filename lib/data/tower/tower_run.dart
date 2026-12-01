@@ -11,6 +11,7 @@ import '../sim_combat.dart' show SimCharacter;
 import '../training.dart' show StatPickOffer;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
+import 'tower_doors.dart' show towerDoorEliteOf, towerDoorRules, towerDoorsOn;
 import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
@@ -105,6 +106,9 @@ class TowerRun {
     this.rareCards = false,
     this.fuseCards = false,
     this.fillerCut = false,
+    this.doorsOn = false,
+    this.doors = const [],
+    this.doorOffer,
   });
 
   /// A saved run. A save from an older version is brought up to date once,
@@ -307,6 +311,15 @@ class TowerRun {
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
       fillerCut: json['fillerCut'] == true,
+      // Rules 12's doors (tower_doors.dart): absent in a run saved before,
+      // off, none taken.
+      doorsOn: json['doorsOn'] == true,
+      doors: [
+        for (final id in (json['doors'] as List?) ?? const []) id.toString(),
+      ],
+      doorOffer: json['doorOffer'] is List
+          ? [for (final id in json['doorOffer'] as List) id.toString()]
+          : null,
     );
     if (json.containsKey('picks')) return run;
     final earned = (towerLevelAfter(run.floorsCleared) - 1) * levelStatPicks;
@@ -595,6 +608,20 @@ class TowerRun {
   final bool fuseCards;
   final bool fillerCut;
 
+  /// Rules 12 (tower_doors.dart): the climb plays the doors (towerDoorsOn
+  /// when it began on rules 12 or more). False on a run saved before.
+  final bool doorsOn;
+
+  /// Rules 12: the door taken at each fork (towerForkFloors), in fork
+  /// order, by id (towerDoorIds; an id this version does not know reads as
+  /// a rest, towerDoorKindOf). A fork the climb skipped past holds
+  /// towerDoorSkipped.
+  final List<String> doors;
+
+  /// Rules 12: the three doors on the fork's landing while the player
+  /// chooses (towerDoorOfferOf); null otherwise.
+  final List<String>? doorOffer;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -704,6 +731,9 @@ class TowerRun {
     String? tableKey,
     int? tableRerolls,
     bool? tableBanished,
+    List<String>? doors,
+    List<String>? doorOffer,
+    bool clearDoorOffer = false,
   }) =>
       TowerRun(
         seed: seed,
@@ -766,6 +796,9 @@ class TowerRun {
         rareCards: rareCards,
         fuseCards: fuseCards,
         fillerCut: fillerCut,
+        doorsOn: doorsOn,
+        doors: doors ?? this.doors,
+        doorOffer: clearDoorOffer ? null : doorOffer ?? this.doorOffer,
       );
 
   Map<String, dynamic> toJson() => {
@@ -875,6 +908,9 @@ class TowerRun {
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (fillerCut) 'fillerCut': true,
+        if (doorsOn) 'doorsOn': true,
+        if (doors.isNotEmpty) 'doors': doors,
+        if (doorOffer != null) 'doorOffer': doorOffer,
       };
 }
 
@@ -944,7 +980,8 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// 1..towerRulesMax, towerRulesLive (the app's) by default. On rules 7 the
 /// climb deals pouches (TowerRun.pouches) when towerPouchOn says so as it
 /// begins; on rules 10 the rare cards, the fuse card and the filler cut
-/// (tower_rare_cards.dart) when their switches say so.
+/// (tower_rare_cards.dart) when their switches say so; on rules 12 the
+/// doors (tower_doors.dart) when towerDoorsOn says so.
 TowerRun towerStart({
   required int seed,
   required String raceId,
@@ -1008,6 +1045,9 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
     fillerCut:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
+    doorsOn: rules.clamp(1, towerRulesMax) >= towerDoorRules &&
+        events >= towerPeacefulEvents &&
+        towerDoorsOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(seed, professionId, hero, data,
             events: events, heat: heat.clamp(0, towerHeatMax), rules: rules)
@@ -1018,15 +1058,18 @@ TowerRun towerStart({
 /// The floor [run] fights next (its foes, its fight settings): with its
 /// shortcut taken (TowerRun.shortcut, floor events PR 2), the tougher
 /// fight of towerShortcutFloor; on rules 4, hexed (towerHexFloor: a Hex
-/// taken on the floor below, its foes stronger). The app's fight
-/// (tower_fight_launcher.dart, TowerFloor.modifiersFor) reads this.
+/// taken on the floor below, its foes stronger); on rules 12, behind the
+/// Elite door (towerDoorEliteOf), the tougher fight of towerShortcutFloor
+/// too. The app's fight (tower_fight_launcher.dart, TowerFloor.modifiersFor)
+/// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   final floor = towerFloorsFor(run.seed, data.enemies,
       events: run.events, heat: run.heat, rules: run.rules)[run.floor - 1];
   return towerHexFloor(
       run,
-      (run.shortcut ?? false) &&
-              towerEventKindOf(run) == TowerEventKind.shortcut
+      ((run.shortcut ?? false) &&
+                  towerEventKindOf(run) == TowerEventKind.shortcut) ||
+              towerDoorEliteOf(run)
           ? towerShortcutFloor(floor)
           : floor);
 }

@@ -22,6 +22,7 @@ import '../training.dart' show statPickForShares;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
+import 'tower_doors.dart';
 import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerBotGear;
@@ -224,6 +225,13 @@ TowerRun playTowerRun({
       if (id != start.diceId) id,
   ]);
   while (!run.isOver) {
+    // Rules 12's doors: the fork's door chosen first (towerBotDoorChoice);
+    // a Market's store shopped and left at once.
+    if (towerDoorPending(run)) {
+      run = towerTakeDoor(run, data, towerBotDoorChoice(run, data));
+      if (run.store != null) run = _botStore(run, data, floors, coins, onEvent);
+      continue;
+    }
     if (run.status == TowerStatus.climbing) {
       var hero = towerHeroOf(run, data);
       // A parley (floor events PR 3): talked when hurt (on the oath, passed
@@ -255,10 +263,11 @@ TowerRun playTowerRun({
         }
         hero = towerHeroOf(run, data);
       }
-      // Hexed (rules 4) as the app's fight is (towerFloorOf).
+      // Hexed (rules 4) and behind an Elite door (rules 12) as the app's
+      // fight is (towerFloorOf).
       final floor = towerHexFloor(
           run,
-          run.shortcut ?? false
+          (run.shortcut ?? false) || towerDoorEliteOf(run)
               ? towerShortcutFloor(floors[run.floor - 1])
               : floors[run.floor - 1]);
       final maxHealth = hero.maxHealth;
@@ -596,6 +605,43 @@ TowerRun _botStatPicks(TowerRun run, TowerData data) {
   }
   return run;
 }
+
+/// The bot's door at [run]'s door step (rules 12, the proposal's bot): a
+/// Rest under [towerBotDoorRestHealth] of its health; an Elite over
+/// [towerBotDoorEliteHealth] before a floor that is no gate; a merchant
+/// with [towerBotDoorMarketCoins] coins or more; else the Event door when
+/// its event is a shortcut it would take (towerBotShortcutHealth) or a
+/// parley it would talk at (hurt, _towerBotParleyHealth); else the first
+/// safe door (a Market or a Rest), else the first.
+int towerBotDoorChoice(TowerRun run, TowerData data, {SimCharacter? hero}) {
+  final offer = towerDoorOfferOf(run);
+  if (offer.isEmpty) return 0;
+  hero ??= towerHeroOf(run, data);
+  final share = hero.currentHealth / max(1, hero.maxHealth);
+  final rest = offer.indexOf('rest');
+  if (share < towerBotDoorRestHealth && rest >= 0) return rest;
+  final elite = offer.indexOf('elite');
+  if (share > towerBotDoorEliteHealth &&
+      elite >= 0 &&
+      towerBudgetOf(run.floor).kind == TowerFloorKind.fight) {
+    return elite;
+  }
+  final merchant = offer.indexOf('merchant');
+  if (run.coins >= towerBotDoorMarketCoins && merchant >= 0) return merchant;
+  final shortcut = offer.indexOf('shortcut');
+  if (shortcut >= 0 && share >= towerBotShortcutHealth) return shortcut;
+  final parley = offer.indexOf('parley');
+  if (parley >= 0 && share < _towerBotParleyHealth) return parley;
+  final safe = offer.indexWhere((id) =>
+      towerDoorKindOf(id) == TowerDoorKind.market ||
+      towerDoorKindOf(id) == TowerDoorKind.rest);
+  return safe >= 0 ? safe : 0;
+}
+
+/// The bot's door thresholds (towerBotDoorChoice).
+const double towerBotDoorRestHealth = .50;
+const double towerBotDoorEliteHealth = .80;
+const int towerBotDoorMarketCoins = 15;
 
 /// How far apart a floor's refights draw on the fight stream: a floor met
 /// again after the run's nth setback draws floor + n x this (floor events
