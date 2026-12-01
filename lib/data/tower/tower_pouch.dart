@@ -206,6 +206,17 @@ const int towerPouchCards = 3;
 const int towerPouchesShown = 3;
 const int towerPouchStandingWeight = 2;
 
+/// Whether a clan's pouch draws a gear card by its weight ([TowerPouchSpec]
+/// .gear). Off: the gear lives on the loot's Gear pouch, and a clan's
+/// pouch draws a skill or a stat card by their weights (a gear card only
+/// when neither is left). As built the Level Up's gear card was dealt
+/// 30,667 times over QA's sweep and taken 2.1% (QA, tower-pouch-sweep-
+/// 2.10.62.md); a gear card a tier higher was taken 3.4% of the Level Ups
+/// (2.8% as built; the bot takes a skill first). Cut, the clans' pouches
+/// alone 9.62% top (9.78% with it; every unlock, Heat 0, seeds 1 to 4000),
+/// with the bot's K6 12.35% (12.32%).
+const bool towerPouchGearCard = false;
+
 /// A gear card's weight on the clan's slots, times this.
 const int towerPouchSlotBias = 3;
 
@@ -224,6 +235,44 @@ const int towerStatCardCap = 4;
 
 // ---------------------------------------------------------------------------
 // The loot's pouches.
+
+/// The Gear pouch on the loot table (with [towerLootPouchOn]). Off, the
+/// loot table shows Supplies and Purse (a Gamble in one's place as ever):
+/// the climb then finds almost no gear (every unlock, Heat 0, seeds 1 to
+/// 4000: the top 0.4%).
+const bool towerGearPouchLive = true;
+
+/// Tests and the simulator only (QA's ablation): in place of
+/// [towerGearPouchLive]; null, as it says.
+@visibleForTesting
+bool? towerGearPouchOverride;
+
+/// Whether the loot table shows its Gear pouch.
+bool get towerGearPouchOn => towerGearPouchOverride ?? towerGearPouchLive;
+
+/// The Gear pouch's pieces: the loot table's cards (towerLootCardsOf: 3, 4
+/// with Fourth card) less this many. As built it showed three pieces at
+/// the table's tier every floor, the whole of the pouches' gain: with every
+/// unlock, Heat 0, seeds 1 to 4000 pooled, the bot's top 22.43% (pouches
+/// off 11.95%, the clans' alone 9.78%). Measured with the clans' changes
+/// below ([towerPouchGearCard] off, the bot's K6), the pouches on 25.95%:
+/// - two pieces at the table's tier: 19.05%;
+/// - three, one at the tier and two a tier lower: 16.35%;
+/// - two, one at the tier and one a tier lower (this): 14.32%;
+/// - three, all a tier lower: 11.97%;
+/// - three, the third a tier lower, and no Gear pouch the floor after a
+///   piece of gear was taken: 15.62% (one at the tier: 12.30%).
+/// The user's call: the pouches about 3 points over off. With this, on
+/// rules 8: the pouches on 14.32% (seeds 1 to 2000 15.00%, 2001 to 4000
+/// 13.65%), the clans' alone 12.35%, off 11.95%; Heat 3 4.45% (off 3.42%);
+/// no unlocks 0.57%; Dominion opened 27% of the clan pouches (18% dealt),
+/// the Penitents 11% (15%); the Gear pouch 37% of the loot pouches opened.
+const int towerGearPouchFewer = 1;
+
+/// The Gear pouch's pieces after the first are drawn this many chest tiers
+/// under the table's (wooden stays wooden): one piece at the tier the
+/// table shows, the others a step down.
+const int towerGearPouchTierDrop = 1;
 
 /// The Supplies pouch's bundles by chest tier (wooden to void): the loot
 /// table's two (towerLootBundles) and one that leans to antidotes.
@@ -322,8 +371,8 @@ List<TowerPouch> towerPouchesOf(TowerRun run, TowerData data,
       final built = hero ?? towerHeroOf(run, data);
       final tier = _lootTierOf(run, data, built);
       final pouches = [
-        for (final kind in const [
-          TowerPouchKind.gear,
+        for (final kind in [
+          if (towerGearPouchOn) TowerPouchKind.gear,
           TowerPouchKind.supplies,
           TowerPouchKind.purse,
         ])
@@ -564,8 +613,9 @@ String _scalingStatOf(TowerRun run, TowerData data) =>
         ?.toString() ??
     '';
 
-/// [run]'s Gear pouch: towerLootCardsOf pieces at [tier], each of a slot not
-/// on the pouch yet while one is left, none owned.
+/// [run]'s Gear pouch: towerLootCardsOf less [towerGearPouchFewer] pieces,
+/// the first at [tier], the others [towerGearPouchTierDrop] under it, each
+/// of a slot not on the pouch yet while one is left, none owned, none twice.
 List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     ChestTier tier, Random random, Set<String> avoid) {
   final context = towerLootContextOf(towerFloorOf(run, data),
@@ -573,18 +623,35 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
       ownedItemIds: hero.ownedItemIds,
       preferredScalingStat: _scalingStatOf(run, data),
       tierBonus: towerLootTierBonusOf(run));
-  final weights = gearWeightsFor(context, data.items, tier);
-  final kept = weights.keys.where((id) => !avoid.contains(id)).toList();
-  final left = (kept.isEmpty ? weights.keys.toList() : kept)..sort();
+  final atTier = gearWeightsFor(context, data.items, tier);
+  final under = gearWeightsFor(
+      context,
+      data.items,
+      ChestTier
+          .values[(tier.index - towerGearPouchTierDrop).clamp(0, tier.index)]);
   final cards = <TowerReward>[];
   final slots = <String>{};
-  while (cards.length < towerLootCardsOf(run) && left.isNotEmpty) {
+  final count = towerLootCardsOf(run) - towerGearPouchFewer;
+  while (cards.length < count) {
+    final weights = cards.isEmpty ? atTier : under;
+    bool dealt(String id) => cards.any((c) => c.id == id);
+    final kept = [
+      for (final id in weights.keys)
+        if (!avoid.contains(id) && !dealt(id)) id,
+    ];
+    final left = (kept.isEmpty
+        ? [
+            for (final id in weights.keys)
+              if (!dealt(id)) id,
+          ]
+        : kept)
+      ..sort();
+    if (left.isEmpty) break;
     final fresh = [
       for (final id in left)
         if (!slots.contains(_slotOf(id, data))) id,
     ];
     final id = _pickWeighted(fresh.isEmpty ? left : fresh, weights, random);
-    left.remove(id);
     slots.add(_slotOf(id, data));
     cards.add(TowerReward(TowerRewardKind.gear, id: id));
   }
@@ -803,7 +870,8 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
   }
 
   _CardKind drawKind() {
-    var r = random.nextInt(spec.skill + spec.stat + spec.gear);
+    final gear = towerPouchGearCard ? spec.gear : 0;
+    var r = random.nextInt(spec.skill + spec.stat + gear);
     if (r < spec.skill) return _CardKind.skill;
     r -= spec.skill;
     return r < spec.stat ? _CardKind.stat : _CardKind.gear;

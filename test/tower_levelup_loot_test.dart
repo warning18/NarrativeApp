@@ -651,11 +651,12 @@ void main() {
     });
 
     test('the app starts new climbs on the live rules', () {
-      // Rules 7 is live (tower_providers.dart starts new climbs on
+      // Rules 8 is live (tower_providers.dart starts new climbs on
       // towerRulesLive; rules 4's screens serve it, the early floors, the
-      // retune and rules 7's knobs need none; its pouches are off).
-      expect(towerRulesLive, 7);
-      expect(towerRulesMax, 7);
+      // retune, rules 7's knobs and rules 8's Heat need none; the pouches
+      // are off).
+      expect(towerRulesLive, 8);
+      expect(towerRulesMax, 8);
       expect(start(1, rules: 9).rules, towerRulesMax);
     });
 
