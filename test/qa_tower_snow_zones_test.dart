@@ -11,6 +11,8 @@
 // stall and the end tally, on 320 x 568 French at 1.3x text and 412 x 860
 // English, real fonts and the app's theme.
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -63,6 +65,38 @@ final _full = TowerProgress(
     perks: const {'purse', 'early_word'},
     worn: const ['purse']);
 
+/// The paper frame's ragged edge: the columns (in the sheet's pixels, median
+/// over the middle half of its height) before its first and after its last
+/// opaque pixel. The frame's box is wider than what it shows by this much (at
+/// the painter's scale), and a drift on the box's edge hangs off the paper.
+(double, double) _frameMargins = (0, 0);
+
+Future<void> _loadFrameMargins() async {
+  final bytes = File('assets/visuals/ink/ink_wideframe.png').readAsBytesSync();
+  final codec = await ui.instantiateImageCodec(bytes);
+  final img = (await codec.getNextFrame()).image;
+  final data = (await img.toByteData())!;
+  final w = img.width, h = img.height;
+  final left = <int>[], right = <int>[];
+  for (var y = h ~/ 4; y < 3 * h ~/ 4; y++) {
+    int a(int x) => data.getUint8((y * w + x) * 4 + 3);
+    var l = 0;
+    while (l < w && a(l) <= 40) {
+      l++;
+    }
+    var r = 0;
+    while (r < w && a(w - 1 - r) <= 40) {
+      r++;
+    }
+    left.add(l);
+    right.add(r);
+  }
+  left.sort();
+  right.sort();
+  _frameMargins =
+      (left[left.length ~/ 2].toDouble(), right[right.length ~/ 2].toDouble());
+}
+
 /// What a piece paints: the box of every descendant that draws a fill, a
 /// border, a picture or a custom paint of its own (the worn-paper marks and
 /// the snow itself do not count), as one rect in screen coordinates.
@@ -87,7 +121,13 @@ Rect? _painted(RenderObject root) {
               !name.contains('Snow'));
       if (draws) {
         final m = o.getTransformTo(null);
-        final r = MatrixUtils.transformRect(m, Offset.zero & o.size);
+        var r = MatrixUtils.transformRect(m, Offset.zero & o.size);
+        if (o is RenderCustomPaint && name.contains('_WideFramePainter')) {
+          // What the paper shows, not the box its ragged edge sits in.
+          final scale = (o.painter as dynamic).scale as double;
+          r = Rect.fromLTRB(r.left + _frameMargins.$1 * scale, r.top,
+              r.right - _frameMargins.$2 * scale, r.bottom);
+        }
         union = union == null ? r : union!.expandToInclude(r);
       }
     }
@@ -114,6 +154,7 @@ void main() {
   testWidgets('the Tower\'s snow rests on its elements, not on rules',
       (tester) async {
     await tester.runAsync(loadAppFonts);
+    await tester.runAsync(_loadFrameMargins);
     // The floor's own sky (v2.10.53) is whatever the seed gives; this guard is
     // about snow, so the floors it opens are snowy.
     towerSkyOverride = const TowerSky(WeatherKind.snow);
@@ -193,7 +234,7 @@ void main() {
           }
           final left = edge.$1.dx < edge.$2.dx ? edge.$1.dx : edge.$2.dx;
           final right = edge.$1.dx < edge.$2.dx ? edge.$2.dx : edge.$1.dx;
-          const lean = 16.0;
+          const lean = 1.5;
           if (left < painted.left - lean || right > painted.right + lean) {
             problems.add('$id: the snow edge ${left.round()}-${right.round()} '
                 '(${(right - left).round()} px) is wider than what it rests '
@@ -249,6 +290,20 @@ void main() {
               run: _table().copyWith(status: TowerStatus.dead, floor: 23),
               progress: _full,
               firstWinBonus: 20));
+      // The end of a short climb by a new hero (a fight left at floor 2).
+      await open(
+          'the end of a short climb',
+          TowerEndScreen(
+              run: _table().copyWith(status: TowerStatus.dead, floor: 2),
+              progress: const TowerProgress(),
+              firstWinBonus: 0));
+      // The same, when the fight was left (the app closed mid-fight).
+      await open(
+          'the end of a fight left',
+          TowerEndScreen(
+              run: _table().copyWith(status: TowerStatus.dead, floor: 2),
+              progress: const TowerProgress(marks: 1, bestFloor: 2, runs: 1),
+              fightLeft: true));
     }
     expect(pieces, greaterThan(30), reason: 'the sweep saw too few pieces');
     expect(problems, isEmpty, reason: '\n${problems.take(12).join('\n')}');
