@@ -1,0 +1,22 @@
+# Weather particle trial (1 Dec 2026): PixelLab sprites to compare with the code-drawn weather
+
+Board: `docs/art/boards/weather-particles.png`. GIFs: `art/pixellab-particles/final/leaf_flutter.gif`, `smoke_rise.gif` (x6). Nothing is handed to UX until the user picks.
+
+**Method and cost: 11 gens.** `create_image_pixen` for the 9 stills (1 gen each, 8–32 px, transparent, black outline), `animate_image` for the two animations (8 frames each on a padded 64x64 canvas, 1 gen each, then cropped). All snapped to the Apollo palette; the fog strip keeps four alpha levels. A first run of the script crashed on a name clash after the first call: that call was the leaf (kept, its job recovered from the gallery), so no gen was wasted. Scripts: `art/pixellab-particles/gen.py`, `anim.py`, `post.py`; raw in `art/pixellab-particles/raw/`.
+
+## Files (`art/pixellab-particles/final/`)
+
+| File | Size | What | How UX would use it |
+|---|---|---|---|
+| `leaf1.png`, `leaf2.png`, `leaf3.png` | 16x13, 16x15, 12x12 | maple (orange), oak (gold), birch (rust) autumn leaves | a falling-leaf painter: pick one of three per particle, rotate and sway in code (sin drift, rotation 0 to 360 over its fall), scale 1x or 2x; tint per season by a colour multiply (spring: shift to green; autumn: as drawn) |
+| `leaf_flutter_sheet.png` + `leaf_flutter_0..8.png` + `.gif` | 19x19 x 9 frames | an animated maple leaf, turning as it falls | play the 9 frames at about 8 fps as the leaf falls; the motion is a slow turn, so it mostly saves the code rotation for the hero leaf; the 3 stills plus code rotation are enough for crowds |
+| `smoke_rise_sheet.png` (`smoke_rise_0..8.png`, `.gif`) | 34x34 x 9 frames | a grey smoke puff that swells, then breaks up and shrinks | spawn at a chimney or a fire, move up in code, play the 9 frames once, and fade alpha 1 to 0 over the last 4 frames (the frames shrink but do not fade); tint warm (brown) for a fire, blue-grey for a night |
+| `smoke.png` | 32x32 | the still puff (frame 0 alike) | reuse as a static puff in code with scale and alpha |
+| `fog_strip.png` | 84x32, tileable | a soft horizontal wisp, four alpha levels, pale grey | draw 2 to 3 copies side by side, scroll slowly (4 to 8 px/s) and let two layers pass at different speeds and alphas; tile seam is blended; tint cool or warm in code |
+| `ember.png` | 8x8 | an orange spark with a bright core | rises and fades; 6 to 12 on screen; the scale of 1x or 2x |
+| `snow.png` | 31x32 | a big snowflake and a small one | cut into two sprites (the small one at the right) or use as is; spin slowly; keep code-drawn dots for the background layer, use this for a few near flakes |
+| `petal.png` | 10x10 | a pink petal | like the leaves, fall and rotate; tint for other seasons (white blossom) |
+| `rain.png` | 12x18 | a raindrop streak with a splash ring below | cut into the streak (top) and the splash (bottom 6 rows); the splash plays as a 2 to 3 frame code scale-and-fade on landing |
+
+## Verdict
+Good: the leaves, the ember, the snowflake, the fog strip and the smoke read as the same pixel art as the rest of the game (Apollo colours, black outline). Weak: the PixelLab animation of the leaf is only a gentle turn (code rotation does the same), and the smoke frames shrink rather than fade. Honest comparison with the code-drawn weather: the stills are better than plain dots and rectangles for leaves, petals and embers; for rain, snow crowds and fog layers the code remains the right tool, with these sprites as the near-field accents. Cost to extend (if wanted): 4 gens for 4 more leaf variants, 1 gen per extra particle.
