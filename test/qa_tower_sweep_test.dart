@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -38,6 +39,18 @@ void main() {
   if ((out == null || out.isEmpty) && (career == null || career.isEmpty)) {
     test('the Tower sweep runs only with TOWER_SWEEP_OUT', () {});
     return;
+  }
+  // TOWER_SWEEP_POUCH: live (the app's switches), on (clan pouches and the
+  // loot's), clans (the clans' only), off (rules 6's tables).
+  switch (sweepEnv('TOWER_SWEEP_POUCH', 'live')) {
+    case 'on':
+      towerPouchOverride = true;
+      towerLootPouchOverride = true;
+    case 'clans':
+      towerPouchOverride = true;
+      towerLootPouchOverride = false;
+    case 'off':
+      towerPouchOverride = false;
   }
   final data = towerDataFromAssets();
   if (career != null && career.isNotEmpty) _careers(career, data);
