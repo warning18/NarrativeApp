@@ -21,3 +21,6 @@ Generated with a red banner and a cream emblem (the dark cloth swallowed the emb
 
 ## Final six (1 Dec 2026)
 The user kept the touches version for Dominion, Vigil, Crows and Penitents, and asked for new Mire and Compact emblems. Mire: a cream serpent coiled round a reed, jar of reeds at the foot. Compact: a cream hammer on a banner with a full swallowtail, anvil and crate of tools at the foot (the hammer-and-tongs idea came out as a hammer; the anvil is on the floor). 2 gens (seed 88), red banner, black emblem turned cream and the cloth turned dark in code, then the touches. Final files: `art/pixellab-cutpaper/tarot/pouch/final/pouch_clan_<id>.png` (96x64). Board: `docs/art/boards/tower-pouch-clans-final.png`. Earlier versions kept as `*_v1.png`, `*_v2.png`.
+
+## Mire and Compact with the original logos (1 Dec 2026, 0 gens)
+The user asked for the approved banner emblems. The cream shapes and the coloured parts (Mire's stem and dot, Compact's studs) are taken from `assets/visuals/banners/clan_<id>.png` and scaled by 0.45 to fit the 26 px wide pouch cloth (17x36 px), coloured parts in the clan tone. The earlier serpent and hammer versions are kept as `pouch_clan_<id>_v2.png`. At this scale some detail of the waves is lost; at native pixels the emblem is 40x88 and would need a banner twice as wide.
