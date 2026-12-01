@@ -12,6 +12,12 @@ isn't reconstructable from git history alone.
 
 - **Tower: the equip question is shorter on an empty slot.** The "Nothing is worn in this slot: nothing is lost." line is gone; the "Equip" title and the empty tile say it. A swap keeps its warning.
 
+## [2.10.66+1148]
+
+- **Tower: safer saves and faster climbs under the hood.** Nothing changes in play.
+  - A Tower save with a value this version doesn't know (from a later version) now loads, with that value read as a safe default, instead of losing the climb.
+  - A save that still can't be read is kept aside, its marks are banked when they can be read, and the error is reported instead of being silently dropped. The same goes for an unreadable marks save.
+  - The 30 floors of a climb are built once instead of up to 37 times: the bot's batch runs about 40% faster.
 ## [2.10.65+1147]
 
 - **Tower: the oath card reads in full on small phones.**

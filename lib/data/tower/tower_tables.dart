@@ -857,6 +857,20 @@ const int towerNoRepeatFloors = 3;
 /// (combat_engine's applySkillTier, up to maxSkillTier): its id is that
 /// skill's.
 ///
+/// The value of [values] named [name], or [fallback] when none is (a save
+/// from a later version, or a name since retired): a Tower save never
+/// fails on an enum's name.
+T towerEnumOr<T extends Enum>(List<T> values, Object? name, T fallback) =>
+    towerEnumOrNull(values, name) ?? fallback;
+
+/// The value of [values] named [name], or null when none is.
+T? towerEnumOrNull<T extends Enum>(List<T> values, Object? name) {
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  return null;
+}
+
 /// The loot cards of rules 2 (TowerRun.rules, tower_levelup_loot.dart): a
 /// piece of gear ([TowerReward.id] the item), a bundle of potions and
 /// antidotes ([TowerReward.id] its contents, towerBundleOf) and a purse of

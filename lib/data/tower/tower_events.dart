@@ -191,22 +191,35 @@ class TowerEventResult {
   });
 
   factory TowerEventResult.fromJson(Map<String, dynamic> json) =>
-      TowerEventResult(
-        kind: TowerEventKind.values.byName(json['kind'] as String),
-        roll: (json['roll'] as num?)?.toInt(),
-        total: (json['total'] as num?)?.toInt(),
-        ability: json['ability'] as String?,
-        modifier: (json['mod'] as num?)?.toInt(),
-        dc: (json['dc'] as num?)?.toInt(),
-        passed: json['passed'] == true,
-        from: (json['from'] as num).toInt(),
-        to: (json['to'] as num).toInt(),
-        bought: [
-          for (final id in (json['bought'] as List?) ?? const []) id.toString(),
-        ],
-        paid: (json['paid'] as num?)?.toInt() ?? 0,
-        healed: (json['healed'] as num?)?.toInt() ?? 0,
-      );
+      tryFromJson(json) ??
+      (throw FormatException('Unreadable Tower event result', json['kind']));
+
+  /// A saved result, or null when [json] is not one: not a map, a kind this
+  /// version doesn't know, or no [from] and [to]. A save reads it as no
+  /// result rather than losing the climb.
+  static TowerEventResult? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final kind = towerEnumOrNull(TowerEventKind.values, json['kind']);
+    final from = (json['from'] as num?)?.toInt();
+    final to = (json['to'] as num?)?.toInt();
+    if (kind == null || from == null || to == null) return null;
+    return TowerEventResult(
+      kind: kind,
+      roll: (json['roll'] as num?)?.toInt(),
+      total: (json['total'] as num?)?.toInt(),
+      ability: json['ability'] as String?,
+      modifier: (json['mod'] as num?)?.toInt(),
+      dc: (json['dc'] as num?)?.toInt(),
+      passed: json['passed'] == true,
+      from: from,
+      to: to,
+      bought: [
+        for (final id in (json['bought'] as List?) ?? const []) id.toString(),
+      ],
+      paid: (json['paid'] as num?)?.toInt() ?? 0,
+      healed: (json['healed'] as num?)?.toInt() ?? 0,
+    );
+  }
 
   final TowerEventKind kind;
 

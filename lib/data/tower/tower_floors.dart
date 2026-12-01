@@ -5,6 +5,8 @@
 
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../../combat/battlefield_condition.dart';
 import '../../combat/combat_engine.dart' show isBossEnemy;
 import '../../combat/encounter.dart';
@@ -200,8 +202,25 @@ int _healthOf(String id, Map<String, dynamic> enemies) =>
 /// (TowerRun.heat: its factor, Smoke's affixes, Flame's Elites; the same
 /// draws, so the same foes), on rules [rules] (TowerRun.rules: the foes'
 /// scale only, TowerFloor.extraFor).
+///
+/// Built once for each set of arguments and kept ([_floorsKept] sets, the
+/// last used kept longest): a climb asks for its floors 17 to 37 times
+/// (docs/proposals/tower-round-core.md, item 1). The list and each floor's
+/// foes and affixes are unmodifiable, so no caller can change what the
+/// next one reads.
 List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
     {int events = 0, int heat = 0, int rules = 1}) {
+  for (var i = 0; i < _floorsBuilt.length; i++) {
+    final kept = _floorsBuilt[i];
+    if (identical(kept.enemies, enemies) &&
+        kept.seed == seed &&
+        kept.events == events &&
+        kept.heat == heat &&
+        kept.rules == rules) {
+      if (i > 0) _floorsBuilt.insert(0, _floorsBuilt.removeAt(i));
+      return kept.floors;
+    }
+  }
   final floors = <TowerFloor>[];
   for (var floor = 1; floor <= towerTop; floor++) {
     final recent = {
@@ -209,8 +228,40 @@ List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
     };
     floors.add(_floorOf(seed, floor, enemies, recent, events, heat, rules));
   }
-  return floors;
+  final built = List<TowerFloor>.unmodifiable(floors);
+  _floorsBuilt.insert(0, (
+    enemies: enemies,
+    seed: seed,
+    events: events,
+    heat: heat,
+    rules: rules,
+    floors: built,
+  ));
+  if (_floorsBuilt.length > _floorsKept) _floorsBuilt.removeLast();
+  return built;
 }
+
+/// The floors built so far ([towerFloorsFor]), the last used first. The
+/// enemies table is matched by identity: the Tower's tables are read once
+/// and never changed.
+final List<
+    ({
+      Map<String, dynamic> enemies,
+      int seed,
+      int events,
+      int heat,
+      int rules,
+      List<TowerFloor> floors,
+    })> _floorsBuilt = [];
+
+/// The most sets of floors [towerFloorsFor] keeps: a climb asks for at
+/// most three (its own, the spoils' and the shortcut preview's arguments).
+const int _floorsKept = 6;
+
+/// Forgets the floors [towerFloorsFor] built (a test that changes an
+/// enemies table in place).
+@visibleForTesting
+void towerForgetFloors() => _floorsBuilt.clear();
 
 TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
     Set<String> recent, int events, int heat, int rules) {
@@ -254,8 +305,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
-          enemyIds: [towerBosses[floor]!],
-          affixes: more > 0 ? affixes(false) : const []);
+          enemyIds: List<String>.unmodifiable([towerBosses[floor]]),
+          affixes: more > 0 ? List.unmodifiable(affixes(false)) : const []);
     case TowerFloorKind.warden:
       final pool = towerWardens[floor]!;
       return TowerFloor(
@@ -266,8 +317,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
-          enemyIds: [pool[random.nextInt(pool.length)]],
-          affixes: affixes(false));
+          enemyIds: List.unmodifiable([pool[random.nextInt(pool.length)]]),
+          affixes: List.unmodifiable(affixes(false)));
     case TowerFloorKind.fight:
       final pool = towerPoolOf(budget.chapter, enemies);
       final fresh = pool.where((id) => !recent.contains(id)).toList();
@@ -301,8 +352,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
-          enemyIds: ids,
-          affixes: affixes(pack),
+          enemyIds: List.unmodifiable(ids),
+          affixes: List.unmodifiable(affixes(pack)),
           elite: elite);
   }
 }
