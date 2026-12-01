@@ -30,7 +30,7 @@ QA's 23.05% agrees with Core's 23.35% (the noise of 2,000 seeds is about 0.9 poi
 | Heat 0, every unlock: top / reach 20 | 10.8% / 46.5% | **22.7% / 62.3%** |
 | Heat 1 / 2 / 3 / 4 / 5 (top) | 10.2 / 9.3 / 6.0 / 4.0 / 1.8% | **21.0 / 14.0 / 13.2 / 9.7 / 4.3%** |
 | Heat 0, no unlocks: top / reach 20 | 0.2% / 3.8% | **2.2% / 12.8%** |
-| no unlocks: ends before floor 10 | 67% | 34% of deaths (33.7%) |
+| no unlocks, Heat 0: ends before floor 5 / before floor 10 | 10.5% / 67% | **8.8% / 50.5%** |
 | climbs a career needs for the whole shop / the first win | 22 / 13 | **18 / 10** |
 | coins earned a climb (Heat 0, every unlock) / left unspent | 47 / 26 (55%) | **80 / 47 (58%)** |
 
@@ -64,7 +64,7 @@ By Heat the ladder holds (22.7, 21.0, 14.0, 13.2, 9.7, 4.3) but the steps are un
 
 ## Length of a climb
 
-Rounds a climb: median 120 (99 on rules 6), a win 186 (179). At 3 / 5 / 8 s a round (UX's 2.7 s floor, one reroll a round, the player's time): a win is 17 / 23 / 32 minutes, a death 10 / 13 / 18 (`tower-round-qa.md`). The pouches add the pouch screen's tap to every table (about 33,000 Level Up pouches opened and 93,000 loot pouches opened in the sweep, one tap each): **about 1 more tap a table, 8 to 10 more taps a climb**; the minutes above do not include it.
+Rounds a climb: median 120 (99 on rules 6), a win 186 (179). At 3 / 5 / 8 s a round (UX's 2.7 s floor, one reroll a round, the player's time): a win is 17 / 23 / 32 minutes, a death 10 / 13 / 18 (`tower-round-qa.md`). The pouches add the pouch screen's tap to every table (33,048 Level Up pouches and 92,704 loot pouches opened over 7,200 greedy climbs, one tap each): **about 17 more taps a climb** (17.5 pouches opened a climb); the minutes above do not include it.
 
 ## What QA needs from Core
 
