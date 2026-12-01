@@ -6,7 +6,8 @@
 // The Lower Stairs (floors 1 to 10) are damp: rain, fog or nothing. The Middle
 // Halls (11 to 20) are dry and burnt: dust, ash or fog. The Crown (21 to 30)
 // keeps the Tower's old snow, with some ash and clear nights. A rain floor that
-// is a Warden or Boss floor (every 5th, in the first two bands) is a storm.
+// is a Warden or Boss floor (every 5th, in the first band) is a storm; the
+// Middle Halls' floors 15 and 20 are a sandstorm.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -18,8 +19,12 @@ class TowerSky {
 
   final WeatherKind kind;
 
-  /// Rain with wind gusts and a rare flash of lightning.
+  /// A storm: with rain, wind gusts and a rare flash of lightning; with dust,
+  /// a sandstorm (sand blown sideways, the same gusts, no lightning).
   final bool storm;
+
+  /// A sandstorm: dust blown by the wind.
+  bool get sandstorm => storm && kind == WeatherKind.dust;
 
   /// How hard it falls, 0 to 1 (how fast the pieces' caps build).
   final double fall;
@@ -62,6 +67,11 @@ TowerSky towerSkyOf(int seed, int floor) {
               : WeatherKind.clear;
   }
   final storm = kind == WeatherKind.rain && band < 2 && floor % 5 == 0;
+  // The Middle Halls' Warden and Boss floors (15 and 20) are a sandstorm, the
+  // dry twin of the rain storm: the dust is forced on them.
+  if (band == 1 && floor % 5 == 0) {
+    return const TowerSky(WeatherKind.dust, storm: true, fall: 1.0);
+  }
   return TowerSky(kind, storm: storm, fall: storm ? 1.0 : fall);
 }
 
