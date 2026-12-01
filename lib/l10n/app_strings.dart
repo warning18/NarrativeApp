@@ -2541,6 +2541,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une Blessure ou un Gâchis du pari devient un Maléfice. Un étage maudit rapporte 1 pièce de plus et son butin monte d’un rang de coffre.',
   },
+  // The Spare die's opening roll, told in the fight's log (UX).
+  'tower_spare_die_log': {
+    AppLanguage.en: 'Spare die: {text}',
+    AppLanguage.fr: 'Dé de rechange\u00a0: {text}',
+  },
   'tower_kind_fuse': {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',

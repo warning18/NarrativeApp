@@ -231,6 +231,24 @@ Widget towerStyledCardFor(
       nudge: '+1 ?',
     );
   }
+  // Rules 10's cards: a rare rule card and the fuse card, each with its own
+  // frame and picture (the fuse's name is the skill it makes).
+  if (reward.kind == TowerRewardKind.rare ||
+      reward.kind == TowerRewardKind.fuse) {
+    final t = towerCardText(ref, reward);
+    final fuse = reward.kind == TowerRewardKind.fuse;
+    return TowerStyledCard(
+      key: key,
+      style: fuse ? TowerCardStyle.fuse : TowerCardStyle.rare,
+      kind: t.kind,
+      name: t.name,
+      text: t.text,
+      vignette: towerCardVignette(fuse ? 'fuse' : 'rare'),
+      badge: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
+          size: IconSize.s16, color: inkOnPaper),
+      small: true,
+    );
+  }
   final factions = ref.watch(factionsProvider);
   final tier = reward.kind == TowerRewardKind.rankUp
       ? towerHeroOf(run, data).skillTiers[reward.id] ?? 0

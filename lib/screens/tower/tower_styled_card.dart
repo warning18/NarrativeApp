@@ -27,7 +27,12 @@ enum TowerCardStyle {
   gear,
   bundle,
   purse,
-  statPick
+  statPick,
+
+  /// Rules 10's cards: a rare rule card (gold-edged black) and the fuse card
+  /// (deep red).
+  rare,
+  fuse
 }
 
 /// The drawn size of a card (width x height); a fan scales it.
@@ -105,6 +110,21 @@ _Look _lookOf(TowerCardStyle s) => switch (s) {
           edge: inkPaper,
           band: inkBlack,
           bandInk: inkPaper),
+      TowerCardStyle.rare => const _Look(
+          stock: inkBlack,
+          ink: inkPaper,
+          edge: inkGold,
+          edgeWidth: 4,
+          twin: true,
+          band: inkGold,
+          bandInk: inkBlack),
+      TowerCardStyle.fuse => const _Look(
+          stock: inkRedDeep,
+          ink: inkPaper,
+          edge: inkGold,
+          edgeWidth: 3,
+          band: inkBlack,
+          bandInk: inkPaper),
       TowerCardStyle.purse => const _Look(
           stock: inkBlack,
           ink: inkPaper,
@@ -136,6 +156,7 @@ class TowerStyledCard extends StatelessWidget {
     this.round = false,
     this.darkBadge = false,
     this.flag,
+    this.small = false,
   });
 
   final TowerCardStyle style;
@@ -170,6 +191,9 @@ class TowerStyledCard extends StatelessWidget {
 
   /// A clan's own banner, hung from the top edge at the right as a bookmark.
   final Widget? flag;
+
+  /// A longer text (rules 10's cards): a size down, a line more.
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -238,8 +262,8 @@ class TowerStyledCard extends StatelessWidget {
               child: Text(text,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  maxLines: note == null ? 5 : 3,
-                  style: _prose(9.5, look.ink)),
+                  maxLines: note != null ? 3 : (small ? 7 : 5),
+                  style: _prose(small ? 8 : 9.5, look.ink)),
             ),
             if (note != null)
               Padding(
