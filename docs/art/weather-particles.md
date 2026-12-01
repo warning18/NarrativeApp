@@ -20,3 +20,7 @@ Board: `docs/art/boards/weather-particles.png`. GIFs: `art/pixellab-particles/fi
 
 ## Verdict
 Good: the leaves, the ember, the snowflake, the fog strip and the smoke read as the same pixel art as the rest of the game (Apollo colours, black outline). Weak: the PixelLab animation of the leaf is only a gentle turn (code rotation does the same), and the smoke frames shrink rather than fade. Honest comparison with the code-drawn weather: the stills are better than plain dots and rectangles for leaves, petals and embers; for rain, snow crowds and fog layers the code remains the right tool, with these sprites as the near-field accents. Cost to extend (if wanted): 4 gens for 4 more leaf variants, 1 gen per extra particle.
+
+## Accent set and spring set (1 Dec 2026)
+The user chose the accents: the 3 autumn leaves, the petal, the ember and the fog strip (rain, snow and smoke stay in code; the smoke sprite and the big snowflake are not used). Handed to UX: `art/pixellab-particles/handoff/` (leaf1, leaf2, leaf3, petal, ember, fog_strip), with this note.
+The user also asked for cherry blossom: 3 gens (seed 111): `sakura2` (11x11), `sakura3` (14x12), `blossom` (14x14, five petals), pink in the Apollo palette, kept in `art/pixellab-particles/hold/` until the user picks. Board: `docs/art/boards/weather-accents.png`. Total for the weather work: 14 gens.

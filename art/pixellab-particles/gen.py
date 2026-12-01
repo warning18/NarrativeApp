@@ -12,6 +12,9 @@ P={
 'ember':(16,16,B+"a glowing ember spark, a small orange diamond with a bright yellow core"),
 'snow':(32,32,B+"three small snowflakes of different sizes, white and pale blue"),
 'petal':(16,16,B+"a single pink cherry blossom petal"),
+'sakura2':(16,16,B+"a single falling sakura cherry blossom petal with a small notch at the tip, pale pink"),
+'sakura3':(16,16,B+"a single falling cherry blossom petal, curled, soft pink with a slightly darker pink edge"),
+'blossom':(16,16,B+"a small five-petal cherry blossom flower seen from above, pale pink petals, a tiny dark pink centre with a few yellow dots"),
 'rain':(24,24,B+"a thin blue raindrop falling streak above a tiny splash ring, pale blue and white"),
 }
 jf='art/pixellab-particles/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
