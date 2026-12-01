@@ -7,18 +7,35 @@
 // table that holds the same gift twice, every card taken is granted, a
 // gamble reveals what it drew, and every eighth seed saved and read back at
 // each choice gives the same run. A change to a ruleset, to the bot or to a
-// table that breaks any of these fails here, the day it lands.
+// table that breaks any of these fails here, the day it lands; once with the
+// app's switches and once with rules 7's pouches on.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 
 import 'support/tower_sweep.dart';
 
 void main() {
-  test('360 Tower climbs on the live rules: no problem found', () {
+  tearDownAll(() {
+    towerPouchOverride = null;
+    towerLootPouchOverride = null;
+  });
+  _slice('360 Tower climbs on the live rules: no problem found',
+      pouches: false);
+  // Rules 7's pouches are off in the app until their screen ships; the climbs
+  // are checked with them on too, so that they are sound the day they are.
+  _slice('360 Tower climbs with the pouches on: no problem found',
+      pouches: true);
+}
+
+void _slice(String name, {required bool pouches}) {
+  test(name, () {
+    towerPouchOverride = pouches ? true : null;
+    towerLootPouchOverride = pouches ? true : null;
     final data = towerDataFromAssets();
     final problems = <String>[];
     var climbs = 0, floors = 0, won = 0;

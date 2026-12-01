@@ -225,6 +225,7 @@ def main(path):
     print()
 
     fight_sections(greedy)
+    pouch_sections(greedy, ok)
 
 
 def fight_sections(greedy):
@@ -292,6 +293,78 @@ def fight_sections(greedy):
     rows.append(('bargain', len(bg), pct(sum(e['taken'] for e in bg), len(bg)),
                  'taken'))
     print(table(['event', 'n', 'rate', 'note'], rows))
+    print()
+
+
+def pouch_sections(greedy, ok):
+    """Rules 7's pouches (offers carry 'pouch' and 'dealt'): what is dealt,
+    what the bot opens and takes from it, the win rate by people and calling,
+    and what the climbs take by floor band."""
+    offers = [(r, o) for r in greedy for o in r.get('offers', [])]
+    pouched = [(r, o) for r, o in offers if 'dealt' in o]
+    if not pouched:
+        return
+    print('## Pouches (greedy)\n')
+    dealt = collections.Counter()
+    opened = collections.Counter()
+    kinds = collections.defaultdict(collections.Counter)
+    took = collections.defaultdict(collections.Counter)
+    tables = {}
+    for r, o in pouched:
+        for p in o['dealt']:
+            dealt[(o['table'], p)] += 1
+            tables[p] = o['table']
+        pid = o.get('pouch')
+        if pid:
+            opened[(o['table'], pid)] += 1
+            for c in o['cards']:
+                kinds[(o['table'], pid)][c] += 1
+            if o['took']:
+                took[(o['table'], pid)][o['took']] += 1
+    rows = []
+    for key in sorted(dealt):
+        n = opened[key]
+        t = sum(took[key].values())
+        rows.append((key[0], key[1], dealt[key], n, pct(n, dealt[key]),
+                     pct(t, n),
+                     ', '.join('%s %d' % (k, v)
+                               for k, v in took[key].most_common(4))))
+    print('Dealt, opened by the bot and what it takes from the opened'
+          ' pouch (a clan pouch is the clan\'s id).\n')
+    print(table(['table', 'pouch', 'dealt', 'opened', 'opened of dealt',
+                 'a card taken', 'taken (top 4)'], rows))
+    print()
+    # the win rate by people and by calling (every unlock)
+    for label, key in (('people', 'race'), ('calling', 'calling')):
+        rows = []
+        for v in sorted({r[key] for r in ok if key in r}):
+            g = [r for r in greedy if r.get(key) == v and r['unlocks'] == 'all']
+            if not g:
+                continue
+            rows.append((v, len(g), pct(sum(1 for r in g
+                                           if r['status'] == 'won'), len(g)),
+                         pct(sum(1 for r in g if r['floorReached'] >= 20),
+                             len(g)),
+                         median([r['floorReached'] for r in g])))
+        print('Every unlock, by %s (all Heats):\n' % label)
+        print(table([label, 'climbs', 'top won', 'reach 20', 'median floor'],
+                    rows))
+        print()
+    # what is taken, by floor band
+    bands = [(1, 10), (11, 20), (21, 30)]
+    rows = []
+    for t in ('levelUp', 'loot'):
+        for lo, hi in bands:
+            g = [o for r, o in pouched if o['table'] == t
+                 and lo <= o['floor'] <= hi]
+            if not g:
+                continue
+            c = collections.Counter(o['took'] or 'none' for o in g)
+            rows.append((t, '%d-%d' % (lo, hi), len(g),
+                         ', '.join('%s %s' % (k, pct(v, len(g)))
+                                   for k, v in c.most_common(5))))
+    print('What the greedy bot takes, by table and floors:\n')
+    print(table(['table', 'floors', 'tables', 'taken'], rows))
     print()
 
 
