@@ -179,6 +179,39 @@ shape of their own climb, with the floors a door let them pass.
 the Rest door gives in one line, for its card; whether the landings after
 10 and 20 (their merchant) want a mark of their own on the rail.
 
+## Chosen by the user: the best-floor tick (item 5), picture first
+
+| Picture | Shows |
+|---|---|
+| `tower-round/best-floor-tick-412.jpg`, `-320.jpg` | the floor screen with a best of 14: on floor 7 (tick ahead), on floor 23 with the tick gone (A), on floor 23 with the tick kept, faded (B) |
+| `tower-round/best-floor-tick-412-rail-x4.png`, `-320-rail-x4.png` | the rail round floors 10 to 18, four times the size |
+
+**How the pictures were made:** the real floor screens of the test above,
+with the tick drawn onto them by hand at the rail's measured place. No code;
+the rail is UX's widget.
+
+**The mark:** a small gold pennant, 7 px wide and 8 px tall with an ink
+edge, in the 8 px margin left of the rail, pointing at the notch of the
+best floor ever reached. It is on the side the skip arrow does not use, and
+it covers nothing.
+
+**The number it needs is already stored:** `TowerProgress.bestFloor` ("the
+highest floor any run reached"), which the start and end screens already
+show. Nothing to ask of Core.
+
+**Choices for the user**
+
+- **Once the party is above its best: (A) the tick goes, or (B) it stays,
+  faded.** I would take A: above the best there is no "last time" left to
+  beat, and the rail is quieter. B keeps a trace of how far the old best is
+  behind.
+- **While climbing past it:** with A the tick should leave at the moment
+  the floor is passed (a good place for a small beat, UX's call).
+- **No best yet** (first climb, best 0), or a best of 30: no tick.
+- **Size:** it is deliberately small. If it is missed on a phone, the next
+  step is 9 x 10 px, which still fits the 8 px margin only by overlapping
+  the notch's edge by 1 px.
+
 ## Seen on the way, not Maps'
 
 - **UX:** at 320 the floor's title is cut by the STATS / GEAR / DICE
