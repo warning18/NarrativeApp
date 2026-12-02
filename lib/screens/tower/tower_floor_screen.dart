@@ -48,6 +48,7 @@ import 'tower_coin_view.dart';
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_weather_tag.dart';
 import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerCanBuyPotion, towerHexedOf, towerPedlarPrice;
@@ -923,6 +924,7 @@ class _FloorIntro extends ConsumerWidget {
                       id, '${(enemies[id] as Map?)?['enemyName'] ?? id}'),
               ],
             ),
+            TowerWeatherTags(run: run, data: data),
             // The marks wrap under the picture: an Elite with an affix is too
             // wide for a nameplate. A lone Elite wears its mark, a pack made an
             // Elite pack (the shortcut's tougher fight) its own.
@@ -939,15 +941,18 @@ class _FloorIntro extends ConsumerWidget {
                   children: [
                     // Rules 5's early floors: the forced ambush, foes first.
                     if (towerAmbushFloor(run))
-                      InkTag(tr(ref, 'tower_ambush_tag'), red: true),
+                      towerTagBehind(
+                          InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
                     // The Hex of a gamble card: this floor's foes 15% stronger.
                     if (towerHexedOf(run))
-                      InkTag(tr(ref, 'tower_hex_tag'), red: true),
+                      towerTagBehind(
+                          InkTag(tr(ref, 'tower_hex_tag'), red: true)),
                     for (final a in floor.affixes)
-                      InkTag(tr(ref, affixLabelKey(a)), red: true),
+                      towerTagBehind(
+                          InkTag(tr(ref, affixLabelKey(a)), red: true)),
                     for (var i = 0; i < floor.enemyIds.length; i++)
                       if ((i == 0 && floor.elite) || floor.elitePack)
-                        InkTag(tr(ref, 'tower_floor_elite')),
+                        towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
                   ],
                 ),
               ),
