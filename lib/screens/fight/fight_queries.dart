@@ -482,6 +482,7 @@ extension _FightQueries on _FightScreenState {
       doctrine: _doctrine?.factionId,
       stage: _stage.name,
       contextRule: _length.rule.name,
+      odds: hero == null ? null : heroOddsLine(heroCombatOdds(hero)),
     );
   }
 }

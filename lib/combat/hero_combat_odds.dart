@@ -82,3 +82,11 @@ HeroCombatOdds heroCombatOddsFor({
       nudgesLeft: nudgesLeft,
       telegraph: telegraph,
     );
+
+/// [odds] as one line for the feedback note (fight_snapshot.dart's `odds`):
+/// "dodge 17%, crit 12%, block 0%, nudges 1".
+String heroOddsLine(HeroCombatOdds odds) {
+  String pct(double v) => '${v.round()}%';
+  return 'dodge ${pct(odds.dodge)}, crit ${pct(odds.crit)}, '
+      'block ${pct(odds.block)}, nudges ${odds.nudgesLeft}';
+}
