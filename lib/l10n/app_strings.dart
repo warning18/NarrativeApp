@@ -3321,6 +3321,81 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Coins left: {n} (lost)',
     AppLanguage.fr: 'Pièces restantes\u00a0: {n} (perdues)',
   },
+  // The death recap's hints (one by what the build lacked, else one by the
+  // cause) and the weak gifts' health line.
+  'tower_recap_hint_oath': {
+    AppLanguage.en: 'No oath sworn. A clan’s oath changes how the stair plays.',
+    AppLanguage.fr:
+        'Aucun serment prêté. Le serment d’un clan change la montée.',
+  },
+  'tower_recap_hint_potions': {
+    AppLanguage.en:
+        'Keep a couple of potions in the bag: they decide the hard fights.',
+    AppLanguage.fr:
+        'Gardez quelques potions dans le sac\u00a0: elles décident les combats durs.',
+  },
+  'tower_recap_hint_die': {
+    AppLanguage.en:
+        'Carry a die other than your calling’s: it covers what yours cannot.',
+    AppLanguage.fr:
+        'Portez un dé autre que celui de votre vocation\u00a0: il couvre ce que le vôtre ne peut pas.',
+  },
+  'tower_recap_hint_gear': {
+    AppLanguage.en:
+        'Your gear lagged the floors. Take and wear what they offer.',
+    AppLanguage.fr:
+        'Votre équipement a pris du retard sur les étages. Prenez ce qu’ils offrent.',
+  },
+  'tower_recap_hint_spell': {
+    AppLanguage.en:
+        'No spell in your hand. One well-timed spell can turn a fight.',
+    AppLanguage.fr:
+        'Aucun sort en main. Un sort bien placé peut retourner un combat.',
+  },
+  'tower_recap_hint_cause_status': {
+    AppLanguage.en: 'A status wore you down. Cleanse it, or strike first.',
+    AppLanguage.fr:
+        'Un statut a eu raison de vous. Purgez-le, ou frappez d’abord.',
+  },
+  'tower_recap_hint_cause_attrition': {
+    AppLanguage.en: 'Small hits added up. Heal before the fight, not after.',
+    AppLanguage.fr:
+        'Les petits coups ont fini par peser. Soignez-vous avant le combat.',
+  },
+  'tower_recap_hint_cause_boss': {
+    AppLanguage.en: 'A boss punishes the wrong die. Read its weakness first.',
+    AppLanguage.fr:
+        'Un boss punit le mauvais dé. Lisez d’abord son point faible.',
+  },
+  'tower_recap_hint_cause_burst': {
+    AppLanguage.en: 'One big blow ended it. Go into the fight in good health.',
+    AppLanguage.fr:
+        'Un seul grand coup a tout fini. Entrez au combat en bonne santé.',
+  },
+  'tower_recap_hint_cause_ambush': {
+    AppLanguage.en: 'The foes struck first. Watch for the Ambush tag.',
+    AppLanguage.fr:
+        'Les adversaires ont frappé les premiers. Repérez l’étiquette Embuscade.',
+  },
+  'tower_recap_hint_cause_elite': {
+    AppLanguage.en: 'An Elite was the end of you. Meet it with your best dice.',
+    AppLanguage.fr:
+        'Un adversaire d’élite a eu raison de vous. Sortez vos meilleurs dés.',
+  },
+  'tower_recap_hint_cause_affix': {
+    AppLanguage.en: 'An affix turned the fight. Read it before you strike.',
+    AppLanguage.fr:
+        'Un affixe a retourné le combat. Lisez-le avant de frapper.',
+  },
+  'tower_recap_hint_cause_plain': {
+    AppLanguage.en: 'The stair is the same every climb; you are not.',
+    AppLanguage.fr:
+        'L’escalier est le même à chaque ascension\u00a0; pas vous.',
+  },
+  'tower_gift_health': {
+    AppLanguage.en: 'More health for the rest of the climb.',
+    AppLanguage.fr: 'Plus de santé pour le reste de l’ascension.',
+  },
   'tower_coins_name': {
     AppLanguage.en: 'Tower coins',
     AppLanguage.fr: 'Pièces de la Tour',
