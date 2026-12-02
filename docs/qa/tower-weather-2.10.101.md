@@ -39,8 +39,8 @@ Things to know before the flip:
 - **The warrior alone does not gain at Heat 0** (win 18.1 -> 15.3, -2.7 ±2.0; mean floor -0.44 ±0.30): a borderline negative,
   at the edge of its noise; at Heat 3 it gains (+0.44). Worth a second look with more seeds if Core wants the spread to stay
   under 2 points: Heat 0 spread of win % is 3.7 points on (15.3-19.0) against 2.6 off (15.5-18.1), both inside the ±1.8-2.0 noise of 1,500 climbs.
-- The weather is a mild *help* because the thunderstorm and rain skies hurt the foes as much as the hero (element factors on both sides),
-  and the bot's spell-first rule uses them. The proposal's intent ("the weather is a challenge") is not seen in the numbers on
+- The weather is a mild *help* because the thunderstorm and rain skies hurt the foes as much as the hero (element factors on both sides; a likely reason, not isolated here),
+  The proposal's intent ("the weather is a challenge") is not seen in the numbers on
   this bot. A human who reads the intents under the Perception penalty may feel it more; this sweep cannot see that.
 - Not measured here: the fight screens' weather overlays (the L3 read-through).
 
