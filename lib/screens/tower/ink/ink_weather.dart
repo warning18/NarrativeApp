@@ -21,6 +21,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../data/climate.dart' show WeatherKind;
@@ -63,6 +64,113 @@ class InkWeatherStore {
   }
 
   static void reset() => _kept.clear();
+}
+
+/// What can be seen of [box]: [alpha] the product of the opacities above it
+/// (0 when an ancestor is offstage), [clip] the rect, in global coordinates,
+/// the clips above it leave visible (null: none).
+({double alpha, Rect? clip}) inkSightOf(RenderBox box) {
+  var alpha = 1.0;
+  Rect? clip;
+  RenderObject child = box;
+  var parent = box.parent;
+  while (parent != null) {
+    if (parent is RenderOffstage) {
+      if (parent.offstage) alpha = 0;
+    } else if (parent is RenderOpacity) {
+      alpha *= parent.opacity;
+    } else if (parent is RenderAnimatedOpacity) {
+      alpha *= parent.opacity.value;
+    }
+    final c = parent.describeApproximatePaintClip(child);
+    if (c != null) {
+      final g = MatrixUtils.transformRect(parent.getTransformTo(null), c);
+      clip = clip == null ? g : clip.intersect(g);
+    }
+    child = parent;
+    parent = parent.parent;
+  }
+  return (alpha: alpha.clamp(0.0, 1.0), clip: clip);
+}
+
+/// A panel the season's leaves and petals fall behind without being a weather
+/// piece (no cap, no frost): it registers its box with the scope's clock.
+class InkSeasonBehind extends StatefulWidget {
+  const InkSeasonBehind(
+      {super.key,
+      required this.child,
+      this.minWidth = inkSettleMinWidth,
+      this.tight = false});
+
+  final Widget child;
+
+  /// The narrowest box that hides the season's fall: a panel is at least
+  /// [inkSettleMinWidth] wide; a title or a tab may be less.
+  final double minWidth;
+
+  /// Sized to [child] (a line of text in a stretched column covers its own
+  /// width, not the row's).
+  final bool tight;
+
+  @override
+  State<InkSeasonBehind> createState() => _InkSeasonBehindState();
+}
+
+class _InkSeasonBehindState extends State<InkSeasonBehind>
+    implements SeasonOccluder {
+  final GlobalKey _boxKey = GlobalKey(debugLabel: 'ink_season_behind');
+  InkWeatherClock? _clock;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final clock = _InkWeather.maybeOf(context);
+    final wanted = clock?.season != null ? clock : null;
+    if (identical(wanted, _clock)) return;
+    _clock?.occluders.remove(this);
+    _clock = wanted;
+    wanted?.occluders.add(this);
+  }
+
+  @override
+  Rect? occluderRect() {
+    final box = snowBox(_boxKey);
+    if (box == null || box.size.width < widget.minWidth) return null;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return null;
+    final sight = inkSightOf(box);
+    if (sight.alpha < 0.5) return null;
+    var r = MatrixUtils.transformRect(
+        box.getTransformTo(null), Offset.zero & box.size);
+    if (sight.clip != null) r = r.intersect(sight.clip!);
+    return r.isEmpty ? null : r;
+  }
+
+  @override
+  void dispose() {
+    _clock?.occluders.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = KeyedSubtree(key: _boxKey, child: widget.child);
+    return widget.tight
+        ? Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: body)
+        : body;
+  }
+}
+
+/// A panel or a button that things falling over the screen go behind: the
+/// season's leaves and petals (ink_seasons.dart) are not drawn over its box.
+abstract class SeasonOccluder {
+  /// The box, in global coordinates, that hides what falls behind it, or null
+  /// when it hides none (too small to be a panel, hidden, clipped away).
+  Rect? occluderRect();
 }
 
 /// The one clock of a screen. The pieces below read it.
@@ -108,6 +216,10 @@ class InkWeatherClock {
   /// The snow of this screen (null for any other weather): its pieces and
   /// its clock.
   final SnowField? snow;
+
+  /// The pieces the season's falling layer goes behind (they register while
+  /// the season is on).
+  final List<SeasonOccluder> occluders = [];
 
   final WeatherKind kind;
   final double fall;
@@ -370,7 +482,7 @@ class InkWeatherPiece extends StatefulWidget {
 
 class InkWeatherPieceState extends State<InkWeatherPiece>
     with TickerProviderStateMixin
-    implements SnowPiece {
+    implements SnowPiece, SeasonOccluder {
   AnimationController? _knock;
   double _baseline = 0;
   InkWeatherClock? _clock;
@@ -404,6 +516,41 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
           Offset(math.max(inset.left, box.size.width - inset.right), inset.top)
         );
     return (box.localToGlobal(e.$1), box.localToGlobal(e.$2));
+  }
+
+  /// A panel's box (a piece at least [inkSettleMinWidth] wide and 24 high)
+  /// that is on screen and shown: what the season's leaves and petals go
+  /// behind.
+  @override
+  Rect? occluderRect() {
+    final box = snowBox(_boxKey);
+    if (box == null) return null;
+    if (box.size.width < inkSettleMinWidth || box.size.height < 24) {
+      return null;
+    }
+    if (_route != null && !_route!.isCurrent) return null;
+    final sight = snowSight();
+    if (sight.alpha < 0.5) return null;
+    var r = MatrixUtils.transformRect(
+        box.getTransformTo(null), Offset.zero & box.size);
+    if (sight.clip != null) r = r.intersect(sight.clip!);
+    return r.isEmpty ? null : r;
+  }
+
+  void _useOccluder(InkWeatherClock? clock) {
+    final wanted = clock?.season != null ? clock : null;
+    if (identical(wanted, _occluded)) return;
+    _occluded?.occluders.remove(this);
+    _occluded = wanted;
+    wanted?.occluders.add(this);
+  }
+
+  InkWeatherClock? _occluded;
+
+  @override
+  ({double alpha, Rect? clip}) snowSight() {
+    final box = snowBox(_boxKey);
+    return box == null ? (alpha: 0, clip: null) : inkSightOf(box);
   }
 
   /// A tap, or a blow on a panel: the snow of this piece comes off.
@@ -481,6 +628,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
   void dispose() {
     widget.knockOn?.removeListener(_onKnockSignal);
     _useField(null);
+    _useOccluder(null);
     _knock?.dispose();
     super.dispose();
   }
@@ -491,15 +639,18 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     _clock = clock;
     _route = ModalRoute.of(context);
     _useField(clock?.snow);
+    _useOccluder(clock);
     final body = _weatherBody(context, clock);
     final season = clock?.season;
     // A season settles on the piece: leaves and petals on its top edge, frost
     // at its corners (ink_season_settle.dart).
-    if (clock == null || season == null || !inkSeasonSettles(season)) {
-      return body;
-    }
-    return InkSeasonSettle(
-        clock: clock, season: season, seed: widget.seed, child: body);
+    final settled = clock == null || season == null || !inkSeasonSettles(season)
+        ? body
+        : InkSeasonSettle(
+            clock: clock, season: season, seed: widget.seed, child: body);
+    // The piece's box, for the snow's edge, what can be seen of it and what
+    // the season falls behind.
+    return KeyedSubtree(key: _boxKey, child: settled);
   }
 
   Widget _weatherBody(BuildContext context, InkWeatherClock? clock) {
@@ -510,7 +661,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
       return Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => _snowKnock(),
-        child: KeyedSubtree(key: _boxKey, child: widget.child),
+        child: widget.child,
       );
     }
     final kind = clock.kind;

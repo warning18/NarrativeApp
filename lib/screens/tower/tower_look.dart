@@ -18,6 +18,7 @@ import 'ink/ink_seasons.dart';
 import 'ink/ink_storm.dart';
 import 'ink/ink_weather.dart';
 import 'tower_sky.dart';
+import 'tower_sky_overlay.dart';
 import 'tower_providers.dart';
 import '../../widgets/fight_sprites.dart';
 
@@ -129,16 +130,14 @@ class TowerNight extends ConsumerWidget {
                         : 1.0),
             child: Stack(fit: StackFit.passthrough, children: [
               TowerPanelStyle(child: child),
-              if (floorSky?.storm ?? false)
-                Positioned.fill(
-                    child: InkStormLayer(
-                        seed: runSeed + floorNow, sand: floorSky!.sandstorm))
-              else if (towerDriftOn &&
-                  drift &&
-                  (floorSky?.kind == WeatherKind.rain ||
-                      floorSky?.kind == WeatherKind.ash ||
-                      floorSky?.kind == WeatherKind.dust))
-                Positioned.fill(child: InkDriftLayer(kind: floorSky!.kind)),
+              // The floor's weather over the pieces, easing between floors,
+              // drifting and building (tower_sky_overlay.dart).
+              Positioned.fill(
+                  child: TowerSkyOverlay(
+                      sky: floorSky,
+                      seed: runSeed,
+                      floor: floorNow,
+                      drift: drift)),
               if (seasonOnFloor != null && seasonOnFloor != TowerSeason.winter)
                 Positioned.fill(child: InkSeasonLayer(season: seasonOnFloor)),
               if (embers > 0)

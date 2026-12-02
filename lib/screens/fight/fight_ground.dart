@@ -5,7 +5,11 @@ part of '../fight_screen.dart';
 /// rules and fight_backdrop.dart for the picture.
 extension _FightGround on _FightScreenState {
   /// The place the story stands at (null with no place: a detour, a test).
+  /// A Tower fight has none: the Tower never depends on where the story
+  /// stands (its ground, light, holder and anomalies are the Tower's own, as
+  /// the bot plays them).
   String? _placeIdHere() {
+    if (!readsStoryPlace(widget.modifiers)) return null;
     final geography = ref.read(geographyProvider);
     final story = ref.read(storyDataProvider).value;
     final play = ref.read(storyPlayProvider);
@@ -26,9 +30,10 @@ extension _FightGround on _FightScreenState {
   }
 
   /// Sets the stage and rolls (or takes the forced) anomaly, once, in
-  /// [_ensureEnemiesBuilt]. A lesson meets none; a test fight and a fight
+  /// [_ensureEnemiesBuilt]. A lesson meets none; a test fight, a fight
   /// whose circumstances the story set itself (a forced condition: the
-  /// ambush of a sneak gone wrong) meet one only when it is forced.
+  /// ambush of a sneak gone wrong) and a Tower floor meet one only when it
+  /// is forced (rollsStoryAnomaly, fight_ground_rule.dart).
   void _setTheGround({required bool lesson}) {
     final modifiers = widget.modifiers;
     _stage = _stageHere();
@@ -37,18 +42,21 @@ extension _FightGround on _FightScreenState {
     // the Tide alone.
     // On the feature ladder a place's rule waits for its fight; the Tide,
     // unmarked, plays meanwhile (feature_unlocks.dart).
+    // A Tower fight plays the Tide, as the bot does (towerBotFight: no
+    // place, no context).
     if (!modifiers.isTest) {
-      _length.rule =
-          ref.read(playerSessionProvider).featureOpen(GameFeature.placeRules)
-              ? _contextRuleHere()
-              : ContextRule.tide;
+      _length.rule = fightContextRuleFor(modifiers,
+          placeRulesOpen: ref
+              .read(playerSessionProvider)
+              .featureOpen(GameFeature.placeRules),
+          placeRule: _contextRuleHere);
     }
     final forced = modifiers.forcedAnomaly;
     if (forced != null) {
       _anomaly = forced;
       return;
     }
-    if (modifiers.isTest || modifiers.forcedCondition != null) return;
+    if (!rollsStoryAnomaly(modifiers)) return;
     final geography = ref.read(geographyProvider);
     final placeId = _placeIdHere();
     _anomaly = rollFieldAnomaly(

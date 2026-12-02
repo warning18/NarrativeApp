@@ -23,6 +23,7 @@ import 'dart:math';
 
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_coins.dart';
+import 'tower_doors.dart' show towerDoorTiersOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
@@ -447,12 +448,16 @@ int towerFlaskOf(TowerRun run) {
 }
 
 /// The chest tiers [run]'s loot table is raised by its perk (Keen eye on
-/// rules 4, floors 1 to [_towerKeenEyeLootFloors]).
-int towerLootTierBonusOf(TowerRun run) => towerRoundTwoOf(run.rules) &&
-        run.wears(towerPerkKeenEye) &&
-        run.floor <= _towerKeenEyeLootFloors
-    ? _towerKeenEyeLootTiers
-    : 0;
+/// rules 4, floors 1 to [_towerKeenEyeLootFloors]) and on rules 12 by its
+/// doors (towerDoorTiersOf: an Elite's floor, the floor after a door's
+/// skill test passed).
+int towerLootTierBonusOf(TowerRun run) =>
+    (towerRoundTwoOf(run.rules) &&
+            run.wears(towerPerkKeenEye) &&
+            run.floor <= _towerKeenEyeLootFloors
+        ? _towerKeenEyeLootTiers
+        : 0) +
+    towerDoorTiersOf(run);
 
 /// The cards [run]'s loot table deals (Fourth card on rules 4, floors 1 to
 /// [_towerFourthCardLootFloors]: one more).

@@ -8,6 +8,38 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.98+1180]
+
+- **Tower: the door step and the rail's forks (doors still switched off in play).** On a fork's landing the three doors come before the floor's fight: one card each with its sign (? Event, a coin Market, a flame Rest, a skull-stand-in Elite), Narrative's name and line, and Core's figures under them (the odds, the guardian's clan, the floor a win lands on, the heal, the extra coins); a tap lights one and "Go through" takes it. The rail shows six flat landing marks from floor 1, the open fork's three signs under the head, the door taken in gold, and a gold slash on the floors passed without a fight. A shortcut won shows its arrow from the door.
+- **Fix: leaves and petals no longer cross text.** The season's falling leaves and petals are drawn behind every Tower panel, the floor and offer titles, the door step's words and the Stats, Gear and Dice tabs, instead of over them.
+
+## [2.10.97+1179]
+
+- **Tower: the climb remembers the floors it skipped.** A rival beaten in time, a shortcut won, or a door's skip now records the floors jumped over, so the rail can mark them. Nothing changes in play.
+## [2.10.96+1178]
+
+- Tower doors: names and one-line texts (EN/FR) for the eight doors, the fork title and the skipped-fork line. Text only; the doors stay off.
+
+## [2.10.95+1177]
+
+- **Fix: a Tower fight no longer depends on where your story stands.** Before, a Tower fight read the story's current place:
+  - its field anomalies (about one fight in three: a flash flood, a fog bank…);
+  - its rule (the city watch, holy ground, rising water…) instead of the Tide;
+  - the clan reinforcements of whoever holds that place;
+  - its light.
+  Now every Tower fight plays the Tower's own ground and the Tide, as it was always balanced. The Tower's own forced anomalies still play.
+
+## [2.10.94+1176]
+
+- **Tower: the doors, built and switched off (ruleset 12).** Nothing changes in play yet; they go live once their screen, names and icons are ready.
+  - After floors 3, 7, 12, 17, 22 and 27, the climb forks: three doors, among them always an Event (a skill test, a parley, a rival or a shortcut, chosen in advance), plus a Market (a merchant or a bargain), a Rest (heal 30% of your max health) or an Elite (a tougher next floor for better loot and coins).
+  - A fork floor and the floor after it hold no other event, so a floor never asks two choices.
+
+## [2.10.93+1175]
+
+- **Tower: the weather moves like story mode's.** The sky eases between floors (the old layer fades out as the new one fades in over a second and a half: rain into ash, dust settling before ash); within a floor the fall drifts, a drizzle swelling and easing on a slow smooth noise of the run's seed; storms and the sandstorm build up over five seconds on entry (the streaks, then the wind, then the lightning) instead of starting at full. A look only.
+- **Fix: no floating snow.** Snow, drawn by one painter over the screen, now follows what can be seen of its panel, button or card: it goes with a panel that is hidden or faded, and is cut where a scroll view cuts the panel (a panel under a header no longer leaves its drift over the header, a hidden card no longer leaves one over nothing). Ash, dust, leaves, petals and frost were already painted inside their piece. New guards: the snow is seen only where its piece is, every visible cap sits on its piece's top edge on the door, the marks screen, the card table and the end screen at rest and scrolled, and the other caps keep to their piece's box under a scroll and a tilt.
+
 ## [2.10.92+1174]
 
 - **Tower: faces for the rare rule cards and the fuse card (all still off).** The four rule cards (Brimming, Spare die, Grudge, Hexborn) have their own black-and-gold frame and a picture each (a spilling flask, two dice, a tally struck through, a cracked coin); the fuse card is deep red with two overlapping rings. When one is dealt it sits in front of the opened clan pouch's fan. Its rules text is a size smaller on the fuse. The Spare die's opening roll is told in the fight's log ("Spare die: Attack: you deal 11 damage.").

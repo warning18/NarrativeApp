@@ -37,6 +37,7 @@ import '../../data/tower/tower_clans.dart'
     show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
@@ -913,22 +914,30 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       else
         Padding(
           padding: const EdgeInsets.only(right: 150),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-                tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
-                key: const Key('tower_cleared'),
-                style: theme.textTheme.headlineSmall),
+          child: InkSeasonBehind(
+            minWidth: 0,
+            tight: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                  tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+                  key: const Key('tower_cleared'),
+                  style: theme.textTheme.headlineSmall),
+            ),
           ),
         ),
       Padding(
         // The floor's title sits beside the tabs: its line stays clear of them
         // (the Level Up's ribbon is wide, its line below the tabs).
         padding: EdgeInsets.only(top: 4, right: levelUp ? 0 : 150),
-        child: Text(tr(ref, hintKey),
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        child: InkSeasonBehind(
+          minWidth: 0,
+          tight: true,
+          child: Text(tr(ref, hintKey),
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ),
       ),
     ];
   }
