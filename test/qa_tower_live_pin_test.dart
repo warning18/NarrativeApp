@@ -139,8 +139,16 @@ void main() {
   // callings' foe scales, a merchant before the floor-20 boss, the weak
   // gift branches' max health): on rules 9 these were 3 / 64 / 5576 and
   // 81 / 296 / 10392.
-  const none = (top: 5, floor20: 54, floorSum: 5285);
-  const all = (top: 82, floor20: 279, floorSum: 10276);
+  // Rules 10's R1 on for new climbs (docs/proposals/tower-rare-cards.md, the
+  // user's go of 2 December 2026: the rare rule cards, the fuse card, the
+  // filler cut B): on rules 11 with them off these were 5 / 54 / 5285 and
+  // 82 / 279 / 10276. On these 500 seeds the top with every unlock falls
+  // 10 climbs; on 2,000 seeds a calling, every calling on the same seeds,
+  // it rises from 15.92% to 17.42% (Heat 0): the 500-seed move is noise.
+  // R1's calling touch-up (towerRareCallingScale, on the climbs dealing the
+  // rare cards): 3 / 55 / 5334 and 72 / 280 / 10214 became the pins below.
+  const none = (top: 5, floor20: 55, floorSum: 5346);
+  const all = (top: 73, floor20: 282, floorSum: 10309);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

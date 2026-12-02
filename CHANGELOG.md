@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.100+1182]
+
+- **Tower: rare cards, the fuse card and the trimmed loot tables are on for new climbs.** A climb now meets rare rule cards (Overflow, Spare die, Grudge, Hexborn) and, rarely, a fuse card that joins two skills; the loot tables lose their filler. Climbs already under way keep their old rules.
+- **Tower: callings evened for climbs with the rare cards.** The warrior's foes are slightly weaker, the cleric's and the mage's slightly stronger, so no calling pulls ahead (spread of the callings' wins 2.15 points at Heat 0, 1.35 at Heat 3).
 ## [2.10.99+1181]
 
 - **Feedback notes: a small button on every screen opens a sheet to write a note about it.** Notes are kept until cleared; "Copy all" puts them on the clipboard as one Markdown block (comment, version and build, time, screen, language, size and text scale, theme, and on Tower screens the seed, floor, band, calling, Heat, rules, switches, sky, season, health, coins and step). "Clear" empties the list. A Settings switch, "Feedback notes" (on by default), hides the button.

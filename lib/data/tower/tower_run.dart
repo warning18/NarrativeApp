@@ -22,7 +22,12 @@ import 'tower_recap.dart' show TowerKiller, towerKillerOf;
 import 'tower_pouch.dart'
     show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
 import 'tower_rare_cards.dart'
-    show towerFillerCutOn, towerFuseCardOn, towerRareCardsOn, towerRareRules;
+    show
+        towerFillerCutOn,
+        towerFuseCardOn,
+        towerRareCardsOn,
+        towerRareFloorOf,
+        towerRareRules;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
@@ -1127,15 +1132,18 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
     heat: run.heat,
     rules: run.rules,
   )[run.floor - 1];
-  return towerDoorFloorOf(
+  return towerRareFloorOf(
     run,
-    towerHexFloor(
+    towerDoorFloorOf(
       run,
-      ((run.shortcut ?? false) &&
-                  towerEventKindOf(run) == TowerEventKind.shortcut) ||
-              towerDoorEliteOf(run)
-          ? towerShortcutFloor(floor)
-          : floor,
+      towerHexFloor(
+        run,
+        ((run.shortcut ?? false) &&
+                    towerEventKindOf(run) == TowerEventKind.shortcut) ||
+                towerDoorEliteOf(run)
+            ? towerShortcutFloor(floor)
+            : floor,
+      ),
     ),
   );
 }
