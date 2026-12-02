@@ -13,6 +13,7 @@ import '../data/hunter_mercy.dart';
 import '../data/place_traits.dart';
 import '../data/climate.dart' show WeatherKind;
 import '../providers/fight_events_provider.dart';
+import '../providers/fight_snapshot_provider.dart';
 import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
@@ -307,6 +308,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// This fight's panel keys (two fights alive at once never share one).
   final PanelFxKeys _panelFxKeys = PanelFxKeys();
 
+  late final FightSnapshotHub _snapshotHub = ref.read(fightSnapshotProvider);
   bool _started = false;
   bool _over = false;
   bool _won = false;
@@ -712,6 +714,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     super.initState();
     _vfx.addImpactListener(_onVfxImpact);
     _panelFxStart();
+    // The feedback note's snapshot (fight_snapshot.dart), while open.
+    _snapshotHub.attach(this, _snapshotNow);
     final session = ref.read(playerSessionProvider);
     _playerLevel = session.level;
     _newGamePlusCycle = session.newGamePlusCycle;
@@ -747,6 +751,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _shakeController.dispose();
     _vfx.removeImpactListener(_onVfxImpact);
     _panelFxStop();
+    _snapshotHub.detach(this);
     _vfx.dispose();
     _rollController.dispose();
     super.dispose();
