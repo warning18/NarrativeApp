@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 
 PAPER, TAN, NAVY, BLACK, RED = [
     tuple(c) for c in
-    [(232, 224, 203), (200, 190, 160), (40, 40, 64), (10, 10, 20), (168, 48, 48)]
+    [(231, 225, 205), (201, 194, 166), (40, 40, 58), (9, 10, 20), (165, 48, 48)]
 ]
 DIR = 'assets/visuals/tower_cards/'
 W, H = 96, 64
