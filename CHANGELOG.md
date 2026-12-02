@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.105+1187]
+## [2.10.106+1188]
 
 - **Feedback notes: a "Fight:" block when a note is written in a fight.** After the Tower block, the note lists the fight's round, foes and their health, the hero's health and mana, the dice in play, the anomaly, the weather, the ground and the fight's modifiers, read from Core's fight snapshot when the sheet opens; nothing is added outside a fight.
 
