@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.107+1189]
+
+- **Fix: the Tower's seasons no longer crash when a door climb changes the season.** The falling leaves and petals drew a sprite its season had not loaded (spring's pictures were looked up in autumn's set) and threw "Null check operator used on a null value". The layer now draws nothing until every picture of its own season is loaded, and ignores a load that finished for another season. Nothing changes on screen.
+
 ## [2.10.104+1186]
 
 - **Tower: the door signs are Art's 16 px pictures.** The rail's fork marks show a "?" for an Event, a coin for a Market, a campfire for a Rest and a red skull for an Elite, in black 16 px boxes that sit whole inside the rail; the door cards show them at twice the size in a 40 px box. The stand-in glyphs and their colours are gone.
