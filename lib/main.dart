@@ -54,7 +54,7 @@ class MyApp extends ConsumerWidget {
       themeMode: themeMode,
       theme: buildAppTheme(palette.schemeFor(Brightness.light)),
       darkTheme: buildAppTheme(palette.schemeFor(Brightness.dark)),
-      navigatorKey: feedbackNavigatorKey,
+      navigatorKey: ref.watch(feedbackNavigatorKeyProvider),
       navigatorObservers: [
         ref.watch(slowFrameRoutesProvider),
         ref.watch(feedbackRoutesProvider),

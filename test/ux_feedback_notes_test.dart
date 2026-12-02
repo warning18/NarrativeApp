@@ -87,7 +87,10 @@ void main() {
     expect(find.byKey(const Key('feedback_count')), findsNothing);
 
     // On a Tower floor.
-    final nav = feedbackNavigatorKey.currentState!;
+    final nav =
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+            .read(feedbackNavigatorKeyProvider)
+            .currentState!;
     nav.push(MaterialPageRoute<void>(builder: (_) => const TowerFloorScreen()));
     await settleApp(tester);
     Future<void> shot(String name) async {

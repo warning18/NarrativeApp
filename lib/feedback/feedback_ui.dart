@@ -7,11 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_strings.dart';
+import '../theme/icon_sizes.dart';
 import 'feedback_notes.dart';
 
 /// The app's navigator, for the sheet (the button sits above it).
-final GlobalKey<NavigatorState> feedbackNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'app_navigator');
+/// One key per app (per ProviderScope), so a restarted app never inherits
+/// the old navigator and its routes.
+final feedbackNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
+    (ref) => GlobalKey<NavigatorState>(debugLabel: 'app_navigator'));
 
 /// The button over every screen (nothing while the Settings switch is off).
 class FeedbackButton extends ConsumerWidget {
@@ -43,7 +46,7 @@ class FeedbackButton extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(4)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.rate_review_outlined,
-                    size: 13, color: Colors.white),
+                    size: IconSize.inline, color: Colors.white),
                 if (count > 0) ...[
                   const SizedBox(width: 3),
                   Text('$count',
@@ -64,8 +67,9 @@ class FeedbackButton extends ConsumerWidget {
   }
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
-    final navigator = feedbackNavigatorKey.currentState;
-    final nav = feedbackNavigatorKey.currentContext;
+    final key = ref.read(feedbackNavigatorKeyProvider);
+    final navigator = key.currentState;
+    final nav = key.currentContext;
     if (navigator == null || nav == null) return;
     final routes = ref.read(feedbackRoutesProvider);
     // What the app shows is read now, before the sheet covers it.
