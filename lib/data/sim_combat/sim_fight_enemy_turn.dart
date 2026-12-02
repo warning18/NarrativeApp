@@ -387,6 +387,11 @@ extension _SimFightEnemyTurn on _SimFight {
       // A guard sign bites back while the Defend face's block holds.
       final retaliation =
           guardArmed && !dodged && block > 0 ? s.guardRetaliate : 0;
+      recap?.hit(
+          foe: ens.indexOf(e),
+          skill: move.skillId,
+          damage: min(taken, c.currentHealth),
+          round: rounds);
       c.currentHealth = max(0, c.currentHealth - taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {

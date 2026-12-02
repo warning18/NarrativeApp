@@ -77,6 +77,9 @@ extension _FightSetup on _FightScreenState {
     if (modifiers.forcedAffixes.isNotEmpty) {
       affixes[0] = modifiers.forcedAffixes;
     }
+    _events.foesRolled(FightFoesRolledEvent(elite: _isElite, affixes: [
+      for (final a in affixes) [for (final x in a) x.name],
+    ]));
 
     // What the fight asks besides the slaughter (v1.212): set by the
     // encounter, else rolled for an ordinary fight.

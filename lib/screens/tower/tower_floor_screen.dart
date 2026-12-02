@@ -138,7 +138,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           healthLeft: result.healthLeft,
           potionsLeft: result.potionsLeft,
           antidotesLeft: result.antidotesLeft,
-          rounds: result.rounds);
+          rounds: result.rounds,
+          recap: result.recap);
       if (next.isOver) {
         await _finish(next);
       } else {

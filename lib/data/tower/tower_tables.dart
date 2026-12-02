@@ -95,10 +95,16 @@ const Map<String, double> towerProfessionPeakScale = {
 /// (TowerRun.rareCards, fuseCards, fillerCut) and with none on plays as
 /// rules 9. Not live: the flip sets this to 10 with the switches the user
 /// turns on.
-const int towerRulesLive = 9;
+///
+/// 11, rules 10 with the calling pass ([towerCallingRules], docs/proposals/
+/// tower-callings.md): the callings' tops within 2 points, a merchant before
+/// the floor-20 boss, the weak gift branches' max health. A new climb plays
+/// rules 11; with rules 10's switches off it plays as rules 9 with the
+/// calling pass.
+const int towerRulesLive = 11;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 10;
+const int towerRulesMax = 11;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -144,6 +150,49 @@ const int towerR7BossFloor = 10;
 /// no unlocks ended before floor 5 in 14 to 20% of its climbs.
 const Map<String, double> _towerR7EarlyRaceDamage = {'elf': .85};
 const int _towerR7EarlyRaceFloors = 4;
+
+/// The first rules of the calling pass (docs/proposals/tower-callings.md):
+/// every `towerR11...` knob below is read behind `rules >= towerCallingRules`,
+/// so a climb begun on rules 1 to 10 keeps its numbers. Rules 11 is rules 10
+/// (its rare cards, fuse card and filler cut behind their own switches) with
+/// the callings evened, a merchant before the floor-20 boss and the weak
+/// gift branches' max health.
+const int towerCallingRules = 11;
+
+/// Rules 11: every floor of a climb, for a calling (on top of the others).
+/// With the merchant of floor 19 and the weak gifts' health the top rose to
+/// 19.6 / 14.8 / 16.7 / 21.4 / 17.3 (cleric, mage, ranger, rogue, warrior,
+/// every unlock, Heat 0, the same seeds 1 to 2000); with these, 16.0 /
+/// 15.45 / 15.3 / 15.75 / 17.1 (rules 9: 18.25 / 13.85 / 12.6 / 18.15 /
+/// 13.6), the spread 1.8 points (5.7), and 2.0 with rules 10's switches on.
+const Map<String, double> towerR11ProfessionScale = {
+  'cleric': 1.035,
+  'ranger': 1.018,
+  'rogue': 1.042,
+  'warrior': 1.045,
+};
+
+/// Rules 11: the share of max health each gift of a weak branch adds (a
+/// skill card of the clan that sponsors the branch, towerGiftBranchOf), for
+/// the rest of the climb. Their skills (small heals) were taken as often as
+/// the median branch or less and won no more than the calling's average.
+const Map<String, double> towerR11GiftHealth = {
+  'ranger_wilds': .10,
+  'rogue_trickster': .10,
+  'warrior_warlord': .10,
+  'warrior_bulwark': .10,
+};
+
+/// Rules 11: the floors whose landing always holds a merchant, in place of
+/// [towerShopFloors]: one more on floor 19's landing, before the floor-20
+/// boss (the wall of the rogue, the warrior and the ranger: 19 to 22% of
+/// their climbs ended there), where the coins a climb would die with are
+/// spent on a salve, potions or the boon.
+const Set<int> towerR11ShopFloors = {10, 19, 20};
+
+/// The floors whose landing always holds a merchant on rules [rules].
+Set<int> towerShopFloorsOf(int rules) =>
+    rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors;
 
 /// K3's factor on the foes' damage of [floor] against a hero of [raceId]
 /// on rules [rules]: 1 off rules 7's first floors or for another people.
@@ -285,7 +334,8 @@ const List<double> towerSurvivalScale = [
 /// [_towerEarlyCallingFloors], the calling's [_towerEarlyCallingScale].
 ///
 /// On rules 7 ([towerKnobRules]): [towerR7SurvivalScale]'s floors (K1) and,
-/// on floor [towerR7BossFloor], the calling's [towerR7BossScale] (K2).
+/// on floor [towerR7BossFloor], the calling's [towerR7BossScale] (K2). On
+/// rules 11 ([towerCallingRules]): the calling's [towerR11ProfessionScale].
 double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
   if (rules < 2) return 1.0;
   if (rules < towerSurvivalRules) {
@@ -297,7 +347,10 @@ double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
         (floor == towerR7BossFloor
             ? towerR7BossScale[professionId] ?? 1.0
             : 1.0) *
-        (towerR7ProfessionScale[professionId] ?? 1.0);
+        (towerR7ProfessionScale[professionId] ?? 1.0) *
+        (rules >= towerCallingRules
+            ? towerR11ProfessionScale[professionId] ?? 1.0
+            : 1.0);
   }
   return _survivalScaleOf(rules, professionId, floor, null);
 }

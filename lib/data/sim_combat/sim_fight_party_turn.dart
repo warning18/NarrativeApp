@@ -25,7 +25,14 @@ extension _SimFightPartyTurn on _SimFight {
     guardArmed = false;
     // --- party round start: poison, stun ---
     final poison = poisonDamageFor(c.statusEffects);
-    if (poison > 0) c.currentHealth = max(0, c.currentHealth - poison);
+    if (poison > 0) {
+      recap?.hit(
+          foe: -1,
+          skill: 'poison',
+          damage: min(poison, c.currentHealth),
+          round: rounds);
+      c.currentHealth = max(0, c.currentHealth - poison);
+    }
     if (c.isKnockedOut) return finish(false);
     stunned = isStunned(c.statusEffects);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);

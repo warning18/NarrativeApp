@@ -50,10 +50,12 @@ void main() {
 
   TowerReward rare(String id) => TowerReward(TowerRewardKind.rare, id: id);
 
-  test('rules 10 is known, not live; its switches are off', () {
-    expect(towerRulesMax, 10);
+  test('rules 10 is known; its switches are off', () {
+    // Rules 11 (the calling pass) is live on top of it: with the switches
+    // off a new climb plays none of rules 10's parts.
+    expect(towerRulesMax, 11);
     expect(towerRareRules, 10);
-    expect(towerRulesLive, lessThan(towerRareRules));
+    expect(towerRulesLive, greaterThanOrEqualTo(towerRareRules));
     expect(towerRareCardsLive, isFalse);
     expect(towerFuseCardLive, isFalse);
     expect(towerFillerCutLive, isFalse);
