@@ -50,18 +50,24 @@ void main() {
     throw StateError('no seed offers $id at fork $k');
   }
 
-  test('rules 12 is built and off: live stays 11, the switch saved per climb',
-      () {
-    expect(towerRulesLive, 11);
+  test('rules 12 is live with the doors on, the switch saved per climb', () {
+    expect(towerRulesLive, 12);
     expect(towerRulesMax, 13);
     expect(towerDoorRules, 12);
-    expect(towerDoorsLive, isFalse);
+    expect(towerDoorsLive, isTrue);
     expect(start().doorsOn, isTrue);
     expect(start(rules: 11).doorsOn, isFalse);
+    // The app's switch: a new live climb plays the doors.
     towerDoorsOverride = null;
-    expect(start().doorsOn, isFalse);
+    expect(start().doorsOn, isTrue);
     expect(start().rules, 12);
+    // A climb saved before the flip (no flag) reads them off and keeps them
+    // off when saved again.
+    final old = TowerRun.fromJson(start().toJson()..remove('doorsOn'));
+    expect(old.doorsOn, isFalse);
+    expect(TowerRun.fromJson(old.toJson()).doorsOn, isFalse);
     // Without the doors no step is up and nothing is dealt.
+    towerDoorsOverride = false;
     final off = start().copyWith(floor: 4);
     expect(towerDoorPending(off), isFalse);
     expect(towerDoorOfferOf(off), isEmpty);

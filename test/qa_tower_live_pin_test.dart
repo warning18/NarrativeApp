@@ -147,8 +147,13 @@ void main() {
   // it rises from 15.92% to 17.42% (Heat 0): the 500-seed move is noise.
   // R1's calling touch-up (towerRareCallingScale, on the climbs dealing the
   // rare cards): 3 / 55 / 5334 and 72 / 280 / 10214 became the pins below.
-  const none = (top: 5, floor20: 55, floorSum: 5346);
-  const all = (top: 73, floor20: 282, floorSum: 10309);
+  // Rules 12 live, the doors on for new climbs (docs/proposals/tower-doors.md,
+  // the user's go of 2 December 2026, the doors' lift kept): 5 / 55 / 5346
+  // and 73 / 282 / 10309 became the pins below. On 4,000 seeds a calling,
+  // every calling on the same seeds, the top rises 16.50 -> 17.55% (Heat 0)
+  // and 7.48 -> 8.43% (Heat 3): the 500-seed move is mostly noise.
+  const none = (top: 3, floor20: 50, floorSum: 5129);
+  const all = (top: 101, floor20: 300, floorSum: 10439);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

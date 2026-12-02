@@ -82,7 +82,7 @@ void main() {
           data: data);
 
   test('rules 13 is known, not live; the switch is off', () {
-    expect(towerRulesLive, 11);
+    expect(towerRulesLive, 12);
     expect(towerRulesMax, 13);
     expect(towerWeatherRules, 13);
     expect(towerWeatherRulesLive, isFalse);
@@ -117,7 +117,7 @@ void main() {
     expect(checked, seeds.length * towerTop);
   });
 
-  test('switch off: a climb on rules 13 plays no weather, as rules 11', () {
+  test('switch off: a climb on rules 13 plays no weather, as rules 12', () {
     towerWeatherOverride = false;
     final run = start();
     expect(run.rules, 13);
@@ -130,8 +130,8 @@ void main() {
     expect(modifiers.sky, isNull);
     expect(modifiers.forcedAnomaly, isNull);
     expect(modifiers.difficultyMultiplier, floor.extraFor(run.professionId));
-    // Whole climbs: rules 13 with the switch off is rules 11, floor for
-    // floor (only the rules number differs in the save).
+    // Whole climbs: rules 13 with the switch off is rules 12 (the doors
+    // as live), floor for floor (only the rules number differs in the save).
     for (var seed = 1; seed <= 6; seed++) {
       Map<String, dynamic> climb(int rules) {
         final json = playTowerRun(
@@ -145,7 +145,7 @@ void main() {
             as Map<String, dynamic>;
       }
 
-      expect(climb(13), climb(11), reason: 'seed $seed');
+      expect(climb(13), climb(12), reason: 'seed $seed');
     }
     // An older rules never plays it, whatever the switch.
     towerWeatherOverride = true;

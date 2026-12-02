@@ -37,9 +37,10 @@ import 'tower_tables.dart';
 /// The first rules that may play the doors.
 const int towerDoorRules = 12;
 
-/// The doors in the app: off (UX's door screen, Maps' fork markers,
-/// Narrative's door names and Art's icons first).
-const bool towerDoorsLive = false;
+/// The doors in the app: on for new climbs (UX's door screen, Maps' fork
+/// markers, Narrative's door names and Art's icons are in; the user's go,
+/// docs/proposals/tower-doors.md).
+const bool towerDoorsLive = true;
 
 /// Tests and the simulator only: in place of [towerDoorsLive]; null, as it
 /// says.
