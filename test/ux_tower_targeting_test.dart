@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_doors.dart'
+    show towerDoorsOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -36,7 +38,10 @@ void main() {
     rootBundle.clear();
     InkSprites.reset();
   });
-  tearDown(() => towerPanelLayout.value = null);
+  tearDown(() {
+    towerPanelLayout.value = null;
+    towerDoorsOverride = null;
+  });
 
   // One test for every case (a second one in a file leaks state).
   testWidgets(
@@ -45,6 +50,8 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
+    // Floor 23 is a fork landing: the door step would come before the fight.
+    towerDoorsOverride = false;
     final data = towerDataFromAssets();
     final key = GlobalKey();
 
