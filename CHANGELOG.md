@@ -8,9 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.106+1188]
+
+- **Feedback notes: a "Fight:" block when a note is written in a fight.** After the Tower block, the note lists the fight's round, foes and their health, the hero's health and mana, the dice in play, the anomaly, the weather, the ground and the fight's modifiers, read from Core's fight snapshot when the sheet opens; nothing is added outside a fight.
+
 ## [2.10.105+1187]
 
 - **Fights can show the hero's odds.** The fight now works out, as it rolls them, the hero's chance to dodge, to land a critical hit and to block, the Luck nudges left, and how much of each foe's next move is read. UX's passive stat display will show them; the feedback note includes them. Nothing changes in play.
+
 ## [2.10.104+1186]
 
 - **Tower: the door signs are Art's 16 px pictures.** The rail's fork marks show a "?" for an Event, a coin for a Market, a campfire for a Rest and a red skull for an Elite, in black 16 px boxes that sit whole inside the rail; the door cards show them at twice the size in a 40 px box. The stand-in glyphs and their colours are gone.
