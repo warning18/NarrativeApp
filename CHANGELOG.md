@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.92+1174]
+
+- **Tower: faces for the rare rule cards and the fuse card (all still off).** The four rule cards (Brimming, Spare die, Grudge, Hexborn) have their own black-and-gold frame and a picture each (a spilling flask, two dice, a tally struck through, a cracked coin); the fuse card is deep red with two overlapping rings. When one is dealt it sits in front of the opened clan pouch's fan. Its rules text is a size smaller on the fuse. The Spare die's opening roll is told in the fight's log ("Spare die: Attack: you deal 11 damage.").
+
 ## [2.10.91+1173]
 
 - **Tower: what killed you, on the end screen.** A lost climb now shows "The fall" under the floor panel: the fallen helmet, the foe that dealt the killing blow with its floor, round and tags (Boss, Elite, affixes), the last three blows (the killing one in red; a poison tick shows just its name), the potions left, and the hint for next time. Rules 11's weaker gift branches show their health line on the gift card ("More health for the rest of the climb.").
