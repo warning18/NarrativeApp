@@ -63,6 +63,35 @@ bool? towerRareCardsOverride;
 /// Whether a climb beginning now on rules 10 deals the rare rule cards.
 bool get towerRareCardsOn => towerRareCardsOverride ?? towerRareCardsLive;
 
+/// A climb dealing the rare cards (TowerRun.rareCards), for a calling: its
+/// foes on every floor times this (on top of rules 11's
+/// towerR11ProfessionScale and the doors' towerDoorCallingScale). The cards
+/// lifted the cleric and the mage most and cut the warrior: with these the
+/// spread of the callings' tops went from 2.78 to 2.15 points at Heat 0 and
+/// 3.95 to 1.35 at Heat 3 (every unlock, the same seeds 1 to 4000;
+/// docs/proposals/tower-rare-cards.md, the touch-up). The rogue's is 1.
+const Map<String, double> towerRareCallingScale = {
+  'cleric': 1.005,
+  'mage': 1.01,
+  'ranger': 0.99,
+  'warrior': 0.99,
+};
+
+/// Tests and the simulator only: in place of [towerRareCallingScale].
+@visibleForTesting
+Map<String, double>? towerRareCallingScaleOverride;
+
+/// [floor] as [run] fights it: on a climb dealing the rare cards, its foes
+/// times the calling's [towerRareCallingScale] (towerFloorOf, the bot's
+/// fight).
+TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
+  final scale = run.rareCards
+      ? (towerRareCallingScaleOverride ??
+          towerRareCallingScale)[run.professionId]
+      : null;
+  return scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+}
+
 /// The fuse card in the app: on.
 const bool towerFuseCardLive = true;
 

@@ -145,8 +145,10 @@ void main() {
   // 82 / 279 / 10276. On these 500 seeds the top with every unlock falls
   // 10 climbs; on 2,000 seeds a calling, every calling on the same seeds,
   // it rises from 15.92% to 17.42% (Heat 0): the 500-seed move is noise.
-  const none = (top: 3, floor20: 55, floorSum: 5334);
-  const all = (top: 72, floor20: 280, floorSum: 10214);
+  // R1's calling touch-up (towerRareCallingScale, on the climbs dealing the
+  // rare cards): 3 / 55 / 5334 and 72 / 280 / 10214 became the pins below.
+  const none = (top: 5, floor20: 55, floorSum: 5346);
+  const all = (top: 73, floor20: 282, floorSum: 10309);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

@@ -96,6 +96,31 @@ void main() {
         [false, false, false]);
   });
 
+  test('a rare-card climb\'s foes: the calling\'s touch-up, on those only', () {
+    for (final calling in ['cleric', 'mage', 'ranger', 'rogue', 'warrior']) {
+      TowerRun on(bool rare) {
+        towerRareCardsOverride = rare;
+        return start(rules: towerRulesLive, professionId: calling)
+            .copyWith(floor: 6);
+      }
+
+      final withCards = on(true);
+      expect(withCards.rareCards, isTrue, reason: calling);
+      expect(
+          towerFloorOf(withCards, data).foeScale,
+          closeTo(
+              towerFloorOf(on(false), data).foeScale *
+                  (towerRareCallingScale[calling] ?? 1),
+              1e-12),
+          reason: calling);
+    }
+    // The warrior's foes eased, the cleric's and the mage's raised.
+    expect(towerRareCallingScale['warrior'], lessThan(1));
+    expect(towerRareCallingScale['cleric'], greaterThan(1));
+    expect(towerRareCallingScale['mage'], greaterThan(1));
+    expect(towerRareCallingScale['rogue'], isNull);
+  });
+
   test('a climb saves its switches as it begins, on rules 10 only', () {
     towerRareCardsOverride = true;
     towerFuseCardOverride = true;

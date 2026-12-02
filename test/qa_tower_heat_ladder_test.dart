@@ -43,7 +43,10 @@ const _minStep = 2.0;
 /// the tops are 17.42 / 13.65 / 10.07 / 7.54 / 5.21 / 0.18%, steps 3.8 /
 /// 3.6 / 2.5 / 2.3 / 5.0: every step costs 2 points or more there, so these
 /// two are held to "never inverted" here until they do on these seeds.
-const _knownCheap = <int>{3, 4};
+/// With R1's calling touch-up (towerRareCallingScale): wins 94 / 82 / 60 /
+/// 50 / 33 / 1, steps 2.0 / 3.7 / 1.7 / 2.8 / 5.3: Pyre (4) costs 2 points
+/// again and leaves the list; Flame (3) stays.
+const _knownCheap = <int>{3};
 
 void main() {
   test('every Heat step costs the bot at least 2 points of top', () {
