@@ -19,6 +19,7 @@ import '../providers/tutorial_provider.dart';
 import '../providers/update_checker.dart';
 import '../providers/voice_settings_provider.dart';
 import '../widgets/elevenlabs_voice_settings.dart';
+import '../feedback/feedback_notes.dart' show feedbackEnabledProvider;
 import '../widgets/slow_frames_settings.dart';
 import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
@@ -516,6 +517,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             const SizedBox(height: 24),
+            SwitchListTile(
+              key: const Key('feedback_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'feedback_setting_title')),
+              subtitle: Text(tr(ref, 'feedback_setting_desc')),
+              value: ref.watch(feedbackEnabledProvider),
+              onChanged: (value) =>
+                  ref.read(feedbackEnabledProvider.notifier).setEnabled(value),
+            ),
             const SlowFramesSettings(),
             if (isEditMode) ...[
               const SizedBox(height: 24),

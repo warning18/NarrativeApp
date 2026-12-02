@@ -2618,6 +2618,59 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'A finer chest and {coins} more coins.',
     AppLanguage.fr: 'Un meilleur coffre et {coins} pièces de plus.',
   },
+  // Feedback notes (the user's note button, UX).
+  'feedback_button_label': {
+    AppLanguage.en: 'Feedback note',
+    AppLanguage.fr: 'Note de retour',
+  },
+  'feedback_title': {
+    AppLanguage.en: 'Feedback notes',
+    AppLanguage.fr: 'Notes de retour',
+  },
+  'feedback_about': {AppLanguage.en: 'Screen', AppLanguage.fr: 'Écran'},
+  'feedback_hint': {
+    AppLanguage.en: 'What do you notice on this screen?',
+    AppLanguage.fr: 'Que remarquez-vous sur cet écran\u00a0?',
+  },
+  'feedback_add': {
+    AppLanguage.en: 'Add note',
+    AppLanguage.fr: 'Ajouter la note'
+  },
+  'feedback_added': {
+    AppLanguage.en: 'Note added.',
+    AppLanguage.fr: 'Note ajoutée.',
+  },
+  'feedback_saved': {
+    AppLanguage.en: 'Saved notes: {n}',
+    AppLanguage.fr: 'Notes gardées\u00a0: {n}',
+  },
+  'feedback_empty': {
+    AppLanguage.en: 'No notes yet.',
+    AppLanguage.fr: 'Aucune note pour l’instant.',
+  },
+  'feedback_copy_all': {
+    AppLanguage.en: 'Copy all',
+    AppLanguage.fr: 'Tout copier',
+  },
+  'feedback_copied': {
+    AppLanguage.en: 'Copied {n} notes. Paste them into the conversation.',
+    AppLanguage.fr: '{n} notes copiées. Collez-les dans la conversation.',
+  },
+  'feedback_clear': {AppLanguage.en: 'Clear', AppLanguage.fr: 'Effacer'},
+  'feedback_cleared': {
+    AppLanguage.en: 'Notes cleared.',
+    AppLanguage.fr: 'Notes effacées.',
+  },
+  'feedback_setting_title': {
+    AppLanguage.en: 'Feedback notes',
+    AppLanguage.fr: 'Notes de retour',
+  },
+  'feedback_setting_desc': {
+    AppLanguage.en:
+        'A small button on every screen to write a note about it and copy them all.',
+    AppLanguage.fr:
+        'Un petit bouton sur chaque écran pour écrire une note et tout copier.',
+  },
   'tower_kind_fuse': {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',
