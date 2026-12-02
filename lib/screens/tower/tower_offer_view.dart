@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_rare_cards.dart' show towerIsRareCard;
 import '../../data/tower/tower_levelup_loot.dart'
     show towerBundleOf, towerLevelUpsTaken, towerNudgeOn;
 import '../../data/tower/tower_rewards.dart';
@@ -243,7 +244,9 @@ Widget towerStyledCardFor(
       kind: t.kind,
       name: t.name,
       text: t.text,
-      vignette: towerCardVignette(fuse ? 'fuse' : 'rare'),
+      vignette: fuse
+          ? towerCardVignette('fuse')
+          : towerCardVignette('rare', variant: reward.id),
       badge: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
           size: IconSize.s16, color: inkOnPaper),
       small: fuse,
@@ -1028,7 +1031,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     for (var i = 0; i < offer.length; i++) Key('tower_card_$i')
                   ],
                   lit: _has ? _held : -1,
-                  front: offer.length ~/ 2,
+                  // Rules 10: a rule or fuse card, dealt last, is drawn in front.
+                  front: [
+                        for (var i = 0; i < offer.length; i++)
+                          if (towerIsRareCard(offer[i])) i,
+                      ].firstOrNull ??
+                      offer.length ~/ 2,
                   onTap: (k) => setState(() => _held = k),
                   onLift: (k) => setState(() => _held = k),
                   onSwipeUp: _choose,

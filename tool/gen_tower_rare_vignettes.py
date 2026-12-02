@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""The two vignettes of the Tower's rules 10 cards (rare rule cards, fuse card).
+"""The vignettes of the Tower's rules 10 cards: one for each rare rule card
+(Brimming, Spare die, Grudge, Hexborn) and the fuse card, and a general rare
+one the rule cards fall back to.
 
 96 x 64, drawn in the five flat tones of Art's card set (stat_point.png): paper,
 tan, navy, black and red; no half-tones. 0 generations: run from the repository
 root (needs Pillow); it rewrites assets/visuals/tower_cards/rare_rule.png and
-fuse.png.
+fuse.png and rare_<id>.png.
 """
 from PIL import Image, ImageDraw
 
@@ -69,6 +71,63 @@ def fuse():
     return im
 
 
+def overflow():
+    """Brimming: a flask spilling over its lip, red running down."""
+    im, d = base()
+    d.rectangle([40, 8, 55, 20], fill=BLACK)          # neck
+    d.rectangle([38, 6, 57, 10], fill=BLACK)          # lip
+    d.ellipse([22, 18, 74, 62], fill=BLACK)           # body
+    d.ellipse([26, 22, 70, 58], fill=PAPER)
+    d.ellipse([26, 34, 70, 58], fill=RED)             # the red, near the top
+    d.rectangle([26, 34, 70, 46], fill=RED)
+    d.rectangle([26, 28, 70, 36], fill=PAPER)
+    d.polygon([(26, 36), (38, 33), (50, 37), (62, 33), (70, 36), (70, 40), (26, 40)], fill=RED)
+    d.rectangle([42, 10, 53, 20], fill=RED)           # the neck filled
+    for x, y in [(58, 6), (63, 12), (60, 19)]:        # drops over the lip
+        d.polygon([(x, y), (x + 3, y + 4), (x - 3, y + 4)], fill=RED)
+        d.ellipse([x - 3, y + 2, x + 3, y + 8], fill=RED)
+    d.rectangle([34, 24, 38, 30], fill=PAPER)         # a glint
+    return im
+
+
+def spare_die():
+    """Spare die: a second die, tipped, beside the first."""
+    im, d = base()
+    def cube(cx, cy, s, top, left, right, pip):
+        d.polygon([(cx, cy - s), (cx + s, cy - s // 2), (cx, cy), (cx - s, cy - s // 2)], fill=top)
+        d.polygon([(cx - s, cy - s // 2), (cx, cy), (cx, cy + s), (cx - s, cy + s // 2)], fill=left)
+        d.polygon([(cx + s, cy - s // 2), (cx, cy), (cx, cy + s), (cx + s, cy + s // 2)], fill=right)
+        d.ellipse([cx - 3, cy - s // 2 - 3, cx + 3, cy - s // 2 + 3], fill=pip)
+        for ox, oy in [(-s // 2, s // 4 + 2)]:
+            d.ellipse([cx + ox - 2, cy + oy - 2, cx + ox + 2, cy + oy + 2], fill=PAPER)
+        d.ellipse([cx + s // 2 - 2, cy + s // 4 + 2 - 2, cx + s // 2 + 2, cy + s // 4 + 2 + 2], fill=PAPER)
+    cube(34, 36, 20, TAN, NAVY, BLACK, RED)
+    cube(68, 30, 14, TAN, BLACK, NAVY, RED)
+    return im
+
+
+def grudge():
+    """Grudge: a tally of slights, the fifth struck through in red."""
+    im, d = base()
+    for i in range(4):
+        x = 22 + i * 12
+        d.rectangle([x, 10, x + 4, 54], fill=BLACK)
+        d.rectangle([x + 1, 12, x + 2, 52], fill=NAVY)
+    d.line([(14, 50), (72, 14)], fill=RED, width=4)
+    return im
+
+
+def hexborn():
+    """Hexborn: a cracked coin with a red hexagram."""
+    im, d = base()
+    d.ellipse([20, 4, 76, 60], fill=BLACK)
+    d.ellipse([24, 8, 72, 56], fill=TAN)
+    d.ellipse([28, 12, 68, 52], fill=PAPER)
+    star(d, 48, 32, 17, 6, RED)
+    d.line([(60, 10), (52, 24), (58, 32)], fill=BLACK, width=2)   # the crack
+    return im
+
+
 def save(im, name):
     # Pillow's quantize with the exact five tones, no dithering.
     pal = Image.new('P', (1, 1))
@@ -80,3 +139,7 @@ def save(im, name):
 if __name__ == '__main__':
     save(rare(), 'rare_rule.png')
     save(fuse(), 'fuse.png')
+    save(overflow(), 'rare_overflow.png')
+    save(spare_die(), 'rare_spare_die.png')
+    save(grudge(), 'rare_grudge.png')
+    save(hexborn(), 'rare_hexborn.png')
