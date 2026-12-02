@@ -61,3 +61,15 @@ bool isBossFight(Iterable<MapEntry<String, Map<String, dynamic>>> enemies,
 /// is [fightStageAt]'s.
 String? fightPlaceOf(EncounterModifiers modifiers, String? storyPlace) =>
     modifiers.tower ? null : modifiers.placeId ?? storyPlace;
+
+/// Whether a fight rolls its anomaly (rollFieldAnomaly) from where the story
+/// stands: its stage, the day's sky, the place's danger and tags. Not a test
+/// fight, nor one whose circumstances the story set itself (a forced
+/// condition: the ambush of a sneak gone wrong), nor a Tower floor: the
+/// Tower is its own place, and the story's ground and sky never reach it
+/// (the headless Tower fight, towerBotFight, rolls none either). A forced
+/// anomaly ([EncounterModifiers.forcedAnomaly]) is met in every fight all
+/// the same; a Tower-only roll, when the Tower has one, is the Tower's own
+/// and comes before this.
+bool rollsStoryAnomaly(EncounterModifiers modifiers) =>
+    !modifiers.isTest && !modifiers.tower && modifiers.forcedCondition == null;

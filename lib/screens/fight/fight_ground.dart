@@ -26,9 +26,10 @@ extension _FightGround on _FightScreenState {
   }
 
   /// Sets the stage and rolls (or takes the forced) anomaly, once, in
-  /// [_ensureEnemiesBuilt]. A lesson meets none; a test fight and a fight
+  /// [_ensureEnemiesBuilt]. A lesson meets none; a test fight, a fight
   /// whose circumstances the story set itself (a forced condition: the
-  /// ambush of a sneak gone wrong) meet one only when it is forced.
+  /// ambush of a sneak gone wrong) and a Tower floor meet one only when it
+  /// is forced (rollsStoryAnomaly, fight_ground_rule.dart).
   void _setTheGround({required bool lesson}) {
     final modifiers = widget.modifiers;
     _stage = _stageHere();
@@ -48,7 +49,7 @@ extension _FightGround on _FightScreenState {
       _anomaly = forced;
       return;
     }
-    if (modifiers.isTest || modifiers.forcedCondition != null) return;
+    if (!rollsStoryAnomaly(modifiers)) return;
     final geography = ref.read(geographyProvider);
     final placeId = _placeIdHere();
     _anomaly = rollFieldAnomaly(
