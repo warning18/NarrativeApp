@@ -384,28 +384,107 @@ page of the Chronicle (G1).
 
 ---
 
-## 7. Questions only the user can answer
+## 7. What it adds up to
 
-(Part of this section is filled in at the end of the review; the first
-questions are here so the reading can begin.)
+About **100 proposals** across the eight chapters and the companions file:
+**52 small** (a sentence to a day), **43 medium** (a scene, a few days; counting
+the S-to-M and M-to-L ones), **5 large**. Twelve touch the story graph and say so
+(a new edge, a moved scene, a renamed id); every other proposal adds text to a
+scene that exists and cannot break a save.
 
-**Q1. The Void.** You said to decide later. I have avoided every line that
-settles it, and I mark in each chapter where a line would. *Recommendation:*
-keep it open until the first draft of chapters 5 to 8 is read; then decide.
+| | Needs only Narrative | Needs Core | Needs UX | Needs Art | Needs Maps |
+|---|---|---|---|---|---|
+| Count (approx.) | about 80 | about 10 (ids, a fight placement, gold values, orphan flags) | about 4 (the epigraph card, the Roll) | about 8 pictures first (towers, the mask, the die, the stump, the glass) | 1 (tower markers) |
 
-**Q2. The Line (G7).** Do you want the twist that the Inquisition herded the
-claimant, and that the claimant is a child of the Open Hand's line (the player
-and Lysa are "the two" a Wickwarden carried out in a fish basket)?
-*Recommendation:* **yes.** It is the most economical reversal available (it
-only recombines facts already in the text), and it turns the player's whole
-road into a choice about whether to follow the shape someone drew for them.
+A suggested order, if the user wants to build:
 
-**Q3. The Chronicle (G1).** Do you want the chapter epigraphs to turn out to be
-the claimant's own writing after the loop? *Recommendation:* **yes.** It
-reconciles the prologue's retrospective voice with the myth's chronicle voice.
+1. **Wave 1: words only, no new scene** (about 45 small items): the nine epigraphs
+   (G1), the hygiene lists, the one-sentence seeds (the hood, the bare stone, the
+   giant that was never carved, the Sleeper's cheek), Vane's looks (1.4), Lysa's
+   needle (G8).
+2. **Wave 2: the scenes that change how it feels** (about 25 medium items): Mother
+   Hesk speaks (4.1), the Admiral speaks (6.1), Vane at the fire (3.5), the rivals
+   can be answered (7.2), the Regent's judgment (7.4), Kelda holds the beach (8.2),
+   the four epilogues and the Chronicle's last page (8.9, 8.1), the camp's roll (G2).
+3. **Wave 3: structure** (the large items): walk the Drowned Stair (4.2), the chapter-6
+   spine (6.5), the Nemesis scenes (3.10, 4.7), the muster as a night (8.10).
 
-**Q4. The towers (G4).** Is the game's Ashen Tower the Spire's older stair,
-climbed out of? *Recommendation:* **yes.** It explains the Tower mode's floor
-names and gives the player something to enter.
+---
 
-*(Further questions follow in the final version of this file.)*
+## 8. Questions only the user can answer
+
+Each has my recommendation. They are ordered by how many proposals depend on them.
+
+**Q1. The Void.** You said to decide later. **Lines that would settle it** are
+marked in the chapter files: 5.3 (the man who opened the tear stands at the Dead
+Heart), 4.3 (what is behind the Court's bricked door), 5.9 (the Void's speech),
+8.7 (the Sovereign's throne room). Everything else is neutral. *Recommendation:*
+read chapters 5 to 8 with those four marked, then decide. Until then, do not build
+5.3.
+
+**Q2. The Line (G7).** Do you want the twist that the Inquisition **herded** the
+claimant, and that the player and Lysa are "the two" a Wickwarden carried out of
+the Unmaking in a fish basket? It is latent in the text (the rite needs the Hand's
+blood; "The line survives. Find it."; Vane's gaze at `450`; grey cloth paid at a
+premium; the Inquisition collecting the Shroud). *Recommendation:* **yes.** It is
+the most economical reversal available and it turns the player's road into Dune's
+question: obey the shape someone drew for you, or break it. It also makes the
+ending's reset a deliberate refusal. If **no**, drop 7.1, 7.3, 1.4, 1.6 and part of
+5.10; the rest stands.
+
+**Q3. Who is Vane, and who left the note?** Options: **(a)** a zealot with a
+reason (he believes the Lantern's door is the world's only safety; no
+redemption, but *right about one thing*); **(b)** a double agent of the Veil; **(c)**
+a plain villain. And "I have the door" / "A. V.": the same man, or a third hand (the
+Veil's last clerk, 6.4)? *Recommendation:* **(a)**, and the note is Vane's; the Veil's
+clerk is a separate, smaller ally who explains the hood and nothing else. It keeps the
+antagonist coherent and makes the hooded lantern *two* things: the emblem of a rite
+and the memory of a refusal.
+
+**Q4. The towers (G4).** Is the game's Ashen Tower mode the **Spire's older stair,
+climbed out of**? Are the seven story towers (the Mast, the Rope Stair, the Spire's
+stair, the Drowned Stair, the Black Stump, the Glass Spar, the First Lantern's
+stair) the right seven, with the Inverted Tower only at the Drowned Stair?
+*Recommendation:* **yes**, with the Drowned Stair as the one tower the player
+*descends*, and Candlehold's the one they are *crowned under*. Say if you want
+towers shown on the map (Maps) or only told.
+
+**Q5. The loop and the Chronicle (G1, G10).** Keep the ending as it is (the Shroud
+undoes the night the door was made) and add the Chronicle's last page, so the
+epigraphs turn out to be the claimant's own writing? *Recommendation:* **yes.** It
+reconciles the prologue's retrospective voice with the myth's chronicle voice and
+makes the reset a choice.
+
+**Q6. Companion loss and departure.** Allow one planted, flag-driven companion loss
+(Kelda holding the beach, 8.2) and four written departures (C.8)? Some players will
+never see them. *Recommendation:* **yes**; a story with no loss cannot be dark.
+
+**Q7. When is "Titan" said aloud?** Options: the book (epigraphs) names them from
+chapter 1; in-world speech says "the walkers" until chapter 5 (the giants), and "heel"
+only at the Glass Strand (6.2). *Recommendation:* exactly that. It lets the reader
+learn the myth *before* any character does, which is the dramatic irony the chronicle
+wants.
+
+**Q8. Inventions.** Three proposals add a fact you did not write: **Vess was made in
+the Court's hall** (C.4); **Sable is tied to the Crow Collector** (2.7, 7.6);
+**the fourth piece is the chart-keeper's sister's bones** (5.2). *Recommendation:*
+yes to the third (it is already almost said), yes to the first (it explains a line),
+and the second only if you want one companion betrayal.
+
+**Q9. Tone.** The story already allows a child's skull in a silver cage and a girl who
+scratches the player's name twelve times. 2.3 (the skiff with the orphans) and 8.2
+(Kelda) are harder. *Recommendation:* stay at the current level: imply, do not
+depict; one loss per chapter that the player has met first.
+
+**Q10. The Regent and the Inquisitor-General (naming).** The data ids (`7520_vane`,
+`throne_backed_vane`) conflate the two. *Recommendation:* keep the ids (renaming is
+risky); fix the text in one sentence per scene; add a note to the lore bible.
+
+**Q11. Build order.** Do you want Wave 1 (words only) first and the rest after reading
+it? *Recommendation:* **yes.** Wave 1 changes the *feel* of the whole game for the
+least risk.
+
+**Q12. The Veil's French name.** « Le Voile de la Lanterne » is the user's title and
+works for the hood and the Shroud's cousin, « Linceul ». *Recommendation:* keep it for
+the chronicle's title; use « capuchon » for the object; avoid « voile » in any scene
+where a ship's sail is in play.
