@@ -207,6 +207,7 @@ Future<TowerPlay> playTower(
   var floorsPlayed = 0;
   var swappedDie = false;
   var platesChecked = false;
+  var patient = 0;
   for (var step = 0; step < 400; step++) {
     if (has('tower_end_floor')) break;
     if (has('tower_fight')) {
@@ -441,6 +442,16 @@ Future<TowerPlay> playTower(
       await settle(10);
       continue;
     }
+    // The pouch step (v2.10.59): three pouches face down; open the first.
+    if (has('tower_pouch_0')) {
+      await shot('pouch-step');
+      note('POUCH STEP ${seen()}');
+      await tapKey('tower_pouch_0');
+      await settle(10);
+      await shot('pouch-opened');
+      note('POUCH OPENED ${seen()}');
+      continue;
+    }
     if (has('tower_take') || has('tower_refuse')) {
       await shot('offer');
       final first = find.byKey(const Key('tower_card_0'));
@@ -456,6 +467,14 @@ Future<TowerPlay> playTower(
       await tapKey(has('tower_take') ? 'tower_take' : 'tower_refuse');
       // The pick counts at Confirm.
       if (has('tower_confirm')) await tapKey('tower_confirm');
+      await settle(10);
+      continue;
+    }
+    // A pick waiting for its Confirm (the supplies pouch's one card).
+    if (has('tower_confirm')) {
+      await shot('confirm');
+      note('CONFIRM ${seen()}');
+      await tapKey('tower_confirm');
       await settle(10);
       continue;
     }
@@ -488,11 +507,21 @@ Future<TowerPlay> playTower(
     if (vertical.evaluate().isNotEmpty) {
       var found = false;
       for (var i = 0; i < 12 && !found; i++) {
+        if (vertical.evaluate().isEmpty) break;
         await tester.drag(vertical.first, Offset(0, -size.height * 0.4));
         await tester.pump(const Duration(milliseconds: 150));
         found = has('tower_fight') || has('tower_end_floor');
       }
       if (found) continue;
+    }
+    // A screen still moving in (a card flipping, a step sliding): wait for
+    // it a few seconds before calling it stuck.
+    if (patient < 3) {
+      patient++;
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      continue;
     }
     note('STUCK at step $step: no known screen. ${seen()}');
     await shot('stuck');

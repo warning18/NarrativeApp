@@ -29,6 +29,7 @@ import '../l10n/app_locale.dart';
 import '../providers/combat_active_provider.dart';
 import '../providers/combat_settings_provider.dart' show PersistedFlagNotifier;
 import '../providers/home_tab_provider.dart';
+import '../providers/fight_snapshot_provider.dart';
 import '../providers/palette_provider.dart';
 import '../screens/tower/ink/ink_seasons.dart'
     show seasonOfFloor, towerSeasonsLive;
@@ -55,6 +56,7 @@ class FeedbackNote {
     required this.time,
     required this.lines,
     this.tower = const [],
+    this.fight = const [],
   });
 
   final String comment;
@@ -69,6 +71,10 @@ class FeedbackNote {
   /// The Tower's run and step, when the screen is one of the Tower's.
   final List<FeedbackLine> tower;
 
+  /// The fight on screen (Core's snapshot): round, foes, hero, mana, dice,
+  /// anomaly, weather, ground, modifiers. Empty outside a fight.
+  final List<FeedbackLine> fight;
+
   Map<String, dynamic> toJson() => {
         'comment': comment,
         'screen': screen,
@@ -79,6 +85,10 @@ class FeedbackNote {
         'tower': [
           for (final l in tower) [l.$1, l.$2]
         ],
+        if (fight.isNotEmpty)
+          'fight': [
+            for (final l in fight) [l.$1, l.$2]
+          ],
       };
 
   static FeedbackNote? fromJson(Object? json) {
@@ -93,6 +103,7 @@ class FeedbackNote {
       time: DateTime.tryParse('${json['time']}') ?? DateTime.now(),
       lines: pairs(json['lines']),
       tower: pairs(json['tower']),
+      fight: pairs(json['fight']),
     );
   }
 }
@@ -122,6 +133,13 @@ String feedbackMarkdown(List<FeedbackNote> notes) {
       b.writeln();
       b.writeln('Tower:');
       for (final l in n.tower) {
+        b.writeln('- ${l.$1}: ${l.$2}');
+      }
+    }
+    if (n.fight.isNotEmpty) {
+      b.writeln();
+      b.writeln('Fight:');
+      for (final l in n.fight) {
         b.writeln('- ${l.$1}: ${l.$2}');
       }
     }
@@ -292,6 +310,12 @@ FeedbackNote captureFeedback(WidgetRef ref, BuildContext context,
       ),
     ],
     tower: towerScreen && run != null ? _towerLines(ref, run) : const [],
+    fight: [
+      for (final e in (ref.read(fightSnapshotProvider).read() ??
+              const <String, String>{})
+          .entries)
+        (e.key, e.value),
+    ],
   );
 }
 

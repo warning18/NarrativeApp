@@ -19,6 +19,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/feedback/feedback_notes.dart';
 import 'package:narrative_data_app/feedback/feedback_ui.dart';
 import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/providers/fight_snapshot_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 
@@ -38,6 +39,7 @@ void main() {
       time: DateTime(2026, 12, 2, 18, 40, 3),
       lines: const [('version', '2.10.98 (build 1180)'), ('language', 'en')],
       tower: const [('seed', '5'), ('floor', '4 (band 1)')],
+      fight: const [('round', '3'), ('foes', 'ghoul 4/10')],
     );
     final md = feedbackMarkdown([note, note]);
     expect(md, startsWith('# Feedback notes (2)'));
@@ -46,6 +48,7 @@ void main() {
     expect(md, contains('> The petals cross the title.\n> Second line.'));
     expect(md, contains('- version: 2.10.98 (build 1180)'));
     expect(md, contains('Tower:\n- seed: 5\n- floor: 4 (band 1)'));
+    expect(md, contains('Fight:\n- round: 3\n- foes: ghoul 4/10'));
     // Saved and read back whole.
     final back = FeedbackNote.fromJson(jsonDecode(jsonEncode(note.toJson())))!;
     expect(feedbackMarkdown([back]), feedbackMarkdown([note]));
@@ -107,6 +110,24 @@ void main() {
     }
 
     await shot('floor');
+    // A fight is open under the screen: its snapshot joins the notes.
+    final hub =
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+            .read(fightSnapshotProvider);
+    final owner = Object();
+    hub.attach(
+        owner,
+        () => {
+              'round': '2',
+              'foes': 'brine_jack 84/89',
+              'hero': '29/29',
+              'mana': '6/6',
+              'dice': 'hero 1',
+              'anomaly': 'none',
+              'weather': 'rain',
+              'ground': 'none',
+              'modifiers': 'tower',
+            });
     await tester.tap(find.byKey(const Key('feedback_button')));
     await settleApp(tester);
     expect(find.byKey(const Key('feedback_sheet')), findsOneWidget);
@@ -135,6 +156,11 @@ void main() {
     expect(copied, contains('- switches: '));
     expect(copied, contains('- sky: '));
     expect(copied, contains('- step: '));
+    expect('Fight:'.allMatches(copied!).length, 2,
+        reason: 'each note taken in a fight has the block');
+    expect(copied, contains('Fight:\n- round: 2\n- foes: brine_jack 84/89'));
+    expect(copied, contains('- weather: rain'));
+    hub.detach(owner);
     if (shots != null) {
       File('$shots/feedback-copied.md').writeAsStringSync(copied!);
     }
