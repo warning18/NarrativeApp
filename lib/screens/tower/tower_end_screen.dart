@@ -32,12 +32,7 @@ class TowerEndScreen extends StatelessWidget {
       required this.progress,
       this.fightLeft = false,
       this.heatBefore = -1,
-      this.firstWinBonus = 0,
-      this.recapCard = false});
-
-  /// The death recap as a full card instead of a panel (the two looks the
-  /// user chooses between).
-  final bool recapCard;
+      this.firstWinBonus = 0});
 
   /// The first-win bonus this run banked (firstWinBonusOf, before end()).
   final int firstWinBonus;
@@ -64,8 +59,7 @@ class TowerEndScreen extends StatelessWidget {
           progress: progress,
           fightLeft: fightLeft,
           heatBefore: heatBefore,
-          firstWinBonus: firstWinBonus,
-          recapCard: recapCard));
+          firstWinBonus: firstWinBonus));
 }
 
 class _TowerEndBody extends ConsumerWidget {
@@ -74,10 +68,8 @@ class _TowerEndBody extends ConsumerWidget {
       required this.progress,
       this.fightLeft = false,
       this.heatBefore = -1,
-      this.firstWinBonus = 0,
-      this.recapCard = false});
+      this.firstWinBonus = 0});
 
-  final bool recapCard;
   final int heatBefore;
   final int firstWinBonus;
 
@@ -161,12 +153,7 @@ class _TowerEndBody extends ConsumerWidget {
               ),
               if (run.status == TowerStatus.dead && run.killer != null) ...[
                 const SizedBox(height: 14),
-                if (recapCard)
-                  Center(
-                      child: TowerRecapCard(
-                          killer: run.killer!, hint: _recapHint(ref)))
-                else
-                  TowerRecapPanel(killer: run.killer!, hint: _recapHint(ref)),
+                TowerRecapPanel(killer: run.killer!, hint: _recapHint(ref)),
               ],
               const SizedBox(height: 14),
               InkPaperPanel(

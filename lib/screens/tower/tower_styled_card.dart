@@ -27,10 +27,7 @@ enum TowerCardStyle {
   gear,
   bundle,
   purse,
-  statPick,
-
-  /// The death recap's card (tower_recap_view.dart): black stock, a red edge.
-  fall
+  statPick
 }
 
 /// The drawn size of a card (width x height); a fan scales it.
@@ -107,13 +104,6 @@ _Look _lookOf(TowerCardStyle s) => switch (s) {
           ink: inkPaper,
           edge: inkPaper,
           band: inkBlack,
-          bandInk: inkPaper),
-      TowerCardStyle.fall => const _Look(
-          stock: inkBlack,
-          ink: inkPaper,
-          edge: inkRed,
-          edgeWidth: 4,
-          band: inkRed,
           bandInk: inkPaper),
       TowerCardStyle.purse => const _Look(
           stock: inkBlack,
@@ -248,7 +238,7 @@ class TowerStyledCard extends StatelessWidget {
               child: Text(text,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  maxLines: note == null ? 5 : 3,
+                  maxLines: note == null ? 5 : (note!.contains('\n') ? 2 : 3),
                   style: _prose(9.5, look.ink)),
             ),
             if (note != null)
@@ -256,7 +246,7 @@ class TowerStyledCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text(note!,
                     textAlign: TextAlign.center,
-                    maxLines: 2,
+                    maxLines: note!.contains('\n') ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     style: _prose(8, look.ink.withValues(alpha: 0.85))),
               ),

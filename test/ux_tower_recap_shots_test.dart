@@ -1,5 +1,4 @@
-// The Tower's death recap on the end screen, both looks (a panel and the fall
-// card): a boss that burst the hero down, an Elite with an affix. 412 EN and
+// The Tower's death recap on the end screen, its panel: a boss that burst the hero down, an Elite with an affix. 412 EN and
 // 360 FR. Pictures with UX_SHOTS=<folder>.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -76,7 +75,7 @@ void main() {
       ),
     ];
     for (final (lang, width) in <(String, double)>[('en', 412), ('fr', 360)]) {
-      for (final card in [false, true]) {
+      {
         for (final (name, killer) in killers) {
           SharedPreferences.setMockInitialValues({'app_language': lang});
           usePhone(tester, Size(width, 1500));
@@ -86,15 +85,13 @@ void main() {
                   key: key,
                   child: MaterialApp(
                       home: TowerEndScreen(
-                          run: _dead(killer),
-                          progress: const TowerProgress(bestFloor: 14),
-                          recapCard: card)))));
+                    run: _dead(killer),
+                    progress: const TowerProgress(bestFloor: 14),
+                  )))));
           await settleRounds(tester, rounds: 12, realMs: 30);
-          final why = '$name $lang ${card ? 'card' : 'panel'}';
+          final why = '$name $lang';
           expect(tester.takeException(), isNull, reason: why);
-          expect(
-              find.byKey(Key(card ? 'tower_recap_card' : 'tower_recap_panel')),
-              findsOneWidget,
+          expect(find.byKey(const Key('tower_recap_panel')), findsOneWidget,
               reason: why);
           if (shots != null) {
             Directory(shots).createSync(recursive: true);
@@ -104,7 +101,7 @@ void main() {
               final image = await b.toImage(pixelRatio: 2);
               final bytes =
                   await image.toByteData(format: ui.ImageByteFormat.png);
-              File('$shots/recap-$name-$lang-${width.toInt()}-${card ? 'card' : 'panel'}.png')
+              File('$shots/recap-$name-$lang-${width.toInt()}-panel.png')
                   .writeAsBytesSync(bytes!.buffer.asUint8List());
             });
           }

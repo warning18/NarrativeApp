@@ -1,8 +1,7 @@
 // The death recap of the Tower's end screen (R4 of docs/proposals/
 // tower-round-core.md; the data is Core's, tower_recap.dart): what killed the
 // climb, the last blows, and the hint the bot's table gives for next time.
-// Two looks: a panel in the end screen's column, and a full card (the fall
-// card, the same frame as the Tower's cards) over the same lines.
+// A panel in the end screen's column.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +16,6 @@ import '../../theme/stitched_ink.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_card_art.dart';
-import 'tower_styled_card.dart';
 
 /// The words of a recap: the killer's name and place, its blows and the hint.
 class TowerRecapWords {
@@ -201,59 +199,6 @@ class TowerRecapPanel extends ConsumerWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// The recap as the fall card: the Tower's card frame (black stock, red
-/// edge) with the picture, the killer on its band and the hint as its text;
-/// the blows under it, on the night.
-class TowerRecapCard extends ConsumerWidget {
-  const TowerRecapCard({super.key, required this.killer, required this.hint});
-
-  final TowerKiller killer;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final w = towerRecapWordsOf(ref, killer, hint);
-    final theme = Theme.of(context);
-    final night =
-        theme.textTheme.apply(bodyColor: inkPaper, displayColor: inkPaper);
-    return Column(
-      key: const Key('tower_recap_card'),
-      children: [
-        // The card is drawn at 122 x 201; here it is drawn twice that wide.
-        SizedBox(
-          width: towerStyledCardWidth * 1.8,
-          height: towerStyledCardHeight * 1.8,
-          child: FittedBox(
-            child: TowerStyledCard(
-              style: TowerCardStyle.fall,
-              kind: w.place,
-              name: w.foe,
-              text: w.hint.isEmpty ? w.tags.join(' · ') : w.hint,
-              vignette: towerCardVignette('fall'),
-              badge: const Icon(Icons.close, size: 16, color: inkOnPaper),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        // The blows on a black plate under the card, as wide as the card.
-        Container(
-          width: towerStyledCardWidth * 1.8,
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-          decoration: BoxDecoration(
-              color: inkBlack,
-              border: Border.all(color: inkRed, width: 2),
-              borderRadius: BorderRadius.circular(6)),
-          child: Column(children: [
-            _Blows(blows: w.blows, style: night.bodyMedium!, last: inkGold),
-            const SizedBox(height: 2),
-            Text(w.potions, style: night.bodySmall),
-          ]),
-        ),
-      ],
     );
   }
 }
