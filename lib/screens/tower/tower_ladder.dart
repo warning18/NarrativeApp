@@ -42,7 +42,13 @@ class TowerLadder extends StatefulWidget {
       required this.floor,
       this.jump,
       this.best = 0,
-      this.forks = const []});
+      this.forks = const [],
+      this.skipped = const []});
+
+  /// The floors passed without a fight (TowerRun.skippedFloors: a parley
+  /// passed, a shortcut or a rival won): their notches count as climbed but
+  /// carry a slash in place of the lit bar.
+  final List<int> skipped;
 
   /// The forks of a door climb, from floor 1 (none on a climb without
   /// doors).
@@ -154,13 +160,19 @@ class TowerLadderState extends State<TowerLadder>
                           ),
                         ),
                       )
-                    : Container(
-                        width: w * 0.36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: lit ? inkPaper : dark,
-                        ),
-                      ),
+                    : widget.skipped.contains(n) && lit
+                        // Passed, not fought: a slash in place of the bar.
+                        ? CustomPaint(
+                            key: Key('tower_ladder_skipped_$n'),
+                            size: Size(w * 0.4, 8),
+                            painter: const _SlashPainter())
+                        : Container(
+                            width: w * 0.36,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: lit ? inkPaper : dark,
+                            ),
+                          ),
       );
     }
 
@@ -471,4 +483,24 @@ class _ForkPainter extends CustomPainter {
     }
     return false;
   }
+}
+
+/// The slash of a floor passed without a fight: a short diagonal in gold, in
+/// the place of the lit bar.
+class _SlashPainter extends CustomPainter {
+  const _SlashPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawLine(
+        Offset(0, size.height),
+        Offset(size.width, 0),
+        Paint()
+          ..color = inkGold
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.square);
+  }
+
+  @override
+  bool shouldRepaint(_SlashPainter old) => false;
 }

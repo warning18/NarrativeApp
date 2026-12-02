@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
+import 'package:narrative_data_app/data/tower/tower_events.dart'
+    show TowerEventKind, TowerEventResult;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
@@ -39,9 +41,15 @@ void main() {
       if (towerDoorDrawOf(s, 0).contains('rest')) s,
   ].first;
 
-  TowerRun landing(int floor, {List<String> doors = const []}) {
+  // A climb whose third fork holds a shortcut door (Maps' fourth moment).
+  final shortSeed = [
+    for (var s = 1; s < 400; s++)
+      if (towerDoorDrawOf(s, 2).contains('shortcut')) s,
+  ].first;
+
+  TowerRun landing(int floor, {List<String> doors = const [], int? withSeed}) {
     final start = towerStart(
-        seed: seed,
+        seed: withSeed ?? seed,
         raceId: 'human',
         professionId: 'warrior',
         rules: 12,
@@ -155,6 +163,31 @@ void main() {
       expect(find.byKey(const Key('tower_door_step')), findsOneWidget,
           reason: '$why: the third fork');
       await shot('late');
+      // A shortcut door taken at floor 13 and won: the floors it skipped
+      // carry a slash, the arrow runs from the door to where it landed.
+      final fork =
+          landing(13, doors: ['merchant', 'rest'], withSeed: shortSeed);
+      final index = towerDoorViewOf(fork, data)!
+          .doors
+          .indexWhere((d) => d.id == 'shortcut');
+      expect(index, greaterThanOrEqualTo(0));
+      // What Core's landing leaves (_land): floor 13 fought through the
+      // shortcut door and won, the climb on floor 15, floor 14 jumped over.
+      final took = towerTakeDoor(fork, data, index);
+      final run2 = took.copyWith(
+          floor: 15,
+          crest: 14,
+          skippedFloors: const [14],
+          status: TowerStatus.climbing,
+          lastEvent: const TowerEventResult(
+              kind: TowerEventKind.shortcut, passed: true, from: 13, to: 15));
+      await container.read(towerProvider.notifier).setRun(run2);
+      await open();
+      for (final n in run2.skippedFloors) {
+        expect(find.byKey(Key('tower_ladder_skipped_$n')), findsOneWidget,
+            reason: '$why: floor $n carries the slash');
+      }
+      await shot('skipped');
     }
     expect(tester.takeException(), isNull);
   });

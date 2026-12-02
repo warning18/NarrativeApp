@@ -361,6 +361,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                           floor: headFloor,
                                           jump: jump,
                                           forks: _forkMarks(run),
+                                          skipped: run.skippedFloors,
                                           best: ref
                                                   .watch(towerProvider)
                                                   .value
