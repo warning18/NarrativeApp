@@ -1,7 +1,7 @@
 // The floors a Tower climb skipped (TowerRun.skippedFloors), for the doors'
 // rail: the floor after a rival beaten in time, the k floors of a shortcut
 // taken and won, a door's rival or shortcut (rules 12, onto a gate). A fall
-// and a parley passed skip nothing. Saved under 'skipped' (omitted when
+// and a parley passed skip nothing; a skipped floor won after a fall leaves. Saved under 'skipped' (omitted when
 // empty); a save from before reads none.
 import 'dart:convert';
 
@@ -166,6 +166,23 @@ void main() {
       expect(next.skippedFloors, isEmpty);
     }
     expect(falls, greaterThan(0));
+  });
+
+  test('a skipped floor fought after a fall leaves the list', () {
+    final run = at(1, 7).copyWith(skippedFloors: [4, 5, 9]);
+    final won = towerAfterFight(run.copyWith(floor: 5), data,
+        won: true, healthLeft: run.health);
+    expect(won.skippedFloors, [4, 9]);
+    // A floor never skipped changes nothing.
+    final other = towerAfterFight(run.copyWith(floor: 6), data,
+        won: true, healthLeft: run.health);
+    expect(other.skippedFloors, [4, 5, 9]);
+    // The last one gone: the save holds no key.
+    final last = towerAfterFight(
+        run.copyWith(floor: 4, skippedFloors: [4]), data,
+        won: true, healthLeft: run.health);
+    expect(last.skippedFloors, isEmpty);
+    expect(last.toJson().containsKey('skipped'), isFalse);
   });
 
   test('a parley passed records nothing: its floor was stood on', () {

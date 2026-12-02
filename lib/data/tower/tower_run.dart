@@ -640,9 +640,9 @@ class TowerRun {
   /// beaten in time, the floors a shortcut won skips (a door's rival or
   /// shortcut too). Their spoils and cards were lost, their levels counted
   /// in [crest]. A fall's floors (passed going down) and a parley passed
-  /// (its floor was stood on) are not in it. A floor stays in it when a
-  /// later fall brings the climb back over it (as a fork skipped stays
-  /// towerDoorSkipped in [doors]). Empty on a run saved before.
+  /// (its floor was stood on) are not in it. A floor leaves it once a
+  /// later fall brings the climb back to it and its fight is won
+  /// (towerAfterFight): it was played. Empty on a run saved before.
   final List<int> skippedFloors;
 
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
@@ -1188,6 +1188,11 @@ TowerRun towerAfterFight(
   }
   // The fight has ended: its marker goes (towerBeginFight).
   if (run.fightBegun) run = run.copyWith(fightBegun: false);
+  // A floor skipped and fought after a fall was played: it leaves the list.
+  if (run.skippedFloors.contains(run.floor)) {
+    run =
+        run.copyWith(skippedFloors: [...run.skippedFloors]..remove(run.floor));
+  }
   // The store on the landing closes with the fight (floor events PR 4), a
   // stall's boon bought and not chosen given its first card.
   if (run.store != null) run = towerLeaveStore(run);
