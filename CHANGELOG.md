@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.103+1185]
+
+- **Tower: the floor's weather shown before the fight (switched off with the weather rules).** Under the foes, a tag names the sky and what it does to the hits ("Rain · Fire −30% · Water +20% · Lightning +20%"; a tap reads the sentence), and a storm floor adds a red tag for its certain storm. Nothing shows while the climb plays no weather. The season's petals and leaves now fall behind the ambush, Hex, affix and Elite tags too.
+
 ## [2.10.101+1183]
 
 - **Tower: the floor's weather in its fight, built and switched off.** On rules 13, the sky of each floor would play in its fight as the day's sky does in the story: its element bonuses, its Perception cost, and its anomalies. The storms of floors 5 and 10 (thunderstorm) and 15 and 20 (sandstorm) would be certain, and snow floors' foes slightly weaker. Nothing changes in play until it is turned on.
