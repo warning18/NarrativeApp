@@ -20,6 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_fight_launcher.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -579,10 +580,10 @@ void main() {
       }
     });
 
-    test('a climb begun on rules 4 stays on rules 4 (rules 6 is live)', () {
-      expect(towerRulesLive, 6);
+    test('a climb begun on rules 4 stays on rules 4 (rules 8 is live)', () {
+      expect(towerRulesLive, 11);
       expect(start().rules, 4);
-      expect(start(rules: 9).rules, towerRulesMax);
+      expect(start(rules: 99).rules, towerRulesMax);
     });
 
     test('a rules-4 climb saves and loads at every step', () {

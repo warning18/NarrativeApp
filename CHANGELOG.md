@@ -8,6 +8,190 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.94+1176]
+
+- **Tower: the doors, built and switched off (ruleset 12).** Nothing changes in play yet; they go live once their screen, names and icons are ready.
+  - After floors 3, 7, 12, 17, 22 and 27, the climb forks: three doors, among them always an Event (a skill test, a parley, a rival or a shortcut, chosen in advance), plus a Market (a merchant or a bargain), a Rest (heal 30% of your max health) or an Elite (a tougher next floor for better loot and coins).
+  - A fork floor and the floor after it hold no other event, so a floor never asks two choices.
+
+## [2.10.93+1175]
+
+- **Tower: the weather moves like story mode's.** The sky eases between floors (the old layer fades out as the new one fades in over a second and a half: rain into ash, dust settling before ash); within a floor the fall drifts, a drizzle swelling and easing on a slow smooth noise of the run's seed; storms and the sandstorm build up over five seconds on entry (the streaks, then the wind, then the lightning) instead of starting at full. A look only.
+- **Fix: no floating snow.** Snow, drawn by one painter over the screen, now follows what can be seen of its panel, button or card: it goes with a panel that is hidden or faded, and is cut where a scroll view cuts the panel (a panel under a header no longer leaves its drift over the header, a hidden card no longer leaves one over nothing). Ash, dust, leaves, petals and frost were already painted inside their piece. New guards: the snow is seen only where its piece is, every visible cap sits on its piece's top edge on the door, the marks screen, the card table and the end screen at rest and scrolled, and the other caps keep to their piece's box under a scroll and a tilt.
+
+## [2.10.92+1174]
+
+- **Tower: faces for the rare rule cards and the fuse card (all still off).** The four rule cards (Brimming, Spare die, Grudge, Hexborn) have their own black-and-gold frame and a picture each (a spilling flask, two dice, a tally struck through, a cracked coin); the fuse card is deep red with two overlapping rings. When one is dealt it sits in front of the opened clan pouch's fan. Its rules text is a size smaller on the fuse. The Spare die's opening roll is told in the fight's log ("Spare die: Attack: you deal 11 damage.").
+
+## [2.10.91+1173]
+
+- **Tower: what killed you, on the end screen.** A lost climb now shows "The fall" under the floor panel: the fallen helmet, the foe that dealt the killing blow with its floor, round and tags (Boss, Elite, affixes), the last three blows (the killing one in red; a poison tick shows just its name), the potions left, and the hint for next time. Rules 11's weaker gift branches show their health line on the gift card ("More health for the rest of the climb.").
+
+## [2.10.90+1172]
+
+- **Tower: the death recap's hints and the weak gifts' health line.** The 13 recap hints have their English and French text: five tips by what the build lacked (an oath, potions, a die other than the calling's, better gear, a spell) and eight by what ended the climb (a status, attrition, a boss, a burst, an ambush, an Elite, an affix, a plain fight), each a short tip with no figure. The four weaker gift branches get their health line, "More health for the rest of the climb."
+
+## [2.10.89+1171]
+
+- **Tower: the game now remembers how your last climb ended.** Nothing changes on screen yet: the death recap screen comes next.
+  - It keeps the last climb you finished, won or lost.
+  - On a loss, it records what killed you: the floor, the foe, its affixes, your last three hits taken, potions left, and the cause (a boss, an Elite, an affix, a burst, attrition, a status or an ambush).
+  - A hint is chosen from what helped other climbs most against that cause on those floors.
+## [2.10.88+1170]
+
+- **Tower: the callings rebalanced (ruleset 11, new climbs only).** Climbs already started keep their rules.
+  - Foes are a little tougher for the cleric, ranger, rogue and warrior (×1.018 to ×1.045); the mage is unchanged. With every unlock, the five callings now reach the top within about 2 points of each other (was nearly 6).
+  - A merchant now also opens on floor 19's landing, before the floor-20 boss: fewer climbs end there, and more coins get spent.
+  - Each gift from the Wilds, Trickster, Warlord or Bulwark branch adds 10% to your max health for the rest of the climb.
+## [2.10.87+1169]
+
+- **Tower: the rare cards' words.** The four rule cards, their tag and the fuse card get their final English and French wording, with no figure in the text (so the numbers can still be tuned): the tag now reads "Rule" / « Règle » (it no longer clashes with the skills' "Rare" rarity), Overflow is "Brimming" / « À ras bord », and Hexborn, now "Né du mauvais sort", says it turns a gamble's Wound or Spill into a Hex and that a hexed floor pays more. The cards are still switched off.
+
+## [2.10.86+1168]
+
+- **Tower: rare cards, the fuse card and the filler cut, built and switched off.** Nothing changes in play yet; they go live once the callings are rebalanced.
+  - Four rare cards that change a rule: Overflow, Spare die, Grudge and Hexborn.
+  - The fuse card: holding both skills of a Skillwright recipe can offer to fuse them into its result.
+  - The filler cut: cards the climb almost never takes leave the loot tables, and live ones take their places.
+## [2.10.85+1167]
+
+- **Tower: your best Heat for each calling, on the door.** Above the Heat picker, a row of chips shows the highest Heat each calling has won (for example "Warrior · Flame"), when there is one. The levels stay open account-wide; the row only reminds you where each calling got to.
+
+
+## [2.10.84+1166]
+
+- **Tower: the clan pouches are on (new climbs only).** Climbs already started keep the tables they began with.
+  - On a Level Up, choose a clan's pouch, then a card from it. On the loot table, choose Gear, Supplies, Purse or a Gamble.
+  - With every unlock, about 15% of climbs now reach the top at Heat 0 (was about 12%). A new player reaches floor 20 more often (about 12% of climbs, was about 4%).
+## [2.10.83+1165]
+
+- **Tower: what a pouch holds, said on its face.** The Supplies pouch says it holds potions and one piece of gear, the Purse coins and two lesser pieces, and a clan's pouch lists the stats it can give (a mage's Dominion pouch no longer names the stat the calling already raises). No rule changes; the pouches themselves are still switched by Core.
+
+## [2.10.82+1164]
+
+- **Cleanup: more Tower names used by one file are now private.** 35 helpers and constants in the Tower's bot, pouch and tables files that only their own file uses; names the balance docs call tuning knobs stay public. Nothing changes on screen or in a number.
+
+## [2.10.81+1163]
+
+- **Tower: an even Heat ladder (ruleset 9, new climbs only).** Climbs already started keep their rules.
+  - Every Heat step now costs about the same: Embers foes ×1.022 (was 1.035), Flame Elites +25% (was +60%), Ash ×1.30 (was 1.09).
+  - With every unlock, the share of climbs reaching the top by Heat 0 to 5 is about 12 / 9.6 / 7 / 4.8 / 2.6 / 0.2%.
+- **Tower: pouches balanced by calling, gear in every loot pouch (still switched off).**
+  - A cleric, mage or ranger is never offered a clan stat card for their own damage stat.
+  - The rogue and warrior see three pieces in the Gear pouch (the warrior's a tier lower).
+  - Supplies now holds one piece of gear, and Purse two lesser pieces, so each loot pouch can be the right pick.
+## [2.10.79+1161]
+
+- **Tower: your best floor on the rail.** A small gold pennant sits beside the notch of the best floor you ever reached, so you can see what you are climbing to beat. It leaves once you are above it, and there is none before your first climb or when your best is the top floor.
+
+## [2.10.78+1160]
+
+- **Tower: a shorter screen before a fight.** The doctrine and the ground (Ambush and the like) are now one-line chips with an info icon: a tap opens the rule's words under them, a second tap closes them. The mana line keeps one line, its note behind an info icon. Enter Battle sits higher, so on a small phone the screen no longer scrolls. Fights outside the Tower keep their banners.
+
+## [2.10.77+1159]
+
+- **Tower: bigger fighters in the fight.** On a tall phone the two panels of the fight (the foes' and yours) take the spare height, so the foes, the hero and the stairs behind them show bigger; the dice board keeps the rest. It holds for every layout (one foe or several, an Elite, a boss with its tall panel and the hero's strip, a rival side by side). On a short phone nothing changes.
+
+## [2.10.76+1158]
+
+- **Tower: tidy-up under the hood.** Nothing changes in play.
+  - Three switches that no longer did anything are gone.
+  - The Tower's bot no longer reads files from inside the app's code; only the tests do.
+  - The Tower's test helpers now play the live rules unless a test names older ones.
+  - A note and a test document the reroll draw, which repeats after the 15th reroll of a floor (by then a reroll costs 31 coins).
+## [2.10.75+1157]
+
+- **Tower: a Heat record for each calling.** The game now remembers the highest Heat won with each calling, not just one record for the whole account. Nothing changes on screen yet: the Heat screen will show it once UX's design is approved.
+  - A save from before this version copies its old record to every calling unlocked then.
+  - The account-wide record still opens the Heat levels and the Ash trim, so nothing new is locked.
+## [2.10.74+1156]
+
+- **Tower: darker ward and boss rooms.** The six rooms of the ward and boss floors (5, 10, 15, 20, 25, 30) are redrawn darker, so the panels and the boss's words read better over them.
+
+## [2.10.73+1155]
+
+- **Cleanup: Tower names used by one file are now private, three old art boards removed.** Files that only their own file uses (rule constants and helpers in the Tower's data and one tabs helper) are private; the names the balance docs call tuning knobs stay public. Three old Tower art sheets in `docs/art/boards/` (1.8 MB, Art approved) are gone, and the Maps Tower README says its files live on the prototype branch. Nothing changes on screen or in a number.
+
+## [2.10.72+1154]
+
+- **Tower: Heat bites from its first steps (ruleset 8, new climbs only).** Climbs already started keep their rules.
+  - Embers: foes are a little tougher (×1.035, was ×1.02).
+  - Flame: Elites are much tougher (+60%, was +10%).
+  - With every unlock, the share of climbs reaching the top by Heat 0 to 5 is now about 12 / 9 / 6 / 3 / 1.7 / 1% (was 12 / 9.5 / 7 / 5 / 3 / 1.5).
+- **Tower: clan pouches toned down (still switched off).**
+  - The Gear pouch shows two pieces, the second one chest tier lower.
+  - A clan's Level Up pouch no longer deals a gear card.
+  - The bot picks between clan pouches more evenly.
+## [2.10.71+1153]
+
+- **Tower: the pouch screen, ready but off.** On a climb that deals pouches (rules 7, switched off for now) a table now starts with its pouches face down as tall cards, each with its clan's own emblem (the loot's with their pictures); a tap opens one and its cards come on the table. Nothing changes in this version. The line under the floor's title no longer runs under the bookmark tabs on a narrow phone.
+
+## [2.10.70+1152]
+
+- **Tower: the seasons, and a sandstorm.**
+  - A light fall of the season drifts over a floor under its weather: spring petals on floors 1 to 10, summer leaves on 11 to 15, autumn leaves on 16 to 20, and on 21 to 30 winter, which draws frost creeping in at the corners of the panels (no falling flakes: the snow floors already have them). Nothing on a storm, ash or snow floor.
+  - A few autumn leaves (3 at most) and spring petals (2 at most) come to rest on the top edge of a panel; a tap knocks them off and they come back slowly. Summer's leaves do not settle.
+  - Floors 15 and 20 of the Middle Halls are a sandstorm, the dry twin of the rain storm: sand blown sideways, gusts that shake the panels, no lightning, and the dust builds up faster.
+
+## [2.10.69+1151]
+
+- **Cleanup: one unread Tower string and one unused constant removed.** `tower_gear_empty_line` (English and French), unread since the gear step was reworked, and `towerTabsMinRoom`, which nothing reads. Nothing changes on screen or in a number.
+
+## [2.10.68+1150]
+
+- **Tower: lighter weather.** The rain, ash, dust, embers, storm and seasons now share one clock and one timer instead of one each, and keep their flakes and drops ready instead of working them out every frame; the snow draws its flakes in four batches instead of one at a time. Nothing looks different (the pictures are pixel for pixel the same at the same moment); it costs the phone less.
+
+## [2.10.67+1149]
+
+- **Tower: the equip question is shorter on an empty slot.** The "Nothing is worn in this slot: nothing is lost." line is gone; the "Equip" title and the empty tile say it. A swap keeps its warning.
+
+## [2.10.66+1148]
+
+- **Tower: safer saves and faster climbs under the hood.** Nothing changes in play.
+  - A Tower save with a value this version doesn't know (from a later version) now loads, with that value read as a safe default, instead of losing the climb.
+  - A save that still can't be read is kept aside, its marks are banked when they can be read, and the error is reported instead of being silently dropped. The same goes for an unreadable marks save.
+  - The 30 floors of a climb are built once instead of up to 37 times: the bot's batch runs about 40% faster.
+## [2.10.65+1147]
+
+- **Tower: the oath card reads in full on small phones.**
+  - On a 360 px French phone the oath's last line ("Leur dé : …") and its title were cut with "…"; they now show in full.
+  - On the clans' rows the floor's title and the line under it no longer run under the bookmark tabs.
+
+## [2.10.64+1146]
+
+- **Tower text: French lines that fit the small screen.** On a 360 px phone the oath cards cut their line off and the clan-offer title ("Les Cours du Marais : un serme…") ran out of room. The oath title is now the clan's name alone (the card's tag already says "Oath"), the six clan oath lines and the six late-oath lines are rewritten to fit in both languages, and the merchant, offer-frame, Penitents, Mire, Pyre and Early-word lines are shorter. The Tower menu line no longer says "no story". Seven unused stall strings are removed.
+
+## [2.10.63+1145]
+
+- **Tower: seasons, ready but off.**
+  - A light fall of autumn leaves, spring petals, summer leaves or winter flakes can now drift over a floor, from Art's sprites. It sits under the floor's weather and adds nothing on storm, ash or snow floors.
+  - It is behind a switch (`towerSeasonsLive`, off), so nothing changes in this version. The season comes from one function, `seasonNow()` (the phone's calendar for now).
+
+## [2.10.62+1144]
+
+- **Tower: ruleset 7 for new climbs.** Climbs already started keep their rules.
+  - Floors 6 to 10 are retuned, so new players hit less of a wall there.
+  - The floor-10 boss is easier for the rogue and the ranger, and the elf takes less damage on floors 1 to 4.
+  - The ranger's foes are 5% tougher on every floor, so the five callings now reach the top within about 2.5 points of each other.
+  - Free hand and banish now count per table, as the card says: after a free loot reroll, the Level Up's first reroll is free too.
+  - The clan pouches are built but stay switched off.
+
+## [2.10.61+1143]
+
+- **Tower: small screens, the rail, and one more run in fewer taps.**
+  - On a 320 px French phone at 1.3x text, and on 375 px phones, the floor title ("Étage 1 sur 30"), the spoils title and the bookmark tabs no longer collide: the title shrinks to the room beside the tabs, or starts below them when it would shrink too much. The door's marks panel no longer breaks "0 Marque de cendre" a word a line (the button goes under the count), and the Level Up title fits ("Monter de niveau").
+  - The rail marks the ward floors (5, 15, 25) with a red diamond, draws a thin bracket along each band (the band you are in in paper), and on short screens the floor-number tag moves onto the hero's head instead of lying over the notches around it.
+  - A tap on the board while the dice tumble lands them at once.
+  - The end screen's first button is now "Climb again, same hero": it starts the next climb with the same hero and the same Heat in one tap; the other button ("Climb again, other hero") goes to the start screen as before.
+  - Two fights alive at once (a route stacked over another) no longer share the panel effects' keys (a debug assertion).
+## [2.10.60+1142]
+
+- **Tower text: the oath cards read right.** The oath offer, the "Swear to…" question and the merchant's half-price line now take the clan's full name ("Le Pacte des Cendres", "The Cinder Compact") instead of a bare word, so the French no longer reads « Veille vous offrent leur serment » or « Jurer à Marais ? ». The merchant's receipt no longer says "marks" (it is coins), "Un Élite" becomes "un adversaire d’élite", the Vigil/Mire/Penitents unlock banners agree in number, and four lines lose a figure Core may tune (the rank-up "+25%", the hex "x1.15", the Tally-Clerk's "tenth", the chapter chest's "(s)"). French vocabulary is aligned: adversaires, ascension, « Échoué », « Mauvais sort ».
+
+## [2.10.59+1141]
+
+- **Cleanup: Tower leftovers removed.** Four Tower strings no screen reads (English and French), one unused getter of the parley record, ten old colour plates in `assets/visuals/tower/` that the ink plates replaced, and five numbered wax seals (the cards draw their pips over the blank seal) are gone, with the test line that only checked the seals existed. Each was checked unused; the four plates the card stand-ins read stay. Nothing changes on screen or in a number.
+
 ## [2.10.58+1140]
 
 - **Tower: the snow stays on its panels; "1 Ash Mark".** On the end screen the white snow line above the paper panels ran past both ends of the painted frame (about 10 px each side) and the Ash Marks panel's line ran under its tab; the drift now starts and ends inside the frame, a few pixels in from its corners, and every other Tower piece keeps 4 px in from its corners. "You earn 1 Ash Marks." sat in red on the red blood splash and "You" could not be read: it is now white on a black strip. One mark reads "1 Ash Mark" (and "1 marque de cendre") on the end screen and the door, in English and French. No rule or number changes.

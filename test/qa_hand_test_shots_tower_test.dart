@@ -213,6 +213,15 @@ void main() {
           }
         }
         await settle(10);
+        // The gear step (v2.10.x: "Equip the Iron Sword?"): wear it.
+        if (find
+            .byKey(const Key('tower_gear_replace_yes'))
+            .evaluate()
+            .isNotEmpty) {
+          await shot('tower-6-floor-$floor-gear-step');
+          await tapKey('tower_gear_replace_yes');
+          await settle(10);
+        }
         debugPrint('STEP $floor.$i ${visible()}');
         await shot('tower-6-floor-$floor-step-$i');
       }

@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/clan_crisis.dart' show mainClanOf;
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
@@ -23,6 +22,7 @@ import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();

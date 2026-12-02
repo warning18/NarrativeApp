@@ -1,8 +1,10 @@
 // The Tower's gear choice (rules 2 and up): the player decides whether the
 // loot card's piece of gear is worn.
 //
-// Off ([towerGearChoiceLive] false), a loot card's gear is worn when it
-// scores at least the piece in its slot (towerGearScore), as before. On,
+// The choice is always on in the app (since the replace step's screen,
+// v2.10.46). Off (tests only, [towerGearChoiceOverride] false), a loot
+// card's gear is worn when it scores at least the piece in its slot
+// (towerGearScore), as before. On,
 // a loot card that gives gear (a gear card, a gamble's Gilded, a Twin whose
 // first card is gear) leaves the run waiting on TowerRun.pendingGear: the
 // floor's next table is not dealt and towerPick does nothing until
@@ -23,16 +25,14 @@ import 'tower_levelup_loot.dart' show towerAfterTable;
 import 'tower_run.dart';
 import 'tower_tables.dart' show TowerTableKind;
 
-/// The gear choice in the app: on since the replace step's screen (v2.10.46).
-const bool towerGearChoiceLive = true;
-
-/// Tests and the simulator only: the gear choice on (true) or off (false)
-/// whatever [towerGearChoiceLive] says; null, as it says.
+/// Tests only: the gear choice off (false), for the tests of the automatic
+/// rule played before it; null or true, on, as in the app.
 @visibleForTesting
 bool? towerGearChoiceOverride;
 
-/// Whether a loot card's gear waits for the player's choice.
-bool get towerGearChoiceOn => towerGearChoiceOverride ?? towerGearChoiceLive;
+/// Whether a loot card's gear waits for the player's choice: always in the
+/// app, unless a test turns it off ([towerGearChoiceOverride]).
+bool get towerGearChoiceOn => towerGearChoiceOverride ?? true;
 
 /// [run] with its waiting piece of gear (TowerRun.pendingGear) worn in its
 /// slot, whatever its score (the piece it replaces is off and lost), then

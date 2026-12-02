@@ -25,12 +25,24 @@ import 'tower_tables.dart';
 class TowerReward {
   const TowerReward(this.kind, {this.id = '', this.amount = 0, this.clan = ''});
 
-  factory TowerReward.fromJson(Map<String, dynamic> json) => TowerReward(
-        TowerRewardKind.values.byName(json['kind'] as String),
-        id: json['id']?.toString() ?? '',
-        amount: (json['amount'] as num?)?.toInt() ?? 0,
-        clan: json['clan']?.toString() ?? '',
-      );
+  factory TowerReward.fromJson(Map<String, dynamic> json) =>
+      tryFromJson(json) ??
+      (throw FormatException('Unknown Tower card kind', json['kind']));
+
+  /// A saved card, or null when [json] is not one or names a kind this
+  /// version doesn't know (a save from a later version, a kind retired):
+  /// a save drops that card rather than the climb.
+  static TowerReward? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final kind = towerEnumOrNull(TowerRewardKind.values, json['kind']);
+    if (kind == null) return null;
+    return TowerReward(
+      kind,
+      id: json['id']?.toString() ?? '',
+      amount: (json['amount'] as num?)?.toInt() ?? 0,
+      clan: json['clan']?.toString() ?? '',
+    );
+  }
 
   final TowerRewardKind kind;
   final String id;
@@ -387,6 +399,9 @@ List<TowerReward> towerOfferFor({
       // Rules 4's cards are dealt over a table's (tower_rules4.dart).
       case TowerRewardKind.gamble:
       case TowerRewardKind.statPick:
+      // Rules 10's are dealt after a Level Up table's (tower_rare_cards.dart).
+      case TowerRewardKind.rare:
+      case TowerRewardKind.fuse:
         return null;
     }
   }

@@ -8,12 +8,20 @@ import 'dart:math';
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../../combat/spells.dart';
 import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
+import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
-import 'tower_clans.dart' show TowerClanTables;
+import 'tower_clans.dart' show TowerClanTables, towerGiftHealthOf;
 import 'tower_floors.dart' show TowerStream, towerRandom;
 import 'tower_levelup_loot.dart';
+import 'tower_rare_cards.dart'
+    show
+        towerApplyFuse,
+        towerFusedSkillsOf,
+        towerGrudgePointsOf,
+        towerPoolTrim,
+        towerPoolTrimOn;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerFlaskOf;
 import 'tower_run.dart';
@@ -34,6 +42,8 @@ class TowerData {
     required this.spells,
     this.trainingPaths = const {},
     this.clans = const TowerClanTables(),
+    this.factions = const {},
+    this.merges = const {},
   })  : dice = towerDiceTable(dice),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
@@ -56,6 +66,8 @@ class TowerData {
           relations: tables['relations'] ?? const {},
           skillTrees: tables['skill_trees'] ?? const {},
         ),
+        factions: tables['factions'] ?? const {},
+        merges: tables['skill_merges'] ?? const {},
       );
 
   /// The tables [TowerData.fromTables] reads.
@@ -72,6 +84,7 @@ class TowerData {
     'factions',
     'relations',
     'skill_trees',
+    'skill_merges',
   ];
 
   final Map<String, dynamic> races;
@@ -99,6 +112,17 @@ class TowerData {
   /// skill trees. Empty, every clan's gift is a skill of the Tower's pool
   /// and a gift moves its clan only.
   final TowerClanTables clans;
+
+  /// The clans' records (factions.json), raw.
+  final Map<String, dynamic> factions;
+
+  /// The skill recipes (skill_merges.json): rules 10's fuse card
+  /// (tower_rare_cards.dart). Empty, no fuse card is dealt.
+  final Map<String, dynamic> merges;
+
+  /// The clans' records parsed (the bot's fights: the standings of the
+  /// clans not sworn start where the story's do), built once.
+  late final ClanData clanData = ClanData.fromTables(factions: factions);
 
   List<Map<String, dynamic>> facesOf(String dieId) =>
       ((dice[dieId] as Map?)?['faces'] as List?)
@@ -195,7 +219,7 @@ List<StatPickOffer> towerStatPickDraw(
 
 /// [pick] taken by [hero]: its gains, its path counted (as the session's
 /// takeStatPick and the simulator's takeStatPicks).
-void towerTakePickOn(SimCharacter hero, StatPickOffer pick) {
+void _towerTakePickOn(SimCharacter hero, StatPickOffer pick) {
   hero.trainingTaken[pick.pathId] = (hero.trainingTaken[pick.pathId] ?? 0) + 1;
   for (final MapEntry(:key, :value) in pick.gains.entries) {
     hero.pickedPoints[key] = (hero.pickedPoints[key] ?? 0) + value;
@@ -248,7 +272,18 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     case TowerRewardKind.gamble:
       break;
     case TowerRewardKind.statPick:
-      if (reward.id.isNotEmpty) hero.addAbilities({reward.id: 1});
+      // Rules 7's clan stat card (its clan set): its point is its nudge's
+      // (towerNudgeOn, the stat's cap), not given here.
+      if (reward.id.isNotEmpty && reward.clan.isEmpty) {
+        hero.addAbilities({reward.id: 1});
+      }
+    // Rules 10 (tower_rare_cards.dart): a rare rule card is the run's rule
+    // (read from TowerRun.levelUps), nothing of the hero's; the fuse card
+    // fuses its recipe's two skills.
+    case TowerRewardKind.rare:
+      break;
+    case TowerRewardKind.fuse:
+      towerApplyFuse(hero, reward.id, data);
   }
 }
 
@@ -264,7 +299,7 @@ void towerWearSpoils(
 /// [equip], worn in its slot whatever its score (the piece it replaces off);
 /// else not worn. Either way among the gear owned, as a piece the automatic
 /// rule does not wear (the loot never deals it again).
-void towerWearChosen(
+void _towerWearChosen(
     SimCharacter hero, String itemId, TowerData data, bool equip) {
   final item = data.items[itemId] as Map<String, dynamic>?;
   if (item == null) return;
@@ -428,7 +463,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         if (card.kind != TowerRewardKind.gear || (!waits && kept == null)) {
           towerApplyReward(hero, card, data, bag: bag);
         } else if (!waits) {
-          towerWearChosen(hero, card.id, data, kept!);
+          _towerWearChosen(hero, card.id, data, kept!);
         }
       }
       if (run.taken[floor] case final card?) {
@@ -460,7 +495,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     for (final index in picksAt[floor]) {
       final offer = towerStatPickDraw(hero, run.seed, pick, data);
       if (index >= 0 && index < offer.length) {
-        towerTakePickOn(hero, offer[index]);
+        _towerTakePickOn(hero, offer[index]);
       }
       pick++;
     }
@@ -477,6 +512,19 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The die the player chose (the floors' heroes are kept on the calling's
   // own, so a new choice rebuilds nothing).
   if (run.dieChoice case final die?) towerRollDie(hero, die, data);
+  // Rules 11 (towerR11GiftHealth): each gift of a weak branch taken, its
+  // share of max health, after the levels and before the bargains' cuts.
+  if (run.rules >= towerCallingRules) {
+    var share = 0.0;
+    for (final card in [
+      ...run.taken.values,
+      for (final cards in run.levelUps.values) ...cards.nonNulls,
+      ...run.stallBoons.values,
+    ]) {
+      share += towerGiftHealthOf(card, data.clans, run.rules);
+    }
+    if (share > 0) hero.maxHealth += (hero.maxHealth * share).round();
+  }
   // The bargains taken (floor events PR 4), after the levels so a later
   // level never gives the cut back: each its point to the calling's damage
   // stat and its max health cut, as saved.
@@ -485,6 +533,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     hero.addAbilities({hero.preferredStat: towerBargainPoints});
     hero.maxHealth = max(1, hero.maxHealth - cut);
   }
+  // Rules 10's Grudge (tower_rare_cards.dart): a point to the damage stat a
+  // setback and a bargain taken, outside the nudges' caps.
+  final grudge = towerGrudgePointsOf(run);
+  if (grudge > 0) hero.addAbilities({hero.preferredStat: grudge});
   hero.currentHealth = run.health.clamp(0, hero.maxHealth);
   hero.mana = hero.maxMana;
   // The flask, filled every floor (towerFlaskOf: rules 4's perks too), and
@@ -537,5 +589,9 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
             if (r.kind != TowerRewardKind.gamble && r.id.isNotEmpty) r.id,
         if (run.startGear case final gear?) gear.id,
         ...run.banishedIds,
+        // Rules 10 (tower_rare_cards.dart): the skills fused away, and with
+        // the filler cut the skills the climb almost never deals.
+        ...towerFusedSkillsOf(hero),
+        if (run.fillerCut && towerPoolTrimOn) ...towerPoolTrim,
       },
     );

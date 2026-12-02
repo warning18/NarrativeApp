@@ -9,11 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_rare_cards.dart' show towerIsRareCard;
 import '../../data/tower/tower_levelup_loot.dart'
     show towerBundleOf, towerLevelUpsTaken, towerNudgeOn;
 import '../../data/tower/tower_rewards.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
+import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
@@ -31,12 +33,14 @@ import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart';
-import '../../data/tower/tower_clans.dart' show towerClanRipple;
+import '../../data/tower/tower_clans.dart'
+    show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'tower_card_art.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
+import 'tower_pouch_step.dart';
 import 'tower_providers.dart';
 import 'tower_event_card.dart';
 import 'tower_swipe_card.dart';
@@ -139,6 +143,26 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
     case TowerRewardKind.statPick:
       return TowerCardText(
           tr(ref, 'tower_kind_stat_pick'), tr(ref, 'tower_stat_pick_name'), '');
+    // Rules 10's cards (Core's words, drafts for Narrative; off in the app):
+    // a rare rule card, and the fuse card naming its two skills.
+    case TowerRewardKind.rare:
+      return TowerCardText(
+          tr(ref, 'tower_kind_rare'),
+          tr(ref, 'tower_rare_${reward.id}_name'),
+          tr(ref, 'tower_rare_${reward.id}_text'));
+    case TowerRewardKind.fuse:
+      final inputs = [
+        for (final id
+            in (row(skillMergesSchema, reward.id)['inputSkillIDs'] as List?) ??
+                const [])
+          skillDisplayName('$id', language: lang),
+      ];
+      return TowerCardText(
+          tr(ref, 'tower_kind_fuse'),
+          skillDisplayName(reward.id, language: lang),
+          tr(ref, 'tower_fuse_text')
+              .replaceAll('{a}', inputs.isEmpty ? '' : inputs.first)
+              .replaceAll('{b}', inputs.length < 2 ? '' : inputs[1]));
   }
 }
 
@@ -207,6 +231,26 @@ Widget towerStyledCardFor(
       vignette: 'assets/visuals/tower_cards/stat_point.png',
       badge: const Icon(Icons.add, size: IconSize.s16, color: inkOnPaper),
       nudge: '+1 ?',
+    );
+  }
+  // Rules 10's cards: a rare rule card and the fuse card, each with its own
+  // frame and picture (the fuse's name is the skill it makes).
+  if (reward.kind == TowerRewardKind.rare ||
+      reward.kind == TowerRewardKind.fuse) {
+    final t = towerCardText(ref, reward);
+    final fuse = reward.kind == TowerRewardKind.fuse;
+    return TowerStyledCard(
+      key: key,
+      style: fuse ? TowerCardStyle.fuse : TowerCardStyle.rare,
+      kind: t.kind,
+      name: t.name,
+      text: t.text,
+      vignette: fuse
+          ? towerCardVignette('fuse')
+          : towerCardVignette('rare', variant: reward.id),
+      badge: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
+          size: IconSize.s16, color: inkOnPaper),
+      small: fuse,
     );
   }
   final factions = ref.watch(factionsProvider);
@@ -298,7 +342,14 @@ Widget towerStyledCardFor(
                         : Color(faction.color | 0xFF000000))))
         : null,
     note: gift
-        ? towerStandingLabel(ref, towerStandingOf(run, data)[reward.clan] ?? 0)
+        ? [
+            towerStandingLabel(
+                ref, towerStandingOf(run, data)[reward.clan] ?? 0),
+            // Rules 11: a weak branch's gift adds max health (the share is
+            // Core's, towerGiftHealthOf).
+            if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
+              tr(ref, 'tower_gift_health'),
+          ].join('\n')
         : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
@@ -424,7 +475,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     if (reward.kind == TowerRewardKind.clanOath) {
       final faction = ref.watch(factionsProvider)[reward.id];
       final lang = ref.watch(appLanguageProvider);
-      final clan = faction?.shortFor(lang) ?? reward.id;
+      final clan = faction?.nameFor(lang) ?? reward.id;
       final die = towerClanDieOf(reward.id, widget.data.dice);
       kind = tr(ref, 'tower_kind_oath');
       name = tr(ref, 'tower_oath_title').replaceAll('{clan}', clan);
@@ -547,6 +598,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           final colour = colourOf(reward.id);
           final faction = factions[reward.id];
           final clan = faction?.shortFor(lang) ?? reward.id;
+          // The sentence takes the full name ("Le Pacte des Cendres"): the
+          // one-word name has no article to agree with.
+          final clanFull = faction?.nameFor(lang) ?? reward.id;
           final die = towerClanDieOf(reward.id, widget.data.dice);
           return _swipable(
               i,
@@ -557,7 +611,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 icon: faction == null
                     ? const SizedBox(width: 32, height: 32)
                     : ClanDisc(faction, size: 32),
-                name: tr(ref, 'tower_oath_title').replaceAll('{clan}', clan),
+                name:
+                    tr(ref, 'tower_oath_title').replaceAll('{clan}', clanFull),
                 tags: [towerClanTag(tr(ref, 'tower_kind_oath'))],
                 text: [
                   tr(ref, 'tower_oath_line_${reward.id}'),
@@ -664,7 +719,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     if (reward.kind == TowerRewardKind.clanOath) {
       final faction = ref.watch(factionsProvider)[reward.id];
       final clan =
-          faction?.shortFor(ref.watch(appLanguageProvider)) ?? reward.id;
+          faction?.nameFor(ref.watch(appLanguageProvider)) ?? reward.id;
       final die = towerClanDieOf(reward.id, widget.data.dice);
       name = tr(ref, 'tower_oath_title').replaceAll('{clan}', clan);
       text = [
@@ -842,6 +897,90 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     ];
   }
 
+  /// The title of a table and the line under it (the Level Up's ribbon, or
+  /// the floor cleared), clear of the bookmark tabs.
+  List<Widget> _tableHeader(
+      ThemeData theme, TowerRun run, bool levelUp, String hintKey) {
+    return [
+      if (levelUp)
+        Padding(
+          // Room for the bookmark tabs at the top right.
+          padding: const EdgeInsets.only(left: 8, right: 150),
+          child: LevelUpRibbon(
+              level: towerLevelUpsTaken(run) + 2,
+              levelLabel: tr(ref, 'level_field_label')),
+        )
+      else
+        Padding(
+          padding: const EdgeInsets.only(right: 150),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+                tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+                key: const Key('tower_cleared'),
+                style: theme.textTheme.headlineSmall),
+          ),
+        ),
+      Padding(
+        // The floor's title sits beside the tabs: its line stays clear of them
+        // (the Level Up's ribbon is wide, its line below the tabs).
+        padding: EdgeInsets.only(top: 4, right: levelUp ? 0 : 150),
+        child: Text(tr(ref, hintKey),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ),
+    ];
+  }
+
+  /// A pouch opened (rules 7): its small back and "Crows pouch opened" above
+  /// its cards. Nothing on a table with no pouches.
+  List<Widget> _openedPouch(TowerRun run) {
+    final id = run.pouch;
+    if (id == null) return const [];
+    final pouch =
+        towerPouchesOf(run, widget.data).where((p) => p.id == id).firstOrNull;
+    if (pouch == null) return const [];
+    return [
+      Padding(
+        key: const Key('tower_pouch_opened'),
+        padding: const EdgeInsets.only(top: 10),
+        child: Row(children: [
+          TowerPouchBack(pouch: pouch, width: 34, plate: false),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+                tr(ref, 'tower_pouch_opened')
+                    .replaceAll('{name}', towerPouchLabel(ref, pouch)),
+                style: Theme.of(context).textTheme.titleMedium),
+          ),
+        ]),
+      ),
+    ];
+  }
+
+  /// The pouch step: the table's pouches face down, a tap opens one.
+  Widget _pouchStep(BuildContext context, TowerController tower) {
+    final theme = Theme.of(context);
+    final run = widget.run;
+    final pouches = towerPouchesOf(run, widget.data);
+    return ListView(
+      key: const Key('tower_pouch_step'),
+      scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
+      padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
+      children: [
+        ..._tableHeader(theme, run, run.table == TowerTableKind.levelUp,
+            'tower_pouch_pick'),
+        const SizedBox(height: 14),
+        TowerPouchStep(
+            pouches: pouches,
+            professionId: run.professionId,
+            preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            onOpen: (i) => tower.openPouch(i, data: widget.data)),
+      ],
+    );
+  }
+
   Widget _styledTable(BuildContext context, TowerController tower) {
     final theme = Theme.of(context);
     final run = widget.run;
@@ -878,35 +1017,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
               padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
               children: [
-                if (levelUp)
-                  Padding(
-                    // Room for the bookmark tabs at the top right.
-                    padding: const EdgeInsets.only(left: 8, right: 150),
-                    child: LevelUpRibbon(
-                        level: towerLevelUpsTaken(run) + 2,
-                        levelLabel: tr(ref, 'level_field_label')),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(right: 150),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                          tr(ref, 'tower_cleared')
-                              .replaceAll('{n}', '${run.floor}'),
-                          key: const Key('tower_cleared'),
-                          style: theme.textTheme.headlineSmall),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                      tr(ref,
-                          levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
-                ),
+                ..._tableHeader(theme, run, levelUp,
+                    levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
+                ..._openedPouch(run),
                 if (widget.event?.kind == TowerEventKind.test) ...[
                   const SizedBox(height: 8),
                   TowerEventCard(widget.event!,
@@ -926,7 +1039,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     for (var i = 0; i < offer.length; i++) Key('tower_card_$i')
                   ],
                   lit: _has ? _held : -1,
-                  front: offer.length ~/ 2,
+                  // Rules 10: a rule or fuse card, dealt last, is drawn in front.
+                  front: [
+                        for (var i = 0; i < offer.length; i++)
+                          if (towerIsRareCard(offer[i])) i,
+                      ].firstOrNull ??
+                      offer.length ~/ 2,
                   onTap: (k) => setState(() => _held = k),
                   onLift: (k) => setState(() => _held = k),
                   onSwipeUp: _choose,
@@ -1003,6 +1121,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final offer = widget.run.offer;
     final clans = offer
         .any((r) => r.clan.isNotEmpty || r.kind == TowerRewardKind.clanOath);
+    if (widget.run.atPouchStep) return _pouchStep(context, tower);
     if (_styled) return _styledTable(context, tower);
     // A card taken (a swipe, or Take): the offer quiets and takes no more touches
     // while the floor moves on.
@@ -1016,14 +1135,27 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
               padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
               children: [
-                Text(
-                    tr(ref, 'tower_cleared')
-                        .replaceAll('{n}', '${widget.run.floor}'),
-                    key: const Key('tower_cleared'),
-                    style: theme.textTheme.headlineSmall),
-                Text(tr(ref, 'tower_choose_one'),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                // Clear of the bookmark tabs at the top right (the title
+                // shrinks to the room beside them, the line under it wraps).
+                Padding(
+                  padding: const EdgeInsets.only(right: 150),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                              tr(ref, 'tower_cleared')
+                                  .replaceAll('{n}', '${widget.run.floor}'),
+                              key: const Key('tower_cleared'),
+                              style: theme.textTheme.headlineSmall),
+                        ),
+                        Text(tr(ref, 'tower_choose_one'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ]),
+                ),
                 Align(
                     alignment: Alignment.centerLeft,
                     child: TowerCoinChip(coins: widget.run.coins)),

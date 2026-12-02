@@ -6,15 +6,23 @@
 import 'dart:math';
 
 import '../../combat/fight_numbers.dart' show potionHealAmount;
+import '../../combat/fight_recap.dart' show FightRecap;
 import '../../combat/stat_rules.dart' show levelStatPicks;
 import '../sim_combat.dart' show SimCharacter;
 import '../training.dart' show StatPickOffer;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
+import 'tower_doors.dart'
+    show towerDoorEliteOf, towerDoorFloorOf, towerDoorRules, towerDoorsOn;
 import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_recap.dart' show TowerKiller, towerKillerOf;
+import 'tower_pouch.dart'
+    show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
+import 'tower_rare_cards.dart'
+    show towerFillerCutOn, towerFuseCardOn, towerRareCardsOn, towerRareRules;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
@@ -91,6 +99,20 @@ class TowerRun {
     this.startGear,
     this.pendingGear,
     this.gearKept = const {},
+    this.pouches = false,
+    this.lootPouches = false,
+    this.pouch,
+    this.gambleOutcomes = const [],
+    this.tableKey,
+    this.tableRerolls = 0,
+    this.tableBanished = false,
+    this.rareCards = false,
+    this.fuseCards = false,
+    this.fillerCut = false,
+    this.doorsOn = false,
+    this.doors = const [],
+    this.doorOffer,
+    this.killer,
   });
 
   /// A saved run. A save from an older version is brought up to date once,
@@ -105,14 +127,14 @@ class TowerRun {
     final spoils = <int, List<String>>{
       for (final MapEntry(:key, :value)
           in ((json['spoils'] as Map?) ?? const {}).entries)
-        int.parse(key.toString()): [
-          for (final id in value as List) id.toString(),
-        ],
+        if (_floorKey(key) case final f?)
+          f: [for (final id in value as List) id.toString()],
     };
     final taken = <int, TowerReward>{};
     for (final MapEntry(:key, :value)
         in ((json['taken'] as Map?) ?? const {}).entries) {
-      final floor = int.parse(key.toString());
+      final floor = _floorKey(key);
+      if (floor == null) continue;
       final card = value as Map<String, dynamic>;
       final id = card['id']?.toString() ?? '';
       switch (card['kind']) {
@@ -125,7 +147,10 @@ class TowerRun {
         case 'heal':
           break;
         default:
-          taken[floor] = TowerReward.fromJson(card);
+          // A kind this version doesn't know: the card is dropped.
+          if (TowerReward.tryFromJson(card) case final reward?) {
+            taken[floor] = reward;
+          }
       }
     }
     final startClan = json['clan']?.toString() ?? '';
@@ -146,7 +171,12 @@ class TowerRun {
       unlocksOwned: (json['owned'] as num?)?.toInt() ?? 0,
       floor: (json['floor'] as num?)?.toInt() ?? 1,
       health: (json['health'] as num?)?.toInt() ?? 0,
-      status: TowerStatus.values.byName(json['status'] as String),
+      // A status this version doesn't know (or none): climbing.
+      status: towerEnumOr(
+        TowerStatus.values,
+        json['status'],
+        TowerStatus.climbing,
+      ),
       taken: taken,
       refused: {
         for (final f in (json['refused'] as List?) ?? const [])
@@ -155,7 +185,7 @@ class TowerRun {
       offer: [
         for (final r in (json['offer'] as List?) ?? const [])
           if (!_oldCards.contains((r as Map)['kind']))
-            TowerReward.fromJson(r as Map<String, dynamic>),
+            if (TowerReward.tryFromJson(r) case final card?) card,
       ],
       statPicks: [
         for (final p in (json['picks'] as List?) ?? const [])
@@ -171,24 +201,21 @@ class TowerRun {
       crest: (json['crest'] as num?)?.toInt() ?? 0,
       events: (json['events'] as num?)?.toInt() ?? 0,
       setbacks: (json['setbacks'] as num?)?.toInt() ?? 0,
-      lastEvent: json['last'] is Map<String, dynamic>
-          ? TowerEventResult.fromJson(json['last'] as Map<String, dynamic>)
-          : null,
+      lastEvent: TowerEventResult.tryFromJson(json['last']),
       shortcut: json['shortcut'] as bool?,
       parley: json['parley'] as bool?,
       marksSpent: (json['spent'] as num?)?.toInt() ?? 0,
       bought: {
         for (final MapEntry(:key, :value)
             in ((json['bought'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): [
-            for (final id in value as List) id.toString(),
-          ],
+          if (_floorKey(key) case final f?)
+            f: [for (final id in value as List) id.toString()],
       },
       store: (json['store'] as num?)?.toInt(),
       bargains: {
         for (final MapEntry(:key, :value)
             in ((json['bargains'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): (value as num).toInt(),
+          if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       fightBegun: json['fighting'] == true,
       // The setback's check left for the player (the event modal): absent
@@ -202,12 +229,12 @@ class TowerRun {
       rerolls: {
         for (final MapEntry(:key, :value)
             in ((json['rerolls'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): (value as num).toInt(),
+          if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       banished: {
         for (final MapEntry(:key, :value)
             in ((json['banished'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): value.toString(),
+          if (_floorKey(key) case final f?) f: value.toString(),
       },
       perks: [
         for (final p in (json['perks'] as List?) ?? const [])
@@ -217,12 +244,12 @@ class TowerRun {
       stallBoons: {
         for (final MapEntry(:key, :value)
             in ((json['stallBoons'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()):
-              TowerReward.fromJson(value as Map<String, dynamic>),
+          if (_floorKey(key) case final f?)
+            if (TowerReward.tryFromJson(value) case final card?) f: card,
       },
       stallOffer: [
         for (final r in (json['stallOffer'] as List?) ?? const [])
-          TowerReward.fromJson(r as Map<String, dynamic>),
+          if (TowerReward.tryFromJson(r) case final card?) card,
       ],
       // Rules 2 (docs/simulation/tower-levelup-loot.md): a climb saved
       // before the field plays out on rules 1.
@@ -230,54 +257,84 @@ class TowerRun {
       xp: {
         for (final MapEntry(:key, :value)
             in ((json['xp'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): (value as num).toInt(),
+          if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       levelUps: {
         for (final MapEntry(:key, :value)
             in ((json['levelUps'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): [
-            for (final c in value as List)
-              c == null
-                  ? null
-                  : TowerReward.fromJson(c as Map<String, dynamic>),
-          ],
+          if (_floorKey(key) case final f?)
+            f: [
+              for (final c in value as List)
+                c == null ? null : TowerReward.tryFromJson(c),
+            ],
       },
       loot: {
         for (final MapEntry(:key, :value)
             in ((json['loot'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()):
-              TowerReward.fromJson(value as Map<String, dynamic>),
+          if (_floorKey(key) case final f?)
+            if (TowerReward.tryFromJson(value) case final card?) f: card,
       },
-      table: json['table'] == null
-          ? null
-          : TowerTableKind.values.byName(json['table'] as String),
+      table: towerEnumOrNull(TowerTableKind.values, json['table']),
       // Rules 4 (tower_rules4.dart): absent in a run saved before, none.
       gambleOutcome: _gambleOutcomeOf(json['gamble']),
       lastGamble: _gambleOutcomeOf(json['lastGamble']),
       gambles: {
         for (final MapEntry(:key, :value)
             in ((json['gambles'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): [
-            for (final c in value as List)
-              TowerReward.fromJson(c as Map<String, dynamic>),
-          ],
+          if (_floorKey(key) case final f?)
+            f: [
+              for (final c in value as List)
+                if (TowerReward.tryFromJson(c) case final card?) card,
+            ],
       },
-      startGear: json['startGear'] == null
-          ? null
-          : TowerReward.fromJson(json['startGear'] as Map<String, dynamic>),
+      startGear: TowerReward.tryFromJson(json['startGear']),
       // The gear choice (tower_gear_choice.dart): absent in a run saved
       // before, none waiting and every piece worn by the automatic rule.
       pendingGear: TowerPendingGear.fromJson(json['pendingGear']),
       gearKept: {
         for (final MapEntry(:key, :value)
             in ((json['gearKept'] as Map?) ?? const {}).entries)
-          int.parse(key.toString()): value == true,
+          if (_floorKey(key) case final f?) f: value == true,
       },
+      // The clan pouches (rules 7, tower_pouch.dart): absent in a run saved
+      // before, none.
+      pouches: json['pouches'] == true,
+      lootPouches: json['lootPouches'] == true,
+      pouch: json['pouch']?.toString(),
+      gambleOutcomes: [
+        for (final o in (json['gambleOutcomes'] as List?) ?? const [])
+          if (_gambleOutcomeOf(o) case final outcome?) outcome,
+      ],
+      // Rules 7's rerolls and banish counted by table (towerTableKeyOf):
+      // absent in a run saved before, no table counted yet.
+      tableKey: json['tableKey']?.toString(),
+      tableRerolls: (json['tableRerolls'] as num?)?.toInt() ?? 0,
+      tableBanished: json['tableBanished'] == true,
+      // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
+      rareCards: json['rareCards'] == true,
+      fuseCards: json['fuseCards'] == true,
+      fillerCut: json['fillerCut'] == true,
+      // Rules 12's doors (tower_doors.dart): absent in a run saved before,
+      // off, none taken.
+      doorsOn: json['doorsOn'] == true,
+      doors: [
+        for (final id in (json['doors'] as List?) ?? const []) id.toString(),
+      ],
+      doorOffer: json['doorOffer'] is List
+          ? [for (final id in json['doorOffer'] as List) id.toString()]
+          : null,
+      // The death recap (tower_recap.dart): absent in a run saved before,
+      // or not lost in a fight, none.
+      killer: TowerKiller.fromJson(json['killer']),
     );
     if (json.containsKey('picks')) return run;
     final earned = (towerLevelAfter(run.floorsCleared) - 1) * levelStatPicks;
     return run.copyWith(statPicks: List.filled(max(0, earned), 0));
   }
+
+  /// A floor's key in a saved map, or null when it is not a number (the
+  /// entry is skipped).
+  static int? _floorKey(Object? key) => int.tryParse(key.toString());
 
   static TowerGambleOutcome? _gambleOutcomeOf(Object? name) {
     for (final o in TowerGambleOutcome.values) {
@@ -498,6 +555,10 @@ class TowerRun {
   /// screen's reveal); null after any other pick.
   final TowerGambleOutcome? lastGamble;
 
+  /// What killed the run, when it was lost in a fight (the death recap,
+  /// tower_recap.dart: towerAfterFight's [FightRecap]); null otherwise.
+  final TowerKiller? killer;
+
   /// Rules 4: what a gamble gave on a floor beyond [loot] and [levelUps]
   /// (floor -> cards): a Twin's second card (replayed by towerHeroOf with
   /// its nudge) and Hex's mark (TowerReward(gamble, id: 'hex'): the next
@@ -508,7 +569,7 @@ class TowerRun {
   /// (towerOldFriendGearFor), worn from floor 1; null otherwise.
   final TowerReward? startGear;
 
-  /// The gear choice (tower_gear_choice.dart, towerGearChoiceLive): the
+  /// The gear choice (tower_gear_choice.dart, towerGearChoiceOn): the
   /// loot card's piece of gear taken and not yet equipped or discarded
   /// (towerEquip, towerDiscard). While it waits, the floor's next table is
   /// not dealt and towerPick does nothing; the hero does not wear it.
@@ -519,6 +580,71 @@ class TowerRun {
   /// wears its gear by the automatic rule (towerGearScore, as every run
   /// saved before).
   final Map<int, bool> gearKept;
+
+  /// Rules 7 (tower_pouch.dart): the climb deals its tables as pouches
+  /// (towerPouchOn when it began, kept for the climb). False on a run saved
+  /// before and on rules 1 to 6.
+  final bool pouches;
+
+  /// Rules 7: the loot table dealt as pouches too (towerLootPouchOn when the
+  /// climb began, with [pouches]). False on a run saved before.
+  final bool lootPouches;
+
+  /// The pouch opened on [table] (towerOpenPouch): a clan's id on a Level
+  /// Up table, the loot pouch's kind on the loot table ('gear',
+  /// 'supplies', 'purse', 'gamble'); null at the pouch step (the pouches
+  /// shown, none opened: [atPouchStep]) and off a table.
+  final String? pouch;
+
+  /// The Gamble pouch with every card face down (towerGambleLayout
+  /// threeFaceDown): each card's outcome, in [offer]'s order; empty
+  /// otherwise ([gambleOutcome] holds a lone face-down card's).
+  final List<TowerGambleOutcome> gambleOutcomes;
+
+  /// Rules 7: the table [tableRerolls] and [tableBanished] count for
+  /// (towerTableKeyOf when they were set); null before any. On another
+  /// table they read 0 and false (tower_coins.dart's towerTableRerollsOf):
+  /// the first reroll of each table and its banish are its own, as Free
+  /// hand's line says (rules 4 to 6 count them by floor).
+  final String? tableKey;
+  final int tableRerolls;
+  final bool tableBanished;
+
+  /// Rules 10 (tower_rare_cards.dart): the climb deals the rare rule cards
+  /// (towerRareCardsOn), the fuse card (towerFuseCardOn) and plays the
+  /// filler cut (towerFillerCutOn), as each switch stood when it began on
+  /// rules 10 or more. False on a run saved before and on rules 1 to 9.
+  final bool rareCards;
+  final bool fuseCards;
+  final bool fillerCut;
+
+  /// Rules 12 (tower_doors.dart): the climb plays the doors (towerDoorsOn
+  /// when it began on rules 12 or more). False on a run saved before.
+  final bool doorsOn;
+
+  /// Rules 12: the door taken at each fork (towerForkFloors), in fork
+  /// order, by id (towerDoorIds; an id this version does not know reads as
+  /// a rest, towerDoorKindOf). A fork the climb skipped past holds
+  /// towerDoorSkipped.
+  final List<String> doors;
+
+  /// Rules 12: the three doors on the fork's landing while the player
+  /// chooses (towerDoorOfferOf); null otherwise.
+  final List<String>? doorOffer;
+
+  /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
+  /// its pouches shown (towerPouchesOf), none opened, no card on the table.
+  bool get atPouchStep =>
+      pouches &&
+      status == TowerStatus.choosing &&
+      pouch == null &&
+      offer.isEmpty &&
+      (table == TowerTableKind.loot || table == TowerTableKind.levelUp) &&
+      pendingGear == null &&
+      !checkPending;
+
+  /// A table waits on the player: cards on it, or its pouches.
+  bool get hasTable => offer.isNotEmpty || atPouchStep;
 
   /// The ids banished ([banished]'s cards).
   Set<String> get banishedIds => banished.values.toSet();
@@ -609,6 +735,16 @@ class TowerRun {
     TowerPendingGear? pendingGear,
     bool clearPendingGear = false,
     Map<int, bool>? gearKept,
+    String? pouch,
+    bool clearPouch = false,
+    List<TowerGambleOutcome>? gambleOutcomes,
+    String? tableKey,
+    int? tableRerolls,
+    bool? tableBanished,
+    List<String>? doors,
+    List<String>? doorOffer,
+    bool clearDoorOffer = false,
+    TowerKiller? killer,
   }) =>
       TowerRun(
         seed: seed,
@@ -661,6 +797,20 @@ class TowerRun {
         startGear: startGear,
         pendingGear: clearPendingGear ? null : pendingGear ?? this.pendingGear,
         gearKept: gearKept ?? this.gearKept,
+        pouches: pouches,
+        lootPouches: lootPouches,
+        pouch: clearPouch ? null : pouch ?? this.pouch,
+        gambleOutcomes: gambleOutcomes ?? this.gambleOutcomes,
+        tableKey: tableKey ?? this.tableKey,
+        tableRerolls: tableRerolls ?? this.tableRerolls,
+        tableBanished: tableBanished ?? this.tableBanished,
+        rareCards: rareCards,
+        fuseCards: fuseCards,
+        fillerCut: fillerCut,
+        doorsOn: doorsOn,
+        doors: doors ?? this.doors,
+        doorOffer: clearDoorOffer ? null : doorOffer ?? this.doorOffer,
+        killer: killer ?? this.killer,
       );
 
   Map<String, dynamic> toJson() => {
@@ -732,7 +882,7 @@ class TowerRun {
         if (rules != 1) 'rules': rules,
         if (xp.isNotEmpty)
           'xp': {
-            for (final MapEntry(:key, :value) in xp.entries) '$key': value,
+            for (final MapEntry(:key, :value) in xp.entries) '$key': value
           },
         if (levelUps.isNotEmpty)
           'levelUps': {
@@ -759,6 +909,21 @@ class TowerRun {
             for (final MapEntry(:key, :value) in gearKept.entries)
               '$key': value,
           },
+        if (pouches) 'pouches': true,
+        if (lootPouches) 'lootPouches': true,
+        if (pouch != null) 'pouch': pouch,
+        if (gambleOutcomes.isNotEmpty)
+          'gambleOutcomes': [for (final o in gambleOutcomes) o.name],
+        if (tableKey != null) 'tableKey': tableKey,
+        if (tableRerolls != 0) 'tableRerolls': tableRerolls,
+        if (tableBanished) 'tableBanished': true,
+        if (rareCards) 'rareCards': true,
+        if (fuseCards) 'fuseCards': true,
+        if (fillerCut) 'fillerCut': true,
+        if (doorsOn) 'doorsOn': true,
+        if (doors.isNotEmpty) 'doors': doors,
+        if (doorOffer != null) 'doorOffer': doorOffer,
+        if (killer != null) 'killer': killer!.toJson(),
       };
 }
 
@@ -796,8 +961,12 @@ class TowerPendingGear {
 /// the top, 1 a refusal. A won run: 61 and its refusals. At Heat [heat],
 /// raised [towerHeatMarks] a level, rounded down (towerHeatMarksOf); on
 /// rules [rules] 6 and up times towerMarksScale too.
-int towerMarksOf(int floorsCleared, int refusals,
-    {int heat = 0, int rules = 1}) {
+int towerMarksOf(
+  int floorsCleared,
+  int refusals, {
+  int heat = 0,
+  int rules = 1,
+}) {
   var marks =
       floorsCleared * towerMarksPerFloor + refusals * towerMarksPerRefusal;
   for (var floor = 1; floor <= floorsCleared; floor++) {
@@ -816,8 +985,8 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// to no clan (v1.855): the clans of [clanPool] (TowerProgress.clans)
 /// offer their oaths on the way up. A [clanId] swears one from the start:
 /// its oath taken on floor 0 (the bot's and the tests'). [events] is the
-/// floor events' version it plays (TowerRun.events; the app's
-/// towerEventsLive), 0 none. [heat] is its Heat (TowerRun.heat, clamped
+/// floor events' version it plays (TowerRun.events; by default
+/// towerEventsLive, the app's), 0 none. [heat] is its Heat (TowerRun.heat, clamped
 /// to 0..towerHeatMax; the caller checks it is open,
 /// TowerProgress.heatOpen). [perks] are the perks worn (tower_coins.dart,
 /// the first towerPerkSlots known ones kept): Purse's coins in hand, Old
@@ -825,7 +994,11 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// points to). On rules 4 (tower_rules4.dart) Purse's coins are
 /// towerRoundTwoPurseCoins and Old friend gives a piece of gear too
 /// (TowerRun.startGear, towerOldFriendGearFor). [rules] is clamped to
-/// 1..towerRulesMax.
+/// 1..towerRulesMax, towerRulesLive (the app's) by default. On rules 7 the
+/// climb deals pouches (TowerRun.pouches) when towerPouchOn says so as it
+/// begins; on rules 10 the rare cards, the fuse card and the filler cut
+/// (tower_rare_cards.dart) when their switches say so; on rules 12 the
+/// doors (tower_doors.dart) when towerDoorsOn says so.
 TowerRun towerStart({
   required int seed,
   required String raceId,
@@ -834,11 +1007,11 @@ TowerRun towerStart({
   Iterable<String> clanPool = towerStartClanPool,
   Iterable<String> startUnlocks = const [],
   int unlocksOwned = 0,
-  int events = 0,
+  int events = towerEventsLive,
   int heat = 0,
   Iterable<String> perks = const [],
   String friend = '',
-  int rules = 1,
+  int rules = towerRulesLive,
   required TowerData data,
 }) {
   final worn = towerWornPerks(perks);
@@ -848,8 +1021,15 @@ TowerRun towerStart({
           case TowerUnlockKind.startDie || TowerUnlockKind.startItem)
         id,
   ];
-  final hero = towerFreshHero(raceId, professionId, unlocks, data,
-      unlocksOwned: unlocksOwned, bag: true, rules: rules);
+  final hero = towerFreshHero(
+    raceId,
+    professionId,
+    unlocks,
+    data,
+    unlocksOwned: unlocksOwned,
+    bag: true,
+    rules: rules,
+  );
   // The die in play: the calling's own; the start's dice wait in
   // the bag.
   final die = hero.diceId;
@@ -879,9 +1059,29 @@ TowerRun towerStart({
         ? (pool.contains(friend) ? friend : pool[seed.abs() % pool.length])
         : '',
     rules: rules.clamp(1, towerRulesMax),
+    pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
+    lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
+        towerPouchOn &&
+        towerLootPouchOn,
+    rareCards:
+        rules.clamp(1, towerRulesMax) >= towerRareRules && towerRareCardsOn,
+    fuseCards:
+        rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
+    fillerCut:
+        rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
+    doorsOn: rules.clamp(1, towerRulesMax) >= towerDoorRules &&
+        events >= towerPeacefulEvents &&
+        towerDoorsOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
-        ? towerOldFriendGearFor(seed, professionId, hero, data,
-            events: events, heat: heat.clamp(0, towerHeatMax), rules: rules)
+        ? towerOldFriendGearFor(
+            seed,
+            professionId,
+            hero,
+            data,
+            events: events,
+            heat: heat.clamp(0, towerHeatMax),
+            rules: rules,
+          )
         : null,
   );
 }
@@ -889,17 +1089,29 @@ TowerRun towerStart({
 /// The floor [run] fights next (its foes, its fight settings): with its
 /// shortcut taken (TowerRun.shortcut, floor events PR 2), the tougher
 /// fight of towerShortcutFloor; on rules 4, hexed (towerHexFloor: a Hex
-/// taken on the floor below, its foes stronger). The app's fight
-/// (tower_fight_launcher.dart, TowerFloor.modifiersFor) reads this.
+/// taken on the floor below, its foes stronger); on rules 12, behind the
+/// Elite door (towerDoorEliteOf), the tougher fight of towerShortcutFloor
+/// too. The app's fight (tower_fight_launcher.dart, TowerFloor.modifiersFor)
+/// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
-  final floor = towerFloorsFor(run.seed, data.enemies,
-      events: run.events, heat: run.heat, rules: run.rules)[run.floor - 1];
-  return towerHexFloor(
+  final floor = towerFloorsFor(
+    run.seed,
+    data.enemies,
+    events: run.events,
+    heat: run.heat,
+    rules: run.rules,
+  )[run.floor - 1];
+  return towerDoorFloorOf(
+    run,
+    towerHexFloor(
       run,
-      (run.shortcut ?? false) &&
-              towerEventKindOf(run) == TowerEventKind.shortcut
+      ((run.shortcut ?? false) &&
+                  towerEventKindOf(run) == TowerEventKind.shortcut) ||
+              towerDoorEliteOf(run)
           ? towerShortcutFloor(floor)
-          : floor);
+          : floor,
+    ),
+  );
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,
@@ -912,21 +1124,42 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
 /// given, is the hero's max health as the fight began (the bot has built
 /// it: towerHeroOf replays the whole run). [rounds] is the rounds the fight
 /// took (a rival's floor, tower_events.dart: won within towerRivalRounds,
-/// the next floor is skipped); null, not counted (no skip).
+/// the next floor is skipped); null, not counted (no skip). [recap] is
+/// what the fight recorded of the blows the hero took (fight_recap.dart):
+/// a fight lost leaves its killer ([TowerRun.killer], the death recap);
+/// null, none is kept (as a fight left mid-way, [towerFightLost]).
 ///
 /// A floor met again (floor events PR 1: at or below TowerRun.crest) pays
 /// nothing: no level (the height counts it already), no spoils, no card,
 /// no healing. The last event's result is cleared (a rival's floor sets
 /// its own).
-TowerRun towerAfterFight(TowerRun run, TowerData data,
-    {required bool won,
-    required int healthLeft,
-    int? potionsLeft,
-    int? antidotesLeft,
-    int? maxHealthBefore,
-    int? rounds}) {
+TowerRun towerAfterFight(
+  TowerRun run,
+  TowerData data, {
+  required bool won,
+  required int healthLeft,
+  int? potionsLeft,
+  int? antidotesLeft,
+  int? maxHealthBefore,
+  int? rounds,
+  FightRecap? recap,
+}) {
   if (run.status != TowerStatus.climbing) return run;
-  if (!won) return towerFightLost(run);
+  if (!won) {
+    final lost = towerFightLost(run);
+    // A fight with no recap (one left mid-way reads the same) keeps none.
+    return recap == null
+        ? lost
+        : lost.copyWith(
+            killer: towerKillerOf(
+              run,
+              data,
+              recap,
+              potionsLeft: potionsLeft,
+              maxHealth: maxHealthBefore,
+            ),
+          );
+  }
   // The fight has ended: its marker goes (towerBeginFight).
   if (run.fightBegun) run = run.copyWith(fightBegun: false);
   // The store on the landing closes with the fight (floor events PR 4), a
@@ -940,16 +1173,18 @@ TowerRun towerAfterFight(TowerRun run, TowerData data,
       : min(run.antidotes, max(0, antidotesLeft));
   if (run.floor >= towerTop) {
     return run.copyWith(
-        status: TowerStatus.won,
-        health: max(1, healthLeft),
-        potions: potions,
-        antidotes: antidotes,
-        clearLastEvent: true);
+      status: TowerStatus.won,
+      health: max(1, healthLeft),
+      potions: potions,
+      antidotes: antidotes,
+      clearLastEvent: true,
+    );
   }
   final leveled = run.copyWith(
-      status: TowerStatus.choosing,
-      lastEvent: rival,
-      clearLastEvent: rival == null);
+    status: TowerStatus.choosing,
+    lastEvent: rival,
+    clearLastEvent: rival == null,
+  );
   if (towerIsRevisit(run)) {
     final hero = towerHeroOf(leveled, data);
     return leveled.copyWith(
@@ -963,11 +1198,15 @@ TowerRun towerAfterFight(TowerRun run, TowerData data,
   // Rules 2 (tower_levelup_loot.dart): the floor's XP, then its loot table
   // and its Level Ups, in place of the spoils chest and the boons.
   if (run.rules >= 2) {
-    return towerAfterFightRules2(run, leveled, data,
-        healthLeft: healthLeft,
-        maxHealthBefore: before,
-        potions: potions,
-        antidotes: antidotes);
+    return towerAfterFightRules2(
+      run,
+      leveled,
+      data,
+      healthLeft: healthLeft,
+      maxHealthBefore: before,
+      potions: potions,
+      antidotes: antidotes,
+    );
   }
   // The hero with the floor's levels: built once, then given the spoils
   // (as towerHeroOf would replay them).
@@ -975,8 +1214,11 @@ TowerRun towerAfterFight(TowerRun run, TowerData data,
   final drop = towerSpoilsFor(
     seed: run.seed,
     // The floor's own spoils, a shortcut's too.
-    floor:
-        towerFloorsFor(run.seed, data.enemies, heat: run.heat)[run.floor - 1],
+    floor: towerFloorsFor(
+      run.seed,
+      data.enemies,
+      heat: run.heat,
+    )[run.floor - 1],
     luck: hero.luck,
     ownedItemIds: hero.ownedItemIds,
     preferredScalingStat:
@@ -1011,9 +1253,14 @@ TowerRun towerAfterFight(TowerRun run, TowerData data,
   hero.currentHealth = health;
   return choosing.copyWith(
     health: health,
-    offer: towerRunOfferFor(choosing, data, run.floor, hero,
-        // The first floor won always offers the clans (the user's call).
-        clansDue: run.floor == 1 && run.clanIds.isEmpty),
+    offer: towerRunOfferFor(
+      choosing,
+      data,
+      run.floor,
+      hero,
+      // The first floor won always offers the clans (the user's call).
+      clansDue: run.floor == 1 && run.clanIds.isEmpty,
+    ),
   );
 }
 
@@ -1034,15 +1281,30 @@ TowerRun towerFightLost(TowerRun run) => run.status != TowerStatus.climbing
         status: TowerStatus.dead,
         health: 0,
         clearStore: true,
-        fightBegun: false);
+        fightBegun: false,
+      );
 
 /// [run]'s standing with each clan of its pool (docs/simulation/
 /// tower-clan-offers.md): replayed from the cards it took, floor by floor
 /// (towerStandingFrom), 0 to [towerOathStep]. A run saved before the clans'
 /// offers took no clan's card: 0 with every clan.
+///
+/// A climb dealing pouches (rules 7) gains [towerPouchOathPaceOn] of the
+/// standing a Level Up card gives (Old friend's start gift in full).
 Map<String, int> towerStandingOf(TowerRun run, TowerData data) {
-  final all =
-      towerStandingFrom(towerStandingCardsOf(run), data.clans, heat: run.heat);
+  final all = run.pouches
+      ? towerStandingFrom(
+          towerStandingCardsOf(run),
+          data.clans,
+          heat: run.heat,
+          scale: towerPouchOathPaceOn,
+          fullFirst: run.friend.isNotEmpty ? 1 : 0,
+        )
+      : towerStandingFrom(
+          towerStandingCardsOf(run),
+          data.clans,
+          heat: run.heat,
+        );
   return {for (final c in run.clanPool) c: all[c] ?? 0};
 }
 
@@ -1053,7 +1315,10 @@ Map<String, int> towerStandingOf(TowerRun run, TowerData data) {
 List<TowerReward> towerStandingCardsOf(TowerRun run) => [
       if (run.friend.isNotEmpty)
         TowerReward(TowerRewardKind.skill, clan: run.friend),
-      for (final f in {...run.taken.keys, ...run.levelUps.keys}.toList()
+      for (final f in {
+        ...run.taken.keys,
+        ...run.levelUps.keys,
+      }.toList()
         ..sort()) ...[
         if (run.taken[f] case final card?) card,
         for (final card in run.levelUps[f] ?? const <TowerReward?>[])
@@ -1091,18 +1356,29 @@ int towerPendingPicks(TowerRun run) {
 /// The stat pick on the table for [run]: the three offers of its next
 /// pending pick (the main game's draw, towerStatPickDraw), or none.
 /// [hero], when given, is [run]'s hero already built (towerHeroOf).
-List<StatPickOffer> towerStatPickOffer(TowerRun run, TowerData data,
-    {SimCharacter? hero}) {
+List<StatPickOffer> towerStatPickOffer(
+  TowerRun run,
+  TowerData data, {
+  SimCharacter? hero,
+}) {
   if (towerPendingPicks(run) <= 0) return const [];
   return towerStatPickDraw(
-      hero ?? towerHeroOf(run, data), run.seed, run.statPicks.length, data);
+    hero ?? towerHeroOf(run, data),
+    run.seed,
+    run.statPicks.length,
+    data,
+  );
 }
 
 /// [run] with offer [index] of its stat pick on the table taken; [run] as
 /// it is when no pick waits or there is no such offer. [offer], when given,
 /// is [run]'s pick on the table already drawn (towerStatPickOffer).
-TowerRun towerTakeStatPick(TowerRun run, TowerData data, int index,
-    {List<StatPickOffer>? offer}) {
+TowerRun towerTakeStatPick(
+  TowerRun run,
+  TowerData data,
+  int index, {
+  List<StatPickOffer>? offer,
+}) {
   offer ??= towerStatPickOffer(run, data);
   if (index < 0 || index >= offer.length) return run;
   return run.copyWith(statPicks: [...run.statPicks, index]);
@@ -1123,11 +1399,18 @@ TowerRun towerTakeStatPick(TowerRun run, TowerData data, int index,
 /// setback's floor stops before its test: the run stays on the floor,
 /// TowerRun.checkPending, until towerResolveCheck (or a towerPick on it). [stat] is the stat a rules-4 stat-pick card raises
 /// (towerPickRules2).
-TowerRun towerPick(TowerRun run, TowerData data, int? index,
-    {SimCharacter? hero, String? stat}) {
+TowerRun towerPick(
+  TowerRun run,
+  TowerData data,
+  int? index, {
+  SimCharacter? hero,
+  String? stat,
+}) {
   if (run.status != TowerStatus.choosing) return run;
   // The gear choice waits (towerEquip, towerDiscard): no other pick.
   if (run.pendingGear != null) return run;
+  // The pouch step (rules 7): a pouch is opened first (towerOpenPouch).
+  if (run.atPouchStep) return run;
   // The setback's check waiting (the event modal, TowerRun.checkPending):
   // no card is on the table; moving on rolls it, as towerResolveCheck.
   if (run.checkPending) return towerResolveCheck(run, data);
@@ -1143,37 +1426,41 @@ TowerRun towerPick(TowerRun run, TowerData data, int? index,
   }
   if (index == null || index < 0 || index >= run.offer.length) {
     return towerOpenStore(
+      run,
+      towerAfterEvent(
         run,
-        towerAfterEvent(
-            run,
-            run.copyWith(
-              status: TowerStatus.climbing,
-              floor: run.floor + 1,
-              refused:
-                  run.offer.isEmpty ? run.refused : {...run.refused, run.floor},
-              offer: const [],
-              clearShortcut: true,
-              clearParley: true,
-            ),
-            data));
+        run.copyWith(
+          status: TowerStatus.climbing,
+          floor: run.floor + 1,
+          refused:
+              run.offer.isEmpty ? run.refused : {...run.refused, run.floor},
+          offer: const [],
+          clearShortcut: true,
+          clearParley: true,
+        ),
+        data,
+      ),
+    );
   }
   final card = run.offer[index];
   hero ??= towerHeroOf(run, data);
   towerApplyReward(hero, card, data, bag: run.dieChoice != null);
   return towerOpenStore(
+    run,
+    towerAfterEvent(
       run,
-      towerAfterEvent(
-          run,
-          run.copyWith(
-            status: TowerStatus.climbing,
-            floor: run.floor + 1,
-            health: hero.currentHealth.clamp(1, hero.maxHealth),
-            taken: {...run.taken, run.floor: card},
-            offer: const [],
-            clearShortcut: true,
-            clearParley: true,
-          ),
-          data));
+      run.copyWith(
+        status: TowerStatus.climbing,
+        floor: run.floor + 1,
+        health: hero.currentHealth.clamp(1, hero.maxHealth),
+        taken: {...run.taken, run.floor: card},
+        offer: const [],
+        clearShortcut: true,
+        clearParley: true,
+      ),
+      data,
+    ),
+  );
 }
 
 /// [run] left by the player: over, its marks earned.
@@ -1182,7 +1469,7 @@ TowerRun towerAbandon(TowerRun run) =>
 
 /// The run's leading clan (v2.6.0, the ink accent's colour, UX's): the
 /// sworn clan once sworn; before, the clan with the highest run standing if
-/// it is [towerLeadingClanMinStanding] or more and strictly ahead of every
+/// it is [_towerLeadingClanMinStanding] or more and strictly ahead of every
 /// other; else null.
 String? towerLeadingClan(TowerRun run, TowerData data) {
   if (run.mainClanId.isNotEmpty) return run.mainClanId;
@@ -1198,13 +1485,13 @@ String? towerLeadingClan(TowerRun run, TowerData data) {
       tied = true;
     }
   }
-  return best == null || tied || top < towerLeadingClanMinStanding
+  return best == null || tied || top < _towerLeadingClanMinStanding
       ? null
       : best;
 }
 
 /// The least run standing a clan needs to lead: two gifts taken.
-const int towerLeadingClanMinStanding = 4;
+const int _towerLeadingClanMinStanding = 4;
 
 /// [run]'s floor is a rules-5 early floor (towerEarlyFloorOf: floors 1 to
 /// [towerEarlyFloors]): its fight is the forced ambush, the foes striking

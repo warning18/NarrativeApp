@@ -14,6 +14,8 @@
 //
 // Reduce-motion: a static, light dusting, no flakes, no clock, no shedding.
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -28,6 +30,13 @@ abstract class SnowPiece {
   /// The top edge in global coordinates, from the left end to the right, or
   /// null when the piece is not on screen or not current.
   (Offset, Offset)? snowEdge();
+
+  /// How much of the piece can be seen, as the screen's single painter must
+  /// draw its snow: [alpha] the product of the opacities above it (0 when it
+  /// is hidden), [clip] the rect, in global coordinates, that the clips above
+  /// it (a scroll view, a card's frame) leave visible (null: none). The snow
+  /// is drawn only inside it, so it never floats where its piece is not.
+  ({double alpha, Rect? clip}) snowSight();
 
   /// The times (seconds on screen) at which this piece was knocked.
   List<double> get snowKnocks;
@@ -173,7 +182,31 @@ class _SnowPainter extends CustomPainter {
       if (b.dx < 0 || a.dx > size.width || b.dy < 0 || a.dy > size.height) {
         continue;
       }
+      // Only what its piece shows: hidden, faded or clipped away (a scroll
+      // view's edge, an offstage card), the snow goes with it.
+      final sight = piece.snowSight();
+      if (sight.alpha < 0.03) continue;
+      final clip = sight.clip;
+      Rect? local;
+      if (clip != null) {
+        local = Rect.fromPoints(layer.globalToLocal(clip.topLeft),
+            layer.globalToLocal(clip.bottomRight));
+        final reach = Rect.fromLTRB(
+            math.min(a.dx, b.dx),
+            math.min(a.dy, b.dy) - field.cap - 4,
+            math.max(a.dx, b.dx),
+            math.max(a.dy, b.dy));
+        if (!local.overlaps(reach)) continue;
+      }
+      canvas.save();
+      if (local != null) canvas.clipRect(local, doAntiAlias: false);
+      if (sight.alpha < 0.98) {
+        canvas.saveLayer(
+            null, Paint()..color = Colors.white.withValues(alpha: sight.alpha));
+      }
       _drift(canvas, piece.snowId, a, b, t, piece.snowKnocks);
+      if (sight.alpha < 0.98) canvas.restore();
+      canvas.restore();
     }
     if (!field.reduceMotion && field.overlayFlakes) {
       _paintSnowFlakes(canvas, size, t, field.flakes, 0);
@@ -283,36 +316,83 @@ class _SnowPainter extends CustomPainter {
       old.field != field || old.layerKey != layerKey;
 }
 
+/// One flake's constants: its size class (1 to 4 px), its speed, home, period
+/// and sway. Drawn from [_hash] once per (count, salt) and kept.
+class _FlakeSet {
+  _FlakeSet(int count, int salt)
+      : size = Float32List(count),
+        speed = Float32List(count),
+        x0 = Float32List(count),
+        y0 = Float32List(count),
+        period = Float32List(count),
+        sway = Float32List(count),
+        phase = Float32List(count) {
+    for (var n = 0; n < count; n++) {
+      final i = n + salt * 977;
+      final big = _hash(i, 1);
+      final sz = big < 0.3
+          ? 1.0
+          : big < 0.62
+              ? 2.0
+              : big < 0.9
+                  ? 3.0
+                  : 4.0;
+      size[n] = sz;
+      speed[n] = 20 + 14 * sz + 14 * _hash(i, 2);
+      x0[n] = _hash(i, 3);
+      y0[n] = _hash(i, 4);
+      period[n] = 3 + 3 * _hash(i, 5);
+      sway[n] = (5 + 9 * _hash(i, 6)) * (sz == 1 ? 0.7 : 1);
+      phase[n] = i.toDouble();
+    }
+  }
+
+  final Float32List size, speed, x0, y0, period, sway, phase;
+
+  static final Map<int, _FlakeSet> _kept = {};
+
+  static _FlakeSet of(int count, int salt) =>
+      _kept.putIfAbsent(count * 1000 + salt, () => _FlakeSet(count, salt));
+}
+
+final List<Float32List> _flakePoints =
+    List.generate(4, (_) => Float32List(180));
+final Paint _flakePaint = Paint()
+  ..isAntiAlias = false
+  ..strokeCap = StrokeCap.square;
+
 /// [count] flakes over a [size] box [t] seconds in: four sizes (a grey speck,
 /// then 2, 3 and 4 px of paper), each with its own speed and sway. [salt]
-/// shifts the pattern so two boxes do not fall in step.
+/// shifts the pattern so two boxes do not fall in step. The constants are
+/// kept per (count, salt) and the flakes of one size go in one point batch:
+/// four draw calls, not one per flake.
 void _paintSnowFlakes(Canvas canvas, Size size, double t, int count, int salt) {
   if (size.isEmpty) return;
-  Paint px(Color c, double a) => Paint()
-    ..isAntiAlias = false
-    ..color = c.withValues(alpha: a);
+  final set = _FlakeSet.of(count, salt);
+  final counts = [0, 0, 0, 0];
   for (var n = 0; n < count; n++) {
-    final i = n + salt * 977;
-    final big = _hash(i, 1);
-    final sz = big < 0.3
-        ? 1.0
-        : big < 0.62
-            ? 2.0
-            : big < 0.9
-                ? 3.0
-                : 4.0;
-    final speed = 20 + 14 * sz + 14 * _hash(i, 2);
-    final x0 = _hash(i, 3) * size.width;
-    final y0 = _hash(i, 4) * size.height;
-    final period = 3 + 3 * _hash(i, 5);
-    final sway = (5 + 9 * _hash(i, 6)) * (sz == 1 ? 0.7 : 1);
-    final x = x0 + sway * math.sin(t * 2 * math.pi / period + i) + 4 * t;
-    final y = y0 + speed * t;
-    final fx = (x % size.width + size.width) % size.width;
-    final fy = y % size.height;
-    canvas.drawRect(
-        Rect.fromLTWH(fx.roundToDouble(), fy.roundToDouble(), sz, sz),
-        px(sz == 1 ? inkGrey : inkPaper, sz == 1 ? 0.7 : 0.92));
+    final sz = set.size[n];
+    final x = set.x0[n] * size.width +
+        set.sway[n] * math.sin(t * 2 * math.pi / set.period[n] + set.phase[n]) +
+        4 * t;
+    final y = set.y0[n] * size.height + set.speed[n] * t;
+    final fx = ((x % size.width + size.width) % size.width).roundToDouble();
+    final fy = (y % size.height).roundToDouble();
+    final k = sz.toInt() - 1;
+    final pts = _flakePoints[k];
+    // A point of width sz is a square centred on it: the old rect's pixels.
+    pts[counts[k]++] = fx + sz / 2;
+    pts[counts[k]++] = fy + sz / 2;
+  }
+  for (var k = 0; k < 4; k++) {
+    if (counts[k] == 0) continue;
+    final sz = (k + 1).toDouble();
+    _flakePaint
+      ..strokeWidth = sz
+      ..color = (sz == 1 ? inkGrey : inkPaper)
+          .withValues(alpha: sz == 1 ? 0.7 : 0.92);
+    canvas.drawRawPoints(ui.PointMode.points,
+        Float32List.sublistView(_flakePoints[k], 0, counts[k]), _flakePaint);
   }
 }
 

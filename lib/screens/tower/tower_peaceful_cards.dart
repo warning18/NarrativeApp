@@ -395,7 +395,7 @@ class TowerMerchantRoom extends ConsumerWidget {
           else if (faction != null)
             Text(
                 _sub(ref, 'tower_merchant_half_price',
-                    {'clan': faction.shortFor(ref.watch(appLanguageProvider))}),
+                    {'clan': faction.nameFor(ref.watch(appLanguageProvider))}),
                 key: const Key('tower_merchant_half_price'),
                 style: theme.textTheme.bodySmall?.copyWith(
                     fontStyle: FontStyle.italic,

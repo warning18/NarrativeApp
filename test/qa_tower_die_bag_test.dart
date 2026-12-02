@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -22,6 +21,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   testWidgets('a die gained on a floor lands in the bag and can be put in play',
@@ -29,7 +29,12 @@ void main() {
     mockTts();
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1);
     final owned = {for (final d in towerDiceOf(start, data)) d.id};
     final startInPlay = towerDiceOf(start, data).firstWhere((d) => d.inPlay).id;
     final gained = ['void_die', 'iron_die', 'flame_die', 'tide_die']

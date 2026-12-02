@@ -22,6 +22,7 @@ import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 /// (won the top, reached floor 20, sum of the floors reached) over seeds 1..500.
 typedef _Pin = ({int top, int floor20, int floorSum});
@@ -126,8 +127,20 @@ void main() {
   // and rogue's floors 1 to 4, the callings' peaks, the Heat ladder, a
   // spell in the Level Up table's third place, marks ×1.25): on rules 5
   // these were 0 / 15 / 4144 and 40 / 210 / 8889.
-  const none = (top: 1, floor20: 21, floorSum: 4587);
-  const all = (top: 55, floor20: 237, floorSum: 9361);
+  // Rules 7 live (docs/proposals/tower-clan-pouches.md "The knobs", Core's
+  // PR: K1 floors 6 to 10 at 2.05 / 2.05 / 2.0 / 1.95 / 1.85, K2 the
+  // rogue's and ranger's floor-10 boss ×.90 and ×.84, K3 an elf's floors 1
+  // to 4 ×.85 damage, the bot's K4 spell first and K5 bargain refused; the
+  // pouches off): on rules 6 these were 1 / 21 / 4587 and 55 / 237 / 9361.
+  // The clan pouches on (towerPouchLive, v2.10.82, the user's call after
+  // QA's sweep, docs/qa/tower-pouch-2.10.81.md): with them off these were
+  // 0 / 27 / 4742 and 55 / 242 / 9488.
+  // Rules 11 live (docs/proposals/tower-callings.md, the calling pass: the
+  // callings' foe scales, a merchant before the floor-20 boss, the weak
+  // gift branches' max health): on rules 9 these were 3 / 64 / 5576 and
+  // 81 / 296 / 10392.
+  const none = (top: 5, floor20: 54, floorSum: 5285);
+  const all = (top: 82, floor20: 279, floorSum: 10276);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

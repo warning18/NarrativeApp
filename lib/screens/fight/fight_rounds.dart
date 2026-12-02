@@ -81,7 +81,14 @@ extension _FightRounds on _FightScreenState {
       _rollController.duration = _still
           ? const Duration(milliseconds: diceDropReducedMs)
           : diceTimeFor(diceThrowBase, ref.read(diceSpeedProvider));
-      await _rollController.forward(from: 0);
+      // A tap on the board lands them at once (_landDiceNow): the throw's
+      // future is then left to be forgotten, the dice already at rest.
+      final landNow = _landNow = Completer<void>();
+      await Future.any<void>([
+        _rollController.forward(from: 0),
+        landNow.future,
+      ]);
+      _landNow = null;
     }
     if (!mounted) return;
 
@@ -128,6 +135,15 @@ extension _FightRounds on _FightScreenState {
       if (!mounted) return;
       await _confirmRoll(skills, items);
     }
+  }
+
+  /// A tap on the board while the dice tumble: they land now (the face reads
+  /// and the rest follow as after a full throw).
+  void _landDiceNow() {
+    final landNow = _landNow;
+    if (!_rolling || landNow == null || landNow.isCompleted) return;
+    _rollController.value = 1;
+    landNow.complete();
   }
 
   /// Aims every acting member whose played face strikes (see
@@ -859,9 +875,17 @@ extension _FightRounds on _FightScreenState {
     }
 
     final sellswordWon = !playerDied && _sellswordStrikes(newEntries, lang);
+    // An ambush's first party round (the enemies struck first): the spare
+    // die opens it here, else in [_startFight].
+    final spareWon = !playerDied &&
+        !sellswordWon &&
+        _roundsStarted == 1 &&
+        _spareDieOpens(newEntries, lang, skills, items);
     // What is left of the Watchfire burns as the round turns.
-    final fireWon =
-        !playerDied && !sellswordWon && _burnWatchfire(newEntries, lang);
+    final fireWon = !playerDied &&
+        !sellswordWon &&
+        !spareWon &&
+        _burnWatchfire(newEntries, lang);
 
     _update(() {
       _log.addAll(newEntries);
@@ -891,7 +915,7 @@ extension _FightRounds on _FightScreenState {
       _finishFight(won: false);
       return;
     }
-    if (sellswordWon || fireWon || (watch ?? false)) {
+    if (sellswordWon || spareWon || fireWon || (watch ?? false)) {
       _finishFight(won: true);
       return;
     }
@@ -903,6 +927,107 @@ extension _FightRounds on _FightScreenState {
     if (!canAct) {
       _takeEnemyTurn(skills, items);
     }
+  }
+
+  /// The Tower's Spare die (rules 10, [EncounterModifiers.openingDieFaces]):
+  /// as the party's first round opens, before the player's own roll, the
+  /// spare die is rolled once (no reroll, no lock) and its face is played
+  /// by the player, as the headless fight's spare turn does
+  /// (sim_fight_party_turn.dart): its skill placed, the signs and the
+  /// tampering on it ([_landedFace]), resolved with its own critical roll
+  /// ([_resolveFor]). A strike lands on the player's target (the first
+  /// enemy standing), with its status; a heal mends the player; a block
+  /// stacks under the first face's own, as a spell's ([_spellBlock]); mana
+  /// joins the pool. Nothing when the fight has no opening die or the
+  /// player cannot act. Returns true when it ends the fight. From
+  /// [_startFight], or [_startPartyRound] after an ambush.
+  bool _spareDieOpens(List<_LogEntry> entries, AppLanguage lang,
+      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    final faces = widget.modifiers.openingDieFaces;
+    if (faces.isEmpty) return false;
+    final player = _party.where((m) => m.isPlayer).firstOrNull;
+    if (player == null ||
+        player.isKnockedOut ||
+        _sittingOut.contains(player.id) ||
+        isStunned(player.statusEffects)) {
+      return false;
+    }
+    // The spare die stands in for the player's own while it is played.
+    final ownFaces = player.dieFaces;
+    final ownPlaced = player.diceSkillAssignments;
+    player.dieFaces = faces;
+    player.diceSkillAssignments = widget.modifiers.openingDieAssignments;
+    try {
+      final face = _landedFace(player, rollDie(faces, _random));
+      final result = _resolveFor(player, face, skills, items, lang,
+          surge: false, rollCritical: true);
+      final available = _skillsForFace(player, face, skills);
+      final element = _elementFor(face, available);
+      final healing = _healDealt(player, face, result.healingDone);
+      if (healing > 0) {
+        player.currentHealth =
+            min(player.maxHealth, player.currentHealth + healing);
+      }
+      if (result.blockAmount > 0) {
+        _spellBlock[player.id] =
+            (_spellBlock[player.id] ?? 0) + result.blockAmount;
+      }
+      if (result.manaGained > 0) {
+        _mana = min(_maxMana, _mana + result.manaGained);
+      }
+      entries.add(_LogEntry(
+          '${_actorPrefix(player)}'
+          '${trFor(lang, 'tower_spare_die_log').replaceAll('{text}', result.message)}',
+          result.damageDealt > 0
+              ? _LogKind.playerDamage
+              : healing > 0
+                  ? _LogKind.playerHeal
+                  : result.blockAmount > 0
+                      ? _LogKind.playerBlock
+                      : result.manaGained > 0
+                          ? _LogKind.mana
+                          : _LogKind.info));
+      final strike = face.type == 'Attack' || face.type == 'Skill';
+      final target = strike ? _strikeTargetFor(player) : null;
+      if (target != null && result.damageDealt > 0) {
+        final pierce = face.hasKeyword(FaceKeyword.pierce) ||
+            result.extras.pierces ||
+            _core.piercing;
+        final damage = pierce
+            ? result.damageDealt
+            : strikeDamageAfterAffixes(result.damageDealt, face.type,
+                armored: target.hasAffix(EnemyAffix.armored));
+        final landed = _landHitOnEnemy(target, damage, element, entries, lang,
+            pierce: pierce, edge: true);
+        target.currentHealth = max(0, target.currentHealth - landed);
+        _publishStrike(
+            kind: FightHitKind.strike,
+            actor: player,
+            face: face,
+            skills: available,
+            target: target,
+            amount: landed,
+            crit: result.isCritical,
+            element: element);
+        if (landed > 0) {
+          _lastDamagedEnemyKey = target.key;
+          _lastEnemyDamageTaken = landed;
+        }
+        final status = result.inflictedStatus;
+        if (status != null && target.isAlive) {
+          final laid = _signs.playerInflicted(status);
+          target.statusEffects = applyStatusEffect(target.statusEffects, laid);
+          entries.add(_LogEntry(
+              _statusInflictedMessage(laid, target.displayName, lang),
+              _LogKind.info));
+        }
+      }
+    } finally {
+      player.dieFaces = ownFaces;
+      player.diceSkillAssignments = ownPlaced;
+    }
+    _noteSkittishFlights(entries, lang);
+    return _enemies.every((e) => !e.isAlive);
   }
 
   /// The hired sellsword strikes the weakest enemy standing, at the start

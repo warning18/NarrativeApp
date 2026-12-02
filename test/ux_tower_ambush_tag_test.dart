@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -63,7 +63,7 @@ void main() {
 
   for (final (w, lang, text) in [
     (412.0, 'en', 'Ambush: foes strike first'),
-    (360.0, 'fr', 'Embuscade : les ennemis frappent d’abord'),
+    (360.0, 'fr', 'Embuscade : les adversaires frappent d’abord'),
   ]) {
     testWidgets('floor 2 of rules 5 wears the Ambush tag ($lang $w)',
         (tester) async {

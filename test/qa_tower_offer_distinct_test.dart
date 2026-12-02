@@ -19,6 +19,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -36,7 +37,9 @@ void main() {
         TowerRewardKind.bundle ||
         TowerRewardKind.purse ||
         TowerRewardKind.gamble ||
-        TowerRewardKind.statPick =>
+        TowerRewardKind.statPick ||
+        TowerRewardKind.rare ||
+        TowerRewardKind.fuse =>
           '${c.kind.name}:${c.id}:${c.amount}',
       };
 

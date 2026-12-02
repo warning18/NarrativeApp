@@ -11,13 +11,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/widgets/d20_roll.dart';
+import 'support/tower_data.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

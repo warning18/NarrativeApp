@@ -73,14 +73,142 @@ const Map<String, double> towerProfessionPeakScale = {
 /// rogue's first floors, the callings' peaks, the Heat ladder, a spell (no
 /// die) in the Level Up table's third place, marks ×1.25. Numbers only, no
 /// new screen: a new climb plays rules 6.
-const int towerRulesLive = 6;
+///
+/// 7, rules 6 with the balance knobs of docs/proposals/
+/// tower-clan-pouches.md ([towerKnobRules]: K1 the survival curve of
+/// floors 6 to 10, K2 the floor-10 boss for the rogue and the ranger, K3
+/// the elf's first floors; K4 and K5 the bot's), and the clan pouches on
+/// the Level Up and the loot (tower_pouch.dart) behind their own switch,
+/// towerPouchLive (on since v2.10.82).
+///
+/// 8, rules 7 with a Heat ladder whose Embers and Flame bite
+/// ([towerHeatRules]: Embers' foe factor and Flame's Elites; the user's
+/// call).
+///
+/// 9, rules 8 with a Heat ladder whose every step costs about two points of
+/// top or more ([towerHeatRules9]: Embers and Flame eased, Pyre's foes as
+/// rules 6's, Ash's harder). A new climb plays rules 9.
+///
+/// 10, rules 9 with three parts of the roguelike round, each behind its own
+/// switch (tower_rare_cards.dart: the four rare rule cards, the fuse card,
+/// the filler cut), all off: a climb begun on rules 10 saves which were on
+/// (TowerRun.rareCards, fuseCards, fillerCut) and with none on plays as
+/// rules 9. Not live: the flip sets this to 10 with the switches the user
+/// turns on.
+///
+/// 11, rules 10 with the calling pass ([towerCallingRules], docs/proposals/
+/// tower-callings.md): the callings' tops within 2 points, a merchant before
+/// the floor-20 boss, the weak gift branches' max health. A new climb plays
+/// rules 11; with rules 10's switches off it plays as rules 9 with the
+/// calling pass.
+///
+/// 12, rules 11 with the doors (tower_doors.dart, docs/proposals/
+/// tower-doors.md) behind their own switch, towerDoorsLive, off: a climb
+/// begun on rules 12 saves whether it plays them (TowerRun.doorsOn) and
+/// without them plays as rules 11. Not live.
+const int towerRulesLive = 11;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 6;
+const int towerRulesMax = 12;
+
+/// The first rules of the clan-pouch package's balance knobs (docs/
+/// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
+/// below is read behind `rules >= towerKnobRules`, so a climb begun on
+/// rules 1 to 6 keeps its numbers. They work with the pouches off.
+const int towerKnobRules = 7;
+
+/// K1: the floors of [towerSurvivalScale] that differ on rules 7 (floor ->
+/// factor), the wall of floors 8 to 10 with no unlocks (rules 6: 2.1 on
+/// floors 6 to 9, 1.8 on the boss). The proposal's 2.0 / 2.0 / 1.95 / 1.9
+/// / 1.7 was measured with the pouches; with them off it took the top with
+/// every unlock from 12.05 to 13.9 (seeds 1 to 2000, events on). Trimmed
+/// to 2.05 / 2.05 / 2.0 / 1.95 / 1.85: the top 12.7 (12.5 on seeds 2001 to
+/// 4000), with no unlocks 59.4% of the climbs ending before floor 10 (rules
+/// 6: 63.9%). Lowering the boss's 1.8 is what lifts the top most.
+const Map<int, double> towerR7SurvivalScale = {
+  6: 2.05,
+  7: 2.05,
+  8: 2.0,
+  9: 1.95,
+  10: 1.85,
+};
+
+/// K2: the floor-10 boss for a calling on rules 7 (on top of its peak
+/// scale, _towerRetuneProfessionPeakScale): the rogue and the ranger ended
+/// on it far more often than the others (#1241).
+const Map<String, double> towerR7BossScale = {
+  'rogue': .90,
+  'ranger': .84,
+};
+
+/// K6: every floor of a climb on rules 7, for a calling (on top of the
+/// others): K2 and the bot's spells (K4) left the ranger ahead (every
+/// unlock, Heat 0, seeds 1 to 4000: top 15.3 against 11.0 to 13.5; with
+/// K6, 12.1 and the callings within 2.5 points).
+const Map<String, double> towerR7ProfessionScale = {'ranger': 1.05};
+
+/// The floor K2 reads ([towerR7BossScale]).
+const int towerR7BossFloor = 10;
+
+/// K3: the foes' damage against a hero of a people on floors 1 to
+/// [_towerR7EarlyRaceFloors] on rules 7 (TowerFloor.damageFor): the elf with
+/// no unlocks ended before floor 5 in 14 to 20% of its climbs.
+const Map<String, double> _towerR7EarlyRaceDamage = {'elf': .85};
+const int _towerR7EarlyRaceFloors = 4;
+
+/// The first rules of the calling pass (docs/proposals/tower-callings.md):
+/// every `towerR11...` knob below is read behind `rules >= towerCallingRules`,
+/// so a climb begun on rules 1 to 10 keeps its numbers. Rules 11 is rules 10
+/// (its rare cards, fuse card and filler cut behind their own switches) with
+/// the callings evened, a merchant before the floor-20 boss and the weak
+/// gift branches' max health.
+const int towerCallingRules = 11;
+
+/// Rules 11: every floor of a climb, for a calling (on top of the others).
+/// With the merchant of floor 19 and the weak gifts' health the top rose to
+/// 19.6 / 14.8 / 16.7 / 21.4 / 17.3 (cleric, mage, ranger, rogue, warrior,
+/// every unlock, Heat 0, the same seeds 1 to 2000); with these, 16.0 /
+/// 15.45 / 15.3 / 15.75 / 17.1 (rules 9: 18.25 / 13.85 / 12.6 / 18.15 /
+/// 13.6), the spread 1.8 points (5.7), and 2.0 with rules 10's switches on.
+const Map<String, double> towerR11ProfessionScale = {
+  'cleric': 1.035,
+  'ranger': 1.018,
+  'rogue': 1.042,
+  'warrior': 1.045,
+};
+
+/// Rules 11: the share of max health each gift of a weak branch adds (a
+/// skill card of the clan that sponsors the branch, towerGiftBranchOf), for
+/// the rest of the climb. Their skills (small heals) were taken as often as
+/// the median branch or less and won no more than the calling's average.
+const Map<String, double> towerR11GiftHealth = {
+  'ranger_wilds': .10,
+  'rogue_trickster': .10,
+  'warrior_warlord': .10,
+  'warrior_bulwark': .10,
+};
+
+/// Rules 11: the floors whose landing always holds a merchant, in place of
+/// [towerShopFloors]: one more on floor 19's landing, before the floor-20
+/// boss (the wall of the rogue, the warrior and the ranger: 19 to 22% of
+/// their climbs ended there), where the coins a climb would die with are
+/// spent on a salve, potions or the boon.
+const Set<int> towerR11ShopFloors = {10, 19, 20};
+
+/// The floors whose landing always holds a merchant on rules [rules].
+Set<int> towerShopFloorsOf(int rules) =>
+    rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors;
+
+/// K3's factor on the foes' damage of [floor] against a hero of [raceId]
+/// on rules [rules]: 1 off rules 7's first floors or for another people.
+double towerR7EarlyRaceDamageOf(int rules, int floor, String raceId) =>
+    rules >= towerKnobRules && floor >= 1 && floor <= _towerR7EarlyRaceFloors
+        ? _towerR7EarlyRaceDamage[raceId] ?? 1.0
+        : 1.0;
 
 /// The first rules of the sweep's retune (docs/proposals/
 /// tower-plan-rules6.md, "Now"). Every knob below named `towerRetune...`
-/// (and [towerEarlyCallingScale], [towerMarksScale]) is read behind
+/// (and [_towerEarlyCallingScale], [_towerMarksScale]) is read behind
 /// `rules >= towerRetuneRules`, so a later ruleset inherits it and a climb
 /// begun on rules 1 to 5 keeps its numbers.
 const int towerRetuneRules = 6;
@@ -92,7 +220,7 @@ const int towerRetuneRules = 6;
 /// rules 3's ×5.33 made the gap 5.33 times as wide, and with every unlock
 /// the elf won the top 2.5% and the human 13.5%. Measured (forced people,
 /// every unlock, 1,500 climbs each): 11.1 to 12.9%. The voidkin keeps .03.
-const Map<String, double> towerRetunePeopleHealthPerUnlock = {
+const Map<String, double> _towerRetunePeopleHealthPerUnlock = {
   'dwarf': .025,
   'elf': .025,
   'human': .025,
@@ -105,20 +233,20 @@ const Map<String, double> towerRetunePeopleHealthPerUnlock = {
 const Map<int, double> towerRetuneSurvivalScale = {4: 2.4};
 
 /// Rules 6 (N2, the mage's half of #1241): the foes of floors 1 to
-/// [towerEarlyCallingFloors] this much for a calling, on top of the rest:
+/// [_towerEarlyCallingFloors] this much for a calling, on top of the rest:
 /// the mage (33% of its climbs with no unlocks ended before floor 5) and
 /// the rogue (17.5%).
-const Map<String, double> towerEarlyCallingScale = {
+const Map<String, double> _towerEarlyCallingScale = {
   'mage': .80,
   'rogue': .90,
 };
-const int towerEarlyCallingFloors = 4;
+const int _towerEarlyCallingFloors = 4;
 
 /// Rules 6 (N3, #1241): [towerProfessionPeakScale] in place of rules 1 to
 /// 5's on the warden and boss floors (the rogue was .98 there, the ranger
 /// .88, the cleric 1.08). With every unlock, the callings' top averaged
 /// over Heat 0 to 5 within 1.8 points (was 3.0, the rogue last).
-const Map<String, double> towerRetuneProfessionPeakScale = {
+const Map<String, double> _towerRetuneProfessionPeakScale = {
   'cleric': 1.03,
   'ranger': .84,
   'rogue': .94,
@@ -137,7 +265,7 @@ const Map<String, double> towerRetuneSurvivalProfessionScale = {
 
 /// Rules 6 (N6): the marks a climb banks, times this (with Heat's factor,
 /// rounded down once): the whole shop in about 22 climbs (was 30.5).
-const double towerMarksScale = 1.25;
+const double _towerMarksScale = 1.25;
 
 /// The first rules of the survival curve (towerRulesLive since it shipped):
 /// rules 2 keeps its numbers for the climbs begun on it.
@@ -208,12 +336,32 @@ const List<double> towerSurvivalScale = [
 ///
 /// On rules 6 ([towerRetuneRules]): [towerRetuneSurvivalProfessionScale],
 /// [towerRetuneSurvivalScale]'s floors and, on floors 1 to
-/// [towerEarlyCallingFloors], the calling's [towerEarlyCallingScale].
+/// [_towerEarlyCallingFloors], the calling's [_towerEarlyCallingScale].
+///
+/// On rules 7 ([towerKnobRules]): [towerR7SurvivalScale]'s floors (K1) and,
+/// on floor [towerR7BossFloor], the calling's [towerR7BossScale] (K2). On
+/// rules 11 ([towerCallingRules]): the calling's [towerR11ProfessionScale].
 double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
   if (rules < 2) return 1.0;
   if (rules < towerSurvivalRules) {
     return towerLootFoeScale * (towerLootProfessionScale[professionId] ?? 1.0);
   }
+  if (rules >= towerKnobRules) {
+    return _survivalScaleOf(
+            rules, professionId, floor, towerR7SurvivalScale[floor]) *
+        (floor == towerR7BossFloor
+            ? towerR7BossScale[professionId] ?? 1.0
+            : 1.0) *
+        (towerR7ProfessionScale[professionId] ?? 1.0) *
+        (rules >= towerCallingRules
+            ? towerR11ProfessionScale[professionId] ?? 1.0
+            : 1.0);
+  }
+  return _survivalScaleOf(rules, professionId, floor, null);
+}
+
+double _survivalScaleOf(
+    int rules, String professionId, int floor, double? knob) {
   final retune = rules >= towerRetuneRules;
   return towerLootFoeScale *
       ((retune
@@ -224,15 +372,16 @@ double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
           ? towerSurvivalProfessionUpperScale[professionId] ?? 1.0
           : 1.0) *
       (floor >= 1 && floor <= towerSurvivalScale.length
-          ? (retune ? towerRetuneSurvivalScale[floor] : null) ??
+          ? knob ??
+              (retune ? towerRetuneSurvivalScale[floor] : null) ??
               towerSurvivalScale[floor - 1]
           : 1.0) *
-      (rules >= towerRoundTwoRules && floor >= towerRoundTwoUpperFloor
-          ? towerRoundTwoUpperScale
+      (rules >= towerRoundTwoRules && floor >= _towerRoundTwoUpperFloor
+          ? _towerRoundTwoUpperScale
           : 1.0) *
       (towerEarlyFloorOf(rules, floor) ? towerEarlyScale : 1.0) *
-      (retune && floor >= 1 && floor <= towerEarlyCallingFloors
-          ? towerEarlyCallingScale[professionId] ?? 1.0
+      (retune && floor >= 1 && floor <= _towerEarlyCallingFloors
+          ? _towerEarlyCallingScale[professionId] ?? 1.0
           : 1.0);
 }
 
@@ -295,11 +444,11 @@ double towerEarlyDamageFor(int rules, int floor,
 /// below. Every knob of it is read behind `rules >= towerRoundTwoRules`.
 const int towerRoundTwoRules = 4;
 
-/// Rules 4's offset: every foe from floor [towerRoundTwoUpperFloor] on this
+/// Rules 4's offset: every foe from floor [_towerRoundTwoUpperFloor] on this
 /// much more (on top of [towerSurvivalScale]), so every unlock with any one
 /// perk wins the top 9 to 11% (12 to 14% without it).
-const double towerRoundTwoUpperScale = 1.03;
-const int towerRoundTwoUpperFloor = 11;
+const double _towerRoundTwoUpperScale = 1.03;
+const int _towerRoundTwoUpperFloor = 11;
 
 /// The max health an unlock gives on rules 3: [towerHealthPerUnlockOf]
 /// this many times (the marks' unlocks make the top reachable: about 10%
@@ -315,11 +464,11 @@ const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
 
 /// The share of max health a hero of [raceId] and [professionId] gains per
 /// unlock owned on rules [rules] (rules 1 and 2: [towerHealthPerUnlockOf];
-/// rules 6: the people's [towerRetunePeopleHealthPerUnlock]).
+/// rules 6: the people's [_towerRetunePeopleHealthPerUnlock]).
 double towerHealthPerUnlockFor(String raceId, String professionId,
         {required int rules}) =>
     (rules >= towerRetuneRules
-        ? towerRetunePeopleHealthPerUnlock[raceId] ?? towerHealthPerUnlock
+        ? _towerRetunePeopleHealthPerUnlock[raceId] ?? towerHealthPerUnlock
         : towerHealthPerUnlockOf(raceId)) *
     (rules >= towerSurvivalRules
         ? towerSurvivalHealthPerUnlockScale *
@@ -349,12 +498,12 @@ double towerRecoveryShareFor(int heat, {required int rules, int floor = 0}) =>
 /// playing the floor events ([events] 1 or more, TowerRun.events), or
 /// [towerPeacefulFoeScale] in one playing the floors without a fight too
 /// ([towerPeacefulEvents] or more). On rules [rules] 6 and up the peak
-/// scale is [towerRetuneProfessionPeakScale].
+/// scale is [_towerRetuneProfessionPeakScale].
 double towerProfessionScaleOf(String professionId,
         {int events = 0, bool peak = false, int rules = 1}) =>
     ((peak
             ? (rules >= towerRetuneRules
-                ? towerRetuneProfessionPeakScale
+                ? _towerRetuneProfessionPeakScale
                 : towerProfessionPeakScale)[professionId]
             : null) ??
         towerProfessionScale[professionId] ??
@@ -781,6 +930,20 @@ const int towerNoRepeatFloors = 3;
 /// (combat_engine's applySkillTier, up to maxSkillTier): its id is that
 /// skill's.
 ///
+/// The value of [values] named [name], or [fallback] when none is (a save
+/// from a later version, or a name since retired): a Tower save never
+/// fails on an enum's name.
+T towerEnumOr<T extends Enum>(List<T> values, Object? name, T fallback) =>
+    towerEnumOrNull(values, name) ?? fallback;
+
+/// The value of [values] named [name], or null when none is.
+T? towerEnumOrNull<T extends Enum>(List<T> values, Object? name) {
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  return null;
+}
+
 /// The loot cards of rules 2 (TowerRun.rules, tower_levelup_loot.dart): a
 /// piece of gear ([TowerReward.id] the item), a bundle of potions and
 /// antidotes ([TowerReward.id] its contents, towerBundleOf) and a purse of
@@ -802,6 +965,13 @@ enum TowerRewardKind {
   /// stat once taken).
   gamble,
   statPick,
+
+  /// Rules 10 (tower_rare_cards.dart): a rare rule card on a Level Up table
+  /// ([TowerReward.id] one of towerRareCardIds), at most one taken a climb;
+  /// and the fuse card ([TowerReward.id] a skill_merges.json recipe): its
+  /// two skills replaced by the recipe's result.
+  rare,
+  fuse,
 }
 
 /// What lies under rules 4's gamble card (tower_rules4.dart): on a loot
@@ -1268,11 +1438,11 @@ class TowerHeatLevel {
 
 /// The five levels, in order (Narrative's names).
 const List<TowerHeatLevel> towerHeatLevels = [
-  TowerHeatLevel(towerHeatEmbers, 'embers'),
-  TowerHeatLevel(towerHeatSmoke, 'smoke'),
+  TowerHeatLevel(_towerHeatEmbers, 'embers'),
+  TowerHeatLevel(_towerHeatSmoke, 'smoke'),
   TowerHeatLevel(towerHeatFlame, 'flame'),
   TowerHeatLevel(towerHeatPyre, 'pyre'),
-  TowerHeatLevel(towerHeatAsh, 'ash'),
+  TowerHeatLevel(_towerHeatAsh, 'ash'),
 ];
 
 /// The level of Heat [heat] (1..[towerHeatMax]), or null (0, the plain
@@ -1286,14 +1456,14 @@ const String towerHeatPlainLineKey = 'tower_heat_plain_line';
 
 /// The level each curse comes in at (a run at that heat or above has it).
 /// Embers: every foe [towerHeatFoeScale].
-const int towerHeatEmbers = 1;
+const int _towerHeatEmbers = 1;
 
-/// Smoke: [towerHeatPeakAffixes] more forced affix on every warden and boss
+/// Smoke: [_towerHeatPeakAffixes] more forced affix on every warden and boss
 /// (floors 5, 10, 15, 20, 25, 30).
-const int towerHeatSmoke = 2;
+const int _towerHeatSmoke = 2;
 
 /// Flame: [towerHeatRecoveryShare] of max health back after a floor (was
-/// towerRecoveryShare), and an Elite [towerHeatEliteBonus] more often on
+/// towerRecoveryShare), and an Elite [_towerHeatEliteBonus] more often on
 /// the ordinary floors from [towerHeatUpperFloor] to 29.
 const int towerHeatFlame = 3;
 
@@ -1306,10 +1476,10 @@ const int towerHeatPyre = 4;
 /// Ash: the foes [towerHeatAshFoeScale] from [towerHeatUpperFloor] up (in
 /// place of Embers' factor there), and a gift takes
 /// [towerHeatRivalStanding] from each rival (was towerRivalStanding).
-const int towerHeatAsh = 5;
+const int _towerHeatAsh = 5;
 
 /// The highest level.
-const int towerHeatMax = towerHeatAsh;
+const int towerHeatMax = _towerHeatAsh;
 
 /// Embers' factor on every foe, every floor (brief 7's ×1.05, measured).
 const double towerHeatFoeScale = 1.05;
@@ -1332,7 +1502,7 @@ const double towerHeatPyreFoeScale = 1.04;
 const int towerHeatUpperFloor = 11;
 
 /// Smoke's affixes added on a warden's or boss's floor.
-const int towerHeatPeakAffixes = 1;
+const int _towerHeatPeakAffixes = 1;
 
 /// Flame's share of max health back after a floor won. The note's .08 cost
 /// 2.8 points of top (15.4% to 12.6% with every unlock, seeds 1 to 2000,
@@ -1340,17 +1510,72 @@ const int towerHeatPeakAffixes = 1;
 const double towerHeatRecoveryShare = .05;
 
 /// Flame's Elite chance added on an ordinary floor of the upper Tower.
-const double towerHeatEliteBonus = .05;
+const double _towerHeatEliteBonus = .05;
 
 /// Rules 6's Heat ladder (N4, docs/proposals/tower-plan-rules6.md), in place
 /// of the five above on a climb of rules [towerRetuneRules] or more: Embers
 /// cost 3.5 points of top and Smoke and Flame barely moved it; measured
 /// with every unlock, Heat 0 to 5: 12.05 / 10.2 / 8.05 / 6.1 / 3.9 / 1.45%.
 const double towerRetuneHeatFoeScale = 1.02;
-const int towerRetuneHeatPeakAffixes = 2;
-const double towerRetuneHeatEliteBonus = .10;
+const int _towerRetuneHeatPeakAffixes = 2;
+const double _towerRetuneHeatEliteBonus = .10;
 const double towerRetuneHeatPyreFoeScale = 1.03;
 const double towerRetuneHeatAshFoeScale = 1.09;
+
+/// Rules 8's Heat (the user's call on the pouch proposal): Embers and
+/// Flame each cost 3 to 4 points of top against the step before (on rules
+/// 7 they cost 2.4 and 1.95 with the pouches off, 1.7 and 0.8 with them
+/// on, QA's sweep), by their own knobs only. Read behind `rules >=
+/// towerHeatRules`: a climb begun on rules 1 to 7 keeps its ladder.
+/// Measured with the pouches off, every unlock, seeds 1 to 4000 pooled,
+/// Heat 0 to 5: rules 7 11.95 / 9.55 / 7.20 / 5.25 / 3.23 / 1.48%; rules 8
+/// 11.95 / 8.85 / 6.25 / 3.17 / 1.68 / 0.97% (seeds 1 to 2000: 11.90 /
+/// 8.50 / 6.80 / 3.15 / 1.60 / 0.95%).
+const int towerHeatRules = 8;
+
+/// Rules 8's Embers: every foe this factor (rules 6 and 7:
+/// [towerRetuneHeatFoeScale], 1.02). Heat 1's top, seeds 1 to 2000: 9.50%
+/// at 1.02, 8.50% at 1.035 (this), 6.75% at 1.045, 5.95% at 1.055.
+const double towerR8HeatFoeScale = 1.035;
+
+/// Rules 8's Flame: the Elite chance added on an ordinary floor of the
+/// upper Tower (rules 6 and 7: [_towerRetuneHeatEliteBonus], .10). With
+/// rules 8's Embers, Heat 3's top (seeds 1 to 2000, Heat 2 6.80%): 4.80%
+/// at .10, 4.75% at .20, 4.35% at .30, 3.50% at .50; seeds 1 to 4000
+/// (Heat 2 6.25%): 3.42% at .50, 3.17% at .60 (this), 2.60% at .70.
+/// Flame's other knob, the health back after a floor (.05), moved less:
+/// 4.50% at .03, 3.95% at 0.
+const double towerR8HeatEliteBonus = .60;
+
+/// Rules 9's Heat (the Manager's brief after QA's re-sweep, docs/qa/
+/// tower-pouch-2.10.72.md: Smoke, Pyre and Ash cheap): every step costs at
+/// least two points of top, with every unlock and the pouches off. Rules
+/// 8 cost 3.10 / 2.60 / 3.08 / 1.49 / 0.71 points from Embers to Ash
+/// (11.95 / 8.85 / 6.25 / 3.17 / 1.68 / 0.97%, seeds 1 to 4000 pooled), so
+/// Ash had nothing left to take: the top of the first steps is raised and
+/// the last made harder. Read behind `rules >= towerHeatRules9`: a climb
+/// begun on rules 1 to 8 keeps its ladder; Heat 0 is rules 8's.
+/// Measured (the same seeds): 11.95 / 9.62 / 7.05 / 4.83 / 2.60 / 0.23%,
+/// steps 2.33 / 2.57 / 2.22 / 2.23 / 2.37. Tried: Embers 1.025, Flame
+/// .30, Pyre 1.06, Ash 1.20: 9.22 / 6.65 / 4.42 / 1.80 / 0.30 (Ash 1.50);
+/// Flame .25, Pyre 1.05, Ash 1.24: Heat 3 to 5 4.47 / 1.88 / 0.28 (the
+/// Pyre factor moves little: its cost is the boons it cuts).
+const int towerHeatRules9 = 9;
+
+/// Rules 9's Embers: every foe this factor (rules 8: [towerR8HeatFoeScale]).
+const double towerR9HeatFoeScale = 1.022;
+
+/// Rules 9's Flame: the Elite chance added on an ordinary floor of the
+/// upper Tower (rules 8: [towerR8HeatEliteBonus]).
+const double towerR9HeatEliteBonus = .25;
+
+/// Rules 9's Pyre: the upper Tower's foes this factor (rules 6 to 8:
+/// [towerRetuneHeatPyreFoeScale], the same).
+const double towerR9HeatPyreFoeScale = 1.03;
+
+/// Rules 9's Ash: the upper Tower's foes this factor in place of Embers'
+/// (rules 6 to 8: [towerRetuneHeatAshFoeScale], 1.09).
+const double towerR9HeatAshFoeScale = 1.30;
 
 /// Pyre's boon floors taken away. Since v2.9.x (the user's option (a),
 /// docs/simulation/tower-heat.md) they give nothing at all: with the clans'
@@ -1369,26 +1594,42 @@ const double towerHeatMarks = .25;
 
 /// The factor on floor [floor]'s foes at [heat] (1 at heat 0): Embers'
 /// (Ash's on the upper Tower), times Pyre's on the upper Tower; on rules
-/// [rules] 6 and up, rules 6's ([towerRetuneHeatFoeScale] ...).
+/// [rules] 6 and up, rules 6's ([towerRetuneHeatFoeScale] ...); on rules 8
+/// Embers' is [towerR8HeatFoeScale].
 double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
   final retune = rules >= towerRetuneRules;
-  return (heat >= towerHeatAsh && floor >= towerHeatUpperFloor
-          ? (retune ? towerRetuneHeatAshFoeScale : towerHeatAshFoeScale)
-          : heat >= towerHeatEmbers
-              ? (retune ? towerRetuneHeatFoeScale : towerHeatFoeScale)
+  final nine = rules >= towerHeatRules9;
+  return (heat >= _towerHeatAsh && floor >= towerHeatUpperFloor
+          ? (nine
+              ? towerR9HeatAshFoeScale
+              : retune
+                  ? towerRetuneHeatAshFoeScale
+                  : towerHeatAshFoeScale)
+          : heat >= _towerHeatEmbers
+              ? (nine
+                  ? towerR9HeatFoeScale
+                  : rules >= towerHeatRules
+                      ? towerR8HeatFoeScale
+                      : retune
+                          ? towerRetuneHeatFoeScale
+                          : towerHeatFoeScale)
               : 1.0) *
       (heat >= towerHeatPyre && floor >= towerHeatUpperFloor
-          ? (retune ? towerRetuneHeatPyreFoeScale : towerHeatPyreFoeScale)
+          ? (nine
+              ? towerR9HeatPyreFoeScale
+              : retune
+                  ? towerRetuneHeatPyreFoeScale
+                  : towerHeatPyreFoeScale)
           : 1.0);
 }
 
 /// The affixes added to a floor of [kind] at [heat] (rules 6:
-/// [towerRetuneHeatPeakAffixes]).
+/// [_towerRetuneHeatPeakAffixes]).
 int towerHeatAffixesOf(int heat, TowerFloorKind kind, {int rules = 1}) =>
-    heat >= towerHeatSmoke && kind != TowerFloorKind.fight
+    heat >= _towerHeatSmoke && kind != TowerFloorKind.fight
         ? (rules >= towerRetuneRules
-            ? towerRetuneHeatPeakAffixes
-            : towerHeatPeakAffixes)
+            ? _towerRetuneHeatPeakAffixes
+            : _towerHeatPeakAffixes)
         : 0;
 
 /// The share of max health back after a floor won at [heat].
@@ -1396,15 +1637,19 @@ double towerRecoveryShareOf(int heat) =>
     heat >= towerHeatFlame ? towerHeatRecoveryShare : towerRecoveryShare;
 
 /// The Elite chance of a lone foe on floor [floor] (its budget's [base])
-/// at [heat]: Flame's [towerHeatEliteBonus] on the ordinary floors from
+/// at [heat]: Flame's [_towerHeatEliteBonus] on the ordinary floors from
 /// [towerHeatUpperFloor] (the top boss's floor has no Elite; rules 6:
-/// [towerRetuneHeatEliteBonus]).
+/// [_towerRetuneHeatEliteBonus]; rules 8: [towerR8HeatEliteBonus]).
 double towerEliteChanceOf(int heat, int floor, double base, {int rules = 1}) =>
     heat >= towerHeatFlame && floor >= towerHeatUpperFloor && floor < towerTop
         ? base +
-            (rules >= towerRetuneRules
-                ? towerRetuneHeatEliteBonus
-                : towerHeatEliteBonus)
+            (rules >= towerHeatRules9
+                ? towerR9HeatEliteBonus
+                : rules >= towerHeatRules
+                    ? towerR8HeatEliteBonus
+                    : rules >= towerRetuneRules
+                        ? _towerRetuneHeatEliteBonus
+                        : _towerHeatEliteBonus)
         : base;
 
 /// The floors whose win offers a boon at [heat].
@@ -1423,17 +1668,17 @@ int towerPityOathFloorOf(int heat) =>
 
 /// The standing a gift takes from each rival clan at [heat].
 int towerRivalStandingOf(int heat) =>
-    heat >= towerHeatAsh ? towerHeatRivalStanding : towerRivalStanding;
+    heat >= _towerHeatAsh ? towerHeatRivalStanding : towerRivalStanding;
 
 /// The marks multiplier at [heat]: 1, 1.25, 1.5 ... 2.25 (for the screens'
 /// "Marks ×1.25"; [towerHeatMarksOf] pays them).
 double towerHeatMarksFactor(int heat) => 1 + towerHeatMarks * heat;
 
 /// [marks] raised for [heat] ([towerHeatMarks] a level, rounded down); on
-/// rules [rules] 6 and up times [towerMarksScale] too, rounded down once.
+/// rules [rules] 6 and up times [_towerMarksScale] too, rounded down once.
 int towerHeatMarksOf(int marks, int heat, {int rules = 1}) =>
     rules >= towerRetuneRules
-        ? (marks * towerHeatMarksFactor(heat) * towerMarksScale).floor()
+        ? (marks * towerHeatMarksFactor(heat) * _towerMarksScale).floor()
         : heat <= 0
             ? marks
             : (marks * towerHeatMarksFactor(heat)).floor();

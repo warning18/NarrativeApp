@@ -1,7 +1,7 @@
 // The Tower's rules 4 (docs/simulation/tower-round2-proposals.md, approved
 // by the user as proposed): rules 3 and
 // - A. the gamble card: on [towerGambleLootChance] of the loot tables and
-//   [towerGambleLevelUpChance] of the Level Up tables one card (never an
+//   [_towerGambleLevelUpChance] of the Level Up tables one card (never an
 //   oath) is dealt face down, its outcome drawn with the table on
 //   TowerStream.gamble and saved apart (TowerRun.gambleOutcome), the hero's
 //   Perception reading its back (towerGambleHintOf); taken, it is final;
@@ -11,7 +11,7 @@
 //   (towerOldFriendGearFor), Second wind after every floor, Keen eye's and
 //   Fourth card's loot tables (towerLootTierBonusOf, towerLootCardsOf),
 //   Free hand's reroll of each table (towerRerollPriceOf);
-// - C. the stat-pick card: on [towerStatPickChance] of the Level Up tables
+// - C. the stat-pick card: on [_towerStatPickChance] of the Level Up tables
 //   the die-or-spell card is "+1 to a stat of your choice", outside the
 //   nudge caps and not counted in them;
 // - the foes of floors 11 to 30 3% more (towerRoundTwoUpperScale).
@@ -23,6 +23,7 @@ import 'dart:math';
 
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_coins.dart';
+import 'tower_doors.dart' show towerDoorTiersOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
@@ -38,7 +39,7 @@ bool towerRoundTwoOf(int rules) => rules >= towerRoundTwoRules;
 
 /// The share of loot tables, and of Level Up tables, dealt a gamble card.
 const double towerGambleLootChance = .15;
-const double towerGambleLevelUpChance = .15;
+const double _towerGambleLevelUpChance = .15;
 
 /// The outcomes under a loot table's gamble card, by weight (70 good, 30
 /// bad), in draw order.
@@ -61,7 +62,7 @@ const Map<TowerGambleOutcome, int> towerGambleLevelUpWeights = {
 };
 
 /// The good outcomes (the hint "it feels lucky"); the others are bad.
-const Set<TowerGambleOutcome> towerGambleGood = {
+const Set<TowerGambleOutcome> _towerGambleGood = {
   TowerGambleOutcome.gilded,
   TowerGambleOutcome.twin,
   TowerGambleOutcome.hoard,
@@ -75,24 +76,24 @@ const int towerGambleHintKind = 5;
 
 /// Gilded: the loot draw this many chest tiers up. Bright: the skill this
 /// many rarity steps up.
-const int towerGambleGildedTiers = 1;
-const int towerGambleBrightSteps = 1;
+const int _towerGambleGildedTiers = 1;
+const int _towerGambleBrightSteps = 1;
 
 /// Hoard: these coins on floors 1-10, and this many more a band above.
-const int towerGambleHoardCoins = 4;
-const int towerGambleHoardBand = 2;
+const int _towerGambleHoardCoins = 4;
+const int _towerGambleHoardBand = 2;
 
 /// Wound: this share of max health lost (never below 1); Spill with no
 /// potion in the bag, this share.
-const double towerGambleWoundShare = .20;
-const double towerGambleSpillShare = .10;
+const double _towerGambleWoundShare = .20;
+const double _towerGambleSpillShare = .10;
 
 /// Hex: the next floor's foes this much stronger (towerHexFloor).
 const double towerHexFoeScale = 1.15;
 
 /// Whether [outcome] is a good one.
 bool towerGambleIsGood(TowerGambleOutcome outcome) =>
-    towerGambleGood.contains(outcome);
+    _towerGambleGood.contains(outcome);
 
 /// What the back of the gamble card on [run]'s table tells [hero]: none
 /// with no gamble card on it or a Perception under [towerGambleHintGood];
@@ -124,7 +125,7 @@ TowerGambleOutcome? towerGambleOutcomeShown(TowerRun run, SimCharacter hero) =>
 // C. The stat-pick card.
 
 /// The share of Level Up tables whose die-or-spell card is the stat pick.
-const double towerStatPickChance = .15;
+const double _towerStatPickChance = .15;
 
 /// The stats the stat-pick card can raise.
 const List<String> towerStatPickStats = [
@@ -146,8 +147,8 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
 
 /// [cards] (a table of [run] dealt on [table]) as rules 4 deals them: one
 /// card, not an oath, turned face down on [towerGambleLootChance] /
-/// [towerGambleLevelUpChance] of the tables (its outcome returned, by
-/// weight); on a Level Up table, on [towerStatPickChance] of them, the last
+/// [_towerGambleLevelUpChance] of the tables (its outcome returned, by
+/// weight); on a Level Up table, on [_towerStatPickChance] of them, the last
 /// card that is not the gamble, an oath or a clan's (the die or the spell)
 /// made the stat pick. Drawn on TowerStream.gamble from the floor and the
 /// Level Up's number, so a reload deals the same.
@@ -171,13 +172,13 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
   final statRoll = random.nextDouble();
   TowerGambleOutcome? outcome;
   if (gambleRoll <
-      (levelUp ? towerGambleLevelUpChance : towerGambleLootChance)) {
+      (levelUp ? _towerGambleLevelUpChance : towerGambleLootChance)) {
     outcome = _drawOutcome(
         levelUp ? towerGambleLevelUpWeights : towerGambleLootWeights,
         outcomeRoll);
     out[gambleAt] = const TowerReward(TowerRewardKind.gamble);
   }
-  if (levelUp && statRoll < towerStatPickChance) {
+  if (levelUp && statRoll < _towerStatPickChance) {
     for (var i = out.length - 1; i >= 0; i--) {
       if (out[i].kind == TowerRewardKind.gamble ||
           out[i].kind == TowerRewardKind.clanOath ||
@@ -190,6 +191,12 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
   }
   return (offer: out, outcome: outcome);
 }
+
+/// The outcome [roll] draws among [weights] (a gamble card's; rules 7's
+/// Gamble pouch draws its own with it).
+TowerGambleOutcome towerDrawGambleOutcome(
+        Map<TowerGambleOutcome, int> weights, int roll) =>
+    _drawOutcome(weights, roll);
 
 TowerGambleOutcome _drawOutcome(
     Map<TowerGambleOutcome, int> weights, int roll) {
@@ -219,12 +226,15 @@ List<TowerReward> _others(TowerRun run, {bool oaths = true}) => [
       for (final c in run.offer)
         if (c.kind != TowerRewardKind.gamble &&
             c.kind != TowerRewardKind.statPick &&
+            // Rules 10's rare and fuse cards: never a Twin's.
+            c.kind != TowerRewardKind.rare &&
+            c.kind != TowerRewardKind.fuse &&
             (oaths || c.kind != TowerRewardKind.clanOath))
           c,
     ];
 
 /// [run] with its loot table's gamble card taken, [outcome] under it:
-/// Gilded the best gear of a draw [towerGambleGildedTiers] tier up (taken as
+/// Gilded the best gear of a draw [_towerGambleGildedTiers] tier up (taken as
 /// the loot card); Twin the first two other cards (the first as the loot
 /// card, the second in TowerRun.gambles); Hoard its coins; Wound and Spill
 /// [hero]'s health or the bag. The floor's loot card is the gamble's mark
@@ -235,11 +245,16 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
     ...run.loot,
     run.floor: TowerReward(TowerRewardKind.gamble, id: outcome.name),
   };
-  final others = _others(run);
+  var others = _others(run);
+  // Rules 7's Gamble pouch of three face-down cards: a Twin's two cards come
+  // from a loot draw of their own.
+  if (others.isEmpty && run.pouches && outcome == TowerGambleOutcome.twin) {
+    others = towerRunLootFor(run, data, hero, random: _gambleRandom(run, 2));
+  }
   switch (outcome) {
     case TowerGambleOutcome.gilded:
       final drawn = towerRunLootFor(run, data, hero,
-          random: _gambleRandom(run, 0), tierBonus: towerGambleGildedTiers);
+          random: _gambleRandom(run, 0), tierBonus: _towerGambleGildedTiers);
       TowerReward? best;
       for (final c in drawn) {
         if (c.kind != TowerRewardKind.gear) continue;
@@ -267,21 +282,28 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
         run.floor: [...?run.gambles[run.floor], others[1]],
       });
     case TowerGambleOutcome.hoard:
-      final coins = towerGambleHoardCoins +
-          towerGambleHoardBand * towerLootBandOf(run.floor);
+      final coins = _towerGambleHoardCoins +
+          _towerGambleHoardBand * towerLootBandOf(run.floor);
       return run.copyWith(
           loot: mark,
           coins: run.coins + coins,
           coinsEarned: run.coinsEarned + coins);
     case TowerGambleOutcome.wound:
-      _wound(hero, towerGambleWoundShare);
+      _wound(hero, _towerGambleWoundShare);
       return run.copyWith(loot: mark);
     case TowerGambleOutcome.spill:
       if (run.potions > 0) {
         return run.copyWith(loot: mark, potions: run.potions - 1);
       }
-      _wound(hero, towerGambleSpillShare);
+      _wound(hero, _towerGambleSpillShare);
       return run.copyWith(loot: mark);
+    // Rules 10's Hexborn (tower_rare_cards.dart): a Wound or a Spill turned
+    // Hex, its mark as a Level Up's.
+    case TowerGambleOutcome.hex:
+      return run.copyWith(loot: mark, gambles: {
+        ...run.gambles,
+        run.floor: [...?run.gambles[run.floor], towerHexMark],
+      });
     default:
       return run.copyWith(loot: mark);
   }
@@ -289,7 +311,7 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
 
 /// [run] with its Level Up table's gamble card taken, [outcome] under it;
 /// [level] is the floor's Level Up entries, given this one (a card, or null
-/// for a level spent). Bright a skill card [towerGambleBrightSteps] rarity
+/// for a level spent). Bright a skill card [_towerGambleBrightSteps] rarity
 /// step up; Twin the first two other cards (the second in TowerRun.gambles),
 /// each with its nudge; Wound [hero]'s health; Hex its mark in
 /// TowerRun.gambles (the next floor's foes, towerHexFloor); Dud nothing.
@@ -316,7 +338,7 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
         levelUp: true,
         levelUpOaths: false,
         rules: run.rules,
-        rarityBonus: towerGambleBrightSteps,
+        rarityBonus: _towerGambleBrightSteps,
       );
       final skills = drawn.where((c) =>
           c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp);
@@ -341,7 +363,7 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
       });
     case TowerGambleOutcome.wound:
       level.add(null);
-      _wound(hero, towerGambleWoundShare);
+      _wound(hero, _towerGambleWoundShare);
       return run;
     case TowerGambleOutcome.hex:
       level.add(null);
@@ -376,39 +398,39 @@ TowerFloor towerHexFloor(TowerRun run, TowerFloor floor) =>
 // B. The perks on rules 4.
 
 /// Purse: the coins in hand at the start (rules 3: towerPurseCoins).
-const int towerRoundTwoPurseCoins = 15;
+const int _towerRoundTwoPurseCoins = 15;
 
 /// Purse's pedlar: a potion for this many coins on any landing.
 const int towerPedlarPrice = 4;
 
 /// Deep pockets: the flask holds this many potions more (every fight).
-const int towerDeepPocketsFlask = 1;
+const int _towerDeepPocketsFlask = 1;
 
 /// Early word: the flask holds this many more on a warden's or a boss's
 /// floor.
-const int towerEarlyWordFlask = 2;
+const int _towerEarlyWordFlask = 2;
 
 /// Old friend: the start's piece of gear, the best of a loot draw this many
 /// chest tiers up.
-const int towerOldFriendTiers = 2;
+const int _towerOldFriendTiers = 2;
 
 /// Second wind: this share of max health back after every other floor won.
 const double towerSecondWindFloorShare = .08;
 
 /// Keen eye: the loot tables one chest tier up up to this floor.
-const int towerKeenEyeLootFloors = 10;
-const int towerKeenEyeLootTiers = 1;
+const int _towerKeenEyeLootFloors = 10;
+const int _towerKeenEyeLootTiers = 1;
 
 /// Free hand: the first reroll of each table free up to this floor.
-const int towerFreeHandFloors = 10;
+const int _towerFreeHandFloors = 10;
 
 /// Fourth card: every loot table one card more up to this floor.
-const int towerFourthCardLootFloors = 20;
-const int towerFourthCardLootExtra = 1;
+const int _towerFourthCardLootFloors = 20;
+const int _towerFourthCardLootExtra = 1;
 
 /// The coins [worn]'s Purse puts in hand at the start on [rules].
 int towerPurseCoinsFor(int rules) =>
-    towerRoundTwoOf(rules) ? towerRoundTwoPurseCoins : towerPurseCoins;
+    towerRoundTwoOf(rules) ? _towerRoundTwoPurseCoins : towerPurseCoins;
 
 /// The potions [run]'s flask holds for its next fight: [towerFlask], one an
 /// [towerUnlocksPerPotion] unlocks owned, and on rules 4 Deep pockets' and
@@ -417,42 +439,51 @@ int towerPurseCoinsFor(int rules) =>
 int towerFlaskOf(TowerRun run) {
   var flask = towerFlask + run.unlocksOwned ~/ towerUnlocksPerPotion;
   if (!towerRoundTwoOf(run.rules)) return flask;
-  if (run.wears(towerPerkDeepPockets)) flask += towerDeepPocketsFlask;
+  if (run.wears(towerPerkDeepPockets)) flask += _towerDeepPocketsFlask;
   if (run.wears(towerPerkEarlyWord) &&
       towerBudgetOf(run.floor).kind != TowerFloorKind.fight) {
-    flask += towerEarlyWordFlask;
+    flask += _towerEarlyWordFlask;
   }
   return flask;
 }
 
 /// The chest tiers [run]'s loot table is raised by its perk (Keen eye on
-/// rules 4, floors 1 to [towerKeenEyeLootFloors]).
-int towerLootTierBonusOf(TowerRun run) => towerRoundTwoOf(run.rules) &&
-        run.wears(towerPerkKeenEye) &&
-        run.floor <= towerKeenEyeLootFloors
-    ? towerKeenEyeLootTiers
-    : 0;
+/// rules 4, floors 1 to [_towerKeenEyeLootFloors]) and on rules 12 by its
+/// doors (towerDoorTiersOf: an Elite's floor, the floor after a door's
+/// skill test passed).
+int towerLootTierBonusOf(TowerRun run) =>
+    (towerRoundTwoOf(run.rules) &&
+            run.wears(towerPerkKeenEye) &&
+            run.floor <= _towerKeenEyeLootFloors
+        ? _towerKeenEyeLootTiers
+        : 0) +
+    towerDoorTiersOf(run);
 
 /// The cards [run]'s loot table deals (Fourth card on rules 4, floors 1 to
-/// [towerFourthCardLootFloors]: one more).
+/// [_towerFourthCardLootFloors]: one more).
 int towerLootCardsOf(TowerRun run) =>
     towerLootCards +
     (towerRoundTwoOf(run.rules) &&
             run.wears(towerPerkFourthCard) &&
-            run.floor <= towerFourthCardLootFloors
-        ? towerFourthCardLootExtra
+            run.floor <= _towerFourthCardLootFloors
+        ? _towerFourthCardLootExtra
         : 0);
 
 /// Whether [run]'s next reroll is free by Free hand's rules-4 effect: the
-/// first of each table, floors 1 to [towerFreeHandFloors].
+/// first of each table, floors 1 to [_towerFreeHandFloors].
+/// On rules 7 the table's own rerolls (towerTableRerollsOf), not the
+/// floor's: a free loot reroll leaves the Level Up's first free too.
 bool towerFreeHandTableOf(TowerRun run) =>
     towerRoundTwoOf(run.rules) &&
     run.wears(towerPerkFreeHand) &&
-    (run.rerolls[run.floor] ?? 0) == 0 &&
-    run.floor <= towerFreeHandFloors;
+    (run.rules >= towerKnobRules
+            ? towerTableRerollsOf(run)
+            : run.rerolls[run.floor] ?? 0) ==
+        0 &&
+    run.floor <= _towerFreeHandFloors;
 
 /// Old friend's piece of gear for a climb of [seed] by [hero] (its start):
-/// the best of floor 1's loot draw [towerOldFriendTiers] chest tiers up, on
+/// the best of floor 1's loot draw [_towerOldFriendTiers] chest tiers up, on
 /// TowerStream.gamble; null when the draw holds no gear.
 TowerReward? towerOldFriendGearFor(
     int seed, String professionId, SimCharacter hero, TowerData data,
@@ -469,7 +500,7 @@ TowerReward? towerOldFriendGearFor(
             '',
     items: data.items,
     random: towerRandom(seed, 999, TowerStream.gamble),
-    tierBonus: towerOldFriendTiers,
+    tierBonus: _towerOldFriendTiers,
   );
   TowerReward? best;
   for (final c in drawn) {

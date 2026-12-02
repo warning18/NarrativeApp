@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_progress.dart';
+import '../../data/tower/tower_recap.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart';
@@ -14,6 +15,9 @@ import 'tower_end_tally.dart';
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'tower_coin_view.dart' show TowerMarksIcon;
+import 'tower_floor_screen.dart';
+import 'tower_providers.dart';
+import 'tower_recap_view.dart';
 import 'tower_marks_screen.dart';
 import 'tower_marks_text.dart';
 import 'tower_start_screen.dart';
@@ -73,6 +77,27 @@ class _TowerEndBody extends ConsumerWidget {
   final TowerProgress progress;
   final bool fightLeft;
 
+  /// A new climb with the hero and the Heat that just ended, started at once.
+  Future<void> _climbSame(BuildContext context, WidgetRef ref) async {
+    final data = await ref.read(towerDataProvider.future);
+    await ref.read(towerProvider.notifier).start(
+        data: data,
+        raceId: run.raceId,
+        professionId: run.professionId,
+        heat: run.heat);
+    if (!context.mounted) return;
+    await Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const TowerFloorScreen()));
+  }
+
+  /// The recap's hint in the reader's language: nothing while Narrative's
+  /// line for it is not in the strings (tr then answers the key itself).
+  String _recapHint(WidgetRef ref) {
+    final id = towerRecapHintOf(run.killer!, run);
+    final text = tr(ref, id);
+    return text == id ? '' : text;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -126,6 +151,10 @@ class _TowerEndBody extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (run.status == TowerStatus.dead && run.killer != null) ...[
+                const SizedBox(height: 14),
+                TowerRecapPanel(killer: run.killer!, hint: _recapHint(ref)),
+              ],
               const SizedBox(height: 14),
               InkPaperPanel(
                 title: tr(ref, 'tower_marks_name'),
@@ -165,10 +194,17 @@ class _TowerEndBody extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              // One tap: the same hero and the same Heat go up again.
               InkButton(
-                buttonKey: const Key('tower_end_again'),
+                buttonKey: const Key('tower_end_again_same'),
                 primary: true,
                 height: 46,
+                label: tr(ref, 'tower_climb_same'),
+                onPressed: () => _climbSame(context, ref),
+              ),
+              const SizedBox(height: 8),
+              InkButton(
+                buttonKey: const Key('tower_end_again'),
                 label: tr(ref, 'tower_climb_again'),
                 onPressed: () => Navigator.of(context).pushReplacement(
                     MaterialPageRoute(

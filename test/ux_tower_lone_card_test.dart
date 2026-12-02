@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -22,6 +21,7 @@ import 'package:narrative_data_app/screens/tower/tower_tarot_card.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   setUp(() {
@@ -75,7 +75,9 @@ void main() {
     expect(card, findsOneWidget);
     expect(find.byType(TowerTarotCard), findsNothing);
     final size = tester.getSize(card);
-    expect(size.height, lessThan(220), reason: 'short, not screen-high');
+    // The oath's line and its die read in full (up to five lines, v2.10.64),
+    // so the row is a little taller than with two; still nowhere near a screen.
+    expect(size.height, lessThan(260), reason: 'short, not screen-high');
     expect(size.width, lessThan(360));
     expect(tester.takeException(), isNull);
   });

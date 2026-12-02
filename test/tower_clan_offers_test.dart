@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -24,7 +25,9 @@ void main() {
           raceId: 'human',
           professionId: profession,
           clanPool: pool ?? towerStartClanPool,
-          data: data);
+          data: data,
+          events: 0,
+          rules: 1);
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
   TowerReward gift(String clan, [String id = 'x']) =>
@@ -317,7 +320,12 @@ void main() {
       expect(run.clanIds, ['mire'], reason: 'its oath stays sworn');
       expect(run.taken[2]?.clan, '');
       final played = playTowerRun(
-          seed: 21, data: data, raceId: 'elf', professionId: 'mage');
+          seed: 21,
+          data: data,
+          raceId: 'elf',
+          professionId: 'mage',
+          events: 0,
+          rules: 1);
       expect(played.isOver, isTrue);
       // It plays on from where it stands.
       var next = won(run);
@@ -383,7 +391,8 @@ void main() {
               seed: seed,
               data: data,
               progress: progress,
-              events: towerEventsLive);
+              events: towerEventsLive,
+              rules: 1);
           expect(run.isOver, isTrue, reason: 'seed $seed');
           expect(run.offer, isEmpty);
           expect(run.clanIds.length, lessThanOrEqualTo(1),

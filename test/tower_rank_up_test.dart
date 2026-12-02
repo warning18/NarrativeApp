@@ -33,6 +33,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -272,7 +273,7 @@ void main() {
       const TowerReward(TowerRewardKind.spell, id: 'x'),
       TowerReward(TowerRewardKind.rankUp, id: onDie),
     ]);
-    expect(towerBotChoice(run), 1);
+    expect(towerBotChoice(run, clans: data.clans), 1);
   });
 
   // The card as the player reads it, on the cards of a won floor.
@@ -353,8 +354,9 @@ void main() {
       expect(
           find.textContaining(fr ? 'Rang 1 à 2' : 'Rank 1 to 2'), findsWidgets);
       expect(
-          find.textContaining(
-              fr ? 'Votre dé n’a plus de face libre' : 'Your die has no free'),
+          find.textContaining(fr
+              ? 'Plus de face libre sur votre dé'
+              : 'No free face left on your die'),
           findsWidgets);
       if (shots != null) {
         Directory(shots).createSync(recursive: true);

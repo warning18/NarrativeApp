@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -25,7 +26,9 @@ void main() {
       raceId: 'human',
       professionId: 'warrior',
       clanPool: pool ?? towerStartClanPool,
-      data: data);
+      data: data,
+      events: 0,
+      rules: 1);
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
   int oathIn(TowerRun run) =>
@@ -125,12 +128,16 @@ void main() {
   test('the bot swears to a clan it is offered, from its open pool', () {
     var sworn = 0, swornAll = 0;
     for (var seed = 1; seed <= 10; seed++) {
-      final run = playTowerRun(seed: seed, data: data);
+      final run = playTowerRun(seed: seed, data: data, events: 0, rules: 1);
       expect(run.clanIds.length, lessThanOrEqualTo(1));
       expect(towerStartClanPool, containsAll(run.clanIds));
       if (run.clanIds.isNotEmpty) sworn++;
-      final all =
-          playTowerRun(seed: seed, data: data, progress: towerAllUnlocked);
+      final all = playTowerRun(
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          events: 0,
+          rules: 1);
       expect(all.clanIds.length, lessThanOrEqualTo(1));
       expect(towerClans, containsAll(all.clanIds));
       if (all.clanIds.isNotEmpty) swornAll++;

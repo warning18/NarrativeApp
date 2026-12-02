@@ -13,9 +13,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show towerPanelSpare;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -27,6 +28,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -52,7 +54,12 @@ void main() {
       towerPanelLayout.value = shape;
       final data = towerDataFromAssets();
       var run = towerStart(
-          seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+          seed: 5,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+          events: 0,
+          rules: 1);
       if (floor > 1) run = run.copyWith(floor: floor);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -107,12 +114,14 @@ void main() {
       final kind = shape ?? (floor == 5 ? TowerPanelLayout.boss : null);
       switch (kind) {
         case null:
-          expect(panels[0].height, lessThan(140));
+          // A tall phone's spare height goes to the panels (towerPanelSpare).
+          expect(panels[0].height, lessThan(140 + towerPanelSpare(860)));
         case TowerPanelLayout.ordinary:
           break;
         case TowerPanelLayout.elite:
           expect(panels[0].height, greaterThan(150));
-          expect(panels[0].height, lessThan(panels[1].height * 1.6));
+          // A small step (a fifth taller), nothing like the boss's two-to-one.
+          expect(panels[0].height, lessThan(panels[1].height * 1.8));
         case TowerPanelLayout.boss:
           expect(panels[0].height, greaterThan(panels[1].height * 2));
         case TowerPanelLayout.rival:

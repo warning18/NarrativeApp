@@ -9,6 +9,8 @@
 //
 // Drawn at 122 x 201 and scaled by the fan (ClanHandFan fits any card to its
 // own size), so its text keeps the same shape at every width.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../theme/stitched_ink.dart' show InkFonts;
@@ -25,7 +27,12 @@ enum TowerCardStyle {
   gear,
   bundle,
   purse,
-  statPick
+  statPick,
+
+  /// Rules 10's cards: a rare rule card (gold-edged black) and the fuse card
+  /// (deep red).
+  rare,
+  fuse
 }
 
 /// The drawn size of a card (width x height); a fan scales it.
@@ -103,6 +110,21 @@ _Look _lookOf(TowerCardStyle s) => switch (s) {
           edge: inkPaper,
           band: inkBlack,
           bandInk: inkPaper),
+      TowerCardStyle.rare => const _Look(
+          stock: inkBlack,
+          ink: inkPaper,
+          edge: inkGold,
+          edgeWidth: 4,
+          twin: true,
+          band: inkGold,
+          bandInk: inkBlack),
+      TowerCardStyle.fuse => const _Look(
+          stock: inkRedDeep,
+          ink: inkPaper,
+          edge: inkGold,
+          edgeWidth: 3,
+          band: inkBlack,
+          bandInk: inkPaper),
       TowerCardStyle.purse => const _Look(
           stock: inkBlack,
           ink: inkPaper,
@@ -134,6 +156,7 @@ class TowerStyledCard extends StatelessWidget {
     this.round = false,
     this.darkBadge = false,
     this.flag,
+    this.small = false,
   });
 
   final TowerCardStyle style;
@@ -169,6 +192,13 @@ class TowerStyledCard extends StatelessWidget {
   /// A clan's own banner, hung from the top edge at the right as a bookmark.
   final Widget? flag;
 
+  /// A longer text (rules 10's cards): a size down, a line more.
+  final bool small;
+
+  /// A note of two lines (a gift's standing and its health line): the text
+  /// above it steps down a size and may take four lines, so nothing is cut.
+  bool get _longNote => note != null && note!.contains('\n');
+
   @override
   Widget build(BuildContext context) {
     final look = _lookOf(style);
@@ -176,7 +206,7 @@ class TowerStyledCard extends StatelessWidget {
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
-        flex: 9,
+        flex: _longNote ? 7 : 9,
         child: Stack(fit: StackFit.expand, children: [
           Image.asset(vignette,
               fit: BoxFit.cover,
@@ -222,7 +252,7 @@ class TowerStyledCard extends StatelessWidget {
             style: _display(11.5, look.bandInk)),
       ),
       Expanded(
-        flex: 8,
+        flex: _longNote ? 10 : 8,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
           child: Column(children: [
@@ -236,15 +266,16 @@ class TowerStyledCard extends StatelessWidget {
               child: Text(text,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  maxLines: note == null ? 5 : 3,
-                  style: _prose(9.5, look.ink)),
+                  maxLines:
+                      note == null ? (small ? 7 : 5) : (_longNote ? 4 : 3),
+                  style: _prose(small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
             ),
             if (note != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text(note!,
                     textAlign: TextAlign.center,
-                    maxLines: 2,
+                    maxLines: _longNote ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     style: _prose(8, look.ink.withValues(alpha: 0.85))),
               ),
@@ -365,15 +396,28 @@ class _EdgePainter extends CustomPainter {
 /// who reads it: gold for a lucky card, red for a bad one); [name] a small
 /// paper plate at the foot (a hero who reads what it is).
 class TowerCardBack extends StatelessWidget {
-  const TowerCardBack({super.key, this.band, this.name});
+  const TowerCardBack({
+    super.key,
+    this.band,
+    this.name,
+    this.height = towerStyledCardHeight,
+    this.emblem,
+  });
 
   final Color? band;
   final String? name;
 
+  /// The card's height: taller than a face (the pouches' backs). The pattern
+  /// keeps its rings and adds more to fill the room; it is never stretched.
+  final double height;
+
+  /// Drawn at the heart in place of the red seal (a pouch's emblem).
+  final Widget? emblem;
+
   @override
   Widget build(BuildContext context) => SizedBox(
         width: towerStyledCardWidth,
-        height: towerStyledCardHeight,
+        height: height,
         child: DecoratedBox(
           decoration: BoxDecoration(
               color: inkBlack,
@@ -390,17 +434,19 @@ class TowerCardBack extends StatelessWidget {
                           color: inkPaper.withValues(alpha: 0.9), width: 1)),
                   child: ClipRect(
                     child: CustomPaint(
-                        painter: _DiamondsPainter(),
-                        size: const Size(108, 187)),
+                        painter:
+                            _DiamondsPainter(rings: _diamondRings(height - 14)),
+                        size: Size(108, height - 14)),
                   ),
                 ),
               ),
               Center(
-                child: Image.asset(towerCardSealBlank,
-                    width: 56,
-                    height: 56,
-                    fit: BoxFit.fill,
-                    filterQuality: FilterQuality.none),
+                child: emblem ??
+                    Image.asset(towerCardSealBlank,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none),
               ),
               if (band != null)
                 Positioned(
@@ -429,26 +475,37 @@ class TowerCardBack extends StatelessWidget {
       );
 }
 
-/// Concentric diamonds, paper and red on black, the same top to bottom.
+/// How many rings of diamonds fill a pattern box [boxHeight] tall: 6 on a
+/// card face's, more on a taller back (the same rings, then outward).
+int _diamondRings(double boxHeight) =>
+    math.max(6, (boxHeight / 2 / (187 * 0.17 * 0.62)).ceil());
+
+/// Concentric diamonds, paper and red on black, the same top to bottom. A ring
+/// is always the same shape (the card face's 108 x 187 box), whatever the
+/// card's height: a taller card has more of them.
 class _DiamondsPainter extends CustomPainter {
+  const _DiamondsPainter({this.rings = 6});
+
+  final int rings;
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
-    for (var i = 1; i <= 6; i++) {
+    for (var i = 1; i <= rings; i++) {
       final k = i * 0.17;
       final path = Path()
-        ..moveTo(c.dx, c.dy - size.height * k * 0.62)
-        ..lineTo(c.dx + size.width * k * 0.72, c.dy)
-        ..lineTo(c.dx, c.dy + size.height * k * 0.62)
-        ..lineTo(c.dx - size.width * k * 0.72, c.dy)
+        ..moveTo(c.dx, c.dy - 187 * k * 0.62)
+        ..lineTo(c.dx + 108 * k * 0.72, c.dy)
+        ..lineTo(c.dx, c.dy + 187 * k * 0.62)
+        ..lineTo(c.dx - 108 * k * 0.72, c.dy)
         ..close();
       canvas.drawPath(path, line..color = i.isEven ? inkRed : inkPaper);
     }
   }
 
   @override
-  bool shouldRepaint(_) => false;
+  bool shouldRepaint(_DiamondsPainter old) => old.rings != rings;
 }

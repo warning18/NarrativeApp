@@ -5,6 +5,8 @@
 
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../../combat/battlefield_condition.dart';
 import '../../combat/combat_engine.dart' show isBossEnemy;
 import '../../combat/encounter.dart';
@@ -40,6 +42,10 @@ enum TowerStream {
   /// Rules 4's gamble and stat-pick cards (tower_rules4.dart): whether a
   /// table holds one, its outcome, what it gives; Old friend's start gear.
   gamble,
+
+  /// Rules 10's rare and fuse cards (tower_rare_cards.dart): whether a Level
+  /// Up table deals one, and which.
+  rare,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -147,21 +153,28 @@ class TowerFloor {
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
   /// on rules 5's early floors the hero's unlock health factor
-  /// (towerEarlyDamageFor); 1 elsewhere.
-  double damageFor(String raceId, String professionId, int unlocksOwned) =>
-      towerEarlyDamageFor(rules, floor,
-          raceId: raceId,
-          professionId: professionId,
-          unlocksOwned: unlocksOwned);
+  /// (towerEarlyDamageFor); 1 elsewhere. On rules 7 the people's factor of
+  /// its first floors too (K3, towerR7EarlyRaceDamageOf).
+  double damageFor(String raceId, String professionId, int unlocksOwned) {
+    final early = towerEarlyDamageFor(rules, floor,
+        raceId: raceId, professionId: professionId, unlocksOwned: unlocksOwned);
+    return rules >= towerKnobRules
+        ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
+        : early;
+  }
 
   /// What the fight screen is handed for this floor, for a hero of
   /// [professionId] (the Tower's context: no scene, no chest, no gold or
   /// XP, wounds carried, a loss handed back to the Tower rather than the
   /// death screen). On rules 5's early floors the foes strike first (the
   /// ambush forced) and their damage is [damageFor] the hero of [raceId]
-  /// with [unlocksOwned] unlocks (none given: ×1).
+  /// with [unlocksOwned] unlocks (none given: ×1). [openingDieFaces] and
+  /// [openingDieAssignments]: rules 10's Spare die (towerOpeningDieOf).
   EncounterModifiers modifiersFor(String professionId,
-          {String raceId = '', int unlocksOwned = 0}) =>
+          {String raceId = '',
+          int unlocksOwned = 0,
+          List<Map<String, dynamic>> openingDieFaces = const [],
+          Map<String, String> openingDieAssignments = const {}}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier: extraFor(professionId),
@@ -172,6 +185,8 @@ class TowerFloor {
         keepWounds: true,
         lossContinues: true,
         tower: true,
+        openingDieFaces: openingDieFaces,
+        openingDieAssignments: openingDieAssignments,
       );
 }
 
@@ -197,8 +212,25 @@ int _healthOf(String id, Map<String, dynamic> enemies) =>
 /// (TowerRun.heat: its factor, Smoke's affixes, Flame's Elites; the same
 /// draws, so the same foes), on rules [rules] (TowerRun.rules: the foes'
 /// scale only, TowerFloor.extraFor).
+///
+/// Built once for each set of arguments and kept ([_floorsKept] sets, the
+/// last used kept longest): a climb asks for its floors 17 to 37 times
+/// (docs/proposals/tower-round-core.md, item 1). The list and each floor's
+/// foes and affixes are unmodifiable, so no caller can change what the
+/// next one reads.
 List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
     {int events = 0, int heat = 0, int rules = 1}) {
+  for (var i = 0; i < _floorsBuilt.length; i++) {
+    final kept = _floorsBuilt[i];
+    if (identical(kept.enemies, enemies) &&
+        kept.seed == seed &&
+        kept.events == events &&
+        kept.heat == heat &&
+        kept.rules == rules) {
+      if (i > 0) _floorsBuilt.insert(0, _floorsBuilt.removeAt(i));
+      return kept.floors;
+    }
+  }
   final floors = <TowerFloor>[];
   for (var floor = 1; floor <= towerTop; floor++) {
     final recent = {
@@ -206,8 +238,40 @@ List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
     };
     floors.add(_floorOf(seed, floor, enemies, recent, events, heat, rules));
   }
-  return floors;
+  final built = List<TowerFloor>.unmodifiable(floors);
+  _floorsBuilt.insert(0, (
+    enemies: enemies,
+    seed: seed,
+    events: events,
+    heat: heat,
+    rules: rules,
+    floors: built,
+  ));
+  if (_floorsBuilt.length > _floorsKept) _floorsBuilt.removeLast();
+  return built;
 }
+
+/// The floors built so far ([towerFloorsFor]), the last used first. The
+/// enemies table is matched by identity: the Tower's tables are read once
+/// and never changed.
+final List<
+    ({
+      Map<String, dynamic> enemies,
+      int seed,
+      int events,
+      int heat,
+      int rules,
+      List<TowerFloor> floors,
+    })> _floorsBuilt = [];
+
+/// The most sets of floors [towerFloorsFor] keeps: a climb asks for at
+/// most three (its own, the spoils' and the shortcut preview's arguments).
+const int _floorsKept = 6;
+
+/// Forgets the floors [towerFloorsFor] built (a test that changes an
+/// enemies table in place).
+@visibleForTesting
+void towerForgetFloors() => _floorsBuilt.clear();
 
 TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
     Set<String> recent, int events, int heat, int rules) {
@@ -251,8 +315,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
-          enemyIds: [towerBosses[floor]!],
-          affixes: more > 0 ? affixes(false) : const []);
+          enemyIds: List<String>.unmodifiable([towerBosses[floor]]),
+          affixes: more > 0 ? List.unmodifiable(affixes(false)) : const []);
     case TowerFloorKind.warden:
       final pool = towerWardens[floor]!;
       return TowerFloor(
@@ -263,8 +327,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
-          enemyIds: [pool[random.nextInt(pool.length)]],
-          affixes: affixes(false));
+          enemyIds: List.unmodifiable([pool[random.nextInt(pool.length)]]),
+          affixes: List.unmodifiable(affixes(false)));
     case TowerFloorKind.fight:
       final pool = towerPoolOf(budget.chapter, enemies);
       final fresh = pool.where((id) => !recent.contains(id)).toList();
@@ -298,8 +362,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
-          enemyIds: ids,
-          affixes: affixes(pack),
+          enemyIds: List.unmodifiable(ids),
+          affixes: List.unmodifiable(affixes(pack)),
           elite: elite);
   }
 }

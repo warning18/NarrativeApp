@@ -372,7 +372,7 @@ without it, the seed picks one; the run's is `run.friend`. Strings
   `max(0, nextPerk.cost - after.marks)` for `tower_perk_next` (`{perk}`,
   `{n}`), once `after.treeFull`; `after.marksToBuyAll` is the whole shop
   still to buy.
-- Strings `tower_end_fell` (`{n}`), `tower_end_floors`, `tower_end_wardens`,
+- Strings `tower_end_floors`, `tower_end_wardens`,
   `tower_end_bosses`, `tower_end_refusals`, `tower_end_heat` (`{heat}`,
   `{n}`), `tower_end_first_win`, `tower_end_banked`, `tower_end_coins_lost`.
 

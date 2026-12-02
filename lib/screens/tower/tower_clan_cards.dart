@@ -325,7 +325,7 @@ class TowerClanOathRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(name.toUpperCase(),
-                            maxLines: 2,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                                 fontFamily: InkFonts.display,
@@ -335,8 +335,10 @@ class TowerClanOathRow extends StatelessWidget {
                         const SizedBox(height: 4),
                         Wrap(spacing: 4, runSpacing: 2, children: tags),
                         const SizedBox(height: 4),
+                        // The oath's line and its die: both read in full (a
+                        // French line is long on a 360 px phone).
                         Text(text,
-                            maxLines: 2,
+                            maxLines: 5,
                             overflow: TextOverflow.ellipsis,
                             style: ink),
                         if (standing != null)

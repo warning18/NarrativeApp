@@ -82,6 +82,7 @@ class _State extends ConsumerState<TowerOathMoment> {
     final lang = ref.watch(appLanguageProvider);
     final f = ref.watch(factionsProvider)[id];
     final clan = f?.shortFor(lang) ?? id;
+    final clanFull = f?.nameFor(lang) ?? id;
     final colour = f == null ? inkRed : Color(f.color | 0xFF000000);
     final dieId = towerClanDieOf(id, widget.data.dice);
     final faces = dieId == null
@@ -116,7 +117,7 @@ class _State extends ConsumerState<TowerOathMoment> {
           Text(clan,
               textAlign: TextAlign.center,
               style: _p(12, inkGrey, w: FontWeight.w700)),
-          Text(tr(ref, 'tower_oath_ask').replaceAll('{clan}', clan),
+          Text(tr(ref, 'tower_oath_ask').replaceAll('{clan}', clanFull),
               key: Key('tower_oath_title_$id'),
               textAlign: TextAlign.center,
               style: _d(26, inkPaper)),

@@ -13,6 +13,7 @@ import '../combat/face_element.dart';
 import '../combat/foe_kind.dart';
 import '../combat/enemy_response.dart';
 import '../combat/fight_goal.dart';
+import '../combat/fight_recap.dart';
 import '../combat/fight_length.dart';
 import '../combat/profession_cores.dart';
 import '../combat/spec_variants.dart';
@@ -1085,6 +1086,7 @@ class SimFightOutcome {
     this.phasesEntered = 0,
     this.goldStolen = 0,
     this.healedBy = const {},
+    this.recap,
   });
 
   final bool won;
@@ -1111,6 +1113,10 @@ class SimFightOutcome {
   /// All of [healedBy], and the spells' share of it.
   int get healed => healedBy.values.fold(0, (a, b) => a + b);
   int get spellHealed => healedBy[HealSource.spell] ?? 0;
+
+  /// The blows the hero took (fight_recap.dart: the Tower's death recap),
+  /// when the fight was given a recorder; null otherwise.
+  final FightRecap? recap;
 }
 
 // The fight screen's own numbers (fight_numbers.dart).
@@ -1135,7 +1141,12 @@ const int _maxRolls = maxRollsPerTurn;
 /// BattlefieldCondition.ambush; its hidden intents are not modelled: the
 /// hero here never reads them); [damageMultiplier] is the fight screen's
 /// `EncounterModifiers.damageMultiplier` (the enemies' damage only, after
-/// the curve). Their defaults play the fight as it always was.
+/// the curve). [spareFaces], when given, is a second die rolled once as
+/// the first round's die is played, its face played before it, with the
+/// skills [spareAssignments] places on it (the Tower's rules-10 Spare die,
+/// tower_rare_cards.dart). Their defaults play the fight as it always was.
+/// [recap], when given, records the blows the hero takes (the Tower's death
+/// recap, fight_recap.dart) into [SimFightOutcome.recap]; it draws nothing.
 SimFightOutcome simulateSimFight({
   required SimCharacter character,
   required List<MapEntry<String, Map<String, dynamic>>> enemies,
@@ -1160,7 +1171,16 @@ SimFightOutcome simulateSimFight({
   bool rerollWeakFaces = false,
   bool ambush = false,
   double damageMultiplier = 1.0,
+  List<Map<String, dynamic>> spareFaces = const [],
+  Map<String, String> spareAssignments = const {},
+  FightRecapRecorder? recap,
 }) {
+  recap?.foesRolled(
+    elite: elite && enemies.length == 1,
+    affixes: [
+      for (final a in affixes) [for (final x in a) x.name],
+    ],
+  );
   final fight = _SimFight(
     c: character,
     enemies: enemies,
@@ -1185,6 +1205,9 @@ SimFightOutcome simulateSimFight({
     rerollWeakFaces: rerollWeakFaces,
     ambush: ambush,
     damageMultiplier: damageMultiplier,
+    spareFaces: spareFaces,
+    spareAssignments: spareAssignments,
+    recap: recap,
   ).._setup();
   return fight.run();
 }

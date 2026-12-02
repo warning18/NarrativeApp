@@ -139,14 +139,12 @@ class TowerGearReplace extends ConsumerWidget {
                             : 'tower_gear_replace_title'),
                         style: _display(22, inkPaper)),
                     const SizedBox(height: 6),
-                    Text(
-                        tr(
-                            ref,
-                            empty
-                                ? 'tower_gear_empty_line'
-                                : 'tower_gear_lost_line'),
-                        style: _prose(12.5, inkGrey)),
-                    const SizedBox(height: 14),
+                    // An empty slot loses nothing: the "Equip" title and the
+                    // empty tile say so, so the warning is only for a swap.
+                    if (!empty)
+                      Text(tr(ref, 'tower_gear_lost_line'),
+                          style: _prose(12.5, inkGrey)),
+                    SizedBox(height: empty ? 8 : 14),
                     IntrinsicHeight(
                         child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -19,6 +19,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_fight_launcher.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -49,10 +50,10 @@ void main() {
   }
 
   group('the early floors', () {
-    test('a climb begun on rules 5 stays on rules 5 (rules 6 is live)', () {
-      expect(towerRulesLive, 6);
+    test('a climb begun on rules 5 stays on rules 5 (rules 8 is live)', () {
+      expect(towerRulesLive, 11);
       expect(start(rules: 5).rules, 5);
-      expect(start(rules: 9).rules, towerRulesMax);
+      expect(start(rules: 99).rules, towerRulesMax);
     });
 
     test('floors 1 to 3 of a rules-5 climb open with the ambush', () {

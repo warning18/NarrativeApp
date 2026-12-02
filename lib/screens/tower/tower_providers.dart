@@ -10,11 +10,13 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../../combat/fight_recap.dart' show FightRecap;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_pouch.dart' show towerOpenPouch;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
 import '../../data/tower/tower_run.dart';
@@ -51,6 +53,8 @@ final towerDataProvider = FutureProvider<TowerData>((ref) async {
     // The clans' offers (docs/simulation/tower-clan-offers.md): the
     // branches each clan sponsors, the steps between them, the trees.
     'factions': await table(factionsSchema),
+    // Rules 10's fuse card (tower_rare_cards.dart): the skill recipes.
+    'skill_merges': await table(skillMergesSchema),
     for (final name in const ['relations', 'skill_trees'])
       name:
           jsonDecode(await rootBundle.loadString('assets/gamedata/$name.json'))
@@ -241,6 +245,11 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     if (!identical(moved, run)) await setRun(moved);
   }
 
+  /// Pouch [index] of the table opened (rules 7's pouches, towerOpenPouch):
+  /// its cards on the table, saved.
+  Future<void> openPouch(int index, {required TowerData data}) =>
+      _moveRun((run) => towerOpenPouch(run, data, index));
+
   /// The table rerolled for its price in coins (towerReroll).
   Future<void> reroll({required TowerData data}) =>
       _moveRun((run) => towerReroll(run, data));
@@ -284,7 +293,8 @@ class TowerFightResult {
       required this.healthLeft,
       this.potionsLeft,
       this.antidotesLeft,
-      this.rounds});
+      this.rounds,
+      this.recap});
 
   final bool won;
 
@@ -299,6 +309,10 @@ class TowerFightResult {
   /// The rounds the fight took (floor events PR 2, a rival's floor); null,
   /// not counted.
   final int? rounds;
+
+  /// The blows the hero took (the death recap, fight_recap.dart): a fight
+  /// lost leaves its killer through towerAfterFight; null, none recorded.
+  final FightRecap? recap;
 }
 
 /// Plays the fight of [run]'s floor and says how it ended; null when it was

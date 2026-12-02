@@ -14,9 +14,11 @@ import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_images.dart';
 import 'ink/ink_palette.dart';
+import 'ink/ink_seasons.dart';
 import 'ink/ink_storm.dart';
 import 'ink/ink_weather.dart';
 import 'tower_sky.dart';
+import 'tower_sky_overlay.dart';
 import 'tower_providers.dart';
 import '../../widgets/fight_sprites.dart';
 
@@ -84,6 +86,14 @@ class TowerNight extends ConsumerWidget {
     final runSeed = state?.run?.seed ?? 0;
     final floorSky = sky ? towerSkyOf(runSeed, floorNow) : null;
     final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
+    // The season of the floor (a light accent under its weather: none on a
+    // storm, ash or snow floor).
+    final seasonOnFloor = towerSeasonsLive &&
+            drift &&
+            floorSky != null &&
+            towerSeasonFits(floorSky)
+        ? seasonOfFloor(floorNow)
+        : null;
     final env = floorNow <= 10
         ? EnvDecor.towerNight
         : floorNow <= 20
@@ -110,6 +120,7 @@ class TowerNight extends ConsumerWidget {
         // floor and in the fight, the floor's own sky (tower_sky.dart).
         child: WeatherScope(
             id: 'tower',
+            season: seasonOnFloor,
             kind: floorSky?.kind ?? WeatherKind.snow,
             fall: floorSky?.fall ??
                 (floorNow <= 10
@@ -119,14 +130,16 @@ class TowerNight extends ConsumerWidget {
                         : 1.0),
             child: Stack(fit: StackFit.passthrough, children: [
               TowerPanelStyle(child: child),
-              if (floorSky?.storm ?? false)
-                Positioned.fill(child: InkStormLayer(seed: runSeed + floorNow))
-              else if (towerDriftOn &&
-                  drift &&
-                  (floorSky?.kind == WeatherKind.rain ||
-                      floorSky?.kind == WeatherKind.ash ||
-                      floorSky?.kind == WeatherKind.dust))
-                Positioned.fill(child: InkDriftLayer(kind: floorSky!.kind)),
+              // The floor's weather over the pieces, easing between floors,
+              // drifting and building (tower_sky_overlay.dart).
+              Positioned.fill(
+                  child: TowerSkyOverlay(
+                      sky: floorSky,
+                      seed: runSeed,
+                      floor: floorNow,
+                      drift: drift)),
+              if (seasonOnFloor != null && seasonOnFloor != TowerSeason.winter)
+                Positioned.fill(child: InkSeasonLayer(season: seasonOnFloor)),
               if (embers > 0)
                 Positioned.fill(child: InkEmberLayer(count: embers)),
             ])),

@@ -27,6 +27,9 @@
 // card table and the loot table; 1, the stat picks and the spoils chest,
 // Core's rules PR, docs/simulation/tower-levelup-loot.md) is the rules the
 // batch and the guards play (the bands are set for the live rules).
+// TOWER_POUCH, TOWER_LOOT_POUCH and TOWER_GEAR_POUCH (1 on, 0 off; unset,
+// as the app: tower_pouch.dart's switches) force rules 7's pouches, the
+// loot's pouches and the Gear pouch, for the batch and the guards.
 import 'dart:convert';
 import 'dart:io';
 
@@ -35,9 +38,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 /// What the design asks of a naive bot (tower-mechanics.md §11): the median
 /// floor it reaches, how many reach floor 20, how many win floor 30.
@@ -85,7 +90,17 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 // guard seeds: median 8, floor 20 4.4%, the top 0.0%, and 10.2% with every
 // unlock (events off: 8, 2.6%, 0.4%, 8.4%). The bands were 14 to 20, 0.33
 // to 0.53 and 0.07 to 0.20 (rules 2).
+// The clan pouches on (towerPouchLive, v2.10.82, the user's call after
+// QA's rules 9 sweep, docs/qa/tower-pouch-2.10.81.md, which gave a new
+// player's reach of floor 20 as 3.8% off and 12.0% on): on 2,000 seeds,
+// no unlocks, median 10, floor 20 11.5%, the top 0.65%; every unlock, the
+// top 14.85%. On the 500 guard seeds: median 10, floor 20 12.8%, the top
+// 0.6%, and 16.2% with every unlock. Floor 20's band re-centred for a
+// climb with the pouches, as wide as before; a climb without them (begun
+// before, saved so) keeps 0.02 to 0.08. The median and the top with none
+// hold both.
 const _medianFloor = (min: 6, max: 10);
+const _floor20Pouches = (min: 0.09, max: 0.15);
 const _floor20 = (min: 0.02, max: 0.08);
 const _topNone = (min: 0.0, max: 0.01);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
@@ -116,6 +131,12 @@ const _topNone = (min: 0.0, max: 0.01);
 // floor 20 3.0%, the top 0.0%, and 8.0% with every unlock (events off: 8,
 // 3.0%, 0.0%, 7.2%); rules 4 had median 8, floor 20 3.8%, the top 0.2%
 // and 8.6%.
+// The clan pouches on (v2.10.82, the user's call, docs/qa/
+// tower-pouch-2.10.81.md: about +3.5 points of top with every unlock, the
+// approved design): every unlock's top 14.85% on 2,000 seeds, 16.2% on the
+// guard seeds. The band re-centred for a climb with the pouches, as wide
+// as before; a climb without them keeps 0.06 to 0.15.
+const _topAllPouches = (min: 0.11, max: 0.20);
 const _topAll = (min: 0.06, max: 0.15);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
@@ -140,6 +161,14 @@ final _coins = TowerBotCoins.values
 /// The rules the batch and the guards play (TOWER_RULES).
 final _rules =
     int.tryParse(Platform.environment['TOWER_RULES'] ?? '') ?? towerRulesLive;
+
+/// A pouch switch forced by [name] (1 on, 0 off), or null (unset: as the
+/// app).
+bool? _pouchSwitch(String name) => switch (Platform.environment[name]) {
+      '1' => true,
+      '0' => false,
+      _ => null,
+    };
 
 /// The first seeds of the in-suite batch (the full batch is TOWER_SEEDS).
 const _guardSeeds = 500;
@@ -205,6 +234,9 @@ Map<String, dynamic> _json(TowerRun run) => {
     };
 
 void main() {
+  towerPouchOverride = _pouchSwitch('TOWER_POUCH');
+  towerLootPouchOverride = _pouchSwitch('TOWER_LOOT_POUCH');
+  towerGearPouchOverride = _pouchSwitch('TOWER_GEAR_POUCH');
   final none = _play(1, _guardSeeds, const TowerProgress());
   final all = _play(1, _guardSeeds, towerAllUnlocked);
 
@@ -276,7 +308,10 @@ void main() {
     }
   });
 
+  /// [none] and [all] played with the pouches as [towerPouchOn] says now.
   void balance(List<TowerRun> none, List<TowerRun> all) {
+    final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
+    final topAll = towerPouchOn ? _topAllPouches : _topAll;
     String line(String name, List<TowerRun> runs) => '$name: median floor '
         '${_median([for (final r in runs) r.floorReached])}, floor 20 '
         '${(100 * _share(runs, (r) => r.floorReached >= 20)).toStringAsFixed(1)}'
@@ -287,13 +322,13 @@ void main() {
     expect(median, inInclusiveRange(_medianFloor.min, _medianFloor.max),
         reason: reason);
     expect(_share(none, (r) => r.floorReached >= 20),
-        inInclusiveRange(_floor20.min, _floor20.max),
+        inInclusiveRange(floor20.min, floor20.max),
         reason: reason);
     expect(_share(none, (r) => r.status == TowerStatus.won),
         inInclusiveRange(_topNone.min, _topNone.max),
         reason: reason);
     expect(_share(all, (r) => r.status == TowerStatus.won),
-        inInclusiveRange(_topAll.min, _topAll.max),
+        inInclusiveRange(topAll.min, topAll.max),
         reason: reason);
     // The unlocks help, they do not rule: all of them never lowers the top.
     expect(_share(all, (r) => r.status == TowerStatus.won),
@@ -307,9 +342,18 @@ void main() {
 
   // Today's climb, the floor events off (towerEventsLive 0, floor events
   // PR 2): its own foes' scale, held by the same bands on the same seeds.
+  // A climb with the events off began before them, so before the clan
+  // pouches too (v2.10.82, saved with the climb): played with them off,
+  // unless TOWER_POUCH forces them.
   test('the balance holds with the floor events off', () {
     if (_events == 0) return;
-    balance(_play(1, _guardSeeds, const TowerProgress(), events: 0),
-        _play(1, _guardSeeds, towerAllUnlocked, events: 0));
+    final pouch = towerPouchOverride;
+    towerPouchOverride = pouch ?? false;
+    try {
+      balance(_play(1, _guardSeeds, const TowerProgress(), events: 0),
+          _play(1, _guardSeeds, towerAllUnlocked, events: 0));
+    } finally {
+      towerPouchOverride = pouch;
+    }
   });
 }

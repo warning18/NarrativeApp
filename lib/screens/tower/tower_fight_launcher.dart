@@ -10,6 +10,7 @@ import '../../data/tower/tower_events.dart'
     show TowerEventKind, towerEventKindOf;
 import '../../data/tower/tower_floors.dart' show TowerFloor;
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart' show towerEnemyRecord;
 import '../../gamedata/db_schema.dart';
@@ -30,25 +31,33 @@ bool towerFightIsRival(TowerRun run) =>
     towerEventKindOf(run) == TowerEventKind.rival;
 
 /// The fight screen of [run]'s [floor], its foes' [records] by id: the
-/// floor's foes and settings, and `rival` on a rival's floor.
+/// floor's foes and settings, and `rival` on a rival's floor. With [data],
+/// rules 10's Spare die too (towerOpeningDieOf: the die rolled once as the
+/// fight opens).
 FightScreen towerFightScreen(
   TowerRun run,
   TowerFloor floor,
   Map<String, Map<String, dynamic>> records, {
   void Function(int round)? onRound,
-}) =>
-    FightScreen(
-      enemyId: floor.enemyIds.first,
-      enemy: records[floor.enemyIds.first]!,
-      additionalEnemyIds: floor.enemyIds.skip(1).toList(),
-      additionalEnemies: {
-        for (final id in floor.enemyIds.skip(1)) id: records[id]!,
-      },
-      modifiers: floor.modifiersFor(run.professionId,
-          raceId: run.raceId, unlocksOwned: run.unlocksOwned),
-      rival: towerFightIsRival(run),
-      onRound: onRound,
-    );
+  TowerData? data,
+}) {
+  final spare = data == null ? null : towerOpeningDieOf(run, data);
+  return FightScreen(
+    enemyId: floor.enemyIds.first,
+    enemy: records[floor.enemyIds.first]!,
+    additionalEnemyIds: floor.enemyIds.skip(1).toList(),
+    additionalEnemies: {
+      for (final id in floor.enemyIds.skip(1)) id: records[id]!,
+    },
+    modifiers: floor.modifiersFor(run.professionId,
+        raceId: run.raceId,
+        unlocksOwned: run.unlocksOwned,
+        openingDieFaces: spare?.faces ?? const [],
+        openingDieAssignments: spare?.placed ?? const {}),
+    rival: towerFightIsRival(run),
+    onRound: onRound,
+  );
+}
 
 /// Plays [run]'s floor and says how it ended; null when it was not fought (a
 /// foe missing from the tables, or Back before the first roll). There is no
@@ -79,6 +88,7 @@ Future<TowerFightResult?> towerFightFor(
         run,
         floor,
         records,
+        data: data,
         onRound: (round) {
           fight.onRound(round);
           // Begun: from here the fight is won or lost, even if the app closes.
@@ -117,5 +127,6 @@ Future<TowerFightResult?> towerFightFor(
       healthLeft: fight.healthLeft,
       potionsLeft: fight.potionsLeft,
       antidotesLeft: fight.antidotesLeft,
-      rounds: fight.rounds > 0 ? fight.rounds : null);
+      rounds: fight.rounds > 0 ? fight.rounds : null,
+      recap: fight.recap);
 }

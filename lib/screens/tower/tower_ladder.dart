@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/tower/tower_tables.dart';
 import '../../widgets/head_avatar.dart';
+import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 
@@ -16,7 +17,12 @@ import 'ink/ink_palette.dart';
 const double towerLadderWidth = 40;
 
 class TowerLadder extends StatefulWidget {
-  const TowerLadder({super.key, required this.floor, this.jump});
+  const TowerLadder({super.key, required this.floor, this.jump, this.best = 0});
+
+  /// The best floor any run reached (TowerProgress.bestFloor), or 0 for none:
+  /// a small gold pennant in the margin left of its notch, until the climb
+  /// passes it. None with no best yet, or a best of 30.
+  final int best;
 
   /// How the last event moved the run: from this floor to [floor] (a skip up,
   /// a fall down), drawn as an arrow beside the rail.
@@ -103,13 +109,29 @@ class TowerLadderState extends State<TowerLadder>
             ? const SizedBox.shrink()
             : isBoss(n)
                 ? Text('$n', style: label?.copyWith(color: inkGrey, height: 1))
-                : Container(
-                    width: w * 0.36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: lit ? inkPaper : dark,
-                    ),
-                  ),
+                : isWarden(n)
+                    // A ward floor: a red diamond in its wider notch, so the
+                    // rail shows where the wardens stand (5, 15, 25).
+                    ? Transform.rotate(
+                        angle: pi / 4,
+                        child: Container(
+                          key: Key('tower_ladder_ward_$n'),
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: lit ? inkRed : inkRedDeep,
+                            border: Border.all(
+                                color: lit ? inkPaper : dark, width: 0.8),
+                          ),
+                        ),
+                      )
+                    : Container(
+                        width: w * 0.36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: lit ? inkPaper : dark,
+                        ),
+                      ),
       );
     }
 
@@ -134,8 +156,27 @@ class TowerLadderState extends State<TowerLadder>
       ),
     );
     final jump = widget.jump;
-    return Stack(children: [
+    final best = widget.best;
+    return Stack(clipBehavior: Clip.none, children: [
       rail,
+      // The best floor ever reached (Maps' design, option A): a small gold
+      // pennant in the margin left of the rail, pointing at its notch; it
+      // goes once the party is above it.
+      if (best >= 1 && best < towerTop)
+        Positioned.fill(
+            child: IgnorePointer(
+                child: AnimatedOpacity(
+                    key: const Key('tower_ladder_best'),
+                    opacity: floor <= best ? 1 : 0,
+                    duration: Motion.slow,
+                    child: CustomPaint(painter: _BestPainter(best))))),
+      // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
+      // band the climb is in is drawn in paper, the others in slate.
+      Positioned.fill(
+          child: IgnorePointer(
+              child: CustomPaint(
+                  key: const Key('tower_ladder_bands'),
+                  painter: _BandBracketPainter(floor)))),
       if (jump != null)
         Positioned.fill(
             child: IgnorePointer(
@@ -148,6 +189,10 @@ class TowerLadderState extends State<TowerLadder>
           child: LayoutBuilder(builder: (context, box) {
             final row = box.maxHeight / towerTop;
             final size = min(row * 1.15, 26.0);
+            // On a short screen the tag above the head would lie over the
+            // notches around it (and the boss numbers): it moves onto the
+            // head's lower edge as a badge instead.
+            final short = row < 20;
             return AnimatedBuilder(
               animation: _step,
               builder: (context, _) => Stack(children: [
@@ -165,8 +210,12 @@ class TowerLadderState extends State<TowerLadder>
                   key: const Key('tower_ladder_number'),
                   left: 0,
                   right: 0,
-                  top: max(0,
-                      (towerTop - headFloor) * row + row / 2 - size / 2 - 15),
+                  top: max(
+                      0,
+                      (towerTop - headFloor) * row +
+                          row / 2 -
+                          size / 2 -
+                          (short ? -size + 9 : 15)),
                   child: Center(
                     child: DecoratedBox(
                       decoration: const BoxDecoration(color: inkRed),
@@ -228,4 +277,65 @@ class _JumpPainter extends CustomPainter {
   @override
   bool shouldRepaint(_JumpPainter old) =>
       old.from != from || old.to != to || old.up != up || old.down != down;
+}
+
+/// The thin bracket of each band down the rail's left edge: a line with a short
+/// tick at each end, [floor]'s band in paper, the others in slate.
+class _BandBracketPainter extends CustomPainter {
+  _BandBracketPainter(this.floor);
+
+  final int floor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final row = size.height / towerTop;
+    for (var band = 0; band < 3; band++) {
+      final top = (towerTop - (band * 10 + 10)) * row + 1.5;
+      final bottom = (towerTop - (band * 10)) * row - 1.5;
+      final here = (floor - 1) ~/ 10 == band;
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = here ? inkPaper.withValues(alpha: 0.85) : inkSlate;
+      canvas.drawPath(
+          Path()
+            ..moveTo(4, top)
+            ..lineTo(0.75, top)
+            ..lineTo(0.75, bottom)
+            ..lineTo(4, bottom),
+          paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BandBracketPainter old) => old.floor != floor;
+}
+
+/// The best floor's pennant: 7 px wide and 8 px tall, gold with an ink edge,
+/// in the margin left of the rail, its point at the notch of floor [best].
+class _BestPainter extends CustomPainter {
+  _BestPainter(this.best);
+
+  final int best;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final row = size.height / towerTop;
+    final y = (towerTop - best) * row + row / 2;
+    final path = Path()
+      ..moveTo(-8, y - 4)
+      ..lineTo(-1, y)
+      ..lineTo(-8, y + 4)
+      ..close();
+    canvas.drawPath(path, Paint()..color = inkGold);
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = inkBlack);
+  }
+
+  @override
+  bool shouldRepaint(_BestPainter old) => old.best != best;
 }
