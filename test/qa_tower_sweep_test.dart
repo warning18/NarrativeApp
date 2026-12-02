@@ -30,6 +30,7 @@ import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/data/tower/tower_weather.dart';
 
 import 'support/tower_sweep.dart';
 import 'support/tower_data.dart';
@@ -60,6 +61,10 @@ void main() {
     towerGearPouchOverride = false;
   }
   sweepPouchChoice = sweepPouchForce(sweepEnv('TOWER_SWEEP_FORCE', ''));
+  // TOWER_SWEEP_WEATHER=on: rules 13 with its switch forced on (the floors'
+  // sky plays in the fights); live (default): the app's rules.
+  final weather = sweepEnv('TOWER_SWEEP_WEATHER', 'live') == 'on';
+  if (weather) towerWeatherOverride = true;
   final data = towerDataFromAssets();
   if (career != null && career.isNotEmpty) _careers(career, data);
   if (out == null || out.isEmpty) return;
@@ -98,7 +103,8 @@ void main() {
                   progress,
                   calling,
                   data,
-                  resumeEvery > 0 && seed % resumeEvery == 0)));
+                  resumeEvery > 0 && seed % resumeEvery == 0,
+                  rules: weather ? towerWeatherRules : null)));
               runs++;
             }
           }
