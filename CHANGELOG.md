@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.95+1177]
+
+- Tower doors: names and one-line texts (EN/FR) for the eight doors, the fork title and the skipped-fork line. Text only; the doors stay off.
+
 ## [2.10.94+1176]
 
 - **Tower: the doors, built and switched off (ruleset 12).** Nothing changes in play yet; they go live once their screen, names and icons are ready.
