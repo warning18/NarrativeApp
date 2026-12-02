@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.105+1187]
+
+- **Feedback notes: a "Fight:" block when a note is written in a fight.** After the Tower block, the note lists the fight's round, foes and their health, the hero's health and mana, the dice in play, the anomaly, the weather, the ground and the fight's modifiers, read from Core's fight snapshot when the sheet opens; nothing is added outside a fight.
+
 ## [2.10.103+1185]
 
 - **Tower: the floor's weather shown before the fight (switched off with the weather rules).** Under the foes, a tag names the sky and what it does to the hits ("Rain · Fire −30% · Water +20% · Lightning +20%"; a tap reads the sentence), and a storm floor adds a red tag for its certain storm. Nothing shows while the climb plays no weather. The season's petals and leaves now fall behind the ambush, Hex, affix and Elite tags too.
