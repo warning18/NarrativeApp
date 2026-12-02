@@ -1,0 +1,185 @@
+// The Tower fight's targeting (the user's pick, 2 Dec 2026): a die aimed at a
+// FIGURE, not a bar. A picked die marks the figure it strikes (gold brackets,
+// a chevron, a glow), its blow is ghosted on that foe's bar the way a blow on
+// the hero is ghosted on the hero's, the passive marks stand on the panels
+// (the hero's odds, an eye per foe), and a die can be dragged onto another
+// foe's figure. PICTURES (UX_SHOTS=<folder>) at 412 and 360.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+
+import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
+
+void main() {
+  final shots = Platform.environment['UX_SHOTS'];
+  setUp(() {
+    rootBundle.clear();
+    InkSprites.reset();
+  });
+  tearDown(() => towerPanelLayout.value = null);
+
+  // One test for every case (a second one in a file leaks state).
+  testWidgets(
+      'a die aimed at a figure, ghosted on the bar, dragged onto another',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    mockTts();
+    WidgetsApp.debugAllowBannerOverride = false;
+    final data = towerDataFromAssets();
+    final key = GlobalKey();
+
+    Future<void> boot(int seed, int floor, Size size) async {
+      var run = towerStart(
+          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      if (floor > 1) run = run.copyWith(floor: floor);
+      SharedPreferences.setMockInitialValues({
+        towerRunPrefsKey: jsonEncode(run.toJson()),
+        'tutorial_enabled': false,
+      });
+      usePhone(tester, size);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(RepaintBoundary(
+          key: key,
+          child: ProviderScope(overrides: [
+            fightRandomProvider.overrideWithValue(() => Random(1))
+          ], child: const MyApp())));
+      Future<void> settle([int n = 8]) =>
+          settleRounds(tester, rounds: n, realMs: 40);
+      Future<void> tapKey(String k) async {
+        final f = find.byKey(Key(k));
+        await tester.ensureVisible(f.first);
+        await tester.pump();
+        await tester.tap(f.first);
+        await settle(10);
+      }
+
+      await settle(12);
+      final c =
+          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      await tester.runAsync(() =>
+          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      await settle(4);
+      await tapKey('menu_tower');
+      await tapKey('tower_continue');
+      await tapKey('tower_fight');
+      await settle(12);
+      final enter = find.text('Enter Battle');
+      if (enter.evaluate().isNotEmpty) {
+        await tester.ensureVisible(enter);
+        await tester.pump();
+        await tester.tap(enter);
+        await settle(14);
+      }
+      final roll = find.text('Roll Dice');
+      if (roll.evaluate().isNotEmpty) {
+        await tester.tap(roll.first);
+        await settle(40);
+      }
+    }
+
+    Future<void> shot(String name) async {
+      if (shots == null) return;
+      Directory(shots).createSync(recursive: true);
+      await tester.runAsync(() async {
+        final render =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final image = await render.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$shots/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    final tile = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('die_tile_'));
+
+    // One foe, a picked die (the ordinary panels, as a floor 5 warden would
+    // have the boss scene).
+    towerPanelLayout.value = TowerPanelLayout.ordinary;
+    await boot(5, 5, const Size(412, 915));
+    expect(find.byKey(const Key('tower_odds_dodge')), findsOneWidget,
+        reason: 'the hero\'s odds stand on its panel');
+    expect(find.byKey(const Key('tower_odds_crit')), findsOneWidget);
+    expect(find.byKey(const Key('tower_eye_enemy_0')), findsOneWidget,
+        reason: 'an eye for the foe');
+    expect(find.byKey(const Key('figure_aimed_foe_0')), findsNothing,
+        reason: 'no die picked yet');
+    await tester.tap(tile.first);
+    await settleRounds(tester, rounds: 12, realMs: 40);
+    expect(find.byKey(const Key('figure_aimed_foe_0')), findsOneWidget,
+        reason: 'the picked die aims at the foe\'s figure');
+    expect(find.byKey(const Key('tower_bar_ghost')), findsOneWidget,
+        reason: 'its blow is ghosted on the foe\'s bar');
+    expect(find.byKey(const Key('tower_bar_ghost_tag')), findsOneWidget);
+    expect(find.byKey(const Key('fight_aim_line')), findsOneWidget);
+    await shot('targeting-one-412');
+    expect(tester.takeException(), isNull);
+
+    // A pack of two: the die dragged onto the other foe.
+    towerPanelLayout.value = null;
+    await boot(3, 23, const Size(412, 915));
+    await tester.tap(tile.first);
+    await settleRounds(tester, rounds: 12, realMs: 40);
+    final first = find.byKey(const Key('figure_aimed_foe_0'));
+    expect(first, findsOneWidget);
+    expect(find.byKey(const Key('tower_threat_enemy_0')), findsOneWidget,
+        reason: 'an arrow from the foe to the hero it will strike');
+    expect(find.byKey(const Key('tower_threat_enemy_1')), findsOneWidget);
+    expect(find.byKey(const Key('figure_hit_0')), findsOneWidget,
+        reason: 'the hero under the blow is tinted');
+    await shot('targeting-pack-412');
+    // Drag the die to the second foe's figure.
+    final foes = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('fight_figure_'));
+    expect(foes.evaluate().length, greaterThanOrEqualTo(2));
+    final secondAt = tester
+        .getCenter(find.byKey(const Key('figure_drop_foe_1')))
+        .translate(0, 0);
+    final gesture =
+        await tester.startGesture(tester.getCenter(tile.first), pointer: 7);
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.moveTo(secondAt,
+        timeStamp: const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('figure_over_foe_1')), findsOneWidget,
+        reason: 'the figure under the die is lit');
+    expect(find.byKey(const Key('figure_takes_foe_0')), findsOneWidget,
+        reason: 'the other foe is marked as taking the drop');
+    await shot('targeting-drag-412');
+    await gesture.up();
+    await settleRounds(tester, rounds: 12, realMs: 40);
+    expect(find.byKey(const Key('figure_aimed_foe_1')), findsOneWidget,
+        reason: 'the drop aimed the die at the second foe');
+    expect(find.byKey(const Key('figure_aimed_foe_0')), findsNothing);
+    expect(find.byKey(const Key('figure_takes_foe_0')), findsNothing,
+        reason: 'the marks of the drag are gone once it is dropped');
+    await shot('targeting-dropped-412');
+
+    // 360.
+    await boot(3, 23, const Size(360, 800));
+    await tester.tap(tile.first);
+    await settleRounds(tester, rounds: 12, realMs: 40);
+    await shot('targeting-pack-360');
+    expect(tester.takeException(), isNull);
+  });
+}

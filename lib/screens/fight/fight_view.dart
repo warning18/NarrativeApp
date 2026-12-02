@@ -570,6 +570,7 @@ extension _FightView on _FightScreenState {
                     ),
                   ),
                 ),
+                if (TowerPanelStyle.of(context)) ..._buildTowerThreatLines(),
                 Positioned.fill(child: _buildAimLine(plan)),
               ],
             ),
@@ -863,7 +864,7 @@ extension _FightView on _FightScreenState {
     final label = face == null || spinning
         ? ''
         : (face.faceName.isEmpty ? face.type : face.faceName);
-    return GestureDetector(
+    final tile = GestureDetector(
       key: ValueKey('die_tile_${actor.id}'),
       // A tap selects the die, a second locks it; a double tap releases a
       // lock until the next roll (die_locks.dart).
@@ -1030,6 +1031,47 @@ extension _FightView on _FightScreenState {
           ),
         ],
       ),
+    );
+    // The Tower's ink: a die is dragged onto the figure it should strike or
+    // heal (a tap on the die and on a figure works as before).
+    if (!TowerPanelStyle.of(context) ||
+        face == null ||
+        !canLock ||
+        spinning ||
+        locked ||
+        _over) {
+      return tile;
+    }
+    return Draggable<String>(
+      key: Key('die_drag_${actor.id}'),
+      data: actor.id,
+      maxSimultaneousDrags: 1,
+      // A drag up toward the figures starts on a vertical move, so a tap on
+      // the die still picks it.
+      affinity: Axis.vertical,
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      onDragStarted: () => _update(() {
+        _dieLocks.selected = actor.id;
+        _draggingDie = actor.id;
+      }),
+      onDragEnd: (_) => _update(() => _draggingDie = null),
+      feedback: IgnorePointer(
+        child: Transform.translate(
+          offset: const Offset(-22, -44),
+          child: Container(
+            key: const Key('die_drag_feedback'),
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: inkBlack,
+              border: Border.all(color: inkGold, width: 2),
+            ),
+            child: Center(child: _buildFaceGlyph(face, size: 28)),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: 0.35, child: tile),
+      child: tile,
     );
   }
 

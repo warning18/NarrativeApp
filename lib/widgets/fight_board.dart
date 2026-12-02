@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 
 import '../screens/tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import '../screens/tower/tower_backdrop.dart' show towerFightDicePlate;
@@ -568,7 +569,14 @@ class FightAimLine extends StatefulWidget {
     required this.space,
     required this.color,
     this.label = '',
+    this.threat = false,
+    this.dashed = false,
   });
+
+  /// A blow on its way (a foe's intent, the Tower's ink): an arrow head at the
+  /// target, [dashed] when only who it falls on is read.
+  final bool threat;
+  final bool dashed;
 
   final GlobalKey from;
   final GlobalKey to;
@@ -580,9 +588,21 @@ class FightAimLine extends StatefulWidget {
   State<FightAimLine> createState() => _FightAimLineState();
 }
 
-class _FightAimLineState extends State<FightAimLine> {
+class _FightAimLineState extends State<FightAimLine>
+    with SingleTickerProviderStateMixin {
   Offset? _a;
   Offset? _b;
+
+  // The ends are measured every frame: the cards and figures it joins move
+  // (a sprite loads, the hint under the dice changes its height) after the
+  // line is first drawn.
+  late final Ticker _ticker = createTicker((_) => _measure())..start();
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
 
   void _measure() {
     // The box of [key] in the space's own coordinates.
@@ -595,8 +615,12 @@ class _FightAimLineState extends State<FightAimLine> {
           !root.hasSize) {
         return null;
       }
-      final at = root.globalToLocal(box.localToGlobal(Offset.zero));
-      return at & box.size;
+      // Through the whole transform, so a box drawn scaled down (a figure in
+      // a FittedBox) gives the rectangle it covers on screen.
+      final onScreen = MatrixUtils.transformRect(
+          box.getTransformTo(null), Offset.zero & box.size);
+      return Rect.fromPoints(root.globalToLocal(onScreen.topLeft),
+          root.globalToLocal(onScreen.bottomRight));
     }
 
     final from = local(widget.from, widget.space);
@@ -631,7 +655,9 @@ class _FightAimLineState extends State<FightAimLine> {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: CustomPaint(painter: _AimPainter(a, b, widget.color)),
+            child: CustomPaint(
+                painter: _AimPainter(a, b, widget.color,
+                    threat: widget.threat, dashed: widget.dashed)),
           ),
           if (widget.label.isNotEmpty)
             Positioned(
@@ -678,11 +704,14 @@ Widget _label(String label) {
 }
 
 class _AimPainter extends CustomPainter {
-  const _AimPainter(this.a, this.b, this.color);
+  const _AimPainter(this.a, this.b, this.color,
+      {this.threat = false, this.dashed = false});
 
   final Offset a;
   final Offset b;
   final Color color;
+  final bool threat;
+  final bool dashed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -691,18 +720,49 @@ class _AimPainter extends CustomPainter {
     final path = Path()
       ..moveTo(a.dx, a.dy)
       ..quadraticBezierTo(mid.dx + bend.dx, mid.dy, b.dx, b.dy);
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.5
-          ..strokeCap = StrokeCap.round);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = threat ? 3 : 3.5
+      ..strokeCap = StrokeCap.round;
+    if (dashed) {
+      // Only who the blow falls on is read: a broken line.
+      for (final m in path.computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 14) {
+          canvas.drawPath(m.extractPath(d, math.min(d + 8, m.length)), stroke);
+        }
+      }
+    } else {
+      canvas.drawPath(path, stroke);
+    }
+    if (threat) {
+      // An arrow head at the target, along the line's last stretch.
+      final m = path.computeMetrics().first;
+      final end = m.getTangentForOffset(m.length)!;
+      final back = m.getTangentForOffset(math.max(0, m.length - 10))!;
+      final dir = end.position - back.position;
+      final n = dir / dir.distance;
+      final side = Offset(-n.dy, n.dx);
+      canvas.drawPath(
+          Path()
+            ..moveTo(end.position.dx, end.position.dy)
+            ..lineTo((end.position - n * 12 + side * 7).dx,
+                (end.position - n * 12 + side * 7).dy)
+            ..lineTo((end.position - n * 12 - side * 7).dx,
+                (end.position - n * 12 - side * 7).dy)
+            ..close(),
+          Paint()..color = color);
+      return;
+    }
     canvas.drawCircle(a, 4, Paint()..color = color);
     canvas.drawCircle(b, 6, Paint()..color = color);
   }
 
   @override
   bool shouldRepaint(_AimPainter old) =>
-      old.a != a || old.b != b || old.color != color;
+      old.a != a ||
+      old.b != b ||
+      old.color != color ||
+      old.threat != threat ||
+      old.dashed != dashed;
 }

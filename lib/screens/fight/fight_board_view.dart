@@ -937,15 +937,24 @@ extension _FightBoardView on _FightScreenState {
               ? '⛨$block'
               : '';
     }
+    // The Tower's ink aims at the figure (its brackets), not the nameplate.
+    final figure = TowerPanelStyle.of(context) && !_shortPhone
+        ? _towerAimedFigure()
+        : null;
     return FightAimLine(
       from: _dieKey(id),
-      to: to,
+      to: figure == null
+          ? to
+          : _figureKey(figure.foe
+              ? _enemies[figure.index].key
+              : _party[figure.index].id),
       space: _battleSpaceKey,
       // The Tower's ink: red for a blow, paper for the rest.
       color: TowerPanelStyle.of(context)
           ? (target != null ? inkRed : inkPaper)
           : color,
-      label: label,
+      // The Tower's ink says the blow's size on the foe's bar (its ghost).
+      label: TowerPanelStyle.of(context) && target != null ? '' : label,
     );
   }
 

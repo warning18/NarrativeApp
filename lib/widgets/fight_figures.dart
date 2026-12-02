@@ -5,10 +5,12 @@
 // dice are drawn over them. A fighter with no sprite is left out (its card is
 // still there). Sized by [height] (the tallest standing figure), scaled down
 // together when the row would be wider than the board.
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../screens/tower/ink/ink_palette.dart' show inkGold, inkPaper, inkRed;
 import '../screens/tower/ink/ink_sprites.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import 'fight_sprites.dart';
@@ -39,7 +41,38 @@ class FightFigures extends StatefulWidget {
     required this.allies,
     required this.foes,
     required this.height,
+    this.allyKeys,
+    this.foeKeys,
+    this.aimedAlly,
+    this.aimedFoe,
+    this.hitAllies = const {},
+    this.onTap,
+    this.canDrop,
+    this.onDrop,
+    this.dragging = false,
   });
+
+  /// A die dragged over a figure ([foe], its position): whether it may be
+  /// dropped there, and what the drop does. A drag in progress ([dragging])
+  /// lights the figures that take it.
+  final bool Function(bool foe, int index)? canDrop;
+  final void Function(bool foe, int index, String dieId)? onDrop;
+  final bool dragging;
+
+  /// Where each figure stands, by position (the aim line ends on one, a drag
+  /// is dropped on one).
+  final List<GlobalKey>? allyKeys, foeKeys;
+
+  /// The figure a picked die is aimed at (the Tower's targeting): gold
+  /// brackets, a chevron and a soft glow.
+  final int? aimedAlly, aimedFoe;
+
+  /// The allies a blow is on its way to (tinted red), by position.
+  final Set<int> hitAllies;
+
+  /// A tap on a figure ([foe], its position): aims the picked die at it. Null:
+  /// the figures are a picture and take no touch.
+  final void Function(bool foe, int index)? onTap;
 
   /// `hero` or a companion's id, in party order.
   final List<String> allies;
@@ -126,17 +159,74 @@ class _FightFiguresState extends State<FightFigures> {
         ),
       );
 
+  /// [child] (the figure at [index] of its side) marked as the targeting
+  /// asks: tinted red under a blow, gold brackets and a glow when aimed at,
+  /// a tap taken when the figures take touch.
+  Widget _marked(Widget child, bool ally, int index) {
+    final keys = ally ? widget.allyKeys : widget.foeKeys;
+    final aimed = (ally ? widget.aimedAlly : widget.aimedFoe) == index;
+    final hit = ally && widget.hitAllies.contains(index);
+    Widget out = child;
+    if (hit) {
+      out = ColorFiltered(
+          key: Key('figure_hit_$index'),
+          colorFilter: ColorFilter.mode(
+              inkRed.withValues(alpha: 0.45), BlendMode.srcATop),
+          child: out);
+    }
+    if (aimed) {
+      out = CustomPaint(
+        key: Key('figure_aimed_${ally ? 'ally' : 'foe'}_$index'),
+        foregroundPainter: const _AimBracketsPainter(),
+        child: Padding(padding: const EdgeInsets.all(5), child: out),
+      );
+    }
+    if (widget.onDrop != null) {
+      final inner = out;
+      out = DragTarget<String>(
+        key: Key('figure_drop_${ally ? 'ally' : 'foe'}_$index'),
+        onWillAcceptWithDetails: (d) =>
+            widget.canDrop?.call(!ally, index) ?? false,
+        onAcceptWithDetails: (d) => widget.onDrop!(!ally, index, d.data),
+        builder: (context, over, _) {
+          final takes =
+              widget.dragging && (widget.canDrop?.call(!ally, index) ?? false);
+          if (!takes && over.isEmpty) return inner;
+          return CustomPaint(
+            key: Key(
+                'figure_${over.isEmpty ? 'takes' : 'over'}_${ally ? 'ally' : 'foe'}_$index'),
+            foregroundPainter: _AimBracketsPainter(
+                color: over.isEmpty ? inkPaper : inkGold,
+                chevron: over.isNotEmpty),
+            child: Padding(padding: const EdgeInsets.all(5), child: inner),
+          );
+        },
+      );
+    }
+    if (widget.onTap != null) {
+      out = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => widget.onTap!(!ally, index),
+        child: out,
+      );
+    }
+    if (keys != null && index < keys.length) {
+      out = KeyedSubtree(key: keys[index], child: out);
+    }
+    return out;
+  }
+
   Widget _side(List<String> ids, {required bool ally}) => Expanded(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            for (final id in ids)
+            for (var i = 0; i < ids.length; i++)
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.bottomCenter,
-                  child: _figure(id, ally: ally),
+                  child: _marked(_figure(ids[i], ally: ally), ally, i),
                 ),
               ),
           ],
@@ -201,4 +291,59 @@ class _InkFigurePainter extends CustomPainter {
   @override
   bool shouldRepaint(_InkFigurePainter old) =>
       old.image != image || old.set != set;
+}
+
+/// The targeting's mark on the figure aimed at: gold corner brackets, a gold
+/// chevron over its head and a soft glow behind.
+class _AimBracketsPainter extends CustomPainter {
+  const _AimBracketsPainter({this.color = inkGold, this.chevron = true});
+
+  /// Gold for the figure aimed at; paper for one that would take the drop.
+  final Color color;
+  final bool chevron;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A sprite's frame is wider than the fighter in it: the brackets stand
+    // round a figure about as wide as it is tall by a half.
+    final box = Rect.fromCenter(
+        center: size.center(Offset.zero),
+        width: math.min(size.width, size.height * 0.62),
+        height: size.height - 4);
+    canvas.drawOval(
+        box.inflate(4),
+        Paint()
+          ..color = inkPaper.withValues(alpha: 0.18)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    const l = 9.0;
+    for (final (x, y, sx, sy) in [
+      (box.left, box.top, 1.0, 1.0),
+      (box.right, box.top, -1.0, 1.0),
+      (box.left, box.bottom, 1.0, -1.0),
+      (box.right, box.bottom, -1.0, -1.0),
+    ]) {
+      canvas.drawPath(
+          Path()
+            ..moveTo(x + sx * l, y)
+            ..lineTo(x, y)
+            ..lineTo(x, y + sy * l),
+          line);
+    }
+    if (!chevron) return;
+    canvas.drawPath(
+        Path()
+          ..moveTo(box.center.dx - 5, box.top - 9)
+          ..lineTo(box.center.dx + 5, box.top - 9)
+          ..lineTo(box.center.dx, box.top - 2)
+          ..close(),
+        Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_AimBracketsPainter old) =>
+      old.color != color || old.chevron != chevron;
 }
