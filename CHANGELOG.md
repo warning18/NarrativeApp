@@ -8,6 +8,9 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.95+1177]
+
+- **Fix: a Tower fight no longer rolls a field anomaly from where your story stands.** Before, about one Tower fight in three could get a random anomaly (a flash flood, a fog bank…) from the place your story had reached, which had nothing to do with the Tower. Forced anomalies (the Tower's own events) still play.
 ## [2.10.93+1175]
 
 - **Tower: the weather moves like story mode's.** The sky eases between floors (the old layer fades out as the new one fades in over a second and a half: rain into ash, dust settling before ash); within a floor the fall drifts, a drizzle swelling and easing on a slow smooth noise of the run's seed; storms and the sandstorm build up over five seconds on entry (the streaks, then the wind, then the lightning) instead of starting at full. A look only.
