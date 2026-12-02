@@ -14,3 +14,7 @@ Why code and not PixelLab: the rail box is 11x12, too small for a generated spri
 **Cost: 0 gens.** Option if the user wants painterly detail on the card (not the rail): PixelLab versions of the 24 px signs, 1 gen each, 4 to 6 gens with retries; the rail stays hand-drawn.
 
 Usage for UX: draw the 12 px file in the rail box and the 24 px file in the card's sign box at whole scales (`FilterQuality.none`); the stand-in colour map in `towerDoorColor` can go, the colours are in the pixels.
+
+
+## PixelLab version (2 Dec 2026): the user wants every icon generated with PixelLab
+`create_image_pixen` 24x24, transparent, black outline, Apollo snap; the 12 px rail versions are derived from the 24 px ones (the ink ring dropped, a 2x2 reduce, a few pixel choices). 5 gens: 4 first tries and 1 retry (the first "?" was thin and its 12 px version broke; the retry is bold with a dot). Seeds 131 (event, market, rest, elite) and 132 (event retry). Files: `art/pixellab-doors/handoff/door_<kind>_24.png` and `door_<kind>_12.png`; the code versions stay in `final/door_<kind>_24.png` and `_12.png` for comparison. Board: `docs/art/boards/tower-doors-pixellab.png`. Raw: `art/pixellab-doors/raw/`, script `gen.py`.

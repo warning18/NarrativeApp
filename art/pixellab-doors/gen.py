@@ -1,0 +1,22 @@
+"""Tower door icons with PixelLab: create_image_pixen 24x24, 1 gen each. python3 art/pixellab-doors/gen.py [ids] [seed]"""
+import sys,json,os
+sys.path.insert(0,'art/pixellab-backgrounds');import batchA_gen as A
+B="pixel art game icon, a bold simple silhouette with a thick near-black outline, flat colours, ink look, one clear object filling the frame, no text, centred, "
+P={
+'event':B+"a large white question mark, cream white with a dark shadow",
+'market':B+"a round gold coin seen from the front with a raised rim and a small stamp in the middle, gold and dark yellow",
+'rest':B+"a small campfire, two crossed brown logs under an orange and yellow flame",
+'elite':B+"a red skull with dark eye sockets and a few teeth, deep red",
+'event2':B+"a bold chunky question mark filling the whole icon, bright cream white, thick black outline",
+'market2':B+"a gold coin, a round disc with a thick darker rim and a bright highlight, filling the whole icon",
+'rest2':B+"a campfire, a bright orange and yellow flame on two brown logs, filling the whole icon",
+'elite2':B+"a bold chunky red skull front view, big round skull with two black eye holes and a nose hole and a row of teeth, filling the whole icon",
+}
+jf='art/pixellab-doors/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
+def main():
+    only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else ['event','market','rest','elite']
+    seed=int(sys.argv[2]) if len(sys.argv)>2 else 131
+    for k in only:
+        r=A.call('create_image_pixen',{"description":P[k]+", game icon","width":24,"height":24,"no_background":True,"outline":"single color black outline","detail":"low detail","seed":seed})
+        jobs.setdefault(k,[]).append(A.field(r,'job_id'));print(k,jobs[k][-1],flush=True);json.dump(jobs,open(jf,'w'))
+if __name__=='__main__':main()
