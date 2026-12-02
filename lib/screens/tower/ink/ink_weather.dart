@@ -66,6 +66,14 @@ class InkWeatherStore {
   static void reset() => _kept.clear();
 }
 
+/// A panel or a button that things falling over the screen go behind: the
+/// season's leaves and petals (ink_seasons.dart) are not drawn over its box.
+abstract class SeasonOccluder {
+  /// The box, in global coordinates, that hides what falls behind it, or null
+  /// when it hides none (too small to be a panel, hidden, clipped away).
+  Rect? occluderRect();
+}
+
 /// The one clock of a screen. The pieces below read it.
 class InkWeatherClock {
   InkWeatherClock._(this.kind, this.fall, this.reduceMotion, this.snow,
@@ -109,6 +117,10 @@ class InkWeatherClock {
   /// The snow of this screen (null for any other weather): its pieces and
   /// its clock.
   final SnowField? snow;
+
+  /// The pieces the season's falling layer goes behind (they register while
+  /// the season is on).
+  final List<SeasonOccluder> occluders = [];
 
   final WeatherKind kind;
   final double fall;
@@ -371,7 +383,7 @@ class InkWeatherPiece extends StatefulWidget {
 
 class InkWeatherPieceState extends State<InkWeatherPiece>
     with TickerProviderStateMixin
-    implements SnowPiece {
+    implements SnowPiece, SeasonOccluder {
   AnimationController? _knock;
   double _baseline = 0;
   InkWeatherClock? _clock;
@@ -406,6 +418,35 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
         );
     return (box.localToGlobal(e.$1), box.localToGlobal(e.$2));
   }
+
+  /// A panel's box (a piece at least [inkSettleMinWidth] wide and 24 high)
+  /// that is on screen and shown: what the season's leaves and petals go
+  /// behind.
+  @override
+  Rect? occluderRect() {
+    final box = snowBox(_boxKey);
+    if (box == null) return null;
+    if (box.size.width < inkSettleMinWidth || box.size.height < 24) {
+      return null;
+    }
+    if (_route != null && !_route!.isCurrent) return null;
+    final sight = snowSight();
+    if (sight.alpha < 0.5) return null;
+    var r = MatrixUtils.transformRect(
+        box.getTransformTo(null), Offset.zero & box.size);
+    if (sight.clip != null) r = r.intersect(sight.clip!);
+    return r.isEmpty ? null : r;
+  }
+
+  void _useOccluder(InkWeatherClock? clock) {
+    final wanted = clock?.season != null ? clock : null;
+    if (identical(wanted, _occluded)) return;
+    _occluded?.occluders.remove(this);
+    _occluded = wanted;
+    wanted?.occluders.add(this);
+  }
+
+  InkWeatherClock? _occluded;
 
   @override
   ({double alpha, Rect? clip}) snowSight() {
@@ -509,6 +550,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
   void dispose() {
     widget.knockOn?.removeListener(_onKnockSignal);
     _useField(null);
+    _useOccluder(null);
     _knock?.dispose();
     super.dispose();
   }
@@ -519,15 +561,18 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     _clock = clock;
     _route = ModalRoute.of(context);
     _useField(clock?.snow);
+    _useOccluder(clock);
     final body = _weatherBody(context, clock);
     final season = clock?.season;
     // A season settles on the piece: leaves and petals on its top edge, frost
     // at its corners (ink_season_settle.dart).
-    if (clock == null || season == null || !inkSeasonSettles(season)) {
-      return body;
-    }
-    return InkSeasonSettle(
-        clock: clock, season: season, seed: widget.seed, child: body);
+    final settled = clock == null || season == null || !inkSeasonSettles(season)
+        ? body
+        : InkSeasonSettle(
+            clock: clock, season: season, seed: widget.seed, child: body);
+    // The piece's box, for the snow's edge, what can be seen of it and what
+    // the season falls behind.
+    return KeyedSubtree(key: _boxKey, child: settled);
   }
 
   Widget _weatherBody(BuildContext context, InkWeatherClock? clock) {
@@ -538,7 +583,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
       return Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => _snowKnock(),
-        child: KeyedSubtree(key: _boxKey, child: widget.child),
+        child: widget.child,
       );
     }
     final kind = clock.kind;
