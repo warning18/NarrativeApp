@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.103+1185]
+## [2.10.107+1189]
 
 - **Fights can show the hero's odds.** The fight now works out, as it rolls them, the hero's chance to dodge, to land a critical hit and to block, the Luck nudges left, and how much of each foe's next move is read. UX's passive stat display will show them; the feedback note includes them. Nothing changes in play.
 ## [2.10.102+1184]
