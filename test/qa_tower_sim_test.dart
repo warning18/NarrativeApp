@@ -40,6 +40,7 @@ import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
@@ -344,16 +345,24 @@ void main() {
   // PR 2): its own foes' scale, held by the same bands on the same seeds.
   // A climb with the events off began before them, so before the clan
   // pouches too (v2.10.82, saved with the climb): played with them off,
-  // unless TOWER_POUCH forces them.
+  // unless TOWER_POUCH forces them; and before rules 10's rare cards, fuse
+  // card and filler cut (switched on for new climbs, saved with the climb):
+  // played with them off.
   test('the balance holds with the floor events off', () {
     if (_events == 0) return;
     final pouch = towerPouchOverride;
     towerPouchOverride = pouch ?? false;
+    towerRareCardsOverride = false;
+    towerFuseCardOverride = false;
+    towerFillerCutOverride = false;
     try {
       balance(_play(1, _guardSeeds, const TowerProgress(), events: 0),
           _play(1, _guardSeeds, towerAllUnlocked, events: 0));
     } finally {
       towerPouchOverride = pouch;
+      towerRareCardsOverride = null;
+      towerFuseCardOverride = null;
+      towerFillerCutOverride = null;
     }
   });
 }
