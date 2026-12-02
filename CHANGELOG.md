@@ -8,6 +8,9 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.102+1184]
+
+- **Fights can hand their state to the feedback note.** While a fight is open, the in-app feedback note can include the round, each foe's health, the hero's health and mana, the dice in play and which are held, the anomaly, the weather, the ground and the fight's modifiers. Nothing changes in play.
 ## [2.10.100+1182]
 
 - **Tower: rare cards, the fuse card and the trimmed loot tables are on for new climbs.** A climb now meets rare rule cards (Overflow, Spare die, Grudge, Hexborn) and, rarely, a fuse card that joins two skills; the loot tables lose their filler. Climbs already under way keep their old rules.
