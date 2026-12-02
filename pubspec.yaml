@@ -1,7 +1,7 @@
 name: narrative_data_app
 description: "An interactive narrative reader with a story map and AI-assisted generation."
 publish_to: 'none'
-version: 2.10.107+1189
+version: 2.10.105+1187
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -121,6 +121,7 @@ flutter:
     - assets/visuals/tower/npc/
     # The Tower's ink look (v1.1004): its plates in the ink greys, Art's brush frames.
     - assets/visuals/tower_cards/
+    - assets/visuals/tower_doors/
     - assets/visuals/tower_ink/
     - assets/visuals/tower_seasons/
     - assets/visuals/tower_pouches/

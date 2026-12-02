@@ -1,24 +1,30 @@
 // The signs of the Tower's four door kinds (rules 12), shared by the door
-// step's cards and the rail's fork marks: stand-ins until Art's four icons
-// (a "?" for an Event, a coin, a flame, a skull).
+// step's cards and the rail's fork marks: Art's 16 px PixelLab set (a "?" for
+// an Event, a gold coin for a Market, a campfire for a Rest, a red skull for
+// an Elite), drawn at 1x on the rail and 2x on a card, never smoothed.
 import 'package:flutter/material.dart';
 
 import '../../data/tower/tower_doors.dart' show TowerDoorKind;
-import 'ink/ink_palette.dart';
 
-/// The sign of a door kind (the rail's fork marks and the door cards use it).
-IconData towerDoorGlyph(TowerDoorKind kind) => switch (kind) {
-      TowerDoorKind.event => Icons.question_mark,
-      TowerDoorKind.market => Icons.monetization_on,
-      TowerDoorKind.rest => Icons.local_fire_department,
-      TowerDoorKind.elite => Icons.dangerous,
-    };
+/// The picture of a door kind's sign (16x16, its own colours).
+String towerDoorAsset(TowerDoorKind kind) =>
+    'assets/visuals/tower_doors/door_${kind.name}.png';
 
-/// The colour of a door kind's sign: not the only difference between the
-/// four (the glyphs differ), but a quiet help.
-Color towerDoorColor(TowerDoorKind kind) => switch (kind) {
-      TowerDoorKind.event => inkPaper,
-      TowerDoorKind.market => inkGold,
-      TowerDoorKind.rest => inkSand,
-      TowerDoorKind.elite => inkRed,
-    };
+/// A door kind's sign, [scale] times its 16 px.
+class TowerDoorIcon extends StatelessWidget {
+  const TowerDoorIcon(this.kind, {super.key, this.scale = 1});
+
+  final TowerDoorKind kind;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        towerDoorAsset(kind),
+        width: 16 * scale,
+        height: 16 * scale,
+        fit: BoxFit.fill,
+        filterQuality: FilterQuality.none,
+        isAntiAlias: false,
+        excludeFromSemantics: true,
+      );
+}
