@@ -33,7 +33,8 @@ import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart';
-import '../../data/tower/tower_clans.dart' show towerClanRipple;
+import '../../data/tower/tower_clans.dart'
+    show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'tower_card_art.dart';
@@ -341,7 +342,14 @@ Widget towerStyledCardFor(
                         : Color(faction.color | 0xFF000000))))
         : null,
     note: gift
-        ? towerStandingLabel(ref, towerStandingOf(run, data)[reward.clan] ?? 0)
+        ? [
+            towerStandingLabel(
+                ref, towerStandingOf(run, data)[reward.clan] ?? 0),
+            // Rules 11: a weak branch's gift adds max health (the share is
+            // Core's, towerGiftHealthOf).
+            if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
+              tr(ref, 'tower_gift_health'),
+          ].join('\n')
         : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',

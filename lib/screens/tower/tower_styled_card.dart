@@ -195,6 +195,10 @@ class TowerStyledCard extends StatelessWidget {
   /// A longer text (rules 10's cards): a size down, a line more.
   final bool small;
 
+  /// A note of two lines (a gift's standing and its health line): the text
+  /// above it steps down a size and may take four lines, so nothing is cut.
+  bool get _longNote => note != null && note!.contains('\n');
+
   @override
   Widget build(BuildContext context) {
     final look = _lookOf(style);
@@ -202,7 +206,7 @@ class TowerStyledCard extends StatelessWidget {
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
-        flex: 9,
+        flex: _longNote ? 7 : 9,
         child: Stack(fit: StackFit.expand, children: [
           Image.asset(vignette,
               fit: BoxFit.cover,
@@ -248,7 +252,7 @@ class TowerStyledCard extends StatelessWidget {
             style: _display(11.5, look.bandInk)),
       ),
       Expanded(
-        flex: 8,
+        flex: _longNote ? 10 : 8,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
           child: Column(children: [
@@ -262,15 +266,16 @@ class TowerStyledCard extends StatelessWidget {
               child: Text(text,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  maxLines: note != null ? 3 : (small ? 7 : 5),
-                  style: _prose(small ? 8 : 9.5, look.ink)),
+                  maxLines:
+                      note == null ? (small ? 7 : 5) : (_longNote ? 4 : 3),
+                  style: _prose(small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
             ),
             if (note != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text(note!,
                     textAlign: TextAlign.center,
-                    maxLines: 2,
+                    maxLines: _longNote ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     style: _prose(8, look.ink.withValues(alpha: 0.85))),
               ),

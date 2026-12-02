@@ -2545,6 +2545,33 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Spare die: {text}',
     AppLanguage.fr: 'Dé de rechange\u00a0: {text}',
   },
+  // The death recap on the Tower's end screen (UX; the hints are Narrative's).
+  'tower_recap_title': {
+    AppLanguage.en: 'The fall',
+    AppLanguage.fr: 'La chute',
+  },
+  'tower_recap_place': {
+    AppLanguage.en: 'Floor {floor} · round {round}',
+    AppLanguage.fr: 'Étage {floor} · tour {round}',
+  },
+  'tower_recap_floor': {
+    AppLanguage.en: 'Floor {floor}',
+    AppLanguage.fr: 'Étage {floor}',
+  },
+  'tower_recap_blows': {
+    AppLanguage.en: 'Last blows',
+    AppLanguage.fr: 'Derniers coups',
+  },
+  'tower_recap_plain_hit': {
+    AppLanguage.en: 'a blow',
+    AppLanguage.fr: 'un coup',
+  },
+  'tower_recap_potions': {
+    AppLanguage.en: 'Potions left: {n}',
+    AppLanguage.fr: 'Potions restantes\u00a0: {n}',
+  },
+  'tower_recap_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
+  'tower_recap_boss': {AppLanguage.en: 'Boss', AppLanguage.fr: 'Boss'},
   'tower_kind_fuse': {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',

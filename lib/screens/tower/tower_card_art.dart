@@ -30,6 +30,7 @@ const Map<String, String> towerCardArt = {
   'rare:grudge': '$_dir/rare_grudge.png',
   'rare:hexborn': '$_dir/rare_hexborn.png',
   'fuse': '$_dir/fuse.png',
+  'fall': '$_dir/fall.png',
   'spell:Damage': '$_dir/spell_damage.png',
   'spell:Ward': '$_dir/spell_ward.png',
   'spell:Heal': '$_dir/spell_heal.png',
