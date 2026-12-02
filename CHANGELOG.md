@@ -8,6 +8,9 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.102+1184]
+
+- **Fights can hand their state to the feedback note.** While a fight is open, the in-app feedback note can include the round, each foe's health, the hero's health and mana, the dice in play and which are held, the anomaly, the weather, the ground and the fight's modifiers. Nothing changes in play.
 ## [2.10.101+1183]
 
 - **Tower: the floor's weather in its fight, built and switched off.** On rules 13, the sky of each floor would play in its fight as the day's sky does in the story: its element bonuses, its Perception cost, and its anomalies. The storms of floors 5 and 10 (thunderstorm) and 15 and 20 (sandstorm) would be certain, and snow floors' foes slightly weaker. Nothing changes in play until it is turned on.
