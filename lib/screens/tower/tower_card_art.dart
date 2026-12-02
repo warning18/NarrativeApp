@@ -24,6 +24,7 @@ const Map<String, String> towerCardArt = {
   'skill:Void': '$_dir/skill_void.png',
   'skill:None': '$_dir/skill_none.png',
   'die': '$_dir/die.png',
+  'fall': '$_dir/fall.png',
   'spell:Damage': '$_dir/spell_damage.png',
   'spell:Ward': '$_dir/spell_ward.png',
   'spell:Heal': '$_dir/spell_heal.png',
