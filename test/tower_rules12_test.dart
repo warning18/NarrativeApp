@@ -97,6 +97,14 @@ void main() {
         expect({for (final d in doors) towerDoorKindOf(d)}, hasLength(3));
         expect(doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.event),
             hasLength(1));
+        // The Stairs' forks (after floors 3 and 7) deal no Elite door; it
+        // comes from the fork after floor 12 (towerDoorFirstEliteFork).
+        if (k < towerDoorFirstEliteFork) {
+          expect(doors, isNot(contains('elite')), reason: 'fork $k');
+          expect(doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.market),
+              hasLength(1));
+          expect(doors, contains('rest'));
+        }
         // Floor 4 (fork 0): no skip fits under the warden of 5.
         if (k == 0) {
           expect(doors, isNot(contains('rival')));
@@ -109,6 +117,13 @@ void main() {
       }
     }
     expect(seen, towerDoorIds.keys.toSet());
+    expect(towerForkFloors[towerDoorFirstEliteFork], 12);
+    expect(
+        [
+          for (var seed = 1; seed <= 300; seed++)
+            towerDoorDrawOf(seed, towerDoorFirstEliteFork)
+        ].any((d) => d.contains('elite')),
+        isTrue);
   });
 
   test('no double choice: no random event or store on the fork floors', () {
@@ -239,6 +254,31 @@ void main() {
     expect(towerDoorEliteOf(elite.copyWith(floor: elite.floor + 1)), isFalse);
     expect(towerDoorTiersOf(elite.copyWith(floor: elite.floor + 1)), 0);
     expect(towerDoorEliteOf(towerTakeDoor(run, data, (i + 1) % 3)), isFalse);
+  });
+
+  test('the ranger\'s band: foes eased to floor 9, raised after, rules 12 on',
+      () {
+    towerDoorsOverride = false;
+    TowerRun at(String calling, int rules, int floor) => towerStart(
+            seed: 3,
+            raceId: 'human',
+            professionId: calling,
+            rules: rules,
+            data: data)
+        .copyWith(floor: floor);
+    expect(towerCallingBandScale['ranger'], (9, .93, 1.01));
+    for (final (floor, scale) in [(1, .93), (9, .93), (10, 1.01), (25, 1.01)]) {
+      final twelve = towerFloorOf(at('ranger', 12, floor), data);
+      final eleven = towerFloorOf(at('ranger', 11, floor), data);
+      expect(twelve.foeScale, closeTo(eleven.foeScale * scale, 1e-12),
+          reason: 'floor $floor');
+    }
+    // Another calling, and a ranger's climb begun on rules 11: unchanged.
+    expect(towerFloorOf(at('rogue', 12, 8), data).foeScale,
+        closeTo(towerFloorOf(at('rogue', 11, 8), data).foeScale, 1e-12));
+    final eleven = at('ranger', 11, 8);
+    expect(towerCallingBandFloorOf(eleven, towerFloorOf(eleven, data)).foeScale,
+        towerFloorOf(eleven, data).foeScale);
   });
 
   test('a door climb\'s foes: the calling\'s door scale, on door climbs only',
