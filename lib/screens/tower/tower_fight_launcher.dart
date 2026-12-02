@@ -127,5 +127,6 @@ Future<TowerFightResult?> towerFightFor(
       healthLeft: fight.healthLeft,
       potionsLeft: fight.potionsLeft,
       antidotesLeft: fight.antidotesLeft,
-      rounds: fight.rounds > 0 ? fight.rounds : null);
+      rounds: fight.rounds > 0 ? fight.rounds : null,
+      recap: fight.recap);
 }

@@ -15,6 +15,7 @@ import '../../combat/combat_engine.dart' show isBossEnemy, isRandomDrawEnemy;
 import '../../combat/doctrine.dart';
 import '../../combat/enemy_affix.dart';
 import '../../combat/fight_numbers.dart';
+import '../../combat/fight_recap.dart' show FightRecapRecorder;
 import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_growth.dart' show simSkillScore;
@@ -73,6 +74,7 @@ SimFightOutcome towerBotFight({
   required Random random,
   ClanData? clans,
   void Function(bool elite, List<List<EnemyAffix>> affixes)? onRolled,
+  FightRecapRecorder? recap,
 }) {
   final clanData = clans ?? data.clanData;
   final politics = towerPoliticsOf(run);
@@ -141,6 +143,7 @@ SimFightOutcome towerBotFight({
     spareFaces: spare == null ? const [] : hero.ownedDice[spare]!,
     spareAssignments:
         spare == null ? const {} : towerSpareDiePlaced(hero, spare, data),
+    recap: recap,
   );
   hero.diceFaces = ownFaces;
   hero.unlockedSkillIds.removeAll(lent);
@@ -274,6 +277,7 @@ TowerRun playTowerRun({
                   : floors[run.floor - 1]));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
+      final potionsBefore = hero.potions;
       var elite = false;
       var affixes = const <List<EnemyAffix>>[];
       final outcome = towerBotFight(
@@ -282,6 +286,8 @@ TowerRun playTowerRun({
         hero: hero,
         data: data,
         random: towerRandom(seed, towerBotFightDraw(run), TowerStream.fight),
+        // The death recap (tower_recap.dart): the blows the hero takes.
+        recap: FightRecapRecorder(),
         onRolled: onFight == null
             ? null
             : (e, a) {
@@ -295,7 +301,8 @@ TowerRun playTowerRun({
           healthLeft: hero.currentHealth,
           potionsLeft: hero.potions,
           maxHealthBefore: maxHealth,
-          rounds: outcome.rounds);
+          rounds: outcome.rounds,
+          recap: outcome.recap);
       onFight?.call(
           run,
           TowerFightRecord(
@@ -304,6 +311,7 @@ TowerRun playTowerRun({
             rounds: outcome.rounds,
             healthBefore: healthBefore,
             healthAfter: outcome.won ? hero.currentHealth : 0,
+            potionsBefore: potionsBefore,
             maxHealth: maxHealth,
             potionsUsed: outcome.potionsUsed,
             ambush: floor.ambush,

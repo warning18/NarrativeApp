@@ -155,6 +155,19 @@ class FightStatusTickEvent {
       'FightStatusTickEvent($target -$amount $statusId r$round)';
 }
 
+/// The foes as the fight rolled them, once, as it is set up (the Tower's
+/// death recap, fight_recap.dart): whether its lone foe is an Elite, and
+/// each foe's affixes (EnemyAffix names), in the foes' order.
+class FightFoesRolledEvent {
+  const FightFoesRolledEvent({required this.elite, required this.affixes});
+
+  final bool elite;
+  final List<List<String>> affixes;
+
+  @override
+  String toString() => 'FightFoesRolledEvent(elite $elite $affixes)';
+}
+
 /// The fight's events, as streams: subscribe to [hits] and [ticks]. Both
 /// are synchronous broadcast streams, so a listener runs at the moment the
 /// fight publishes, before the screen rebuilds.
@@ -164,8 +177,14 @@ class FightEvents {
   final StreamController<FightStatusTickEvent> _ticks =
       StreamController<FightStatusTickEvent>.broadcast(sync: true);
 
+  final StreamController<FightFoesRolledEvent> _rolled =
+      StreamController<FightFoesRolledEvent>.broadcast(sync: true);
+
   Stream<FightHitEvent> get hits => _hits.stream;
   Stream<FightStatusTickEvent> get ticks => _ticks.stream;
+
+  /// The foes as rolled ([FightFoesRolledEvent]), once a fight.
+  Stream<FightFoesRolledEvent> get rolled => _rolled.stream;
 
   /// Whether anyone listens to [hits] (the fight works a hit's power out
   /// only then).
@@ -181,8 +200,14 @@ class FightEvents {
     if (_ticks.hasListener) _ticks.add(event);
   }
 
+  /// Publishes [event] (the fight calls it as it sets its foes up).
+  void foesRolled(FightFoesRolledEvent event) {
+    if (_rolled.hasListener) _rolled.add(event);
+  }
+
   void dispose() {
     _hits.close();
     _ticks.close();
+    _rolled.close();
   }
 }

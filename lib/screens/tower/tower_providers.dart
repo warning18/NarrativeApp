@@ -10,6 +10,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../../combat/fight_recap.dart' show FightRecap;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
@@ -292,7 +293,8 @@ class TowerFightResult {
       required this.healthLeft,
       this.potionsLeft,
       this.antidotesLeft,
-      this.rounds});
+      this.rounds,
+      this.recap});
 
   final bool won;
 
@@ -307,6 +309,10 @@ class TowerFightResult {
   /// The rounds the fight took (floor events PR 2, a rival's floor); null,
   /// not counted.
   final int? rounds;
+
+  /// The blows the hero took (the death recap, fight_recap.dart): a fight
+  /// lost leaves its killer through towerAfterFight; null, none recorded.
+  final FightRecap? recap;
 }
 
 /// Plays the fight of [run]'s floor and says how it ended; null when it was

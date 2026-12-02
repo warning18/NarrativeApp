@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.90+1172]
+
+- **Tower: the death recap's hints and the weak gifts' health line.** The 13 recap hints have their English and French text: five tips by what the build lacked (an oath, potions, a die other than the calling's, better gear, a spell) and eight by what ended the climb (a status, attrition, a boss, a burst, an ambush, an Elite, an affix, a plain fight), each a short tip with no figure. The four weaker gift branches get their health line, "More health for the rest of the climb."
+
+## [2.10.89+1171]
+
+- **Tower: the game now remembers how your last climb ended.** Nothing changes on screen yet: the death recap screen comes next.
+  - It keeps the last climb you finished, won or lost.
+  - On a loss, it records what killed you: the floor, the foe, its affixes, your last three hits taken, potions left, and the cause (a boss, an Elite, an affix, a burst, attrition, a status or an ambush).
+  - A hint is chosen from what helped other climbs most against that cause on those floors.
 ## [2.10.88+1170]
 
 - **Tower: the callings rebalanced (ruleset 11, new climbs only).** Climbs already started keep their rules.
