@@ -2540,6 +2540,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Blessure ou Fiole brisée tourne en mauvais sort\u00a0; l’étage maudit paie plus\u00a0: pièces, coffre.',
   },
+  // The Spare die's opening roll, told in the fight's log (UX).
+  'tower_spare_die_log': {
+    AppLanguage.en: 'Spare die: {text}',
+    AppLanguage.fr: 'Dé de rechange\u00a0: {text}',
+  },
   // The death recap on the Tower's end screen (UX; the hints are Narrative's).
   'tower_recap_title': {
     AppLanguage.en: 'The fall',

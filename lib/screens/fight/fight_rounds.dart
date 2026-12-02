@@ -976,7 +976,8 @@ extension _FightRounds on _FightScreenState {
         _mana = min(_maxMana, _mana + result.manaGained);
       }
       entries.add(_LogEntry(
-          '${_actorPrefix(player)}${result.message}',
+          '${_actorPrefix(player)}'
+          '${trFor(lang, 'tower_spare_die_log').replaceAll('{text}', result.message)}',
           result.damageDealt > 0
               ? _LogKind.playerDamage
               : healing > 0
