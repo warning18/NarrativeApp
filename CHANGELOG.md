@@ -8,6 +8,9 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.110+1192]
+
+- **Tower: the weather plays in the fight.** On a new climb each floor's sky now acts as the day's sky does in the story: its element bonuses on every hit, its cost to reading the foes, and its anomalies. The storms of floors 5 and 10 (a thunderstorm on a rain floor) and of floors 15 and 20 (a sandstorm) are certain and shown before the fight; snow floors' foes are slightly weaker. Climbs begun before keep playing without it.
 ## [2.10.108+1190]
 
 - **Tower: the doors are open.** A new climb meets a fork of three doors after floors 3, 7, 12, 17, 22 and 27: an Event, a Market or a Rest, and from the fork after floor 12 an Elite. Climbs begun before keep playing without doors.
