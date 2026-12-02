@@ -192,7 +192,7 @@ class _FightFiguresState extends State<FightFigures> {
                 colorFilter: hit
                     ? ColorFilter.mode(
                         inkRed.withValues(alpha: 0.45), BlendMode.srcATop)
-                    : const ColorFilter.mode(Color(0x00000000), BlendMode.dst),
+                    : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
                 child: child,
               ),
             ),
