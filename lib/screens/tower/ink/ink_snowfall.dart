@@ -31,6 +31,13 @@ abstract class SnowPiece {
   /// null when the piece is not on screen or not current.
   (Offset, Offset)? snowEdge();
 
+  /// How much of the piece can be seen, as the screen's single painter must
+  /// draw its snow: [alpha] the product of the opacities above it (0 when it
+  /// is hidden), [clip] the rect, in global coordinates, that the clips above
+  /// it (a scroll view, a card's frame) leave visible (null: none). The snow
+  /// is drawn only inside it, so it never floats where its piece is not.
+  ({double alpha, Rect? clip}) snowSight();
+
   /// The times (seconds on screen) at which this piece was knocked.
   List<double> get snowKnocks;
 }
@@ -175,7 +182,31 @@ class _SnowPainter extends CustomPainter {
       if (b.dx < 0 || a.dx > size.width || b.dy < 0 || a.dy > size.height) {
         continue;
       }
+      // Only what its piece shows: hidden, faded or clipped away (a scroll
+      // view's edge, an offstage card), the snow goes with it.
+      final sight = piece.snowSight();
+      if (sight.alpha < 0.03) continue;
+      final clip = sight.clip;
+      Rect? local;
+      if (clip != null) {
+        local = Rect.fromPoints(layer.globalToLocal(clip.topLeft),
+            layer.globalToLocal(clip.bottomRight));
+        final reach = Rect.fromLTRB(
+            math.min(a.dx, b.dx),
+            math.min(a.dy, b.dy) - field.cap - 4,
+            math.max(a.dx, b.dx),
+            math.max(a.dy, b.dy));
+        if (!local.overlaps(reach)) continue;
+      }
+      canvas.save();
+      if (local != null) canvas.clipRect(local, doAntiAlias: false);
+      if (sight.alpha < 0.98) {
+        canvas.saveLayer(
+            null, Paint()..color = Colors.white.withValues(alpha: sight.alpha));
+      }
       _drift(canvas, piece.snowId, a, b, t, piece.snowKnocks);
+      if (sight.alpha < 0.98) canvas.restore();
+      canvas.restore();
     }
     if (!field.reduceMotion && field.overlayFlakes) {
       _paintSnowFlakes(canvas, size, t, field.flakes, 0);

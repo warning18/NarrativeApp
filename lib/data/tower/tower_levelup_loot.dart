@@ -28,6 +28,7 @@ import '../../combat/loot_box.dart';
 import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_coins.dart';
+import 'tower_doors.dart' show towerDoorCoinsOf;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerGearChoiceOn;
@@ -514,8 +515,10 @@ TowerRun towerAfterFightRules2(TowerRun run, TowerRun leveled, TowerData data,
     antidotes: antidotes,
   );
   final hero = towerHeroOf(paid, data);
-  // Rules 10's Hexborn: a hexed floor pays one coin more.
-  final coins = towerCoinsFor(fought) + towerHexbornCoinsOf(run);
+  // Rules 10's Hexborn: a hexed floor pays one coin more; rules 12's Elite
+  // door, towerDoorEliteCoins.
+  final coins =
+      towerCoinsFor(fought) + towerHexbornCoinsOf(run) + towerDoorCoinsOf(run);
   final health = (healthLeft +
           hero.maxHealth -
           maxHealthBefore +

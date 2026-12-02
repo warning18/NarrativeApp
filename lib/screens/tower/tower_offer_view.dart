@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_rare_cards.dart' show towerIsRareCard;
 import '../../data/tower/tower_levelup_loot.dart'
     show towerBundleOf, towerLevelUpsTaken, towerNudgeOn;
 import '../../data/tower/tower_rewards.dart';
@@ -32,9 +33,11 @@ import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart';
-import '../../data/tower/tower_clans.dart' show towerClanRipple;
+import '../../data/tower/tower_clans.dart'
+    show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
@@ -231,6 +234,26 @@ Widget towerStyledCardFor(
       nudge: '+1 ?',
     );
   }
+  // Rules 10's cards: a rare rule card and the fuse card, each with its own
+  // frame and picture (the fuse's name is the skill it makes).
+  if (reward.kind == TowerRewardKind.rare ||
+      reward.kind == TowerRewardKind.fuse) {
+    final t = towerCardText(ref, reward);
+    final fuse = reward.kind == TowerRewardKind.fuse;
+    return TowerStyledCard(
+      key: key,
+      style: fuse ? TowerCardStyle.fuse : TowerCardStyle.rare,
+      kind: t.kind,
+      name: t.name,
+      text: t.text,
+      vignette: fuse
+          ? towerCardVignette('fuse')
+          : towerCardVignette('rare', variant: reward.id),
+      badge: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
+          size: IconSize.s16, color: inkOnPaper),
+      small: fuse,
+    );
+  }
   final factions = ref.watch(factionsProvider);
   final tier = reward.kind == TowerRewardKind.rankUp
       ? towerHeroOf(run, data).skillTiers[reward.id] ?? 0
@@ -320,7 +343,14 @@ Widget towerStyledCardFor(
                         : Color(faction.color | 0xFF000000))))
         : null,
     note: gift
-        ? towerStandingLabel(ref, towerStandingOf(run, data)[reward.clan] ?? 0)
+        ? [
+            towerStandingLabel(
+                ref, towerStandingOf(run, data)[reward.clan] ?? 0),
+            // Rules 11: a weak branch's gift adds max health (the share is
+            // Core's, towerGiftHealthOf).
+            if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
+              tr(ref, 'tower_gift_health'),
+          ].join('\n')
         : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
@@ -884,22 +914,30 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       else
         Padding(
           padding: const EdgeInsets.only(right: 150),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-                tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
-                key: const Key('tower_cleared'),
-                style: theme.textTheme.headlineSmall),
+          child: InkSeasonBehind(
+            minWidth: 0,
+            tight: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                  tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+                  key: const Key('tower_cleared'),
+                  style: theme.textTheme.headlineSmall),
+            ),
           ),
         ),
       Padding(
         // The floor's title sits beside the tabs: its line stays clear of them
         // (the Level Up's ribbon is wide, its line below the tabs).
         padding: EdgeInsets.only(top: 4, right: levelUp ? 0 : 150),
-        child: Text(tr(ref, hintKey),
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        child: InkSeasonBehind(
+          minWidth: 0,
+          tight: true,
+          child: Text(tr(ref, hintKey),
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ),
       ),
     ];
   }
@@ -1010,7 +1048,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     for (var i = 0; i < offer.length; i++) Key('tower_card_$i')
                   ],
                   lit: _has ? _held : -1,
-                  front: offer.length ~/ 2,
+                  // Rules 10: a rule or fuse card, dealt last, is drawn in front.
+                  front: [
+                        for (var i = 0; i < offer.length; i++)
+                          if (towerIsRareCard(offer[i])) i,
+                      ].firstOrNull ??
+                      offer.length ~/ 2,
                   onTap: (k) => setState(() => _held = k),
                   onLift: (k) => setState(() => _held = k),
                   onSwipeUp: _choose,

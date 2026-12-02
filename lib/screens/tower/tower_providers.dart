@@ -16,6 +16,7 @@ import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_doors.dart' show towerTakeDoor;
 import '../../data/tower/tower_pouch.dart' show towerOpenPouch;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
@@ -249,6 +250,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// its cards on the table, saved.
   Future<void> openPouch(int index, {required TowerData data}) =>
       _moveRun((run) => towerOpenPouch(run, data, index));
+
+  /// Door [index] of the fork's door step taken (rules 12, towerTakeDoor).
+  Future<void> takeDoor(int index, {required TowerData data}) =>
+      _moveRun((run) => towerTakeDoor(run, data, index));
 
   /// The table rerolled for its price in coins (towerReroll).
   Future<void> reroll({required TowerData data}) =>

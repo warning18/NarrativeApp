@@ -26,6 +26,7 @@ import '../../combat/stat_rules.dart' show levelStatPicks;
 import '../ability_check.dart' show checkBonusFor, checkChance, checkPasses;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_coins.dart';
+import 'tower_doors.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
@@ -577,21 +578,42 @@ _Drawn? _storeDrawn(int seed, int floor, int rules) {
   return drawn != null && _isStore(drawn.kind) ? drawn : null;
 }
 
+/// The store on the landing after [run] wins [floor] (_storeDrawn). On a
+/// door climb (rules 12, tower_doors.dart) a fork's floor and the floor
+/// after it open none of their own: a fork's landing holds the store of the
+/// Market door taken there, its merchant's clan drawn with the fork's
+/// numbers (towerDoorNumbersOf).
+_Drawn? _storeOf(TowerRun run, int floor) {
+  if (!run.doorsOn || !towerForkQuiet(floor)) {
+    return _storeDrawn(run.seed, floor, run.rules);
+  }
+  final id = towerDoorTakenAt(run, floor + 1);
+  final store = id == null ? null : towerDoorStoreOf(id);
+  if (store == null) return null;
+  return _Drawn(store, 0, 0,
+      clanId:
+          towerDoorNumbersOf(run.seed, towerForkAt(floor + 1)!).merchantClan);
+}
+
 /// [next] (the run moved on from [chose], its floor's card picked or
 /// refused, towerPick) with the store of [chose]'s floor open (floor
 /// events PR 4, TowerRun.store): only on a run playing
 /// [towerPeacefulEvents] or more, after a floor won for the first time (not
 /// met again, not a shortcut's landing card), when [next] climbs on the
 /// very next floor (a fall or a skip passes the store by, like the
-/// spoils). [next] as it is otherwise.
-TowerRun towerOpenStore(TowerRun chose, TowerRun next) {
+/// spoils). [next] as it is otherwise. Then, on a door climb (rules 12),
+/// the doors of a fork's landing dealt (towerDealDoors).
+TowerRun towerOpenStore(TowerRun chose, TowerRun next) =>
+    towerDealDoors(_withStore(chose, next));
+
+TowerRun _withStore(TowerRun chose, TowerRun next) {
   if (chose.events < towerPeacefulEvents ||
       chose.status != TowerStatus.choosing ||
       towerIsRevisit(chose) ||
       towerIsShortcutLanding(chose) ||
       next.status != TowerStatus.climbing ||
       next.floor != chose.floor + 1 ||
-      _storeDrawn(chose.seed, chose.floor, chose.rules) == null) {
+      _storeOf(chose, chose.floor) == null) {
     return next;
   }
   return next.copyWith(store: chose.floor);
@@ -607,7 +629,7 @@ _Drawn? _openStore(TowerRun run) {
       run.floor != floor + 1) {
     return null;
   }
-  return _storeDrawn(run.seed, floor, run.rules);
+  return _storeOf(run, floor);
 }
 
 /// The kind of store open on [run]'s landing (merchant or bargain), or
@@ -789,12 +811,19 @@ bool towerIsRevisit(TowerRun run) =>
 /// The event on [run]'s floor, as the run stands: none when its events are
 /// off (TowerRun.events 0), on a floor met again, or a test with no setback
 /// left.
+///
+/// On a door climb (rules 12, tower_doors.dart) a fork's floor and the
+/// floor after it draw none: a fork's landing holds the event of the Event
+/// door taken there (towerDoorEventOn), its numbers the fork's
+/// (towerDoorNumbersOf).
 _Drawn? _eventOf(TowerRun run) {
   if (run.events < 1 || run.isOver || run.floor <= run.crest) return null;
-  final drawn = _drawn(run.seed, run.floor) ??
-      (run.events >= towerPeacefulEvents
-          ? _peacefulDrawn(run.seed, run.floor)
-          : null);
+  final drawn = run.doorsOn && towerForkQuiet(run.floor)
+      ? _doorDrawn(run)
+      : _drawn(run.seed, run.floor) ??
+          (run.events >= towerPeacefulEvents
+              ? _peacefulDrawn(run.seed, run.floor)
+              : null);
   // A store is not the floor's: it opens on the landing above it.
   if (drawn == null || _isStore(drawn.kind)) return null;
   if (drawn.kind == TowerEventKind.test &&
@@ -803,6 +832,21 @@ _Drawn? _eventOf(TowerRun run) {
   }
   return drawn;
 }
+
+/// The event an Event door set on [run]'s floor (rules 12), as drawn.
+_Drawn? _doorDrawn(TowerRun run) {
+  final kind = towerDoorEventOn(run);
+  if (kind == null) return null;
+  final numbers = towerDoorNumbersOf(run.seed, towerForkAt(run.floor)!);
+  return _Drawn(kind, numbers.fall, numbers.roll, clanId: numbers.clanId);
+}
+
+/// Where the shortcut on [run]'s [floor] lands (_towerShortcutLandsOn; one
+/// taken through a door, towerDoorShortcutLandsOn).
+int _shortcutLandsOn(TowerRun run, int floor, int fall) =>
+    towerDoorEventOn(run) == TowerEventKind.shortcut
+        ? towerDoorShortcutLandsOn(floor, fall)
+        : _towerShortcutLandsOn(floor, fall);
 
 /// The kind of event on [run]'s floor, or none (see towerEventOf).
 TowerEventKind? towerEventKindOf(TowerRun run) => _eventOf(run)?.kind;
@@ -938,14 +982,17 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
     );
   }
   if (!result.passed) return run.copyWith(parley: true, lastEvent: result);
-  return _land(
+  // The parley's floor was stood on (talked past, not jumped over): it is
+  // not among TowerRun.skippedFloors.
+  return towerDealDoors(_land(
       run.copyWith(
           lastEvent: result,
           clearShortcut: true,
           clearParley: true,
           clearStore: true),
+      from,
       from + 1,
-      data);
+      data));
 }
 
 /// The floor after the last gate (warden or boss) below [floor]: 1 when
@@ -1016,7 +1063,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
     case TowerEventKind.shortcut:
       final tough = towerShortcutFloor(towerFloorsFor(run.seed, data.enemies,
           heat: run.heat, rules: run.rules)[floor - 1]);
-      final landsOn = _towerShortcutLandsOn(floor, event!.fall);
+      final landsOn = _shortcutLandsOn(run, floor, event!.fall);
       return TowerEventView(
         kind: TowerEventKind.shortcut,
         floor: floor,
@@ -1134,16 +1181,27 @@ TowerEventView _storeView(
   );
 }
 
-/// [next] (climbing) landed on floor [to], the floors below it counted in
-/// TowerRun.crest: their level-ups arrive (their max health added; their
-/// picks wait), their spoils and cards are lost.
+/// [next] (climbing) landed on floor [to] from floor [from] (the floor
+/// the hero stood on), the floors below it counted in TowerRun.crest: their
+/// level-ups arrive (their max health added; their picks wait), their
+/// spoils and cards are lost. The floors between [from] and [to], jumped
+/// over, join TowerRun.skippedFloors.
 ///
 /// On rules 2 the floors passed pay their Tower XP here (towerXpFor): their
 /// levels' max health arrives, their Level Up tables wait for the next
 /// floor won (towerDealTable).
-TowerRun _land(TowerRun next, int to, TowerData data) {
+TowerRun _land(TowerRun next, int from, int to, TowerData data) {
   final before = towerHeroOf(next, data).maxHealth;
-  var landed = next.copyWith(floor: to, crest: max(next.crest, to - 1));
+  final skipped = {
+    ...next.skippedFloors,
+    for (var f = from + 1; f < to; f++) f,
+  };
+  var landed = next.copyWith(
+      floor: to,
+      crest: max(next.crest, to - 1),
+      skippedFloors: skipped.length == next.skippedFloors.length
+          ? null
+          : (skipped.toList()..sort()));
   if (next.rules >= 2) {
     final floors = towerFloorsFor(next.seed, data.enemies,
         events: next.events, heat: next.heat, rules: next.rules);
@@ -1204,11 +1262,11 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
           !result.passed) {
         return next;
       }
-      return _land(next, from + 2, data);
+      return _land(next, from, from + 2, data);
     case TowerEventKind.shortcut:
       if (won.shortcut != true) return next;
-      final to = _towerShortcutLandsOn(from, event.fall);
-      final landed = _land(next, to, data).copyWith(
+      final to = _shortcutLandsOn(won, from, event.fall);
+      final landed = _land(next, from, to, data).copyWith(
           lastEvent: TowerEventResult(
               kind: TowerEventKind.shortcut, passed: true, from: from, to: to));
       // The card on landing (the proposal's "card on landing"): the floor

@@ -45,9 +45,17 @@ double towerGustAt(double t) {
 /// Rain driven by wind, over the whole screen, with the lightning.
 class InkStormLayer extends StatefulWidget {
   const InkStormLayer(
-      {super.key, this.seed = 1, this.startAt = 0, this.sand = false});
+      {super.key,
+      this.seed = 1,
+      this.startAt = 0,
+      this.sand = false,
+      this.intensity = 1});
 
   final int seed;
+
+  /// How far the storm has built (0 to 1): the wind's shake grows with it, and
+  /// the lightning waits until it is nearly full.
+  final double intensity;
 
   /// A sandstorm: sand blown sideways in yellow-grey streaks, the same gusts,
   /// no lightning.
@@ -67,11 +75,11 @@ class _InkStormLayerState extends State<InkStormLayer>
 
   @override
   void onFrame(double t) {
-    if (!widget.sand) {
+    if (!widget.sand && widget.intensity > 0.7) {
       final flash = towerLightningAt(t, seed: widget.seed);
       if ((flash - towerFlash.value).abs() > 0.01) towerFlash.value = flash;
     }
-    final gust = towerGustAt(t);
+    final gust = towerGustAt(t) * widget.intensity;
     if ((gust - towerGust.value).abs() > 0.03) towerGust.value = gust;
   }
 

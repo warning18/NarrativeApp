@@ -1,0 +1,196 @@
+// The Tower's door step (rules 12, Core's tower_doors.dart; the user's
+// design of 1 December 2026): on a fork's landing, before the floor's fight,
+// three doors, each with its sign, its name and one line; a tap on one reads
+// it, "Go through" takes it. The signs are shared with the rail's fork marks
+// (tower_ladder.dart): a "?" for an Event, a coin for a Market, a flame for
+// a Rest, a skull for an Elite (stand-ins until Art's four icons).
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/tower/tower_doors.dart';
+import '../../data/tower/tower_run.dart';
+import '../../data/tower/tower_hero.dart' show TowerData;
+import '../../l10n/app_strings.dart';
+import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
+import '../../widgets/ink_panel.dart';
+import 'ink/ink_kit.dart' show InkButton;
+import 'ink/ink_palette.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_door_signs.dart';
+import 'tower_offer_view.dart' show towerClanName;
+
+/// A door's sign in a small black box (the card's left side).
+class TowerDoorSign extends StatelessWidget {
+  const TowerDoorSign(this.kind, {super.key, this.size = 44});
+
+  final TowerDoorKind kind;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            color: inkBlack,
+            border: Border.all(color: towerDoorColor(kind), width: 2)),
+        child: Icon(towerDoorGlyph(kind),
+            size: size * 0.6, color: towerDoorColor(kind)),
+      );
+}
+
+/// A door's name in the reader's language (Narrative's: "Trial", "Parley",
+/// "Merchant").
+String towerDoorName(WidgetRef ref, TowerDoorOption door) =>
+    tr(ref, 'tower_door_${door.id}');
+
+/// A door's flavour line (Narrative's).
+String towerDoorLine(WidgetRef ref, TowerDoorOption door) =>
+    tr(ref, 'tower_door_${door.id}_line');
+
+/// The figures of a door, from Core's numbers as they are (the odds, the
+/// guardian's clan, the floor a win lands on, the heal, the extra coins);
+/// empty for a door with none (a merchant, a bargain).
+String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
+  if (door.kind == TowerDoorKind.market) return '';
+  final key =
+      'tower_door_figure_${door.id}${door.id == 'rest' && door.heal == 0 ? '_full' : ''}';
+  final line = tr(ref, key);
+  if (line == key) return '';
+  final chance = door.chance == null ? '' : '${(door.chance! * 100).round()}';
+  return line
+      .replaceAll('{ability}',
+          door.ability == null ? '' : tr(ref, abilityAbbrevKey(door.ability!)))
+      .replaceAll('{chance}', chance)
+      .replaceAll(
+          '{clan}', door.clanId == null ? '' : towerClanName(ref, door.clanId!))
+      .replaceAll('{to}', '${door.landsOn ?? ''}')
+      .replaceAll('{n}', '${door.heal ?? ''}')
+      .replaceAll('{coins}', '${door.coins ?? ''}');
+}
+
+/// The door step: the three doors of [run]'s fork, one chosen with a tap and
+/// taken with the button ([onTake] gets its index).
+class TowerDoorStep extends ConsumerStatefulWidget {
+  const TowerDoorStep(
+      {super.key, required this.run, required this.data, required this.onTake});
+
+  final TowerRun run;
+  final TowerData data;
+  final void Function(int index) onTake;
+
+  @override
+  ConsumerState<TowerDoorStep> createState() => _TowerDoorStepState();
+}
+
+class _TowerDoorStepState extends ConsumerState<TowerDoorStep> {
+  int _held = -1;
+
+  @override
+  Widget build(BuildContext context) {
+    final view = towerDoorViewOf(widget.run, widget.data);
+    if (view == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      key: const Key('tower_door_step'),
+      padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Clear of the bookmark tabs at the top right, on one line.
+          Padding(
+            padding: const EdgeInsets.only(right: 150),
+            child: InkSeasonBehind(
+              minWidth: 0,
+              tight: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                    tr(ref, 'tower_floor_of')
+                        .replaceAll('{n}', '${view.floor}'),
+                    key: const Key('tower_door_floor'),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                        color: inkPaper, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
+            child: InkSeasonBehind(
+              minWidth: 0,
+              tight: true,
+              child: Text(tr(ref, 'tower_door_title'),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ),
+          ),
+          for (var i = 0; i < view.doors.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            _DoorCard(
+              key: Key('tower_door_$i'),
+              door: view.doors[i],
+              lit: _held == i,
+              onTap: () => setState(() => _held = i),
+            ),
+          ],
+          const SizedBox(height: 16),
+          InkButton(
+            buttonKey: const Key('tower_door_take'),
+            primary: true,
+            label: tr(ref, 'tower_door_take'),
+            onPressed: _held < 0 ? null : () => widget.onTake(_held),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DoorCard extends ConsumerWidget {
+  const _DoorCard(
+      {super.key, required this.door, required this.lit, required this.onTap});
+
+  final TowerDoorOption door;
+  final bool lit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return InkPanel(
+      lit: lit,
+      onTap: onTap,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        TowerDoorSign(door.kind),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                      color: towerDoorColor(door.kind), letterSpacing: 1)),
+              Text(towerDoorName(ref, door),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                      fontFamily: InkFonts.display, color: inkPaper)),
+              const SizedBox(height: 2),
+              Text(towerDoorLine(ref, door),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (towerDoorFigures(ref, door).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(towerDoorFigures(ref, door),
+                      key: Key('tower_door_figures_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper, fontWeight: FontWeight.w700)),
+                ),
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
+}

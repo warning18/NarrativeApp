@@ -35,7 +35,18 @@ const _minStep = 2.0;
 /// Steps (the Heat entered) that cost under [_minStep] points today (none
 /// on rules 11, the calling pass: wins 105 / 83 / 63 / 47 / 34 / 2, steps
 /// 3.7 / 3.3 / 2.7 / 2.2 / 5.3 points; Smoke was the cheap one on rules 9).
-const _knownCheap = <int>{};
+/// Rules 10's R1 on for new climbs (the rare rule cards, the fuse card, the
+/// filler cut B; the user's go of 2 December 2026): wins 90 / 75 / 56 / 47 /
+/// 38 / 2 on these 600 seeds, steps 2.5 / 3.2 / 1.5 / 1.5 / 6.0: Flame (3)
+/// and Pyre (4) under 2 points here, as Smoke was on rules 9. On 2,000
+/// seeds a calling, every calling on the same seeds (10,000 climbs a Heat),
+/// the tops are 17.42 / 13.65 / 10.07 / 7.54 / 5.21 / 0.18%, steps 3.8 /
+/// 3.6 / 2.5 / 2.3 / 5.0: every step costs 2 points or more there, so these
+/// two are held to "never inverted" here until they do on these seeds.
+/// With R1's calling touch-up (towerRareCallingScale): wins 94 / 82 / 60 /
+/// 50 / 33 / 1, steps 2.0 / 3.7 / 1.7 / 2.8 / 5.3: Pyre (4) costs 2 points
+/// again and leaves the list; Flame (3) stays.
+const _knownCheap = <int>{3};
 
 void main() {
   test('every Heat step costs the bot at least 2 points of top', () {
