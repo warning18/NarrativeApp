@@ -226,7 +226,10 @@ void main() {
     final run = towerStart(
         seed: 5, raceId: 'human', professionId: 'warrior', data: data);
     final fight = TowerFightSession(run, data);
-    await tester.pumpWidget(fight.wrap(Consumer(builder: (context, ref, _) {
+    // Under the app's own ProviderScope, as FightScreen is: the fight's
+    // events are the app's hub, which the recap listens to.
+    await tester.pumpWidget(
+        ProviderScope(child: fight.wrap(Consumer(builder: (context, ref, _) {
       final events = ref.read(fightEventsProvider);
       events.foesRolled(const FightFoesRolledEvent(elite: true, affixes: [
         ['frenzied'],
@@ -253,7 +256,7 @@ void main() {
           element: 'None',
           round: 1));
       return const SizedBox();
-    })));
+    }))));
     final recap = fight.recap;
     expect(recap.elite, isTrue);
     expect(recap.affixes, [

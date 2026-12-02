@@ -18,6 +18,8 @@
 //   ));
 //   run = fight.after(run, won: won ?? false);
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,37 +71,37 @@ class TowerFightSession {
   final FightRecapRecorder _recorder = FightRecapRecorder();
   FightRecap get recap => _recorder.build();
 
-  /// The fight's events under [wrap]: this fight's own hub, read by the
-  /// screen's looks as the root one is, and recorded into [recap].
-  FightEvents _eventsFor(Ref ref) {
-    final events = FightEvents();
-    ref.onDispose(events.dispose);
-    events.rolled.listen(
-        (e) => _recorder.foesRolled(elite: e.elite, affixes: e.affixes));
-    events.hits.listen((e) {
-      if (e.kind != FightHitKind.foeMove || !e.target.isPlayer) return;
-      _recorder.hit(
-          foe: e.source?.index ?? -1,
-          skill: e.skillId ?? '',
-          damage: e.amount,
-          round: e.round);
-    });
-    events.ticks.listen((e) {
-      if (!e.target.isPlayer) return;
-      _recorder.hit(
-          foe: -1, skill: e.statusId, damage: e.amount, round: e.round);
-    });
-    return events;
-  }
+  /// Records [events]' blows on the hero into [recap] (the fight's own
+  /// events, the hub the screen's looks read; [wrap] listens while the
+  /// fight is open): the same shape the headless fight's
+  /// SimFightOutcome.recap has.
+  List<StreamSubscription<Object>> _record(FightEvents events) => [
+        events.rolled.listen(
+            (e) => _recorder.foesRolled(elite: e.elite, affixes: e.affixes)),
+        events.hits.listen((e) {
+          if (e.kind != FightHitKind.foeMove || !e.target.isPlayer) return;
+          _recorder.hit(
+              foe: e.source?.index ?? -1,
+              skill: e.skillId ?? '',
+              damage: e.amount,
+              round: e.round);
+        }),
+        events.ticks.listen((e) {
+          if (!e.target.isPlayer) return;
+          _recorder.hit(
+              foe: -1, skill: e.statusId, damage: e.amount, round: e.round);
+        }),
+      ];
 
   /// [child] (the FightScreen) under the Tower hero's session: every read
   /// of playerSessionProvider below it is the Tower's, every write stays
   /// in it and is never saved. Its dice table is the Tower's (TowerData.dice:
   /// the Tower's own faces of its three dice unlocks).
-  Widget wrap(Widget child) => ProviderScope(
+  Widget wrap(Widget child) => _RecapListener(
+      record: _record,
+      child: ProviderScope(
         overrides: [
           ...gameDbScopedTo(diceSchema, data.dice),
-          fightEventsProvider.overrideWith(_eventsFor),
           playerSessionProvider.overrideWith((ref) {
             final notifier = PlayerSessionNotifier.detached(start);
             notifier.addListener((session) => _last = session);
@@ -107,7 +109,7 @@ class TowerFightSession {
           }),
         ],
         child: child,
-      );
+      ));
 
   /// [run] after this fight: [won] (what FightScreen pops) and the health
   /// it left, through towerAfterFight. [rounds], the rounds it took (a
@@ -121,4 +123,38 @@ class TowerFightSession {
           antidotesLeft: antidotesLeft,
           rounds: rounds,
           recap: recap);
+}
+
+/// Listens to the fight's events (fightEventsProvider, the hub the fight
+/// publishes to and the screen's looks read) while [child] is shown, for
+/// the death recap; stops when the fight closes.
+class _RecapListener extends ConsumerStatefulWidget {
+  const _RecapListener({required this.record, required this.child});
+
+  final List<StreamSubscription<Object>> Function(FightEvents) record;
+  final Widget child;
+
+  @override
+  ConsumerState<_RecapListener> createState() => _RecapListenerState();
+}
+
+class _RecapListenerState extends ConsumerState<_RecapListener> {
+  late final List<StreamSubscription<Object>> _subs;
+
+  @override
+  void initState() {
+    super.initState();
+    _subs = widget.record(ref.read(fightEventsProvider));
+  }
+
+  @override
+  void dispose() {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
