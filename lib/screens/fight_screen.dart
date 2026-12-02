@@ -144,11 +144,12 @@ import 'tower/ink/ink_palette.dart' show inkGold, inkGrey, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
+import 'tower/ink/ink_fight_marks.dart';
 import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
 import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;
 import 'tower/tower_backdrop.dart' show towerFightScene;
 import 'tower/ink/ink_kit.dart'
-    show InkSlantPanel, InkSplashPainter, TowerPanelLayout, towerPanelLayout;
+    show InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
@@ -421,6 +422,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   String? _selectedDiceId;
   bool _rolling = false;
+
+  /// The die being dragged onto a figure (the Tower's ink), or null.
+  String? _draggingDie;
 
   /// True in the beat between a confirmed roll and the enemies' answer
   /// (see [_confirmRoll]): no die is rolled while the round settles.

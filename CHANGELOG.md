@@ -8,9 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.111+1193]
+
+- **Tower fight: a die is aimed at the figure, not the bar.** A picked die puts gold brackets, a chevron and a glow on the foe it strikes (or the hero it heals); tap a figure, or drag the die onto it, to aim there (the figures under the finger light up, the others dim). The blow is ghosted on the foe's bar, striped with its "-N" tag, exactly as a blow on the hero is ghosted on the hero's. Arrows run from each foe to the hero it will strike (broken while only who is read, solid from the kind on) and tint that hero. The hero's odds (Dodge, Crit, Block) stand on its panel and an eye on the foe's panel shows how much of its blow the party reads (closed, half open, open, open with its pupil), each with a sentence on a tap. The dice hint speaks of the drag. The numbers in the health bars no longer show a box (the display face had no arrow: it reads "18 » 11 / 18"), and a board too short for the hint drops the die's words so the hint never lies over them.
+
 ## [2.10.110+1192]
 
 - **Tower: the weather plays in the fight.** On a new climb each floor's sky now acts as the day's sky does in the story: its element bonuses on every hit, its cost to reading the foes, and its anomalies. The storms of floors 5 and 10 (a thunderstorm on a rain floor) and of floors 15 and 20 (a sandstorm) are certain and shown before the fight; snow floors' foes are slightly weaker. Climbs begun before keep playing without it.
+
 ## [2.10.109+1191]
 
 - **Tower: the six rule cards have Art's cut-paper pictures.** The rare cards (Brimming, Spare Die, Grudge, Hexborn), the fuse card and the generic rule card show the hand-cut paper pictures in place of the drawn ones. No rule or number changes.
@@ -19,6 +24,7 @@ isn't reconstructable from git history alone.
 
 - **Tower: the doors are open.** A new climb meets a fork of three doors after floors 3, 7, 12, 17, 22 and 27: an Event, a Market or a Rest, and from the fork after floor 12 an Elite. Climbs begun before keep playing without doors.
 - **Tower: the ranger is steadier early.** On the doors' rules the ranger's foes are a little weaker on floors 1 to 9 and a little stronger after, so it dies less often early without winning more.
+
 ## [2.10.107+1189]
 
 - **Fix: the Tower's seasons no longer crash when a door climb changes the season.** The falling leaves and petals drew a sprite its season had not loaded (spring's pictures were looked up in autumn's set) and threw "Null check operator used on a null value". The layer now draws nothing until every picture of its own season is loaded, and ignores a load that finished for another season. Nothing changes on screen.

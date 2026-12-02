@@ -11420,15 +11420,52 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The dice board (combat redesign A'').
   'dice_pick_hint': {
     AppLanguage.en:
-        'Tap a die to see its target, tap it again to keep it. Long-press for details.',
+        'Drag a die onto a fighter, or tap it; tap again to keep it. Long-press for details.',
     AppLanguage.fr:
-        'Touchez un dé pour voir sa cible, touchez-le encore pour le garder. Appui long pour les détails.',
+        'Glissez un dé sur un combattant, ou touchez-le\u00a0; touchez encore pour le garder. Appui long\u00a0: détails.',
   },
   'dice_picked_hint': {
-    AppLanguage.en: 'Tap another target to change it · tap the die to keep it.',
+    AppLanguage.en:
+        'Drop the die or tap another fighter to aim there · tap the die to keep it.',
     AppLanguage.fr:
-        'Touchez une autre cible pour la changer · touchez le dé pour le garder.',
+        'Lâchez le dé ou touchez un autre combattant · touchez le dé pour le garder.',
   },
+  // The Tower fight's passive marks: the hero's odds, the party's read of a foe.
+  'fight_odds_dodge': {AppLanguage.en: 'Dodge', AppLanguage.fr: 'Esquive'},
+  'fight_odds_crit': {AppLanguage.en: 'Crit', AppLanguage.fr: 'Critique'},
+  'fight_odds_block': {AppLanguage.en: 'Block', AppLanguage.fr: 'Parade'},
+  'fight_odds_dodge_tip': {
+    AppLanguage.en: 'A blow misses you outright {n}% of the time.',
+    AppLanguage.fr: 'Un coup vous manque tout à fait {n}\u00a0% du temps.',
+  },
+  'fight_odds_crit_tip': {
+    AppLanguage.en:
+        'Your damaging faces land a critical hit {n}% of the time (×1.5).',
+    AppLanguage.fr:
+        'Vos faces de dégâts portent un coup critique {n}\u00a0% du temps (×1,5).',
+  },
+  'fight_odds_block_tip': {
+    AppLanguage.en: 'A blow that lands is halved {n}% of the time.',
+    AppLanguage.fr:
+        'Un coup qui porte est réduit de moitié {n}\u00a0% du temps.',
+  },
+  'fight_eye_none': {
+    AppLanguage.en: 'Nothing of this foe\'s next blow is read.',
+    AppLanguage.fr: 'Rien du prochain coup de cet adversaire ne se lit.',
+  },
+  'fight_eye_target': {
+    AppLanguage.en: 'You read who this foe will strike.',
+    AppLanguage.fr: 'Vous lisez qui cet adversaire va frapper.',
+  },
+  'fight_eye_category': {
+    AppLanguage.en: 'You read who this foe will strike, and how.',
+    AppLanguage.fr: 'Vous lisez qui cet adversaire va frapper, et comment.',
+  },
+  'fight_eye_full': {
+    AppLanguage.en: 'You read this foe\'s whole next blow.',
+    AppLanguage.fr: 'Vous lisez tout le prochain coup de cet adversaire.',
+  },
+
   'dice_kept_label': {AppLanguage.en: 'Kept', AppLanguage.fr: 'Gardés'},
   'dice_kept_none': {
     AppLanguage.en: 'No die kept',
