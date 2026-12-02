@@ -12,6 +12,15 @@ isn't reconstructable from git history alone.
 
 - Tower doors: names and one-line texts (EN/FR) for the eight doors, the fork title and the skipped-fork line. Text only; the doors stay off.
 
+## [2.10.95+1177]
+
+- **Fix: a Tower fight no longer depends on where your story stands.** Before, a Tower fight read the story's current place:
+  - its field anomalies (about one fight in three: a flash flood, a fog bank…);
+  - its rule (the city watch, holy ground, rising water…) instead of the Tide;
+  - the clan reinforcements of whoever holds that place;
+  - its light.
+  Now every Tower fight plays the Tower's own ground and the Tide, as it was always balanced. The Tower's own forced anomalies still play.
+
 ## [2.10.94+1176]
 
 - **Tower: the doors, built and switched off (ruleset 12).** Nothing changes in play yet; they go live once their screen, names and icons are ready.
