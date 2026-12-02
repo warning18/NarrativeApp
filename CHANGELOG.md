@@ -16,6 +16,11 @@ isn't reconstructable from git history alone.
   - the clan reinforcements of whoever holds that place;
   - its light.
   Now every Tower fight plays the Tower's own ground and the Tide, as it was always balanced. The Tower's own forced anomalies still play.
+## [2.10.94+1176]
+
+- **Tower: the doors, built and switched off (ruleset 12).** Nothing changes in play yet; they go live once their screen, names and icons are ready.
+  - After floors 3, 7, 12, 17, 22 and 27, the climb forks: three doors, among them always an Event (a skill test, a parley, a rival or a shortcut, chosen in advance), plus a Market (a merchant or a bargain), a Rest (heal 30% of your max health) or an Elite (a tougher next floor for better loot and coins).
+  - A fork floor and the floor after it hold no other event, so a floor never asks two choices.
 
 ## [2.10.93+1175]
 
