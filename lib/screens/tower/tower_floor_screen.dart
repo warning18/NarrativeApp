@@ -48,6 +48,7 @@ import 'tower_coin_view.dart';
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_weather_tag.dart';
 import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerCanBuyPotion, towerHexedOf, towerPedlarPrice;
@@ -923,6 +924,7 @@ class _FloorIntro extends ConsumerWidget {
                       id, '${(enemies[id] as Map?)?['enemyName'] ?? id}'),
               ],
             ),
+            TowerWeatherTags(run: run, data: data),
             // The marks wrap under the picture: an Elite with an affix is too
             // wide for a nameplate. A lone Elite wears its mark, a pack made an
             // Elite pack (the shortcut's tougher fight) its own.
