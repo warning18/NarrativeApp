@@ -12,11 +12,14 @@ P={
 'rest2':B+"a campfire, a bright orange and yellow flame on two brown logs, filling the whole icon",
 'elite2':B+"a bold chunky red skull front view, big round skull with two black eye holes and a nose hole and a row of teeth, filling the whole icon",
 }
+S16="a simple icon, few colours, low detail, bold silhouette, thick near-black outline, flat colours, no text, centred, "
+P16={'event16':S16+'a bold white question mark with a dot','market16':S16+'a gold coin, a round disc with a darker rim','rest16':S16+'a small campfire, orange flame on two brown logs','elite16':S16+'a red skull with two dark eye holes'}
 jf='art/pixellab-doors/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
 def main():
     only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else ['event','market','rest','elite']
     seed=int(sys.argv[2]) if len(sys.argv)>2 else 131
     for k in only:
-        r=A.call('create_image_pixen',{"description":P[k]+", game icon","width":24,"height":24,"no_background":True,"outline":"single color black outline","detail":"low detail","seed":seed})
+        sz=16 if k.endswith('16') else 24;txt=P16[k] if k.endswith('16') else P[k]+', game icon'
+        r=A.call('create_image_pixen',{"description":txt,"width":sz,"height":sz,"no_background":True,"outline":"single color black outline","detail":"low detail","seed":seed})
         jobs.setdefault(k,[]).append(A.field(r,'job_id'));print(k,jobs[k][-1],flush=True);json.dump(jobs,open(jf,'w'))
 if __name__=='__main__':main()
