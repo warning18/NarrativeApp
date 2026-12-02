@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.93+1175]
+
+- **Tower: the weather moves like story mode's.** The sky eases between floors (the old layer fades out as the new one fades in over a second and a half: rain into ash, dust settling before ash); within a floor the fall drifts, a drizzle swelling and easing on a slow smooth noise of the run's seed; storms and the sandstorm build up over five seconds on entry (the streaks, then the wind, then the lightning) instead of starting at full. A look only.
+- **Fix: no floating snow.** Snow, drawn by one painter over the screen, now follows what can be seen of its panel, button or card: it goes with a panel that is hidden or faded, and is cut where a scroll view cuts the panel (a panel under a header no longer leaves its drift over the header, a hidden card no longer leaves one over nothing). Ash, dust, leaves, petals and frost were already painted inside their piece. New guards: the snow is seen only where its piece is, every visible cap sits on its piece's top edge on the door, the marks screen, the card table and the end screen at rest and scrolled, and the other caps keep to their piece's box under a scroll and a tilt.
+
 ## [2.10.92+1174]
 
 - **Tower: faces for the rare rule cards and the fuse card (all still off).** The four rule cards (Brimming, Spare die, Grudge, Hexborn) have their own black-and-gold frame and a picture each (a spilling flask, two dice, a tally struck through, a cracked coin); the fuse card is deep red with two overlapping rings. When one is dealt it sits in front of the opened clan pouch's fan. Its rules text is a size smaller on the fuse. The Spare die's opening roll is told in the fight's log ("Spare die: Attack: you deal 11 damage.").
