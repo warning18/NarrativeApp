@@ -16,6 +16,7 @@ import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import '../../widgets/ink_panel.dart';
 import 'ink/ink_kit.dart' show InkButton;
 import 'ink/ink_palette.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_door_signs.dart';
 import 'tower_offer_view.dart' show towerClanName;
 
@@ -100,21 +101,30 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep> {
           // Clear of the bookmark tabs at the top right, on one line.
           Padding(
             padding: const EdgeInsets.only(right: 150),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                  tr(ref, 'tower_floor_of').replaceAll('{n}', '${view.floor}'),
-                  key: const Key('tower_door_floor'),
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(color: inkPaper, fontWeight: FontWeight.w800)),
+            child: InkSeasonBehind(
+              minWidth: 0,
+              tight: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                    tr(ref, 'tower_floor_of')
+                        .replaceAll('{n}', '${view.floor}'),
+                    key: const Key('tower_door_floor'),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                        color: inkPaper, fontWeight: FontWeight.w800)),
+              ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
-            child: Text(tr(ref, 'tower_door_title'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: InkSeasonBehind(
+              minWidth: 0,
+              tight: true,
+              child: Text(tr(ref, 'tower_door_title'),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ),
           ),
           for (var i = 0; i < view.doors.length; i++) ...[
             if (i > 0) const SizedBox(height: 10),

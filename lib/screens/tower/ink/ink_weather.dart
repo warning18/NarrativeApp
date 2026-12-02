@@ -96,9 +96,21 @@ class InkWeatherStore {
 /// A panel the season's leaves and petals fall behind without being a weather
 /// piece (no cap, no frost): it registers its box with the scope's clock.
 class InkSeasonBehind extends StatefulWidget {
-  const InkSeasonBehind({super.key, required this.child});
+  const InkSeasonBehind(
+      {super.key,
+      required this.child,
+      this.minWidth = inkSettleMinWidth,
+      this.tight = false});
 
   final Widget child;
+
+  /// The narrowest box that hides the season's fall: a panel is at least
+  /// [inkSettleMinWidth] wide; a title or a tab may be less.
+  final double minWidth;
+
+  /// Sized to [child] (a line of text in a stretched column covers its own
+  /// width, not the row's).
+  final bool tight;
 
   @override
   State<InkSeasonBehind> createState() => _InkSeasonBehindState();
@@ -123,7 +135,7 @@ class _InkSeasonBehindState extends State<InkSeasonBehind>
   @override
   Rect? occluderRect() {
     final box = snowBox(_boxKey);
-    if (box == null || box.size.width < inkSettleMinWidth) return null;
+    if (box == null || box.size.width < widget.minWidth) return null;
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) return null;
     final sight = inkSightOf(box);
@@ -141,8 +153,16 @@ class _InkSeasonBehindState extends State<InkSeasonBehind>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      KeyedSubtree(key: _boxKey, child: widget.child);
+  Widget build(BuildContext context) {
+    final body = KeyedSubtree(key: _boxKey, child: widget.child);
+    return widget.tight
+        ? Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: body)
+        : body;
+  }
 }
 
 /// A panel or a button that things falling over the screen go behind: the

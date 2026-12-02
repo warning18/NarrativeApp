@@ -47,6 +47,7 @@ import 'tower_gear_replace.dart';
 import 'tower_coin_view.dart';
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart'
     show towerCanBuyPotion, towerHexedOf, towerPedlarPrice;
@@ -781,12 +782,16 @@ class _FloorIntro extends ConsumerWidget {
                 ),
               ],
               builder: (shrink) {
-                Widget fit(Widget text) => shrink
-                    ? FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: text)
-                    : text;
+                // The words keep the season's leaves behind them.
+                Widget fit(Widget text) => InkSeasonBehind(
+                    minWidth: 0,
+                    tight: true,
+                    child: shrink
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: text)
+                        : text);
                 return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
