@@ -9,6 +9,7 @@ import '../combat/doctrine.dart';
 import '../combat/enemy_affix.dart';
 import '../combat/context_rules.dart';
 import '../combat/element_reaction.dart';
+import '../combat/field_anomaly.dart' show FieldAnomalyPlan, healthAfterHurt;
 import '../combat/face_element.dart';
 import '../combat/foe_kind.dart';
 import '../combat/enemy_response.dart';
@@ -37,6 +38,7 @@ import 'sim_companions.dart';
 import 'sim_policy.dart';
 import 'sim_rolls.dart';
 import 'training.dart';
+import 'weather_effects.dart';
 
 part 'sim_combat/sim_enemy.dart';
 part 'sim_combat/sim_fight.dart';
@@ -1147,6 +1149,13 @@ const int _maxRolls = maxRollsPerTurn;
 /// tower_rare_cards.dart). Their defaults play the fight as it always was.
 /// [recap], when given, records the blows the hero takes (the Tower's death
 /// recap, fight_recap.dart) into [SimFightOutcome.recap]; it draws nothing.
+/// [weather] and [anomaly], when given, are the sky and the field anomaly the
+/// fight is set under, as the fight screen plays them (fight_ground.dart's
+/// _groundDamage and _groundRoundStart): the sky's element factors on every
+/// hit, the hero's and the enemies' (its Perception penalty reads nothing
+/// here: the hero reads no telegraph), the anomaly's while it is active, and
+/// its ticks as each round opens (the Tower's rules 13, tower_weather.dart).
+/// None by default: the fight as it always was.
 SimFightOutcome simulateSimFight({
   required SimCharacter character,
   required List<MapEntry<String, Map<String, dynamic>>> enemies,
@@ -1174,6 +1183,8 @@ SimFightOutcome simulateSimFight({
   List<Map<String, dynamic>> spareFaces = const [],
   Map<String, String> spareAssignments = const {},
   FightRecapRecorder? recap,
+  WeatherEffects? weather,
+  FieldAnomalyPlan? anomaly,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1208,6 +1219,8 @@ SimFightOutcome simulateSimFight({
     spareFaces: spareFaces,
     spareAssignments: spareAssignments,
     recap: recap,
+    weather: weather,
+    anomaly: anomaly,
   ).._setup();
   return fight.run();
 }

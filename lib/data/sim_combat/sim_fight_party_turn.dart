@@ -23,6 +23,9 @@ extension _SimFightPartyTurn on _SimFight {
     acted = false;
     // Only a Defend face played this round arms the guard signs.
     guardArmed = false;
+    // The anomaly's ticks, as the round opens (the fight screen's
+    // _groundRoundStart); none without one.
+    groundTicks();
     // --- party round start: poison, stun ---
     final poison = poisonDamageFor(c.statusEffects);
     if (poison > 0) {
@@ -122,12 +125,19 @@ extension _SimFightPartyTurn on _SimFight {
                 beacon: has(Spec.beacon),
               )
           : null,
-      partyBlow: ctx == null
+      // The sky and the anomaly first (the fight screen's _groundDamage),
+      // then the ground's rule.
+      partyBlow: ctx == null && weather == null && anomaly == null
           ? null
-          : (raw, element) => ctx.blow(raw, rounds,
-              byParty: true,
-              element: element,
-              bossFight: bossFlags.any((b) => b)),
+          : (raw, element) {
+              final grounded = ground(raw, element, byParty: true);
+              return ctx == null
+                  ? grounded
+                  : ctx.blow(grounded, rounds,
+                      byParty: true,
+                      element: element,
+                      bossFight: bossFlags.any((b) => b));
+            },
       ashWell: core == ProfessionCore.ashWell,
       fullWellMultiplier: has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
       fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
@@ -276,7 +286,11 @@ extension _SimFightPartyTurn on _SimFight {
         face.linkedSkillID.isEmpty ? 'heavy_attack' : face.linkedSkillID;
     var element =
         faceHitElement(face.type, face.element, availableSkills[skillId]);
-    var damageBase = c.casterDamage(items, element, itemSets: itemSets);
+    // The sky and the anomaly dampen or feed the element (the fight
+    // screen's _totalDamageFor); unchanged without them.
+    var damageBase = ground(
+        c.casterDamage(items, element, itemSets: itemSets), element,
+        byParty: true);
     if (attack || face.type == 'Skill') {
       damageBase = s.strikeBase(
         damageBase,

@@ -53,7 +53,7 @@ void main() {
   test('rules 10 is known; its switches are off', () {
     // Rules 11 (the calling pass) is live on top of it: with the switches
     // off a new climb plays none of rules 10's parts.
-    expect(towerRulesMax, 11);
+    expect(towerRulesMax, 13);
     expect(towerRareRules, 10);
     expect(towerRulesLive, greaterThanOrEqualTo(towerRareRules));
     expect(towerRareCardsLive, isFalse);

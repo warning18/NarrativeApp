@@ -44,9 +44,10 @@ extension _FightSetup on _FightScreenState {
             ? null
             : rollBattlefieldCondition(
                 enemyCount: entries.length, random: _random, light: _light));
-    // The day's sky over the party (v1.208): none for a lesson or a test.
+    // The day's sky over the party (v1.208): none for a lesson or a test;
+    // in the Tower, the floor's on rules 13 (modifiers.sky), else none.
     _sky = lesson || modifiers.isTest || modifiers.tower
-        ? WeatherEffects.of(null)
+        ? WeatherEffects.of(modifiers.tower ? modifiers.sky : null)
         : WeatherEffects.of(ref.read(skyHereProvider)?.today().kind);
     _setTheGround(lesson: lesson);
 

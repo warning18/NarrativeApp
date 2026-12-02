@@ -37,6 +37,8 @@ class _SimFight {
     this.spareFaces = const [],
     this.spareAssignments = const {},
     this.recap,
+    this.weather,
+    this.anomaly,
   });
 
   // simulateSimFight's arguments ([c] the character, [s] its signs).
@@ -87,6 +89,60 @@ class _SimFight {
   /// Records the blows the hero takes (the Tower's death recap,
   /// fight_recap.dart); null, nothing recorded. It reads nothing back.
   final FightRecapRecorder? recap;
+
+  /// The sky and the field anomaly the fight is set under (see
+  /// [simulateSimFight]); null, none.
+  final WeatherEffects? weather;
+  final FieldAnomalyPlan? anomaly;
+
+  /// [amount] of [element] after the sky and the anomaly (when it is upon
+  /// the fight), struck by the party or by an enemy: the fight screen's
+  /// _groundDamage.
+  int ground(int amount, String element, {required bool byParty}) {
+    final skied = weather?.damage(amount, element) ?? amount;
+    final plan = anomaly;
+    if (plan == null) return skied;
+    return plan.damage(skied, element, byParty: byParty, round: rounds);
+  }
+
+  /// The anomaly's ticks as a party round opens (the fight screen's
+  /// _applyTicks): the hero, and every living enemy or one of them; wounds
+  /// never finish anyone.
+  void groundTicks() {
+    final plan = anomaly;
+    if (plan == null) return;
+    for (final hit in plan.ticksAt(rounds)) {
+      if (hit.onParty) {
+        if (c.isKnockedOut) continue;
+        final amount = hit.amountFor(c.maxHealth);
+        if (!hit.mend) {
+          recap?.hit(
+              foe: -1,
+              skill: 'ground',
+              damage:
+                  c.currentHealth - healthAfterHurt(c.currentHealth, amount),
+              round: rounds);
+        }
+        c.currentHealth = hit.mend
+            ? min(c.maxHealth, c.currentHealth + amount)
+            : healthAfterHurt(c.currentHealth, amount);
+        continue;
+      }
+      final living = [
+        for (final e in ens)
+          if (e.isAlive) e,
+      ];
+      if (living.isEmpty) continue;
+      final targets =
+          hit.one ? [living[random.nextInt(living.length)]] : living;
+      for (final e in targets) {
+        final amount = hit.amountFor(e.maxHealth);
+        e.health = hit.mend
+            ? min(e.maxHealth, e.health + amount)
+            : healthAfterHurt(e.health, amount);
+      }
+    }
+  }
 
   // What the fight keeps from round to round, set in _setup (where each
   // is explained), in the order it sets them.

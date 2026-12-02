@@ -12,6 +12,7 @@ import '../../combat/combat_engine.dart' show isBossEnemy;
 import '../../combat/encounter.dart';
 import '../../combat/enemy_affix.dart';
 import 'tower_tables.dart';
+import 'tower_weather.dart' show TowerFightWeather;
 
 /// What a random stream of the Tower is for: one stream per floor and
 /// purpose ([towerRandom]).
@@ -46,6 +47,9 @@ enum TowerStream {
   /// Rules 10's rare and fuse cards (tower_rare_cards.dart): whether a Level
   /// Up table deals one, and which.
   rare,
+
+  /// Rules 13's weather (tower_weather.dart): a floor's field anomaly.
+  weather,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -170,14 +174,18 @@ class TowerFloor {
   /// ambush forced) and their damage is [damageFor] the hero of [raceId]
   /// with [unlocksOwned] unlocks (none given: ×1). [openingDieFaces] and
   /// [openingDieAssignments]: rules 10's Spare die (towerOpeningDieOf).
+  /// [weather]: rules 13's (towerFightWeatherOf), the floor's sky and its
+  /// anomaly; null, no sky (the fight as before rules 13).
   EncounterModifiers modifiersFor(String professionId,
           {String raceId = '',
           int unlocksOwned = 0,
           List<Map<String, dynamic>> openingDieFaces = const [],
-          Map<String, String> openingDieAssignments = const {}}) =>
+          Map<String, String> openingDieAssignments = const {},
+          TowerFightWeather? weather}) =>
       EncounterModifiers(
         chapter: chapter,
-        difficultyMultiplier: extraFor(professionId),
+        difficultyMultiplier:
+            extraFor(professionId) * (weather?.foeScale ?? 1.0),
         damageMultiplier: damageFor(raceId, professionId, unlocksOwned),
         forcedCondition: ambush ? BattlefieldCondition.ambush : null,
         forcedAffixes: affixes,
@@ -187,6 +195,8 @@ class TowerFloor {
         tower: true,
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
+        sky: weather?.sky.kind,
+        forcedAnomaly: weather?.anomaly,
       );
 }
 

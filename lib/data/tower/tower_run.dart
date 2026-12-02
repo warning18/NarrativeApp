@@ -21,6 +21,7 @@ import 'tower_pouch.dart'
     show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
 import 'tower_rare_cards.dart'
     show towerFillerCutOn, towerFuseCardOn, towerRareCardsOn, towerRareRules;
+import 'tower_weather.dart' show towerWeatherOn, towerWeatherRules;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
@@ -107,6 +108,7 @@ class TowerRun {
     this.rareCards = false,
     this.fuseCards = false,
     this.fillerCut = false,
+    this.weather = false,
     this.killer,
   });
 
@@ -310,6 +312,8 @@ class TowerRun {
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
       fillerCut: json['fillerCut'] == true,
+      // Rules 13 (tower_weather.dart): absent in a run saved before, off.
+      weather: json['weather'] == true,
       // The death recap (tower_recap.dart): absent in a run saved before,
       // or not lost in a fight, none.
       killer: TowerKiller.fromJson(json['killer']),
@@ -605,6 +609,12 @@ class TowerRun {
   final bool fuseCards;
   final bool fillerCut;
 
+  /// Rules 13 (tower_weather.dart): the floor's sky plays in its fight (its
+  /// WeatherEffects and its anomaly), as towerWeatherOn stood when the climb
+  /// began on rules 13 or more. False on a run saved before and on rules 1
+  /// to 12.
+  final bool weather;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -777,6 +787,7 @@ class TowerRun {
         rareCards: rareCards,
         fuseCards: fuseCards,
         fillerCut: fillerCut,
+        weather: weather,
         killer: killer ?? this.killer,
       );
 
@@ -887,6 +898,7 @@ class TowerRun {
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (fillerCut) 'fillerCut': true,
+        if (weather) 'weather': true,
         if (killer != null) 'killer': killer!.toJson(),
       };
 }
@@ -957,7 +969,8 @@ int towerMarksOf(int floorsCleared, int refusals,
 /// 1..towerRulesMax, towerRulesLive (the app's) by default. On rules 7 the
 /// climb deals pouches (TowerRun.pouches) when towerPouchOn says so as it
 /// begins; on rules 10 the rare cards, the fuse card and the filler cut
-/// (tower_rare_cards.dart) when their switches say so.
+/// (tower_rare_cards.dart) when their switches say so; on rules 13 the
+/// floors' weather (tower_weather.dart) when towerWeatherOn says so.
 TowerRun towerStart({
   required int seed,
   required String raceId,
@@ -1021,6 +1034,8 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
     fillerCut:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
+    weather:
+        rules.clamp(1, towerRulesMax) >= towerWeatherRules && towerWeatherOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(seed, professionId, hero, data,
             events: events, heat: heat.clamp(0, towerHeatMax), rules: rules)

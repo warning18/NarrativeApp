@@ -37,6 +37,7 @@ import 'tower_rules4.dart';
 import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_tables.dart';
+import 'tower_weather.dart' show towerFightWeatherOf;
 
 export 'tower_records.dart';
 
@@ -64,7 +65,8 @@ export 'tower_records.dart';
 /// [onRolled], when given, is told the fight's Elite and affixes as rolled
 /// (the bot's onFight record); it draws nothing.
 /// On rules 10, Spare die's die (towerSpareDieOf) is rolled once as the
-/// fight opens.
+/// fight opens. On rules 13 with the weather on, the floor's sky and its
+/// anomaly (towerFightWeatherOf) play as the app's fight plays them.
 SimFightOutcome towerBotFight({
   required TowerRun run,
   required TowerFloor floor,
@@ -123,11 +125,14 @@ SimFightOutcome towerBotFight({
   ];
   // Rules 10's Spare die (tower_rare_cards.dart): its die rolled once.
   final spare = towerSpareDieOf(run, hero, data);
+  // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
+  final weather = towerFightWeatherOf(run, floor);
   final outcome = simulateSimFight(
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,
-    zoneMultiplier: floor.extraFor(run.professionId),
+    zoneMultiplier:
+        floor.extraFor(run.professionId) * (weather?.foeScale ?? 1.0),
     skills: data.skills,
     items: data.items,
     random: random,
@@ -143,6 +148,8 @@ SimFightOutcome towerBotFight({
     spareAssignments:
         spare == null ? const {} : towerSpareDiePlaced(hero, spare, data),
     recap: recap,
+    weather: weather?.effects,
+    anomaly: weather?.anomaly,
   );
   hero.diceFaces = ownFaces;
   hero.unlockedSkillIds.removeAll(lent);
