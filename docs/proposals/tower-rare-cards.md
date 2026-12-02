@@ -27,6 +27,34 @@ for the player yet.
    pouch is opened**, at the same deal rates. With the pouches off they are
    dealt on the plain Level Up table, as before. Built; measured below.
 
+## Switched on (2 December 2026)
+
+The user's go: `towerRareCardsLive`, `towerFuseCardLive` and
+`towerFillerCutLive` are now **true**. A new climb on the live rules (11,
+the calling pass, which is 10 or more) saves all three as on; a climb saved
+before (no flags) reads them off and keeps them off. The live rules number
+did not change. Spare die plays in the app's fight as built below.
+
+Measured on QA's same-seed method (`TOWER_SWEEP_CROSS=1`, every calling on
+seeds 1 to 2,000, every unlock, the pouches on, the bot's own picks): % of
+climbs won.
+
+| set | Heat | all | cleric | mage | ranger | rogue | warrior | spread |
+|---|---|---|---|---|---|---|---|---|
+| rules 11, R1 off | 0 | 15.92 | 16.00 | 15.45 | 15.30 | 15.75 | 17.10 | 1.80 |
+| rules 11, R1 on | 0 | 17.42 | 19.00 | 18.30 | 15.95 | 17.35 | 16.50 | 3.05 |
+| rules 11, R1 off | 3 | 7.07 | 6.85 | 8.00 | 7.60 | 7.35 | 5.55 | 2.45 |
+| rules 11, R1 on | 3 | 7.54 | 7.95 | 9.00 | 8.15 | 7.45 | 5.15 | 3.85 |
+
+The "R1 on" rows of `tower-callings.md` (16.76, spread 2.0; Heat 3 7.12,
+spread 2.2) were measured with the sweep's `greedy` pick, which did not yet
+take the rare and fuse cards (`sweepBotIndex` skipped `towerBotRareChoice`):
+they are the filler cut with the cards dealt but never taken. The sweep now
+picks as `playTowerRun` does, and both give the numbers above. The bot takes
+a rare card in 38% of climbs at Heat 0 (seen in 41%) and a fuse card in 4%
+(seen in 5%). The Heat ladder with R1 on (same method): 17.42 / 13.65 /
+10.07 / 7.54 / 5.21 / 0.18.
+
 ## How it is switched
 
 - `towerRulesMax` is now 10. `towerRulesLive` **stays 9**.

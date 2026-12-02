@@ -1,7 +1,9 @@
 // Tower rules 10 (tower_rare_cards.dart, docs/proposals/tower-rare-cards.md):
 // the four rare rule cards, the fuse card and the filler cut, each behind
-// its own switch, all off. A climb saves which were on when it began; with
-// none on, rules 10 plays as rules 9.
+// its own switch, all on for new climbs (the user's go of 2 December 2026).
+// A climb saves which were on when it began; a save from before reads them
+// off; with none on, rules 10 plays as rules 9. Each test below starts with
+// the three switches pinned off and turns on the ones it is about.
 import 'dart:convert';
 import 'dart:math';
 
@@ -28,6 +30,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
+  setUp(() {
+    towerRareCardsOverride = false;
+    towerFuseCardOverride = false;
+    towerFillerCutOverride = false;
+  });
+
   tearDown(() {
     towerRareCardsOverride = null;
     towerFuseCardOverride = null;
@@ -50,19 +58,42 @@ void main() {
 
   TowerReward rare(String id) => TowerReward(TowerRewardKind.rare, id: id);
 
-  test('rules 10 is known; its switches are off', () {
-    // Rules 11 (the calling pass) is live on top of it: with the switches
-    // off a new climb plays none of rules 10's parts.
+  test('rules 10 is known; its switches are on for a new live climb', () {
+    // The app's switches, not this file's pins.
+    towerRareCardsOverride = null;
+    towerFuseCardOverride = null;
+    towerFillerCutOverride = null;
     expect(towerRulesMax, 11);
     expect(towerRareRules, 10);
     expect(towerRulesLive, greaterThanOrEqualTo(towerRareRules));
-    expect(towerRareCardsLive, isFalse);
-    expect(towerFuseCardLive, isFalse);
-    expect(towerFillerCutLive, isFalse);
-    final run = start();
-    expect(run.rules, 10);
+    expect(towerRareCardsLive, isTrue);
+    expect(towerFuseCardLive, isTrue);
+    expect(towerFillerCutLive, isTrue);
+    expect([towerRareCardsOn, towerFuseCardOn, towerFillerCutOn],
+        [true, true, true]);
+    // A new climb on the live rules (11, the calling pass) plays all three.
+    final live = start(rules: towerRulesLive);
+    expect(live.rules, towerRulesLive);
     expect(
-        [run.rareCards, run.fuseCards, run.fillerCut], [false, false, false]);
+        [live.rareCards, live.fuseCards, live.fillerCut], [true, true, true]);
+    expect(start().rareCards, isTrue);
+    // Rules 9 and before never do.
+    final nine = start(rules: 9);
+    expect([nine.rareCards, nine.fuseCards, nine.fillerCut],
+        [false, false, false]);
+    // A climb saved before the flip (no flags) reads all three off, and
+    // keeps them off when saved again.
+    final old = live.toJson()
+      ..remove('rareCards')
+      ..remove('fuseCards')
+      ..remove('fillerCut');
+    final read = TowerRun.fromJson(old);
+    expect([read.rareCards, read.fuseCards, read.fillerCut],
+        [false, false, false]);
+    final again = TowerRun.fromJson(
+        jsonDecode(jsonEncode(read.toJson())) as Map<String, dynamic>);
+    expect([again.rareCards, again.fuseCards, again.fillerCut],
+        [false, false, false]);
   });
 
   test('a climb saves its switches as it begins, on rules 10 only', () {

@@ -1,6 +1,7 @@
 // The Tower's rules 10 (docs/proposals/tower-rare-cards.md, the user's yes to
 // R1 and R2 of docs/proposals/tower-round-core.md, and to the fuse card):
-// three parts, each behind its own switch, all off.
+// three parts, each behind its own switch, all on for new climbs since the
+// user's go of 2 December 2026 (a climb saved before keeps them off).
 //
 // - The rare rule cards (R1, [towerRareCardsOn]): from floor
 //   [towerRareFirstFloor], [towerRareChance] of the Level Up tables deal one
@@ -49,10 +50,10 @@ import 'tower_tables.dart';
 /// The first rules that may deal the rare and fuse cards and cut the filler.
 const int towerRareRules = 10;
 
-/// The rare rule cards in the app: off (UX's card and Narrative's words
-/// first, and the app's fight must play Spare die, see
-/// docs/proposals/tower-rare-cards.md).
-const bool towerRareCardsLive = false;
+/// The rare rule cards in the app: on (UX's faces, Narrative's words and
+/// Spare die in the app's fight are in; the user's go of 2 December 2026,
+/// see docs/proposals/tower-rare-cards.md).
+const bool towerRareCardsLive = true;
 
 /// Tests and the simulator only: in place of [towerRareCardsLive]; null, as
 /// it says.
@@ -62,8 +63,8 @@ bool? towerRareCardsOverride;
 /// Whether a climb beginning now on rules 10 deals the rare rule cards.
 bool get towerRareCardsOn => towerRareCardsOverride ?? towerRareCardsLive;
 
-/// The fuse card in the app: off.
-const bool towerFuseCardLive = false;
+/// The fuse card in the app: on.
+const bool towerFuseCardLive = true;
 
 /// Tests and the simulator only: in place of [towerFuseCardLive].
 @visibleForTesting
@@ -72,8 +73,8 @@ bool? towerFuseCardOverride;
 /// Whether a climb beginning now on rules 10 deals the fuse card.
 bool get towerFuseCardOn => towerFuseCardOverride ?? towerFuseCardLive;
 
-/// The filler cut in the app: off.
-const bool towerFillerCutLive = false;
+/// The filler cut (B, live cards in the dead cards' places) in the app: on.
+const bool towerFillerCutLive = true;
 
 /// Tests and the simulator only: in place of [towerFillerCutLive].
 @visibleForTesting

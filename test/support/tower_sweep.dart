@@ -15,6 +15,8 @@ import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart'
+    show towerBotRareChoice, towerHexbornOutcome, towerIsRareCard;
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -198,10 +200,11 @@ Map<String, dynamic> sweepClimb(
       }
     }
     // A gamble taken last time shows what it gave (lastGamble): it is what
-    // was drawn under the card.
+    // was drawn under the card (with Hexborn taken, a Wound or a Spill
+    // shows as the Hex it became: towerHexbornOutcome).
     if (gambled != null &&
         run.lastGamble != null &&
-        run.lastGamble != gambled) {
+        run.lastGamble != towerHexbornOutcome(run, gambled!)) {
       problem('gamble',
           'took ${gambled!.name}, the reveal says ${run.lastGamble!.name}');
     }
@@ -358,6 +361,17 @@ Map<String, dynamic> sweepClimb(
 /// purse pouch, round two's, the loot table's, the clans', then K4's spell
 /// first). The sweep's `greedy`, so that what it measures is the bot.
 int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
+  // Rules 10's rare and fuse cards, last on the table: taken by their own
+  // rule (towerBotRareChoice), else the plain choice among the others, as
+  // playTowerRun does.
+  if (run.offer.any(towerIsRareCard)) {
+    final rare = towerBotRareChoice(run, hero, data);
+    if (rare != null) return rare;
+    run = run.copyWith(offer: [
+      for (final c in run.offer)
+        if (!towerIsRareCard(c)) c,
+    ]);
+  }
   final index = run.pouches && run.table == TowerTableKind.levelUp
       ? towerBotPouchCardChoice(run, hero, data)
       : run.pouch == TowerPouchKind.purse.name
