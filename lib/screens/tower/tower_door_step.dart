@@ -33,10 +33,8 @@ class TowerDoorSign extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-            color: inkBlack,
-            border: Border.all(color: towerDoorColor(kind), width: 2)),
-        child: Icon(towerDoorGlyph(kind),
-            size: size * 0.6, color: towerDoorColor(kind)),
+            color: inkBlack, border: Border.all(color: inkSlate, width: 2)),
+        child: TowerDoorIcon(kind, scale: 2),
       );
 }
 
@@ -170,8 +168,8 @@ class _DoorCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                      color: towerDoorColor(door.kind), letterSpacing: 1)),
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: inkSand, letterSpacing: 1)),
               Text(towerDoorName(ref, door),
                   style: theme.textTheme.titleMedium?.copyWith(
                       fontFamily: InkFonts.display, color: inkPaper)),

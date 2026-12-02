@@ -218,7 +218,8 @@ class TowerLadderState extends State<TowerLadder>
             child: IgnorePointer(
                 child: CustomPaint(
                     key: const Key('tower_ladder_forks'),
-                    painter: _ForkPainter(widget.forks)))),
+                    painter: _ForkPainter(widget.forks),
+                    child: _ForkSigns(widget.forks)))),
       // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
       // band the climb is in is drawn in paper, the others in slate.
       Positioned.fill(
@@ -393,27 +394,46 @@ class _BestPainter extends CustomPainter {
 /// of three dots (closed), three small boxes with their signs (open), one gold
 /// box with the sign of the door taken. All sit 3 px lower on the line, clear
 /// of the head standing on the floor above it.
+/// A door's sign on the rail is its 16 px picture at 1x, in a black 16 px box;
+/// the three open ones stand 18 px apart.
+const double _forkBox = 16;
+const double _forkStep = 18;
+
+/// The line's height under floor [after]: the marks 8 px lower on it, so the
+/// head standing on the floor above never covers them.
+double _forkY(int after, double rowHeight) =>
+    (towerTop - after) * rowHeight + 8;
+
+/// The pictures of the fork marks, over the boxes [_ForkPainter] draws.
+class _ForkSigns extends StatelessWidget {
+  const _ForkSigns(this.forks);
+
+  final List<TowerForkMark> forks;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final row = box.maxHeight / towerTop;
+        final mid = box.maxWidth / 2;
+        Widget at(TowerDoorKind kind, double cx, double y) => Positioned(
+            left: (cx - _forkBox / 2).roundToDouble(),
+            top: (y - _forkBox / 2).roundToDouble(),
+            child: TowerDoorIcon(kind));
+        return Stack(clipBehavior: Clip.none, children: [
+          for (final f in forks) ...[
+            if (f.open case final open?)
+              for (var i = 0; i < open.length; i++)
+                at(open[i], mid + (i - 1) * _forkStep, _forkY(f.after, row))
+            else if (f.taken case final taken?)
+              at(taken, mid, _forkY(f.after, row)),
+          ],
+        ]);
+      });
+}
+
 class _ForkPainter extends CustomPainter {
   _ForkPainter(this.forks);
 
   final List<TowerForkMark> forks;
-
-  void _sign(Canvas canvas, TowerDoorKind kind, Offset center, double size,
-      Color color) {
-    final glyph = towerDoorGlyph(kind);
-    final tp = TextPainter(
-      text: TextSpan(
-          text: String.fromCharCode(glyph.codePoint),
-          style: TextStyle(
-              fontFamily: glyph.fontFamily,
-              package: glyph.fontPackage,
-              fontSize: size,
-              height: 1,
-              color: color)),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
-  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -424,26 +444,20 @@ class _ForkPainter extends CustomPainter {
       // The line between floor `after` (below) and the floor above it, the
       // marks 3 px lower on it so the head standing on the floor above never
       // covers them.
-      final y = (towerTop - f.after) * row + 3;
+      final y = _forkY(f.after, row);
       final open = f.open;
       final taken = f.taken;
       if (open != null) {
         for (var i = 0; i < open.length; i++) {
-          final cx = mid + (i - 1) * 13.0;
-          final box =
-              Rect.fromCenter(center: Offset(cx, y), width: 11, height: 12);
-          canvas.drawRect(box, fill);
+          final cx = mid + (i - 1) * _forkStep;
           canvas.drawRect(
-              box,
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1
-                ..color = towerDoorColor(open[i]));
-          _sign(canvas, open[i], box.center, 8, towerDoorColor(open[i]));
+              Rect.fromCenter(
+                  center: Offset(cx, y), width: _forkBox, height: _forkBox),
+              fill);
         }
       } else if (taken != null) {
-        final box =
-            Rect.fromCenter(center: Offset(mid, y), width: 16, height: 14);
+        final box = Rect.fromCenter(
+            center: Offset(mid, y), width: _forkBox + 2, height: _forkBox + 2);
         canvas.drawRect(box, fill);
         canvas.drawRect(
             box,
@@ -451,7 +465,6 @@ class _ForkPainter extends CustomPainter {
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.4
               ..color = inkGold);
-        _sign(canvas, taken, box.center, 9, inkGold);
       } else {
         final box =
             Rect.fromCenter(center: Offset(mid, y), width: 22, height: 7);
