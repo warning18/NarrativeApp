@@ -456,4 +456,32 @@ extension _FightQueries on _FightScreenState {
     final index = acting.indexWhere((a) => a.id == member.id);
     return index < 0 ? null : index + 1;
   }
+
+  /// The fight as labelled lines for the feedback note (fight_snapshot.dart):
+  /// lent to fightSnapshotProvider while the fight is open.
+  Map<String, String> _snapshotNow() {
+    final hero = _party.where((m) => m.isPlayer).firstOrNull;
+    return fightSnapshotOf(
+      round: _roundsStarted,
+      foes: [
+        for (final e in _enemies)
+          FightSnapshotFoe(e.enemyId, e.currentHealth, e.maxHealth),
+      ],
+      heroHealth: hero?.currentHealth ?? 0,
+      heroMaxHealth: hero?.maxHealth ?? 0,
+      mana: _mana,
+      maxMana: _maxMana,
+      dice: [
+        for (final m in _party)
+          FightSnapshotDie(m.id, _currentFaces[m.id]?.faceName,
+              held: _dieLocks.locked.contains(m.id)),
+      ],
+      modifiers: widget.modifiers,
+      anomaly: _anomaly?.anomaly.id,
+      weather: _sky.kind.name,
+      doctrine: _doctrine?.factionId,
+      stage: _stage.name,
+      contextRule: _length.rule.name,
+    );
+  }
 }
