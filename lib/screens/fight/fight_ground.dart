@@ -459,7 +459,8 @@ extension _FightGround on _FightScreenState {
   }
 
   /// The sky the fight draws: the day's, or in the Tower the floor's own
-  /// (tower_sky.dart; a look only, the rules read [_sky], clear there).
+  /// (tower_sky.dart; a look only before rules 13, the rules read [_sky],
+  /// clear there; on rules 13 [_sky] is that same sky).
   WeatherKind get _visualSky {
     final tower = FightPlateOverride.maybeOf(context);
     if (tower == null) return _sky.kind;

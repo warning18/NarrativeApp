@@ -283,6 +283,9 @@ extension _SimFightEnemyTurn on _SimFight {
             : move.damage,
         e.statusEffects,
       );
+      // The sky and the anomaly on the enemy's element (the fight screen's
+      // _incomingDamage, after the Weaken); unchanged without them.
+      weakened = ground(weakened, move.element, byParty: false);
       // Frenzied below half health, and a standing Pack Leader's boost to
       // the rest (the fight screen's _incomingDamage, in its order).
       if (e.has(EnemyAffix.frenzied) &&

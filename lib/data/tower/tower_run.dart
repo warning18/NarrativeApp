@@ -28,6 +28,7 @@ import 'tower_rare_cards.dart'
         towerRareCardsOn,
         towerRareFloorOf,
         towerRareRules;
+import 'tower_weather.dart' show towerWeatherOn, towerWeatherRules;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
@@ -118,6 +119,7 @@ class TowerRun {
     this.doors = const [],
     this.doorOffer,
     this.skippedFloors = const [],
+    this.weather = false,
     this.killer,
   });
 
@@ -331,6 +333,8 @@ class TowerRun {
       doorOffer: json['doorOffer'] is List
           ? [for (final id in json['doorOffer'] as List) id.toString()]
           : null,
+      // Rules 13 (tower_weather.dart): absent in a run saved before, off.
+      weather: json['weather'] == true,
       // The death recap (tower_recap.dart): absent in a run saved before,
       // or not lost in a fight, none.
       killer: TowerKiller.fromJson(json['killer']),
@@ -650,6 +654,12 @@ class TowerRun {
   /// (towerAfterFight): it was played. Empty on a run saved before.
   final List<int> skippedFloors;
 
+  /// Rules 13 (tower_weather.dart): the floor's sky plays in its fight (its
+  /// WeatherEffects and its anomaly), as towerWeatherOn stood when the climb
+  /// began on rules 13 or more. False on a run saved before and on rules 1
+  /// to 12.
+  final bool weather;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -830,6 +840,7 @@ class TowerRun {
         doors: doors ?? this.doors,
         doorOffer: clearDoorOffer ? null : doorOffer ?? this.doorOffer,
         skippedFloors: skippedFloors ?? this.skippedFloors,
+        weather: weather,
         killer: killer ?? this.killer,
       );
 
@@ -944,6 +955,7 @@ class TowerRun {
         if (doors.isNotEmpty) 'doors': doors,
         if (doorOffer != null) 'doorOffer': doorOffer,
         if (skippedFloors.isNotEmpty) 'skipped': skippedFloors,
+        if (weather) 'weather': true,
         if (killer != null) 'killer': killer!.toJson(),
       };
 }
@@ -1030,6 +1042,8 @@ int towerMarksOf(
 /// begins; on rules 10 the rare cards, the fuse card and the filler cut
 /// (tower_rare_cards.dart) when their switches say so; on rules 12 the
 /// doors (tower_doors.dart) when towerDoorsOn says so.
+/// (tower_rare_cards.dart) when their switches say so; on rules 13 the
+/// floors' weather (tower_weather.dart) when towerWeatherOn says so.
 TowerRun towerStart({
   required int seed,
   required String raceId,
@@ -1103,6 +1117,8 @@ TowerRun towerStart({
     doorsOn: rules.clamp(1, towerRulesMax) >= towerDoorRules &&
         events >= towerPeacefulEvents &&
         towerDoorsOn,
+    weather:
+        rules.clamp(1, towerRulesMax) >= towerWeatherRules && towerWeatherOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(
             seed,

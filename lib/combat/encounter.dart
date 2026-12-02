@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../data/climate.dart' show WeatherKind;
 import '../models/story_node.dart';
 import 'battlefield_condition.dart';
 import 'combat_engine.dart' show zoneTierMultiplier;
@@ -73,6 +74,7 @@ class EncounterModifiers {
     this.tower = false,
     this.openingDieFaces = const [],
     this.openingDieAssignments = const {},
+    this.sky,
   });
 
   static const EncounterModifiers none = EncounterModifiers();
@@ -186,6 +188,12 @@ class EncounterModifiers {
   final List<Map<String, dynamic>> openingDieFaces;
   final Map<String, String> openingDieAssignments;
 
+  /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
+  /// the floor's own, in place of the day's, its WeatherEffects in play),
+  /// with its anomaly, if any, in [forcedAnomaly] and none rolled; null, a
+  /// Tower fight under no sky (as before rules 13). Read only with [tower].
+  final WeatherKind? sky;
+
   bool get isDefault =>
       forcedAffixes.isEmpty &&
       namedEnemyName == null &&
@@ -211,7 +219,8 @@ class EncounterModifiers {
       !hostFight &&
       forcedGoal == null &&
       forcedSquad == null &&
-      openingDieFaces.isEmpty;
+      openingDieFaces.isEmpty &&
+      sky == null;
 
   /// The same modifiers stamped with a fight's chapter and/or zone-tier
   /// multiplier (an expedition applies its zone's to every draw), or made
@@ -249,6 +258,7 @@ class EncounterModifiers {
         forcedSquad: forcedSquad,
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
+        sky: sky,
       );
 
   /// A zone boss: never below a Gold chest, half again the reward, at the
