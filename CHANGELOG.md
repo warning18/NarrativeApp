@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.107+1189]
+
+- **Fix: the Tower's seasons no longer crash when a door climb changes the season.** The falling leaves and petals drew a sprite its season had not loaded (spring's pictures were looked up in autumn's set) and threw "Null check operator used on a null value". The layer now draws nothing until every picture of its own season is loaded, and ignores a load that finished for another season. Nothing changes on screen.
+
 ## [2.10.106+1188]
 
 - **Feedback notes: a "Fight:" block when a note is written in a fight.** After the Tower block, the note lists the fight's round, foes and their health, the hero's health and mana, the dice in play, the anomaly, the weather, the ground and the fight's modifiers, read from Core's fight snapshot when the sheet opens; nothing is added outside a fight.
