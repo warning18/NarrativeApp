@@ -117,7 +117,8 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
         screen: p.screen,
         time: p.time,
         lines: p.lines,
-        tower: p.tower));
+        tower: p.tower,
+        fight: p.fight));
     if (!mounted) return;
     _text.clear();
     setState(() => _said = tr(ref, 'feedback_added'));

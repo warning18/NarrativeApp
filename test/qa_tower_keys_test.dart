@@ -39,7 +39,6 @@ const _unreferenced = <String>{
   'tower_oath_moment_',
   'tower_parley_forgo',
   'tower_standing_toast',
-  'tower_unlock_',
 };
 
 void main() {

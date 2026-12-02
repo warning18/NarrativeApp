@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -65,6 +66,10 @@ void main() {
   // sky plays in the fights); live (default): the app's rules.
   final weather = sweepEnv('TOWER_SWEEP_WEATHER', 'live') == 'on';
   if (weather) towerWeatherOverride = true;
+  // TOWER_SWEEP_DOORS=on: rules 12 with the doors forced on (with WEATHER=on
+  // too: rules 13, both).
+  final doors = sweepEnv('TOWER_SWEEP_DOORS', 'live') == 'on';
+  if (doors) towerDoorsOverride = true;
   final data = towerDataFromAssets();
   if (career != null && career.isNotEmpty) _careers(career, data);
   if (out == null || out.isEmpty) return;
@@ -89,6 +94,11 @@ void main() {
             final progress =
                 unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
             final callings = progress.professions.toList()..sort();
+            // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
+            final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
+            if (only.isNotEmpty) {
+              callings.retainWhere(only.split(',').contains);
+            }
             // TOWER_SWEEP_CROSS=1: every calling plays every seed (the same
             // seeds, so the callings are compared on equal ground); else one
             // calling a seed (seed % callings), a cheaper sweep whose
@@ -104,7 +114,11 @@ void main() {
                   calling,
                   data,
                   resumeEvery > 0 && seed % resumeEvery == 0,
-                  rules: weather ? towerWeatherRules : null)));
+                  rules: weather
+                      ? towerWeatherRules
+                      : doors
+                          ? towerDoorRules
+                          : null)));
               runs++;
             }
           }
