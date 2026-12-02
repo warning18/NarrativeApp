@@ -11430,6 +11430,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Lâchez le dé ou touchez un autre combattant · touchez le dé pour le garder.',
   },
+  // The Tower fight's passive marks: the hero's odds, the party's read of a foe.
+  'fight_odds_dodge': {AppLanguage.en: 'Dodge', AppLanguage.fr: 'Esquive'},
+  'fight_odds_crit': {AppLanguage.en: 'Crit', AppLanguage.fr: 'Critique'},
+  'fight_odds_block': {AppLanguage.en: 'Block', AppLanguage.fr: 'Parade'},
+  'fight_odds_dodge_tip': {
+    AppLanguage.en: 'A blow misses you outright {n}% of the time.',
+    AppLanguage.fr: 'Un coup vous manque tout à fait {n}\u00a0% du temps.',
+  },
   'fight_odds_crit_tip': {
     AppLanguage.en:
         'Your damaging faces land a critical hit {n}% of the time (×1.5).',

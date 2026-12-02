@@ -1011,21 +1011,27 @@ extension _FightView on _FightScreenState {
                     ),
                   ),
           ),
+          // On a board too short for the hint and the dice (the Tower at 320,
+          // French) the face's words and its number are left out with the
+          // name: the hint is drawn there, and the die's tag and the bars say
+          // what it does.
           SizedBox(
             width: cube + 24,
             height: 12,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 9),
-            ),
+            child: hideName
+                ? null
+                : Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 9),
+                  ),
           ),
           SizedBox(
             width: cube + 24,
             height: 13,
-            child: face == null || spinning || preview == null
+            child: hideName || face == null || spinning || preview == null
                 ? null
                 : _buildPreviewLine(preview, actor),
           ),

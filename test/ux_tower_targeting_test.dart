@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart' show trFor;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
@@ -76,31 +77,35 @@ void main() {
       await settle(12);
       final c =
           ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      await tester.runAsync(
+          () => c.read(appLanguageProvider.notifier).setLanguage(lang));
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      final enter = find.text('Enter Battle');
+      final enter = find.text(trFor(lang, 'enter_battle_button'));
       if (enter.evaluate().isNotEmpty) {
         await tester.ensureVisible(enter);
         await tester.pump();
         await tester.tap(enter);
         await settle(14);
       }
-      final roll = find.text('Roll Dice');
+      final roll = find.text(trFor(lang, 'roll_dice_button'));
       if (roll.evaluate().isNotEmpty) {
         await tester.tap(roll.first);
         await settle(40);
       }
-      // The buttons above are found by their English words; the language of
-      // the picture is set once the dice have landed.
-      if (lang != AppLanguage.en) {
-        await tester.runAsync(
-            () => c.read(appLanguageProvider.notifier).setLanguage(lang));
-        await settle(6);
+    }
+
+    // No text on screen is a raw string key ("fight_odds_dodge") or carries
+    // one (a key that has no string shows as itself).
+    void noRawKeys(String where) {
+      final raw = RegExp(r'\b[a-z]+(_[a-z0-9]+)+\b');
+      for (final t in tester.widgetList<Text>(find.byType(Text))) {
+        final text = t.data ?? t.textSpan?.toPlainText() ?? '';
+        expect(raw.hasMatch(text), isFalse,
+            reason: '$where: "$text" looks like a missing string');
       }
     }
 
@@ -139,6 +144,7 @@ void main() {
         reason: 'its blow is ghosted on the foe\'s bar');
     expect(find.byKey(const Key('tower_bar_ghost_tag')), findsOneWidget);
     expect(find.byKey(const Key('fight_aim_line')), findsOneWidget);
+    noRawKeys('one foe');
     await shot('targeting-one-412');
     expect(tester.takeException(), isNull);
 
@@ -173,6 +179,7 @@ void main() {
         reason: 'the figure under the die is lit');
     expect(find.byKey(const Key('figure_takes_foe_0')), findsOneWidget,
         reason: 'the other foe is marked as taking the drop');
+    noRawKeys('dragging');
     await shot('targeting-drag-412');
     await gesture.up();
     await settleRounds(tester, rounds: 12, realMs: 40);
@@ -199,6 +206,20 @@ void main() {
           reason: '$name: the plates clear the hero');
       expect(tester.getRect(last).right, lessThan(size.width - 8),
           reason: '$name: the plates end inside the panel');
+      noRawKeys(name);
+      if (size.width < 340) {
+        // A board too short for the hint and the dice: no word of the die
+        // tile lies under the hint (the face's name and number showed
+        // through it).
+        final hint = tester.getRect(find.text(trFor(lang, 'dice_picked_hint')));
+        for (final e in find
+            .descendant(of: tile.first, matching: find.byType(Text))
+            .evaluate()) {
+          expect(
+              tester.getRect(find.byWidget(e.widget)).overlaps(hint), isFalse,
+              reason: '$name: a word of the die tile is under the hint');
+        }
+      }
       await shot('targeting-$name');
       expect(tester.takeException(), isNull);
     }
