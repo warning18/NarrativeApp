@@ -657,7 +657,7 @@ void main() {
       // retune, rules 7's knobs and rules 8's Heat need none; the pouches
       // are off).
       expect(towerRulesLive, 11);
-      expect(towerRulesMax, 12);
+      expect(towerRulesMax, 13);
       expect(start(1, rules: 99).rules, towerRulesMax);
     });
 

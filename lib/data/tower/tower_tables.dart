@@ -106,10 +106,17 @@ const Map<String, double> towerProfessionPeakScale = {
 /// tower-doors.md) behind their own switch, towerDoorsLive, off: a climb
 /// begun on rules 12 saves whether it plays them (TowerRun.doorsOn) and
 /// without them plays as rules 11. Not live.
+///
+/// 13, the floors' weather (tower_weather.dart, docs/proposals/
+/// tower-weather.md): the floor's sky plays in its fight as the day's does
+/// in the story (WeatherEffects and the weather's field anomalies), behind
+/// its own switch, towerWeatherRulesLive (off): a climb begun on rules 13
+/// saves whether it was on (TowerRun.weather) and without it plays as
+/// rules 12.
 const int towerRulesLive = 11;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 12;
+const int towerRulesMax = 13;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

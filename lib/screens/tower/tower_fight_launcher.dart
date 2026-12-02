@@ -13,6 +13,7 @@ import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart' show towerEnemyRecord;
+import '../../data/tower/tower_weather.dart' show towerFightWeatherOf;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_db_providers.dart';
 import '../../providers/combat_active_provider.dart';
@@ -53,7 +54,8 @@ FightScreen towerFightScreen(
         raceId: run.raceId,
         unlocksOwned: run.unlocksOwned,
         openingDieFaces: spare?.faces ?? const [],
-        openingDieAssignments: spare?.placed ?? const {}),
+        openingDieAssignments: spare?.placed ?? const {},
+        weather: towerFightWeatherOf(run, floor)),
     rival: towerFightIsRival(run),
     onRound: onRound,
   );
