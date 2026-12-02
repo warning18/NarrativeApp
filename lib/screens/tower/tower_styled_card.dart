@@ -27,7 +27,10 @@ enum TowerCardStyle {
   gear,
   bundle,
   purse,
-  statPick
+  statPick,
+
+  /// The death recap's card (tower_recap_view.dart): black stock, a red edge.
+  fall
 }
 
 /// The drawn size of a card (width x height); a fan scales it.
@@ -104,6 +107,13 @@ _Look _lookOf(TowerCardStyle s) => switch (s) {
           ink: inkPaper,
           edge: inkPaper,
           band: inkBlack,
+          bandInk: inkPaper),
+      TowerCardStyle.fall => const _Look(
+          stock: inkBlack,
+          ink: inkPaper,
+          edge: inkRed,
+          edgeWidth: 4,
+          band: inkRed,
           bandInk: inkPaper),
       TowerCardStyle.purse => const _Look(
           stock: inkBlack,

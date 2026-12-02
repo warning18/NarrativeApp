@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_progress.dart';
+import '../../data/tower/tower_recap.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart';
@@ -16,6 +17,7 @@ import 'tower_look.dart';
 import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_floor_screen.dart';
 import 'tower_providers.dart';
+import 'tower_recap_view.dart';
 import 'tower_marks_screen.dart';
 import 'tower_marks_text.dart';
 import 'tower_start_screen.dart';
@@ -30,7 +32,12 @@ class TowerEndScreen extends StatelessWidget {
       required this.progress,
       this.fightLeft = false,
       this.heatBefore = -1,
-      this.firstWinBonus = 0});
+      this.firstWinBonus = 0,
+      this.recapCard = false});
+
+  /// The death recap as a full card instead of a panel (the two looks the
+  /// user chooses between).
+  final bool recapCard;
 
   /// The first-win bonus this run banked (firstWinBonusOf, before end()).
   final int firstWinBonus;
@@ -57,7 +64,8 @@ class TowerEndScreen extends StatelessWidget {
           progress: progress,
           fightLeft: fightLeft,
           heatBefore: heatBefore,
-          firstWinBonus: firstWinBonus));
+          firstWinBonus: firstWinBonus,
+          recapCard: recapCard));
 }
 
 class _TowerEndBody extends ConsumerWidget {
@@ -66,8 +74,10 @@ class _TowerEndBody extends ConsumerWidget {
       required this.progress,
       this.fightLeft = false,
       this.heatBefore = -1,
-      this.firstWinBonus = 0});
+      this.firstWinBonus = 0,
+      this.recapCard = false});
 
+  final bool recapCard;
   final int heatBefore;
   final int firstWinBonus;
 
@@ -86,6 +96,14 @@ class _TowerEndBody extends ConsumerWidget {
     if (!context.mounted) return;
     await Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const TowerFloorScreen()));
+  }
+
+  /// The recap's hint in the reader's language: nothing while Narrative's
+  /// line for it is not in the strings (tr then answers the key itself).
+  String _recapHint(WidgetRef ref) {
+    final id = towerRecapHintOf(run.killer!, run);
+    final text = tr(ref, id);
+    return text == id ? '' : text;
   }
 
   @override
@@ -141,6 +159,15 @@ class _TowerEndBody extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (run.status == TowerStatus.dead && run.killer != null) ...[
+                const SizedBox(height: 14),
+                if (recapCard)
+                  Center(
+                      child: TowerRecapCard(
+                          killer: run.killer!, hint: _recapHint(ref)))
+                else
+                  TowerRecapPanel(killer: run.killer!, hint: _recapHint(ref)),
+              ],
               const SizedBox(height: 14),
               InkPaperPanel(
                 title: tr(ref, 'tower_marks_name'),
