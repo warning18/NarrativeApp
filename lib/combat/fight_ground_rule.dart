@@ -73,3 +73,16 @@ String? fightPlaceOf(EncounterModifiers modifiers, String? storyPlace) =>
 /// and comes before this.
 bool rollsStoryAnomaly(EncounterModifiers modifiers) =>
     !modifiers.isTest && !modifiers.tower && modifiers.forcedCondition == null;
+
+/// Whether a fight with [m] reads where the story stands (its place's
+/// ground, light, holder, rule and anomalies): never a Tower fight, which
+/// depends only on the Tower (the bot plays it with no place).
+bool readsStoryPlace(EncounterModifiers m) => !m.tower;
+
+/// The context rule a fight with [m] plays: the Tide in the Tower (as the
+/// bot plays it) or while the place rules wait on the feature ladder
+/// ([placeRulesOpen] false); else the place's ([placeRule]).
+ContextRule fightContextRuleFor(EncounterModifiers m,
+        {required bool placeRulesOpen,
+        required ContextRule Function() placeRule}) =>
+    m.tower || !placeRulesOpen ? ContextRule.tide : placeRule();

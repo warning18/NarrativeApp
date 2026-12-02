@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
+import 'package:narrative_data_app/combat/context_rules.dart' show ContextRule;
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/field_anomaly.dart';
 import 'package:narrative_data_app/combat/fight_goal.dart';
@@ -35,6 +36,20 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  test('a story fight still reads its place and plays its rule', () {
+    const story = EncounterModifiers.none;
+    expect(readsStoryPlace(story), isTrue);
+    expect(
+        fightContextRuleFor(story,
+            placeRulesOpen: true, placeRule: () => ContextRule.townGuards),
+        ContextRule.townGuards);
+    // On the feature ladder the place's rule waits: the Tide meanwhile.
+    expect(
+        fightContextRuleFor(story,
+            placeRulesOpen: false, placeRule: () => ContextRule.townGuards),
+        ContextRule.tide);
+  });
+
   final data = towerDataFromAssets();
 
   test('no Tower floor rolls a story anomaly; a story fight still may', () {
@@ -55,6 +70,15 @@ void main() {
           expect(modifiers.tower, isTrue);
           expect(rollsStoryAnomaly(modifiers), isFalse,
               reason: 'seed $seed heat $heat floor $floor');
+          // Nothing of the story's place reaches it: its ground, light,
+          // holder (reinforcements) and rule are the Tower's, the Tide as
+          // the bot plays it, even where a place's rule would be open.
+          expect(readsStoryPlace(modifiers), isFalse);
+          expect(
+              fightContextRuleFor(modifiers,
+                  placeRulesOpen: true,
+                  placeRule: () => ContextRule.townGuards),
+              ContextRule.tide);
           floors++;
         }
       }
