@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.89+1171]
+
+- **Tower: the game now remembers how your last climb ended.** Nothing changes on screen yet: the death recap screen comes next.
+  - It keeps the last climb you finished, won or lost.
+  - On a loss, it records what killed you: the floor, the foe, its affixes, your last three hits taken, potions left, and the cause (a boss, an Elite, an affix, a burst, attrition, a status or an ambush).
+  - A hint is chosen from what helped other climbs most against that cause on those floors.
 ## [2.10.88+1170]
 
 - **Tower: the callings rebalanced (ruleset 11, new climbs only).** Climbs already started keep their rules.

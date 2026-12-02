@@ -6,6 +6,7 @@
 import 'dart:math';
 
 import '../../combat/fight_numbers.dart' show potionHealAmount;
+import '../../combat/fight_recap.dart' show FightRecap;
 import '../../combat/stat_rules.dart' show levelStatPicks;
 import '../sim_combat.dart' show SimCharacter;
 import '../training.dart' show StatPickOffer;
@@ -15,6 +16,7 @@ import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_recap.dart' show TowerKiller, towerKillerOf;
 import 'tower_pouch.dart'
     show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
 import 'tower_rare_cards.dart'
@@ -105,6 +107,7 @@ class TowerRun {
     this.rareCards = false,
     this.fuseCards = false,
     this.fillerCut = false,
+    this.killer,
   });
 
   /// A saved run. A save from an older version is brought up to date once,
@@ -307,6 +310,9 @@ class TowerRun {
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
       fillerCut: json['fillerCut'] == true,
+      // The death recap (tower_recap.dart): absent in a run saved before,
+      // or not lost in a fight, none.
+      killer: TowerKiller.fromJson(json['killer']),
     );
     if (json.containsKey('picks')) return run;
     final earned = (towerLevelAfter(run.floorsCleared) - 1) * levelStatPicks;
@@ -536,6 +542,10 @@ class TowerRun {
   /// screen's reveal); null after any other pick.
   final TowerGambleOutcome? lastGamble;
 
+  /// What killed the run, when it was lost in a fight (the death recap,
+  /// tower_recap.dart: towerAfterFight's [FightRecap]); null otherwise.
+  final TowerKiller? killer;
+
   /// Rules 4: what a gamble gave on a floor beyond [loot] and [levelUps]
   /// (floor -> cards): a Twin's second card (replayed by towerHeroOf with
   /// its nudge) and Hex's mark (TowerReward(gamble, id: 'hex'): the next
@@ -704,6 +714,7 @@ class TowerRun {
     String? tableKey,
     int? tableRerolls,
     bool? tableBanished,
+    TowerKiller? killer,
   }) =>
       TowerRun(
         seed: seed,
@@ -766,6 +777,7 @@ class TowerRun {
         rareCards: rareCards,
         fuseCards: fuseCards,
         fillerCut: fillerCut,
+        killer: killer ?? this.killer,
       );
 
   Map<String, dynamic> toJson() => {
@@ -875,6 +887,7 @@ class TowerRun {
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (fillerCut) 'fillerCut': true,
+        if (killer != null) 'killer': killer!.toJson(),
       };
 }
 
@@ -1041,7 +1054,10 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
 /// given, is the hero's max health as the fight began (the bot has built
 /// it: towerHeroOf replays the whole run). [rounds] is the rounds the fight
 /// took (a rival's floor, tower_events.dart: won within towerRivalRounds,
-/// the next floor is skipped); null, not counted (no skip).
+/// the next floor is skipped); null, not counted (no skip). [recap] is
+/// what the fight recorded of the blows the hero took (fight_recap.dart):
+/// a fight lost leaves its killer ([TowerRun.killer], the death recap);
+/// null, none is kept (as a fight left mid-way, [towerFightLost]).
 ///
 /// A floor met again (floor events PR 1: at or below TowerRun.crest) pays
 /// nothing: no level (the height counts it already), no spoils, no card,
@@ -1053,9 +1069,18 @@ TowerRun towerAfterFight(TowerRun run, TowerData data,
     int? potionsLeft,
     int? antidotesLeft,
     int? maxHealthBefore,
-    int? rounds}) {
+    int? rounds,
+    FightRecap? recap}) {
   if (run.status != TowerStatus.climbing) return run;
-  if (!won) return towerFightLost(run);
+  if (!won) {
+    final lost = towerFightLost(run);
+    // A fight with no recap (one left mid-way reads the same) keeps none.
+    return recap == null
+        ? lost
+        : lost.copyWith(
+            killer: towerKillerOf(run, data, recap,
+                potionsLeft: potionsLeft, maxHealth: maxHealthBefore));
+  }
   // The fight has ended: its marker goes (towerBeginFight).
   if (run.fightBegun) run = run.copyWith(fightBegun: false);
   // The store on the landing closes with the fight (floor events PR 4), a

@@ -18,6 +18,7 @@ class TowerFightRecord {
     required this.rounds,
     required this.healthBefore,
     required this.healthAfter,
+    this.potionsBefore = 0,
     required this.maxHealth,
     required this.potionsUsed,
     required this.ambush,
@@ -42,6 +43,10 @@ class TowerFightRecord {
   /// the fight is lost (the headless fight gives back the health it took).
   final int healthBefore;
   final int healthAfter;
+
+  /// The potions in the bag entering the fight (the death recap's hint
+  /// table, tower_recap.dart; not in [toJson]).
+  final int potionsBefore;
 
   /// The hero's max health entering the fight.
   final int maxHealth;
