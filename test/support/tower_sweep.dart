@@ -199,10 +199,11 @@ Map<String, dynamic> sweepClimb(
       }
     }
     // A gamble taken last time shows what it gave (lastGamble): it is what
-    // was drawn under the card.
+    // was drawn under the card (with Hexborn taken, a Wound or a Spill
+    // shows as the Hex it became: towerHexbornOutcome).
     if (gambled != null &&
         run.lastGamble != null &&
-        run.lastGamble != gambled) {
+        run.lastGamble != towerHexbornOutcome(run, gambled!)) {
       problem('gamble',
           'took ${gambled!.name}, the reveal says ${run.lastGamble!.name}');
     }
