@@ -13,7 +13,12 @@ import '../training.dart' show StatPickOffer;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_doors.dart'
-    show towerDoorEliteOf, towerDoorFloorOf, towerDoorRules, towerDoorsOn;
+    show
+        towerCallingBandFloorOf,
+        towerDoorEliteOf,
+        towerDoorFloorOf,
+        towerDoorRules,
+        towerDoorsOn;
 import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
@@ -1150,17 +1155,19 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   )[run.floor - 1];
   return towerRareFloorOf(
     run,
-    towerDoorFloorOf(
-      run,
-      towerHexFloor(
+    towerCallingBandFloorOf(
         run,
-        ((run.shortcut ?? false) &&
-                    towerEventKindOf(run) == TowerEventKind.shortcut) ||
-                towerDoorEliteOf(run)
-            ? towerShortcutFloor(floor)
-            : floor,
-      ),
-    ),
+        towerDoorFloorOf(
+          run,
+          towerHexFloor(
+            run,
+            ((run.shortcut ?? false) &&
+                        towerEventKindOf(run) == TowerEventKind.shortcut) ||
+                    towerDoorEliteOf(run)
+                ? towerShortcutFloor(floor)
+                : floor,
+          ),
+        )),
   );
 }
 

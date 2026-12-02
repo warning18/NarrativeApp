@@ -277,13 +277,15 @@ TowerRun playTowerRun({
       // fight is (towerFloorOf).
       final floor = towerRareFloorOf(
           run,
-          towerDoorFloorOf(
+          towerCallingBandFloorOf(
               run,
-              towerHexFloor(
+              towerDoorFloorOf(
                   run,
-                  (run.shortcut ?? false) || towerDoorEliteOf(run)
-                      ? towerShortcutFloor(floors[run.floor - 1])
-                      : floors[run.floor - 1])));
+                  towerHexFloor(
+                      run,
+                      (run.shortcut ?? false) || towerDoorEliteOf(run)
+                          ? towerShortcutFloor(floors[run.floor - 1])
+                          : floors[run.floor - 1]))));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
       final potionsBefore = hero.potions;
