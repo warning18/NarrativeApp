@@ -94,6 +94,11 @@ void main() {
             final progress =
                 unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
             final callings = progress.professions.toList()..sort();
+            // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
+            final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
+            if (only.isNotEmpty) {
+              callings.retainWhere(only.split(',').contains);
+            }
             // TOWER_SWEEP_CROSS=1: every calling plays every seed (the same
             // seeds, so the callings are compared on equal ground); else one
             // calling a seed (seed % callings), a cheaper sweep whose
