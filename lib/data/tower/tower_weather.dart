@@ -106,9 +106,10 @@ TowerSky towerSkyFor(int seed, int floor) {
 /// The first rules whose fights the floor's sky plays in.
 const int towerWeatherRules = 13;
 
-/// The floors' weather in the app's fights: off (the proposal first,
-/// docs/proposals/tower-weather.md).
-const bool towerWeatherRulesLive = false;
+/// The floors' weather in the app's fights: on for new climbs (the user's
+/// decisions of 2 December 2026, QA's sweep clean, docs/qa/
+/// tower-weather-2.10.101.md).
+const bool towerWeatherRulesLive = true;
 
 /// Tests and the simulator only: in place of [towerWeatherRulesLive]; null,
 /// as it says.
