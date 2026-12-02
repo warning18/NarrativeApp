@@ -22,7 +22,7 @@ import 'tower_offer_view.dart' show towerClanName;
 
 /// A door's sign in a small black box (the card's left side).
 class TowerDoorSign extends StatelessWidget {
-  const TowerDoorSign(this.kind, {super.key, this.size = 44});
+  const TowerDoorSign(this.kind, {super.key, this.size = 40});
 
   final TowerDoorKind kind;
   final double size;

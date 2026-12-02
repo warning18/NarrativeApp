@@ -395,9 +395,10 @@ class _BestPainter extends CustomPainter {
 /// box with the sign of the door taken. All sit 3 px lower on the line, clear
 /// of the head standing on the floor above it.
 /// A door's sign on the rail is its 16 px picture at 1x, in a black 16 px box;
-/// the three open ones stand 18 px apart.
+/// the three open ones stand 17 px apart: the rail is 52 px wide, so the three
+/// boxes (16 + 1 + 16 + 1 + 16 = 50) sit whole inside it.
 const double _forkBox = 16;
-const double _forkStep = 18;
+const double _forkStep = 17;
 
 /// The line's height under floor [after]: the marks 8 px lower on it, so the
 /// head standing on the floor above never covers them.

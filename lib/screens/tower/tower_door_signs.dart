@@ -22,6 +22,7 @@ class TowerDoorIcon extends StatelessWidget {
         towerDoorAsset(kind),
         width: 16 * scale,
         height: 16 * scale,
+        fit: BoxFit.fill,
         filterQuality: FilterQuality.none,
         isAntiAlias: false,
         excludeFromSemantics: true,
