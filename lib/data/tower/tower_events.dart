@@ -982,12 +982,15 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
     );
   }
   if (!result.passed) return run.copyWith(parley: true, lastEvent: result);
+  // The parley's floor was stood on (talked past, not jumped over): it is
+  // not among TowerRun.skippedFloors.
   return towerDealDoors(_land(
       run.copyWith(
           lastEvent: result,
           clearShortcut: true,
           clearParley: true,
           clearStore: true),
+      from,
       from + 1,
       data));
 }
@@ -1178,16 +1181,27 @@ TowerEventView _storeView(
   );
 }
 
-/// [next] (climbing) landed on floor [to], the floors below it counted in
-/// TowerRun.crest: their level-ups arrive (their max health added; their
-/// picks wait), their spoils and cards are lost.
+/// [next] (climbing) landed on floor [to] from floor [from] (the floor
+/// the hero stood on), the floors below it counted in TowerRun.crest: their
+/// level-ups arrive (their max health added; their picks wait), their
+/// spoils and cards are lost. The floors between [from] and [to], jumped
+/// over, join TowerRun.skippedFloors.
 ///
 /// On rules 2 the floors passed pay their Tower XP here (towerXpFor): their
 /// levels' max health arrives, their Level Up tables wait for the next
 /// floor won (towerDealTable).
-TowerRun _land(TowerRun next, int to, TowerData data) {
+TowerRun _land(TowerRun next, int from, int to, TowerData data) {
   final before = towerHeroOf(next, data).maxHealth;
-  var landed = next.copyWith(floor: to, crest: max(next.crest, to - 1));
+  final skipped = {
+    ...next.skippedFloors,
+    for (var f = from + 1; f < to; f++) f,
+  };
+  var landed = next.copyWith(
+      floor: to,
+      crest: max(next.crest, to - 1),
+      skippedFloors: skipped.length == next.skippedFloors.length
+          ? null
+          : (skipped.toList()..sort()));
   if (next.rules >= 2) {
     final floors = towerFloorsFor(next.seed, data.enemies,
         events: next.events, heat: next.heat, rules: next.rules);
@@ -1248,11 +1262,11 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
           !result.passed) {
         return next;
       }
-      return _land(next, from + 2, data);
+      return _land(next, from, from + 2, data);
     case TowerEventKind.shortcut:
       if (won.shortcut != true) return next;
       final to = _shortcutLandsOn(won, from, event.fall);
-      final landed = _land(next, to, data).copyWith(
+      final landed = _land(next, from, to, data).copyWith(
           lastEvent: TowerEventResult(
               kind: TowerEventKind.shortcut, passed: true, from: from, to: to));
       // The card on landing (the proposal's "card on landing"): the floor
