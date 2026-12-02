@@ -15,6 +15,8 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart'
+    show TowerStyledCard;
 import 'package:narrative_data_app/screens/tower/ink/ink_palette.dart'
     show inkDark;
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
@@ -101,6 +103,21 @@ void main() {
       expect(find.textContaining(health, findRichText: true),
           findsNWidgets(cards.length),
           reason: '$lang: four weak branches, no other card');
+      // Nothing is cut: no text of a card ends in an ellipsis, and every
+      // paragraph's last line lies inside its box.
+      for (final box in tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+              of: find.byType(TowerStyledCard),
+              matching: find.byType(RichText)))) {
+        final text = box.text.toPlainText();
+        expect(box.didExceedMaxLines, isFalse, reason: '$lang: "$text" is cut');
+        final lines = box.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: text.length));
+        if (lines.isNotEmpty) {
+          expect(lines.last.bottom, lessThanOrEqualTo(box.size.height + 4),
+              reason: '$lang: "$text" overflows its box');
+        }
+      }
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
         await tester.runAsync(() async {
