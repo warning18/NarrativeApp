@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.93+1175]
+
+- **Tower: the doors, built and switched off (ruleset 12).** Nothing changes in play yet; they go live once their screen, names and icons are ready.
+  - After floors 3, 7, 12, 17, 22 and 27, the climb forks: three doors, among them always an Event (a skill test, a parley, a rival or a shortcut, chosen in advance), plus a Market (a merchant or a bargain), a Rest (heal 30% of your max health) or an Elite (a tougher next floor for better loot and coins).
+  - A fork floor and the floor after it hold no other event, so a floor never asks two choices.
 ## [2.10.90+1172]
 
 - **Tower: the death recap's hints and the weak gifts' health line.** The 13 recap hints have their English and French text: five tips by what the build lacked (an oath, potions, a die other than the calling's, better gear, a spell) and eight by what ended the climb (a status, attrition, a boss, a burst, an ambush, an Elite, an affix, a plain fight), each a short tip with no figure. The four weaker gift branches get their health line, "More health for the rest of the climb."

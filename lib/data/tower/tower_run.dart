@@ -360,9 +360,9 @@ class TowerRun {
   /// clan (the story's rule: one main clan, its die's Resonance, its
   /// patron's standing).
   List<String> get clanIds => [
-    for (final f in taken.keys.toList()..sort())
-      if (taken[f]!.kind == TowerRewardKind.clanOath) taken[f]!.id,
-  ];
+        for (final f in taken.keys.toList()..sort())
+          if (taken[f]!.kind == TowerRewardKind.clanOath) taken[f]!.id,
+      ];
 
   /// The main clan: the first sworn, '' while none is.
   String get mainClanId => clanIds.isEmpty ? '' : clanIds.first;
@@ -664,10 +664,10 @@ class TowerRun {
 
   /// Floors won.
   int get floorsCleared => switch (status) {
-    TowerStatus.won => towerTop,
-    TowerStatus.choosing => floor,
-    _ => floor - 1,
-  };
+        TowerStatus.won => towerTop,
+        TowerStatus.choosing => floor,
+        _ => floor - 1,
+      };
 
   /// The highest floor reached (fought, won or lost; a floor fallen from
   /// counts).
@@ -745,180 +745,186 @@ class TowerRun {
     List<String>? doorOffer,
     bool clearDoorOffer = false,
     TowerKiller? killer,
-  }) => TowerRun(
-    seed: seed,
-    raceId: raceId,
-    professionId: professionId,
-    clanPool: clanPool,
-    startUnlocks: startUnlocks,
-    unlocksOwned: unlocksOwned,
-    floor: floor ?? this.floor,
-    health: health ?? this.health,
-    status: status ?? this.status,
-    taken: taken ?? this.taken,
-    refused: refused ?? this.refused,
-    offer: offer ?? this.offer,
-    statPicks: statPicks ?? this.statPicks,
-    spoils: spoils ?? this.spoils,
-    potions: potions ?? this.potions,
-    antidotes: antidotes ?? this.antidotes,
-    dieChoice: dieChoice ?? this.dieChoice,
-    seenDieIds: seenDieIds ?? this.seenDieIds,
-    crest: crest ?? this.crest,
-    events: events ?? this.events,
-    setbacks: setbacks ?? this.setbacks,
-    lastEvent: clearLastEvent ? null : lastEvent ?? this.lastEvent,
-    shortcut: clearShortcut ? null : shortcut ?? this.shortcut,
-    parley: clearParley ? null : parley ?? this.parley,
-    marksSpent: marksSpent ?? this.marksSpent,
-    bought: bought ?? this.bought,
-    store: clearStore ? null : store ?? this.store,
-    bargains: bargains ?? this.bargains,
-    fightBegun: fightBegun ?? this.fightBegun,
-    checkPending: checkPending ?? this.checkPending,
-    heat: heat,
-    coins: coins ?? this.coins,
-    coinsEarned: coinsEarned ?? this.coinsEarned,
-    rerolls: rerolls ?? this.rerolls,
-    banished: banished ?? this.banished,
-    perks: perks,
-    friend: friend,
-    stallBoons: stallBoons ?? this.stallBoons,
-    stallOffer: stallOffer ?? this.stallOffer,
-    rules: rules,
-    xp: xp ?? this.xp,
-    levelUps: levelUps ?? this.levelUps,
-    loot: loot ?? this.loot,
-    table: clearTable ? null : table ?? this.table,
-    gambleOutcome: clearGamble ? null : gambleOutcome ?? this.gambleOutcome,
-    lastGamble: clearLastGamble ? null : lastGamble ?? this.lastGamble,
-    gambles: gambles ?? this.gambles,
-    startGear: startGear,
-    pendingGear: clearPendingGear ? null : pendingGear ?? this.pendingGear,
-    gearKept: gearKept ?? this.gearKept,
-    pouches: pouches,
-    lootPouches: lootPouches,
-    pouch: clearPouch ? null : pouch ?? this.pouch,
-    gambleOutcomes: gambleOutcomes ?? this.gambleOutcomes,
-    tableKey: tableKey ?? this.tableKey,
-    tableRerolls: tableRerolls ?? this.tableRerolls,
-    tableBanished: tableBanished ?? this.tableBanished,
-    rareCards: rareCards,
-    fuseCards: fuseCards,
-    fillerCut: fillerCut,
-    doorsOn: doorsOn,
-    doors: doors ?? this.doors,
-    doorOffer: clearDoorOffer ? null : doorOffer ?? this.doorOffer,
-    killer: killer ?? this.killer,
-  );
+  }) =>
+      TowerRun(
+        seed: seed,
+        raceId: raceId,
+        professionId: professionId,
+        clanPool: clanPool,
+        startUnlocks: startUnlocks,
+        unlocksOwned: unlocksOwned,
+        floor: floor ?? this.floor,
+        health: health ?? this.health,
+        status: status ?? this.status,
+        taken: taken ?? this.taken,
+        refused: refused ?? this.refused,
+        offer: offer ?? this.offer,
+        statPicks: statPicks ?? this.statPicks,
+        spoils: spoils ?? this.spoils,
+        potions: potions ?? this.potions,
+        antidotes: antidotes ?? this.antidotes,
+        dieChoice: dieChoice ?? this.dieChoice,
+        seenDieIds: seenDieIds ?? this.seenDieIds,
+        crest: crest ?? this.crest,
+        events: events ?? this.events,
+        setbacks: setbacks ?? this.setbacks,
+        lastEvent: clearLastEvent ? null : lastEvent ?? this.lastEvent,
+        shortcut: clearShortcut ? null : shortcut ?? this.shortcut,
+        parley: clearParley ? null : parley ?? this.parley,
+        marksSpent: marksSpent ?? this.marksSpent,
+        bought: bought ?? this.bought,
+        store: clearStore ? null : store ?? this.store,
+        bargains: bargains ?? this.bargains,
+        fightBegun: fightBegun ?? this.fightBegun,
+        checkPending: checkPending ?? this.checkPending,
+        heat: heat,
+        coins: coins ?? this.coins,
+        coinsEarned: coinsEarned ?? this.coinsEarned,
+        rerolls: rerolls ?? this.rerolls,
+        banished: banished ?? this.banished,
+        perks: perks,
+        friend: friend,
+        stallBoons: stallBoons ?? this.stallBoons,
+        stallOffer: stallOffer ?? this.stallOffer,
+        rules: rules,
+        xp: xp ?? this.xp,
+        levelUps: levelUps ?? this.levelUps,
+        loot: loot ?? this.loot,
+        table: clearTable ? null : table ?? this.table,
+        gambleOutcome: clearGamble ? null : gambleOutcome ?? this.gambleOutcome,
+        lastGamble: clearLastGamble ? null : lastGamble ?? this.lastGamble,
+        gambles: gambles ?? this.gambles,
+        startGear: startGear,
+        pendingGear: clearPendingGear ? null : pendingGear ?? this.pendingGear,
+        gearKept: gearKept ?? this.gearKept,
+        pouches: pouches,
+        lootPouches: lootPouches,
+        pouch: clearPouch ? null : pouch ?? this.pouch,
+        gambleOutcomes: gambleOutcomes ?? this.gambleOutcomes,
+        tableKey: tableKey ?? this.tableKey,
+        tableRerolls: tableRerolls ?? this.tableRerolls,
+        tableBanished: tableBanished ?? this.tableBanished,
+        rareCards: rareCards,
+        fuseCards: fuseCards,
+        fillerCut: fillerCut,
+        doorsOn: doorsOn,
+        doors: doors ?? this.doors,
+        doorOffer: clearDoorOffer ? null : doorOffer ?? this.doorOffer,
+        killer: killer ?? this.killer,
+      );
 
   Map<String, dynamic> toJson() => {
-    'seed': seed,
-    'race': raceId,
-    'profession': professionId,
-    'pool': clanPool,
-    if (startUnlocks.isNotEmpty) 'unlocks': startUnlocks,
-    if (unlocksOwned != 0) 'owned': unlocksOwned,
-    'floor': floor,
-    'health': health,
-    'status': status.name,
-    if (taken.isNotEmpty)
-      'taken': {
-        for (final MapEntry(:key, :value) in taken.entries)
-          '$key': value.toJson(),
-      },
-    if (refused.isNotEmpty) 'refused': (refused.toList()..sort()),
-    if (offer.isNotEmpty) 'offer': [for (final r in offer) r.toJson()],
-    'picks': statPicks,
-    if (spoils.isNotEmpty)
-      'spoils': {
-        for (final MapEntry(:key, :value) in spoils.entries) '$key': value,
-      },
-    if (potions != 0) 'potions': potions,
-    if (antidotes != 0) 'antidotes': antidotes,
-    if (dieChoice != null) 'die': dieChoice,
-    if (seenDieIds.isNotEmpty) 'seen': (seenDieIds.toList()..sort()),
-    if (crest != 0) 'crest': crest,
-    if (events != 0) 'events': events,
-    if (setbacks != 0) 'setbacks': setbacks,
-    if (lastEvent != null) 'last': lastEvent!.toJson(),
-    if (shortcut != null) 'shortcut': shortcut,
-    if (parley != null) 'parley': parley,
-    if (marksSpent != 0) 'spent': marksSpent,
-    if (bought.isNotEmpty)
-      'bought': {
-        for (final MapEntry(:key, :value) in bought.entries) '$key': value,
-      },
-    if (store != null) 'store': store,
-    if (bargains.isNotEmpty)
-      'bargains': {
-        for (final MapEntry(:key, :value) in bargains.entries) '$key': value,
-      },
-    if (fightBegun) 'fighting': true,
-    if (checkPending) 'checkPending': true,
-    if (heat != 0) 'heat': heat,
-    if (coins != 0) 'coins': coins,
-    if (coinsEarned != 0) 'coinsEarned': coinsEarned,
-    if (rerolls.isNotEmpty)
-      'rerolls': {
-        for (final MapEntry(:key, :value) in rerolls.entries) '$key': value,
-      },
-    if (banished.isNotEmpty)
-      'banished': {
-        for (final MapEntry(:key, :value) in banished.entries) '$key': value,
-      },
-    if (perks.isNotEmpty) 'perks': perks,
-    if (friend.isNotEmpty) 'friend': friend,
-    if (stallBoons.isNotEmpty)
-      'stallBoons': {
-        for (final MapEntry(:key, :value) in stallBoons.entries)
-          '$key': value.toJson(),
-      },
-    if (stallOffer.isNotEmpty)
-      'stallOffer': [for (final r in stallOffer) r.toJson()],
-    if (rules != 1) 'rules': rules,
-    if (xp.isNotEmpty)
-      'xp': {for (final MapEntry(:key, :value) in xp.entries) '$key': value},
-    if (levelUps.isNotEmpty)
-      'levelUps': {
-        for (final MapEntry(:key, :value) in levelUps.entries)
-          '$key': [for (final c in value) c?.toJson()],
-      },
-    if (loot.isNotEmpty)
-      'loot': {
-        for (final MapEntry(:key, :value) in loot.entries)
-          '$key': value.toJson(),
-      },
-    if (table != null) 'table': table!.name,
-    if (gambleOutcome != null) 'gamble': gambleOutcome!.name,
-    if (lastGamble != null) 'lastGamble': lastGamble!.name,
-    if (gambles.isNotEmpty)
-      'gambles': {
-        for (final MapEntry(:key, :value) in gambles.entries)
-          '$key': [for (final c in value) c.toJson()],
-      },
-    if (startGear != null) 'startGear': startGear!.toJson(),
-    if (pendingGear != null) 'pendingGear': pendingGear!.toJson(),
-    if (gearKept.isNotEmpty)
-      'gearKept': {
-        for (final MapEntry(:key, :value) in gearKept.entries) '$key': value,
-      },
-    if (pouches) 'pouches': true,
-    if (lootPouches) 'lootPouches': true,
-    if (pouch != null) 'pouch': pouch,
-    if (gambleOutcomes.isNotEmpty)
-      'gambleOutcomes': [for (final o in gambleOutcomes) o.name],
-    if (tableKey != null) 'tableKey': tableKey,
-    if (tableRerolls != 0) 'tableRerolls': tableRerolls,
-    if (tableBanished) 'tableBanished': true,
-    if (rareCards) 'rareCards': true,
-    if (fuseCards) 'fuseCards': true,
-    if (fillerCut) 'fillerCut': true,
-    if (doorsOn) 'doorsOn': true,
-    if (doors.isNotEmpty) 'doors': doors,
-    if (doorOffer != null) 'doorOffer': doorOffer,
-    if (killer != null) 'killer': killer!.toJson(),
-  };
+        'seed': seed,
+        'race': raceId,
+        'profession': professionId,
+        'pool': clanPool,
+        if (startUnlocks.isNotEmpty) 'unlocks': startUnlocks,
+        if (unlocksOwned != 0) 'owned': unlocksOwned,
+        'floor': floor,
+        'health': health,
+        'status': status.name,
+        if (taken.isNotEmpty)
+          'taken': {
+            for (final MapEntry(:key, :value) in taken.entries)
+              '$key': value.toJson(),
+          },
+        if (refused.isNotEmpty) 'refused': (refused.toList()..sort()),
+        if (offer.isNotEmpty) 'offer': [for (final r in offer) r.toJson()],
+        'picks': statPicks,
+        if (spoils.isNotEmpty)
+          'spoils': {
+            for (final MapEntry(:key, :value) in spoils.entries) '$key': value,
+          },
+        if (potions != 0) 'potions': potions,
+        if (antidotes != 0) 'antidotes': antidotes,
+        if (dieChoice != null) 'die': dieChoice,
+        if (seenDieIds.isNotEmpty) 'seen': (seenDieIds.toList()..sort()),
+        if (crest != 0) 'crest': crest,
+        if (events != 0) 'events': events,
+        if (setbacks != 0) 'setbacks': setbacks,
+        if (lastEvent != null) 'last': lastEvent!.toJson(),
+        if (shortcut != null) 'shortcut': shortcut,
+        if (parley != null) 'parley': parley,
+        if (marksSpent != 0) 'spent': marksSpent,
+        if (bought.isNotEmpty)
+          'bought': {
+            for (final MapEntry(:key, :value) in bought.entries) '$key': value,
+          },
+        if (store != null) 'store': store,
+        if (bargains.isNotEmpty)
+          'bargains': {
+            for (final MapEntry(:key, :value) in bargains.entries)
+              '$key': value,
+          },
+        if (fightBegun) 'fighting': true,
+        if (checkPending) 'checkPending': true,
+        if (heat != 0) 'heat': heat,
+        if (coins != 0) 'coins': coins,
+        if (coinsEarned != 0) 'coinsEarned': coinsEarned,
+        if (rerolls.isNotEmpty)
+          'rerolls': {
+            for (final MapEntry(:key, :value) in rerolls.entries) '$key': value,
+          },
+        if (banished.isNotEmpty)
+          'banished': {
+            for (final MapEntry(:key, :value) in banished.entries)
+              '$key': value,
+          },
+        if (perks.isNotEmpty) 'perks': perks,
+        if (friend.isNotEmpty) 'friend': friend,
+        if (stallBoons.isNotEmpty)
+          'stallBoons': {
+            for (final MapEntry(:key, :value) in stallBoons.entries)
+              '$key': value.toJson(),
+          },
+        if (stallOffer.isNotEmpty)
+          'stallOffer': [for (final r in stallOffer) r.toJson()],
+        if (rules != 1) 'rules': rules,
+        if (xp.isNotEmpty)
+          'xp': {
+            for (final MapEntry(:key, :value) in xp.entries) '$key': value
+          },
+        if (levelUps.isNotEmpty)
+          'levelUps': {
+            for (final MapEntry(:key, :value) in levelUps.entries)
+              '$key': [for (final c in value) c?.toJson()],
+          },
+        if (loot.isNotEmpty)
+          'loot': {
+            for (final MapEntry(:key, :value) in loot.entries)
+              '$key': value.toJson(),
+          },
+        if (table != null) 'table': table!.name,
+        if (gambleOutcome != null) 'gamble': gambleOutcome!.name,
+        if (lastGamble != null) 'lastGamble': lastGamble!.name,
+        if (gambles.isNotEmpty)
+          'gambles': {
+            for (final MapEntry(:key, :value) in gambles.entries)
+              '$key': [for (final c in value) c.toJson()],
+          },
+        if (startGear != null) 'startGear': startGear!.toJson(),
+        if (pendingGear != null) 'pendingGear': pendingGear!.toJson(),
+        if (gearKept.isNotEmpty)
+          'gearKept': {
+            for (final MapEntry(:key, :value) in gearKept.entries)
+              '$key': value,
+          },
+        if (pouches) 'pouches': true,
+        if (lootPouches) 'lootPouches': true,
+        if (pouch != null) 'pouch': pouch,
+        if (gambleOutcomes.isNotEmpty)
+          'gambleOutcomes': [for (final o in gambleOutcomes) o.name],
+        if (tableKey != null) 'tableKey': tableKey,
+        if (tableRerolls != 0) 'tableRerolls': tableRerolls,
+        if (tableBanished) 'tableBanished': true,
+        if (rareCards) 'rareCards': true,
+        if (fuseCards) 'fuseCards': true,
+        if (fillerCut) 'fillerCut': true,
+        if (doorsOn) 'doorsOn': true,
+        if (doors.isNotEmpty) 'doors': doors,
+        if (doorOffer != null) 'doorOffer': doorOffer,
+        if (killer != null) 'killer': killer!.toJson(),
+      };
 }
 
 /// The piece of gear a loot card gave, waiting for the player's choice
@@ -1054,8 +1060,7 @@ TowerRun towerStart({
         : '',
     rules: rules.clamp(1, towerRulesMax),
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
-    lootPouches:
-        rules.clamp(1, towerRulesMax) >= towerPouchRules &&
+    lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
         towerLootPouchOn,
     rareCards:
@@ -1064,8 +1069,7 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
     fillerCut:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
-    doorsOn:
-        rules.clamp(1, towerRulesMax) >= towerDoorRules &&
+    doorsOn: rules.clamp(1, towerRulesMax) >= towerDoorRules &&
         events >= towerPeacefulEvents &&
         towerDoorsOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
@@ -1162,9 +1166,8 @@ TowerRun towerAfterFight(
   // stall's boon bought and not chosen given its first card.
   if (run.store != null) run = towerLeaveStore(run);
   final rival = towerRivalResultOf(run, rounds);
-  final potions = potionsLeft == null
-      ? run.potions
-      : min(run.potions, max(0, potionsLeft));
+  final potions =
+      potionsLeft == null ? run.potions : min(run.potions, max(0, potionsLeft));
   final antidotes = antidotesLeft == null
       ? run.antidotes
       : min(run.antidotes, max(0, antidotesLeft));
@@ -1220,8 +1223,8 @@ TowerRun towerAfterFight(
     ownedItemIds: hero.ownedItemIds,
     preferredScalingStat:
         (data.professions[run.professionId] as Map?)?['preferredScalingStat']
-            ?.toString() ??
-        '',
+                ?.toString() ??
+            '',
     items: data.items,
   );
   // The bag holds [towerBagCap] potions: what the chest gives past it is
@@ -1240,14 +1243,13 @@ TowerRun towerAfterFight(
     antidotes: antidotes + drop.where((id) => id == towerSpoilsAntidote).length,
   );
   towerWearSpoils(hero, drop, data);
-  final health =
-      (healthLeft +
-              hero.maxHealth -
-              before +
-              (hero.maxHealth * towerRecoveryShareOf(run.heat)).round() +
-              (hero.maxHealth * towerSecondWindShareOf(run)).round() +
-              drunk * potionHealAmount)
-          .clamp(1, hero.maxHealth);
+  final health = (healthLeft +
+          hero.maxHealth -
+          before +
+          (hero.maxHealth * towerRecoveryShareOf(run.heat)).round() +
+          (hero.maxHealth * towerSecondWindShareOf(run)).round() +
+          drunk * potionHealAmount)
+      .clamp(1, hero.maxHealth);
   hero.currentHealth = health;
   return choosing.copyWith(
     health: health,
@@ -1267,8 +1269,8 @@ TowerRun towerAfterFight(
 /// it ([towerFightLost]). [run] as it is when it is not climbing.
 TowerRun towerBeginFight(TowerRun run) =>
     run.status != TowerStatus.climbing || run.fightBegun
-    ? run
-    : run.copyWith(fightBegun: true);
+        ? run
+        : run.copyWith(fightBegun: true);
 
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its
@@ -1311,17 +1313,18 @@ Map<String, int> towerStandingOf(TowerRun run, TowerData data) {
 /// taken floor by floor (a stall's boon is no clan's).
 /// On rules 2 a floor's Level Up cards come after its own (an oath).
 List<TowerReward> towerStandingCardsOf(TowerRun run) => [
-  if (run.friend.isNotEmpty)
-    TowerReward(TowerRewardKind.skill, clan: run.friend),
-  for (final f in {
-    ...run.taken.keys,
-    ...run.levelUps.keys,
-  }.toList()..sort()) ...[
-    if (run.taken[f] case final card?) card,
-    for (final card in run.levelUps[f] ?? const <TowerReward?>[])
-      if (card != null) card,
-  ],
-];
+      if (run.friend.isNotEmpty)
+        TowerReward(TowerRewardKind.skill, clan: run.friend),
+      for (final f in {
+        ...run.taken.keys,
+        ...run.levelUps.keys,
+      }.toList()
+        ..sort()) ...[
+        if (run.taken[f] case final card?) card,
+        for (final card in run.levelUps[f] ?? const <TowerReward?>[])
+          if (card != null) card,
+      ],
+    ];
 
 /// The clans of [run]'s pool whose oath is due: at [towerOathStep], while
 /// no oath is sworn (one a run). Their oath is dealt on the next floor won
@@ -1429,9 +1432,8 @@ TowerRun towerPick(
         run.copyWith(
           status: TowerStatus.climbing,
           floor: run.floor + 1,
-          refused: run.offer.isEmpty
-              ? run.refused
-              : {...run.refused, run.floor},
+          refused:
+              run.offer.isEmpty ? run.refused : {...run.refused, run.floor},
           offer: const [],
           clearShortcut: true,
           clearParley: true,
