@@ -93,6 +93,10 @@ void main() {
           expect(tester.takeException(), isNull, reason: why);
           expect(find.byKey(const Key('tower_recap_panel')), findsOneWidget,
               reason: why);
+          expect(find.byKey(const Key('tower_recap_foe')), findsOneWidget,
+              reason: why);
+          expect(find.byKey(const Key('tower_recap_hint')), findsOneWidget,
+              reason: '$why: Narrative\'s hint line');
           if (shots != null) {
             Directory(shots).createSync(recursive: true);
             await tester.runAsync(() async {
