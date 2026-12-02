@@ -47,7 +47,8 @@ void main() {
     final data = towerDataFromAssets();
     final key = GlobalKey();
 
-    Future<void> boot(int seed, int floor, Size size) async {
+    Future<void> boot(int seed, int floor, Size size,
+        {AppLanguage lang = AppLanguage.en}) async {
       var run = towerStart(
           seed: seed, raceId: 'human', professionId: 'warrior', data: data);
       if (floor > 1) run = run.copyWith(floor: floor);
@@ -93,6 +94,13 @@ void main() {
       if (roll.evaluate().isNotEmpty) {
         await tester.tap(roll.first);
         await settle(40);
+      }
+      // The buttons above are found by their English words; the language of
+      // the picture is set once the dice have landed.
+      if (lang != AppLanguage.en) {
+        await tester.runAsync(
+            () => c.read(appLanguageProvider.notifier).setLanguage(lang));
+        await settle(6);
       }
     }
 
@@ -175,11 +183,24 @@ void main() {
         reason: 'the marks of the drag are gone once it is dropped');
     await shot('targeting-dropped-412');
 
-    // 360.
-    await boot(3, 23, const Size(360, 800));
-    await tester.tap(tile.first);
-    await settleRounds(tester, rounds: 12, realMs: 40);
-    await shot('targeting-pack-360');
-    expect(tester.takeException(), isNull);
+    // 360, and French at 360 and 320: the odds plates fit between the hero
+    // and the panel's edge.
+    for (final (name, lang, size) in [
+      ('pack-360', AppLanguage.en, const Size(360, 800)),
+      ('pack-fr-360', AppLanguage.fr, const Size(360, 800)),
+      ('pack-fr-320', AppLanguage.fr, const Size(320, 640)),
+    ]) {
+      await boot(3, 23, size, lang: lang);
+      await tester.tap(tile.first);
+      await settleRounds(tester, rounds: 12, realMs: 40);
+      final plates = tester.getRect(find.byKey(const Key('tower_odds_dodge')));
+      final last = find.byKey(const Key('tower_odds_crit'));
+      expect(plates.left, greaterThan(60),
+          reason: '$name: the plates clear the hero');
+      expect(tester.getRect(last).right, lessThan(size.width - 8),
+          reason: '$name: the plates end inside the panel');
+      await shot('targeting-$name');
+      expect(tester.takeException(), isNull);
+    }
   });
 }

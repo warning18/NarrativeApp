@@ -1057,16 +1057,18 @@ extension _FightView on _FightScreenState {
       onDragEnd: (_) => _update(() => _draggingDie = null),
       feedback: IgnorePointer(
         child: Transform.translate(
-          offset: const Offset(-22, -44),
+          // Up and to the left of the finger, so the figure it is over stays
+          // in sight.
+          offset: const Offset(-34, -62),
           child: Container(
             key: const Key('die_drag_feedback'),
-            width: 44,
-            height: 44,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: inkBlack,
               border: Border.all(color: inkGold, width: 2),
             ),
-            child: Center(child: _buildFaceGlyph(face, size: 28)),
+            child: Center(child: _buildFaceGlyph(face, size: 22)),
           ),
         ),
       ),

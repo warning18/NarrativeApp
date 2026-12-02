@@ -36,8 +36,6 @@ extension _TowerPanels on _FightScreenState {
         (figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0) +
             spare * 0.45;
     final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
-    // The foe the picked die is aimed at (its index in the row), if any.
-    final aimed = _towerAimedFoe();
     // The figure the picked die is aimed at (a foe it strikes, a hero it
     // heals or guards) and the heroes a blow is on its way to.
     final aimedFigure = _towerAimedFigure();
@@ -138,16 +136,6 @@ extension _TowerPanels on _FightScreenState {
                     Positioned.fill(
                         child:
                             SnowFlakesLayer(field: snow, salt: foes ? 1 : 2)),
-                  if (figures && foes && aimed != null)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: CustomPaint(
-                          key: const Key('tower_aim_splash'),
-                          painter: InkSplashPainter(
-                              (aimed + 0.5) / _enemies.length, height - 40),
-                        ),
-                      ),
-                    ),
                   if (overlay != null) overlay,
                   if (figures && foes)
                     Positioned(
@@ -163,7 +151,15 @@ extension _TowerPanels on _FightScreenState {
                       ]),
                     ),
                   if (figures && !foes && _party.isNotEmpty)
-                    Positioned(right: 14, bottom: 14, child: _towerOddsPips()),
+                    Positioned(
+                      left: 96,
+                      right: 14,
+                      bottom: 14,
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: _towerOddsPips()),
+                    ),
                   if (showFigure)
                     Positioned(
                       // A lone fighter: a box 176 wide holds its half (84) at the
@@ -508,19 +504,6 @@ extension _TowerPanels on _FightScreenState {
         _setHealTarget(id, _party[index].id);
       }
     });
-  }
-
-  /// The index of the foe the picked die is aimed at (more than one foe
-  /// standing, a die picked and not kept), else null.
-  int? _towerAimedFoe() {
-    final picked = _dieLocks.selected;
-    if (picked == null || _isDieLocked(picked) || _enemies.length < 2) {
-      return null;
-    }
-    final target = _selectedTargets[picked];
-    if (target == null) return null;
-    final i = _enemies.indexWhere((e) => e.key == target);
-    return i < 0 ? null : i;
   }
 
   /// The faces of the first acting die in one strip under the board, the one

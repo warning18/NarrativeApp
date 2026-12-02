@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// Keys (or the stems of keys built with `$`) the Tower's screens carry that
 /// no test names yet.
 const _unreferenced = <String>{
-  'tower_aim_splash',
   'tower_banish_no',
   'tower_bm_nudges',
   'tower_check_modal',

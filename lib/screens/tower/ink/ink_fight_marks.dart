@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../combat/combat_engine.dart' show TelegraphTier;
+import '../../../theme/stitched_ink.dart' show InkFonts;
 import 'ink_palette.dart';
 
 /// The eye of a foe's telegraph [tier]: closed (nothing read), half open (who
@@ -105,10 +106,12 @@ class InkOddsPip extends StatelessWidget {
         Text(label,
             style: style?.copyWith(color: inkSand, fontSize: 9, height: 1.1)),
         const SizedBox(width: 3),
+        // The value in the body face: the pixel face's % is squeezed.
         Text('$percent%',
             style: style?.copyWith(
+                fontFamily: InkFonts.prose,
                 color: inkPaper,
-                fontSize: 11,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w700,
                 height: 1.1)),
       ]),
@@ -122,3 +125,9 @@ class InkOddsPip extends StatelessWidget {
         child: plate);
   }
 }
+
+/// The numbers inside a health bar in the Tower's ink (IMFell, the display
+/// face): "89 / 89", or "18 » 11 / 18" with a blow ghosted on it. Only
+/// characters that face has (it lacks the arrow and the minus).
+String inkBarText(int current, int after, int maxValue, {bool ghost = false}) =>
+    ghost ? '$current » $after / $maxValue' : '$current / $maxValue';

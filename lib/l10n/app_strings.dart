@@ -11420,22 +11420,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The dice board (combat redesign A'').
   'dice_pick_hint': {
     AppLanguage.en:
-        'Drag a die onto a fighter to aim it, or tap it to see its target and tap again to keep it. Long-press for details.',
+        'Drag a die onto a fighter, or tap it; tap again to keep it. Long-press for details.',
     AppLanguage.fr:
-        'Glissez un dé sur un combattant pour le viser, ou touchez-le pour voir sa cible et touchez-le encore pour le garder. Appui long pour les détails.',
+        'Glissez un dé sur un combattant, ou touchez-le\u00a0; touchez encore pour le garder. Appui long\u00a0: détails.',
   },
   'dice_picked_hint': {
     AppLanguage.en:
-        'Drop or tap another fighter to change the target · tap the die to keep it.',
+        'Drop the die or tap another fighter to aim there · tap the die to keep it.',
     AppLanguage.fr:
-        'Lâchez le dé ou touchez un autre combattant pour changer la cible · touchez le dé pour le garder.',
-  }, // The Tower fight's passive marks: the hero's odds, the party's read of a foe.
-  'fight_odds_dodge': {AppLanguage.en: 'Dodge', AppLanguage.fr: 'Esquive'},
-  'fight_odds_crit': {AppLanguage.en: 'Crit', AppLanguage.fr: 'Critique'},
-  'fight_odds_block': {AppLanguage.en: 'Block', AppLanguage.fr: 'Parade'},
-  'fight_odds_dodge_tip': {
-    AppLanguage.en: 'A blow misses you outright {n}% of the time.',
-    AppLanguage.fr: 'Un coup vous manque tout à fait {n}\u00a0% du temps.',
+        'Lâchez le dé ou touchez un autre combattant · touchez le dé pour le garder.',
   },
   'fight_odds_crit_tip': {
     AppLanguage.en:

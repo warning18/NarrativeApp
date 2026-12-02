@@ -239,9 +239,7 @@ extension _FightCards on _FightScreenState {
             ),
             if (thin)
               Text(
-                pending > 0
-                    ? '$current → $after / $maxValue'
-                    : '$current / $maxValue',
+                inkBarText(current, after, maxValue, ghost: pending > 0),
                 style: const TextStyle(
                   fontFamily: InkFonts.display,
                   fontSize: 10.5,

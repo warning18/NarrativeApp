@@ -160,48 +160,74 @@ class _FightFiguresState extends State<FightFigures> {
       );
 
   /// [child] (the figure at [index] of its side) marked as the targeting
-  /// asks: tinted red under a blow, gold brackets and a glow when aimed at,
-  /// a tap taken when the figures take touch.
+  /// asks: tinted red under a blow, gold brackets and a glow when aimed at, a
+  /// tap or a drop taken when the figures take them. The figure's own widgets
+  /// stay where they are whatever the marks (a figure rebuilt under a drag
+  /// would flicker while its picture loads again); the marks are drawn over
+  /// it, and while a die is dragged the figures not under it dim a little.
   Widget _marked(Widget child, bool ally, int index) {
     final keys = ally ? widget.allyKeys : widget.foeKeys;
+    final side = ally ? 'ally' : 'foe';
     final aimed = (ally ? widget.aimedAlly : widget.aimedFoe) == index;
     final hit = ally && widget.hitAllies.contains(index);
-    Widget out = child;
-    if (hit) {
-      out = ColorFiltered(
-          key: Key('figure_hit_$index'),
-          colorFilter: ColorFilter.mode(
-              inkRed.withValues(alpha: 0.45), BlendMode.srcATop),
-          child: out);
-    }
-    if (aimed) {
-      out = CustomPaint(
-        key: Key('figure_aimed_${ally ? 'ally' : 'foe'}_$index'),
-        foregroundPainter: const _AimBracketsPainter(),
-        child: Padding(padding: const EdgeInsets.all(5), child: out),
+    final takes =
+        widget.dragging && (widget.canDrop?.call(!ally, index) ?? false);
+
+    Widget body(bool over) {
+      final mark = over
+          ? 'over'
+          : takes
+              ? 'takes'
+              : (aimed && !widget.dragging)
+                  ? 'aimed'
+                  : null;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(5),
+            child: Opacity(
+              opacity: widget.dragging && !over ? 0.7 : 1,
+              child: ColorFiltered(
+                colorFilter: hit
+                    ? ColorFilter.mode(
+                        inkRed.withValues(alpha: 0.45), BlendMode.srcATop)
+                    : const ColorFilter.mode(Color(0x00000000), BlendMode.dst),
+                child: child,
+              ),
+            ),
+          ),
+          if (hit)
+            Positioned(
+                left: 0,
+                top: 0,
+                child: SizedBox.shrink(key: Key('figure_hit_$index'))),
+          if (mark != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  key: Key('figure_${mark}_${side}_$index'),
+                  painter: _AimBracketsPainter(
+                      color: mark == 'takes' ? inkPaper : inkGold,
+                      chevron: mark != 'takes'),
+                ),
+              ),
+            ),
+        ],
       );
     }
+
+    Widget out;
     if (widget.onDrop != null) {
-      final inner = out;
       out = DragTarget<String>(
-        key: Key('figure_drop_${ally ? 'ally' : 'foe'}_$index'),
+        key: Key('figure_drop_${side}_$index'),
         onWillAcceptWithDetails: (d) =>
             widget.canDrop?.call(!ally, index) ?? false,
         onAcceptWithDetails: (d) => widget.onDrop!(!ally, index, d.data),
-        builder: (context, over, _) {
-          final takes =
-              widget.dragging && (widget.canDrop?.call(!ally, index) ?? false);
-          if (!takes && over.isEmpty) return inner;
-          return CustomPaint(
-            key: Key(
-                'figure_${over.isEmpty ? 'takes' : 'over'}_${ally ? 'ally' : 'foe'}_$index'),
-            foregroundPainter: _AimBracketsPainter(
-                color: over.isEmpty ? inkPaper : inkGold,
-                chevron: over.isNotEmpty),
-            child: Padding(padding: const EdgeInsets.all(5), child: inner),
-          );
-        },
+        builder: (context, over, _) => body(over.isNotEmpty),
       );
+    } else {
+      out = body(false);
     }
     if (widget.onTap != null) {
       out = GestureDetector(
