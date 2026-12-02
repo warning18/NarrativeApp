@@ -9,6 +9,7 @@ P={
 'hexborn':CP+"a big round cracked coin, a cream disc with a thick black rim and a jagged black crack across it and a red five-pointed star in the middle",
 'spare_die2':CP+"two black cube dice seen from above at an angle, each top face has big round cream pips, one die flat and one tilted on its corner, plain cream background",
 'grudge2':CP+"four short upright black vertical bars side by side and one long thin red diagonal line slashing across all of them from the lower left to the upper right, plain cream background",
+'hexborn2':CP+"a plain round coin, a cream disc with one thick black rim, a single thin black crack across it, and a big solid red five-pointed star in the middle, plain cream background, nothing else",
 'fuse':CP+"two big overlapping rings, one black and one dark navy, linked together like chain links, with a small red glow where they overlap",
 'rule':CP+"a red diamond-shaped emblem with a thick black border, a smaller diamond inside, and a black dot in the middle, like a heraldic seal",
 }
