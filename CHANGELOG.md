@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 - **Tower: the door signs are Art's 16 px pictures.** The rail's fork marks show a "?" for an Event, a coin for a Market, a campfire for a Rest and a red skull for an Elite, in black 16 px boxes that sit whole inside the rail; the door cards show them at twice the size in a 40 px box. The stand-in glyphs and their colours are gone.
 
+## [2.10.103+1185]
+
+- **Tower: the floor's weather shown before the fight (switched off with the weather rules).** Under the foes, a tag names the sky and what it does to the hits ("Rain · Fire −30% · Water +20% · Lightning +20%"; a tap reads the sentence), and a storm floor adds a red tag for its certain storm. Nothing shows while the climb plays no weather. The season's petals and leaves now fall behind the ambush, Hex, affix and Elite tags too.
+
 ## [2.10.102+1184]
 
 - **Fights can hand their state to the feedback note.** While a fight is open, the in-app feedback note can include the round, each foe's health, the hero's health and mana, the dice in play and which are held, the anomaly, the weather, the ground and the fight's modifiers. Nothing changes in play.
