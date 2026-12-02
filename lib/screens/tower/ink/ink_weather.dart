@@ -21,6 +21,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../data/climate.dart' show WeatherKind;
@@ -404,6 +405,33 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
           Offset(math.max(inset.left, box.size.width - inset.right), inset.top)
         );
     return (box.localToGlobal(e.$1), box.localToGlobal(e.$2));
+  }
+
+  @override
+  ({double alpha, Rect? clip}) snowSight() {
+    final box = snowBox(_boxKey);
+    if (box == null) return (alpha: 0, clip: null);
+    var alpha = 1.0;
+    Rect? clip;
+    RenderObject child = box;
+    var parent = box.parent;
+    while (parent != null) {
+      if (parent is RenderOffstage) {
+        if (parent.offstage) alpha = 0;
+      } else if (parent is RenderOpacity) {
+        alpha *= parent.opacity;
+      } else if (parent is RenderAnimatedOpacity) {
+        alpha *= parent.opacity.value;
+      }
+      final c = parent.describeApproximatePaintClip(child);
+      if (c != null) {
+        final g = MatrixUtils.transformRect(parent.getTransformTo(null), c);
+        clip = clip == null ? g : clip.intersect(g);
+      }
+      child = parent;
+      parent = parent.parent;
+    }
+    return (alpha: alpha.clamp(0.0, 1.0), clip: clip);
   }
 
   /// A tap, or a blow on a panel: the snow of this piece comes off.
