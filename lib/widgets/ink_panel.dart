@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/tower/ink/ink_palette.dart';
 import '../screens/tower/ink/ink_panel_painter.dart';
+import '../screens/tower/ink/ink_weather.dart' show InkSeasonBehind;
 import '../screens/tower/tower_look.dart';
 import '../theme/frame_style.dart';
 import '../theme/stitched_ink.dart';
@@ -46,7 +47,9 @@ class InkPanel extends StatelessWidget {
           child: Opacity(opacity: dim ? .5 : 1, child: child),
         ),
       );
-      return onTap == null ? panel : InkWell(onTap: onTap, child: panel);
+      // Leaves and petals fall behind it (never over its text).
+      return InkSeasonBehind(
+          child: onTap == null ? panel : InkWell(onTap: onTap, child: panel));
     }
     final body = Container(
       padding: padding,

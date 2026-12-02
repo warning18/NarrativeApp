@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.98+1180]
+
+- **Tower: the door step and the rail's forks (doors still switched off in play).** On a fork's landing the three doors come before the floor's fight: one card each with its sign (? Event, a coin Market, a flame Rest, a skull-stand-in Elite), Narrative's name and line, and Core's figures under them (the odds, the guardian's clan, the floor a win lands on, the heal, the extra coins); a tap lights one and "Go through" takes it. The rail shows six flat landing marks from floor 1, the open fork's three signs under the head, the door taken in gold, and a gold slash on the floors passed without a fight. A shortcut won shows its arrow from the door.
+- **Fix: leaves and petals no longer cross text.** The season's falling leaves and petals are drawn behind every Tower panel, the floor and offer titles, the door step's words and the Stats, Gear and Dice tabs, instead of over them.
+
 ## [2.10.97+1179]
 
 - **Tower: the climb remembers the floors it skipped.** A rival beaten in time, a shortcut won, or a door's skip now records the floors jumped over, so the rail can mark them. Nothing changes in play.

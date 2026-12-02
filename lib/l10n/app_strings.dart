@@ -2572,6 +2572,52 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_recap_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   'tower_recap_boss': {AppLanguage.en: 'Boss', AppLanguage.fr: 'Boss'},
+  // The Tower's door step (rules 12, UX): the button, the kind of each door
+  // and the figures under Narrative's line (tower_door_<id>, _line, _title).
+  'tower_door_take': {
+    AppLanguage.en: 'Go through',
+    AppLanguage.fr: 'Franchir',
+  },
+  'tower_door_kind_event': {
+    AppLanguage.en: 'Event',
+    AppLanguage.fr: 'Événement'
+  },
+  'tower_door_kind_market': {
+    AppLanguage.en: 'Market',
+    AppLanguage.fr: 'Marché'
+  },
+  'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
+  'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
+  'tower_door_figure_test': {
+    AppLanguage.en: '{ability} check, {chance}%. Pass: a finer chest above.',
+    AppLanguage.fr:
+        'Jet de {ability}, {chance}\u00a0%. Réussi\u00a0: un meilleur coffre au-dessus.',
+  },
+  'tower_door_figure_parley': {
+    AppLanguage.en: 'Guardian ({clan}), {chance}%: skip a floor.',
+    AppLanguage.fr:
+        'Gardien ({clan}), {chance}\u00a0%\u00a0: un étage de moins.',
+  },
+  'tower_door_figure_rival': {
+    AppLanguage.en: 'Win to land on floor {to}.',
+    AppLanguage.fr: 'Gagnez et montez à l’étage {to}.',
+  },
+  'tower_door_figure_shortcut': {
+    AppLanguage.en: 'Win to land on floor {to}.',
+    AppLanguage.fr: 'Gagnez et montez à l’étage {to}.',
+  },
+  'tower_door_figure_rest': {
+    AppLanguage.en: 'Heal {n} health before the fight.',
+    AppLanguage.fr: 'Soignez {n} points de vie avant le combat.',
+  },
+  'tower_door_figure_rest_full': {
+    AppLanguage.en: 'Health is full: nothing to heal.',
+    AppLanguage.fr: 'Santé au maximum\u00a0: rien à soigner.',
+  },
+  'tower_door_figure_elite': {
+    AppLanguage.en: 'A finer chest and {coins} more coins.',
+    AppLanguage.fr: 'Un meilleur coffre et {coins} pièces de plus.',
+  },
   'tower_kind_fuse': {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',

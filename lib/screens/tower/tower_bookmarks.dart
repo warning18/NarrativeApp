@@ -33,6 +33,7 @@ import '../../widgets/level_up_art.dart'
     show LevelUpStatsArea, LevelUpSymbol, levelUpHeroAsset;
 import '../skills/die_slot_ring.dart';
 import 'ink/ink_palette.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart' show towerProvider;
 
@@ -63,39 +64,41 @@ class TowerBookmarkTabs extends ConsumerWidget {
         key: Key('tower_bookmark_${b.name}'),
         behavior: HitTestBehavior.opaque,
         onTap: () => onTap(b),
-        child: Container(
-          width: 44,
-          height: isOpen ? 78 : 56,
-          margin: const EdgeInsets.only(left: 6),
-          padding: const EdgeInsets.only(top: 6),
-          decoration: BoxDecoration(
-            color: isOpen ? inkRed : inkBlack,
-            border: Border(
-              left: BorderSide(color: edge, width: 2),
-              right: BorderSide(color: edge, width: 2),
-              bottom: BorderSide(color: edge, width: 2),
-            ),
-            borderRadius:
-                const BorderRadius.vertical(bottom: Radius.circular(6)),
-            boxShadow: [
-              BoxShadow(
-                  color: inkBlack.withValues(alpha: 0.7),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2)),
-            ],
-          ),
-          child: Column(children: [
-            Image.asset(glyph,
-                width: IconSize.s32,
-                height: IconSize.s32,
-                filterQuality: FilterQuality.none),
-            const SizedBox(height: 2),
-            Text(tr(ref, key).toUpperCase(),
-                maxLines: 1,
-                style: _prose(8, inkPaper, w: FontWeight.w700)
-                    .copyWith(letterSpacing: 0.4)),
-          ]),
-        ),
+        child: InkSeasonBehind(
+            minWidth: 0,
+            child: Container(
+              width: 44,
+              height: isOpen ? 78 : 56,
+              margin: const EdgeInsets.only(left: 6),
+              padding: const EdgeInsets.only(top: 6),
+              decoration: BoxDecoration(
+                color: isOpen ? inkRed : inkBlack,
+                border: Border(
+                  left: BorderSide(color: edge, width: 2),
+                  right: BorderSide(color: edge, width: 2),
+                  bottom: BorderSide(color: edge, width: 2),
+                ),
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(6)),
+                boxShadow: [
+                  BoxShadow(
+                      color: inkBlack.withValues(alpha: 0.7),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2)),
+                ],
+              ),
+              child: Column(children: [
+                Image.asset(glyph,
+                    width: IconSize.s32,
+                    height: IconSize.s32,
+                    filterQuality: FilterQuality.none),
+                const SizedBox(height: 2),
+                Text(tr(ref, key).toUpperCase(),
+                    maxLines: 1,
+                    style: _prose(8, inkPaper, w: FontWeight.w700)
+                        .copyWith(letterSpacing: 0.4)),
+              ]),
+            )),
       );
     }
 
