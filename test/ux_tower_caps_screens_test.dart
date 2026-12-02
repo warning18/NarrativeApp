@@ -6,12 +6,8 @@
 // end screen, at 360 x 780 French and 412 x 860 English, at rest and after
 // scrolling.
 import 'dart:convert';
-import 'dart:math' as math;
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,6 +31,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/snow_sweep.dart';
 import 'support/tower_data.dart';
 
 final _data = towerDataFromAssets();
@@ -61,96 +58,11 @@ final _full = TowerProgress(
     perks: const {'purse', 'early_word'},
     worn: const ['purse']);
 
-/// The paper frame's ragged edge: the columns (in the sheet's pixels, median
-/// over the middle half of its height) before its first and after its last
-/// opaque pixel. The frame's box is wider than what it shows by this much (at
-/// the painter's scale), and a drift on the box's edge hangs off the paper.
-(double, double) _frameMargins = (0, 0);
-
-Future<void> _loadFrameMargins() async {
-  final bytes = File('assets/visuals/ink/ink_wideframe.png').readAsBytesSync();
-  final codec = await ui.instantiateImageCodec(bytes);
-  final img = (await codec.getNextFrame()).image;
-  final data = (await img.toByteData())!;
-  final w = img.width, h = img.height;
-  final left = <int>[], right = <int>[];
-  for (var y = h ~/ 4; y < 3 * h ~/ 4; y++) {
-    int a(int x) => data.getUint8((y * w + x) * 4 + 3);
-    var l = 0;
-    while (l < w && a(l) <= 40) {
-      l++;
-    }
-    var r = 0;
-    while (r < w && a(w - 1 - r) <= 40) {
-      r++;
-    }
-    left.add(l);
-    right.add(r);
-  }
-  left.sort();
-  right.sort();
-  _frameMargins =
-      (left[left.length ~/ 2].toDouble(), right[right.length ~/ 2].toDouble());
-}
-
-/// What a piece paints: the box of every descendant that draws a fill, a
-/// border, a picture or a custom paint of its own (the worn-paper marks and
-/// the snow itself do not count), as one rect in screen coordinates.
-Rect? _painted(RenderObject root) {
-  Rect? union;
-  void visit(RenderObject o) {
-    if (o is RenderBox && o.hasSize) {
-      final name = o is RenderCustomPaint
-          ? '${o.painter.runtimeType} ${o.foregroundPainter.runtimeType}'
-          : '';
-      final draws = '${o.runtimeType}' == '_RenderColoredBox' ||
-          o is RenderPhysicalShape ||
-          o is RenderPhysicalModel ||
-          o is RenderImage ||
-          (o is RenderDecoratedBox &&
-              (o.decoration is! BoxDecoration ||
-                  (o.decoration as BoxDecoration).color != null ||
-                  (o.decoration as BoxDecoration).border != null)) ||
-          (o is RenderCustomPaint &&
-              (o.painter != null || o.foregroundPainter != null) &&
-              !name.contains('InkMarks') &&
-              !name.contains('Snow'));
-      if (draws) {
-        final m = o.getTransformTo(null);
-        var r = MatrixUtils.transformRect(m, Offset.zero & o.size);
-        if (o is RenderCustomPaint && name.contains('_WideFramePainter')) {
-          // What the paper shows, not the box its ragged edge sits in.
-          final scale = (o.painter as dynamic).scale as double;
-          r = Rect.fromLTRB(r.left + _frameMargins.$1 * scale, r.top,
-              r.right - _frameMargins.$2 * scale, r.bottom);
-        }
-        union = union == null ? r : union!.expandToInclude(r);
-      }
-    }
-    o.visitChildren(visit);
-  }
-
-  root.visitChildren(visit);
-  return union;
-}
-
-/// The first key found inside [e] (what a message names a piece by).
-String _label(Element e) {
-  String? found;
-  void visit(Element x) {
-    if (found == null && x.widget.key is ValueKey) found = '${x.widget.key}';
-    if (found == null) x.visitChildren(visit);
-  }
-
-  e.visitChildren(visit);
-  return found ?? '${(e.widget as InkWeatherPiece).child.runtimeType}';
-}
-
 void main() {
   testWidgets('every visible snow cap sits on its piece\'s top edge',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    await tester.runAsync(_loadFrameMargins);
+    await tester.runAsync(loadFrameMargins);
     towerSkyOverride = const TowerSky(WeatherKind.snow);
     addTearDown(() => towerSkyOverride = null);
     final problems = <String>[];
@@ -175,34 +87,7 @@ void main() {
         final scaffold = find.byType(Scaffold).evaluate().last;
         final field = inkSnowFieldOf(scaffold);
         expect(field, isNotNull, reason: '$tag $where: no snow field');
-        for (final piece in field!.pieces) {
-          final edge = piece.snowEdge();
-          if (edge == null) continue;
-          final sight = piece.snowSight();
-          // What the scope's painter skips is not on the screen.
-          if (sight.alpha < 0.03) continue;
-          final top = math.min(edge.$1.dy, edge.$2.dy);
-          final bottom = math.max(edge.$1.dy, edge.$2.dy);
-          final clip = sight.clip;
-          if (clip != null &&
-              !clip.overlaps(Rect.fromLTRB(math.min(edge.$1.dx, edge.$2.dx),
-                  top - 12, math.max(edge.$1.dx, edge.$2.dx), bottom))) {
-            continue;
-          }
-          seenPieces++;
-          final state = piece as InkWeatherPieceState;
-          final painted = _painted(state.context.findRenderObject()!);
-          final id = '$tag $where: piece ${_label(state.context as Element)}';
-          if (painted == null) continue;
-          // The cap rests on the top of what is drawn: the edge lies within
-          // a frame's ragged margin of it (and the sweep's earlier guard,
-          // qa_tower_snow_zones_test, holds the width).
-          if ((top - painted.top).abs() > 10 ||
-              (bottom - painted.top).abs() > 14) {
-            problems.add('$id: the cap is at y ${top.round()}, its element '
-                'starts at ${painted.top.round()}');
-          }
-        }
+        problems.addAll(sweepSnow(field!, '$tag $where', () => seenPieces++));
       }
 
       Future<void> open(String where, Widget screen,
