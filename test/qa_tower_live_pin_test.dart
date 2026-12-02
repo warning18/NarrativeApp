@@ -154,8 +154,11 @@ void main() {
   // (towerDoorFirstEliteFork, QA's #1317, option A). On 4,000 seeds a
   // calling, every calling on the same seeds, the top rises 16.50 -> 18.56%
   // (Heat 0) and 7.47 -> 8.90% (Heat 3), the mean floor 20.93 -> 21.21.
-  const none = (top: 4, floor20: 57, floorSum: 5513);
-  const all = (top: 109, floor20: 309, floorSum: 10883);
+  // Rules 13 live, the weather on (the user's decisions; QA's sweep
+  // docs/qa/tower-weather-2.10.101.md: about even on wins, +0.2 to +0.55
+  // floors): 4 / 57 / 5513 and 109 / 309 / 10883 became the pins below.
+  const none = (top: 3, floor20: 60, floorSum: 5551);
+  const all = (top: 103, floor20: 334, floorSum: 11021);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

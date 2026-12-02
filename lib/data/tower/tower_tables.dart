@@ -111,10 +111,10 @@ const Map<String, double> towerProfessionPeakScale = {
 /// 13, the floors' weather (tower_weather.dart, docs/proposals/
 /// tower-weather.md): the floor's sky plays in its fight as the day's does
 /// in the story (WeatherEffects and the weather's field anomalies), behind
-/// its own switch, towerWeatherRulesLive (off): a climb begun on rules 13
+/// its own switch, towerWeatherRulesLive (on): a climb begun on rules 13
 /// saves whether it was on (TowerRun.weather) and without it plays as
-/// rules 12.
-const int towerRulesLive = 12;
+/// rules 12. Live: a new climb plays rules 13, the doors and the weather.
+const int towerRulesLive = 13;
 
 /// The newest rules a climb can play (towerStart clamps to it).
 const int towerRulesMax = 13;

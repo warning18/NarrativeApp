@@ -81,12 +81,19 @@ void main() {
           rules: rules,
           data: data);
 
-  test('rules 13 is known, not live; the switch is off', () {
-    expect(towerRulesLive, 12);
+  test('rules 13 is live; the switch is on, saved per climb', () {
+    expect(towerRulesLive, 13);
     expect(towerRulesMax, 13);
     expect(towerWeatherRules, 13);
-    expect(towerWeatherRulesLive, isFalse);
-    expect(towerWeatherOn, isFalse);
+    expect(towerWeatherRulesLive, isTrue);
+    towerWeatherOverride = null;
+    expect(towerWeatherOn, isTrue);
+    expect(start(rules: towerRulesLive).weather, isTrue);
+    // A climb saved before the flip (no flag) reads it off, and keeps it off.
+    final old = TowerRun.fromJson(
+        start(rules: towerRulesLive).toJson()..remove('weather'));
+    expect(old.weather, isFalse);
+    expect(TowerRun.fromJson(old.toJson()).weather, isFalse);
     // The retune and the certain storms (docs/proposals/tower-weather.md).
     expect(towerWeatherFoeScale, {'snow': 0.98});
     expect(towerCertainStorms, {'thunderstorm', 'sandstorm'});

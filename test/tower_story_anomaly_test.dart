@@ -145,8 +145,14 @@ void main() {
         jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
             as Map<String, dynamic>;
     // A Tower floor that is no ambush: its fight could roll an anomaly.
+    // Rules 12, no weather: on rules 13 the floor's sky forces its own
+    // (tower_weather.dart), not the story's roll this test watches.
     final start = towerStart(
-        seed: 1, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 1,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: 12,
+        data: data);
     final run = [
       for (var f = 2; f <= 12; f++) start.copyWith(floor: f),
     ].firstWhere((r) =>
