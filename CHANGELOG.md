@@ -8,6 +8,9 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.97+1179]
+
+- **Tower: the climb remembers the floors it skipped.** A rival beaten in time, a shortcut won, or a door's skip now records the floors jumped over, so the rail can mark them. Nothing changes in play.
 ## [2.10.96+1178]
 
 - Tower doors: names and one-line texts (EN/FR) for the eight doors, the fork title and the skipped-fork line. Text only; the doors stay off.

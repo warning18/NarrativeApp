@@ -112,6 +112,7 @@ class TowerRun {
     this.doorsOn = false,
     this.doors = const [],
     this.doorOffer,
+    this.skippedFloors = const [],
     this.killer,
   });
 
@@ -317,6 +318,8 @@ class TowerRun {
       // Rules 12's doors (tower_doors.dart): absent in a run saved before,
       // off, none taken.
       doorsOn: json['doorsOn'] == true,
+      // The floors skipped: absent in a run saved before, none.
+      skippedFloors: _skippedFloorsFrom(json['skipped']),
       doors: [
         for (final id in (json['doors'] as List?) ?? const []) id.toString(),
       ],
@@ -632,6 +635,16 @@ class TowerRun {
   /// chooses (towerDoorOfferOf); null otherwise.
   final List<String>? doorOffer;
 
+  /// The floors the climb jumped over without standing on them, in
+  /// ascending order (tower_events.dart's _land): the floor after a rival
+  /// beaten in time, the floors a shortcut won skips (a door's rival or
+  /// shortcut too). Their spoils and cards were lost, their levels counted
+  /// in [crest]. A fall's floors (passed going down) and a parley passed
+  /// (its floor was stood on) are not in it. A floor leaves it once a
+  /// later fall brings the climb back to it and its fight is won
+  /// (towerAfterFight): it was played. Empty on a run saved before.
+  final List<int> skippedFloors;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -744,6 +757,7 @@ class TowerRun {
     List<String>? doors,
     List<String>? doorOffer,
     bool clearDoorOffer = false,
+    List<int>? skippedFloors,
     TowerKiller? killer,
   }) =>
       TowerRun(
@@ -810,6 +824,7 @@ class TowerRun {
         doorsOn: doorsOn,
         doors: doors ?? this.doors,
         doorOffer: clearDoorOffer ? null : doorOffer ?? this.doorOffer,
+        skippedFloors: skippedFloors ?? this.skippedFloors,
         killer: killer ?? this.killer,
       );
 
@@ -923,9 +938,20 @@ class TowerRun {
         if (doorsOn) 'doorsOn': true,
         if (doors.isNotEmpty) 'doors': doors,
         if (doorOffer != null) 'doorOffer': doorOffer,
+        if (skippedFloors.isNotEmpty) 'skipped': skippedFloors,
         if (killer != null) 'killer': killer!.toJson(),
       };
 }
+
+/// The floors skipped a save holds ([json], TowerRun.skippedFloors'
+/// 'skipped'): ascending, each once; none when absent or not a list.
+List<int> _skippedFloorsFrom(Object? json) => json is List
+    ? ({
+        for (final f in json)
+          if (f is num) f.toInt(),
+      }.toList()
+      ..sort())
+    : const [];
 
 /// The piece of gear a loot card gave, waiting for the player's choice
 /// (TowerRun.pendingGear): the floor it was taken on and its item id.
@@ -1162,6 +1188,11 @@ TowerRun towerAfterFight(
   }
   // The fight has ended: its marker goes (towerBeginFight).
   if (run.fightBegun) run = run.copyWith(fightBegun: false);
+  // A floor skipped and fought after a fall was played: it leaves the list.
+  if (run.skippedFloors.contains(run.floor)) {
+    run =
+        run.copyWith(skippedFloors: [...run.skippedFloors]..remove(run.floor));
+  }
   // The store on the landing closes with the fight (floor events PR 4), a
   // stall's boon bought and not chosen given its first card.
   if (run.store != null) run = towerLeaveStore(run);
