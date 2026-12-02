@@ -3294,6 +3294,79 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Slot {n}: choose',
     AppLanguage.fr: 'Emplacement {n}\u00a0: choisir',
   },
+  // Doors (ruleset 12): a fork's three doors, named and told in a line.
+  'tower_door_title': {
+    AppLanguage.en: 'Three doors',
+    AppLanguage.fr: 'Trois portes',
+  },
+  'tower_door_skipped': {
+    AppLanguage.en: 'The way up carries you past the doors.',
+    AppLanguage.fr: 'La voie vous emporte au-dessus des portes.',
+  },
+  'tower_door_test': {
+    AppLanguage.en: 'Trial',
+    AppLanguage.fr: 'Épreuve',
+  },
+  'tower_door_test_line': {
+    AppLanguage.en: 'The wall asks something of you.',
+    AppLanguage.fr: 'Le mur exige quelque chose de vous.',
+  },
+  'tower_door_parley': {
+    AppLanguage.en: 'Parley',
+    AppLanguage.fr: 'Pourparlers',
+  },
+  'tower_door_parley_line': {
+    AppLanguage.en: 'Someone waits to talk.',
+    AppLanguage.fr: 'Quelqu’un attend pour parler.',
+  },
+  'tower_door_rival': {
+    AppLanguage.en: 'Rival',
+    AppLanguage.fr: 'Rival',
+  },
+  'tower_door_rival_line': {
+    AppLanguage.en: 'A shadow climbs ahead of you.',
+    AppLanguage.fr: 'Une ombre grimpe devant vous.',
+  },
+  'tower_door_shortcut': {
+    AppLanguage.en: 'Stair',
+    AppLanguage.fr: 'Escalier',
+  },
+  'tower_door_shortcut_line': {
+    AppLanguage.en: 'A narrow stair, and a harder guard.',
+    AppLanguage.fr: 'Un escalier étroit, et un garde plus coriace.',
+  },
+  'tower_door_merchant': {
+    AppLanguage.en: 'Merchant',
+    AppLanguage.fr: 'Marchand',
+  },
+  'tower_door_merchant_line': {
+    AppLanguage.en: 'A lamp, a table, wares for coin.',
+    AppLanguage.fr: 'Une lampe, une table, des marchandises contre des pièces.',
+  },
+  'tower_door_bargain': {
+    AppLanguage.en: 'Bargain',
+    AppLanguage.fr: 'Marché',
+  },
+  'tower_door_bargain_line': {
+    AppLanguage.en: 'A price paid in something other than coin.',
+    AppLanguage.fr: 'Un prix payé autrement qu’en pièces.',
+  },
+  'tower_door_rest': {
+    AppLanguage.en: 'Rest',
+    AppLanguage.fr: 'Repos',
+  },
+  'tower_door_rest_line': {
+    AppLanguage.en: 'A quiet landing. Breathe.',
+    AppLanguage.fr: 'Un palier tranquille. Reprenez souffle.',
+  },
+  'tower_door_elite': {
+    AppLanguage.en: 'Elite',
+    AppLanguage.fr: 'Élite',
+  },
+  'tower_door_elite_line': {
+    AppLanguage.en: 'A harder fight, a richer chest.',
+    AppLanguage.fr: 'Un combat plus dur, un coffre plus riche.',
+  },
   'tower_end_floors': {
     AppLanguage.en: 'Floors',
     AppLanguage.fr: 'Étages',
