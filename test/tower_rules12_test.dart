@@ -50,8 +50,8 @@ void main() {
     throw StateError('no seed offers $id at fork $k');
   }
 
-  test('rules 12 is live with the doors on, the switch saved per climb', () {
-    expect(towerRulesLive, 12);
+  test('rules 12 is built with the doors on, the switch saved per climb', () {
+    expect(towerRulesLive, 13);
     expect(towerRulesMax, 13);
     expect(towerDoorRules, 12);
     expect(towerDoorsLive, isTrue);
