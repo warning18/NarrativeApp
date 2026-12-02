@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.112+1194]
+
+- **Tower: the stat a parley or a test is rolled with shows by its odds.** A small plate (CHA, WIS or DEX; in French CHR, SAG, DEX) stands beside the percentage on the parley card and after the figures of a door that is a roll; a tap says "Your Charisma counts in this roll." Charisma has no part in a fight, so nothing shows there. Fix: the parley card's tag ("POURPARLERS") no longer runs past the card beside the guardian at French 360.
+
 ## [2.10.111+1193]
 
 - **Tower fight: a die is aimed at the figure, not the bar.** A picked die puts gold brackets, a chevron and a glow on the foe it strikes (or the hero it heals); tap a figure, or drag the die onto it, to aim there (the figures under the finger light up, the others dim). The blow is ghosted on the foe's bar, striped with its "-N" tag, exactly as a blow on the hero is ghosted on the hero's. Arrows run from each foe to the hero it will strike (broken while only who is read, solid from the kind on) and tint that hero. The hero's odds (Dodge, Crit, Block) stand on its panel and an eye on the foe's panel shows how much of its blow the party reads (closed, half open, open, open with its pupil), each with a sentence on a tap. The dice hint speaks of the drag. The numbers in the health bars no longer show a box (the display face had no arrow: it reads "18 » 11 / 18"), and a board too short for the hint drops the die's words so the hint never lies over them.
