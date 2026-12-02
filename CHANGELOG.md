@@ -8,6 +8,9 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.101+1183]
+
+- **Tower: the floor's weather in its fight, built and switched off.** On rules 13, the sky of each floor would play in its fight as the day's sky does in the story: its element bonuses, its Perception cost, and its anomalies. The storms of floors 5 and 10 (thunderstorm) and 15 and 20 (sandstorm) would be certain, and snow floors' foes slightly weaker. Nothing changes in play until it is turned on.
 ## [2.10.100+1182]
 
 - **Tower: rare cards, the fuse card and the trimmed loot tables are on for new climbs.** A climb now meets rare rule cards (Overflow, Spare die, Grudge, Hexborn) and, rarely, a fuse card that joins two skills; the loot tables lose their filler. Climbs already under way keep their old rules.

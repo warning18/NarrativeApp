@@ -2,7 +2,7 @@
 
 **Ask (the user):** the Tower's weather should affect combat as it does in story mode. Until now the Tower's sky (`towerSkyOf`, UX's v2.10.53 table) was a look only: the fight got `WeatherEffects.of(null)`.
 
-**Status:** a proposal on `claude/core-tower-weather`. Rules 13 sits behind its own switch, `towerWeatherRulesLive = false`. The live rules stay 11. Ruleset 12 belongs to the doors branch, and the manager decides the merge order. A climb saves the switch when it starts (`TowerRun.weather`), the same way pouches and rare cards do.
+**Status:** built, behind its own switch, `towerWeatherRulesLive = false`. The live rules stay 11; rules 12 is the doors'. A climb begun on rules 13 with the switch off plays as rules 12. A climb saves the switch when it starts (`TowerRun.weather`), the same way pouches and rare cards do.
 
 ## What each sky does (story-mode rules, unchanged)
 
@@ -60,6 +60,21 @@ Every calling stays within 2 points (each cell's half-width is about ±1.5). The
 Also measured and not proposed:
 - (A) snow ×0.96 with storm foes ×1.06: the top rises by 1.06 at Heat 0 and 1.20 at Heat 3, an overshoot.
 - (B) snow ×0.98 with the thunderstorm not certain: +0.13 and +0.53, about the same as the proposal, but it drops the lightning the screen already draws.
+
+## The user's decisions (2 December 2026), measured with R1 on
+
+The user approved: snow floors' foes ×0.98; the storm floors' anomaly certain (thunderstorm on rain floors 5 and 10, sandstorm on 15 and 20, shown as a red tag before the fight); the Heat 3 spread at 3 points or under together with R1's touch-up. The switch stays off in this PR; QA sweeps it before it is turned on.
+
+Same method on top of R1 on and its calling touch-up (`towerRareCallingScale`), rules 13 with the switch on, seeds 1 to 4,000 for every calling (20,000 climbs a Heat):
+
+| set | Heat | all | cleric | mage | ranger | rogue | warrior | spread |
+|---|---|---|---|---|---|---|---|---|
+| R1 on, touch-up | 0 | 16.50 | 15.68 | 17.10 | 15.85 | 16.05 | 17.83 | 2.15 |
+| with weather | 0 | 16.94 | 16.85 | 16.60 | 18.23 | 16.20 | 16.80 | 2.03 |
+| R1 on, touch-up | 3 | 7.48 | 7.40 | 8.18 | 8.03 | 6.95 | 6.83 | 1.35 |
+| with weather | 3 | 8.02 | 7.63 | 8.85 | 8.80 | 7.53 | 7.28 | 1.58 |
+
+Both spreads stay under 3 with no further retune. The ranger gains most from the skies (as on rules 11), the warrior least.
 
 ## Before the fight: what the player sees (UX implements)
 
