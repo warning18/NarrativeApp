@@ -131,3 +131,57 @@ class InkOddsPip extends StatelessWidget {
 /// characters that face has (it lacks the arrow and the minus).
 String inkBarText(int current, int after, int maxValue, {bool ghost = false}) =>
     ghost ? '$current » $after / $maxValue' : '$current / $maxValue';
+
+/// The ability a roll is made with, as a small plate ("CHA"): the stat shown
+/// where it acts (the odds of a parley or a test). A tap says what it means:
+/// by a tooltip, or by [onTap] where the plate stands in a sheet whose
+/// overlay cannot place a tooltip (the event sheet over the snow).
+class InkAbilityMark extends StatelessWidget {
+  const InkAbilityMark(
+      {super.key,
+      required this.label,
+      required this.tip,
+      this.small = false,
+      this.onTap});
+
+  /// The ability's short name ("CHA").
+  final String label;
+
+  /// What it says ("Your Charisma counts in this roll.").
+  final String tip;
+  final bool small;
+
+  /// Say the sentence another way than a tooltip.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final plate = Semantics(
+      label: tip,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+            horizontal: small ? 4 : 6, vertical: small ? 0 : 1),
+        decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.85),
+          border: Border.all(color: inkGold),
+        ),
+        child: Text(label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: inkGold,
+                fontSize: small ? 9 : 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                height: 1.2)),
+      ),
+    );
+    if (onTap != null) {
+      return GestureDetector(
+          behavior: HitTestBehavior.opaque, onTap: onTap, child: plate);
+    }
+    return Tooltip(
+        message: tip,
+        triggerMode: TooltipTriggerMode.tap,
+        showDuration: const Duration(seconds: 5),
+        child: plate);
+  }
+}
