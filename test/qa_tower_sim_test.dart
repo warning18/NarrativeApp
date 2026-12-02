@@ -137,7 +137,9 @@ const _topNone = (min: 0.0, max: 0.01);
 // approved design): every unlock's top 14.85% on 2,000 seeds, 16.2% on the
 // guard seeds. The band re-centred for a climb with the pouches, as wide
 // as before; a climb without them keeps 0.06 to 0.15.
-const _topAllPouches = (min: 0.11, max: 0.20);
+// doors on: +1.5 points of top (the user's decision), guard seeds read 0.202
+// (0.206 with weather); docs/qa/l3-2.10.101.md
+const _topAllPouches = (min: 0.12, max: 0.22);
 const _topAll = (min: 0.06, max: 0.15);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):

@@ -147,8 +147,15 @@ void main() {
   // it rises from 15.92% to 17.42% (Heat 0): the 500-seed move is noise.
   // R1's calling touch-up (towerRareCallingScale, on the climbs dealing the
   // rare cards): 3 / 55 / 5334 and 72 / 280 / 10214 became the pins below.
-  const none = (top: 5, floor20: 55, floorSum: 5346);
-  const all = (top: 73, floor20: 282, floorSum: 10309);
+  // Rules 12 live, the doors on for new climbs (docs/proposals/tower-doors.md,
+  // the user's go of 2 December 2026, the doors' lift kept): 5 / 55 / 5346
+  // and 73 / 282 / 10309 became the pins below, with the ranger's band
+  // (towerCallingBandScale) and no Elite door at the Stairs' forks
+  // (towerDoorFirstEliteFork, QA's #1317, option A). On 4,000 seeds a
+  // calling, every calling on the same seeds, the top rises 16.50 -> 18.56%
+  // (Heat 0) and 7.47 -> 8.90% (Heat 3), the mean floor 20.93 -> 21.21.
+  const none = (top: 4, floor20: 57, floorSum: 5513);
+  const all = (top: 109, floor20: 309, floorSum: 10883);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

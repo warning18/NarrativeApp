@@ -37,9 +37,10 @@ import 'tower_tables.dart';
 /// The first rules that may play the doors.
 const int towerDoorRules = 12;
 
-/// The doors in the app: off (UX's door screen, Maps' fork markers,
-/// Narrative's door names and Art's icons first).
-const bool towerDoorsLive = false;
+/// The doors in the app: on for new climbs (UX's door screen, Maps' fork
+/// markers, Narrative's door names and Art's icons are in; the user's go,
+/// docs/proposals/tower-doors.md).
+const bool towerDoorsLive = true;
 
 /// Tests and the simulator only: in place of [towerDoorsLive]; null, as it
 /// says.
@@ -114,6 +115,31 @@ TowerFloor towerDoorFloorOf(TowerRun run, TowerFloor floor) {
   return scale == null ? floor : floor.scaledBy(scale);
 }
 
+/// Rules 12: a calling's foes by the floor's band, (the last floor of the
+/// early band, its scale, the scale from the floor after), on top of the
+/// rest. The ranger died before floor 10 in 14.1% of climbs (the others 7.7
+/// to 9.2%), nearly all on floors 8 and 9; with these, 9.1% at Heat 0 and
+/// 10.8% (16.9) at Heat 3, its top 15.85 -> 16.65 and 8.03 -> 7.25, the
+/// same on the two Heats together (the user's go of 2 December 2026,
+/// docs/proposals/tower-doors.md). A climb begun on rules 11 keeps its
+/// numbers.
+const Map<String, (int, double, double)> towerCallingBandScale = {
+  'ranger': (9, .93, 1.01),
+};
+
+/// [floor] as [run] fights it: on rules 12 or more, the calling's
+/// [towerCallingBandScale] for the floor [run] stands on (towerFloorOf, the
+/// bot's fight).
+TowerFloor towerCallingBandFloorOf(TowerRun run, TowerFloor floor) {
+  final band = run.rules >= towerDoorRules
+      ? towerCallingBandScale[run.professionId]
+      : null;
+  if (band == null) return floor;
+  final (last, early, late) = band;
+  final scale = run.floor <= last ? early : late;
+  return scale == 1.0 ? floor : floor.scaledBy(scale);
+}
+
 // ---------------------------------------------------------------------------
 // The doors.
 
@@ -178,15 +204,23 @@ bool _skipFits(int floor) =>
     floor + 1 < towerTop &&
     towerBudgetOf(floor + 1).kind == TowerFloorKind.fight;
 
+/// The first fork that may deal the Elite door: the Stairs' forks (after
+/// floors 3 and 7) deal Market and Rest. An Elite door after floor 7 made
+/// floor 8 a wall (its deaths 3.2% -> 7.5% of climbs at Heat 0, QA's #1317);
+/// without it 3.8%, the Stairs' deaths 10.4% (12.0 live), the mean floor
+/// 21.2 (20.9). The user's choice of 2 December 2026, option A.
+const int towerDoorFirstEliteFork = 2;
+
 /// The three doors of fork [k] in the climb of [seed], in the order shown,
 /// as the seed draws them: two of Market, Rest and Elite (the one left out
-/// drawn), the Event's event (a skill test while [testOpen], a parley, and
+/// drawn; the Elite before [towerDoorFirstEliteFork]), the Event's event (a skill test while [testOpen], a parley, and
 /// a rival or a shortcut where a skip fits: _skipFits), the Market's store
 /// (merchant or bargain in today's landing shares, towerMerchantShare to
 /// towerBargainShare), and the Event's place among the three.
 List<String> towerDoorDrawOf(int seed, int k, {bool testOpen = true}) {
   final random = towerRandom(seed, towerDoorDraw + k, TowerStream.board);
-  final left = random.nextInt(3);
+  final drawn = random.nextInt(3);
+  final left = k < towerDoorFirstEliteFork ? 2 : drawn;
   final events = [
     if (testOpen) 'test',
     'parley',

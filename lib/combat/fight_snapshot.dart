@@ -29,8 +29,9 @@ class FightSnapshotDie {
 }
 
 /// The fight as labelled lines, in a fixed order: `round`, `foes`, `hero`,
-/// `mana`, `dice`, `anomaly`, `weather`, `ground`, `modifiers`. A value is
-/// 'none' when the fight has none of it.
+/// `mana`, `dice`, `anomaly`, `weather`, `ground`, `modifiers`, then `odds`
+/// (the hero's, hero_combat_odds.dart) when given. A value is 'none' when
+/// the fight has none of it.
 Map<String, String> fightSnapshotOf({
   required int round,
   required List<FightSnapshotFoe> foes,
@@ -45,6 +46,7 @@ Map<String, String> fightSnapshotOf({
   String? doctrine,
   String? stage,
   String? contextRule,
+  String? odds,
 }) {
   String orNone(Iterable<String> parts) =>
       parts.isEmpty ? 'none' : parts.join(', ');
@@ -66,6 +68,7 @@ Map<String, String> fightSnapshotOf({
       if (contextRule != null) 'rule $contextRule',
     ]),
     'modifiers': fightModifiersSnapshotOf(modifiers),
+    if (odds != null) 'odds': odds,
   };
 }
 
