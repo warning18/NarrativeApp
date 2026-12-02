@@ -14,6 +14,7 @@ import '../../data/tower/tower_weather.dart'
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import 'ink/ink_kit.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 
 /// The tag line of [weather]: 'Rain · Fire −30% · Water +20%'.
 String towerWeatherLine(WidgetRef ref, TowerFightWeather weather) {
@@ -49,19 +50,23 @@ class TowerWeatherTags extends ConsumerWidget {
             _Tapped(
               key: const Key('tower_weather_tag'),
               message: tr(ref, effectKey),
-              child: InkTag(towerWeatherLine(ref, weather)),
+              child: towerTagBehind(InkTag(towerWeatherLine(ref, weather))),
             ),
           if (name != null)
             _Tapped(
               key: const Key('tower_storm_tag'),
               message: tr(ref, 'anomaly_omen_storm').replaceAll('{name}', name),
-              child: InkTag(name, red: true),
+              child: towerTagBehind(InkTag(name, red: true)),
             ),
         ],
       ),
     );
   }
 }
+
+/// A tag the season's leaves and petals fall behind, not over.
+Widget towerTagBehind(Widget tag) =>
+    InkSeasonBehind(minWidth: 0, tight: true, child: tag);
 
 /// A tag whose tap reads its sentence.
 class _Tapped extends StatelessWidget {

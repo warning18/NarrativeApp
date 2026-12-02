@@ -941,15 +941,18 @@ class _FloorIntro extends ConsumerWidget {
                   children: [
                     // Rules 5's early floors: the forced ambush, foes first.
                     if (towerAmbushFloor(run))
-                      InkTag(tr(ref, 'tower_ambush_tag'), red: true),
+                      towerTagBehind(
+                          InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
                     // The Hex of a gamble card: this floor's foes 15% stronger.
                     if (towerHexedOf(run))
-                      InkTag(tr(ref, 'tower_hex_tag'), red: true),
+                      towerTagBehind(
+                          InkTag(tr(ref, 'tower_hex_tag'), red: true)),
                     for (final a in floor.affixes)
-                      InkTag(tr(ref, affixLabelKey(a)), red: true),
+                      towerTagBehind(
+                          InkTag(tr(ref, affixLabelKey(a)), red: true)),
                     for (var i = 0; i < floor.enemyIds.length; i++)
                       if ((i == 0 && floor.elite) || floor.elitePack)
-                        InkTag(tr(ref, 'tower_floor_elite')),
+                        towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
                   ],
                 ),
               ),
