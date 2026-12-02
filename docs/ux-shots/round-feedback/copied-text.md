@@ -4,8 +4,8 @@
 
 > The title is cut at 360.
 
-- version: 2.10.98 (build 1180)
-- time: 2026-12-02 19:02:23
+- version: 2.10.99 (build 1181)
+- time: 2026-12-02 19:24:44
 - screen: TowerFloorScreen
 - home tab: 0
 - language: en
@@ -31,8 +31,8 @@ Tower:
 > The rail needs a number.
 > Second line.
 
-- version: 2.10.98 (build 1180)
-- time: 2026-12-02 19:02:23
+- version: 2.10.99 (build 1181)
+- time: 2026-12-02 19:24:44
 - screen: TowerFloorScreen
 - home tab: 0
 - language: en

@@ -25,7 +25,7 @@ class FeedbackButton extends ConsumerWidget {
       top: MediaQuery.paddingOf(context).top > 18
           ? (MediaQuery.paddingOf(context).top - 20) / 2
           : 0,
-      left: 6,
+      right: 6,
       child: Semantics(
         button: true,
         label: tr(ref, 'feedback_button_label'),
