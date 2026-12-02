@@ -66,6 +66,85 @@ class InkWeatherStore {
   static void reset() => _kept.clear();
 }
 
+/// What can be seen of [box]: [alpha] the product of the opacities above it
+/// (0 when an ancestor is offstage), [clip] the rect, in global coordinates,
+/// the clips above it leave visible (null: none).
+({double alpha, Rect? clip}) inkSightOf(RenderBox box) {
+  var alpha = 1.0;
+  Rect? clip;
+  RenderObject child = box;
+  var parent = box.parent;
+  while (parent != null) {
+    if (parent is RenderOffstage) {
+      if (parent.offstage) alpha = 0;
+    } else if (parent is RenderOpacity) {
+      alpha *= parent.opacity;
+    } else if (parent is RenderAnimatedOpacity) {
+      alpha *= parent.opacity.value;
+    }
+    final c = parent.describeApproximatePaintClip(child);
+    if (c != null) {
+      final g = MatrixUtils.transformRect(parent.getTransformTo(null), c);
+      clip = clip == null ? g : clip.intersect(g);
+    }
+    child = parent;
+    parent = parent.parent;
+  }
+  return (alpha: alpha.clamp(0.0, 1.0), clip: clip);
+}
+
+/// A panel the season's leaves and petals fall behind without being a weather
+/// piece (no cap, no frost): it registers its box with the scope's clock.
+class InkSeasonBehind extends StatefulWidget {
+  const InkSeasonBehind({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<InkSeasonBehind> createState() => _InkSeasonBehindState();
+}
+
+class _InkSeasonBehindState extends State<InkSeasonBehind>
+    implements SeasonOccluder {
+  final GlobalKey _boxKey = GlobalKey(debugLabel: 'ink_season_behind');
+  InkWeatherClock? _clock;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final clock = _InkWeather.maybeOf(context);
+    final wanted = clock?.season != null ? clock : null;
+    if (identical(wanted, _clock)) return;
+    _clock?.occluders.remove(this);
+    _clock = wanted;
+    wanted?.occluders.add(this);
+  }
+
+  @override
+  Rect? occluderRect() {
+    final box = snowBox(_boxKey);
+    if (box == null || box.size.width < inkSettleMinWidth) return null;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return null;
+    final sight = inkSightOf(box);
+    if (sight.alpha < 0.5) return null;
+    var r = MatrixUtils.transformRect(
+        box.getTransformTo(null), Offset.zero & box.size);
+    if (sight.clip != null) r = r.intersect(sight.clip!);
+    return r.isEmpty ? null : r;
+  }
+
+  @override
+  void dispose() {
+    _clock?.occluders.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      KeyedSubtree(key: _boxKey, child: widget.child);
+}
+
 /// A panel or a button that things falling over the screen go behind: the
 /// season's leaves and petals (ink_seasons.dart) are not drawn over its box.
 abstract class SeasonOccluder {
@@ -451,28 +530,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
   @override
   ({double alpha, Rect? clip}) snowSight() {
     final box = snowBox(_boxKey);
-    if (box == null) return (alpha: 0, clip: null);
-    var alpha = 1.0;
-    Rect? clip;
-    RenderObject child = box;
-    var parent = box.parent;
-    while (parent != null) {
-      if (parent is RenderOffstage) {
-        if (parent.offstage) alpha = 0;
-      } else if (parent is RenderOpacity) {
-        alpha *= parent.opacity;
-      } else if (parent is RenderAnimatedOpacity) {
-        alpha *= parent.opacity.value;
-      }
-      final c = parent.describeApproximatePaintClip(child);
-      if (c != null) {
-        final g = MatrixUtils.transformRect(parent.getTransformTo(null), c);
-        clip = clip == null ? g : clip.intersect(g);
-      }
-      child = parent;
-      parent = parent.parent;
-    }
-    return (alpha: alpha.clamp(0.0, 1.0), clip: clip);
+    return box == null ? (alpha: 0, clip: null) : inkSightOf(box);
   }
 
   /// A tap, or a blow on a panel: the snow of this piece comes off.

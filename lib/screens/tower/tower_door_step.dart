@@ -39,14 +39,24 @@ class TowerDoorSign extends StatelessWidget {
       );
 }
 
-/// A door's name in the reader's language: an Event's event or a Market's
-/// store by its own name ("A parley", "A merchant").
+/// A door's name in the reader's language (Narrative's: "Trial", "Parley",
+/// "Merchant").
 String towerDoorName(WidgetRef ref, TowerDoorOption door) =>
-    tr(ref, 'tower_door_name_${door.id}');
+    tr(ref, 'tower_door_${door.id}');
 
-/// A door's one line: what it holds, from Core's numbers as they are.
-String towerDoorLine(WidgetRef ref, TowerDoorOption door) {
-  final line = tr(ref, 'tower_door_line_${door.id}');
+/// A door's flavour line (Narrative's).
+String towerDoorLine(WidgetRef ref, TowerDoorOption door) =>
+    tr(ref, 'tower_door_${door.id}_line');
+
+/// The figures of a door, from Core's numbers as they are (the odds, the
+/// guardian's clan, the floor a win lands on, the heal, the extra coins);
+/// empty for a door with none (a merchant, a bargain).
+String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
+  if (door.kind == TowerDoorKind.market) return '';
+  final key =
+      'tower_door_figure_${door.id}${door.id == 'rest' && door.heal == 0 ? '_full' : ''}';
+  final line = tr(ref, key);
+  if (line == key) return '';
   final chance = door.chance == null ? '' : '${(door.chance! * 100).round()}';
   return line
       .replaceAll('{ability}',
@@ -102,7 +112,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep> {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
-            child: Text(tr(ref, 'tower_door_pick'),
+            child: Text(tr(ref, 'tower_door_title'),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
@@ -159,6 +169,14 @@ class _DoorCard extends ConsumerWidget {
               Text(towerDoorLine(ref, door),
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (towerDoorFigures(ref, door).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(towerDoorFigures(ref, door),
+                      key: Key('tower_door_figures_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper, fontWeight: FontWeight.w700)),
+                ),
             ],
           ),
         ),

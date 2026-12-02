@@ -2572,12 +2572,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_recap_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   'tower_recap_boss': {AppLanguage.en: 'Boss', AppLanguage.fr: 'Boss'},
-  // The Tower's door step (rules 12, UX; Narrative rewords): the fork's three
-  // doors, each with its sign, its name and one line.
-  'tower_door_pick': {
-    AppLanguage.en: 'A fork. Choose a door.',
-    AppLanguage.fr: 'Une bifurcation. Choisissez une porte.',
-  },
+  // The Tower's door step (rules 12, UX): the button, the kind of each door
+  // and the figures under Narrative's line (tower_door_<id>, _line, _title).
   'tower_door_take': {
     AppLanguage.en: 'Go through',
     AppLanguage.fr: 'Franchir',
@@ -2592,73 +2588,35 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
-  'tower_door_name_test': {
-    AppLanguage.en: 'A test',
-    AppLanguage.fr: 'Une épreuve',
-  },
-  'tower_door_name_parley': {
-    AppLanguage.en: 'A parley',
-    AppLanguage.fr: 'Un pourparler',
-  },
-  'tower_door_name_rival': {
-    AppLanguage.en: 'A rival',
-    AppLanguage.fr: 'Un rival',
-  },
-  'tower_door_name_shortcut': {
-    AppLanguage.en: 'A shortcut',
-    AppLanguage.fr: 'Un raccourci',
-  },
-  'tower_door_name_merchant': {
-    AppLanguage.en: 'A merchant',
-    AppLanguage.fr: 'Un marchand',
-  },
-  'tower_door_name_bargain': {
-    AppLanguage.en: 'A bargain',
-    AppLanguage.fr: 'Un marché risqué',
-  },
-  'tower_door_name_rest': {
-    AppLanguage.en: 'A rest',
-    AppLanguage.fr: 'Un repos'
-  },
-  'tower_door_name_elite': {
-    AppLanguage.en: 'An elite fight',
-    AppLanguage.fr: 'Un combat d’élite',
-  },
-  'tower_door_line_test': {
+  'tower_door_figure_test': {
     AppLanguage.en: '{ability} check, {chance}%. Pass: a finer chest above.',
     AppLanguage.fr:
         'Jet de {ability}, {chance}\u00a0%. Réussi\u00a0: un meilleur coffre au-dessus.',
   },
-  'tower_door_line_parley': {
-    AppLanguage.en: 'Talk past {clan}\'s guardian, {chance}%: skip a floor.',
+  'tower_door_figure_parley': {
+    AppLanguage.en: 'Guardian ({clan}), {chance}%: skip a floor.',
     AppLanguage.fr:
-        'Parlez au gardien de {clan}, {chance}\u00a0%\u00a0: un étage de moins.',
+        'Gardien ({clan}), {chance}\u00a0%\u00a0: un étage de moins.',
   },
-  'tower_door_line_rival': {
-    AppLanguage.en: 'A rival\'s fight: win to land on floor {to}.',
-    AppLanguage.fr:
-        'Le combat d’un rival\u00a0: gagnez et montez à l’étage {to}.',
+  'tower_door_figure_rival': {
+    AppLanguage.en: 'Win to land on floor {to}.',
+    AppLanguage.fr: 'Gagnez et montez à l’étage {to}.',
   },
-  'tower_door_line_shortcut': {
-    AppLanguage.en: 'Win a harder fight to land on floor {to}.',
-    AppLanguage.fr: 'Gagnez un combat plus dur pour monter à l’étage {to}.',
+  'tower_door_figure_shortcut': {
+    AppLanguage.en: 'Win to land on floor {to}.',
+    AppLanguage.fr: 'Gagnez et montez à l’étage {to}.',
   },
-  'tower_door_line_merchant': {
-    AppLanguage.en: 'A merchant opens on this landing.',
-    AppLanguage.fr: 'Un marchand ouvre sur ce palier.',
-  },
-  'tower_door_line_bargain': {
-    AppLanguage.en: 'A bargain is offered on this landing.',
-    AppLanguage.fr: 'Un marché vous est proposé sur ce palier.',
-  },
-  'tower_door_line_rest': {
+  'tower_door_figure_rest': {
     AppLanguage.en: 'Heal {n} health before the fight.',
     AppLanguage.fr: 'Soignez {n} points de vie avant le combat.',
   },
-  'tower_door_line_elite': {
-    AppLanguage.en: 'A harder fight: a finer chest and {coins} more coins.',
-    AppLanguage.fr:
-        'Un combat plus dur\u00a0: un meilleur coffre et {coins} pièces de plus.',
+  'tower_door_figure_rest_full': {
+    AppLanguage.en: 'Health is full: nothing to heal.',
+    AppLanguage.fr: 'Santé au maximum\u00a0: rien à soigner.',
+  },
+  'tower_door_figure_elite': {
+    AppLanguage.en: 'A finer chest and {coins} more coins.',
+    AppLanguage.fr: 'Un meilleur coffre et {coins} pièces de plus.',
   },
   'tower_kind_fuse': {
     AppLanguage.en: 'Fuse',

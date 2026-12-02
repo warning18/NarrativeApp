@@ -33,16 +33,23 @@ void main() {
   setUp(() => towerDoorsOverride = true);
   tearDown(() => towerDoorsOverride = null);
 
+  // A climb whose first fork holds a Rest door (the board shows one).
+  final seed = [
+    for (var s = 1; s < 200; s++)
+      if (towerDoorDrawOf(s, 0).contains('rest')) s,
+  ].first;
+
   TowerRun landing(int floor, {List<String> doors = const []}) {
     final start = towerStart(
-        seed: 5,
+        seed: seed,
         raceId: 'human',
         professionId: 'warrior',
         rules: 12,
         data: data);
     expect(start.doorsOn, isTrue);
+    // Hurt, so a Rest door has something to heal.
     return towerDealDoors(start.copyWith(
-        floor: floor, doors: doors, status: TowerStatus.climbing));
+        floor: floor, doors: doors, health: 15, status: TowerStatus.climbing));
   }
 
   // One test for every case (a second one in a file leaks the first's state).
@@ -107,6 +114,13 @@ void main() {
       for (final i in [0, 1, 2]) {
         expect(find.byKey(Key('tower_door_$i')), findsOneWidget, reason: why);
       }
+      expect(view.doors.map((d) => d.id), contains('rest'));
+      // The figures under a door's line: the heal of the Rest door.
+      expect(
+          find.byWidgetPredicate(
+              (w) => '${w.key}'.contains('tower_door_figures_rest')),
+          findsOneWidget,
+          reason: '$why: the Rest door says what it heals');
       expect(find.byKey(const Key('tower_door_floor')), findsOneWidget);
       // The card tables and the stall's boons wait behind the doors.
       expect(find.byKey(const Key('tower_stall_boon_table')), findsNothing);
