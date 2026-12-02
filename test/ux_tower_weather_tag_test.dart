@@ -15,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
+import 'package:narrative_data_app/data/tower/tower_doors.dart'
+    show towerDoorsOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
@@ -47,6 +49,8 @@ void main() {
         .setMockMethodCallHandler(
             const MethodChannel('flutter_tts'), (c) async => 1);
     towerWeatherOverride = weather;
+    // The fight's tags, not a fork's door step (rules 12's doors, on).
+    towerDoorsOverride = false;
     final run = towerStart(
             seed: seed,
             raceId: 'human',
@@ -93,6 +97,7 @@ void main() {
   testWidgets('the weather tag before the fight', (t) async {
     addTearDown(() {
       towerWeatherOverride = null;
+      towerDoorsOverride = null;
       t.view.reset();
     });
     final scenes = [

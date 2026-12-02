@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.109+1191]
+
+- **Tower: the six rule cards have Art's cut-paper pictures.** The rare cards (Brimming, Spare Die, Grudge, Hexborn), the fuse card and the generic rule card show the hand-cut paper pictures in place of the drawn ones. No rule or number changes.
+
+## [2.10.108+1190]
+
+- **Tower: the doors are open.** A new climb meets a fork of three doors after floors 3, 7, 12, 17, 22 and 27: an Event, a Market or a Rest, and from the fork after floor 12 an Elite. Climbs begun before keep playing without doors.
+- **Tower: the ranger is steadier early.** On the doors' rules the ranger's foes are a little weaker on floors 1 to 9 and a little stronger after, so it dies less often early without winning more.
 ## [2.10.107+1189]
 
 - **Fix: the Tower's seasons no longer crash when a door climb changes the season.** The falling leaves and petals drew a sprite its season had not loaded (spring's pictures were looked up in autumn's set) and threw "Null check operator used on a null value". The layer now draws nothing until every picture of its own season is loaded, and ignores a load that finished for another season. Nothing changes on screen.
