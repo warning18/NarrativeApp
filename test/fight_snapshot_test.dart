@@ -134,6 +134,9 @@ void main() {
     expect(lines['foes'], startsWith('slum_thug '));
     expect(lines['hero'], '400/400');
     expect(lines['dice'], startsWith('player'));
+    // The hero's odds, as the fight rolls them (hero_combat_odds.dart).
+    expect(lines['odds'],
+        matches(RegExp(r'^dodge \d+%, crit \d+%, block \d+%, nudges \d+$')));
     expect(
         lines['modifiers'],
         allOf(contains('foes ×1.200'), contains('condition highGround'),
