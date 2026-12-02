@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.91+1173]
+
+- **Tower: what killed you, on the end screen.** A lost climb now shows "The fall" under the floor panel: the fallen helmet, the foe that dealt the killing blow with its floor, round and tags (Boss, Elite, affixes), the last three blows (the killing one in red; a poison tick shows just its name), the potions left, and the hint for next time. Rules 11's weaker gift branches show their health line on the gift card ("More health for the rest of the climb.").
+
 ## [2.10.90+1172]
 
 - **Tower: the death recap's hints and the weak gifts' health line.** The 13 recap hints have their English and French text: five tips by what the build lacked (an oath, potions, a die other than the calling's, better gear, a spell) and eight by what ended the climb (a status, attrition, a boss, a burst, an ambush, an Elite, an affix, a plain fight), each a short tip with no figure. The four weaker gift branches get their health line, "More health for the rest of the climb."
