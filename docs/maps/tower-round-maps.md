@@ -175,6 +175,27 @@ rejoin at the next floor there is no web to draw.
 are; at each one, the three doors beside their cards; afterwards, the
 shape of their own climb, with the floors a door let them pass.
 
+**Update, 2 December: as merged (v2.10.94, doors switched off).** The
+sketch is redrawn to Core's code (`lib/data/tower/tower_doors.dart`):
+
+- Forks after floors 3, 7, 12, 17, 22 and 27 (`towerForkFloors`); the mark
+  sits on the line between floor N and N+1, as drawn before.
+- **Where the party stands when choosing.** The door step comes up with the
+  run already on floor N+1, before its fight (`towerDoorPending`). So the
+  head stands on N+1 and the three door boxes are on the line just under
+  it (second moment, on 13). The number tag stays above the head as today
+  and covers no door. The head's foot still touches the top of the middle
+  box by a pixel or two, since the head is as tall as its row: under an
+  open fork the head should be held 4 px shorter, or the boxes sit 3 px
+  lower on the line.
+- **A shortcut or rival through a door** lands at most on the next gate
+  floor (warden or boss), never past it (`towerDoorShortcutLandsOn`).
+  Fourth moment: the event door after 12, floors 13 and 14 carry the
+  slash, the arrow ends on the warden at 15. There is no such door after
+  floor 3 (the warden of 5 is right above).
+- The door taken is read from the run's `doors` list, in fork order; the
+  three offered from `towerDoorViewOf`.
+
 **Still open for Core** (small, the drawing waits on none of them): what
 the Rest door gives in one line, for its card; whether the landings after
 10 and 20 (their merchant) want a mark of their own on the rail.
