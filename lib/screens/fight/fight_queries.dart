@@ -104,6 +104,26 @@ extension _FightQueries on _FightScreenState {
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 
+  /// [member]'s odds as the fight rolls them, and the party's read of each
+  /// foe still standing (hero_combat_odds.dart; the passive stat display).
+  HeroCombatOdds heroCombatOdds(_PartyMember member) => heroCombatOddsFor(
+        professionId: member.professionId,
+        dexterity: member.dexterity,
+        luck: member.luck,
+        perception: member.perception,
+        nudgesLeft: _nudgesLeft,
+        gearDodge: member.gear.dodgeChance,
+        gearCrit: member.gear.critChance,
+        gearBlock: member.gear.blockChance,
+        luckBonus: member.isPlayer && _luckyCoinArmed ? _luckyCoinLuckBonus : 0,
+        chainBonus: member.isPlayer ? _core.ledgerChain : 0,
+        cannotDodge: member.isPlayer && _core.has(Spec.briarGuard),
+        telegraph: {
+          for (final e in _enemies)
+            if (e.currentHealth > 0) e.key: _effectiveTierFor(e),
+        },
+      );
+
   /// The elements [enemy] is known to be weak to or to resist. Its
   /// weaknesses show from the start of the fight (v1.994, the user's call:
   /// the ×3 is there to be aimed at). Its resistances are learned: all of

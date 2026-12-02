@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/battlefield_condition.dart';
 import '../combat/field_anomaly.dart';
+import '../combat/hero_combat_odds.dart';
 import '../combat/fight_ground_rule.dart';
 import '../data/chapter_goals.dart';
 import '../data/hunter_mercy.dart';
