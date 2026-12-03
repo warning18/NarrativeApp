@@ -26,17 +26,18 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() => towerPresenceOverride = null);
 
-  test('Charisma to Presence: its modifier, never under 0', () {
+  test(
+      'Charisma to Presence: the score itself (the small scale), never '
+      'under 0', () {
     expect([
-      for (final c in [6, 10, 11, 12, 13, 14, 20]) presenceOf(c)
+      for (final c in [-2, 0, 1, 3, 4, 7]) presenceOf(c)
     ], [
       0,
       0,
-      0,
       1,
-      1,
-      2,
-      5
+      3,
+      4,
+      7
     ]);
   });
 
@@ -73,7 +74,7 @@ void main() {
     final run = towerStart(
             seed: 3, raceId: 'human', professionId: 'warrior', data: data)
         .copyWith(presence: true);
-    final hero = towerHeroOf(run, data)..charisma = 16;
+    final hero = towerHeroOf(run, data)..charisma = 3;
     expect(towerPresenceFor(run, hero, TowerFloorKind.fight), 3);
     expect(towerPresenceFor(run, hero, TowerFloorKind.warden), 0);
     expect(towerPresenceFor(run, hero, TowerFloorKind.boss), 0);
