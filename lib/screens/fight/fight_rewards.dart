@@ -30,6 +30,7 @@ extension _FightRewards on _FightScreenState {
     });
     try {
       await _settleFight(won: won);
+      widget.onFinished?.call(won);
     } catch (error, stack) {
       // A reward that failed to pay (a save that threw) never strands the
       // party on a fight already over: the error is reported and the way

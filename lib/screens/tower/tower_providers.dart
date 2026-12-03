@@ -67,7 +67,10 @@ final towerDataProvider = FutureProvider<TowerData>((ref) async {
 /// progress (null between runs).
 class TowerState {
   const TowerState(
-      {this.progress = const TowerProgress(), this.run, this.fightLeft});
+      {this.progress = const TowerProgress(),
+      this.run,
+      this.fightLeft,
+      this.leftMidway = false});
 
   final TowerProgress progress;
   final TowerRun? run;
@@ -75,7 +78,14 @@ class TowerState {
   /// A run that loaded with its fight begun and never finished (the app
   /// closed mid-fight, TowerRun.fightBegun): lost on that floor, its marks
   /// banked, its end screen still to show (once, [TowerController.fightLeftSeen]).
+  /// Also a run whose fight's result was saved as it ended and the app
+  /// closed before its end screen ([TowerController.fightOver]): ended as
+  /// it was.
   final TowerRun? fightLeft;
+
+  /// Whether [fightLeft] was left mid-way (lost by leaving), not ended by
+  /// its fight: the end screen then says why.
+  final bool leftMidway;
 }
 
 /// Loads the Tower's save and changes it: a run started, a card picked,
@@ -91,10 +101,14 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     final save = _save = await TowerSave.open();
     final run = save.loadRun();
     // A fight begun and never finished counts as lost: the run ends there.
-    if (run != null && run.fightBegun) {
-      final lost = towerFightLost(run);
-      final progress = await save.endRun(lost);
-      state = AsyncValue.data(TowerState(progress: progress, fightLeft: lost));
+    // A run saved already over (its fight's result saved as the fight
+    // ended, [fightOver], and the app closed before its end screen): it
+    // ends as it was, a win kept a win, a defeat its killer.
+    if (run != null && (run.fightBegun || run.isOver)) {
+      final ended = run.isOver ? run : towerFightLost(run);
+      final progress = await save.endRun(ended);
+      state = AsyncValue.data(TowerState(
+          progress: progress, fightLeft: ended, leftMidway: !run.isOver));
       return;
     }
     state =
@@ -110,6 +124,17 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     if (!identical(begun, run)) await setRun(begun);
   }
 
+  /// The run after its fight ([next], towerAfterFight), saved the moment
+  /// the fight is over, before its victory or defeat screen closes: should
+  /// the app close then, the run loads as the fight left it (a win kept, a
+  /// defeat with its killer), not as a fight left mid-way. Saved only: the
+  /// floor screen sets the same run once the fight closes ([setRun]).
+  Future<void> fightOver(TowerRun next) async {
+    if (_now.run == null) return;
+    final save = await _opened();
+    await save.saveFightResult(next);
+  }
+
   /// The end screen of [TowerState.fightLeft] shown: it is not shown again.
   void fightLeftSeen() {
     if (_now.fightLeft == null) return;
@@ -120,13 +145,38 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
   TowerState get _now => state.value ?? const TowerState();
 
+  /// A new run begun (see [_start]). A second call while the first is
+  /// still saving (a double tap on "Climb again") gets the same run: one
+  /// climb begins.
+  Future<TowerRun> start({
+    required TowerData data,
+    required String raceId,
+    required String professionId,
+    int? seed,
+    int heat = 0,
+    String? friend,
+  }) =>
+      _starting ??= _start(
+        data: data,
+        raceId: raceId,
+        professionId: professionId,
+        seed: seed,
+        heat: heat,
+        friend: friend,
+      ).whenComplete(() => _starting = null);
+
+  Future<TowerRun>? _starting;
+
+  /// Whether a new run is being begun and saved ([start]).
+  bool get starting => _starting != null;
+
   /// A new run begun with this people, calling and clan, at Heat [heat]
   /// (TowerRun.heat; 0, the plain climb, by default until the door's picker
   /// passes one): a Heat not open (TowerProgress.isHeatOpen) starts at the
   /// highest open one. It wears the perks chosen at the door
   /// (TowerProgress.wornPerks, [wear]); [friend] is Old friend's clan (one
   /// of the pool; null, the one the seed points to).
-  Future<TowerRun> start({
+  Future<TowerRun> _start({
     required TowerData data,
     required String raceId,
     required String professionId,
@@ -240,11 +290,22 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
   /// The run changed by [move] (saved), nothing when it is the same.
   Future<void> _moveRun(TowerRun Function(TowerRun run) move) async {
+    // One move at a time: a second tap while the first is saved (a pouch
+    // opened twice) would move the run as it was before the first.
+    if (_moving) return;
     final run = _now.run;
     if (run == null) return;
     final moved = move(run);
-    if (!identical(moved, run)) await setRun(moved);
+    if (identical(moved, run)) return;
+    _moving = true;
+    try {
+      await setRun(moved);
+    } finally {
+      _moving = false;
+    }
   }
+
+  bool _moving = false;
 
   /// Pouch [index] of the table opened (rules 7's pouches, towerOpenPouch):
   /// its cards on the table, saved.
