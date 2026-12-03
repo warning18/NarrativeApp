@@ -1612,13 +1612,14 @@ const int towerR15SmokeFirstBossAffixes = 1;
 
 /// Rules 15's Ash: the upper Tower's foes this factor (rules 9:
 /// [towerR9HeatAshFoeScale]).
-final double towerR15HeatAshFoeScale =
-    double.parse(const String.fromEnvironment('ASH', defaultValue: '1.20'));
+///
+/// With every unlock at Heat 5, seeds 1 to 2000, every calling: 1.20 left
+/// 1.31% of wins, 1.15 2.16%; 1.18 sits between (rules 9's 1.30: 0.2%).
+const double towerR15HeatAshFoeScale = 1.18;
 
 /// Rules 15's Ash on floors 1 to 10: their foes this factor on top of
 /// Embers'.
-final double towerR15AshLowerFoeScale =
-    double.parse(const String.fromEnvironment('ASHLOW', defaultValue: '1.05'));
+const double towerR15AshLowerFoeScale = 1.05;
 
 /// Pyre's boon floors taken away. Since v2.9.x (the user's option (a),
 /// docs/simulation/tower-heat.md) they give nothing at all: with the clans'
