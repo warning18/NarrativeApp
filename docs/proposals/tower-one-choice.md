@@ -1,0 +1,77 @@
+# Tower: one choice per screen or pop-in
+
+Rule (user): never two different decisions on one screen. A step offers one
+choice (it may have several options of that choice); anything else is on its
+own screen or pop-in. Pictures at 360 px in `docs/ux-shots/round-one-choice/`.
+
+Overview of what was walked: `audit-overview-360.png` (real screens, each
+labelled ONE decision or TWO or more).
+
+## Audit, in the order a climb meets them
+
+| Step | Today | Verdict |
+|---|---|---|
+| Start screen | Marks (shop) + Continue / New climb + Heat picker + band list | **two or more** |
+| Plain floor | Fight | one |
+| Door pick | the doors (one decision) | one |
+| Shortcut / parley / bargain | sheet over the dimmed floor: Take or Leave (the floor's Fight is unreachable under it) | one |
+| Merchant landing | store sheet, then Fight after it is closed | one (the sheet hides Fight) |
+| Setback intro | a line, then Fight; the check waits behind "Face it" | one |
+| Pouch step (which pouch) | pouches only | one |
+| Card table | Take **+ Reroll · n + Banish + Not now (+1 mark)** | **two or more** |
+| Spoils confirm | Confirm / Back | one |
+| Gear replace | opens as its own sheet only after the card table is left | one (check it never shows over the table) |
+| Oath | oath options | one |
+| Level Up | the stat to raise | one |
+| End screen | result + menu actions (Marks, New climb, Back) | flagged for Core / UX follow-up |
+| Fight round (Core's screens) | dice, skills, Flee, end turn share one view | flagged for Core; not changed here |
+
+Only two steps in the climb itself break the rule: the **start screen** and the
+**card table**.
+
+## Proposals
+
+### 1. Card table: the cards, then "Services" in a pop-in
+`card-table-before-after-360.png`.
+
+- The table keeps one decision: which card (Take).
+- Reroll, Banish and "Not now (+1 mark)" leave the table. A chip "Coins n ·
+  Services" under the header opens a **pop-in** (own scrim, ≤400 ms fade, tap
+  skips, Reduce Motion = no motion) holding the three coin services and a
+  "Back to the cards" button; the pop-in is one decision too (which service).
+- A service used returns to the cards with the changed table (reroll) or the
+  banish picker; "Skip the table" ends the step as "Not now" does today.
+- No new numbers; Core keeps the prices and the +1 mark.
+- New strings (EN/FR drafts for Narrative): `tower_services_chip`,
+  `tower_services_title`, `tower_services_back`.
+
+### 2. Start screen: Continue only
+`start-screen-before-after-360.png`.
+
+- Marks leaves the body: a corner action in the header strip ("0 Marks ▸")
+  opening the Marks screen.
+- The band list (Lower Stairs, Middle Halls, Crown) is information, not a
+  choice: it moves under the Continue card as a dimmed read-only list, or
+  into the Marks screen if it is only for browsing. UX picks at build time.
+- A **new** climb asks its Heat in its own step ("The Heat"), with its own
+  header and one Climb button, not on the start screen.
+
+## The queued builds against the rule
+
+- **Coin-sink store (.132)**: the store step holds boon rows (one decision:
+  what to buy) and Leave. "Smith a face" opens its own picker pop-in; dice then
+  faces are two steps of one choice each. Follows the rule if the rows stay a
+  single list (buy X, buy Y, Smith, Leave) and the picker is a pop-in, never
+  inline. OK as designed.
+- **Heat à la carte (.134)**: **breaks the rule as drawn** if Ladder and À la
+  carte tabs sit on the start screen next to Continue. Fix: the Heat step
+  (see 2) is its own screen with the tabs and one Climb button; the
+  run-screen Heat chip stays read-only. The pictures stay valid, only the
+  host screen changes. Flagging to the Manager.
+
+## Transitions
+All new screens and pop-ins use the existing TowerMotion rules: ≤400 ms
+(open 320, fade 100), a tap skips, Reduce Motion / Off = instant.
+
+## Needs Core
+Fight round view, end-screen menu, any rule on "Not now" (+1 mark) wording.
