@@ -104,12 +104,13 @@ void main() {
 
   /// The app opened on a saved climb ([auto]: its switch) and its floor's
   /// fight entered, past the pre-battle card.
-  Future<void> enterFight(WidgetTester tester, {required bool auto}) async {
+  Future<void> enterFight(WidgetTester tester,
+      {required bool auto, String diceSpeed = 'quad'}) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     final initial = <String, Object>{
       'tutorial_enabled': false,
-      'combat_dice_speed': 'quad',
+      'combat_dice_speed': diceSpeed,
       towerRunPrefsKey: jsonEncode(towerStart(
         seed: 5,
         raceId: 'human',
@@ -187,5 +188,59 @@ void main() {
     expect(find.textContaining(t('roll_dice_button')), findsWidgets);
     expect(find.textContaining(t('confirm_roll_button')), findsNothing);
     expect(find.byKey(const Key('fight_auto_roll_stamp')), findsNothing);
+  });
+  // QA's finding (v2.10.124): a round rolled for the player waited a beat
+  // of its own (300 ms + 220 ms a foe) before the throw. From Confirm to the
+  // next keep-or-reroll, a round rolled for the player is never slower than
+  // one rolled by hand by a player who taps Roll the moment it takes a tap
+  // (dice at their normal speed: 2.64 s both).
+  testWidgets('a round rolled for you is never slower than by hand',
+      (tester) async {
+    ButtonStyleButton? button(String key) {
+      final f = find.ancestor(
+          of: find.textContaining(t(key)),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      return f.evaluate().isEmpty
+          ? null
+          : tester.widget<ButtonStyleButton>(f.first);
+    }
+
+    bool on(String key) => button(key)?.enabled ?? false;
+    Future<int> until(bool Function() done) async {
+      var ms = 0;
+      for (var i = 0; i < 400 && !done(); i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 4)));
+        await tester.pump(const Duration(milliseconds: 20));
+        ms += 20;
+      }
+      return ms;
+    }
+
+    Future<int> roundTime({required bool auto}) async {
+      await enterFight(tester, auto: auto, diceSpeed: 'normal');
+      if (!auto) {
+        await until(() => on('roll_dice_button'));
+        button('roll_dice_button')!.onPressed!();
+      }
+      await until(() => on('confirm_roll_button'));
+      button('confirm_roll_button')!.onPressed!();
+      await tester.pump();
+      var ms = 0;
+      if (!auto) {
+        ms += await until(() => on('roll_dice_button'));
+        button('roll_dice_button')!.onPressed!();
+        await tester.pump();
+      }
+      ms += await until(() => on('confirm_roll_button'));
+      await settle(tester, 30);
+      return ms;
+    }
+
+    final hand = await roundTime(auto: false);
+    final auto = await roundTime(auto: true);
+    expect(hand, greaterThan(1000));
+    expect(auto, lessThanOrEqualTo(hand),
+        reason: 'auto $auto ms, hand $hand ms');
   });
 }

@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.124+1206]
+
+- **Fix: with "Roll for me" on, a Tower round is no longer slower than rolling by hand.** The automatic roll waited a beat of its own before the throw: 300 ms plus 220 ms per living foe. It now starts as soon as the round opens. From Confirm to the next Reroll / Confirm, at normal dice speed: 3.16 s before, 2.64 s now, the same as tapping Roll the moment it is ready. Fast rounds had no such beat (2.62 s a round). A guard test holds it.
+
 ## [2.10.123+1205]
 
 - **French: foe titles read right.** The affix now comes after the foe's full name, in lower case and agreed with the foe's gender, and Elite reads "d’élite". For example: "Sentinelle du Chœur venimeuse", "Rat des quais d’élite", "Chandelle grise enragée".
