@@ -108,12 +108,13 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
     // A run lost by leaving its fight (the app closed mid-fight): its end.
     if (state.fightLeft case final lost? when !_fightLeftShown) {
       _fightLeftShown = true;
+      final midway = state.leftMidway;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(towerProvider.notifier).fightLeftSeen();
         Navigator.of(context).pushReplacement(MaterialPageRoute(
             builder: (_) => TowerEndScreen(
-                run: lost, progress: progress, fightLeft: true)));
+                run: lost, progress: progress, fightLeft: midway)));
       });
     }
     return Scaffold(

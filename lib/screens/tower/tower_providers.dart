@@ -67,7 +67,10 @@ final towerDataProvider = FutureProvider<TowerData>((ref) async {
 /// progress (null between runs).
 class TowerState {
   const TowerState(
-      {this.progress = const TowerProgress(), this.run, this.fightLeft});
+      {this.progress = const TowerProgress(),
+      this.run,
+      this.fightLeft,
+      this.leftMidway = false});
 
   final TowerProgress progress;
   final TowerRun? run;
@@ -75,7 +78,14 @@ class TowerState {
   /// A run that loaded with its fight begun and never finished (the app
   /// closed mid-fight, TowerRun.fightBegun): lost on that floor, its marks
   /// banked, its end screen still to show (once, [TowerController.fightLeftSeen]).
+  /// Also a run whose fight's result was saved as it ended and the app
+  /// closed before its end screen ([TowerController.fightOver]): ended as
+  /// it was.
   final TowerRun? fightLeft;
+
+  /// Whether [fightLeft] was left mid-way (lost by leaving), not ended by
+  /// its fight: the end screen then says why.
+  final bool leftMidway;
 }
 
 /// Loads the Tower's save and changes it: a run started, a card picked,
@@ -91,10 +101,14 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     final save = _save = await TowerSave.open();
     final run = save.loadRun();
     // A fight begun and never finished counts as lost: the run ends there.
-    if (run != null && run.fightBegun) {
-      final lost = towerFightLost(run);
-      final progress = await save.endRun(lost);
-      state = AsyncValue.data(TowerState(progress: progress, fightLeft: lost));
+    // A run saved already over (its fight's result saved as the fight
+    // ended, [fightOver], and the app closed before its end screen): it
+    // ends as it was, a win kept a win, a defeat its killer.
+    if (run != null && (run.fightBegun || run.isOver)) {
+      final ended = run.isOver ? run : towerFightLost(run);
+      final progress = await save.endRun(ended);
+      state = AsyncValue.data(TowerState(
+          progress: progress, fightLeft: ended, leftMidway: !run.isOver));
       return;
     }
     state =
@@ -108,6 +122,17 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     if (run == null) return;
     final begun = towerBeginFight(run);
     if (!identical(begun, run)) await setRun(begun);
+  }
+
+  /// The run after its fight ([next], towerAfterFight), saved the moment
+  /// the fight is over, before its victory or defeat screen closes: should
+  /// the app close then, the run loads as the fight left it (a win kept, a
+  /// defeat with its killer), not as a fight left mid-way. Saved only: the
+  /// floor screen sets the same run once the fight closes ([setRun]).
+  Future<void> fightOver(TowerRun next) async {
+    if (_now.run == null) return;
+    final save = await _opened();
+    await save.saveFightResult(next);
   }
 
   /// The end screen of [TowerState.fightLeft] shown: it is not shown again.
