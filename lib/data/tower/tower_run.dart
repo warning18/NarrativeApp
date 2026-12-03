@@ -128,6 +128,7 @@ class TowerRun {
     this.killer,
     this.held,
     this.fightOpen = false,
+    this.autoFirstRoll = false,
   });
 
   /// A saved run. A save from an older version is brought up to date once,
@@ -340,6 +341,7 @@ class TowerRun {
           ? TowerReward.fromJson((json['held'] as Map).cast<String, dynamic>())
           : null,
       fightOpen: json['fightOpen'] == true,
+      autoFirstRoll: json['autoRoll'] == true,
       doors: [
         for (final id in (json['doors'] as List?) ?? const []) id.toString(),
       ],
@@ -678,6 +680,11 @@ class TowerRun {
   /// pre-battle screen): Continue opens it again. False otherwise.
   final bool fightOpen;
 
+  /// Whether this climb's fights open each round with the dice rolled (the
+  /// player's setting as the climb began, towerAutoFirstRollProvider; F8's
+  /// A). Saved with the climb, like its rules.
+  final bool autoFirstRoll;
+
   /// Rules 13 (tower_weather.dart): the floor's sky plays in its fight (its
   /// WeatherEffects and its anomaly), as towerWeatherOn stood when the climb
   /// began on rules 13 or more. False on a run saved before and on rules 1
@@ -801,6 +808,7 @@ class TowerRun {
     TowerReward? held,
     bool clearHeld = false,
     bool? fightOpen,
+    bool? autoFirstRoll,
   }) =>
       TowerRun(
         seed: seed,
@@ -871,6 +879,7 @@ class TowerRun {
         killer: killer ?? this.killer,
         held: clearHeld ? null : held ?? this.held,
         fightOpen: fightOpen ?? this.fightOpen,
+        autoFirstRoll: autoFirstRoll ?? this.autoFirstRoll,
       );
 
   Map<String, dynamic> toJson() => {
@@ -988,6 +997,7 @@ class TowerRun {
         if (killer != null) 'killer': killer!.toJson(),
         if (held != null) 'held': held!.toJson(),
         if (fightOpen) 'fightOpen': true,
+        if (autoFirstRoll) 'autoRoll': true,
       };
 }
 

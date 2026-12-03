@@ -176,6 +176,7 @@ part 'fight/fight_rounds.dart';
 part 'fight/fight_setup.dart';
 part 'fight/fight_sign_rounds.dart';
 part 'fight/fight_squad.dart';
+part 'fight/fight_auto_roll.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
@@ -673,6 +674,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Completes when a tap on the board lands the dice at once (the throw in
   /// flight is cut short).
   Completer<void>? _landNow;
+
+  /// The last round rolled by itself (fight_auto_roll.dart), and the round
+  /// whose stamp is up (null, none).
+  int _autoRolledRound = 0;
+  int? _autoStampRound;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;

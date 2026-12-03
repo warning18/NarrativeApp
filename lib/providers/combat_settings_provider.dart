@@ -51,6 +51,13 @@ final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 /// off (the tap is the point).
 final chestAutoOpenProvider = _flag('combat_chest_auto_open', false);
 
+/// Whether a Tower fight's rounds open with the dice already rolled, so the
+/// first tap is Confirm or Reroll (the F8 note's A,
+/// docs/proposals/tower-fight-taps.md). Defaults to off. A climb takes it
+/// as it begins (TowerRun.autoFirstRoll): changing it mid-climb waits for
+/// the next one.
+final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.

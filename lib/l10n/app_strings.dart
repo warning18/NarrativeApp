@@ -8068,6 +8068,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Appris\u00a0:',
   },
   'round_label': {AppLanguage.en: 'Round', AppLanguage.fr: 'Manche'},
+  // The Tower's automatic first roll (F8's A): the stamp, the setting.
+  'fight_auto_rolled': {
+    AppLanguage.en: 'Round {n} · rolled',
+    AppLanguage.fr: 'Manche {n} · lancée',
+  },
+  'fight_auto_rolling': {
+    AppLanguage.en: 'Rolling…',
+    AppLanguage.fr: 'Lancement…',
+  },
+  'fight_auto_roll_hint': {
+    AppLanguage.en: 'Your dice roll themselves; keep or reroll.',
+    AppLanguage.fr: 'Vos dés se lancent seuls\u00a0: gardez ou relancez.',
+  },
+  'tower_auto_roll_setting_title': {
+    AppLanguage.en: 'Tower: roll for me',
+    AppLanguage.fr: 'Tour\u00a0: lancer pour moi',
+  },
+  'tower_auto_roll_setting_desc': {
+    AppLanguage.en:
+        'Each round of a Tower fight opens with the dice rolled: keep them or reroll. Applies from the next climb.',
+    AppLanguage.fr:
+        'Chaque manche d’un combat de la Tour s’ouvre dés lancés\u00a0: gardez-les ou relancez. S’applique dès la prochaine ascension.',
+  },
   'round_tip': {
     AppLanguage.en:
         'The round of the fight. From round {n} the Tide rises and every blow hits harder, the longer it lasts.',

@@ -417,6 +417,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 8),
             SwitchListTile(
+              key: const Key('tower_auto_roll_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_auto_roll_setting_title')),
+              subtitle: Text(tr(ref, 'tower_auto_roll_setting_desc')),
+              value: ref.watch(towerAutoFirstRollProvider),
+              onChanged: (value) => ref
+                  .read(towerAutoFirstRollProvider.notifier)
+                  .setEnabled(value),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'companion_auto_target_setting_title')),
               subtitle: Text(tr(ref, 'companion_auto_target_setting_desc')),

@@ -756,6 +756,8 @@ extension _FightRounds on _FightScreenState {
     var playerDied = false;
     _roundsStarted++;
     widget.onRound?.call(_roundsStarted);
+    // The Tower's automatic first roll, once the round has opened.
+    _armAutoFirstRoll();
     // A Silence laid in the enemies' turn hangs over this round's dice; the
     // round's best hit (what a Mirror sends back) starts over.
     _silenced = _silencePending;

@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../combat/fight_recap.dart' show FightRecap;
+import '../../providers/combat_settings_provider.dart'
+    show towerAutoFirstRollProvider;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
@@ -93,9 +95,14 @@ class TowerState {
 /// Loads the Tower's save and changes it: a run started, a card picked,
 /// an unlock bought, a run ended. Each change is saved at once.
 class TowerController extends StateNotifier<AsyncValue<TowerState>> {
-  TowerController() : super(const AsyncValue.loading()) {
+  TowerController({bool Function()? autoFirstRoll})
+      : _autoFirstRoll = autoFirstRoll,
+        super(const AsyncValue.loading()) {
     _load();
   }
+
+  /// The player's automatic-first-roll setting, read as a climb begins.
+  final bool Function()? _autoFirstRoll;
 
   TowerSave? _save;
 
@@ -203,7 +210,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       perks: progress.wornPerks,
       friend: friend ?? '',
       data: data,
-    );
+    ).copyWith(autoFirstRoll: _autoFirstRoll?.call() ?? false);
     await save.saveRun(run);
     state = AsyncValue.data(TowerState(progress: progress, run: run));
     return run;
@@ -382,8 +389,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 }
 
 final towerProvider =
-    StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
-        (ref) => TowerController());
+    StateNotifierProvider<TowerController, AsyncValue<TowerState>>((ref) =>
+        TowerController(
+            autoFirstRoll: () => ref.read(towerAutoFirstRollProvider)));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's

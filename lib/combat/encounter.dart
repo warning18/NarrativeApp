@@ -73,6 +73,7 @@ class EncounterModifiers {
     this.forcedSquad,
     this.tower = false,
     this.openingDieFaces = const [],
+    this.autoFirstRoll = false,
     this.openingDieAssignments = const {},
     this.sky,
   });
@@ -188,6 +189,11 @@ class EncounterModifiers {
   final List<Map<String, dynamic>> openingDieFaces;
   final Map<String, String> openingDieAssignments;
 
+  /// A Tower fight whose rounds open with the dice already rolled (the
+  /// climb's TowerRun.autoFirstRoll, F8's A): the first tap is Confirm or
+  /// Reroll. False, every other fight.
+  final bool autoFirstRoll;
+
   /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
   /// the floor's own, in place of the day's, its WeatherEffects in play),
   /// with its anomaly, if any, in [forcedAnomaly] and none rolled; null, a
@@ -258,6 +264,7 @@ class EncounterModifiers {
         forcedSquad: forcedSquad,
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
+        autoFirstRoll: autoFirstRoll,
         sky: sky,
       );
 
