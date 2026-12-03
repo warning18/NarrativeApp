@@ -55,6 +55,43 @@ List<String> brokenWords(WidgetTester tester) {
   return broken;
 }
 
+/// The paragraphs under [root] (a card) that overlap each other: two texts
+/// painted over one another, or a text running under its neighbour. Each
+/// paragraph's own rectangle is the lines it paints.
+List<String> overlappingTexts(WidgetTester tester, Finder root) {
+  final out = <String>[];
+  final paragraphs = <(String, Rect)>[];
+  void visit(RenderObject o) {
+    if (o is RenderParagraph) {
+      final text = o.text.toPlainText();
+      if (text.trim().isNotEmpty) {
+        final boxes = o.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: text.length));
+        if (boxes.isNotEmpty) {
+          var r = boxes.first.toRect();
+          for (final b in boxes.skip(1)) {
+            r = r.expandToInclude(b.toRect());
+          }
+          final origin = o.localToGlobal(Offset.zero);
+          paragraphs.add((text, r.shift(origin)));
+        }
+      }
+    }
+    o.visitChildren(visit);
+  }
+
+  visit(tester.renderObject(root.first));
+  for (var i = 0; i < paragraphs.length; i++) {
+    for (var j = i + 1; j < paragraphs.length; j++) {
+      final a = paragraphs[i].$2.intersect(paragraphs[j].$2);
+      if (a.width > 1 && a.height > 2) {
+        out.add('"${paragraphs[i].$1}" over "${paragraphs[j].$1}"');
+      }
+    }
+  }
+  return out;
+}
+
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final key = GlobalKey();
@@ -194,6 +231,10 @@ void main() {
     expect(find.byKey(const Key('tower_pick_confirm')), findsOneWidget,
         reason: 'the confirm step');
     check('confirm step');
+    for (final o in overlappingTexts(
+        tester, find.byKey(const Key('tower_pick_confirm')))) {
+      problems.add('confirm step: $o');
+    }
     await shot(tester, 'fr320-confirm-step');
     // Down to its buttons.
     await tester.drag(

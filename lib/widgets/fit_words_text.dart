@@ -20,6 +20,7 @@ class FitWordsText extends StatelessWidget {
     this.textAlign,
     this.minScale = 0.62,
     this.scale,
+    this.fitHeight = false,
   });
 
   final String text;
@@ -33,6 +34,11 @@ class FitWordsText extends StatelessWidget {
   /// A fixed share of the style's size (several texts that must read the same
   /// size take the smallest [bestScale] of them); null: the best one.
   final double? scale;
+
+  /// In a box of a fixed height (an Expanded one): also shrink until the lines
+  /// fit it, and when the smallest size still does not, keep the lines that
+  /// fit with an ellipsis (a text never paints over what is under its box).
+  final bool fitHeight;
 
   /// The sizes tried, as shares of the style's.
   static const List<double> steps = [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.62];
@@ -57,6 +63,7 @@ class FitWordsText extends StatelessWidget {
         align: textAlign ?? TextAlign.start,
         minScale: minScale,
         fixedScale: scale,
+        fitHeight: fitHeight,
       );
 }
 
@@ -116,6 +123,7 @@ class _FitWords extends LeafRenderObjectWidget {
     required this.align,
     required this.minScale,
     required this.fixedScale,
+    required this.fitHeight,
   });
 
   final String text;
@@ -126,15 +134,24 @@ class _FitWords extends LeafRenderObjectWidget {
   final TextAlign align;
   final double minScale;
   final double? fixedScale;
+  final bool fitHeight;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderFitWords()
-    ..update(
-        text, style, scaler, direction, maxLines, align, minScale, fixedScale);
+    ..update(text, style, scaler, direction, maxLines, align, minScale,
+        fixedScale, fitHeight);
 
   @override
   void updateRenderObject(BuildContext context, _RenderFitWords r) => r.update(
-      text, style, scaler, direction, maxLines, align, minScale, fixedScale);
+      text,
+      style,
+      scaler,
+      direction,
+      maxLines,
+      align,
+      minScale,
+      fixedScale,
+      fitHeight);
 }
 
 class _RenderFitWords extends RenderBox {
@@ -146,6 +163,7 @@ class _RenderFitWords extends RenderBox {
   TextAlign _align = TextAlign.start;
   double _minScale = 0.62;
   double? _fixed;
+  bool _fitHeight = false;
   TextPainter? _painter;
 
   void update(
@@ -156,7 +174,8 @@ class _RenderFitWords extends RenderBox {
       int? maxLines,
       TextAlign align,
       double minScale,
-      double? fixed) {
+      double? fixed,
+      bool fitHeight) {
     if (_text == text &&
         _style == style &&
         _scaler == scaler &&
@@ -164,7 +183,8 @@ class _RenderFitWords extends RenderBox {
         _maxLines == maxLines &&
         _align == align &&
         _minScale == minScale &&
-        _fixed == fixed) {
+        _fixed == fixed &&
+        _fitHeight == fitHeight) {
       return;
     }
     _text = text;
@@ -175,25 +195,49 @@ class _RenderFitWords extends RenderBox {
     _align = align;
     _minScale = minScale;
     _fixed = fixed;
+    _fitHeight = fitHeight;
     markNeedsLayout();
     markNeedsSemanticsUpdate();
   }
 
-  /// The text laid out for [maxWidth], at the size that keeps its words whole.
-  TextPainter _layoutFor(double maxWidth, {double minWidth = 0}) {
-    final scale = _fixed ??
+  /// The text laid out for [maxWidth] (and, in a box of a fixed [maxHeight]
+  /// when asked, inside it), at the size that keeps its words whole.
+  TextPainter _layoutFor(double maxWidth,
+      {double minWidth = 0, double maxHeight = double.infinity}) {
+    var scale = _fixed ??
         _bestScale(_text, _style, _scaler, _direction, maxWidth, _maxLines,
             _minScale, _align);
-    final p = TextPainter(
-      text: TextSpan(
-          text: _text,
-          style: _style.copyWith(fontSize: (_style.fontSize ?? 14) * scale)),
-      textDirection: _direction,
-      textScaler: _scaler,
-      textAlign: _align,
-      maxLines: _maxLines,
-      ellipsis: '…',
-    )..layout(minWidth: minWidth, maxWidth: maxWidth);
+    TextPainter make(double sc, int? lines) => TextPainter(
+          text: TextSpan(
+              text: _text,
+              style: _style.copyWith(fontSize: (_style.fontSize ?? 14) * sc)),
+          textDirection: _direction,
+          textScaler: _scaler,
+          textAlign: _align,
+          maxLines: lines,
+          ellipsis: '…',
+        )..layout(minWidth: minWidth, maxWidth: maxWidth);
+    var p = make(scale, _maxLines);
+    if (_fitHeight && maxHeight.isFinite && p.height > maxHeight + 0.5) {
+      // Smaller, while the words still fit their lines and the whole text
+      // fits the box.
+      for (final step in FitWordsText.steps) {
+        if (step >= scale || step < _minScale) continue;
+        final words = _bestScale(_text, _style, _scaler, _direction, maxWidth,
+            _maxLines, step, _align);
+        if (words > step + 0.001) continue;
+        p.dispose();
+        p = make(step, null);
+        scale = step;
+        if (p.height <= maxHeight + 0.5) return p;
+      }
+      // Still too tall at the smallest size: the lines that fit, then an
+      // ellipsis.
+      final line = p.preferredLineHeight;
+      final lines = math.max(1, (maxHeight / line).floor());
+      p.dispose();
+      p = make(scale, _maxLines == null ? lines : math.min(_maxLines!, lines));
+    }
     return p;
   }
 
@@ -245,7 +289,8 @@ class _RenderFitWords extends RenderBox {
   @override
   void performLayout() {
     _painter?.dispose();
-    final p = _layoutFor(constraints.maxWidth, minWidth: constraints.minWidth);
+    final p = _layoutFor(constraints.maxWidth,
+        minWidth: constraints.minWidth, maxHeight: constraints.maxHeight);
     _painter = p;
     size = constraints.constrain(p.size);
   }
@@ -257,7 +302,8 @@ class _RenderFitWords extends RenderBox {
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
-    final p = _layoutFor(constraints.maxWidth, minWidth: constraints.minWidth);
+    final p = _layoutFor(constraints.maxWidth,
+        minWidth: constraints.minWidth, maxHeight: constraints.maxHeight);
     final s = constraints.constrain(p.size);
     p.dispose();
     return s;
