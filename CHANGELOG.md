@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.118+1200]
+
+- **Tower: each move now reports what it changed, for the screens to show it as it happens.** A new read-only event (`towerChangesProvider`) carries the floor, health, coins, XP, cards gained, the event's result, the door taken and, after a fight, the damage taken and the health recovered. Also new: the hero's health now and at most (`towerHealthOf`) and what a Rest door would heal to (`towerRestFillOf`). No rule changed; UX draws them next.
+- **Fix: the card table's confirm shows the coins the floor really paid**, counting the Hexborn and door coins it left out before.
+
 ## [2.10.116+1198]
 
 - **Tower: leaving a step and coming back shows the same step.** A card taken and waiting on its gear question (or its Confirm) is kept, so Continue shows the question again rather than the table; leaving on the pre-battle screen opens it again rather than the floor.
