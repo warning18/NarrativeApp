@@ -75,3 +75,30 @@ All new screens and pop-ins use the existing TowerMotion rules: ≤400 ms
 
 ## Needs Core
 Fight round view, end-screen menu, any rule on "Not now" (+1 mark) wording.
+
+## Round 2: Core's list, drawn at 360 (supersedes the card-table and store notes above)
+
+Order the player meets: doors → event modal or store → pedlar → landing
+(Fight) → fight → setback → pouch → cards → gear → oath → Level Ups.
+
+1. **Landing** — `landing-before-after-360.png`. The pedlar is a one-line
+   pop-in before the landing ("Buy a potion for N? Yes, buy it / Go on"),
+   once per landing, only when affordable. The landing is Fight only; with 2+
+   dice the Fight button is the die choice ("Fight with d8" / "Fight with
+   d10"), one tap fights. The dice panel's "Roll this die" leaves the landing.
+2. **Merchant store** — `merchant-before-after-360.png`. The store is a menu
+   of goods (name, price, ›) plus Leave; no Buy button on a row. A good opens
+   its own pop-in: item = Buy / Back; boon = its table of three; hone = die
+   pop-in, then face pop-in. The pedlar folds into the store's menu when a
+   merchant is there.
+3. **Card table** — `card-table-v2-before-after-360.png`. The table is one
+   choice: which card, "Not now (+1 mark)" being one of the options. Reroll and
+   Banish live behind one "Change the hand" card that opens a pop-in.
+4. **Coin-sink store (.132)** — `coin-store-menu-360.png`. The same menu: A
+   boon, Smith a face, Leave. Smith opens the die pop-in, then the face
+   pop-in (one die skips straight to faces). After buying, a row reads "sold
+   out" dimmed, as in the picture. Replaces the buy-button-per-row design.
+
+New strings (EN/FR drafts when built, listed for Narrative): fight_with_die,
+pedlar_ask, pedlar_yes, pedlar_go_on, change_the_hand, back_to_cards.
+All pop-ins: open 320 ms, fade 100 ms, tap skips, Reduce Motion = instant.
