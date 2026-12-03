@@ -8077,6 +8077,26 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Rolling…',
     AppLanguage.fr: 'Lancement…',
   },
+  // The Tower's fast rounds (F8's C): the pill, the round's banner, the stop.
+  'fight_fast_on': {AppLanguage.en: 'Fast on', AppLanguage.fr: 'Rapide oui'},
+  'fight_fast_off': {AppLanguage.en: 'Fast off', AppLanguage.fr: 'Rapide non'},
+  'fight_fast_round': {
+    AppLanguage.en: 'Round {n} · played fast',
+    AppLanguage.fr: 'Manche {n} · jouée vite',
+  },
+  'fight_fast_stopped_danger': {
+    AppLanguage.en: 'Fast stopped: a blow could fell you',
+    AppLanguage.fr: 'Rapide arrêté\u00a0: un coup pourrait vous abattre',
+  },
+  'fight_fast_hint': {
+    AppLanguage.en: 'The rounds play themselves. Tap FAST to take over.',
+    AppLanguage.fr:
+        'Les manches se jouent seules. Touchez RAPIDE pour reprendre la main.',
+  },
+  'fight_fast_stopped_hurt': {
+    AppLanguage.en: 'Fast stopped: HP below half',
+    AppLanguage.fr: 'Rapide arrêté\u00a0: PV sous la moitié',
+  },
   'fight_auto_roll_hint': {
     AppLanguage.en: 'Your dice roll themselves; keep or reroll.',
     AppLanguage.fr: 'Vos dés se lancent seuls\u00a0: gardez ou relancez.',

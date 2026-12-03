@@ -276,7 +276,7 @@ extension _FightControls on _FightScreenState {
                     // The Tower's automatic first roll: the round rolls
                     // itself (a tap still rolls at once).
                     label: _oneLine(
-                      widget.modifiers.autoFirstRoll
+                      widget.modifiers.autoFirstRoll || _fastRunning
                           ? tr(ref, 'fight_auto_rolling')
                           : acting.length > 1
                               ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
