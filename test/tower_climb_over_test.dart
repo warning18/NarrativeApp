@@ -79,6 +79,8 @@ void main() {
       final body =
           trFor(lang, 'tower_climb_over_confirm').replaceAll('{n}', '6');
       expect(find.text(body), findsOneWidget, reason: lang.name);
+      expect(find.text(trFor(lang, 'tower_climb_over_title')), findsOneWidget,
+          reason: lang.name);
       expect(find.byKey(const Key('tower_climb_over_yes')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: lang.name);
       if (shots != null) {

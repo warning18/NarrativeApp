@@ -228,4 +228,38 @@ void main() {
       expect(container.read(towerProvider).value!.run, isNull);
     }
   });
+
+  testWidgets(
+      'relaunched after a kill on the victory screen: no "fight left" end, '
+      'the climb goes on', (tester) async {
+    mockTts();
+    // B1: the win was saved as the fight ended (fightOver), then the app
+    // closed during the victory screen's auto-leave.
+    final won = towerAfterFight(towerBeginFight(climbing), data,
+        won: true, healthLeft: 7);
+    SharedPreferences.setMockInitialValues({
+      towerRunPrefsKey: jsonEncode(won.toJson()),
+      'tutorial_enabled': false,
+    });
+    usePhone(tester, const Size(360, 900));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: TowerStartScreen()),
+    ));
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TowerEndScreen), findsNothing);
+    expect(find.byKey(const Key('tower_end_fight_left')), findsNothing);
+    expect(find.byType(TowerStartScreen), findsOneWidget);
+    expect(find.byKey(const Key('tower_continue')), findsOneWidget);
+    final state = container.read(towerProvider).value!;
+    expect(state.fightLeft, isNull);
+    expect(state.run!.toJson(), won.toJson());
+  });
 }

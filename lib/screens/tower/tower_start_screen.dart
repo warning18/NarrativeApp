@@ -74,6 +74,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
     if (saved != null && !saved.isOver) {
       final yes = await showInkConfirm(
         context,
+        title: tr(ref, 'tower_climb_over_title'),
         body: _fill(tr(ref, 'tower_climb_over_confirm'), {'n': saved.floor}),
         cancel: MaterialLocalizations.of(context).cancelButtonLabel,
         confirm: tr(ref, 'tower_climb_over'),

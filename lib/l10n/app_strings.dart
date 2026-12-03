@@ -2035,6 +2035,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Reprendre l’ascension',
   },
   // Climb with a climb saved: asked first (it ends, its marks banked).
+  'tower_climb_over_title': {
+    AppLanguage.en: 'A new climb?',
+    AppLanguage.fr: 'Une nouvelle ascension\u00a0?',
+  },
   'tower_climb_over_confirm': {
     AppLanguage.en:
         'A climb is under way on floor {n}. Leave it and start a new one? It ends and earns its marks.',
