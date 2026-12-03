@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.122+1204]
+
+- **Fix: two damage numbers on one card no longer print over each other.** A number landing on a card while another is still floating off it now starts a row lower (the second under the first), so "−6" then "−4" on the hero's card read as two numbers, not "−646". Guard: `ux_vfx_text_stack_test`.
+
 ## [2.10.120+1202]
 
 - **Tower: the steps move, and the setting is yours.** A "Tower transitions: Full / Short / Off" row in Settings (Combat group, under "Combat effects"); Short, or the phone's Reduce Motion, is a 100 ms fade, Off keeps the plain cuts. On Full: the floor opens on the saved run's header (band, floor, coins, weather, name) with the rail in place instead of a loader, and the content fades in; the door taken rises into the step's header while the others fade and the step arrives under it; a pouch opens into its cards, which fan out of it; a card gained flies to the Stats, Gear or Dice tab it changed, which pulses once (driven by the climb's change events). Every move is under 400 ms. A thin read-only health band shows over the doors, the pouches, the cards and the confirm, and a Rest door says where it brings the health ("fills to 24 / 29"). Guards: `ux_tower_motion_test`, `ux_tower_door_open_test`, `ux_tower_card_flight_test`.
