@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.116+1198]
+
+- **Tower: leaving a step and coming back shows the same step.** A card taken and waiting on its gear question (or its Confirm) is kept, so Continue shows the question again rather than the table; leaving on the pre-battle screen opens it again rather than the floor.
+- **French:** the new-climb question keeps "étage" and its number on one line.
 ## [2.10.114+1196]
 
 - **Tower: a won fight is kept if the app closes on the victory screen.** The fight's result is saved the moment it ends, so closing the app before the screen leaves no longer turns a win into a defeat; a defeat keeps its death recap too.
