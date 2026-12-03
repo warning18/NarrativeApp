@@ -2105,6 +2105,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Leave the Tower',
     AppLanguage.fr: 'Quitter la Tour',
   },
+  'tower_no_retreat': {
+    AppLanguage.en: 'No retreat in the Tower.',
+    AppLanguage.fr: 'Pas de retraite dans la Tour.',
+  },
   'tower_leave_confirm': {
     AppLanguage.en: 'Leave the Tower? The climb ends and earns its marks.',
     AppLanguage.fr:
