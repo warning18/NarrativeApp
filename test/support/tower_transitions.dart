@@ -60,6 +60,7 @@ Future<TransitionLog> playTransitions(
   bool resumeChecks = true,
   bool resumeFight = false,
   bool autoRoll = false,
+  bool fast = false,
   String race = 'human',
   int maxFloors = 30,
   int maxSteps = 1500,
@@ -74,6 +75,7 @@ Future<TransitionLog> playTransitions(
   // the creation screens too.
   final initial = <String, Object>{
     'tutorial_enabled': false,
+    if (fast) 'tower_fast_rounds': true,
     if (seed != null)
       towerRunPrefsKey: jsonEncode(towerStart(
         seed: seed,
@@ -509,6 +511,25 @@ Future<TransitionLog> playTransitions(
     if (k == 'prebattle') {
       await tap(find.text(t('enter_battle_button')), 'enter_battle',
           choice: false);
+      continue;
+    }
+    if (k.startsWith('fight') && has('fight_fast_banner')) {
+      // Fast rounds: the fight plays itself; the player waits. How long?
+      final waited = await waitFor(
+          () => !has('fight_fast_banner') || !kind().startsWith('fight'),
+          limit: 2400,
+          stepMs: 50);
+      log.rows.add({
+        'n': ++tapNo,
+        'at': clock,
+        'floor': floor,
+        'tap': '(wait)',
+        'kind': 'wait',
+        'from': 'fight:fast',
+        'to': kind(),
+        'settleMs': waited,
+        'note': 'fast rounds play the fight by themselves',
+      });
       continue;
     }
     if (k == 'fight:autoroll') {
