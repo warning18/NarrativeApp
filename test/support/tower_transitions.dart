@@ -234,7 +234,7 @@ Future<TransitionLog> playTransitions(
     final labelsBefore = [
       for (final e in find.byType(Text).evaluate())
         if ((e.widget as Text).data case final String d
-            when RegExp(r'Roll|Reroll|Confirm|Rolling').hasMatch(d))
+            when RegExp('Roll|Reroll|Confirm|Rolling').hasMatch(d))
           d
     ].join(' / ');
     floor = run()?.floor ?? floor;
@@ -298,11 +298,9 @@ Future<TransitionLog> playTransitions(
     final inFight = from.startsWith('fight');
     final effective = !inFight ||
         !to.startsWith('fight') ||
-        (label == 'roll_dice'
-            ? to == 'fight:rolled'
-            : label == 'confirm_roll'
-                ? to != 'fight:rolled'
-                : true);
+        (label == 'roll_dice' && to == 'fight:rolled') ||
+        (label == 'confirm_roll' && to != 'fight:rolled') ||
+        (label != 'roll_dice' && label != 'confirm_roll');
     // A screen the player sees between the two that is neither: a flash; the
     // source seen again after it was left: a double move.
     final middle = screens.length > 2
