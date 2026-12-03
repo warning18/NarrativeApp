@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.117+1199]
+
+- **Fix: no blank frame between two steps of a Tower floor, no flash before an event.** The gear question and the event modal are sheets over the snow, shown in an overlay one frame after the step changes; that frame showed the rail and tabs with no card (36 of 52 pouch Takes in QA's numbers) or the floor stand before the modal. The sheet is now laid in place on the first frame and the overlay takes over on the second, with no new animation. Guard: `ux_tower_step_first_frame_test`.
+- **Tower: Back in a fight says "No retreat in the Tower".** Once a Tower fight has begun, Back showed the generic "The fight is not over" notice; it now names the rule (English and French). Test: `ux_tower_no_retreat_test`.
+
 ## [2.10.115+1197]
 
 - **Fix: the ink confirm dialog no longer clips its first line under the stitched frame.** With no title, the body's first line sat under the top of the frame ring ("Leave the Tower?", "Start a new climb"); the title, the sides and the buttons were as close. `showInkConfirm` now keeps its text and buttons inside the ring of the framed dialog, with or without a title; unframed dialogs are unchanged. A guard test (`ux_ink_confirm_frame_test`) checks the first line and both buttons sit inside the frame, English and French at 360.
