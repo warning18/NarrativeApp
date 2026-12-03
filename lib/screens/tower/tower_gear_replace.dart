@@ -81,6 +81,7 @@ class TowerGearReplace extends ConsumerWidget {
             borderRadius: BorderRadius.circular(8)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           FitWordsText(caption.toUpperCase(),
+              intrinsicSafe: true,
               maxLines: 1,
               textAlign: TextAlign.center,
               style: _prose(9.5, inkGrey, w: FontWeight.w800)),
@@ -102,6 +103,7 @@ class TowerGearReplace extends ConsumerWidget {
               id == null
                   ? tr(ref, 'tower_gear_empty_slot')
                   : newOrWorn(item, id),
+              intrinsicSafe: true,
               maxLines: 4,
               textAlign: TextAlign.center,
               style: _display(13, inkPaper)),

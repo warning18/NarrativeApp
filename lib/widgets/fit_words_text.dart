@@ -21,6 +21,7 @@ class FitWordsText extends StatelessWidget {
     this.minScale = 0.62,
     this.scale,
     this.fitHeight = false,
+    this.intrinsicSafe = false,
   });
 
   final String text;
@@ -40,6 +41,11 @@ class FitWordsText extends StatelessWidget {
   /// fit with an ellipsis (a text never paints over what is under its box).
   final bool fitHeight;
 
+  /// Answer an IntrinsicHeight/IntrinsicWidth above it (a tile of an
+  /// IntrinsicHeight row): drawn by a render object of its own. The default is
+  /// a plain Text under a LayoutBuilder, which tests and tools find as text.
+  final bool intrinsicSafe;
+
   /// The sizes tried, as shares of the style's.
   static const List<double> steps = [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.62];
 
@@ -54,17 +60,100 @@ class FitWordsText extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _FitWords(
+  Widget build(BuildContext context) {
+    final base = DefaultTextStyle.of(context).style.merge(style);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final align = textAlign ?? TextAlign.start;
+    if (intrinsicSafe) {
+      return _FitWords(
         text: text,
-        style: DefaultTextStyle.of(context).style.merge(style),
-        scaler: MediaQuery.textScalerOf(context),
-        direction: Directionality.of(context),
+        style: base,
+        scaler: scaler,
+        direction: direction,
         maxLines: maxLines,
-        align: textAlign ?? TextAlign.start,
+        align: align,
         minScale: minScale,
         fixedScale: scale,
         fitHeight: fitHeight,
       );
+    }
+    return LayoutBuilder(builder: (context, box) {
+      final fit = _chooseFit(
+          text,
+          base,
+          scaler,
+          direction,
+          box.maxWidth,
+          fitHeight ? box.maxHeight : double.infinity,
+          maxLines,
+          minScale,
+          align,
+          scale);
+      return Text(text,
+          style: base.copyWith(fontSize: (base.fontSize ?? 14) * fit.scale),
+          maxLines: fit.lines,
+          textAlign: textAlign,
+          overflow: TextOverflow.ellipsis);
+    });
+  }
+}
+
+/// The size (a share of the style's) and the line limit that keep [text]'s
+/// words whole, and, in a box of a fixed [maxHeight], the lines inside it.
+({double scale, int? lines}) _chooseFit(
+    String text,
+    TextStyle base,
+    TextScaler scaler,
+    TextDirection direction,
+    double maxWidth,
+    double maxHeight,
+    int? maxLines,
+    double minScale,
+    TextAlign align,
+    double? fixed) {
+  var scale = fixed ??
+      _bestScale(
+          text, base, scaler, direction, maxWidth, maxLines, minScale, align);
+  if (!maxWidth.isFinite || text.isEmpty || !maxHeight.isFinite) {
+    return (scale: scale, lines: maxLines);
+  }
+  TextPainter make(double sc, int? lines) => TextPainter(
+        text: TextSpan(
+            text: text,
+            style: base.copyWith(fontSize: (base.fontSize ?? 14) * sc)),
+        textDirection: direction,
+        textScaler: scaler,
+        textAlign: align,
+        maxLines: lines,
+        ellipsis: '…',
+      )..layout(maxWidth: maxWidth);
+  var p = make(scale, maxLines);
+  if (p.height <= maxHeight + 0.5) {
+    p.dispose();
+    return (scale: scale, lines: maxLines);
+  }
+  // Smaller, while the words still fit their lines and the whole text fits.
+  for (final step in FitWordsText.steps) {
+    if (step >= scale || step < minScale) continue;
+    final words = _bestScale(
+        text, base, scaler, direction, maxWidth, maxLines, step, align);
+    if (words > step + 0.001) continue;
+    p.dispose();
+    p = make(step, null);
+    scale = step;
+    if (p.height <= maxHeight + 0.5) {
+      p.dispose();
+      return (scale: step, lines: null);
+    }
+  }
+  // Still too tall at the smallest size: the lines that fit, then an ellipsis.
+  final lines = math.max(1, (maxHeight / p.preferredLineHeight).floor());
+  p.dispose();
+  return (
+    scale: scale,
+    lines: maxLines == null ? lines : math.min(maxLines, lines)
+  );
 }
 
 double _bestScale(
@@ -204,41 +293,28 @@ class _RenderFitWords extends RenderBox {
   /// when asked, inside it), at the size that keeps its words whole.
   TextPainter _layoutFor(double maxWidth,
       {double minWidth = 0, double maxHeight = double.infinity}) {
-    var scale = _fixed ??
-        _bestScale(_text, _style, _scaler, _direction, maxWidth, _maxLines,
-            _minScale, _align);
-    TextPainter make(double sc, int? lines) => TextPainter(
-          text: TextSpan(
-              text: _text,
-              style: _style.copyWith(fontSize: (_style.fontSize ?? 14) * sc)),
-          textDirection: _direction,
-          textScaler: _scaler,
-          textAlign: _align,
-          maxLines: lines,
-          ellipsis: '…',
-        )..layout(minWidth: minWidth, maxWidth: maxWidth);
-    var p = make(scale, _maxLines);
-    if (_fitHeight && maxHeight.isFinite && p.height > maxHeight + 0.5) {
-      // Smaller, while the words still fit their lines and the whole text
-      // fits the box.
-      for (final step in FitWordsText.steps) {
-        if (step >= scale || step < _minScale) continue;
-        final words = _bestScale(_text, _style, _scaler, _direction, maxWidth,
-            _maxLines, step, _align);
-        if (words > step + 0.001) continue;
-        p.dispose();
-        p = make(step, null);
-        scale = step;
-        if (p.height <= maxHeight + 0.5) return p;
-      }
-      // Still too tall at the smallest size: the lines that fit, then an
-      // ellipsis.
-      final line = p.preferredLineHeight;
-      final lines = math.max(1, (maxHeight / line).floor());
-      p.dispose();
-      p = make(scale, _maxLines == null ? lines : math.min(_maxLines!, lines));
-    }
-    return p;
+    final fit = _chooseFit(
+        _text,
+        _style,
+        _scaler,
+        _direction,
+        maxWidth,
+        _fitHeight ? maxHeight : double.infinity,
+        _maxLines,
+        _minScale,
+        _align,
+        _fixed);
+    return TextPainter(
+      text: TextSpan(
+          text: _text,
+          style:
+              _style.copyWith(fontSize: (_style.fontSize ?? 14) * fit.scale)),
+      textDirection: _direction,
+      textScaler: _scaler,
+      textAlign: _align,
+      maxLines: fit.lines,
+      ellipsis: '…',
+    )..layout(minWidth: minWidth, maxWidth: maxWidth);
   }
 
   @override

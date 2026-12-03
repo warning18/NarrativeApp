@@ -274,6 +274,7 @@ class TowerStyledCard extends StatelessWidget {
               child: FitWordsText(text,
                   textAlign: TextAlign.center,
                   fitHeight: true,
+                  intrinsicSafe: true,
                   minScale: 0.7,
                   maxLines:
                       note == null ? (small ? 7 : 5) : (_longNote ? 4 : 3),
