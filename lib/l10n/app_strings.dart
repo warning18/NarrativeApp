@@ -8073,6 +8073,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Round {n} · rolled',
     AppLanguage.fr: 'Manche {n} · lancée',
   },
+  'fight_auto_rolling': {
+    AppLanguage.en: 'Rolling…',
+    AppLanguage.fr: 'Lancement…',
+  },
+  'fight_auto_roll_hint': {
+    AppLanguage.en: 'Your dice roll themselves; keep or reroll.',
+    AppLanguage.fr: 'Vos dés se lancent seuls\u00a0: gardez ou relancez.',
+  },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
     AppLanguage.fr: 'Tour\u00a0: lancer pour moi',

@@ -573,7 +573,10 @@ extension _FightBoardView on _FightScreenState {
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
         : _currentFaces.isEmpty
-            ? 'roll_hint'
+            // The Tower's automatic first roll: the dice roll themselves.
+            ? (widget.modifiers.autoFirstRoll
+                ? 'fight_auto_roll_hint'
+                : 'roll_hint')
             : _dieLocks.selected != null && canLock
                 ? (_weakFoeForPickedDie() != null
                     ? 'dice_weak_hint'

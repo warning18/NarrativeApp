@@ -273,10 +273,14 @@ extension _FightControls on _FightScreenState {
                         ? null
                         : () => _rollDice(dice, skills, items),
                     icon: const Icon(Icons.casino, size: IconSize.s16),
+                    // The Tower's automatic first roll: the round rolls
+                    // itself (a tap still rolls at once).
                     label: _oneLine(
-                      acting.length > 1
-                          ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
-                          : tr(ref, 'roll_dice_button'),
+                      widget.modifiers.autoFirstRoll
+                          ? tr(ref, 'fight_auto_rolling')
+                          : acting.length > 1
+                              ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
+                              : tr(ref, 'roll_dice_button'),
                     ),
                   ),
                 ),
