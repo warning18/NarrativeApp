@@ -202,6 +202,7 @@ Future<TransitionLog> playTransitions(
     return b.toString();
   }
 
+  TowerRun? run() => container.read(towerProvider).value?.run;
   final sampled = <String>{};
   var tapNo = 0;
   var clock = 0; // virtual ms since the climb began
@@ -211,6 +212,7 @@ Future<TransitionLog> playTransitions(
   Future<Map<String, dynamic>> tap(Finder target, String label,
       {required bool choice, String? note}) async {
     final from = kind();
+    floor = run()?.floor ?? floor;
     final floorBefore = railFloor();
     final hpBefore = hpTexts();
     final startClock = clock;
@@ -219,6 +221,7 @@ Future<TransitionLog> playTransitions(
     await tester.pump(const Duration(milliseconds: 50));
     clock += 50;
     await tester.tap(target.first);
+    String? otherTexts;
     final screens = <String>[from];
     final floors = <int?>[floorBefore];
     final hps = <String>[hpBefore.join(',')];
@@ -236,6 +239,12 @@ Future<TransitionLog> playTransitions(
       final fp = fingerprint();
       final k = kind();
       if (screens.last != k) screens.add(k);
+      if (k == 'other' && otherTexts == null) {
+        otherTexts = [
+          for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+        ].take(8).join(' | ');
+      }
       final f = railFloor();
       if (floors.last != f) floors.add(f);
       final h = hpTexts().join(',');
@@ -296,6 +305,7 @@ Future<TransitionLog> playTransitions(
       'screens': screens,
       if (note != null) 'note': note,
       if (flags.isNotEmpty) 'flags': flags,
+      if (otherTexts != null) 'otherTexts': otherTexts,
     };
     log.rows.add(row);
     return row;
@@ -324,8 +334,6 @@ Future<TransitionLog> playTransitions(
     return b.evaluate().isNotEmpty &&
         (b.evaluate().first.widget as ButtonStyleButton).enabled;
   }
-
-  TowerRun? run() => container.read(towerProvider).value?.run;
 
   // --- back and resume: leave the climb on this screen by the system back,
   // come back by Continue, and see whether it is the same screen ---
