@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.115+1197]
+
+- **Fix: the ink confirm dialog no longer clips its first line under the stitched frame.** With no title, the body's first line sat under the top of the frame ring ("Leave the Tower?", "Start a new climb"); the title, the sides and the buttons were as close. `showInkConfirm` now keeps its text and buttons inside the ring of the framed dialog, with or without a title; unframed dialogs are unchanged. A guard test (`ux_ink_confirm_frame_test`) checks the first line and both buttons sit inside the frame, English and French at 360.
+
 ## [2.10.113+1195]
 
 - **Fix: French at 320 dp no longer breaks words in the Tower's step screens (QA #1316).** A new text, `FitWordsText`, shrinks a line before a word would be cut in two; the pouch hints (all three at one size), the gear step ("Nouvelle", "Emplacement vide", the piece's name), the Change and Confirm buttons, the Level Up ribbon ("Niveau 2" on one line) and the opened pouch's title use it. On a narrow phone the line under the floor's title ("Choisissez une sacoche", "Gardez cette carte…") now sits under the tabs, the width of the screen, instead of a column of one word a line beside them. A guard (`ux_tower_fr320_words_test`) reads every paragraph of these screens at French 320, 1.3x text and fails on a split word.
