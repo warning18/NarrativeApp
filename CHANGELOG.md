@@ -8,6 +8,9 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.132+1214]
+
+- Tower Presence: the Settings row and the fight line reworded (EN and FR): ordinary foes "lose heart" and may flee, never wardens or bosses. Words only.
 ## [2.10.131+1213]
 
 - **Tower: a coin sink, as a trial (off by default).** A new Settings row, "Tower: Coin sink (trial)", gives coins a use late in a climb. At a stall, after the first boon, a second costs 22 coins and a third 30 (three at most; half price at a sworn clan's stall). From floor 21 the smith hones one face of a chosen die by one step, for 20 coins plus 10 for each hone before it, once per stall. A climb takes the setting when it begins. The store's screens come with UX's next version; until then the bot and the simulator use it.

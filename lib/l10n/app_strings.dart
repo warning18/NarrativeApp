@@ -8120,14 +8120,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_presence_setting_desc': {
     AppLanguage.en:
-        'Your Charisma makes foes break sooner in a fight. Applies from the next climb.',
+        'Your Charisma unnerves ordinary foes: they lose heart sooner and may flee. Never wardens or bosses. Applies from the next climb.',
     AppLanguage.fr:
-        'Votre Charisme fait plier les ennemis plus tôt en combat. S’applique dès la prochaine ascension.',
+        'Votre Charisme intimide les adversaires ordinaires\u00a0: ils perdent courage plus tôt et peuvent fuir. Jamais les gardiens ni les boss. S’applique dès la prochaine ascension.',
   },
   'tower_presence_line': {
-    AppLanguage.en: 'Presence: foes break sooner, under {n}% health.',
+    AppLanguage.en: 'Presence: foes lose heart under {n}% health.',
     AppLanguage.fr:
-        'Prestance\u00a0: les ennemis plient plus tôt, sous {n}\u00a0% de vie.',
+        'Prestance\u00a0: les adversaires perdent courage sous {n}\u00a0% de vie.',
   },
   // The coin sink, a trial switch (Core, 3 December 2026).
   'tower_coin_sink_setting_title': {
