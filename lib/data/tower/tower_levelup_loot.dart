@@ -502,6 +502,16 @@ bool towerOathOwnStepOf(int rules) => rules >= towerSurvivalRules;
 /// [run] after its fight of its floor was won on rules 2 (towerAfterFight;
 /// [leveled] is [run] choosing, its rival's result set): the floor's Tower
 /// XP paid (its levels' max health added to [healthLeft]), its coins, the
+
+/// The coins [run]'s floor pays when won (towerAfterFightRules2): the
+/// floor's own (towerCoinsFor), a hexed floor's with Hexborn, and the Elite
+/// door's. The confirm sheet shows the same (the flow note's F6). [floor],
+/// [run]'s floor as fought, when already built (towerFloorOf).
+int towerFloorCoinsOf(TowerRun run, TowerData data, {TowerFloor? floor}) =>
+    towerCoinsFor(floor ?? towerFloorOf(run, data)) +
+    towerHexbornCoinsOf(run) +
+    towerDoorCoinsOf(run);
+
 /// recovery, then the first table dealt ([towerDealTable] from the loot).
 TowerRun towerAfterFightRules2(TowerRun run, TowerRun leveled, TowerData data,
     {required int healthLeft,
@@ -517,8 +527,7 @@ TowerRun towerAfterFightRules2(TowerRun run, TowerRun leveled, TowerData data,
   final hero = towerHeroOf(paid, data);
   // Rules 10's Hexborn: a hexed floor pays one coin more; rules 12's Elite
   // door, towerDoorEliteCoins.
-  final coins =
-      towerCoinsFor(fought) + towerHexbornCoinsOf(run) + towerDoorCoinsOf(run);
+  final coins = towerFloorCoinsOf(run, data, floor: fought);
   final health = (healthLeft +
           hero.maxHealth -
           maxHealthBefore +

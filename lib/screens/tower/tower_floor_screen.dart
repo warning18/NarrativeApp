@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/enemy_affix.dart';
-import '../../data/tower/tower_coins.dart';
+import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_doors.dart'
     show
@@ -161,6 +161,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           antidotesLeft: result.antidotesLeft,
           rounds: result.rounds,
           recap: result.recap);
+      // The fight's damage and the floor's recovery, for the move's change.
+      ref.read(towerProvider.notifier).noteFight(
+          before: run.health, left: result.healthLeft, after: next.health);
       if (next.isOver) {
         await _finish(next);
       } else {
@@ -581,10 +584,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                         run.table ==
                                                                             TowerTableKind.levelUp),
                                                                 coinsGained:
-                                                                    towerCoinsFor(
-                                                                        towerFloorOf(
-                                                                            run,
-                                                                            data)),
+                                                                    towerFloorCoinsOf(
+                                                                        run,
+                                                                        data),
                                                                 onChange: () =>
                                                                     _hold(run,
                                                                         null),
@@ -619,9 +621,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                 ? TowerSpoilsView(
                                                                     run: run,
                                                                     coinsGained:
-                                                                        towerCoinsFor(towerFloorOf(
+                                                                        towerFloorCoinsOf(
                                                                             run,
-                                                                            data)),
+                                                                            data),
                                                                     onTake: () => run.offer.isEmpty &&
                                                                             event?.kind !=
                                                                                 TowerEventKind
