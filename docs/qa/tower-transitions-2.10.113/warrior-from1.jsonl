@@ -1,0 +1,853 @@
+{"n":1,"at":0,"floor":0,"tap":"menu_tower","kind":"move","from":"other","to":"start","firstChangeMs":100,"settleMs":250,"screens":["other","start"],"otherTexts":"🇬🇧 | The Grey Shroud | A tale of dice, debts and a shroud that should not exist | New Game | Load | No saved game yet | Settings | Edit Mode"}
+{"n":2,"at":500,"floor":1,"tap":"tower_continue","kind":"move","from":"start","to":"floor","firstChangeMs":100,"settleMs":250,"screens":["start","floor"],"note":"Continue climb"}
+{"n":3,"at":1000,"floor":1,"tap":"(resume check)","kind":"resume","from":"floor","to":"floor","settleMs":0,"note":"back path start; back at floor, floor 1, health 62 / 62","same":true}
+{"n":4,"at":1000,"floor":1,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":5,"at":1500,"floor":1,"tap":"(resume check)","kind":"resume","from":"prebattle","to":"floor","settleMs":0,"note":"back path floor > start; back at floor, floor 1, health 62 / 62","same":false,"flags":["resumed on floor (floor 1, health 62 / 62), left on prebattle (floor null, health )"]}
+{"n":6,"at":1500,"floor":1,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":7,"at":2000,"floor":1,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":8,"at":2350,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":9,"at":3050,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
+{"n":10,"at":3650,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":11,"at":4400,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":12,"at":4950,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled"]}
+{"n":13,"at":5500,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":14,"at":5800,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":15,"at":6450,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":16,"at":7850,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":17,"at":8500,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":18,"at":9200,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":19,"at":9650,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":20,"at":10100,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1100,"screens":["fight:roll"]}
+{"n":21,"at":11450,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":22,"at":11800,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":23,"at":12150,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
+{"n":24,"at":12900,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":25,"at":13200,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
+{"n":26,"at":13900,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":27,"at":14200,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":28,"at":15050,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":29,"at":15350,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
+{"n":30,"at":16250,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":31,"at":16950,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":32,"at":17400,"floor":1,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":33,"at":17850,"floor":1,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":34,"at":19100,"floor":1,"tap":"(resume check)","kind":"resume","from":"pouch","to":"pouch","settleMs":0,"note":"back path start; back at pouch, floor null, health ","same":true}
+{"n":35,"at":19100,"floor":1,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":36,"at":19400,"floor":1,"tap":"(resume check)","kind":"resume","from":"offer:pouch","to":"offer:pouch","settleMs":0,"note":"back path start; back at offer:pouch, floor null, health ","same":true}
+{"n":37,"at":19400,"floor":1,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":38,"at":19900,"floor":1,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 2 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":39,"at":20250,"floor":1,"tap":"(resume check)","kind":"resume","from":"gear","to":"offer:pouch","settleMs":0,"note":"back path start; back at offer:pouch, floor null, health ","same":false,"flags":["resumed on offer:pouch (floor null, health ), left on gear (floor null, health )"]}
+{"n":40,"at":20250,"floor":1,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":41,"at":20750,"floor":1,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 2 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":42,"at":21100,"floor":1,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"floor","firstChangeMs":50,"settleMs":50,"screens":["gear","floor"],"note":"put the piece on?"}
+{"n":43,"at":21400,"floor":2,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":44,"at":21900,"floor":2,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":45,"at":22250,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"]}
+{"n":46,"at":22700,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:roll"]}
+{"n":47,"at":23200,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":48,"at":23650,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":49,"at":24300,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":350,"screens":["fight:roll","fight:rolled"]}
+{"n":50,"at":24900,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":450,"settleMs":550,"screens":["fight:rolled"]}
+{"n":51,"at":25700,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":52,"at":26350,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":53,"at":27000,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":54,"at":27450,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":55,"at":28400,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":56,"at":29100,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":57,"at":29550,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":58,"at":30000,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll"]}
+{"n":59,"at":31300,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":60,"at":31650,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":61,"at":32050,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":800,"screens":["fight:roll","fight:rolled"]}
+{"n":62,"at":33100,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":350,"screens":["fight:rolled"]}
+{"n":63,"at":33700,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":64,"at":34100,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll","fight:rolled"]}
+{"n":65,"at":35400,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":66,"at":36150,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":67,"at":36850,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":68,"at":37300,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":69,"at":37750,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll"]}
+{"n":70,"at":39150,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":71,"at":39800,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll","fight:rolled"]}
+{"n":72,"at":41300,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":73,"at":41850,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":74,"at":43250,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":75,"at":43900,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":76,"at":44600,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":77,"at":45050,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":78,"at":45500,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":600,"screens":["fight:roll"]}
+{"n":79,"at":46350,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":80,"at":46650,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:roll"]}
+{"n":81,"at":47550,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":82,"at":48200,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":83,"at":48850,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":84,"at":49600,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":900,"screens":["fight:roll","fight:rolled"]}
+{"n":85,"at":50750,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
+{"n":86,"at":51650,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":87,"at":52350,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":88,"at":52800,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":89,"at":53250,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":90,"at":53900,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":91,"at":54200,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":92,"at":54550,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":93,"at":55300,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":94,"at":55750,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":95,"at":56250,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:rolled"]}
+{"n":96,"at":56700,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":97,"at":57350,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":98,"at":57800,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":600,"screens":["fight:rolled"]}
+{"n":99,"at":58650,"floor":2,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":100,"at":59400,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":101,"at":60100,"floor":2,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":102,"at":60550,"floor":2,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":103,"at":61000,"floor":2,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":104,"at":62250,"floor":2,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":105,"at":62550,"floor":2,"tap":"tower_card_1","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":106,"at":63050,"floor":2,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 3 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":107,"at":63400,"floor":2,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"floor","firstChangeMs":50,"settleMs":50,"screens":["gear","floor"],"note":"put the piece on?"}
+{"n":108,"at":63700,"floor":3,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":109,"at":64200,"floor":3,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":110,"at":64550,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":111,"at":65250,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
+{"n":112,"at":65850,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":113,"at":66600,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":114,"at":67150,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled"]}
+{"n":115,"at":67700,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":116,"at":68000,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":117,"at":68650,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":118,"at":70050,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":119,"at":70700,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":120,"at":71400,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":121,"at":71850,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":122,"at":72300,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":123,"at":72600,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":800,"screens":["fight:roll"]}
+{"n":124,"at":73650,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":125,"at":73950,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":126,"at":74350,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":700,"screens":["fight:roll","fight:rolled"]}
+{"n":127,"at":75300,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":350,"screens":["fight:rolled"]}
+{"n":128,"at":75900,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled","fight:roll"]}
+{"n":129,"at":76400,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":130,"at":77250,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":131,"at":77900,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":132,"at":78450,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":133,"at":79150,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":134,"at":79600,"floor":3,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":135,"at":80050,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":500,"screens":["fight:roll"]}
+{"n":136,"at":80800,"floor":3,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":137,"at":81100,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":138,"at":81800,"floor":3,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":139,"at":82100,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":140,"at":82950,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":300,"settleMs":400,"screens":["fight:rolled"]}
+{"n":141,"at":83600,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":142,"at":84150,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":250,"screens":["fight:roll","fight:rolled"]}
+{"n":143,"at":84650,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled"]}
+{"n":144,"at":85200,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":145,"at":85550,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":146,"at":85850,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled","fight:roll"]}
+{"n":147,"at":86200,"floor":3,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":148,"at":86500,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":600,"settleMs":600,"screens":["fight:roll"]}
+{"n":149,"at":87350,"floor":3,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":150,"at":87800,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":600,"screens":["fight:roll"]}
+{"n":151,"at":88650,"floor":3,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":152,"at":88950,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:roll"]}
+{"n":153,"at":89850,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":154,"at":90500,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":155,"at":90800,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":156,"at":91150,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":157,"at":91900,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":158,"at":92350,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":159,"at":92850,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:rolled"]}
+{"n":160,"at":93300,"floor":3,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":161,"at":93950,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":162,"at":94650,"floor":3,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":163,"at":95100,"floor":3,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":164,"at":95550,"floor":3,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":165,"at":96800,"floor":3,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":166,"at":97100,"floor":3,"tap":"tower_card_1","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":167,"at":97600,"floor":3,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 4 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":168,"at":97950,"floor":3,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"pouch","firstChangeMs":50,"settleMs":50,"screens":["gear","pouch"],"note":"put the piece on?"}
+{"n":169,"at":98250,"floor":3,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":170,"at":98550,"floor":3,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":171,"at":99050,"floor":3,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","fight:rolled"]}
+{"n":172,"at":99350,"floor":3,"tap":"tower_confirm","kind":"move","from":"fight:rolled","to":"door","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled","door"]}
+{"n":173,"at":99900,"floor":3,"tap":"(resume check)","kind":"resume","from":"door","to":"door","settleMs":0,"note":"back path start; back at door, floor 4, health ","same":true}
+{"n":174,"at":99900,"floor":4,"tap":"tower_door_0","kind":"choice","from":"door","to":"door","firstChangeMs":450,"settleMs":600,"screens":["door"],"note":"which door"}
+{"n":175,"at":100750,"floor":4,"tap":"tower_door_take","kind":"move","from":"door","to":"floor","firstChangeMs":50,"settleMs":50,"screens":["door","floor"]}
+{"n":176,"at":101050,"floor":4,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":177,"at":101550,"floor":4,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":178,"at":101900,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":179,"at":102600,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
+{"n":180,"at":103200,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":181,"at":103950,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":182,"at":104500,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled"]}
+{"n":183,"at":105050,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":184,"at":105350,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":185,"at":106000,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
+{"n":186,"at":106750,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":187,"at":107050,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
+{"n":188,"at":107750,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":189,"at":108050,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":190,"at":108750,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":191,"at":109200,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":192,"at":109650,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll"]}
+{"n":193,"at":110950,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":194,"at":111300,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":195,"at":111700,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":196,"at":112350,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":197,"at":112800,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":198,"at":113750,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll","fight:rolled"]}
+{"n":199,"at":115250,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":200,"at":115800,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":201,"at":116500,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":202,"at":116950,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":203,"at":117400,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":800,"screens":["fight:roll"]}
+{"n":204,"at":118450,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":350,"screens":["fight:roll"]}
+{"n":205,"at":119050,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":206,"at":119450,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1200,"screens":["fight:roll","fight:rolled"]}
+{"n":207,"at":120900,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:rolled","fight:roll"]}
+{"n":208,"at":121500,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":209,"at":122150,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":210,"at":122450,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":211,"at":122800,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":212,"at":123550,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":213,"at":124250,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":214,"at":124700,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":215,"at":125150,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll"]}
+{"n":216,"at":126650,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:roll"]}
+{"n":217,"at":127200,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":218,"at":128600,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":219,"at":129250,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":220,"at":129800,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":350,"screens":["fight:rolled"]}
+{"n":221,"at":130400,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
+{"n":222,"at":131300,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":223,"at":132000,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":224,"at":132450,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":225,"at":132900,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":250,"screens":["fight:roll"]}
+{"n":226,"at":133400,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":300,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":227,"at":133950,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":228,"at":134300,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":229,"at":134600,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":230,"at":134950,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":231,"at":135500,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":600,"screens":["fight:rolled"]}
+{"n":232,"at":136350,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":233,"at":137000,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":234,"at":137550,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":550,"screens":["fight:rolled"]}
+{"n":235,"at":138350,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":236,"at":138650,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":237,"at":139050,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":238,"at":139350,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":600,"settleMs":600,"screens":["fight:roll"]}
+{"n":239,"at":140200,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":240,"at":140650,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":900,"screens":["fight:roll"]}
+{"n":241,"at":141800,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":242,"at":142700,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":243,"at":143250,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":550,"screens":["fight:rolled"]}
+{"n":244,"at":144050,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":245,"at":144350,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":246,"at":144750,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":247,"at":145200,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":248,"at":145500,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":249,"at":145900,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":350,"screens":["fight:roll"]}
+{"n":250,"at":146500,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":500,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":251,"at":147250,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":450,"settleMs":450,"screens":["fight:roll"]}
+{"n":252,"at":147950,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":253,"at":148600,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":254,"at":149050,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":255,"at":150000,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":256,"at":150450,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":257,"at":150750,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":258,"at":151150,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"]}
+{"n":259,"at":151600,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":260,"at":152100,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":261,"at":152450,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":262,"at":152800,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":263,"at":153200,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll","fight:rolled"]}
+{"n":264,"at":154500,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":265,"at":155250,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":266,"at":155900,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":267,"at":156550,"floor":4,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":268,"at":157300,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":269,"at":158000,"floor":4,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":270,"at":158450,"floor":4,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":271,"at":158900,"floor":4,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":272,"at":160150,"floor":4,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":273,"at":160450,"floor":4,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch","offer"],"note":"a card"}
+{"n":274,"at":160950,"floor":4,"tap":"tower_take","kind":"move","from":"offer","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 5 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":275,"at":161300,"floor":4,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"event:event_face","firstChangeMs":50,"settleMs":100,"screens":["gear","floor","event:event_face"],"note":"put the piece on?","flags":["via floor"]}
+{"n":276,"at":161650,"floor":4,"tap":"(resume check)","kind":"resume","from":"event:event_face","to":"event:event_face","settleMs":0,"note":"back path start; back at event:event_face, floor 4, health 73 / 75","same":true}
+{"n":277,"at":161650,"floor":4,"tap":"tower_event_face","kind":"move","from":"event:event_face","to":"floor","firstChangeMs":50,"settleMs":1850,"screens":["event:event_face","floor"],"note":"an event card"}
+{"n":278,"at":163750,"floor":5,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":279,"at":164250,"floor":5,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":280,"at":164600,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":281,"at":165300,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
+{"n":282,"at":165900,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":283,"at":166650,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":350,"screens":["fight:roll","fight:rolled"]}
+{"n":284,"at":167250,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":450,"settleMs":550,"screens":["fight:rolled"]}
+{"n":285,"at":168050,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":286,"at":168700,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":287,"at":169150,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":288,"at":169650,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":289,"at":170000,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":290,"at":170350,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":291,"at":170750,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":292,"at":171450,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":293,"at":171900,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":294,"at":172350,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":295,"at":172650,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":296,"at":172950,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":297,"at":173600,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":550,"settleMs":550,"screens":["fight:roll"]}
+{"n":298,"at":174400,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":299,"at":175800,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":300,"at":176450,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1200,"screens":["fight:roll","fight:rolled"]}
+{"n":301,"at":177900,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:rolled","fight:roll"]}
+{"n":302,"at":178500,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":303,"at":179200,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":304,"at":179650,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":305,"at":180100,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll"]}
+{"n":306,"at":181500,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":307,"at":182150,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":308,"at":183000,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":300,"settleMs":400,"screens":["fight:rolled"]}
+{"n":309,"at":183650,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":310,"at":184200,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":311,"at":184850,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":312,"at":185150,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":313,"at":185500,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":314,"at":186250,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":315,"at":186950,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":316,"at":187400,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":317,"at":187850,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":600,"screens":["fight:roll"]}
+{"n":318,"at":188700,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":319,"at":189000,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":320,"at":189350,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:roll"]}
+{"n":321,"at":189900,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":322,"at":190550,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":323,"at":191200,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":324,"at":191950,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":450,"screens":["fight:roll","fight:rolled"]}
+{"n":325,"at":192650,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":350,"settleMs":350,"screens":["fight:rolled"]}
+{"n":326,"at":193250,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":327,"at":194000,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":328,"at":194700,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":329,"at":195150,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":330,"at":195600,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":331,"at":196250,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":332,"at":196550,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":333,"at":196900,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":334,"at":197650,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":335,"at":198100,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":336,"at":198600,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:rolled"]}
+{"n":337,"at":199050,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":338,"at":199700,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":350,"screens":["fight:roll","fight:rolled"]}
+{"n":339,"at":200300,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled"]}
+{"n":340,"at":200950,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":550,"settleMs":550,"screens":["fight:rolled","fight:roll"]}
+{"n":341,"at":201750,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":342,"at":202450,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":343,"at":202900,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":344,"at":203350,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":345,"at":204050,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
+{"n":346,"at":204650,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":347,"at":205400,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":348,"at":205950,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":550,"screens":["fight:rolled"]}
+{"n":349,"at":206750,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":350,"at":207050,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":351,"at":207450,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
+{"n":352,"at":208200,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":353,"at":208500,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
+{"n":354,"at":209200,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":355,"at":209500,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":356,"at":210200,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":357,"at":210650,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":358,"at":211100,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":900,"screens":["fight:roll"]}
+{"n":359,"at":212250,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:roll"]}
+{"n":360,"at":213150,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":361,"at":213800,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":362,"at":214250,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":363,"at":215200,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll","fight:rolled"]}
+{"n":364,"at":216700,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":365,"at":217250,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":366,"at":217950,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":367,"at":218400,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":368,"at":218850,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":800,"screens":["fight:roll"]}
+{"n":369,"at":219900,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":350,"screens":["fight:roll"]}
+{"n":370,"at":220500,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":371,"at":220900,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":372,"at":221750,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":373,"at":222050,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":374,"at":222400,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":375,"at":222950,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":376,"at":223600,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":377,"at":223900,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":378,"at":224250,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":379,"at":225000,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":380,"at":225700,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":381,"at":226150,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":382,"at":226600,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":950,"screens":["fight:roll"]}
+{"n":383,"at":227800,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":600,"screens":["fight:roll"]}
+{"n":384,"at":228650,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":385,"at":229300,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":386,"at":229950,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":387,"at":230700,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":450,"screens":["fight:roll","fight:rolled"]}
+{"n":388,"at":231400,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":350,"settleMs":350,"screens":["fight:rolled"]}
+{"n":389,"at":232000,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":390,"at":232750,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":391,"at":233450,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":392,"at":233900,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":393,"at":234350,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":150,"screens":["fight:roll"]}
+{"n":394,"at":234750,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":1400,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":395,"at":236400,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":900,"screens":["fight:roll","fight:rolled"]}
+{"n":396,"at":237550,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
+{"n":397,"at":238450,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":398,"at":238900,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":399,"at":239200,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":500,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":400,"at":239950,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":401,"at":240650,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":402,"at":241250,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":403,"at":242000,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":404,"at":242450,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":700,"screens":["fight:rolled"]}
+{"n":405,"at":243400,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":406,"at":244050,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":407,"at":244700,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":408,"at":245150,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":409,"at":246100,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":410,"at":246400,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":600,"settleMs":600,"screens":["fight:roll"]}
+{"n":411,"at":247250,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":412,"at":247700,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":900,"screens":["fight:roll"]}
+{"n":413,"at":248850,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":414,"at":249750,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":415,"at":250400,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":416,"at":250850,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":417,"at":251800,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":418,"at":252250,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":419,"at":252550,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":500,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":420,"at":253300,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":421,"at":253950,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":422,"at":254400,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:roll"]}
+{"n":423,"at":255350,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":424,"at":255800,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":425,"at":256100,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":426,"at":256500,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1200,"screens":["fight:roll"]}
+{"n":427,"at":257950,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":428,"at":258550,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":429,"at":259950,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":430,"at":260600,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":431,"at":261050,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":432,"at":261350,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":500,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":433,"at":262100,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":250,"screens":["fight:roll"]}
+{"n":434,"at":262600,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":300,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":435,"at":263150,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":436,"at":263500,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":437,"at":263800,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":438,"at":264150,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":439,"at":264600,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":440,"at":265100,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:rolled"]}
+{"n":441,"at":265550,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":442,"at":266200,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":350,"screens":["fight:roll","fight:rolled"]}
+{"n":443,"at":266800,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":450,"settleMs":550,"screens":["fight:rolled"]}
+{"n":444,"at":267600,"floor":5,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":445,"at":268250,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":446,"at":268950,"floor":5,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":447,"at":269400,"floor":5,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":448,"at":269850,"floor":5,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":449,"at":271100,"floor":5,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":450,"at":271400,"floor":5,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"FINDING card 2 not hit-testable (covered or off screen)"}
+{"n":451,"at":271900,"floor":5,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 6 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":452,"at":272250,"floor":5,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"pouch","firstChangeMs":50,"settleMs":50,"screens":["gear","pouch"],"note":"put the piece on?"}
+{"n":453,"at":272550,"floor":5,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":454,"at":272850,"floor":5,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":455,"at":273350,"floor":5,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","fight:rolled"]}
+{"n":456,"at":273650,"floor":5,"tap":"tower_confirm","kind":"move","from":"fight:rolled","to":"event:shortcut_decline","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled","other","event:shortcut_decline"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 6 | THE LOWER STAIRS | Floor 6 of 30 | 7 | Rope and Rust"}
+{"n":457,"at":274200,"floor":6,"tap":"tower_shortcut_decline","kind":"choice","from":"event:shortcut_decline","to":"floor","firstChangeMs":50,"settleMs":50,"screens":["event:shortcut_decline","floor"],"note":"an event card"}
+{"n":458,"at":274500,"floor":6,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":459,"at":275200,"floor":6,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":460,"at":275900,"floor":6,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":461,"at":276600,"floor":6,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":462,"at":277300,"floor":6,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":463,"at":278000,"floor":6,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":150,"settleMs":300,"screens":["floor"]}
+{"n":464,"at":278550,"floor":6,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":465,"at":279050,"floor":6,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":466,"at":279400,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":467,"at":280100,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
+{"n":468,"at":280700,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":469,"at":281450,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":470,"at":282000,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled"]}
+{"n":471,"at":282550,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":472,"at":282850,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":473,"at":283500,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
+{"n":474,"at":284250,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":475,"at":284550,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
+{"n":476,"at":285250,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":477,"at":285550,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":478,"at":286250,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":479,"at":286700,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":480,"at":287150,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll"]}
+{"n":481,"at":288450,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":482,"at":288800,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":483,"at":289200,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":484,"at":289850,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":485,"at":290300,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":486,"at":291250,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll","fight:rolled"]}
+{"n":487,"at":292750,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":488,"at":293300,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":489,"at":294000,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":490,"at":294450,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":491,"at":294900,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":492,"at":295550,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"]}
+{"n":493,"at":296000,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:roll"]}
+{"n":494,"at":296950,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":495,"at":297800,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled"]}
+{"n":496,"at":298450,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":497,"at":299000,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll","fight:rolled"]}
+{"n":498,"at":300300,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":499,"at":300650,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":500,"at":301050,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":501,"at":301750,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":502,"at":302200,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":503,"at":302650,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll"]}
+{"n":504,"at":304150,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:roll"]}
+{"n":505,"at":304700,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":506,"at":305350,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":507,"at":306000,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":508,"at":306750,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":509,"at":307300,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":600,"screens":["fight:rolled"]}
+{"n":510,"at":308150,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":511,"at":308800,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":512,"at":309500,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":513,"at":309950,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":514,"at":310400,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll"]}
+{"n":515,"at":311700,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":516,"at":312050,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":517,"at":312450,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":518,"at":312900,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":519,"at":313400,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:rolled"]}
+{"n":520,"at":313850,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":521,"at":314500,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":522,"at":315050,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":550,"screens":["fight:rolled"]}
+{"n":523,"at":315850,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":524,"at":316150,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":525,"at":316550,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":526,"at":316850,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":600,"settleMs":600,"screens":["fight:roll"]}
+{"n":527,"at":317700,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":528,"at":318150,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"]}
+{"n":529,"at":318600,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":530,"at":319100,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":531,"at":319550,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":532,"at":320200,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":533,"at":320750,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":550,"screens":["fight:rolled"]}
+{"n":534,"at":321550,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":535,"at":321850,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":536,"at":322250,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":537,"at":322700,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":538,"at":323000,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":539,"at":323400,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":350,"screens":["fight:roll"]}
+{"n":540,"at":324000,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":500,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":541,"at":324750,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":450,"settleMs":450,"screens":["fight:roll"]}
+{"n":542,"at":325450,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":543,"at":326100,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":544,"at":326550,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":545,"at":327500,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":546,"at":327950,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":547,"at":328250,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":548,"at":328650,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":549,"at":329300,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":550,"at":329750,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:roll"]}
+{"n":551,"at":330700,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":552,"at":331150,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":553,"at":331450,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":554,"at":331850,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":950,"screens":["fight:roll"]}
+{"n":555,"at":333050,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":600,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":556,"at":333900,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":557,"at":334550,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":558,"at":334850,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":559,"at":335200,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":560,"at":335950,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":561,"at":336500,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":350,"screens":["fight:rolled"]}
+{"n":562,"at":337100,"floor":6,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
+{"n":563,"at":338000,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":564,"at":338700,"floor":6,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":565,"at":339150,"floor":6,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":566,"at":339600,"floor":6,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":567,"at":340850,"floor":6,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":568,"at":341150,"floor":6,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"FINDING card 2 not hit-testable (covered or off screen)"}
+{"n":569,"at":341650,"floor":6,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","fight:rolled"]}
+{"n":570,"at":341950,"floor":6,"tap":"tower_confirm","kind":"move","from":"fight:rolled","to":"floor","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","floor"]}
+{"n":571,"at":342250,"floor":7,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":572,"at":342750,"floor":7,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":573,"at":343100,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"]}
+{"n":574,"at":343550,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:roll"]}
+{"n":575,"at":344050,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":576,"at":344500,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":577,"at":345150,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":350,"screens":["fight:roll","fight:rolled"]}
+{"n":578,"at":345750,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":450,"settleMs":550,"screens":["fight:rolled"]}
+{"n":579,"at":346550,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":580,"at":347200,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":581,"at":348600,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":582,"at":349250,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":583,"at":349950,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":584,"at":350400,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":585,"at":350850,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1100,"screens":["fight:roll"]}
+{"n":586,"at":352200,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":587,"at":352550,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":588,"at":352900,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
+{"n":589,"at":353650,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":590,"at":353950,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
+{"n":591,"at":354650,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":592,"at":354950,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":593,"at":355800,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":594,"at":356100,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
+{"n":595,"at":357000,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":596,"at":357700,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":597,"at":358150,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":598,"at":358600,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":800,"screens":["fight:roll"]}
+{"n":599,"at":359650,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":350,"screens":["fight:roll"]}
+{"n":600,"at":360250,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":601,"at":360650,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":602,"at":361500,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":300,"settleMs":400,"screens":["fight:rolled"]}
+{"n":603,"at":362150,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":604,"at":362700,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":605,"at":363350,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":606,"at":363650,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":607,"at":364000,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":608,"at":364750,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":609,"at":365450,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":610,"at":365900,"floor":7,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":611,"at":366350,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":600,"screens":["fight:roll"]}
+{"n":612,"at":367200,"floor":7,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":613,"at":367500,"floor":7,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:roll"]}
+{"n":614,"at":368400,"floor":7,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":615,"at":368850,"floor":7,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":616,"at":369150,"floor":7,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":50,"settleMs":150,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":617,"at":369550,"floor":7,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":618,"at":370800,"floor":7,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":619,"at":371100,"floor":7,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":620,"at":371600,"floor":7,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 8 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":621,"at":371950,"floor":7,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"door","firstChangeMs":50,"settleMs":50,"screens":["gear","door"],"note":"put the piece on?"}
+{"n":622,"at":372250,"floor":8,"tap":"tower_door_0","kind":"choice","from":"door","to":"door","firstChangeMs":-1,"settleMs":0,"screens":["door"],"note":"which door"}
+{"n":623,"at":372950,"floor":8,"tap":"tower_door_take","kind":"move","from":"door","to":"event:parley_talk","firstChangeMs":50,"settleMs":100,"screens":["door","other","event:parley_talk"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 8 | THE LOWER STAIRS | Floor 8 of 30 | 9 | The Drip Hall"}
+{"n":624,"at":373300,"floor":8,"tap":"tower_parley_talk","kind":"choice","from":"event:parley_talk","to":"floor","firstChangeMs":50,"settleMs":1350,"screens":["event:parley_talk","floor"],"note":"an event card"}
+{"n":625,"at":374900,"floor":9,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":50,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":626,"at":375400,"floor":9,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":627,"at":375750,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":628,"at":376450,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
+{"n":629,"at":377050,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":630,"at":377800,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":631,"at":378350,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled"]}
+{"n":632,"at":378900,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":633,"at":379200,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":634,"at":379850,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
+{"n":635,"at":380600,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":636,"at":380900,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
+{"n":637,"at":381600,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":638,"at":381900,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":639,"at":382600,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":640,"at":383050,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":641,"at":383500,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll"]}
+{"n":642,"at":384800,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":643,"at":385150,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":644,"at":385550,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":645,"at":386200,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":646,"at":386650,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":647,"at":387600,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll","fight:rolled"]}
+{"n":648,"at":389100,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":649,"at":389650,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":650,"at":390350,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":651,"at":390800,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":652,"at":391250,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":800,"screens":["fight:roll"]}
+{"n":653,"at":392300,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":350,"screens":["fight:roll"]}
+{"n":654,"at":392900,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":655,"at":393300,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1200,"screens":["fight:roll","fight:rolled"]}
+{"n":656,"at":394750,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:rolled","fight:roll"]}
+{"n":657,"at":395350,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":658,"at":396000,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":659,"at":396300,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":660,"at":396650,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":661,"at":397400,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":662,"at":398100,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":663,"at":398550,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":664,"at":399000,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":600,"screens":["fight:roll"]}
+{"n":665,"at":399850,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":666,"at":400150,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":667,"at":400500,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:roll"]}
+{"n":668,"at":401050,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":250,"screens":["fight:roll","fight:rolled"]}
+{"n":669,"at":401550,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":300,"screens":["fight:rolled"]}
+{"n":670,"at":402100,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":671,"at":402450,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":672,"at":402750,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled","fight:roll"]}
+{"n":673,"at":403100,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":900,"screens":["fight:roll","fight:rolled"]}
+{"n":674,"at":404250,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
+{"n":675,"at":405150,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":676,"at":405850,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":677,"at":406300,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":678,"at":406750,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":679,"at":407050,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":150,"screens":["fight:roll"]}
+{"n":680,"at":407450,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":750,"screens":["fight:roll"]}
+{"n":681,"at":408450,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":682,"at":409100,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":683,"at":409550,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":684,"at":410050,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":685,"at":410400,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":686,"at":410750,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":687,"at":411150,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll","fight:rolled"]}
+{"n":688,"at":412650,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":689,"at":413200,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":690,"at":413900,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":691,"at":414350,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":692,"at":414800,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":693,"at":415100,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"]}
+{"n":694,"at":415550,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:roll"]}
+{"n":695,"at":416050,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":696,"at":416400,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":697,"at":416750,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":698,"at":417150,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll","fight:rolled"]}
+{"n":699,"at":418450,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":700,"at":419200,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":701,"at":419850,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":702,"at":420500,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":703,"at":421250,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":704,"at":421950,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":705,"at":422400,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":706,"at":422850,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":707,"at":423150,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":950,"screens":["fight:roll"]}
+{"n":708,"at":424350,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":709,"at":424700,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:roll"]}
+{"n":710,"at":425200,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
+{"n":711,"at":426600,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":712,"at":427250,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
+{"n":713,"at":427800,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":600,"screens":["fight:rolled"]}
+{"n":714,"at":428650,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":715,"at":429300,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":716,"at":430000,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":717,"at":430450,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":718,"at":430900,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":719,"at":431200,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":550,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":720,"at":432000,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":721,"at":432300,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":722,"at":432950,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
+{"n":723,"at":433700,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":724,"at":434000,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
+{"n":725,"at":434700,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":726,"at":435000,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":727,"at":435450,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":728,"at":435750,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":729,"at":436150,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":800,"screens":["fight:roll"]}
+{"n":730,"at":437200,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":350,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":731,"at":437800,"floor":9,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":732,"at":438200,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":733,"at":438650,"floor":9,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":734,"at":438950,"floor":9,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":150,"settleMs":150,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":735,"at":439350,"floor":9,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":736,"at":440600,"floor":9,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":737,"at":440900,"floor":9,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"FINDING card 2 not hit-testable (covered or off screen)"}
+{"n":738,"at":441400,"floor":9,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | STATS | GEAR | DICE | The Ashen Tower"}
+{"n":739,"at":441750,"floor":9,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"pouch","firstChangeMs":50,"settleMs":50,"screens":["gear","pouch"],"note":"put the piece on?"}
+{"n":740,"at":442050,"floor":9,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":741,"at":442350,"floor":9,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":742,"at":442850,"floor":9,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","fight:rolled"]}
+{"n":743,"at":443150,"floor":9,"tap":"tower_confirm","kind":"move","from":"fight:rolled","to":"floor","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled","floor"]}
+{"n":744,"at":443700,"floor":10,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":745,"at":444400,"floor":10,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":300,"settleMs":300,"screens":["floor"]}
+{"n":746,"at":444950,"floor":10,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":747,"at":445650,"floor":10,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":748,"at":446350,"floor":10,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":-1,"settleMs":0,"screens":["floor"]}
+{"n":749,"at":447050,"floor":10,"tap":"tower_fight","kind":"move","from":"floor","to":"floor","firstChangeMs":600,"settleMs":750,"screens":["floor"]}
+{"n":750,"at":448050,"floor":10,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":751,"at":448550,"floor":10,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":752,"at":448900,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":753,"at":449200,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":300,"screens":["fight:roll"]}
+{"n":754,"at":449750,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":600,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":755,"at":450600,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":756,"at":451250,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":757,"at":451700,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":758,"at":452000,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"]}
+{"n":759,"at":452400,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":300,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":760,"at":452950,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":761,"at":453250,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":762,"at":453550,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"]}
+{"n":763,"at":454200,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":550,"settleMs":550,"screens":["fight:roll"]}
+{"n":764,"at":455000,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":765,"at":455450,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":766,"at":455950,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":767,"at":456300,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":768,"at":456650,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":769,"at":457050,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
+{"n":770,"at":457900,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":400,"screens":["fight:rolled"]}
+{"n":771,"at":458550,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":772,"at":459100,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":773,"at":459800,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":774,"at":460250,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":775,"at":460700,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":776,"at":461350,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"]}
+{"n":777,"at":461800,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:roll"]}
+{"n":778,"at":462750,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll","fight:rolled"]}
+{"n":779,"at":464250,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:rolled","fight:roll"]}
+{"n":780,"at":464800,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1050,"screens":["fight:roll","fight:rolled"]}
+{"n":781,"at":466100,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":782,"at":466450,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:rolled","fight:roll"]}
+{"n":783,"at":466850,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
+{"n":784,"at":467550,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":785,"at":468000,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
+{"n":786,"at":468450,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":787,"at":469150,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1250,"screens":["fight:roll"]}
+{"n":788,"at":470650,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":300,"settleMs":300,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":789,"at":471200,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":790,"at":471850,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":791,"at":472150,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":792,"at":472500,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:rolled","fight:roll"]}
+{"n":793,"at":473250,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":794,"at":473700,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":795,"at":474000,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":796,"at":474400,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":797,"at":475050,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":400,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":798,"at":475700,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":500,"screens":["fight:roll"]}
+{"n":799,"at":476450,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":800,"at":476900,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":801,"at":477200,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":802,"at":477600,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":900,"screens":["fight:roll"]}
+{"n":803,"at":478750,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":650,"settleMs":650,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":804,"at":479650,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":550,"screens":["fight:roll","fight:rolled"]}
+{"n":805,"at":480450,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":650,"screens":["fight:rolled"]}
+{"n":806,"at":481350,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled","fight:roll"]}
+{"n":807,"at":481700,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":808,"at":482150,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":809,"at":482450,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":810,"at":482850,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":300,"screens":["fight:roll"]}
+{"n":811,"at":483400,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":300,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":812,"at":483950,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"]}
+{"n":813,"at":484250,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":814,"at":484900,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":400,"screens":["fight:roll","fight:rolled"]}
+{"n":815,"at":485550,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:rolled"]}
+{"n":816,"at":486000,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:rolled","fight:roll"]}
+{"n":817,"at":486950,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":818,"at":487400,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":819,"at":487700,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":820,"at":488100,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":821,"at":488750,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":200,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":822,"at":489200,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":700,"screens":["fight:roll"]}
+{"n":823,"at":490150,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":824,"at":490600,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":825,"at":490900,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":826,"at":491300,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1300,"screens":["fight:roll"]}
+{"n":827,"at":492850,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":250,"settleMs":250,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":828,"at":493350,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":250,"screens":["fight:roll","fight:rolled"]}
+{"n":829,"at":493850,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":150,"settleMs":300,"screens":["fight:rolled"]}
+{"n":830,"at":494400,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled"]}
+{"n":831,"at":494750,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
+{"n":832,"at":495050,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:rolled","fight:roll"]}
+{"n":833,"at":495400,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":834,"at":495850,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":835,"at":496150,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":836,"at":496550,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":400,"screens":["fight:roll"]}
+{"n":837,"at":497200,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":838,"at":497500,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
+{"n":839,"at":497850,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":840,"at":498600,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","fight:rolled"]}
+{"n":841,"at":499050,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":250,"settleMs":250,"screens":["fight:rolled"]}
+{"n":842,"at":499550,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:rolled"]}
+{"n":843,"at":500000,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
+{"n":844,"at":500650,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":845,"at":501100,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":846,"at":501400,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":150,"settleMs":150,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":847,"at":501800,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
+{"n":848,"at":502500,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"],"note":"a potion when hurt"}
+{"n":849,"at":503100,"floor":10,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
+{"n":850,"at":503850,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"fight:rolled","firstChangeMs":200,"settleMs":200,"screens":["fight:roll","fight:rolled"],"note":"a potion when hurt"}
+{"n":851,"at":504300,"floor":10,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":852,"at":504600,"floor":10,"tap":"potion","kind":"choice","from":"fight:roll","to":"defeat","firstChangeMs":150,"settleMs":150,"screens":["fight:roll","defeat"],"note":"a potion when hurt"}
+{"n":853,"at":505000,"floor":10,"tap":"defeat_continue","kind":"move","from":"defeat","to":"end","firstChangeMs":50,"settleMs":250,"screens":["defeat","end"]}
