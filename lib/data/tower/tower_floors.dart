@@ -301,7 +301,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
   final extra =
       heat > 0 ? climb * towerHeatScaleOf(heat, floor, rules: rules) : climb;
   // Smoke: one affix more on a warden's or a boss's floor.
-  final more = towerHeatAffixesOf(heat, budget.kind, rules: rules);
+  final more =
+      towerHeatAffixesOf(heat, budget.kind, rules: rules, floor: floor);
   final random = towerRandom(seed, floor, TowerStream.foes);
   final affixRandom = towerRandom(seed, floor, TowerStream.affix);
   List<EnemyAffix> affixes(bool pack) {
