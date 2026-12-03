@@ -572,6 +572,8 @@ extension _FightView on _FightScreenState {
                 ),
                 if (TowerPanelStyle.of(context)) ..._buildTowerThreatLines(),
                 Positioned.fill(child: _buildAimLine(plan)),
+                if (widget.modifiers.autoFirstRoll)
+                  Positioned.fill(child: _buildAutoRollStamp()),
               ],
             ),
           ),

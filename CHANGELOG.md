@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 - **Tower: the steps move, and the setting is yours.** A "Tower transitions: Full / Short / Off" row in Settings (Combat group, under "Combat effects"); Short, or the phone's Reduce Motion, is a 100 ms fade, Off keeps the plain cuts. On Full: the floor opens on the saved run's header (band, floor, coins, weather, name) with the rail in place instead of a loader, and the content fades in; the door taken rises into the step's header while the others fade and the step arrives under it; a pouch opens into its cards, which fan out of it; a card gained flies to the Stats, Gear or Dice tab it changed, which pulses once (driven by the climb's change events). Every move is under 400 ms. A thin read-only health band shows over the doors, the pouches, the cards and the confirm, and a Rest door says where it brings the health ("fills to 24 / 29"). Guards: `ux_tower_motion_test`, `ux_tower_door_open_test`, `ux_tower_card_flight_test`.
 
+## [2.10.119+1201]
+
+- **Tower: "Roll for me", a new switch in Settings (off by default).** With it on, each round of a Tower fight opens with the dice already rolled, so the first tap is Confirm or Reroll. A "Round N · rolled" stamp shows for a moment as the round rolls itself. The roll never starts under a sheet or a dialog, or during a quick resolve. A climb takes the setting when it begins, so a change applies from the next climb. Story fights are unchanged.
+
 ## [2.10.118+1200]
 
 - **Tower: each move now reports what it changed, for the screens to show it as it happens.** A new read-only event (`towerChangesProvider`) carries the floor, health, coins, XP, cards gained, the event's result, the door taken and, after a fight, the damage taken and the health recovered. Also new: the hero's health now and at most (`towerHealthOf`) and what a Rest door would heal to (`towerRestFillOf`). No rule changed; UX draws them next.

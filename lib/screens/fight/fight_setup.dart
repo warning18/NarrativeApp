@@ -677,7 +677,12 @@ extension _FightSetup on _FightScreenState {
     final spareWon =
         !sellswordWon && _spareDieOpens(opening, lang, skills, items);
     if (opening.isNotEmpty) _update(() => _log.addAll(opening));
-    if (sellswordWon || spareWon) _finishFight(won: true);
+    if (sellswordWon || spareWon) {
+      _finishFight(won: true);
+    } else {
+      // The Tower's automatic first roll (fight_auto_roll.dart).
+      _armAutoFirstRoll();
+    }
   }
 
   /// What the signs do as the fight opens: the party's starting block (on

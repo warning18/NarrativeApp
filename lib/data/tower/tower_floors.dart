@@ -181,7 +181,8 @@ class TowerFloor {
           int unlocksOwned = 0,
           List<Map<String, dynamic>> openingDieFaces = const [],
           Map<String, String> openingDieAssignments = const {},
-          TowerFightWeather? weather}) =>
+          TowerFightWeather? weather,
+          bool autoFirstRoll = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -195,6 +196,7 @@ class TowerFloor {
         tower: true,
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
+        autoFirstRoll: autoFirstRoll,
         sky: weather?.sky.kind,
         forcedAnomaly: weather?.anomaly,
       );
