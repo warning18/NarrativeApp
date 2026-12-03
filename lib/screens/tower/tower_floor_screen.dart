@@ -61,6 +61,7 @@ import 'tower_offer_view.dart';
 import 'tower_providers.dart';
 import 'tower_bookmarks.dart';
 import 'tower_door_step.dart';
+import 'tower_motion.dart';
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
 import '../../widgets/ink_panel.dart';
@@ -298,6 +299,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   Widget build(BuildContext context) {
     final run = ref.watch(towerProvider).value?.run;
     final data = ref.watch(towerDataProvider).value;
+    if (run != null && data == null && !run.isOver) {
+      // The saved climb is known (the start screen showed it): its frame, its
+      // rail on the floor it stands on, and nothing to wait on but the data.
+      return _FloorSkeleton(run: run);
+    }
     if (run == null || data == null || run.isOver) {
       return Scaffold(
           appBar: AppBar(title: FitTitle(tr(ref, 'tower_name'))),
@@ -418,9 +424,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                 ),
                               ),
                               Expanded(
-                                // A setback's check waiting (the event modal): the
-                                // floor under a dimmed sheet, one button to roll it.
-                                // The oath is a Yes/No moment, never a card.
+                                  // A setback's check waiting (the event modal): the
+                                  // floor under a dimmed sheet, one button to roll it.
+                                  // The oath is a Yes/No moment, never a card.
+                                  child: TowerStepFade(
+                                      child: TowerStepSwitcher(
+                                // The doors open into the step they led to.
+                                stepKey: towerDoorPending(run)
+                                    ? 'doors_${run.floor}'
+                                    : 'step',
                                 child: towerDoorPending(run)
                                     // The fork's three doors come first, before
                                     // the floor's fight (rules 12).
@@ -691,7 +703,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                 data,
                                                                                 take)),
                                                                           ),
-                              ),
+                              ))),
                             ],
                           )),
               ]),
@@ -1126,4 +1138,96 @@ class _SwornRow extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// The floor's frame while the Tower's data loads (v2.10.120): the header and
+/// the rail on the saved floor, so the screen does not start on a loader.
+class _FloorSkeleton extends ConsumerWidget {
+  const _FloorSkeleton({required this.run});
+
+  final TowerRun run;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      appBar: AppBar(
+        title: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(tr(ref, 'tower_name'))),
+      ),
+      body: TowerBackdrop(
+        floor: run.floor,
+        child: SafeArea(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: towerLadderWidth + 12,
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.centerLeft,
+                    minWidth: 0,
+                    maxWidth: towerLadderWidth + 12,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
+                      child: TowerLadder(
+                          floor: run.floor,
+                          forks: const [],
+                          skipped: run.skippedFloors,
+                          best: ref
+                                  .watch(towerProvider)
+                                  .value
+                                  ?.progress
+                                  .bestFloor ??
+                              0),
+                    ),
+                  ),
+                ),
+              ),
+              const Expanded(child: SizedBox.shrink()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A step's first appearance: it fades in once, on the floor's first build
+/// (the climb's entry); later steps are the floor's own business. Off or a
+/// built-in-place cut shows it at once.
+class TowerStepFade extends ConsumerStatefulWidget {
+  const TowerStepFade({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<TowerStepFade> createState() => _TowerStepFadeState();
+}
+
+class _TowerStepFadeState extends ConsumerState<TowerStepFade>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c != null) return;
+    final motion = TowerMotion.read(context, ref);
+    final d = motion.of(TowerMotion.step);
+    _c = AnimationController(
+        vsync: this, duration: d, value: d == Duration.zero ? 1 : 0)
+      ..forward();
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _c!, child: widget.child);
 }

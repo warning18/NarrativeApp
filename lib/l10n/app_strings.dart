@@ -12727,6 +12727,19 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'aimed_shots_normal': {AppLanguage.en: 'Normal', AppLanguage.fr: 'Normal'},
   'aimed_shots_slow': {AppLanguage.en: 'Slow', AppLanguage.fr: 'Lent'},
   'aimed_shots_off': {AppLanguage.en: 'Off', AppLanguage.fr: 'Désactivé'},
+  'tower_motion_setting_title': {
+    AppLanguage.en: 'Tower transitions',
+    AppLanguage.fr: 'Transitions de la Tour',
+  },
+  'tower_motion_setting_desc': {
+    AppLanguage.en:
+        'Doors that open, pouches that unfold, cards that fly to their tab. Short is a quick fade. Off keeps the plain cuts. The phone\'s Reduce Motion counts as Short.',
+    AppLanguage.fr:
+        'Portes qui s’ouvrent, bourses qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
+  },
+  'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
+  'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
+  'tower_motion_off': {AppLanguage.en: 'Off', AppLanguage.fr: 'Aucun'},
   'tip_got_it': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
   'tip_ship_range': {
     AppLanguage.en:
