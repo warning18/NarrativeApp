@@ -50,6 +50,10 @@ enum TowerStream {
 
   /// Rules 13's weather (tower_weather.dart): a floor's field anomaly.
   weather,
+
+  /// The coin sink's 2nd and 3rd stall boons (tower_coin_sink.dart):
+  /// towerRandom(seed, floor x 4 + n, stallBoon).
+  stallBoon,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by

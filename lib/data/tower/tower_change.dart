@@ -98,6 +98,8 @@ List<TowerReward> _gained(TowerRun before, TowerRun after) {
             if (card != null) card,
         for (final floor in run.stallBoons.keys.toList()..sort())
           run.stallBoons[floor]!,
+        for (final floor in run.stallExtra.keys.toList()..sort())
+          ...run.stallExtra[floor]!,
       ];
   final left = all(before);
   final gained = <TowerReward>[];

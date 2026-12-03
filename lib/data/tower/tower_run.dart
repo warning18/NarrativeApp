@@ -35,6 +35,7 @@ import 'tower_rare_cards.dart'
         towerRareRules;
 import 'tower_weather.dart' show towerWeatherOn, towerWeatherRules;
 import 'tower_rewards.dart';
+import 'tower_coin_sink.dart' show towerCoinSinkOn;
 import 'tower_presence.dart' show towerPresenceOn;
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
@@ -128,6 +129,10 @@ class TowerRun {
     this.weather = false,
     this.riskyGamble = false,
     this.presence = false,
+    this.coinSink = false,
+    this.stallExtra = const {},
+    this.smithed = const {},
+    this.smithAt = const {},
     this.killer,
     this.held,
     this.fightOpen = false,
@@ -355,6 +360,25 @@ class TowerRun {
       weather: json['weather'] == true,
       riskyGamble: json['riskyGamble'] == true,
       presence: json['presence'] == true,
+      coinSink: json['coinSink'] == true,
+      stallExtra: {
+        for (final MapEntry(:key, :value)
+            in ((json['stallExtra'] as Map?) ?? const {}).entries)
+          if (_floorKey(key) case final f?)
+            f: [
+              for (final r in (value as List?) ?? const [])
+                if (TowerReward.tryFromJson(r) case final card?) card,
+            ],
+      },
+      smithed: {
+        for (final MapEntry(:key, :value)
+            in ((json['smithed'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
+      smithAt: {
+        for (final f in (json['smithAt'] as List?) ?? const [])
+          if (f is num) f.toInt(),
+      },
       // The death recap (tower_recap.dart): absent in a run saved before,
       // or not lost in a fight, none.
       killer: TowerKiller.fromJson(json['killer']),
@@ -704,6 +728,22 @@ class TowerRun {
   /// towerPresenceOn as it began): saved with it.
   final bool presence;
 
+  /// Whether this climb plays the coin sink (tower_coin_sink.dart's
+  /// towerCoinSinkOn as it began): a stall's 2nd and 3rd boon, and the late
+  /// stores' Smith a face. Saved with it.
+  final bool coinSink;
+
+  /// The 2nd and 3rd boons bought at a stall, by the store's floor, in the
+  /// order taken (towerHeroOf replays them after [stallBoons]' first).
+  final Map<int, List<TowerReward>> stallExtra;
+
+  /// The faces honed at the late stores: "dieId:faceIndex" -> hones
+  /// (towerHeroOf adds them to the die's face, face_smithing.dart's rule).
+  final Map<String, int> smithed;
+
+  /// The stores' floors whose hone was bought (one a stall).
+  final Set<int> smithAt;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -824,6 +864,10 @@ class TowerRun {
     bool? autoFirstRoll,
     bool? riskyGamble,
     bool? presence,
+    bool? coinSink,
+    Map<int, List<TowerReward>>? stallExtra,
+    Map<String, int>? smithed,
+    Set<int>? smithAt,
   }) =>
       TowerRun(
         seed: seed,
@@ -893,6 +937,10 @@ class TowerRun {
         weather: weather,
         riskyGamble: riskyGamble ?? this.riskyGamble,
         presence: presence ?? this.presence,
+        coinSink: coinSink ?? this.coinSink,
+        stallExtra: stallExtra ?? this.stallExtra,
+        smithed: smithed ?? this.smithed,
+        smithAt: smithAt ?? this.smithAt,
         killer: killer ?? this.killer,
         held: clearHeld ? null : held ?? this.held,
         fightOpen: fightOpen ?? this.fightOpen,
@@ -1013,6 +1061,14 @@ class TowerRun {
         if (weather) 'weather': true,
         if (riskyGamble) 'riskyGamble': true,
         if (presence) 'presence': true,
+        if (coinSink) 'coinSink': true,
+        if (stallExtra.isNotEmpty)
+          'stallExtra': {
+            for (final MapEntry(:key, :value) in stallExtra.entries)
+              '$key': [for (final r in value) r.toJson()],
+          },
+        if (smithed.isNotEmpty) 'smithed': smithed,
+        if (smithAt.isNotEmpty) 'smithAt': (smithAt.toList()..sort()),
         if (killer != null) 'killer': killer!.toJson(),
         if (held != null) 'held': held!.toJson(),
         if (fightOpen) 'fightOpen': true,
@@ -1181,6 +1237,7 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerWeatherRules && towerWeatherOn,
     riskyGamble: towerRiskyGambleOn,
     presence: towerPresenceOn,
+    coinSink: towerCoinSinkOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(
             seed,
