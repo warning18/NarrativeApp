@@ -1,0 +1,287 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_palette.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_heat_view.dart';
+import 'package:narrative_data_app/screens/tower/tower_look.dart';
+import 'package:narrative_data_app/theme/frame_style.dart';
+import 'package:narrative_data_app/theme/stitched_ink.dart' show InkFonts;
+import 'package:narrative_data_app/widgets/pixel_glyph.dart';
+
+import 'support/fonts.dart';
+import 'support/pump.dart';
+
+const lang = String.fromEnvironment('LANG', defaultValue: 'en');
+String s(String en, String fr) => lang == 'fr' ? fr : en;
+
+const _ember = Color(0xFFE0762B);
+
+class Rule {
+  const Rule(this.en, this.fr, this.lineEn, this.lineFr, this.weight, this.flames);
+  final String en, fr, lineEn, lineFr;
+  final double weight;
+  final int flames;
+}
+
+const rules = [
+  Rule('Embers', 'Braises', 'Every foe hits a little harder.',
+      'Chaque adversaire frappe un peu plus fort.', 0.20, 1),
+  Rule('Smoke', 'Fumée', 'Wardens and bosses carry one affix more.',
+      'Les gardiens et les boss portent un affixe de plus.', 0.20, 2),
+  Rule('Flame', 'Flamme',
+      'You recover less after a floor, and Elites turn up more often in the upper Tower.',
+      'Vous récupérez moins après un étage, et les Élites se montrent plus souvent dans la haute Tour.',
+      0.25, 3),
+  Rule('Pyre', 'Bûcher', 'Some floors give nothing now, and foes are tougher above.',
+      'Certains étages ne donnent plus rien, et les adversaires sont plus coriaces plus haut.',
+      0.25, 4),
+  Rule('Ash', 'Cendre',
+      'The upper Tower is fiercer still, and a gift turns the rival clans harder against you.',
+      'La haute Tour est plus féroce encore, et un don braque plus fort les clans rivaux contre vous.',
+      0.40, 5),
+];
+
+String num(double v) {
+  var t = v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+  return lang == 'fr' ? t.replaceAll('.', ',') : t;
+}
+
+Widget tabs(BuildContext c, {required bool carte, required bool locked}) {
+  final theme = Theme.of(c);
+  Widget tab(String label, bool on, {bool lock = false}) => Expanded(
+        child: Container(
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+              color: on ? inkRed : inkBlack,
+              border: Border.all(color: on ? inkPaper : inkGrey, width: on ? 2 : 1)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (lock) ...[
+              const Icon(Icons.lock_outline, size: 14, color: inkGrey),
+              const SizedBox(width: 4)
+            ],
+            Text(label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                    fontFamily: InkFonts.display,
+                    color: lock ? inkGrey : inkPaper)),
+          ]),
+        ),
+      );
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(children: [
+      tab(s('Ladder', 'Échelle'), !carte),
+      const SizedBox(width: 6),
+      tab(s('À la carte', 'À la carte'), carte, lock: locked),
+    ]),
+  );
+}
+
+Widget ruleRow(BuildContext c, Rule r, bool on, {bool dim = false}) {
+  final theme = Theme.of(c);
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(towerSeamRadius),
+          color: inkBlack,
+          border: Border.all(
+              color: on ? _ember : inkGrey, width: on ? 2.5 : 1)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          width: 28,
+          child: Icon(on ? Icons.check_box : Icons.check_box_outline_blank,
+              color: on ? _ember : inkGrey, size: 22),
+        ),
+        SizedBox(
+          width: 72,
+          child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (var i = 0; i < r.flames; i++)
+                  PixelGlyph(PixelGlyphs.towerHeat, size: 24)
+              ])),
+        ),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(s(r.en, r.fr),
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+            Text(s(r.lineEn, r.lineFr),
+                style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
+            Text(s('+${r.weight.toStringAsFixed(2)} marks', '+${r.weight.toStringAsFixed(2).replaceAll('.', ',')} marques'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                    fontFamily: InkFonts.prose,
+                    color: inkGrey,
+                    fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ]),
+    ),
+  );
+}
+
+Widget footer(BuildContext c, Set<int> picked, {int? best, bool won = false}) {
+  final theme = Theme.of(c);
+  final mult = 1 + picked.fold<double>(0, (a, i) => a + rules[i].weight);
+  final ok = picked.length >= 2 && picked.length <= 3;
+  return Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+        color: inkBlack,
+        border: Border.all(color: inkPaper, width: 1.2),
+        borderRadius: BorderRadius.circular(towerSeamRadius)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text(s('Marks ×${num(mult)}', 'Marques ×${num(mult)}'),
+            style: theme.textTheme.titleMedium?.copyWith(
+                fontFamily: InkFonts.display,
+                color: picked.isEmpty ? inkGrey : inkPaper)),
+        const Spacer(),
+        Text(s('${picked.length} of 2 to 3', '${picked.length} sur 2 à 3'),
+            style: theme.textTheme.labelMedium?.copyWith(
+                color: ok ? inkPaper : inkRed, fontWeight: FontWeight.w700)),
+      ]),
+      const SizedBox(height: 4),
+      Row(children: [
+        Text(
+            best == null
+                ? s('Best floor with this set: none yet',
+                    'Meilleur étage avec cet ensemble : aucun')
+                : s('Best floor with this set: $best',
+                    'Meilleur étage avec cet ensemble : $best'),
+            style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+        if (won) ...[
+          const SizedBox(width: 6),
+          const Icon(Icons.check_circle, size: 16, color: Color(0xFF7BC47F)),
+          Text(s(' won', ' gagné'),
+              style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFF7BC47F))),
+        ],
+      ]),
+      const SizedBox(height: 8),
+      Opacity(
+          opacity: ok ? 1 : .4,
+          child: InkButton(
+              label: s('Climb', 'Gravir'), primary: true, onPressed: ok ? () {} : null)),
+    ]),
+  );
+}
+
+Widget lockedPanel(BuildContext c) {
+  final theme = Theme.of(c);
+  return Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+        color: inkBlack,
+        border: Border.all(color: inkSlate),
+        borderRadius: BorderRadius.circular(towerSeamRadius)),
+    child: Row(children: [
+      const Icon(Icons.lock_outline, color: inkGrey),
+      const SizedBox(width: 10),
+      Expanded(
+          child: Text(s('Win at Smoke to open', 'Gagnez à la Fumée pour ouvrir'),
+              style: theme.textTheme.bodyMedium?.copyWith(color: inkGrey))),
+    ]),
+  );
+}
+
+Widget screen(BuildContext c,
+    {bool locked = false, Set<int> picked = const {}, int? best, bool won = false, bool ladder = false}) {
+  final theme = Theme.of(c);
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Text(s('The Heat', 'La Chaleur'),
+        style: theme.textTheme.titleMedium?.copyWith(fontFamily: InkFonts.display)),
+    const SizedBox(height: 6),
+    tabs(c, carte: !ladder, locked: locked),
+    if (ladder)
+      const TowerHeatPicker(open: 2, selected: 1, onChanged: _noop)
+    else if (locked)
+      lockedPanel(c)
+    else ...[
+      for (var i = 0; i < rules.length; i++) ruleRow(c, rules[i], picked.contains(i)),
+      const SizedBox(height: 4),
+      footer(c, picked, best: best, won: won),
+    ],
+  ]);
+}
+
+void _noop(int h) {}
+
+Widget chip(BuildContext c, List<int> picked) {
+  final theme = Theme.of(c);
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(towerSeamRadius),
+        color: inkBlack,
+        border: Border.all(color: _ember, width: 1.5)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      const PixelGlyph(PixelGlyphs.towerHeat, size: 24),
+      const SizedBox(width: 4),
+      Text(picked.map((i) => s(rules[i].en, rules[i].fr)).join(' · '),
+          style: theme.textTheme.labelLarge?.copyWith(color: inkPaper)),
+    ]),
+  );
+}
+
+void main() {
+  final shots = Platform.environment['UX_SHOTS'];
+  setUp(InkSprites.reset);
+  testWidgets('heat carte pictures', skip: shots == null, (tester) async {
+    await tester.runAsync(loadAppFonts);
+    SharedPreferences.setMockInitialValues({'app_language': lang});
+    await tester.runAsync(() =>
+        FrameImages.preload(FrameMaterial.iron, EnvDecor.towerNight));
+    final key = GlobalKey();
+    usePhone(tester, const Size(360, 780));
+    Future<void> shot(String name, Widget Function(BuildContext) body) async {
+      await tester.pumpWidget(RepaintBoundary(
+          key: key,
+          child: ProviderScope(
+              child: MaterialApp(
+                  debugShowCheckedModeBanner: false,
+                  home: TowerNight(
+                      child: Builder(
+                          builder: (c) => Scaffold(
+                              body: SafeArea(
+                                  child: SingleChildScrollView(
+                                      padding: const EdgeInsets.all(10),
+                                      child: body(c))))))))));
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump(const Duration(milliseconds: 400));
+      Directory(shots!).createSync(recursive: true);
+      await tester.runAsync(() async {
+        final render = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final image = await render.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$shots/$lang-$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    await shot('ladder', (c) => screen(c, ladder: true));
+    await shot('locked', (c) => screen(c, locked: true));
+    await shot('open0', (c) => screen(c));
+    await shot('two', (c) => screen(c, picked: {0, 2}));
+    await shot('three', (c) => screen(c, picked: {0, 1, 2}, best: 17, won: true));
+    await shot('chip', (c) => Padding(
+        padding: const EdgeInsets.only(top: 80),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(s('Floor 6 of 30', 'Étage 6 sur 30'),
+              style: Theme.of(c).textTheme.headlineMedium?.copyWith(
+                  color: inkPaper, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          chip(c, [0, 1, 2]),
+        ])));
+  });
+}
