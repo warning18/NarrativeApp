@@ -3,6 +3,8 @@
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
 import 'package:flutter/material.dart';
+
+import '../../widgets/fit_words_text.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -902,6 +904,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// the floor cleared), clear of the bookmark tabs.
   List<Widget> _tableHeader(
       ThemeData theme, TowerRun run, bool levelUp, String hintKey) {
+    final narrow = MediaQuery.sizeOf(context).width < 360;
     return [
       if (levelUp)
         Padding(
@@ -929,12 +932,19 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         ),
       Padding(
         // The floor's title sits beside the tabs: its line stays clear of them
-        // (the Level Up's ribbon is wide, its line below the tabs).
-        padding: EdgeInsets.only(top: 4, right: levelUp ? 0 : 150),
+        // (the Level Up's ribbon is wide, its line below the tabs). On a
+        // narrow phone the line goes under the tabs, the width of the screen,
+        // not a column of one word a line beside them.
+        padding: EdgeInsets.only(
+            top: !levelUp && narrow ? 36 : 4,
+            right: levelUp || narrow ? 0 : 150),
         child: InkSeasonBehind(
           minWidth: 0,
           tight: true,
-          child: Text(tr(ref, hintKey),
+          // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
+          // it shrinks before a word would break.
+          child: FitWordsText(tr(ref, hintKey),
+              maxLines: 3,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ),
@@ -958,9 +968,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           TowerPouchBack(pouch: pouch, width: 34, plate: false),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: FitWordsText(
                 tr(ref, 'tower_pouch_opened')
                     .replaceAll('{name}', towerPouchLabel(ref, pouch)),
+                maxLines: 3,
                 style: Theme.of(context).textTheme.titleMedium),
           ),
         ]),

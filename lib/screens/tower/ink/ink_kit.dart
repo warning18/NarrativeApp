@@ -8,6 +8,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../widgets/fit_words_text.dart';
+
 import '../../../theme/stitched_ink.dart';
 import 'ink_images.dart';
 import 'ink_palette.dart';
@@ -167,7 +169,11 @@ class InkButton extends StatelessWidget {
     this.primary = false,
     this.onPaper = false,
     this.height = 40,
+    this.intrinsicSafe = false,
   });
+
+  /// True where the button sits in an intrinsic-size box (a dialog's actions).
+  final bool intrinsicSafe;
 
   /// The key of the [FilledButton] itself, which the screens and tests read
   /// as one (the wrapper carries none).
@@ -203,6 +209,8 @@ class InkButton extends StatelessWidget {
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           minimumSize: Size(0, height),
+          // Side padding that leaves a long word its room in a half row.
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           backgroundColor: fill,
           disabledBackgroundColor: inkDark,
           foregroundColor: inkPaper,
@@ -215,7 +223,10 @@ class InkButton extends StatelessWidget {
         ),
         child: Transform(
             transform: Matrix4.skewX(inkSkew),
-            child: Text(label, textAlign: TextAlign.center)),
+            child: FitWordsText(label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                intrinsicSafe: intrinsicSafe)),
       ),
     );
   }

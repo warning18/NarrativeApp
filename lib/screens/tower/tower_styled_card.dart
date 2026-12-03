@@ -13,6 +13,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/fit_words_text.dart';
+
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'tower_card_art.dart' show towerCardSealBlank;
 import 'ink/ink_palette.dart';
@@ -203,10 +205,13 @@ class TowerStyledCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = _lookOf(style);
     const radius = 10.0;
+    // A big text setting gives the words a larger share of the card and the
+    // picture a smaller one.
+    final big = MediaQuery.textScalerOf(context).scale(10) / 10 > 1.15;
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
-        flex: _longNote ? 7 : 9,
+        flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
           Image.asset(vignette,
               fit: BoxFit.cover,
@@ -263,9 +268,14 @@ class TowerStyledCard extends StatelessWidget {
                     .copyWith(letterSpacing: 0.6, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Expanded(
-              child: Text(text,
+              // The words shrink, then give lines up with an ellipsis, to stay
+              // inside their box: at French 320 with the text setting at 1.3x
+              // they ran under the standing line below.
+              child: FitWordsText(text,
                   textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
+                  fitHeight: true,
+                  intrinsicSafe: true,
+                  minScale: 0.7,
                   maxLines:
                       note == null ? (small ? 7 : 5) : (_longNote ? 4 : 3),
                   style: _prose(small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
