@@ -59,6 +59,7 @@ Future<TransitionLog> playTransitions(
   int startFloor = 1,
   bool resumeChecks = true,
   bool resumeFight = false,
+  bool autoRoll = false,
   String race = 'human',
   int maxFloors = 30,
   int maxSteps = 1500,
@@ -84,7 +85,7 @@ Future<TransitionLog> playTransitions(
         clanPool: towerAllUnlocked.clans,
         startUnlocks: veteran ? towerAllUnlocked.startUnlocks : const [],
         unlocksOwned: veteran ? towerAllUnlocked.unlocksOwned : 0,
-      ).copyWith(floor: startFloor).toJson()),
+      ).copyWith(floor: startFloor, autoFirstRoll: autoRoll).toJson()),
     if (seed != null && veteran)
       towerMarksPrefsKey: jsonEncode(towerAllUnlocked.toJson()),
   };

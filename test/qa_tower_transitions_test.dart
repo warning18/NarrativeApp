@@ -2,7 +2,7 @@
 // 2.10.113.md). Only with QA_TRANS=<folder>: a seeded climb per calling, one
 // JSONL of taps (kind, screens, ms) per calling. QA_TRANS_CALLINGS (comma
 // list, default all five), QA_TRANS_SEED (default 7), QA_TRANS_FLOORS
-// (default 30), QA_TRANS_FIGHT=1 (only the fight left and resumed). One
+// (default 30), QA_TRANS_AUTOROLL=1 ("Roll for me": TowerRun.autoFirstRoll), QA_TRANS_FIGHT=1 (only the fight left and resumed). One
 // calling a process (a second climb in a process stalls). The driver is test/support/tower_transitions.dart.
 import 'dart:io';
 
@@ -21,6 +21,7 @@ void main() {
       .split(',');
   final seed = int.parse(Platform.environment['QA_TRANS_SEED'] ?? '7');
   final floors = int.parse(Platform.environment['QA_TRANS_FLOORS'] ?? '30');
+  final auto = Platform.environment['QA_TRANS_AUTOROLL'] == '1';
   final start = int.parse(Platform.environment['QA_TRANS_START'] ?? '1');
   Directory(out).createSync(recursive: true);
   // A fight left by the back button on its first roll, and Continue after.
@@ -38,7 +39,11 @@ void main() {
   for (final calling in callings) {
     testWidgets('a $calling climbs the Tower (seed $seed)', (tester) async {
       final log = await playTransitions(tester,
-          calling: calling, seed: seed, maxFloors: floors, startFloor: start);
+          calling: calling,
+          seed: seed,
+          maxFloors: floors,
+          startFloor: start,
+          autoRoll: auto);
       log.write('$out/$calling-from$start.jsonl');
       File('$out/$calling-from$start.txt')
           .writeAsStringSync('${log.notes.join('\n')}\n${log.ended}\n');
