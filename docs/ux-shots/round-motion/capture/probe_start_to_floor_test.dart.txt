@@ -87,7 +87,30 @@ void main() {
     await settle(4);
     await grab('a-menu');
     await move('a-menu-to-start', find.byKey(const Key('menu_tower')));
-    await move('b-start-to-floor', find.byKey(const Key('tower_continue')));
+    final cont = find.byKey(const Key('tower_continue'));
+    await tester.ensureVisible(cont.first);
+    await tester.pump();
+    await tester.tap(cont.first);
+    await tester.pump();
+    final sw = Stopwatch()..start();
+    await grab('b-start-to-floor-0');
+    var at = 0;
+    var landed = -1;
+    for (var t = 50; t <= 4000; t += 50) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump(const Duration(milliseconds: 50));
+      at = t;
+      if ([100, 200, 400].contains(t)) await grab('b-start-to-floor-$t');
+      if (landed < 0 && find.byKey(const Key('tower_fight')).evaluate().isNotEmpty) {
+        landed = t;
+        // ignore: avoid_print
+        print('LANDED virtual=${t}ms real=${sw.elapsedMilliseconds}ms');
+      }
+      if (landed >= 0 && t >= landed + 250) {
+        await grab('b-start-to-floor-landed');
+        if (t >= 400) break;
+      }
+    }
     expect(tester.takeException(), isNull);
   });
 }

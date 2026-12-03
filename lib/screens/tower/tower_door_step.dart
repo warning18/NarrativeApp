@@ -19,6 +19,7 @@ import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_door_signs.dart';
+import 'tower_motion.dart';
 import 'tower_offer_view.dart' show towerClanName;
 
 /// A door's sign in a small black box (the card's left side).
@@ -83,8 +84,39 @@ class TowerDoorStep extends ConsumerStatefulWidget {
   ConsumerState<TowerDoorStep> createState() => _TowerDoorStepState();
 }
 
-class _TowerDoorStepState extends ConsumerState<TowerDoorStep> {
+class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
+    with SingleTickerProviderStateMixin {
   int _held = -1;
+
+  /// The door taken, while the step leaves: it stays, rises to the step's
+  /// header and fades into it while the other doors fade (v2.10.120). The floor
+  /// has already moved on; this view is the one the step switcher keeps for
+  /// the length of the move.
+  int _taken = -1;
+  double _lift = 0;
+  late final AnimationController _exit =
+      AnimationController(vsync: this, duration: TowerMotion.step);
+  final _column = GlobalKey();
+  final _cards = <GlobalKey>[GlobalKey(), GlobalKey(), GlobalKey()];
+
+  @override
+  void dispose() {
+    _exit.dispose();
+    super.dispose();
+  }
+
+  void _take(int index) {
+    if (TowerMotion.read(context, ref).full) {
+      final card = _cards[index].currentContext?.findRenderObject();
+      final column = _column.currentContext?.findRenderObject();
+      if (card is RenderBox && column is RenderBox) {
+        _lift = card.localToGlobal(Offset.zero, ancestor: column).dy;
+      }
+      _taken = index;
+      _exit.forward();
+    }
+    widget.onTake(index);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,54 +126,85 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep> {
     return SingleChildScrollView(
       key: const Key('tower_door_step'),
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Clear of the bookmark tabs at the top right, on one line.
-          Padding(
-            padding: const EdgeInsets.only(right: 150),
-            child: InkSeasonBehind(
-              minWidth: 0,
-              tight: true,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                    tr(ref, 'tower_floor_of')
-                        .replaceAll('{n}', '${view.floor}'),
-                    key: const Key('tower_door_floor'),
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                        color: inkPaper, fontWeight: FontWeight.w800)),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
-            child: InkSeasonBehind(
-              minWidth: 0,
-              tight: true,
-              child: Text(tr(ref, 'tower_door_title'),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            ),
-          ),
-          for (var i = 0; i < view.doors.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
-            _DoorCard(
-              key: Key('tower_door_$i'),
-              door: view.doors[i],
-              lit: _held == i,
-              onTap: () => setState(() => _held = i),
-            ),
-          ],
-          const SizedBox(height: 16),
-          InkButton(
-            buttonKey: const Key('tower_door_take'),
-            primary: true,
-            label: tr(ref, 'tower_door_take'),
-            onPressed: _held < 0 ? null : () => widget.onTake(_held),
-          ),
-        ],
+      child: AnimatedBuilder(
+        animation: _exit,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_exit.value);
+          // The others, the header and the button fade as the taken door goes.
+          Widget quiet(Widget w) => _taken < 0
+              ? w
+              : Opacity(opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: w);
+          return Column(
+            key: _column,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Clear of the bookmark tabs at the top right, on one line.
+              quiet(Padding(
+                padding: const EdgeInsets.only(right: 150),
+                child: InkSeasonBehind(
+                  minWidth: 0,
+                  tight: true,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                        tr(ref, 'tower_floor_of')
+                            .replaceAll('{n}', '${view.floor}'),
+                        key: const Key('tower_door_floor'),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                            color: inkPaper, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              )),
+              quiet(Padding(
+                padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
+                child: InkSeasonBehind(
+                  minWidth: 0,
+                  tight: true,
+                  child: Text(tr(ref, 'tower_door_title'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                ),
+              )),
+              for (var i = 0; i < view.doors.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _card(view, i, t),
+              ],
+              const SizedBox(height: 16),
+              quiet(InkButton(
+                buttonKey: const Key('tower_door_take'),
+                primary: true,
+                label: tr(ref, 'tower_door_take'),
+                onPressed: _held < 0 ? null : () => _take(_held),
+              )),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _card(TowerDoorView view, int i, double t) {
+    final card = _DoorCard(
+      key: Key('tower_door_$i'),
+      door: view.doors[i],
+      lit: _held == i,
+      onTap: () => setState(() => _held = i),
+    );
+    final keyed =
+        KeyedSubtree(key: i < _cards.length ? _cards[i] : null, child: card);
+    if (_taken < 0) return keyed;
+    if (i != _taken) {
+      return Opacity(opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: keyed);
+    }
+    // The door taken: up to the header, a little larger, then into it.
+    return Transform.translate(
+      offset: Offset(0, -_lift * t),
+      child: Transform.scale(
+        scale: 1 + 0.03 * t,
+        alignment: Alignment.topCenter,
+        child: Opacity(
+            opacity: (1 - ((t - 0.55) / 0.45)).clamp(0.0, 1.0), child: keyed),
       ),
     );
   }

@@ -106,11 +106,21 @@ class TowerStepSwitcher extends ConsumerWidget {
         children: [...previous, if (current != null) current],
       ),
       transitionBuilder: (c, animation) {
+        final incoming = c.key == ValueKey(stepKey);
+        final left = incoming ? '' : '${(c.key as ValueKey).value}';
+        // The doors manage their own exit on Full (the door taken rises into
+        // the header, the others fade); the step they led to fades in under
+        // them from the first frame, overlapping: no frame without a card.
+        if (motion.full && left.startsWith('doors_')) {
+          return c;
+        }
+        if (motion.full && stepKey == 'step' && incoming) {
+          return FadeTransition(opacity: animation, child: c);
+        }
         // One after the other, never both at once: the step left is gone by
         // the half, the new one shows in the second half (no doubled text).
         final fade = animation.drive(CurveTween(curve: const Interval(0.5, 1)));
         if (!motion.full) return FadeTransition(opacity: fade, child: c);
-        final incoming = c.key == ValueKey(stepKey);
         return FadeTransition(
           opacity: fade,
           child: AnimatedBuilder(

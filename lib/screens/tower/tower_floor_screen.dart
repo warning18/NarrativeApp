@@ -62,6 +62,8 @@ import 'tower_providers.dart';
 import 'tower_bookmarks.dart';
 import 'tower_door_step.dart';
 import 'tower_motion.dart';
+import 'tower_sky.dart' show towerSkyOf;
+import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
 import '../../widgets/ink_panel.dart';
@@ -1185,10 +1187,84 @@ class _FloorSkeleton extends ConsumerWidget {
                   ),
                 ),
               ),
-              const Expanded(child: SizedBox.shrink()),
+              Expanded(child: _skeletonHeader(context, ref)),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// The saved run's header, as the floor draws it: the band, "Floor N of
+  /// 30", the coins, the floor's name and its weather, all from the run alone.
+  Widget _skeletonHeader(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final band = run.floor <= 10
+        ? 1
+        : run.floor <= 20
+            ? 2
+            : 3;
+    final kind = run.weather ? towerSkyOf(run.seed, run.floor).kind : null;
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TowerTabsClear(
+            lines: [
+              (
+                tr(ref, 'tower_band_$band').toUpperCase(),
+                theme.textTheme.labelMedium
+                    ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+              ),
+              (
+                tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}'),
+                theme.textTheme.headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.w800)
+              ),
+            ],
+            builder: (shrink) {
+              Widget fit(Widget text) => shrink
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: text)
+                  : text;
+              return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
+                        maxLines: shrink ? 1 : null,
+                        style: theme.textTheme.labelMedium
+                            ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+                    fit(Text(
+                        tr(ref, 'tower_floor_of')
+                            .replaceAll('{n}', '${run.floor}'),
+                        maxLines: shrink ? 1 : null,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                            color: inkPaper,
+                            fontWeight: FontWeight.w800,
+                            shadows: const [
+                              Shadow(blurRadius: 8, color: inkBlack)
+                            ]))),
+                  ]);
+            },
+          ),
+          Wrap(spacing: 8, children: [
+            TowerCoinChip(coins: run.coins),
+            if (run.heat > 0) TowerHeatChip(heat: run.heat),
+          ]),
+          if (kind != null && kind != WeatherKind.clear)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Wrap(children: [InkTag(tr(ref, 'weather_${kind.name}'))]),
+            ),
+          const SizedBox(height: 4),
+          Text(tr(ref, 'tower_floor_${run.floor}'),
+              style: theme.textTheme.bodyLarge
+                  ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+        ],
       ),
     );
   }
