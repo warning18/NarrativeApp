@@ -2043,7 +2043,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'A climb is under way on floor {n}. Leave it and start a new one? It ends and earns its marks.',
     AppLanguage.fr:
-        'Une ascension est en cours à l’étage {n}. La quitter pour en commencer une autre\u00a0? Elle s’arrête et rapporte ses marques.',
+        'Une ascension est en cours à l’étage\u00a0{n}. La quitter pour en commencer une autre\u00a0? Elle s’arrête et rapporte ses marques.',
   },
   'tower_climb_over': {
     AppLanguage.en: 'Start a new climb',
