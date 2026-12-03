@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.133+1215]
+
+- **Tower: Heat à la carte (rules 16).** After a win at Heat 2 or higher with any calling, a new climb can pick 2 or 3 of the five Heat rules (Embers, Smoke, Flame, Pyre, Ash) instead of a ladder level. The picks are fixed for the whole climb. Each picked rule plays as it does on the ladder; marks are raised by the picked rules' weights (Embers and Smoke +20%, Flame and Pyre +25%, Ash +40%). The record keeps the best floor and the wins for each set of picks; an à la carte win opens no ladder level and pays no first-win bonus. A climb begun before keeps its ladder. The picker comes with UX's next version.
+
 ## [2.10.131+1213]
 
 - **Tower: a coin sink, as a trial (off by default).** A new Settings row, "Tower: Coin sink (trial)", gives coins a use late in a climb. At a stall, after the first boon, a second costs 22 coins and a third 30 (three at most; half price at a sworn clan's stall). From floor 21 the smith hones one face of a chosen die by one step, for 20 coins plus 10 for each hone before it, once per stall. A climb takes the setting when it begins. The store's screens come with UX's next version; until then the bot and the simulator use it.
