@@ -5,6 +5,7 @@
 import 'dart:math';
 
 import 'tower_coins.dart';
+import 'tower_heat_carte.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -23,6 +24,8 @@ class TowerProgress {
     this.trims = const {},
     this.trim,
     this.lastClimb,
+    this.carteBest = const {},
+    this.carteWon = const {},
   });
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
@@ -43,6 +46,14 @@ class TowerProgress {
   }
 
   factory TowerProgress._fromJson(Map<String, dynamic> json) => TowerProgress(
+        carteBest: {
+          for (final MapEntry(:key, :value)
+              in ((json['carteBest'] as Map?) ?? const {}).entries)
+            if (value is num) key.toString(): value.toInt(),
+        },
+        carteWon: {
+          for (final k in (json['carteWon'] as List?) ?? const []) k.toString(),
+        },
         marks: (json['marks'] as num?)?.toInt() ?? 0,
         unlocked: {
           for (final u in (json['unlocked'] as List?) ?? const []) u.toString(),
@@ -96,6 +107,11 @@ class TowerProgress {
   /// The highest Heat whose top was won (v2.9.0, TowerRun.heat): -1, none
   /// yet; 0, the plain climb's.
   final int heatWon;
+
+  /// Heat à la carte's record (tower_heat_carte.dart): the best floor
+  /// reached with each set of picks (towerCarteKey), and the sets won.
+  final Map<String, int> carteBest;
+  final Set<String> carteWon;
 
   /// The highest Heat won with each calling (R6): calling (profession) id
   /// to Heat. A calling with no win is absent. [heatWon] stays the record
@@ -237,8 +253,11 @@ class TowerProgress {
   /// The Heats a new run may take: 0 to [heatOpen].
   List<int> get heatsOpen => [for (var h = 0; h <= heatOpen; h++) h];
 
-  /// Whether a new run may take Heat [heat].
-  bool isHeatOpen(int heat) => heat >= 0 && heat <= heatOpen;
+  /// Whether a new run may take Heat [heat]: a ladder level up to
+  /// [heatOpen], or valid picks à la carte once open (towerCarteOpen).
+  bool isHeatOpen(int heat) => towerIsCarte(heat)
+      ? towerHeatValid(heat) && towerCarteOpen(this)
+      : heat >= 0 && heat <= heatOpen;
 
   /// Whether [id] can be bought now: not owned, its need bought, its cost
   /// in hand.
@@ -272,11 +291,21 @@ class TowerProgress {
           bestFloor:
               run.floorReached > bestFloor ? run.floorReached : bestFloor,
           runs: runs + 1,
+          carteBest: run.carte &&
+                  run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)
+              ? {...carteBest, towerCarteKey(run.heat): run.floorReached}
+              : carteBest,
+          carteWon: run.carte && run.status == TowerStatus.won
+              ? {...carteWon, towerCarteKey(run.heat)}
+              : carteWon,
           wins: wins + (run.status == TowerStatus.won ? 1 : 0),
-          heatWon: run.status == TowerStatus.won && run.heat > heatWon
-              ? run.heat
-              : heatWon,
-          heatWonBy: run.status == TowerStatus.won &&
+          // À la carte opens no ladder level; its own record is kept.
+          heatWon:
+              !run.carte && run.status == TowerStatus.won && run.heat > heatWon
+                  ? run.heat
+                  : heatWon,
+          heatWonBy: !run.carte &&
+                  run.status == TowerStatus.won &&
                   run.heat > heatWonByCalling(run.professionId)
               ? {...heatWonBy, run.professionId: run.heat}
               : heatWonBy,
@@ -332,8 +361,12 @@ class TowerProgress {
     String? trim,
     bool clearTrim = false,
     TowerRun? lastClimb,
+    Map<String, int>? carteBest,
+    Set<String>? carteWon,
   }) =>
       TowerProgress(
+        carteBest: carteBest ?? this.carteBest,
+        carteWon: carteWon ?? this.carteWon,
         marks: marks ?? this.marks,
         unlocked: unlocked ?? this.unlocked,
         bestFloor: bestFloor ?? this.bestFloor,
@@ -366,6 +399,11 @@ class TowerProgress {
         if (trims.isNotEmpty) 'trims': (trims.toList()..sort()),
         if (trim != null) 'trim': trim,
         if (lastClimb != null) 'lastClimb': lastClimb!.toJson(),
+        if (carteBest.isNotEmpty)
+          'carteBest': {
+            for (final k in carteBest.keys.toList()..sort()) k: carteBest[k],
+          },
+        if (carteWon.isNotEmpty) 'carteWon': (carteWon.toList()..sort()),
       };
 }
 

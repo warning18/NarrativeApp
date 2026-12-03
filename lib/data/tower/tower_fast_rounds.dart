@@ -9,7 +9,7 @@
 // changes, only who taps.
 
 import '../sim_policy.dart' show simDieValue, simFaceValue;
-import 'tower_tables.dart' show TowerFloorKind;
+import 'tower_tables.dart' show TowerFloorKind, towerHeatHas, towerHeatMax;
 
 /// The highest Heat whose floors offer fast rounds.
 const int towerFastRoundsMaxHeat = 3;
@@ -20,10 +20,17 @@ const double towerFastRoundsMinHealth = 0.5;
 
 /// Whether a floor of [kind] at [heat] offers fast rounds (its fight's
 /// FAST pill): an ordinary fight or an Elite, never a warden or a boss, at
-/// Heat [towerFastRoundsMaxHeat] or less. The hero's health is checked as
-/// the fight goes ([towerFastRoundsStopOf]).
+/// Heat [towerFastRoundsMaxHeat] or less (à la carte, with neither Pyre
+/// nor Ash picked). The hero's health is checked as the fight goes
+/// ([towerFastRoundsStopOf]).
 bool towerFastRoundsOffered(TowerFloorKind kind, int heat) =>
-    kind == TowerFloorKind.fight && heat <= towerFastRoundsMaxHeat;
+    kind == TowerFloorKind.fight &&
+    ![
+      for (var level = towerFastRoundsMaxHeat + 1;
+          level <= towerHeatMax;
+          level++)
+        towerHeatHas(heat, level),
+    ].contains(true);
 
 /// Why fast rounds stopped and handed the fight back.
 enum TowerFastStop {

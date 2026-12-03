@@ -245,7 +245,7 @@ class TowerRun {
       // The setback's check left for the player (the event modal): absent
       // in a run saved before, read as none.
       checkPending: json['checkPending'] == true,
-      heat: ((json['heat'] as num?)?.toInt() ?? 0).clamp(0, towerHeatMax),
+      heat: towerHeatKept((json['heat'] as num?)?.toInt() ?? 0),
       // Coins and perks (v2.10.0, docs/simulation/tower-coins.md): absent in
       // a run saved before, read as none.
       coins: (json['coins'] as num?)?.toInt() ?? 0,
@@ -1146,8 +1146,9 @@ int towerMarksOf(
 /// its oath taken on floor 0 (the bot's and the tests'). [events] is the
 /// floor events' version it plays (TowerRun.events; by default
 /// towerEventsLive, the app's), 0 none. [heat] is its Heat (TowerRun.heat, clamped
-/// to 0..towerHeatMax; the caller checks it is open,
-/// TowerProgress.heatOpen). [perks] are the perks worn (tower_coins.dart,
+/// to 0..towerHeatMax, or an à la carte climb's on rules towerCarteRules or
+/// later, towerHeatKept; the caller checks it is open,
+/// TowerProgress.heatOpen, towerCarteOpen). [perks] are the perks worn (tower_coins.dart,
 /// the first towerPerkSlots known ones kept): Purse's coins in hand, Old
 /// friend's clan ([friend], one of the pool; else the pool's clan the seed
 /// points to). On rules 4 (tower_rules4.dart) Purse's coins are
@@ -1175,6 +1176,10 @@ TowerRun towerStart({
   int rules = towerRulesLive,
   required TowerData data,
 }) {
+  // À la carte (towerCarteRules): a new climb's, on its rules or later.
+  heat = towerIsCarte(heat) && rules.clamp(1, towerRulesMax) < towerCarteRules
+      ? 0
+      : towerHeatKept(heat);
   final worn = towerWornPerks(perks);
   final unlocks = [
     for (final id in startUnlocks)
@@ -1213,7 +1218,7 @@ TowerRun towerStart({
     dieChoice: die,
     seenDieIds: {die},
     events: events,
-    heat: heat.clamp(0, towerHeatMax),
+    heat: heat,
     perks: worn,
     coins: worn.contains(towerPerkPurse) ? towerPurseCoinsFor(rules) : 0,
     friend: worn.contains(towerPerkOldFriend) && pool.isNotEmpty
@@ -1245,7 +1250,7 @@ TowerRun towerStart({
             hero,
             data,
             events: events,
-            heat: heat.clamp(0, towerHeatMax),
+            heat: heat,
             rules: rules,
           )
         : null,

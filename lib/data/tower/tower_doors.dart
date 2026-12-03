@@ -76,8 +76,9 @@ const double towerDoorRestShare = .30;
 const double towerDoorRestShareAsh = .15;
 
 /// The share a Rest door heals at [heat].
-double towerDoorRestShareOf(int heat) =>
-    heat >= towerHeatMax ? towerDoorRestShareAsh : towerDoorRestShare;
+double towerDoorRestShareOf(int heat) => towerHeatHas(heat, towerHeatMax)
+    ? towerDoorRestShareAsh
+    : towerDoorRestShare;
 
 /// Elite: the chest tiers its floor's loot is raised and the coins it pays
 /// more (on top of the Elite's own: its XP, 3 for 2, and its band's coin).

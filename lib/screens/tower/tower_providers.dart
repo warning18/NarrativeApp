@@ -22,6 +22,7 @@ import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
+import '../../data/tower/tower_heat_carte.dart';
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_doors.dart' show towerTakeDoor;
 import '../../data/tower/tower_pouch.dart' show towerOpenPouch;
@@ -31,7 +32,7 @@ import '../../data/tower/tower_change.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
 import '../../data/tower/tower_tables.dart'
-    show towerEventsLive, towerRulesLive;
+    show towerEventsLive, towerIsCarte, towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -185,6 +186,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     required String professionId,
     int? seed,
     int heat = 0,
+    Set<TowerHeatRule>? carte,
     String? friend,
   }) =>
       _starting ??= _start(
@@ -193,6 +195,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         professionId: professionId,
         seed: seed,
         heat: heat,
+        carte: carte,
         friend: friend,
       ).whenComplete(() => _starting = null);
 
@@ -206,13 +209,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// passes one): a Heat not open (TowerProgress.isHeatOpen) starts at the
   /// highest open one. It wears the perks chosen at the door
   /// (TowerProgress.wornPerks, [wear]); [friend] is Old friend's clan (one
-  /// of the pool; null, the one the seed points to).
+  /// of the pool; null, the one the seed points to). [carte] picks Heat
+  /// à la carte's rules instead (tower_heat_carte.dart; fixed for the whole
+  /// climb), when open and valid; else [heat] is played.
   Future<TowerRun> _start({
     required TowerData data,
     required String raceId,
     required String professionId,
     int? seed,
     int heat = 0,
+    Set<TowerHeatRule>? carte,
     String? friend,
   }) async {
     final save = await _opened();
@@ -228,7 +234,12 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       events: towerEventsLive,
       // The Level Up and loot rules (Core's rules 2).
       rules: towerRulesLive,
-      heat: progress.isHeatOpen(heat) ? heat : progress.heatOpen,
+      heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
+        final picked? when progress.isHeatOpen(picked) => picked,
+        _ => progress.isHeatOpen(heat) && !towerIsCarte(heat)
+            ? heat
+            : progress.heatOpen,
+      },
       perks: progress.wornPerks,
       friend: friend ?? '',
       data: data,
