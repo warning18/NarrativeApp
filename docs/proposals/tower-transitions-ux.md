@@ -7,10 +7,17 @@ running app 0 / 150 / 300 / 600 ms after the tap, on the test clock) and the
 Regenerate with `make_strips.py`; the capture tests are kept as `capture/*.txt`
 (they are not in `test/`, so nothing runs in CI).
 
-Measured: the moves in pictures 1 to 6 and 9. **Not measured** (read from the
-code only): Level Up, gear replace, the climb between floors, the marks shop,
-resume after the app is killed, and everything inside the fight after the first
-roll. Those are marked "code" below; I can capture them in a second pass.
+Measured (real frames): pictures 1 to 6, 7, 8, 9, 10, 10b, 12, 13, 14, 15.
+Picture 11 is the setting. The second pass (v2.10.113, 3 December) added 7 to
+15. **Still not measured**, and why: the boss phase (the test hero falls in four
+rounds against the 113-HP Legate's Champion, so the phase threshold is never
+reached, and I will not change a number to force it; a Core test hook would
+fix it), the gear-replace question in motion (the test table opened a supplies
+pouch, not gear; its swap is the same step swap as picture 8, and its layout is
+`docs/ux-shots/round-gear/gear-replace-step-built.png`), and the weather
+change itself between floors 10 and 11 (the sky is drawn from the floor's seed;
+the test seed rained on both; the plate and header change measured in picture
+12).
 
 ## What exists today
 
@@ -74,7 +81,7 @@ roll. Those are marked "code" below; I can capture them in a second pass.
 - **Proposal:** the card shrinks and flies to the Stats, Gear or Dice tab (380 ms)
   and the tab pulses once. A tap skips; the tab's badge stays.
 
-### 7. Fight: roll, enemy turn, foe falls, boss phase (code, partly measured)
+### Fight beats, first view (superseded by 10, 10b, 15 below)
 - **Today (measured):** Roll greys the button at 150 ms, the die shows at about
   300 ms and lands after 600 ms. The rest is from the fight files.
 - **Wrong (to confirm with frames):** the round start, the enemy's turn and a foe
@@ -83,7 +90,7 @@ roll. Those are marked "code" below; I can capture them in a second pass.
   strikes", "Warden falls") for 400 ms, tap skips, each with the tower's ink
   stamp. Needs the fight to announce its beats (see "From Core").
 
-### 8. Win -> spoils -> Level Up -> climb (code)
+### Win to climb, first view (superseded by 7, 8, 12 below)
 - **Today:** the fight pops its route, the floor screen builds, spoils appear;
   Level Up is a pushed `MaterialPageRoute` (the main game's screen) and pops back
   to the cards. The ladder's head steps 1000 ms after the cards open, tap skips.
@@ -104,6 +111,84 @@ roll. Those are marked "code" below; I can capture them in a second pass.
   (picture `s4`). The picture's numeral is a stand-in (the test run's floor
   differs from the end card's).
 
+## Second pass: measured moves
+
+### 7. Floor cleared -> Level Up (picture `s7`)
+- **Today (measured):** with a pick owed, "Continue" shows the petal loader at
+  300 and 600 ms, then the main game's Level Up screen: a **cream page** with a
+  red ribbon, inside a dark Tower. It is a full screen change (a pushed
+  route). Taking a pick leaves the same screen up (the next pick, 3 owed here;
+  a radar chart appears in one frame); the last one pops to the cards.
+- **Wrong:** a bright cream screen after the dark Tower, a loader before it, and
+  the floor under it is gone.
+- **Proposal:** the Level Up rises as a sheet over the floor, which stays
+  under a 45 % dim (300 ms); popping it lowers the sheet. Same screen, same
+  picks, no loader (its data is already there).
+
+### 8. Confirm -> the next step; the gear question (picture `s8`)
+- **Today (measured):** Confirm on the spoils swaps to the next step in one
+  frame (here the floor's foes); sprites and icons pop in over 600 ms. The
+  gear-replace question is reached the same way (not captured, see above).
+- **Wrong:** a hard cut between two steps of the same floor; icons arriving late.
+- **Proposal:** the new step fades in with a 24 px rise (240 ms); sprites are
+  ready before it shows (preload the floor's sprites while the spoils are open).
+
+### 10. The fight after the first roll: your hit, the foe's answer (picture `s10`)
+- **Today (measured):** Confirm sends the aim line across (about 150 to 450 ms);
+  the damage floaters rise, the foe answers (-3, -3 +4), the Roll button stays
+  grey until about 750 ms. The turn is readable by the figures but has no
+  words, and nothing says it is now the foe's turn.
+- **Wrong:** a quick player misses the answer; the grey button looks broken.
+- **Proposal:** a one-line ink banner for the enemy's turn ("The Choir strikes",
+  400 ms, tap skips) while the button greys; no change to the timing.
+
+### 10b. A foe falls, Victory (picture `s10b`)
+- **Today (measured):** the last blow lands; the foe fades by about 900 ms;
+  the whole bottom half is replaced by one red "Victory / Return" bar. Return
+  pops straight to the floor's pouches in one frame.
+- **Wrong:** the win has no beat; the board vanishes on Return.
+- **Proposal:** "The foe falls" for 400 ms, the Victory bar rising under it;
+  Return fades the board into the floor (one frame of the spoils' stamp,
+  "Floor N cleared", see 12).
+
+### 12. The climb: Confirm on floor 10 -> floor 11 (picture `s12`)
+- **Today (measured):** the spoils step is replaced by floor 11 in one frame:
+  new plate, header, a merchant card; the rail head is on 11 at once, icons and
+  the merchant's portrait pop in between 150 and 600 ms. The ladder's 1000 ms
+  step happens on the rail, nothing waits on it.
+- **Wrong:** the band changes (the Lower Stairs to the Middle Halls) with no beat.
+- **Proposal:** a "Floor 11 - The Middle Halls" stamp over the cross-fade (500
+  ms, skippable) while the plate and sky fade; the rail step keeps its 600 ms.
+
+### 13. End screen -> marks shop (picture `s13`)
+- **Today (measured):** a plain pushed route; the shop is the full-screen
+  default look, at 150 ms already. The "Climb again" button swaps to the floor
+  and its first step (a shortcut card here) with the picture popping in over
+  300 ms.
+- **Proposal:** the shop is a sheet sliding in from the right over the dimmed end
+  card (260 ms); Back slides it out. "Climb again" uses picture 4's wipe.
+
+### 14. After the app was killed in a fight (picture `s14`)
+- **Today (measured):** tapping The Tower lands directly on the end card: "You
+  left the fight: it counts as lost", marks already banked. There is no
+  start screen first and no warning.
+- **Wrong:** the player opens the Tower to continue and sees a defeat.
+- **Proposal:** the Tower start screen opens first with a banner, "You left the
+  fight (floor 4), it counts as lost", and a button "See what you earned" that
+  opens the end card (a rules question for Core: it is the same outcome).
+
+### 15. A defeat inside the fight (picture `s15`)
+- **Today (measured):** the board collapses to the stage with one red "Face what
+  comes" bar and no words about what happened.
+- **Proposal:** the board darkens and a banner says "You fall on floor N" for
+  400 ms before the bar; the bar is the same.
+
+### 11. Where the setting would sit (picture `s11`)
+`Settings`, in the Combat group, under "Combat effects": a three-way row
+"Tower transitions: Full / Short / Off", the same segmented control as the Aimed
+shots row ("Normal / Slow / Off"). The picture inserts the row into the real
+settings screen (shifted below it); it is not built.
+
 ## Rank by value against cost
 
 | # | Move | Value | Cost | Budget |
@@ -116,6 +201,11 @@ roll. Those are marked "code" below; I can capture them in a second pass.
 | 6 | Pre-fight card -> board (3) | medium | medium, shared fight files | 250 ms |
 | 7 | Level Up as a sheet, climb sky cross-fade (8) | medium | medium-high | 300 / 600 ms |
 | 8 | Floor -> fight ink wipe (4) | low-medium | low | 260 ms |
+| 9 | Level Up as a sheet (7), marks shop as a sheet (13) | medium | medium | 300 / 260 ms |
+| 10 | Resume-after-kill start screen (14) | low | low, needs Core's call | 300 ms |
+
+The fight beats (7 above, now 10, 10b, 15) rank 4: the measured frames show
+the figures already tell the story; the banner adds words, not logic.
 
 ## Rules for all of them
 

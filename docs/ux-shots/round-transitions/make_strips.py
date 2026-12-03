@@ -44,7 +44,7 @@ def paste_scaled(dst, im, box, alpha=1.0):
     dst.paste(r, (x0, y0))
 
 
-def strip(name, title, today, proposal, notes):
+def strip(name, title, today, proposal, notes, labels=None):
     fw, fh = int(W * S), int(H * S)
     pad = 6
     label_h = 20
@@ -59,8 +59,8 @@ def strip(name, title, today, proposal, notes):
         for i, f in enumerate(frames):
             x = pad + i * (fw + pad)
             img.paste(f.resize((fw, fh)), (x, y))
-            d.rectangle((x, y + fh - 20, x + 52, y + fh), fill=(0, 0, 0))
-            d.text((x + 4, y + fh - 19), f"{TS[i]} ms", fill=(255, 255, 255), font=FONT)
+            d.rectangle((x, y + fh - 20, x + (70 if labels else 52), y + fh), fill=(0, 0, 0))
+            d.text((x + 4, y + fh - 19), (labels[i] if labels else f"{TS[i]} ms"), fill=(255, 255, 255), font=FONT)
         y += fh + label_h + pad - label_h
     img = img.convert('RGB').quantize(colors=64, method=Image.Quantize.MEDIANCUT).convert('P')
     img.save(os.path.join(OUT, name + '.png'), optimize=True)
@@ -188,4 +188,138 @@ for t in TS:
         dd.text((W // 2 - 20, 150 + 40 * p), '7', fill=(230, 225, 210), font=big)
     fr.append(f)
 strip('s9-death-to-end', '9. Death / top -> end screen: the floor number carries over', real('i-end'), fr, '')
+
+
+
+def banner(f, text, y=300, a=1.0, w=300):
+    ov = Image.new('RGBA', f.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    x0 = (W - w) // 2
+    k = 14
+    od.polygon([(x0 + k, y), (x0 + w, y), (x0 + w - k, y + 46), (x0, y + 46)], fill=(170, 24, 30, int(235 * a)))
+    od.line([(x0 + k, y), (x0 + w, y), (x0 + w - k, y + 46), (x0, y + 46), (x0 + k, y)], fill=(240, 235, 220, int(255 * a)), width=2)
+    bf = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
+    tw = od.textlength(text, font=bf)
+    od.text(((W - tw) / 2, y + 11), text, fill=(250, 245, 230, int(255 * a)), font=bf)
+    return Image.alpha_composite(f.convert('RGBA'), ov).convert('RGB')
+
+
+def realn(names):
+    return [load(n) for n in names]
+
+
+# S7: Level Up. Today: loader wait, then a cream full screen; proposal: a sheet
+# rises over the floor, the floor stays visible under a dim.
+cards = load('h-spoils-after')
+lvl = load('j-levelup-now')
+fr = []
+for t in TS:
+    p = ease(t / 300)
+    f = blend(cards, Image.new('RGB', (W, H), (0, 0, 0)), 0.45 * p)
+    off = int(H * 0.15 + (H * (1 - 0.15)) * (1 - p))
+    sheet = lvl.crop((0, 0, W, H))
+    f.paste(sheet.crop((0, 0, W, H - off)), (0, off))
+    fr.append(f)
+fr[0] = cards
+strip('s7-level-up', '7. Floor cleared -> Level Up (a pick is owed)',
+      realn(['j-levelup-in-0', 'j-levelup-in-300', 'j-levelup-in-600', 'j-levelup-now']), fr, '',
+      labels=['0 ms', '300 ms', '600 ms', 'shown'])
+
+# S8: Confirm -> the next step (the same swap serves the gear question).
+a = load('k-gear-spoils')
+b = load('k-gear-confirm-600')
+fr = [a]
+for t in TS[1:]:
+    p = ease(t / 240)
+    f = blend(a, b, p)
+    # the new step rises 24 px as it fades in
+    nb = b.crop((0, 60, W, H))
+    paste_scaled(f, nb, (0, 60 + 24 * (1 - p), W, H + 24 * (1 - p)), alpha=p)
+    fr.append(f)
+fr[3] = b
+strip('s8-confirm-to-next-step', '8. Confirm -> the next step (the gear question is built the same way)',
+      real('k-gear-confirm'), fr, '')
+
+# S10: the fight after the roll: enemy turn.
+t_now = realn(['o-016', 'o-017', 'o-019', 'o-023'])
+fr = []
+for i, f in enumerate(t_now):
+    a_ = [0.0, 1.0, 1.0, 0.0][i]
+    fr.append(banner(f, "THE CHOIR STRIKES", 330, a_) if a_ else f)
+strip('s10-enemy-turn', '10. Fight: your hit lands, the foe answers (150, 300, 600 and 1200 ms)',
+      t_now, fr, '', labels=['150 ms', '300 ms', '750 ms', '1200 ms'])
+
+# S10b: a foe falling, victory.
+k_now = realn(['o-064', 'o-066', 'o-069', 'o-072'])
+fr = []
+for i, f in enumerate(k_now):
+    a_ = [0.0, 1.0, 1.0, 0.0][i]
+    fr.append(banner(f, "THE FOE FALLS", 330, a_) if a_ else f)
+strip('s10b-foe-falls', '10b. Fight: the last blow, the foe falls, Victory',
+      k_now, fr, '', labels=['150 ms', '450 ms', '900 ms', '1350 ms'])
+
+# S12: climb 10 -> 11, a new band (Lower Stairs -> Middle Halls).
+spo = load('m-climb-take-600')
+c0, c1, c3 = load('m-climb-confirm-0'), load('m-climb-confirm-150'), load('m-climb-confirm-600')
+fr = [spo]
+for t in TS[1:]:
+    p = ease(t / 500)
+    f = blend(spo, c3, p)
+    if 0 < t < 600:
+        f = banner(f, "FLOOR 11 - THE MIDDLE HALLS", 120, 1 - abs(2 * p - 1), w=330)
+    fr.append(f)
+fr[3] = c3
+strip('s12-climb-floor-11', '12. The climb: Confirm on floor 10 -> floor 11, a new band, a new sky',
+      real('m-climb-confirm'), fr, '')
+
+# S13: end screen -> marks shop: a sheet slides in, the end card stays.
+e0 = load('n-end-to-marks-0')
+sh = load('n-marks-shop')
+fr = []
+for t in TS:
+    p = ease(t / 260)
+    f = blend(e0, Image.new('RGB', (W, H), (0, 0, 0)), 0.4 * p)
+    off = int(W * (1 - p))
+    f.paste(sh.crop((0, 0, W - off, H)), (off, 0)) if off < W else None
+    fr.append(f)
+fr[0] = e0
+strip('s13-end-to-marks', '13. End screen -> marks shop: a sheet, not a new screen',
+      real('n-end-to-marks'), fr, '')
+
+# S14: resume after a kill.
+st = load('b-start-to-floor-0')
+kill = load('p-kill-start')
+fr = []
+for i, t in enumerate(TS):
+    f = st.copy()
+    if i == 0:
+        fr.append(f)
+        continue
+    a_ = ease(t / 300)
+    f = blend(st, Image.new('RGB', (W, H), (0, 0, 0)), 0.5 * a_)
+    f = banner(f, "YOU LEFT THE FIGHT", 230, a_, w=320)
+    dd = ImageDraw.Draw(f)
+    ft = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 14)
+    dd.text((50, 290), "Floor 4. It counts as lost.", fill=(240, 235, 220), font=ft)
+    dd.rounded_rectangle((90, 340, 270, 380), 4, fill=(170, 24, 30))
+    dd.text((120, 351), "See what you earned", fill=(250, 245, 230), font=ft)
+    fr.append(f)
+strip('s14-resume-after-kill', '14. Tower after the app was killed in a fight',
+      [load('a-menu'), kill, kill, kill], fr, '', labels=['menu', 'tap Tower', 'lands here', 'lands here'])
+
+# S15: defeat inside the fight.
+import glob
+fs = sorted(glob.glob(os.path.join(SRC, 'b-[0-9][0-9][0-9].png')))[-24:]
+d_now = [Image.open(fs[i]).convert('RGB') for i in (0, 2, 5, 23)]
+fr = []
+for i, f in enumerate(d_now):
+    a_ = [0.0, 0.6, 1.0, 1.0][i]
+    if a_:
+        g = blend(f, Image.new('RGB', (W, H), (14, 10, 10)), 0.35 * a_)
+        g = banner(g, "YOU FALL ON FLOOR 10", 330, a_, w=330)
+        fr.append(g)
+    else:
+        fr.append(f)
+strip('s15-defeat-in-fight', '15. Fight: the hero falls; today a single red "Face what comes" button',
+      d_now, fr, '', labels=['150 ms', '450 ms', '900 ms', '3600 ms'])
 print('ok')
