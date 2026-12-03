@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.135+1217]
+
+- Tower Presence: the Settings row and the fight line reworded (EN and FR): ordinary foes "lose heart" and may flee, never wardens or bosses. Words only.
+
 ## [2.10.130+1212]
 
 - **Tower: Presence, Charisma in fights, as a trial (off by default).** A new Settings row, "Tower: Presence (trial)", lets the hero's Charisma make an ordinary floor's foes break sooner. Normally a foe wavers under 25% health; each point of Charisma raises that to 3% more, up to 40%. A wavering foe flees at 50% a round, as before. It never applies to wardens or bosses, and a climb takes the setting when it begins.
