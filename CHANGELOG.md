@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.117+1199]
+
+- **Fix: no blank frame between two steps of a Tower floor, no flash before an event.** The gear question and the event modal are sheets over the snow, shown in an overlay one frame after the step changes; that frame showed the rail and tabs with no card (36 of 52 pouch Takes in QA's numbers) or the floor stand before the modal. The sheet is now laid in place on the first frame and the overlay takes over on the second, with no new animation. Guard: `ux_tower_step_first_frame_test`.
+- **Tower: Back in a fight says "No retreat in the Tower".** Once a Tower fight has begun, Back showed the generic "The fight is not over" notice; it now names the rule (English and French). Test: `ux_tower_no_retreat_test`.
+
 ## [2.10.116+1198]
 
 - **Tower: leaving a step and coming back shows the same step.** A card taken and waiting on its gear question (or its Confirm) is kept, so Continue shows the question again rather than the table; leaving on the pre-battle screen opens it again rather than the floor.
