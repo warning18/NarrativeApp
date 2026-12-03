@@ -169,7 +169,11 @@ class InkButton extends StatelessWidget {
     this.primary = false,
     this.onPaper = false,
     this.height = 40,
+    this.intrinsicSafe = false,
   });
+
+  /// True where the button sits in an intrinsic-size box (a dialog's actions).
+  final bool intrinsicSafe;
 
   /// The key of the [FilledButton] itself, which the screens and tests read
   /// as one (the wrapper carries none).
@@ -219,8 +223,10 @@ class InkButton extends StatelessWidget {
         ),
         child: Transform(
             transform: Matrix4.skewX(inkSkew),
-            child:
-                FitWordsText(label, maxLines: 2, textAlign: TextAlign.center)),
+            child: FitWordsText(label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                intrinsicSafe: intrinsicSafe)),
       ),
     );
   }

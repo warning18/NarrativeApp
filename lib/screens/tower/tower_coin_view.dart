@@ -102,6 +102,7 @@ class TowerTableCoinRow extends ConsumerWidget {
           InkButton(
               buttonKey: const Key('tower_banish_yes'),
               primary: true,
+              intrinsicSafe: true,
               label: tr(ref, 'tower_banish'),
               onPressed: () => Navigator.of(ctx).pop(true)),
         ],
