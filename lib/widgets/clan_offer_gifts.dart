@@ -414,26 +414,29 @@ class ClanHandFan extends StatelessWidget {
               curve: Curves.easeOut,
               left: left,
               bottom: isUp ? 24 : 0,
-              child: _swipable(
-                  i,
-                  GestureDetector(
-                    key: keys[i],
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onTap == null ? null : () => onTap!(i),
-                    child: AnimatedOpacity(
-                      duration: Motion.fast,
-                      opacity: dim ? 0.72 : 1,
-                      child: Transform.rotate(
-                        angle: angle,
-                        alignment: Alignment.bottomCenter,
+              // The taps and the swipe sit inside the rotation, so the hit area
+              // is the card as drawn (a rotated card used to answer where its
+              // upright box was, up to ~20 px off at the fan's edge).
+              child: Transform.rotate(
+                angle: angle,
+                alignment: Alignment.bottomCenter,
+                child: AnimatedOpacity(
+                  duration: Motion.fast,
+                  opacity: dim ? 0.72 : 1,
+                  child: _swipable(
+                      i,
+                      GestureDetector(
+                        key: keys[i],
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onTap == null ? null : () => onTap!(i),
                         child: SizedBox(
                           width: _clanCardWidth * k,
                           height: _clanCardHeight * k,
                           child: FittedBox(child: cards[i]),
                         ),
-                      ),
-                    ),
-                  )),
+                      )),
+                ),
+              ),
             );
           }
 
