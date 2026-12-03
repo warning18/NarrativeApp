@@ -258,6 +258,9 @@ class FrameBorder extends OutlinedBorder {
 
   double get _inset => piece.slice * pixel;
 
+  /// The width of the frame's ring: what a box inside it keeps clear of.
+  double get inset => _inset;
+
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(_inset * 0.5);
 
