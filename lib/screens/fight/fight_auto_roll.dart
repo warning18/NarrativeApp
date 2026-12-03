@@ -9,16 +9,17 @@ part of '../fight_screen.dart';
 /// stamp "Round N · rolled" says the round rolled by itself. Never under a
 /// sheet or a dialog, never in a quick resolve, once a round.
 extension _FightAutoRoll on _FightScreenState {
-  /// Arms the first roll of the round just begun: after the enemies'
-  /// blows have shown (a beat a living foe), if the round is still waiting
-  /// on its first roll.
+  /// Arms the first roll of the round just begun: as soon as the round has
+  /// opened (the moment its Roll button would take a tap), if it is still
+  /// waiting on its first roll. No beat of its own, so a round rolled for
+  /// the player is never slower than one rolled by hand (QA's measure,
+  /// v2.10.124: it waited 300 ms + 220 ms a foe more).
   void _armAutoFirstRoll() {
     if (!widget.modifiers.autoFirstRoll || _over || _quick || _fastOn) return;
     final round = _roundsStarted;
     if (round <= _autoRolledRound) return;
-    final living = _enemies.where((e) => e.isAlive).length;
-    Future<void>.delayed(Duration(milliseconds: min(1200, 300 + 220 * living)),
-        () => _autoFirstRollFor(round));
+    // After the call that opened the round has set it up.
+    Future<void>.delayed(Duration.zero, () => _autoFirstRollFor(round));
   }
 
   Future<void> _autoFirstRollFor(int round, [int tries = 0]) async {
