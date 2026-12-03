@@ -49,6 +49,7 @@ import 'tower_event_card.dart';
 import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
+import 'tower_motion.dart';
 
 /// What a card reads: its kind, its name and what it does.
 class TowerCardText {
@@ -1133,7 +1134,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TowerStepSwitcher(
+        // The pouch opens into its cards (the pouch step has its own exit).
+        stepKey: widget.run.atPouchStep
+            ? 'pouches_${widget.run.floor}'
+            : 'cards_${widget.run.floor}',
+        child: _table(context),
+      );
+
+  Widget _table(BuildContext context) {
     final theme = Theme.of(context);
     // Held before the dialogs of Reroll and Banish open: they answer after the
     // table may have changed under them.

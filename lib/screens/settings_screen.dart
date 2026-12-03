@@ -25,6 +25,7 @@ import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
+import 'tower/tower_motion.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -345,6 +346,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .read(combatEffectsEnabledProvider.notifier)
                   .setEnabled(value),
             ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_motion_setting_title')),
+              subtitle: Text(tr(ref, 'tower_motion_setting_desc')),
+            ),
+            SegmentedButton<TowerMotionMode>(
+              key: const Key('tower_motion_setting'),
+              segments: [
+                for (final value in TowerMotionMode.values)
+                  ButtonSegment(
+                      value: value,
+                      label: Text(tr(ref, 'tower_motion_${value.name}'))),
+              ],
+              selected: {ref.watch(towerMotionProvider)},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) =>
+                  ref.read(towerMotionProvider.notifier).set(picked.first),
+            ),
+            const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'permadeath_setting_title')),

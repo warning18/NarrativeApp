@@ -35,7 +35,13 @@ import '../skills/die_slot_ring.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_offer_view.dart' show towerDieName;
-import 'tower_providers.dart' show towerProvider;
+import 'tower_providers.dart' show towerChangesProvider, towerProvider;
+import 'tower_motion.dart';
+import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
+import '../../data/tower/tower_change.dart' show TowerChange;
+import '../../data/tower/tower_rewards.dart' show TowerReward;
+import '../../data/tower/tower_tables.dart' show TowerRewardKind;
+import 'dart:math' as math;
 
 enum TowerBookmark { stats, gear, dice }
 
@@ -48,57 +54,162 @@ TextStyle _prose(double s, Color c, {FontWeight? w}) => TextStyle(
 TextStyle _display(double s, Color c) =>
     TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
-/// The three tabs. [open] is the one whose view is showing, or null.
-class TowerBookmarkTabs extends ConsumerWidget {
+/// The tab a card gained goes to: a die and its faces to Dice, a piece of
+/// gear (or a bundle of supplies) to Gear, everything that changes the hero
+/// itself (a stat, a rank, a rule) to Stats.
+TowerBookmark towerTabOf(TowerRewardKind kind) => switch (kind) {
+      TowerRewardKind.die ||
+      TowerRewardKind.skill ||
+      TowerRewardKind.spell ||
+      TowerRewardKind.fuse =>
+        TowerBookmark.dice,
+      TowerRewardKind.gear || TowerRewardKind.bundle => TowerBookmark.gear,
+      _ => TowerBookmark.stats,
+    };
+
+/// The three tabs. [open] is the one whose view is showing, or null. A card
+/// gained (TowerChange.gained) flies to the tab it changed, which pulses once
+/// (v2.10.120; a quick pulse on Short, nothing when Off).
+class TowerBookmarkTabs extends ConsumerStatefulWidget {
   const TowerBookmarkTabs({super.key, required this.open, required this.onTap});
 
   final TowerBookmark? open;
   final void Function(TowerBookmark) onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TowerBookmarkTabs> createState() => _TowerBookmarkTabsState();
+}
+
+class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
+    with SingleTickerProviderStateMixin {
+  final _keys = {for (final b in TowerBookmark.values) b: GlobalKey()};
+  late final AnimationController _pulse =
+      AnimationController(vsync: this, duration: TowerMotion.fly);
+  final _hot = <TowerBookmark>{};
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  void _gained(TowerChange change) {
+    final motion = TowerMotion.read(context, ref);
+    if (motion.off || change.gained.isEmpty) return;
+    final tabs = {for (final r in change.gained) towerTabOf(r.kind)};
+    _hot
+      ..clear()
+      ..addAll(tabs);
+    _pulse.duration = motion.of(TowerMotion.fly);
+    _pulse.forward(from: 0);
+    if (!motion.full) return;
+    // The card, small, from the middle of the floor to each tab.
+    final overlay = Overlay.maybeOf(context);
+    final size = MediaQuery.sizeOf(context);
+    if (overlay == null) return;
+    for (final reward in change.gained) {
+      final tab = towerTabOf(reward.kind);
+      final box = _keys[tab]!.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached) continue;
+      final to = box.localToGlobal(box.size.center(Offset.zero));
+      final art = _vignetteOf(reward);
+      late OverlayEntry entry;
+      entry = OverlayEntry(
+          builder: (_) => _FlyingCard(
+              asset: art,
+              from: Offset(size.width * 0.5, size.height * 0.45),
+              to: to,
+              onDone: () => entry.remove()));
+      overlay.insert(entry);
+    }
+  }
+
+  /// The picture on the card taken, as the card showed it (its element or its
+  /// family where it has one).
+  String _vignetteOf(TowerReward r) {
+    Map<String, dynamic> row(dynamic schema) =>
+        ((ref.read(localizedDbProvider(schema)).value ?? const {})[r.id]
+                as Map?)
+            ?.cast<String, dynamic>() ??
+        const {};
+    return switch (r.kind) {
+      TowerRewardKind.skill || TowerRewardKind.rankUp => towerCardVignette(
+          'skill',
+          variant: '${row(skillsSchema)['element'] ?? ''}'),
+      TowerRewardKind.spell => towerCardVignette('spell',
+          variant: towerSpellFamily('${row(spellsSchema)['effect'] ?? ''}')),
+      TowerRewardKind.clanOath => towerCardVignette('oath'),
+      _ => towerCardVignette(r.kind.name),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(towerChangesProvider, (_, next) => next.whenData(_gained));
+    final open = widget.open;
     Widget tab(TowerBookmark b, String glyph, String key) {
       final isOpen = open == b;
       final edge = isOpen ? inkPaper : inkGold;
       return GestureDetector(
         key: Key('tower_bookmark_${b.name}'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => onTap(b),
-        child: InkSeasonBehind(
-            minWidth: 0,
-            child: Container(
-              width: 44,
-              height: isOpen ? 78 : 56,
-              margin: const EdgeInsets.only(left: 6),
-              padding: const EdgeInsets.only(top: 6),
-              decoration: BoxDecoration(
-                color: isOpen ? inkRed : inkBlack,
-                border: Border(
-                  left: BorderSide(color: edge, width: 2),
-                  right: BorderSide(color: edge, width: 2),
-                  bottom: BorderSide(color: edge, width: 2),
-                ),
-                borderRadius:
-                    const BorderRadius.vertical(bottom: Radius.circular(6)),
-                boxShadow: [
-                  BoxShadow(
-                      color: inkBlack.withValues(alpha: 0.7),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2)),
-                ],
+        onTap: () => widget.onTap(b),
+        child: AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, child) {
+            final p = _hot.contains(b) ? math.sin(math.pi * _pulse.value) : 0.0;
+            return Transform.scale(
+              scale: 1 + 0.18 * p,
+              alignment: Alignment.topCenter,
+              child: DecoratedBox(
+                decoration: BoxDecoration(boxShadow: [
+                  if (p > 0)
+                    BoxShadow(
+                        color: inkGold.withValues(alpha: 0.9 * p),
+                        blurRadius: 12 * p,
+                        spreadRadius: 2 * p),
+                ]),
+                child: child,
               ),
-              child: Column(children: [
-                Image.asset(glyph,
-                    width: IconSize.s32,
-                    height: IconSize.s32,
-                    filterQuality: FilterQuality.none),
-                const SizedBox(height: 2),
-                Text(tr(ref, key).toUpperCase(),
-                    maxLines: 1,
-                    style: _prose(8, inkPaper, w: FontWeight.w700)
-                        .copyWith(letterSpacing: 0.4)),
-              ]),
-            )),
+            );
+          },
+          child: InkSeasonBehind(
+              minWidth: 0,
+              child: Container(
+                key: _keys[b],
+                width: 44,
+                height: isOpen ? 78 : 56,
+                margin: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.only(top: 6),
+                decoration: BoxDecoration(
+                  color: isOpen ? inkRed : inkBlack,
+                  border: Border(
+                    left: BorderSide(color: edge, width: 2),
+                    right: BorderSide(color: edge, width: 2),
+                    bottom: BorderSide(color: edge, width: 2),
+                  ),
+                  borderRadius:
+                      const BorderRadius.vertical(bottom: Radius.circular(6)),
+                  boxShadow: [
+                    BoxShadow(
+                        color: inkBlack.withValues(alpha: 0.7),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2)),
+                  ],
+                ),
+                child: Column(children: [
+                  Image.asset(glyph,
+                      width: IconSize.s32,
+                      height: IconSize.s32,
+                      filterQuality: FilterQuality.none),
+                  const SizedBox(height: 2),
+                  Text(tr(ref, key).toUpperCase(),
+                      maxLines: 1,
+                      style: _prose(8, inkPaper, w: FontWeight.w700)
+                          .copyWith(letterSpacing: 0.4)),
+                ]),
+              )),
+        ),
       );
     }
 
@@ -114,6 +225,73 @@ class TowerBookmarkTabs extends ConsumerWidget {
       ]),
     );
   }
+}
+
+/// A small card on its way to a tab: it shrinks and fades into it (380 ms).
+class _FlyingCard extends StatefulWidget {
+  const _FlyingCard(
+      {required this.asset,
+      required this.from,
+      required this.to,
+      required this.onDone});
+
+  /// The picture of the card taken.
+  final String asset;
+  final Offset from;
+  final Offset to;
+  final VoidCallback onDone;
+
+  @override
+  State<_FlyingCard> createState() => _FlyingCardState();
+}
+
+class _FlyingCardState extends State<_FlyingCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: TowerMotion.fly)
+        ..forward().whenComplete(widget.onDone);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            final t = Curves.easeInOutCubic.transform(_c.value);
+            final at = Offset.lerp(widget.from, widget.to, t)!;
+            final scale = 1 - 0.7 * t;
+            return Stack(children: [
+              Positioned(
+                left: at.dx - 24 * scale,
+                top: at.dy - 32 * scale,
+                child: Opacity(
+                  opacity: (1 - 0.6 * t).clamp(0.0, 1.0),
+                  child: Container(
+                    key: const Key('tower_flying_card'),
+                    width: 48 * scale,
+                    height: 64 * scale,
+                    padding: EdgeInsets.all(3 * scale),
+                    decoration: BoxDecoration(
+                      color: inkPaper,
+                      border: Border.all(color: inkGold, width: 2),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Image.asset(widget.asset,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  ),
+                ),
+              ),
+            ]);
+          },
+        ),
+      );
 }
 
 /// The panel of an open bookmark, over the floor.
@@ -366,6 +544,17 @@ class _GearViewState extends ConsumerState<_GearView> {
     return ListView(
       padding: const EdgeInsets.only(right: 8),
       children: [
+        // The bag: the potions and antidotes the spoils gave (a bundle taken
+        // flies to this tab, where they are shown).
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+              tr(ref, 'tower_bm_bag')
+                  .replaceAll('{p}', '${widget.run.potions}')
+                  .replaceAll('{a}', '${widget.run.antidotes}'),
+              key: const Key('tower_bag_line'),
+              style: _prose(12, inkPaper, w: FontWeight.w700)),
+        ),
         SizedBox(
           height: 500,
           child: Stack(alignment: Alignment.center, children: [
