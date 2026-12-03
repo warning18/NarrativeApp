@@ -9131,6 +9131,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'the_enemy_label': {AppLanguage.en: 'The enemy', AppLanguage.fr: "L’ennemi"},
   'elite_prefix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
+  // Elite after a French name (enemy_title.dart); English puts elite_prefix
+  // before it.
+  'elite_suffix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'd’élite'},
   'critical_hit_suffix': {
     AppLanguage.en: '(Critical Hit!)',
     AppLanguage.fr: '(Coup Critique\u00a0!)',
@@ -10658,11 +10661,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Les anges traquent les méchants, les démons traquent les justes, et les deux courtisent les indécis.',
   },
   'affix_venomous': {AppLanguage.en: 'Venomous', AppLanguage.fr: 'Venimeux'},
+  // The labels agreed with a feminine French name (enemy_title.dart).
+  'affix_venomous_f': {AppLanguage.en: 'Venomous', AppLanguage.fr: 'Venimeuse'},
   'affix_venomous_desc': {
     AppLanguage.en: 'Its attacks poison whoever they hit.',
     AppLanguage.fr: 'Ses attaques empoisonnent leur cible.',
   },
   'affix_armored': {AppLanguage.en: 'Armoured', AppLanguage.fr: 'Cuirassé'},
+  'affix_armored_f': {AppLanguage.en: 'Armoured', AppLanguage.fr: 'Cuirassée'},
   'affix_armored_desc': {
     AppLanguage.en:
         'Shrugs off 1 damage from every Attack face. Skills cut through.',
@@ -10670,12 +10676,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Encaisse 1 dégât de chaque face Attaque. Les compétences passent.',
   },
   'affix_skittish': {AppLanguage.en: 'Skittish', AppLanguage.fr: 'Craintif'},
+  'affix_skittish_f': {AppLanguage.en: 'Skittish', AppLanguage.fr: 'Craintive'},
   'affix_skittish_desc': {
     AppLanguage.en: 'Flees below a quarter health, taking part of the spoils.',
     AppLanguage.fr:
         "Fuit sous un quart de sa vie, emportant une partie du butin.",
   },
   'affix_frenzied': {AppLanguage.en: 'Frenzied', AppLanguage.fr: 'Enragé'},
+  'affix_frenzied_f': {AppLanguage.en: 'Frenzied', AppLanguage.fr: 'Enragée'},
   'affix_frenzied_desc': {
     AppLanguage.en: 'Hits much harder once below half health.',
     AppLanguage.fr: 'Frappe bien plus fort sous la moitié de sa vie.',

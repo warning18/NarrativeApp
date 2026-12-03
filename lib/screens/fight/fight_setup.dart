@@ -173,15 +173,16 @@ extension _FightSetup on _FightScreenState {
     double healthMultiplier = 1.0,
     SquadRole? role,
   }) {
-    final elitePrefixedName =
-        _isElite ? '${trFor(lang, 'elite_prefix')} $baseName' : baseName;
-    // An affix reads as a one-word title ("Venomous Harbor Rat") so the
-    // player always knows what they're facing; a hunt's named quarry keeps
-    // its own name and shows its affixes as chips instead.
-    final affixPrefix = affixes.isEmpty || nameOverride != null
-        ? ''
-        : '${affixes.map((a) => trFor(lang, affixLabelKey(a))).join(' ')} ';
-    final titledName = nameOverride ?? '$affixPrefix$elitePrefixedName';
+    // An affix reads as a one-word title ("Venomous Harbor Rat"; in French
+    // after the name, agreed: "Sentinelle du Chœur venimeuse") so the player
+    // always knows what they're facing; a hunt's named quarry keeps its own
+    // name and shows its affixes as chips instead (enemy_title.dart).
+    final titledName = nameOverride ??
+        enemyTitledName(baseName,
+            lang: lang,
+            affixes: affixes,
+            elite: _isElite,
+            feminine: enemyFeminineFr(raw));
     final data =
         titledName != baseName ? {...raw, 'enemyName': titledName} : raw;
     String displayName;

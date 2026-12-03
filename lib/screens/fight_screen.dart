@@ -57,6 +57,7 @@ import '../combat/parry.dart';
 import '../combat/loadout.dart';
 import '../combat/quick_resolve.dart';
 import '../combat/turn_order.dart';
+import '../combat/enemy_title.dart';
 import '../combat/enemy_affix.dart';
 import '../combat/fight_goal.dart';
 import '../combat/fight_tips.dart';
