@@ -59,6 +59,7 @@ Future<TransitionLog> playTransitions(
   int startFloor = 1,
   bool resumeChecks = true,
   bool resumeFight = false,
+  bool autoRoll = false,
   String race = 'human',
   int maxFloors = 30,
   int maxSteps = 1500,
@@ -84,7 +85,7 @@ Future<TransitionLog> playTransitions(
         clanPool: towerAllUnlocked.clans,
         startUnlocks: veteran ? towerAllUnlocked.startUnlocks : const [],
         unlocksOwned: veteran ? towerAllUnlocked.unlocksOwned : 0,
-      ).copyWith(floor: startFloor).toJson()),
+      ).copyWith(floor: startFloor, autoFirstRoll: autoRoll).toJson()),
     if (seed != null && veteran)
       towerMarksPrefsKey: jsonEncode(towerAllUnlocked.toJson()),
   };
@@ -127,6 +128,7 @@ Future<TransitionLog> playTransitions(
     if (has('tower_end_floor')) return 'end';
     if (hasText('victory_return_button')) return 'victory';
     if (hasText('defeat_continue_button')) return 'defeat';
+    if (hasText('fight_auto_rolling')) return 'fight:autoroll';
     if (hasText('confirm_roll_button')) return 'fight:rolled';
     if (find.textContaining(t('roll_dice_button')).evaluate().isNotEmpty) {
       return 'fight:roll';
@@ -203,6 +205,20 @@ Future<TransitionLog> playTransitions(
   }
 
   TowerRun? run() => container.read(towerProvider).value?.run;
+  // (rolls used, round) read off the fight screen: "<n>/3" then the round.
+  (int, int)? fightState() {
+    final texts = [
+      for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+    ];
+    for (var i = 0; i + 1 < texts.length; i++) {
+      final m = RegExp(r'^(\d)/3$').firstMatch(texts[i]);
+      final r = int.tryParse(texts[i + 1]);
+      if (m != null && r != null) return (int.parse(m.group(1)!), r);
+    }
+    return null;
+  }
+
   final sampled = <String>{};
   var tapNo = 0;
   var clock = 0; // virtual ms since the climb began
@@ -210,8 +226,15 @@ Future<TransitionLog> playTransitions(
 
   /// Taps [target] and follows the screen until it is steady.
   Future<Map<String, dynamic>> tap(Finder target, String label,
-      {required bool choice, String? note}) async {
+      {required bool choice, String? note, bool Function()? until}) async {
     final from = kind();
+    fightState();
+    final labelsBefore = [
+      for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String d
+            when RegExp(r'Roll|Reroll|Confirm|Rolling').hasMatch(d))
+          d
+    ].join(' / ');
     floor = run()?.floor ?? floor;
     final floorBefore = railFloor();
     final hpBefore = hpTexts();
@@ -256,7 +279,7 @@ Future<TransitionLog> playTransitions(
         steady = 0;
         last = fp;
       }
-      if (steady >= 4 && fp != before) {
+      if (steady >= 4 && fp != before && (until == null || until())) {
         settledAt = (step + 1 - 4) * 50;
         break;
       }
@@ -267,6 +290,17 @@ Future<TransitionLog> playTransitions(
     }
     if (settledAt < 0) settledAt = step * 50;
     final to = kind();
+    // Effective: the tap moved the game on (a die rolled, a round played, the
+    // fight ended, another screen). A tap on a button not ready yet is dead.
+    final fa = fightState();
+    final inFight = from.startsWith('fight');
+    final effective = !inFight ||
+        !to.startsWith('fight') ||
+        (label == 'roll_dice'
+            ? to == 'fight:rolled'
+            : label == 'confirm_roll'
+                ? to != 'fight:rolled'
+                : true);
     // A screen the player sees between the two that is neither: a flash; the
     // source seen again after it was left: a double move.
     final middle = screens.length > 2
@@ -297,9 +331,11 @@ Future<TransitionLog> playTransitions(
       'at': startClock,
       'floor': floor,
       'tap': label,
-      'kind': tapsKind,
+      'kind': effective ? tapsKind : 'dead',
+      if (fa != null) 'fight': [fa.$1, fa.$2],
       'from': from,
       'to': to,
+      'labels': labelsBefore,
       'firstChangeMs': firstChange,
       'settleMs': settledAt,
       'screens': screens,
@@ -313,16 +349,17 @@ Future<TransitionLog> playTransitions(
 
   /// A wait the player sits through (a disabled button): virtual ms until
   /// [ready] is true, in 250 ms steps.
-  Future<int> waitFor(bool Function() ready, {int limit = 160}) async {
+  Future<int> waitFor(bool Function() ready,
+      {int limit = 160, int stepMs = 250}) async {
     var n = 0;
     while (!ready() && n < limit) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 250));
-      clock += 250;
+      await tester.pump(Duration(milliseconds: stepMs));
+      clock += stepMs;
       n++;
     }
-    return n * 250;
+    return n * stepMs;
   }
 
   bool buttonEnabled(Finder f) {
@@ -474,9 +511,59 @@ Future<TransitionLog> playTransitions(
           choice: false);
       continue;
     }
+    if (k == 'fight:autoroll') {
+      // "Roll for me": the dice roll themselves after a beat; the player
+      // waits. Measure how long (a hang is a finding).
+      final waited = await waitFor(() => kind() != 'fight:autoroll', limit: 80);
+      log.rows.add({
+        'n': ++tapNo,
+        'at': clock,
+        'floor': floor,
+        'tap': '(wait)',
+        'kind': 'wait',
+        'from': 'fight:autoroll',
+        'to': kind(),
+        'settleMs': waited,
+        'note': 'the dice roll themselves (Roll for me)',
+        if (kind() == 'fight:autoroll')
+          'flags': [
+            'FINDING the dice never rolled in 20 s: the fight hangs on "Rolling…"'
+          ],
+      });
+      if (kind() == 'fight:autoroll') {
+        log.ended = 'HANG: the fight stays on "Rolling…" after $waited ms';
+        break;
+      }
+      continue;
+    }
     if (k == 'fight:rolled') {
-      await tap(find.text(t('confirm_roll_button')), 'confirm_roll',
-          choice: false);
+      // Confirm, once it is enabled (a player does not tap a dead button):
+      // the wait is a wait row, a tap is a tap.
+      final confirm = find.text(t('confirm_roll_button'));
+      final waited = await waitFor(
+          () => buttonEnabled(confirm) || kind() != 'fight:rolled',
+          limit: 400,
+          stepMs: 50);
+      if (waited > 0) {
+        log.rows.add({
+          'n': ++tapNo,
+          'at': clock,
+          'floor': floor,
+          'tap': '(wait)',
+          'kind': 'wait',
+          'from': 'fight:rolled',
+          'to': kind(),
+          'settleMs': waited,
+          'note': 'Confirm not enabled yet',
+        });
+      }
+      if (kind() == 'fight:rolled' && buttonEnabled(confirm)) {
+        await tap(confirm, 'confirm_roll',
+            choice: false, until: () => kind() != 'fight:rolled');
+      } else if (kind() == 'fight:rolled') {
+        log.ended = 'STUCK: Confirm stays disabled for 20 s';
+        break;
+      }
       continue;
     }
     if (k == 'fight:roll') {
@@ -494,7 +581,30 @@ Future<TransitionLog> playTransitions(
       }
       final roll = find.textContaining(t('roll_dice_button'));
       if (roll.evaluate().isNotEmpty) {
-        await tap(roll, 'roll_dice', choice: false);
+        final waited = await waitFor(
+            () => buttonEnabled(roll) || kind() != 'fight:roll',
+            limit: 400,
+            stepMs: 50);
+        if (waited > 0) {
+          log.rows.add({
+            'n': ++tapNo,
+            'at': clock,
+            'floor': floor,
+            'tap': '(wait)',
+            'kind': 'wait',
+            'from': 'fight:roll',
+            'to': kind(),
+            'settleMs': waited,
+            'note': 'Roll Dice not enabled yet (the round opening)',
+          });
+        }
+        if (kind() == 'fight:roll' && buttonEnabled(roll)) {
+          await tap(roll, 'roll_dice',
+              choice: false, until: () => kind() != 'fight:roll');
+        } else if (kind() == 'fight:roll') {
+          log.ended = 'STUCK: Roll Dice stays disabled for 20 s';
+          break;
+        }
       }
       continue;
     }
