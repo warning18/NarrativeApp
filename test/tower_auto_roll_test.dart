@@ -105,18 +105,28 @@ void main() {
   /// The app opened on a saved climb ([auto]: its switch) and its floor's
   /// fight entered, past the pre-battle card.
   Future<void> enterFight(WidgetTester tester,
-      {required bool auto, String diceSpeed = 'quad'}) async {
+      {required bool auto,
+      String diceSpeed = 'quad',
+      bool fast = false,
+      double health = 1}) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     final initial = <String, Object>{
       'tutorial_enabled': false,
       'combat_dice_speed': diceSpeed,
-      towerRunPrefsKey: jsonEncode(towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        data: data,
-      ).copyWith(autoFirstRoll: auto).toJson()),
+      if (fast) 'tower_fast_rounds': true,
+      towerRunPrefsKey: jsonEncode(() {
+        final run = towerStart(
+          seed: 5,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        );
+        return run
+            .copyWith(
+                autoFirstRoll: auto, health: (run.health * health).floor())
+            .toJson();
+      }()),
     };
     SharedPreferences.setMockInitialValues(initial);
     await tester.runAsync(() async {
@@ -137,6 +147,15 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('menu_tower')));
     await tapKey(tester, 'menu_tower');
     await tapKey(tester, 'tower_continue');
+    // The FAST switch read from its save before the fight, as in any fight
+    // but the first after the app opens.
+    if (fast) {
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(MyApp)));
+      await tester.runAsync(
+          () => container.read(towerFastRoundsProvider.notifier).loaded);
+      expect(container.read(towerFastRoundsProvider), isTrue);
+    }
     await tapKey(tester, 'tower_fight');
     final enter = find.text(t('enter_battle_button'));
     if (enter.evaluate().isNotEmpty) {
@@ -179,6 +198,22 @@ void main() {
     expect(confirm, findsWidgets);
     expect(find.textContaining(t('roll_dice_button')),
         findsNothing); // The stamp's own timer runs out before the test ends.
+    await settle(tester, 12);
+  });
+
+  // The Player's playtest (December 2026, img 16): with FAST on too and the
+  // hero at half health or under, fast rounds don't run, and the round hung
+  // on "Rolling…" with the die unrolled until the player tapped. The first
+  // roll is the automatic one's again whenever fast rounds aren't running.
+  testWidgets('on, FAST on, the hero hurt: the round still opens rolled',
+      (tester) async {
+    await enterFight(tester, auto: true, fast: true, health: 1 / 3);
+    final confirm = find.textContaining(t('confirm_roll_button'));
+    for (var i = 0; i < 40 && confirm.evaluate().isEmpty; i++) {
+      await settle(tester, 1);
+    }
+    expect(confirm, findsWidgets);
+    expect(find.text('ROUND 1 · ROLLED'), findsOneWidget);
     await settle(tester, 12);
   });
 

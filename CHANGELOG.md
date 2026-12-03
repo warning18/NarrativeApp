@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.137+1219]
+
+- **Tower fight: "Roll for me" no longer hangs on "Rolling…".** With FAST switched on too and the hero at half health or under, fast rounds don't run, and the round waited with the die unrolled until the player tapped (the Player's playtest, December 2026). The first roll is now the automatic one's whenever fast rounds aren't running. Guard: `tower_auto_roll_test`.
+
 ## [2.10.133+1215]
 
 - **Tower: Heat à la carte (rules 16).** After a win at Heat 2 or higher with any calling, a new climb can pick 2 or 3 of the five Heat rules (Embers, Smoke, Flame, Pyre, Ash) instead of a ladder level. The picks are fixed for the whole climb. Each picked rule plays as it does on the ladder; marks are raised by the picked rules' weights (Embers and Smoke +20%, Flame and Pyre +25%, Ash +40%). The record keeps the best floor and the wins for each set of picks; an à la carte win opens no ladder level and pays no first-win bonus. A climb begun before keeps its ladder. The picker comes with UX's next version.
