@@ -15,7 +15,14 @@ extension _FightAutoRoll on _FightScreenState {
   /// the player is never slower than one rolled by hand (QA's measure,
   /// v2.10.124: it waited 300 ms + 220 ms a foe more).
   void _armAutoFirstRoll() {
-    if (!widget.modifiers.autoFirstRoll || _over || _quick || _fastOn) return;
+    // Fast rounds roll for themselves only while they run: switched on but
+    // not running (the hero at half health or under, so none started), the
+    // round is this roll's, or it would wait on "Rolling…" with the die
+    // unrolled (the Player's playtest, December 2026). A fast run starting
+    // first is caught again below (_fastRunning).
+    if (!widget.modifiers.autoFirstRoll || _over || _quick || _fastRunning) {
+      return;
+    }
     final round = _roundsStarted;
     if (round <= _autoRolledRound) return;
     // After the call that opened the round has set it up.
