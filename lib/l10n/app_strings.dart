@@ -12741,6 +12741,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Health fills to {n} / {max}',
     AppLanguage.fr: 'La santé remonte à {n} / {max}',
   },
+  'tower_bm_bag': {
+    AppLanguage.en: 'Bag: potions ×{p} · antidotes ×{a}',
+    AppLanguage.fr: 'Sac\u00a0: potions ×{p} · antidotes ×{a}',
+  },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
   'tower_motion_off': {AppLanguage.en: 'Off', AppLanguage.fr: 'Aucun'},

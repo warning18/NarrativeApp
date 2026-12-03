@@ -147,6 +147,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('tower_flying_card')), findsNothing,
           reason: 'landed within the 400 ms budget');
+      // The supplies flew to the Gear tab, where the bag shows them.
+      await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
+      await settle(8);
+      final bag = tester.widget<Text>(find.byKey(const Key('tower_bag_line')));
+      expect(bag.data, contains('potions ×'));
+      expect(bag.data, isNot(contains('potions ×0 · antidotes ×0')),
+          reason: 'the supplies taken are in the bag');
     });
   });
 }

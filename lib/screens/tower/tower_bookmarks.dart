@@ -37,7 +37,9 @@ import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart' show towerChangesProvider, towerProvider;
 import 'tower_motion.dart';
+import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
 import '../../data/tower/tower_change.dart' show TowerChange;
+import '../../data/tower/tower_rewards.dart' show TowerReward;
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
@@ -105,18 +107,40 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     final overlay = Overlay.maybeOf(context);
     final size = MediaQuery.sizeOf(context);
     if (overlay == null) return;
-    for (final tab in tabs) {
+    for (final reward in change.gained) {
+      final tab = towerTabOf(reward.kind);
       final box = _keys[tab]!.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached) continue;
       final to = box.localToGlobal(box.size.center(Offset.zero));
+      final art = _vignetteOf(reward);
       late OverlayEntry entry;
       entry = OverlayEntry(
           builder: (_) => _FlyingCard(
+              asset: art,
               from: Offset(size.width * 0.5, size.height * 0.45),
               to: to,
               onDone: () => entry.remove()));
       overlay.insert(entry);
     }
+  }
+
+  /// The picture on the card taken, as the card showed it (its element or its
+  /// family where it has one).
+  String _vignetteOf(TowerReward r) {
+    Map<String, dynamic> row(dynamic schema) =>
+        ((ref.read(localizedDbProvider(schema)).value ?? const {})[r.id]
+                as Map?)
+            ?.cast<String, dynamic>() ??
+        const {};
+    return switch (r.kind) {
+      TowerRewardKind.skill || TowerRewardKind.rankUp => towerCardVignette(
+          'skill',
+          variant: '${row(skillsSchema)['element'] ?? ''}'),
+      TowerRewardKind.spell => towerCardVignette('spell',
+          variant: towerSpellFamily('${row(spellsSchema)['effect'] ?? ''}')),
+      TowerRewardKind.clanOath => towerCardVignette('oath'),
+      _ => towerCardVignette(r.kind.name),
+    };
   }
 
   @override
@@ -206,8 +230,13 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
 /// A small card on its way to a tab: it shrinks and fades into it (380 ms).
 class _FlyingCard extends StatefulWidget {
   const _FlyingCard(
-      {required this.from, required this.to, required this.onDone});
+      {required this.asset,
+      required this.from,
+      required this.to,
+      required this.onDone});
 
+  /// The picture of the card taken.
+  final String asset;
   final Offset from;
   final Offset to;
   final VoidCallback onDone;
@@ -246,11 +275,16 @@ class _FlyingCardState extends State<_FlyingCard>
                     key: const Key('tower_flying_card'),
                     width: 48 * scale,
                     height: 64 * scale,
+                    padding: EdgeInsets.all(3 * scale),
                     decoration: BoxDecoration(
-                      color: inkRed,
-                      border: Border.all(color: inkPaper, width: 2),
+                      color: inkPaper,
+                      border: Border.all(color: inkGold, width: 2),
                       borderRadius: BorderRadius.circular(4),
                     ),
+                    child: Image.asset(widget.asset,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
                   ),
                 ),
               ),
@@ -510,6 +544,17 @@ class _GearViewState extends ConsumerState<_GearView> {
     return ListView(
       padding: const EdgeInsets.only(right: 8),
       children: [
+        // The bag: the potions and antidotes the spoils gave (a bundle taken
+        // flies to this tab, where they are shown).
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+              tr(ref, 'tower_bm_bag')
+                  .replaceAll('{p}', '${widget.run.potions}')
+                  .replaceAll('{a}', '${widget.run.antidotes}'),
+              key: const Key('tower_bag_line'),
+              style: _prose(12, inkPaper, w: FontWeight.w700)),
+        ),
         SizedBox(
           height: 500,
           child: Stack(alignment: Alignment.center, children: [
