@@ -38,6 +38,7 @@ class _SimFight {
     this.spareAssignments = const {},
     this.recap,
     this.weather,
+    this.presence = 0,
     this.anomaly,
   });
 
@@ -69,6 +70,10 @@ class _SimFight {
   final List<List<EnemyAffix>> affixes;
   final bool elite;
   final bool rerollWeakFaces;
+
+  /// The hero's Presence (fight_length.dart's waverShareOf): the foes
+  /// waver sooner. 0, as before.
+  final int presence;
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
@@ -202,6 +207,9 @@ class _SimFight {
   late final Map<String, int> casts;
   late int manaGained;
   late int potionsUsed;
+
+  /// The foes that fled on morale (they wavered and broke) this fight.
+  late int fled;
   late int rounds;
   late final Set<_SimEnemy> fed;
 

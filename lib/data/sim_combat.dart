@@ -1085,6 +1085,7 @@ class SimFightOutcome {
     required this.spellsCast,
     required this.manaGained,
     required this.potionsUsed,
+    this.fled = 0,
     this.phasesEntered = 0,
     this.goldStolen = 0,
     this.healedBy = const {},
@@ -1104,6 +1105,9 @@ class SimFightOutcome {
   final Map<String, int> spellsCast;
   final int manaGained;
   final int potionsUsed;
+
+  /// The foes that fled on morale this fight (fight_length.dart's wavers).
+  final int fled;
 
   int get totalCasts => spellsCast.values.fold(0, (a, b) => a + b);
 
@@ -1185,6 +1189,7 @@ SimFightOutcome simulateSimFight({
   FightRecapRecorder? recap,
   WeatherEffects? weather,
   FieldAnomalyPlan? anomaly,
+  int presence = 0,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1221,6 +1226,7 @@ SimFightOutcome simulateSimFight({
     recap: recap,
     weather: weather,
     anomaly: anomaly,
+    presence: presence,
   ).._setup();
   return fight.run();
 }

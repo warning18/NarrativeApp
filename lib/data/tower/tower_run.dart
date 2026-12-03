@@ -35,6 +35,7 @@ import 'tower_rare_cards.dart'
         towerRareRules;
 import 'tower_weather.dart' show towerWeatherOn, towerWeatherRules;
 import 'tower_rewards.dart';
+import 'tower_presence.dart' show towerPresenceOn;
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
 
@@ -126,6 +127,7 @@ class TowerRun {
     this.skippedFloors = const [],
     this.weather = false,
     this.riskyGamble = false,
+    this.presence = false,
     this.killer,
     this.held,
     this.fightOpen = false,
@@ -352,6 +354,7 @@ class TowerRun {
       // Rules 13 (tower_weather.dart): absent in a run saved before, off.
       weather: json['weather'] == true,
       riskyGamble: json['riskyGamble'] == true,
+      presence: json['presence'] == true,
       // The death recap (tower_recap.dart): absent in a run saved before,
       // or not lost in a fight, none.
       killer: TowerKiller.fromJson(json['killer']),
@@ -697,6 +700,10 @@ class TowerRun {
   /// towerRiskyGambleOn as it began): saved with it.
   final bool riskyGamble;
 
+  /// Whether this climb plays Presence (tower_presence.dart's
+  /// towerPresenceOn as it began): saved with it.
+  final bool presence;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -816,6 +823,7 @@ class TowerRun {
     bool? fightOpen,
     bool? autoFirstRoll,
     bool? riskyGamble,
+    bool? presence,
   }) =>
       TowerRun(
         seed: seed,
@@ -884,6 +892,7 @@ class TowerRun {
         skippedFloors: skippedFloors ?? this.skippedFloors,
         weather: weather,
         riskyGamble: riskyGamble ?? this.riskyGamble,
+        presence: presence ?? this.presence,
         killer: killer ?? this.killer,
         held: clearHeld ? null : held ?? this.held,
         fightOpen: fightOpen ?? this.fightOpen,
@@ -1003,6 +1012,7 @@ class TowerRun {
         if (skippedFloors.isNotEmpty) 'skipped': skippedFloors,
         if (weather) 'weather': true,
         if (riskyGamble) 'riskyGamble': true,
+        if (presence) 'presence': true,
         if (killer != null) 'killer': killer!.toJson(),
         if (held != null) 'held': held!.toJson(),
         if (fightOpen) 'fightOpen': true,
@@ -1170,6 +1180,7 @@ TowerRun towerStart({
     weather:
         rules.clamp(1, towerRulesMax) >= towerWeatherRules && towerWeatherOn,
     riskyGamble: towerRiskyGambleOn,
+    presence: towerPresenceOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(
             seed,

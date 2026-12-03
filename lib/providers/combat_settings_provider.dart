@@ -72,6 +72,12 @@ final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
 /// it as it begins (TowerRun.riskyGamble).
 final towerRiskyGambleProvider = _flag('tower_risky_gamble', false);
 
+/// Whether a new Tower climb plays Presence (tower_presence.dart: the
+/// hero's Charisma makes an ordinary floor's foes waver sooner), for the
+/// user to try before it is the default (3 December 2026). Defaults to off;
+/// a climb takes it as it begins (TowerRun.presence).
+final towerPresenceProvider = _flag('tower_presence', false);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.
