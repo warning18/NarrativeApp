@@ -40,6 +40,7 @@ FightScreen towerFightScreen(
   TowerFloor floor,
   Map<String, Map<String, dynamic>> records, {
   void Function(int round)? onRound,
+  void Function(bool won)? onFinished,
   TowerData? data,
 }) {
   final spare = data == null ? null : towerOpeningDieOf(run, data);
@@ -58,6 +59,7 @@ FightScreen towerFightScreen(
         weather: towerFightWeatherOf(run, floor)),
     rival: towerFightIsRival(run),
     onRound: onRound,
+    onFinished: onFinished,
   );
 }
 
@@ -96,6 +98,12 @@ Future<TowerFightResult?> towerFightFor(
           // Begun: from here the fight is won or lost, even if the app closes.
           if (round == 1) ref.read(towerProvider.notifier).beginFight();
         },
+        // Over: the run as the fight left it, saved before its last screen
+        // closes (an app closed there keeps the win, or the killer). The
+        // floor screen sets the same run when the fight pops.
+        onFinished: (won) => ref.read(towerProvider.notifier).fightOver(
+            fight.after(run,
+                won: won, rounds: fight.rounds > 0 ? fight.rounds : null)),
       ));
       // The Tower's fights wear the Tower: a warden's or a boss's floor its
       // own picture, the others their band's, the hall's stone under the dice
