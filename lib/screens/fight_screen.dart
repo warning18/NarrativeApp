@@ -936,7 +936,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
         showImmersiveNotice(
           context,
           icon: Icons.sports_martial_arts,
-          message: tr(ref, 'fight_not_over_notice'),
+          // The Tower has no way out of a fight: it says so.
+          message: tr(
+              ref,
+              widget.modifiers.tower
+                  ? 'tower_no_retreat'
+                  : 'fight_not_over_notice'),
         );
       },
       child: Scaffold(
