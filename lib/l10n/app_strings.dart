@@ -8101,6 +8101,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Your dice roll themselves; keep or reroll.',
     AppLanguage.fr: 'Vos dés se lancent seuls\u00a0: gardez ou relancez.',
   },
+  // The riskier gamble, a trial switch (Core, 3 December 2026).
+  'tower_risky_gamble_setting_title': {
+    AppLanguage.en: 'Tower: riskier gamble (trial)',
+    AppLanguage.fr: 'Tour\u00a0: pari plus risqué (essai)',
+  },
+  'tower_risky_gamble_setting_desc': {
+    AppLanguage.en:
+        'A face-down card goes bad about one time in three, not one in five. Applies from the next climb.',
+    AppLanguage.fr:
+        'Une carte face cachée tourne mal environ une fois sur trois, et non une sur cinq. S’applique dès la prochaine ascension.',
+  },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
     AppLanguage.fr: 'Tour\u00a0: lancer pour moi',
