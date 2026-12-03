@@ -126,6 +126,8 @@ class TowerRun {
     this.skippedFloors = const [],
     this.weather = false,
     this.killer,
+    this.held,
+    this.fightOpen = false,
   });
 
   /// A saved run. A save from an older version is brought up to date once,
@@ -332,6 +334,12 @@ class TowerRun {
       doorsOn: json['doorsOn'] == true,
       // The floors skipped: absent in a run saved before, none.
       skippedFloors: _skippedFloorsFrom(json['skipped']),
+      // The card taken and not yet confirmed, and the fight's screen open
+      // (resumed where the player left): absent in a run saved before, none.
+      held: json['held'] is Map
+          ? TowerReward.fromJson((json['held'] as Map).cast<String, dynamic>())
+          : null,
+      fightOpen: json['fightOpen'] == true,
       doors: [
         for (final id in (json['doors'] as List?) ?? const []) id.toString(),
       ],
@@ -659,6 +667,17 @@ class TowerRun {
   /// (towerAfterFight): it was played. Empty on a run saved before.
   final List<int> skippedFloors;
 
+  /// The table's card taken and waiting on its Confirm or its gear question
+  /// (the floor screen's held card), saved so that leaving and coming back
+  /// shows the same question (the flow note's resume fix). The card itself,
+  /// not its place: a table changed since (a reroll) finds it no more, and
+  /// nothing is held. Null when none; never set by the bot.
+  final TowerReward? held;
+
+  /// The floor's fight screen is open and its first round not begun (the
+  /// pre-battle screen): Continue opens it again. False otherwise.
+  final bool fightOpen;
+
   /// Rules 13 (tower_weather.dart): the floor's sky plays in its fight (its
   /// WeatherEffects and its anomaly), as towerWeatherOn stood when the climb
   /// began on rules 13 or more. False on a run saved before and on rules 1
@@ -779,6 +798,9 @@ class TowerRun {
     bool clearDoorOffer = false,
     List<int>? skippedFloors,
     TowerKiller? killer,
+    TowerReward? held,
+    bool clearHeld = false,
+    bool? fightOpen,
   }) =>
       TowerRun(
         seed: seed,
@@ -847,6 +869,8 @@ class TowerRun {
         skippedFloors: skippedFloors ?? this.skippedFloors,
         weather: weather,
         killer: killer ?? this.killer,
+        held: clearHeld ? null : held ?? this.held,
+        fightOpen: fightOpen ?? this.fightOpen,
       );
 
   Map<String, dynamic> toJson() => {
@@ -962,6 +986,8 @@ class TowerRun {
         if (skippedFloors.isNotEmpty) 'skipped': skippedFloors,
         if (weather) 'weather': true,
         if (killer != null) 'killer': killer!.toJson(),
+        if (held != null) 'held': held!.toJson(),
+        if (fightOpen) 'fightOpen': true,
       };
 }
 
@@ -1332,7 +1358,7 @@ TowerRun towerAfterFight(
 TowerRun towerBeginFight(TowerRun run) =>
     run.status != TowerStatus.climbing || run.fightBegun
         ? run
-        : run.copyWith(fightBegun: true);
+        : run.copyWith(fightBegun: true, fightOpen: false);
 
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its

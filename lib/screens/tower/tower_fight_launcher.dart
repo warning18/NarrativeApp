@@ -85,6 +85,15 @@ Future<TowerFightResult?> towerFightFor(
     return null;
   }
   final fight = TowerFightSession(run, data);
+  // The pre-battle screen open: saved, so that leaving the app and coming
+  // back opens it again (TowerRun.fightOpen). The run as it was comes back
+  // on Back before the first roll; the fight's result replaces it after.
+  if (!run.fightOpen) {
+    await ref
+        .read(towerProvider.notifier)
+        .setRun(run.copyWith(fightOpen: true));
+    if (!context.mounted) return null;
+  }
   ref.read(combatActiveProvider.notifier).state = true;
   final won = await Navigator.of(context).push<bool>(MaterialPageRoute(
     builder: (_) {
@@ -127,9 +136,9 @@ Future<TowerFightResult?> towerFightFor(
   // Back before the first roll pops null: the floor was not fought (a
   // marker set all the same is taken back: the run as it was).
   if (won == null) {
-    if (fight.rounds > 0) {
-      await ref.read(towerProvider.notifier).setRun(run);
-    }
+    await ref
+        .read(towerProvider.notifier)
+        .setRun(run.copyWith(fightOpen: false));
     return null;
   }
   return TowerFightResult(
