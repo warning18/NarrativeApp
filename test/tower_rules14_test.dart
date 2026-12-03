@@ -34,9 +34,9 @@ void main() {
         towerCallingBandFloorOf(r13, base).foeScale;
   }
 
-  test('rules 14 is live and the newest', () {
-    expect(towerRulesLive, 14);
-    expect(towerRulesMax, 14);
+  test('rules 14 built (15 live since the Heat ease)', () {
+    expect(towerRulesLive, 15);
+    expect(towerRulesMax, 15);
     expect(towerLateWallRules, 14);
   });
 

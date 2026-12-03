@@ -13,6 +13,13 @@ isn't reconstructable from git history alone.
 - **Tower fight: the foe's and the hero's bars go back to the plain preview.** The striped ghost, the boxed "−5" tag and "89 » 84 / 89" of v2.10.111 are gone: the blow a picked die would deal shows as a plain grey end of the bar, and the bar reads "89 / 89". The hero's own red "−N" beside its bar is back. The targeting brackets, the drag, the threat arrows, the odds plates and the eyes stay. The glyph guard for the bar text stays.
 - **The notes button is in the header on the Tower's screens.** On the Tower's floor, start, end, marks and fight screens a round, ringed button with the count of notes lies at the right end of the header (their app bars keep a 44 px slot for it); on every other screen it keeps its old place in the status bar's strip. Guards: `ux_feedback_header_test`, `ux_tower_targeting_test`.
 
+## [2.10.126+1208]
+
+- **Tower: the Heat eased (rules 15, new climbs only).**
+  - **Smoke:** the floor-10 boss now takes 1 extra affix instead of 2. Its deaths fall from 5.89% to 3.67% of climbs. The wardens and later bosses keep 2.
+  - **Ash:** the upper floors' foes go from ×1.30 to ×1.18, and Ash now starts on floor 1, with floors 1 to 10 ×1.05. Wins go from 0.39% to 1.39%.
+  - Heat 0 and Embers are unchanged. A climb begun earlier keeps its ladder.
+
 ## [2.10.125+1207]
 
 - **Tower: the late walls eased (rules 14, new climbs only).** Each calling's deadliest late floor now has its foes ×0.93: floor 30 for the warrior and the mage, floor 20 for the rogue and the ranger. The floors before it are a little harder: ×1.04 for the warrior and the rogue, ×1.02 for the mage and the ranger. Deaths now spread across those floors instead of piling up on one. The cleric is unchanged, and a climb begun earlier keeps its numbers.
