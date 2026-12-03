@@ -202,6 +202,13 @@ final feedbackNotesProvider =
 class FeedbackRouteObserver extends NavigatorObserver {
   final List<Route<dynamic>> stack = [];
 
+  /// Bumped (after the frame) each time the routes change: what shows the
+  /// button where the top screen asks for it listens to it.
+  final ValueNotifier<int> version = ValueNotifier(0);
+
+  void _changed() => WidgetsBinding.instance
+      .addPostFrameCallback((_) => version.value = version.value + 1);
+
   /// The top page route (a screen, not a dialog or a sheet), or null.
   PageRoute<dynamic>? get topPage {
     for (final r in stack.reversed) {
@@ -214,16 +221,22 @@ class FeedbackRouteObserver extends NavigatorObserver {
   bool get overlayOpen => stack.isNotEmpty && stack.last is! PageRoute;
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      stack.add(route);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    stack.add(route);
+    _changed();
+  }
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      stack.remove(route);
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    stack.remove(route);
+    _changed();
+  }
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      stack.remove(route);
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    stack.remove(route);
+    _changed();
+  }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
@@ -232,11 +245,46 @@ class FeedbackRouteObserver extends NavigatorObserver {
     if (newRoute != null) {
       stack.insert(at < 0 ? stack.length : at, newRoute);
     }
+    _changed();
   }
 }
 
 final feedbackRoutesProvider =
     Provider<FeedbackRouteObserver>((ref) => FeedbackRouteObserver());
+
+/// The routes whose header holds the button (the Tower's screens): each puts a
+/// [FeedbackSlot] in its app bar. The button lies in the slot while one of them
+/// is the top screen, and in the status bar's strip on every other screen.
+class FeedbackSlots {
+  /// Each route and how many slots it holds (a screen swapping its loading bar
+  /// for its own has two for a frame).
+  final Map<Route<dynamic>, int> _held = {};
+  final ValueNotifier<int> version = ValueNotifier(0);
+
+  Iterable<Route<dynamic>> get routes => _held.keys;
+
+  bool has(Route<dynamic> route) => _held.containsKey(route);
+
+  void _changed() => WidgetsBinding.instance
+      .addPostFrameCallback((_) => version.value = version.value + 1);
+
+  void add(Route<dynamic> route) {
+    _held[route] = (_held[route] ?? 0) + 1;
+    _changed();
+  }
+
+  void remove(Route<dynamic> route) {
+    final n = (_held[route] ?? 0) - 1;
+    if (n <= 0) {
+      _held.remove(route);
+    } else {
+      _held[route] = n;
+    }
+    _changed();
+  }
+}
+
+final feedbackSlotsProvider = Provider<FeedbackSlots>((ref) => FeedbackSlots());
 
 /// The widgets of the framework that sit between a route and its screen.
 bool _isScreenType(String name) =>

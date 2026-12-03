@@ -141,6 +141,7 @@ import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/hero_sprite.dart' show heroWalkOf;
 import '../widgets/pixel_glyph.dart';
+import '../feedback/feedback_ui.dart' show FeedbackSlot;
 import 'tower/ink/ink_palette.dart' show inkGold, inkGrey, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
@@ -978,6 +979,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
                 tooltip: tr(ref, 'edit_auto_win_tooltip'),
                 onPressed: _rolling ? null : () => _autoWin(skills, items),
               ),
+            // The Tower's fight keeps the feedback button in its header.
+            if (widget.modifiers.tower) const FeedbackSlot(),
           ],
         ),
         body: _withEntrance(_victoryTapArea(!_started
