@@ -127,16 +127,48 @@ const Map<String, (int, double, double)> towerCallingBandScale = {
   'ranger': (9, .93, 1.01),
 };
 
+/// The first rules of the late walls ([towerLateWallScale]).
+const int towerLateWallRules = 14;
+
+/// Rules 14, the late walls (the user's go of 3 December 2026, option a,
+/// all four; docs/proposals/core-deep-review.md): the floor that kills a
+/// calling most in its late band, its wall, is eased (its foes times the
+/// wall's scale) and the floors before it, from `from` to the wall's floor
+/// minus one, made harder by `before`, so the climb's top stays about
+/// where it was and the deaths spread out. (wall floor, wall scale, from,
+/// before). A climb begun on rules 13 or before keeps its numbers.
+const Map<String, (int, double, int, double)> towerLateWallScale = {
+  'warrior': (30, .93, 21, 1.04),
+  'mage': (30, .93, 21, 1.02),
+  'rogue': (20, .93, 11, 1.04),
+  'ranger': (20, .93, 11, 1.02),
+};
+
+/// The late wall's scale of [run]'s calling on the floor [run] stands on
+/// ([towerLateWallScale]; 1, none).
+double towerLateWallScaleOf(TowerRun run) {
+  if (run.rules < towerLateWallRules) return 1.0;
+  final wall = towerLateWallScale[run.professionId];
+  if (wall == null) return 1.0;
+  final (floor, wallScale, from, before) = wall;
+  if (run.floor == floor) return wallScale;
+  if (run.floor >= from && run.floor < floor) return before;
+  return 1.0;
+}
+
 /// [floor] as [run] fights it: on rules 12 or more, the calling's
-/// [towerCallingBandScale] for the floor [run] stands on (towerFloorOf, the
-/// bot's fight).
+/// [towerCallingBandScale] for the floor [run] stands on, and on rules 14
+/// its late wall's ([towerLateWallScaleOf]) (towerFloorOf, the bot's
+/// fight).
 TowerFloor towerCallingBandFloorOf(TowerRun run, TowerFloor floor) {
   final band = run.rules >= towerDoorRules
       ? towerCallingBandScale[run.professionId]
       : null;
-  if (band == null) return floor;
-  final (last, early, late) = band;
-  final scale = run.floor <= last ? early : late;
+  var scale = towerLateWallScaleOf(run);
+  if (band != null) {
+    final (last, early, late) = band;
+    scale *= run.floor <= last ? early : late;
+  }
   return scale == 1.0 ? floor : floor.scaledBy(scale);
 }
 

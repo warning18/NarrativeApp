@@ -13,6 +13,12 @@ isn't reconstructable from git history alone.
 - **Tower fight: the foe's and the hero's bars go back to the plain preview.** The striped ghost, the boxed "−5" tag and "89 » 84 / 89" of v2.10.111 are gone: the blow a picked die would deal shows as a plain grey end of the bar, and the bar reads "89 / 89". The hero's own red "−N" beside its bar is back. The targeting brackets, the drag, the threat arrows, the odds plates and the eyes stay. The glyph guard for the bar text stays.
 - **The notes button is in the header on the Tower's screens.** On the Tower's floor, start, end, marks and fight screens a round, ringed button with the count of notes lies at the right end of the header (their app bars keep a 44 px slot for it); on every other screen it keeps its old place in the status bar's strip. Guards: `ux_feedback_header_test`, `ux_tower_targeting_test`.
 
+## [2.10.125+1207]
+
+- **Tower: the late walls eased (rules 14, new climbs only).** Each calling's deadliest late floor now has its foes ×0.93: floor 30 for the warrior and the mage, floor 20 for the rogue and the ranger. The floors before it are a little harder: ×1.04 for the warrior and the rogue, ×1.02 for the mage and the ranger. Deaths now spread across those floors instead of piling up on one. The cleric is unchanged, and a climb begun earlier keeps its numbers.
+  - On 4,000 seeds per calling, the top rises from 18.94% to 19.61% at Heat 0 and from 9.72% to 10.12% at Heat 3.
+  - Deaths on each wall floor fall by 1.2 to 5.2 points.
+
 ## [2.10.124+1206]
 
 - **Fix: with "Roll for me" on, a Tower round is no longer slower than rolling by hand.** The automatic roll waited a beat of its own before the throw: 300 ms plus 220 ms per living foe. It now starts as soon as the round opens. From Confirm to the next Reroll / Confirm, at normal dice speed: 3.16 s before, 2.64 s now, the same as tapping Roll the moment it is ready. Fast rounds had no such beat (2.62 s a round). A guard test holds it.
