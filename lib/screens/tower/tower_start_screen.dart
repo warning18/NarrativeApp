@@ -25,6 +25,7 @@ import 'tower_marks_shop.dart' show TowerDoorPerks;
 import 'tower_look.dart';
 import 'tower_marks_screen.dart';
 import 'tower_providers.dart';
+import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 /// The Tower's door, in the Tower's night theme (its body below).
 class TowerStartScreen extends StatelessWidget {
@@ -135,7 +136,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
       });
     }
     return Scaffold(
-      appBar: AppBar(title: FitTitle(tr(ref, 'tower_name'))),
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'tower_name')),
+          actions: const [FeedbackSlot()]),
       body: TowerBackdrop(
         floor: 1,
         child: SafeArea(

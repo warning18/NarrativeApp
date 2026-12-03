@@ -23,6 +23,7 @@ import 'tower_marks_text.dart';
 import 'tower_start_screen.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 /// The end of a run, in the Tower's night theme (its body below).
 class TowerEndScreen extends StatelessWidget {
@@ -117,6 +118,7 @@ class _TowerEndBody extends ConsumerWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: FitTitle(tr(ref, 'tower_name')),
+        actions: const [FeedbackSlot()],
       ),
       body: TowerBackdrop(
         floor: run.floorReached,
