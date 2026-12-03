@@ -1,8 +1,8 @@
-// The feedback button and its sheet (see feedback_notes.dart): a small icon
-// tucked into the top-left corner (in the status bar's strip when the phone
-// has one, so it never lies over a game button), with the count of notes; a
-// tap opens the sheet to write a note about the screen, copy them all or
-// clear them.
+// The feedback button and its sheet (see feedback_notes.dart): a small round
+// button at the right end of the screen's header (under the status bar, level
+// with the title and the actions; the app bars keep that corner free, see
+// feedbackBarReserve), with the count of notes; a tap opens the sheet to write
+// a note about the screen, copy them all or clear them.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,6 +16,13 @@ import 'feedback_notes.dart';
 final feedbackNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
     (ref) => GlobalKey<NavigatorState>(debugLabel: 'app_navigator'));
 
+/// The button's size.
+const double feedbackButtonSize = 32;
+
+/// The width the app bars keep free at their right end for the button (the
+/// theme's AppBarTheme.actionsPadding): their actions end before it.
+const double feedbackBarReserve = 44;
+
 /// The button over every screen (nothing while the Settings switch is off).
 class FeedbackButton extends ConsumerWidget {
   const FeedbackButton({super.key});
@@ -25,10 +32,10 @@ class FeedbackButton extends ConsumerWidget {
     if (!ref.watch(feedbackEnabledProvider)) return const SizedBox.shrink();
     final count = ref.watch(feedbackNotesProvider).length;
     return Positioned(
-      top: MediaQuery.paddingOf(context).top > 18
-          ? (MediaQuery.paddingOf(context).top - 20) / 2
-          : 0,
-      right: 6,
+      // Level with the header's own row, in the corner its actions leave free.
+      top: MediaQuery.paddingOf(context).top +
+          (kToolbarHeight - feedbackButtonSize) / 2,
+      right: (feedbackBarReserve - feedbackButtonSize) / 2,
       child: Semantics(
         button: true,
         label: tr(ref, 'feedback_button_label'),
@@ -36,30 +43,41 @@ class FeedbackButton extends ConsumerWidget {
           key: const Key('feedback_button'),
           behavior: HitTestBehavior.opaque,
           onTap: () => _open(context, ref),
-          child: Opacity(
-            opacity: 0.7,
-            child: Container(
-              height: 20,
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              decoration: BoxDecoration(
-                  color: const Color(0xCC000000),
-                  borderRadius: BorderRadius.circular(4)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.rate_review_outlined,
+          child: SizedBox(
+            width: feedbackButtonSize,
+            height: feedbackButtonSize,
+            child: Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: feedbackButtonSize,
+                height: feedbackButtonSize,
+                decoration: BoxDecoration(
+                    color: const Color(0xE6101014),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white70, width: 1.5)),
+                child: const Icon(Icons.rate_review_outlined,
                     size: IconSize.inline, color: Colors.white),
-                if (count > 0) ...[
-                  const SizedBox(width: 3),
-                  Text('$count',
-                      key: const Key('feedback_count'),
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          height: 1,
-                          fontWeight: FontWeight.w700,
-                          decoration: TextDecoration.none)),
-                ],
-              ]),
-            ),
+              ),
+              if (count > 0)
+                Positioned(
+                  right: -4,
+                  top: -4,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                        color: const Color(0xFFB3141B),
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Text('$count',
+                        key: const Key('feedback_count'),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.none)),
+                  ),
+                ),
+            ]),
           ),
         ),
       ),
