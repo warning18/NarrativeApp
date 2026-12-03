@@ -74,6 +74,7 @@ class EncounterModifiers {
     this.tower = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
+    this.towerFastRounds = false,
     this.openingDieAssignments = const {},
     this.sky,
   });
@@ -194,6 +195,11 @@ class EncounterModifiers {
   /// Reroll. False, every other fight.
   final bool autoFirstRoll;
 
+  /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
+  /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
+  /// every other fight.
+  final bool towerFastRounds;
+
   /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
   /// the floor's own, in place of the day's, its WeatherEffects in play),
   /// with its anomaly, if any, in [forcedAnomaly] and none rolled; null, a
@@ -265,6 +271,7 @@ class EncounterModifiers {
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
+        towerFastRounds: towerFastRounds,
         sky: sky,
       );
 
