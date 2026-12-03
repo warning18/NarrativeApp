@@ -455,6 +455,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) =>
                   ref.read(towerRiskyGambleProvider.notifier).setEnabled(value),
             ),
+            SwitchListTile(
+              key: const Key('tower_presence_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_presence_setting_title')),
+              subtitle: Text(tr(ref, 'tower_presence_setting_desc')),
+              value: ref.watch(towerPresenceProvider),
+              onChanged: (value) =>
+                  ref.read(towerPresenceProvider.notifier).setEnabled(value),
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

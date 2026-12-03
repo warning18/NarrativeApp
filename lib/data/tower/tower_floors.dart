@@ -183,7 +183,8 @@ class TowerFloor {
           Map<String, String> openingDieAssignments = const {},
           TowerFightWeather? weather,
           bool autoFirstRoll = false,
-          bool fastRounds = false}) =>
+          bool fastRounds = false,
+          int presence = 0}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -199,6 +200,8 @@ class TowerFloor {
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
         towerFastRounds: fastRounds,
+        // Presence on an ordinary floor only: never a warden or a boss.
+        towerPresence: kind == TowerFloorKind.fight ? presence : 0,
         sky: weather?.sky.kind,
         forcedAnomaly: weather?.anomaly,
       );

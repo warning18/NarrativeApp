@@ -145,6 +145,7 @@ extension _SimFightEnd on _SimFight {
       spellsCast: casts,
       manaGained: manaGained,
       potionsUsed: potionsUsed,
+      fled: fled,
       phasesEntered: phasesEntered,
       goldStolen: s.crowsGold(crowsHits) + specGold,
       healedBy: Map.unmodifiable(healedBy),

@@ -35,6 +35,7 @@ import 'tower_rare_cards.dart';
 import 'tower_records.dart';
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
+import 'tower_presence.dart' show towerPresenceFor;
 import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_tables.dart';
@@ -129,6 +130,9 @@ SimFightOutcome towerBotFight({
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
   final weather = towerFightWeatherOf(run, floor);
   final outcome = simulateSimFight(
+    // Presence (tower_presence.dart): the foes of an ordinary floor waver
+    // sooner, as the app's fight.
+    presence: towerPresenceFor(run, hero, floor.kind),
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,
@@ -333,6 +337,7 @@ TowerRun playTowerRun({
             kind: floor.kind,
             foes: List.unmodifiable(floor.enemyIds),
             affixes: affixes,
+            fled: outcome.fled,
           ));
       if (onEvent != null) {
         reportEvent(fought, run, rounds: outcome.rounds);

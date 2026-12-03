@@ -53,9 +53,11 @@ extension _SimFightEnemyTurn on _SimFight {
             !boss(e) &&
             // Only people and beasts break (foe_kind.dart).
             (!on('kinds') || canWaver(e.data)) &&
-            wavers(health: e.health, maxHealth: e.maxHealth) &&
+            wavers(
+                health: e.health, maxHealth: e.maxHealth, presence: presence) &&
             random.nextDouble() < moraleFleeChance) {
           e.health = 0;
+          fled++;
         }
       }
     }

@@ -285,6 +285,7 @@ Map<String, dynamic> sweepClimb(
               'floor': f.floor,
               'won': f.won,
               'rounds': f.rounds,
+              'fled': f.fled,
               'lost': f.healthBefore - f.healthAfter,
               'max': f.maxHealth,
               'kind': f.kind.name,

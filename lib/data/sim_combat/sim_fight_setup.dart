@@ -215,6 +215,7 @@ extension _SimFightSetup on _SimFight {
     casts = <String, int>{};
     manaGained = 0;
     potionsUsed = 0;
+    fled = 0;
     rounds = 0;
 
     // A kill-heal sign feeds once on each enemy's fall.
