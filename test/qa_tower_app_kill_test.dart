@@ -203,7 +203,7 @@ void main() {
     final nav2 = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav2.maybePop);
     await settle(tester, 6);
-    expect(find.textContaining('The fight is not over'), findsOneWidget,
+    expect(find.text('No retreat in the Tower.'), findsOneWidget,
         reason: 'Back left a fight begun');
     expect((await savedRun())!['fighting'], isTrue);
   }
