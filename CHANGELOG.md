@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.116+1198]
+
+- **Tower: leaving a step and coming back shows the same step.** A card taken and waiting on its gear question (or its Confirm) is kept, so Continue shows the question again rather than the table; leaving on the pre-battle screen opens it again rather than the floor.
+- **French:** the new-climb question keeps "étage" and its number on one line.
+
 ## [2.10.115+1197]
 
 - **Fix: the ink confirm dialog no longer clips its first line under the stitched frame.** With no title, the body's first line sat under the top of the frame ring ("Leave the Tower?", "Start a new climb"); the title, the sides and the buttons were as close. `showInkConfirm` now keeps its text and buttons inside the ring of the framed dialog, with or without a title; unframed dialogs are unchanged. A guard test (`ux_ink_confirm_frame_test`) checks the first line and both buttons sit inside the frame, English and French at 360.

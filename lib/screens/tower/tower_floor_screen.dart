@@ -98,6 +98,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// the choice only counts then, and Change goes back to the cards.
   int? _pending;
 
+  /// Whether the held card of the run (TowerRun.held) was looked for as
+  /// the screen opened.
+  bool _heldRestored = false;
+
   /// The open bookmark's view (stats, gear, dice), or null.
   TowerBookmark? _bookmark;
 
@@ -137,6 +141,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   Future<void> _fight(TowerRun run, TowerData data) async {
     if (_busy) return;
+    // The run as the floor stands, without the pre-battle mark (the
+    // launcher sets it again): what the fight's result is worked out from.
+    run = run.copyWith(fightOpen: false);
     setState(() => _busy = true);
     try {
       final result =
@@ -166,8 +173,31 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     }
   }
 
+  /// Card [i] of [run]'s table held (taken, its Confirm or gear question
+  /// up), or none: saved with the run (TowerRun.held), so leaving and
+  /// coming back shows the same question.
+  void _hold(TowerRun run, int? i) {
+    setState(() => _pending = i);
+    final card = i == null || i >= run.offer.length ? null : run.offer[i];
+    if (card == run.held) return;
+    ref.read(towerProvider.notifier).setRun(card == null
+        ? run.copyWith(clearHeld: true)
+        : run.copyWith(held: card));
+  }
+
+  /// The card [run] holds (TowerRun.held) where it stands on the table, or
+  /// null: a table changed since finds it no more.
+  int? _heldOn(TowerRun run) {
+    final held = run.held;
+    if (held == null || run.status != TowerStatus.choosing) return null;
+    final i = run.offer.indexOf(held);
+    return i < 0 ? null : i;
+  }
+
   Future<void> _pick(TowerRun run, TowerData data, int? index,
       {String? stat}) async {
+    // The card is played: nothing is held any more.
+    run = run.copyWith(clearHeld: true);
     final gamble = index != null &&
         index < run.offer.length &&
         run.offer[index].kind == TowerRewardKind.gamble;
@@ -272,6 +302,18 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       return Scaffold(
           appBar: AppBar(title: FitTitle(tr(ref, 'tower_name'))),
           body: const InkLoading());
+    }
+    // A card held when the screen was left: its question again (once, as
+    // the screen opens; a Change since is the player's).
+    if (!_heldRestored) {
+      _heldRestored = true;
+      _pending ??= _heldOn(run);
+      // Left on the pre-battle screen: it opens again.
+      if (run.fightOpen && run.status == TowerStatus.climbing) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _fight(run, data);
+        });
+      }
     }
     final choosing = run.status == TowerStatus.choosing;
     // The floor's event (off for a run that plays without them).
@@ -454,9 +496,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                         run: run,
                                                         data: data,
                                                         onChange: () =>
-                                                            setState(() =>
-                                                                _pending =
-                                                                    null),
+                                                            _hold(run, null),
                                                         onConfirm: (stat) {
                                                           final i = _pending!;
                                                           setState(() =>
@@ -491,9 +531,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                     _pending!]
                                                                 .id,
                                                             onChange: () =>
-                                                                setState(() =>
-                                                                    _pending =
-                                                                        null),
+                                                                _hold(
+                                                                    run, null),
                                                             onReplace: () =>
                                                                 _pickGear(run,
                                                                     data, true),
@@ -533,9 +572,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                             run,
                                                                             data)),
                                                                 onChange: () =>
-                                                                    setState(() =>
-                                                                        _pending =
-                                                                            null),
+                                                                    _hold(run,
+                                                                        null),
                                                                 onConfirm: () {
                                                                   // A second tap while the first is applied: nothing.
                                                                   final i =
@@ -607,8 +645,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                 run,
                                                                                 data,
                                                                                 null)
-                                                                            : setState(() =>
-                                                                                _pending = i),
+                                                                            : _hold(run,
+                                                                                i),
                                                                       )
                                                                     : run.stallOffer
                                                                             .isNotEmpty
