@@ -124,21 +124,18 @@ extension _FightCards on _FightScreenState {
       message: tr(ref, 'incoming_tip')
           .replaceAll('{name}', member.displayName)
           .replaceAll('{n}', '$incoming'),
-      // The Tower's ink draws its own "−N" tag under the bar (_buildHpBar).
-      child: TowerPanelStyle.of(context)
-          ? KeyedSubtree(key: Key('incoming_${member.id}'), child: bar)
-          : Row(
-              key: Key('incoming_${member.id}'),
-              children: [
-                Expanded(child: bar),
-                const SizedBox(width: 4),
-                Text('−$incoming',
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: colorScheme.error)),
-              ],
-            ),
+      child: Row(
+        key: Key('incoming_${member.id}'),
+        children: [
+          Expanded(child: bar),
+          const SizedBox(width: 4),
+          Text('−$incoming',
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.error)),
+        ],
+      ),
     );
   }
 
@@ -170,7 +167,7 @@ extension _FightCards on _FightScreenState {
             : (ratio > 0.5
                 ? Palette.good
                 : (ratio > 0.25 ? Palette.flame : Palette.alert));
-    final bar = ClipRRect(
+    return ClipRRect(
       borderRadius: BorderRadius.circular(inked ? 0 : height / 2),
       child: Container(
         height: height,
@@ -204,24 +201,16 @@ extension _FightCards on _FightScreenState {
                       width: constraints.maxWidth * (ratio - afterRatio),
                       top: 0,
                       bottom: 0,
-                      // The Tower's ink: the blow ghosted on the bar, striped
-                      // and outlined, the same on a foe's bar (the die aimed
-                      // at it) and on a hero's (the blow on its way).
-                      child: thin
-                          ? const CustomPaint(
-                              key: Key('tower_bar_ghost'),
-                              painter: _GhostHatchPainter())
-                          : Container(
-                              decoration: BoxDecoration(
-                                color: (inked ? inkGrey : _previewColor)
-                                    .withValues(alpha: 0.9),
-                                border: Border(
-                                  left: BorderSide(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.9)),
-                                ),
-                              ),
-                            ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: (inked ? inkGrey : _previewColor)
+                              .withValues(alpha: 0.9),
+                          border: Border(
+                            left: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.9)),
+                          ),
+                        ),
+                      ),
                     ),
                   // Where a struck foe falls (fight_length.dart's execute).
                   if (executeLine)
@@ -239,7 +228,7 @@ extension _FightCards on _FightScreenState {
             ),
             if (thin)
               Text(
-                inkBarText(current, after, maxValue, ghost: pending > 0),
+                inkBarText(current, after, maxValue),
                 style: const TextStyle(
                   fontFamily: InkFonts.display,
                   fontSize: 10.5,
@@ -264,31 +253,6 @@ extension _FightCards on _FightScreenState {
           ],
         ),
       ),
-    );
-    // The ghosted blow's size, a small tag under the bar's end (the Tower's
-    // ink): "−7" on a hero's bar, "−5" on the foe the die is aimed at.
-    if (!thin || pending <= 0 || ratio <= afterRatio) return bar;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        bar,
-        Positioned(
-          right: 0,
-          top: height + 2,
-          child: Container(
-            key: const Key('tower_bar_ghost_tag'),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-            decoration: BoxDecoration(
-                color: inkBlack, border: Border.all(color: inkPaper)),
-            child: Text('-${current - after}',
-                style: const TextStyle(
-                    fontFamily: InkFonts.display,
-                    fontSize: 10.5,
-                    height: 1.1,
-                    color: inkPaper)),
-          ),
-        ),
-      ],
     );
   }
 
@@ -731,31 +695,4 @@ extension _FightCards on _FightScreenState {
     final index = _party.indexWhere((m) => m.id == member.id) - 1;
     return _allyAccents[max(0, index) % _allyAccents.length];
   }
-}
-
-/// The ghost of a blow on a bar (the Tower's ink): paper stripes in an outline.
-class _GhostHatchPainter extends CustomPainter {
-  const _GhostHatchPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    final line = Paint()
-      ..color = inkPaper.withValues(alpha: 0.6)
-      ..strokeWidth = 1.5;
-    for (var x = -size.height; x < size.width; x += 5) {
-      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), line);
-    }
-    canvas.restore();
-    canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = inkPaper);
-  }
-
-  @override
-  bool shouldRepaint(_GhostHatchPainter old) => false;
 }
