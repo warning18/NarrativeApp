@@ -153,9 +153,10 @@ double waverShareOf(int presence) => presence <= 0
     ? _moraleFleeShare
     : (_moraleFleeShare + presenceStep * presence).clamp(0, presenceMaxShare);
 
-/// Presence from a Charisma score: its modifier, (score - 10) / 2 rounded
-/// down, never under 0.
-int presenceOf(int charisma) => charisma <= 10 ? 0 : (charisma - 10) ~/ 2;
+/// Presence from a Charisma score: on the small scale (docs/proposals/
+/// stat-scale.md) a score is its own modifier, so the score itself, never
+/// under 0 (a Tower hero starts at 0 to 7).
+int presenceOf(int charisma) => charisma <= 0 ? 0 : charisma;
 
 /// Whether a foe at [health] of [maxHealth] wavers, under [waverShareOf]
 /// [presence] (0: the plain 25%).
