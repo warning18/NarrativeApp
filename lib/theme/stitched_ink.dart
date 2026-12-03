@@ -1,7 +1,5 @@
 import 'frame_style.dart';
 import 'package:flutter/material.dart';
-
-import '../feedback/feedback_ui.dart' show feedbackBarReserve;
 import 'palette.dart';
 import 'pixel_chip.dart';
 
@@ -322,8 +320,6 @@ ThemeData buildAppTheme(ColorScheme scheme, {FrameStyle? frames}) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      // The corner the feedback button lies in (feedback_ui.dart).
-      actionsPadding: const EdgeInsets.only(right: feedbackBarReserve),
       shape: Border(bottom: seamSide),
       iconTheme: IconThemeData(color: scheme.onSurfaceVariant),
       actionsIconTheme: IconThemeData(color: scheme.onSurfaceVariant),

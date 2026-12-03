@@ -147,9 +147,13 @@ void main() {
     await settleRounds(tester, rounds: 12, realMs: 40);
     expect(find.byKey(const Key('figure_aimed_foe_0')), findsOneWidget,
         reason: 'the picked die aims at the foe\'s figure');
-    expect(find.byKey(const Key('tower_bar_ghost')), findsOneWidget,
-        reason: 'its blow is ghosted on the foe\'s bar');
-    expect(find.byKey(const Key('tower_bar_ghost_tag')), findsOneWidget);
+    // The foe's bar shows the blow as a plain grey end and plain numbers (the
+    // user's rollback of 3 Dec: no stripes, no tag box, no "»" text).
+    expect(find.byKey(const Key('tower_bar_ghost')), findsNothing);
+    expect(find.byKey(const Key('tower_bar_ghost_tag')), findsNothing);
+    expect(find.textContaining('»'), findsNothing);
+    expect(find.textContaining(RegExp(r'^\d+ / \d+$')), findsWidgets,
+        reason: 'the bar reads "current / max"');
     expect(find.byKey(const Key('fight_aim_line')), findsOneWidget);
     noRawKeys('one foe');
     await shot('targeting-one-412');

@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.129+1211]
+
+- **Tower fight: the foe's and the hero's bars go back to the plain preview.** The striped ghost, the boxed "−5" tag and "89 » 84 / 89" of v2.10.111 are gone: the blow a picked die would deal shows as a plain grey end of the bar, and the bar reads "89 / 89". The hero's own red "−N" beside its bar is back. The targeting brackets, the drag, the threat arrows, the odds plates and the eyes stay. The glyph guard for the bar text stays.
+- **The notes button is in the header on the Tower's screens.** On the Tower's floor, start, end, marks and fight screens a round, ringed button with the count of notes lies at the right end of the header (their app bars keep a 44 px slot for it); on every other screen it keeps its old place in the status bar's strip. Guards: `ux_feedback_header_test`, `ux_tower_targeting_test`.
+
 ## [2.10.124+1206]
 
 - **Fix: with "Roll for me" on, a Tower round is no longer slower than rolling by hand.** The automatic roll waited a beat of its own before the throw: 300 ms plus 220 ms per living foe. It now starts as soon as the round opens. From Confirm to the next Reroll / Confirm, at normal dice speed: 3.16 s before, 2.64 s now, the same as tapping Roll the moment it is ready. Fast rounds had no such beat (2.62 s a round). A guard test holds it.

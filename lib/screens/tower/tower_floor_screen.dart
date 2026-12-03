@@ -72,6 +72,7 @@ import '../../widgets/ink_panel.dart';
 import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
+import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -315,7 +316,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     }
     if (run == null || data == null || run.isOver) {
       return Scaffold(
-          appBar: AppBar(title: FitTitle(tr(ref, 'tower_name'))),
+          appBar: AppBar(
+              title: FitTitle(tr(ref, 'tower_name')),
+              actions: const [FeedbackSlot()]),
           body: const InkLoading());
     }
     // A card held when the screen was left: its question again (once, as
@@ -378,6 +381,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             icon: const PixelGlyph(PixelGlyphs.towerLeave, size: IconSize.s24),
             onPressed: _busy ? null : () => _leave(run),
           ),
+          const FeedbackSlot(),
         ],
       ),
       body: Stack(children: [
@@ -1147,6 +1151,7 @@ class _FloorSkeleton extends ConsumerWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(tr(ref, 'tower_name'))),
+        actions: const [FeedbackSlot()],
       ),
       body: TowerBackdrop(
         floor: run.floor,

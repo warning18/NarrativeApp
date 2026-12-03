@@ -1,7 +1,7 @@
-// The feedback button and its sheet (see feedback_notes.dart): a small round
-// button at the right end of the screen's header (under the status bar, level
-// with the title and the actions; the app bars keep that corner free, see
-// feedbackBarReserve), with the count of notes; a tap opens the sheet to write
+// The feedback button and its sheet (see feedback_notes.dart): a small button
+// with the count of notes, in the Tower's headers (a slot at the right end of
+// their app bar, see FeedbackSlot) and in the status bar's strip on every other
+// screen, so it never lies over a game button; a tap opens the sheet to write
 // a note about the screen, copy them all or clear them.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,14 +16,55 @@ import 'feedback_notes.dart';
 final feedbackNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
     (ref) => GlobalKey<NavigatorState>(debugLabel: 'app_navigator'));
 
-/// The button's size.
+/// The width of the slot a Tower header keeps for the button.
+const double feedbackSlotWidth = 44;
+
+/// The round button's size, in a header.
 const double feedbackButtonSize = 32;
 
-/// The width the app bars keep free at their right end for the button (the
-/// theme's AppBarTheme.actionsPadding): their actions end before it.
-const double feedbackBarReserve = 44;
+/// A place in an app bar's actions that the button lies in (the Tower's
+/// screens: the floor, the fight, the start, the end and the marks): 44 px at
+/// the bar's right end, so the actions stay clear of it. Where a screen has
+/// none, the button keeps to the status bar's strip.
+class FeedbackSlot extends ConsumerStatefulWidget {
+  const FeedbackSlot({super.key});
 
-/// The button over every screen (nothing while the Settings switch is off).
+  @override
+  ConsumerState<FeedbackSlot> createState() => _FeedbackSlotState();
+}
+
+class _FeedbackSlotState extends ConsumerState<FeedbackSlot> {
+  Route<dynamic>? _route;
+  late final FeedbackSlots _slots = ref.read(feedbackSlotsProvider);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null && route != _route) {
+      _route = route;
+      _slots.add(route);
+    }
+  }
+
+  @override
+  void dispose() {
+    final route = _route;
+    if (route != null) {
+      // After the frame: the button listens and must not rebuild mid-unmount.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _slots.remove(route));
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const SizedBox(key: Key('feedback_slot'), width: feedbackSlotWidth);
+}
+
+/// The button over every screen (nothing while the Settings switch is off): in
+/// the header's slot on the Tower's screens, in the status bar's strip on the
+/// others (so it never lies over a game button).
 class FeedbackButton extends ConsumerWidget {
   const FeedbackButton({super.key});
 
@@ -31,58 +72,98 @@ class FeedbackButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(feedbackEnabledProvider)) return const SizedBox.shrink();
     final count = ref.watch(feedbackNotesProvider).length;
-    return Positioned(
-      // Level with the header's own row, in the corner its actions leave free.
-      top: MediaQuery.paddingOf(context).top +
-          (kToolbarHeight - feedbackButtonSize) / 2,
-      right: (feedbackBarReserve - feedbackButtonSize) / 2,
-      child: Semantics(
-        button: true,
-        label: tr(ref, 'feedback_button_label'),
-        child: GestureDetector(
-          key: const Key('feedback_button'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _open(context, ref),
-          child: SizedBox(
-            width: feedbackButtonSize,
-            height: feedbackButtonSize,
-            child: Stack(clipBehavior: Clip.none, children: [
-              Container(
-                width: feedbackButtonSize,
-                height: feedbackButtonSize,
-                decoration: BoxDecoration(
-                    color: const Color(0xE6101014),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white70, width: 1.5)),
-                child: const Icon(Icons.rate_review_outlined,
-                    size: IconSize.inline, color: Colors.white),
-              ),
-              if (count > 0)
-                Positioned(
-                  right: -4,
-                  top: -4,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(
-                        color: const Color(0xFFB3141B),
-                        borderRadius: BorderRadius.circular(8)),
-                    child: Text('$count',
-                        key: const Key('feedback_count'),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            height: 1,
-                            fontWeight: FontWeight.w700,
-                            decoration: TextDecoration.none)),
-                  ),
-                ),
-            ]),
+    final routes = ref.watch(feedbackRoutesProvider);
+    final slots = ref.watch(feedbackSlotsProvider);
+    return ListenableBuilder(
+      listenable: Listenable.merge([routes.version, slots.version]),
+      builder: (context, _) {
+        final top = routes.topPage;
+        final inHeader = top != null && slots.has(top);
+        final inset = MediaQuery.paddingOf(context).top;
+        return Positioned(
+          top: inHeader
+              ? inset + (kToolbarHeight - feedbackButtonSize) / 2
+              : (inset > 18 ? (inset - 20) / 2 : 0),
+          right: inHeader ? (feedbackSlotWidth - feedbackButtonSize) / 2 : 6,
+          child: Semantics(
+            button: true,
+            label: tr(ref, 'feedback_button_label'),
+            child: GestureDetector(
+              key: const Key('feedback_button'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _open(context, ref),
+              child: inHeader ? _headerButton(count) : _stripButton(count),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
+
+  /// In the Tower's header: round, whole, ringed, the count a red badge.
+  Widget _headerButton(int count) => SizedBox(
+        key: const Key('feedback_button_header'),
+        width: feedbackButtonSize,
+        height: feedbackButtonSize,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
+            width: feedbackButtonSize,
+            height: feedbackButtonSize,
+            decoration: BoxDecoration(
+                color: const Color(0xE6101014),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white70, width: 1.5)),
+            child: const Icon(Icons.rate_review_outlined,
+                size: IconSize.inline, color: Colors.white),
+          ),
+          if (count > 0)
+            Positioned(
+              right: -4,
+              top: -4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                decoration: BoxDecoration(
+                    color: const Color(0xFFB3141B),
+                    borderRadius: BorderRadius.circular(8)),
+                child: Text('$count',
+                    key: const Key('feedback_count'),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        height: 1,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.none)),
+              ),
+            ),
+        ]),
+      );
+
+  /// Elsewhere: the small tab in the status bar's strip, as it always was.
+  Widget _stripButton(int count) => Opacity(
+        opacity: 0.7,
+        child: Container(
+          height: 20,
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          decoration: BoxDecoration(
+              color: const Color(0xCC000000),
+              borderRadius: BorderRadius.circular(4)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.rate_review_outlined,
+                size: IconSize.inline, color: Colors.white),
+            if (count > 0) ...[
+              const SizedBox(width: 3),
+              Text('$count',
+                  key: const Key('feedback_count'),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.none)),
+            ],
+          ]),
+        ),
+      );
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final key = ref.read(feedbackNavigatorKeyProvider);
