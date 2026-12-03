@@ -145,13 +145,38 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
   TowerState get _now => state.value ?? const TowerState();
 
+  /// A new run begun (see [_start]). A second call while the first is
+  /// still saving (a double tap on "Climb again") gets the same run: one
+  /// climb begins.
+  Future<TowerRun> start({
+    required TowerData data,
+    required String raceId,
+    required String professionId,
+    int? seed,
+    int heat = 0,
+    String? friend,
+  }) =>
+      _starting ??= _start(
+        data: data,
+        raceId: raceId,
+        professionId: professionId,
+        seed: seed,
+        heat: heat,
+        friend: friend,
+      ).whenComplete(() => _starting = null);
+
+  Future<TowerRun>? _starting;
+
+  /// Whether a new run is being begun and saved ([start]).
+  bool get starting => _starting != null;
+
   /// A new run begun with this people, calling and clan, at Heat [heat]
   /// (TowerRun.heat; 0, the plain climb, by default until the door's picker
   /// passes one): a Heat not open (TowerProgress.isHeatOpen) starts at the
   /// highest open one. It wears the perks chosen at the door
   /// (TowerProgress.wornPerks, [wear]); [friend] is Old friend's clan (one
   /// of the pool; null, the one the seed points to).
-  Future<TowerRun> start({
+  Future<TowerRun> _start({
     required TowerData data,
     required String raceId,
     required String professionId,
@@ -265,11 +290,22 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
   /// The run changed by [move] (saved), nothing when it is the same.
   Future<void> _moveRun(TowerRun Function(TowerRun run) move) async {
+    // One move at a time: a second tap while the first is saved (a pouch
+    // opened twice) would move the run as it was before the first.
+    if (_moving) return;
     final run = _now.run;
     if (run == null) return;
     final moved = move(run);
-    if (!identical(moved, run)) await setRun(moved);
+    if (identical(moved, run)) return;
+    _moving = true;
+    try {
+      await setRun(moved);
+    } finally {
+      _moving = false;
+    }
   }
+
+  bool _moving = false;
 
   /// Pouch [index] of the table opened (rules 7's pouches, towerOpenPouch):
   /// its cards on the table, saved.

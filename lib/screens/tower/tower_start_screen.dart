@@ -3,6 +3,7 @@
 // to continue, and the pick of a people, a calling and a clan for a new
 // one (the ones not bought yet lie locked), then Climb.
 import '../../widgets/fit_title.dart';
+import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,6 +68,21 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
   /// The main game's Race & Profession screen picks the hero; the run starts
   /// when it hands the pick back, and takes its place.
   Future<void> _create() async {
+    // A climb saved: asked first. Yes ends it (towerAbandon), its marks
+    // banked, before the new one begins; never overwritten unseen.
+    final saved = ref.read(towerProvider).value?.run;
+    if (saved != null && !saved.isOver) {
+      final yes = await showInkConfirm(
+        context,
+        body: _fill(tr(ref, 'tower_climb_over_confirm'), {'n': saved.floor}),
+        cancel: MaterialLocalizations.of(context).cancelButtonLabel,
+        confirm: tr(ref, 'tower_climb_over'),
+        confirmKey: const Key('tower_climb_over_yes'),
+      );
+      if (!yes || !mounted) return;
+      await ref.read(towerProvider.notifier).end(towerAbandon(saved));
+      if (!mounted) return;
+    }
     final progress = ref.read(towerProvider).value?.progress;
     final locks = _locks(progress?.professions ?? towerStartProfessions);
     await Navigator.of(context).push(MaterialPageRoute(

@@ -80,6 +80,8 @@ class _TowerEndBody extends ConsumerWidget {
   /// A new climb with the hero and the Heat that just ended, started at once.
   Future<void> _climbSame(BuildContext context, WidgetRef ref) async {
     final data = await ref.read(towerDataProvider.future);
+    // A second tap while the first climb is begun: the first one opens.
+    if (ref.read(towerProvider.notifier).starting) return;
     await ref.read(towerProvider.notifier).start(
         data: data,
         raceId: run.raceId,
