@@ -28,7 +28,6 @@ const _unreferenced = <String>{
   'tower_event_vignette_',
   'tower_face_strip',
   'tower_foe_',
-  'tower_health',
   'tower_hero_figure',
   'tower_ladder_bands',
   'tower_ladder_number',
