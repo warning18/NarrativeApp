@@ -102,3 +102,23 @@ Order the player meets: doors → event modal or store → pedlar → landing
 New strings (EN/FR drafts when built, listed for Narrative): fight_with_die,
 pedlar_ask, pedlar_yes, pedlar_go_on, change_the_hand, back_to_cards.
 All pop-ins: open 320 ms, fade 100 ms, tap skips, Reduce Motion = instant.
+
+## Round 3: Manager's review (v2 pictures replace the round 2 ones of the same name)
+
+- **Landing, real state** (Purse perk + 2 dice, floor 3): `landing-before-after-360.png`
+  now starts from real captures: the pedlar link under the coin chip, and the
+  "Your dice" panel above the Fight button. After: pedlar pop-in first
+  ("Buy a potion for 4 coins? Yes, buy it / Go on"); landing = die buttons
+  "Fight with Lucky Die / Flame Die" (one tap fights), a lone Fight with one
+  die. Die names are the dice's own names, not d8/d10.
+- **Merchant landing**: `merchant-before-after-360.png`; the pedlar link beside
+  the coin chip is real pixels. After: the pedlar folds into the store as one
+  more good ("The pedlar's potion · 4 coins (Purse)"), shown only with Purse.
+- **Coin store**: `coin-store-menu-360.png` (A boon, Smith a face, Leave).
+- **Start screen**: `start-screen-before-after-360.png` now keeps the ink art
+  (scene, torn-paper cards, bands) from the real screen: Marks leaves as the
+  black torn button in the header corner, the Continue card moves up, the
+  bands stay below as read-only art. A new climb asks the Heat on its own step.
+- **Card table**: unchanged; "Skip the table (+1 mark)" lives in the Change the
+  hand pop-in as agreed with the Manager (the pop-in then reads Reroll /
+  Banish / Skip the table / Back to the cards).
