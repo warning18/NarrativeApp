@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.114+1196]
+
+- **Tower: a won fight is kept if the app closes on the victory screen.** The fight's result is saved the moment it ends, so closing the app before the screen leaves no longer turns a win into a defeat; a defeat keeps its death recap too.
+- **Tower: Climb asks before replacing a climb in progress.** With a climb saved, Climb now asks first; starting afresh ends the old climb and banks its marks, where before it was overwritten without them.
+- **Tower: a double tap no longer acts twice** on "Climb again", a pouch, or a card's Confirm, Replace and Keep.
 ## [2.10.113+1195]
 
 - **Fix: French at 320 dp no longer breaks words in the Tower's step screens (QA #1316).** A new text, `FitWordsText`, shrinks a line before a word would be cut in two; the pouch hints (all three at one size), the gear step ("Nouvelle", "Emplacement vide", the piece's name), the Change and Confirm buttons, the Level Up ribbon ("Niveau 2" on one line) and the opened pouch's title use it. On a narrow phone the line under the floor's title ("Choisissez une sacoche", "Gardez cette carte…") now sits under the tabs, the width of the screen, instead of a column of one word a line beside them. A guard (`ux_tower_fr320_words_test`) reads every paragraph of these screens at French 320, 1.3x text and fails on a split word.

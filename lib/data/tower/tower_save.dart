@@ -86,6 +86,13 @@ class TowerSave {
       ? prefs.remove(towerRunPrefsKey)
       : prefs.setString(towerRunPrefsKey, jsonEncode(run.toJson()));
 
+  /// [run] as its fight left it, kept even when it is over (a defeat, or
+  /// floor 30 won): the end screen has not banked it yet. Should the app
+  /// close before it does, the next load ends it as it was ([endRun] there,
+  /// TowerController's load), so its marks are banked once either way.
+  Future<void> saveFightResult(TowerRun run) =>
+      prefs.setString(towerRunPrefsKey, jsonEncode(run.toJson()));
+
   /// The marks, unlocks and counts. TowerProgress.fromJson gives every
   /// field a default; a save that still can't be read is kept under
   /// [towerMarksUnreadablePrefsKey] and reported, and a fresh record is

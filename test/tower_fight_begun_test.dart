@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/combat/fight_recap.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -98,6 +99,7 @@ void main() {
     expect(state.run, isNull);
     final defeat = towerAfterFight(climbing, data, won: false, healthLeft: 0);
     expect(state.fightLeft!.toJson(), defeat.toJson());
+    expect(state.leftMidway, isTrue);
     // Its marks banked as a defeat's, the run's key cleared.
     expect(state.progress.toJson(),
         const TowerProgress().afterRun(defeat).toJson());
@@ -115,6 +117,57 @@ void main() {
     first.dispose();
     relaunch.dispose();
     plain.dispose();
+  });
+
+  test('a fight over, its result saved, then the app closed: the win kept',
+      () async {
+    SharedPreferences.setMockInitialValues(
+        {towerRunPrefsKey: jsonEncode(climbing.toJson())});
+    final first = await opened();
+    await first.beginFight();
+    // The fight is won; its result is saved as the victory screen opens
+    // (FightScreen.onFinished), and the app closes before it pops.
+    final won = towerAfterFight(climbing, data, won: true, healthLeft: 7);
+    await first.fightOver(won);
+    final relaunch = await opened();
+    final state = relaunch.state.value!;
+    expect(state.fightLeft, isNull);
+    expect(state.run!.toJson(), won.toJson());
+    expect(state.run!.status, TowerStatus.choosing);
+    expect(state.run!.fightBegun, isFalse);
+    expect(state.run!.floor, 4);
+    first.dispose();
+    relaunch.dispose();
+  });
+
+  test('a defeat saved as the fight ended keeps its killer on relaunch',
+      () async {
+    SharedPreferences.setMockInitialValues(
+        {towerRunPrefsKey: jsonEncode(climbing.toJson())});
+    final first = await opened();
+    await first.beginFight();
+    final recorder = FightRecapRecorder()
+      ..foesRolled(elite: false, affixes: const [[]])
+      ..round(1)
+      ..hit(foe: 0, skill: '', damage: 9, round: 1);
+    final defeat = towerAfterFight(climbing, data,
+        won: false, healthLeft: 0, recap: recorder.build());
+    expect(defeat.killer, isNotNull);
+    await first.fightOver(defeat);
+    final relaunch = await opened();
+    final state = relaunch.state.value!;
+    expect(state.run, isNull);
+    expect(state.fightLeft!.toJson(), defeat.toJson());
+    expect(state.fightLeft!.killer, isNotNull);
+    // Ended by its fight, not left mid-way: no "fight left" line.
+    expect(state.leftMidway, isFalse);
+    // Its marks banked once, the run's key cleared.
+    expect(state.progress.toJson(),
+        const TowerProgress().afterRun(defeat).toJson());
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(towerRunPrefsKey), isNull);
+    first.dispose();
+    relaunch.dispose();
   });
 
   testWidgets('relaunched after a fight left: the end screen, as a loss',
@@ -174,5 +227,39 @@ void main() {
       expect(container.read(towerProvider).value!.fightLeft, isNull);
       expect(container.read(towerProvider).value!.run, isNull);
     }
+  });
+
+  testWidgets(
+      'relaunched after a kill on the victory screen: no "fight left" end, '
+      'the climb goes on', (tester) async {
+    mockTts();
+    // B1: the win was saved as the fight ended (fightOver), then the app
+    // closed during the victory screen's auto-leave.
+    final won = towerAfterFight(towerBeginFight(climbing), data,
+        won: true, healthLeft: 7);
+    SharedPreferences.setMockInitialValues({
+      towerRunPrefsKey: jsonEncode(won.toJson()),
+      'tutorial_enabled': false,
+    });
+    usePhone(tester, const Size(360, 900));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: TowerStartScreen()),
+    ));
+    for (var i = 0; i < 30; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TowerEndScreen), findsNothing);
+    expect(find.byKey(const Key('tower_end_fight_left')), findsNothing);
+    expect(find.byType(TowerStartScreen), findsOneWidget);
+    expect(find.byKey(const Key('tower_continue')), findsOneWidget);
+    final state = container.read(towerProvider).value!;
+    expect(state.fightLeft, isNull);
+    expect(state.run!.toJson(), won.toJson());
   });
 }

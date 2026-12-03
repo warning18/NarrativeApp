@@ -2034,6 +2034,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Continue the climb',
     AppLanguage.fr: 'Reprendre l’ascension',
   },
+  // Climb with a climb saved: asked first (it ends, its marks banked).
+  'tower_climb_over_title': {
+    AppLanguage.en: 'A new climb?',
+    AppLanguage.fr: 'Une nouvelle ascension\u00a0?',
+  },
+  'tower_climb_over_confirm': {
+    AppLanguage.en:
+        'A climb is under way on floor {n}. Leave it and start a new one? It ends and earns its marks.',
+    AppLanguage.fr:
+        'Une ascension est en cours à l’étage {n}. La quitter pour en commencer une autre\u00a0? Elle s’arrête et rapporte ses marques.',
+  },
+  'tower_climb_over': {
+    AppLanguage.en: 'Start a new climb',
+    AppLanguage.fr: 'Nouvelle ascension',
+  },
   'tower_climb_again': {
     AppLanguage.en: 'Climb again, other hero',
     AppLanguage.fr: 'Gravir de nouveau, autre héros',

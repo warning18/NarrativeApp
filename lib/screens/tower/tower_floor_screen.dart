@@ -192,7 +192,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// A gear card taken on the replace question: the card is picked (the piece
   /// waits on the run), then worn or dropped as asked.
   Future<void> _pickGear(TowerRun run, TowerData data, bool equip) async {
-    final i = _pending!;
+    // A second tap on Replace or Keep while the first is applied: nothing.
+    final i = _pending;
+    if (i == null) return;
     setState(() => _pending = null);
     towerShowStandingToast(context, ref, run, data, run.offer[i]);
     await _pick(run, data, i);
@@ -535,8 +537,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                         _pending =
                                                                             null),
                                                                 onConfirm: () {
+                                                                  // A second tap while the first is applied: nothing.
                                                                   final i =
-                                                                      _pending!;
+                                                                      _pending;
+                                                                  if (i ==
+                                                                      null) {
+                                                                    return;
+                                                                  }
                                                                   setState(() =>
                                                                       _pending =
                                                                           null);

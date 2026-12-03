@@ -249,8 +249,15 @@ class FightScreen extends ConsumerStatefulWidget {
     this.random,
     this.landLayers,
     this.onRound,
+    this.onFinished,
     this.rival = false,
   });
+
+  /// Told whether the fight was won as soon as it is over and settled,
+  /// before its victory or defeat screen closes: the Tower saves its result
+  /// there, so closing the app on that screen keeps it. Null (every other
+  /// fight) changes nothing.
+  final void Function(bool won)? onFinished;
 
   /// A rival's fight (the Tower's rival floor): the two fighters stand in two
   /// tall panels side by side. False (every other fight) keeps the usual
