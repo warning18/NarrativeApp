@@ -39,13 +39,21 @@ void main() {
     EnemyAffix.packLeader: 'chef de meute',
   };
 
-  test('the feminine foes Narrative named are marked, the rest masculine', () {
+  test('the feminine foes named are marked, the rest masculine', () {
     const named = {
       'rat_matriarch',
       'void_wisp',
       'angel_sentinel',
       'catacomb_ghoul',
       'void_manifestation',
+      // Named foes, feminine too (the manager's go, 3 December).
+      'vigil_candlebearer_ysel',
+      'compact_anvil_deaf_tove',
+      'champion_dominion',
+      'champion_vigil',
+      'champion_crows',
+      'champion_penitents',
+      'champion_mire',
     };
     for (final id in named) {
       expect(enemyFeminineFr(enemies[id] as Map<String, dynamic>), isTrue,
