@@ -223,9 +223,17 @@ class TowerEventTag extends StatelessWidget {
         child: PixelGlyph(glyph, size: IconSize.s24, color: inkOnPaper),
       ),
       const SizedBox(width: 8),
-      Text(text.toUpperCase(),
-          style: theme.textTheme.labelMedium
-              ?.copyWith(color: color, letterSpacing: 1.2)),
+      // A long word (French: POURPARLERS) beside a figure shrinks to the
+      // room it has instead of running past the card.
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(text.toUpperCase(),
+              style: theme.textTheme.labelMedium
+                  ?.copyWith(color: color, letterSpacing: 1.2)),
+        ),
+      ),
     ]);
   }
 }

@@ -11431,6 +11431,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Lâchez le dé ou touchez un autre combattant · touchez le dé pour le garder.',
   },
   // The Tower fight's passive marks: the hero's odds, the party's read of a foe.
+  // The stat a roll is made with, shown where it acts (a talk, a test).
+  'stat_mark_tip': {
+    AppLanguage.en: 'Your {ability} counts in this roll.',
+    AppLanguage.fr: 'Votre {ability} compte dans ce jet.',
+  },
   'fight_odds_dodge': {AppLanguage.en: 'Dodge', AppLanguage.fr: 'Esquive'},
   'fight_odds_crit': {AppLanguage.en: 'Crit', AppLanguage.fr: 'Critique'},
   'fight_odds_block': {AppLanguage.en: 'Block', AppLanguage.fr: 'Parade'},

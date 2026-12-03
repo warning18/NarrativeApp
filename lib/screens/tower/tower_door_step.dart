@@ -15,6 +15,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import '../../widgets/ink_panel.dart';
 import 'ink/ink_kit.dart' show InkButton;
+import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_door_signs.dart';
@@ -180,10 +181,28 @@ class _DoorCard extends ConsumerWidget {
               if (towerDoorFigures(ref, door).isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
-                  child: Text(towerDoorFigures(ref, door),
-                      key: Key('tower_door_figures_${door.id}'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: inkPaper, fontWeight: FontWeight.w700)),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                          text: towerDoorFigures(ref, door),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: inkPaper, fontWeight: FontWeight.w700)),
+                      // A door that is a roll shows the stat it is made with.
+                      if (door.ability != null && door.chance != null) ...[
+                        const TextSpan(text: '  '),
+                        WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: InkAbilityMark(
+                                key: Key('tower_door_ability_${door.id}'),
+                                small: true,
+                                label: tr(ref, abilityAbbrevKey(door.ability!)),
+                                tip: tr(ref, 'stat_mark_tip').replaceAll(
+                                    '{ability}',
+                                    tr(ref, '${door.ability}_label')))),
+                      ],
+                    ]),
+                    key: Key('tower_door_figures_${door.id}'),
+                  ),
                 ),
             ],
           ),

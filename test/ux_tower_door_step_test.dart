@@ -129,6 +129,15 @@ void main() {
               (w) => '${w.key}'.contains('tower_door_figures_rest')),
           findsOneWidget,
           reason: '$why: the Rest door says what it heals');
+      // A door that is a roll shows the stat it is made with.
+      for (final d in view.doors) {
+        expect(
+            find.byKey(Key('tower_door_ability_${d.id}')),
+            d.ability != null && d.chance != null
+                ? findsOneWidget
+                : findsNothing,
+            reason: '$why: the ${d.id} door\'s stat mark');
+      }
       expect(find.byKey(const Key('tower_door_floor')), findsOneWidget);
       // The card tables and the stall's boons wait behind the doors.
       expect(find.byKey(const Key('tower_stall_boon_table')), findsNothing);

@@ -16,6 +16,8 @@ import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
 import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
+import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_kit.dart' show InkBar;
 import 'ink/ink_palette.dart';
 import '../../widgets/ink_chip.dart';
@@ -196,20 +198,15 @@ class TowerParleyCard extends ConsumerWidget {
   final VoidCallback? onTalk;
   final VoidCallback? onFight;
 
-  Widget _odds(WidgetRef ref, ThemeData theme, String signed) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text('${(chance * 100).round()}%',
-              key: const Key('tower_parley_chance'),
-              style: theme.textTheme.headlineSmall?.copyWith(color: inkPaper)),
-          const SizedBox(width: 10),
-          Expanded(child: InkBar(value: chance, height: 8)),
-        ]),
-        Text(
-            '${tr(ref, '${ability}_label')} · '
+  Widget _odds(WidgetRef ref, ThemeData theme, String signed) => _ParleyOdds(
+        chance: chance,
+        ability: ability,
+        line: '${tr(ref, '${ability}_label')} · '
             '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
-            style: theme.textTheme.bodySmall),
-      ]);
+        abbrev: tr(ref, abilityAbbrevKey(ability)),
+        tip: tr(ref, 'stat_mark_tip')
+            .replaceAll('{ability}', tr(ref, '${ability}_label')),
+      );
 
   List<Widget> _passFail(WidgetRef ref) => [
         TowerEventOutcome(
@@ -549,5 +546,56 @@ class TowerBargainCard extends ConsumerWidget {
           ..._lines(ref),
       ]),
     );
+  }
+}
+
+/// The odds of the talk: the percentage, the stat it is rolled with as a plate
+/// (a tap says what it means, a line under: the sheet this card stands in
+/// cannot place a tooltip), the bar, and the check's line.
+class _ParleyOdds extends StatefulWidget {
+  const _ParleyOdds(
+      {required this.chance,
+      required this.ability,
+      required this.line,
+      required this.abbrev,
+      required this.tip});
+
+  final double chance;
+  final String ability, line, abbrev, tip;
+
+  @override
+  State<_ParleyOdds> createState() => _ParleyOddsState();
+}
+
+class _ParleyOddsState extends State<_ParleyOdds> {
+  bool _said = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text('${(widget.chance * 100).round()}%',
+            key: const Key('tower_parley_chance'),
+            style: theme.textTheme.headlineSmall?.copyWith(color: inkPaper)),
+        const SizedBox(width: 8),
+        InkAbilityMark(
+            key: const Key('tower_parley_ability_mark'),
+            label: widget.abbrev,
+            tip: widget.tip,
+            onTap: () => setState(() => _said = !_said)),
+        const SizedBox(width: 8),
+        Expanded(child: InkBar(value: widget.chance, height: 8)),
+      ]),
+      Text(widget.line, style: theme.textTheme.bodySmall),
+      if (_said)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(widget.tip,
+              key: const Key('tower_parley_ability_tip'),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: inkGold, fontStyle: FontStyle.italic)),
+        ),
+    ]);
   }
 }
