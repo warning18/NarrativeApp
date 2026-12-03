@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.125+1207]
+
+- **Tower: the late walls eased (rules 14, new climbs only).** Each calling's deadliest late floor now has its foes ×0.93: floor 30 for the warrior and the mage, floor 20 for the rogue and the ranger. The floors before it are a little harder: ×1.04 for the warrior and the rogue, ×1.02 for the mage and the ranger. Deaths now spread across those floors instead of piling up on one. The cleric is unchanged, and a climb begun earlier keeps its numbers.
+  - On 4,000 seeds per calling, the top rises from 18.94% to 19.61% at Heat 0 and from 9.72% to 10.12% at Heat 3.
+  - Deaths on each wall floor fall by 1.2 to 5.2 points.
+
 ## [2.10.124+1206]
 
 - **Fix: with "Roll for me" on, a Tower round is no longer slower than rolling by hand.** The automatic roll waited a beat of its own before the throw: 300 ms plus 220 ms per living foe. It now starts as soon as the round opens. From Confirm to the next Reroll / Confirm, at normal dice speed: 3.16 s before, 2.64 s now, the same as tapping Roll the moment it is ready. Fast rounds had no such beat (2.62 s a round). A guard test holds it.
