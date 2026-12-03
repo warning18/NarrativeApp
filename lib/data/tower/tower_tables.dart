@@ -114,10 +114,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// its own switch, towerWeatherRulesLive (on): a climb begun on rules 13
 /// saves whether it was on (TowerRun.weather) and without it plays as
 /// rules 12. Live: a new climb plays rules 13, the doors and the weather.
-const int towerRulesLive = 13;
+///
+/// 14, the late walls (tower_doors.dart's towerLateWallScale): each
+/// calling's deadliest late floor eased, the floors before it harder. A
+/// climb begun on rules 13 keeps its numbers. Live: a new climb plays rules
+/// 14.
+const int towerRulesLive = 14;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 13;
+const int towerRulesMax = 14;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

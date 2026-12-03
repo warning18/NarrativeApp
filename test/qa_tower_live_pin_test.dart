@@ -157,8 +157,13 @@ void main() {
   // Rules 13 live, the weather on (the user's decisions; QA's sweep
   // docs/qa/tower-weather-2.10.101.md: about even on wins, +0.2 to +0.55
   // floors): 4 / 57 / 5513 and 109 / 309 / 10883 became the pins below.
-  const none = (top: 3, floor20: 60, floorSum: 5551);
-  const all = (top: 103, floor20: 334, floorSum: 11021);
+  // Rules 14 live, the late walls (towerLateWallScale, the user's go of 3
+  // December 2026, option a): 3 / 60 / 5551 and 103 / 334 / 11021 became
+  // the pins below. On 4,000 seeds a calling, every calling on the same
+  // seeds, the top rises 18.94 -> 19.61% (Heat 0) and 9.72 -> 10.12%
+  // (Heat 3); each wall floor's deaths fall 1.2 to 5.2 points.
+  const none = (top: 5, floor20: 58, floorSum: 5541);
+  const all = (top: 102, floor20: 325, floorSum: 10980);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());
