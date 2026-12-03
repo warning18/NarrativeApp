@@ -8129,6 +8129,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Prestance\u00a0: les adversaires perdent courage sous {n}\u00a0% de vie.',
   },
+  // The coin sink, a trial switch (Core, 3 December 2026).
+  'tower_coin_sink_setting_title': {
+    AppLanguage.en: 'Tower: more to buy (trial)',
+    AppLanguage.fr: 'Tour\u00a0: plus à acheter (essai)',
+  },
+  'tower_coin_sink_setting_desc': {
+    AppLanguage.en:
+        'Stalls sell a second and third boon, and the late stores hone a die face. Applies from the next climb.',
+    AppLanguage.fr:
+        'Les étals vendent une deuxième et une troisième faveur, et les boutiques du haut affûtent une face de dé. S’applique dès la prochaine ascension.',
+  },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
     AppLanguage.fr: 'Tour\u00a0: lancer pour moi',
