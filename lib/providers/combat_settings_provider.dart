@@ -78,6 +78,12 @@ final towerRiskyGambleProvider = _flag('tower_risky_gamble', false);
 /// a climb takes it as it begins (TowerRun.presence).
 final towerPresenceProvider = _flag('tower_presence', false);
 
+/// Whether a new Tower climb plays the coin sink (tower_coin_sink.dart: a
+/// stall's 2nd and 3rd boon, Smith a face from floor 21), for the user to try
+/// before it is the default (3 December 2026). Defaults to off; a climb takes
+/// it as it begins (TowerRun.coinSink).
+final towerCoinSinkProvider = _flag('tower_coin_sink', false);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.

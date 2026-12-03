@@ -25,6 +25,7 @@ import '../../combat/fight_numbers.dart'
 import '../../combat/stat_rules.dart' show levelStatPicks;
 import '../ability_check.dart' show checkBonusFor, checkChance, checkPasses;
 import '../sim_combat.dart' show SimCharacter;
+import 'tower_coin_sink.dart';
 import 'tower_coins.dart';
 import 'tower_doors.dart';
 import 'tower_floors.dart';
@@ -636,6 +637,111 @@ _Drawn? _openStore(TowerRun run) {
 /// none.
 TowerEventKind? towerStoreKindOf(TowerRun run) => _openStore(run)?.kind;
 
+// ---------------------------------------------------------------------------
+// The coin sink (tower_coin_sink.dart): a stall's 2nd and 3rd boon, and Smith
+// a face at the late stores.
+
+/// What the stall open on [run]'s landing asks for its next extra boon
+/// (towerExtraBoonPriceOf), or null when it sells none now (no coin sink, a
+/// bargain, the first boon not bought, sold out, or a boon still to choose).
+int? towerExtraBoonPrice(TowerRun run) {
+  final store = _openStore(run);
+  if (store == null ||
+      store.kind != TowerEventKind.merchant ||
+      run.stallOffer.isNotEmpty) {
+    return null;
+  }
+  return towerExtraBoonPriceOf(run, run.store!,
+      sworn: run.clanIds.contains(store.clanId));
+}
+
+/// [run] buying the stall's next extra boon ([towerExtraBoonPrice]): its
+/// three cards dealt (TowerRun.stallOffer, on TowerStream.stallBoon, one
+/// taken with towerTakeStallBoon), the price off the coins, 'boon2' or
+/// 'boon3' in TowerRun.bought. [run] as it is when none is for sale or the
+/// coins don't pay it. [hero], when given, is [run]'s hero already built.
+TowerRun towerBuyExtraBoon(TowerRun run, TowerData data, {SimCharacter? hero}) {
+  final price = towerExtraBoonPrice(run);
+  if (price == null || price > run.coins) return run;
+  final floor = run.store!;
+  final n = towerBoonsBoughtAt(run, floor);
+  final cards = towerRunOfferFor(
+      run, data, floor, hero ?? towerHeroOf(run, data),
+      boon: true,
+      levelUp: run.rules >= 2,
+      random: towerRandom(run.seed, floor * 4 + n, TowerStream.stallBoon));
+  if (cards.isEmpty) return run;
+  final sold = run.bought[floor] ?? const [];
+  final id = '$towerStallBoonId${n + 1}';
+  final last = run.lastEvent;
+  final before =
+      last != null && last.kind == TowerEventKind.merchant && last.from == floor
+          ? last
+          : null;
+  return run.copyWith(
+    coins: run.coins - price,
+    stallOffer: cards,
+    bought: {
+      ...run.bought,
+      floor: [...sold, id],
+    },
+    lastEvent: TowerEventResult(
+      kind: TowerEventKind.merchant,
+      passed: true,
+      from: floor,
+      to: floor + 1,
+      bought: [...sold, id],
+      paid: (before?.paid ?? 0) + price,
+      healed: before?.healed ?? 0,
+    ),
+  );
+}
+
+/// Whether the store open on [run]'s landing offers Smith a face: a coin
+/// sink climb, a merchant, from floor towerSmithFirstFloor.
+bool towerSmithOffered(TowerRun run) {
+  final store = _openStore(run);
+  return run.coinSink &&
+      store != null &&
+      store.kind == TowerEventKind.merchant &&
+      run.floor >= towerSmithFirstFloor;
+}
+
+/// Whether this store's hone is bought already (one a stall: UX's "sold
+/// out for this stall").
+bool towerSmithUsedHere(TowerRun run) =>
+    run.store != null && run.smithAt.contains(run.store);
+
+/// The faces of the hero's die [dieIndex] (towerSmithDiceOf's order) as
+/// the smith sees them (towerSmithFacesOf). [hero], when given, is [run]'s
+/// hero already built.
+List<TowerSmithFace> towerSmithableFaces(
+        TowerRun run, TowerData data, int dieIndex,
+        {SimCharacter? hero}) =>
+    towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex);
+
+/// [run] with face [face] of the hero's die [dieIndex] honed +1 at the
+/// store on its landing: offered ([towerSmithOffered]), not used here yet,
+/// the face able to take it, the coins paying [towerSmithPriceOf]. [run]
+/// as it is otherwise. [hero], when given, is [run]'s hero already built.
+TowerRun towerSmith(TowerRun run, TowerData data, int dieIndex, int face,
+    {SimCharacter? hero}) {
+  if (!towerSmithOffered(run) || towerSmithUsedHere(run)) return run;
+  final price = towerSmithPriceOf(run);
+  if (price > run.coins) return run;
+  final built = hero ?? towerHeroOf(run, data);
+  final faces = towerSmithFacesOf(run, built, dieIndex);
+  if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
+    return run;
+  }
+  final key = towerSmithKey(towerSmithDiceOf(built)[dieIndex], face);
+  return run.copyWith(
+    coins: run.coins - price,
+    smithed: {...run.smithed, key: (run.smithed[key] ?? 0) + 1},
+    smithAt: {...run.smithAt, run.store!},
+  );
+}
+
 /// The merchant's clan of the store open on [run]'s landing; null when no
 /// merchant is open.
 @visibleForTesting
@@ -775,8 +881,19 @@ TowerRun towerTakeStallBoon(TowerRun run, int index) {
       index >= run.stallOffer.length) {
     return run;
   }
+  final card = run.stallOffer[index];
+  // The coin sink's 2nd and 3rd boon: after the first, in TowerRun.stallExtra.
+  if (run.stallBoons.containsKey(floor)) {
+    return run.copyWith(
+      stallExtra: {
+        ...run.stallExtra,
+        floor: [...?run.stallExtra[floor], card],
+      },
+      stallOffer: const [],
+    );
+  }
   return run.copyWith(
-    stallBoons: {...run.stallBoons, floor: run.stallOffer[index]},
+    stallBoons: {...run.stallBoons, floor: card},
     stallOffer: const [],
   );
 }

@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.131+1213]
+
+- **Tower: a coin sink, as a trial (off by default).** A new Settings row, "Tower: Coin sink (trial)", gives coins a use late in a climb. At a stall, after the first boon, a second costs 22 coins and a third 30 (three at most; half price at a sworn clan's stall). From floor 21 the smith hones one face of a chosen die by one step, for 20 coins plus 10 for each hone before it, once per stall. A climb takes the setting when it begins. The store's screens come with UX's next version; until then the bot and the simulator use it.
+  - In the simulator, coins left at a win fall from 65 to 50 at Heat 0, and wins rise by 0.8 points (by 0.3 at Heat 3).
+
 ## [2.10.130+1212]
 
 - **Tower: Presence, Charisma in fights, as a trial (off by default).** A new Settings row, "Tower: Presence (trial)", lets the hero's Charisma make an ordinary floor's foes break sooner. Normally a foe wavers under 25% health; each point of Charisma raises that to 3% more, up to 40%. A wavering foe flees at 50% a round, as before. It never applies to wardens or bosses, and a climb takes the setting when it begins.

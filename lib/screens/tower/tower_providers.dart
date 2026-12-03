@@ -15,6 +15,7 @@ import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
     show
         towerAutoFirstRollProvider,
+        towerCoinSinkProvider,
         towerPresenceProvider,
         towerRiskyGambleProvider;
 import '../../data/tower/tower_coins.dart';
@@ -101,8 +102,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   TowerController(
       {bool Function()? autoFirstRoll,
       bool Function()? riskyGamble,
-      bool Function()? presence})
+      bool Function()? presence,
+      bool Function()? coinSink})
       : _autoFirstRoll = autoFirstRoll,
+        _coinSink = coinSink,
         _riskyGamble = riskyGamble,
         _presence = presence,
         super(const AsyncValue.loading()) {
@@ -119,6 +122,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// The player's Presence setting, read as a climb begins (else the
   /// build's towerPresenceOn).
   final bool Function()? _presence;
+
+  /// The player's coin-sink setting, read as a climb begins.
+  final bool Function()? _coinSink;
 
   TowerSave? _save;
 
@@ -229,7 +235,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     ).copyWith(
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
         riskyGamble: _riskyGamble?.call(),
-        presence: _presence?.call());
+        presence: _presence?.call(),
+        coinSink: _coinSink?.call());
     await save.saveRun(run);
     state = AsyncValue.data(TowerState(progress: progress, run: run));
     return run;
@@ -412,7 +419,8 @@ final towerProvider =
         TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
             riskyGamble: () => ref.read(towerRiskyGambleProvider),
-            presence: () => ref.read(towerPresenceProvider)));
+            presence: () => ref.read(towerPresenceProvider),
+            coinSink: () => ref.read(towerCoinSinkProvider)));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's
