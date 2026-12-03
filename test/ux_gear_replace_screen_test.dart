@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:narrative_data_app/widgets/clan_offer_gifts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,8 +154,13 @@ void main() {
 
   testWidgets('Keep mine: the worn piece stays', (tester) async {
     final c = await boot(tester, table(weaponAbove()), 360, 'fr');
-    final c0 = tester.getRect(find.byKey(const Key('tower_card_0')));
-    await tester.tapAt(Offset(c0.left + 6, c0.center.dy));
+    // (the hand's cards lean: a point of the first card as drawn, inside the
+    // hand's box).
+    final c0 =
+        tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));
+    final fan = tester.getRect(find.byType(ClanHandFan));
+    await tester.tapAt(Offset(
+        fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy));
     await settle(tester, 4);
     await tester.ensureVisible(find.byKey(const Key('tower_take')));
     await tester.pump();
