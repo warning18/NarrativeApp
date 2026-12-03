@@ -572,18 +572,21 @@ extension _FightBoardView on _FightScreenState {
     ];
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
-        : _currentFaces.isEmpty
-            // The Tower's automatic first roll: the dice roll themselves.
-            ? (widget.modifiers.autoFirstRoll
-                ? 'fight_auto_roll_hint'
-                : 'roll_hint')
-            : _dieLocks.selected != null && canLock
-                ? (_weakFoeForPickedDie() != null
-                    ? 'dice_weak_hint'
-                    : 'dice_picked_hint')
-                : canLock
-                    ? 'dice_pick_hint'
-                    : 'confirm_hint';
+        // The Tower's fast rounds: the rounds play themselves.
+        : _fastRunning
+            ? 'fight_fast_hint'
+            : _currentFaces.isEmpty
+                // The Tower's automatic first roll: the dice roll themselves.
+                ? (widget.modifiers.autoFirstRoll
+                    ? 'fight_auto_roll_hint'
+                    : 'roll_hint')
+                : _dieLocks.selected != null && canLock
+                    ? (_weakFoeForPickedDie() != null
+                        ? 'dice_weak_hint'
+                        : 'dice_picked_hint')
+                    : canLock
+                        ? 'dice_pick_hint'
+                        : 'confirm_hint';
     return Column(
       children: [
         Expanded(
