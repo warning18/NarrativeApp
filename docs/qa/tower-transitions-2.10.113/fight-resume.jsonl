@@ -1,35 +1,16 @@
-{"n":1,"at":0,"floor":0,"tap":"menu_tower","kind":"move","from":"other","to":"start","firstChangeMs":100,"settleMs":250,"screens":["other","start"],"otherTexts":"🇬🇧 | The Grey Shroud | A tale of dice, debts and a shroud that should not exist | New Game | Load | No saved game yet | Settings | Edit Mode"}
-{"n":2,"at":500,"floor":1,"tap":"tower_continue","kind":"move","from":"start","to":"floor","firstChangeMs":100,"settleMs":250,"screens":["start","floor"],"note":"Continue climb"}
-{"n":3,"at":1000,"floor":1,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
-{"n":4,"at":1500,"floor":1,"tap":"enter_battle","kind":"move","from":"prebattle","to":"fight:roll","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
-{"n":5,"at":1850,"floor":1,"tap":"(resume check)","kind":"resume","from":"fight:roll","to":"fight:roll","settleMs":0,"note":"back path fight:roll > fight:roll > fight:roll > fight:roll; not on the start screen: fight:roll","same":true}
-{"n":6,"at":1850,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":450,"screens":["fight:roll"]}
-{"n":7,"at":2550,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":350,"settleMs":350,"screens":["fight:roll"]}
-{"n":8,"at":3150,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":500,"settleMs":500,"screens":["fight:roll"]}
-{"n":9,"at":3900,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:roll","fight:rolled"]}
-{"n":10,"at":4450,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":300,"screens":["fight:rolled"]}
-{"n":11,"at":5000,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
-{"n":12,"at":5300,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
-{"n":13,"at":5950,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":1150,"screens":["fight:roll","fight:rolled"]}
-{"n":14,"at":7350,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":400,"settleMs":400,"screens":["fight:rolled","fight:roll"]}
-{"n":15,"at":8000,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
-{"n":16,"at":8700,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
-{"n":17,"at":9150,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
-{"n":18,"at":9600,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":50,"settleMs":1100,"screens":["fight:roll"]}
-{"n":19,"at":10950,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
-{"n":20,"at":11300,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":100,"settleMs":100,"screens":["fight:roll"]}
-{"n":21,"at":11650,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":500,"screens":["fight:roll","fight:rolled"]}
-{"n":22,"at":12400,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
-{"n":23,"at":12700,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":-1,"settleMs":0,"screens":["fight:rolled"]}
-{"n":24,"at":13400,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
-{"n":25,"at":13700,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:rolled","firstChangeMs":50,"settleMs":600,"screens":["fight:roll","fight:rolled"]}
-{"n":26,"at":14550,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:rolled","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled"]}
-{"n":27,"at":14850,"floor":1,"tap":"confirm_roll","kind":"move","from":"fight:rolled","to":"fight:roll","firstChangeMs":50,"settleMs":650,"screens":["fight:rolled","fight:roll"]}
-{"n":28,"at":15750,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":-1,"settleMs":0,"screens":["fight:roll"]}
-{"n":29,"at":16450,"floor":1,"tap":"roll_dice","kind":"move","from":"fight:roll","to":"fight:roll","firstChangeMs":200,"settleMs":200,"screens":["fight:roll"]}
-{"n":30,"at":16900,"floor":1,"tap":"potion","kind":"choice","from":"fight:roll","to":"victory","firstChangeMs":50,"settleMs":200,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
-{"n":31,"at":17350,"floor":1,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
-{"n":32,"at":18600,"floor":1,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":50,"screens":["pouch","offer:pouch"],"note":"which pouch"}
-{"n":33,"at":18900,"floor":1,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
-{"n":34,"at":19400,"floor":1,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","firstChangeMs":50,"settleMs":100,"screens":["offer:pouch","other","gear"],"flags":["via other"],"otherTexts":"30 | 20 | 10 | 2 | STATS | GEAR | DICE | The Ashen Tower"}
-{"n":35,"at":19750,"floor":1,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"floor","firstChangeMs":50,"settleMs":50,"screens":["gear","floor"],"note":"put the piece on?"}
+{"n":1,"at":0,"floor":0,"tap":"menu_tower","kind":"move","from":"other","to":"start","labels":"","firstChangeMs":100,"settleMs":250,"screens":["other","start"],"otherTexts":"🇬🇧 | The Grey Shroud | A tale of dice, debts and a shroud that should not exist | New Game | Load | No saved game yet | Settings | Edit Mode"}
+{"n":2,"at":500,"floor":1,"tap":"tower_continue","kind":"move","from":"start","to":"floor","labels":"","firstChangeMs":100,"settleMs":500,"screens":["start","floor"],"note":"Continue climb"}
+{"n":3,"at":1250,"floor":1,"tap":"tower_fight","kind":"move","from":"floor","to":"prebattle","labels":"","firstChangeMs":100,"settleMs":250,"screens":["floor","prebattle"]}
+{"n":4,"at":1750,"floor":1,"tap":"enter_battle","kind":"move","fight":[0,1],"from":"prebattle","to":"fight:roll","labels":"","firstChangeMs":50,"settleMs":100,"screens":["prebattle","fight:roll"]}
+{"n":5,"at":2100,"floor":1,"tap":"(resume check)","kind":"resume","from":"fight:roll","to":"fight:roll","settleMs":0,"note":"back path fight:roll > fight:roll > fight:roll > fight:roll; not on the start screen: fight:roll","same":true}
+{"n":6,"at":2100,"floor":1,"tap":"roll_dice","kind":"move","fight":[0,1],"from":"fight:roll","to":"fight:rolled","labels":"Roll the party’s dice, then keep or reroll. / Roll Dice","firstChangeMs":50,"settleMs":2250,"screens":["fight:roll","fight:rolled"]}
+{"n":7,"at":4600,"floor":1,"tap":"confirm_roll","kind":"move","fight":[1,1],"from":"fight:rolled","to":"fight:roll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":8,"at":5100,"floor":1,"tap":"(wait)","kind":"wait","from":"fight:roll","to":"fight:roll","settleMs":200,"note":"Roll Dice not enabled yet (the round opening)"}
+{"n":9,"at":5100,"floor":1,"tap":"roll_dice","kind":"move","fight":[0,2],"from":"fight:roll","to":"fight:rolled","labels":"Roll the party’s dice, then keep or reroll. / Roll Dice","firstChangeMs":50,"settleMs":2250,"screens":["fight:roll","fight:rolled"]}
+{"n":10,"at":7600,"floor":1,"tap":"confirm_roll","kind":"move","fight":[1,2],"from":"fight:rolled","to":"fight:roll","labels":"Reroll (2) / Confirm","firstChangeMs":50,"settleMs":50,"screens":["fight:rolled","fight:roll"]}
+{"n":11,"at":7900,"floor":1,"tap":"potion","kind":"choice","fight":[1,2],"from":"fight:roll","to":"victory","labels":"Roll the party’s dice, then keep or reroll. / Roll Dice","firstChangeMs":50,"settleMs":150,"screens":["fight:roll","victory"],"note":"a potion when hurt"}
+{"n":12,"at":8300,"floor":1,"tap":"victory_return","kind":"move","from":"victory","to":"pouch","labels":"Roll the party’s dice, then keep or reroll.","firstChangeMs":50,"settleMs":1000,"screens":["victory","pouch"]}
+{"n":13,"at":9550,"floor":1,"tap":"tower_pouch_0","kind":"choice","from":"pouch","to":"offer:pouch","labels":"","firstChangeMs":50,"settleMs":300,"screens":["pouch","offer:pouch"],"note":"which pouch"}
+{"n":14,"at":10100,"floor":1,"tap":"tower_card_0","kind":"choice","from":"offer:pouch","to":"offer:pouch","labels":"Reroll · 3","firstChangeMs":50,"settleMs":250,"screens":["offer:pouch"],"note":"a card"}
+{"n":15,"at":10600,"floor":1,"tap":"tower_take","kind":"move","from":"offer:pouch","to":"gear","labels":"Reroll · 3","firstChangeMs":50,"settleMs":50,"screens":["offer:pouch","gear"]}
+{"n":16,"at":10900,"floor":1,"tap":"gear_replace_yes","kind":"choice","from":"gear","to":"floor","labels":"","firstChangeMs":50,"settleMs":450,"screens":["gear","floor"],"note":"put the piece on?"}

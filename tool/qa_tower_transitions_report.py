@@ -149,7 +149,7 @@ def main():
             if r['status'] == 'won' and r['calling'] not in first:
                 first[r['calling']] = r
         print('\n## A full climb (simulator, the first winning seed per calling, live rules, every unlock) with the widget\'s costs\n')
-        print(f'Measured in the app: {per_round:.2f} moves a fight round (a Roll dice tap and its rerolls, then Confirm), '
+        print(f'Measured in the app: {per_round:.2f} taps a fight round (Roll Dice, Confirm; the bot never rerolls), '
               f'{ch_pf:.1f} choices and {mv_pf:.1f} moves a floor outside the fights (pouch, offer, gear, doors, events, level up), '
               f'3 moves of fight overhead (Fight, Enter, Return). Medians of the animation clock: roll {settle["roll_dice"]:.0f} ms, confirm '
               f'{settle["confirm_roll"]:.0f} ms, Return {settle["victory_return"]:.0f} ms, Fight {settle["tower_fight"]:.0f} ms, Enter {settle["enter_battle"]:.0f} ms.\n')
