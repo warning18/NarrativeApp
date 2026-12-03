@@ -705,7 +705,7 @@ int _pouchDraw(TowerRun run) =>
           outcomes: [
             for (var i = 0; i < _towerPouchCards; i++)
               towerDrawGambleOutcome(
-                  towerGambleLootWeights, random.nextInt(1 << 30)),
+                  towerGambleLootWeightsOf(run), random.nextInt(1 << 30)),
           ],
         );
       }
@@ -715,7 +715,7 @@ int _pouchDraw(TowerRun run) =>
               .toList();
       final at = random.nextInt(faceUp.length + 1);
       final outcome = towerDrawGambleOutcome(
-          towerGambleLootWeights, random.nextInt(1 << 30));
+          towerGambleLootWeightsOf(run), random.nextInt(1 << 30));
       return (
         offer: [...faceUp]
           ..insert(at, const TowerReward(TowerRewardKind.gamble)),

@@ -125,6 +125,7 @@ class TowerRun {
     this.doorOffer,
     this.skippedFloors = const [],
     this.weather = false,
+    this.riskyGamble = false,
     this.killer,
     this.held,
     this.fightOpen = false,
@@ -350,6 +351,7 @@ class TowerRun {
           : null,
       // Rules 13 (tower_weather.dart): absent in a run saved before, off.
       weather: json['weather'] == true,
+      riskyGamble: json['riskyGamble'] == true,
       // The death recap (tower_recap.dart): absent in a run saved before,
       // or not lost in a fight, none.
       killer: TowerKiller.fromJson(json['killer']),
@@ -691,6 +693,10 @@ class TowerRun {
   /// to 12.
   final bool weather;
 
+  /// Whether this climb plays the riskier gamble (tower_rules4.dart's
+  /// towerRiskyGambleOn as it began): saved with it.
+  final bool riskyGamble;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -809,6 +815,7 @@ class TowerRun {
     bool clearHeld = false,
     bool? fightOpen,
     bool? autoFirstRoll,
+    bool? riskyGamble,
   }) =>
       TowerRun(
         seed: seed,
@@ -876,6 +883,7 @@ class TowerRun {
         doorOffer: clearDoorOffer ? null : doorOffer ?? this.doorOffer,
         skippedFloors: skippedFloors ?? this.skippedFloors,
         weather: weather,
+        riskyGamble: riskyGamble ?? this.riskyGamble,
         killer: killer ?? this.killer,
         held: clearHeld ? null : held ?? this.held,
         fightOpen: fightOpen ?? this.fightOpen,
@@ -994,6 +1002,7 @@ class TowerRun {
         if (doorOffer != null) 'doorOffer': doorOffer,
         if (skippedFloors.isNotEmpty) 'skipped': skippedFloors,
         if (weather) 'weather': true,
+        if (riskyGamble) 'riskyGamble': true,
         if (killer != null) 'killer': killer!.toJson(),
         if (held != null) 'held': held!.toJson(),
         if (fightOpen) 'fightOpen': true,
@@ -1160,6 +1169,7 @@ TowerRun towerStart({
         towerDoorsOn,
     weather:
         rules.clamp(1, towerRulesMax) >= towerWeatherRules && towerWeatherOn,
+    riskyGamble: towerRiskyGambleOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(
             seed,
