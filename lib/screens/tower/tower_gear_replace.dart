@@ -3,6 +3,8 @@
 // question: replace it (or equip it, with nothing worn) or keep what you wear.
 // Change, while the card is still on the table, goes back to the cards.
 import 'package:flutter/material.dart';
+
+import '../../widgets/fit_words_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_gear_choice.dart' show towerGearCompareOf;
@@ -78,7 +80,9 @@ class TowerGearReplace extends ConsumerWidget {
             border: Border.all(color: inkPaper, width: 1.5),
             borderRadius: BorderRadius.circular(8)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(caption.toUpperCase(),
+          FitWordsText(caption.toUpperCase(),
+              maxLines: 1,
+              textAlign: TextAlign.center,
               style: _prose(9.5, inkGrey, w: FontWeight.w800)),
           const SizedBox(height: 6),
           Container(
@@ -94,10 +98,11 @@ class TowerGearReplace extends ConsumerWidget {
                     size: IconSize.s48),
           ),
           const SizedBox(height: 6),
-          Text(
+          FitWordsText(
               id == null
                   ? tr(ref, 'tower_gear_empty_slot')
                   : newOrWorn(item, id),
+              maxLines: 4,
               textAlign: TextAlign.center,
               style: _display(13, inkPaper)),
           if (item != null) ...[

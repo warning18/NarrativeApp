@@ -3,6 +3,8 @@
 // gave (gear worn when it beats the hero's, potions into the bag) is only
 // shown here: the engine has already put it where it goes.
 import 'package:flutter/material.dart';
+
+import '../../widgets/fit_words_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
@@ -183,28 +185,41 @@ class TowerPickConfirm extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         // The bookmarks hang over the top right: the words keep clear of them.
-        Padding(
-          padding: const EdgeInsets.only(right: 150),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
-                gamble
-                    ? tr(ref, 'tower_gamble_confirm_title')
-                    : loot
-                        ? tr(ref, 'tower_spoils_loot_title')
-                            .replaceAll('{n}', '${run.floor}')
-                        : tr(ref, 'tower_confirm_title'),
-                style: theme.textTheme.headlineSmall),
-            Text(
-                tr(
-                    ref,
-                    gamble
-                        ? 'tower_gamble_confirm_hint'
-                        : 'tower_confirm_hint'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ]),
-        ),
+        // On a narrow phone only the title stands beside the tabs; its line
+        // goes under them, the width of the screen (a column of one word a
+        // line beside them read badly in French at 320).
+        Builder(builder: (context) {
+          final narrow = MediaQuery.sizeOf(context).width < 360;
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 150),
+                  child: FitWordsText(
+                      gamble
+                          ? tr(ref, 'tower_gamble_confirm_title')
+                          : loot
+                              ? tr(ref, 'tower_spoils_loot_title')
+                                  .replaceAll('{n}', '${run.floor}')
+                              : tr(ref, 'tower_confirm_title'),
+                      maxLines: 2,
+                      style: theme.textTheme.headlineSmall),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                      top: narrow ? 28 : 0, right: narrow ? 0 : 150),
+                  child: FitWordsText(
+                      tr(
+                          ref,
+                          gamble
+                              ? 'tower_gamble_confirm_hint'
+                              : 'tower_confirm_hint'),
+                      maxLines: 3,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                ),
+              ]);
+        }),
         const SizedBox(height: 16),
         if (styled)
           Center(
@@ -265,18 +280,27 @@ class TowerPickConfirm extends ConsumerWidget {
           Expanded(
             child: OutlinedButton(
               key: const Key('tower_change'),
+              // Little side padding: a long French word fits the half row.
+              style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8)),
               onPressed: onChange,
-              child:
-                  Text(tr(ref, gamble ? 'tower_gamble_look' : 'tower_change')),
+              child: FitWordsText(
+                  tr(ref, gamble ? 'tower_gamble_look' : 'tower_change'),
+                  maxLines: 2,
+                  textAlign: TextAlign.center),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: FilledButton(
               key: const Key('tower_confirm'),
+              style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8)),
               onPressed: onConfirm,
-              child:
-                  Text(tr(ref, gamble ? 'tower_gamble_take' : 'tower_confirm')),
+              child: FitWordsText(
+                  tr(ref, gamble ? 'tower_gamble_take' : 'tower_confirm'),
+                  maxLines: 2,
+                  textAlign: TextAlign.center),
             ),
           ),
         ]),

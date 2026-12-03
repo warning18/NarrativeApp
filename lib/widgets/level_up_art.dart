@@ -202,22 +202,30 @@ class LevelUpRibbon extends StatelessWidget {
               isAntiAlias: false,
             ),
           ),
-          Text.rich(
-            key: const Key('level_up_ribbon'),
-            TextSpan(children: [
-              TextSpan(
-                text: '$levelLabel ',
-                style: const TextStyle(
-                    fontFamily: InkFonts.display,
-                    fontSize: 24,
-                    height: 1.1,
-                    color: Colors.white),
+          // One line, shrunk to the ribbon's width ("Niveau 2" in French
+          // beside the tabs of a 320 dp screen), never wrapped under it.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                key: const Key('level_up_ribbon'),
+                TextSpan(children: [
+                  TextSpan(
+                    text: '$levelLabel ',
+                    style: const TextStyle(
+                        fontFamily: InkFonts.display,
+                        fontSize: 24,
+                        height: 1.1,
+                        color: Colors.white),
+                  ),
+                  TextSpan(
+                    text: '$level',
+                    style: _digits(24, Colors.white, weight: FontWeight.w700),
+                  ),
+                ]),
               ),
-              TextSpan(
-                text: '$level',
-                style: _digits(24, Colors.white, weight: FontWeight.w700),
-              ),
-            ]),
+            ),
           ),
         ]),
       );

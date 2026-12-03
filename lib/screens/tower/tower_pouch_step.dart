@@ -3,7 +3,11 @@
 // with its clan's emblem (a loot pouch its vignette); a tap opens one
 // (TowerController.openPouch) and its cards come on the table as before.
 // The faces keep their size; only the backs are tall.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../../widgets/fit_words_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_pouch.dart';
@@ -131,6 +135,14 @@ class TowerPouchStep extends ConsumerWidget {
       const gap = 8.0;
       final n = pouches.length.clamp(1, 3);
       final width = ((box.maxWidth - gap * (n - 1)) / n).clamp(60.0, 124.0);
+      // The three hints read at one size: the smallest any of them needs.
+      final hintStyle =
+          Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+      final hintScale = [
+        for (final p in pouches)
+          FitWordsText.bestScale(context, _hint(ref, p), hintStyle, width, 4,
+              align: TextAlign.center),
+      ].fold<double>(1, math.min);
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,10 +158,10 @@ class TowerPouchStep extends ConsumerWidget {
                 child: Column(children: [
                   TowerPouchBack(pouch: pouches[i], width: width),
                   const SizedBox(height: 6),
-                  Text(_hint(ref, pouches[i]),
+                  FitWordsText(_hint(ref, pouches[i]),
                       textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 4,
+                      scale: hintScale,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color:
                               Theme.of(context).colorScheme.onSurfaceVariant)),
