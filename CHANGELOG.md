@@ -14,6 +14,10 @@ isn't reconstructable from git history alone.
   - Twelve foes are marked feminine in `enemies.json` (`gender_fr`); the rest default to masculine.
   - English titles are unchanged, and tags that show an affix alone still read "Venimeux".
 
+## [2.10.122+1204]
+
+- **Fix: two damage numbers on one card no longer print over each other.** A number landing on a card while another is still floating off it now starts a row lower (the second under the first), so "−6" then "−4" on the hero's card read as two numbers, not "−646". Guard: `ux_vfx_text_stack_test`.
+
 ## [2.10.121+1203]
 
 - **Tower: fast rounds, an easy floor's fight played for you (off by default).** A FAST pill on the fight screen switches it on, and the choice carries from one fight to the next.
