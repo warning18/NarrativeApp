@@ -18,6 +18,7 @@ import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'ink/ink_palette.dart';
 import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
+import 'tower_motion.dart';
 
 /// A pouch back's height, in card units (a face is [towerStyledCardHeight]):
 /// taller, to use the room the faces leave under them.
@@ -97,8 +98,11 @@ class TowerPouchBack extends ConsumerWidget {
       );
 }
 
-/// The pouches of a table, side by side; a tap on one opens it.
-class TowerPouchStep extends ConsumerWidget {
+/// The pouches of a table, side by side; a tap on one opens it. On Full the
+/// pouch tapped opens (it grows and fades into the cards that follow) while
+/// the others fade; the floor has already moved on to the cards, which fade in
+/// under it (v2.10.120, TowerStepSwitcher).
+class TowerPouchStep extends ConsumerStatefulWidget {
   const TowerPouchStep(
       {super.key,
       required this.pouches,
@@ -115,13 +119,37 @@ class TowerPouchStep extends ConsumerWidget {
   final String professionId;
   final String preferredStat;
 
+  @override
+  ConsumerState<TowerPouchStep> createState() => _TowerPouchStepState();
+}
+
+class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
+    with SingleTickerProviderStateMixin {
+  int _taken = -1;
+  late final AnimationController _exit =
+      AnimationController(vsync: this, duration: TowerMotion.open);
+
+  @override
+  void dispose() {
+    _exit.dispose();
+    super.dispose();
+  }
+
+  void _open(int index) {
+    if (TowerMotion.read(context, ref).full) {
+      _taken = index;
+      _exit.forward();
+    }
+    widget.onOpen(index);
+  }
+
   String _hint(WidgetRef ref, TowerPouch p) {
     if (p.kind != TowerPouchKind.clan) {
       return tr(ref, 'tower_pouch_${p.id}_hint');
     }
     final stats = [
       for (final s in p.spec?.stats ?? const <String>[])
-        if (towerStatCardGives(professionId, preferredStat, s))
+        if (towerStatCardGives(widget.professionId, widget.preferredStat, s))
           tr(ref, abilityAbbrevKey(s)),
     ];
     final standing = towerStandingLabel(ref, p.standing);
@@ -129,8 +157,9 @@ class TowerPouchStep extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     ref.watch(appLanguageProvider);
+    final pouches = widget.pouches;
     return LayoutBuilder(builder: (context, box) {
       const gap = 8.0;
       final n = pouches.length.clamp(1, 3);
@@ -143,33 +172,51 @@ class TowerPouchStep extends ConsumerWidget {
           FitWordsText.bestScale(context, _hint(ref, p), hintStyle, width, 4,
               align: TextAlign.center),
       ].fold<double>(1, math.min);
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < pouches.length; i++) ...[
-            if (i > 0) const SizedBox(width: gap),
-            GestureDetector(
-              key: Key('tower_pouch_$i'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onOpen(i),
-              child: SizedBox(
-                width: width,
-                child: Column(children: [
-                  TowerPouchBack(pouch: pouches[i], width: width),
-                  const SizedBox(height: 6),
-                  FitWordsText(_hint(ref, pouches[i]),
-                      textAlign: TextAlign.center,
-                      maxLines: 4,
-                      scale: hintScale,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color:
-                              Theme.of(context).colorScheme.onSurfaceVariant)),
-                ]),
-              ),
+      Widget pouch(int i) => GestureDetector(
+            key: Key('tower_pouch_$i'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _open(i),
+            child: SizedBox(
+              width: width,
+              child: Column(children: [
+                TowerPouchBack(pouch: pouches[i], width: width),
+                const SizedBox(height: 6),
+                FitWordsText(_hint(ref, pouches[i]),
+                    textAlign: TextAlign.center,
+                    maxLines: 4,
+                    scale: hintScale,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              ]),
             ),
-          ],
-        ],
+          );
+      return AnimatedBuilder(
+        animation: _exit,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_exit.value);
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < pouches.length; i++) ...[
+                if (i > 0) const SizedBox(width: gap),
+                if (_taken < 0)
+                  pouch(i)
+                else if (i == _taken)
+                  // The pouch opens: larger, then into its cards.
+                  Transform.scale(
+                    scale: 1 + 0.4 * t,
+                    child: Opacity(
+                        opacity: (1 - ((t - 0.4) / 0.6)).clamp(0.0, 1.0),
+                        child: pouch(i)),
+                  )
+                else
+                  Opacity(
+                      opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: pouch(i)),
+              ],
+            ],
+          );
+        },
       );
     });
   }

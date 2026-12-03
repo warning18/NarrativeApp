@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_change.dart' show towerHealthOf, towerRestFillOf;
 import '../../data/tower/tower_doors.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_hero.dart' show TowerData;
@@ -185,9 +186,19 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
   }
 
   Widget _card(TowerDoorView view, int i, double t) {
+    final door = view.doors[i];
+    // A Rest door says where it brings the hero's health (F2).
+    String? fills;
+    if (door.kind == TowerDoorKind.rest && (door.heal ?? 0) > 0) {
+      final max = towerHealthOf(widget.run, widget.data).max;
+      fills = tr(ref, 'tower_door_rest_fills')
+          .replaceAll('{n}', '${towerRestFillOf(widget.run, widget.data)}')
+          .replaceAll('{max}', '$max');
+    }
     final card = _DoorCard(
       key: Key('tower_door_$i'),
-      door: view.doors[i],
+      door: door,
+      fills: fills,
       lit: _held == i,
       onTap: () => setState(() => _held = i),
     );
@@ -212,9 +223,16 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
 
 class _DoorCard extends ConsumerWidget {
   const _DoorCard(
-      {super.key, required this.door, required this.lit, required this.onTap});
+      {super.key,
+      required this.door,
+      required this.lit,
+      required this.onTap,
+      this.fills});
 
   final TowerDoorOption door;
+
+  /// "Fills to 29 / 29", on a Rest door that heals.
+  final String? fills;
   final bool lit;
   final VoidCallback onTap;
 
@@ -241,6 +259,14 @@ class _DoorCard extends ConsumerWidget {
               Text(towerDoorLine(ref, door),
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (fills != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(fills!,
+                      key: Key('tower_door_fills_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper, fontWeight: FontWeight.w700)),
+                ),
               if (towerDoorFigures(ref, door).isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),

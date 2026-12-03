@@ -94,6 +94,11 @@ class TowerStepSwitcher extends ConsumerWidget {
   final String stepKey;
   final Widget child;
 
+  /// Whether this step is one that comes after a view with its own exit (the
+  /// step after the doors, the cards after the pouches).
+  bool get _leadsFromOwnExit =>
+      stepKey == 'step' || stepKey.startsWith('cards_');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final motion = TowerMotion.read(context, ref);
@@ -108,14 +113,25 @@ class TowerStepSwitcher extends ConsumerWidget {
       transitionBuilder: (c, animation) {
         final incoming = c.key == ValueKey(stepKey);
         final left = incoming ? '' : '${(c.key as ValueKey).value}';
-        // The doors manage their own exit on Full (the door taken rises into
-        // the header, the others fade); the step they led to fades in under
-        // them from the first frame, overlapping: no frame without a card.
-        if (motion.full && left.startsWith('doors_')) {
-          return c;
-        }
-        if (motion.full && stepKey == 'step' && incoming) {
-          return FadeTransition(opacity: animation, child: c);
+        // The doors and the pouches manage their own exit on Full (the door
+        // or pouch taken rises or opens, the others fade); what they led to
+        // fades in under them from the first frame, overlapping: no frame
+        // without a card.
+        final selfExit =
+            left.startsWith('doors_') || left.startsWith('pouches_');
+        if (motion.full && selfExit) return c;
+        if (motion.full && incoming && _leadsFromOwnExit) {
+          final cards = stepKey.startsWith('cards_');
+          return FadeTransition(
+            opacity: animation,
+            child: cards
+                ? ScaleTransition(
+                    // The pouch's cards fan out of where it opened.
+                    scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
+                    alignment: const Alignment(0, -0.2),
+                    child: c)
+                : c,
+          );
         }
         // One after the other, never both at once: the step left is gone by
         // the half, the new one shows in the second half (no doubled text).

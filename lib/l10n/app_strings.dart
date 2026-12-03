@@ -12737,6 +12737,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Portes qui s’ouvrent, bourses qui se déplient, cartes qui volent vers leur onglet. Court est un fondu rapide. Aucun garde les coupes nettes. «\u00a0Réduire les animations\u00a0» du téléphone compte comme Court.',
   },
+  'tower_door_rest_fills': {
+    AppLanguage.en: 'Health fills to {n} / {max}',
+    AppLanguage.fr: 'La santé remonte à {n} / {max}',
+  },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
   'tower_motion_off': {AppLanguage.en: 'Off', AppLanguage.fr: 'Aucun'},
