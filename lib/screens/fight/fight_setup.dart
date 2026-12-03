@@ -682,6 +682,7 @@ extension _FightSetup on _FightScreenState {
     } else {
       // The Tower's automatic first roll (fight_auto_roll.dart).
       _armAutoFirstRoll();
+      _maybeRunFast();
     }
   }
 

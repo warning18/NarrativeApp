@@ -574,6 +574,7 @@ extension _FightView on _FightScreenState {
                 Positioned.fill(child: _buildAimLine(plan)),
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
+                if (widget.modifiers.towerFastRounds) ..._buildFastOverlay(),
               ],
             ),
           ),
@@ -590,8 +591,12 @@ extension _FightView on _FightScreenState {
             key: _actionsKey,
             child: TutorialTarget(
               id: 'fight.actions',
-              child: _buildBottomBar(
-                  acting, anyDieAvailable, dice, skills, items, session),
+              // While the Tower's fast rounds play, the bar is theirs.
+              child: AbsorbPointer(
+                absorbing: _fastRunning,
+                child: _buildBottomBar(
+                    acting, anyDieAvailable, dice, skills, items, session),
+              ),
             ),
           ),
         ],

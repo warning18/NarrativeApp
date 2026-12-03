@@ -13,7 +13,7 @@ extension _FightAutoRoll on _FightScreenState {
   /// blows have shown (a beat a living foe), if the round is still waiting
   /// on its first roll.
   void _armAutoFirstRoll() {
-    if (!widget.modifiers.autoFirstRoll || _over || _quick) return;
+    if (!widget.modifiers.autoFirstRoll || _over || _quick || _fastOn) return;
     final round = _roundsStarted;
     if (round <= _autoRolledRound) return;
     final living = _enemies.where((e) => e.isAlive).length;
@@ -25,6 +25,7 @@ extension _FightAutoRoll on _FightScreenState {
     if (!mounted ||
         _over ||
         _quick ||
+        _fastRunning ||
         _roundsStarted != round ||
         round <= _autoRolledRound ||
         _rolling ||

@@ -12,6 +12,14 @@ isn't reconstructable from git history alone.
 
 - **Fix: two damage numbers on one card no longer print over each other.** A number landing on a card while another is still floating off it now starts a row lower (the second under the first), so "−6" then "−4" on the hero's card read as two numbers, not "−646". Guard: `ux_vfx_text_stack_test`.
 
+## [2.10.121+1203]
+
+- **Tower: fast rounds, an easy floor's fight played for you (off by default).** A FAST pill on the fight screen switches it on, and the choice carries from one fight to the next.
+  - **Where:** floors with no warden or boss, at Heat 3 or less, and only while the hero is above half health.
+  - **What it does:** each round rolls, rerolls a weak face as the simulator's bot does, and confirms by itself. A banner names each round, and the bar is greyed while it plays.
+  - **When it stops:** when the hero falls to half health, or when the blows the foes have telegraphed could fell them. A red banner says why, and the board is yours again.
+  - **Unchanged:** no rule or number of the fight, and story fights.
+
 ## [2.10.120+1202]
 
 - **Tower: the steps move, and the setting is yours.** A "Tower transitions: Full / Short / Off" row in Settings (Combat group, under "Combat effects"); Short, or the phone's Reduce Motion, is a 100 ms fade, Off keeps the plain cuts. On Full: the floor opens on the saved run's header (band, floor, coins, weather, name) with the rail in place instead of a loader, and the content fades in; the door taken rises into the step's header while the others fade and the step arrives under it; a pouch opens into its cards, which fan out of it; a card gained flies to the Stats, Gear or Dice tab it changed, which pulses once (driven by the climb's change events). Every move is under 400 ms. A thin read-only health band shows over the doors, the pouches, the cards and the confirm, and a Rest door says where it brings the health ("fills to 24 / 29"). Guards: `ux_tower_motion_test`, `ux_tower_door_open_test`, `ux_tower_card_flight_test`.
