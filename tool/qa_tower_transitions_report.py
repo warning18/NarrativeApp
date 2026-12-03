@@ -77,17 +77,18 @@ def step_of(r):
 
 def main():
     d = sys.argv[1]
+    sim = sys.argv[2] if len(sys.argv) > 2 else None
     runs = load(d)
     rows = [dict(r, calling=c) for c, rs in runs.items() for r in rs if r['kind'] != 'wait' and r['kind'] != 'resume']
     waits = [dict(r, calling=c) for c, rs in runs.items() for r in rs if r['kind'] == 'wait']
     resumes = [dict(r, calling=c) for c, rs in runs.items() for r in rs if r['kind'] == 'resume']
     print('## Climbs\n')
-    print('| calling | floors played | taps | choices | moves | virtual time (min) | ended |')
+    print('| calling | floor reached | taps | choices | moves | virtual time (min) | ended |')
     print('|---|---|---|---|---|---|---|')
     for c, rs in runs.items():
         tp = [r for r in rs if r['kind'] in ('choice', 'move')]
         ch = sum(r['kind'] == 'choice' for r in tp)
-        floors = max((r['floor'] for r in rs), default=0)
+        floors = max((r['floor'] for r in rs if r['kind'] in ('choice', 'move')), default=0)
         tms = rs[-1]['at'] / 60000 if rs else 0
         end = open(os.path.join(d, f'{c}-from1.txt')).read().strip().split('\n')[-1][:60] if os.path.exists(os.path.join(d, f'{c}-from1.txt')) else ''
         print(f'| {c} | {floors} | {len(tp)} | {ch} | {len(tp) - ch} | {tms:.1f} | {end} |')
@@ -126,6 +127,46 @@ def main():
         ch = statistics.mean(x[0] for x in fl[f])
         mv = statistics.mean(x[1] for x in fl[f])
         print(f'| {f} | {len(fl[f])} | {ch:.1f} | {mv:.1f} | {statistics.mean(fight_moves[f]):.1f} |')
+
+    if sim:
+        FIGHT_TAPS = ('roll_dice', 'confirm_roll', 'potion', 'tower_fight', 'enter_battle', 'victory_return')
+        mv_rounds = sum(1 for r in rows if r['tap'] == 'confirm_roll' and r['from'].startswith('fight'))
+        rolls = sum(1 for r in rows if r['tap'] == 'roll_dice')
+        per_round = (rolls + mv_rounds) / max(1, mv_rounds)
+        nonfight = collections.defaultdict(lambda: [0, 0])
+        floors_seen = collections.defaultdict(set)
+        for r in rows:
+            if r['kind'] in ('choice', 'move') and r['tap'] not in FIGHT_TAPS and r['floor'] >= 1:
+                nonfight[r['calling']][0 if r['kind'] == 'choice' else 1] += 1
+            if r['floor'] >= 1:
+                floors_seen[r['calling']].add(r['floor'])
+        ch_pf = sum(v[0] for v in nonfight.values()) / max(1, sum(len(v) for v in floors_seen.values()))
+        mv_pf = sum(v[1] for v in nonfight.values()) / max(1, sum(len(v) for v in floors_seen.values()))
+        settle = {t: statistics.median([r['settleMs'] for r in rows if r['tap'] == t]) for t in ('roll_dice', 'confirm_roll', 'victory_return', 'tower_fight', 'enter_battle')}
+        first = {}
+        for l in open(sim):
+            r = json.loads(l)
+            if r['status'] == 'won' and r['calling'] not in first:
+                first[r['calling']] = r
+        print('\n## A full climb (simulator, the first winning seed per calling, live rules, every unlock) with the widget\'s costs\n')
+        print(f'Measured in the app: {per_round:.2f} moves a fight round (a Roll dice tap and its rerolls, then Confirm), '
+              f'{ch_pf:.1f} choices and {mv_pf:.1f} moves a floor outside the fights (pouch, offer, gear, doors, events, level up), '
+              f'3 moves of fight overhead (Fight, Enter, Return). Medians of the animation clock: roll {settle["roll_dice"]:.0f} ms, confirm '
+              f'{settle["confirm_roll"]:.0f} ms, Return {settle["victory_return"]:.0f} ms, Fight {settle["tower_fight"]:.0f} ms, Enter {settle["enter_battle"]:.0f} ms.\n')
+        print('| calling | seed | fights | rounds | decisions the bot made | est. taps (choices + moves) | est. animation time, min |')
+        print('|---|---|---|---|---|---|---|')
+        for c in CALLINGS:
+            r = first.get(c)
+            if not r:
+                continue
+            n = len(r['fights'])
+            rounds = sum(f['rounds'] for f in r['fights'])
+            floors = r['floorsCleared']
+            fmoves = 3 * n + per_round * rounds
+            ch = ch_pf * floors
+            mv = mv_pf * floors + fmoves
+            t_ms = rounds * (settle['roll_dice'] * (per_round - 1) + settle['confirm_roll']) + n * (settle['tower_fight'] + settle['enter_battle'] + settle['victory_return'])
+            print(f'| {c} | {r["seed"]} | {n} | {rounds} | {r["decisions"]} | {ch + mv:.0f} ({ch:.0f} + {mv:.0f}) | {t_ms / 60000:.1f} |')
     print('\n## Waits the player sits through\n')
     for w in sorted(waits, key=lambda w: -w['settleMs'])[:8]:
         print(f'- {w["calling"]} floor {w["floor"]}: {w["note"]}: {w["settleMs"]} ms')
