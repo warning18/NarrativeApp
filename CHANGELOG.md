@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.127+1209]
+
+- **Tower: a riskier gamble, as a trial (off by default).** A new Settings row, "Tower: riskier gamble (trial)", makes about a third of the face-down cards go bad instead of about a fifth. In the simulator, 37% of the gambles taken go bad instead of 22%. A climb takes the setting when it begins. Wins barely move. With the trial off, nothing changes.
+
 ## [2.10.126+1208]
 
 - **Tower: the Heat eased (rules 15, new climbs only).**

@@ -65,6 +65,13 @@ final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
 /// health play fast.
 final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
 
+/// Whether a new Tower climb plays the riskier gamble (tower_rules4.dart's
+/// towerRiskyGambleLootWeights: about a third of the gambles taken go
+/// bad), for the user to try before it is the default (the user's answer
+/// to Core's deep review, 3 December 2026). Defaults to off; a climb takes
+/// it as it begins (TowerRun.riskyGamble).
+final towerRiskyGambleProvider = _flag('tower_risky_gamble', false);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.
