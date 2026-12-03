@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.119+1201]
+
+- **Tower: "Roll for me", a new switch in Settings (off by default).** With it on, each round of a Tower fight opens with the dice already rolled, so the first tap is Confirm or Reroll. A "Round N · rolled" stamp shows for a moment as the round rolls itself. The roll never starts under a sheet or a dialog, or during a quick resolve. A climb takes the setting when it begins, so a change applies from the next climb. Story fights are unchanged.
+
 ## [2.10.118+1200]
 
 - **Tower: each move now reports what it changed, for the screens to show it as it happens.** A new read-only event (`towerChangesProvider`) carries the floor, health, coins, XP, cards gained, the event's result, the door taken and, after a fight, the damage taken and the health recovered. Also new: the hero's health now and at most (`towerHealthOf`) and what a Rest door would heal to (`towerRestFillOf`). No rule changed; UX draws them next.
