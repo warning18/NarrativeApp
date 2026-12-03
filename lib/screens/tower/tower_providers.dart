@@ -2,6 +2,7 @@
 // the Tower's own save (tower_save.dart: its two keys, apart from the
 // story's) and the one place a run or the marks change. The screens move a
 // run only through lib/data/tower/ and this controller.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -20,6 +21,7 @@ import '../../data/tower/tower_doors.dart' show towerTakeDoor;
 import '../../data/tower/tower_pouch.dart' show towerOpenPouch;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
+import '../../data/tower/tower_change.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
 import '../../data/tower/tower_tables.dart'
@@ -211,9 +213,40 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   Future<void> setRun(TowerRun run) async {
     final save = await _opened();
     await save.saveRun(run);
+    final before = _now.run;
     final last = run.lastEvent;
-    if (last != null && last != _now.run?.lastEvent) _newEvent = last;
+    if (last != null && last != before?.lastEvent) _newEvent = last;
     state = AsyncValue.data(TowerState(progress: _now.progress, run: run));
+    // What the move changed, for the screens to show it as it happens
+    // (tower_change.dart; towerChangesProvider). The fight's health, noted
+    // by the floor screen's fight just before, goes with its move.
+    final fight = _fightHealth;
+    _fightHealth = null;
+    final change = towerChangeOf(before, run, fight: fight);
+    if (change != null && !_changes.isClosed) _changes.add(change);
+  }
+
+  /// The fight just played: the hero's health as it began ([before]), as
+  /// the fight left it ([left]), and after the floor's recovery ([after]):
+  /// carried by the next move's change ([setRun]).
+  void noteFight({required int before, required int left, required int after}) {
+    _fightHealth = TowerFightHealth(
+        damage: (before - left).clamp(0, before), recovery: after - left);
+  }
+
+  TowerFightHealth? _fightHealth;
+
+  final StreamController<TowerChange> _changes =
+      StreamController<TowerChange>.broadcast();
+
+  /// Each move's change of the run ([TowerChange]), as it is saved. A
+  /// screen listens (towerChangesProvider) to show it as it happens.
+  Stream<TowerChange> get changes => _changes.stream;
+
+  @override
+  void dispose() {
+    _changes.close();
+    super.dispose();
   }
 
   /// The run's hero rolling its die [dieId] from the next fight on
@@ -351,6 +384,14 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 final towerProvider =
     StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
         (ref) => TowerController());
+
+/// Each move's change of the climb (tower_change.dart's [TowerChange]):
+/// the floor, the health, the coins, the XP, the cards gained, the event's
+/// result, the door taken and a fight's damage and recovery, as each move
+/// is saved. Read-only: listen with
+/// `ref.listen(towerChangesProvider, (_, next) => next.whenData(...))`.
+final towerChangesProvider = StreamProvider<TowerChange>(
+    (ref) => ref.watch(towerProvider.notifier).changes);
 
 /// How a floor's fight ended.
 class TowerFightResult {
