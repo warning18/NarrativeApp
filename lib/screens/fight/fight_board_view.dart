@@ -424,7 +424,10 @@ extension _FightBoardView on _FightScreenState {
       if (enemy.isAlive &&
           !enemy.yielded &&
           !_enemies.any((e) => isBossEnemy(e.enemyId, e.data)) &&
-          wavers(health: enemy.currentHealth, maxHealth: enemy.maxHealth))
+          wavers(
+              health: enemy.currentHealth,
+              maxHealth: enemy.maxHealth,
+              presence: widget.modifiers.towerPresence))
         _effectIcon(FightEffect.flee, tr(ref, 'effect_flee_label'),
             who: who, body: tr(ref, 'wavering_tip')),
       if (enemy.isAlive && enemy.rallyStacks > 0)

@@ -17,6 +17,7 @@ import 'ink/ink_palette.dart';
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
+import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 /// The marks and unlocks, in the Tower's night theme (its body below).
 class TowerMarksScreen extends StatelessWidget {
@@ -59,7 +60,9 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
         (ref.watch(towerProvider).value ?? const TowerState()).progress;
 
     return Scaffold(
-      appBar: AppBar(title: FitTitle(tr(ref, 'tower_marks_title'))),
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'tower_marks_title')),
+          actions: const [FeedbackSlot()]),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),

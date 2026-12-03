@@ -13,11 +13,16 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
-    show towerAutoFirstRollProvider, towerRiskyGambleProvider;
+    show
+        towerAutoFirstRollProvider,
+        towerCoinSinkProvider,
+        towerPresenceProvider,
+        towerRiskyGambleProvider;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
+import '../../data/tower/tower_heat_carte.dart';
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_doors.dart' show towerTakeDoor;
 import '../../data/tower/tower_pouch.dart' show towerOpenPouch;
@@ -27,7 +32,7 @@ import '../../data/tower/tower_change.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
 import '../../data/tower/tower_tables.dart'
-    show towerEventsLive, towerRulesLive;
+    show towerEventsLive, towerIsCarte, towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -96,9 +101,14 @@ class TowerState {
 /// an unlock bought, a run ended. Each change is saved at once.
 class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   TowerController(
-      {bool Function()? autoFirstRoll, bool Function()? riskyGamble})
+      {bool Function()? autoFirstRoll,
+      bool Function()? riskyGamble,
+      bool Function()? presence,
+      bool Function()? coinSink})
       : _autoFirstRoll = autoFirstRoll,
+        _coinSink = coinSink,
         _riskyGamble = riskyGamble,
+        _presence = presence,
         super(const AsyncValue.loading()) {
     _load();
   }
@@ -109,6 +119,13 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// The player's riskier-gamble setting, read as a climb begins (else the
   /// build's towerRiskyGambleOn).
   final bool Function()? _riskyGamble;
+
+  /// The player's Presence setting, read as a climb begins (else the
+  /// build's towerPresenceOn).
+  final bool Function()? _presence;
+
+  /// The player's coin-sink setting, read as a climb begins.
+  final bool Function()? _coinSink;
 
   TowerSave? _save;
 
@@ -169,6 +186,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     required String professionId,
     int? seed,
     int heat = 0,
+    Set<TowerHeatRule>? carte,
     String? friend,
   }) =>
       _starting ??= _start(
@@ -177,6 +195,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         professionId: professionId,
         seed: seed,
         heat: heat,
+        carte: carte,
         friend: friend,
       ).whenComplete(() => _starting = null);
 
@@ -190,13 +209,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// passes one): a Heat not open (TowerProgress.isHeatOpen) starts at the
   /// highest open one. It wears the perks chosen at the door
   /// (TowerProgress.wornPerks, [wear]); [friend] is Old friend's clan (one
-  /// of the pool; null, the one the seed points to).
+  /// of the pool; null, the one the seed points to). [carte] picks Heat
+  /// à la carte's rules instead (tower_heat_carte.dart; fixed for the whole
+  /// climb), when open and valid; else [heat] is played.
   Future<TowerRun> _start({
     required TowerData data,
     required String raceId,
     required String professionId,
     int? seed,
     int heat = 0,
+    Set<TowerHeatRule>? carte,
     String? friend,
   }) async {
     final save = await _opened();
@@ -212,13 +234,20 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       events: towerEventsLive,
       // The Level Up and loot rules (Core's rules 2).
       rules: towerRulesLive,
-      heat: progress.isHeatOpen(heat) ? heat : progress.heatOpen,
+      heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
+        final picked? when progress.isHeatOpen(picked) => picked,
+        _ => progress.isHeatOpen(heat) && !towerIsCarte(heat)
+            ? heat
+            : progress.heatOpen,
+      },
       perks: progress.wornPerks,
       friend: friend ?? '',
       data: data,
     ).copyWith(
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
-        riskyGamble: _riskyGamble?.call());
+        riskyGamble: _riskyGamble?.call(),
+        presence: _presence?.call(),
+        coinSink: _coinSink?.call());
     await save.saveRun(run);
     state = AsyncValue.data(TowerState(progress: progress, run: run));
     return run;
@@ -400,7 +429,9 @@ final towerProvider =
     StateNotifierProvider<TowerController, AsyncValue<TowerState>>((ref) =>
         TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
-            riskyGamble: () => ref.read(towerRiskyGambleProvider)));
+            riskyGamble: () => ref.read(towerRiskyGambleProvider),
+            presence: () => ref.read(towerPresenceProvider),
+            coinSink: () => ref.read(towerCoinSinkProvider)));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's

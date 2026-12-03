@@ -8,6 +8,29 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.133+1215]
+
+- **Tower: Heat à la carte (rules 16).** After a win at Heat 2 or higher with any calling, a new climb can pick 2 or 3 of the five Heat rules (Embers, Smoke, Flame, Pyre, Ash) instead of a ladder level. The picks are fixed for the whole climb. Each picked rule plays as it does on the ladder; marks are raised by the picked rules' weights (Embers and Smoke +20%, Flame and Pyre +25%, Ash +40%). The record keeps the best floor and the wins for each set of picks; an à la carte win opens no ladder level and pays no first-win bonus. A climb begun before keeps its ladder. The picker comes with UX's next version.
+
+## [2.10.132+1214]
+
+- Tower Presence: the Settings row and the fight line reworded (EN and FR): ordinary foes "lose heart" and may flee, never wardens or bosses. Words only.
+
+## [2.10.131+1213]
+
+- **Tower: a coin sink, as a trial (off by default).** A new Settings row, "Tower: Coin sink (trial)", gives coins a use late in a climb. At a stall, after the first boon, a second costs 22 coins and a third 30 (three at most; half price at a sworn clan's stall). From floor 21 the smith hones one face of a chosen die by one step, for 20 coins plus 10 for each hone before it, once per stall. A climb takes the setting when it begins. The store's screens come with UX's next version; until then the bot and the simulator use it.
+  - In the simulator, coins left at a win fall from 65 to 50 at Heat 0, and wins rise by 0.8 points (by 0.3 at Heat 3).
+
+## [2.10.130+1212]
+
+- **Tower: Presence, Charisma in fights, as a trial (off by default).** A new Settings row, "Tower: Presence (trial)", lets the hero's Charisma make an ordinary floor's foes break sooner. Normally a foe wavers under 25% health; each point of Charisma raises that to 3% more, up to 40%. A wavering foe flees at 50% a round, as before. It never applies to wardens or bosses, and a climb takes the setting when it begins.
+  - In the simulator, wins rise by 0.3 points overall and by 1.2 points for the cleric.
+
+## [2.10.129+1211]
+
+- **Tower fight: the foe's and the hero's bars go back to the plain preview.** The striped ghost, the boxed "−5" tag and "89 » 84 / 89" of v2.10.111 are gone: the blow a picked die would deal shows as a plain grey end of the bar, and the bar reads "89 / 89". The hero's own red "−N" beside its bar is back. The targeting brackets, the drag, the threat arrows, the odds plates and the eyes stay. The glyph guard for the bar text stays.
+- **The notes button is in the header on the Tower's screens.** On the Tower's floor, start, end, marks and fight screens a round, ringed button with the count of notes lies at the right end of the header (their app bars keep a 44 px slot for it); on every other screen it keeps its old place in the status bar's strip. Guards: `ux_feedback_header_test`, `ux_tower_targeting_test`.
+
 ## [2.10.127+1209]
 
 - **Tower: a riskier gamble, as a trial (off by default).** A new Settings row, "Tower: riskier gamble (trial)", makes about a third of the face-down cards go bad instead of about a fifth. In the simulator, 37% of the gambles taken go bad instead of 22%. A climb takes the setting when it begins. Wins barely move. With the trial off, nothing changes.

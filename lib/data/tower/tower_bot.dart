@@ -35,6 +35,8 @@ import 'tower_rare_cards.dart';
 import 'tower_records.dart';
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
+import 'tower_coin_sink.dart' show towerSmithPriceOf;
+import 'tower_presence.dart' show towerPresenceFor;
 import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_tables.dart';
@@ -129,6 +131,9 @@ SimFightOutcome towerBotFight({
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
   final weather = towerFightWeatherOf(run, floor);
   final outcome = simulateSimFight(
+    // Presence (tower_presence.dart): the foes of an ordinary floor waver
+    // sooner, as the app's fight.
+    presence: towerPresenceFor(run, hero, floor.kind),
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,
@@ -333,6 +338,7 @@ TowerRun playTowerRun({
             kind: floor.kind,
             foes: List.unmodifiable(floor.enemyIds),
             affixes: affixes,
+            fled: outcome.fled,
           ));
       if (onEvent != null) {
         reportEvent(fought, run, rounds: outcome.rounds);
@@ -575,6 +581,43 @@ TowerRun _botStore(
       if (run.potions <= _towerBotBundlePotions) {
         run = towerBuy(run, data, 'potions');
       }
+      // The coin sink (tower_coin_sink.dart): the 2nd and 3rd boons while
+      // [_towerBotSinkReserve] coins are left after them, then a hone of the
+      // best Attack face of the die rolled (its best, towerBotRollBest).
+      if (coins == TowerBotCoins.full && run.coinSink) {
+        for (var n = 0; n < 2; n++) {
+          final price = towerExtraBoonPrice(run);
+          if (price == null || run.coins < price + _towerBotSinkReserve) break;
+          final hero = towerHeroOf(run, data);
+          final owned = hero.ownedDice.keys.toSet();
+          final bought = towerBuyExtraBoon(run, data, hero: hero);
+          if (identical(bought, run) || bought.stallOffer.isEmpty) break;
+          final index = towerBotSpellFirst(
+                  bought,
+                  hero,
+                  towerBotChoice(bought.copyWith(offer: bought.stallOffer),
+                      clans: data.clans),
+                  offer: bought.stallOffer) ??
+              0;
+          final card = bought.stallOffer[index];
+          run = towerTakeStallBoon(bought, index);
+          if (card.kind == TowerRewardKind.die && !owned.contains(card.id)) {
+            run = towerBotRollBest(run, data, floors, [card.id]);
+          }
+        }
+        if (towerSmithOffered(run) &&
+            !towerSmithUsedHere(run) &&
+            run.coins >= towerSmithPriceOf(run)) {
+          final hero = towerHeroOf(run, data);
+          final faces = [
+            for (final f in towerSmithableFaces(run, data, 0, hero: hero))
+              if (f.type == 'Attack' && f.honesLeft > 0) f,
+          ]..sort((a, b) => b.value.compareTo(a.value));
+          if (faces.isNotEmpty) {
+            run = towerSmith(run, data, 0, faces.first.face, hero: hero);
+          }
+        }
+      }
       if (onEvent != null) {
         final floor = run.store!;
         final sold = run.lastEvent;
@@ -660,6 +703,9 @@ int towerBotDoorChoice(TowerRun run, TowerData data, {SimCharacter? hero}) {
 }
 
 /// The bot's door thresholds (towerBotDoorChoice).
+
+/// The coins the bot keeps after a coin sink's extra boon.
+const int _towerBotSinkReserve = 10;
 const double towerBotDoorRestHealth = .50;
 const double towerBotDoorEliteHealth = .80;
 const int towerBotDoorMarketCoins = 15;

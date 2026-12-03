@@ -155,7 +155,7 @@ TowerRun? towerUnreadableRunEnd(Object? decoded) {
         for (final f in refused)
           if (f is num) f.toInt(),
     },
-    heat: intOf('heat', 0).clamp(0, towerHeatMax),
+    heat: towerHeatKept(intOf('heat', 0)),
     rules: intOf('rules', 1),
     marksSpent: intOf('spent', 0),
     status: TowerStatus.abandoned,

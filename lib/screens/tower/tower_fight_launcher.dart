@@ -11,6 +11,7 @@ import '../../data/tower/tower_events.dart'
     show TowerEventKind, towerEventKindOf;
 import '../../data/tower/tower_floors.dart' show TowerFloor;
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_presence.dart' show towerPresenceFor;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart' show towerEnemyRecord;
@@ -59,7 +60,10 @@ FightScreen towerFightScreen(
         openingDieAssignments: spare?.placed ?? const {},
         weather: towerFightWeatherOf(run, floor),
         autoFirstRoll: run.autoFirstRoll,
-        fastRounds: towerFastRoundsOffered(floor.kind, run.heat)),
+        fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
+        presence: data == null || !run.presence
+            ? 0
+            : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),
     rival: towerFightIsRival(run),
     onRound: onRound,
     onFinished: onFinished,

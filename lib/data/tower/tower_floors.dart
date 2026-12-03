@@ -50,6 +50,10 @@ enum TowerStream {
 
   /// Rules 13's weather (tower_weather.dart): a floor's field anomaly.
   weather,
+
+  /// The coin sink's 2nd and 3rd stall boons (tower_coin_sink.dart):
+  /// towerRandom(seed, floor x 4 + n, stallBoon).
+  stallBoon,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -183,7 +187,8 @@ class TowerFloor {
           Map<String, String> openingDieAssignments = const {},
           TowerFightWeather? weather,
           bool autoFirstRoll = false,
-          bool fastRounds = false}) =>
+          bool fastRounds = false,
+          int presence = 0}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -199,6 +204,8 @@ class TowerFloor {
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
         towerFastRounds: fastRounds,
+        // Presence on an ordinary floor only: never a warden or a boss.
+        towerPresence: kind == TowerFloorKind.fight ? presence : 0,
         sky: weather?.sky.kind,
         forcedAnomaly: weather?.anomaly,
       );

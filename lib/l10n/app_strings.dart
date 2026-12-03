@@ -8112,6 +8112,34 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une carte face cachée tourne mal environ une fois sur trois, et non une sur cinq. S’applique dès la prochaine ascension.',
   },
+  // Presence, a trial switch (Core, 3 December 2026), and the Charisma
+  // stat's fight line (English draft; Narrative rewords).
+  'tower_presence_setting_title': {
+    AppLanguage.en: 'Tower: Presence (trial)',
+    AppLanguage.fr: 'Tour\u00a0: Prestance (essai)',
+  },
+  'tower_presence_setting_desc': {
+    AppLanguage.en:
+        'Your Charisma unnerves ordinary foes: they lose heart sooner and may flee. Never wardens or bosses. Applies from the next climb.',
+    AppLanguage.fr:
+        'Votre Charisme intimide les adversaires ordinaires\u00a0: ils perdent courage plus tôt et peuvent fuir. Jamais les gardiens ni les boss. S’applique dès la prochaine ascension.',
+  },
+  'tower_presence_line': {
+    AppLanguage.en: 'Presence: foes lose heart under {n}% health.',
+    AppLanguage.fr:
+        'Prestance\u00a0: les adversaires perdent courage sous {n}\u00a0% de vie.',
+  },
+  // The coin sink, a trial switch (Core, 3 December 2026).
+  'tower_coin_sink_setting_title': {
+    AppLanguage.en: 'Tower: more to buy (trial)',
+    AppLanguage.fr: 'Tour\u00a0: plus à acheter (essai)',
+  },
+  'tower_coin_sink_setting_desc': {
+    AppLanguage.en:
+        'Stalls sell a second and third boon, and the late stores hone a die face. Applies from the next climb.',
+    AppLanguage.fr:
+        'Les étals vendent une deuxième et une troisième faveur, et les boutiques du haut affûtent une face de dé. S’applique dès la prochaine ascension.',
+  },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
     AppLanguage.fr: 'Tour\u00a0: lancer pour moi',

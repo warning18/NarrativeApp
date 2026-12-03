@@ -12,6 +12,7 @@ import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
+import 'tower_coin_sink.dart' show towerApplySmithing;
 import 'tower_clans.dart' show TowerClanTables, towerGiftHealthOf;
 import 'tower_floors.dart' show TowerStream, towerRandom;
 import 'tower_levelup_loot.dart';
@@ -408,7 +409,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
           '${run.loot[floor]}${_gearChoiceKey(run, floor)}:${run.taken[floor]}:'
           '${(run.levelUps[floor] ?? const []).join(',')}'
           '${run.gambles[floor] == null ? '' : '~${run.gambles[floor]!.join(',')}'}'
-          '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}');
+          '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}'
+          '${run.stallExtra[floor] == null ? '' : '+${run.stallExtra[floor]!.join(',')}'}');
       continue;
     }
     final next = max(level, towerBudgetOf(floor).levelAfter);
@@ -420,7 +422,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     picksAt.add(picks);
     keys.add('${keys.last}#$floor:${picks.join(',')}:'
         '${(run.spoils[floor] ?? const []).join(',')}:${run.taken[floor]}'
-        '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}');
+        '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}'
+        '${run.stallExtra[floor] == null ? '' : '+${run.stallExtra[floor]!.join(',')}'}');
   }
   // The longest run of floors already built.
   var floor = keys.length - 1;
@@ -478,6 +481,11 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         towerApplyReward(hero, boon, data, bag: bag);
         towerNudgeOn(hero, boon, data, rules: run.rules);
       }
+      // The coin sink's 2nd and 3rd boons, after the first.
+      for (final boon in run.stallExtra[floor] ?? const <TowerReward>[]) {
+        towerApplyReward(hero, boon, data, bag: bag);
+        towerNudgeOn(hero, boon, data, rules: run.rules);
+      }
       // Rules 4: a gamble's Twin card (with its nudge); Hex's mark gives
       // nothing.
       for (final card in run.gambles[floor] ?? const <TowerReward>[]) {
@@ -507,6 +515,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     if (run.stallBoons[floor] case final boon?) {
       towerApplyReward(hero, boon, data, bag: bag);
     }
+    for (final boon in run.stallExtra[floor] ?? const <TowerReward>[]) {
+      towerApplyReward(hero, boon, data, bag: bag);
+    }
     _keep(built, keys[floor], hero);
   }
   // The die the player chose (the floors' heroes are kept on the calling's
@@ -520,6 +531,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       ...run.taken.values,
       for (final cards in run.levelUps.values) ...cards.nonNulls,
       ...run.stallBoons.values,
+      for (final cards in run.stallExtra.values) ...cards,
     ]) {
       share += towerGiftHealthOf(card, data.clans, run.rules);
     }
@@ -542,6 +554,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The flask, filled every floor (towerFlaskOf: rules 4's perks too), and
   // the bag the spoils filled.
   hero.potions = towerFlaskOf(run) + run.potions;
+  // The coin sink's hones (tower_coin_sink.dart), on the hero returned only.
+  towerApplySmithing(run, hero);
   return hero;
 }
 
@@ -579,6 +593,9 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
           if (r.id.isNotEmpty) r.id,
         for (final r in run.stallBoons.values)
           if (r.id.isNotEmpty) r.id,
+        for (final cards in run.stallExtra.values)
+          for (final r in cards)
+            if (r.id.isNotEmpty) r.id,
         // Rules 2's Level Up cards.
         for (final cards in run.levelUps.values)
           for (final r in cards)

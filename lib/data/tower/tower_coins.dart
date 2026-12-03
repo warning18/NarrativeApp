@@ -528,9 +528,11 @@ const int towerFirstHeatWinMarks = 20;
 /// [heatWon] (TowerProgress.heatWon, read before the run): a win above it
 /// is that Heat's first (Heat n opens only with a win at n - 1), paid
 /// [towerFirstWinMarks] at Heat 0, [towerFirstHeatWinMarks] above. Not
-/// raised by Heat. 0 otherwise.
+/// raised by Heat. 0 otherwise, and à la carte (towerIsCarte).
 int towerFirstWinBonusOf(TowerRun run, int heatWon) =>
-    run.status != TowerStatus.won || run.heat <= heatWon
+    run.status != TowerStatus.won ||
+            towerIsCarte(run.heat) ||
+            run.heat <= heatWon
         ? 0
         : run.heat == 0
             ? towerFirstWinMarks

@@ -28,6 +28,10 @@ import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
+    show towerCoinSinkOverride;
+import 'package:narrative_data_app/data/tower/tower_presence.dart'
+    show towerPresenceOverride;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart'
     show towerRiskyGambleOverride;
@@ -70,6 +74,14 @@ void main() {
   if (weather) towerWeatherOverride = true;
   // TOWER_SWEEP_DOORS=on: rules 12 with the doors forced on (with WEATHER=on
   // too: rules 13, both).
+  // TOWER_SWEEP_COINSINK=on: the coin sink (towerCoinSinkOn).
+  if (sweepEnv('TOWER_SWEEP_COINSINK', 'live') == 'on') {
+    towerCoinSinkOverride = true;
+  }
+  // TOWER_SWEEP_PRESENCE=on: Presence (towerPresenceOn).
+  if (sweepEnv('TOWER_SWEEP_PRESENCE', 'live') == 'on') {
+    towerPresenceOverride = true;
+  }
   // TOWER_SWEEP_GAMBLE=risky: the riskier gamble (towerRiskyGambleOn).
   if (sweepEnv('TOWER_SWEEP_GAMBLE', 'live') == 'risky') {
     towerRiskyGambleOverride = true;
