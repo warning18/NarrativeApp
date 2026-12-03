@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.115+1197]
+
+- **Fix: the ink confirm dialog no longer clips its first line under the stitched frame.** With no title, the body's first line sat under the top of the frame ring ("Leave the Tower?", "Start a new climb"); the title, the sides and the buttons were as close. `showInkConfirm` now keeps its text and buttons inside the ring of the framed dialog, with or without a title; unframed dialogs are unchanged. A guard test (`ux_ink_confirm_frame_test`) checks the first line and both buttons sit inside the frame, English and French at 360.
+
 ## [2.10.114+1196]
 
 - **Tower: a won fight is kept if the app closes on the victory screen.** The fight's result is saved the moment it ends, so closing the app before the screen leaves no longer turns a win into a defeat; a defeat keeps its death recap too.
