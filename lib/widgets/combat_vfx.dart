@@ -74,6 +74,11 @@ class VfxBurst {
   /// Set when the layer takes the burst: the layer clock's time it starts.
   Duration? startAt;
 
+  /// The row its number floats on (0, 1, 2...): a number landing on a card
+  /// while another one is still floating off it starts a row lower, so two
+  /// never print over each other ("-6" and "-4" read as "-646").
+  int textSlot = 0;
+
   /// Set once the layer has reported the moment it lands (see
   /// [VfxImpact]).
   bool impacted = false;
@@ -434,6 +439,7 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
     if (queued.isEmpty) return;
     for (final burst in queued) {
       burst.startAt = _clock.value + burst.delay;
+      burst.textSlot = vfxTextSlotFor(burst, _active);
       _active.add(burst);
     }
     if (!_ticker.isActive) {
@@ -585,17 +591,56 @@ class _VfxPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final jitter = burst.particles.first.dx * 14;
-    final rise = reducedMotion ? 0.0 : 34 * _easeOut(t);
-    final offset = Offset(
-      target.center.dx - painter.width / 2 + jitter,
-      target.top + target.height * 0.3 - painter.height / 2 - rise,
-    );
-    painter.paint(canvas, offset);
+    painter.paint(
+        canvas,
+        vfxTextOffset(burst, target, Size(painter.width, painter.height), t,
+            reducedMotion: reducedMotion));
   }
 
   @override
   bool shouldRepaint(covariant _VfxPainter oldDelegate) => true;
+}
+
+/// Where a floating number is drawn: over its card, rising as it goes, a row
+/// lower for each number still floating off the same card before it
+/// ([VfxBurst.textSlot]).
+Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
+    {bool reducedMotion = false}) {
+  final jitter = burst.particles.first.dx * 14;
+  final rise = reducedMotion ? 0.0 : 34 * _easeOut(t);
+  return Offset(
+    target.center.dx - text.width / 2 + jitter,
+    target.top +
+        target.height * 0.3 -
+        text.height / 2 -
+        rise +
+        burst.textSlot * text.height * 0.95,
+  );
+}
+
+/// The row for [burst]'s number: the first (0, 1, 2...) that no number on
+/// the same card, still floating while this one does, holds already.
+int vfxTextSlotFor(VfxBurst burst, Iterable<VfxBurst> others) {
+  final start = burst.startAt;
+  if (burst.text == null || start == null) return 0;
+  final end = start + Duration(milliseconds: burst.lifeMs);
+  final taken = <int>{};
+  for (final other in others) {
+    final os = other.startAt;
+    if (identical(other, burst) ||
+        other.text == null ||
+        os == null ||
+        !identical(other.target, burst.target)) {
+      continue;
+    }
+    final oe = os + Duration(milliseconds: other.lifeMs);
+    if (os < end && start < oe) taken.add(other.textSlot);
+  }
+  var slot = 0;
+  while (taken.contains(slot)) {
+    slot++;
+  }
+  return slot;
 }
 
 /// A floating number's size: by the burst's tier, a critical or a big one
