@@ -29,6 +29,8 @@ import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rules4.dart'
+    show towerRiskyGambleOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
@@ -68,6 +70,10 @@ void main() {
   if (weather) towerWeatherOverride = true;
   // TOWER_SWEEP_DOORS=on: rules 12 with the doors forced on (with WEATHER=on
   // too: rules 13, both).
+  // TOWER_SWEEP_GAMBLE=risky: the riskier gamble (towerRiskyGambleOn).
+  if (sweepEnv('TOWER_SWEEP_GAMBLE', 'live') == 'risky') {
+    towerRiskyGambleOverride = true;
+  }
   final doors = sweepEnv('TOWER_SWEEP_DOORS', 'live') == 'on';
   if (doors) towerDoorsOverride = true;
   final data = towerDataFromAssets();

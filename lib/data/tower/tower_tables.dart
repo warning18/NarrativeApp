@@ -114,10 +114,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// its own switch, towerWeatherRulesLive (on): a climb begun on rules 13
 /// saves whether it was on (TowerRun.weather) and without it plays as
 /// rules 12. Live: a new climb plays rules 13, the doors and the weather.
-const int towerRulesLive = 13;
+///
+/// 14, the late walls (tower_doors.dart's towerLateWallScale): each
+/// calling's deadliest late floor eased, the floors before it harder. A
+/// climb begun on rules 13 keeps its numbers. Live: a new climb plays rules
+/// 14.
+const int towerRulesLive = 15;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 13;
+const int towerRulesMax = 15;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -1585,6 +1590,37 @@ const double towerR9HeatPyreFoeScale = 1.03;
 /// (rules 6 to 8: [towerRetuneHeatAshFoeScale], 1.09).
 const double towerR9HeatAshFoeScale = 1.30;
 
+/// Rules 15's Heat (the user's answer to Core's deep review, 3 December
+/// 2026: ease both): read behind `rules >= towerHeatRules15`, a climb begun
+/// on rules 14 or before keeps its ladder.
+/// - Smoke: the floor-10 boss takes [towerR15SmokeFirstBossAffixes] more
+///   affix, not rules 6's two (it was Smoke's wall: about 10% of climbs died
+///   there, against 2 to 3% at the other Heats); the wardens and the later
+///   bosses keep two.
+/// - Ash: the upper Tower's foes [towerR15HeatAshFoeScale] in place of rules
+///   9's 1.30 (the top was 0.2%), and Ash's own rule on floors 1 to 10, so
+///   the climb is Ash from its first floor: their foes
+///   [towerR15AshLowerFoeScale] on top of Embers'. Aimed at 1 to 2% of
+///   wins with every unlock.
+const int towerHeatRules15 = 15;
+
+/// The floor of the first boss, Smoke's eased one on rules 15.
+const int towerR15SmokeBossFloor = 10;
+
+/// Rules 15's Smoke: the affixes added to the floor-10 boss.
+const int towerR15SmokeFirstBossAffixes = 1;
+
+/// Rules 15's Ash: the upper Tower's foes this factor (rules 9:
+/// [towerR9HeatAshFoeScale]).
+///
+/// With every unlock at Heat 5, seeds 1 to 2000, every calling: 1.20 left
+/// 1.31% of wins, 1.15 2.16%; 1.18 sits between (rules 9's 1.30: 0.2%).
+const double towerR15HeatAshFoeScale = 1.18;
+
+/// Rules 15's Ash on floors 1 to 10: their foes this factor on top of
+/// Embers'.
+const double towerR15AshLowerFoeScale = 1.05;
+
 /// Pyre's boon floors taken away. Since v2.9.x (the user's option (a),
 /// docs/simulation/tower-heat.md) they give nothing at all: with the clans'
 /// offer dealt in the boon's place, Pyre cost 0.7 points of top.
@@ -1607,12 +1643,15 @@ const double towerHeatMarks = .25;
 double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
   final retune = rules >= towerRetuneRules;
   final nine = rules >= towerHeatRules9;
+  final fifteen = rules >= towerHeatRules15;
   return (heat >= _towerHeatAsh && floor >= towerHeatUpperFloor
-          ? (nine
-              ? towerR9HeatAshFoeScale
-              : retune
-                  ? towerRetuneHeatAshFoeScale
-                  : towerHeatAshFoeScale)
+          ? (fifteen
+              ? towerR15HeatAshFoeScale
+              : nine
+                  ? towerR9HeatAshFoeScale
+                  : retune
+                      ? towerRetuneHeatAshFoeScale
+                      : towerHeatAshFoeScale)
           : heat >= _towerHeatEmbers
               ? (nine
                   ? towerR9HeatFoeScale
@@ -1622,6 +1661,9 @@ double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
                           ? towerRetuneHeatFoeScale
                           : towerHeatFoeScale)
               : 1.0) *
+      (fifteen && heat >= _towerHeatAsh && floor < towerHeatUpperFloor
+          ? towerR15AshLowerFoeScale
+          : 1.0) *
       (heat >= towerHeatPyre && floor >= towerHeatUpperFloor
           ? (nine
               ? towerR9HeatPyreFoeScale
@@ -1632,12 +1674,18 @@ double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
 }
 
 /// The affixes added to a floor of [kind] at [heat] (rules 6:
-/// [_towerRetuneHeatPeakAffixes]).
-int towerHeatAffixesOf(int heat, TowerFloorKind kind, {int rules = 1}) =>
+/// [_towerRetuneHeatPeakAffixes]; rules 15: the floor-10 boss
+/// [towerR15SmokeFirstBossAffixes]). [floor], the floor's number.
+int towerHeatAffixesOf(int heat, TowerFloorKind kind,
+        {int rules = 1, int floor = 0}) =>
     heat >= _towerHeatSmoke && kind != TowerFloorKind.fight
-        ? (rules >= towerRetuneRules
-            ? _towerRetuneHeatPeakAffixes
-            : _towerHeatPeakAffixes)
+        ? (rules >= towerHeatRules15 &&
+                kind == TowerFloorKind.boss &&
+                floor == towerR15SmokeBossFloor
+            ? towerR15SmokeFirstBossAffixes
+            : rules >= towerRetuneRules
+                ? _towerRetuneHeatPeakAffixes
+                : _towerHeatPeakAffixes)
         : 0;
 
 /// The share of max health back after a floor won at [heat].

@@ -446,6 +446,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .read(towerAutoFirstRollProvider.notifier)
                   .setEnabled(value),
             ),
+            SwitchListTile(
+              key: const Key('tower_risky_gamble_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_risky_gamble_setting_title')),
+              subtitle: Text(tr(ref, 'tower_risky_gamble_setting_desc')),
+              value: ref.watch(towerRiskyGambleProvider),
+              onChanged: (value) =>
+                  ref.read(towerRiskyGambleProvider.notifier).setEnabled(value),
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
