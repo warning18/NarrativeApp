@@ -20,6 +20,7 @@ import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_door_signs.dart';
+import 'tower_floor_header.dart';
 import 'tower_motion.dart';
 import 'tower_offer_view.dart' show towerClanName;
 
@@ -139,24 +140,12 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
             key: _column,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Clear of the bookmark tabs at the top right, on one line.
-              quiet(Padding(
-                padding: const EdgeInsets.only(right: 150),
-                child: InkSeasonBehind(
-                  minWidth: 0,
-                  tight: true,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                        tr(ref, 'tower_floor_of')
-                            .replaceAll('{n}', '${view.floor}'),
-                        key: const Key('tower_door_floor'),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                            color: inkPaper, fontWeight: FontWeight.w800)),
-                  ),
-                ),
-              )),
+              // The floor's own header, the same on both sides of the move: it
+              // stays still while the doors go and the step arrives.
+              TowerFloorHeader(
+                  run: widget.run,
+                  floor: view.floor,
+                  floorKey: const Key('tower_door_floor')),
               quiet(Padding(
                 padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
                 child: InkSeasonBehind(
