@@ -18,8 +18,13 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   final data = towerDataFromAssets();
   const seeds = 60;
   const heats = [0, 1, 2, 3, 4, 5];

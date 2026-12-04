@@ -75,6 +75,8 @@ class EncounterModifiers {
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
     this.foeDice = false,
+    this.foeDiceRead = 0,
+    this.towerBlowCap,
     this.towerFastRounds = false,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -203,6 +205,15 @@ class EncounterModifiers {
   /// shows the roll; it changes no rule.
   final bool foeDice;
 
+  /// The Perception the foes' dice are read with over the party's own (the
+  /// Tower's early floors, tower_gentle_start.dart): only the dice's picture
+  /// reads it, not the telegraph badges. 0 elsewhere.
+  final int foeDiceRead;
+
+  /// One foe blow's most on the player, a share of their max health (the
+  /// Tower's first floors, tower_gentle_start.dart); null, none.
+  final double? towerBlowCap;
+
   /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
   /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
   /// every other fight.
@@ -289,6 +300,8 @@ class EncounterModifiers {
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
         foeDice: foeDice,
+        foeDiceRead: foeDiceRead,
+        towerBlowCap: towerBlowCap,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,

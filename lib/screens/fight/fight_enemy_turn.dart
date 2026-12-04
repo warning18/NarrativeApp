@@ -539,6 +539,14 @@ extension _FightEnemyTurn on _FightScreenState {
         damageTaken = 0;
         warded = true;
       }
+      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
+      // most a share of the player's max health on the first floors.
+      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
+        damageTaken = min(
+            damageTaken,
+            max(1,
+                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
+      }
       // A Phoenix Sigil (see UniqueEffect.secondWind) turns one lethal
       // blow per fight into a 1 HP survival.
       var secondWind = false;

@@ -41,6 +41,7 @@ class _SimFight {
     this.presence = 0,
     this.ashWellOpeningMana = 0,
     this.healthMultiplier = 1.0,
+    this.blowCapShare,
     this.anomaly,
   });
 
@@ -84,6 +85,11 @@ class _SimFight {
   /// The first foe's health factor (the fight screen's
   /// EncounterModifiers.healthMultiplier: the Tower's shorter Wardens).
   final double healthMultiplier;
+
+  /// One foe blow's most on the hero, a share of its max health (the fight
+  /// screen's EncounterModifiers.towerBlowCap: tower_gentle_start.dart);
+  /// null, none.
+  final double? blowCapShare;
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see

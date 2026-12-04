@@ -112,7 +112,10 @@ extension _FightFoeDice on _FightScreenState {
             foeDieViewOf(
               enemyKey: enemy.key,
               enemyId: enemy.enemyId,
-              tier: _effectiveTierFor(enemy),
+              // The Tower's early read (tower_gentle_start.dart): the dice
+              // only, not the telegraph badges.
+              tier:
+                  _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead),
               faces: faces,
               landed: _foeDieLanded[enemy.key],
               targetId: enemy.pendingMove?.targetId,
