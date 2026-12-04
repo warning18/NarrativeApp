@@ -1520,8 +1520,7 @@ TowerRun towerAfterFight(
           health: healthLeft.clamp(1, hero.maxHealth),
         ),
         data,
-        null,
-        hero: hero);
+        null);
   }
   final before = maxHealthBefore ?? towerHeroOf(run, data).maxHealth;
   // Rules 2 (tower_levelup_loot.dart): the floor's XP, then its loot table
