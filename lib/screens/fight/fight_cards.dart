@@ -78,7 +78,16 @@ extension _FightCards on _FightScreenState {
             text: '×${weaknessMultiplier.round()}',
             weak: true,
             lit: e == picked,
-            tip: '${trFor(lang, 'weak_to_label')} ${elementLabel(e, lang)}'),
+            tip: [
+              trFor(lang, 'tower_weak_tip_title')
+                  .replaceAll('{element}', elementLabel(e, lang)),
+              trFor(lang, 'tower_weak_tip_body')
+                  .replaceAll('{element}', elementLabel(e, lang))
+                  .replaceAll('{n}', '${weaknessMultiplier.round()}'),
+              trFor(lang, 'tower_weak_tip_glow')
+                  .replaceAll('{element}', elementLabel(e, lang)),
+              trFor(lang, 'tower_resist_tip'),
+            ].join('\n')),
       for (final e in known.resist)
         FightMark(
             icon: elementIcon(e),

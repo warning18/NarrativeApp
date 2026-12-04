@@ -84,6 +84,26 @@ final towerPresenceProvider = _flag('tower_presence', false);
 /// it as it begins (TowerRun.coinSink).
 final towerCoinSinkProvider = _flag('tower_coin_sink', false);
 
+/// Builds and pace (tower_pace.dart, the user's go of 4 December 2026): four
+/// trials, each off by default; a climb takes them as it begins (TowerRun
+/// .mageMana, earlyDie, oneStatCard, shortWardens).
+final towerMageManaProvider = _flag('tower_mage_mana', false);
+final towerEarlyDieProvider = _flag('tower_early_die', false);
+final towerOneStatCardProvider = _flag('tower_one_stat_card', false);
+final towerShortWardensProvider = _flag('tower_short_wardens', false);
+
+/// Heat and coins earlier (tower_early.dart, the user's decision of 4
+/// December 2026): two trials, each off; a climb takes them as it begins
+/// (TowerRun.earlyEmbers, cheapMerchant).
+final towerEarlyEmbersProvider = _flag('tower_early_embers', false);
+final towerCheapMerchantProvider = _flag('tower_cheap_merchant', false);
+
+/// Fresher doors and Bargains (tower_fresh.dart, the user's go of 4 December
+/// 2026): two trials, on since v2.10.151 (the user's decision); a climb takes
+/// them as it begins (TowerRun.freshBargains, freshDoors).
+final towerFreshBargainsProvider = _flag('tower_fresh_bargains', true);
+final towerFreshDoorsProvider = _flag('tower_fresh_doors', true);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.

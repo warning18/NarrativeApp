@@ -51,8 +51,8 @@ void main() {
   }
 
   test('rules 12 is built with the doors on, the switch saved per climb', () {
-    expect(towerRulesLive, 15);
-    expect(towerRulesMax, 15);
+    expect(towerRulesLive, 16);
+    expect(towerRulesMax, 16);
     expect(towerDoorRules, 12);
     expect(towerDoorsLive, isTrue);
     expect(start().doorsOn, isTrue);
@@ -116,7 +116,8 @@ void main() {
         expect(towerDoorDrawOf(seed, k), doors);
       }
     }
-    expect(seen, towerDoorIds.keys.toSet());
+    // The Shrine and the Cache come with the fresher doors only.
+    expect(seen, towerDoorIds.keys.toSet()..removeAll(['shrine', 'cache']));
     expect(towerForkFloors[towerDoorFirstEliteFork], 12);
     expect(
         [
@@ -365,7 +366,10 @@ void main() {
           if (d != towerDoorSkipped) towerDoorKindOf(d),
       ]);
     }
-    expect(kinds, TowerDoorKind.values.toSet());
+    expect(
+        kinds,
+        TowerDoorKind.values.toSet()
+          ..removeAll([TowerDoorKind.shrine, TowerDoorKind.cache]));
   });
 
   test('the sweep\'s checks hold on a door climb, saved and read back', () {

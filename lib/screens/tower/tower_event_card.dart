@@ -34,6 +34,7 @@ class TowerEventCard extends ConsumerWidget {
       this.onLeaveStore,
       this.onBargain,
       this.onFace,
+      this.storeMenu,
       this.foeId});
 
   final TowerEventView view;
@@ -53,6 +54,10 @@ class TowerEventCard extends ConsumerWidget {
   final void Function(String id)? onBuy;
   final VoidCallback? onLeaveStore;
   final void Function(bool accept)? onBargain;
+
+  /// The merchant's goods as a menu of pop-ins (TowerStoreMenu); null keeps
+  /// the stall's buy-button rows.
+  final Widget? storeMenu;
 
   /// The setback's check waiting (the event modal): Face it rolls it.
   final VoidCallback? onFace;
@@ -126,12 +131,16 @@ class TowerEventCard extends ConsumerWidget {
           ],
           onBuy: onBuy,
           onLeave: onLeaveStore,
+          menu: storeMenu,
         );
       case TowerEventKind.bargain:
         if (view.accepted != null) return const SizedBox.shrink();
         return TowerBargainCard(
           maxHealthCost: view.maxHealthCost ?? 0,
           stat: view.stat ?? 'strength',
+          deal: view.deal,
+          dealCost: view.dealCost ?? 0,
+          dealGain: view.dealGain ?? 0,
           onAccept: onBargain == null ? null : () => onBargain!(true),
           onRefuse: onBargain == null ? null : () => onBargain!(false),
         );

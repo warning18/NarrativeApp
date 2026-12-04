@@ -832,5 +832,6 @@ TowerRun towerAfterTable(TowerRun chose, TowerRun next, TowerData data,
             clearShortcut: true,
             clearParley: true,
           ),
-          data));
+          data),
+      data: data);
 }

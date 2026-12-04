@@ -10,6 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_coins.dart';
+import '../../data/tower/tower_gear_choice.dart' show towerGearCompareOf;
+import '../../utils/pixel_icons/game_pixel_icons.dart' show ItemPixelIcon;
+import '../../widgets/item_stats.dart' show gearStatLines;
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_rare_cards.dart' show towerIsRareCard;
 import '../../data/tower/tower_levelup_loot.dart'
@@ -321,6 +324,10 @@ Widget towerStyledCardFor(
   final text = reward.kind == TowerRewardKind.die && t.text.isNotEmpty
       ? 'd${t.text}'
       : t.text;
+  // A piece of gear shows its numbers against the piece worn (v2.10.144).
+  final gearNumbers = reward.kind == TowerRewardKind.gear
+      ? _towerGearNumbers(ref, run, data, reward.id)
+      : null;
   return TowerStyledCard(
     key: key,
     style: style,
@@ -329,6 +336,10 @@ Widget towerStyledCardFor(
     text: text,
     vignette: vignette,
     badge: badge,
+    stats: gearNumbers?.stats ?? const [],
+    statsMore: gearNumbers?.more ?? 0,
+    kindIcon: gearNumbers?.icon,
+    noteIcon: gearNumbers?.wornIcon,
     darkBadge: !loot &&
         (reward.kind == TowerRewardKind.die ||
             reward.kind == TowerRewardKind.spell ||
@@ -354,10 +365,56 @@ Widget towerStyledCardFor(
             if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
               tr(ref, 'tower_gift_health'),
           ].join('\n')
-        : null,
+        : gearNumbers?.note,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
   );
+}
+
+/// What a gear card shows: its numbers against the worn piece, both icons.
+class _GearNumbers {
+  const _GearNumbers(
+      this.stats, this.more, this.icon, this.wornIcon, this.note);
+  final List<TowerCardStat> stats;
+  final int more;
+  final Widget icon;
+  final Widget? wornIcon;
+  final String note;
+}
+
+/// Rows a gear card holds before "+n".
+const int towerGearCardRows = 3;
+
+_GearNumbers _towerGearNumbers(
+    WidgetRef ref, TowerRun run, TowerData data, String itemId) {
+  final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
+  Map<String, dynamic>? row(String? id) =>
+      id == null ? null : (items[id] as Map?)?.cast<String, dynamic>();
+  final compare = towerGearCompareOf(run, data, itemId);
+  final item = row(itemId);
+  final worn = row(compare.wornId);
+  final lines = gearStatLines(item, worn, ref.watch(appLanguageProvider))
+      .where((l) => l.value != 0 || l.delta != 0)
+      .toList();
+  String fmt(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
+  final stats = [
+    for (final l in lines)
+      TowerCardStat(
+          l.label, fmt(l.value), worn == null ? null : l.delta.round()),
+  ];
+  final shown = stats.take(towerGearCardRows).toList();
+  return _GearNumbers(
+      shown,
+      stats.length - shown.length,
+      ItemPixelIcon(itemId, item?['itemType']?.toString(), size: IconSize.s16),
+      worn == null
+          ? null
+          : ItemPixelIcon(compare.wornId, worn['itemType']?.toString(),
+              size: IconSize.s16),
+      worn == null
+          ? tr(ref, 'slot_empty_compare_note')
+          : tr(ref, 'tower_gear_vs')
+              .replaceAll('{worn}', '${worn['itemName'] ?? compare.wornId}'));
 }
 
 /// The gamble card dealt face down: a real card back (TowerCardBack). A hero
@@ -1107,6 +1164,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                     if (mounted) setState(() => _held = -1);
                                     tower.banish(i);
                                   },
+                                  onSkip: levelUp || _done
+                                      ? null
+                                      : () => _pick(null),
                                 ),
                                 if (widget.controls != null) widget.controls!,
                                 // No skip on a Level Up; the loot keeps its mark.
@@ -1298,6 +1358,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                               if (mounted) setState(() => _held = -1);
                               tower.banish(i);
                             },
+                            onSkip: offer.isEmpty || _done
+                                ? null
+                                : () => _pick(null),
                           ),
                           if (widget.controls != null) widget.controls!,
                         ]);

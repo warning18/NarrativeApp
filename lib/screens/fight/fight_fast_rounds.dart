@@ -50,6 +50,11 @@ extension _FightFastRounds on _FightScreenState {
       return;
     }
     if (!_fastOn || _fastRunning || _over || !_started || _quick) return;
+    // After the foes' dice have landed (fight_foe_dice.dart).
+    if (_foePhase) {
+      _afterFoePhase(_maybeRunFast);
+      return;
+    }
     // A hero already at half health or under: no fast rounds this fight
     // (the pill is not shown), and no banner, as none ran.
     if (_fastStopNow() != null) return;
@@ -85,7 +90,7 @@ extension _FightFastRounds on _FightScreenState {
       if (!mounted) break;
       // A sheet or a dialog over the fight: the rounds wait for it.
       final covered = !(ModalRoute.of(context)?.isCurrent ?? true);
-      if (covered || _rolling || _settlingRound) {
+      if (covered || _rolling || _settlingRound || _foePhase) {
         await Future<void>.delayed(const Duration(milliseconds: 60));
       } else if (_awaitingDecision) {
         await (_fastRerolls(skills)

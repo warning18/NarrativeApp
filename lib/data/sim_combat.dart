@@ -1190,6 +1190,8 @@ SimFightOutcome simulateSimFight({
   WeatherEffects? weather,
   FieldAnomalyPlan? anomaly,
   int presence = 0,
+  int ashWellOpeningMana = 0,
+  double healthMultiplier = 1.0,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1227,6 +1229,8 @@ SimFightOutcome simulateSimFight({
     weather: weather,
     anomaly: anomaly,
     presence: presence,
+    ashWellOpeningMana: ashWellOpeningMana,
+    healthMultiplier: healthMultiplier,
   ).._setup();
   return fight.run();
 }

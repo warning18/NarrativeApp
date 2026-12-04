@@ -158,7 +158,10 @@ void main() {
       await open(sworn);
       await shot('shop-sworn-$tag');
       final container = await open(sworn);
-      await tester.tap(find.byKey(const Key('tower_stall_buy_salve')));
+      await tester.tap(find.byKey(const Key('tower_good_salve')));
+      await settle();
+      await shot('shop-pop-in-$tag');
+      await tester.tap(find.byKey(const Key('tower_good_buy')));
       await settle();
       await shot('shop-bought-$tag');
       expect(container.read(towerProvider).value!.run!.bought, isNotEmpty);

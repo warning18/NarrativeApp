@@ -7,6 +7,9 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_fresh.dart' show TowerBargainDeal;
+import 'tower_bargains.dart' show towerBargainDealAt;
+import 'tower_pace.dart';
 import 'dart:math';
 
 import '../../combat/clan_dice.dart';
@@ -134,6 +137,11 @@ SimFightOutcome towerBotFight({
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.
     presence: towerPresenceFor(run, hero, floor.kind),
+    // Builds and pace (tower_pace.dart), as the app's fight.
+    ashWellOpeningMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
+    healthMultiplier: run.shortWardens && floor.kind == TowerFloorKind.warden
+        ? towerWardenHealthScale
+        : 1.0,
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,
@@ -684,6 +692,12 @@ int towerBotDoorChoice(TowerRun run, TowerData data, {SimCharacter? hero}) {
   final share = hero.currentHealth / max(1, hero.maxHealth);
   final rest = offer.indexOf('rest');
   if (share < towerBotDoorRestHealth && rest >= 0) return rest;
+  // Fresher doors: the Shrine as a Rest (and when hexed), the Cache as a
+  // safe door.
+  final shrine = offer.indexOf('shrine');
+  if (shrine >= 0 && (share < towerBotDoorRestHealth || towerHexedOf(run))) {
+    return shrine;
+  }
   final elite = offer.indexOf('elite');
   if (share > towerBotDoorEliteHealth &&
       elite >= 0 &&
@@ -698,7 +712,9 @@ int towerBotDoorChoice(TowerRun run, TowerData data, {SimCharacter? hero}) {
   if (parley >= 0 && share < _towerBotParleyHealth) return parley;
   final safe = offer.indexWhere((id) =>
       towerDoorKindOf(id) == TowerDoorKind.market ||
-      towerDoorKindOf(id) == TowerDoorKind.rest);
+      towerDoorKindOf(id) == TowerDoorKind.rest ||
+      towerDoorKindOf(id) == TowerDoorKind.cache ||
+      towerDoorKindOf(id) == TowerDoorKind.shrine);
   return safe >= 0 ? safe : 0;
 }
 
@@ -996,6 +1012,22 @@ int? towerBotSpellFirst(TowerRun run, SimCharacter hero, int? index,
 bool towerBotTakesBargain(TowerRun run, TowerData data) {
   if (run.rules < towerKnobRules) return true;
   final hero = towerHeroOf(run, data);
+  // Fresher Bargains (tower_bargains.dart): the Ember Sister when hurt, the
+  // Courtier while healthy (his Hex), the Croupier and the Smith always;
+  // the Cup-Factor as the Tally-Clerk (a cut).
+  final share = hero.maxHealth <= 0 ? 0.0 : hero.currentHealth / hero.maxHealth;
+  switch (towerBargainDealAt(run, run.store ?? run.floor - 1)) {
+    case TowerBargainDeal.ember:
+      return share < towerBotDoorRestHealth;
+    case TowerBargainDeal.courtier:
+      return share >= towerBotDoorRestHealth;
+    case TowerBargainDeal.croupier:
+    case TowerBargainDeal.smith:
+      return true;
+    case TowerBargainDeal.tally:
+    case TowerBargainDeal.broker:
+      break;
+  }
   final max = hero.maxHealth - towerBargainCostOf(hero);
   return hero.currentHealth.clamp(0, max) >= _towerBotBargainHealth * max;
 }

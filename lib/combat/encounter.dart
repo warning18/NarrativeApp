@@ -74,8 +74,10 @@ class EncounterModifiers {
     this.tower = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
+    this.foeDice = false,
     this.towerFastRounds = false,
     this.towerPresence = 0,
+    this.towerMageMana = 0,
     this.openingDieAssignments = const {},
     this.sky,
   });
@@ -196,6 +198,11 @@ class EncounterModifiers {
   /// Reroll. False, every other fight.
   final bool autoFirstRoll;
 
+  /// The foes' dice (foe_die.dart, version B): each round opens with the
+  /// foes throwing their dice, set on the moves they already rolled. It
+  /// shows the roll; it changes no rule.
+  final bool foeDice;
+
   /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
   /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
   /// every other fight.
@@ -205,6 +212,10 @@ class EncounterModifiers {
   /// waverShareOf; the climb's TowerRun.presence): the foes waver sooner.
   /// 0, every other fight.
   final int towerPresence;
+
+  /// The Tower's Mage mana trial (tower_pace.dart): the Ash Well opens the
+  /// fight with this much mana (at most its max), not none.
+  final int towerMageMana;
 
   /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
   /// the floor's own, in place of the day's, its WeatherEffects in play),
@@ -277,8 +288,10 @@ class EncounterModifiers {
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
+        foeDice: foeDice,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
+        towerMageMana: towerMageMana,
         sky: sky,
       );
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../combat/foe_die.dart';
 import '../combat/battlefield_condition.dart';
 import '../combat/field_anomaly.dart';
 import '../combat/hero_combat_odds.dart';
@@ -30,6 +31,7 @@ import '../widgets/enemy_groups.dart';
 import '../widgets/fight_block.dart';
 import '../widgets/fight_effect_icons.dart';
 import '../widgets/fight_figures.dart';
+import '../widgets/foe_die.dart';
 import '../widgets/head_avatar.dart';
 import '../widgets/fight_pick_card.dart';
 import '../data/weather_effects.dart';
@@ -181,6 +183,7 @@ part 'fight/fight_sign_rounds.dart';
 part 'fight/fight_squad.dart';
 part 'fight/fight_auto_roll.dart';
 part 'fight/fight_fast_rounds.dart';
+part 'fight/fight_foe_dice.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
@@ -254,6 +257,7 @@ class FightScreen extends ConsumerStatefulWidget {
     this.random,
     this.landLayers,
     this.onRound,
+    this.onFoeDice,
     this.onFinished,
     this.rival = false,
   });
@@ -273,6 +277,11 @@ class FightScreen extends ConsumerStatefulWidget {
   /// the Tower's rival counts the rounds a fight took. Null (every other
   /// fight) changes nothing.
   final ValueChanged<int>? onRound;
+
+  /// Told the round's foes' dice as they land (fight_foe_dice.dart's
+  /// FoeDieView list, read at the party's tier), each round of a fight
+  /// with EncounterModifiers.foeDice.
+  final ValueChanged<List<FoeDieView>>? onFoeDice;
 
   /// The land the fight stands on, when it is met on a road: the side-view
   /// kit of the place (the camera's at the party's x, see world_camera.dart),
@@ -684,6 +693,24 @@ class _FightScreenState extends ConsumerState<FightScreen>
   int _autoRolledRound = 0;
   int? _autoStampRound;
 
+  /// The foes' dice (fight_foe_dice.dart): whether the round's foes' phase
+  /// is on, done when it ends; each foe's die (by its key; empty, face down
+  /// until its turn), the face it landed on, and the foes set on a wind-up's
+  /// release.
+  bool _foePhase = false;
+  Completer<void>? _foePhaseDone;
+  Timer? _foePhaseTimer;
+  Map<String, List<FoeDieFace>> _foeDieFaces = const {};
+  Map<String, int?> _foeDieLanded = const {};
+  Set<String> _foeDieLocked = const {};
+
+  /// The tray's dice and the icons under the bars, by foe (their flight).
+  final Map<String, GlobalKey> _foeTrayKeys = {};
+  final Map<String, GlobalKey> _foeChipKeys = {};
+
+  /// The icons are in flight from the tray: they appear when it lands.
+  bool _foeFlying = false;
+
   /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
   /// is playing, why they stopped this fight (null, they did not), and
   /// whether the stop's banner is up.
@@ -776,6 +803,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void dispose() {
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
+    _foePhaseTimer?.cancel();
     _anomalyToastTimer?.cancel();
     _anomalyToast.dispose();
     _shakeController.dispose();

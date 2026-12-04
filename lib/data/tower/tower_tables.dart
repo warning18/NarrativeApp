@@ -119,10 +119,14 @@ const Map<String, double> towerProfessionPeakScale = {
 /// calling's deadliest late floor eased, the floors before it harder. A
 /// climb begun on rules 13 keeps its numbers. Live: a new climb plays rules
 /// 14.
-const int towerRulesLive = 15;
+///
+/// 16, Heat à la carte (tower_heat_carte.dart): a new climb may pick 2 or
+/// 3 Heat rules instead of a ladder level (towerCarteRules); a climb begun
+/// before keeps its ladder. Live: a new climb plays rules 16.
+const int towerRulesLive = 16;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 15;
+const int towerRulesMax = 16;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -501,7 +505,7 @@ double towerRecoveryShareFor(int heat, {required int rules, int floor = 0}) =>
         ? towerRecoveryShareOf(heat)
         : towerEarlyFloorOf(rules, floor)
             ? towerEarlyRecoveryShare
-            : heat >= towerHeatFlame
+            : towerHeatHas(heat, towerHeatFlame)
                 ? towerHeatRecoveryShare
                 : towerSurvivalRecoveryShare;
 
@@ -1461,7 +1465,9 @@ const List<TowerHeatLevel> towerHeatLevels = [
 /// The level of Heat [heat] (1..[towerHeatMax]), or null (0, the plain
 /// climb, has none).
 TowerHeatLevel? towerHeatLevelOf(int heat) =>
-    heat >= 1 && heat <= towerHeatMax ? towerHeatLevels[heat - 1] : null;
+    !towerIsCarte(heat) && heat >= 1 && heat <= towerHeatMax
+        ? towerHeatLevels[heat - 1]
+        : null;
 
 /// The plain climb's name and line keys (heat 0, the picker's first step).
 const String towerHeatPlainKey = 'tower_heat_plain';
@@ -1493,6 +1499,51 @@ const int _towerHeatAsh = 5;
 
 /// The highest level.
 const int towerHeatMax = _towerHeatAsh;
+
+/// Heat à la carte (tower_heat_carte.dart; the user's go of 3 December
+/// 2026, H2): a climb picks 2 or 3 of the five Heat rules instead of a
+/// ladder level, fixed for the whole climb. Its TowerRun.heat is then
+/// [towerCarteBase] plus one bit a rule picked (bit [level] - 1), so every
+/// floor, save and cache keyed by the heat stays as it is; a ladder heat is
+/// 0 to [towerHeatMax].
+const int towerCarteBase = 100;
+
+/// Whether [heat] is an à la carte climb's ([towerCarteBase] and its bits).
+bool towerIsCarte(int heat) => heat > towerCarteBase;
+
+/// Whether the rule of Heat level [level] (1 Embers ... 5 Ash) is in force
+/// at [heat]: on the ladder, from its level up; à la carte, when picked.
+bool towerHeatHas(int heat, int level) => towerIsCarte(heat)
+    ? (heat - towerCarteBase) & (1 << (level - 1)) != 0
+    : heat >= level;
+
+/// The fewest and the most rules an à la carte climb picks.
+const int towerCartePicksMin = 2;
+const int towerCartePicksMax = 3;
+
+/// The first rules an à la carte climb may be begun on (towerStart reads
+/// a carte heat on older rules as the plain climb); climbs begun before
+/// keep their ladder.
+const int towerCarteRules = 16;
+
+/// Whether [heat] is a ladder level (0..[towerHeatMax]) or a well-formed
+/// à la carte climb ([towerCartePicksMin] to [towerCartePicksMax] rules).
+bool towerHeatValid(int heat) {
+  if (heat >= 0 && heat <= towerHeatMax) return true;
+  final mask = heat - towerCarteBase;
+  if (mask <= 0 || mask >= 1 << towerHeatMax) return false;
+  var picks = 0;
+  for (var m = mask; m != 0; m >>= 1) {
+    picks += m & 1;
+  }
+  return picks >= towerCartePicksMin && picks <= towerCartePicksMax;
+}
+
+/// [heat] as a run keeps it: a ladder level clamped to 0..[towerHeatMax],
+/// a valid à la carte heat as it is, any other the plain climb (0).
+int towerHeatKept(int heat) => towerIsCarte(heat)
+    ? (towerHeatValid(heat) ? heat : 0)
+    : heat.clamp(0, towerHeatMax);
 
 /// Embers' factor on every foe, every floor (brief 7's ×1.05, measured).
 const double towerHeatFoeScale = 1.05;
@@ -1644,7 +1695,7 @@ double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
   final retune = rules >= towerRetuneRules;
   final nine = rules >= towerHeatRules9;
   final fifteen = rules >= towerHeatRules15;
-  return (heat >= _towerHeatAsh && floor >= towerHeatUpperFloor
+  return (towerHeatHas(heat, _towerHeatAsh) && floor >= towerHeatUpperFloor
           ? (fifteen
               ? towerR15HeatAshFoeScale
               : nine
@@ -1652,7 +1703,7 @@ double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
                   : retune
                       ? towerRetuneHeatAshFoeScale
                       : towerHeatAshFoeScale)
-          : heat >= _towerHeatEmbers
+          : towerHeatHas(heat, _towerHeatEmbers)
               ? (nine
                   ? towerR9HeatFoeScale
                   : rules >= towerHeatRules
@@ -1661,10 +1712,12 @@ double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
                           ? towerRetuneHeatFoeScale
                           : towerHeatFoeScale)
               : 1.0) *
-      (fifteen && heat >= _towerHeatAsh && floor < towerHeatUpperFloor
+      (fifteen &&
+              towerHeatHas(heat, _towerHeatAsh) &&
+              floor < towerHeatUpperFloor
           ? towerR15AshLowerFoeScale
           : 1.0) *
-      (heat >= towerHeatPyre && floor >= towerHeatUpperFloor
+      (towerHeatHas(heat, towerHeatPyre) && floor >= towerHeatUpperFloor
           ? (nine
               ? towerR9HeatPyreFoeScale
               : retune
@@ -1678,7 +1731,7 @@ double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
 /// [towerR15SmokeFirstBossAffixes]). [floor], the floor's number.
 int towerHeatAffixesOf(int heat, TowerFloorKind kind,
         {int rules = 1, int floor = 0}) =>
-    heat >= _towerHeatSmoke && kind != TowerFloorKind.fight
+    towerHeatHas(heat, _towerHeatSmoke) && kind != TowerFloorKind.fight
         ? (rules >= towerHeatRules15 &&
                 kind == TowerFloorKind.boss &&
                 floor == towerR15SmokeBossFloor
@@ -1689,15 +1742,18 @@ int towerHeatAffixesOf(int heat, TowerFloorKind kind,
         : 0;
 
 /// The share of max health back after a floor won at [heat].
-double towerRecoveryShareOf(int heat) =>
-    heat >= towerHeatFlame ? towerHeatRecoveryShare : towerRecoveryShare;
+double towerRecoveryShareOf(int heat) => towerHeatHas(heat, towerHeatFlame)
+    ? towerHeatRecoveryShare
+    : towerRecoveryShare;
 
 /// The Elite chance of a lone foe on floor [floor] (its budget's [base])
 /// at [heat]: Flame's [_towerHeatEliteBonus] on the ordinary floors from
 /// [towerHeatUpperFloor] (the top boss's floor has no Elite; rules 6:
 /// [_towerRetuneHeatEliteBonus]; rules 8: [towerR8HeatEliteBonus]).
 double towerEliteChanceOf(int heat, int floor, double base, {int rules = 1}) =>
-    heat >= towerHeatFlame && floor >= towerHeatUpperFloor && floor < towerTop
+    towerHeatHas(heat, towerHeatFlame) &&
+            floor >= towerHeatUpperFloor &&
+            floor < towerTop
         ? base +
             (rules >= towerHeatRules9
                 ? towerR9HeatEliteBonus
@@ -1709,26 +1765,39 @@ double towerEliteChanceOf(int heat, int floor, double base, {int rules = 1}) =>
         : base;
 
 /// The floors whose win offers a boon at [heat].
-Set<int> towerBoonFloorsOf(int heat) => heat >= towerHeatPyre
+Set<int> towerBoonFloorsOf(int heat) => towerHeatHas(heat, towerHeatPyre)
     ? towerBoonFloors.difference(towerHeatCutBoons)
     : towerBoonFloors;
 
 /// The floors whose win offers nothing at all at [heat] (Pyre's
 /// [towerHeatCutBoons]: no boon, no clan's offer, no oath).
 Set<int> towerHeatEmptyFloorsOf(int heat) =>
-    heat >= towerHeatPyre ? towerHeatCutBoons : const {};
+    towerHeatHas(heat, towerHeatPyre) ? towerHeatCutBoons : const {};
 
 /// The late oath's floor at [heat].
-int towerPityOathFloorOf(int heat) =>
-    heat >= towerHeatPyre ? towerHeatPityOathFloor : towerPityOathFloor;
+int towerPityOathFloorOf(int heat) => towerHeatHas(heat, towerHeatPyre)
+    ? towerHeatPityOathFloor
+    : towerPityOathFloor;
 
 /// The standing a gift takes from each rival clan at [heat].
-int towerRivalStandingOf(int heat) =>
-    heat >= _towerHeatAsh ? towerHeatRivalStanding : towerRivalStanding;
+int towerRivalStandingOf(int heat) => towerHeatHas(heat, _towerHeatAsh)
+    ? towerHeatRivalStanding
+    : towerRivalStanding;
 
 /// The marks multiplier at [heat]: 1, 1.25, 1.5 ... 2.25 (for the screens'
-/// "Marks ×1.25"; [towerHeatMarksOf] pays them).
-double towerHeatMarksFactor(int heat) => 1 + towerHeatMarks * heat;
+/// "Marks ×1.25"; [towerHeatMarksOf] pays them); à la carte, 1 plus the
+/// picked rules' weights ([towerCarteWeights]).
+double towerHeatMarksFactor(int heat) => towerIsCarte(heat)
+    ? 1 +
+        [
+          for (var level = 1; level <= towerHeatMax; level++)
+            if (towerHeatHas(heat, level)) towerCarteWeights[level - 1],
+        ].fold<double>(0, (sum, w) => sum + w)
+    : 1 + towerHeatMarks * heat;
+
+/// Heat à la carte's marks weight of each rule, Embers to Ash (the user's
+/// go of 3 December 2026 on Core's sketch).
+const List<double> towerCarteWeights = [.20, .20, .25, .25, .40];
 
 /// [marks] raised for [heat] ([towerHeatMarks] a level, rounded down); on
 /// rules [rules] 6 and up times [_towerMarksScale] too, rounded down once.
@@ -1743,5 +1812,5 @@ int towerHeatMarksOf(int marks, int heat, {int rules = 1}) =>
 /// levels' line keys; the last is the one [heat] added).
 List<TowerHeatLevel> towerHeatCursesOf(int heat) => [
       for (final level in towerHeatLevels)
-        if (level.heat <= heat) level,
+        if (towerHeatHas(heat, level.heat)) level,
     ];

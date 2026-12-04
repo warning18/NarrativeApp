@@ -16,6 +16,9 @@
 // version towerPeacefulEvents. Pure: towerAfterFight and towerPick resolve
 // them, the screen reads towerEventOf.
 
+import 'tower_fresh.dart';
+import 'tower_bargains.dart';
+import 'tower_early.dart' show towerCheapMerchantFloorMax;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -373,6 +376,9 @@ class TowerEventView {
     this.stock,
     this.boon,
     this.maxHealthCost,
+    this.deal,
+    this.dealCost,
+    this.dealGain,
     this.stat,
     this.points,
     this.storeOpen = false,
@@ -463,6 +469,13 @@ class TowerEventView {
   final int? maxHealthCost;
   final String? stat;
   final int? points;
+
+  /// Fresher Bargains (tower_bargains.dart): the Bargain's character (its
+  /// texts' keys: `tower_bargain_<name>_*`, the Tally-Clerk's own
+  /// tower_bargain_*) and the figures of its cost and gain texts' {n}.
+  final TowerBargainDeal? deal;
+  final int? dealCost;
+  final int? dealGain;
 
   /// A store is open on this landing (floor events PR 4: [kind] merchant
   /// or bargain, TowerRun.store): the screen shows its panel before the
@@ -604,10 +617,10 @@ _Drawn? _storeOf(TowerRun run, int floor) {
 /// very next floor (a fall or a skip passes the store by, like the
 /// spoils). [next] as it is otherwise. Then, on a door climb (rules 12),
 /// the doors of a fork's landing dealt (towerDealDoors).
-TowerRun towerOpenStore(TowerRun chose, TowerRun next) =>
-    towerDealDoors(_withStore(chose, next));
+TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) =>
+    towerDealDoors(_withStore(chose, next, data: data), data: data);
 
-TowerRun _withStore(TowerRun chose, TowerRun next) {
+TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
   if (chose.events < towerPeacefulEvents ||
       chose.status != TowerStatus.choosing ||
       towerIsRevisit(chose) ||
@@ -617,7 +630,12 @@ TowerRun _withStore(TowerRun chose, TowerRun next) {
       _storeOf(chose, chose.floor) == null) {
     return next;
   }
-  return next.copyWith(store: chose.floor);
+  final opened = next.copyWith(store: chose.floor);
+  // Fresher Bargains (tower_bargains.dart): its character drawn as it opens.
+  return data != null &&
+          _storeOf(chose, chose.floor)!.kind == TowerEventKind.bargain
+      ? towerDrawBargain(opened, data, chose.floor)
+      : opened;
 }
 
 /// The store open on [run]'s landing (TowerRun.store, floor events PR 4):
@@ -759,7 +777,12 @@ int towerStockPriceOf(TowerRun run, TowerStockKind kind, String clanId) {
     TowerStockKind.potions => towerBundlePrice,
     TowerStockKind.boon => towerBoonPrice,
   };
-  return run.clanIds.contains(clanId) ? (price + 1) ~/ 2 : price;
+  // Half price when sworn to the clan, or (Cheap merchants, tower_early.dart)
+  // a salve or potions on floors 1 to 10: one half, never both.
+  final early = run.cheapMerchant &&
+      kind != TowerStockKind.boon &&
+      (run.store ?? run.floor) <= towerCheapMerchantFloorMax;
+  return run.clanIds.contains(clanId) || early ? (price + 1) ~/ 2 : price;
 }
 
 /// [run] can take [kind]: a bundle needs room in the bag.
@@ -853,6 +876,21 @@ TowerRun towerChooseBargain(TowerRun run, TowerData data, bool accept,
   if (store == null || store.kind != TowerEventKind.bargain) return run;
   final floor = run.store!;
   if (run.bargains.containsKey(floor)) return run;
+  // Fresher Bargains (tower_bargains.dart): another character's deal.
+  final deal = towerBargainDealAt(run, floor);
+  if (deal != TowerBargainDeal.tally) {
+    final took =
+        towerTakeFreshBargain(run, data, floor, deal, accept, hero: hero);
+    if (!took.bargains.containsKey(floor)) return run;
+    final after = towerHeroOf(took, data).maxHealth;
+    return took.copyWith(
+        health: min(took.health, after),
+        lastEvent: TowerEventResult(
+            kind: TowerEventKind.bargain,
+            passed: accept,
+            from: floor,
+            to: floor + 1));
+  }
   final cut = accept ? towerBargainCostOf(hero ?? towerHeroOf(run, data)) : 0;
   final chosen = run.copyWith(
     bargains: {...run.bargains, floor: cut},
@@ -1101,15 +1139,17 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
   if (!result.passed) return run.copyWith(parley: true, lastEvent: result);
   // The parley's floor was stood on (talked past, not jumped over): it is
   // not among TowerRun.skippedFloors.
-  return towerDealDoors(_land(
-      run.copyWith(
-          lastEvent: result,
-          clearShortcut: true,
-          clearParley: true,
-          clearStore: true),
-      from,
-      from + 1,
-      data));
+  return towerDealDoors(
+      data: data,
+      _land(
+          run.copyWith(
+              lastEvent: result,
+              clearShortcut: true,
+              clearParley: true,
+              clearStore: true),
+          from,
+          from + 1,
+          data));
 }
 
 /// The floor after the last gate (warden or boss) below [floor]: 1 when
@@ -1242,15 +1282,22 @@ TowerEventView _storeView(
   final setbacksLeft = max(0, towerSetbacksPerRun - run.setbacks);
   if (store.kind == TowerEventKind.bargain) {
     final chosen = run.bargains[floor];
+    final deal = towerBargainDealAt(run, floor);
+    final numbers = towerBargainNumbersOf(deal, floor, built);
     return TowerEventView(
       kind: TowerEventKind.bargain,
       floor: run.floor,
       revisit: false,
       setbacksLeft: setbacksLeft,
       maxHealthCost: towerBargainCostOf(built),
+      deal: deal,
+      dealCost: numbers.cost,
+      dealGain: numbers.gain,
       stat: built.preferredStat,
       points: towerBargainPoints,
-      accepted: chosen == null ? null : chosen > 0,
+      accepted: chosen == null
+          ? null
+          : chosen > 0 || run.bargainTaken.contains(floor),
       storeOpen: true,
       background: _towerEventBackgroundOf(TowerEventKind.bargain),
       result: run.lastEvent,
@@ -1462,5 +1509,5 @@ TowerRun towerResolveCheck(TowerRun run, TowerData data) {
   if (!run.checkPending || run.status != TowerStatus.choosing) return run;
   final next = run.copyWith(
       status: TowerStatus.climbing, floor: run.floor + 1, checkPending: false);
-  return towerOpenStore(run, towerAfterEvent(run, next, data));
+  return towerOpenStore(run, towerAfterEvent(run, next, data), data: data);
 }

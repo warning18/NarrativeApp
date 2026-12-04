@@ -15,9 +15,20 @@ extension _FightAutoRoll on _FightScreenState {
   /// the player is never slower than one rolled by hand (QA's measure,
   /// v2.10.124: it waited 300 ms + 220 ms a foe more).
   void _armAutoFirstRoll() {
-    if (!widget.modifiers.autoFirstRoll || _over || _quick || _fastOn) return;
+    // Fast rounds roll for themselves only while they run: switched on but
+    // not running (the hero at half health or under, so none started), the
+    // round is this roll's, or it would wait on "Rolling…" with the die
+    // unrolled (the Player's playtest, December 2026). A fast run starting
+    // first is caught again below (_fastRunning).
+    if (!widget.modifiers.autoFirstRoll || _over || _quick || _fastRunning) {
+      return;
+    }
     final round = _roundsStarted;
     if (round <= _autoRolledRound) return;
+    // Rolled for the player is never slower than by hand, and a tap on Roll
+    // lands the foes' dice at once (fight_foe_dice.dart): so does this, and
+    // the icons are there under the bars.
+    if (_foePhase) _closeFoePhase();
     // After the call that opened the round has set it up.
     Future<void>.delayed(Duration.zero, () => _autoFirstRollFor(round));
   }
@@ -30,6 +41,7 @@ extension _FightAutoRoll on _FightScreenState {
         _roundsStarted != round ||
         round <= _autoRolledRound ||
         _rolling ||
+        _foePhase ||
         _settlingRound ||
         _awaitingDecision ||
         _rollCount != 0) {

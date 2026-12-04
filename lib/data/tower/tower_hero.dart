@@ -3,6 +3,8 @@
 // gave, the cards it took), so the save holds no character and a reload
 // can never drift from the run.
 
+import 'tower_bargains.dart'
+    show towerApplyFreshBargains, towerBargainCutGivesStat;
 import 'dart:math';
 
 import '../../combat/combat_engine.dart' show maxSkillTier;
@@ -540,11 +542,17 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The bargains taken (floor events PR 4), after the levels so a later
   // level never gives the cut back: each its point to the calling's damage
   // stat and its max health cut, as saved.
-  for (final cut in run.bargains.values) {
+  for (final MapEntry(key: floor, value: cut) in run.bargains.entries) {
     if (cut <= 0) continue;
-    hero.addAbilities({hero.preferredStat: towerBargainPoints});
+    // The Cup-Factor's cut (fresher Bargains) pays coins, not a point.
+    if (towerBargainCutGivesStat(run, floor)) {
+      hero.addAbilities({hero.preferredStat: towerBargainPoints});
+    }
     hero.maxHealth = max(1, hero.maxHealth - cut);
   }
+  // Fresher Bargains (tower_bargains.dart): the Croupier's Luck, the
+  // Courtier's max health, the Smith's faces.
+  towerApplyFreshBargains(run, hero);
   // Rules 10's Grudge (tower_rare_cards.dart): a point to the damage stat a
   // setback and a bargain taken, outside the nudges' caps.
   final grudge = towerGrudgePointsOf(run);

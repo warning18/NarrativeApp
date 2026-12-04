@@ -19,6 +19,8 @@
 // Every knob here is read behind `rules >= towerRoundTwoRules`: rules 1 to
 // 3 deal, give and fight as before. Pure, as the rest of lib/data/tower/.
 
+import 'tower_doors.dart' show towerDoorTakenAt;
+import 'tower_bargains.dart' show towerCourtierHexOf;
 import 'dart:math';
 
 import '../sim_combat.dart' show SimCharacter;
@@ -433,8 +435,12 @@ const TowerReward towerHexMark = TowerReward(TowerRewardKind.gamble, id: 'hex');
 
 /// Whether [run]'s next fight is hexed: a Hex taken on the floor below it.
 bool towerHexedOf(TowerRun run) =>
-    towerRoundTwoOf(run.rules) &&
-    (run.gambles[run.floor - 1] ?? const []).contains(towerHexMark);
+    ((towerRoundTwoOf(run.rules) &&
+            (run.gambles[run.floor - 1] ?? const []).contains(towerHexMark)) ||
+        // Fresher Bargains: the Courtier's promise.
+        towerCourtierHexOf(run)) &&
+    // Fresher doors: a Shrine taken on this landing lifts it.
+    towerDoorTakenAt(run, run.floor) != 'shrine';
 
 /// [floor] (the one [run] fights next) as it is fought: its foes
 /// [towerHexFoeScale] stronger when hexed ([towerHexedOf]). Both the app's
@@ -574,7 +580,9 @@ bool towerCanBuyPotion(TowerRun run) =>
 
 /// [run] with a potion bought from the pedlar ([towerCanBuyPotion]): one
 /// in the bag, [towerPedlarPrice] coins paid; [run] as it is otherwise.
-TowerRun towerBuyPotion(TowerRun run) => !towerCanBuyPotion(run)
-    ? run
-    : run.copyWith(
-        coins: run.coins - towerPedlarPrice, potions: run.potions + 1);
+TowerRun towerBuyPotion(TowerRun run) =>
+    !towerCanBuyPotion(run) ? run : run.copyWith(
+        coins: run.coins - towerPedlarPrice,
+        potions: run.potions + 1,
+        // The pedlar answered on this landing (tower_one_choice.dart).
+        pedlarAsked: {...run.pedlarAsked, run.floor});

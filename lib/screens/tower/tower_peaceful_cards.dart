@@ -4,6 +4,8 @@
 // figures it shows, so Core's view fields (towerEventOf) can feed it as they
 // are: the parley's odds are the setback's d20 check, the stock and its
 // prices are the store's.
+import '../../data/tower/tower_fresh.dart'
+    show TowerBargainDeal, towerCroupierStat;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -347,7 +349,12 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.discount = false,
     this.onBuy,
     this.onLeave,
+    this.menu,
   });
+
+  /// The goods as a menu of one-line goods, each opening its own pop-in
+  /// (TowerStoreMenu, the one-choice store); null keeps the buy-button rows.
+  final Widget? menu;
 
   final int wallet;
   final List<TowerStallItem> stock;
@@ -399,67 +406,70 @@ class TowerMerchantRoom extends ConsumerWidget {
                     color: theme.colorScheme.onSurfaceVariant)),
         ]),
       ),
-      for (final item in stock)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: InkPanel(
-            key: Key('tower_stall_${item.id}'),
-            dim: item.bought,
-            child: Row(children: [
-              item.glyph != null
-                  ? PixelGlyph(item.glyph!, size: IconSize.s32)
-                  : item.iconId == null
-                      ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
-                      : PixelIcon(ItemIcons.pathFor(item.iconId!),
-                          size: IconSize.s32),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tr(ref, 'tower_merchant_${item.id}'),
-                          style: theme.textTheme.titleSmall),
-                      Text(
-                          _sub(ref, 'tower_merchant_${item.id}_text',
-                              {'n': item.amount}),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
-                    ]),
-              ),
-              const SizedBox(width: 8),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(
-                    _sub(
-                        ref,
-                        item.price == 1
-                            ? 'tower_merchant_price_one'
-                            : 'tower_merchant_price',
-                        {'n': item.price}),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                        color: item.affordable || item.bought
-                            ? inkPaper
-                            : inkRed)),
-                const SizedBox(height: 4),
-                // A Buy you cannot pay for is switched off and dimmed, like a
-                // bought one.
-                Opacity(
-                  opacity: item.affordable || item.bought ? 1 : .4,
-                  child: FilledButton(
-                    key: Key('tower_stall_buy_${item.id}'),
-                    onPressed: item.bought || !item.affordable || onBuy == null
-                        ? null
-                        : () => onBuy!(item.id),
-                    child: Text(tr(
-                        ref,
-                        item.bought
-                            ? 'tower_merchant_bought'
-                            : 'tower_merchant_buy')),
-                  ),
+      if (menu != null) menu!,
+      if (menu == null)
+        for (final item in stock)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: InkPanel(
+              key: Key('tower_stall_${item.id}'),
+              dim: item.bought,
+              child: Row(children: [
+                item.glyph != null
+                    ? PixelGlyph(item.glyph!, size: IconSize.s32)
+                    : item.iconId == null
+                        ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
+                        : PixelIcon(ItemIcons.pathFor(item.iconId!),
+                            size: IconSize.s32),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr(ref, 'tower_merchant_${item.id}'),
+                            style: theme.textTheme.titleSmall),
+                        Text(
+                            _sub(ref, 'tower_merchant_${item.id}_text',
+                                {'n': item.amount}),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ]),
                 ),
+                const SizedBox(width: 8),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(
+                      _sub(
+                          ref,
+                          item.price == 1
+                              ? 'tower_merchant_price_one'
+                              : 'tower_merchant_price',
+                          {'n': item.price}),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                          color: item.affordable || item.bought
+                              ? inkPaper
+                              : inkRed)),
+                  const SizedBox(height: 4),
+                  // A Buy you cannot pay for is switched off and dimmed, like a
+                  // bought one.
+                  Opacity(
+                    opacity: item.affordable || item.bought ? 1 : .4,
+                    child: FilledButton(
+                      key: Key('tower_stall_buy_${item.id}'),
+                      onPressed:
+                          item.bought || !item.affordable || onBuy == null
+                              ? null
+                              : () => onBuy!(item.id),
+                      child: Text(tr(
+                          ref,
+                          item.bought
+                              ? 'tower_merchant_bought'
+                              : 'tower_merchant_buy')),
+                    ),
+                  ),
+                ]),
               ]),
-            ]),
+            ),
           ),
-        ),
       const SizedBox(height: 12),
       SizedBox(
         width: double.infinity,
@@ -483,6 +493,9 @@ class TowerBargainCard extends ConsumerWidget {
     super.key,
     required this.maxHealthCost,
     required this.stat,
+    this.deal,
+    this.dealCost = 0,
+    this.dealGain = 0,
     this.onAccept,
     this.onRefuse,
   });
@@ -490,22 +503,49 @@ class TowerBargainCard extends ConsumerWidget {
   /// The maximum health given up, and the stat that gains a point.
   final int maxHealthCost;
   final String stat;
+
+  /// Fresher Bargains (tower_bargains.dart): another character than the
+  /// Tally-Clerk, its texts' keys tower_bargain_[deal]_..., and the figures
+  /// of its cost and gain texts.
+  final TowerBargainDeal? deal;
+  final int dealCost;
+  final int dealGain;
   final VoidCallback? onAccept;
   final VoidCallback? onRefuse;
 
-  List<Widget> _lines(WidgetRef ref) => [
-        TowerEventOutcome(
-            Icons.north,
-            inkPaper,
-            tr(ref, 'tower_bargain_gain'),
-            _sub(ref, 'tower_bargain_gain_text',
-                {'stat': tr(ref, '${stat}_label').toLowerCase()})),
-        TowerEventOutcome(
-            Icons.favorite_border,
-            inkRed,
-            tr(ref, 'tower_bargain_cost'),
-            _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
-      ];
+  bool get _fresh => deal != null && deal != TowerBargainDeal.tally;
+
+  /// The key of [part] of this Bargain's texts.
+  String _key(String part) =>
+      _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part';
+
+  String _gainText(WidgetRef ref) => _sub(ref, _key('gain_text'), {
+        'n': dealGain,
+        'stat': tr(ref, '${towerCroupierStat}_label'),
+      });
+  String _costText(WidgetRef ref) =>
+      _sub(ref, _key('cost_text'), {'n': dealCost});
+
+  List<Widget> _lines(WidgetRef ref) => _fresh
+      ? [
+          TowerEventOutcome(Icons.north, inkPaper,
+              tr(ref, 'tower_bargain_gain'), _gainText(ref)),
+          TowerEventOutcome(Icons.favorite_border, inkRed,
+              tr(ref, 'tower_bargain_cost'), _costText(ref)),
+        ]
+      : [
+          TowerEventOutcome(
+              Icons.north,
+              inkPaper,
+              tr(ref, 'tower_bargain_gain'),
+              _sub(ref, 'tower_bargain_gain_text',
+                  {'stat': tr(ref, '${stat}_label').toLowerCase()})),
+          TowerEventOutcome(
+              Icons.favorite_border,
+              inkRed,
+              tr(ref, 'tower_bargain_cost'),
+              _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
+        ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -520,10 +560,14 @@ class TowerBargainCard extends ConsumerWidget {
             TowerEventTag(
                 PixelGlyphs.towerBargain, tr(ref, 'tower_bargain'), inkPaper),
             const SizedBox(height: 6),
-            Text(tr(ref, 'tower_bargain_title'),
+            Text(tr(ref, _key('title')),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontFamily: InkFonts.display)),
-            Text(tr(ref, 'tower_bargain_body'),
+            Text(
+                _fresh
+                    ? _sub(ref, _key('body'),
+                        {'cost': _costText(ref), 'gain': _gainText(ref)})
+                    : tr(ref, 'tower_bargain_body'),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],
@@ -531,15 +575,15 @@ class TowerBargainCard extends ConsumerWidget {
         if (onAccept != null || onRefuse != null)
           _Choice(
             firstKey: const Key('tower_bargain_accept'),
-            first: tr(ref, 'tower_bargain_accept'),
+            first: tr(ref, _key('accept')),
             onFirst: onAccept,
             firstLines: _lines(ref),
             secondKey: const Key('tower_bargain_refuse'),
-            second: tr(ref, 'tower_bargain_refuse'),
+            second: tr(ref, _key('refuse')),
             onSecond: onRefuse,
             secondLines: [
-              TowerEventOutcome(Icons.check, inkPaper,
-                  tr(ref, 'tower_bargain_refuse_text'), ''),
+              TowerEventOutcome(
+                  Icons.check, inkPaper, tr(ref, _key('refuse_text')), ''),
             ],
           )
         else

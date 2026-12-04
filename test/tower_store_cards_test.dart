@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
@@ -23,6 +24,11 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
+  // covers the six characters).
+  setUpAll(() => towerFreshBargainsOverride = false);
+  tearDownAll(() => towerFreshBargainsOverride = null);
+
   // Not about the clan pouches (on since v2.10.82): pinned off so the
   // screens walked here meet no pouch step (ux_tower_pouch_screen_test
   // holds that step).
@@ -133,10 +139,16 @@ void main() {
     final container = await open(tester, run);
     expect(find.byKey(const Key('tower_merchant')), findsOneWidget);
     expect(find.byKey(const Key('tower_fight')), findsNothing);
-    final buy = find.byKey(const Key('tower_stall_buy_salve'));
-    expect(tester.widget<FilledButton>(buy).onPressed, isNotNull);
-    await tester.ensureVisible(buy);
-    await tester.tap(buy);
+    // The store is a menu of goods: no Buy button on a line; a tap opens the
+    // good's own pop-in, whose Buy buys.
+    expect(find.byKey(const Key('tower_store_menu')), findsOneWidget);
+    expect(find.byKey(const Key('tower_stall_buy_salve')), findsNothing);
+    final good = find.byKey(const Key('tower_good_salve'));
+    await tester.ensureVisible(good);
+    await tester.tap(good);
+    await settle(tester);
+    expect(find.byKey(const Key('tower_good_dialog_salve')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tower_good_buy')));
     await settle(tester);
     final after = container.read(towerProvider).value!.run!;
     expect(after.coins, lessThan(coins));
