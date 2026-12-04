@@ -8,6 +8,19 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.165+1246]
+
+### Changed
+- The foes' turn in the Tower is slower and played like a dice throw
+  (storyboard A, docs/ux-shots/round-foe-throw): the foes' dice tumble
+  together face down for 0.9 s and turn up to be read for 0.35 s; then each
+  foe acts in turn, its die icon ringed in gold, its blow landing, a short
+  pause, the icon dimmed once it has acted. A tap on the board skips the beat
+  in progress; FAST rounds play as before; Reduce Motion fades the dice in
+  at rest; the Dice speed setting divides every time. The Perception tiers
+  and the golem's face-down die are unchanged. The Roll button waits while
+  the foes act.
+
 ## [2.10.164+1245]
 
 ### Added
