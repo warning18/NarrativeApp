@@ -3,6 +3,7 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
+import 'tower_pace.dart';
 import 'dart:math';
 
 import '../../combat/fight_numbers.dart' show potionHealAmount;
@@ -129,6 +130,10 @@ class TowerRun {
     this.weather = false,
     this.riskyGamble = false,
     this.presence = false,
+    this.mageMana = false,
+    this.earlyDie = false,
+    this.oneStatCard = false,
+    this.shortWardens = false,
     this.coinSink = false,
     this.stallExtra = const {},
     this.smithed = const {},
@@ -360,6 +365,11 @@ class TowerRun {
       weather: json['weather'] == true,
       riskyGamble: json['riskyGamble'] == true,
       presence: json['presence'] == true,
+      // Builds and pace (tower_pace.dart): absent in a run saved before, off.
+      mageMana: json['mageMana'] == true,
+      earlyDie: json['earlyDie'] == true,
+      oneStatCard: json['oneStatCard'] == true,
+      shortWardens: json['shortWardens'] == true,
       coinSink: json['coinSink'] == true,
       stallExtra: {
         for (final MapEntry(:key, :value)
@@ -728,6 +738,14 @@ class TowerRun {
   /// towerPresenceOn as it began): saved with it.
   final bool presence;
 
+  /// Builds and pace (tower_pace.dart), each trial as the climb began:
+  /// the Mage's opening mana, a second die earlier, one stat card a hand,
+  /// shorter Wardens. Saved with it.
+  final bool mageMana;
+  final bool earlyDie;
+  final bool oneStatCard;
+  final bool shortWardens;
+
   /// Whether this climb plays the coin sink (tower_coin_sink.dart's
   /// towerCoinSinkOn as it began): a stall's 2nd and 3rd boon, and the late
   /// stores' Smith a face. Saved with it.
@@ -864,6 +882,10 @@ class TowerRun {
     bool? autoFirstRoll,
     bool? riskyGamble,
     bool? presence,
+    bool? mageMana,
+    bool? earlyDie,
+    bool? oneStatCard,
+    bool? shortWardens,
     bool? coinSink,
     Map<int, List<TowerReward>>? stallExtra,
     Map<String, int>? smithed,
@@ -937,6 +959,10 @@ class TowerRun {
         weather: weather,
         riskyGamble: riskyGamble ?? this.riskyGamble,
         presence: presence ?? this.presence,
+        mageMana: mageMana ?? this.mageMana,
+        earlyDie: earlyDie ?? this.earlyDie,
+        oneStatCard: oneStatCard ?? this.oneStatCard,
+        shortWardens: shortWardens ?? this.shortWardens,
         coinSink: coinSink ?? this.coinSink,
         stallExtra: stallExtra ?? this.stallExtra,
         smithed: smithed ?? this.smithed,
@@ -1061,6 +1087,10 @@ class TowerRun {
         if (weather) 'weather': true,
         if (riskyGamble) 'riskyGamble': true,
         if (presence) 'presence': true,
+        if (mageMana) 'mageMana': true,
+        if (earlyDie) 'earlyDie': true,
+        if (oneStatCard) 'oneStatCard': true,
+        if (shortWardens) 'shortWardens': true,
         if (coinSink) 'coinSink': true,
         if (stallExtra.isNotEmpty)
           'stallExtra': {
@@ -1242,6 +1272,10 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerWeatherRules && towerWeatherOn,
     riskyGamble: towerRiskyGambleOn,
     presence: towerPresenceOn,
+    mageMana: towerMageManaOn,
+    earlyDie: towerEarlyDieOn,
+    oneStatCard: towerOneStatCardOn,
+    shortWardens: towerShortWardensOn,
     coinSink: towerCoinSinkOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(

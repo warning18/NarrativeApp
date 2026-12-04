@@ -76,6 +76,7 @@ class EncounterModifiers {
     this.autoFirstRoll = false,
     this.towerFastRounds = false,
     this.towerPresence = 0,
+    this.towerMageMana = false,
     this.openingDieAssignments = const {},
     this.sky,
   });
@@ -206,6 +207,10 @@ class EncounterModifiers {
   /// 0, every other fight.
   final int towerPresence;
 
+  /// The Tower's Mage mana trial (tower_pace.dart): the Ash Well opens the
+  /// fight with towerMageOpeningShare of its mana, not none.
+  final bool towerMageMana;
+
   /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
   /// the floor's own, in place of the day's, its WeatherEffects in play),
   /// with its anomaly, if any, in [forcedAnomaly] and none rolled; null, a
@@ -279,6 +284,7 @@ class EncounterModifiers {
         autoFirstRoll: autoFirstRoll,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
+        towerMageMana: towerMageMana,
         sky: sky,
       );
 

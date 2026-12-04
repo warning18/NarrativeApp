@@ -316,7 +316,12 @@ extension _FightSetup on _FightScreenState {
       if (full) _mana = _maxMana;
     }
     // The mage's Ash Well starts every fight empty (profession_cores.dart).
-    if (_core.core == ProfessionCore.ashWell) _mana = 0;
+    if (_core.core == ProfessionCore.ashWell) {
+      // The Tower's Mage mana trial (tower_pace.dart): half of it.
+      _mana = widget.modifiers.towerMageMana
+          ? (_maxMana * towerMageOpeningShare).floor()
+          : 0;
+    }
     _maxRollsThisFight = rollsPerRoundOf(session);
     _alignmentLabel = session.alignmentLabel;
     _partyBonus = partyBonusFor(

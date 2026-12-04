@@ -60,6 +60,8 @@ FightScreen towerFightScreen(
         openingDieAssignments: spare?.placed ?? const {},
         weather: towerFightWeatherOf(run, floor),
         autoFirstRoll: run.autoFirstRoll,
+        mageMana: run.mageMana,
+        shortWardens: run.shortWardens,
         fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
         presence: data == null || !run.presence
             ? 0

@@ -30,6 +30,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
     show towerCoinSinkOverride;
+import 'package:narrative_data_app/data/tower/tower_pace.dart';
 import 'package:narrative_data_app/data/tower/tower_presence.dart'
     show towerPresenceOverride;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -78,6 +79,13 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_COINSINK', 'live') == 'on') {
     towerCoinSinkOverride = true;
   }
+  // TOWER_SWEEP_PACE=mana,die,stat,wardens (any of them): the builds-and-pace
+  // trials (tower_pace.dart), each forced on.
+  final pace = sweepEnv('TOWER_SWEEP_PACE', '').split(',');
+  if (pace.contains('mana')) towerMageManaOverride = true;
+  if (pace.contains('die')) towerEarlyDieOverride = true;
+  if (pace.contains('stat')) towerOneStatCardOverride = true;
+  if (pace.contains('wardens')) towerShortWardensOverride = true;
   // TOWER_SWEEP_PRESENCE=on: Presence (towerPresenceOn).
   if (sweepEnv('TOWER_SWEEP_PRESENCE', 'live') == 'on') {
     towerPresenceOverride = true;

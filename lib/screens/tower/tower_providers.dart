@@ -16,8 +16,12 @@ import '../../providers/combat_settings_provider.dart'
     show
         towerAutoFirstRollProvider,
         towerCoinSinkProvider,
+        towerEarlyDieProvider,
+        towerMageManaProvider,
+        towerOneStatCardProvider,
         towerPresenceProvider,
-        towerRiskyGambleProvider;
+        towerRiskyGambleProvider,
+        towerShortWardensProvider;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
@@ -104,8 +108,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       {bool Function()? autoFirstRoll,
       bool Function()? riskyGamble,
       bool Function()? presence,
-      bool Function()? coinSink})
+      bool Function()? coinSink,
+      bool Function()? mageMana,
+      bool Function()? earlyDie,
+      bool Function()? oneStatCard,
+      bool Function()? shortWardens})
       : _autoFirstRoll = autoFirstRoll,
+        _mageMana = mageMana,
+        _earlyDie = earlyDie,
+        _oneStatCard = oneStatCard,
+        _shortWardens = shortWardens,
         _coinSink = coinSink,
         _riskyGamble = riskyGamble,
         _presence = presence,
@@ -126,6 +138,13 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
   /// The player's coin-sink setting, read as a climb begins.
   final bool Function()? _coinSink;
+
+  /// The player's builds-and-pace trials (tower_pace.dart), read as a
+  /// climb begins (else the build's own).
+  final bool Function()? _mageMana;
+  final bool Function()? _earlyDie;
+  final bool Function()? _oneStatCard;
+  final bool Function()? _shortWardens;
 
   TowerSave? _save;
 
@@ -247,7 +266,11 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
         riskyGamble: _riskyGamble?.call(),
         presence: _presence?.call(),
-        coinSink: _coinSink?.call());
+        coinSink: _coinSink?.call(),
+        mageMana: _mageMana?.call(),
+        earlyDie: _earlyDie?.call(),
+        oneStatCard: _oneStatCard?.call(),
+        shortWardens: _shortWardens?.call());
     await save.saveRun(run);
     state = AsyncValue.data(TowerState(progress: progress, run: run));
     return run;
@@ -431,7 +454,11 @@ final towerProvider =
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
             riskyGamble: () => ref.read(towerRiskyGambleProvider),
             presence: () => ref.read(towerPresenceProvider),
-            coinSink: () => ref.read(towerCoinSinkProvider)));
+            coinSink: () => ref.read(towerCoinSinkProvider),
+            mageMana: () => ref.read(towerMageManaProvider),
+            earlyDie: () => ref.read(towerEarlyDieProvider),
+            oneStatCard: () => ref.read(towerOneStatCardProvider),
+            shortWardens: () => ref.read(towerShortWardensProvider)));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's

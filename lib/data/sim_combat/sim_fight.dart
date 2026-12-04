@@ -39,6 +39,8 @@ class _SimFight {
     this.recap,
     this.weather,
     this.presence = 0,
+    this.ashWellOpeningShare = 0,
+    this.healthMultiplier = 1.0,
     this.anomaly,
   });
 
@@ -74,6 +76,14 @@ class _SimFight {
   /// The hero's Presence (fight_length.dart's waverShareOf): the foes
   /// waver sooner. 0, as before.
   final int presence;
+
+  /// The share of its max mana a Mage's Ash Well opens with (0: none, the
+  /// core's rule; the Tower's Mage mana trial, tower_pace.dart).
+  final double ashWellOpeningShare;
+
+  /// The first foe's health factor (the fight screen's
+  /// EncounterModifiers.healthMultiplier: the Tower's shorter Wardens).
+  final double healthMultiplier;
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
