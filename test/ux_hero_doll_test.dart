@@ -54,7 +54,8 @@ void main() {
 
   Future<GlobalKey> open(WidgetTester tester,
       {Set<String> files = const {},
-      Map<String, Object> prefs = const {}}) async {
+      Map<String, Object> prefs = const {},
+      bool bundled = false}) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues(
@@ -62,7 +63,9 @@ void main() {
     usePhone(tester, const Size(360, 780));
     final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(
-      overrides: [heroDollFilesProvider.overrideWith((ref) => files)],
+      overrides: bundled
+          ? const []
+          : [heroDollFilesProvider.overrideWith((ref) => files)],
       child: RepaintBoundary(
         key: boundary,
         child: MaterialApp(
@@ -173,5 +176,34 @@ void main() {
             .widget<FilledButton>(find.byKey(const Key('rp_start')))
             .onPressed,
         isNotNull);
+  });
+
+  testWidgets('the bundled figures: every people turns, in every calling',
+      (tester) async {
+    final framed = await open(tester, bundled: true);
+    for (final (i, people)
+        in ['dwarf', 'elf', 'human', 'orc', 'voidkin'].indexed) {
+      if (i > 0) {
+        await tester.tap(find.byKey(const Key('rp_doll_next')));
+        await settleRounds(tester, rounds: 10, realMs: 20);
+      }
+      expect(find.byKey(Key('choice_card_$people')), findsOneWidget);
+      // The people stands in as a warrior and turns under the finger.
+      expect(find.byKey(const Key('rp_doll_ring')), findsOneWidget,
+          reason: '$people: the turntable is bundled');
+      final before = litOf(tester);
+      final g = await tester.startGesture(
+          tester.getCenter(find.byKey(const Key('rp_doll_figure'))));
+      for (var k = 0; k < 6; k++) {
+        await g.moveBy(const Offset(heroDollStepPixels, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await g.up();
+      await settleRounds(tester, rounds: 6, realMs: 20);
+      expect(litOf(tester), isNot(before), reason: '$people turns');
+      await shot(tester, framed, 'doll_turn_$people');
+    }
+    // No silhouette and no "waits" line any more.
+    expect(find.textContaining('waits for your calling'), findsNothing);
   });
 }
