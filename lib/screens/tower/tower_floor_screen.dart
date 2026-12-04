@@ -41,6 +41,7 @@ import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
+import 'tower_face_disc.dart';
 import 'tower_backdrop.dart';
 import 'tower_event_card.dart';
 import 'tower_sheet_over_snow.dart';
@@ -1160,15 +1161,31 @@ class _FloorIntro extends ConsumerWidget {
                 for (final d in dice)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: InkButton(
-                      buttonKey: Key('tower_fight_${d.id}'),
-                      label: tr(ref, 'tower_fight_with')
-                          .replaceAll('{die}', towerDieName(ref, d.id)),
-                      onPressed: busy || onFightWith == null
-                          ? null
-                          : () => onFightWith!(d.id),
-                      primary: d.inPlay,
-                    ),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InkButton(
+                            buttonKey: Key('tower_fight_${d.id}'),
+                            label: tr(ref, 'tower_fight_with')
+                                .replaceAll('{die}', towerDieName(ref, d.id)),
+                            onPressed: busy || onFightWith == null
+                                ? null
+                                : () => onFightWith!(d.id),
+                            primary: d.inPlay,
+                          ),
+                          // The die's faces under its button: the choice is
+                          // made on what the die does.
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+                            child: TowerFaceRow(
+                                key: Key('tower_fight_faces_${d.id}'),
+                                faces: d.faces,
+                                side: 24,
+                                assigned: d.inPlay
+                                    ? hero.diceSkillAssignments
+                                    : const {}),
+                          ),
+                        ]),
                   )
               else
                 InkButton(
