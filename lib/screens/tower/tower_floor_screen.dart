@@ -68,6 +68,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/combat_settings_provider.dart'
     show towerFastRoundsProvider;
 import 'tower_arrival.dart';
+import 'tower_dice_read.dart';
 import 'tower_motion.dart';
 import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
@@ -805,6 +806,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               key: ValueKey('tower_arrival_$_arrivalUp'),
               floor: run.floor,
               effects: towerFloorEffectsOf(run, data),
+              dicePerceptionHint: towerDiceUnreadable(run, data),
               onClose: () => setState(() => _arrivalUp = null),
             ),
           ),

@@ -3400,6 +3400,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Go on',
     AppLanguage.fr: 'Continuer',
   },
+  // v2.10.159, the playtest's hints (Narrative's words,
+  // docs/proposals/tower-playtest-hints.md).
+  'tower_perception_dice_hint': {
+    AppLanguage.en: 'Perception shows their dice.',
+    AppLanguage.fr: 'La Perception révèle leurs dés.',
+  },
+  'tower_perception_dice_hint_long': {
+    AppLanguage.en: 'Not yet legible. Enough Perception, and their dice show.',
+    AppLanguage.fr:
+        'Pas encore lisible. Avec assez de Perception, leurs dés se montrent.',
+  },
+  'tower_perks_locked': {
+    AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
+    AppLanguage.fr:
+        'Les atouts sont scellés. Achetez tous les déblocages pour les ouvrir.',
+  },
   'foe_turn_banner': {
     AppLanguage.en: 'Foe\u2019s turn',
     AppLanguage.fr: 'Au tour des adversaires',
@@ -8898,6 +8914,63 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_mastery_epithet_ranger': {
     AppLanguage.en: 'Who read the trail',
     AppLanguage.fr: 'Qui a lu la piste',
+  },
+  // v2.10.157: the mastery screens' own lines (drafts; Narrative rewords).
+  'tower_mastery_tab': {
+    AppLanguage.en: '{calling} mastery',
+    AppLanguage.fr: 'Maîtrise\u00a0: {calling}',
+  },
+  'tower_mastery_earned': {
+    AppLanguage.en: '+{n} mastery points',
+    AppLanguage.fr: '+{n} points de maîtrise',
+  },
+  'tower_mastery_earned_one': {
+    AppLanguage.en: '+1 mastery point',
+    AppLanguage.fr: '+1 point de maîtrise',
+  },
+  'tower_mastery_seal': {
+    AppLanguage.en: 'Rank {n}',
+    AppLanguage.fr: 'Rang {n}',
+  },
+  'tower_mastery_next': {
+    AppLanguage.en: 'Next: rank {n}  ·  {have} / {need}',
+    AppLanguage.fr: 'Suivant\u00a0: rang {n}  ·  {have} / {need}',
+  },
+  'tower_mastery_top': {
+    AppLanguage.en: 'The top rank',
+    AppLanguage.fr: 'Le rang suprême',
+  },
+  'tower_mastery_strip': {
+    AppLanguage.en: 'RANK {n}  ·  {title}',
+    AppLanguage.fr: 'RANG {n}  ·  {title}',
+  },
+  'tower_mastery_strip_none': {
+    AppLanguage.en: 'NO RANK YET',
+    AppLanguage.fr: 'AUCUN RANG POUR L’INSTANT',
+  },
+  'tower_mastery_die_won': {
+    AppLanguage.en: 'A second starting die opens: the {name}.',
+    AppLanguage.fr: 'Un second dé de départ s’ouvre\u00a0: le {name}.',
+  },
+  'tower_mastery_die_heading': {
+    AppLanguage.en: 'Starting die',
+    AppLanguage.fr: 'Dé de départ',
+  },
+  'tower_mastery_die_in_bag': {
+    AppLanguage.en: 'In your bag from the first floor.',
+    AppLanguage.fr: 'Dans votre sac dès le premier étage.',
+  },
+  'tower_mastery_die_locked': {
+    AppLanguage.en: 'Rank {n}  ·  {pts} points',
+    AppLanguage.fr: 'Rang {n}  ·  {pts} points',
+  },
+  'tower_mastery_look_locked': {
+    AppLanguage.en: 'Weapon accent  ·  rank {n}  ·  {pts} points',
+    AppLanguage.fr: 'Éclat d’arme  ·  rang {n}  ·  {pts} points',
+  },
+  'tower_mastery_look_open': {
+    AppLanguage.en: 'Weapon accent',
+    AppLanguage.fr: 'Éclat d’arme',
   },
   'tower_mastery_look_unlocked': {
     AppLanguage.en: 'A new look is yours: weapon and banner.',

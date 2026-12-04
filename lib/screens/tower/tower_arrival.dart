@@ -13,6 +13,7 @@ import '../../data/tower/tower_floor_effects.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_palette.dart';
 import 'tower_motion.dart';
 
@@ -20,18 +21,9 @@ import 'tower_motion.dart';
 const Duration towerArrivalStay = Duration(milliseconds: 1500);
 const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 
-/// The glyph of an effect's row.
-IconData towerArrivalIcon(TowerFloorEffectKind kind) => switch (kind) {
-      TowerFloorEffectKind.boss => Icons.star,
-      TowerFloorEffectKind.warden => Icons.shield,
-      TowerFloorEffectKind.ambush => Icons.warning_amber,
-      TowerFloorEffectKind.elite => Icons.military_tech,
-      TowerFloorEffectKind.hex => Icons.auto_awesome,
-      TowerFloorEffectKind.affix => Icons.bolt,
-      TowerFloorEffectKind.weather => Icons.cloud,
-      TowerFloorEffectKind.storm => Icons.thunderstorm,
-      TowerFloorEffectKind.heat => Icons.local_fire_department,
-    };
+/// The picture of an effect's row (Art's 16 px icons, drawn 2x).
+String towerArrivalAsset(TowerFloorEffectKind kind) =>
+    'assets/visuals/tower_arrival/arrival_${kind.name}.png';
 
 class TowerArrival extends ConsumerStatefulWidget {
   const TowerArrival({
@@ -39,11 +31,15 @@ class TowerArrival extends ConsumerStatefulWidget {
     required this.floor,
     required this.effects,
     required this.onClose,
+    this.dicePerceptionHint = false,
   });
 
   /// The floor reached, and what it does to the fight (empty on a plain one).
   final int floor;
   final List<TowerFloorEffect> effects;
+
+  /// The party cannot read the foes' dice yet: say what lets it (v2.10.159).
+  final bool dicePerceptionHint;
 
   /// Called once it is gone (a tap, or the end of its stay).
   final VoidCallback onClose;
@@ -99,7 +95,14 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   Widget build(BuildContext context) {
     final motion = TowerMotion.read(context, ref);
     final fadeIn = motion.of(const Duration(milliseconds: 120));
-    final panel = _plain ? _banner() : _panel();
+    final panel = !_plain
+        ? _panel()
+        : widget.dicePerceptionHint
+            ? Column(mainAxisSize: MainAxisSize.min, children: [
+                _banner(),
+                _hint(),
+              ])
+            : _banner();
     return Listener(
       // A tap anywhere closes it and goes on to what is under it.
       behavior: HitTestBehavior.translucent,
@@ -134,6 +137,19 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
                 fontFamily: InkFonts.display, fontSize: 20, color: inkPaper)),
       );
 
+  Widget _hint() => Padding(
+        padding: const EdgeInsets.only(top: 12, left: 22, right: 22),
+        child: Text(tr(ref, 'tower_perception_dice_hint_long'),
+            key: const Key('tower_arrival_perception_hint'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: InkFonts.prose,
+                fontSize: 12.5,
+                height: 1.25,
+                fontStyle: FontStyle.italic,
+                color: inkGrey)),
+      );
+
   Widget _panel() => Container(
         key: const Key('tower_arrival_panel'),
         margin: const EdgeInsets.symmetric(horizontal: 22),
@@ -148,8 +164,10 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
               padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
               child:
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(towerArrivalIcon(e.kind),
-                    size: IconSize.s24, color: e.red ? inkRed : inkGrey),
+                PixelIcon(towerArrivalAsset(e.kind),
+                    size: IconSize.s32,
+                    fallback: const SizedBox(
+                        width: IconSize.s32, height: IconSize.s32)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -171,6 +189,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
                 ),
               ]),
             ),
+          if (widget.dicePerceptionHint) _hint(),
         ]),
       );
 }
