@@ -684,6 +684,8 @@ extension _FightSetup on _FightScreenState {
     if (sellswordWon || spareWon) {
       _finishFight(won: true);
     } else {
+      // The foes' dice, thrown first (fight_foe_dice.dart).
+      _openFoePhase();
       // The Tower's automatic first roll (fight_auto_roll.dart).
       _armAutoFirstRoll();
       _maybeRunFast();

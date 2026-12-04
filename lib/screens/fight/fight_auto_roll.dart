@@ -25,6 +25,13 @@ extension _FightAutoRoll on _FightScreenState {
     }
     final round = _roundsStarted;
     if (round <= _autoRolledRound) return;
+    // After the foes' dice have landed (fight_foe_dice.dart).
+    if (_foePhase) {
+      _afterFoePhase(() {
+        if (_roundsStarted == round) _armAutoFirstRoll();
+      });
+      return;
+    }
     // After the call that opened the round has set it up.
     Future<void>.delayed(Duration.zero, () => _autoFirstRollFor(round));
   }
@@ -37,6 +44,7 @@ extension _FightAutoRoll on _FightScreenState {
         _roundsStarted != round ||
         round <= _autoRolledRound ||
         _rolling ||
+        _foePhase ||
         _settlingRound ||
         _awaitingDecision ||
         _rollCount != 0) {

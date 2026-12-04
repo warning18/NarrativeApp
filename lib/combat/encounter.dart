@@ -74,6 +74,7 @@ class EncounterModifiers {
     this.tower = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
+    this.foeDice = false,
     this.towerFastRounds = false,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -197,6 +198,11 @@ class EncounterModifiers {
   /// Reroll. False, every other fight.
   final bool autoFirstRoll;
 
+  /// The foes' dice (foe_die.dart, version B): each round opens with the
+  /// foes throwing their dice, set on the moves they already rolled. It
+  /// shows the roll; it changes no rule.
+  final bool foeDice;
+
   /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
   /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
   /// every other fight.
@@ -282,6 +288,7 @@ class EncounterModifiers {
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
+        foeDice: foeDice,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,

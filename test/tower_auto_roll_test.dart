@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/combat/foe_die.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -216,6 +217,27 @@ void main() {
     expect(find.text('ROUND 1 · ROLLED'), findsOneWidget);
     await settle(tester, 12);
   });
+
+  // The foes' dice (v2.10.140, version B): the round opens with the foes'
+  // phase; Roll for me waits for their dice to land, then rolls, FAST on or
+  // not.
+  for (final fast in [false, true]) {
+    testWidgets(
+        'foes\' dice on${fast ? ', FAST on, the hero hurt' : ''}: '
+        'the round still opens rolled', (tester) async {
+      foeDiceOverride = true;
+      addTearDown(() => foeDiceOverride = null);
+      await enterFight(tester,
+          auto: true, fast: fast, health: fast ? 1 / 3 : 1);
+      final confirm = find.textContaining(t('confirm_roll_button'));
+      for (var i = 0; i < 60 && confirm.evaluate().isEmpty; i++) {
+        await settle(tester, 1);
+      }
+      expect(confirm, findsWidgets);
+      expect(find.text('ROUND 1 · ROLLED'), findsOneWidget);
+      await settle(tester, 12);
+    });
+  }
 
   testWidgets('off: the round waits on Roll, as before', (tester) async {
     await enterFight(tester, auto: false);

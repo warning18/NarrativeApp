@@ -3,6 +3,7 @@
 // stream, so a floor's foes never depend on how the floors below it were
 // played.
 
+import '../../combat/foe_die.dart' show foeDiceOn;
 import 'tower_pace.dart' show towerWardenHealthScale;
 import 'dart:math';
 
@@ -206,6 +207,8 @@ class TowerFloor {
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
+        // The foes' dice (foe_die.dart): a picture of their rolls.
+        foeDice: foeDiceOn,
         towerFastRounds: fastRounds,
         // Presence on an ordinary floor only: never a warden or a boss.
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,
