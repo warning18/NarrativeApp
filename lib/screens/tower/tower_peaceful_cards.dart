@@ -42,7 +42,22 @@ String _sub(WidgetRef ref, String key, Map<String, Object> values) {
 /// assets/visuals/tower/npc/): the Stair-Chandler, the
 /// Tally-Clerk and the guardian of a Dominion or Vigil parley. A missing file
 /// draws nothing.
-const Set<String> towerNpcNames = {'chandler', 'clerk', 'guardian'};
+const Set<String> towerNpcNames = {
+  'chandler',
+  'clerk',
+  'guardian',
+  // The Bargain characters of the fresher doors (v2.10.156, Art's group 3).
+  'broker',
+  'ember',
+  'croupier',
+  'smith',
+  'courtier',
+};
+
+/// The figure standing beside a Bargain's deal: the Tally-Clerk's, or the
+/// deal's own character (its name is the deal's).
+String towerBargainNpcOf(TowerBargainDeal? deal) =>
+    deal == null || deal == TowerBargainDeal.tally ? 'clerk' : deal.name;
 
 /// The clans whose guardian wears the officer's coat of the picture.
 const Set<String> towerOfficerClans = {'dominion', 'vigil'};
@@ -59,7 +74,14 @@ class TowerNpcFigure extends StatelessWidget {
 
   final String name;
 
-  static const _x0 = 18, _y0 = 6, _w = 29, _h = 51;
+  static const _y0 = 6, _h = 51;
+
+  /// The part of the 64 x 64 canvas that holds the figure: the three first
+  /// figures are 29 wide; the Bargain characters stand wider (a ladle, a
+  /// top hat, a hammer), 40 wide.
+  static const _wide = {'broker', 'ember', 'croupier', 'smith', 'courtier'};
+  int get _x0 => _wide.contains(name) ? 12 : 18;
+  int get _w => _wide.contains(name) ? 40 : 29;
 
   @override
   Widget build(BuildContext context) {
@@ -254,8 +276,7 @@ class TowerParleyCard extends ConsumerWidget {
         const SizedBox(height: 4),
         if (oathPass)
           Row(children: [
-            const Icon(Icons.verified_outlined,
-                size: IconSize.s16, color: inkPaper),
+            const PixelGlyph(PixelGlyphs.towerParley, size: IconSize.s24),
             const SizedBox(width: 8),
             Expanded(
                 child: Text(tr(ref, 'tower_parley_sworn'),
@@ -555,7 +576,7 @@ class TowerBargainCard extends ConsumerWidget {
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Head(
-          figure: const TowerNpcFigure('clerk'),
+          figure: TowerNpcFigure(towerBargainNpcOf(deal)),
           children: [
             TowerEventTag(
                 PixelGlyphs.towerBargain, tr(ref, 'tower_bargain'), inkPaper),
