@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_strings.dart';
 import '../screens/tower/ink/ink_figure.dart';
 import '../screens/tower/ink/ink_palette.dart';
+import '../theme/icon_sizes.dart';
 import 'fight_sprites.dart';
 
 /// The eight directions, in the ring's order from the figure facing us.
@@ -113,7 +114,7 @@ class HeroDollStage extends ConsumerStatefulWidget {
   /// The people's emblem, for the silhouette.
   final Widget emblem;
 
-  /// A badge in a corner ("Mage ✦": a dwarf or an orc keeps their figure).
+  /// A badge in a corner ("Mage" with a star: a dwarf or an orc keeps their figure).
   final String? badge;
 
   @override
@@ -261,7 +262,8 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
                 Text(widget.badge!,
                     style: const TextStyle(color: inkGold, fontSize: 11)),
                 const SizedBox(width: 3),
-                const Icon(Icons.auto_awesome, size: 11, color: inkGold),
+                const Icon(Icons.auto_awesome,
+                    size: IconSize.inline, color: inkGold),
               ]),
             ),
           ),
