@@ -15,7 +15,7 @@ P={
 S16="a simple icon, few colours, low detail, bold silhouette, thick near-black outline, flat colours, no text, centred, "
 P16={'shrine16':S16+'a small stone shrine altar with a bright white candle flame on top and a pale blue glow','cache16':S16+'a small closed wooden treasure chest with gold bands and a gold lock','shrine2_16':S16+'a tiny stone shrine, a grey stone block with a tall white candle burning on it, pale glow','cache2_16':S16+'a small brown treasure chest with a round lid and gold corners','event16':S16+'a bold white question mark with a dot','market16':S16+'a gold coin, a round disc with a darker rim','rest16':S16+'a small campfire, orange flame on two brown logs','elite16':S16+'a red skull with two dark eye holes'}
 P16.update({
-'ambush2_16':S16+'a bold black sword blade pointing down with a bright red slash mark crossing it, large and simple','boss16':S16+'a small gold crown with three points and a red gem',
+'ambush2_16':S16+'a bold black sword blade pointing down with a bright red slash mark crossing it, large and simple','storm2_16':S16+'a dark grey storm cloud with a bright yellow zigzag lightning bolt coming out of the bottom of the cloud, no handle, no umbrella','affix2_16':S16+'a flat square stone rune tablet with a glowing orange rune mark in the middle','boss16':S16+'a small gold crown with three points and a red gem',
 'warden16':S16+'a round iron shield with a thick steel rim and a central boss, grey and dark blue',
 'ambush16':S16+'a black dagger striking downward with a red burst around its point',
 'hex16':S16+'a glowing violet hexagram, a six-pointed star in a circle, a rune',
