@@ -25,3 +25,5 @@ are drawn on them).
 4. **The "×3" badge** on foe names (the Player's note): not drawn; ask Core what
    it means (the affix count?) and give it a word ("3 affixes") before any
    picture.
+
+**Gear icon (the user's addition, 4 Dec):** the card in hand shows the piece's own icon (the item icon of the equip dialog's NEW box) beside "GEAR · weapon", and the worn piece's small icon by "vs your Oakwood Staff" (picture redrawn).
