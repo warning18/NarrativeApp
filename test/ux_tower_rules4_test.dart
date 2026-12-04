@@ -83,8 +83,10 @@ void main() {
     final run = base(perks: const [towerPerkPurse]);
     final c = await boot(tester, run);
     expect(run.coins, greaterThanOrEqualTo(towerPedlarPrice));
+    // The pedlar is a pop-in of its own before the landing (v2.10.139).
+    expect(find.byKey(const Key('tower_pedlar_dialog')), findsOneWidget);
     expect(find.byKey(const Key('tower_buy_potion')), findsOneWidget);
-    expect(find.text('Buy a potion (4 coins)'), findsOneWidget);
+    expect(find.text('Buy a potion for 4 coins?'), findsOneWidget);
     final coins = c.read(towerProvider).value!.run!.coins;
     final potions = c.read(towerProvider).value!.run!.potions;
     await tester.tap(find.byKey(const Key('tower_buy_potion')));
