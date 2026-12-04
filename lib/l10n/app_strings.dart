@@ -3072,7 +3072,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_carte_weight': {
     AppLanguage.en: '+{n}% marks',
-    AppLanguage.fr: '+{n} % de marques',
+    AppLanguage.fr: '+{n}\u00a0% de marques',
   },
   'tower_carte_best': {
     AppLanguage.en: 'Best floor {n}',
