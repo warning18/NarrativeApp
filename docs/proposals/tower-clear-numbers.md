@@ -27,3 +27,18 @@ are drawn on them).
    picture.
 
 **Gear icon (the user's addition, 4 Dec):** the card in hand shows the piece's own icon (the item icon of the equip dialog's NEW box) beside "GEAR · weapon", and the worn piece's small icon by "vs your Oakwood Staff" (picture redrawn).
+
+## The "×3" badge (Core's answer, 4 Dec)
+It is the foe's WEAKNESS: the element's icon with "×3" means hits of that
+element deal ×3 damage; it glows when the picked die has that element. The
+other badge (a shield mark) is the resist. `weakness-badge-360.png`: a tap on
+the badge opens a short tip, "Weak to Fire · Fire hits deal ×3 damage to this
+foe. The badge glows when your die is Fire." with the resist badge named under
+it. (The picture is drawn on the fight screen; the element comes from the
+foe's data.) New strings: tower_weak_tip_title ("Weak to {element}" / "Faible
+au {element}"), tower_weak_tip_body ("{element} hits deal ×{n} damage to this
+foe." / "Les coups de {element} font ×{n} de dégâts à cet ennemi."),
+tower_weak_tip_glow ("The badge glows when your die is {element}." / "Le
+badge brille quand votre dé est de {element}."), tower_resist_tip ("A shield
+mark is the other badge: it resists." / "Une marque de bouclier est l’autre
+badge : il résiste.").

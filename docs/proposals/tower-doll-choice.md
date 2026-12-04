@@ -54,3 +54,28 @@ flèche"), tower_doll_choose ("Choose the {name}" / "Choisir {name}"),
 tower_doll_waits ("The {people} figure waits for your calling" / "La figure
 {people} attend votre vocation"), tower_doll_keeps ("{people} keeps their own
 figure" / "{people} garde sa propre figure"). FR in the picture is a draft.
+
+## The figure turns (the user's change, 4 Dec): `doll-turn-360.png`
+Art's elf warrior rotations (`art/pixellab-hero-doll/raw/elf_warrior_v3/Idle/
+rotations/<dir>.png` on claude/art) are the real frames; the 8 are in
+`doll-turn-8-directions.png` (south, SE, E, NE, N, NW, W, SW).
+- **Rest**: the figure faces us (south), a ring at its feet with 8 pips, the
+  current direction lit gold, and the hint "Hold the figure and drag to turn"
+  under the stage's top edge.
+- **Mid-turn**: a finger held on the figure and dragged sideways turns it
+  through the 8 directions (about 45° a 36 px of drag; it stops where the
+  finger stops and snaps to the nearest of the 8); the lit pip follows.
+- **Back view**: north, the pip at the back of the ring.
+- **Two gestures, two places** (fourth panel): a drag that starts ON the
+  figure's box turns it; a swipe that starts in the side zones (the stage's
+  outer sixths, where the arrows are) or a tap on an arrow changes people/
+  calling. The hint shows for the first three visits, then stays out of the
+  way; the ring is the lasting sign that the figure turns.
+- Motion: the turn follows the finger (no animation of its own); changing the
+  people slides the figure out and in (about 200 ms), Reduce Motion cuts.
+- The figure lookup becomes (people, calling, direction): file
+  `<people>_<calling>_<direction>.png`, falling back to the east idle, then
+  today's `heroSpriteFor`. Directions the art lacks (the other peoples until
+  Art has made them) keep the figure facing east and the ring is hidden.
+New strings: tower_doll_turn_hint ("Hold the figure and drag to turn" / "Tenez
+la figure et glissez pour la tourner").
