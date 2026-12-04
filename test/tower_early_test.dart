@@ -18,14 +18,24 @@ import 'package:narrative_data_app/screens/settings_screen.dart';
 
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   final data = towerDataFromAssets();
   TowerRun start({bool embers = false, bool cheap = false}) =>
       towerStart(seed: 4, raceId: 'human', professionId: 'warrior', data: data)
           .copyWith(earlyEmbers: embers, cheapMerchant: cheap);
 
-  test('off by default; each saved with the climb as it begins', () {
+  test('on since v2.10.162; each saved with the climb as it begins', () {
+    // On for a new climb (the user's "all recommended"); this file plays
+    // v2.10.161's defaults (support/tower_defaults.dart), so each is off
+    // here unless a test turns it on.
+    expect(
+        [towerEarlyEmbersLive, towerCheapMerchantLive], everyElement(isTrue));
     expect([towerEarlyEmbersOn, towerCheapMerchantOn], everyElement(isFalse));
     expect(start().toJson().keys,
         isNot(anyOf(contains('earlyEmbers'), contains('cheapMerchant'))));
@@ -103,7 +113,7 @@ void main() {
             start().copyWith(floor: 4), TowerStockKind.boon, 'x'));
   });
 
-  testWidgets('the two Settings rows turn their switches on', (tester) async {
+  testWidgets('the two Settings rows turn their switches off', (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 860));
     final container = ProviderContainer();
@@ -119,10 +129,10 @@ void main() {
       final row = find.byKey(Key(key));
       await tester.scrollUntilVisible(row, 200,
           scrollable: find.byType(Scrollable).first);
-      expect(container.read(provider), isFalse);
+      expect(container.read(provider), isTrue);
       await tester.tap(row);
       await tester.pump();
-      expect(container.read(provider), isTrue, reason: key);
+      expect(container.read(provider), isFalse, reason: key);
     }
   });
 }
