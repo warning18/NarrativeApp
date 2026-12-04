@@ -31,7 +31,11 @@ import '../widgets/fight_sprites.dart' show heroSpriteFor, roninSprite;
 import '../widgets/ink_sheet.dart';
 import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
+import '../data/tower/tower_mastery.dart'
+    show towerMasteryOn, towerMasteryRankOf;
 import 'tower/tower_look.dart' show TowerPanelStyle;
+import 'tower/tower_mastery_view.dart';
+import 'tower/tower_providers.dart' show towerProvider;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
   const RaceProfessionScreen({super.key, this.locks = const {}, this.onChosen});
@@ -265,6 +269,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           _listAll = false;
           _dollIdx.clear();
         });
+    int masteryPoints(String calling) =>
+        ref.watch(towerProvider).value?.progress.masteryOf(calling) ?? 0;
     List<Widget> dollChildren() {
       final people = _step == 0 ? shown : (_selectedRaceId ?? '');
       final calling = _step == 0 ? _selectedProfessionId : shown;
@@ -306,6 +312,13 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               size: 48),
           // The badge only for a figure with no turntable of its own.
           badge: keeps ? book.nameOfChoice(folder, shown) : null,
+          // Rank 4's look (calling mastery, the switch on): the weapon accent.
+          accent: _step == 1 &&
+              towerMasteryOn &&
+              towerMasteryRankOf(masteryPoints(shown)) >= 4,
+          accentLabel: _step == 1 && towerMasteryOn
+              ? towerMasteryAccentText(ref, masteryPoints(shown))
+              : null,
         ),
         Text(note,
             key: const Key('rp_doll_note'),
@@ -313,6 +326,13 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
         const SizedBox(height: 8),
         card(shown),
+        // The calling's mastery: its rank strip, and (the switch on) the
+        // sidegrade die it opens at rank 2.
+        if (_step == 1) ...[
+          TowerMasteryStrip(calling: shown, points: masteryPoints(shown)),
+          if (towerMasteryOn)
+            TowerMasteryDieRow(calling: shown, points: masteryPoints(shown)),
+        ],
         if (chosenHere)
           OpenChoice(book: book, folder: folder, id: shown, showClans: false),
       ];

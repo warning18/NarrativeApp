@@ -20,6 +20,7 @@ import 'tower_providers.dart';
 import 'tower_recap_view.dart';
 import 'tower_marks_screen.dart';
 import 'tower_marks_text.dart';
+import 'tower_mastery_view.dart';
 import 'tower_start_screen.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
@@ -126,109 +127,119 @@ class _TowerEndBody extends ConsumerWidget {
             ? null
             : towerEndPlate(won: won),
         child: SafeArea(
-          child: ListView(
+          // The way on (the buttons) is always built below the cards.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              // Where it ended and what it earned, on paper (Art's wide frame).
-              InkPaperPanel(
-                padding: const EdgeInsets.fromLTRB(46, 20, 22, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        tr(ref, 'tower_floor_of')
-                            .replaceAll('{n}', '${run.floorReached}'),
-                        key: const Key('tower_end_floor'),
-                        style: paper.headlineSmall?.copyWith(
-                            fontFamily: InkFonts.display,
-                            color: won ? inkOnPaper : inkRed)),
-                    const SizedBox(height: 8),
-                    if (fightLeft)
-                      Text(tr(ref, 'tower_fight_left'),
-                          key: const Key('tower_end_fight_left'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Where it ended and what it earned, on paper (Art's wide frame).
+                InkPaperPanel(
+                  padding: const EdgeInsets.fromLTRB(46, 20, 22, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          tr(ref, 'tower_floor_of')
+                              .replaceAll('{n}', '${run.floorReached}'),
+                          key: const Key('tower_end_floor'),
+                          style: paper.headlineSmall?.copyWith(
+                              fontFamily: InkFonts.display,
+                              color: won ? inkOnPaper : inkRed)),
+                      const SizedBox(height: 8),
+                      if (fightLeft)
+                        Text(tr(ref, 'tower_fight_left'),
+                            key: const Key('tower_end_fight_left'),
+                            style: paper.bodyLarge
+                                ?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(line,
+                          key: const Key('tower_end_line'),
                           style: paper.bodyLarge
-                              ?.copyWith(fontWeight: FontWeight.w700)),
-                    Text(line,
-                        key: const Key('tower_end_line'),
-                        style: paper.bodyLarge
-                            ?.copyWith(fontStyle: FontStyle.italic)),
-                  ],
+                              ?.copyWith(fontStyle: FontStyle.italic)),
+                    ],
+                  ),
                 ),
-              ),
-              if (run.status == TowerStatus.dead && run.killer != null) ...[
+                if (run.status == TowerStatus.dead && run.killer != null) ...[
+                  const SizedBox(height: 14),
+                  TowerRecapPanel(killer: run.killer!, hint: _recapHint(ref)),
+                ],
                 const SizedBox(height: 14),
-                TowerRecapPanel(killer: run.killer!, hint: _recapHint(ref)),
-              ],
-              const SizedBox(height: 14),
-              InkPaperPanel(
-                title: tr(ref, 'tower_marks_name'),
-                padding: const EdgeInsets.fromLTRB(46, 22, 22, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // On a black strip: the frame's red splash lies behind it.
-                    Container(
-                      color: inkBlack,
-                      padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
-                      child: Text(towerEarnedText(ref, run.marks),
-                          key: const Key('tower_end_earned'),
-                          style: paper.titleMedium?.copyWith(color: inkPaper)),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      const TowerMarksIcon(),
-                      const SizedBox(width: 6),
-                      Flexible(
-                          child: Text(
-                              '${towerMarksCountText(ref, progress.marks)} · '
-                              '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
-                              style: paper.bodySmall)),
-                    ]),
-                    const SizedBox(height: 4),
-                    TowerHeatEndLines(
-                        heat: run.heat,
-                        won: won,
-                        openedNew: won && run.heat > heatBefore),
-                    const SizedBox(height: 8),
-                    TowerEndTally(
-                        run: run,
-                        after: progress,
-                        firstWinBonus: firstWinBonus),
-                  ],
+                InkPaperPanel(
+                  title: tr(ref, 'tower_marks_name'),
+                  padding: const EdgeInsets.fromLTRB(46, 22, 22, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // On a black strip: the frame's red splash lies behind it.
+                      Container(
+                        color: inkBlack,
+                        padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
+                        child: Text(towerEarnedText(ref, run.marks),
+                            key: const Key('tower_end_earned'),
+                            style:
+                                paper.titleMedium?.copyWith(color: inkPaper)),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        const TowerMarksIcon(),
+                        const SizedBox(width: 6),
+                        Flexible(
+                            child: Text(
+                                '${towerMarksCountText(ref, progress.marks)} · '
+                                '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
+                                style: paper.bodySmall)),
+                      ]),
+                      const SizedBox(height: 4),
+                      TowerHeatEndLines(
+                          heat: run.heat,
+                          won: won,
+                          openedNew: won && run.heat > heatBefore),
+                      const SizedBox(height: 8),
+                      TowerEndTally(
+                          run: run,
+                          after: progress,
+                          firstWinBonus: firstWinBonus),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              // One tap: the same hero and the same Heat go up again.
-              InkButton(
-                buttonKey: const Key('tower_end_again_same'),
-                primary: true,
-                height: 46,
-                label: tr(ref, 'tower_climb_same'),
-                onPressed: () => _climbSame(context, ref),
-              ),
-              const SizedBox(height: 8),
-              InkButton(
-                buttonKey: const Key('tower_end_again'),
-                label: tr(ref, 'tower_climb_again'),
-                onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                        builder: (_) => const TowerStartScreen())),
-              ),
-              const SizedBox(height: 8),
-              InkButton(
-                buttonKey: const Key('tower_end_marks'),
-                label: tr(ref, 'tower_marks_button'),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => const TowerMarksScreen())),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                key: const Key('tower_end_back'),
-                onPressed: () =>
-                    Navigator.of(context).popUntil((r) => r.isFirst),
-                child: Text(tr(ref, 'tower_back')),
-              ),
-            ],
+                // The calling's mastery: the points of this climb, its rank.
+                if (run.professionId.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  TowerMasteryEndCard(run: run, progress: progress),
+                ],
+                const SizedBox(height: 16),
+                // One tap: the same hero and the same Heat go up again.
+                InkButton(
+                  buttonKey: const Key('tower_end_again_same'),
+                  primary: true,
+                  height: 46,
+                  label: tr(ref, 'tower_climb_same'),
+                  onPressed: () => _climbSame(context, ref),
+                ),
+                const SizedBox(height: 8),
+                InkButton(
+                  buttonKey: const Key('tower_end_again'),
+                  label: tr(ref, 'tower_climb_again'),
+                  onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                          builder: (_) => const TowerStartScreen())),
+                ),
+                const SizedBox(height: 8),
+                InkButton(
+                  buttonKey: const Key('tower_end_marks'),
+                  label: tr(ref, 'tower_marks_button'),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const TowerMarksScreen())),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  key: const Key('tower_end_back'),
+                  onPressed: () =>
+                      Navigator.of(context).popUntil((r) => r.isFirst),
+                  child: Text(tr(ref, 'tower_back')),
+                ),
+              ],
+            ),
           ),
         ),
       ),
