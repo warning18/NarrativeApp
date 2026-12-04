@@ -3069,6 +3069,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
   // pop-in; English and French drafts, Narrative rewords).
+  'tower_arrival_ok': {
+    AppLanguage.en: 'Got it',
+    AppLanguage.fr: 'Compris',
+  },
   'tower_arrival_floor': {
     AppLanguage.en: 'Floor {n}',
     AppLanguage.fr: 'Étage {n}',

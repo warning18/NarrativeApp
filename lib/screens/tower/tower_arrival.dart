@@ -25,6 +25,10 @@ const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 String towerArrivalAsset(TowerFloorEffectKind kind) =>
     'assets/visuals/tower_arrival/arrival_${kind.name}.png';
 
+/// Where the pop-in's panel starts: under the floor's header and its Stats,
+/// Gear and Dice chips (the L3 of v2.10.152 found them over its first row).
+const double towerArrivalTopInset = 124;
+
 class TowerArrival extends ConsumerStatefulWidget {
   const TowerArrival({
     super.key,
@@ -53,6 +57,11 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   bool _shown = false;
   bool _closing = false;
 
+  /// Too many rows for the screen (a late floor at high Heat, or a long
+  /// language): the panel scrolls, stays until "Got it" and takes the taps.
+  bool _scrolls = false;
+  final _scroll = ScrollController();
+
   bool get _plain => widget.effects.isEmpty;
 
   @override
@@ -65,9 +74,18 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     _timer = Timer(_plain ? towerArrivalBannerStay : towerArrivalStay, _close);
   }
 
+  void _checkOverflow() {
+    if (!mounted || _scrolls || _plain || !_scroll.hasClients) return;
+    if (_scroll.position.maxScrollExtent > 0.5) {
+      _timer?.cancel();
+      setState(() => _scrolls = true);
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -95,6 +113,9 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   Widget build(BuildContext context) {
     final motion = TowerMotion.read(context, ref);
     final fadeIn = motion.of(const Duration(milliseconds: 120));
+    if (!_plain) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkOverflow());
+    }
     final panel = !_plain
         ? _panel()
         : widget.dicePerceptionHint
@@ -106,19 +127,25 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     return Listener(
       // A tap anywhere closes it and goes on to what is under it.
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _close(),
+      onPointerDown: _scrolls ? null : (_) => _close(),
       child: IgnorePointer(
+        ignoring: !_scrolls,
         child: AnimatedOpacity(
           key: const Key('tower_arrival'),
           opacity: _shown ? 1 : 0,
           duration: _shown ? fadeIn : motion.of(TowerMotion.fade),
           child: Stack(fit: StackFit.expand, children: [
             if (!_plain) ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
-            Align(
-                alignment: _plain
-                    ? const Alignment(0, -0.6)
-                    : const Alignment(0, -0.1),
-                child: panel),
+            if (_plain)
+              Align(alignment: const Alignment(0, -0.6), child: panel)
+            else
+              // Under the header's chips, above the foot of the screen.
+              Positioned(
+                  top: towerArrivalTopInset,
+                  bottom: 16,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: panel)),
           ]),
         ),
       ),
@@ -159,37 +186,54 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
             border: Border.all(color: inkPaper, width: 2),
             borderRadius: BorderRadius.circular(10)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (final (i, e) in widget.effects.indexed)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-              child:
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                PixelIcon(towerArrivalAsset(e.kind),
-                    size: IconSize.s32,
-                    fallback: const SizedBox(
-                        width: IconSize.s32, height: IconSize.s32)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(_words(e.nameKey, e.args),
-                            key: Key('tower_arrival_row_$i'),
-                            style: TextStyle(
-                                fontFamily: InkFonts.display,
-                                fontSize: 17,
-                                color: e.red ? inkRed : inkPaper)),
-                        Text(_words(e.lineKey, e.args),
-                            style: const TextStyle(
-                                fontFamily: InkFonts.prose,
-                                fontSize: 13,
-                                height: 1.25,
-                                color: inkPaper)),
-                      ]),
-                ),
+          Flexible(
+            child: SingleChildScrollView(
+              key: const Key('tower_arrival_scroll'),
+              controller: _scroll,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final (i, e) in widget.effects.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                    child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PixelIcon(towerArrivalAsset(e.kind),
+                              size: IconSize.s32,
+                              fallback: const SizedBox(
+                                  width: IconSize.s32, height: IconSize.s32)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(_words(e.nameKey, e.args),
+                                      key: Key('tower_arrival_row_$i'),
+                                      style: TextStyle(
+                                          fontFamily: InkFonts.display,
+                                          fontSize: 17,
+                                          color: e.red ? inkRed : inkPaper)),
+                                  Text(_words(e.lineKey, e.args),
+                                      style: const TextStyle(
+                                          fontFamily: InkFonts.prose,
+                                          fontSize: 13,
+                                          height: 1.25,
+                                          color: inkPaper)),
+                                ]),
+                          ),
+                        ]),
+                  ),
+                if (widget.dicePerceptionHint) _hint(),
               ]),
             ),
-          if (widget.dicePerceptionHint) _hint(),
+          ),
+          if (_scrolls)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: FilledButton(
+                  key: const Key('tower_arrival_ok'),
+                  onPressed: _close,
+                  child: Text(tr(ref, 'tower_arrival_ok'))),
+            ),
         ]),
       );
 }
