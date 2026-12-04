@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.161+1241]
+## [2.10.161+1242]
 
 ### Fixed
 - The floor-arrival pop-in fits at every Heat and in French (issue #1376): it
