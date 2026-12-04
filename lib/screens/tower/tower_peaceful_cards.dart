@@ -4,6 +4,8 @@
 // figures it shows, so Core's view fields (towerEventOf) can feed it as they
 // are: the parley's odds are the setback's d20 check, the stock and its
 // prices are the store's.
+import '../../data/tower/tower_fresh.dart'
+    show TowerBargainDeal, towerCroupierStat;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -491,6 +493,9 @@ class TowerBargainCard extends ConsumerWidget {
     super.key,
     required this.maxHealthCost,
     required this.stat,
+    this.deal,
+    this.dealCost = 0,
+    this.dealGain = 0,
     this.onAccept,
     this.onRefuse,
   });
@@ -498,22 +503,49 @@ class TowerBargainCard extends ConsumerWidget {
   /// The maximum health given up, and the stat that gains a point.
   final int maxHealthCost;
   final String stat;
+
+  /// Fresher Bargains (tower_bargains.dart): another character than the
+  /// Tally-Clerk, its texts' keys tower_bargain_[deal]_..., and the figures
+  /// of its cost and gain texts.
+  final TowerBargainDeal? deal;
+  final int dealCost;
+  final int dealGain;
   final VoidCallback? onAccept;
   final VoidCallback? onRefuse;
 
-  List<Widget> _lines(WidgetRef ref) => [
-        TowerEventOutcome(
-            Icons.north,
-            inkPaper,
-            tr(ref, 'tower_bargain_gain'),
-            _sub(ref, 'tower_bargain_gain_text',
-                {'stat': tr(ref, '${stat}_label').toLowerCase()})),
-        TowerEventOutcome(
-            Icons.favorite_border,
-            inkRed,
-            tr(ref, 'tower_bargain_cost'),
-            _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
-      ];
+  bool get _fresh => deal != null && deal != TowerBargainDeal.tally;
+
+  /// The key of [part] of this Bargain's texts.
+  String _key(String part) =>
+      _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part';
+
+  String _gainText(WidgetRef ref) => _sub(ref, _key('gain_text'), {
+        'n': dealGain,
+        'stat': tr(ref, '${towerCroupierStat}_label'),
+      });
+  String _costText(WidgetRef ref) =>
+      _sub(ref, _key('cost_text'), {'n': dealCost});
+
+  List<Widget> _lines(WidgetRef ref) => _fresh
+      ? [
+          TowerEventOutcome(Icons.north, inkPaper,
+              tr(ref, 'tower_bargain_gain'), _gainText(ref)),
+          TowerEventOutcome(Icons.favorite_border, inkRed,
+              tr(ref, 'tower_bargain_cost'), _costText(ref)),
+        ]
+      : [
+          TowerEventOutcome(
+              Icons.north,
+              inkPaper,
+              tr(ref, 'tower_bargain_gain'),
+              _sub(ref, 'tower_bargain_gain_text',
+                  {'stat': tr(ref, '${stat}_label').toLowerCase()})),
+          TowerEventOutcome(
+              Icons.favorite_border,
+              inkRed,
+              tr(ref, 'tower_bargain_cost'),
+              _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
+        ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -528,10 +560,14 @@ class TowerBargainCard extends ConsumerWidget {
             TowerEventTag(
                 PixelGlyphs.towerBargain, tr(ref, 'tower_bargain'), inkPaper),
             const SizedBox(height: 6),
-            Text(tr(ref, 'tower_bargain_title'),
+            Text(tr(ref, _key('title')),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontFamily: InkFonts.display)),
-            Text(tr(ref, 'tower_bargain_body'),
+            Text(
+                _fresh
+                    ? _sub(ref, _key('body'),
+                        {'cost': _costText(ref), 'gain': _gainText(ref)})
+                    : tr(ref, 'tower_bargain_body'),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],
@@ -539,15 +575,15 @@ class TowerBargainCard extends ConsumerWidget {
         if (onAccept != null || onRefuse != null)
           _Choice(
             firstKey: const Key('tower_bargain_accept'),
-            first: tr(ref, 'tower_bargain_accept'),
+            first: tr(ref, _key('accept')),
             onFirst: onAccept,
             firstLines: _lines(ref),
             secondKey: const Key('tower_bargain_refuse'),
-            second: tr(ref, 'tower_bargain_refuse'),
+            second: tr(ref, _key('refuse')),
             onSecond: onRefuse,
             secondLines: [
-              TowerEventOutcome(Icons.check, inkPaper,
-                  tr(ref, 'tower_bargain_refuse_text'), ''),
+              TowerEventOutcome(
+                  Icons.check, inkPaper, tr(ref, _key('refuse_text')), ''),
             ],
           )
         else

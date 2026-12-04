@@ -529,6 +529,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .read(towerCheapMerchantProvider.notifier)
                   .setEnabled(value),
             ),
+            SwitchListTile(
+              key: const Key('tower_fresh_bargains_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_fresh_bargains_setting_title')),
+              subtitle: Text(tr(ref, 'tower_fresh_bargains_setting_desc')),
+              value: ref.watch(towerFreshBargainsProvider),
+              onChanged: (value) => ref
+                  .read(towerFreshBargainsProvider.notifier)
+                  .setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_fresh_doors_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_fresh_doors_setting_title')),
+              subtitle: Text(tr(ref, 'tower_fresh_doors_setting_desc')),
+              value: ref.watch(towerFreshDoorsProvider),
+              onChanged: (value) =>
+                  ref.read(towerFreshDoorsProvider.notifier).setEnabled(value),
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
