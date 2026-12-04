@@ -13,6 +13,7 @@ import '../../data/tower/tower_floor_effects.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_palette.dart';
 import 'tower_motion.dart';
 
@@ -20,18 +21,9 @@ import 'tower_motion.dart';
 const Duration towerArrivalStay = Duration(milliseconds: 1500);
 const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 
-/// The glyph of an effect's row.
-IconData towerArrivalIcon(TowerFloorEffectKind kind) => switch (kind) {
-      TowerFloorEffectKind.boss => Icons.star,
-      TowerFloorEffectKind.warden => Icons.shield,
-      TowerFloorEffectKind.ambush => Icons.warning_amber,
-      TowerFloorEffectKind.elite => Icons.military_tech,
-      TowerFloorEffectKind.hex => Icons.auto_awesome,
-      TowerFloorEffectKind.affix => Icons.bolt,
-      TowerFloorEffectKind.weather => Icons.cloud,
-      TowerFloorEffectKind.storm => Icons.thunderstorm,
-      TowerFloorEffectKind.heat => Icons.local_fire_department,
-    };
+/// The picture of an effect's row (Art's 16 px icons, drawn 2x).
+String towerArrivalAsset(TowerFloorEffectKind kind) =>
+    'assets/visuals/tower_arrival/arrival_${kind.name}.png';
 
 class TowerArrival extends ConsumerStatefulWidget {
   const TowerArrival({
@@ -172,8 +164,10 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
               padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
               child:
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(towerArrivalIcon(e.kind),
-                    size: IconSize.s24, color: e.red ? inkRed : inkGrey),
+                PixelIcon(towerArrivalAsset(e.kind),
+                    size: IconSize.s32,
+                    fallback: const SizedBox(
+                        width: IconSize.s32, height: IconSize.s32)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

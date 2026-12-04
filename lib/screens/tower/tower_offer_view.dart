@@ -236,7 +236,9 @@ Widget towerStyledCardFor(
           : '+1 ${tr(ref, abilityAbbrevKey(reward.id))}',
       text: tr(ref, 'tower_stat_pick_text'),
       vignette: 'assets/visuals/tower_cards/stat_point.png',
-      badge: const Icon(Icons.add, size: IconSize.s16, color: inkOnPaper),
+      badge: const PixelIcon('assets/visuals/tower_icons/offer_stat.png',
+          size: IconSize.s16,
+          fallback: Icon(Icons.add, size: IconSize.s16, color: inkOnPaper)),
       nudge: '+1 ?',
     );
   }
@@ -255,8 +257,13 @@ Widget towerStyledCardFor(
       vignette: fuse
           ? towerCardVignette('fuse')
           : towerCardVignette('rare', variant: reward.id),
-      badge: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
-          size: IconSize.s16, color: inkOnPaper),
+      badge: PixelIcon(
+          fuse
+              ? 'assets/visuals/tower_icons/offer_fuse.png'
+              : 'assets/visuals/tower_icons/offer_skill.png',
+          size: IconSize.s16,
+          fallback: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
+              size: IconSize.s16, color: inkOnPaper)),
       small: fuse,
     );
   }
@@ -299,10 +306,14 @@ Widget towerStyledCardFor(
     badge = switch (reward.kind) {
       TowerRewardKind.bundle =>
         PixelIcon(ItemIcons.pathFor('potion_bundle'), size: IconSize.s16),
-      TowerRewardKind.gear =>
-        const Icon(Icons.shield, size: IconSize.s16, color: inkOnPaper),
-      _ => const Icon(Icons.monetization_on,
-          size: IconSize.s16, color: inkOnPaper),
+      TowerRewardKind.gear => const PixelIcon(
+          'assets/visuals/tower_icons/offer_gear.png',
+          size: IconSize.s16,
+          fallback: Icon(Icons.shield, size: IconSize.s16, color: inkOnPaper)),
+      _ => const PixelIcon('assets/visuals/tower_icons/offer_gold.png',
+          size: IconSize.s16,
+          fallback: Icon(Icons.monetization_on,
+              size: IconSize.s16, color: inkOnPaper)),
     };
   } else {
     vignette = towerCardVignette(k,
