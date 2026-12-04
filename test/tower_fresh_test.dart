@@ -29,11 +29,11 @@ void main() {
               seed: seed, raceId: 'human', professionId: 'warrior', data: data)
           .copyWith(freshBargains: bargains, freshDoors: doors);
 
-  test('off by default; saved with the climb', () {
-    expect([towerFreshBargainsOn, towerFreshDoorsOn], everyElement(isFalse));
+  test('on by default (v2.10.151); saved with the climb', () {
+    expect([towerFreshBargainsOn, towerFreshDoorsOn], everyElement(isTrue));
     final plain = towerStart(
         seed: 1, raceId: 'human', professionId: 'warrior', data: data);
-    expect(plain.freshBargains || plain.freshDoors, isFalse);
+    expect(plain.freshBargains && plain.freshDoors, isTrue);
     final on =
         start(1).copyWith(bargainDeals: {5: 'smith:d6:0:3'}, bargainTaken: {5});
     final read = TowerRun.fromJson(
@@ -103,6 +103,9 @@ void main() {
       expect(shrined.health, hurt.health + towerShrineHealOf(hero));
       final cached = towerTakeDoor(at, data, 1);
       expect(cached.coins, at.coins + towerCacheCoinsOf(towerForkFloors[k]));
+      // Earned coins: the end of the climb counts them (qa_tower_coins).
+      expect(cached.coinsEarned,
+          at.coinsEarned + towerCacheCoinsOf(towerForkFloors[k]));
       // A Courtier's Hex on this floor, lifted by the Shrine.
       final hexed = at.copyWith(
           bargainDeals: {at.floor - 1: 'courtier:4'},
@@ -119,12 +122,17 @@ void main() {
     test('the guards: who can be drawn', () {
       final seen = <TowerBargainDeal>{};
       for (var seed = 1; seed <= 300; seed++) {
-        for (final floor in [4, 14, 24]) {
+        for (final floor in [4, 8, 14, 24]) {
           final poor = start(seed).copyWith(coins: 0, potions: 0);
           final deal = towerBargainDealAt(draw(poor, floor), floor);
           seen.add(deal);
           expect(deal, isNot(TowerBargainDeal.ember), reason: 'no coins');
           expect(deal, isNot(TowerBargainDeal.croupier), reason: 'no potion');
+          if (floor <= towerBargainTallyOnlyFloorMax) {
+            // S1: the first floors keep the Tally-Clerk, whatever the bag.
+            expect(towerBargainDealAt(draw(start(seed), floor), floor),
+                TowerBargainDeal.tally);
+          }
           if (floor < towerBrokerFirstFloor) {
             expect(deal, isNot(TowerBargainDeal.broker));
           }
@@ -164,6 +172,7 @@ void main() {
       final brokerN =
           towerBargainNumbersOf(TowerBargainDeal.broker, floor, hero);
       expect(broker.coins, 50 + brokerN.gain);
+      expect(broker.coinsEarned, base.coinsEarned + brokerN.gain);
       final brokerHero = towerHeroOf(broker, data);
       expect(brokerHero.maxHealth, hero.maxHealth - brokerN.cost);
       // The cut pays coins, not the Tally-Clerk's point.
@@ -250,7 +259,7 @@ void main() {
     });
   });
 
-  testWidgets('the two Settings rows turn their switches on', (tester) async {
+  testWidgets('the two Settings rows turn their switches off', (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 860));
     final container = ProviderContainer();
@@ -266,10 +275,10 @@ void main() {
       final row = find.byKey(Key(key));
       await tester.scrollUntilVisible(row, 200,
           scrollable: find.byType(Scrollable).first);
-      expect(container.read(provider), isFalse);
+      expect(container.read(provider), isTrue);
       await tester.tap(row);
       await tester.pump();
-      expect(container.read(provider), isTrue, reason: key);
+      expect(container.read(provider), isFalse, reason: key);
     }
   });
 }

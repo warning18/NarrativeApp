@@ -409,8 +409,9 @@ TowerRun towerTakeDoor(TowerRun run, TowerData data, int index,
       return taken.copyWith(
           health: min(built.maxHealth, run.health + towerShrineHealOf(built)));
     case TowerDoorKind.cache:
+      final coins = towerCacheCoinsOf(towerForkFloors[k]);
       return taken.copyWith(
-          coins: run.coins + towerCacheCoinsOf(towerForkFloors[k]));
+          coins: run.coins + coins, coinsEarned: run.coinsEarned + coins);
   }
 }
 

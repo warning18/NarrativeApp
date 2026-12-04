@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
@@ -23,6 +24,11 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
+  // covers the six characters).
+  setUpAll(() => towerFreshBargainsOverride = false);
+  tearDownAll(() => towerFreshBargainsOverride = null);
+
   // Not about the clan pouches (on since v2.10.82): pinned off so the
   // screens walked here meet no pouch step (ux_tower_pouch_screen_test
   // holds that step).

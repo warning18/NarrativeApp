@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -22,6 +23,12 @@ class _Climb {
 }
 
 void main() {
+  // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
+  // covers the six characters).
+  // Set now: the climbs below are played as main() runs.
+  towerFreshBargainsOverride = false;
+  tearDownAll(() => towerFreshBargainsOverride = null);
+
   final data = towerDataFromAssets();
 
   _Climb climb(int seed, {int rules = 5, bool unlocked = true}) {

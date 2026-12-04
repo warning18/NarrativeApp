@@ -56,8 +56,11 @@ class TowerProgress {
         carteWon: {
           for (final k in (json['carteWon'] as List?) ?? const []) k.toString(),
         },
-        // Early Embers (tower_early.dart): absent in a save from before, shut.
-        embersOpen: json['embersOpen'] == true,
+        // Early Embers (tower_early.dart): a save from before it opens Embers
+        // when it has beaten the floor-10 boss (its best floor above it; the
+        // user's decision of 4 December 2026).
+        embersOpen: json['embersOpen'] == true ||
+            ((json['bestFloor'] as num?)?.toInt() ?? 0) > towerEarlyEmbersFloor,
         marks: (json['marks'] as num?)?.toInt() ?? 0,
         unlocked: {
           for (final u in (json['unlocked'] as List?) ?? const []) u.toString(),
