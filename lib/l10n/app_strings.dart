@@ -2880,6 +2880,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Étal',
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
+  'tower_door_landing_elite': {
+    AppLanguage.en: 'An Elite waits on floor {n}.',
+    AppLanguage.fr: 'Un adversaire d’élite vous attend à l’étage {n}.',
+  },
+  'tower_door_landing_elite_pack': {
+    AppLanguage.en: 'An Elite pack waits on floor {n}.',
+    AppLanguage.fr:
+        'Une meute d’adversaires d’élite vous attend à l’étage {n}.',
+  },
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   // Fresher doors (Core, 4 December 2026; English and French drafts,
   // Narrative rewords).
@@ -3069,6 +3078,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
   // pop-in; English and French drafts, Narrative rewords).
+  'tower_arrival_ok': {
+    AppLanguage.en: 'Got it',
+    AppLanguage.fr: 'Compris',
+  },
   'tower_arrival_floor': {
     AppLanguage.en: 'Floor {n}',
     AppLanguage.fr: 'Étage {n}',
