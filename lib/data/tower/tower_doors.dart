@@ -19,6 +19,7 @@
 // landing, before the fight), [towerDoorViewOf] what to show,
 // [towerTakeDoor] the choice. Maps: [towerForkFloors].
 
+import 'tower_clan_rank.dart' show towerClanParleyEdgeOf;
 import 'tower_bargains.dart' show towerDrawBargain;
 import 'dart:math';
 
@@ -623,7 +624,9 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             chance: run.clanIds.contains(numbers.clanId)
                 ? 1.0
                 : checkChance(
-                    modifier: towerCheckModifierOf(built, ability), dc: dc),
+                    modifier: towerCheckModifierOf(built, ability) +
+                        towerClanParleyEdgeOf(run, numbers.clanId),
+                    dc: dc),
             clanId: numbers.clanId,
             landsOn: floor + 1);
       case 'rival':

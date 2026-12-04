@@ -109,6 +109,11 @@ final towerFreshDoorsProvider = _flag('tower_fresh_doors', true);
 /// are counted either way.
 final towerMasteryProvider = _flag('tower_mastery', false);
 
+/// Clan rank (tower_clan_rank.dart, the user's go of 4 December 2026): a
+/// trial, off; a climb takes it as it begins (TowerRun.clanRank). The
+/// favour is counted either way.
+final towerClanRankProvider = _flag('tower_clan_rank', false);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.

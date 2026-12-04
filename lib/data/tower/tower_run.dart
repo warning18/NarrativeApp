@@ -3,6 +3,7 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
+import 'tower_clan_rank.dart' show towerClanRankOn, towerClanRanksFor;
 import 'tower_mastery.dart' show towerMasteryDieFor, towerMasteryOn;
 import 'tower_fresh.dart';
 import 'tower_early.dart';
@@ -143,6 +144,8 @@ class TowerRun {
     this.freshDoors = false,
     this.mastery = false,
     this.masteryDie = '',
+    this.clanRank = false,
+    this.clanRanks = const {},
     this.bargainDeals = const {},
     this.bargainTaken = const {},
     this.coinSink = false,
@@ -390,6 +393,12 @@ class TowerRun {
       freshDoors: json['freshDoors'] == true,
       mastery: json['mastery'] == true,
       masteryDie: json['masteryDie'] as String? ?? '',
+      clanRank: json['clanRank'] == true,
+      clanRanks: {
+        for (final MapEntry(:key, :value)
+            in ((json['clanRanks'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
       bargainDeals: {
         for (final MapEntry(:key, :value)
             in ((json['bargainDeals'] as Map?) ?? const {}).entries)
@@ -798,6 +807,12 @@ class TowerRun {
   final bool mastery;
   final String masteryDie;
 
+  /// Clan rank (tower_clan_rank.dart): its rewards played, as the climb
+  /// began, and each clan's rank then (1 to 5; a clan at none is absent),
+  /// kept for the climb. Saved with it.
+  final bool clanRank;
+  final Map<String, int> clanRanks;
+
   /// Fresher Bargains: each Bargain's character, by its store's floor,
   /// drawn as the store opened ('broker', 'ember', ...; absent: the
   /// Tally-Clerk), and once taken what it did (`smith:<die>:<weak>:<best>`,
@@ -958,6 +973,8 @@ class TowerRun {
     bool? freshDoors,
     bool? mastery,
     String? masteryDie,
+    bool? clanRank,
+    Map<String, int>? clanRanks,
     Map<int, String>? bargainDeals,
     Set<int>? bargainTaken,
     bool? coinSink,
@@ -1044,6 +1061,8 @@ class TowerRun {
         freshDoors: freshDoors ?? this.freshDoors,
         mastery: mastery ?? this.mastery,
         masteryDie: masteryDie ?? this.masteryDie,
+        clanRank: clanRank ?? this.clanRank,
+        clanRanks: clanRanks ?? this.clanRanks,
         bargainDeals: bargainDeals ?? this.bargainDeals,
         bargainTaken: bargainTaken ?? this.bargainTaken,
         coinSink: coinSink ?? this.coinSink,
@@ -1181,6 +1200,11 @@ class TowerRun {
         if (freshDoors) 'freshDoors': true,
         if (mastery) 'mastery': true,
         if (masteryDie.isNotEmpty) 'masteryDie': masteryDie,
+        if (clanRank) 'clanRank': true,
+        if (clanRanks.isNotEmpty)
+          'clanRanks': {
+            for (final k in clanRanks.keys.toList()..sort()) k: clanRanks[k],
+          },
         if (bargainDeals.isNotEmpty)
           'bargainDeals': {
             for (final f in bargainDeals.keys.toList()..sort())
@@ -1304,6 +1328,7 @@ TowerRun towerStart({
   String friend = '',
   int rules = towerRulesLive,
   int masteryPoints = 0,
+  Map<String, int> favour = const {},
   required TowerData data,
 }) {
   // À la carte (towerCarteRules): a new climb's, on its rules or later.
@@ -1383,6 +1408,8 @@ TowerRun towerStart({
     mastery: towerMasteryOn,
     masteryDie:
         towerMasteryDieFor(professionId, masteryPoints, on: towerMasteryOn),
+    clanRank: towerClanRankOn,
+    clanRanks: towerClanRanksFor(favour, on: towerClanRankOn),
     coinSink: towerCoinSinkOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(

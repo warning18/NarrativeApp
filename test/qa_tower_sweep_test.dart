@@ -23,6 +23,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
@@ -102,6 +103,11 @@ void main() {
   // die it values most).
   final masteryMax = sweepEnv('TOWER_SWEEP_MASTERY', 'none') == 'max';
   if (masteryMax) towerMasteryOverride = true;
+  // TOWER_SWEEP_CLANRANK=max: clan rank on (tower_clan_rank.dart), every
+  // clan at rank 5, each climb starting sworn to one of its open clans
+  // (rank 4; the seed's).
+  final clanMax = sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'max';
+  if (clanMax) towerClanRankOverride = true;
   if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
   if (fresh.contains('doors')) towerFreshDoorsOverride = true;
   // TOWER_SWEEP_PRESENCE=on: Presence (towerPresenceOn).
@@ -137,11 +143,18 @@ void main() {
           for (final unlocks in unlocksSet) {
             final base =
                 unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
-            final progress = masteryMax
+            final mastered = masteryMax
                 ? base.copyWith(mastery: {
                     for (final c in base.professions) c: towerMasteryRanks.last,
                   })
                 : base;
+            final progress = clanMax
+                ? mastered.copyWith(favour: {
+                    for (final c in towerClans) c: towerClanRanks.last,
+                  })
+                : mastered;
+            final pool = progress.clans.toList()..sort();
+            final sworn = clanMax ? pool[seed % pool.length] : null;
             final callings = progress.professions.toList()..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
@@ -163,6 +176,7 @@ void main() {
                   calling,
                   data,
                   resumeEvery > 0 && seed % resumeEvery == 0,
+                  clanId: sworn,
                   rules: weather
                       ? towerWeatherRules
                       : doors
