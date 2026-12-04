@@ -1,296 +1,363 @@
-# The Tower: is it fun? A player's playtest (December 2026)
+# The Tower: is it fun? Second playtest (v2.10.152)
 
-Player session, branch `claude/player`, played on `main` at v2.10.131 (commit `cec8d11`).
+Player session, branch `claude/player`, played on `main` at v2.10.152
+(commit `77f66a4`). The first playtest (v2.10.131) is kept in
+[tower-fun-2026-12-v2.10.131.md](tower-fun-2026-12-v2.10.131.md).
 
 ## Verdict
 
-The Tower has the bones of a good roguelike. Its best moments are its event
-cards: a Parley, a Shortcut or a Bargain shows the odds, what you win and what
-you lose in plain words, and then a big d20 lands. The death screen tells you
-which blows killed you and gives you a hint. Those moments are what a roguelike
-is made of. Between them, the climb is thinner than it looks. Loot is picked
-blind (gear cards show no numbers). The level-up hand is usually one real card
-and two "+1 to a stat" cards. I never had more than one die, so most rounds
-were "Attack 6, confirm". Fights get long and grindy from the first Warden on.
-Coins never bought me anything. Of my six climbs, none got past floor 10: two
-of the three good runs ended at floors 9 and 10. The Mage died on floor 2 and
-floor 3, because it starts every fight with 0 mana. Heat stays locked until
-you win all 30 floors. I wanted another climb after the first one; by the
-fourth, I wanted the floors 1 to 10 to stop being the same.
+The Tower got clearly better in three weeks:
+- Gear cards print their numbers.
+- The hero doll is a joy to turn.
+- The floor-arrival pop-in says what a floor will do before you fight.
+- Coins now buy things.
+- The Bargains have new faces, and the Cache door is new.
+- With the trials on, a second die arrives early and Warden fights are shorter.
 
-| # | Criterion | Score (1–5) | In one line |
-|---|---|---|---|
-| 1 | Meaningful choices | 3 | Events are real trade-offs; loot, level cards and pouches mostly are not |
-| 2 | Build variety | 2 | Callings feel different, but one die per climb makes every climb play alike |
-| 3 | Risk and reward | 3 | Shortcut, Parley and Gamble are tempting and fair; coins and Heat give nothing to push for |
-| 4 | Pacing | 2 | Floors 1–4 are brisk; Wardens drag (8–17 rounds); the 30-floor arc is never seen |
-| 5 | Clarity | 2 | Good tips and a good death screen, but blind gear, a tiny wind-up warning and a door that hides its penalty |
-| 6 | Tension and death | 3 | Fights feel dangerous; some deaths are one big blow you did not see coming |
-| 7 | Progression and replay pull | 3 | A strong first pull (marks, perks, unlocks), slowed by low marks and a far-off Heat |
-| 8 | Feel | 3 | The d20 card, the gamble reveal and the tarot hand feel good; the falling petals cover text |
+Three problems take away much of that gain:
+- **The trials are silently ignored after an app restart** until the
+  player opens Settings, so my first "seasoned" climb played without them.
+- **The new foe dice only ever showed "?"** for the five heroes I played, and
+  nothing tells the player how to see more.
+- **A new player still gets none of the trials** (they are off by default).
+  So the Mage still opens fights with no mana, no early die is offered, and
+  Embers stays shut until a 30-floor win.
+
+Deaths still come mostly from one or two big blows (−15, −16, −11 ×3) rather
+than from slow decisions going wrong. No climb passed floor 9.
+
+| # | Criterion | v2.10.131 | **v2.10.152** | Why it moved |
+|---|---|---|---|---|
+| 1 | Meaningful choices | 3 | **4** | Gear numbers on the card; real dilemmas (floor-9 Parley, which die to fight with) |
+| 2 | Build variety | 2 | **3** | A second die arrives with the trial; still one die per fight, and none for a new player |
+| 3 | Risk and reward | 3 | **4** | Coins buy salves and potions; the Cache door and the Shortcut tempt; every gamble I took came up "Gilded" |
+| 4 | Pacing | 2 | **3** | Shorter Wardens (7 rounds, against 11); still some 10–15-round fights and three screens per reward |
+| 5 | Clarity | 2 | **3** | Gear numbers, the wind-up on the foe card and the arrival pop-in help; foe dice "?", blind die cards and a silent Perks tab hurt |
+| 6 | Tension and death | 3 | **3** | Fights are tense; deaths still come from one-round spikes |
+| 7 | Progression and replay pull | 3 | **3** | Same pull; the new-player fixes are trials that are off; perks are silently locked |
+| 8 | Feel | 3 | **4** | The doll turning, the foe dice throw and the pop-in feel good; petals still cover text |
 
 ## How I played
 
-- **The real app in a browser.** I installed Flutter 3.47.9 (CI's version),
-  ran `flutter build web --release`, served `build/web` locally and drove it
-  with the pre-installed Playwright/Chromium at **360×800**. I read each screen
-  from screenshots and from the accessibility (semantics) tree, like a player
-  reading the phone. No `lib/` code was used to decide anything.
-- **My choices.** I chose every door, event, Shortcut, level card and Bargain
-  by hand from the screen. To finish six climbs, I scripted only the routine
-  steps, with rules of my own (not `tower_bot.dart`):
-  - Dice: roll; if a die shows a 0–2 Attack, Guard or Heal and a reroll is
-    left, reroll once (never when the die already shows KO); then confirm.
-    Drink a potion below 35 % health. In the Mage climbs, also cast the first
-    damage spell when possible.
-  - Pouch: Gear, unless I was low (then Supplies); Gamble whenever offered.
-  - Gear: the first card of the hand. In the compare dialog, keep the new piece
-    unless it shows a red minus.
-
-  When the script met a screen it did not know, it stopped and I chose.
-- **Save edit (said openly).** Heat opens only after a full 30-floor win, and
-  the Ranger costs 25 marks after the Cleric. After climb 3, I added 30 marks
-  and set the save to "won at the plain Heat" (`heatWon: 0`) in the browser's
-  storage. I then bought the Ranger in the Marks screen like a player would.
-- **Trial switches.** Climbs 1–2 used the default settings. In climb 3 I turned
-  on *Roll for me* and the fight's *FAST* toggle. From climb 4 on, *riskier
-  gamble*, *Presence* and *more to buy* were on as well. I could not see any
-  effect of Presence or riskier gamble: I took no gamble after turning them
-  on, and no foe visibly broke early. I never entered a shop, so *more to buy*
-  went unseen too.
-- **Not judged:** sound and vibration (headless browser), and real-phone
-  smoothness. The times below come from my script, which waits on purpose
-  between taps, so read them as rough.
+- **The real app.** Flutter 3.47.9 (CI's version), `flutter build web
+  --release`, served locally, Playwright/Chromium at **360×800**. I read each
+  screen from screenshots and the accessibility tree.
+- **My choices.** By hand: the hero, Heat, doors, Bargains, Parleys, Shortcuts,
+  level cards, the store and the die to fight with (in S2). Scripted with my
+  own rules, not `tower_bot.dart`:
+  - Dice: reroll a 0–2 face once; confirm; drink a potion below 35 %.
+  - Loot: the card with the best printed numbers.
+  - Gear swap: keep the new piece unless it shows a red minus.
+  - Gamble: take it whenever offered.
+  - With two dice: fight with the bigger one (my rule, used in S3; it was a
+    poor rule, see below).
+- **New player:** a fresh browser profile (empty save) and default settings.
+- **Seasoned player:** I switched on the six off-by-default trials (Mage mana,
+  second die sooner, one stat card a hand, shorter Wardens, Embers sooner,
+  cheaper early stalls). I also edited the save to stand in for past climbs:
+  +60 marks and Embers open (`heatWon: 0`). I then bought the Cleric and the
+  Ranger in the Marks screen. Fresher doors and new Bargains are on by default
+  since v2.10.151.
+- **Not judged:** sound, vibration, real-phone smoothness. Times come from a
+  script that waits between taps, so read them as rough.
 
 ## Climb logs
 
-| # | Hero | Heat | Settings | Reached | How it ended | Marks |
+| # | Player | Hero | Heat | Reached | How it ended | Marks |
 |---|---|---|---|---|---|---|
-| 1 | Orc Warrior | Plain | default | floor 10 | Boss *The Legate's Champion* (168 HP), round 10; it had 59 HP left | 13 |
-| 2 | Elf Rogue | Plain | default | floor 4 | *Armoured White Soldier*: "Heavy Windup −18" on a 24-HP hero | 3 |
-| 3 | Dwarf Cleric | Plain | Roll for me, FAST | floor 9 | Elite *Armoured Grey Candle* (110 HP), round 8, potions gone | 12 |
-| 4 | Human Mage | Plain | all trials | floor 3 | *Armoured Sentinel of the Choir* (Radiant Judgment −5 ×3) | 2 |
-| 5 | Human Mage | Plain | all trials | floor 2 | *Armoured White Soldier* (Heavy Windup −12) | 1 |
-| 6 | Elf Ranger | Embers (Heat 1) | all trials | floor 7 | *Inquisition Warden*, round 6, potions gone | 12 |
+| N1 | new | Orc Warrior | Plain | floor 8 | Elite *Sentinel of the Choir*: Radiant Judgment −11 three times, from 37/37 | 11 |
+| N2 | new | Elf Mage | Plain | floor 9 | *Grey Candle*: one "Void Gathering −16" from 16/22, in rain, foe die "?" | 12 |
+| S1 | seasoned | Dwarf Cleric | Embers | floor 6 | Lost the floor-6 Shortcut's Elite (*Armoured Elite Pit Wretch*). The trials were **not** applied (bug 1). | 10 |
+| S2 | seasoned | Voidkin Ranger | Embers | floor 7 | *Frenzied Inquisition Soldier*: −15, −15 | 12 |
+| S3 | seasoned | Human Rogue | Embers | floor 5 | Warden *Smuggler Captain*, round 13, fighting with the Gambler Die d12 | 6 |
 
-**Climb 1: Orc Warrior.** The three decisions that mattered most:
-- the Supplies pouch on floor 2 (3 potions); they saved me on floor 3 at
-  5/31 and against the floor-5 Warden at 3/34;
-- refusing the Tally-Clerk (+1 STR for −4 max health);
-- a Parley on floor 8 that failed (5 + 4 against 11), so I fought two foes
-  anyway.
+For comparison, the first playtest reached floors 10, 4, 9, 3, 2 and 7.
 
-Good: the strength test's d20 card (17 + 8 = 25, PASSED,
-[08](img/08-d20-roll.png)); the face-down gamble turning "Gilded"
-([11](img/11-gamble-reveal.png)). Flat: one Lucky Die d6 all climb, so nearly
-every round read "Attack 6" or "Attack 7"; a blind gear pick that would have been
-a downgrade (Splintered Spear ATK 2 for my ATK 3; I backed out with Change). The boss fight
-([12](img/12-boss-death.png)) went 10 rounds and I lost it from 23/40. The end
-screen's hint, "Carry a die other than your calling's", was exactly right, but
-nothing in the climb had offered me one ([13](img/13-end-screen-hint.png)).
+**N1, Orc Warrior (new player).**
+- Gear cards now read "Iron Sword · ATK 2 +2 · ARM 0 −1 · vs your Cracked
+  Buckler", so loot is a choice at last.
+- On floor 8 I went into the Merchant with 9 coins and bought a potion bundle
+  (5) and a salve (4). Each good opens its own small pop-in
+  ([b10](img/b10-store-menu.png)). The first coins I ever spent in the Tower.
+- Then an Elite Sentinel took me from 37/37 to 0 with three Radiant
+  Judgments of −11. My script logged only the first round, and I could not
+  tell from the screen why the other rounds passed without my input. Two
+  potions were left.
+- The end screen's hint was "Your gear lagged the floors"
+  ([b19](img/b19-end-screen.png)).
 
-**Climb 2: Elf Rogue.** I rerolled the level hand (the reroll costs coins: 3,
-then 5) and took *Rotting Mark*, a die-crafting gift, which is a great idea.
-I signed the Tally-Clerk (+1 DEX for −3 max health) and took a gamble at low
-health (my rule's mistake). On floor 4, an *Armoured White Soldier* went from
-"a blow −7" to "Heavy Windup −18" and killed me from 11/24 in one round. The
-wind-up is shown, but only as a small effect icon beside the foe's name
-([14](img/14-windup-small-icon.png)); at phone size I did not see it. The death
-screen named the blow ([15](img/15-windup-death-tally.png)), so I learned what
-had happened, but too late for the fight.
+**N2, Elf Mage (new player).** The Mage-mana trial is off by default, but
+Arcane Bolt costs 1 mana and the die has Mana +1 / Channel +2 faces. The Mage
+got going this time (floor 9, against floors 2 and 3 last time), with only 13
+health at the start.
+- Floor 4 offered the new **Cache** door ("+6 coins"); its icon is an empty
+  square ([b08](img/b08-doors-cache-blank-icon.png)).
+- Floor 8's Bargain was a new character, **The Ember Sister** (6 coins: heal
+  30 %). She is drawn with the Tally-Clerk's old-man portrait, though the text
+  says "she" ([b09](img/b09-ember-sister-wrong-portrait.png)).
+- Floor 9 forced a **Parley**: 80 % to skip straight to floor 10, at the cost
+  of the floor's spoils and the healing a win brings
+  ([b12](img/b12-parley-floor9-dilemma.png)). At 6/22 health that was a real
+  dilemma: the best choice moment of the test. I fought, and a Grey Candle
+  killed me in one blow (Void Gathering −16) while rain hid its die behind a
+  "?" ([b20](img/b20-rain-death-question-die.png)).
 
-**Climb 3: Dwarf Cleric, Roll for me + FAST.** The cleric's die is the most
-varied I played (Holy Light, Prayer, Stoneskin, Mana, Attack), and its fights
-felt like decisions about when to heal. *Roll for me* cut a round to about 1.5
-taps. On floor 6, round 1 hung on "Rolling…" with the die unrolled until I
-tapped the button myself ([16](img/16-rolling-stuck.png)). The STR Trial door
-promised "Pass: a finer chest above"; after the fight it turned into a forced
-"Setback" whose fail was "fall to floor 3" ([07](img/07-trial-door-becomes-fall.png)).
-I chose Rest over a Rival on floor 8. I died on floor 9 to a 110-HP armoured
-elite after starting the fight at 17/47.
+**S1, Dwarf Cleric, Embers (seasoned, trials NOT applied).**
+- The Heat is now a step of its own ([b17](img/b17-heat-step.png)), and the
+  arrival pop-in lists "Embers: every foe hits a little harder"
+  ([b05](img/b05-arrival-embers.png)).
+- I signed the Tally-Clerk on floor 4 (floors 1–5 keep him, as designed).
+- The floor-5 Warden (Plague Hound, 77 HP) took **11 rounds**.
+- No die appeared in the floor-3 hand, which made me check the saved climb: it
+  carried none of the six trials. I had reloaded the app after switching them
+  on and had not opened Settings since (bug 1).
+- I took the floor-6 Shortcut at good health and lost the Elite, which ends
+  the climb.
 
-**Climbs 4 and 5: Human Mage, all trials on.** The pre-fight screen reads
-"Mana 0/7 · Spells: Arcane Bolt, Mana Ward" ([17](img/17-mage-mana-zero.png)).
-With 0 mana and 20 health, the Mage could not cast in the opening rounds, and
-it hit with 1–5 damage. Floor 1 took **10 rounds** against a 13-HP foe and
-left me at 3/20, so I entered floor 2 at 6/20 and died there. The first Mage
-climb died on floor 3. Of the five callings, this is the only one that felt
-broken rather than hard.
+**S2, Voidkin Ranger, Embers (trials applied).** This time I opened Settings
+first; the saved climb carried all six trials.
+- The floor-3 hand offered a **Hound Die**. Its card says only "DIE · d6"
+  ([b14](img/b14-die-card-no-faces.png)); the faces are in the Dice tab
+  ([b16](img/b16-dice-tab-faces.png)).
+- From then on, Fight reads **"Fight with Starter Die / Fight with Hound
+  Die"** ([b15](img/b15-fight-with-die.png)): one die a fight, a real choice.
+  I kept the Starter Die for its three skill faces.
+- A floor-2 Setback sent me back to floor 2. After winning it again I got
+  "Floor 2 cleared · Choose one reward" with nothing to choose, only "Continue
+  the climb" ([b13](img/b13-empty-reward-screen.png)).
+- On floor 4, the cheaper stall sold a salve for 2 and potions for 3. "The
+  stall wants more coin than you have" is clear
+  ([b11](img/b11-store-not-enough.png)).
+- The floor-5 Warden (Plague Hound, 51 HP with the trial) took **7 rounds**.
+- I refused the floor-6 Shortcut and died on floor 7 to two blows of −15 from
+  a "Frenzied" soldier (39 max health).
 
-**Climb 6: Elf Ranger, Embers (Heat 1).** Floor 1 offered a Shortcut: beat an
-Elite to skip floors 2–3, or lose and end the climb ([18](img/18-shortcut.png)).
-I took it and won in 2 rounds: the best "push your luck" moment of the whole
-test. The Ranger's *Trail* (the die shows the face it deals next) is a
-smart, readable twist. Then the floor-5 Warden (*Smuggler Captain*, 66 HP) took
-**17 rounds and 24 taps**. I refused a second Shortcut on floor 6 at 20/40
-health, and the attrition of floors 6–7 (no healing between floors, no potions
-left) ended the climb on floor 7.
+**S3, Human Rogue, Embers (trials applied).**
+- I took the floor-1 Shortcut and won in 2 rounds.
+- The floor-3 hand offered a **Gambler Die d12**. My rule fought the floor-5
+  Warden with it. Its faces rolled Heal +3, +1, +2, Guard 3 and Attack +3, and
+  healing fatigue cut each heal (90 %, 85 %, 80 %, 75 %). The fight lasted 13
+  rounds and I lost.
+- With the faces hidden on the card and on the "Fight with" button, a bigger
+  die looks like a better die. It was not.
+- The death card called the Warden "Boss".
 
-**Marks earned:** 13, 3, 12, 2, 1, 12 (Embers ×1.25 in the last). The cheapest
-perk costs 40 and the dearest 70 ([20](img/20-perks.png)): three or more good
-climbs per perk.
+## What I was asked to look at
+
+### The hero doll turning: very good
+- A figure on a stage, round arrows, a swipe, dots for the position, and "Hold
+  the figure and drag to turn". The figure turns through eight directions,
+  with a ring of dots showing which way it faces
+  ([b01](img/b01-doll-people.png), [b02](img/b02-doll-turning.png)).
+- On the Calling step the chosen people wears each calling, locked ones too
+  ([b21](img/b21-calling-locked-tag-overlap.png)). The Elf Mage holds its
+  flame-tipped staff (v2.10.152).
+- Small flaws:
+  - the "Cleric ✦" tag sits on top of the "drag to turn" hint
+    ([b21](img/b21-calling-locked-tag-overlap.png));
+  - while browsing the callings, a panel still says **"You will play as Elf
+    Warrior"** (the remembered last pick) under the Mage card. For a moment I
+    thought Mage was not selectable
+    ([b03](img/b03-calling-old-pick-panel.png)).
+- The two steps (People, then Calling) take about 4–8 taps of arrows each.
+  That's fine on a first climb; "Climb again, same hero" skips them.
+
+### The floor-arrival pop-in: good
+- On arrival, a panel over the dimmed floor lists what the floor does, one
+  line each: "Ambushed! Foes strike first", "Rain: the rain dampens the flames
+  (Fire −30 %) … and the enemy is a little harder to read", "Embers"
+  ([b04](img/b04-arrival-popin.png), [b05](img/b05-arrival-embers.png)). It
+  cleared by itself between my 1.5 s and 3 s screenshots.
+- That's a little quick for the rain line (three lines of text). It also
+  covered the floor-1 Rival card while it showed.
+- The rain line ("harder to read") is the only place that explains why the
+  foe die is "?". That's good, but it applies to only one weather (next item).
+
+### The foe dice: lovely motion, no information yet
+- Each round the foe's die drops into the tray in the foes' colour, then flies
+  up under its health bar. The motion is good and does not slow the round.
+- But in **every fight I watched, on every floor, with and without rain, the
+  die showed "?"** ([b06](img/b06-foe-die-question.png)). Tapping it opens
+  "Elite Slum Thug · ?": damage ?, element ?, target ?, move ?, faces ? ? ?
+  ([b07](img/b07-foe-die-popin-all-unknown.png)).
+- The changelog says the die shows what "the party's read of the foe" allows.
+  None of my five heroes (Orc, Elf, Dwarf, Voidkin, Human, across five
+  callings) read anything, and the pop-in does not say what would.
+- Today the feature adds a "?" every round. The wind-up warning that did help
+  is on the floor screen's foe card ("Can wind up: −6").
+
+### The new Bargains and the Shrine and Cache doors
+- **Floors 1–5:** the Tally-Clerk, as designed (S1 floor 4: Sign / Refuse).
+- **Floor 6 and up:** I met **The Ember Sister** once (N2 floor 8): 6 coins
+  to heal 30 %, a fair small deal. Her portrait is the Tally-Clerk's
+  ([b09](img/b09-ember-sister-wrong-portrait.png)). Her price is written twice:
+  in the body ("Price: 6 coins. In return: heals 30 % of your health.") and in
+  the Gain/Cost lines under it.
+- **Cache** (N2 floor 4, S3 floor 4): "A loose stone, and something behind it.
+  +6 coins." It is a free six coins, so not a choice against the others when
+  you are healthy. Its door icon is blank
+  ([b08](img/b08-doors-cache-blank-icon.png)). The floor behind it held an
+  Elite (N2): maybe that is the catch, but the door does not say so.
+- **Shrine:** I never met one in five climbs (seven three-door landings).
+- **Rest at full health:** I was not offered it this time.
+
+### The one-choice screens
+- **Good:**
+  - the Heat step alone ([b17](img/b17-heat-step.png));
+  - the store as a list, one pop-in per good with Buy or Back
+    ([b10](img/b10-store-menu.png), [b11](img/b11-store-not-enough.png));
+  - "Fight with <die>" as the landing's only choice
+    ([b15](img/b15-fight-with-die.png));
+  - the event cards with odds, Pass and Fail
+    ([b12](img/b12-parley-floor9-dilemma.png)).
+- **A screen with no choice:** "Choose one reward" after re-climbing a cleared
+  floor ([b13](img/b13-empty-reward-screen.png)).
+- **Still three screens for one reward:** the pouch, then the hand inside it,
+  then the equip or replace dialog.
+- **Not seen:** the Purse perk's pedlar pop-in. Perks can only be bought once
+  every unlock is owned (`canBuyPerk` needs `treeFull`). The Perks tab says
+  nothing about it, and a tap on a perk does nothing
+  ([b18](img/b18-perks-silently-locked.png)).
 
 ## Scores, with the evidence
 
-### 1. Meaningful choices: 3/5
-- **Strong:** the event cards. Parley ([10](img/10-parley.png)): "70 %, Pass:
-  no fight; Fail: the fight goes ahead; you give up this floor's spoils, its
-  card and the healing a win brings". The Shortcut and the Bargain
-  ([09](img/09-bargain-tally-clerk.png)) work the same way. Each is a real
-  trade-off with the stakes on the card.
-- **Weak, loot:** the gear cards show a name and "GEAR" over a blank body
-  ([02](img/02-gear-cards-no-stats.png)). The numbers (ATK 2 +2, ARM 1,
-  resists) appear only after **Take**, in the equip dialog
-  ([03](img/03-stats-only-after-taking.png)). Picking gear is a guess.
-- **Weak, level-ups:** in 4 of the 7 level hands I could read, two of the
-  three cards were "+1 to a stat of your choice" trainings, and only one hand
-  had none ([21](img/21-level-clan-cards.png) is that one). Most levels offer
-  one real build choice.
-- **Weak, doors:** floor 4's doors were Bargain or Merchant / STR Trial / Rest
-  in three of the four climbs that reached floor 4 ([06](img/06-doors-floor4.png)). Rest
-  was offered at full health ("Health is full: nothing to heal"). The Bargain
-  was the Tally-Clerk every time (3 of 3 Bargains I opened).
-- **Weak, pouches:** Gear / Supplies / Purse is "Gear unless I am low". The
-  Purse never mattered, because coins never mattered (score 3).
+### 1. Meaningful choices: 4 (was 3)
+- Loot is now a real comparison ("ARM 2 +1 · Fire Resist 0 −1 · vs your Boiled
+  Leather Jerkin").
+- The best dilemmas I met: the floor-9 Parley at low health
+  ([b12](img/b12-parley-floor9-dilemma.png)); fighting with which die; the
+  Shortcut; Sign or Refuse; Pay or Walk on.
+- The level hands I read had at most one "+1 stat" card. N1's level 3 had
+  three real cards, even without the trial.
+- Still weak: the Cache is a free pick; the pouch choice is still "Gear unless
+  low".
 
-### 2. Build variety: 2/5
-- The callings do feel different: Warrior Shield Bash and Berserk Rage; Rogue
-  Flurry (two strikes at 55 %) and Backstab; Cleric heals and Stoneskin;
-  Ranger Trail and Aimed Shot.
-- But I was **never shown a die card** in six climbs, so a climb's
-  rounds look the same from floor 1 to its last. Climb 1's dice log is "Attack
-  6/7, Heavy Attack 8, Berserk Rage 9–14" on repeat.
-- Clan gifts such as *Rotting Mark* (lay a strike on a die face) and
-  *Sundering Roar* are the interesting pieces. They come one per level, among
-  two trainings.
+### 2. Build variety: 3 (was 2)
+- With the trial, both S2 and S3 were offered a second die by floor 3, and the
+  Fight button became a die choice.
+- But the second die replaces the first for a fight rather than joining it,
+  and its faces are hidden on the card and on the button
+  ([b14](img/b14-die-card-no-faces.png)).
+- A new player (trials off) saw no die card in N1 or N2.
+- The callings still play differently (Cleric Prayer and Stoneskin, Ranger
+  Trail, Rogue Flurry and Backstab, Mage Arcane Bolt and Channel).
 
-### 3. Risk and reward: 3/5
-- **Tempting and fair:** the Shortcut (win: skip two floors; lose: the climb
-  ends), the Parley (skip a fight, lose its spoils), the Bargain (+1 stat for
-  max health) and the face-down Gamble ([11](img/11-gamble-reveal.png)).
-- **No pull:** coins. I ended climbs with 11, 0, 10, 2 and 1 coins, all
-  "(lost)". On floor 4 I had 3 coins in front of a Merchant, so I never went in.
-  The coin pull is close to nothing.
-- **Hidden risk:** the STR Trial door says only "Pass: a finer chest above".
-  The forced card after the fight adds "Fail: fall to floor 3" and "1 setback
-  left on this climb" ([07](img/07-trial-door-becomes-fall.png)). The risk
-  should be on the door.
-- **Heat** is a good ladder (Embers: "every foe hits a little harder, marks
-  ×1.25", [19](img/19-heat-picker.png)), but it opens only after a full win.
-  A player who dies around floor 10 never sees it.
+### 3. Risk and reward: 4 (was 3)
+- Coins finally matter: N1 bought two goods on floor 8; S2 bought potions at
+  half price on floor 4. Still, N2 ended with 17 coins unspent (no Merchant
+  after floor 4).
+- The Shortcut is still the best push-your-luck moment: won in S3, lost in
+  S1.
+- Every face-down Gamble I took came up "Gilded" (2 of 2 this time, 1 of 1
+  last time), so it feels safer than its red card suggests. The riskier-gamble
+  trial was off.
 
-### 4. Pacing: 2/5
-- **Taps per round:** 2–3 by default (Roll, maybe Reroll, Confirm); about 1.5
-  with *Roll for me*. Examples: climb 1's floor-5 Warden took 8 rounds and 21
-  taps; climb 3's took 9 rounds and 15 taps (Roll for me); climb 6's took 17
-  rounds and 24 taps.
-- **Early floors** are brisk: 2–4 rounds. **Wardens and later floors** drag:
-  8–17 rounds, mostly the same face.
-- **Dead time:** two screens per floor that are not choices (the pouch, then
-  the hand inside it), an equip dialog after every piece of gear, and the floor
-  screen before each fight.
-- **The arc:** I never reached floor 11. The Middle Halls and the Crown exist
-  on the door screen, but a first-week player may not see them.
+### 4. Pacing: 3 (was 2)
+- Wardens with the trial: 7 rounds (S2) against 11 without (S1), on the same
+  Plague Hound.
+- Still long: S1's floor-2 bandit took 10 rounds (Embers, cleric); S3's
+  Warden took 13–15 rounds with the Gambler Die.
+- The arrival pop-in adds about 2–3 s per floor, and earns them.
+- Three screens per reward remain (pouch, hand, dialog).
 
-### 5. Clarity: 2/5
-- **Clear:** the clan rule tip before a fight ("The Writ: every third round
-  silences your skill faces", [22](img/22-fight-screen.png)); a "KO" tag on the
-  die when the roll kills; odds on every check; the death screen's "Last blows"
-  ([13](img/13-end-screen-hint.png)).
-- **Unclear:**
-  - gear numbers are missing on the card (score 1);
-  - the foe's big wind-up is only a small icon ([14](img/14-windup-small-icon.png));
-  - every foe's name carries a "×3" badge, and I could not tell what it meant;
-  - the Trial door hides its fail (score 3);
-  - the Mage's "Mana 0/7" is shown, but nothing says how to get mana before
-    round 1.
-- **Tutorial text that misleads:** floor 1's tip "The Short Con" talks about a
-  "Salt Crow" while the foe on screen is a "Slum Thug" (of the Salt Crows): I
-  read it as a different foe.
+### 5. Clarity: 3 (was 2)
+- **Better:** numbers on gear; "Can wind up: −6" on the floor's foe card; the
+  arrival pop-in; the store pop-ins; the "vs your …" line on loot.
+- **Worse or new:**
+  - the foe die is always "?" and its pop-in is all "?" with no hint
+    ([b07](img/b07-foe-die-popin-all-unknown.png));
+  - a die card shows no faces ([b14](img/b14-die-card-no-faces.png));
+  - the Perks tab refuses taps without a word
+    ([b18](img/b18-perks-silently-locked.png));
+  - the trial switches show "on" while a climb ignores them (bug 1).
 
-### 6. Tension and death: 3/5
-- Fights feel dangerous at the right times: the floor-3 "Sentinel of the
-  Choir" took my Warrior to 5/31, and the floor-5 Warden to 3/34. Drinking a
-  potion at 3 HP felt great.
-- Some deaths are a spike, not a story: the 18-damage wind-up on floor 4 (24-HP
-  Elf); the Mage on floors 2–3.
-- Attrition decides climbs: health carries from floor to floor (only level-ups
-  and Rest heal), so the climb is often lost one fight before the one you die in.
-- Every death screen shows the last blows, the potions left and a hint ("Keep a
-  couple of potions in the bag", "Carry a die other than your calling's"). This
-  makes a death teach something.
+### 6. Tension and death: 3 (was 3)
+- Fights feel dangerous.
+- Four of my five deaths were one or two big blows:
+  - −11 ×3 from full health (N1);
+  - −16 in one round (N2);
+  - −15, −15 (S2);
+  - Shadow Step −8, −13 (S3).
+- The death screen still names them and gives a hint ("Keep a couple of
+  potions in the bag", "Carry a die other than your calling's", "Your gear
+  lagged the floors") ([b19](img/b19-end-screen.png)).
 
-### 7. Progression and replay pull: 3/5
-- After climb 1 (floor 10, 13 marks), I wanted another climb right away. The
-  Marks screen has a clear tree: Cleric 15, Ranger 25, clans, starting dice
-  and items, and perks of 40–70 ([20](img/20-perks.png)).
-- A bad climb earns almost nothing (3, 2 and 1 marks), and perks are far off.
-  Heat, the main ladder, is locked behind a full win.
-- "Climb again, same hero / other hero" is one tap from the death screen. Good.
+### 7. Progression and replay pull: 3 (was 3)
+- Marks per climb: 11, 12, 10, 12, 6.
+- For a new player nothing changed on the ladder: Embers sooner is a trial,
+  off by default.
+- The Perks tab's hidden rule (every unlock first) makes the 40–70-mark
+  perks feel broken rather than far.
 
-### 8. Feel: 3/5
-- **Good:** the d20 check card ([08](img/08-d20-roll.png)); the face-down card
-  and its reveal ([11](img/11-gamble-reveal.png)); the tarot-card hands; the
-  floor ladder on the left; the night tower art.
-- **Not good:** falling petals and leaves drift over buttons and card text on
-  most screens ([04](img/04-third-card-hidden.png), the "Take" button). The
-  fanned hand at 360 px hides most of the third card (next section).
+### 8. Feel: 4 (was 3)
+- **Good:** the doll turning ([b02](img/b02-doll-turning.png)); the foe-dice
+  throw; the d20 Parley card (9 + 6 = 15, PASSED); the "Gilded" reveal; the
+  store's framed pop-ins.
+- **Not good:** falling petals still drift over cards and buttons on most
+  screens.
 
 ## Bugs met while playing
 
-1. **The third card of a fanned hand can hardly be tapped at 360 px.** Its tap
-   area is about 20 px left of where it is drawn. The accessibility tree puts it
-   at x 160–299, while the card shows at about x 185–320, mostly behind the
-   middle card. Taps on its visible right edge do nothing. Only a strip at about
-   x 272–299 works ([04](img/04-third-card-hidden.png),
-   [05](img/05-third-card-tap-strip.png)). It hid the Purse's coins and the
-   Gamble's face-down card. Swiping up did not help. Owner: UX
-   (`clan_offer_gifts.dart` `ClanHandFan` / `tower_offer_view.dart`).
-2. **"Roll for me" hung on "Rolling…"** in round 1 of climb 3's floor-6 fight
-   (after a level-up and stat pick). The die stayed "?" until I tapped the
-   button ([16](img/16-rolling-stuck.png)). It happened once. Owner: Core (the
-   fight's behaviour).
-3. **The floor screen's Fight button** reported its tap area at x≈14 (off the
-   left edge) on one floor. The drawn button at x≈86 still worked. This may
-   only affect screen readers.
+1. **Trial switches are ignored after an app restart until Settings is
+   opened.** Each switch is a `PersistedFlagNotifier` that loads its saved
+   value asynchronously, and the climb reads it with `ref.read(...)` as it
+   starts (`lib/screens/tower/tower_providers.dart:499`). If Settings has not
+   been opened since the app started, the provider is created right there with
+   its default (off) and the climb keeps that.
+   - Seen: S1 started after a reload, and the saved climb had no
+     `mageMana`, `earlyDie`, `oneStatCard`, `shortWardens`, `earlyEmbers` or
+     `cheapMerchant`.
+   - S2 started after opening Settings, and had all six.
+   - On a phone this means a player who turned a trial on yesterday plays
+     without it today.
+   - Owner: Core (`lib/providers/combat_settings_provider.dart`, the climb's
+     start).
+2. **The Ember Sister uses the Tally-Clerk's portrait**
+   ([b09](img/b09-ember-sister-wrong-portrait.png)). Owner: Art for the
+   figure (through the Manager); Narrative to check the other new Bargain
+   characters.
+3. **The Cache door's icon is blank** ([b08](img/b08-doors-cache-blank-icon.png)).
+   Owner: UX (or Art if a picture is missing).
+4. **"Choose one reward" with no reward** after a Setback sends you back to a
+   floor you had cleared ([b13](img/b13-empty-reward-screen.png)). Owner:
+   Core (skip the step) or UX (say why).
+5. **The death card says "Boss" for the floor-5 Warden** (S3: "Smuggler
+   Captain · Floor 5 · round 13 · Boss"). Owner: UX/Core (the end tally's
+   label).
 
-## Top 10 improvements (fun gained against effort)
+## Top 10 fixes (fun gained against effort)
 
-| Rank | Change | Evidence | Owner | Picture first? |
+| Rank | Fix | Evidence | Owner | Picture first? |
 |---|---|---|---|---|
-| 1 | **Print each gear card's numbers on the card** (ATK +1, ARM +1, resists, and what it would replace). The equip dialog already computes them. | [02](img/02-gear-cards-no-stats.png), [03](img/03-stats-only-after-taking.png); a near-downgrade in climb 1 | UX (Core if a field is missing) | Yes |
-| 2 | **Fix the third card's tap area** in the fanned hand | Bug 1, [05](img/05-third-card-tap-strip.png) | UX | No |
-| 3 | **Give the Mage mana to open with** (start fights with some mana, or a free first cast) | [17](img/17-mage-mana-zero.png); deaths on floors 2 and 3; 10 rounds for a 13-HP foe | Core | No |
-| 4 | **Put the Trial's penalty on the door** ("Fail: fall to floor 3") | [06](img/06-doors-floor4.png) against [07](img/07-trial-door-becomes-fall.png) | Narrative (words), Core (if the door does not know the fail) | No |
-| 5 | **Make a big wind-up impossible to miss**: a large banner over the foe with the blow's name and damage, at the start of the round | [14](img/14-windup-small-icon.png), [15](img/15-windup-death-tally.png): −18 on 24 HP, floor 4 | UX (look), Core (expose the number) | Yes |
-| 6 | **Offer a second die early** (a die card in a hand by floors 3–5), so builds split and rounds stop repeating | no die card seen in 6 climbs; the death hint asks for one ([13](img/13-end-screen-hint.png)) | Core | No |
-| 7 | **Swap a "+1 stat" training for a real card** in level hands (at most one training per hand) | 4 of 7 hands I read had two trainings | Core | No |
-| 8 | **Shorten long fights** (Warden health, or damage growth for the player) | Wardens took 8, 9 and 17 rounds; boss 10+ rounds | Core | No |
-| 9 | **Fresher doors and events**: more Bargain characters than the Tally-Clerk; no Rest at full health; vary floor 4's door set | Tally-Clerk in 3 of 3 Bargains; the same floor-4 set in 3 of 4 climbs; "Health is full: nothing to heal" | Narrative (new Bargains), Core (door pools, Rest rule) | No |
-| 10 | **Give coins and Heat a reason now**: let Embers open on beating the floor-10 boss (not a full win), and make the first Merchant affordable on floor 4 (or bank leftover coins as marks) | Coins lost: 11, 0, 10, 2, 1; Heat needs a 30-floor win | Core | No |
+| 1 | **Make the trial switches apply after a restart** (await the saved flags before a climb starts, or read them from prefs directly) | Bug 1: S1 against S2 | Core | No |
+| 2 | **Turn the new-player trials on by default** (Mage mana, one stat card, shorter Wardens, second die sooner, Embers sooner, cheaper stalls), as was done for doors and Bargains | N1 and N2 saw no die and no Embers; Wardens took 11 rounds without the trial against 7 with it | Core (the user decides) | No |
+| 3 | **Give the foe die something to show.** Either a base read on the lower floors (at least the move's category), or a line in its pop-in saying what reveals it | Always "?" in 5 climbs ([b06](img/b06-foe-die-question.png), [b07](img/b07-foe-die-popin-all-unknown.png)) | Core (the read rule), Narrative (the hint line), UX (the pop-in) | No |
+| 4 | **Show a die's faces** on its offer card and on each "Fight with <die>" button (six small face chips) | [b14](img/b14-die-card-no-faces.png), [b15](img/b15-fight-with-die.png); S3 lost a Warden on a d12 of heals and guards | UX | Yes |
+| 5 | **Cap one blow on floors 1–10** (for example, at 40 % of max health) or always telegraph blows of 10+ even when the die is "?" | −11 ×3, −16, −15 ×2, −13: four of five deaths | Core | No |
+| 6 | **Say why a perk can't be bought** ("Buy every unlock first: 6 left") and dim it | [b18](img/b18-perks-silently-locked.png) | UX (look), Narrative (words) | Yes |
+| 7 | **Give the Ember Sister her own portrait**, and check the other new Bargain characters' figures | [b09](img/b09-ember-sister-wrong-portrait.png) | Art (through the Manager), Narrative | Yes (Art's) |
+| 8 | **Skip the empty reward screen** after a re-climbed floor, or show "No spoils on a floor climbed twice" | [b13](img/b13-empty-reward-screen.png) | Core | No |
+| 9 | **Tidy the doll's Calling step**: hide "You will play as …" while browsing, or show the figure on screen; move the calling tag off the drag hint | [b03](img/b03-calling-old-pick-panel.png), [b21](img/b21-calling-locked-tag-overlap.png) | UX | Yes |
+| 10 | **Give the Cache a catch or an icon**: draw its door icon, and if its floor is an Elite, say so on the door | [b08](img/b08-doors-cache-blank-icon.png) | UX (icon), Core (the door's line), Narrative (words) | Yes (icon) |
 
 Smaller notes:
-- the petals over text are UX's (fewer, or not over buttons);
-- the "×3" badge on every foe's name needs a tooltip or a label (UX);
-- the "Short Con" tip should name the foe on screen (Narrative).
+- hold the arrival pop-in a beat longer when it has three or more lines (UX);
+- the Ember Sister's price appears twice (Narrative);
+- the "Boss" label on a Warden's death card (UX/Core);
+- the petals over text (UX).
 
 ## What works well and must not be lost
 
-- **The event cards' layout**: odds as a percentage, a bar, the d20 rule
-  ("d20 + 4 against 11"), "Pass" and "Fail" in one line each, and a safe option
-  ([10](img/10-parley.png), [18](img/18-shortcut.png),
-  [09](img/09-bargain-tally-clerk.png)). This is the clearest risk/reward UI in
-  the game.
-- **The d20 reveal card** after a check ([08](img/08-d20-roll.png)).
-- **The Shortcut**: the best push-your-luck choice in the Tower.
-- **The death screen**: last blows, potions left, and a hint that fits the
-  death ([13](img/13-end-screen-hint.png)).
-- **The clan rule tips** before a fight (*The Writ*, *The Short Con*, *Ambush*)
-  and the **KO tag** on a killing die.
-- **Callings with their own die verbs**: the Cleric's prayers and Stoneskin;
-  the Ranger's Trail (next face shown); the Rogue's Flurry.
-- **Roll for me + FAST**: they cut taps per round by about a third without
-  taking the choice (keep or reroll) away.
-- **The Marks screen and perks** ([20](img/20-perks.png)): clear prices, clear
-  effects, a reason to come back.
-- **One tap to climb again** from the end screen.
+- **Numbers on loot**, with "vs your <piece>" and green or red changes.
+- **The hero doll** and its turning; each people wearing each calling, locked
+  ones included.
+- **The floor-arrival pop-in**: a floor's rules in one place, dangers in red.
+- **The store as a menu** with one pop-in per good and a clear "not enough
+  coin".
+- **"Fight with <die>"** as a one-tap choice (it needs the faces, see fix 4).
+- **The event cards** (Parley, Shortcut, Bargain, Setback): odds, the d20
+  rule, Pass and Fail in a line each. The floor-9 Parley was the best moment
+  of this test.
+- **The death screen**: last blows, potions left, and a hint that fits.
+- **Tally-Clerk on floors 1–5**: the early climb keeps a simple,
+  understandable trade.
