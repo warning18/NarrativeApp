@@ -2851,9 +2851,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Un gardien barre la montée\u00a0: un combat long et rude.',
   },
   'tower_arrival_hex_line': {
-    AppLanguage.en: 'A Hex taken below makes this floor\'s foes stronger.',
+    AppLanguage.en: 'A Hex taken below makes this floor’s foes stronger.',
     AppLanguage.fr:
-        'Un maléfice pris plus bas rend les adversaires de cet étage plus forts.',
+        'Un mauvais sort pris plus bas rend les adversaires de cet étage plus forts.',
   },
   'tower_hex_tag': {
     AppLanguage.en: 'Hex: foes stronger',
