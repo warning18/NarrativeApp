@@ -1624,15 +1624,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // v2.10.145: the Tower's hero doll (drafts for Narrative).
   'tower_doll_choose': {
     AppLanguage.en: 'Choose the {name}',
-    AppLanguage.fr: 'Choisir {name}',
+    AppLanguage.fr: 'Choisir\u00a0: {name}',
   },
   'tower_doll_waits': {
     AppLanguage.en: 'The {people} figure waits for your calling',
-    AppLanguage.fr: 'La figure {people} attend votre vocation',
+    AppLanguage.fr: '{people}\u00a0: la figure attend votre vocation',
   },
   'tower_doll_keeps': {
-    AppLanguage.en: '{people} keeps their own figure',
-    AppLanguage.fr: '{people} garde sa propre figure',
+    AppLanguage.en: 'The {people} keeps their own figure',
+    AppLanguage.fr: '{people}\u00a0: la figure ne change pas',
   },
   'tower_doll_swipe_hint': {
     AppLanguage.en: 'Swipe, or tap an arrow',
