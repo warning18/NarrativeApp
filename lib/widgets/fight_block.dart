@@ -123,7 +123,6 @@ class FightBlock extends StatelessWidget {
 
   /// A plate whose name takes two lines (#1100).
   static const double plateHeightTwoLines = 26;
-  static const double plateHeightThreeLines = 38;
 
   Widget _markChip(BuildContext context, FightMark m, Color ink) {
     final inked = TowerPanelStyle.of(context);
@@ -209,7 +208,7 @@ class FightBlock extends StatelessWidget {
           final twoLines =
               !_nameFitsBeside(box.maxWidth, ranked: ranked, marks: 0);
           // A name of three lines (a pack's "Armoured Frenzied Harbour Rat")
-          // gets a plate tall enough for them, not a squeezed 6 px.
+          // is set at 8 px to fit the plate, not squeezed down to about 6.
           final tall = twoLines && _linesOfName(box.maxWidth, ranked) > 2;
           final onPlate = !twoLines &&
               (marks.isEmpty ||
@@ -218,11 +217,7 @@ class FightBlock extends StatelessWidget {
           return Column(
             children: [
               Container(
-                height: tall
-                    ? plateHeightThreeLines
-                    : twoLines
-                        ? plateHeightTwoLines
-                        : plateHeight,
+                height: twoLines ? plateHeightTwoLines : plateHeight,
                 margin: const EdgeInsets.fromLTRB(3, 3, 3, 0),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 color: plate,
@@ -253,7 +248,7 @@ class FightBlock extends StatelessWidget {
                                     maxLines: 3,
                                     style: TextStyle(
                                         fontFamily: InkFonts.display,
-                                        fontSize: 11,
+                                        fontSize: tall ? 8 : 11,
                                         height: 1.02,
                                         color: plateInk),
                                   ),

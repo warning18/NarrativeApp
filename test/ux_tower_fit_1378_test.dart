@@ -46,7 +46,8 @@ void main() {
         reason: 'the way out is in sight, above the tab bar of a 740 screen');
   });
 
-  testWidgets('a long foe name gets room, not a squeezed 6 px', (tester) async {
+  testWidgets('a long foe name is set to fit, not squeezed to 6 px',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 640));
     await tester.pumpWidget(const MaterialApp(
@@ -66,10 +67,10 @@ void main() {
     await tester.pump();
     final text = find.text('Armoured Frenzied Harbour Rat');
     expect(text, findsOneWidget);
-    // The plate that holds the name is tall enough for three lines, so the
-    // fitting box does not shrink the text.
+    // Three lines at 8 px fit the plate: the fitting box does not shrink them.
     final fitted = find.ancestor(of: text, matching: find.byType(FittedBox));
-    expect(tester.getSize(fitted.first).height, greaterThanOrEqualTo(30));
+    expect(tester.getSize(fitted.first).height, greaterThanOrEqualTo(23));
+    expect(tester.widget<Text>(text).style!.fontSize, 8);
     expect(tester.takeException(), isNull);
   });
 }
