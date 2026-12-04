@@ -3,8 +3,8 @@
 // saved with the climb as it begins (TowerRun.mageMana, earlyDie,
 // oneStatCard, shortWardens). With all four off, the climb plays as before.
 //
-// - Mage mana: the Mage's Ash Well opens a fight with half its mana, not
-//   none (it died on floors 2 and 3, unable to cast in the opening rounds).
+// - Mage mana: the Mage's Ash Well opens a fight on floors 1 to 10 with
+//   one spell's mana, not none (it died on floors 2 and 3, unable to cast in the opening rounds).
 // - Second die earlier: a Level Up hand on floors 3 to 5 offers a die while
 //   the hero owns one die (no die card was seen in six climbs).
 // - One "+1 stat" card a hand: a Level Up pouch deals at most one stat card
@@ -14,9 +14,20 @@
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-/// The share of its max mana the Mage's Ash Well opens a fight with, with
-/// Mage mana on (rounded down; 0 otherwise, the core's own rule).
-const double towerMageOpeningShare = .5;
+/// The mana the Mage's Ash Well opens a fight with, with Mage mana on, on
+/// floors up to [towerMageManaFloorMax]: one Arcane Bolt's (at most its max
+/// mana; 0 otherwise, the core's own rule). A share of its max grew with
+/// Wisdom and doubled the Mage's wins with the unlocks; a cast on every
+/// floor did too (the sweeps of 4 December 2026). A cast on floors 1 to 10
+/// cuts a new Mage's deaths on floors 1 to 3 from 12% to 2% and lifts its
+/// wins with the unlocks by 2 points.
+const int towerMageOpeningMana = 2;
+const int towerMageManaFloorMax = 10;
+
+/// The mana [run]'s Mage opens floor [floor]'s fight with
+/// ([towerMageOpeningMana] with Mage mana on, up to [towerMageManaFloorMax]).
+int towerMageOpeningManaOf(bool mageMana, int floor) =>
+    mageMana && floor <= towerMageManaFloorMax ? towerMageOpeningMana : 0;
 
 /// The floors whose Level Up hand offers a die, with Second die earlier
 /// on, while the hero owns [towerEarlyDieOwnedMax] dice or fewer.

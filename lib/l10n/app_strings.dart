@@ -8148,9 +8148,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_mage_mana_setting_desc': {
     AppLanguage.en:
-        'The Mage opens each fight with half its mana instead of none. Applies from the next climb.',
+        'On floors 1 to 10, the Mage opens each fight with enough mana for one spell instead of none. Applies from the next climb.',
     AppLanguage.fr:
-        'Le Mage commence chaque combat avec la moitié de son mana au lieu de rien. S’applique dès la prochaine ascension.',
+        'Aux étages 1 à 10, le Mage commence chaque combat avec de quoi lancer un sort au lieu de rien. S’applique dès la prochaine ascension.',
   },
   'tower_early_die_setting_title': {
     AppLanguage.en: 'Tower: second die earlier (trial)',

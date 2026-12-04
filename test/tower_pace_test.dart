@@ -104,8 +104,14 @@ void main() {
     expect(warden.modifiersFor('mage').healthMultiplier, 1.0);
     expect(
         fight.modifiersFor('mage', shortWardens: true).healthMultiplier, 1.0);
-    expect(fight.modifiersFor('mage', mageMana: true).towerMageMana, isTrue);
-    expect(fight.modifiersFor('mage').towerMageMana, isFalse);
+    expect(
+        fight
+            .modifiersFor('mage',
+                mageMana: towerMageOpeningManaOf(true, fight.floor))
+            .towerMageMana,
+        towerMageOpeningMana);
+    expect(fight.modifiersFor('mage').towerMageMana, 0);
+    expect(towerMageOpeningManaOf(false, 1), 0);
   });
 
   test('one stat card a hand: never two; without it, two happen', () {

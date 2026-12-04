@@ -136,7 +136,7 @@ SimFightOutcome towerBotFight({
     // sooner, as the app's fight.
     presence: towerPresenceFor(run, hero, floor.kind),
     // Builds and pace (tower_pace.dart), as the app's fight.
-    ashWellOpeningShare: run.mageMana ? towerMageOpeningShare : 0,
+    ashWellOpeningMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
     healthMultiplier: run.shortWardens && floor.kind == TowerFloorKind.warden
         ? towerWardenHealthScale
         : 1.0,

@@ -190,7 +190,7 @@ class TowerFloor {
           bool autoFirstRoll = false,
           bool fastRounds = false,
           int presence = 0,
-          bool mageMana = false,
+          int mageMana = 0,
           bool shortWardens = false}) =>
       EncounterModifiers(
         chapter: chapter,

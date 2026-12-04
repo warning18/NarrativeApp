@@ -52,7 +52,7 @@ extension _SimFightSetup on _SimFight {
         ? TrailDeck(c.diceFaces.length, random)
         : null;
     if (core == ProfessionCore.ashWell) {
-      c.mana = (c.maxMana * ashWellOpeningShare).floor();
+      c.mana = min(ashWellOpeningMana, c.maxMana);
     }
     // The specialisations on the core (specialisations.dart), and what they
     // keep over the fight: the Ledger Knife's chain.
