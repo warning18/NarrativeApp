@@ -156,6 +156,22 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                           color: theme.colorScheme.onSurfaceVariant)),
                 ),
               )),
+              // The fight after the doors holds an Elite: say so before the
+              // choice (the playtest: a Cache before an Elite should warn).
+              if (view.landingElite || view.landingElitePack)
+                quiet(Padding(
+                  padding: const EdgeInsets.only(bottom: 10, right: 150),
+                  child: Text(
+                      tr(
+                              ref,
+                              view.landingElitePack
+                                  ? 'tower_door_landing_elite_pack'
+                                  : 'tower_door_landing_elite')
+                          .replaceAll('{n}', '${view.floor}'),
+                      key: const Key('tower_door_landing_elite'),
+                      style:
+                          theme.textTheme.bodyMedium?.copyWith(color: inkRed)),
+                )),
               for (var i = 0; i < view.doors.length; i++) ...[
                 if (i > 0) const SizedBox(height: 10),
                 _card(view, i, t),

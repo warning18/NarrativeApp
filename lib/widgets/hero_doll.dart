@@ -303,7 +303,8 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
         if (widget.badge != null)
           Positioned(
             right: 52,
-            top: 6,
+            // Under the hint line, which runs along the top of the stage.
+            top: _showHint && turns ? 24 : 6,
             child: Container(
               key: const Key('rp_doll_badge'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
