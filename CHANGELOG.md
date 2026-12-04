@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.149+1227]
+## [2.10.148+1227]
 
 - **Tower: the hero doll turns.** Art's figures for every people and calling are in the app (`assets/visuals/heroes/doll/`: elf, dwarf, orc, voidkin and the human row, five callings each, eight directions, 200 pictures, about 125 KB as palette PNGs). On the People step a people stands in as a warrior; on the Calling step the figure wears the calling, so a dwarf or an orc no longer keeps one figure whatever the calling. A drag on the figure turns it through the eight directions, with the ring of pips and the hint. The silhouette, the "waits for your calling" line and the "Mage" badge only show when a figure's turntable is missing. Known flaws from Art (orcs read goblin-like, most elves and the dwarf cleric hold no weapon) ship as they are. Test: `ux_hero_doll_test` (every people turns).
 
