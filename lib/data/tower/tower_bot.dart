@@ -7,6 +7,7 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_pace.dart';
 import 'dart:math';
 
 import '../../combat/clan_dice.dart';
@@ -134,6 +135,11 @@ SimFightOutcome towerBotFight({
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.
     presence: towerPresenceFor(run, hero, floor.kind),
+    // Builds and pace (tower_pace.dart), as the app's fight.
+    ashWellOpeningMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
+    healthMultiplier: run.shortWardens && floor.kind == TowerFloorKind.warden
+        ? towerWardenHealthScale
+        : 1.0,
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,
