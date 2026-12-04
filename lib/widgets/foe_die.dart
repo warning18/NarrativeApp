@@ -302,6 +302,15 @@ class FoeDieTray extends ConsumerWidget {
                         ),
                     ]),
                 ]),
+            // Dice the party cannot read at all: what lets it.
+            if (throwing.any((v) => v.tier == TelegraphTier.none && !v.live))
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(tr(ref, 'tower_perception_dice_hint'),
+                    key: const Key('foe_perception_hint'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: inkGrey, fontStyle: FontStyle.italic)),
+              ),
           ]),
         ),
       ),
@@ -401,6 +410,16 @@ Future<void> showFoeDieDetail(
               Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGrey)),
       const SizedBox(height: 4),
       facesRow,
+      if (view.tier == TelegraphTier.none && !view.live)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(tr(ref, 'tower_perception_dice_hint'),
+              key: Key('foe_die_perception_hint_${view.enemyKey}'),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: inkGold, fontStyle: FontStyle.italic)),
+        ),
     ]),
   );
 }
