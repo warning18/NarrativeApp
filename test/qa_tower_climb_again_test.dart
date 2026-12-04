@@ -29,9 +29,13 @@ const _otherHero = [
   'tower_end_again',
   'tower_climb',
   'tower_heat_climb',
-  'choice_card_human',
-  'rp_next',
-  'choice_card_warrior',
+  // The doll: dwarf, elf, human; then the callings, one arrow back from the
+  // first (cleric) is the last (warrior).
+  'rp_doll_next',
+  'rp_doll_next',
+  'rp_doll_choose',
+  'rp_doll_prev',
+  'rp_doll_choose',
   'rp_start',
 ];
 
