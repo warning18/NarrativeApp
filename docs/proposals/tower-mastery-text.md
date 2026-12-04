@@ -14,8 +14,9 @@ in the same file.**
 ## What I wrote
 
 - **25 rank titles** (5 callings × 5 ranks); rank 5 is the master's title.
-- **5 sidegrade starting dice** (rank 2) and **5 sidegrade starting items** (rank 4),
-  each with a name and one line, EN and FR.
+- **5 sidegrade starting dice** (rank 2), each with a name and one line, EN and FR.
+- **5 epithets** (rank 3), the second word shown under the hero's name on the end screen.
+- **One "unlocked" line** for rank 4, which is a look only (weapon accent, banner trim).
 - **One end-screen line** for a new rank: "{calling}: {title}".
 
 ## How they read
@@ -28,7 +29,10 @@ in the same file.**
 - One title is a French joke worth keeping: the Rogue's rank 3, « Esprit d’escalier »
   (staircase wit: thinking of the retort when you are already on the way out), English
   "Staircase Wit".
-- The dice and items are named from the Tower's own things (an edge, an inkwell, a
+- The epithets all take the form "Who …" / « Qui a … » in the perfect tense with *avoir*,
+  so French needs no agreement (« Qui a tenu le palier »). They say what the hero did,
+  not what the hero is.
+- The dice are named from the Tower's own things (an edge, an inkwell, a
   censer, a waymark; a landing, ash, a stair, quiet hours). None repeats a die already
   in `dice.json` (`bulwark_die`, `lantern_die`, `gambler_die`...).
 - Each line says what the object *feels like*, not what it does in numbers.
@@ -38,10 +42,7 @@ in the same file.**
 1. **Tilt.** Each die line names a tilt (the Warrior's has fewer guards and more edge,
    the Mage's less ward and more spark, the Cleric's mending first). Core makes
    "same total face value, other faces"; if the faces come out otherwise, tell me the
-   tilt and I reword the line. The same goes for the items, which I named as a
-   **different shape** (an axe for the Warrior, a rod for the Mage, a knife, a mace, a
-   bow); if a calling's starting item is not a weapon, the names change but not the
-   keys.
+   tilt and I reword the line. There are no starting items any more: rank 4 is a look only.
 2. **The slot.** I did not write a slot into any line.
 ### Rank titles
 
@@ -63,15 +64,23 @@ in the same file.**
 | Cleric | Censer Die / Dé de l’encensoir | Smoke before blows: mending first, strikes after. | La fumée avant les coups : guérir d’abord, frapper ensuite. |
 | Ranger | Waymark Die / Dé du jalon | It marks the way: a steadier throw for a longer road. | Il marque le chemin : un jet plus sûr pour une route plus longue. |
 
-### Sidegrade items (rank 4)
+### Epithets (rank 3, the second word under the hero's name)
 
-| Calling | Name (EN / FR) | Line (EN) | Line (FR) |
-|---|---|---|---|
-| Warrior | Landing Axe / Hache de palier | Heavy at the head, patient at the haft: made for a narrow stair. | Lourde en tête, patiente au manche : faite pour un escalier étroit. |
-| Mage | Ash Rod / Verge de cendre | A burnt-out rod that still remembers a flame. | Une verge éteinte qui se souvient encore d’une flamme. |
-| Rogue | Stair-Knife / Couteau d’escalier | Short, quiet, easy to lose and easy to find again. | Court, discret, facile à perdre et facile à retrouver. |
-| Cleric | Mace of the Quiet Hours / Masse des heures calmes | It strikes softly, and keeps count. | Elle frappe doucement, et tient les comptes. |
-| Ranger | Climber’s Bow / Arc du grimpeur | Light enough to carry all the way up. | Assez léger pour monter jusqu’en haut. |
+| Calling | EN | FR |
+|---|---|---|
+| Warrior | Who held the landing | Qui a tenu le palier |
+| Mage | Who kept a flame | Qui a gardé une flamme |
+| Rogue | Who left no trace | Qui n’a laissé aucune trace |
+| Cleric | Who sat with the faint | Qui a veillé les faibles |
+| Ranger | Who read the trail | Qui a lu la piste |
+
+### Rank 4 (a look only)
+
+| Key | EN | FR |
+|---|---|---|
+| `tower_mastery_look_unlocked` | A new look is yours: weapon and banner. | Un nouvel aspect est à vous : arme et bannière. |
+
+Optional: Core uses it only if the end screen wants a line for rank 4.
 
 ### The end-screen line
 
@@ -85,7 +94,7 @@ titles. Core may add "New rank" in front on the end screen; I would leave that t
 ## Keys
 
 `tower_mastery_title_<calling>_<n>` (n = 1 to 5), `tower_mastery_die_<calling>` and
-`_line`, `tower_mastery_item_<calling>` and `_line`, `tower_mastery_rank_line`. The
+`_line`, `tower_mastery_epithet_<calling>`, `tower_mastery_look_unlocked`, `tower_mastery_rank_line`. The
 callings are `warrior`, `mage`, `rogue`, `cleric`, `ranger`.
 
 ## Ready-to-paste block (mastery)
@@ -304,65 +313,41 @@ lint, typography and address tests pass; then reverted.
     AppLanguage.fr:
         'Il marque le chemin\u00a0: un jet plus sûr pour une route plus longue.',
   },
-  'tower_mastery_item_warrior': {
+  'tower_mastery_epithet_warrior': {
     AppLanguage.en:
-        'Landing Axe',
+        'Who held the landing',
     AppLanguage.fr:
-        'Hache de palier',
+        'Qui a tenu le palier',
   },
-  'tower_mastery_item_warrior_line': {
+  'tower_mastery_epithet_mage': {
     AppLanguage.en:
-        'Heavy at the head, patient at the haft: made for a narrow stair.',
+        'Who kept a flame',
     AppLanguage.fr:
-        'Lourde en tête, patiente au manche\u00a0: faite pour un escalier étroit.',
+        'Qui a gardé une flamme',
   },
-  'tower_mastery_item_mage': {
+  'tower_mastery_epithet_rogue': {
     AppLanguage.en:
-        'Ash Rod',
+        'Who left no trace',
     AppLanguage.fr:
-        'Verge de cendre',
+        'Qui n’a laissé aucune trace',
   },
-  'tower_mastery_item_mage_line': {
+  'tower_mastery_epithet_cleric': {
     AppLanguage.en:
-        'A burnt-out rod that still remembers a flame.',
+        'Who sat with the faint',
     AppLanguage.fr:
-        'Une verge éteinte qui se souvient encore d’une flamme.',
+        'Qui a veillé les faibles',
   },
-  'tower_mastery_item_rogue': {
+  'tower_mastery_epithet_ranger': {
     AppLanguage.en:
-        'Stair-Knife',
+        'Who read the trail',
     AppLanguage.fr:
-        'Couteau d’escalier',
+        'Qui a lu la piste',
   },
-  'tower_mastery_item_rogue_line': {
+  'tower_mastery_look_unlocked': {
     AppLanguage.en:
-        'Short, quiet, easy to lose and easy to find again.',
+        'A new look is yours: weapon and banner.',
     AppLanguage.fr:
-        'Court, discret, facile à perdre et facile à retrouver.',
-  },
-  'tower_mastery_item_cleric': {
-    AppLanguage.en:
-        'Mace of the Quiet Hours',
-    AppLanguage.fr:
-        'Masse des heures calmes',
-  },
-  'tower_mastery_item_cleric_line': {
-    AppLanguage.en:
-        'It strikes softly, and keeps count.',
-    AppLanguage.fr:
-        'Elle frappe doucement, et tient les comptes.',
-  },
-  'tower_mastery_item_ranger': {
-    AppLanguage.en:
-        'Climber’s Bow',
-    AppLanguage.fr:
-        'Arc du grimpeur',
-  },
-  'tower_mastery_item_ranger_line': {
-    AppLanguage.en:
-        'Light enough to carry all the way up.',
-    AppLanguage.fr:
-        'Assez léger pour monter jusqu’en haut.',
+        'Un nouvel aspect est à vous\u00a0: arme et bannière.',
   },
   'tower_mastery_rank_line': {
     AppLanguage.en:
