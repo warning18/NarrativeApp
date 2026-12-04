@@ -311,7 +311,8 @@ void main() {
         reason: 'a character is never drawn: $all');
     // And without the trial, the Tally-Clerk plays as before.
     final off = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+            seed: 3, raceId: 'human', professionId: 'warrior', data: data)
+        .copyWith(freshBargains: false);
     expect(identical(towerDrawBargain(off, data, 12), off), isTrue);
   });
 
