@@ -671,7 +671,7 @@ extension _FightSetup on _FightScreenState {
       // The enemies strike before the party's first roll; the party round
       // that follows is the opening one, so nothing reads off them yet.
       _roundsStarted = 0;
-      _takeEnemyTurn(skills, items);
+      unawaited(_takeEnemyTurn(skills, items));
       return;
     }
     // The party's first round starts here, and the sellsword with it.

@@ -579,12 +579,30 @@ extension _FightView on _FightScreenState {
                         key: const Key('foe_dice_tray'),
                         behavior: HitTestBehavior.opaque,
                         onTap: _closeFoePhase,
-                        child: FoeDieTray(views: _foeDiceViews, trayKeys: {
-                          for (final v in _foeDiceViews)
-                            v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                v.enemyKey, GlobalKey.new),
-                        }),
+                        child: FoeDieTray(
+                            views: _foeDiceViews,
+                            tumble: _still
+                                ? Duration.zero
+                                : diceTimeFor(
+                                    const Duration(
+                                        milliseconds: foeThrowTumbleMs),
+                                    ref.read(diceSpeedProvider)),
+                            trayKeys: {
+                              for (final v in _foeDiceViews)
+                                v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                    v.enemyKey, GlobalKey.new),
+                            }),
                       ),
+                    ),
+                  ),
+                // A tap on the board while the foes take their turns ends the
+                // beat in progress (the Tower's tap-skip rule).
+                if (_foeActing != null)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      key: const Key('foe_turn_skip'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _skipFoeBeat,
                     ),
                   ),
                 if (TowerPanelStyle.of(context)) ..._buildTowerThreatLines(),

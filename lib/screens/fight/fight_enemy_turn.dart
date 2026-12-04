@@ -338,7 +338,8 @@ extension _FightEnemyTurn on _FightScreenState {
   /// who it lands on is renegotiated. Affixes (Frenzied, Pack Leader,
   /// Venomous) and a Cramped battlefield shape the damage and who gets to
   /// swing at all.
-  void _takeEnemyTurn(Map<String, dynamic> skills, Map<String, dynamic> items) {
+  Future<void> _takeEnemyTurn(
+      Map<String, dynamic> skills, Map<String, dynamic> items) async {
     final lang = ref.read(appLanguageProvider);
     final leaderStanding =
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
@@ -358,9 +359,35 @@ extension _FightEnemyTurn on _FightScreenState {
     _squadHealersMend(lang);
     var enemyFx = 0;
     var guardAnnounced = false;
+    // The Tower's foes act one by one (storyboard A, the user's "slow the
+    // foes down"): each one's die lights, its blow lands, a pause, the next.
+    // The blows are resolved in this same order; only the beats between
+    // them are new. Not under a quick resolve or fast rounds.
+    final paced = _foePaced;
+    String? lastActed;
+    _update(() {
+      _foeActing = null;
+      _foeActed.clear();
+    });
     for (final enemy in _enemies) {
       if (!enemy.isAlive) continue;
-      final fxDelay = enemyFx++ * 220;
+      if (paced) {
+        if (lastActed != null) {
+          await _foeBeat(foeActBlowMs);
+          if (!mounted || _over) return;
+          _update(() {
+            _foeActed.add(lastActed!);
+            _foeActing = null;
+          });
+          await _foeBeat(foeActPauseMs);
+          if (!mounted || _over) return;
+        }
+        _update(() => _foeActing = enemy.key);
+        await _foeBeat(foeActGlowMs);
+        if (!mounted || _over) return;
+        lastActed = enemy.key;
+      }
+      final fxDelay = paced ? 0 : enemyFx++ * 220;
       // A raised guard lasts until the enemy's next turn comes round.
       enemy.guard = 0;
 
@@ -754,20 +781,30 @@ extension _FightEnemyTurn on _FightScreenState {
       if (damageTaken > 0 && target.isPlayer) _triggerShake();
 
       if (target.isPlayer && target.currentHealth <= 0) {
-        _finishFight(won: false);
+        unawaited(_finishFight(won: false));
         return;
       }
     }
 
+    if (paced && lastActed != null) {
+      // The last blow lands before the fight goes on.
+      await _foeBeat(foeActBlowMs);
+      if (!mounted || _over) return;
+    }
+    _update(() {
+      _foeActing = null;
+      _foeActed.clear();
+    });
+
     if (_enemies.every((e) => !e.isAlive)) {
-      _finishFight(won: true);
+      unawaited(_finishFight(won: true));
       return;
     }
 
     if (_holdHeld) {
       _update(() => _log
           .add(_LogEntry(trFor(lang, 'goal_won_hold_log'), _LogKind.victory)));
-      _finishFight(won: true);
+      unawaited(_finishFight(won: true));
       return;
     }
 

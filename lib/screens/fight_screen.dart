@@ -711,6 +711,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The icons are in flight from the tray: they appear when it lands.
   bool _foeFlying = false;
 
+  /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
+  /// foes that have acted, and the beat a tap skips.
+  String? _foeActing;
+  final Set<String> _foeActed = {};
+  Completer<void>? _foeBeatSkip;
+
   /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
   /// is playing, why they stopped this fight (null, they did not), and
   /// whether the stop's banner is up.
@@ -804,6 +810,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
+    _skipFoeBeat();
     _anomalyToastTimer?.cancel();
     _anomalyToast.dispose();
     _shakeController.dispose();
