@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.161+1242]
+
+### Fixed
+- The floor-arrival pop-in fits at every Heat and in French (issue #1376): it
+  starts under the header's chips, scrolls when its rows are too many and then
+  waits for "Got it" instead of fading; its rows open with a capital.
+- The Tower's tight spots at 360 wide (issue #1378): the fresher Bargains' story
+  no longer repeats the price the buttons' block gives, so the Courtier's
+  Decline button stays on the screen in French; a pack foe's long name is set
+  at 8 px, not squeezed to 6; a long people name ("Enfant du Néant") shrinks to
+  its tab; the doll's calling badge no longer covers the hint line.
+- The door step warns when the landing holds an Elite (or an Elite pack): a
+  red line above the doors (Core's landingElite, v2.10.158).
+
 ## [2.10.160+1241]
 
 - **Tower: clan rank (trial, off by default).** Each clan's favour, counted since v2.10.155 whether or not this trial is on, gives it a rank: five names shared by all clans (Narrative's), at 10, 30, 60, 100 and 160 favour. A climb keeps the ranks it began with. The rewards:

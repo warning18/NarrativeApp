@@ -677,14 +677,19 @@ class StepSwitch extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall
                               ?.copyWith(color: ink.ash, letterSpacing: 1)),
-                      Text(
-                          id == null
-                              ? tr(ref, 'rp_choose')
-                              : book.nameOfChoice(folder, id),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(color: id == null ? ink.ash : null)),
+                      // A long name ("Enfant du Néant") shrinks to fit its
+                      // half of the row rather than lose its end.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                            id == null
+                                ? tr(ref, 'rp_choose')
+                                : book.nameOfChoice(folder, id),
+                            maxLines: 1,
+                            style: theme.textTheme.titleSmall
+                                ?.copyWith(color: id == null ? ink.ash : null)),
+                      ),
                     ],
                   ),
                 ),
