@@ -8406,19 +8406,19 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_early_embers_setting_desc': {
     AppLanguage.en:
-        'Beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Applies from the next climb.',
+        'Beating the first boss opens Embers, the first Heat, and not only a win at the top. Applies from the next climb.',
     AppLanguage.fr:
-        'Vaincre le boss de l’étage 10 ouvre les Braises (Chaleur 1), pas seulement une victoire au sommet. S’applique dès la prochaine ascension.',
+        'Vaincre le premier boss ouvre les Braises, la première Chaleur, et pas seulement une victoire au sommet. S’applique dès la prochaine ascension.',
   },
   'tower_cheap_merchant_setting_title': {
-    AppLanguage.en: 'Tower: cheaper early merchants (trial)',
-    AppLanguage.fr: 'Tour\u00a0: marchands moins chers au début (essai)',
+    AppLanguage.en: 'Tower: cheaper early stalls (trial)',
+    AppLanguage.fr: 'Tour\u00a0: étals moins chers au début (essai)',
   },
   'tower_cheap_merchant_setting_desc': {
     AppLanguage.en:
-        'On floors 1 to 10, merchants sell salves and potions at half price. Applies from the next climb.',
+        'In the early floors, merchants sell salves and potions for much less. Applies from the next climb.',
     AppLanguage.fr:
-        'Aux étages 1 à 10, les marchands vendent baumes et potions à moitié prix. S’applique dès la prochaine ascension.',
+        'Aux premiers étages, les marchands vendent baumes et potions bien moins cher. S’applique dès la prochaine ascension.',
   },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
