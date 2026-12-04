@@ -7,7 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_event_outcomes.dart' show towerCheckResultOf;
+import '../../data/tower/tower_clan_rank.dart'
+    show towerClanBargainRank, towerClanParleyEdge, towerClanParleyRank;
 import '../../data/tower/tower_events.dart';
+import '../../data/tower/tower_fresh.dart' show TowerBargainDeal;
+import '../../data/tower/tower_mastery.dart' show towerBargainClans;
 import '../../widgets/d20_roll.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
@@ -15,6 +19,8 @@ import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_kit.dart' show InkBar, InkButton;
 import 'ink/ink_palette.dart';
+import 'tower_clan_rank_view.dart' show towerClanLead;
+import 'tower_providers.dart' show towerProvider;
 import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
 import '../../utils/pixel_icons/pixel_icon.dart';
@@ -69,6 +75,13 @@ class TowerEventCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Clan rank (a trial): the ranks this climb keeps, for the greetings and
+    // the gold strips of the clan's own cards.
+    final ranks = ref.watch(towerProvider.select((s) {
+          final run = s.value?.run;
+          return run != null && run.clanRank ? run.clanRanks : null;
+        })) ??
+        const <String, int>{};
     switch (view.kind) {
       case TowerEventKind.test:
         return _TestCard(view, bagFull, onFace);
@@ -89,6 +102,10 @@ class TowerEventCard extends ConsumerWidget {
           clanId: view.clanId,
           oathPass: view.oathPass ?? false,
           foeId: foeId,
+          lead: towerClanLead(ref, ranks, view.clanId, 'guardian',
+              edge: tr(ref, 'tower_clan_parley_edge')
+                  .replaceAll('{n}', '$towerClanParleyEdge'),
+              edgeRank: towerClanParleyRank),
           onTalk: onParley == null ? null : () => onParley!(true),
           onFight: onParley == null ? null : () => onParley!(false),
         );
@@ -100,6 +117,7 @@ class TowerEventCard extends ConsumerWidget {
         return TowerMerchantRoom(
           wallet: view.wallet ?? 0,
           clanId: view.clanId,
+          lead: towerClanLead(ref, ranks, view.clanId, 'merchant'),
           discount: view.discount ?? false,
           stock: [
             for (final item in [
@@ -142,6 +160,13 @@ class TowerEventCard extends ConsumerWidget {
           deal: view.deal,
           dealCost: view.dealCost ?? 0,
           dealGain: view.dealGain ?? 0,
+          lead: towerClanLead(ref, ranks,
+              towerBargainClans[view.deal?.name ?? 'tally'], 'bargain',
+              // The Courtier's cost is his Hex, never lowered by the rank.
+              edge: view.deal == TowerBargainDeal.courtier
+                  ? null
+                  : tr(ref, 'tower_clan_bargain_edge'),
+              edgeRank: towerClanBargainRank),
           onAccept: onBargain == null ? null : () => onBargain!(true),
           onRefuse: onBargain == null ? null : () => onBargain!(false),
         );
