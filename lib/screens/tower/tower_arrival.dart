@@ -39,11 +39,15 @@ class TowerArrival extends ConsumerStatefulWidget {
     required this.floor,
     required this.effects,
     required this.onClose,
+    this.dicePerceptionHint = false,
   });
 
   /// The floor reached, and what it does to the fight (empty on a plain one).
   final int floor;
   final List<TowerFloorEffect> effects;
+
+  /// The party cannot read the foes' dice yet: say what lets it (v2.10.159).
+  final bool dicePerceptionHint;
 
   /// Called once it is gone (a tap, or the end of its stay).
   final VoidCallback onClose;
@@ -99,7 +103,14 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   Widget build(BuildContext context) {
     final motion = TowerMotion.read(context, ref);
     final fadeIn = motion.of(const Duration(milliseconds: 120));
-    final panel = _plain ? _banner() : _panel();
+    final panel = !_plain
+        ? _panel()
+        : widget.dicePerceptionHint
+            ? Column(mainAxisSize: MainAxisSize.min, children: [
+                _banner(),
+                _hint(),
+              ])
+            : _banner();
     return Listener(
       // A tap anywhere closes it and goes on to what is under it.
       behavior: HitTestBehavior.translucent,
@@ -132,6 +143,19 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
             tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${widget.floor}'),
             style: const TextStyle(
                 fontFamily: InkFonts.display, fontSize: 20, color: inkPaper)),
+      );
+
+  Widget _hint() => Padding(
+        padding: const EdgeInsets.only(top: 12, left: 22, right: 22),
+        child: Text(tr(ref, 'tower_perception_dice_hint_long'),
+            key: const Key('tower_arrival_perception_hint'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: InkFonts.prose,
+                fontSize: 12.5,
+                height: 1.25,
+                fontStyle: FontStyle.italic,
+                color: inkGrey)),
       );
 
   Widget _panel() => Container(
@@ -171,6 +195,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
                 ),
               ]),
             ),
+          if (widget.dicePerceptionHint) _hint(),
         ]),
       );
 }
