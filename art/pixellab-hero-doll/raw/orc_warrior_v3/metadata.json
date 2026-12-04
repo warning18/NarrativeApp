@@ -1,0 +1,36 @@
+{
+  "group_id": "26bce4b6-37e6-4ce6-9aaa-9609cc27d868",
+  "states": [
+    {
+      "character": {
+        "id": "9e05b4bf-4fa9-4afd-af3e-413d85515682",
+        "name": "Idle",
+        "prompt": "orc warrior, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T11:17:32.187576+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T11:19:10.654259"
+}

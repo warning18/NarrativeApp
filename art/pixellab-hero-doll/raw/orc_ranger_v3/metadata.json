@@ -1,0 +1,36 @@
+{
+  "group_id": "51e199d4-522d-4f54-af49-38cc3775194f",
+  "states": [
+    {
+      "character": {
+        "id": "6df66590-bd18-4310-a46c-726f4aabeba3",
+        "name": "Idle",
+        "prompt": "orc ranger, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T11:17:35.843212+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T11:19:16.370031"
+}

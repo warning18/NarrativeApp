@@ -1,0 +1,36 @@
+{
+  "group_id": "6ea2ee92-9534-4821-8ad7-dfceaa69bb9f",
+  "states": [
+    {
+      "character": {
+        "id": "2ee6238f-b81a-4572-aeee-ff100fb669f1",
+        "name": "Idle",
+        "prompt": "orc rogue, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T11:17:34.026602+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T11:19:15.565073"
+}
