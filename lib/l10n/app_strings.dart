@@ -1598,28 +1598,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_door_setback': {
     AppLanguage.en: 'A setback · {n} left this climb',
-    AppLanguage.fr: 'Un revers · {n} restant(s) sur cette ascension',
+    AppLanguage.fr: 'Un revers · il vous en reste {n} pour cette ascension',
   },
   'tower_windup_plate': {
     AppLanguage.en: 'Can wind up: −{n}',
-    AppLanguage.fr: 'Peut se préparer\u00a0: −{n}',
+    AppLanguage.fr: 'Peut préparer\u00a0: −{n}',
   },
   'tower_weak_tip_title': {
     AppLanguage.en: 'Weak to {element}',
-    AppLanguage.fr: 'Faible au {element}',
+    AppLanguage.fr: 'Faiblesse\u00a0: {element}',
   },
   'tower_weak_tip_body': {
     AppLanguage.en: '{element} hits deal ×{n} damage to this foe.',
-    AppLanguage.fr: 'Les coups de {element} font ×{n} de dégâts à cet ennemi.',
+    AppLanguage.fr:
+        'Les coups de {element} font ×{n} de dégâts à cet adversaire.',
   },
   'tower_weak_tip_glow': {
     AppLanguage.en: 'The badge glows when your die is {element}.',
-    AppLanguage.fr: 'Le badge brille quand votre dé est de {element}.',
+    AppLanguage.fr: 'La marque brille quand votre dé est de {element}.',
   },
   'tower_resist_tip': {
     AppLanguage.en: 'A shield mark is the other badge: it resists.',
-    AppLanguage.fr:
-        'Une marque de bouclier est l’autre badge\u00a0: il résiste.',
+    AppLanguage.fr: 'Une marque de bouclier est l’autre\u00a0: elle résiste.',
   },
   'tower_event_left': {
     AppLanguage.en: '{n} setbacks left on this climb',
