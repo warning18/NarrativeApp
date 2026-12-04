@@ -4,6 +4,12 @@ Player session, branch `claude/player`, played on `main` at v2.10.152
 (commit `77f66a4`). The first playtest (v2.10.131) is kept in
 [tower-fun-2026-12-v2.10.131.md](tower-fun-2026-12-v2.10.131.md).
 
+> **Merged since I played:** v2.10.153 (Shrine and Cache door signs),
+> v2.10.154 (petals only on rare cards, a doll badge fix) and v2.10.155. They
+> may already fix the blank Cache icon (bug 3, fix 10), the petals note and
+> the calling tag over the drag hint (part of fix 9). I have not re-checked
+> them.
+
 ## Verdict
 
 The Tower got clearly better in three weeks:
