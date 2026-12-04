@@ -162,9 +162,12 @@ void main() {
     });
   });
 
-  test('off until UX turns it on', () {
-    expect(foeDiceLive, isFalse);
+  test('on since UX\'s screen of the phase (v2.10.141)', () {
+    expect(foeDiceLive, isTrue);
+    expect(foeDiceOn, isTrue);
+    foeDiceOverride = false;
     expect(foeDiceOn, isFalse);
+    foeDiceOverride = null;
   });
 
   // UX's landing warning (v2.10.144): a foe whose die has a Windup face
