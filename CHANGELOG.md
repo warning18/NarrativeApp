@@ -13,7 +13,7 @@ isn't reconstructable from git history alone.
 - **Tower: Heat and coins earlier, two trials (each off by default).** Two new Settings rows, each taken by a climb as it begins:
   - **Embers sooner:** beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Heat 2 and up still open with a win at the level below.
   - **Cheaper early merchants:** on floors 1 to 10, merchants sell salves and potions at half price (a sworn clan's half price doesn't stack).
-  - In the simulator, a new player beats floor 10 in 43% of climbs against 0.9% wins: Embers opens after about 2 climbs instead of about 100. With cheaper merchants, the floor 1–10 stores sell something in 69% of visits (48% before), with no change in wins.
+  - In the simulator, a new player beats floor 10 in 43% of climbs against 0.9% wins: Embers opens after about 2 climbs instead of about 115. With cheaper merchants, the floor 1–10 stores sell something in 69% of visits (48% before), with no change in wins.
   - Saves from before keep Heat shut until a climb with the trial on beats floor 10.
 
 ## [2.10.145+1226]
