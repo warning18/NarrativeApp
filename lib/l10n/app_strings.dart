@@ -3078,6 +3078,50 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Go on',
     AppLanguage.fr: 'Continuer',
   },
+  'foe_turn_banner': {
+    AppLanguage.en: 'Foe\u2019s turn',
+    AppLanguage.fr: 'Tour des ennemis',
+  },
+  'foe_die_strike': {
+    AppLanguage.en: 'Strike',
+    AppLanguage.fr: 'Frappe',
+  },
+  'foe_die_releases': {
+    AppLanguage.en: 'releases next',
+    AppLanguage.fr: 'libéré au prochain tour',
+  },
+  'foe_die_damage': {
+    AppLanguage.en: 'Damage',
+    AppLanguage.fr: 'Dégâts',
+  },
+  'foe_die_before_weaken': {
+    AppLanguage.en: '{n} (before Weaken)',
+    AppLanguage.fr: '{n} (avant Affaiblissement)',
+  },
+  'foe_die_element': {
+    AppLanguage.en: 'Element',
+    AppLanguage.fr: 'Élément',
+  },
+  'foe_die_target': {
+    AppLanguage.en: 'Target',
+    AppLanguage.fr: 'Cible',
+  },
+  'foe_die_move': {
+    AppLanguage.en: 'Move',
+    AppLanguage.fr: 'Coup',
+  },
+  'foe_die_faces': {
+    AppLanguage.en: 'Its die\u2019s faces',
+    AppLanguage.fr: 'Les faces de son dé',
+  },
+  'foe_die_then': {
+    AppLanguage.en: 'then: {move}',
+    AppLanguage.fr: 'ensuite\u00a0: {move}',
+  },
+  'foe_die_close': {
+    AppLanguage.en: 'Close',
+    AppLanguage.fr: 'Fermer',
+  },
   'tower_heat_step_title': {
     AppLanguage.en: 'The Heat',
     AppLanguage.fr: 'La Chaleur',

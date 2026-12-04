@@ -398,6 +398,12 @@ extension _FightBoardView on _FightScreenState {
     final who = enemy.displayName;
     final extras = _enemyExtraCount(enemy);
     _fxGroup = [];
+    final dieView = widget.modifiers.foeDice && enemy.isAlive
+        ? _foeDiceViews
+            .where((v) => v.enemyKey == enemy.key)
+            .cast<FoeDieView?>()
+            .firstOrNull
+        : null;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
@@ -486,6 +492,23 @@ extension _FightBoardView on _FightScreenState {
                 foe: true),
           ),
           chips: icons,
+          // The foe's die, a small icon under the bar for the round (version
+          // B): a tap opens what the party reads of its move.
+          dieIcon: dieView == null
+              ? null
+              : Opacity(
+                  opacity: _foePhase || _foeFlying ? 0 : 1,
+                  child: KeyedSubtree(
+                    key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
+                    child: FoeDieChip(
+                      view: dieView,
+                      onTap: () => showFoeDieDetail(context, ref,
+                          view: dieView,
+                          foeName: enemy.displayName,
+                          targetName: (id) => _memberById(id)?.displayName),
+                    ),
+                  ),
+                ),
           intent: enemy.isAlive ? _buildIntentBox(enemy, compact: true) : null,
         ),
       ),

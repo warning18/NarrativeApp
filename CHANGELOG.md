@@ -8,9 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.141+1223]
+
+- **Tower fight: the foes throw their dice (version B, on).** Each round opens with "Foe's turn": all the foes' dice are thrown together into the dice tray in the foes' colour (about 250 ms), land on the move each foe already rolled, then fly up and shrink into a small icon under that foe's bar (about 130 ms), and "your turn" goes on as before. What a die shows follows the party's read of the foe: none and target a face-down "?", category the move's icon, full its name and number ("Strike -4"); a wind-up waiting to be released is a big red plate ("Wind-up -18, releases next"), a broken charge is grey and struck, a stunned foe has "zz", a fallen foe's icon is gone, a foe rolled at its own turn stays a "?". A tap on the icon opens a pop-in: the move, its damage (before Weaken), element, target and the die's faces, with Open Eyes' "then: ..." line; what the read does not give is "?". A tap on the tray, the Roll button, Roll for me and FAST skip the throw (the icons are simply there). Core's `foeDiceLive` is switched on.
+
 ## [2.10.140+1222]
 
 - **Tower fight: the foes' dice, the rules side (off until UX's picture).** Each round can open with the foes' phase: every foe throws a die that lands on the move it already chose for its turn, then the player's turn plays as before. Nothing is rolled anew, so no rule, number or save changes. The die's faces are the foe's moves in proportion to their real odds (a d10, or a d20 when the d10 is too coarse); what a die shows follows the party's read of the foe (nothing at "none", the target at "target", the kind of move at "category", the moves at "full"). Roll for me and the fast rounds wait for the dice to land; a tap on Roll lands them at once. Off (`foeDiceLive`) until UX's screens turn it on. Also: `towerFoeWindUpOf`, the blow each foe's wind-up releases at the floor's scale, for the landing's warning. Guards: `foe_dice_test`, `tower_auto_roll_test`.
+
 ## [2.10.139+1221]
 
 - **Tower: the landing and the card table hold one choice each (one choice a screen).** The pedlar (the Purse perk) is a pop-in of its own before the landing ("Buy a potion for 4 coins?", Yes or Go on, asked once a landing). The landing's Fight button is the die choice once the hero owns two dice: "Fight with <die>", one tap fights with that die (one die keeps a plain Fight); the "Your dice" panel and its "Roll this die" leave the landing (the Dice tab keeps the bag). A merchant's store stands alone on its step (the foes and the oaths wait behind it). The card table is Take and Not now with a "Change the hand" button: its pop-in holds Reroll, Banish (the card in hand) and Skip the table. Draws on Core's v2.10.136 steps (`towerLandingStepOf`, `TowerController.fight`, `declinePedlar`).

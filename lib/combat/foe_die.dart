@@ -15,8 +15,8 @@ import 'dart:math';
 import 'combat_engine.dart';
 
 /// Whether the Tower's fights open with the foes' dice (EncounterModifiers
-/// .foeDice). Off until UX's picture of the phase is in (UX turns it on).
-const bool foeDiceLive = false;
+/// .foeDice). On since v2.10.141, with UX's screen of the phase.
+const bool foeDiceLive = true;
 
 /// Test hook: when set, wins over [foeDiceLive].
 bool? foeDiceOverride;

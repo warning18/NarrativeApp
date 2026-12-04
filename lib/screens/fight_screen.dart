@@ -31,6 +31,7 @@ import '../widgets/enemy_groups.dart';
 import '../widgets/fight_block.dart';
 import '../widgets/fight_effect_icons.dart';
 import '../widgets/fight_figures.dart';
+import '../widgets/foe_die.dart';
 import '../widgets/head_avatar.dart';
 import '../widgets/fight_pick_card.dart';
 import '../data/weather_effects.dart';
@@ -698,9 +699,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// release.
   bool _foePhase = false;
   Completer<void>? _foePhaseDone;
+  Timer? _foePhaseTimer;
   Map<String, List<FoeDieFace>> _foeDieFaces = const {};
   Map<String, int?> _foeDieLanded = const {};
   Set<String> _foeDieLocked = const {};
+
+  /// The tray's dice and the icons under the bars, by foe (their flight).
+  final Map<String, GlobalKey> _foeTrayKeys = {};
+  final Map<String, GlobalKey> _foeChipKeys = {};
+
+  /// The icons are in flight from the tray: they appear when it lands.
+  bool _foeFlying = false;
 
   /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
   /// is playing, why they stopped this fight (null, they did not), and
@@ -794,6 +803,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void dispose() {
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
+    _foePhaseTimer?.cancel();
     _anomalyToastTimer?.cancel();
     _anomalyToast.dispose();
     _shakeController.dispose();
