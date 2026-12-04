@@ -58,11 +58,11 @@ void main() {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 780));
-    final key = GlobalKey();
+    final boundary = GlobalKey();
     await tester.pumpWidget(ProviderScope(
       overrides: [heroDollFilesProvider.overrideWith((ref) => files)],
       child: RepaintBoundary(
-        key: key,
+        key: boundary,
         child: MaterialApp(
             home: TowerNight(
                 child: RaceProfessionScreen(
@@ -71,14 +71,15 @@ void main() {
       ),
     ));
     await settleRounds(tester, rounds: 15, realMs: 20);
-    return key;
+    return boundary;
   }
 
-  Future<void> shot(WidgetTester tester, GlobalKey key, String name) async {
+  Future<void> shot(
+      WidgetTester tester, GlobalKey boundary, String name) async {
     if (shots == null) return;
     await tester.runAsync(() async {
       final b =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await b.toImage(pixelRatio: 1);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       File('$shots/$name.png')
@@ -89,19 +90,19 @@ void main() {
 
   testWidgets('the doll: people, silhouette, calling, badge, Choose',
       (tester) async {
-    final key = await open(tester);
+    final stageKey = await open(tester);
     // People step: the first people, one figure at a time.
     expect(find.byKey(const Key('rp_doll_figure')), findsOneWidget);
     expect(find.byKey(const Key('rp_doll_choose')), findsOneWidget);
     expect(find.byKey(const Key('rp_doll_ring')), findsNothing,
         reason: 'no turntable: the figure faces east, no ring');
-    await shot(tester, key, 'doll_people_a_360');
+    await shot(tester, stageKey, 'doll_people_a_360');
     // Dwarf, then the elf: a silhouette that waits for the calling.
     await tester.tap(find.byKey(const Key('rp_doll_next')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('choice_card_elf')), findsOneWidget);
     expect(find.textContaining('waits for your calling'), findsOneWidget);
-    await shot(tester, key, 'doll_people_b_360');
+    await shot(tester, stageKey, 'doll_people_b_360');
     // Back to the dwarf, choose: the callings, with the badge.
     await tester.tap(find.byKey(const Key('rp_doll_prev')));
     await settleRounds(tester, rounds: 10, realMs: 20);
@@ -117,7 +118,7 @@ void main() {
         isNull);
     await tester.tap(find.byKey(const Key('rp_doll_next')));
     await settleRounds(tester, rounds: 10, realMs: 20);
-    await shot(tester, key, 'doll_calling_360');
+    await shot(tester, stageKey, 'doll_calling_360');
     await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('rp_start')), findsOneWidget);
@@ -126,7 +127,7 @@ void main() {
   testWidgets('a figure with its eight directions turns under the finger',
       (tester) async {
     // Elf (second people) and a calling: the warrior is last of the callings.
-    final key = await open(tester, files: _turntable('elf', 'warrior'));
+    final stageKey = await open(tester, files: _turntable('elf', 'warrior'));
     await tester.tap(find.byKey(const Key('rp_doll_next')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     await tester.tap(find.byKey(const Key('rp_doll_choose')));
@@ -149,7 +150,7 @@ void main() {
     expect(after, isNot(before));
     expect(find.byKey(const Key('choice_card_warrior')), findsOneWidget,
         reason: 'a drag on the figure turns it, it does not change the choice');
-    await shot(tester, key, 'doll_turned_360');
+    await shot(tester, stageKey, 'doll_turned_360');
     // A swipe beside the figure changes the choice.
     final zone = tester.getRect(find.byKey(const Key('rp_doll_swipe')));
     await tester.flingFrom(
