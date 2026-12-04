@@ -120,3 +120,13 @@ Pictures redrawn: `foe-dice-B-tiers-360.png` (new), `foe-dice-B-one-foe-360.png`
   when it applies), and with Open Eyes a gold line "then: Windup −18" shows
   the next move (B4 in the one-foe picture). No Perception keeps the same
   layout with "?" in each line.
+
+## Version B, fix for the no-Perception tiers (Manager, 4 Dec)
+`foe-dice-B-one-foe-360.png` is redrawn: at tier none the icon under the bar
+is a plain "?" die face and the pop-in title is "Brine Jack · ?" with every
+line "?" (B7); tier target shows only the target, the icon stays "?" (B6);
+tier category adds the category icon and kind ("Brine Jack · attack") and
+nothing more (B5); full shows everything (B4, with Open Eyes "then:").
+`foe-dice-B-two-foes-360.png`: B stays one foe after another (B1, B2, ~380 ms
+each, ~760 ms for two), plus a frame "B-alt: all foes throw together" (~380 ms
+in all) to compare the speed.
