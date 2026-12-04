@@ -40,7 +40,7 @@ in the same file.**
 ## Two assumptions for Core
 
 1. **Tilt.** Each die line names a tilt (the Warrior's has fewer guards and more edge,
-   the Mage's less ward and more spark, the Cleric's mending first). Core makes
+   the Mage's less ward and more spark, the Cleric’s warding first). Core makes
    "same total face value, other faces"; if the faces come out otherwise, tell me the
    tilt and I reword the line. There are no starting items any more: rank 4 is a look only.
 2. **The slot.** I did not write a slot into any line.
@@ -61,7 +61,7 @@ in the same file.**
 | Warrior | Edge Die / Dé du tranchant | Fewer guards, more edge: the same weight, cut another way. | Moins de gardes, plus de tranchant : même poids, taillé autrement. |
 | Mage | Inkwell Die / Dé de l’encrier | The apprentice’s die, dipped: less ward, more spark. | Le dé de l’apprenti, trempé : moins de garde, plus d’étincelle. |
 | Rogue | Loaded Die / Dé pipé | It lands where you meant it to, more often than the table likes. | Il tombe où vous l’aviez voulu, plus souvent que la table ne l’aime. |
-| Cleric | Censer Die / Dé de l’encensoir | Smoke before blows: mending first, strikes after. | La fumée avant les coups : guérir d’abord, frapper ensuite. |
+| Cleric | Censer Die / Dé de l’encensoir | Smoke before blows: warding first, strikes after. | La fumée avant les coups : parer d’abord, frapper ensuite. |
 | Ranger | Waymark Die / Dé du jalon | It marks the way: a steadier throw for a longer road. | Il marque le chemin : un jet plus sûr pour une route plus longue. |
 
 ### Epithets (rank 3, the second word under the hero's name)
@@ -297,9 +297,9 @@ lint, typography and address tests pass; then reverted.
   },
   'tower_mastery_die_cleric_line': {
     AppLanguage.en:
-        'Smoke before blows: mending first, strikes after.',
+        'Smoke before blows: warding first, strikes after.',
     AppLanguage.fr:
-        'La fumée avant les coups\u00a0: guérir d’abord, frapper ensuite.',
+        'La fumée avant les coups\u00a0: parer d’abord, frapper ensuite.',
   },
   'tower_mastery_die_ranger': {
     AppLanguage.en:
