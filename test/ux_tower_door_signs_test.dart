@@ -1,6 +1,5 @@
 // Every kind of Tower door has a sign that shows (v2.10.153): Art's picture
-// when the file exists, a sign drawn in code for a kind with none yet (the
-// Shrine and the Cache), and a "?" when a picture cannot be loaded, never a
+// file for each kind, and a "?" when a picture cannot be loaded, never a
 // broken image. Pictures with UX_SHOTS=<folder>.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -15,15 +14,11 @@ import 'package:narrative_data_app/screens/tower/tower_door_signs.dart';
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
 
-  test('a kind without its picture file has a sign drawn in code', () {
+  test('every kind of door has its picture file', () {
     for (final kind in TowerDoorKind.values) {
-      final hasFile = File(towerDoorAsset(kind)).existsSync();
-      expect(hasFile || towerDoorSignDrawn(kind), isTrue,
-          reason: '${kind.name}: no picture file and no drawn sign');
+      expect(File(towerDoorAsset(kind)).existsSync(), isTrue,
+          reason: '${kind.name}: no picture file (${towerDoorAsset(kind)})');
     }
-    // The two Art has not drawn yet.
-    expect(towerDoorSignDrawn(TowerDoorKind.shrine), isTrue);
-    expect(towerDoorSignDrawn(TowerDoorKind.cache), isTrue);
   });
 
   testWidgets('every kind shows a sign, and a missing picture falls back',
@@ -67,8 +62,11 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(TowerDoorIcon),
         findsNWidgets(TowerDoorKind.values.length * 2 + 1));
-    // The two drawn signs and the "?" are painted, not images.
-    expect(find.byType(CustomPaint), findsWidgets);
+    // The picture that cannot be loaded falls back to the painted "?".
+    expect(
+        find.descendant(
+            of: find.byType(TowerDoorIcon), matching: find.byType(CustomPaint)),
+        findsWidgets);
     if (shots != null) {
       await tester.runAsync(() async {
         final b = boundary.currentContext!.findRenderObject()!

@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.153+1234]
 
-- **Fix: the Shrine and Cache doors showed a broken picture.** Their sign files (`door_shrine.png`, `door_cache.png`) do not exist yet, so the door step and the rail showed a broken image since v2.10.151. Both now have a stand-in sign drawn in code in the ink palette (a flame on a stone altar; a banded chest) until Art draws the real ones, and a door sign whose picture cannot be loaded shows a "?" instead of a broken image. Test: `ux_tower_door_signs_test` (every door kind's sign shows or falls back).
+- **Fix: the Shrine and Cache doors showed a broken picture.** Their sign files (`door_shrine.png`, `door_cache.png`) did not exist, so the door step and the rail showed a broken image since v2.10.151. Art's real signs (a shrine, a chest) are in, and a door sign whose picture cannot be loaded now shows a "?" instead of a broken image. Test: `ux_tower_door_signs_test` (every door kind has its picture, and a missing one falls back).
 
 ## [2.10.152+1233]
 
