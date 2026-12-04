@@ -95,13 +95,13 @@ void main() {
     expect(find.byKey(const Key('rp_doll_choose')), findsOneWidget);
     expect(find.byKey(const Key('rp_doll_ring')), findsNothing,
         reason: 'no turntable: the figure faces east, no ring');
-    await shot(tester, key, 'doll-people-dwarf-360');
+    await shot(tester, key, 'doll_people_a_360');
     // Dwarf, then the elf: a silhouette that waits for the calling.
     await tester.tap(find.byKey(const Key('rp_doll_next')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('choice_card_elf')), findsOneWidget);
     expect(find.textContaining('waits for your calling'), findsOneWidget);
-    await shot(tester, key, 'doll-people-elf-360');
+    await shot(tester, key, 'doll_people_b_360');
     // Back to the dwarf, choose: the callings, with the badge.
     await tester.tap(find.byKey(const Key('rp_doll_prev')));
     await settleRounds(tester, rounds: 10, realMs: 20);
@@ -117,7 +117,7 @@ void main() {
         isNull);
     await tester.tap(find.byKey(const Key('rp_doll_next')));
     await settleRounds(tester, rounds: 10, realMs: 20);
-    await shot(tester, key, 'doll-calling-dwarf-mage-360');
+    await shot(tester, key, 'doll_calling_360');
     await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('rp_start')), findsOneWidget);
@@ -149,7 +149,7 @@ void main() {
     expect(after, isNot(before));
     expect(find.byKey(const Key('choice_card_warrior')), findsOneWidget,
         reason: 'a drag on the figure turns it, it does not change the choice');
-    await shot(tester, key, 'doll-turned-elf-warrior-360');
+    await shot(tester, key, 'doll_turned_360');
     // A swipe beside the figure changes the choice.
     final zone = tester.getRect(find.byKey(const Key('rp_doll_swipe')));
     await tester.flingFrom(
