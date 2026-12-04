@@ -99,10 +99,10 @@ final towerEarlyEmbersProvider = _flag('tower_early_embers', false);
 final towerCheapMerchantProvider = _flag('tower_cheap_merchant', false);
 
 /// Fresher doors and Bargains (tower_fresh.dart, the user's go of 4 December
-/// 2026): two trials, each off; a climb takes them as it begins
-/// (TowerRun.freshBargains, freshDoors).
-final towerFreshBargainsProvider = _flag('tower_fresh_bargains', false);
-final towerFreshDoorsProvider = _flag('tower_fresh_doors', false);
+/// 2026): two trials, on since v2.10.151 (the user's decision); a climb takes
+/// them as it begins (TowerRun.freshBargains, freshDoors).
+final towerFreshBargainsProvider = _flag('tower_fresh_bargains', true);
+final towerFreshDoorsProvider = _flag('tower_fresh_doors', true);
 
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a

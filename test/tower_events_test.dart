@@ -10,6 +10,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/combat/fight_numbers.dart'
     show eliteStatMultiplier, potionHealAmount;
 import 'package:narrative_data_app/combat/stat_rules.dart' show levelStatPicks;
@@ -26,6 +27,11 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
+  // covers the six characters).
+  setUpAll(() => towerFreshBargainsOverride = false);
+  tearDownAll(() => towerFreshBargainsOverride = null);
+
   // These test the rule as it rolls when the run moves on (the event modal off).
   setUp(() => towerEventModalOverride = false);
   tearDown(() => towerEventModalOverride = null);

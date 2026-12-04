@@ -11,6 +11,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
@@ -25,6 +26,11 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
+  // covers the six characters).
+  setUpAll(() => towerFreshBargainsOverride = false);
+  tearDownAll(() => towerFreshBargainsOverride = null);
+
   final data = towerDataFromAssets();
   const callings = ['warrior', 'mage', 'rogue', 'cleric', 'ranger'];
 

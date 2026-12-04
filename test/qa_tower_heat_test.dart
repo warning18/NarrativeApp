@@ -215,7 +215,11 @@ void main() {
       expect(back.heatWon, 4);
       expect(back.heatOpen, 5);
       // A save from before Heat: no win opens nothing, a win opens Heat 1.
-      final old = progress.toJson()..remove('heatWon');
+      // (Its best floor left out: one above 10 opens Embers on its own,
+      // Early Embers' old saves, v2.10.151.)
+      final old = progress.toJson()
+        ..remove('heatWon')
+        ..remove('bestFloor');
       expect(TowerProgress.fromJson({...old, 'wins': 0}).heatOpen, 0);
       expect(TowerProgress.fromJson({...old, 'wins': 2}).heatOpen, 1);
       // A run at Heat 0 writes nothing new.

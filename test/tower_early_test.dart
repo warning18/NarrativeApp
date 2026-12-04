@@ -68,10 +68,18 @@ void main() {
           isNot(contains('embersOpen')));
     });
 
-    test('a save from before: shut, as it was', () {
-      final old = TowerProgress.fromJson(const {'marks': 3, 'bestFloor': 14});
-      expect(old.embersOpen, isFalse);
-      expect(old.heatOpen, 0);
+    test('a save from before: open when it beat the floor-10 boss', () {
+      // The user's decision of 4 December 2026: a save that reached above
+      // floor 10 opens Embers as it loads; one that did not stays shut.
+      final beat = TowerProgress.fromJson(const {'marks': 3, 'bestFloor': 14});
+      expect(beat.embersOpen, isTrue);
+      expect(beat.heatOpen, 1);
+      expect(beat.toJson()['embersOpen'], isTrue);
+      for (final best in [0, 9, towerEarlyEmbersFloor]) {
+        final short = TowerProgress.fromJson({'marks': 3, 'bestFloor': best});
+        expect(short.embersOpen, isFalse, reason: 'best floor $best');
+        expect(short.heatOpen, 0);
+      }
     });
 
     test('the ladder above it is the same', () {
