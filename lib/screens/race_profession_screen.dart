@@ -304,8 +304,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               folder: ChoiceBook.folderRaces,
               preset: book.recordOf(ChoiceBook.folderRaces, people),
               size: 48),
-          badge:
-              _step == 1 && ownFigure ? book.nameOfChoice(folder, shown) : null,
+          // The badge only for a figure with no turntable of its own.
+          badge: keeps ? book.nameOfChoice(folder, shown) : null,
         ),
         Text(note,
             key: const Key('rp_doll_note'),
