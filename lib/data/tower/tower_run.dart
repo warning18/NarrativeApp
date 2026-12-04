@@ -3,6 +3,7 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
+import 'tower_fresh.dart';
 import 'tower_early.dart';
 import 'tower_pace.dart';
 import 'dart:math';
@@ -137,6 +138,10 @@ class TowerRun {
     this.shortWardens = false,
     this.earlyEmbers = false,
     this.cheapMerchant = false,
+    this.freshBargains = false,
+    this.freshDoors = false,
+    this.bargainDeals = const {},
+    this.bargainTaken = const {},
     this.coinSink = false,
     this.stallExtra = const {},
     this.smithed = const {},
@@ -377,6 +382,18 @@ class TowerRun {
       // Heat and coins earlier (tower_early.dart): absent before, off.
       earlyEmbers: json['earlyEmbers'] == true,
       cheapMerchant: json['cheapMerchant'] == true,
+      // Fresher doors and Bargains (tower_fresh.dart): absent before, off.
+      freshBargains: json['freshBargains'] == true,
+      freshDoors: json['freshDoors'] == true,
+      bargainDeals: {
+        for (final MapEntry(:key, :value)
+            in ((json['bargainDeals'] as Map?) ?? const {}).entries)
+          if (int.tryParse(key.toString()) case final f?) f: value.toString(),
+      },
+      bargainTaken: {
+        for (final f in (json['bargainTaken'] as List?) ?? const [])
+          if (f is num) f.toInt(),
+      },
       coinSink: json['coinSink'] == true,
       stallExtra: {
         for (final MapEntry(:key, :value)
@@ -765,6 +782,20 @@ class TowerRun {
   final bool earlyEmbers;
   final bool cheapMerchant;
 
+  /// Fresher doors and Bargains (tower_fresh.dart), each trial as the climb
+  /// began. Saved with it.
+  final bool freshBargains;
+  final bool freshDoors;
+
+  /// Fresher Bargains: each Bargain's character, by its store's floor,
+  /// drawn as the store opened ('broker', 'ember', ...; absent: the
+  /// Tally-Clerk), and once taken what it did (`smith:<die>:<weak>:<best>`,
+  /// `courtier:<health>`). [bargainTaken]: the floors whose fresh Bargain
+  /// was taken (the Tally-Clerk's and the Cup-Factor's cuts stay in
+  /// [bargains]).
+  final Map<int, String> bargainDeals;
+  final Set<int> bargainTaken;
+
   /// Whether this climb plays the coin sink (tower_coin_sink.dart's
   /// towerCoinSinkOn as it began): a stall's 2nd and 3rd boon, and the late
   /// stores' Smith a face. Saved with it.
@@ -912,6 +943,10 @@ class TowerRun {
     bool? shortWardens,
     bool? earlyEmbers,
     bool? cheapMerchant,
+    bool? freshBargains,
+    bool? freshDoors,
+    Map<int, String>? bargainDeals,
+    Set<int>? bargainTaken,
     bool? coinSink,
     Map<int, List<TowerReward>>? stallExtra,
     Map<String, int>? smithed,
@@ -992,6 +1027,10 @@ class TowerRun {
         shortWardens: shortWardens ?? this.shortWardens,
         earlyEmbers: earlyEmbers ?? this.earlyEmbers,
         cheapMerchant: cheapMerchant ?? this.cheapMerchant,
+        freshBargains: freshBargains ?? this.freshBargains,
+        freshDoors: freshDoors ?? this.freshDoors,
+        bargainDeals: bargainDeals ?? this.bargainDeals,
+        bargainTaken: bargainTaken ?? this.bargainTaken,
         coinSink: coinSink ?? this.coinSink,
         stallExtra: stallExtra ?? this.stallExtra,
         smithed: smithed ?? this.smithed,
@@ -1123,6 +1162,15 @@ class TowerRun {
         if (shortWardens) 'shortWardens': true,
         if (earlyEmbers) 'earlyEmbers': true,
         if (cheapMerchant) 'cheapMerchant': true,
+        if (freshBargains) 'freshBargains': true,
+        if (freshDoors) 'freshDoors': true,
+        if (bargainDeals.isNotEmpty)
+          'bargainDeals': {
+            for (final f in bargainDeals.keys.toList()..sort())
+              '$f': bargainDeals[f],
+          },
+        if (bargainTaken.isNotEmpty)
+          'bargainTaken': (bargainTaken.toList()..sort()),
         if (coinSink) 'coinSink': true,
         if (stallExtra.isNotEmpty)
           'stallExtra': {
@@ -1312,6 +1360,8 @@ TowerRun towerStart({
     shortWardens: towerShortWardensOn,
     earlyEmbers: towerEarlyEmbersOn,
     cheapMerchant: towerCheapMerchantOn,
+    freshBargains: towerFreshBargainsOn,
+    freshDoors: towerFreshDoorsOn,
     coinSink: towerCoinSinkOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(
@@ -1691,6 +1741,7 @@ TowerRun towerPick(
         ),
         data,
       ),
+      data: data,
     );
   }
   final card = run.offer[index];
@@ -1711,6 +1762,7 @@ TowerRun towerPick(
       ),
       data,
     ),
+    data: data,
   );
 }
 

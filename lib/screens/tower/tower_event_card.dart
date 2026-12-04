@@ -138,6 +138,9 @@ class TowerEventCard extends ConsumerWidget {
         return TowerBargainCard(
           maxHealthCost: view.maxHealthCost ?? 0,
           stat: view.stat ?? 'strength',
+          deal: view.deal,
+          dealCost: view.dealCost ?? 0,
+          dealGain: view.dealGain ?? 0,
           onAccept: onBargain == null ? null : () => onBargain!(true),
           onRefuse: onBargain == null ? null : () => onBargain!(false),
         );

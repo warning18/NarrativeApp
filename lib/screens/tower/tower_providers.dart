@@ -19,6 +19,8 @@ import '../../providers/combat_settings_provider.dart'
         towerCoinSinkProvider,
         towerEarlyDieProvider,
         towerEarlyEmbersProvider,
+        towerFreshBargainsProvider,
+        towerFreshDoorsProvider,
         towerMageManaProvider,
         towerOneStatCardProvider,
         towerPresenceProvider,
@@ -117,7 +119,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? oneStatCard,
       bool Function()? shortWardens,
       bool Function()? earlyEmbers,
-      bool Function()? cheapMerchant})
+      bool Function()? cheapMerchant,
+      bool Function()? freshBargains,
+      bool Function()? freshDoors})
       : _autoFirstRoll = autoFirstRoll,
         _mageMana = mageMana,
         _earlyDie = earlyDie,
@@ -125,6 +129,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _shortWardens = shortWardens,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
+        _freshBargains = freshBargains,
+        _freshDoors = freshDoors,
         _coinSink = coinSink,
         _riskyGamble = riskyGamble,
         _presence = presence,
@@ -157,6 +163,11 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// a climb begins.
   final bool Function()? _earlyEmbers;
   final bool Function()? _cheapMerchant;
+
+  /// The player's fresher doors and Bargains trials (tower_fresh.dart), read
+  /// as a climb begins.
+  final bool Function()? _freshBargains;
+  final bool Function()? _freshDoors;
 
   TowerSave? _save;
 
@@ -284,7 +295,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         oneStatCard: _oneStatCard?.call(),
         shortWardens: _shortWardens?.call(),
         earlyEmbers: _earlyEmbers?.call(),
-        cheapMerchant: _cheapMerchant?.call());
+        cheapMerchant: _cheapMerchant?.call(),
+        freshBargains: _freshBargains?.call(),
+        freshDoors: _freshDoors?.call());
     await save.saveRun(run);
     state = AsyncValue.data(TowerState(progress: progress, run: run));
     return run;
@@ -487,7 +500,9 @@ final towerProvider =
             oneStatCard: () => ref.read(towerOneStatCardProvider),
             shortWardens: () => ref.read(towerShortWardensProvider),
             earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
-            cheapMerchant: () => ref.read(towerCheapMerchantProvider)));
+            cheapMerchant: () => ref.read(towerCheapMerchantProvider),
+            freshBargains: () => ref.read(towerFreshBargainsProvider),
+            freshDoors: () => ref.read(towerFreshDoorsProvider)));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's

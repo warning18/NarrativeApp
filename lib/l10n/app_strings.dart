@@ -1866,6 +1866,224 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Bargain',
     AppLanguage.fr: 'Marché',
   },
+  // Fresher Bargains and doors (Narrative's words, docs/proposals/
+  // tower-bargains-doors-text.md, 4 December 2026).
+  'tower_bargain_broker_title': {
+    AppLanguage.en: 'The Cup-Factor',
+    AppLanguage.fr: 'Le Facteur à la coupe',
+  },
+  'tower_bargain_broker_body': {
+    AppLanguage.en:
+        'A Crow factor with a ladle and a long ledger. He prices blood by the cup and swears it is the only honest coin on the stair.\nPrice: {cost}. In return: {gain}.',
+    AppLanguage.fr:
+        'Un facteur des Corneilles de Sel, une louche à la main, un long registre sous le bras. Il compte le sang à la coupe et jure que c’est la seule monnaie honnête de l’escalier.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}.',
+  },
+  'tower_bargain_broker_gain_text': {
+    AppLanguage.en: '+{n} coins',
+    AppLanguage.fr: '+{n} pièces',
+  },
+  'tower_bargain_broker_cost_text': {
+    AppLanguage.en: '{n} less maximum health, for the climb',
+    AppLanguage.fr: '{n} de santé maximale en moins, pour l’ascension',
+  },
+  'tower_bargain_broker_accept': {
+    AppLanguage.en: 'Sell',
+    AppLanguage.fr: 'Vendre',
+  },
+  'tower_bargain_broker_refuse': {
+    AppLanguage.en: 'Keep it',
+    AppLanguage.fr: 'Garder',
+  },
+  'tower_bargain_broker_refuse_text': {
+    AppLanguage.en: 'You keep your blood.',
+    AppLanguage.fr: 'Vous gardez votre sang.',
+  },
+  'tower_event_bargain_broker_taken': {
+    AppLanguage.en: 'The cup goes in, the coins come up.',
+    AppLanguage.fr: 'La coupe plonge, les pièces remontent.',
+  },
+  'tower_event_bargain_broker_refused': {
+    AppLanguage.en: 'You walk past the ladle.',
+    AppLanguage.fr: 'Vous passez devant la louche.',
+  },
+  'tower_bargain_ember_title': {
+    AppLanguage.en: 'The Ember Sister',
+    AppLanguage.fr: 'La Sœur de braise',
+  },
+  'tower_bargain_ember_body': {
+    AppLanguage.en:
+        'A Penitent keeps a brazier on the landing and a basin beside it. She sells warmth, and calls your coins a penance she is collecting on your behalf.\nPrice: {cost}. In return: {gain}.',
+    AppLanguage.fr:
+        'Une Pénitente garde un brasero sur le palier et un bassin à côté. Elle vend de la chaleur et appelle vos pièces une pénitence qu’elle collecte à votre place.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}.',
+  },
+  'tower_bargain_ember_gain_text': {
+    AppLanguage.en: 'heals {n}% of your health',
+    AppLanguage.fr: 'rend {n}\u00a0% de votre santé',
+  },
+  'tower_bargain_ember_cost_text': {
+    AppLanguage.en: '{n} coins',
+    AppLanguage.fr: '{n} pièces',
+  },
+  'tower_bargain_ember_accept': {
+    AppLanguage.en: 'Pay',
+    AppLanguage.fr: 'Payer',
+  },
+  'tower_bargain_ember_refuse': {
+    AppLanguage.en: 'Walk on',
+    AppLanguage.fr: 'Passer',
+  },
+  'tower_bargain_ember_refuse_text': {
+    AppLanguage.en: 'The brazier burns for whoever comes next.',
+    AppLanguage.fr: 'Le brasero brûlera pour celui qui suit.',
+  },
+  'tower_event_bargain_ember_taken': {
+    AppLanguage.en: 'The warmth goes in. The coin goes out.',
+    AppLanguage.fr: 'La chaleur entre. La pièce sort.',
+  },
+  'tower_event_bargain_ember_refused': {
+    AppLanguage.en: 'You leave her a warm basin and no coin.',
+    AppLanguage.fr: 'Vous lui laissez un bassin tiède et pas une pièce.',
+  },
+  'tower_bargain_croupier_title': {
+    AppLanguage.en: 'The Last Croupier',
+    AppLanguage.fr: 'Le Dernier Croupier',
+  },
+  'tower_bargain_croupier_body': {
+    AppLanguage.en:
+        'A dealer in a good coat, long dead, still keeps a table nobody else can see. He shuffles a worn deck and takes a potion as his stake.\nPrice: {cost}. In return: {gain}.',
+    AppLanguage.fr:
+        'Un croupier en bel habit, mort depuis longtemps, tient encore une table que personne d’autre ne voit. Il bat un jeu usé et prend une potion pour mise.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}.',
+  },
+  'tower_bargain_croupier_gain_text': {
+    AppLanguage.en: '+1 {stat}, for the climb',
+    AppLanguage.fr: '+1 {stat}, pour l’ascension',
+  },
+  'tower_bargain_croupier_cost_text': {
+    AppLanguage.en: 'one potion from your bag',
+    AppLanguage.fr: 'une potion de votre sac',
+  },
+  'tower_bargain_croupier_accept': {
+    AppLanguage.en: 'Sit',
+    AppLanguage.fr: 'S’asseoir',
+  },
+  'tower_bargain_croupier_refuse': {
+    AppLanguage.en: 'Stand',
+    AppLanguage.fr: 'Rester debout',
+  },
+  'tower_bargain_croupier_refuse_text': {
+    AppLanguage.en: 'The cards are gathered. The table is gone.',
+    AppLanguage.fr: 'Les cartes sont ramassées. La table a disparu.',
+  },
+  'tower_event_bargain_croupier_taken': {
+    AppLanguage.en: 'He deals. Something turns in your favour.',
+    AppLanguage.fr: 'Il distribue. Quelque chose tourne en votre faveur.',
+  },
+  'tower_event_bargain_croupier_refused': {
+    AppLanguage.en: 'He shrugs and deals to no one.',
+    AppLanguage.fr: 'Il hausse les épaules et distribue à personne.',
+  },
+  'tower_bargain_smith_title': {
+    AppLanguage.en: 'The Deaf Smith',
+    AppLanguage.fr: 'Le Forgeron sourd',
+  },
+  'tower_bargain_smith_body': {
+    AppLanguage.en:
+        'A smith of the Anvil-Deaf sits at a cold forge and speaks only in signs. He will wear down your weakest face to cut the strongest one deeper.\nPrice: {cost}. In return: {gain}.',
+    AppLanguage.fr:
+        'Un forgeron des Sourds de l’Enclume, assis devant une forge froide, ne parle qu’en signes. Il usera votre face la plus faible pour creuser la plus forte.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}.',
+  },
+  'tower_bargain_smith_gain_text': {
+    AppLanguage.en: 'your best Attack face gains {n}',
+    AppLanguage.fr: 'votre meilleure face d’Attaque gagne {n}',
+  },
+  'tower_bargain_smith_cost_text': {
+    AppLanguage.en: 'your weakest face loses {n}',
+    AppLanguage.fr: 'votre face la plus faible perd {n}',
+  },
+  'tower_bargain_smith_accept': {
+    AppLanguage.en: 'Strike',
+    AppLanguage.fr: 'Frapper',
+  },
+  'tower_bargain_smith_refuse': {
+    AppLanguage.en: 'Shake your head',
+    AppLanguage.fr: 'Secouer la tête',
+  },
+  'tower_bargain_smith_refuse_text': {
+    AppLanguage.en: 'He nods and goes back to the cold forge.',
+    AppLanguage.fr: 'Il hoche la tête et retourne à sa forge froide.',
+  },
+  'tower_event_bargain_smith_taken': {
+    AppLanguage.en: 'The hammer falls once, in silence.',
+    AppLanguage.fr: 'Le marteau tombe une fois, dans le silence.',
+  },
+  'tower_event_bargain_smith_refused': {
+    AppLanguage.en: 'He signs a word you do not know.',
+    AppLanguage.fr: 'Il signe un mot que vous ne connaissez pas.',
+  },
+  'tower_bargain_courtier_title': {
+    AppLanguage.en: 'The Courtier of the Reeds',
+    AppLanguage.fr: 'Le Courtisan des roseaux',
+  },
+  'tower_bargain_courtier_body': {
+    AppLanguage.en:
+        'A courtier of the Mire waits on the landing, perfectly polite. He will lend you strength now, and write down, in a very fine hand, what the stair will want back.\nPrice: {cost}. In return: {gain}.',
+    AppLanguage.fr:
+        'Un courtisan des Cours du Marais attend sur le palier, d’une politesse parfaite. Il vous prête de la force dès maintenant et note, d’une écriture très fine, ce que l’escalier voudra en retour.\nPrix\u00a0: {cost}. En échange\u00a0: {gain}.',
+  },
+  'tower_bargain_courtier_gain_text': {
+    AppLanguage.en: '{n} more maximum health, for the climb',
+    AppLanguage.fr: '{n} de santé maximale en plus, pour l’ascension',
+  },
+  'tower_bargain_courtier_cost_text': {
+    AppLanguage.en: 'a Hex on the next floor: its foes grow stronger',
+    AppLanguage.fr:
+        'un mauvais sort sur l’étage suivant\u00a0: ses adversaires se renforcent',
+  },
+  'tower_bargain_courtier_accept': {
+    AppLanguage.en: 'Promise',
+    AppLanguage.fr: 'Promettre',
+  },
+  'tower_bargain_courtier_refuse': {
+    AppLanguage.en: 'Decline',
+    AppLanguage.fr: 'Décliner',
+  },
+  'tower_bargain_courtier_refuse_text': {
+    AppLanguage.en: 'He bows. Nothing is owed.',
+    AppLanguage.fr: 'Il s’incline. Rien n’est dû.',
+  },
+  'tower_event_bargain_courtier_taken': {
+    AppLanguage.en: 'The promise is written. It will be collected.',
+    AppLanguage.fr: 'La promesse est écrite. Elle sera réclamée.',
+  },
+  'tower_event_bargain_courtier_refused': {
+    AppLanguage.en: 'He bows, and writes your refusal down too.',
+    AppLanguage.fr: 'Il s’incline et note aussi votre refus.',
+  },
+  'tower_door_shrine': {
+    AppLanguage.en: 'Shrine',
+    AppLanguage.fr: 'Oratoire',
+  },
+  'tower_door_shrine_line': {
+    AppLanguage.en: 'A candle someone left lit, and room to kneel.',
+    AppLanguage.fr: 'Une bougie laissée allumée, et de quoi s’agenouiller.',
+  },
+  'tower_door_shrine_taken': {
+    AppLanguage.en: 'The candle steadies, and so do you.',
+    AppLanguage.fr: 'La flamme se calme, et vous aussi.',
+  },
+  'tower_door_cache': {
+    AppLanguage.en: 'Cache',
+    AppLanguage.fr: 'Cachette',
+  },
+  'tower_door_cache_line': {
+    AppLanguage.en: 'A loose stone, and something behind it.',
+    AppLanguage.fr: 'Une pierre qui bouge, et quelque chose derrière.',
+  },
+  'tower_door_cache_taken': {
+    AppLanguage.en: 'Coins, left by someone who did not come back for them.',
+    AppLanguage.fr:
+        'Des pièces, laissées par quelqu’un qui n’est pas revenu les chercher.',
+  },
   'tower_bargain_title': {
     AppLanguage.en: 'The Tally-Clerk',
     AppLanguage.fr: 'Le Greffier des comptes',
@@ -2663,6 +2881,25 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
+  // Fresher doors (Core, 4 December 2026; English and French drafts,
+  // Narrative rewords).
+  'tower_door_kind_shrine': {
+    AppLanguage.en: 'Shrine',
+    AppLanguage.fr: 'Oratoire',
+  },
+  'tower_door_kind_cache': {
+    AppLanguage.en: 'Cache',
+    AppLanguage.fr: 'Cachette'
+  },
+  'tower_door_figure_shrine': {
+    AppLanguage.en: 'Heal {n} health; a Hex on the next fight is lifted.',
+    AppLanguage.fr:
+        'Soignez {n} points de vie\u00a0; un mauvais sort sur le prochain combat est levé.',
+  },
+  'tower_door_figure_cache': {
+    AppLanguage.en: '+{coins} coins.',
+    AppLanguage.fr: '+{coins}\u00a0pièces.',
+  },
   'tower_door_figure_test': {
     AppLanguage.en: '{ability} check, {chance}%. Pass: a finer chest above.',
     AppLanguage.fr:
@@ -3671,8 +3908,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Marché',
   },
   'tower_door_bargain_line': {
-    AppLanguage.en: 'A price paid in something other than coin.',
-    AppLanguage.fr: 'Un prix payé autrement qu’en pièces.',
+    AppLanguage.en: 'Someone names a price, and a prize.',
+    AppLanguage.fr: 'Quelqu’un annonce un prix, et un gain.',
   },
   'tower_door_rest': {
     AppLanguage.en: 'Rest',
@@ -8448,6 +8685,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'In the early floors, merchants sell salves and potions for much less. Applies from the next climb.',
     AppLanguage.fr:
         'Aux premiers étages, les marchands vendent baumes et potions bien moins cher. S’applique dès la prochaine ascension.',
+  },
+  // Fresher doors and Bargains, two trial switches (Core, 4 December 2026;
+  // English and French drafts, Narrative rewords).
+  'tower_fresh_bargains_setting_title': {
+    AppLanguage.en: 'Tower: new Bargain characters (trial)',
+    AppLanguage.fr: 'Tour\u00a0: nouveaux personnages de marché (essai)',
+  },
+  'tower_fresh_bargains_setting_desc': {
+    AppLanguage.en:
+        'A Bargain can be one of six characters, each with its own deal. Applies from the next climb.',
+    AppLanguage.fr:
+        'Un marché peut être conclu avec l’un de six personnages, chacun avec son propre marché. S’applique dès la prochaine ascension.',
+  },
+  'tower_fresh_doors_setting_title': {
+    AppLanguage.en: 'Tower: fresher doors (trial)',
+    AppLanguage.fr: 'Tour\u00a0: portes renouvelées (essai)',
+  },
+  'tower_fresh_doors_setting_desc': {
+    AppLanguage.en:
+        'Two new doors (the Shrine and the Cache), no Rest at full health, and more varied early forks. Applies from the next climb.',
+    AppLanguage.fr:
+        'Deux nouvelles portes (l’Oratoire et la Cachette), pas de Repos à pleine santé, et des premières bifurcations plus variées. S’applique dès la prochaine ascension.',
   },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
