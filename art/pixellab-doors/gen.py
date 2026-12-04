@@ -24,6 +24,17 @@ P16.update({
 'storm16':S16+'a dark grey storm cloud with a bright yellow lightning bolt',
 'heat16':S16+'a bold red and orange flame with a bright yellow core, large',
 })
+P16.update({
+'gear2_16':S16+'a steel knight helmet front view, grey metal with a T-shaped dark visor opening','leave2_16':S16+'a big bold white arrow pointing right coming out of a dark open doorway','warning2_16':S16+'a bright yellow triangle with a thick black exclamation mark, a tall black bar and a black dot, in the middle','fuse2_16':S16+'two big gold rings overlapping, thick rings with empty centres','gear16':S16+'a steel knight helmet, grey with a dark visor slit and a small red plume',
+'skill16':S16+'a bright blue-white magic star burst with four sharp points and small sparks',
+'fuse16':S16+'two golden rings linked together like chain links',
+'stat16':S16+'a bold red five-pointed star inside a thin dark circle',
+'timer16':S16+'a wooden hourglass with golden sand in it',
+'history16':S16+'a round clock face with a curved arrow going back counterclockwise around it',
+'leave16':S16+'an open wooden door with a bright white arrow pointing out of it',
+'warning16':S16+'a yellow warning triangle with a black exclamation mark',
+'dice16':S16+'a white six-sided die seen at an angle with black pips',
+})
 jf='art/pixellab-doors/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
 def main():
     only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else ['event','market','rest','elite']
