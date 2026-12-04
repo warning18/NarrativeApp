@@ -233,7 +233,7 @@ void main() {
         await settle();
       }
       for (final id in const ['salve', 'potions', 'boon']) {
-        await whole('tower_stall_buy_$id', 'the stall');
+        await whole('tower_good_$id', 'the stall');
       }
     }
     expect(overflows, isEmpty, reason: 'overflows: ${overflows.join('\n')}');

@@ -45,6 +45,10 @@ import 'tower_event_card.dart';
 import 'tower_sheet_over_snow.dart';
 import 'tower_gear_replace.dart';
 import 'tower_coin_view.dart';
+import 'tower_store_menu.dart';
+import '../../data/sim_combat.dart' show SimCharacter;
+import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
+import '../../data/tower/tower_one_choice.dart' show towerStoreGoodsOf;
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
@@ -771,6 +775,27 @@ class _FloorIntro extends ConsumerWidget {
   final VoidCallback? onLeaveStore;
   final void Function(bool accept)? onBargain;
 
+  /// The open merchant's goods as a menu of one-line goods, each in its own
+  /// pop-in (v2.10.137); null when no merchant is open.
+  Widget? _storeMenu(WidgetRef ref, TowerRun run, SimCharacter hero) {
+    final goods = towerStoreGoodsOf(run, data);
+    if (goods.isEmpty) return null;
+    final tower = ref.read(towerProvider.notifier);
+    return TowerStoreMenu(
+      goods: goods,
+      wallet: run.coins,
+      onBuy: onBuy,
+      onBuyExtra: () => tower.setRun(towerBuyExtraBoon(run, data, hero: hero)),
+      smithDice: [
+        for (final (i, id) in towerSmithDiceOf(hero).indexed)
+          (index: i, name: towerDieName(ref, id)),
+      ],
+      smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+      onSmith: (die, face) =>
+          tower.setRun(towerSmith(run, data, die, face, hero: hero)),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -929,7 +954,8 @@ class _FloorIntro extends ConsumerWidget {
                 TowerEventCard(e,
                     onBuy: onBuy,
                     onLeaveStore: onLeaveStore,
-                    onBargain: onBargain),
+                    onBargain: onBargain,
+                    storeMenu: _storeMenu(ref, run, hero)),
               ],
             ],
             if (danger) ...[

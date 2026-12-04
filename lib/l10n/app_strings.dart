@@ -3621,6 +3621,46 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Bannir cette carte\u00a0? Elle ne reviendra pas durant cette ascension.',
   },
+  'tower_merchant_extra_boon': {
+    AppLanguage.en: 'Another boon',
+    AppLanguage.fr: 'Une autre faveur',
+  },
+  'tower_merchant_smith': {
+    AppLanguage.en: 'Smith a face',
+    AppLanguage.fr: 'Forger une face',
+  },
+  'tower_merchant_smith_text': {
+    AppLanguage.en: 'Raise one face of one of your dice by 1.',
+    AppLanguage.fr: 'Augmente d’un point une face d’un de vos dés.',
+  },
+  'tower_merchant_smith_sold': {
+    AppLanguage.en: 'sold out for this stall',
+    AppLanguage.fr: 'épuisé pour cet étal',
+  },
+  'tower_merchant_smith_die': {
+    AppLanguage.en: 'Which die?',
+    AppLanguage.fr: 'Quel dé\u00a0?',
+  },
+  'tower_merchant_smith_face': {
+    AppLanguage.en: 'Which face?',
+    AppLanguage.fr: 'Quelle face\u00a0?',
+  },
+  'tower_merchant_smith_to': {
+    AppLanguage.en: '{from} → {to}',
+    AppLanguage.fr: '{from} → {to}',
+  },
+  'tower_merchant_smith_none': {
+    AppLanguage.en: 'cannot be honed more',
+    AppLanguage.fr: 'ne peut plus être forgée',
+  },
+  'tower_merchant_poor': {
+    AppLanguage.en: 'Not enough coins.',
+    AppLanguage.fr: 'Pas assez de pièces.',
+  },
+  'tower_merchant_back': {
+    AppLanguage.en: 'Back',
+    AppLanguage.fr: 'Retour',
+  },
   'tower_merchant_boon': {
     AppLanguage.en: 'A boon',
     AppLanguage.fr: 'Une faveur',

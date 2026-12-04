@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.137+1219]
+
+- **Tower: the merchant's store is a menu of goods, one pop-in each (one choice a screen).** The stall lists its goods as lines (the salve, the potion bundle, the boon, a further boon and Smith a face on a coin-sink climb) with their prices; a tap opens that good's own pop-in with Buy and Back (a good you cannot pay says "Not enough coins" and its Buy is off), and a bought good is dimmed. Smith a face asks the die first (skipped with one die), then the face, and reads "sold out for this stall" once used. Draws on Core's v2.10.136 goods. The older buy-button rows stay for the places that give no goods.
+
 ## [2.10.136+1218]
 
 - **Tower: the rules side of "one choice a screen".** Nothing changes on screen yet; UX's screens build on it in the next versions. A landing now says which single step it is at, in a fixed order: the doors, the store (or a bargain), the floor's event when it asks a choice, Purse's pedlar, then the fight (`towerLandingStepOf`). The store lists its goods one by one: salve, potions, the boon, and with the coin sink the next extra boon and the smith (`towerStoreGoodsOf`). The pedlar is asked once a landing, and the answer is saved so a resumed climb doesn't ask again. The Fight button can carry the die to fight with. Guard: `tower_one_choice_test`.
