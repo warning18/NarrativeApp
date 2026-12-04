@@ -8,9 +8,19 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.148+1227]
+## [2.10.148+1229]
 
 - **Tower: the hero doll turns.** Art's figures for every people and calling are in the app (`assets/visuals/heroes/doll/`: elf, dwarf, orc, voidkin and the human row, five callings each, eight directions, 200 pictures, about 125 KB as palette PNGs). On the People step a people stands in as a warrior; on the Calling step the figure wears the calling, so a dwarf or an orc no longer keeps one figure whatever the calling. A drag on the figure turns it through the eight directions, with the ring of pips and the hint. The silhouette, the "waits for your calling" line and the "Mage" badge only show when a figure's turntable is missing. Known flaws from Art (orcs read goblin-like, most elves and the dwarf cleric hold no weapon) ship as they are. Test: `ux_hero_doll_test` (every people turns).
+## [2.10.147+1228]
+
+- **Tower: what a floor does to its fight, in one list (for the floor-arrival pop-in).** Nothing changes on screen yet; UX's pop-in builds on it next. `towerFloorEffectsOf` lists, in order, a floor's boss or warden, its ambush, an Elite, a hex, each affix, the weather, a certain storm and each Heat curse, with a title, one sentence and a danger flag each; a plain floor has none. New words (English and French drafts, Narrative rewords): "Ambushed!", "Foes strike first.", the Elite's, the Warden's and the hex's sentences. Guard: `tower_floor_effects_test`.
+## [2.10.146+1227]
+
+- **Tower: Heat and coins earlier, two trials (each off by default).** Two new Settings rows, each taken by a climb as it begins:
+  - **Embers sooner:** beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Heat 2 and up still open with a win at the level below.
+  - **Cheaper early merchants:** on floors 1 to 10, merchants sell salves and potions at half price (a sworn clan's half price doesn't stack).
+  - In the simulator, a new player beats floor 10 in 43% of climbs against 0.9% wins: Embers opens after about 2 climbs instead of about 115. With cheaper merchants, the floor 1–10 stores sell something in 69% of visits (48% before), with no change in wins.
+  - Saves from before keep Heat shut until a climb with the trial on beats floor 10.
 
 ## [2.10.145+1226]
 

@@ -16,6 +16,7 @@
 // version towerPeacefulEvents. Pure: towerAfterFight and towerPick resolve
 // them, the screen reads towerEventOf.
 
+import 'tower_early.dart' show towerCheapMerchantFloorMax;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -759,7 +760,12 @@ int towerStockPriceOf(TowerRun run, TowerStockKind kind, String clanId) {
     TowerStockKind.potions => towerBundlePrice,
     TowerStockKind.boon => towerBoonPrice,
   };
-  return run.clanIds.contains(clanId) ? (price + 1) ~/ 2 : price;
+  // Half price when sworn to the clan, or (Cheap merchants, tower_early.dart)
+  // a salve or potions on floors 1 to 10: one half, never both.
+  final early = run.cheapMerchant &&
+      kind != TowerStockKind.boon &&
+      (run.store ?? run.floor) <= towerCheapMerchantFloorMax;
+  return run.clanIds.contains(clanId) || early ? (price + 1) ~/ 2 : price;
 }
 
 /// [run] can take [kind]: a bundle needs room in the bag.

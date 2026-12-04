@@ -1624,15 +1624,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // v2.10.145: the Tower's hero doll (drafts for Narrative).
   'tower_doll_choose': {
     AppLanguage.en: 'Choose the {name}',
-    AppLanguage.fr: 'Choisir {name}',
+    AppLanguage.fr: 'Choisir\u00a0: {name}',
   },
   'tower_doll_waits': {
     AppLanguage.en: 'The {people} figure waits for your calling',
-    AppLanguage.fr: 'La figure {people} attend votre vocation',
+    AppLanguage.fr: '{people}\u00a0: la figure attend votre vocation',
   },
   'tower_doll_keeps': {
-    AppLanguage.en: '{people} keeps their own figure',
-    AppLanguage.fr: '{people} garde sa propre figure',
+    AppLanguage.en: 'The {people} keeps their own figure',
+    AppLanguage.fr: '{people}\u00a0: la figure ne change pas',
   },
   'tower_doll_swipe_hint': {
     AppLanguage.en: 'Swipe, or tap an arrow',
@@ -2829,6 +2829,31 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_ambush_tag': {
     AppLanguage.en: 'Ambush: foes strike first',
     AppLanguage.fr: 'Embuscade\u00a0: les adversaires frappent d’abord',
+  },
+  // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
+  // pop-in; English and French drafts, Narrative rewords).
+  'tower_arrival_ambush': {
+    AppLanguage.en: 'Ambushed!',
+    AppLanguage.fr: 'Embuscade\u00a0!',
+  },
+  'tower_arrival_ambush_line': {
+    AppLanguage.en: 'Foes strike first.',
+    AppLanguage.fr: 'Les adversaires frappent les premiers.',
+  },
+  'tower_arrival_elite_line': {
+    AppLanguage.en:
+        'A tougher foe leads this fight: more health, a bigger chest.',
+    AppLanguage.fr:
+        'Un adversaire plus coriace mène ce combat\u00a0: plus de vie, un coffre plus riche.',
+  },
+  'tower_arrival_warden_line': {
+    AppLanguage.en: 'A Warden guards the way up: a long, hard fight.',
+    AppLanguage.fr: 'Un gardien barre la montée\u00a0: un combat long et rude.',
+  },
+  'tower_arrival_hex_line': {
+    AppLanguage.en: 'A Hex taken below makes this floor\'s foes stronger.',
+    AppLanguage.fr:
+        'Un maléfice pris plus bas rend les adversaires de cet étage plus forts.',
   },
   'tower_hex_tag': {
     AppLanguage.en: 'Hex: foes stronger',
@@ -8397,6 +8422,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Wardens have less health, so their fights end sooner. Applies from the next climb.',
     AppLanguage.fr:
         'Les gardiens ont moins de vie\u00a0: leurs combats finissent plus tôt. S’applique dès la prochaine ascension.',
+  },
+  // Heat and coins earlier, two trial switches (Core, 4 December 2026;
+  // English and French drafts, Narrative rewords).
+  'tower_early_embers_setting_title': {
+    AppLanguage.en: 'Tower: Embers sooner (trial)',
+    AppLanguage.fr: 'Tour\u00a0: Braises plus tôt (essai)',
+  },
+  'tower_early_embers_setting_desc': {
+    AppLanguage.en:
+        'Beating the first boss opens Embers, the first Heat, and not only a win at the top. Applies from the next climb.',
+    AppLanguage.fr:
+        'Vaincre le premier boss ouvre les Braises, la première Chaleur, et pas seulement une victoire au sommet. S’applique dès la prochaine ascension.',
+  },
+  'tower_cheap_merchant_setting_title': {
+    AppLanguage.en: 'Tower: cheaper early stalls (trial)',
+    AppLanguage.fr: 'Tour\u00a0: étals moins chers au début (essai)',
+  },
+  'tower_cheap_merchant_setting_desc': {
+    AppLanguage.en:
+        'In the early floors, merchants sell salves and potions for much less. Applies from the next climb.',
+    AppLanguage.fr:
+        'Aux premiers étages, les marchands vendent baumes et potions bien moins cher. S’applique dès la prochaine ascension.',
   },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
