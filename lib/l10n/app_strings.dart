@@ -2877,7 +2877,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_door_kind_market': {
     AppLanguage.en: 'Market',
-    AppLanguage.fr: 'Marché'
+    AppLanguage.fr: 'Étal',
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
