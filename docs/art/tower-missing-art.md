@@ -53,3 +53,6 @@ Five new figures, 64x64, the Tower NPC style: `art/pixellab-bargain/final/<broke
 
 ## Updates after acceptance (4 Dec 2026)
 Group 1 accepted: the shrine's stones moved one Apollo step lighter by palette (0 gens; the dark version is `raw/door_shrine_16_dark.png`). Group 2 accepted with two retries (2 gens, seed 171): storm is now a dark cloud with a yellow zigzag bolt (no umbrella handle), affix a flat square rune tablet with an orange rune mark. Group 3 accepted as drawn. **Total spent: 32 of 40.** Handed to UX: groups 1, 2 and 3. Group 4 is made and waits for acceptance.
+
+## Closing (4 Dec 2026)
+Group 4 accepted with `offer_stat` lightened (its dark ring moved to a mid Apollo grey, 0 gens; the dark version is `raw/offer_stat_16_dark.png`). Handed to UX for v2.10.156 with the eight 24 px glyphs (`art/pixellab-tower-set/handoff/glyphs/<setback|shortcut|rival|merchant|bargain|parley|boon|heat>_24.png`; they replace: setback = trending_down, shortcut = stairs, rival = bolt, merchant = storefront_outlined, bargain = balance, parley = verified_outlined, boon = auto_awesome, heat = local_fire_department). **Final count: 32 of 40 gens** (group 1: 3, group 2: 11, group 3: 5, group 4: 13); the 8 left stay unspent, the optional items are not approved.
