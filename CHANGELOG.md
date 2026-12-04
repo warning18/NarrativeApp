@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.146+1227]
+
+- **Tower: Heat and coins earlier, two trials (each off by default).** Two new Settings rows, each taken by a climb as it begins:
+  - **Embers sooner:** beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Heat 2 and up still open with a win at the level below.
+  - **Cheaper early merchants:** on floors 1 to 10, merchants sell salves and potions at half price (a sworn clan's half price doesn't stack).
+  - In the simulator, a new player beats floor 10 in 43% of climbs against 0.9% wins: Embers opens after about 2 climbs instead of about 100. With cheaper merchants, the floor 1–10 stores sell something in 69% of visits (48% before), with no change in wins.
+  - Saves from before keep Heat shut until a climb with the trial on beats floor 10.
+
 ## [2.10.145+1226]
 
 - **Tower: the hero is chosen like a doll.** The People and Calling steps show one figure at a time on a stage: round arrows, a swipe, dots for the position, the name, tag, lore and stat chips under it (the same card as before, padlocks kept) and a red "Choose the Dwarf" button that moves on to the callings; Compare and the random die stay. An elf, a human or a voidkin shows a silhouette with the people's emblem until a calling is chosen ("The Elf figure waits for your calling"); a dwarf or an orc keeps their own figure with a badge for the calling. The figure is looked up by people, calling and direction (`assets/visuals/heroes/doll/<people>_<calling>_<direction>.png`, found by name with no code change), falling back to the east idle, then to `heroSpriteFor`. When all eight directions exist for a figure, a drag on it turns it (a ring of eight pips at its feet, a hint for the first three visits); until then the ring and the gesture are hidden and a swipe anywhere changes the choice. A returning player's last people and calling are already picked (kept on the device when a climb starts): Climb is one tap, the arrows change either. Tests: `ux_hero_doll_test`; `tower_screens_test` and `qa_tower_climb_again_test` follow the new taps (a new hero from scratch takes 9 taps: three more than before; a returning player takes 1). New strings (`tower_doll_*`) for Narrative to reword.
