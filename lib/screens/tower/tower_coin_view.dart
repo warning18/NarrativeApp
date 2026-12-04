@@ -128,7 +128,7 @@ class TowerTableCoinRow extends ConsumerWidget {
       dialogKey: const Key('tower_hand_dialog'),
       title: tr(ref, 'tower_hand_change'),
       body: tr(ref, 'tower_merchant_wallet').replaceAll('{n}', '${run.coins}'),
-      back: tr(ref, 'tower_back'),
+      back: tr(ref, 'tower_merchant_back'),
       choices: [
         if (canReroll)
           InkChoice(

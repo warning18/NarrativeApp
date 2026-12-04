@@ -170,11 +170,18 @@ void main() {
         await settle();
       }
       await whole('tower_coin_chip', 'the table', tappable: false);
-      await whole('tower_reroll', 'the table');
-      // Banish works on the card in hand: none is until one is tapped.
+      await whole('tower_hand_change', 'the table');
+      // Banish works on the card in hand: none is until one is tapped; it
+      // is in the "Change the hand" pop-in with Reroll (v2.10.139).
+      await tester.ensureVisible(find.byKey(const Key('tower_card_0')));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.byKey(const Key('tower_card_0')));
       await settle();
-      await whole('tower_banish', 'the table');
+      await whole('tower_hand_change', 'the table');
+      await tester.tap(find.byKey(const Key('tower_hand_change')));
+      await settle();
+      await whole('tower_reroll', 'the hand pop-in');
+      await whole('tower_banish', 'the hand pop-in');
       await tester.tap(find.byKey(const Key('tower_banish')));
       await settle();
       await whole('tower_banish_yes', 'the banish confirm');

@@ -1301,6 +1301,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                               if (mounted) setState(() => _held = -1);
                               tower.banish(i);
                             },
+                            onSkip: offer.isEmpty || _done
+                                ? null
+                                : () => _pick(null),
                           ),
                           if (widget.controls != null) widget.controls!,
                         ]);
