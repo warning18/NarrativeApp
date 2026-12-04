@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.154+1235]
+
+- **Tower: petals only on rare cards.** The season's falling petals and leaves now fall over a card only when it is rare or better (a skill rare, epic or legendary; a piece of gear Rare or Relic). Skill and gear cards of a lower rarity stand in front of them, plain. Cards with no rarity (dice, spells, supplies, purses, oaths, gifts) are unchanged. Also fixes the hero doll's Calling step: a dwarf or an orc no longer shows the "calling" badge over the turn hint now that their figure turns (the badge stays only for a figure with no turntable). Tests: `ux_tower_petals_test`, `ux_hero_doll_test`.
+
 ## [2.10.153+1234]
 
 - **Fix: the Shrine and Cache doors showed a broken picture.** Their sign files (`door_shrine.png`, `door_cache.png`) did not exist, so the door step and the rail showed a broken image since v2.10.151. Art's real signs (a shrine, a chest) are in, and a door sign whose picture cannot be loaded now shows a "?" instead of a broken image. Test: `ux_tower_door_signs_test` (every door kind has its picture, and a missing one falls back).
