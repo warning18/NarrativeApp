@@ -11,6 +11,13 @@ CALL={
 'cleric':"wearing white and gold plate armour with a blue tabard and a small holy symbol, a cleric",
 'ranger':"wearing a brown hooded cloak over a green tunic, dark brown hair, a long bow and a quiver on the back, a ranger",
 }
+WEAP={
+'warrior':"wearing grey steel shoulder plates and a chest plate over a brown leather belt, holding a big battle axe in one hand, armoured fighter",
+'mage':"wearing a long black robe with orange trim, holding a long wooden staff with a glowing orange tip in one hand, a mage",
+'rogue':"wearing a brown hood pulled up and a brown leather jerkin, holding a long steel dagger in one hand, a rogue",
+'cleric':"wearing white and gold plate armour with a blue tabard, holding a big iron mace in one hand, a cleric",
+'ranger':"wearing a brown hooded cloak over a green tunic, holding a long wooden bow in one hand and a quiver on the back, a ranger",
+}
 PEOPLE={'elf':"an elf with long pointed ears and long hair tied back, ",'dwarf':"a stocky dwarf with a thick beard, ",'orc':"a green-skinned orc with small tusks, ",'voidkin':"a pale grey-violet voidkin with glowing violet eyes and small dark horns, "}
 BASE={'elf':'art/pixellab-hero-doll/raw/elf_zip/Idle/rotations/','dwarf':'art/pixellab-npc-export/01_hero_no_armor_and_no_shie/native48/','orc':'art/pixellab-npc-export/04_hero_orc_starter/native48/'}
 def b64(im):
@@ -21,7 +28,7 @@ if mode=='dress':
     seed=int(sys.argv[4]) if len(sys.argv)>4 else 171;st=int(sys.argv[5]) if len(sys.argv)>5 else 130
     base=Image.open(BASE[people]+'south.png').convert('RGBA');pal=Image.open('art/pixellab-icons-v2/palette_forced.png').convert('RGBA')
     for c in cs:
-        d="pixel art chibi hero, front view facing the viewer, "+PEOPLE[people]+CALL[c]+", same body and face as the init image, clean dark outline, no background"
+        d="pixel art chibi hero, front view facing the viewer, "+PEOPLE[people]+(WEAP if os.environ.get('WEAPONS')=='1' else CALL)[c]+", same body and face as the init image, clean dark outline, no background"
         r=A.call('create_image_pixflux',{"description":d,"width":48,"height":48,"no_background":True,"view":"side","direction":"south","init_image_base64":b64(base),"init_image_strength":st,"color_image_base64":b64(pal),"outline":"single color black outline","shading":"basic shading","detail":"medium detail","seed":seed})
         jobs.setdefault(f'{people}_{c}_south',[]).append(A.field(r,'job_id'));print('dress',people,c,jobs[f'{people}_{c}_south'][-1],flush=True);json.dump(jobs,open(jf,'w'))
 else:
