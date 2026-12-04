@@ -46,6 +46,8 @@ extension _FightRounds on _FightScreenState {
     Map<String, dynamic> items,
   ) async {
     if (_over || _rolling || _settlingRound || _rollCount >= _rollCap) return;
+    // A roll while the foes' dice are in the air lands them at once.
+    if (_foePhase) _closeFoePhase();
     final acting = _actingParty;
     // The locks kept through this roll are frozen for the round.
     _dieLocks.rolled();
@@ -756,6 +758,8 @@ extension _FightRounds on _FightScreenState {
     var playerDied = false;
     _roundsStarted++;
     widget.onRound?.call(_roundsStarted);
+    // The foes' dice, thrown first (fight_foe_dice.dart).
+    _openFoePhase();
     // The Tower's automatic first roll, once the round has opened.
     _armAutoFirstRoll();
     // The Tower's fast rounds, when they are on.
