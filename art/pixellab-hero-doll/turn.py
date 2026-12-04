@@ -15,10 +15,10 @@ WEAP={
 'warrior':"wearing grey steel shoulder plates and a chest plate over a brown leather belt, holding a big battle axe in one hand, armoured fighter",
 'mage':"wearing a long black robe with orange trim, holding a long wooden staff with a glowing orange tip in one hand, a mage",
 'rogue':"wearing a brown hood pulled up and a brown leather jerkin, holding a long steel dagger in one hand, a rogue",
-'cleric':"wearing white and gold plate armour with a blue tabard, holding a big iron mace in one hand, a cleric",
+'cleric':"wearing white and gold plate armour with a blue tabard, holding a huge iron flanged mace with a big round head held out to the side in one hand, the mace clearly visible, a cleric",
 'ranger':"wearing a brown hooded cloak over a green tunic, holding a long wooden bow in one hand and a quiver on the back, a ranger",
 }
-PEOPLE={'elf':"an elf with long pointed ears and long hair tied back, ",'dwarf':"a stocky dwarf with a thick beard, ",'orc':"a green-skinned orc with small tusks, ",'voidkin':"a pale grey-violet voidkin with glowing violet eyes and small dark horns, "}
+PEOPLE={'elf':"an elf with long pointed ears and long hair tied back, ",'dwarf':"a stocky dwarf with a thick beard, ",'orc':"a broad stocky green-skinned orc with a heavy jaw and two small tusks, thick neck, ",'voidkin':"a pale grey-violet voidkin with glowing violet eyes and small dark horns, "}
 BASE={'elf':'art/pixellab-hero-doll/raw/elf_zip/Idle/rotations/','dwarf':'art/pixellab-npc-export/01_hero_no_armor_and_no_shie/native48/','orc':'art/pixellab-npc-export/04_hero_orc_starter/native48/'}
 def b64(im):
     b=io.BytesIO();im.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
