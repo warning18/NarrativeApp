@@ -106,7 +106,8 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
       // A name argument is a string key (a storm's name): translate it.
       text = text.replaceAll('{$key}', key == 'name' ? tr(ref, value) : value);
     }
-    return text;
+    // A row opens with a capital, whatever the sentence it was cut from.
+    return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
   }
 
   @override

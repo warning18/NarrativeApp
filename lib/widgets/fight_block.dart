@@ -123,6 +123,7 @@ class FightBlock extends StatelessWidget {
 
   /// A plate whose name takes two lines (#1100).
   static const double plateHeightTwoLines = 26;
+  static const double plateHeightThreeLines = 38;
 
   Widget _markChip(BuildContext context, FightMark m, Color ink) {
     final inked = TowerPanelStyle.of(context);
@@ -207,6 +208,9 @@ class FightBlock extends StatelessWidget {
           // marks go under the plate.
           final twoLines =
               !_nameFitsBeside(box.maxWidth, ranked: ranked, marks: 0);
+          // A name of three lines (a pack's "Armoured Frenzied Harbour Rat")
+          // gets a plate tall enough for them, not a squeezed 6 px.
+          final tall = twoLines && _linesOfName(box.maxWidth, ranked) > 2;
           final onPlate = !twoLines &&
               (marks.isEmpty ||
                   _nameFitsBeside(box.maxWidth,
@@ -214,7 +218,11 @@ class FightBlock extends StatelessWidget {
           return Column(
             children: [
               Container(
-                height: twoLines ? plateHeightTwoLines : plateHeight,
+                height: tall
+                    ? plateHeightThreeLines
+                    : twoLines
+                        ? plateHeightTwoLines
+                        : plateHeight,
                 margin: const EdgeInsets.fromLTRB(3, 3, 3, 0),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 color: plate,
@@ -472,6 +480,20 @@ class FightBlock extends StatelessWidget {
   /// Whether the name stays at a readable size (at least 85 % of its 13 sp,
   /// on one line) on a plate [width] wide with its emblem or number, [marks]
   /// marks and its rank beside it.
+  /// How many lines the name takes at the two-line plate's size (11 px).
+  int _linesOfName(double width, bool ranked) {
+    final painter = TextPainter(
+      text: TextSpan(
+          text: name,
+          style: const TextStyle(
+              fontFamily: InkFonts.display, fontSize: 11, height: 1.02)),
+      maxLines: 3,
+      textDirection: TextDirection.ltr,
+    )..layout(
+        maxWidth: (width - 6 - 8 - 16 - (ranked ? 16 : 0)).clamp(20, 1000));
+    return painter.computeLineMetrics().length;
+  }
+
   bool _nameFitsBeside(double width,
       {required bool ranked, required int marks}) {
     final painter = TextPainter(

@@ -114,6 +114,15 @@ void main() {
     await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('rp_doll_badge')), findsOneWidget);
+    // The badge never covers the hint line (the L3, #1378).
+    final hint = find.byKey(const Key('rp_doll_turn_hint'));
+    if (hint.evaluate().isNotEmpty) {
+      expect(
+          tester
+              .getRect(find.byKey(const Key('rp_doll_badge')))
+              .overlaps(tester.getRect(hint)),
+          isFalse);
+    }
     expect(find.textContaining('keeps their own figure'), findsOneWidget);
     // The cleric is padlocked: Choose is off.
     expect(
