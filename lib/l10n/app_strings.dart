@@ -1591,6 +1591,36 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Fail',
     AppLanguage.fr: 'Échec',
   },
+  // v2.10.144: what the Trial door says a fail costs.
+  'tower_door_fail': {
+    AppLanguage.en: 'Fail: fall to floor {n}',
+    AppLanguage.fr: 'Échec\u00a0: chute à l’étage {n}',
+  },
+  'tower_door_setback': {
+    AppLanguage.en: 'A setback · {n} left this climb',
+    AppLanguage.fr: 'Un revers · {n} restant(s) sur cette ascension',
+  },
+  'tower_windup_plate': {
+    AppLanguage.en: 'Can wind up: −{n}',
+    AppLanguage.fr: 'Peut se préparer\u00a0: −{n}',
+  },
+  'tower_weak_tip_title': {
+    AppLanguage.en: 'Weak to {element}',
+    AppLanguage.fr: 'Faible au {element}',
+  },
+  'tower_weak_tip_body': {
+    AppLanguage.en: '{element} hits deal ×{n} damage to this foe.',
+    AppLanguage.fr: 'Les coups de {element} font ×{n} de dégâts à cet ennemi.',
+  },
+  'tower_weak_tip_glow': {
+    AppLanguage.en: 'The badge glows when your die is {element}.',
+    AppLanguage.fr: 'Le badge brille quand votre dé est de {element}.',
+  },
+  'tower_resist_tip': {
+    AppLanguage.en: 'A shield mark is the other badge: it resists.',
+    AppLanguage.fr:
+        'Une marque de bouclier est l’autre badge\u00a0: il résiste.',
+  },
   'tower_event_left': {
     AppLanguage.en: '{n} setbacks left on this climb',
     AppLanguage.fr: '{n} revers restants sur cette ascension',
@@ -2458,6 +2488,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_kind_gear': {
     AppLanguage.en: 'Gear',
     AppLanguage.fr: 'Équipement',
+  },
+  // v2.10.144: the line under a gear card's numbers.
+  'tower_gear_vs': {
+    AppLanguage.en: 'vs your {worn}',
+    AppLanguage.fr: 'vs {worn}',
   },
   'tower_kind_bundle': {
     AppLanguage.en: 'Supplies',

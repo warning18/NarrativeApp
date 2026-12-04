@@ -256,6 +256,22 @@ class _DoorCard extends ConsumerWidget {
                       style: theme.textTheme.bodySmall?.copyWith(
                           color: inkPaper, fontWeight: FontWeight.w700)),
                 ),
+              if (door.fallTo != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                      tr(ref, 'tower_door_fail')
+                          .replaceAll('{n}', '${door.fallTo}'),
+                      key: Key('tower_door_fail_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkRed, fontWeight: FontWeight.w700)),
+                ),
+                Text(
+                    tr(ref, 'tower_door_setback')
+                        .replaceAll('{n}', '${door.setbacksLeft ?? 0}'),
+                    key: Key('tower_door_setback_${door.id}'),
+                    style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+              ],
               if (towerDoorFigures(ref, door).isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
