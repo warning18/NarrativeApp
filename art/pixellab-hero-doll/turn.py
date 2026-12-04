@@ -15,7 +15,7 @@ WEAP={
 'warrior':"wearing grey steel shoulder plates and a chest plate over a brown leather belt, holding a big battle axe in one hand, armoured fighter",
 'mage':"wearing a long black robe with orange trim, holding a long wooden staff with a glowing orange tip in one hand, a mage",
 'rogue':"wearing a brown hood pulled up and a brown leather jerkin, holding a long steel dagger in one hand, a rogue",
-'cleric':"wearing white and gold plate armour with a blue tabard, holding a huge iron flanged mace with a big round head held out to the side in one hand, the mace clearly visible, a cleric",
+'cleric':"wearing white and gold plate armour with white shoulders and a blue tabard, the same outfit, with a thick grey iron mace with a big spiked ball head held in the right hand at the side, the mace clearly visible, a cleric",
 'ranger':"wearing a brown hooded cloak over a green tunic, holding a long wooden bow in one hand and a quiver on the back, a ranger",
 }
 PEOPLE={'elf':"an elf with long pointed ears and long hair tied back, ",'dwarf':"a stocky dwarf with a thick beard, ",'orc':"a broad stocky green-skinned orc with a heavy jaw and two small tusks, thick neck, ",'voidkin':"a pale voidkin with two black curved horns, glowing violet eyes and long black hair, "}

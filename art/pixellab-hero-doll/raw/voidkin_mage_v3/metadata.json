@@ -1,0 +1,36 @@
+{
+  "group_id": "68717136-cbd2-4615-a025-b77e41c59bee",
+  "states": [
+    {
+      "character": {
+        "id": "1bfc821b-4d4a-4422-a310-3337710aaa8b",
+        "name": "Idle",
+        "prompt": "voidkin mage, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T11:21:23.538969+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T11:23:07.222929"
+}
