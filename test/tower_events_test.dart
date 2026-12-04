@@ -25,8 +25,13 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
   // covers the six characters).
   setUpAll(() => towerFreshBargainsOverride = false);

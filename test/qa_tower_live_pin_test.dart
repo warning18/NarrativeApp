@@ -167,8 +167,14 @@ void main() {
   // 102 / 325 / 10980 became the pins below. On 7,500 and 12,500 climbs
   // (Heat 0, every calling), wins 0.89 -> 0.85% without unlocks and
   // 20.02 -> 20.62% with all of them (the v2.10.151 changelog).
-  const none = (top: 3, floor20: 56, floorSum: 5519);
-  const all = (top: 99, floor20: 313, floorSum: 10855);
+  // v2.10.162, a gentler start (the user's "all recommended"): the six
+  // new-player trials on, the blow cap on floors 1 to 10 (30% of max
+  // health) and calling mastery on (no points in this pin: no effect).
+  // 3 / 56 / 5519 and 99 / 313 / 10855 became the pins below. On 7,500 and
+  // 12,500 climbs (Heat 0, every calling): wins 0.85 -> 2.24% and
+  // 20.62 -> 23.46%; deaths by floor 10 57.6 -> 27.5% and 9.8 -> 5.6%.
+  const none = (top: 5, floor20: 98, floorSum: 7112);
+  const all = (top: 108, floor20: 349, floorSum: 11440);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

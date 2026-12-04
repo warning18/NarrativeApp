@@ -20,6 +20,7 @@ import 'tower_providers.dart';
 import 'tower_recap_view.dart';
 import 'tower_marks_screen.dart';
 import 'tower_marks_text.dart';
+import 'tower_clan_rank_view.dart' show TowerClanEndCard;
 import 'tower_mastery_view.dart';
 import 'tower_start_screen.dart';
 import 'ink/ink_kit.dart';
@@ -206,6 +207,11 @@ class _TowerEndBody extends ConsumerWidget {
                 if (run.professionId.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   TowerMasteryEndCard(run: run, progress: progress),
+                ],
+                // Clan rank (a trial): the favour each clan earned.
+                if (run.clanRank) ...[
+                  const SizedBox(height: 14),
+                  TowerClanEndCard(run: run, progress: progress),
                 ],
                 const SizedBox(height: 16),
                 // One tap: the same hero and the same Heat go up again.

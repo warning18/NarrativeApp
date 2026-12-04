@@ -198,6 +198,7 @@ class TowerParleyCard extends ConsumerWidget {
     this.clanId,
     this.oathPass = false,
     this.foeId,
+    this.lead,
     this.onTalk,
     this.onFight,
   });
@@ -219,6 +220,9 @@ class TowerParleyCard extends ConsumerWidget {
   /// The floor's own foe, whose figure stands by the card when the guardian's
   /// clan has no picture of its own.
   final String? foeId;
+
+  /// A greeting and a gold strip of the clan's rank, above the card.
+  final Widget? lead;
   final VoidCallback? onTalk;
   final VoidCallback? onFight;
 
@@ -251,6 +255,7 @@ class TowerParleyCard extends ConsumerWidget {
       key: const Key('tower_parley'),
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (lead != null) lead!,
         _Head(
           figure: towerOfficerClans.contains(clanId)
               ? const TowerNpcFigure('guardian')
@@ -367,6 +372,7 @@ class TowerMerchantRoom extends ConsumerWidget {
     required this.wallet,
     required this.stock,
     this.clanId,
+    this.lead,
     this.discount = false,
     this.onBuy,
     this.onLeave,
@@ -381,6 +387,9 @@ class TowerMerchantRoom extends ConsumerWidget {
   final List<TowerStallItem> stock;
   final String? clanId;
 
+  /// A greeting of the clan's people (clan rank), above the stall.
+  final Widget? lead;
+
   /// Sworn to its clan: everything at half price.
   final bool discount;
   final void Function(String id)? onBuy;
@@ -391,6 +400,7 @@ class TowerMerchantRoom extends ConsumerWidget {
     final theme = Theme.of(context);
     final faction = clanId == null ? null : ref.watch(factionsProvider)[clanId];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (lead != null) lead!,
       InkPanel(
         key: const Key('tower_merchant'),
         lit: true,
@@ -517,6 +527,7 @@ class TowerBargainCard extends ConsumerWidget {
     this.deal,
     this.dealCost = 0,
     this.dealGain = 0,
+    this.lead,
     this.onAccept,
     this.onRefuse,
   });
@@ -531,6 +542,9 @@ class TowerBargainCard extends ConsumerWidget {
   final TowerBargainDeal? deal;
   final int dealCost;
   final int dealGain;
+
+  /// A greeting and a gold strip of the clan's rank, above the card.
+  final Widget? lead;
   final VoidCallback? onAccept;
   final VoidCallback? onRefuse;
 
@@ -591,6 +605,7 @@ class TowerBargainCard extends ConsumerWidget {
       key: const Key('tower_bargain'),
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (lead != null) lead!,
         _Head(
           figure: TowerNpcFigure(towerBargainNpcOf(deal)),
           children: [

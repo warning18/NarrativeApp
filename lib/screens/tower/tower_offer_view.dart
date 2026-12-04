@@ -49,6 +49,7 @@ import 'tower_coin_view.dart';
 import 'tower_pouch_step.dart';
 import 'tower_providers.dart';
 import 'tower_event_card.dart';
+import 'tower_face_disc.dart';
 import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
@@ -363,6 +364,13 @@ Widget towerStyledCardFor(
     statsMore: gearNumbers?.more ?? 0,
     kindIcon: gearNumbers?.icon,
     noteIcon: gearNumbers?.wornIcon,
+    faces: reward.kind == TowerRewardKind.die
+        ? TowerFaceRow(
+            key: const Key('tower_card_faces'),
+            faces: data.facesOf(reward.id),
+            side: 26,
+            alignment: WrapAlignment.center)
+        : null,
     darkBadge: !loot &&
         (reward.kind == TowerRewardKind.die ||
             reward.kind == TowerRewardKind.spell ||

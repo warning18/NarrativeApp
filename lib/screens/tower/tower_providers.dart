@@ -15,6 +15,7 @@ import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
     show
         towerAutoFirstRollProvider,
+        towerBlowCapProvider,
         towerCheapMerchantProvider,
         towerClanRankProvider,
         towerCoinSinkProvider,
@@ -124,6 +125,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? earlyDie,
       bool Function()? oneStatCard,
       bool Function()? shortWardens,
+      bool Function()? blowCap,
       bool Function()? earlyEmbers,
       bool Function()? cheapMerchant,
       bool Function()? freshBargains,
@@ -137,6 +139,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _earlyDie = earlyDie,
         _oneStatCard = oneStatCard,
         _shortWardens = shortWardens,
+        _blowCap = blowCap,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
         _freshBargains = freshBargains,
@@ -170,6 +173,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   final bool Function()? _earlyDie;
   final bool Function()? _oneStatCard;
   final bool Function()? _shortWardens;
+  final bool Function()? _blowCap;
 
   /// The player's Heat-and-coins-earlier trials (tower_early.dart), read as
   /// a climb begins.
@@ -330,6 +334,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         earlyDie: _earlyDie?.call(),
         oneStatCard: _oneStatCard?.call(),
         shortWardens: _shortWardens?.call(),
+        blowCap: _blowCap?.call(),
         earlyEmbers: _earlyEmbers?.call(),
         cheapMerchant: _cheapMerchant?.call(),
         freshBargains: _freshBargains?.call(),
@@ -545,6 +550,7 @@ final towerProvider =
             earlyDie: () => ref.read(towerEarlyDieProvider),
             oneStatCard: () => ref.read(towerOneStatCardProvider),
             shortWardens: () => ref.read(towerShortWardensProvider),
+            blowCap: () => ref.read(towerBlowCapProvider),
             earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
             cheapMerchant: () => ref.read(towerCheapMerchantProvider),
             freshBargains: () => ref.read(towerFreshBargainsProvider),
@@ -567,6 +573,7 @@ final towerProvider =
                     towerFreshDoorsProvider,
                     towerMasteryProvider,
                     towerClanRankProvider,
+                    towerBlowCapProvider,
                   ])
                     ref.read(flag.notifier).loaded,
                 ])));

@@ -113,10 +113,16 @@ void main() {
         find.text('A new look is yours: weapon and banner.'), findsOneWidget);
   });
 
-  Future<GlobalKey> openChoice(WidgetTester tester, int points) async {
+  Future<GlobalKey> openChoice(WidgetTester tester, int points,
+      {bool? masteryOn}) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
-    SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
+    // Calling mastery is on by default since v2.10.162; [masteryOn] saves
+    // the switch as the player left it.
+    SharedPreferences.setMockInitialValues({
+      'tutorial_enabled': false,
+      if (masteryOn != null) 'tower_mastery': masteryOn,
+    });
     usePhone(tester, const Size(360, 1000));
     final b = GlobalKey();
     final container = ProviderContainer();
@@ -165,7 +171,7 @@ void main() {
   });
 
   testWidgets('the switch off: the strip only, no die row', (tester) async {
-    await openChoice(tester, 100);
+    await openChoice(tester, 100, masteryOn: false);
     expect(find.byKey(const Key('tower_mastery_strip_mage')), findsOneWidget);
     expect(find.byKey(const Key('tower_mastery_die_mage')), findsNothing);
     expect(find.byKey(const Key('rp_doll_accent_label')), findsNothing);
