@@ -63,6 +63,8 @@ void main() {
       'app_language': lang,
       'tutorial_enabled': false,
       towerRunPrefsKey: jsonEncode(json),
+      // The arrival pop-in has its own test: here the tag is read alone.
+      'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     rootBundle.clear();
     InkSprites.reset();

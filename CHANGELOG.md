@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.149+1230]
+
+- **Tower: the floor-arrival pop-in.** On reaching a floor, a pop-in over the dimmed floor lists what it does to the fight, one row each with its glyph, a short title and one sentence, from Core's `towerFloorEffectsOf` (a boss or warden, an ambush, an Elite, a hex, each affix, the weather, a storm, each Heat curse; dangers in red). A plain floor gets only a short "Floor N" banner. It asks nothing: a tap closes it (and goes on to what is under it), or it fades after about 1.5 s (the banner 0.8 s). It comes once a floor and not again when the same landing is resumed (kept on the device); FAST rounds skip it; under Reduce Motion or Short it only fades. It comes before any sheet of the landing. New string `tower_arrival_floor` ("Floor {n}"), for Narrative. Test: `ux_tower_arrival_test`.
+
+## [2.10.148+1229]
+
+- **Tower: the hero doll turns.** Art's figures for every people and calling are in the app (`assets/visuals/heroes/doll/`: elf, dwarf, orc, voidkin and the human row, five callings each, eight directions, 200 pictures, about 125 KB as palette PNGs). On the People step a people stands in as a warrior; on the Calling step the figure wears the calling, so a dwarf or an orc no longer keeps one figure whatever the calling. A drag on the figure turns it through the eight directions, with the ring of pips and the hint. The silhouette, the "waits for your calling" line and the "Mage" badge only show when a figure's turntable is missing. Known flaws from Art (orcs read goblin-like, most elves and the dwarf cleric hold no weapon) ship as they are. Test: `ux_hero_doll_test` (every people turns).
 ## [2.10.147+1228]
 
 - **Tower: what a floor does to its fight, in one list (for the floor-arrival pop-in).** Nothing changes on screen yet; UX's pop-in builds on it next. `towerFloorEffectsOf` lists, in order, a floor's boss or warden, its ambush, an Elite, a hex, each affix, the weather, a certain storm and each Heat curse, with a title, one sentence and a danger flag each; a plain floor has none. New words (English and French drafts, Narrative rewords): "Ambushed!", "Foes strike first.", the Elite's, the Warden's and the hex's sentences. Guard: `tower_floor_effects_test`.

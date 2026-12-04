@@ -268,14 +268,26 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     List<Widget> dollChildren() {
       final people = _step == 0 ? shown : (_selectedRaceId ?? '');
       final calling = _step == 0 ? _selectedProfessionId : shown;
+      // The figures exist for every people and calling (v2.10.149): before a
+      // calling is chosen the people stands in as a warrior.
+      final files = ref.watch(heroDollFilesProvider).value ?? const {};
+      final figure =
+          heroDollFigureOf(people, calling ?? heroDollStandIn, 0, files: files);
       final ownFigure =
           people.isNotEmpty && heroSpriteFor(people, '').id != roninSprite.id;
+      // Without the turntable a people with no figure of its own is still a
+      // silhouette that waits for the calling.
+      final stageCalling =
+          calling ?? (figure.turnable ? heroDollStandIn : null);
       final waits = _step == 0 &&
-          heroSpriteFor(shown, calling ?? '').id == roninSprite.id;
+          calling == null &&
+          !figure.turnable &&
+          heroSpriteFor(people, '').id == roninSprite.id;
+      final keeps = _step == 1 && ownFigure && !figure.turnable;
       final note = waits
           ? tr(ref, 'tower_doll_waits')
               .replaceAll('{people}', book.nameOfChoice(folder, shown))
-          : _step == 1 && ownFigure
+          : keeps
               ? tr(ref, 'tower_doll_keeps').replaceAll('{people}',
                   book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!))
               : tr(ref, 'tower_doll_swipe_hint');
@@ -283,7 +295,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
         HeroDollStage(
           id: '$_step$shown',
           people: people,
-          calling: calling,
+          calling: stageCalling,
           index: shownAt,
           count: ids.length,
           onStep: (d) => setState(
