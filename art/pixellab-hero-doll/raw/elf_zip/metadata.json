@@ -1,0 +1,36 @@
+{
+  "group_id": "3c0fb5c0-0b78-48ba-85d0-61567ce9dd56",
+  "states": [
+    {
+      "character": {
+        "id": "9a4e62e1-fc90-409f-9ef1-0cc67d4494d5",
+        "name": "Idle",
+        "prompt": "a bare elf adventurer, slender, long pointed ears, light skin, long hair tied back, a plain green-brown tunic and trousers and boots, no weapon, no armour, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T07:36:06.758559+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T07:37:36.769021"
+}
