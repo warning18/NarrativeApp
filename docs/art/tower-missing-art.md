@@ -41,3 +41,6 @@ Each item ends with a board before anything goes to UX; each icon batch is asked
 
 ## Group 1 done: Shrine and Cache door signs (4 Dec 2026)
 `art/pixellab-doors/handoff16/door_shrine_16.png` and `door_cache_16.png` (16x16, Apollo snap). `create_image_pixen` 16x16, "a simple icon, few colours, low detail, bold silhouette ..." + a stone shrine altar with a candle / a small closed wooden treasure chest with gold bands; seeds 141 and 142. The shrine took a retry (the first drew a grey cup with a blue drop); the kept shrine is a pillared stone altar, grey (low contrast on the dark rail). 3 gens. Board `docs/art/boards/tower-doors-6.png`. Running total 3 of 40.
+
+## Group 2 done: floor-arrival pop-in icons (4 Dec 2026)
+`art/pixellab-doors/handoff_popin/arrival_<boss|warden|ambush|elite|hex|affix|weather|storm|heat>_16.png` (16x16, Apollo snap; `elite` is the door skull). `create_image_pixen` 16x16, the same style prompt as the doors, seed 151 (and 152 for the ambush retry): crown (boss), round iron shield (warden), red-edged sword slash (ambush), pink hexagram (hex), orange rune stone with a spark (affix), cloud with raindrops (weather), storm cloud with a lightning bolt (storm), big red flame (heat). 9 gens (8 + 1 retry: the first ambush was a thin dagger). Board `docs/art/boards/tower-popin-icons.png`. Running total 12 of 40.
