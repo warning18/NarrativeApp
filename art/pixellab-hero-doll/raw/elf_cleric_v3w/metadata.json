@@ -1,0 +1,36 @@
+{
+  "group_id": "d41978a8-7dc6-48c1-9869-781873b0a45b",
+  "states": [
+    {
+      "character": {
+        "id": "01d54f9b-55f2-47cc-82f1-51439a22ec49",
+        "name": "Idle",
+        "prompt": "elf cleric, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T14:56:53.671012+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T14:58:40.768688"
+}

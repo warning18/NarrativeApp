@@ -11,3 +11,6 @@
 **Boards:** `docs/art/boards/hero-doll-{elf,dwarf,orc,voidkin}-turntable.png` (one row per calling, 8 directions each).
 
 **Known flaws (cap reached, not retried):** the elves' sword and mace and the orc warrior's weapon do not show (only the ranger's bow shows); the dwarf cleric has no mace; the orcs read slimmer and more goblin-like than the stocky orc base; the voidkin all have long black hair and horns (the base is more female-looking); the elf rogue and ranger are greener than the human row. The elves' weapons redo is not approved yet.
+
+## Update (4 Dec 2026): the elves with weapons
+`art/pixellab-hero-doll/turntable_weapons/elf_<calling>/<direction>.png` and `elf_<calling>_idle_east.png` (calling = warrior, mage, rogue, cleric) replace the same four elves in `turntable/` (the ranger is unchanged). Board: `docs/art/boards/hero-doll-elf-weapons-turntable.png`. Weapons: the warrior's sword at the hip (most views), the mage's flame-tipped staff (all views), the rogue's dagger (front views only); the cleric still has no mace (three tries failed). The warrior's shirt is lighter than before.
