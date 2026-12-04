@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/enemy_affix.dart';
 import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
 import '../../data/tower/tower_dice.dart';
+import '../../data/tower/tower_windup_preview.dart' show towerFoeWindUpOf;
 import '../../data/tower/tower_doors.dart'
     show
         towerDoorKindOf,
@@ -854,6 +855,7 @@ class _FloorIntro extends ConsumerWidget {
             ? 2
             : 3;
     final danger = floor.kind != TowerFloorKind.fight;
+    final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
     final storeAlone =
         (event?.storeOpen ?? false) && event?.kind == TowerEventKind.merchant;
@@ -1033,9 +1035,13 @@ class _FloorIntro extends ConsumerWidget {
                 plate: towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
                 lit: danger,
                 foes: [
-                  for (final id in floor.enemyIds)
-                    InkBandFoe(
-                        id, '${(enemies[id] as Map?)?['enemyName'] ?? id}'),
+                  for (var i = 0; i < floor.enemyIds.length; i++)
+                    InkBandFoe(floor.enemyIds[i],
+                        '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                        windUpLabel: windUps[i] == null
+                            ? null
+                            : tr(ref, 'tower_windup_plate')
+                                .replaceAll('{n}', '${windUps[i]}')),
                 ],
               ),
               TowerWeatherTags(run: run, data: data),

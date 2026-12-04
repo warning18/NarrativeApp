@@ -435,6 +435,8 @@ class TowerDoorOption {
     this.clanId,
     this.landsOn,
     this.skip,
+    this.fallTo,
+    this.setbacksLeft,
   });
 
   /// The door's id (towerDoorIds: the event's or the store's name for an
@@ -474,6 +476,12 @@ class TowerDoorOption {
   /// skipped.
   final int? landsOn;
   final int? skip;
+
+  /// A skill test: the floor a failure falls to (never below the floor after
+  /// the last gate) and the setbacks the run may still take, counting this
+  /// one (v2.10.144, so the door can say what a fail costs).
+  final int? fallTo;
+  final int? setbacksLeft;
 }
 
 /// What the door screen shows of [run]'s door step (towerDoorPending):
@@ -541,7 +549,9 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             dc: dc,
             chance: checkChance(
                 modifier: towerCheckModifierOf(built, ability), dc: dc),
-            tiers: towerDoorTestTiers);
+            tiers: towerDoorTestTiers,
+            fallTo: max(towerFloorAfterGate(floor), floor - numbers.fall + 1),
+            setbacksLeft: max(0, towerSetbacksPerRun - run.setbacks));
       case 'parley':
         final ability = towerParleyAbilityOf(floor);
         final dc = towerSetbackDcOf(floor);

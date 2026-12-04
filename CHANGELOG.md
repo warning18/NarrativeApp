@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.144+1225]
+
+- **Tower: clear numbers and danger.** A gear card in hand shows its numbers against the worn piece (ATK 2 +1, green better, red worse; three rows, then "+n"), the piece's own icon beside "Gear" and the worn piece's small icon by "vs your <piece>"; with nothing worn it says so. The Trial door shows what a fail costs: a red "Fail: fall to floor N" and a grey "A setback · N left this climb" (`TowerDoorOption.fallTo` and `setbacksLeft`, read from Core's rules). A foe that can wind up wears a red plate "Can wind up: −18" on the floor landing (`towerFoeWindUpOf`). The "×3" badge tip on a foe in the fight now says what it is: "Weak to Fire · Fire hits deal ×3 damage to this foe. The badge glows when your die is Fire. A shield mark is the other badge: it resists." New strings (`tower_gear_vs`, `tower_door_fail`, `tower_door_setback`, `tower_windup_plate`, `tower_weak_tip_*`, `tower_resist_tip`) for Narrative to reword. Tests: `ux_tower_clear_numbers_test`, `ux_tower_trial_door_fail_test`.
+
 ## [2.10.142+1224]
 
 - **Tower: builds and pace, four trials (each off by default).** Four new Settings rows, each taken by a climb as it begins:
