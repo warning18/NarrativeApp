@@ -8708,6 +8708,123 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Deux nouvelles portes (l’Oratoire et la Cachette), pas de Repos à pleine santé, et des premières bifurcations plus variées. S’applique dès la prochaine ascension.',
   },
+  // Calling mastery (tower_mastery.dart): the trial's Settings row, each
+  // calling's rank titles (1 to 5) and the end screen's new-rank line.
+  // Placeholders for Narrative.
+  'tower_mastery_setting_title': {
+    AppLanguage.en: 'Tower: calling mastery (trial)',
+    AppLanguage.fr: 'Tour\u00a0: maîtrise de la vocation (essai)',
+  },
+  'tower_mastery_setting_desc': {
+    AppLanguage.en:
+        'Each calling earns mastery as it climbs; its ranks open titles and, at rank 2, a second die. Mastery is counted even while this is off. Applies from the next climb.',
+    AppLanguage.fr:
+        'Chaque vocation gagne de la maîtrise en grimpant ; ses rangs ouvrent des titres et, au rang 2, un second dé. La maîtrise compte même quand ceci est désactivé. S’applique dès la prochaine ascension.',
+  },
+  'tower_mastery_rank_up': {
+    AppLanguage.en: '{calling}: {title}',
+    AppLanguage.fr: '{calling}\u00a0: {title}',
+  },
+  'tower_mastery_rank_warrior_1': {
+    AppLanguage.en: 'Sword-hand',
+    AppLanguage.fr: 'Bras-épée',
+  },
+  'tower_mastery_rank_warrior_2': {
+    AppLanguage.en: 'Shieldbearer',
+    AppLanguage.fr: 'Porte-bouclier',
+  },
+  'tower_mastery_rank_warrior_3': {
+    AppLanguage.en: 'Stair-breaker',
+    AppLanguage.fr: 'Briseur de marches',
+  },
+  'tower_mastery_rank_warrior_4': {
+    AppLanguage.en: 'Wall of the Tower',
+    AppLanguage.fr: 'Rempart de la Tour',
+  },
+  'tower_mastery_rank_warrior_5': {
+    AppLanguage.en: 'Master of the Stair',
+    AppLanguage.fr: 'Maître de l’Escalier',
+  },
+  'tower_mastery_rank_mage_1': {
+    AppLanguage.en: 'Spark-reader',
+    AppLanguage.fr: 'Liseur d’étincelles',
+  },
+  'tower_mastery_rank_mage_2': {
+    AppLanguage.en: 'Ember-scribe',
+    AppLanguage.fr: 'Scribe des braises',
+  },
+  'tower_mastery_rank_mage_3': {
+    AppLanguage.en: 'Stair-seer',
+    AppLanguage.fr: 'Voyant des marches',
+  },
+  'tower_mastery_rank_mage_4': {
+    AppLanguage.en: 'Keeper of the Flame',
+    AppLanguage.fr: 'Gardien de la flamme',
+  },
+  'tower_mastery_rank_mage_5': {
+    AppLanguage.en: 'Archmage of the Stair',
+    AppLanguage.fr: 'Archimage de l’Escalier',
+  },
+  'tower_mastery_rank_rogue_1': {
+    AppLanguage.en: 'Shadow-step',
+    AppLanguage.fr: 'Pas-d’ombre',
+  },
+  'tower_mastery_rank_rogue_2': {
+    AppLanguage.en: 'Lockbreaker',
+    AppLanguage.fr: 'Crochète-serrures',
+  },
+  'tower_mastery_rank_rogue_3': {
+    AppLanguage.en: 'Stair-ghost',
+    AppLanguage.fr: 'Fantôme des marches',
+  },
+  'tower_mastery_rank_rogue_4': {
+    AppLanguage.en: 'Knife of the Tower',
+    AppLanguage.fr: 'Lame de la Tour',
+  },
+  'tower_mastery_rank_rogue_5': {
+    AppLanguage.en: 'Master of Shadows',
+    AppLanguage.fr: 'Maître des ombres',
+  },
+  'tower_mastery_rank_cleric_1': {
+    AppLanguage.en: 'Acolyte',
+    AppLanguage.fr: 'Acolyte',
+  },
+  'tower_mastery_rank_cleric_2': {
+    AppLanguage.en: 'Lamp-bearer',
+    AppLanguage.fr: 'Porte-lampe',
+  },
+  'tower_mastery_rank_cleric_3': {
+    AppLanguage.en: 'Stair-warden',
+    AppLanguage.fr: 'Gardien des marches',
+  },
+  'tower_mastery_rank_cleric_4': {
+    AppLanguage.en: 'Voice of the Tower',
+    AppLanguage.fr: 'Voix de la Tour',
+  },
+  'tower_mastery_rank_cleric_5': {
+    AppLanguage.en: 'High Vigil',
+    AppLanguage.fr: 'Haute Veille',
+  },
+  'tower_mastery_rank_ranger_1': {
+    AppLanguage.en: 'Tracker',
+    AppLanguage.fr: 'Pisteur',
+  },
+  'tower_mastery_rank_ranger_2': {
+    AppLanguage.en: 'Pathfinder',
+    AppLanguage.fr: 'Éclaireur',
+  },
+  'tower_mastery_rank_ranger_3': {
+    AppLanguage.en: 'Stair-hunter',
+    AppLanguage.fr: 'Chasseur des marches',
+  },
+  'tower_mastery_rank_ranger_4': {
+    AppLanguage.en: 'Eye of the Tower',
+    AppLanguage.fr: 'Œil de la Tour',
+  },
+  'tower_mastery_rank_ranger_5': {
+    AppLanguage.en: 'Master of the Hunt',
+    AppLanguage.fr: 'Maître de la chasse',
+  },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
     AppLanguage.fr: 'Tour\u00a0: lancer pour moi',

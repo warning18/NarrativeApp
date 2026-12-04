@@ -3,6 +3,7 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
+import 'tower_mastery.dart' show towerMasteryDieFor, towerMasteryOn;
 import 'tower_fresh.dart';
 import 'tower_early.dart';
 import 'tower_pace.dart';
@@ -140,6 +141,8 @@ class TowerRun {
     this.cheapMerchant = false,
     this.freshBargains = false,
     this.freshDoors = false,
+    this.mastery = false,
+    this.masteryDie = '',
     this.bargainDeals = const {},
     this.bargainTaken = const {},
     this.coinSink = false,
@@ -385,6 +388,8 @@ class TowerRun {
       // Fresher doors and Bargains (tower_fresh.dart): absent before, off.
       freshBargains: json['freshBargains'] == true,
       freshDoors: json['freshDoors'] == true,
+      mastery: json['mastery'] == true,
+      masteryDie: json['masteryDie'] as String? ?? '',
       bargainDeals: {
         for (final MapEntry(:key, :value)
             in ((json['bargainDeals'] as Map?) ?? const {}).entries)
@@ -787,6 +792,12 @@ class TowerRun {
   final bool freshBargains;
   final bool freshDoors;
 
+  /// Calling mastery (tower_mastery.dart): its rewards played, as the climb
+  /// began, and the sidegrade die it took (rank 2; '' none), in the bag
+  /// from floor 0. Saved with it.
+  final bool mastery;
+  final String masteryDie;
+
   /// Fresher Bargains: each Bargain's character, by its store's floor,
   /// drawn as the store opened ('broker', 'ember', ...; absent: the
   /// Tally-Clerk), and once taken what it did (`smith:<die>:<weak>:<best>`,
@@ -945,6 +956,8 @@ class TowerRun {
     bool? cheapMerchant,
     bool? freshBargains,
     bool? freshDoors,
+    bool? mastery,
+    String? masteryDie,
     Map<int, String>? bargainDeals,
     Set<int>? bargainTaken,
     bool? coinSink,
@@ -1029,6 +1042,8 @@ class TowerRun {
         cheapMerchant: cheapMerchant ?? this.cheapMerchant,
         freshBargains: freshBargains ?? this.freshBargains,
         freshDoors: freshDoors ?? this.freshDoors,
+        mastery: mastery ?? this.mastery,
+        masteryDie: masteryDie ?? this.masteryDie,
         bargainDeals: bargainDeals ?? this.bargainDeals,
         bargainTaken: bargainTaken ?? this.bargainTaken,
         coinSink: coinSink ?? this.coinSink,
@@ -1164,6 +1179,8 @@ class TowerRun {
         if (cheapMerchant) 'cheapMerchant': true,
         if (freshBargains) 'freshBargains': true,
         if (freshDoors) 'freshDoors': true,
+        if (mastery) 'mastery': true,
+        if (masteryDie.isNotEmpty) 'masteryDie': masteryDie,
         if (bargainDeals.isNotEmpty)
           'bargainDeals': {
             for (final f in bargainDeals.keys.toList()..sort())
@@ -1286,6 +1303,7 @@ TowerRun towerStart({
   Iterable<String> perks = const [],
   String friend = '',
   int rules = towerRulesLive,
+  int masteryPoints = 0,
   required TowerData data,
 }) {
   // À la carte (towerCarteRules): a new climb's, on its rules or later.
@@ -1362,6 +1380,9 @@ TowerRun towerStart({
     cheapMerchant: towerCheapMerchantOn,
     freshBargains: towerFreshBargainsOn,
     freshDoors: towerFreshDoorsOn,
+    mastery: towerMasteryOn,
+    masteryDie:
+        towerMasteryDieFor(professionId, masteryPoints, on: towerMasteryOn),
     coinSink: towerCoinSinkOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(

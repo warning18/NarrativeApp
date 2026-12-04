@@ -548,6 +548,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) =>
                   ref.read(towerFreshDoorsProvider.notifier).setEnabled(value),
             ),
+            SwitchListTile(
+              key: const Key('tower_mastery_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_mastery_setting_title')),
+              subtitle: Text(tr(ref, 'tower_mastery_setting_desc')),
+              value: ref.watch(towerMasteryProvider),
+              onChanged: (value) =>
+                  ref.read(towerMasteryProvider.notifier).setEnabled(value),
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
