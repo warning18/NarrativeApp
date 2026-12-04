@@ -8680,6 +8680,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les gardiens ont moins de vie\u00a0: leurs combats finissent plus tôt. S’applique dès la prochaine ascension.',
   },
+  'tower_blow_cap_setting_title': {
+    AppLanguage.en: 'Tower: no crushing blows early (trial)',
+    AppLanguage.fr: 'Tour\u00a0: pas de coups écrasants au début (essai)',
+  },
+  'tower_blow_cap_setting_desc': {
+    AppLanguage.en:
+        'On floors 1 to 10, one foe blow takes at most 30% of your max health. Applies from the next climb.',
+    AppLanguage.fr:
+        'Aux étages 1 à 10, un coup ennemi prend au plus 30\u00a0% de votre santé maximale. S’applique dès la prochaine ascension.',
+  },
   // Heat and coins earlier, two trial switches (Core, 4 December 2026;
   // English and French drafts, Narrative rewords).
   'tower_early_embers_setting_title': {

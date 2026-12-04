@@ -44,6 +44,7 @@ import 'tower_coin_sink.dart' show towerCoinSinkOn;
 import 'tower_presence.dart' show towerPresenceOn;
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
+import 'tower_gentle_start.dart' show towerBlowCapOn;
 
 /// Where a run stands.
 enum TowerStatus {
@@ -138,6 +139,7 @@ class TowerRun {
     this.earlyDie = false,
     this.oneStatCard = false,
     this.shortWardens = false,
+    this.blowCap = false,
     this.earlyEmbers = false,
     this.cheapMerchant = false,
     this.freshBargains = false,
@@ -385,6 +387,7 @@ class TowerRun {
       earlyDie: json['earlyDie'] == true,
       oneStatCard: json['oneStatCard'] == true,
       shortWardens: json['shortWardens'] == true,
+      blowCap: json['blowCap'] == true,
       // Heat and coins earlier (tower_early.dart): absent before, off.
       earlyEmbers: json['earlyEmbers'] == true,
       cheapMerchant: json['cheapMerchant'] == true,
@@ -790,6 +793,11 @@ class TowerRun {
   final bool oneStatCard;
   final bool shortWardens;
 
+  /// The blow cap (tower_gentle_start.dart), as the climb began: one foe
+  /// blow on floors 1 to 10 takes at most a share of max health. Saved
+  /// with it.
+  final bool blowCap;
+
   /// Heat and coins earlier (tower_early.dart), each trial as the climb
   /// began: Embers opened by the floor-10 boss, the early merchants at half
   /// price. Saved with it.
@@ -967,6 +975,7 @@ class TowerRun {
     bool? earlyDie,
     bool? oneStatCard,
     bool? shortWardens,
+    bool? blowCap,
     bool? earlyEmbers,
     bool? cheapMerchant,
     bool? freshBargains,
@@ -1055,6 +1064,7 @@ class TowerRun {
         earlyDie: earlyDie ?? this.earlyDie,
         oneStatCard: oneStatCard ?? this.oneStatCard,
         shortWardens: shortWardens ?? this.shortWardens,
+        blowCap: blowCap ?? this.blowCap,
         earlyEmbers: earlyEmbers ?? this.earlyEmbers,
         cheapMerchant: cheapMerchant ?? this.cheapMerchant,
         freshBargains: freshBargains ?? this.freshBargains,
@@ -1194,6 +1204,7 @@ class TowerRun {
         if (earlyDie) 'earlyDie': true,
         if (oneStatCard) 'oneStatCard': true,
         if (shortWardens) 'shortWardens': true,
+        if (blowCap) 'blowCap': true,
         if (earlyEmbers) 'earlyEmbers': true,
         if (cheapMerchant) 'cheapMerchant': true,
         if (freshBargains) 'freshBargains': true,
@@ -1401,6 +1412,7 @@ TowerRun towerStart({
     earlyDie: towerEarlyDieOn,
     oneStatCard: towerOneStatCardOn,
     shortWardens: towerShortWardensOn,
+    blowCap: towerBlowCapOn,
     earlyEmbers: towerEarlyEmbersOn,
     cheapMerchant: towerCheapMerchantOn,
     freshBargains: towerFreshBargainsOn,

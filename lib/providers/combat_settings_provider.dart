@@ -87,16 +87,16 @@ final towerCoinSinkProvider = _flag('tower_coin_sink', false);
 /// Builds and pace (tower_pace.dart, the user's go of 4 December 2026): four
 /// trials, each off by default; a climb takes them as it begins (TowerRun
 /// .mageMana, earlyDie, oneStatCard, shortWardens).
-final towerMageManaProvider = _flag('tower_mage_mana', false);
-final towerEarlyDieProvider = _flag('tower_early_die', false);
-final towerOneStatCardProvider = _flag('tower_one_stat_card', false);
-final towerShortWardensProvider = _flag('tower_short_wardens', false);
+final towerMageManaProvider = _flag('tower_mage_mana', true);
+final towerEarlyDieProvider = _flag('tower_early_die', true);
+final towerOneStatCardProvider = _flag('tower_one_stat_card', true);
+final towerShortWardensProvider = _flag('tower_short_wardens', true);
 
 /// Heat and coins earlier (tower_early.dart, the user's decision of 4
 /// December 2026): two trials, each off; a climb takes them as it begins
 /// (TowerRun.earlyEmbers, cheapMerchant).
-final towerEarlyEmbersProvider = _flag('tower_early_embers', false);
-final towerCheapMerchantProvider = _flag('tower_cheap_merchant', false);
+final towerEarlyEmbersProvider = _flag('tower_early_embers', true);
+final towerCheapMerchantProvider = _flag('tower_cheap_merchant', true);
 
 /// Fresher doors and Bargains (tower_fresh.dart, the user's go of 4 December
 /// 2026): two trials, on since v2.10.151 (the user's decision); a climb takes
@@ -107,7 +107,11 @@ final towerFreshDoorsProvider = _flag('tower_fresh_doors', true);
 /// Calling mastery (tower_mastery.dart, the user's go of 4 December 2026): a
 /// trial, off; a climb takes it as it begins (TowerRun.mastery). The points
 /// are counted either way.
-final towerMasteryProvider = _flag('tower_mastery', false);
+final towerMasteryProvider = _flag('tower_mastery', true);
+
+/// The blow cap (tower_gentle_start.dart, the user's decision of 4 December
+/// 2026): a trial, on; a climb takes it as it begins (TowerRun.blowCap).
+final towerBlowCapProvider = _flag('tower_blow_cap', true);
 
 /// Clan rank (tower_clan_rank.dart, the user's go of 4 December 2026): a
 /// trial, off; a climb takes it as it begins (TowerRun.clanRank). The
