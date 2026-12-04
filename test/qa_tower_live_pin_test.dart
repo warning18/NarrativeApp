@@ -165,8 +165,8 @@ void main() {
   // v2.10.151, Fresher doors and Bargains on for new climbs (the user's
   // decision; the Tally-Clerk alone on floors 1 to 5): 5 / 58 / 5541 and
   // 102 / 325 / 10980 became the pins below. On 7,500 and 12,500 climbs
-  // (Heat 0, every calling), wins 0.89 -> 0.91% without unlocks and
-  // 20.02 -> 20.45% with all of them (docs: the v2.10.151 changelog).
+  // (Heat 0, every calling), wins 0.89 -> 0.85% without unlocks and
+  // 20.02 -> 20.62% with all of them (the v2.10.151 changelog).
   const none = (top: 3, floor20: 56, floorSum: 5519);
   const all = (top: 99, floor20: 313, floorSum: 10855);
 
