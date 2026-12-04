@@ -3,7 +3,7 @@
 // every climb played with it, and ranks open small rewards (a title, a
 // sidegrade die, looks). The points are always counted (TowerProgress
 // .mastery); the rewards wait for the switch, saved with the climb as it
-// begins (TowerRun.mastery). Off by default.
+// begins (TowerRun.mastery). On since v2.10.162 (the user's decision).
 //
 // The only rule a rank opens is rank 2's die: a sidegrade of the calling's
 // own die (the same six faces' total value, one face of another kind),
@@ -19,8 +19,8 @@ import 'tower_heat_carte.dart' show towerCartePicksOf;
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
-/// Whether a new climb plays calling mastery's rewards: off.
-const bool towerMasteryLive = false;
+/// Whether a new climb plays calling mastery's rewards: on.
+const bool towerMasteryLive = true;
 
 /// Test hook: when set, wins over [towerMasteryLive].
 @visibleForTesting

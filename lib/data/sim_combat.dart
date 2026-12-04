@@ -1192,6 +1192,7 @@ SimFightOutcome simulateSimFight({
   int presence = 0,
   int ashWellOpeningMana = 0,
   double healthMultiplier = 1.0,
+  double? blowCapShare,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1231,6 +1232,7 @@ SimFightOutcome simulateSimFight({
     presence: presence,
     ashWellOpeningMana: ashWellOpeningMana,
     healthMultiplier: healthMultiplier,
+    blowCapShare: blowCapShare,
   ).._setup();
   return fight.run();
 }

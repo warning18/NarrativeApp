@@ -31,11 +31,11 @@ import '../widgets/fight_sprites.dart' show heroSpriteFor, roninSprite;
 import '../widgets/ink_sheet.dart';
 import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
-import '../data/tower/tower_mastery.dart'
-    show towerMasteryOn, towerMasteryRankOf;
+import '../data/tower/tower_mastery.dart' show towerMasteryRankOf;
 import 'tower/tower_look.dart' show TowerPanelStyle;
 import 'tower/tower_mastery_view.dart';
 import 'tower/tower_providers.dart' show towerProvider;
+import '../providers/combat_settings_provider.dart' show towerMasteryProvider;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
   const RaceProfessionScreen({super.key, this.locks = const {}, this.onChosen});
@@ -271,6 +271,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
         });
     int masteryPoints(String calling) =>
         ref.watch(towerProvider).value?.progress.masteryOf(calling) ?? 0;
+    // Calling mastery as the player set it in Settings (on by default).
+    final masteryOn = ref.watch(towerMasteryProvider);
     List<Widget> dollChildren() {
       final people = _step == 0 ? shown : (_selectedRaceId ?? '');
       final calling = _step == 0 ? _selectedProfessionId : shown;
@@ -314,9 +316,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           badge: keeps ? book.nameOfChoice(folder, shown) : null,
           // Rank 4's look (calling mastery, the switch on): the weapon accent.
           accent: _step == 1 &&
-              towerMasteryOn &&
+              masteryOn &&
               towerMasteryRankOf(masteryPoints(shown)) >= 4,
-          accentLabel: _step == 1 && towerMasteryOn
+          accentLabel: _step == 1 && masteryOn
               ? towerMasteryAccentText(ref, masteryPoints(shown))
               : null,
         ),
@@ -330,7 +332,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
         // sidegrade die it opens at rank 2.
         if (_step == 1) ...[
           TowerMasteryStrip(calling: shown, points: masteryPoints(shown)),
-          if (towerMasteryOn)
+          if (masteryOn)
             TowerMasteryDieRow(calling: shown, points: masteryPoints(shown)),
         ],
         if (chosenHere)

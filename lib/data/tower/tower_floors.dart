@@ -192,7 +192,9 @@ class TowerFloor {
           bool fastRounds = false,
           int presence = 0,
           int mageMana = 0,
-          bool shortWardens = false}) =>
+          bool shortWardens = false,
+          double? blowCap,
+          int foeDiceRead = 0}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -209,6 +211,9 @@ class TowerFloor {
         autoFirstRoll: autoFirstRoll,
         // The foes' dice (foe_die.dart): a picture of their rolls.
         foeDice: foeDiceOn,
+        // A gentler start (tower_gentle_start.dart).
+        foeDiceRead: foeDiceRead,
+        towerBlowCap: blowCap,
         towerFastRounds: fastRounds,
         // Presence on an ordinary floor only: never a warden or a boss.
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,

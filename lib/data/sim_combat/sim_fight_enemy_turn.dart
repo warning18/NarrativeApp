@@ -366,6 +366,10 @@ extension _SimFightEnemyTurn on _SimFight {
           random.nextDouble() * 100 < blockChance) {
         taken = blockedBlow(taken);
       }
+      // The Tower's blow cap (tower_gentle_start.dart), as the fight screen.
+      if (blowCapShare case final share?) {
+        taken = min(taken, max(1, (c.maxHealth * share).round()));
+      }
       if (taken >= c.currentHealth &&
           c.currentHealth > 0 &&
           secondWindAvailable) {

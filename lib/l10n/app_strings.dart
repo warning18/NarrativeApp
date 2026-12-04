@@ -2943,6 +2943,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Étal',
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
+  'tower_door_landing_elite': {
+    AppLanguage.en: 'An Elite waits on floor {n}.',
+    AppLanguage.fr: 'Un adversaire d’élite vous attend à l’étage {n}.',
+  },
+  'tower_door_landing_elite_pack': {
+    AppLanguage.en: 'An Elite pack waits on floor {n}.',
+    AppLanguage.fr:
+        'Une meute d’adversaires d’élite vous attend à l’étage {n}.',
+  },
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   // Fresher doors (Core, 4 December 2026; English and French drafts,
   // Narrative rewords).
@@ -3132,6 +3141,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
   // pop-in; English and French drafts, Narrative rewords).
+  'tower_arrival_ok': {
+    AppLanguage.en: 'Got it',
+    AppLanguage.fr: 'Compris',
+  },
   'tower_arrival_floor': {
     AppLanguage.en: 'Floor {n}',
     AppLanguage.fr: 'Étage {n}',
@@ -8742,6 +8755,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Wardens have less health, so their fights end sooner. Applies from the next climb.',
     AppLanguage.fr:
         'Les gardiens ont moins de vie\u00a0: leurs combats finissent plus tôt. S’applique dès la prochaine ascension.',
+  },
+  'tower_blow_cap_setting_title': {
+    AppLanguage.en: 'Tower: gentler early blows (trial)',
+    AppLanguage.fr: 'Tour\u00a0: coups adoucis au début (essai)',
+  },
+  'tower_blow_cap_setting_desc': {
+    AppLanguage.en:
+        'On the first floors, no single blow from a foe can take more than a set share of your health, so one bad roll does not end the climb. Applies from the next climb.',
+    AppLanguage.fr:
+        'Aux premiers étages, aucun coup d’un adversaire ne peut prendre plus d’une part fixe de votre santé\u00a0: un mauvais jet ne met pas fin à l’ascension. S’applique dès la prochaine ascension.',
   },
   // Heat and coins earlier, two trial switches (Core, 4 December 2026;
   // English and French drafts, Narrative rewords).

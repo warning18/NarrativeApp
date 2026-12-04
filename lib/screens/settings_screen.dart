@@ -511,6 +511,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .setEnabled(value),
             ),
             SwitchListTile(
+              key: const Key('tower_blow_cap_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_blow_cap_setting_title')),
+              subtitle: Text(tr(ref, 'tower_blow_cap_setting_desc')),
+              value: ref.watch(towerBlowCapProvider),
+              onChanged: (value) =>
+                  ref.read(towerBlowCapProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
               key: const Key('tower_early_embers_setting'),
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'tower_early_embers_setting_title')),

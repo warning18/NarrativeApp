@@ -8,6 +8,51 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.163+1244]
+
+### Added
+- A die's faces on the die reward card (one disc each under its size) and under
+  each "Fight with <die>" button, so the choice of die is made on what it
+  does; a tap on a face names it (a skill face: the skill). The Dice tab draws
+  its faces with the same widget.
+## [2.10.162+1243]
+
+**Tower: a gentler start** (the user's "all recommended", after the Player's second playtest):
+
+- **On by default:**
+  - the six new-player trials: Mage mana, a second die earlier, one stat card a hand, shorter Wardens, Embers sooner, cheap merchants;
+  - calling mastery.
+
+  Their Settings rows stay. Clan rank stays off.
+- **The blow cap (new trial, on).** On floors 1 to 10, one foe blow takes at most 30% of the hero's max health; four of five deaths in the playtest were single spikes. Settings, Tower: *No crushing blows early (trial)*.
+- **The foe dice read.** In the Tower, the foes' dice are read with +5 Perception on floors 1 to 10 and +3 on 11 to 20. Most heroes start at Perception 1 against foes of Guile 1, so every die showed "?"; most early foes now show their move's kind. Only the dice read it: the telegraph badges and the story's fights are unchanged.
+- **Fix:** the hero choice showed calling mastery's die row with the Settings switch off; it now follows the switch.
+
+Simulator, against v2.10.161 (greedy bot, every calling; 7,500 climbs without unlocks, 12,500 with all):
+
+| Unlocks | Heat | Wins | Deaths by floor 10 |
+|---|---|---|---|
+| none | 0 | 0.85% → 2.24% | 57.6% → 27.5% |
+| none | 3 | 0.40% → 0.91% | 68.4% → 36.6% |
+| all | 0 | 20.62% → 23.46% | 9.8% → 5.6% |
+| all | 3 | 10.30% → 12.82% | 14.4% → 9.3% |
+
+The live pins and QA's balance bands moved with it. Test: `tower_gentle_start_test`.
+
+## [2.10.161+1242]
+
+### Fixed
+- The floor-arrival pop-in fits at every Heat and in French (issue #1376): it
+  starts under the header's chips, scrolls when its rows are too many and then
+  waits for "Got it" instead of fading; its rows open with a capital.
+- The Tower's tight spots at 360 wide (issue #1378): the fresher Bargains' story
+  no longer repeats the price the buttons' block gives, so the Courtier's
+  Decline button stays on the screen in French; a pack foe's long name is set
+  at 8 px, not squeezed to 6; a long people name ("Enfant du Néant") shrinks to
+  its tab; the doll's calling badge no longer covers the hint line.
+- The door step warns when the landing holds an Elite (or an Elite pack): a
+  red line above the doors (Core's landingElite, v2.10.158).
+
 ## [2.10.160+1241]
 
 - **Tower: clan rank (trial, off by default).** Each clan's favour, counted since v2.10.155 whether or not this trial is on, gives it a rank: five names shared by all clans (Narrative's), at 10, 30, 60, 100 and 160 favour. A climb keeps the ranks it began with. The rewards:

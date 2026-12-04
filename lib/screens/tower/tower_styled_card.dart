@@ -164,6 +164,7 @@ class TowerStyledCard extends StatelessWidget {
     this.statsMore = 0,
     this.kindIcon,
     this.noteIcon,
+    this.faces,
   });
 
   final TowerCardStyle style;
@@ -177,6 +178,9 @@ class TowerStyledCard extends StatelessWidget {
 
   /// The piece's own icon, beside the kind line.
   final Widget? kindIcon;
+
+  /// A die's faces as a row of discs, under its size (the die card).
+  final Widget? faces;
 
   /// The worn piece's small icon, beside the note ("vs your Oakwood Staff").
   final Widget? noteIcon;
@@ -290,22 +294,33 @@ class TowerStyledCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 2),
-            Expanded(
-              child: stats.isNotEmpty
-                  ? _StatRows(stats, statsMore, look.ink)
-                  // The words shrink, then give lines up with an ellipsis, to
-                  // stay inside their box: at French 320 with the text
-                  // setting at 1.3x they ran under the standing line below.
-                  : FitWordsText(text,
-                      textAlign: TextAlign.center,
-                      fitHeight: true,
-                      intrinsicSafe: true,
-                      minScale: 0.7,
-                      maxLines:
-                          note == null ? (small ? 7 : 5) : (_longNote ? 4 : 3),
-                      style: _prose(
-                          small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
-            ),
+            if (faces != null) ...[
+              Text(text,
+                  textAlign: TextAlign.center, style: _display(15, look.ink)),
+              const SizedBox(height: 4),
+              Expanded(
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: faces),
+                ),
+              ),
+            ] else
+              Expanded(
+                child: stats.isNotEmpty
+                    ? _StatRows(stats, statsMore, look.ink)
+                    // The words shrink, then give lines up with an ellipsis, to
+                    // stay inside their box: at French 320 with the text
+                    // setting at 1.3x they ran under the standing line below.
+                    : FitWordsText(text,
+                        textAlign: TextAlign.center,
+                        fitHeight: true,
+                        intrinsicSafe: true,
+                        minScale: 0.7,
+                        maxLines: note == null
+                            ? (small ? 7 : 5)
+                            : (_longNote ? 4 : 3),
+                        style: _prose(
+                            small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
+              ),
             if (note != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),

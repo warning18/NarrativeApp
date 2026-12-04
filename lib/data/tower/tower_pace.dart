@@ -41,11 +41,12 @@ const int towerHandStatCardsMax = 1;
 /// EncounterModifiers.healthMultiplier: its first foe).
 const double towerWardenHealthScale = .8;
 
-/// Whether a new climb plays each trial: off.
-const bool towerMageManaLive = false;
-const bool towerEarlyDieLive = false;
-const bool towerOneStatCardLive = false;
-const bool towerShortWardensLive = false;
+/// Whether a new climb plays each trial: on since v2.10.162 (the user's
+/// decision); Settings can still turn each off.
+const bool towerMageManaLive = true;
+const bool towerEarlyDieLive = true;
+const bool towerOneStatCardLive = true;
+const bool towerShortWardensLive = true;
 
 /// Test hooks: when set, win over the Live values.
 @visibleForTesting

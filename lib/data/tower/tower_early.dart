@@ -19,9 +19,10 @@ const int towerEarlyEmbersFloor = 10;
 /// on.
 const int towerCheapMerchantFloorMax = 10;
 
-/// Whether a new climb plays each trial: off.
-const bool towerEarlyEmbersLive = false;
-const bool towerCheapMerchantLive = false;
+/// Whether a new climb plays each trial: on since v2.10.162 (the user's
+/// decision); Settings can still turn each off.
+const bool towerEarlyEmbersLive = true;
+const bool towerCheapMerchantLive = true;
 
 /// Test hooks: when set, win over the Live values.
 @visibleForTesting

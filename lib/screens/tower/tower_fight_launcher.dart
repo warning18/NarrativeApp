@@ -27,6 +27,7 @@ import 'tower_backdrop.dart'
     show towerBackdropAsset, towerBandOf, towerFloorPlate;
 import 'tower_look.dart' show TowerNight;
 import 'tower_providers.dart';
+import '../../data/tower/tower_gentle_start.dart';
 
 /// Whether [run]'s floor is a rival's (TowerEventKind.rival: won within
 /// towerRivalRounds, the next floor is skipped): FightScreen's `rival`
@@ -63,6 +64,8 @@ FightScreen towerFightScreen(
         autoFirstRoll: run.autoFirstRoll,
         mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
         shortWardens: run.shortWardens,
+        blowCap: towerBlowCapOf(floor.floor, on: run.blowCap),
+        foeDiceRead: towerFoeDiceReadOf(floor.floor),
         fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
         presence: data == null || !run.presence
             ? 0
