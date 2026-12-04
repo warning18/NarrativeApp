@@ -17,17 +17,13 @@ Guile), so no number is named.
 
 ## 2. Why the Perks tab is locked
 
-I do not know the unlock condition, so the line has a slot, `{how}`, which UX or Core
-fills with the existing condition string (for example the stair or the trial that opens
-it). A fallback without a slot follows.
+Facts from UX (code: a perk can be bought only once every Unlock is bought; a perk
+already owned can always be worn). The tab is « Atouts »; its siblings are « Déblocages »
+and « Apparences ». No slot is needed.
 
 | Use | EN | FR |
 |---|---|---|
-| `tower_perks_locked` | The Perks are sealed. They open {how}. | Les Avantages sont scellés. Ils s’ouvrent {how}. |
-| `tower_perks_locked_plain` (no slot) | The Perks are sealed for now. The Tower opens them when it has something to give. | Les Avantages sont scellés pour l’instant. La Tour les ouvre quand elle a quelque chose à offrir. |
-
-If the Perks tab already has another name in French, use that name in place of
-« Avantages ». Tell me the unlock condition and I will word it so `{how}` is not needed.
+| `tower_perks_locked` | The Perks are sealed. Buy every Unlock to open them. | Les atouts sont scellés. Achetez tous les déblocages pour les ouvrir. |
 
 ## Dart (not pasted anywhere; French uses NBSP where needed)
 
@@ -41,11 +37,7 @@ If the Perks tab already has another name in French, use that name in place of
     AppLanguage.fr: 'Pas encore lisible. Avec assez de Perception, leurs dés se montrent.',
   },
   'tower_perks_locked': {
-    AppLanguage.en: 'The Perks are sealed. They open {how}.',
-    AppLanguage.fr: 'Les Avantages sont scellés. Ils s’ouvrent {how}.',
-  },
-  'tower_perks_locked_plain': {
-    AppLanguage.en: 'The Perks are sealed for now. The Tower opens them when it has something to give.',
-    AppLanguage.fr: 'Les Avantages sont scellés pour l’instant. La Tour les ouvre quand elle a quelque chose à offrir.',
+    AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
+    AppLanguage.fr: 'Les atouts sont scellés. Achetez tous les déblocages pour les ouvrir.',
   },
 ```
