@@ -94,8 +94,8 @@ class FightBlock extends StatelessWidget {
   final Widget bar;
   final List<Widget> chips;
 
-  /// A foe's die as a small icon under its bar (the Tower's plate and the
-  /// card): the round's move, as far as the party reads it.
+  /// A foe's die as a small icon under its bar on the Tower's plate: the
+  /// round's move, as far as the party reads it (the card leaves it out).
   final Widget? dieIcon;
   final Widget? intent;
 
@@ -312,13 +312,6 @@ class FightBlock extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             bar,
-                            if (dieIcon != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 3),
-                                child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: dieIcon),
-                              ),
                             const SizedBox(height: 3),
                             SizedBox(
                               height: 20,

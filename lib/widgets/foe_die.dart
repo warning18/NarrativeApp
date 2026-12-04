@@ -256,48 +256,54 @@ class FoeDieTray extends ConsumerWidget {
     return ColoredBox(
       color: inkBlack.withValues(alpha: .9),
       child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            key: const Key('foe_turn_banner'),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-                color: inkBlack, border: Border.all(color: inkPaper, width: 2)),
-            child: Text(tr(ref, 'foe_turn_banner'),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(color: inkPaper, fontWeight: FontWeight.w800)),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-              spacing: 14,
-              runSpacing: 10,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final v in throwing)
-                  Column(mainAxisSize: MainAxisSize.min, children: [
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: 1),
-                      duration: MediaQuery.of(context).disableAnimations
-                          ? Duration.zero
-                          : const Duration(milliseconds: 150),
-                      curve: Curves.easeOutBack,
-                      builder: (_, t, child) => Transform.translate(
-                          offset: Offset(0, -24 * (1 - t)),
-                          child: Opacity(opacity: t.clamp(0, 1), child: child)),
-                      child: FoeDieGlyph(
-                          key: trayKeys[v.enemyKey],
-                          face: v.live ? null : foeLandedFaceOf(v),
-                          size: 56),
-                    ),
-                    if (v.tier == TelegraphTier.full && !v.live)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(foeFaceLabel(ref, foeLandedFaceOf(v)),
-                            style: theme.textTheme.labelMedium
-                                ?.copyWith(color: inkPaper)),
+        // A short board shrinks the banner and the dice to fit it.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              key: const Key('foe_turn_banner'),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                  color: inkBlack,
+                  border: Border.all(color: inkPaper, width: 2)),
+              child: Text(tr(ref, 'foe_turn_banner'),
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(color: inkPaper, fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+                spacing: 14,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final v in throwing)
+                    Column(mainAxisSize: MainAxisSize.min, children: [
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: 1),
+                        duration: MediaQuery.of(context).disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 150),
+                        curve: Curves.easeOutBack,
+                        builder: (_, t, child) => Transform.translate(
+                            offset: Offset(0, -24 * (1 - t)),
+                            child:
+                                Opacity(opacity: t.clamp(0, 1), child: child)),
+                        child: FoeDieGlyph(
+                            key: trayKeys[v.enemyKey],
+                            face: v.live ? null : foeLandedFaceOf(v),
+                            size: 56),
                       ),
-                  ]),
-              ]),
-        ]),
+                      if (v.tier == TelegraphTier.full && !v.live)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(foeFaceLabel(ref, foeLandedFaceOf(v)),
+                              style: theme.textTheme.labelMedium
+                                  ?.copyWith(color: inkPaper)),
+                        ),
+                    ]),
+                ]),
+          ]),
+        ),
       ),
     );
   }

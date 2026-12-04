@@ -66,8 +66,11 @@ extension _FightFoeDice on _FightScreenState {
       return;
     }
     _update(() => _foePhase = true);
-    Future<void>.delayed(
-        diceTimeFor(diceThrowBase, ref.read(diceSpeedProvider)), () {
+    // The throw (150 ms) and the beat the foe validates it (100 ms); the
+    // flight to the icons (130 ms) follows in _closeFoePhase: about 380 ms
+    // a round, however many foes (UX's drawing, the 400 ms rule).
+    _foePhaseTimer?.cancel();
+    _foePhaseTimer = Timer(const Duration(milliseconds: 250), () {
       if (identical(_foePhaseDone, done)) _closeFoePhase();
     });
   }
@@ -75,6 +78,7 @@ extension _FightFoeDice on _FightScreenState {
   /// The foes' dice landed: the player's turn (Roll, Roll for me, the fast
   /// rounds) goes on.
   void _closeFoePhase() {
+    _foePhaseTimer?.cancel();
     final done = _foePhaseDone;
     // The dice fly from the tray to their icons before the tray goes.
     if (_foePhase && mounted) _flyFoeDice();
@@ -161,7 +165,10 @@ extension _FightFoeFlight on _FightScreenState {
             for (final f in flights)
               Positioned.fromRect(
                 rect: Rect.lerp(f.from, f.to, t)!,
-                child: FittedBox(child: FoeDieGlyph(face: f.face, size: 56)),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: FittedBox(child: FoeDieGlyph(face: f.face, size: 56)),
+                ),
               ),
           ]),
         ),

@@ -699,6 +699,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// release.
   bool _foePhase = false;
   Completer<void>? _foePhaseDone;
+  Timer? _foePhaseTimer;
   Map<String, List<FoeDieFace>> _foeDieFaces = const {};
   Map<String, int?> _foeDieLanded = const {};
   Set<String> _foeDieLocked = const {};
@@ -802,6 +803,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void dispose() {
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
+    _foePhaseTimer?.cancel();
     _anomalyToastTimer?.cancel();
     _anomalyToast.dispose();
     _shakeController.dispose();
