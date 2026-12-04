@@ -100,92 +100,71 @@ int? towerMasteryToNextOf(int points) {
 /// One sidegrade die: its calling's own die ([base]), each of its six faces
 /// named from the base's ([faces], in order), and its names.
 class TowerMasteryDie {
-  const TowerMasteryDie(this.id, this.base, this.faces,
-      {required this.name, required this.nameFr});
+  const TowerMasteryDie(this.id, this.base, this.faces);
 
   final String id;
   final String base;
 
   /// The base's face names, one per face: a name twice copies that face.
   final List<String> faces;
-  final String name;
-  final String nameFr;
+
+  /// Its calling ('warrior_mastery_die': 'warrior').
+  String get calling => id.substring(0, id.indexOf('_'));
+
+  /// Its name and its one line (Narrative's, app_strings.dart).
+  String get nameKey => 'tower_mastery_die_$calling';
+  String get lineKey => 'tower_mastery_die_${calling}_line';
 }
 
 /// Each calling's sidegrade die: its own die with one face changed for
 /// another of its faces (the total value kept).
-/// - warrior: a Slash becomes a Guard (more shield, less blade);
+/// - warrior: the Guard becomes a third Slash (fewer guards, more edge);
 /// - rogue: the Heavy Blow becomes a second Profession Technique (the
 ///   calling's own tricks twice);
-/// - ranger: the Guard becomes a third Slash (all blade);
+/// - ranger: a Slash becomes a Guard (a steadier throw);
 /// - mage: the Ward becomes a second Focus (more mana, no shield);
 /// - cleric: the Arcane Jab becomes a second Ward (no blade, more shield).
 const Map<String, TowerMasteryDie> towerMasteryDice = {
-  'warrior': TowerMasteryDie(
-      'warrior_mastery_die',
-      'starter_die',
-      [
-        'Slash',
-        'Guard',
-        'Heavy Blow',
-        'Guard',
-        'Profession Technique',
-        'Heritage Technique'
-      ],
-      name: 'Shield-oath die',
-      nameFr: 'Dé du serment-bouclier'),
-  'rogue': TowerMasteryDie(
-      'rogue_mastery_die',
-      'starter_die',
-      [
-        'Slash',
-        'Slash',
-        'Profession Technique',
-        'Guard',
-        'Profession Technique',
-        'Heritage Technique'
-      ],
-      name: 'Cutpurse die',
-      nameFr: 'Dé du coupe-bourse'),
-  'ranger': TowerMasteryDie(
-      'ranger_mastery_die',
-      'starter_die',
-      [
-        'Slash',
-        'Slash',
-        'Heavy Blow',
-        'Slash',
-        'Profession Technique',
-        'Heritage Technique'
-      ],
-      name: 'Quarry die',
-      nameFr: 'Dé de la traque'),
-  'mage': TowerMasteryDie(
-      'mage_mastery_die',
-      'apprentice_die',
-      [
-        'Focus',
-        'Channeling',
-        'Arcane Jab',
-        'Focus',
-        'Profession Technique',
-        'Heritage Technique'
-      ],
-      name: 'Deep-focus die',
-      nameFr: 'Dé de la concentration'),
-  'cleric': TowerMasteryDie(
-      'cleric_mastery_die',
-      'apprentice_die',
-      [
-        'Focus',
-        'Channeling',
-        'Ward',
-        'Ward',
-        'Profession Technique',
-        'Heritage Technique'
-      ],
-      name: 'Vigil die',
-      nameFr: 'Dé de la veille'),
+  'warrior': TowerMasteryDie('warrior_mastery_die', 'starter_die', [
+    'Slash',
+    'Slash',
+    'Heavy Blow',
+    'Slash',
+    'Profession Technique',
+    'Heritage Technique'
+  ]),
+  'rogue': TowerMasteryDie('rogue_mastery_die', 'starter_die', [
+    'Slash',
+    'Slash',
+    'Profession Technique',
+    'Guard',
+    'Profession Technique',
+    'Heritage Technique'
+  ]),
+  'ranger': TowerMasteryDie('ranger_mastery_die', 'starter_die', [
+    'Slash',
+    'Guard',
+    'Heavy Blow',
+    'Guard',
+    'Profession Technique',
+    'Heritage Technique'
+  ]),
+  'mage': TowerMasteryDie('mage_mastery_die', 'apprentice_die', [
+    'Focus',
+    'Channeling',
+    'Arcane Jab',
+    'Focus',
+    'Profession Technique',
+    'Heritage Technique'
+  ]),
+  'cleric': TowerMasteryDie('cleric_mastery_die', 'apprentice_die', [
+    'Focus',
+    'Channeling',
+    'Ward',
+    'Ward',
+    'Profession Technique',
+    'Heritage Technique'
+  ]),
 };
 
 /// [dice] with the sidegrade dice added (TowerData.dice), each built from
@@ -202,8 +181,6 @@ Map<String, dynamic> towerMasteryDiceTable(Map<String, dynamic> dice) {
     added[spec.id] = {
       ...base.cast<String, dynamic>(),
       'diceName': spec.id,
-      'diceName_en': spec.name,
-      'diceName_fr': spec.nameFr,
       'cost': 0,
       'faces': faces,
     };

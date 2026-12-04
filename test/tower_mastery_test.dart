@@ -122,8 +122,11 @@ void main() {
       final names = [for (final f in faces) f['faceName']]..sort();
       final baseNames = [for (final f in base) f['faceName']]..sort();
       expect(names, isNot(baseNames), reason: spec.id);
-      expect(dieDisplayName(spec.id), spec.name);
-      expect(dieDisplayName(spec.id, language: AppLanguage.fr), spec.nameFr);
+      expect(dieDisplayName(spec.id), trFor(AppLanguage.en, spec.nameKey));
+      expect(dieDisplayName(spec.id, language: AppLanguage.fr),
+          trFor(AppLanguage.fr, spec.nameKey));
+      expect(dieDisplayName(spec.id), isNot(spec.nameKey));
+      expect(hasStringKey(spec.lineKey), isTrue, reason: spec.lineKey);
       expect(
           towerStart(
                   seed: 1, raceId: 'human', professionId: calling, data: data)
@@ -191,7 +194,7 @@ void main() {
   test('every rank title and the Settings words, in English and French', () {
     for (final calling in towerMasteryDice.keys) {
       for (var rank = 1; rank <= towerMasteryRanks.length; rank++) {
-        final key = 'tower_mastery_rank_${calling}_$rank';
+        final key = 'tower_mastery_title_${calling}_$rank';
         expect(hasStringKey(key), isTrue, reason: key);
         expect(trFor(AppLanguage.fr, key), isNot(key), reason: key);
       }
@@ -199,7 +202,9 @@ void main() {
     for (final key in [
       'tower_mastery_setting_title',
       'tower_mastery_setting_desc',
-      'tower_mastery_rank_up',
+      'tower_mastery_rank_line',
+      'tower_mastery_look_unlocked',
+      for (final c in towerMasteryDice.keys) 'tower_mastery_epithet_$c',
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
