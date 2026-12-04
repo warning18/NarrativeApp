@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.152+1232]
+
+- **Tower: the elves on the doll carry their weapons.** Art's new turntables replace the elf warrior, mage and rogue on the hero doll (24 pictures in `assets/visuals/heroes/doll/`): the warrior's sword at the hip, the mage's flame-tipped staff, the rogue's dagger in the front views. The elf cleric and ranger keep their figures (the new cleric still has no mace). Tests: `ux_hero_doll_test` (the three elves turn), `qa_png_palette_test`.
+
 ## [2.10.150+1231]
 
 - **Tower: fresher doors and Bargains, two trials (off by default).** Settings, Tower: *Fresher Bargains* and *Fresher doors*, each saved with the climb it starts with. **Bargains:** the bargain door now meets one of six characters, in Narrative's words: the Tally-Clerk (blood for a stat point, as before, of the Dominion), the Cup-Factor of the Salt Crows (blood for coin, from floor 11), the Ember Sister of the Penitents (coin for health; never on a fork that has a Shrine), the Last Croupier (a potion for a point of Luck; only with a potion in the bag), the Deaf Smith of the Compact (one face of the die in play down 1, its best up 2; only when a face can lose), the Courtier of the Reeds (max health now, a Hex on the next floor). **Doors:** two new doors, the Shrine (heals 15% and lifts a Hex on its floor) and the Cache (6, 9 or 12 coins by depth); no Rest door for a hero at full health (a Shrine or a Cache in its place); the forks after floors 3 and 7 keep their store and show a Rest, a Shrine or a Cache beside it. Simulator (Heat 0, 7,500 climbs without unlocks, 12,500 with all): doors change nothing measurable; Bargains raise wins with all unlocks 20.0% → 20.7% and cost early lives without unlocks (deaths by floor 10 56.4% → 59.4%, as the Tally-Clerk's stat point comes less often). Test: `tower_fresh_test`.
