@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.158+1239]
+
+Fixes from the Player's second playtest (`docs/playtest/tower-fun-2026-12.md`):
+
+- **Fix: trial switches were ignored after a restart.** A climb started before Settings was opened in the session read every Tower trial switch as its default, so a trial turned on the day before was played off. The climb now waits for the saved switches before it starts. Test: `tower_playtest_fixes_test` (a restart with saved switches, Settings unopened).
+- **Fix: no empty "Choose one reward" after a Setback.** A floor climbed a second time pays nothing; it now goes straight on to the next floor instead of showing a reward screen with no reward.
+- **The door step says when its landing holds an Elite** (`TowerDoorView.landingElite` and `landingElitePack`): the fight after every door but the Elite door and a shortcut. UX shows it on the doors next (the Cache before an Elite, from the playtest).
+
 ## [2.10.156+1237]
 
 - **Tower: Art's pictures replace the stock icons.** The floor-arrival pop-in draws Art's nine 16 px icons (boss crown, warden shield, ambush slash, elite skull, hex, affix rune, weather, storm, heat flame) at 2x. The five fresher Bargains show their own characters, each deal its own (Cup-Factor, Ember Sister, Last Croupier, Deaf Smith, Courtier of the Reeds; the Tally-Clerk keeps hers). The reward cards' corner badges wear Art's gold, gear, skill, fuse and stat-point icons, and the event card's dice, shortcut and sworn-parley marks Art's pictures. Art's eight PixelLab 24 px glyphs (setback, shortcut, rival, merchant, bargain, parley, boon, heat) and the five tag pictures (timer, history, leave, warning, dice, on the 24 px canvas, 1x) replace the earlier glyph files. Test: `ux_tower_art_wiring_test`.
