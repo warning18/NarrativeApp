@@ -69,7 +69,8 @@ Map<String, dynamic> sweepClimb(
     bool resume,
     {int? rules,
     TowerBotCoins coins = TowerBotCoins.full,
-    SweepCustomPick? custom}) {
+    SweepCustomPick? custom,
+    String? clanId}) {
   final problems = <String>[];
   final offers = <Map<String, dynamic>>[];
   final events = <Map<String, dynamic>>[];
@@ -298,6 +299,7 @@ Map<String, dynamic> sweepClimb(
         data: data,
         progress: progress,
         professionId: calling,
+        clanId: clanId,
         events: towerEventsLive,
         rules: rules ?? towerRulesLive,
         heat: heat,

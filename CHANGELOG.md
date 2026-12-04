@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.160+1241]
+
+- **Tower: clan rank (trial, off by default).** Each clan's favour, counted since v2.10.155 whether or not this trial is on, gives it a rank: five names shared by all clans (Narrative's), at 10, 30, 60, 100 and 160 favour. A climb keeps the ranks it began with. The rewards:
+  - rank 1: the clan's people greet the hero (words, shown by UX next);
+  - rank 2: +1 on the check against the clan's parley guardian;
+  - rank 3: the clan's Bargain character costs one step less (a quarter less, at least one; a blood cut stays at one or more). The Croupier belongs to no clan, and the Courtier's cost is his Hex: both unchanged;
+  - rank 4: a climb may start sworn to the clan, plus its banner trim (look);
+  - rank 5: the clan's title and emblem (looks).
+
+  Settings, Tower: *Clan rank (trial)*. Simulator, Heat 0, every clan at rank 5 (each climb starting sworn) against none: wins 0.85% → 1.25% without unlocks, 20.62% → 20.82% with all unlocks; at Heat 3 with all unlocks, 10.30% → 10.85%. Test: `tower_clan_rank_test`.
+
 ## [2.10.159+1240]
 
 ### Changed

@@ -16,6 +16,7 @@ import '../../providers/combat_settings_provider.dart'
     show
         towerAutoFirstRollProvider,
         towerCheapMerchantProvider,
+        towerClanRankProvider,
         towerCoinSinkProvider,
         towerEarlyDieProvider,
         towerEarlyEmbersProvider,
@@ -27,6 +28,8 @@ import '../../providers/combat_settings_provider.dart'
         towerPresenceProvider,
         towerRiskyGambleProvider,
         towerShortWardensProvider;
+import '../../data/tower/tower_clan_rank.dart'
+    show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_mastery.dart'
     show towerMasteryDieFor, towerMasteryOn;
 import '../../data/tower/tower_coins.dart';
@@ -126,6 +129,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? freshBargains,
       bool Function()? freshDoors,
       bool Function()? mastery,
+      bool Function()? clanRank,
       Future<void> Function()? flagsLoaded})
       : _flagsLoaded = flagsLoaded,
         _autoFirstRoll = autoFirstRoll,
@@ -138,6 +142,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _freshBargains = freshBargains,
         _freshDoors = freshDoors,
         _mastery = mastery,
+        _clanRank = clanRank,
         _coinSink = coinSink,
         _riskyGamble = riskyGamble,
         _presence = presence,
@@ -182,6 +187,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// played today without Settings being opened first.
   final Future<void> Function()? _flagsLoaded;
   final bool Function()? _mastery;
+  final bool Function()? _clanRank;
 
   TowerSave? _save;
 
@@ -244,6 +250,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     int heat = 0,
     Set<TowerHeatRule>? carte,
     String? friend,
+    String? sworn,
   }) =>
       _starting ??= _start(
         data: data,
@@ -253,6 +260,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         heat: heat,
         carte: carte,
         friend: friend,
+        sworn: sworn,
       ).whenComplete(() => _starting = null);
 
   Future<TowerRun>? _starting;
@@ -267,7 +275,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// (TowerProgress.wornPerks, [wear]); [friend] is Old friend's clan (one
   /// of the pool; null, the one the seed points to). [carte] picks Heat
   /// à la carte's rules instead (tower_heat_carte.dart; fixed for the whole
-  /// climb), when open and valid; else [heat] is played.
+  /// climb), when open and valid; else [heat] is played. [sworn] starts it
+  /// sworn to that clan when clan rank 4 opens it (tower_clan_rank.dart,
+  /// towerClanStartOathsOf); ignored otherwise.
   Future<TowerRun> _start({
     required TowerData data,
     required String raceId,
@@ -276,11 +286,22 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     int heat = 0,
     Set<TowerHeatRule>? carte,
     String? friend,
+    String? sworn,
   }) async {
     final save = await _opened();
     await _flagsLoaded?.call();
     final progress = _now.progress;
+    // Clan rank (tower_clan_rank.dart): the ranks the climb keeps, and the
+    // oath it may start with.
+    final clanRank = _clanRank?.call() ?? towerClanRankOn;
+    final clanRanks = towerClanRanksFor(progress.favour, on: clanRank);
+    final oath = sworn != null &&
+            towerClanStartOathsOf(clanRanks, pool: progress.clans)
+                .contains(sworn)
+        ? sworn
+        : '';
     final started = towerStart(
+      clanId: oath,
       seed: seed ?? Random().nextInt(1 << 31),
       raceId: raceId,
       professionId: professionId,
@@ -317,6 +338,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // calling's points, when the trial is on.
     final mastery = _mastery?.call() ?? towerMasteryOn;
     final run = started.copyWith(
+        clanRank: clanRank,
+        clanRanks: clanRanks,
         mastery: mastery,
         masteryDie: towerMasteryDieFor(
             professionId, progress.masteryOf(professionId),
@@ -527,6 +550,7 @@ final towerProvider =
             freshBargains: () => ref.read(towerFreshBargainsProvider),
             freshDoors: () => ref.read(towerFreshDoorsProvider),
             mastery: () => ref.read(towerMasteryProvider),
+            clanRank: () => ref.read(towerClanRankProvider),
             flagsLoaded: () => Future.wait([
                   for (final flag in [
                     towerAutoFirstRollProvider,
@@ -542,6 +566,7 @@ final towerProvider =
                     towerFreshBargainsProvider,
                     towerFreshDoorsProvider,
                     towerMasteryProvider,
+                    towerClanRankProvider,
                   ])
                     ref.read(flag.notifier).loaded,
                 ])));
