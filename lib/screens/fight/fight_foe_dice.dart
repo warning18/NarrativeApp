@@ -76,6 +76,8 @@ extension _FightFoeDice on _FightScreenState {
   /// rounds) goes on.
   void _closeFoePhase() {
     final done = _foePhaseDone;
+    // The dice fly from the tray to their icons before the tray goes.
+    if (_foePhase && mounted) _flyFoeDice();
     if (_foePhase && mounted) _update(() => _foePhase = false);
     _foePhase = false;
     if (done != null && !done.isCompleted) {
@@ -123,4 +125,54 @@ extension _FightFoeDice on _FightScreenState {
               gone: !enemy.isAlive,
             ),
       ];
+}
+
+extension _FightFoeFlight on _FightScreenState {
+  /// The foes' dice fly from the tray up to their icons under the bars and
+  /// shrink into them (about 130 ms, the icons hidden until they land). Not
+  /// under reduced motion, a quick resolve or fast rounds: the icons are
+  /// simply there.
+  void _flyFoeDice() {
+    if (_still || _quick || _fastOn) return;
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+    final flights = <({Rect from, Rect to, FoeDieFaceView? face})>[];
+    for (final view in _foeDiceViews) {
+      if (view.locked || view.gone) continue;
+      final from = _globalRectOf(_foeTrayKeys[view.enemyKey]);
+      final to = _globalRectOf(_foeChipKeys[view.enemyKey]);
+      if (from == null || to == null) continue;
+      flights.add((from: from, to: to, face: foeLandedFaceOf(view)));
+    }
+    if (flights.isEmpty) return;
+    _foeFlying = true;
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 130),
+          curve: Curves.easeIn,
+          onEnd: () {
+            entry.remove();
+            if (mounted) _update(() => _foeFlying = false);
+          },
+          builder: (_, t, __) => Stack(children: [
+            for (final f in flights)
+              Positioned.fromRect(
+                rect: Rect.lerp(f.from, f.to, t)!,
+                child: FittedBox(child: FoeDieGlyph(face: f.face, size: 56)),
+              ),
+          ]),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+  }
+
+  Rect? _globalRectOf(GlobalKey? key) {
+    final box = key?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
 }

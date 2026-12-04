@@ -8,8 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../combat/combat_engine.dart'
-    show EnemyIntent, MoveCategory, TelegraphTier;
+import '../combat/combat_engine.dart' show MoveCategory, TelegraphTier;
 import '../combat/dice_faces.dart' show skillDisplayName;
 import '../combat/foe_die.dart';
 import '../l10n/app_locale.dart';
@@ -363,8 +362,10 @@ Future<void> showFoeDieDetail(
         Row(mainAxisSize: MainAxisSize.min, children: [
           FoeDieGlyph(face: g.face, size: 24),
           const SizedBox(width: 4),
-          Text(
-              '${g.n} × ${foeFaceLabel(ref, full ? g.face : FoeDieFaceView(category: g.face.category))}'),
+          Flexible(
+            child: Text(
+                '${g.n} × ${foeFaceLabel(ref, full ? g.face : FoeDieFaceView(category: g.face.category))}'),
+          ),
         ]),
   ]);
   return showInkChoice<void>(
@@ -385,7 +386,8 @@ Future<void> showFoeDieDetail(
               tr(ref, 'foe_die_then')
                   .replaceAll('{move}', foeFaceLabel(ref, view.next)),
               key: Key('foe_die_then_${view.enemyKey}'),
-              style: TextStyle(color: inkGold, fontWeight: FontWeight.w700)),
+              style:
+                  const TextStyle(color: inkGold, fontWeight: FontWeight.w700)),
         ),
       const SizedBox(height: 6),
       Text(tr(ref, 'foe_die_faces'),

@@ -94,6 +94,7 @@ Future<T?> showInkChoice<T>(
   String? body,
   required List<InkChoice<T>> choices,
   required String back,
+  Widget? content,
   Key? dialogKey,
   Key? backKey,
 }) =>
@@ -121,6 +122,7 @@ Future<T?> showInkChoice<T>(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (body != null) ...[Text(body), const SizedBox(height: 12)],
+                if (content != null) ...[content, const SizedBox(height: 12)],
                 for (final c in choices)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
