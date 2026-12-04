@@ -7,6 +7,8 @@ import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_clan_rank.dart'
+    show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
@@ -17,6 +19,7 @@ import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_marks_text.dart';
 import 'tower_backdrop.dart';
+import 'tower_clan_rank_view.dart' show showTowerSwornSheet;
 import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
 import 'tower_heat_step.dart';
@@ -108,11 +111,27 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
 
   Future<void> _begin(String race, String profession) async {
     if (_starting) return;
+    // Clan rank (a trial): a clan of rank 4 may take the oath before the
+    // climb; a dismissed sheet stays on the hero choice.
+    final progress = ref.read(towerProvider).value?.progress;
+    var sworn = '';
+    if (towerClanRankOn && progress != null) {
+      final oaths = towerClanStartOathsOf(towerClanRanksFor(progress.favour),
+          pool: progress.clans);
+      if (oaths.isNotEmpty) {
+        final pick = await showTowerSwornSheet(context, oaths);
+        if (pick == null || !mounted) return;
+        sworn = pick;
+      }
+    }
     setState(() => _starting = true);
     final data = await ref.read(towerDataProvider.future);
-    await ref
-        .read(towerProvider.notifier)
-        .start(data: data, raceId: race, professionId: profession, heat: _heat);
+    await ref.read(towerProvider.notifier).start(
+        data: data,
+        raceId: race,
+        professionId: profession,
+        heat: _heat,
+        sworn: sworn.isEmpty ? null : sworn);
     if (!mounted) return;
     setState(() => _starting = false);
     await Navigator.of(context).pushReplacement(
