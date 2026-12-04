@@ -40,21 +40,22 @@ import '../../widgets/fight_sprites.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
 import 'tower_backdrop.dart';
-import 'tower_dice_panel.dart';
 import 'tower_event_card.dart';
 import 'tower_sheet_over_snow.dart';
 import 'tower_gear_replace.dart';
 import 'tower_coin_view.dart';
+import 'tower_store_menu.dart';
+import '../../data/sim_combat.dart' show SimCharacter;
+import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
+import '../../data/tower/tower_one_choice.dart'
+    show TowerLandingStep, towerLandingStepOf, towerStoreGoodsOf;
 import 'tower_heat_view.dart';
 import 'tower_look.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_weather_tag.dart';
 import 'tower_ladder.dart';
-import '../../data/tower/tower_rules4.dart'
-    show towerCanBuyPotion, towerHexedOf, towerPedlarPrice;
+import '../../data/tower/tower_rules4.dart' show towerHexedOf, towerPedlarPrice;
 import '../../theme/icon_sizes.dart';
-import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
-import '../../utils/pixel_icons/pixel_icon.dart';
 import 'tower_oath_moment.dart';
 import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
@@ -145,6 +146,48 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             progress: progress,
             heatBefore: heatBefore,
             firstWinBonus: firstWin)));
+  }
+
+  /// The floor whose pedlar pop-in was put up this visit (once a landing).
+  int? _pedlarFloor;
+
+  /// Purse's pedlar, the landing's step after the store and the event: one
+  /// line in a pop-in of its own ("Buy a potion for N coins?"), Yes buys,
+  /// Go on (or a tap outside) declines; asked once a landing.
+  void _maybePedlar(TowerRun run, TowerData data) {
+    if (_pedlarFloor == run.floor) return;
+    if (towerLandingStepOf(run, data) != TowerLandingStep.pedlar) return;
+    _pedlarFloor = run.floor;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final yes = await showInkChoice<bool>(
+        context,
+        dialogKey: const Key('tower_pedlar_dialog'),
+        title: tr(ref, 'tower_pedlar_title'),
+        body:
+            tr(ref, 'tower_pedlar_ask').replaceAll('{n}', '$towerPedlarPrice'),
+        back: tr(ref, 'tower_pedlar_no'),
+        backKey: const Key('tower_pedlar_no'),
+        choices: [
+          InkChoice(
+              value: true,
+              key: const Key('tower_buy_potion'),
+              label: tr(ref, 'tower_pedlar_yes')),
+        ],
+      );
+      if (!mounted) return;
+      final tower = ref.read(towerProvider.notifier);
+      await (yes ?? false ? tower.buyPotion() : tower.declinePedlar());
+    });
+  }
+
+  /// "Fight with {die}": the die picked and saved (one tap), then the fight.
+  Future<void> _fightWith(String dieId, TowerData data) async {
+    if (_busy) return;
+    final next =
+        await ref.read(towerProvider.notifier).fight(dieId, data: data);
+    if (next == null || !mounted) return;
+    await _fight(next, data);
   }
 
   Future<void> _fight(TowerRun run, TowerData data) async {
@@ -334,6 +377,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       }
     }
     final choosing = run.status == TowerStatus.choosing;
+    _maybePedlar(run, data);
     // The floor's event (off for a run that plays without them).
     final event = towerEventOf(run, data);
     // How the last event moved the run, for the rail: an arrow down a fall,
@@ -692,6 +736,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                       event: event,
                                                                                       busy: _busy,
                                                                                       onFight: () => _fight(run, data),
+                                                                                      onFightWith: (id) => _fightWith(id, data),
                                                                                       onParley: (talk) => _parley(run, data, talk),
                                                                                       onBuy: (id) => _buy(run, data, id),
                                                                                       onLeaveStore: () => _leaveStore(run),
@@ -739,6 +784,7 @@ class _FloorIntro extends ConsumerWidget {
     required this.data,
     required this.busy,
     required this.onFight,
+    this.onFightWith,
     this.onShortcut,
     this.onParley,
     this.onBuy,
@@ -759,6 +805,9 @@ class _FloorIntro extends ConsumerWidget {
   final bool busy;
   final VoidCallback onFight;
 
+  /// "Fight with {die}": the die picked with the tap (two dice or more).
+  final void Function(String dieId)? onFightWith;
+
   /// The shortcut's choice (true: the stair); the fight waits for it.
   final void Function(bool take)? onShortcut;
 
@@ -770,6 +819,27 @@ class _FloorIntro extends ConsumerWidget {
   final void Function(String id)? onBuy;
   final VoidCallback? onLeaveStore;
   final void Function(bool accept)? onBargain;
+
+  /// The open merchant's goods as a menu of one-line goods, each in its own
+  /// pop-in (v2.10.137); null when no merchant is open.
+  Widget? _storeMenu(WidgetRef ref, TowerRun run, SimCharacter hero) {
+    final goods = towerStoreGoodsOf(run, data);
+    if (goods.isEmpty) return null;
+    final tower = ref.read(towerProvider.notifier);
+    return TowerStoreMenu(
+      goods: goods,
+      wallet: run.coins,
+      onBuy: onBuy,
+      onBuyExtra: () => tower.setRun(towerBuyExtraBoon(run, data, hero: hero)),
+      smithDice: [
+        for (final (i, id) in towerSmithDiceOf(hero).indexed)
+          (index: i, name: towerDieName(ref, id)),
+      ],
+      smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+      onSmith: (die, face) =>
+          tower.setRun(towerSmith(run, data, die, face, hero: hero)),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -784,6 +854,9 @@ class _FloorIntro extends ConsumerWidget {
             ? 2
             : 3;
     final danger = floor.kind != TowerFloorKind.fight;
+    final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
+    final storeAlone =
+        (event?.storeOpen ?? false) && event?.kind == TowerEventKind.merchant;
     final hp = hero.maxHealth <= 0
         ? 0.0
         : (run.health / hero.maxHealth).clamp(0.0, 1.0);
@@ -873,22 +946,6 @@ class _FloorIntro extends ConsumerWidget {
               TowerCoinChip(coins: run.coins),
               if (run.heat > 0) TowerHeatChip(heat: run.heat),
             ]),
-            // The pedlar (the Purse perk on rules 4): a potion on any landing.
-            if (towerCanBuyPotion(run))
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('tower_buy_potion'),
-                  onPressed: () => ref.read(towerProvider.notifier).buyPotion(),
-                  icon: PixelIcon(ItemIcons.pathFor('potion_minor'),
-                      size: IconSize.s16),
-                  label: Text(
-                      tr(ref, 'tower_buy_potion')
-                          .replaceAll('{n}', '$towerPedlarPrice'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: inkGold, fontWeight: FontWeight.w700)),
-                ),
-              ),
             Text(tr(ref, 'tower_floor_${run.floor}'),
                 style: theme.textTheme.bodyLarge
                     ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
@@ -929,97 +986,100 @@ class _FloorIntro extends ConsumerWidget {
                 TowerEventCard(e,
                     onBuy: onBuy,
                     onLeaveStore: onLeaveStore,
-                    onBargain: onBargain),
+                    onBargain: onBargain,
+                    storeMenu: _storeMenu(ref, run, hero)),
               ],
             ],
-            if (danger) ...[
+            // The store is alone on its step (one choice a screen): the foes,
+            // the oaths and the hero wait behind it.
+            if (!storeAlone) ...[
+              if (danger) ...[
+                const SizedBox(height: 10),
+                Container(
+                  key: const Key('tower_danger_band'),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: const BoxDecoration(
+                    color: inkBlack,
+                    border: Border(
+                        left: BorderSide(color: inkRed, width: 4),
+                        top: BorderSide(color: inkRed),
+                        right: BorderSide(color: inkRed),
+                        bottom: BorderSide(color: inkRed)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          tr(
+                                  ref,
+                                  floor.kind == TowerFloorKind.boss
+                                      ? 'tower_floor_boss'
+                                      : 'tower_floor_warden')
+                              .replaceAll('{n}', '${run.floor}'),
+                          style: theme.textTheme.labelLarge
+                              ?.copyWith(color: inkRed, letterSpacing: 1)),
+                      if (floor.kind == TowerFloorKind.boss)
+                        Text(tr(ref, 'tower_boss_line_${run.floor}'),
+                            style: theme.textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+              ],
+              InkLabel(tr(ref, 'tower_oaths_label')),
+              _SwornRow(run: run),
+              InkLabel(tr(ref, 'tower_foes')),
+              InkFoeBand(
+                plate: towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
+                lit: danger,
+                foes: [
+                  for (final id in floor.enemyIds)
+                    InkBandFoe(
+                        id, '${(enemies[id] as Map?)?['enemyName'] ?? id}'),
+                ],
+              ),
+              TowerWeatherTags(run: run, data: data),
+              // The marks wrap under the picture: an Elite with an affix is too
+              // wide for a nameplate. A lone Elite wears its mark, a pack made an
+              // Elite pack (the shortcut's tougher fight) its own.
+              if (floor.affixes.isNotEmpty ||
+                  floor.elite ||
+                  floor.elitePack ||
+                  towerHexedOf(run) ||
+                  towerAmbushFloor(run))
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      // Rules 5's early floors: the forced ambush, foes first.
+                      if (towerAmbushFloor(run))
+                        towerTagBehind(
+                            InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
+                      // The Hex of a gamble card: this floor's foes 15% stronger.
+                      if (towerHexedOf(run))
+                        towerTagBehind(
+                            InkTag(tr(ref, 'tower_hex_tag'), red: true)),
+                      for (final a in floor.affixes)
+                        towerTagBehind(
+                            InkTag(tr(ref, affixLabelKey(a)), red: true)),
+                      for (var i = 0; i < floor.enemyIds.length; i++)
+                        if ((i == 0 && floor.elite) || floor.elitePack)
+                          towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 10),
-              Container(
-                key: const Key('tower_danger_band'),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: const BoxDecoration(
-                  color: inkBlack,
-                  border: Border(
-                      left: BorderSide(color: inkRed, width: 4),
-                      top: BorderSide(color: inkRed),
-                      right: BorderSide(color: inkRed),
-                      bottom: BorderSide(color: inkRed)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        tr(
-                                ref,
-                                floor.kind == TowerFloorKind.boss
-                                    ? 'tower_floor_boss'
-                                    : 'tower_floor_warden')
-                            .replaceAll('{n}', '${run.floor}'),
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: inkRed, letterSpacing: 1)),
-                    if (floor.kind == TowerFloorKind.boss)
-                      Text(tr(ref, 'tower_boss_line_${run.floor}'),
-                          style: theme.textTheme.bodyMedium),
-                  ],
-                ),
+              InkHeroBand(
+                plate: towerBackdropAsset(band),
+                sprite: heroSpriteFor(run.raceId, run.professionId),
+                health: hp,
+                healthText: '${run.health} / ${hero.maxHealth}',
+                healthKey: const Key('tower_health'),
+                title: tr(ref, 'tower_your_health'),
               ),
             ],
-            InkLabel(tr(ref, 'tower_oaths_label')),
-            _SwornRow(run: run),
-            InkLabel(tr(ref, 'tower_foes')),
-            InkFoeBand(
-              plate: towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
-              lit: danger,
-              foes: [
-                for (final id in floor.enemyIds)
-                  InkBandFoe(
-                      id, '${(enemies[id] as Map?)?['enemyName'] ?? id}'),
-              ],
-            ),
-            TowerWeatherTags(run: run, data: data),
-            // The marks wrap under the picture: an Elite with an affix is too
-            // wide for a nameplate. A lone Elite wears its mark, a pack made an
-            // Elite pack (the shortcut's tougher fight) its own.
-            if (floor.affixes.isNotEmpty ||
-                floor.elite ||
-                floor.elitePack ||
-                towerHexedOf(run) ||
-                towerAmbushFloor(run))
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    // Rules 5's early floors: the forced ambush, foes first.
-                    if (towerAmbushFloor(run))
-                      towerTagBehind(
-                          InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
-                    // The Hex of a gamble card: this floor's foes 15% stronger.
-                    if (towerHexedOf(run))
-                      towerTagBehind(
-                          InkTag(tr(ref, 'tower_hex_tag'), red: true)),
-                    for (final a in floor.affixes)
-                      towerTagBehind(
-                          InkTag(tr(ref, affixLabelKey(a)), red: true)),
-                    for (var i = 0; i < floor.enemyIds.length; i++)
-                      if ((i == 0 && floor.elite) || floor.elitePack)
-                        towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 10),
-            InkHeroBand(
-              plate: towerBackdropAsset(band),
-              sprite: heroSpriteFor(run.raceId, run.professionId),
-              health: hp,
-              healthText: '${run.health} / ${hero.maxHealth}',
-              healthKey: const Key('tower_health'),
-              title: tr(ref, 'tower_your_health'),
-            ),
-            // The bag: shown once the hero owns more than its first die.
-            ..._dicePanel(ref),
             const SizedBox(height: 16),
             // A shortcut is chosen first: its card holds the two buttons.
             // A shortcut or a parley is chosen first, a bargain too, and an open
@@ -1030,12 +1090,29 @@ class _FloorIntro extends ConsumerWidget {
                     event?.accepted != null) &&
                 !((event?.storeOpen ?? false) &&
                     event?.kind == TowerEventKind.merchant))
-              InkButton(
-                buttonKey: const Key('tower_fight'),
-                label: tr(ref, 'tower_fight'),
-                onPressed: busy ? null : onFight,
-                primary: true,
-              ),
+              if (dice.length >= 2)
+                // Two dice or more: the Fight button is the die choice, one
+                // tap fights with that die.
+                for (final d in dice)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkButton(
+                      buttonKey: Key('tower_fight_${d.id}'),
+                      label: tr(ref, 'tower_fight_with')
+                          .replaceAll('{die}', towerDieName(ref, d.id)),
+                      onPressed: busy || onFightWith == null
+                          ? null
+                          : () => onFightWith!(d.id),
+                      primary: d.inPlay,
+                    ),
+                  )
+              else
+                InkButton(
+                  buttonKey: const Key('tower_fight'),
+                  label: tr(ref, 'tower_fight'),
+                  onPressed: busy ? null : onFight,
+                  primary: true,
+                ),
           ],
         ));
     if (modalCard == null) return scroll;
@@ -1073,22 +1150,6 @@ class _FloorIntro extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-extension on _FloorIntro {
-  List<Widget> _dicePanel(WidgetRef ref) {
-    final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
-    if (dice.length < 2) return const [];
-    final tower = ref.read(towerProvider.notifier);
-    return [
-      InkLabel(tr(ref, 'tower_dice_title')),
-      TowerDicePanel(
-        dice: dice,
-        onChoose: (id) => tower.chooseDie(id, data: data),
-        onSeen: tower.markDieSeen,
-      ),
-    ];
   }
 }
 

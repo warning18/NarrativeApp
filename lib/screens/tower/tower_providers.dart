@@ -24,6 +24,7 @@ import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerDiscard, towerEquip;
 import '../../data/tower/tower_heat_carte.dart';
 import '../../data/tower/tower_hero.dart';
+import '../../data/tower/tower_one_choice.dart' show towerDeclinePedlar;
 import '../../data/tower/tower_doors.dart' show towerTakeDoor;
 import '../../data/tower/tower_pouch.dart' show towerOpenPouch;
 import '../../data/tower/tower_progress.dart';
@@ -413,6 +414,19 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// Rules 4, Purse's pedlar: a potion bought for its coins on the landing
   /// (towerBuyPotion; the button shows while towerCanBuyPotion).
   Future<void> buyPotion() => _moveRun(towerBuyPotion);
+
+  /// The pedlar's "Go on": declined on this landing (towerDeclinePedlar),
+  /// saved, so a resume doesn't ask again.
+  Future<void> declinePedlar() => _moveRun(towerDeclinePedlar);
+
+  /// The landing's last step (TowerLandingStep.fight): the fight with die
+  /// [dieId], picked with the Fight button. The die is chosen and saved
+  /// (chooseDie) when it isn't the one in play; returns the run to fight
+  /// (the floor screen then launches it). Nothing when there is no run.
+  Future<TowerRun?> fight(String dieId, {required TowerData data}) async {
+    await chooseDie(dieId, data: data);
+    return _now.run;
+  }
 
   /// The loot's piece of gear waiting (TowerRun.pendingGear) worn, even when
   /// worse (towerEquip); the climb goes on.

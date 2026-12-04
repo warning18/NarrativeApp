@@ -19,7 +19,8 @@ import 'ink/ink_palette.dart';
 
 /// Ashen Ink's `ember` (the picked level's ring and the chip's line, levels 1
 /// to 4) and `ash` (the last level); the plain climb stays grey. Never red.
-const Color _ember = Color(0xFFE0762B);
+const Color towerHeatEmber = Color(0xFFE0762B);
+const Color _ember = towerHeatEmber;
 const Color _ash = Color(0xFF8A8478);
 
 /// The Ashen Ink corner of panels, rows, chips and tabs (`radius-seam`, 4 px).
@@ -32,8 +33,13 @@ Color _towerHeatColor(int heat) => heat <= 0
         : _ember;
 
 /// A level's name; the plain climb for 0.
-String towerHeatName(WidgetRef ref, int heat) =>
-    tr(ref, towerHeatLevelOf(heat)?.nameKey ?? towerHeatPlainKey);
+String towerHeatName(WidgetRef ref, int heat) => towerIsCarte(heat)
+    // À la carte: the rules picked, "Smoke + Ash".
+    ? [
+        for (final level in towerHeatLevels)
+          if (towerHeatHas(heat, level.heat)) tr(ref, level.nameKey),
+      ].join(' + ')
+    : tr(ref, towerHeatLevelOf(heat)?.nameKey ?? towerHeatPlainKey);
 
 String _towerHeatLine(WidgetRef ref, int heat) =>
     tr(ref, towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey);
