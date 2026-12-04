@@ -127,6 +127,8 @@ void main() {
           trFor(AppLanguage.fr, spec.nameKey));
       expect(dieDisplayName(spec.id), isNot(spec.nameKey));
       expect(hasStringKey(spec.lineKey), isTrue, reason: spec.lineKey);
+      // Earned, never drawn as a reward.
+      expect(towerExcludedDice, contains(spec.id));
       expect(
           towerStart(
                   seed: 1, raceId: 'human', professionId: calling, data: data)

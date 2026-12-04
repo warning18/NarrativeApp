@@ -18,6 +18,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 
 import 'support/tower_data.dart';
 
@@ -57,7 +58,14 @@ void main() {
     for (final e in tower.entries) {
       final faces = ((e.value as Map)['faces'] as List).length;
       if (!_allowed.contains(faces)) bad[e.key] = faces;
-      final base = (dice[e.key] as Map<String, dynamic>)['faces'] as List;
+      // Calling mastery's dice (tower_mastery.dart) are not in dice.json:
+      // each keeps the size of the die it is made from.
+      final from = towerMasteryDice.values
+              .where((d) => d.id == e.key)
+              .map((d) => d.base)
+              .firstOrNull ??
+          e.key;
+      final base = (dice[from] as Map<String, dynamic>)['faces'] as List;
       if (faces != base.length) {
         changed
             .add('${e.key}: ${base.length} in dice.json, $faces in the Tower');
