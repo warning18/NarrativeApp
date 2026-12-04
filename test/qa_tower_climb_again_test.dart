@@ -3,8 +3,9 @@
 // real screens, from a lost climb and from a left fight:
 //  - the same hero and Heat: ONE tap ("Climb again, same hero"); the new run
 //    is saved with the people, the calling and the Heat that ended;
-//  - another hero: "Climb again" (the door), Climb, the people, Next, the
-//    calling, Start: six.
+//  - another hero: "Climb again" (the door), Climb, the Heat step's Climb
+//    (v2.10.138: the Heat is asked on a step of its own once a level is
+//    open), the people, Next, the calling, Start: seven.
 // A step added to either is a loss to "one more run" and fails here; a shorter
 // way must update this test, and the numbers above, with it.
 import 'dart:convert';
@@ -27,6 +28,7 @@ import 'support/tower_data.dart';
 const _otherHero = [
   'tower_end_again',
   'tower_climb',
+  'tower_heat_climb',
   'choice_card_human',
   'rp_next',
   'choice_card_warrior',

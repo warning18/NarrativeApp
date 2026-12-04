@@ -3046,6 +3046,50 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // the end screen's lines. Narrative's wording
   // (docs/narrative/drafts/tower-heat-and-coins-wording.md); no figure in
   // the text, so Core can retune a curse without touching a string.
+  'tower_heat_step_title': {
+    AppLanguage.en: 'The Heat',
+    AppLanguage.fr: 'La Chaleur',
+  },
+  'tower_heat_tab_ladder': {
+    AppLanguage.en: 'Ladder',
+    AppLanguage.fr: 'Échelle',
+  },
+  'tower_heat_tab_carte': {
+    AppLanguage.en: 'À la carte',
+    AppLanguage.fr: 'À la carte',
+  },
+  'tower_carte_locked': {
+    AppLanguage.en: 'Win the Tower at {heat} to open this.',
+    AppLanguage.fr: 'Gagnez la Tour à {heat} pour l’ouvrir.',
+  },
+  'tower_carte_hint': {
+    AppLanguage.en: 'Pick 2 or 3 rules.',
+    AppLanguage.fr: 'Choisissez 2 ou 3 règles.',
+  },
+  'tower_carte_marks': {
+    AppLanguage.en: 'Marks ×{n}',
+    AppLanguage.fr: 'Marques ×{n}',
+  },
+  'tower_carte_weight': {
+    AppLanguage.en: '+{n}% marks',
+    AppLanguage.fr: '+{n}\u00a0% de marques',
+  },
+  'tower_carte_best': {
+    AppLanguage.en: 'Best floor {n}',
+    AppLanguage.fr: 'Meilleur étage {n}',
+  },
+  'tower_carte_won': {
+    AppLanguage.en: 'won',
+    AppLanguage.fr: 'gagné',
+  },
+  'tower_start_new_card': {
+    AppLanguage.en: 'A new climb',
+    AppLanguage.fr: 'Une nouvelle ascension',
+  },
+  'tower_start_new_climb': {
+    AppLanguage.en: 'Start a new climb',
+    AppLanguage.fr: 'Commencer une nouvelle ascension',
+  },
   'tower_heat_plain': {
     AppLanguage.en: 'The plain climb',
     AppLanguage.fr: 'L’ascension simple',

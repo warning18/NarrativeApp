@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.138+1220]
+
+- **Tower: the door holds one card, and the Heat is asked on a step of its own (one choice a screen).** The start screen is now the tagline, one card (Continue the climb, or Climb when none is saved, with "Start a new climb" under it when one is), the best floor line and the three bands as art; the Ash Marks are a count and a Marks button in the corner, no longer a panel. Climb opens "The Heat" once a level is open: **Ladder** (the plain climb and the open levels, the best Heat by calling) and **À la carte** (Embers, Smoke, Flame, Pyre, Ash: pick 2 or 3; "Marks ×" for the set, its best floor and whether it was won; locked until a win at Smoke), with one Climb button. A climb à la carte shows its rules on the floor's Heat chip ("Smoke + Ash"). Draws on Core's v2.10.133 rules. "Climb again, another hero" is one tap longer (the Heat step) once a level is open.
+
 ## [2.10.137+1219]
 
 - **Tower: the merchant's store is a menu of goods, one pop-in each (one choice a screen).** The stall lists its goods as lines (the salve, the potion bundle, the boon, a further boon and Smith a face on a coin-sink climb) with their prices; a tap opens that good's own pop-in with Buy and Back (a good you cannot pay says "Not enough coins" and its Buy is off), and a bought good is dimmed. Smith a face asks the die first (skipped with one die), then the face, and reads "sold out for this stall" once used. Draws on Core's v2.10.136 goods. The older buy-button rows stay for the places that give no goods.
