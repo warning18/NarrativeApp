@@ -38,3 +38,6 @@ Proposed order (cap to be set by the user):
 4. **Offer and reward icons (6)**, then **the five event glyphs redone in PixelLab (7)**.
 5. Optional: 7 to 11 by value (the darker recolour of 9 and 10 first, at no cost).
 Each item ends with a board before anything goes to UX; each icon batch is asked at 16x16 (the smallest canvas), the characters at 64 px from the existing figure.
+
+## Group 1 done: Shrine and Cache door signs (4 Dec 2026)
+`art/pixellab-doors/handoff16/door_shrine_16.png` and `door_cache_16.png` (16x16, Apollo snap). `create_image_pixen` 16x16, "a simple icon, few colours, low detail, bold silhouette ..." + a stone shrine altar with a candle / a small closed wooden treasure chest with gold bands; seeds 141 and 142. The shrine took a retry (the first drew a grey cup with a blue drop); the kept shrine is a pillared stone altar, grey (low contrast on the dark rail). 3 gens. Board `docs/art/boards/tower-doors-6.png`. Running total 3 of 40.

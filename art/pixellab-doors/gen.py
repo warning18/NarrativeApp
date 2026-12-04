@@ -13,7 +13,7 @@ P={
 'elite2':B+"a bold chunky red skull front view, big round skull with two black eye holes and a nose hole and a row of teeth, filling the whole icon",
 }
 S16="a simple icon, few colours, low detail, bold silhouette, thick near-black outline, flat colours, no text, centred, "
-P16={'event16':S16+'a bold white question mark with a dot','market16':S16+'a gold coin, a round disc with a darker rim','rest16':S16+'a small campfire, orange flame on two brown logs','elite16':S16+'a red skull with two dark eye holes'}
+P16={'shrine16':S16+'a small stone shrine altar with a bright white candle flame on top and a pale blue glow','cache16':S16+'a small closed wooden treasure chest with gold bands and a gold lock','shrine2_16':S16+'a tiny stone shrine, a grey stone block with a tall white candle burning on it, pale glow','cache2_16':S16+'a small brown treasure chest with a round lid and gold corners','event16':S16+'a bold white question mark with a dot','market16':S16+'a gold coin, a round disc with a darker rim','rest16':S16+'a small campfire, orange flame on two brown logs','elite16':S16+'a red skull with two dark eye holes'}
 jf='art/pixellab-doors/jobs.json';jobs=json.load(open(jf)) if os.path.exists(jf) else {}
 def main():
     only=[x for x in sys.argv[1].split(',') if x] if len(sys.argv)>1 else ['event','market','rest','elite']
