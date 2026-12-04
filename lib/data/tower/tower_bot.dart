@@ -44,6 +44,7 @@ import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_tables.dart';
 import 'tower_weather.dart' show towerFightWeatherOf;
+import 'tower_gentle_start.dart' show towerBlowCapOf;
 
 export 'tower_records.dart';
 
@@ -142,6 +143,8 @@ SimFightOutcome towerBotFight({
     healthMultiplier: run.shortWardens && floor.kind == TowerFloorKind.warden
         ? towerWardenHealthScale
         : 1.0,
+    // The blow cap (tower_gentle_start.dart), as the app's fight.
+    blowCapShare: towerBlowCapOf(floor.floor, on: run.blowCap),
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,

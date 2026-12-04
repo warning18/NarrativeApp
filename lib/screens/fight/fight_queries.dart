@@ -94,13 +94,15 @@ extension _FightQueries on _FightScreenState {
   /// [telegraphTierFor] off the party's best Perception, one step worse
   /// under a Dark battlefield, and nothing at all during an Ambush's
   /// opening round.
-  TelegraphTier _effectiveTierFor(_EnemyMember enemy) {
+  /// [read] is Perception added to the party's own (the Tower's foe dice
+  /// on the early floors, EncounterModifiers.foeDiceRead); 0 elsewhere.
+  TelegraphTier _effectiveTierFor(_EnemyMember enemy, {int read = 0}) {
     if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
       return TelegraphTier.none;
     }
     // Fog, dust and snow take from the party's read (v1.208).
     final tier = telegraphTierFor(
-        _bestPartyPerception() - _groundPerceptionPenalty, enemy.guile);
+        _bestPartyPerception() + read - _groundPerceptionPenalty, enemy.guile);
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 

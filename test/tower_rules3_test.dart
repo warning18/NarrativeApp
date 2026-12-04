@@ -19,6 +19,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 /// A rules-2 climb mid-way, as v2.10.27 saved it: the bot's seed 21 with
 /// every unlock (an orc mage), on floor 7, its floors 1 to 6 paid in Tower
@@ -41,6 +42,10 @@ const _rules2Save =
     '"5":{"kind":"purse","amount":2},"6":{"kind":"gear","id":"sword_t3"}}}';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   // These test the rule as it rolls when the run moves on (the event modal off).
   // And the automatic gear rule (the gear choice off).
   setUp(() {

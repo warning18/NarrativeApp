@@ -23,6 +23,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
@@ -97,6 +98,19 @@ void main() {
   if (early.contains('merchant')) towerCheapMerchantOverride = true;
   // TOWER_SWEEP_FRESH=bargains,doors: fresher doors and Bargains
   // (tower_fresh.dart), each forced on.
+  // TOWER_SWEEP_DEFAULTS=v161: the climb as v2.10.161 played it, before the
+  // user's "all recommended" (v2.10.162): the six new-player trials, the
+  // blow cap and calling mastery forced off.
+  if (sweepEnv('TOWER_SWEEP_DEFAULTS', 'live') == 'v161') {
+    towerMageManaOverride = false;
+    towerEarlyDieOverride = false;
+    towerOneStatCardOverride = false;
+    towerShortWardensOverride = false;
+    towerEarlyEmbersOverride = false;
+    towerCheapMerchantOverride = false;
+    towerBlowCapOverride = false;
+    towerMasteryOverride = false;
+  }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
   // calling at rank 5 (its sidegrade die in the bag, the bot rolling the

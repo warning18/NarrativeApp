@@ -100,10 +100,16 @@ import 'support/tower_data.dart';
 // climb with the pouches, as wide as before; a climb without them (begun
 // before, saved so) keeps 0.02 to 0.08. The median and the top with none
 // hold both.
-const _medianFloor = (min: 6, max: 10);
-const _floor20Pouches = (min: 0.09, max: 0.15);
+// v2.10.162, a gentler start (the user's "all recommended" of 4 December
+// 2026: the new-player trials on, a blow cap on floors 1 to 10, mastery on):
+// on the 500 guard seeds, no unlocks, the median floor 10 -> 14, floor 20
+// 12.8% -> 19.6%, the top 1.0%; every unlock, the top 21.6%. The median's
+// band and floor 20's (with the pouches) moved up with it, as wide as before
+// or wider; the top with none to 2%. With the floor events off: median 11.
+const _medianFloor = (min: 8, max: 16);
+const _floor20Pouches = (min: 0.14, max: 0.24);
 const _floor20 = (min: 0.02, max: 0.08);
-const _topNone = (min: 0.0, max: 0.01);
+const _topNone = (min: 0.0, max: 0.02);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
 // rank-up, boons on floors 13, 23 and 28; Core's PR, the user's call).

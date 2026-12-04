@@ -30,8 +30,13 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   TestWidgetsFlutterBinding.ensureInitialized();
   final data = towerDataFromAssets();
 
