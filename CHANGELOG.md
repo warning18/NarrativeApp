@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.163+1244]
+
+### Added
+- A die's faces on the die reward card (one disc each under its size) and under
+  each "Fight with <die>" button, so the choice of die is made on what it
+  does; a tap on a face names it (a skill face: the skill). The Dice tab draws
+  its faces with the same widget.
 ## [2.10.162+1243]
 
 **Tower: a gentler start** (the user's "all recommended", after the Player's second playtest):
