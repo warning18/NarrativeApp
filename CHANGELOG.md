@@ -19,6 +19,8 @@ isn't reconstructable from git history alone.
   Decline button stays on the screen in French; a pack foe's long name is set
   at 8 px, not squeezed to 6; a long people name ("Enfant du Néant") shrinks to
   its tab; the doll's calling badge no longer covers the hint line.
+- The door step warns when the landing holds an Elite (or an Elite pack): a
+  red line above the doors (Core's landingElite, v2.10.158).
 
 ## [2.10.159+1239]
 
