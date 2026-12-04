@@ -1220,13 +1220,19 @@ const List<List<String>> towerSkillRarities = [
   ['epic', 'legendary'],
 ];
 
-/// Dice never offered: the companions' own.
+/// Dice never offered: the companions' own, and calling mastery's
+/// sidegrade dice (tower_mastery.dart: earned, never drawn).
 const Set<String> towerExcludedDice = {
   'liora_die',
   'vess_die',
   'grosh_die',
   'tobin_die',
   'malrik_die',
+  'warrior_mastery_die',
+  'rogue_mastery_die',
+  'ranger_mastery_die',
+  'mage_mastery_die',
+  'cleric_mastery_die',
 };
 
 /// Marks: a floor cleared, a warden beaten, a boss beaten (10, 20), the

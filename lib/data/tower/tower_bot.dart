@@ -224,10 +224,14 @@ TowerRun playTowerRun({
   final races = data.races.keys.toList()..sort();
   final professions = progress.professions.toList()..sort();
   final clans = progress.clans.toList()..sort();
+  // The race drawn first, then the calling (the draws' order kept).
+  final race = raceId ?? draw<String>(races);
+  final calling = professionId ?? draw<String>(professions);
   var run = towerStart(
     seed: seed,
-    raceId: raceId ?? draw(races),
-    professionId: professionId ?? draw(professions),
+    raceId: race,
+    professionId: calling,
+    masteryPoints: progress.masteryOf(calling),
     clanId: clanId ?? '',
     clanPool: clans,
     startUnlocks: progress.startUnlocks,

@@ -3,6 +3,7 @@
 // gave, the cards it took), so the save holds no character and a reload
 // can never drift from the run.
 
+import 'tower_mastery.dart' show towerMasteryDiceTable;
 import 'tower_bargains.dart'
     show towerApplyFreshBargains, towerBargainCutGivesStat;
 import 'dart:math';
@@ -47,7 +48,7 @@ class TowerData {
     this.clans = const TowerClanTables(),
     this.factions = const {},
     this.merges = const {},
-  })  : dice = towerDiceTable(dice),
+  })  : dice = towerMasteryDiceTable(towerDiceTable(dice)),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
 
@@ -391,6 +392,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     '${run.seed}|${run.raceId}|${run.professionId}|'
         '${run.startUnlocks.join(',')}|${run.unlocksOwned}|${run.taken[0]}'
         '${bag ? '|bag' : ''}'
+        '${run.masteryDie.isEmpty ? '' : '|m${run.masteryDie}'}'
         '${run.startGear == null ? '' : '|${run.startGear}'}'
         // Rules 3's hero differs from the start (its unlocks' health).
         '${run.rules >= towerSurvivalRules ? '|r${run.rules}' : ''}',
@@ -449,6 +451,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     // Old friend's gear (rules 4), worn from the start.
     if (run.startGear case final gear?) {
       towerApplyReward(hero, gear, data, bag: bag);
+    }
+    // Calling mastery's sidegrade die (rank 2), in the bag from the start.
+    if (run.masteryDie.isNotEmpty) {
+      _takeDie(hero, run.masteryDie, data, bag: true);
     }
     _keep(built, keys[0], hero);
     floor = 0;
