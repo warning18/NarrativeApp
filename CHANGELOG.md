@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.142+1224]
+
+- **Tower: builds and pace, four trials (each off by default).** Four new Settings rows, each taken by a climb as it begins:
+  - **Mage mana:** on floors 1 to 10 the Mage opens each fight with enough mana for one spell (2) instead of none.
+  - **Second die earlier:** on floors 3 to 5, a Level Up hand offers a new die while you own only one.
+  - **One stat card a hand:** a Level Up hand holds at most one "+1 to a stat" card.
+  - **Shorter Warden fights:** Wardens have a fifth less health.
+  - In the simulator (Heat 0, all unlocks), all four together lift wins from 20.2% to 22.2% and cut Warden fights from 7.4 to 6.1 rounds. A new Mage's deaths on floors 1 to 3 fall from 12% to 2%.
+
 ## [2.10.136+1218]
 
 - **Tower: the rules side of "one choice a screen".** Nothing changes on screen yet; UX's screens build on it in the next versions. A landing now says which single step it is at, in a fixed order: the doors, the store (or a bargain), the floor's event when it asks a choice, Purse's pedlar, then the fight (`towerLandingStepOf`). The store lists its goods one by one: salve, potions, the boon, and with the coin sink the next extra boon and the smith (`towerStoreGoodsOf`). The pedlar is asked once a landing, and the answer is saved so a resumed climb doesn't ask again. The Fight button can carry the die to fight with. Guard: `tower_one_choice_test`.
