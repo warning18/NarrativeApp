@@ -3,6 +3,7 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
+import 'tower_early.dart';
 import 'tower_pace.dart';
 import 'dart:math';
 
@@ -134,6 +135,8 @@ class TowerRun {
     this.earlyDie = false,
     this.oneStatCard = false,
     this.shortWardens = false,
+    this.earlyEmbers = false,
+    this.cheapMerchant = false,
     this.coinSink = false,
     this.stallExtra = const {},
     this.smithed = const {},
@@ -371,6 +374,9 @@ class TowerRun {
       earlyDie: json['earlyDie'] == true,
       oneStatCard: json['oneStatCard'] == true,
       shortWardens: json['shortWardens'] == true,
+      // Heat and coins earlier (tower_early.dart): absent before, off.
+      earlyEmbers: json['earlyEmbers'] == true,
+      cheapMerchant: json['cheapMerchant'] == true,
       coinSink: json['coinSink'] == true,
       stallExtra: {
         for (final MapEntry(:key, :value)
@@ -753,6 +759,12 @@ class TowerRun {
   final bool oneStatCard;
   final bool shortWardens;
 
+  /// Heat and coins earlier (tower_early.dart), each trial as the climb
+  /// began: Embers opened by the floor-10 boss, the early merchants at half
+  /// price. Saved with it.
+  final bool earlyEmbers;
+  final bool cheapMerchant;
+
   /// Whether this climb plays the coin sink (tower_coin_sink.dart's
   /// towerCoinSinkOn as it began): a stall's 2nd and 3rd boon, and the late
   /// stores' Smith a face. Saved with it.
@@ -898,6 +910,8 @@ class TowerRun {
     bool? earlyDie,
     bool? oneStatCard,
     bool? shortWardens,
+    bool? earlyEmbers,
+    bool? cheapMerchant,
     bool? coinSink,
     Map<int, List<TowerReward>>? stallExtra,
     Map<String, int>? smithed,
@@ -976,6 +990,8 @@ class TowerRun {
         earlyDie: earlyDie ?? this.earlyDie,
         oneStatCard: oneStatCard ?? this.oneStatCard,
         shortWardens: shortWardens ?? this.shortWardens,
+        earlyEmbers: earlyEmbers ?? this.earlyEmbers,
+        cheapMerchant: cheapMerchant ?? this.cheapMerchant,
         coinSink: coinSink ?? this.coinSink,
         stallExtra: stallExtra ?? this.stallExtra,
         smithed: smithed ?? this.smithed,
@@ -1105,6 +1121,8 @@ class TowerRun {
         if (earlyDie) 'earlyDie': true,
         if (oneStatCard) 'oneStatCard': true,
         if (shortWardens) 'shortWardens': true,
+        if (earlyEmbers) 'earlyEmbers': true,
+        if (cheapMerchant) 'cheapMerchant': true,
         if (coinSink) 'coinSink': true,
         if (stallExtra.isNotEmpty)
           'stallExtra': {
@@ -1292,6 +1310,8 @@ TowerRun towerStart({
     earlyDie: towerEarlyDieOn,
     oneStatCard: towerOneStatCardOn,
     shortWardens: towerShortWardensOn,
+    earlyEmbers: towerEarlyEmbersOn,
+    cheapMerchant: towerCheapMerchantOn,
     coinSink: towerCoinSinkOn,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(

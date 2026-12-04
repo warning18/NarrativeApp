@@ -2,6 +2,7 @@
 // §7): the marks banked, the unlocks bought, and a few counts; what a new
 // run may start with.
 
+import 'tower_early.dart' show towerEarlyEmbersFloor;
 import 'dart:math';
 
 import 'tower_coins.dart';
@@ -26,6 +27,7 @@ class TowerProgress {
     this.lastClimb,
     this.carteBest = const {},
     this.carteWon = const {},
+    this.embersOpen = false,
   });
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
@@ -54,6 +56,8 @@ class TowerProgress {
         carteWon: {
           for (final k in (json['carteWon'] as List?) ?? const []) k.toString(),
         },
+        // Early Embers (tower_early.dart): absent in a save from before, shut.
+        embersOpen: json['embersOpen'] == true,
         marks: (json['marks'] as num?)?.toInt() ?? 0,
         unlocked: {
           for (final u in (json['unlocked'] as List?) ?? const []) u.toString(),
@@ -112,6 +116,10 @@ class TowerProgress {
   /// reached with each set of picks (towerCarteKey), and the sets won.
   final Map<String, int> carteBest;
   final Set<String> carteWon;
+
+  /// Embers (Heat 1) opened by a climb that beat the floor-10 boss with
+  /// Early Embers on (tower_early.dart), before any win at the top.
+  final bool embersOpen;
 
   /// The highest Heat won with each calling (R6): calling (profession) id
   /// to Heat. A calling with no win is absent. [heatWon] stays the record
@@ -247,8 +255,9 @@ class TowerProgress {
 
   /// The highest Heat a new run may take: one above [heatWon] (Heat n + 1
   /// opens with a win at Heat n), at most towerHeatMax; 0 until the top is
-  /// won once. The picker's default.
-  int get heatOpen => min(towerHeatMax, heatWon + 1);
+  /// won once (or 1 once [embersOpen]: Early Embers, tower_early.dart). The
+  /// picker's default.
+  int get heatOpen => max(min(towerHeatMax, heatWon + 1), embersOpen ? 1 : 0);
 
   /// The Heats a new run may take: 0 to [heatOpen].
   List<int> get heatsOpen => [for (var h = 0; h <= heatOpen; h++) h];
@@ -291,6 +300,11 @@ class TowerProgress {
           bestFloor:
               run.floorReached > bestFloor ? run.floorReached : bestFloor,
           runs: runs + 1,
+          // Early Embers: the floor-10 boss beaten opens Heat 1.
+          embersOpen: embersOpen ||
+              (run.earlyEmbers &&
+                  !run.carte &&
+                  run.floorReached > towerEarlyEmbersFloor),
           carteBest: run.carte &&
                   run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)
               ? {...carteBest, towerCarteKey(run.heat): run.floorReached}
@@ -363,10 +377,12 @@ class TowerProgress {
     TowerRun? lastClimb,
     Map<String, int>? carteBest,
     Set<String>? carteWon,
+    bool? embersOpen,
   }) =>
       TowerProgress(
         carteBest: carteBest ?? this.carteBest,
         carteWon: carteWon ?? this.carteWon,
+        embersOpen: embersOpen ?? this.embersOpen,
         marks: marks ?? this.marks,
         unlocked: unlocked ?? this.unlocked,
         bestFloor: bestFloor ?? this.bestFloor,
@@ -404,6 +420,7 @@ class TowerProgress {
             for (final k in carteBest.keys.toList()..sort()) k: carteBest[k],
           },
         if (carteWon.isNotEmpty) 'carteWon': (carteWon.toList()..sort()),
+        if (embersOpen) 'embersOpen': true,
       };
 }
 

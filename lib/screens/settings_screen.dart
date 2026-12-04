@@ -510,6 +510,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .read(towerShortWardensProvider.notifier)
                   .setEnabled(value),
             ),
+            SwitchListTile(
+              key: const Key('tower_early_embers_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_early_embers_setting_title')),
+              subtitle: Text(tr(ref, 'tower_early_embers_setting_desc')),
+              value: ref.watch(towerEarlyEmbersProvider),
+              onChanged: (value) =>
+                  ref.read(towerEarlyEmbersProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_cheap_merchant_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_cheap_merchant_setting_title')),
+              subtitle: Text(tr(ref, 'tower_cheap_merchant_setting_desc')),
+              value: ref.watch(towerCheapMerchantProvider),
+              onChanged: (value) => ref
+                  .read(towerCheapMerchantProvider.notifier)
+                  .setEnabled(value),
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

@@ -8398,6 +8398,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les gardiens ont moins de vie\u00a0: leurs combats finissent plus tôt. S’applique dès la prochaine ascension.',
   },
+  // Heat and coins earlier, two trial switches (Core, 4 December 2026;
+  // English and French drafts, Narrative rewords).
+  'tower_early_embers_setting_title': {
+    AppLanguage.en: 'Tower: Embers sooner (trial)',
+    AppLanguage.fr: 'Tour\u00a0: Braises plus tôt (essai)',
+  },
+  'tower_early_embers_setting_desc': {
+    AppLanguage.en:
+        'Beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Applies from the next climb.',
+    AppLanguage.fr:
+        'Vaincre le boss de l’étage 10 ouvre les Braises (Chaleur 1), pas seulement une victoire au sommet. S’applique dès la prochaine ascension.',
+  },
+  'tower_cheap_merchant_setting_title': {
+    AppLanguage.en: 'Tower: cheaper early merchants (trial)',
+    AppLanguage.fr: 'Tour\u00a0: marchands moins chers au début (essai)',
+  },
+  'tower_cheap_merchant_setting_desc': {
+    AppLanguage.en:
+        'On floors 1 to 10, merchants sell salves and potions at half price. Applies from the next climb.',
+    AppLanguage.fr:
+        'Aux étages 1 à 10, les marchands vendent baumes et potions à moitié prix. S’applique dès la prochaine ascension.',
+  },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
     AppLanguage.fr: 'Tour\u00a0: lancer pour moi',
