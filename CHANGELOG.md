@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.153+1234]
+
+- **Fix: the Shrine and Cache doors showed a broken picture.** Their sign files (`door_shrine.png`, `door_cache.png`) do not exist yet, so the door step and the rail showed a broken image since v2.10.151. Both now have a stand-in sign drawn in code in the ink palette (a flame on a stone altar; a banded chest) until Art draws the real ones, and a door sign whose picture cannot be loaded shows a "?" instead of a broken image. Test: `ux_tower_door_signs_test` (every door kind's sign shows or falls back).
+
 ## [2.10.152+1233]
 
 - **Tower: the elves on the doll carry their weapons.** Art's new turntables replace the elf warrior, mage and rogue on the hero doll (24 pictures in `assets/visuals/heroes/doll/`): the warrior's sword at the hip, the mage's flame-tipped staff, the rogue's dagger in the front views. The elf cleric and ranger keep their figures (the new cleric still has no mace). Tests: `ux_hero_doll_test` (the three elves turn), `qa_png_palette_test`.
