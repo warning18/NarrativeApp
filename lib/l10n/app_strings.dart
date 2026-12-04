@@ -2882,11 +2882,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
   'tower_door_landing_elite': {
     AppLanguage.en: 'An Elite waits on floor {n}.',
-    AppLanguage.fr: 'Une Élite vous attend à l’étage {n}.',
+    AppLanguage.fr: 'Un adversaire d’élite vous attend à l’étage {n}.',
   },
   'tower_door_landing_elite_pack': {
     AppLanguage.en: 'An Elite pack waits on floor {n}.',
-    AppLanguage.fr: 'Une meute d’Élite vous attend à l’étage {n}.',
+    AppLanguage.fr:
+        'Une meute d’adversaires d’élite vous attend à l’étage {n}.',
   },
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   // Fresher doors (Core, 4 December 2026; English and French drafts,
