@@ -17,6 +17,7 @@ import 'ink/ink_kit.dart' show InkBar, InkButton;
 import 'ink/ink_palette.dart';
 import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
+import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../widgets/pixel_glyph.dart';
 import '../../data/tower/tower_tables.dart' show towerSalveShare;
 import 'tower_peaceful_cards.dart'
@@ -170,7 +171,10 @@ class TowerEventRecap extends ConsumerWidget {
       key: const Key('tower_event_recap'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.casino_outlined, size: IconSize.s16, color: inkPaper),
+        const PixelIcon('assets/visuals/tower_icons/tag_dice.png',
+            size: IconSize.s16,
+            fallback: Icon(Icons.casino_outlined,
+                size: IconSize.s16, color: inkPaper)),
         const SizedBox(width: 8),
         Expanded(
             child: Text(text,
@@ -447,7 +451,7 @@ class _ShortcutCard extends ConsumerWidget {
         key: const Key('tower_event_shortcut_taken'),
         lit: true,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.stairs, size: IconSize.s16, color: inkPaper),
+          const PixelGlyph(PixelGlyphs.towerShortcut, size: IconSize.s24),
           const SizedBox(width: 10),
           Expanded(
               child: Text(tr(ref, 'tower_event_shortcut_taken'),
