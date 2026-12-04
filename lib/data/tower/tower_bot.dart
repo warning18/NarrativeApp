@@ -232,6 +232,7 @@ TowerRun playTowerRun({
     raceId: race,
     professionId: calling,
     masteryPoints: progress.masteryOf(calling),
+    favour: progress.favour,
     clanId: clanId ?? '',
     clanPool: clans,
     startUnlocks: progress.startUnlocks,

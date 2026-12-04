@@ -2877,7 +2877,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_door_kind_market': {
     AppLanguage.en: 'Market',
-    AppLanguage.fr: 'Marché'
+    AppLanguage.fr: 'Étal',
   },
   'tower_door_kind_rest': {AppLanguage.en: 'Rest', AppLanguage.fr: 'Repos'},
   'tower_door_landing_elite': {
@@ -8743,6 +8743,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_mastery_setting_title': {
     AppLanguage.en: 'Tower: calling mastery (trial)',
     AppLanguage.fr: 'Tour\u00a0: maîtrise de la vocation (essai)',
+  },
+  'tower_clan_rank_setting_title': {
+    AppLanguage.en: 'Tower: clan rank (trial)',
+    AppLanguage.fr: 'Tour\u00a0: rang de clan (essai)',
+  },
+  'tower_clan_rank_setting_desc': {
+    AppLanguage.en:
+        'Each clan’s favour gives it a rank: its people greet you, its guardian listens, its Bargain costs less, and you may start sworn to it. Favour is counted even while this is off. Applies from the next climb.',
+    AppLanguage.fr:
+        'La faveur de chaque clan lui donne un rang\u00a0: ses gens vous saluent, son gardien vous écoute, son marché coûte moins cher, et vous pouvez commencer en lui ayant juré fidélité. La faveur compte même quand ceci est désactivé. S’applique dès la prochaine ascension.',
   },
   'tower_mastery_setting_desc': {
     AppLanguage.en:

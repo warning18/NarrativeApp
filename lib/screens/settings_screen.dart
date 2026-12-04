@@ -557,6 +557,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) =>
                   ref.read(towerMasteryProvider.notifier).setEnabled(value),
             ),
+            SwitchListTile(
+              key: const Key('tower_clan_rank_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_clan_rank_setting_title')),
+              subtitle: Text(tr(ref, 'tower_clan_rank_setting_desc')),
+              value: ref.watch(towerClanRankProvider),
+              onChanged: (value) =>
+                  ref.read(towerClanRankProvider.notifier).setEnabled(value),
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

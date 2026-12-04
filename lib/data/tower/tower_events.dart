@@ -16,6 +16,8 @@
 // version towerPeacefulEvents. Pure: towerAfterFight and towerPick resolve
 // them, the screen reads towerEventOf.
 
+import 'tower_clan_rank.dart'
+    show towerClanBargainCostOf, towerClanParleyEdgeOf;
 import 'tower_fresh.dart';
 import 'tower_bargains.dart';
 import 'tower_early.dart' show towerCheapMerchantFloorMax;
@@ -891,7 +893,11 @@ TowerRun towerChooseBargain(TowerRun run, TowerData data, bool accept,
             from: floor,
             to: floor + 1));
   }
-  final cut = accept ? towerBargainCostOf(hero ?? towerHeroOf(run, data)) : 0;
+  // Clan rank 3 with the Tally-Clerk's clan: the cut one step lower.
+  final cut = accept
+      ? towerClanBargainCostOf(run, TowerBargainDeal.tally,
+          towerBargainCostOf(hero ?? towerHeroOf(run, data)))
+      : 0;
   final chosen = run.copyWith(
     bargains: {...run.bargains, floor: cut},
     lastEvent: TowerEventResult(
@@ -1121,8 +1127,10 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
   } else {
     final ability = towerParleyAbilityOf(from);
     final dc = towerSetbackDcOf(from);
+    // Clan rank 2: +1 against the clan's own guardian.
     final modifier =
-        towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability);
+        towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability) +
+            towerClanParleyEdgeOf(run, event.clanId);
     final passed = checkPasses(event.roll, modifier, dc);
     result = TowerEventResult(
       kind: TowerEventKind.parley,
@@ -1240,7 +1248,8 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
       final ability = towerParleyAbilityOf(floor);
       final dc = towerSetbackDcOf(floor);
       final modifier =
-          towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability);
+          towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability) +
+              towerClanParleyEdgeOf(run, event!.clanId);
       return TowerEventView(
         kind: TowerEventKind.parley,
         floor: floor,
@@ -1251,7 +1260,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         modifier: modifier,
         picksBeforeCheck: 0,
         chance: checkChance(modifier: modifier, dc: dc),
-        clanId: event!.clanId,
+        clanId: event.clanId,
         oathPass: run.clanIds.contains(event.clanId),
         landsOn: floor + 1,
         forgoes: towerParleyForgoes,
@@ -1283,13 +1292,14 @@ TowerEventView _storeView(
   if (store.kind == TowerEventKind.bargain) {
     final chosen = run.bargains[floor];
     final deal = towerBargainDealAt(run, floor);
-    final numbers = towerBargainNumbersOf(deal, floor, built);
+    final numbers = towerBargainNumbersOf(deal, floor, built, run: run);
     return TowerEventView(
       kind: TowerEventKind.bargain,
       floor: run.floor,
       revisit: false,
       setbacksLeft: setbacksLeft,
-      maxHealthCost: towerBargainCostOf(built),
+      maxHealthCost: towerClanBargainCostOf(
+          run, TowerBargainDeal.tally, towerBargainCostOf(built)),
       deal: deal,
       dealCost: numbers.cost,
       dealGain: numbers.gain,
