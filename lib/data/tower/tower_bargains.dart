@@ -36,12 +36,16 @@ TowerRun towerDrawBargain(TowerRun run, TowerData data, int floor,
   final band = towerBandOf(floor);
   final eligible = [
     TowerBargainDeal.tally,
-    if (floor >= towerBrokerFirstFloor) TowerBargainDeal.broker,
-    if (!shrineOnFork && run.coins >= towerEmberCoins[band])
-      TowerBargainDeal.ember,
-    if (run.potions >= 1) TowerBargainDeal.croupier,
-    if (towerSmithDealFacesOf(hero) != null) TowerBargainDeal.smith,
-    TowerBargainDeal.courtier,
+    // S1 (the user's pick of 4 December 2026): only the Tally-Clerk on the
+    // first floors, so the early climb keeps its stat point.
+    if (floor > towerBargainTallyOnlyFloorMax) ...[
+      if (floor >= towerBrokerFirstFloor) TowerBargainDeal.broker,
+      if (!shrineOnFork && run.coins >= towerEmberCoins[band])
+        TowerBargainDeal.ember,
+      if (run.potions >= 1) TowerBargainDeal.croupier,
+      if (towerSmithDealFacesOf(hero) != null) TowerBargainDeal.smith,
+      TowerBargainDeal.courtier,
+    ],
   ];
   final deal = eligible[
       towerRandom(run.seed, towerBargainDraw + floor, TowerStream.board)
@@ -120,6 +124,7 @@ TowerRun towerTakeFreshBargain(
     case TowerBargainDeal.broker:
       return run.copyWith(
           coins: run.coins + n.gain,
+          coinsEarned: run.coinsEarned + n.gain,
           bargains: {...run.bargains, floor: n.cost},
           bargainTaken: taken);
     case TowerBargainDeal.ember:

@@ -162,8 +162,13 @@ void main() {
   // the pins below. On 4,000 seeds a calling, every calling on the same
   // seeds, the top rises 18.94 -> 19.61% (Heat 0) and 9.72 -> 10.12%
   // (Heat 3); each wall floor's deaths fall 1.2 to 5.2 points.
-  const none = (top: 5, floor20: 58, floorSum: 5541);
-  const all = (top: 102, floor20: 325, floorSum: 10980);
+  // v2.10.151, Fresher doors and Bargains on for new climbs (the user's
+  // decision; the Tally-Clerk alone on floors 1 to 5): 5 / 58 / 5541 and
+  // 102 / 325 / 10980 became the pins below. On 7,500 and 12,500 climbs
+  // (Heat 0, every calling), wins 0.89 -> 0.85% without unlocks and
+  // 20.02 -> 20.62% with all of them (the v2.10.151 changelog).
+  const none = (top: 3, floor20: 56, floorSum: 5519);
+  const all = (top: 99, floor20: 313, floorSum: 10855);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

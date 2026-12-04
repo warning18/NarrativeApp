@@ -8,9 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.152+1232]
+## [2.10.152+1233]
 
 - **Tower: the elves on the doll carry their weapons.** Art's new turntables replace the elf warrior, mage and rogue on the hero doll (24 pictures in `assets/visuals/heroes/doll/`): the warrior's sword at the hip, the mage's flame-tipped staff, the rogue's dagger in the front views. The elf cleric and ranger keep their figures (the new cleric still has no mace). Tests: `ux_hero_doll_test` (the three elves turn), `qa_png_palette_test`.
+## [2.10.151+1232]
+
+- **Tower: fresher doors and Bargains are on.** New climbs play both (the user's decision); Settings, Tower can still turn each off. On floors 1 to 5 the bargain is always the Tally-Clerk (blood for a stat point), so the early climb keeps its point; the other five characters come from floor 6 (the Cup-Factor from floor 11). Simulator, Heat 0, both on vs both off (7,500 climbs without unlocks, 12,500 with all): wins 0.89% → 0.85% and 20.02% → 20.62%; deaths by floor 10 56.4% → 57.6% and 9.4% → 9.8%.
+- **Tower: Embers for old saves.** A save that already beat the floor-10 boss (best floor above 10) opens Embers (Heat 1) when it loads.
+- **Fix:** the Cache's and the Cup-Factor's coins now count as coins earned (the end-of-climb tally and the coin guard read them).
 
 ## [2.10.150+1231]
 

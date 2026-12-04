@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
@@ -231,6 +232,15 @@ void main() {
                 ? 5
                 : 1;
         ceiling += band * (base + 1);
+      }
+      // Fresher doors and Bargains (v2.10.151): a Cache door and a
+      // Cup-Factor's coins pay too.
+      ceiling +=
+          run.doors.where((d) => d == 'cache').length * towerCacheCoins.last;
+      for (final f in run.bargainTaken) {
+        if (run.bargainDeals[f]?.startsWith('broker') ?? false) {
+          ceiling += towerBrokerCoins[towerBandOf(f)];
+        }
       }
       expect(run.coins, greaterThanOrEqualTo(0), reason: 'seed ${run.seed}');
       expect(run.coinsEarned, inInclusiveRange(0, ceiling),

@@ -1,20 +1,22 @@
 // Fresher doors and Bargains (the Player's playtest, the user's go of 4
 // December 2026; Narrative's words in docs/proposals/
 // tower-bargains-doors-text.md): two trials, each behind its own switch,
-// off by default and saved with the climb as it begins (TowerRun
-// .freshBargains, freshDoors). With both off, the climb plays as before.
+// on since v2.10.151 (the user's decision; Settings can still turn each off)
+// and saved with the climb as it begins (TowerRun.freshBargains,
+// freshDoors). With both off, the climb plays as before.
 //
 // - Fresher Bargains: a Bargain draws one of six characters, each with its
-//   own deal (towerBargainDealOf), drawn as the store opens and kept.
+//   own deal (towerBargainDealOf), drawn as the store opens and kept; on
+//   floors 1 to 5 always the Tally-Clerk.
 // - Fresher doors: two new doors (the Shrine: heals and lifts a Hex; the
 //   Cache: coins), no Rest at full health, and the early forks drawn from
 //   every kind but the Elite.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-/// Whether a new climb plays each trial: off.
-const bool towerFreshBargainsLive = false;
-const bool towerFreshDoorsLive = false;
+/// Whether a new climb plays each trial: on.
+const bool towerFreshBargainsLive = true;
+const bool towerFreshDoorsLive = true;
 
 /// Test hooks: when set, win over the Live values.
 @visibleForTesting
@@ -29,6 +31,10 @@ bool get towerFreshDoorsOn => towerFreshDoorsOverride ?? towerFreshDoorsLive;
 
 /// The floor band of [floor]: 0 for floors 1-10, 1 for 11-20, 2 above.
 int towerBandOf(int floor) => floor <= 10 ? 0 : (floor <= 20 ? 1 : 2);
+
+/// Fresher Bargains: the last floor whose bargain is always the
+/// Tally-Clerk (S1, the user's pick of 4 December 2026).
+const int towerBargainTallyOnlyFloorMax = 5;
 
 // ---------------------------------------------------------------------------
 // Doors.
