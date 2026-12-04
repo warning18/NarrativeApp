@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/enemy_affix.dart';
 import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
 import '../../data/tower/tower_dice.dart';
+import '../../data/tower/tower_floor_effects.dart' show towerFloorEffectsOf;
 import '../../data/tower/tower_windup_preview.dart' show towerFoeWindUpOf;
 import '../../data/tower/tower_doors.dart'
     show
@@ -63,6 +64,10 @@ import 'tower_offer_view.dart';
 import 'tower_providers.dart';
 import 'tower_bookmarks.dart';
 import 'tower_door_step.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../providers/combat_settings_provider.dart'
+    show towerFastRoundsProvider;
+import 'tower_arrival.dart';
 import 'tower_motion.dart';
 import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
@@ -151,6 +156,46 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// The floor whose pedlar pop-in was put up this visit (once a landing).
   int? _pedlarFloor;
+
+  /// The floor-arrival pop-in (v2.10.149), once a floor of a climb: the last
+  /// one shown (`seed:floor`, kept on the device so a resume of the same
+  /// landing does not show it again) and the one up now. Null until the
+  /// saved one is read.
+  static const _arrivalPrefsKey = 'tower_arrival_seen';
+  String? _arrivalSeen;
+  bool _arrivalLoaded = false;
+  bool _arrivalFast = false;
+  String? _arrivalUp;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadArrival();
+  }
+
+  Future<void> _loadArrival() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _arrivalSeen = prefs.getString(_arrivalPrefsKey);
+      _arrivalFast = prefs.getBool('tower_fast_rounds') ?? false;
+    } catch (_) {}
+    if (mounted) setState(() => _arrivalLoaded = true);
+  }
+
+  /// Puts the pop-in up the first time [run]'s landing is reached. FAST
+  /// rounds skip it (the floors go by).
+  void _maybeArrival(TowerRun run, TowerData data) {
+    if (!_arrivalLoaded || _arrivalUp != null) return;
+    if (towerLandingStepOf(run, data) == null) return;
+    if (_arrivalFast || ref.read(towerFastRoundsProvider)) return;
+    final key = '${run.seed}:${run.floor}';
+    if (_arrivalSeen == key) return;
+    _arrivalSeen = key;
+    _arrivalUp = key;
+    SharedPreferences.getInstance()
+        .then((p) => p.setString(_arrivalPrefsKey, key))
+        .catchError((_) => false);
+  }
 
   /// Purse's pedlar, the landing's step after the store and the event: one
   /// line in a pop-in of its own ("Buy a potion for N coins?"), Yes buys,
@@ -379,6 +424,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     }
     final choosing = run.status == TowerStatus.choosing;
     _maybePedlar(run, data);
+    _maybeArrival(run, data);
     // The floor's event (off for a run that plays without them).
     final event = towerEventOf(run, data);
     // How the last event moved the run, for the rail: an arrow down a fall,
@@ -752,6 +798,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             ),
           ),
         ),
+        // The floor-arrival pop-in: over the floor, before any sheet.
+        if (_arrivalUp == '${run.seed}:${run.floor}')
+          Positioned.fill(
+            child: TowerArrival(
+              key: ValueKey('tower_arrival_$_arrivalUp'),
+              floor: run.floor,
+              effects: towerFloorEffectsOf(run, data),
+              onClose: () => setState(() => _arrivalUp = null),
+            ),
+          ),
         // The bookmarks sit over the whole floor (the weather too).
         Positioned(
           top: 0,
