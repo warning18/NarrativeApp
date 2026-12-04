@@ -570,6 +570,23 @@ extension _FightView on _FightScreenState {
                     ),
                   ),
                 ),
+                // The foes' phase: their dice thrown together in the tray.
+                if (_foePhase)
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: GestureDetector(
+                        key: const Key('foe_dice_tray'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _closeFoePhase,
+                        child: FoeDieTray(views: _foeDiceViews, trayKeys: {
+                          for (final v in _foeDiceViews)
+                            v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                v.enemyKey, GlobalKey.new),
+                        }),
+                      ),
+                    ),
+                  ),
                 if (TowerPanelStyle.of(context)) ..._buildTowerThreatLines(),
                 Positioned.fill(child: _buildAimLine(plan)),
                 if (widget.modifiers.autoFirstRoll)

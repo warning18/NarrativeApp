@@ -69,6 +69,7 @@ class FightBlock extends StatelessWidget {
     this.fill,
     this.borderColor,
     this.borderWidth,
+    this.dieIcon,
   });
 
   /// The nameplate's text, its colour, and the turn number before the name.
@@ -92,6 +93,10 @@ class FightBlock extends StatelessWidget {
   final Widget head;
   final Widget bar;
   final List<Widget> chips;
+
+  /// A foe's die as a small icon under its bar on the Tower's plate: the
+  /// round's move, as far as the party reads it (the card leaves it out).
+  final Widget? dieIcon;
   final Widget? intent;
 
   /// The gems on the head's corner; null hides one (an enemy with no guard).
@@ -450,6 +455,12 @@ class FightBlock extends StatelessWidget {
                   ),
                 const SizedBox(height: 4),
                 bar,
+                if (dieIcon != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child:
+                        Align(alignment: Alignment.centerLeft, child: dieIcon),
+                  ),
               ],
             ),
           ),

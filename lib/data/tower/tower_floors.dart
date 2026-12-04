@@ -3,6 +3,8 @@
 // stream, so a floor's foes never depend on how the floors below it were
 // played.
 
+import '../../combat/foe_die.dart' show foeDiceOn;
+import 'tower_pace.dart' show towerWardenHealthScale;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -188,7 +190,9 @@ class TowerFloor {
           TowerFightWeather? weather,
           bool autoFirstRoll = false,
           bool fastRounds = false,
-          int presence = 0}) =>
+          int presence = 0,
+          int mageMana = 0,
+          bool shortWardens = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -203,9 +207,16 @@ class TowerFloor {
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
         autoFirstRoll: autoFirstRoll,
+        // The foes' dice (foe_die.dart): a picture of their rolls.
+        foeDice: foeDiceOn,
         towerFastRounds: fastRounds,
         // Presence on an ordinary floor only: never a warden or a boss.
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,
+        // Builds and pace (tower_pace.dart).
+        towerMageMana: mageMana,
+        healthMultiplier: shortWardens && kind == TowerFloorKind.warden
+            ? towerWardenHealthScale
+            : 1.0,
         sky: weather?.sky.kind,
         forcedAnomaly: weather?.anomaly,
       );

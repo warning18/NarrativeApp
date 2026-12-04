@@ -19,7 +19,7 @@ import 'tower_marks_text.dart';
 import 'tower_backdrop.dart';
 import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
-import 'tower_heat_view.dart';
+import 'tower_heat_step.dart';
 import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_marks_shop.dart' show TowerDoorPerks;
 import 'tower_look.dart';
@@ -46,8 +46,8 @@ class _TowerStartBody extends ConsumerStatefulWidget {
 class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
   bool _starting = false;
 
-  /// The Heat picked at the door (null: the highest open).
-  int? _heat;
+  /// The Heat chosen on the Heat step (0: the plain climb, or none open).
+  int _heat = 0;
 
   /// The end screen of a run lost by leaving its fight, once pushed.
   bool _fightLeftShown = false;
@@ -86,6 +86,15 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
       if (!mounted) return;
     }
     final progress = ref.read(towerProvider).value?.progress;
+    // The Heat is asked on a step of its own (one choice a screen), once a
+    // level is open.
+    _heat = 0;
+    if (progress != null && progress.heatOpen > 0) {
+      final heat = await Navigator.of(context).push<int>(MaterialPageRoute(
+          builder: (_) => TowerHeatStepScreen(progress: progress)));
+      if (heat == null || !mounted) return;
+      _heat = heat;
+    }
     final locks = _locks(progress?.professions ?? towerStartProfessions);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => TowerNight(
@@ -101,13 +110,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
     if (_starting) return;
     setState(() => _starting = true);
     final data = await ref.read(towerDataProvider.future);
-    final progress =
-        ref.read(towerProvider).value?.progress ?? const TowerProgress();
-    await ref.read(towerProvider.notifier).start(
-        data: data,
-        raceId: race,
-        professionId: profession,
-        heat: _heat ?? progress.heatOpen);
+    await ref
+        .read(towerProvider.notifier)
+        .start(data: data, raceId: race, professionId: profession, heat: _heat);
     if (!mounted) return;
     setState(() => _starting = false);
     await Navigator.of(context).pushReplacement(
@@ -118,8 +123,6 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
-    final paper =
-        theme.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper);
     final state = ref.watch(towerProvider).value ?? const TowerState();
     final progress = state.progress;
     final run = state.run;
@@ -145,87 +148,60 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
-              Text(tr(ref, 'tower_tagline'),
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(fontStyle: FontStyle.italic)),
-              const SizedBox(height: 18),
-              // The marks and the best floor, on paper (Art's wide frame).
-              InkPaperPanel(
-                title: tr(ref, 'tower_marks_name'),
-                child: LayoutBuilder(builder: (context, box) {
-                  final total = Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        const TowerMarksIcon(),
-                        const SizedBox(width: 6),
-                        Flexible(
-                            child: Text(
-                                towerMarksCountText(ref, progress.marks),
-                                key: const Key('tower_marks_total'),
-                                style: paper.titleMedium)),
-                      ]),
-                      Text(
-                          [
-                            _fill(tr(ref, 'tower_best'),
-                                {'n': progress.bestFloor}),
-                            _fill(tr(ref, 'tower_runs_line'),
-                                {'r': progress.runs, 'w': progress.wins}),
-                          ].join(' · '),
-                          style: paper.bodySmall),
-                    ],
-                  );
-                  final button = InkButton(
+              // The tagline, and the marks in the corner (a shop of its own,
+              // not a second choice on this screen).
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Text(tr(ref, 'tower_tagline'),
+                      style: theme.textTheme.bodyLarge
+                          ?.copyWith(fontStyle: FontStyle.italic)),
+                ),
+                const SizedBox(width: 8),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    const TowerMarksIcon(),
+                    const SizedBox(width: 4),
+                    Text(towerMarksCountText(ref, progress.marks),
+                        key: const Key('tower_marks_total'),
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(color: inkPaper)),
+                  ]),
+                  const SizedBox(height: 4),
+                  InkButton(
                     buttonKey: const Key('tower_marks_button'),
-                    onPaper: true,
                     label: tr(ref, 'tower_marks_button'),
                     onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                             builder: (_) => const TowerMarksScreen())),
-                  );
-                  // The button takes about 100 px (more with big text): when
-                  // that leaves the count under 150, it goes under the count
-                  // instead of squeezing it a word a line.
-                  final narrow = box.maxWidth -
-                          100 * MediaQuery.textScalerOf(context).scale(1) <
-                      150;
-                  return narrow
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [total, const SizedBox(height: 8), button])
-                      : Row(children: [Expanded(child: total), button]);
-                }),
-              ),
-              if (run != null && !run.isOver) ...[
-                const SizedBox(height: 14),
-                // A run to go on with: a slanted panel of its band's plate.
-                _continuePanel(run, theme),
-              ],
-              if (progress.heatOpen > 0) ...[
-                const SizedBox(height: 14),
-                // The best Heat each calling has won, above the levels (a small
-                // phone scrolls past six rows to find anything under them).
-                if (progress.heatWonBy.values.any((h) => h >= 0)) ...[
-                  TowerHeatRecord(wonBy: progress.heatWonBy),
-                  const SizedBox(height: 10),
-                ],
-                TowerHeatPicker(
-                    open: progress.heatOpen,
-                    selected: _heat ?? progress.heatOpen,
-                    onChanged: (h) => setState(() => _heat = h)),
-              ],
+                  ),
+                ]),
+              ]),
+              const SizedBox(height: 12),
+              // The one decision: the card that goes on (or begins) a climb.
+              _climbCard(run, progress, theme),
+              const SizedBox(height: 6),
+              Text(
+                  [
+                    _fill(tr(ref, 'tower_best'), {'n': progress.bestFloor}),
+                    _fill(tr(ref, 'tower_runs_line'),
+                        {'r': progress.runs, 'w': progress.wins}),
+                  ].join(' · '),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (run != null && !run.isOver)
+                Align(
+                  alignment: Alignment.center,
+                  child: TextButton(
+                    key: const Key('tower_climb'),
+                    onPressed: _starting ? null : _create,
+                    child: Text(tr(ref, 'tower_start_new_climb')),
+                  ),
+                ),
               if (progress.perks.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 const TowerDoorPerks(),
               ],
-              const SizedBox(height: 14),
-              InkButton(
-                buttonKey: const Key('tower_climb'),
-                primary: true,
-                height: 46,
-                label: tr(ref, 'tower_climb'),
-                onPressed: _starting ? null : _create,
-              ),
               const SizedBox(height: 8),
               Text(tr(ref, 'tower_save_note'),
                   textAlign: TextAlign.center,
@@ -243,7 +219,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
 
   /// The run to go on with: its band's plate in a slanted panel, the floor it
   /// stands on, and the button that goes on (red).
-  Widget _continuePanel(TowerRun run, ThemeData theme) => LayoutBuilder(
+  Widget _climbCard(TowerRun? run, TowerProgress progress, ThemeData theme) =>
+      LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth;
           const h = 104.0;
@@ -256,7 +233,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
               const Offset(8, h - 8),
             ],
             child: Stack(fit: StackFit.expand, children: [
-              Image.asset(towerBackdropAsset(towerBandOf(run.floor)),
+              Image.asset(towerBackdropAsset(towerBandOf(run?.floor ?? 1)),
                   fit: BoxFit.cover, filterQuality: FilterQuality.none),
               Positioned(
                 left: 20,
@@ -270,18 +247,29 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
                     child: Row(children: [
                       Expanded(
                         child: Text(
-                            _fill(tr(ref, 'tower_floor_of'), {'n': run.floor}),
+                            run == null || run.isOver
+                                ? tr(ref, 'tower_start_new_card')
+                                : _fill(tr(ref, 'tower_floor_of'),
+                                    {'n': run.floor}),
                             style: theme.textTheme.titleMedium?.copyWith(
                                 fontFamily: InkFonts.display, color: inkPaper)),
                       ),
-                      InkButton(
-                        buttonKey: const Key('tower_continue'),
-                        primary: true,
-                        label: tr(ref, 'tower_continue'),
-                        onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                                builder: (_) => const TowerFloorScreen())),
-                      ),
+                      if (run != null && !run.isOver)
+                        InkButton(
+                          buttonKey: const Key('tower_continue'),
+                          primary: true,
+                          label: tr(ref, 'tower_continue'),
+                          onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                  builder: (_) => const TowerFloorScreen())),
+                        )
+                      else
+                        InkButton(
+                          buttonKey: const Key('tower_climb'),
+                          primary: true,
+                          label: tr(ref, 'tower_climb'),
+                          onPressed: _starting ? null : _create,
+                        ),
                     ]),
                   ),
                 ),

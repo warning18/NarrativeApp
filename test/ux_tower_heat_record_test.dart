@@ -14,7 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
-import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_heat_step.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -65,7 +65,7 @@ void main() {
               theme: buildAppTheme(container
                   .read(appPaletteProvider)
                   .schemeFor(Brightness.light)),
-              home: const TowerStartScreen()),
+              home: TowerHeatStepScreen(progress: progress)),
         ),
       ));
       await settleRounds(tester, rounds: 30, realMs: 20);

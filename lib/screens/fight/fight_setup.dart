@@ -316,7 +316,10 @@ extension _FightSetup on _FightScreenState {
       if (full) _mana = _maxMana;
     }
     // The mage's Ash Well starts every fight empty (profession_cores.dart).
-    if (_core.core == ProfessionCore.ashWell) _mana = 0;
+    if (_core.core == ProfessionCore.ashWell) {
+      // The Tower's Mage mana trial (tower_pace.dart): half of it.
+      _mana = min(widget.modifiers.towerMageMana, _maxMana);
+    }
     _maxRollsThisFight = rollsPerRoundOf(session);
     _alignmentLabel = session.alignmentLabel;
     _partyBonus = partyBonusFor(
@@ -681,6 +684,8 @@ extension _FightSetup on _FightScreenState {
     if (sellswordWon || spareWon) {
       _finishFight(won: true);
     } else {
+      // The foes' dice, thrown first (fight_foe_dice.dart).
+      _openFoePhase();
       // The Tower's automatic first roll (fight_auto_roll.dart).
       _armAutoFirstRoll();
       _maybeRunFast();

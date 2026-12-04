@@ -1591,6 +1591,57 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Fail',
     AppLanguage.fr: 'Échec',
   },
+  // v2.10.144: what the Trial door says a fail costs.
+  'tower_door_fail': {
+    AppLanguage.en: 'Fail: fall to floor {n}',
+    AppLanguage.fr: 'Échec\u00a0: chute à l’étage {n}',
+  },
+  'tower_door_setback': {
+    AppLanguage.en: 'A setback · {n} left this climb',
+    AppLanguage.fr: 'Un revers · il vous en reste {n} pour cette ascension',
+  },
+  'tower_windup_plate': {
+    AppLanguage.en: 'Can wind up: −{n}',
+    AppLanguage.fr: 'Peut préparer\u00a0: −{n}',
+  },
+  'tower_weak_tip_title': {
+    AppLanguage.en: 'Weak to {element}',
+    AppLanguage.fr: 'Faiblesse\u00a0: {element}',
+  },
+  'tower_weak_tip_body': {
+    AppLanguage.en: '{element} hits deal ×{n} damage to this foe.',
+    AppLanguage.fr:
+        'Les coups de {element} font ×{n} de dégâts à cet adversaire.',
+  },
+  'tower_weak_tip_glow': {
+    AppLanguage.en: 'The badge glows when your die is {element}.',
+    AppLanguage.fr: 'La marque brille quand votre dé est de {element}.',
+  },
+  'tower_resist_tip': {
+    AppLanguage.en: 'A shield mark is the other badge: it resists.',
+    AppLanguage.fr: 'Une marque de bouclier est l’autre\u00a0: elle résiste.',
+  },
+  // v2.10.145: the Tower's hero doll (drafts for Narrative).
+  'tower_doll_choose': {
+    AppLanguage.en: 'Choose the {name}',
+    AppLanguage.fr: 'Choisir\u00a0: {name}',
+  },
+  'tower_doll_waits': {
+    AppLanguage.en: 'The {people} figure waits for your calling',
+    AppLanguage.fr: '{people}\u00a0: la figure attend votre vocation',
+  },
+  'tower_doll_keeps': {
+    AppLanguage.en: 'The {people} keeps their own figure',
+    AppLanguage.fr: '{people}\u00a0: la figure ne change pas',
+  },
+  'tower_doll_swipe_hint': {
+    AppLanguage.en: 'Swipe, or tap an arrow',
+    AppLanguage.fr: 'Glissez, ou touchez une flèche',
+  },
+  'tower_doll_turn_hint': {
+    AppLanguage.en: 'Hold the figure and drag to turn',
+    AppLanguage.fr: 'Tenez la figure et glissez pour la tourner',
+  },
   'tower_event_left': {
     AppLanguage.en: '{n} setbacks left on this climb',
     AppLanguage.fr: '{n} revers restants sur cette ascension',
@@ -2459,6 +2510,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Gear',
     AppLanguage.fr: 'Équipement',
   },
+  // v2.10.144: the line under a gear card's numbers.
+  'tower_gear_vs': {
+    AppLanguage.en: 'vs your {worn}',
+    AppLanguage.fr: 'vs {worn}',
+  },
   'tower_kind_bundle': {
     AppLanguage.en: 'Supplies',
     AppLanguage.fr: 'Provisions',
@@ -2774,6 +2830,31 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Ambush: foes strike first',
     AppLanguage.fr: 'Embuscade\u00a0: les adversaires frappent d’abord',
   },
+  // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
+  // pop-in; English and French drafts, Narrative rewords).
+  'tower_arrival_ambush': {
+    AppLanguage.en: 'Ambushed!',
+    AppLanguage.fr: 'Embuscade\u00a0!',
+  },
+  'tower_arrival_ambush_line': {
+    AppLanguage.en: 'Foes strike first.',
+    AppLanguage.fr: 'Les adversaires frappent les premiers.',
+  },
+  'tower_arrival_elite_line': {
+    AppLanguage.en:
+        'A tougher foe leads this fight: more health, a bigger chest.',
+    AppLanguage.fr:
+        'Un adversaire plus coriace mène ce combat\u00a0: plus de vie, un coffre plus riche.',
+  },
+  'tower_arrival_warden_line': {
+    AppLanguage.en: 'A Warden guards the way up: a long, hard fight.',
+    AppLanguage.fr: 'Un gardien barre la montée\u00a0: un combat long et rude.',
+  },
+  'tower_arrival_hex_line': {
+    AppLanguage.en: 'A Hex taken below makes this floor\'s foes stronger.',
+    AppLanguage.fr:
+        'Un maléfice pris plus bas rend les adversaires de cet étage plus forts.',
+  },
   'tower_hex_tag': {
     AppLanguage.en: 'Hex: foes stronger',
     AppLanguage.fr: 'Mauvais sort\u00a0: adversaires plus forts',
@@ -3046,6 +3127,126 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // the end screen's lines. Narrative's wording
   // (docs/narrative/drafts/tower-heat-and-coins-wording.md); no figure in
   // the text, so Core can retune a curse without touching a string.
+  'tower_hand_change': {
+    AppLanguage.en: 'Change the hand',
+    AppLanguage.fr: 'Changer la main',
+  },
+  'tower_hand_skip': {
+    AppLanguage.en: 'Skip the table',
+    AppLanguage.fr: 'Passer la table',
+  },
+  'tower_hand_banish_first': {
+    AppLanguage.en: 'Hold a card first',
+    AppLanguage.fr: 'Tenez d’abord une carte',
+  },
+  'tower_fight_with': {
+    AppLanguage.en: 'Fight with {die}',
+    AppLanguage.fr: 'Combattre avec {die}',
+  },
+  'tower_pedlar_title': {
+    AppLanguage.en: 'The pedlar',
+    AppLanguage.fr: 'Le colporteur',
+  },
+  'tower_pedlar_ask': {
+    AppLanguage.en: 'Buy a potion for {n} coins?',
+    AppLanguage.fr: 'Acheter une potion pour {n} pièces\u00a0?',
+  },
+  'tower_pedlar_yes': {
+    AppLanguage.en: 'Yes, buy it',
+    AppLanguage.fr: 'Oui, l’acheter',
+  },
+  'tower_pedlar_no': {
+    AppLanguage.en: 'Go on',
+    AppLanguage.fr: 'Continuer',
+  },
+  'foe_turn_banner': {
+    AppLanguage.en: 'Foe\u2019s turn',
+    AppLanguage.fr: 'Au tour des adversaires',
+  },
+  'foe_die_strike': {
+    AppLanguage.en: 'Strike',
+    AppLanguage.fr: 'Frappe',
+  },
+  'foe_die_releases': {
+    AppLanguage.en: 'releases next',
+    AppLanguage.fr: 'libéré au prochain tour',
+  },
+  'foe_die_damage': {
+    AppLanguage.en: 'Damage',
+    AppLanguage.fr: 'Dégâts',
+  },
+  'foe_die_before_weaken': {
+    AppLanguage.en: '{n} (before Weaken)',
+    AppLanguage.fr: '{n} (avant Affaiblissement)',
+  },
+  'foe_die_element': {
+    AppLanguage.en: 'Element',
+    AppLanguage.fr: 'Élément',
+  },
+  'foe_die_target': {
+    AppLanguage.en: 'Target',
+    AppLanguage.fr: 'Cible',
+  },
+  'foe_die_move': {
+    AppLanguage.en: 'Move',
+    AppLanguage.fr: 'Coup',
+  },
+  'foe_die_faces': {
+    AppLanguage.en: 'Its die\u2019s faces',
+    AppLanguage.fr: 'Les faces de son dé',
+  },
+  'foe_die_then': {
+    AppLanguage.en: 'then: {move}',
+    AppLanguage.fr: 'ensuite\u00a0: {move}',
+  },
+  'foe_die_close': {
+    AppLanguage.en: 'Close',
+    AppLanguage.fr: 'Fermer',
+  },
+  'tower_heat_step_title': {
+    AppLanguage.en: 'The Heat',
+    AppLanguage.fr: 'La Chaleur',
+  },
+  'tower_heat_tab_ladder': {
+    AppLanguage.en: 'Ladder',
+    AppLanguage.fr: 'Échelle',
+  },
+  'tower_heat_tab_carte': {
+    AppLanguage.en: 'À la carte',
+    AppLanguage.fr: 'À la carte',
+  },
+  'tower_carte_locked': {
+    AppLanguage.en: 'Win the Tower at {heat} to open this.',
+    AppLanguage.fr: 'Gagnez la Tour à {heat} pour l’ouvrir.',
+  },
+  'tower_carte_hint': {
+    AppLanguage.en: 'Pick 2 or 3 rules.',
+    AppLanguage.fr: 'Choisissez 2 ou 3 règles.',
+  },
+  'tower_carte_marks': {
+    AppLanguage.en: 'Marks ×{n}',
+    AppLanguage.fr: 'Marques ×{n}',
+  },
+  'tower_carte_weight': {
+    AppLanguage.en: '+{n}% marks',
+    AppLanguage.fr: '+{n}\u00a0% de marques',
+  },
+  'tower_carte_best': {
+    AppLanguage.en: 'Best floor {n}',
+    AppLanguage.fr: 'Meilleur étage {n}',
+  },
+  'tower_carte_won': {
+    AppLanguage.en: 'won',
+    AppLanguage.fr: 'gagné',
+  },
+  'tower_start_new_card': {
+    AppLanguage.en: 'A new climb',
+    AppLanguage.fr: 'Une nouvelle ascension',
+  },
+  'tower_start_new_climb': {
+    AppLanguage.en: 'Start a new climb',
+    AppLanguage.fr: 'Commencer une nouvelle ascension',
+  },
   'tower_heat_plain': {
     AppLanguage.en: 'The plain climb',
     AppLanguage.fr: 'L’ascension simple',
@@ -3620,6 +3821,46 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Banish this card for good? It will not return this climb.',
     AppLanguage.fr:
         'Bannir cette carte\u00a0? Elle ne reviendra pas durant cette ascension.',
+  },
+  'tower_merchant_extra_boon': {
+    AppLanguage.en: 'Another boon',
+    AppLanguage.fr: 'Une autre faveur',
+  },
+  'tower_merchant_smith': {
+    AppLanguage.en: 'Recut a face',
+    AppLanguage.fr: 'Retailler une face',
+  },
+  'tower_merchant_smith_text': {
+    AppLanguage.en: 'The graver raises one face of one of your dice a notch.',
+    AppLanguage.fr: 'Le burin hausse d’un cran une face d’un de vos dés.',
+  },
+  'tower_merchant_smith_sold': {
+    AppLanguage.en: 'sold out here',
+    AppLanguage.fr: 'épuisé ici',
+  },
+  'tower_merchant_smith_die': {
+    AppLanguage.en: 'Which die?',
+    AppLanguage.fr: 'Quel dé\u00a0?',
+  },
+  'tower_merchant_smith_face': {
+    AppLanguage.en: 'Which face?',
+    AppLanguage.fr: 'Quelle face\u00a0?',
+  },
+  'tower_merchant_smith_to': {
+    AppLanguage.en: '{from} → {to}',
+    AppLanguage.fr: '{from} → {to}',
+  },
+  'tower_merchant_smith_none': {
+    AppLanguage.en: 'cannot be recut',
+    AppLanguage.fr: 'ne peut plus être retaillée',
+  },
+  'tower_merchant_poor': {
+    AppLanguage.en: 'The stall wants more coin than you have.',
+    AppLanguage.fr: 'L’étal en demande plus que vous n’avez.',
+  },
+  'tower_merchant_back': {
+    AppLanguage.en: 'Back',
+    AppLanguage.fr: 'Retour',
   },
   'tower_merchant_boon': {
     AppLanguage.en: 'A boon',
@@ -8139,6 +8380,70 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Stalls sell a second and third boon, and the late stores hone a die face. Applies from the next climb.',
     AppLanguage.fr:
         'Les étals vendent une deuxième et une troisième faveur, et les boutiques du haut affûtent une face de dé. S’applique dès la prochaine ascension.',
+  },
+  // Builds and pace, four trial switches (Core, 4 December 2026; English
+  // and French drafts, Narrative rewords).
+  'tower_mage_mana_setting_title': {
+    AppLanguage.en: 'Tower: Mage starts with mana (trial)',
+    AppLanguage.fr: 'Tour\u00a0: le Mage débute avec du mana (essai)',
+  },
+  'tower_mage_mana_setting_desc': {
+    AppLanguage.en:
+        'In the early floors, the Mage opens each fight with mana for one spell instead of none. Applies from the next climb.',
+    AppLanguage.fr:
+        'Aux premiers étages, le Mage ouvre chaque combat avec de quoi lancer un sort, au lieu de rien. S’applique dès la prochaine ascension.',
+  },
+  'tower_early_die_setting_title': {
+    AppLanguage.en: 'Tower: second die sooner (trial)',
+    AppLanguage.fr: 'Tour\u00a0: deuxième dé plus tôt (essai)',
+  },
+  'tower_early_die_setting_desc': {
+    AppLanguage.en:
+        'In the early floors, a Level Up hand offers a new die while you carry only one. Applies from the next climb.',
+    AppLanguage.fr:
+        'Aux premiers étages, une main de niveau propose un nouveau dé tant que vous n’en portez qu’un. S’applique dès la prochaine ascension.',
+  },
+  'tower_one_stat_card_setting_title': {
+    AppLanguage.en: 'Tower: one stat card a hand (trial)',
+    AppLanguage.fr: 'Tour\u00a0: une carte de caractéristique par main (essai)',
+  },
+  'tower_one_stat_card_setting_desc': {
+    AppLanguage.en:
+        'A Level Up hand shows at most one “+1 to a stat” card; the rest are skills. Applies from the next climb.',
+    AppLanguage.fr:
+        'Une main de niveau contient au plus une carte «\u00a0+1 à une caractéristique\u00a0»\u00a0; les autres sont des compétences. S’applique dès la prochaine ascension.',
+  },
+  'tower_short_wardens_setting_title': {
+    AppLanguage.en: 'Tower: shorter Warden fights (trial)',
+    AppLanguage.fr: 'Tour\u00a0: combats de gardien plus courts (essai)',
+  },
+  'tower_short_wardens_setting_desc': {
+    AppLanguage.en:
+        'Wardens have less health, so their fights end sooner. Applies from the next climb.',
+    AppLanguage.fr:
+        'Les gardiens ont moins de vie\u00a0: leurs combats finissent plus tôt. S’applique dès la prochaine ascension.',
+  },
+  // Heat and coins earlier, two trial switches (Core, 4 December 2026;
+  // English and French drafts, Narrative rewords).
+  'tower_early_embers_setting_title': {
+    AppLanguage.en: 'Tower: Embers sooner (trial)',
+    AppLanguage.fr: 'Tour\u00a0: Braises plus tôt (essai)',
+  },
+  'tower_early_embers_setting_desc': {
+    AppLanguage.en:
+        'Beating the first boss opens Embers, the first Heat, and not only a win at the top. Applies from the next climb.',
+    AppLanguage.fr:
+        'Vaincre le premier boss ouvre les Braises, la première Chaleur, et pas seulement une victoire au sommet. S’applique dès la prochaine ascension.',
+  },
+  'tower_cheap_merchant_setting_title': {
+    AppLanguage.en: 'Tower: cheaper early stalls (trial)',
+    AppLanguage.fr: 'Tour\u00a0: étals moins chers au début (essai)',
+  },
+  'tower_cheap_merchant_setting_desc': {
+    AppLanguage.en:
+        'In the early floors, merchants sell salves and potions for much less. Applies from the next climb.',
+    AppLanguage.fr:
+        'Aux premiers étages, les marchands vendent baumes et potions bien moins cher. S’applique dès la prochaine ascension.',
   },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',

@@ -8,6 +8,53 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.147+1228]
+
+- **Tower: what a floor does to its fight, in one list (for the floor-arrival pop-in).** Nothing changes on screen yet; UX's pop-in builds on it next. `towerFloorEffectsOf` lists, in order, a floor's boss or warden, its ambush, an Elite, a hex, each affix, the weather, a certain storm and each Heat curse, with a title, one sentence and a danger flag each; a plain floor has none. New words (English and French drafts, Narrative rewords): "Ambushed!", "Foes strike first.", the Elite's, the Warden's and the hex's sentences. Guard: `tower_floor_effects_test`.
+## [2.10.146+1227]
+
+- **Tower: Heat and coins earlier, two trials (each off by default).** Two new Settings rows, each taken by a climb as it begins:
+  - **Embers sooner:** beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Heat 2 and up still open with a win at the level below.
+  - **Cheaper early merchants:** on floors 1 to 10, merchants sell salves and potions at half price (a sworn clan's half price doesn't stack).
+  - In the simulator, a new player beats floor 10 in 43% of climbs against 0.9% wins: Embers opens after about 2 climbs instead of about 115. With cheaper merchants, the floor 1–10 stores sell something in 69% of visits (48% before), with no change in wins.
+  - Saves from before keep Heat shut until a climb with the trial on beats floor 10.
+
+## [2.10.145+1226]
+
+- **Tower: the hero is chosen like a doll.** The People and Calling steps show one figure at a time on a stage: round arrows, a swipe, dots for the position, the name, tag, lore and stat chips under it (the same card as before, padlocks kept) and a red "Choose the Dwarf" button that moves on to the callings; Compare and the random die stay. An elf, a human or a voidkin shows a silhouette with the people's emblem until a calling is chosen ("The Elf figure waits for your calling"); a dwarf or an orc keeps their own figure with a badge for the calling. The figure is looked up by people, calling and direction (`assets/visuals/heroes/doll/<people>_<calling>_<direction>.png`, found by name with no code change), falling back to the east idle, then to `heroSpriteFor`. When all eight directions exist for a figure, a drag on it turns it (a ring of eight pips at its feet, a hint for the first three visits); until then the ring and the gesture are hidden and a swipe anywhere changes the choice. A returning player's last people and calling are already picked (kept on the device when a climb starts): Climb is one tap, the arrows change either. Tests: `ux_hero_doll_test`; `tower_screens_test` and `qa_tower_climb_again_test` follow the new taps (a new hero from scratch takes 9 taps: three more than before; a returning player takes 1). New strings (`tower_doll_*`) for Narrative to reword.
+
+## [2.10.144+1225]
+
+- **Tower: clear numbers and danger.** A gear card in hand shows its numbers against the worn piece (ATK 2 +1, green better, red worse; three rows, then "+n"), the piece's own icon beside "Gear" and the worn piece's small icon by "vs your <piece>"; with nothing worn it says so. The Trial door shows what a fail costs: a red "Fail: fall to floor N" and a grey "A setback · N left this climb" (`TowerDoorOption.fallTo` and `setbacksLeft`, read from Core's rules). A foe that can wind up wears a red plate "Can wind up: −18" on the floor landing (`towerFoeWindUpOf`). The "×3" badge tip on a foe in the fight now says what it is: "Weak to Fire · Fire hits deal ×3 damage to this foe. The badge glows when your die is Fire. A shield mark is the other badge: it resists." New strings (`tower_gear_vs`, `tower_door_fail`, `tower_door_setback`, `tower_windup_plate`, `tower_weak_tip_*`, `tower_resist_tip`) for Narrative to reword. Tests: `ux_tower_clear_numbers_test`, `ux_tower_trial_door_fail_test`.
+
+## [2.10.142+1224]
+
+- **Tower: builds and pace, four trials (each off by default).** Four new Settings rows, each taken by a climb as it begins:
+  - **Mage mana:** on floors 1 to 10 the Mage opens each fight with enough mana for one spell (2) instead of none.
+  - **Second die earlier:** on floors 3 to 5, a Level Up hand offers a new die while you own only one.
+  - **One stat card a hand:** a Level Up hand holds at most one "+1 to a stat" card.
+  - **Shorter Warden fights:** Wardens have a fifth less health.
+  - In the simulator (Heat 0, all unlocks), all four together lift wins from 20.2% to 22.2% and cut Warden fights from 7.4 to 6.1 rounds. A new Mage's deaths on floors 1 to 3 fall from 12% to 2%.
+## [2.10.141+1223]
+
+- **Tower fight: the foes throw their dice (version B, on).** Each round opens with "Foe's turn": all the foes' dice are thrown together into the dice tray in the foes' colour (about 250 ms), land on the move each foe already rolled, then fly up and shrink into a small icon under that foe's bar (about 130 ms), and "your turn" goes on as before. What a die shows follows the party's read of the foe: none and target a face-down "?", category the move's icon, full its name and number ("Strike -4"); a wind-up waiting to be released is a big red plate ("Wind-up -18, releases next"), a broken charge is grey and struck, a stunned foe has "zz", a fallen foe's icon is gone, a foe rolled at its own turn stays a "?". A tap on the icon opens a pop-in: the move, its damage (before Weaken), element, target and the die's faces, with Open Eyes' "then: ..." line; what the read does not give is "?". A tap on the tray, the Roll button, Roll for me and FAST skip the throw (the icons are simply there). Core's `foeDiceLive` is switched on.
+
+## [2.10.140+1222]
+
+- **Tower fight: the foes' dice, the rules side (off until UX's picture).** Each round can open with the foes' phase: every foe throws a die that lands on the move it already chose for its turn, then the player's turn plays as before. Nothing is rolled anew, so no rule, number or save changes. The die's faces are the foe's moves in proportion to their real odds (a d10, or a d20 when the d10 is too coarse); what a die shows follows the party's read of the foe (nothing at "none", the target at "target", the kind of move at "category", the moves at "full"). Roll for me and the fast rounds wait for the dice to land; a tap on Roll lands them at once. Off (`foeDiceLive`) until UX's screens turn it on. Also: `towerFoeWindUpOf`, the blow each foe's wind-up releases at the floor's scale, for the landing's warning. Guards: `foe_dice_test`, `tower_auto_roll_test`.
+
+## [2.10.139+1221]
+
+- **Tower: the landing and the card table hold one choice each (one choice a screen).** The pedlar (the Purse perk) is a pop-in of its own before the landing ("Buy a potion for 4 coins?", Yes or Go on, asked once a landing). The landing's Fight button is the die choice once the hero owns two dice: "Fight with <die>", one tap fights with that die (one die keeps a plain Fight); the "Your dice" panel and its "Roll this die" leave the landing (the Dice tab keeps the bag). A merchant's store stands alone on its step (the foes and the oaths wait behind it). The card table is Take and Not now with a "Change the hand" button: its pop-in holds Reroll, Banish (the card in hand) and Skip the table. Draws on Core's v2.10.136 steps (`towerLandingStepOf`, `TowerController.fight`, `declinePedlar`).
+
+## [2.10.138+1220]
+
+- **Tower: the door holds one card, and the Heat is asked on a step of its own (one choice a screen).** The start screen is now the tagline, one card (Continue the climb, or Climb when none is saved, with "Start a new climb" under it when one is), the best floor line and the three bands as art; the Ash Marks are a count and a Marks button in the corner, no longer a panel. Climb opens "The Heat" once a level is open: **Ladder** (the plain climb and the open levels, the best Heat by calling) and **À la carte** (Embers, Smoke, Flame, Pyre, Ash: pick 2 or 3; "Marks ×" for the set, its best floor and whether it was won; locked until a win at Smoke), with one Climb button. A climb à la carte shows its rules on the floor's Heat chip ("Smoke + Ash"). Draws on Core's v2.10.133 rules. "Climb again, another hero" is one tap longer (the Heat step) once a level is open.
+
+## [2.10.137+1219]
+
+- **Tower: the merchant's store is a menu of goods, one pop-in each (one choice a screen).** The stall lists its goods as lines (the salve, the potion bundle, the boon, a further boon and Smith a face on a coin-sink climb) with their prices; a tap opens that good's own pop-in with Buy and Back (a good you cannot pay says "Not enough coins" and its Buy is off), and a bought good is dimmed. Smith a face asks the die first (skipped with one die), then the face, and reads "sold out for this stall" once used. Draws on Core's v2.10.136 goods. The older buy-button rows stay for the places that give no goods.
+
 ## [2.10.136+1218]
 
 - **Tower: the rules side of "one choice a screen".** Nothing changes on screen yet; UX's screens build on it in the next versions. A landing now says which single step it is at, in a fixed order: the doors, the store (or a bargain), the floor's event when it asks a choice, Purse's pedlar, then the fight (`towerLandingStepOf`). The store lists its goods one by one: salve, potions, the boon, and with the coin sink the next extra boon and the smith (`towerStoreGoodsOf`). The pedlar is asked once a landing, and the answer is saved so a resumed climb doesn't ask again. The Fight button can carry the die to fight with. Guard: `tower_one_choice_test`.

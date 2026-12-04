@@ -347,7 +347,12 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.discount = false,
     this.onBuy,
     this.onLeave,
+    this.menu,
   });
+
+  /// The goods as a menu of one-line goods, each opening its own pop-in
+  /// (TowerStoreMenu, the one-choice store); null keeps the buy-button rows.
+  final Widget? menu;
 
   final int wallet;
   final List<TowerStallItem> stock;
@@ -399,67 +404,70 @@ class TowerMerchantRoom extends ConsumerWidget {
                     color: theme.colorScheme.onSurfaceVariant)),
         ]),
       ),
-      for (final item in stock)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: InkPanel(
-            key: Key('tower_stall_${item.id}'),
-            dim: item.bought,
-            child: Row(children: [
-              item.glyph != null
-                  ? PixelGlyph(item.glyph!, size: IconSize.s32)
-                  : item.iconId == null
-                      ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
-                      : PixelIcon(ItemIcons.pathFor(item.iconId!),
-                          size: IconSize.s32),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tr(ref, 'tower_merchant_${item.id}'),
-                          style: theme.textTheme.titleSmall),
-                      Text(
-                          _sub(ref, 'tower_merchant_${item.id}_text',
-                              {'n': item.amount}),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
-                    ]),
-              ),
-              const SizedBox(width: 8),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(
-                    _sub(
-                        ref,
-                        item.price == 1
-                            ? 'tower_merchant_price_one'
-                            : 'tower_merchant_price',
-                        {'n': item.price}),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                        color: item.affordable || item.bought
-                            ? inkPaper
-                            : inkRed)),
-                const SizedBox(height: 4),
-                // A Buy you cannot pay for is switched off and dimmed, like a
-                // bought one.
-                Opacity(
-                  opacity: item.affordable || item.bought ? 1 : .4,
-                  child: FilledButton(
-                    key: Key('tower_stall_buy_${item.id}'),
-                    onPressed: item.bought || !item.affordable || onBuy == null
-                        ? null
-                        : () => onBuy!(item.id),
-                    child: Text(tr(
-                        ref,
-                        item.bought
-                            ? 'tower_merchant_bought'
-                            : 'tower_merchant_buy')),
-                  ),
+      if (menu != null) menu!,
+      if (menu == null)
+        for (final item in stock)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: InkPanel(
+              key: Key('tower_stall_${item.id}'),
+              dim: item.bought,
+              child: Row(children: [
+                item.glyph != null
+                    ? PixelGlyph(item.glyph!, size: IconSize.s32)
+                    : item.iconId == null
+                        ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
+                        : PixelIcon(ItemIcons.pathFor(item.iconId!),
+                            size: IconSize.s32),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr(ref, 'tower_merchant_${item.id}'),
+                            style: theme.textTheme.titleSmall),
+                        Text(
+                            _sub(ref, 'tower_merchant_${item.id}_text',
+                                {'n': item.amount}),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ]),
                 ),
+                const SizedBox(width: 8),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(
+                      _sub(
+                          ref,
+                          item.price == 1
+                              ? 'tower_merchant_price_one'
+                              : 'tower_merchant_price',
+                          {'n': item.price}),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                          color: item.affordable || item.bought
+                              ? inkPaper
+                              : inkRed)),
+                  const SizedBox(height: 4),
+                  // A Buy you cannot pay for is switched off and dimmed, like a
+                  // bought one.
+                  Opacity(
+                    opacity: item.affordable || item.bought ? 1 : .4,
+                    child: FilledButton(
+                      key: Key('tower_stall_buy_${item.id}'),
+                      onPressed:
+                          item.bought || !item.affordable || onBuy == null
+                              ? null
+                              : () => onBuy!(item.id),
+                      child: Text(tr(
+                          ref,
+                          item.bought
+                              ? 'tower_merchant_bought'
+                              : 'tower_merchant_buy')),
+                    ),
+                  ),
+                ]),
               ]),
-            ]),
+            ),
           ),
-        ),
       const SizedBox(height: 12),
       SizedBox(
         width: double.infinity,

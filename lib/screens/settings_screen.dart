@@ -473,6 +473,62 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) =>
                   ref.read(towerCoinSinkProvider.notifier).setEnabled(value),
             ),
+            SwitchListTile(
+              key: const Key('tower_mage_mana_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_mage_mana_setting_title')),
+              subtitle: Text(tr(ref, 'tower_mage_mana_setting_desc')),
+              value: ref.watch(towerMageManaProvider),
+              onChanged: (value) =>
+                  ref.read(towerMageManaProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_early_die_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_early_die_setting_title')),
+              subtitle: Text(tr(ref, 'tower_early_die_setting_desc')),
+              value: ref.watch(towerEarlyDieProvider),
+              onChanged: (value) =>
+                  ref.read(towerEarlyDieProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_one_stat_card_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_one_stat_card_setting_title')),
+              subtitle: Text(tr(ref, 'tower_one_stat_card_setting_desc')),
+              value: ref.watch(towerOneStatCardProvider),
+              onChanged: (value) =>
+                  ref.read(towerOneStatCardProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_short_wardens_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_short_wardens_setting_title')),
+              subtitle: Text(tr(ref, 'tower_short_wardens_setting_desc')),
+              value: ref.watch(towerShortWardensProvider),
+              onChanged: (value) => ref
+                  .read(towerShortWardensProvider.notifier)
+                  .setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_early_embers_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_early_embers_setting_title')),
+              subtitle: Text(tr(ref, 'tower_early_embers_setting_desc')),
+              value: ref.watch(towerEarlyEmbersProvider),
+              onChanged: (value) =>
+                  ref.read(towerEarlyEmbersProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_cheap_merchant_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_cheap_merchant_setting_title')),
+              subtitle: Text(tr(ref, 'tower_cheap_merchant_setting_desc')),
+              value: ref.watch(towerCheapMerchantProvider),
+              onChanged: (value) => ref
+                  .read(towerCheapMerchantProvider.notifier)
+                  .setEnabled(value),
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
