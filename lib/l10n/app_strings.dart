@@ -3046,6 +3046,38 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // the end screen's lines. Narrative's wording
   // (docs/narrative/drafts/tower-heat-and-coins-wording.md); no figure in
   // the text, so Core can retune a curse without touching a string.
+  'tower_hand_change': {
+    AppLanguage.en: 'Change the hand',
+    AppLanguage.fr: 'Changer la main',
+  },
+  'tower_hand_skip': {
+    AppLanguage.en: 'Skip the table',
+    AppLanguage.fr: 'Passer la table',
+  },
+  'tower_hand_banish_first': {
+    AppLanguage.en: 'Hold a card first',
+    AppLanguage.fr: 'Tenez d’abord une carte',
+  },
+  'tower_fight_with': {
+    AppLanguage.en: 'Fight with {die}',
+    AppLanguage.fr: 'Combattre avec {die}',
+  },
+  'tower_pedlar_title': {
+    AppLanguage.en: 'The pedlar',
+    AppLanguage.fr: 'Le colporteur',
+  },
+  'tower_pedlar_ask': {
+    AppLanguage.en: 'Buy a potion for {n} coins?',
+    AppLanguage.fr: 'Acheter une potion pour {n} pièces\u00a0?',
+  },
+  'tower_pedlar_yes': {
+    AppLanguage.en: 'Yes, buy it',
+    AppLanguage.fr: 'Oui, l’acheter',
+  },
+  'tower_pedlar_no': {
+    AppLanguage.en: 'Go on',
+    AppLanguage.fr: 'Continuer',
+  },
   'tower_heat_step_title': {
     AppLanguage.en: 'The Heat',
     AppLanguage.fr: 'La Chaleur',
