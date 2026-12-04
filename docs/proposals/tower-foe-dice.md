@@ -94,3 +94,29 @@ the hero's. B costs a visible foe phase (about 380 ms per foe) but makes the
 foe's move a thing that happens, read in the same place as the hero's own die,
 and leaves a small lasting icon. B needs a tray state the screen does not have
 today (a foe's die, a banner) and the icon plus a detail pop-in per foe.
+
+## Version B, with Core's notes folded in
+
+Pictures redrawn: `foe-dice-B-tiers-360.png` (new), `foe-dice-B-one-foe-360.png`,
+`foe-dice-B-two-foes-360.png`.
+
+- **The throw shows only what Perception reads** (tiers picture): full = the
+  move on the face; category = the category icon; target = face down plus the
+  arrow to its target; none = FACE DOWN "?" (a face-up die would leak). The
+  iron golem's die lands face down whatever the Perception and flips at its
+  turn.
+- **One throw for all foes**: both foes' dice are thrown together and land
+  side by side, then each flies to its own icon under its bar. The foe phase
+  adds one throw per round, about 380 ms (throw 150, validate 100, fly 130),
+  however many foes; a wound-up foe's die is not thrown (its icon is already
+  locked).
+- **Roll disabled during the foe phase**: Reroll and Confirm are dimmed under
+  the "Foe's turn" banner (pictures); they come back at "Your turn". Roll for
+  me and FAST start after the foe phase; FAST/Off/Reduce Motion skip the throw
+  and show the icons at once.
+- **Icon states in the player's round** (two-foe picture): charge broken =
+  grey with a slash, stunned = a "zz" badge, foe killed = its icon is gone.
+- **Pop-in**: the damage line reads "4 (before Weaken)" (or the live number
+  when it applies), and with Open Eyes a gold line "then: Windup −18" shows
+  the next move (B4 in the one-foe picture). No Perception keeps the same
+  layout with "?" in each line.
