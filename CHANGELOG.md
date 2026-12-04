@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.135+1217]
+
+- **Tower: the third card of a fanned hand takes its taps where it is drawn.** At 360 px the card on the right of a three-card hand answered a tap in its upright box, up to 20 px left of where it is drawn, so a tap on its visible edge did nothing and the pouch or the Gamble card behind it could not be picked. The tap and swipe now turn with the card (the topmost card under the finger wins). Guard: `test/ux_hand_fan_hit_test.dart`.
+
 ## [2.10.134+1216]
 
 - **Tower fight: "Roll for me" no longer hangs on "Rolling…".** With FAST switched on too and the hero at half health or under, fast rounds don't run, and the round waited with the die unrolled until the player tapped (the Player's playtest, December 2026). The first roll is now the automatic one's whenever fast rounds aren't running. Guard: `tower_auto_roll_test`.
