@@ -104,6 +104,9 @@ void main() {
   if (masteryMax) towerMasteryOverride = true;
   if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
   if (fresh.contains('doors')) towerFreshDoorsOverride = true;
+  // ... or off (the trials as v2.10.150 had them: nobargains, nodoors).
+  if (fresh.contains('nobargains')) towerFreshBargainsOverride = false;
+  if (fresh.contains('nodoors')) towerFreshDoorsOverride = false;
   // TOWER_SWEEP_PRESENCE=on: Presence (towerPresenceOn).
   if (sweepEnv('TOWER_SWEEP_PRESENCE', 'live') == 'on') {
     towerPresenceOverride = true;

@@ -357,17 +357,18 @@ void main() {
         if (fell.lastEvent!.passed) continue;
         final before = towerHeroOf(fell, data);
         final picks = towerPendingPicks(fell);
-        final again =
+        // Nothing to choose: the climb goes on to the next floor at once
+        // (the Player's playtest of 4 December: no empty reward screen).
+        final moved =
             towerAfterFight(fell, data, won: true, healthLeft: 10, rounds: 1);
-        expect(again.status, TowerStatus.choosing);
-        expect(again.offer, isEmpty);
-        expect(again.health, 10);
-        expect(again.spoils, fell.spoils);
-        expect(again.lastEvent, isNull);
-        expect(towerPendingPicks(again), picks);
-        expect(towerHeroOf(again, data).maxHealth, before.maxHealth);
-        expect(again.marks, fell.marks);
-        final moved = towerPick(again, data, null);
+        expect(moved.status, TowerStatus.climbing);
+        expect(moved.offer, isEmpty);
+        expect(moved.health, 10);
+        expect(moved.spoils, fell.spoils);
+        expect(moved.lastEvent, isNull);
+        expect(towerPendingPicks(moved), picks);
+        expect(towerHeroOf(moved, data).maxHealth, before.maxHealth);
+        expect(moved.marks, fell.marks);
         expect(moved.refused, fell.refused);
         expect(moved.floor, fell.floor + 1);
         expect(moved.crest, fell.crest);

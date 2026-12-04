@@ -125,8 +125,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? cheapMerchant,
       bool Function()? freshBargains,
       bool Function()? freshDoors,
-      bool Function()? mastery})
-      : _autoFirstRoll = autoFirstRoll,
+      bool Function()? mastery,
+      Future<void> Function()? flagsLoaded})
+      : _flagsLoaded = flagsLoaded,
+        _autoFirstRoll = autoFirstRoll,
         _mageMana = mageMana,
         _earlyDie = earlyDie,
         _oneStatCard = oneStatCard,
@@ -173,6 +175,12 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// as a climb begins.
   final bool Function()? _freshBargains;
   final bool Function()? _freshDoors;
+
+  /// Completes once every trial switch above has its saved value (each is a
+  /// PersistedFlagNotifier that loads it a moment after it is first read):
+  /// awaited before a climb reads them, so a switch turned on yesterday is
+  /// played today without Settings being opened first.
+  final Future<void> Function()? _flagsLoaded;
   final bool Function()? _mastery;
 
   TowerSave? _save;
@@ -270,6 +278,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     String? friend,
   }) async {
     final save = await _opened();
+    await _flagsLoaded?.call();
     final progress = _now.progress;
     final started = towerStart(
       seed: seed ?? Random().nextInt(1 << 31),
@@ -503,8 +512,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 }
 
 final towerProvider =
-    StateNotifierProvider<TowerController, AsyncValue<TowerState>>((ref) =>
-        TowerController(
+    StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
+        (ref) => TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
             riskyGamble: () => ref.read(towerRiskyGambleProvider),
             presence: () => ref.read(towerPresenceProvider),
@@ -517,7 +526,25 @@ final towerProvider =
             cheapMerchant: () => ref.read(towerCheapMerchantProvider),
             freshBargains: () => ref.read(towerFreshBargainsProvider),
             freshDoors: () => ref.read(towerFreshDoorsProvider),
-            mastery: () => ref.read(towerMasteryProvider)));
+            mastery: () => ref.read(towerMasteryProvider),
+            flagsLoaded: () => Future.wait([
+                  for (final flag in [
+                    towerAutoFirstRollProvider,
+                    towerRiskyGambleProvider,
+                    towerPresenceProvider,
+                    towerCoinSinkProvider,
+                    towerMageManaProvider,
+                    towerEarlyDieProvider,
+                    towerOneStatCardProvider,
+                    towerShortWardensProvider,
+                    towerEarlyEmbersProvider,
+                    towerCheapMerchantProvider,
+                    towerFreshBargainsProvider,
+                    towerFreshDoorsProvider,
+                    towerMasteryProvider,
+                  ])
+                    ref.read(flag.notifier).loaded,
+                ])));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's
