@@ -28,6 +28,9 @@ const List<String> heroDollDirections = [
   'south_west',
 ];
 
+/// The calling a people wears on the doll before one is chosen.
+const String heroDollStandIn = 'warrior';
+
 const String heroDollFolder = 'assets/visuals/heroes/doll/';
 
 /// Drag that turns the figure one step (45 degrees), in logical pixels.
