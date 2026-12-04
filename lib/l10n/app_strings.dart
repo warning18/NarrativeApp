@@ -3080,7 +3080,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'foe_turn_banner': {
     AppLanguage.en: 'Foe\u2019s turn',
-    AppLanguage.fr: 'Tour des ennemis',
+    AppLanguage.fr: 'Au tour des adversaires',
   },
   'foe_die_strike': {
     AppLanguage.en: 'Strike',
@@ -8303,24 +8303,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Builds and pace, four trial switches (Core, 4 December 2026; English
   // and French drafts, Narrative rewords).
   'tower_mage_mana_setting_title': {
-    AppLanguage.en: 'Tower: Mage mana (trial)',
-    AppLanguage.fr: 'Tour\u00a0: mana du Mage (essai)',
+    AppLanguage.en: 'Tower: Mage starts with mana (trial)',
+    AppLanguage.fr: 'Tour\u00a0: le Mage débute avec du mana (essai)',
   },
   'tower_mage_mana_setting_desc': {
     AppLanguage.en:
-        'On floors 1 to 10, the Mage opens each fight with enough mana for one spell instead of none. Applies from the next climb.',
+        'In the early floors, the Mage opens each fight with mana for one spell instead of none. Applies from the next climb.',
     AppLanguage.fr:
-        'Aux étages 1 à 10, le Mage commence chaque combat avec de quoi lancer un sort au lieu de rien. S’applique dès la prochaine ascension.',
+        'Aux premiers étages, le Mage ouvre chaque combat avec de quoi lancer un sort, au lieu de rien. S’applique dès la prochaine ascension.',
   },
   'tower_early_die_setting_title': {
-    AppLanguage.en: 'Tower: second die earlier (trial)',
+    AppLanguage.en: 'Tower: second die sooner (trial)',
     AppLanguage.fr: 'Tour\u00a0: deuxième dé plus tôt (essai)',
   },
   'tower_early_die_setting_desc': {
     AppLanguage.en:
-        'On floors 3 to 5, a Level Up hand offers a new die while you own only one. Applies from the next climb.',
+        'In the early floors, a Level Up hand offers a new die while you carry only one. Applies from the next climb.',
     AppLanguage.fr:
-        'Aux étages 3 à 5, une main de niveau propose un nouveau dé tant que vous n’en avez qu’un. S’applique dès la prochaine ascension.',
+        'Aux premiers étages, une main de niveau propose un nouveau dé tant que vous n’en portez qu’un. S’applique dès la prochaine ascension.',
   },
   'tower_one_stat_card_setting_title': {
     AppLanguage.en: 'Tower: one stat card a hand (trial)',
@@ -8328,7 +8328,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_one_stat_card_setting_desc': {
     AppLanguage.en:
-        'A Level Up hand holds at most one "+1 to a stat" card; the other cards are skills. Applies from the next climb.',
+        'A Level Up hand shows at most one “+1 to a stat” card; the rest are skills. Applies from the next climb.',
     AppLanguage.fr:
         'Une main de niveau contient au plus une carte «\u00a0+1 à une caractéristique\u00a0»\u00a0; les autres sont des compétences. S’applique dès la prochaine ascension.',
   },
@@ -8338,9 +8338,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_short_wardens_setting_desc': {
     AppLanguage.en:
-        'Wardens have a fifth less health. Applies from the next climb.',
+        'Wardens have less health, so their fights end sooner. Applies from the next climb.',
     AppLanguage.fr:
-        'Les gardiens ont un cinquième de vie en moins. S’applique dès la prochaine ascension.',
+        'Les gardiens ont moins de vie\u00a0: leurs combats finissent plus tôt. S’applique dès la prochaine ascension.',
   },
   'tower_auto_roll_setting_title': {
     AppLanguage.en: 'Tower: roll for me',
