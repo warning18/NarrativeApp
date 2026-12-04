@@ -44,3 +44,53 @@ picture ("Frappe", "Garde") are placeholders.
 ## Needs
 Core: FoeDieView{faces, landedFace, locked, shown}, enemyDieFacesOf. UX builds
 the widget once the user OKs the pictures. Version from the Manager.
+
+---
+
+# Version B: a turn in two phases (the user's second idea)
+
+Pictures beside version A's: `foe-dice-B-one-foe-360.png` (EN, one foe),
+`foe-dice-B-two-foes-360.png` (EN two foes, one FR panel). Real 360 fight
+screens, the foe dice drawn on them (the tray's hero die is covered while a
+foe throws). The foe's die is in the foe's own colour (violet in the pictures;
+each foe's accent in the build).
+
+## The turn
+1. **Foe's turn.** The round opens with the banner "Foe's turn" over the dice
+   tray (B1). Each foe in turn throws its die into the same tray, it lands on
+   its face with the foe's name and move under it, a short beat (the foe
+   "validates" it), then the die flies up and shrinks into an icon right under
+   that foe's health bar (B2). Two foes: one after the other (two-foe B1, B2).
+2. **Your turn.** The banner becomes "Your turn"; the tray is the hero's again:
+   roll, reroll, pick, confirm as today (B3). One small icon stays under each
+   foe's bar for the whole round, with the move's name beside it at full
+   Perception.
+3. **Tap the icon** for a detail pop-in (B4 full Perception, B5 none): the
+   move's name, damage, element, target, the die's faces. Without Perception
+   the same layout is filled with "?" ("Strike −?", "Target: ?", faces "? ? ?"),
+   revealing only what the tier allows: none = all "?"; target only = the
+   target filled; category = target plus the move's kind and its icon; full =
+   everything.
+4. **A wound-up foe**: no throw; the banner says "Foe's turn", the foe's icon
+   is already there, locked (gold edge) on a big red "Windup −18 / releases
+   next" plate (B6 one foe, B4 two foes, with the second foe still throwing).
+
+## Time the foe phase adds
+Per foe about 380 ms: throw 150 + land and validate 100 + fly and shrink 130
+(a wound-up foe adds 0: no throw). Two foes add about 760 ms, one after the
+other; the cap is 400 ms per foe. A tap anywhere skips the whole foe phase to
+the icons in place. FAST, Off and Reduce Motion show the icons at once (no
+banner, no throw). "Roll for me" is unchanged (it starts at "Your turn").
+
+## New strings (drafts for Narrative)
+foe_turn_banner ("Foe's turn" / "Tour des ennemis"), your_turn_banner ("Your
+turn" / "À vous"), foe_die_detail_target ("Target" / "Cible"), foe_die_detail_
+element ("Element" / "Élément"), foe_die_detail_move ("Move" / "Coup"); the
+"?" forms reuse the move strings with "?" for the unknown part.
+
+## A against B
+A shows the die on the foe's own panel and nothing in the tray; the tray stays
+the hero's. B costs a visible foe phase (about 380 ms per foe) but makes the
+foe's move a thing that happens, read in the same place as the hero's own die,
+and leaves a small lasting icon. B needs a tray state the screen does not have
+today (a foe's die, a banner) and the icon plus a detail pop-in per foe.
