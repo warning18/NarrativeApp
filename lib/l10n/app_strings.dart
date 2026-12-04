@@ -3626,16 +3626,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Une autre faveur',
   },
   'tower_merchant_smith': {
-    AppLanguage.en: 'Smith a face',
-    AppLanguage.fr: 'Forger une face',
+    AppLanguage.en: 'Recut a face',
+    AppLanguage.fr: 'Retailler une face',
   },
   'tower_merchant_smith_text': {
-    AppLanguage.en: 'Raise one face of one of your dice by 1.',
-    AppLanguage.fr: 'Augmente d’un point une face d’un de vos dés.',
+    AppLanguage.en: 'The graver raises one face of one of your dice a notch.',
+    AppLanguage.fr: 'Le burin hausse d’un cran une face d’un de vos dés.',
   },
   'tower_merchant_smith_sold': {
-    AppLanguage.en: 'sold out for this stall',
-    AppLanguage.fr: 'épuisé pour cet étal',
+    AppLanguage.en: 'sold out here',
+    AppLanguage.fr: 'épuisé ici',
   },
   'tower_merchant_smith_die': {
     AppLanguage.en: 'Which die?',
@@ -3650,12 +3650,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{from} → {to}',
   },
   'tower_merchant_smith_none': {
-    AppLanguage.en: 'cannot be honed more',
-    AppLanguage.fr: 'ne peut plus être forgée',
+    AppLanguage.en: 'cannot be recut',
+    AppLanguage.fr: 'ne peut plus être retaillée',
   },
   'tower_merchant_poor': {
-    AppLanguage.en: 'Not enough coins.',
-    AppLanguage.fr: 'Pas assez de pièces.',
+    AppLanguage.en: 'The stall wants more coin than you have.',
+    AppLanguage.fr: 'L’étal en demande plus que vous n’avez.',
   },
   'tower_merchant_back': {
     AppLanguage.en: 'Back',
