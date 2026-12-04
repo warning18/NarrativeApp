@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart';
 import 'package:narrative_data_app/combat/foe_die.dart';
-import 'package:narrative_data_app/data/tower/tower_foe_preview.dart';
+import 'package:narrative_data_app/data/tower/tower_windup_preview.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
