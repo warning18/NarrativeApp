@@ -92,6 +92,12 @@ final towerEarlyDieProvider = _flag('tower_early_die', false);
 final towerOneStatCardProvider = _flag('tower_one_stat_card', false);
 final towerShortWardensProvider = _flag('tower_short_wardens', false);
 
+/// Heat and coins earlier (tower_early.dart, the user's decision of 4
+/// December 2026): two trials, each off; a climb takes them as it begins
+/// (TowerRun.earlyEmbers, cheapMerchant).
+final towerEarlyEmbersProvider = _flag('tower_early_embers', false);
+final towerCheapMerchantProvider = _flag('tower_cheap_merchant', false);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.

@@ -11,6 +11,13 @@ isn't reconstructable from git history alone.
 ## [2.10.147+1228]
 
 - **Tower: what a floor does to its fight, in one list (for the floor-arrival pop-in).** Nothing changes on screen yet; UX's pop-in builds on it next. `towerFloorEffectsOf` lists, in order, a floor's boss or warden, its ambush, an Elite, a hex, each affix, the weather, a certain storm and each Heat curse, with a title, one sentence and a danger flag each; a plain floor has none. New words (English and French drafts, Narrative rewords): "Ambushed!", "Foes strike first.", the Elite's, the Warden's and the hex's sentences. Guard: `tower_floor_effects_test`.
+## [2.10.146+1227]
+
+- **Tower: Heat and coins earlier, two trials (each off by default).** Two new Settings rows, each taken by a climb as it begins:
+  - **Embers sooner:** beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Heat 2 and up still open with a win at the level below.
+  - **Cheaper early merchants:** on floors 1 to 10, merchants sell salves and potions at half price (a sworn clan's half price doesn't stack).
+  - In the simulator, a new player beats floor 10 in 43% of climbs against 0.9% wins: Embers opens after about 2 climbs instead of about 115. With cheaper merchants, the floor 1–10 stores sell something in 69% of visits (48% before), with no change in wins.
+  - Saves from before keep Heat shut until a climb with the trial on beats floor 10.
 
 ## [2.10.145+1226]
 
