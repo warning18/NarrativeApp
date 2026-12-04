@@ -386,7 +386,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (both)
+                // The Tower's doll shows the pick only while it is the one on
+                // the stage: browsing another, the summary would be stale.
+                if (both && (!_tower || chosenHere))
                   SummaryCard(
                       book: book,
                       raceId: _selectedRaceId!,

@@ -166,6 +166,15 @@ class TowerPerksTab extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(tr(ref, 'tower_perks_hint'),
           style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+      // Perks can be bought only once every Unlock is bought: say so, rather
+      // than let the rows refuse a tap in silence (the playtest, v2.10.159).
+      if (!progress.treeFull)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(tr(ref, 'tower_perks_locked'),
+              key: const Key('tower_perks_locked'),
+              style: theme.textTheme.bodyMedium?.copyWith(color: inkGold)),
+        ),
       const SizedBox(height: 8),
       for (final perk in towerPerks)
         () {
@@ -193,7 +202,13 @@ class TowerPerksTab extends ConsumerWidget {
                 ? () => notifier.toggleWorn(perk.id)
                 : progress.canBuyPerk(perk.id)
                     ? () => notifier.buyPerk(perk.id)
-                    : null,
+                    : !progress.treeFull
+                        // A shut tap says why, once, where the finger is.
+                        ? () => ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(SnackBar(
+                              content: Text(tr(ref, 'tower_perks_locked'))))
+                        : null,
             trailing: slot >= 0
                 ? _status(
                     context,

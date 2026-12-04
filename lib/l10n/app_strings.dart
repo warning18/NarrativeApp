@@ -3400,6 +3400,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Go on',
     AppLanguage.fr: 'Continuer',
   },
+  // v2.10.159, the playtest's hints (Narrative's words,
+  // docs/proposals/tower-playtest-hints.md).
+  'tower_perception_dice_hint': {
+    AppLanguage.en: 'Perception shows their dice.',
+    AppLanguage.fr: 'La Perception révèle leurs dés.',
+  },
+  'tower_perception_dice_hint_long': {
+    AppLanguage.en: 'Not yet legible. Enough Perception, and their dice show.',
+    AppLanguage.fr:
+        'Pas encore lisible. Avec assez de Perception, leurs dés se montrent.',
+  },
+  'tower_perks_locked': {
+    AppLanguage.en: 'The Perks are sealed. Buy every Unlock to open them.',
+    AppLanguage.fr:
+        'Les atouts sont scellés. Achetez tous les déblocages pour les ouvrir.',
+  },
   'foe_turn_banner': {
     AppLanguage.en: 'Foe\u2019s turn',
     AppLanguage.fr: 'Au tour des adversaires',
