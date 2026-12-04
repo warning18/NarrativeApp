@@ -61,6 +61,13 @@ void main() {
           final fresh = towerDoorDrawOf(seed, k, fresh: true);
           expect(fresh, hasLength(3));
           expect(fresh, isNot(contains('elite')));
+          // The store kept, beside a Rest, a Shrine or a Cache.
+          expect(fresh.where((d) => towerDoorKindOf(d) == TowerDoorKind.market),
+              hasLength(1));
+          expect(fresh.where((d) => ['rest', 'shrine', 'cache'].contains(d)),
+              hasLength(1));
+          expect(towerDoorDrawOf(seed, k, fresh: true, fullHealth: true),
+              isNot(contains('elite')));
           expect(fresh.toSet(), hasLength(3));
           // The event and its slot are the old draw's.
           final event = old

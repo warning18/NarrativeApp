@@ -283,12 +283,16 @@ List<String> towerDoorDrawOf(int seed, int k,
   ];
   // Fresher doors (tower_fresh.dart), drawn after the above so the event,
   // the store and the slot stay the same: the early forks from every kind
-  // but the Elite, and no Rest at full health.
+  // but the Elite (the store kept, as the sweep showed an early fork without
+  // it costs lives; the Rest half the time for a hurt hero, else the Shrine
+  // or the Cache), and no Rest at full health.
   if (fresh) {
     if (k < towerDoorFirstEliteFork) {
-      final pool = [store, if (!fullHealth) 'rest', 'shrine', 'cache'];
-      final first = pool.removeAt(random.nextInt(pool.length));
-      others = [first, pool[random.nextInt(pool.length)]];
+      final roll = random.nextInt(4);
+      others = [
+        store,
+        !fullHealth && roll < 2 ? 'rest' : (roll.isEven ? 'shrine' : 'cache')
+      ];
     } else if (fullHealth && others.contains('rest')) {
       final swap = random.nextBool() ? 'shrine' : 'cache';
       others = [for (final id in others) id == 'rest' ? swap : id];
