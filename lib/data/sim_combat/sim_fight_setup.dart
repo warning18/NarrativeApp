@@ -51,7 +51,9 @@ extension _SimFightSetup on _SimFight {
     trail = core == ProfessionCore.trail && c.diceFaces.isNotEmpty
         ? TrailDeck(c.diceFaces.length, random)
         : null;
-    if (core == ProfessionCore.ashWell) c.mana = 0;
+    if (core == ProfessionCore.ashWell) {
+      c.mana = min(ashWellOpeningMana, c.maxMana);
+    }
     // The specialisations on the core (specialisations.dart), and what they
     // keep over the fight: the Ledger Knife's chain.
     // A clan grown cold quiets them (specsByStanding): those it halves play
@@ -161,6 +163,10 @@ extension _SimFightSetup on _SimFight {
           }
           if (affixed.contains(EnemyAffix.packLeader)) {
             health = (health * packLeaderHealthMultiplier).round();
+          }
+          // The fight screen's healthMultiplier: its first foe.
+          if (i == 0 && healthMultiplier != 1.0) {
+            health = max(1, (health * healthMultiplier).round());
           }
           switch (roles[i]) {
             case SquadRole.healer:

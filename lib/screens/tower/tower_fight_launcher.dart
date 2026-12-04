@@ -2,6 +2,7 @@
 // fights, under the Tower hero's own session (TowerFightSession, Core's
 // v1.849: it never reads or writes the story save), with the floor's foes and
 // settings. What it says goes back to the run through towerAfterFight.
+import '../../data/tower/tower_pace.dart' show towerMageOpeningManaOf;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,6 +61,8 @@ FightScreen towerFightScreen(
         openingDieAssignments: spare?.placed ?? const {},
         weather: towerFightWeatherOf(run, floor),
         autoFirstRoll: run.autoFirstRoll,
+        mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
+        shortWardens: run.shortWardens,
         fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
         presence: data == null || !run.presence
             ? 0

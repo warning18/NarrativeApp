@@ -8,10 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.144+1224]
+## [2.10.144+1225]
 
 - **Tower: clear numbers and danger.** A gear card in hand shows its numbers against the worn piece (ATK 2 +1, green better, red worse; three rows, then "+n"), the piece's own icon beside "Gear" and the worn piece's small icon by "vs your <piece>"; with nothing worn it says so. The Trial door shows what a fail costs: a red "Fail: fall to floor N" and a grey "A setback · N left this climb" (`TowerDoorOption.fallTo` and `setbacksLeft`, read from Core's rules). A foe that can wind up wears a red plate "Can wind up: −18" on the floor landing (`towerFoeWindUpOf`). The "×3" badge tip on a foe in the fight now says what it is: "Weak to Fire · Fire hits deal ×3 damage to this foe. The badge glows when your die is Fire. A shield mark is the other badge: it resists." New strings (`tower_gear_vs`, `tower_door_fail`, `tower_door_setback`, `tower_windup_plate`, `tower_weak_tip_*`, `tower_resist_tip`) for Narrative to reword. Tests: `ux_tower_clear_numbers_test`, `ux_tower_trial_door_fail_test`.
 
+## [2.10.142+1224]
+
+- **Tower: builds and pace, four trials (each off by default).** Four new Settings rows, each taken by a climb as it begins:
+  - **Mage mana:** on floors 1 to 10 the Mage opens each fight with enough mana for one spell (2) instead of none.
+  - **Second die earlier:** on floors 3 to 5, a Level Up hand offers a new die while you own only one.
+  - **One stat card a hand:** a Level Up hand holds at most one "+1 to a stat" card.
+  - **Shorter Warden fights:** Wardens have a fifth less health.
+  - In the simulator (Heat 0, all unlocks), all four together lift wins from 20.2% to 22.2% and cut Warden fights from 7.4 to 6.1 rounds. A new Mage's deaths on floors 1 to 3 fall from 12% to 2%.
 ## [2.10.141+1223]
 
 - **Tower fight: the foes throw their dice (version B, on).** Each round opens with "Foe's turn": all the foes' dice are thrown together into the dice tray in the foes' colour (about 250 ms), land on the move each foe already rolled, then fly up and shrink into a small icon under that foe's bar (about 130 ms), and "your turn" goes on as before. What a die shows follows the party's read of the foe: none and target a face-down "?", category the move's icon, full its name and number ("Strike -4"); a wind-up waiting to be released is a big red plate ("Wind-up -18, releases next"), a broken charge is grey and struck, a stunned foe has "zz", a fallen foe's icon is gone, a foe rolled at its own turn stays a "?". A tap on the icon opens a pop-in: the move, its damage (before Weaken), element, target and the die's faces, with Open Eyes' "then: ..." line; what the read does not give is "?". A tap on the tray, the Roll button, Roll for me and FAST skip the throw (the icons are simply there). Core's `foeDiceLive` is switched on.
