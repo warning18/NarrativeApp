@@ -107,7 +107,9 @@ void main() {
       expect(edge.$2.dx, lessThanOrEqualTo(rect.right - 4.5 - 4),
           reason: 'and ends a few px inside it');
     }
-    expect(panels, 2, reason: 'the two paper panels of the end screen');
+    expect(panels, 3,
+        reason:
+            'the three paper panels of the end screen (the mastery card too)');
     expect(find.text('You earn 1 Ash Mark.'), findsOneWidget);
     expect(find.textContaining('1 Ash Mark ·'), findsOneWidget);
     expect(find.textContaining('1 Ash Marks'), findsNothing,
