@@ -94,7 +94,7 @@ void main() {
     await settleRounds(tester, rounds: 8, realMs: 20);
     await tester.tap(find.byKey(const Key('tower_good_potions')));
     await settleRounds(tester, rounds: 8, realMs: 20);
-    expect(find.textContaining('Not enough coins'), findsOneWidget);
+    expect(find.textContaining('The stall wants more coin'), findsOneWidget);
     expect(
         tester
             .widget<FilledButton>(find.byKey(const Key('tower_good_buy')))
@@ -114,7 +114,7 @@ void main() {
     expect(now.bought[now.store], contains('potions'));
     expect(find.text('Bought'), findsOneWidget);
 
-    // Smith a face: the faces of the one die (one die skips the die step),
+    // Recut a face: the faces of the one die (one die skips the die step),
     // one chosen; the hone is bought and the line is sold out for the stall.
     final coins = now.coins;
     await tester.ensureVisible(find.byKey(const Key('tower_good_smith')));
@@ -137,7 +137,7 @@ void main() {
     now = c.read(towerProvider).value!.run!;
     expect(now.coins, lessThan(coins));
     expect(towerSmithUsedHere(now), isTrue);
-    expect(find.text('sold out for this stall'), findsOneWidget);
+    expect(find.text('sold out here'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Two dice: the die first, then its faces.
