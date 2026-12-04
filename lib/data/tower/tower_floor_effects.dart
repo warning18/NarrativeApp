@@ -1,0 +1,134 @@
+// What a Tower floor does to its fight, for the floor-arrival pop-in (UX's
+// docs/proposals/tower-floor-arrival.md, the user's go of 4 December 2026):
+// one ordered list, so the pop-in and the floor's tags never drift apart.
+// Read-only; it changes no rule.
+
+import '../../combat/enemy_affix.dart';
+import 'tower_hero.dart';
+import 'tower_rules4.dart' show towerHexedOf;
+import 'tower_run.dart';
+import 'tower_tables.dart';
+import 'tower_weather.dart' show towerFightWeatherOf;
+
+/// What kind of effect a row is (its glyph).
+enum TowerFloorEffectKind {
+  boss,
+  warden,
+  ambush,
+  elite,
+  hex,
+  affix,
+  weather,
+  storm,
+  heat,
+}
+
+/// One row of the floor-arrival pop-in: its kind, a short title and one
+/// sentence (string keys; [args] fill their placeholders, e.g. {n} the
+/// floor, {name} the storm), and whether it is a danger (red).
+class TowerFloorEffect {
+  const TowerFloorEffect({
+    required this.kind,
+    required this.nameKey,
+    required this.lineKey,
+    required this.red,
+    this.args = const {},
+  });
+
+  final TowerFloorEffectKind kind;
+  final String nameKey;
+  final String lineKey;
+  final bool red;
+
+  /// The placeholders' values ('n': the floor; 'name': the storm's name key,
+  /// to translate before filling).
+  final Map<String, String> args;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TowerFloorEffect &&
+      other.kind == kind &&
+      other.nameKey == nameKey &&
+      other.lineKey == lineKey &&
+      other.red == red;
+
+  @override
+  int get hashCode => Object.hash(kind, nameKey, lineKey, red);
+}
+
+/// The ambush's and the Elite's words, and a Warden's and a hex's sentence
+/// (new keys, English and French drafts; Narrative rewords).
+const String towerArrivalAmbushKey = 'tower_arrival_ambush';
+const String towerArrivalAmbushLineKey = 'tower_arrival_ambush_line';
+const String towerArrivalEliteLineKey = 'tower_arrival_elite_line';
+const String towerArrivalWardenLineKey = 'tower_arrival_warden_line';
+const String towerArrivalHexLineKey = 'tower_arrival_hex_line';
+
+/// What the floor [run] fights next does to its fight, in the pop-in's
+/// order: a boss or a warden, an ambush, an Elite, a hex, each affix, the
+/// weather, a certain storm, then each Heat curse in force. Empty on a
+/// plain floor (the pop-in is then a short banner).
+List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
+  final floor = towerFloorOf(run, data);
+  final weather = towerFightWeatherOf(run, floor);
+  final n = {'n': '${floor.floor}'};
+  return [
+    if (floor.kind == TowerFloorKind.boss)
+      TowerFloorEffect(
+          kind: TowerFloorEffectKind.boss,
+          nameKey: 'tower_floor_boss',
+          lineKey: 'tower_boss_line_${floor.floor}',
+          red: true,
+          args: n),
+    if (floor.kind == TowerFloorKind.warden)
+      TowerFloorEffect(
+          kind: TowerFloorEffectKind.warden,
+          nameKey: 'tower_floor_warden',
+          lineKey: towerArrivalWardenLineKey,
+          red: true,
+          args: n),
+    if (floor.ambush)
+      const TowerFloorEffect(
+          kind: TowerFloorEffectKind.ambush,
+          nameKey: towerArrivalAmbushKey,
+          lineKey: towerArrivalAmbushLineKey,
+          red: true),
+    if (floor.elite || floor.elitePack)
+      const TowerFloorEffect(
+          kind: TowerFloorEffectKind.elite,
+          nameKey: 'tower_floor_elite',
+          lineKey: towerArrivalEliteLineKey,
+          red: true),
+    if (towerHexedOf(run))
+      const TowerFloorEffect(
+          kind: TowerFloorEffectKind.hex,
+          nameKey: 'tower_hex_tag',
+          lineKey: towerArrivalHexLineKey,
+          red: true),
+    for (final affix in floor.affixes)
+      TowerFloorEffect(
+          kind: TowerFloorEffectKind.affix,
+          nameKey: affixLabelKey(affix),
+          lineKey: affixDescriptionKey(affix),
+          red: true),
+    if (weather?.effects.effectKey case final effect?)
+      TowerFloorEffect(
+          kind: TowerFloorEffectKind.weather,
+          nameKey: 'weather_${weather!.sky.kind.name}',
+          lineKey: effect,
+          red: false),
+    if (weather != null && weather.stormCertain)
+      TowerFloorEffect(
+          kind: TowerFloorEffectKind.storm,
+          nameKey: 'anomaly_${weather.anomaly!.anomaly.id}',
+          lineKey: 'anomaly_omen_storm',
+          red: true,
+          args: {'name': 'anomaly_${weather.anomaly!.anomaly.id}'}),
+    for (final level in towerHeatCursesOf(run.heat))
+      TowerFloorEffect(
+          kind: TowerFloorEffectKind.heat,
+          nameKey: level.nameKey,
+          lineKey: level.lineKey,
+          red: false),
+  ];
+}

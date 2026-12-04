@@ -2830,6 +2830,31 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Ambush: foes strike first',
     AppLanguage.fr: 'Embuscade\u00a0: les adversaires frappent d’abord',
   },
+  // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
+  // pop-in; English and French drafts, Narrative rewords).
+  'tower_arrival_ambush': {
+    AppLanguage.en: 'Ambushed!',
+    AppLanguage.fr: 'Embuscade\u00a0!',
+  },
+  'tower_arrival_ambush_line': {
+    AppLanguage.en: 'Foes strike first.',
+    AppLanguage.fr: 'Les adversaires frappent les premiers.',
+  },
+  'tower_arrival_elite_line': {
+    AppLanguage.en:
+        'A tougher foe leads this fight: more health, a bigger chest.',
+    AppLanguage.fr:
+        'Un adversaire plus coriace mène ce combat\u00a0: plus de vie, un coffre plus riche.',
+  },
+  'tower_arrival_warden_line': {
+    AppLanguage.en: 'A Warden guards the way up: a long, hard fight.',
+    AppLanguage.fr: 'Un gardien barre la montée\u00a0: un combat long et rude.',
+  },
+  'tower_arrival_hex_line': {
+    AppLanguage.en: 'A Hex taken below makes this floor\'s foes stronger.',
+    AppLanguage.fr:
+        'Un maléfice pris plus bas rend les adversaires de cet étage plus forts.',
+  },
   'tower_hex_tag': {
     AppLanguage.en: 'Hex: foes stronger',
     AppLanguage.fr: 'Mauvais sort\u00a0: adversaires plus forts',
