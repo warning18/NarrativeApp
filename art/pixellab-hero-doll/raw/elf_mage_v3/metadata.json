@@ -1,0 +1,36 @@
+{
+  "group_id": "21421cc3-3ad8-44c7-957d-95df6c2c34cf",
+  "states": [
+    {
+      "character": {
+        "id": "9d3ac013-84e5-4588-88c8-28e5f76a4b2b",
+        "name": "Idle",
+        "prompt": "elf mage, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T09:54:03.312188+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T09:55:42.755401"
+}
