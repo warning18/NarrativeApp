@@ -50,22 +50,45 @@ void main() {
     // Nothing of the story's clans: no count on the cards.
     expect(find.textContaining('clans'), findsNothing);
     final start = find.byKey(const Key('rp_start'));
-    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    expect(start, findsNothing, reason: 'nothing chosen: Choose, not Climb');
+    expect(find.byKey(const Key('rp_doll_choose')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('choice_card_human')));
-    await tester.pump();
-    expect(find.byKey(const Key('rp_next')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('rp_next')));
+    // The doll shows one people at a time: dwarf, elf, human. Choosing the
+    // human moves on to the callings.
+    await tester.tap(find.byKey(const Key('rp_doll_next')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('rp_doll_next')));
+    await _settle(tester);
+    expect(find.byKey(const Key('choice_card_human')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await _settle(tester);
     // The cleric is bought with marks: padlocked, a tap does nothing.
     expect(find.byKey(const Key('choice_lock_cleric')), findsOneWidget);
     expect(find.text('Bought with marks: 15'), findsOneWidget);
+    // The ranger, two arrows on, is the dearer one (the doll shows one
+    // calling at a time).
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const Key('rp_doll_next')));
+      await _settle(tester);
+    }
     expect(find.text('Bought with marks: 25'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const Key('rp_doll_prev')));
+      await _settle(tester);
+    }
     await tester.tap(find.byKey(const Key('choice_card_cleric')));
     await tester.pump();
-    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    expect(start, findsNothing);
+    expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('rp_doll_choose')))
+            .onPressed,
+        isNull);
 
-    await tester.tap(find.byKey(const Key('choice_card_warrior')));
+    // One arrow back from the first calling is the last: the warrior.
+    await tester.tap(find.byKey(const Key('rp_doll_prev')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await tester.pump();
     // Picked: the open card tells no clan that will court the hero.
     expect(find.byKey(const Key('open_choice_warrior')), findsOneWidget);

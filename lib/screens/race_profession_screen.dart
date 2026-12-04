@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../combat/dice_faces.dart' show skillDisplayName;
 import '../data/character_start.dart';
@@ -25,6 +26,8 @@ import '../widgets/immersive_notice.dart';
 import 'origin_stories_screen.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/race_profession_cards.dart';
+import '../widgets/hero_doll.dart';
+import '../widgets/fight_sprites.dart' show heroSpriteFor, roninSprite;
 import '../widgets/ink_sheet.dart';
 import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
@@ -54,10 +57,42 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
 
   bool get _tower => widget.onChosen != null;
 
+  static const _lastRaceKey = 'tower_last_race';
+  static const _lastCallingKey = 'tower_last_calling';
+
+  @override
+  void initState() {
+    super.initState();
+    if (_tower) _loadLast();
+  }
+
+  /// A returning player's last people and calling are already picked (v2.10.145):
+  /// one tap on Climb, or the arrows to change either.
+  Future<void> _loadLast() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final race = prefs.getString(_lastRaceKey);
+      final calling = prefs.getString(_lastCallingKey);
+      if (!mounted) return;
+      setState(() {
+        if (race != null && !widget.locks.containsKey(race)) {
+          _selectedRaceId ??= race;
+        }
+        if (calling != null && !widget.locks.containsKey(calling)) {
+          _selectedProfessionId ??= calling;
+        }
+      });
+    } catch (_) {}
+  }
+
   /// The step shown (v1.599): 0 the peoples, 1 the callings; and whether the
   /// picked card is folded back into the list of all of them.
   int _step = 0;
   bool _listAll = false;
+
+  /// The Tower's doll: the figure shown in each step (an index of the step's
+  /// ids); absent, the one picked there, else the first.
+  final Map<int, int> _dollIdx = {};
 
   // Set once a brand-new character has just been confirmed in this screen
   // instance, so the character sheet below shows a "Continue" button that
@@ -187,6 +222,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                       _selectedProfessionId = id;
                     }
                     _listAll = false;
+                    _dollIdx.clear();
                   })),
       ),
       IconButton(
@@ -202,6 +238,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           _selectedProfessionId =
               professionOpen[Random().nextInt(professionOpen.length)];
           _listAll = false;
+          _dollIdx.clear();
         }),
       ),
     ]);
@@ -209,6 +246,66 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     // The step's plate under the page, the page colour over it (the Tower's
     // own climb keeps its plain page).
     final plate = _tower ? null : characterPlateAsset(_step);
+    // The Tower chooses like a doll: one figure at a time (v2.10.145).
+    final shownAt = _tower
+        ? (_dollIdx[_step] ??
+                (pickedHere == null ? 0 : ids.indexOf(pickedHere)))
+            .clamp(0, ids.length - 1)
+        : 0;
+    final shown = _tower ? ids[shownAt] : '';
+    final chosenHere = _tower && pickedHere == shown;
+    void chooseShown() => setState(() {
+          if (widget.locks.containsKey(shown)) return;
+          if (_step == 0) {
+            _selectedRaceId = shown;
+            _step = 1;
+          } else {
+            _selectedProfessionId = shown;
+          }
+          _listAll = false;
+          _dollIdx.clear();
+        });
+    List<Widget> dollChildren() {
+      final people = _step == 0 ? shown : (_selectedRaceId ?? '');
+      final calling = _step == 0 ? _selectedProfessionId : shown;
+      final ownFigure =
+          people.isNotEmpty && heroSpriteFor(people, '').id != roninSprite.id;
+      final waits = _step == 0 &&
+          heroSpriteFor(shown, calling ?? '').id == roninSprite.id;
+      final note = waits
+          ? tr(ref, 'tower_doll_waits')
+              .replaceAll('{people}', book.nameOfChoice(folder, shown))
+          : _step == 1 && ownFigure
+              ? tr(ref, 'tower_doll_keeps').replaceAll('{people}',
+                  book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!))
+              : tr(ref, 'tower_doll_swipe_hint');
+      return [
+        HeroDollStage(
+          id: '$_step$shown',
+          people: people,
+          calling: calling,
+          index: shownAt,
+          count: ids.length,
+          onStep: (d) => setState(
+              () => _dollIdx[_step] = (shownAt + d + ids.length) % ids.length),
+          emblem: PresetMark(
+              folder: ChoiceBook.folderRaces,
+              preset: book.recordOf(ChoiceBook.folderRaces, people),
+              size: 48),
+          badge:
+              _step == 1 && ownFigure ? book.nameOfChoice(folder, shown) : null,
+        ),
+        Text(note,
+            key: const Key('rp_doll_note'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        const SizedBox(height: 8),
+        card(shown),
+        if (chosenHere)
+          OpenChoice(book: book, folder: folder, id: shown, showClans: false),
+      ];
+    }
+
     final column = Column(
       children: [
         Padding(
@@ -221,6 +318,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             onStep: (i) => setState(() {
               _step = i;
               _listAll = false;
+              _dollIdx.remove(i);
             }),
           ),
         ),
@@ -230,7 +328,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             children: [
               hint,
               const SizedBox(height: 6),
-              if (open) ...[
+              if (_tower)
+                ...dollChildren()
+              else if (open) ...[
                 card(pickedHere),
                 OpenChoice(
                     book: book,
@@ -278,40 +378,48 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                   ),
                 SizedBox(
                   width: double.infinity,
-                  child: both || pickedHere == null
-                      ? FilledButton.icon(
-                          key: const Key('rp_start'),
-                          onPressed: !both || _starting
+                  child: _tower && !chosenHere
+                      ? FilledButton(
+                          key: const Key('rp_doll_choose'),
+                          onPressed: widget.locks.containsKey(shown)
                               ? null
-                              : _tower
-                                  ? _climb
-                                  : () => _confirmStart(
-                                        context,
-                                        races[_selectedRaceId!]
-                                            as Map<String, dynamic>,
-                                        professions[_selectedProfessionId!]
-                                            as Map<String, dynamic>,
-                                      ),
-                          icon: const Icon(Icons.play_arrow),
-                          label: Text(tr(
-                              ref,
-                              _tower
-                                  ? 'tower_climb'
-                                  : 'start_new_game_button')),
-                        )
-                      : FilledButton.tonalIcon(
-                          key: const Key('rp_next'),
-                          onPressed: () => setState(() {
-                            _step = _step == 0 ? 1 : 0;
-                            _listAll = false;
-                          }),
-                          icon: const Icon(Icons.arrow_forward),
-                          label: Text(tr(
-                              ref,
-                              _step == 0
-                                  ? 'rp_next_calling'
-                                  : 'rp_next_people')),
-                        ),
+                              : chooseShown,
+                          child: Text(tr(ref, 'tower_doll_choose').replaceAll(
+                              '{name}', book.nameOfChoice(folder, shown))))
+                      : both || pickedHere == null
+                          ? FilledButton.icon(
+                              key: const Key('rp_start'),
+                              onPressed: !both || _starting
+                                  ? null
+                                  : _tower
+                                      ? _climb
+                                      : () => _confirmStart(
+                                            context,
+                                            races[_selectedRaceId!]
+                                                as Map<String, dynamic>,
+                                            professions[_selectedProfessionId!]
+                                                as Map<String, dynamic>,
+                                          ),
+                              icon: const Icon(Icons.play_arrow),
+                              label: Text(tr(
+                                  ref,
+                                  _tower
+                                      ? 'tower_climb'
+                                      : 'start_new_game_button')),
+                            )
+                          : FilledButton.tonalIcon(
+                              key: const Key('rp_next'),
+                              onPressed: () => setState(() {
+                                _step = _step == 0 ? 1 : 0;
+                                _listAll = false;
+                              }),
+                              icon: const Icon(Icons.arrow_forward),
+                              label: Text(tr(
+                                  ref,
+                                  _step == 0
+                                      ? 'rp_next_calling'
+                                      : 'rp_next_people')),
+                            ),
                 ),
               ]),
             ),
@@ -329,6 +437,11 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
   /// The Tower: the pick goes to the caller, nothing is asked or saved here.
   Future<void> _climb() async {
     setState(() => _starting = true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_lastRaceKey, _selectedRaceId!);
+      await prefs.setString(_lastCallingKey, _selectedProfessionId!);
+    } catch (_) {}
     try {
       await widget.onChosen!(_selectedRaceId!, _selectedProfessionId!);
     } finally {

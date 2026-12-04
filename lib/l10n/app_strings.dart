@@ -1621,6 +1621,27 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'A shield mark is the other badge: it resists.',
     AppLanguage.fr: 'Une marque de bouclier est l’autre\u00a0: elle résiste.',
   },
+  // v2.10.145: the Tower's hero doll (drafts for Narrative).
+  'tower_doll_choose': {
+    AppLanguage.en: 'Choose the {name}',
+    AppLanguage.fr: 'Choisir {name}',
+  },
+  'tower_doll_waits': {
+    AppLanguage.en: 'The {people} figure waits for your calling',
+    AppLanguage.fr: 'La figure {people} attend votre vocation',
+  },
+  'tower_doll_keeps': {
+    AppLanguage.en: '{people} keeps their own figure',
+    AppLanguage.fr: '{people} garde sa propre figure',
+  },
+  'tower_doll_swipe_hint': {
+    AppLanguage.en: 'Swipe, or tap an arrow',
+    AppLanguage.fr: 'Glissez, ou touchez une flèche',
+  },
+  'tower_doll_turn_hint': {
+    AppLanguage.en: 'Hold the figure and drag to turn',
+    AppLanguage.fr: 'Tenez la figure et glissez pour la tourner',
+  },
   'tower_event_left': {
     AppLanguage.en: '{n} setbacks left on this climb',
     AppLanguage.fr: '{n} revers restants sur cette ascension',
