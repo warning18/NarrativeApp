@@ -16,6 +16,17 @@ isn't reconstructable from git history alone.
   - **One stat card a hand:** a Level Up hand holds at most one "+1 to a stat" card.
   - **Shorter Warden fights:** Wardens have a fifth less health.
   - In the simulator (Heat 0, all unlocks), all four together lift wins from 20.2% to 22.2% and cut Warden fights from 7.4 to 6.1 rounds. A new Mage's deaths on floors 1 to 3 fall from 12% to 2%.
+## [2.10.139+1221]
+
+- **Tower: the landing and the card table hold one choice each (one choice a screen).** The pedlar (the Purse perk) is a pop-in of its own before the landing ("Buy a potion for 4 coins?", Yes or Go on, asked once a landing). The landing's Fight button is the die choice once the hero owns two dice: "Fight with <die>", one tap fights with that die (one die keeps a plain Fight); the "Your dice" panel and its "Roll this die" leave the landing (the Dice tab keeps the bag). A merchant's store stands alone on its step (the foes and the oaths wait behind it). The card table is Take and Not now with a "Change the hand" button: its pop-in holds Reroll, Banish (the card in hand) and Skip the table. Draws on Core's v2.10.136 steps (`towerLandingStepOf`, `TowerController.fight`, `declinePedlar`).
+
+## [2.10.138+1220]
+
+- **Tower: the door holds one card, and the Heat is asked on a step of its own (one choice a screen).** The start screen is now the tagline, one card (Continue the climb, or Climb when none is saved, with "Start a new climb" under it when one is), the best floor line and the three bands as art; the Ash Marks are a count and a Marks button in the corner, no longer a panel. Climb opens "The Heat" once a level is open: **Ladder** (the plain climb and the open levels, the best Heat by calling) and **À la carte** (Embers, Smoke, Flame, Pyre, Ash: pick 2 or 3; "Marks ×" for the set, its best floor and whether it was won; locked until a win at Smoke), with one Climb button. A climb à la carte shows its rules on the floor's Heat chip ("Smoke + Ash"). Draws on Core's v2.10.133 rules. "Climb again, another hero" is one tap longer (the Heat step) once a level is open.
+
+## [2.10.137+1219]
+
+- **Tower: the merchant's store is a menu of goods, one pop-in each (one choice a screen).** The stall lists its goods as lines (the salve, the potion bundle, the boon, a further boon and Smith a face on a coin-sink climb) with their prices; a tap opens that good's own pop-in with Buy and Back (a good you cannot pay says "Not enough coins" and its Buy is off), and a bought good is dimmed. Smith a face asks the die first (skipped with one die), then the face, and reads "sold out for this stall" once used. Draws on Core's v2.10.136 goods. The older buy-button rows stay for the places that give no goods.
 
 ## [2.10.136+1218]
 

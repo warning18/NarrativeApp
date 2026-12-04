@@ -102,40 +102,20 @@ void main() {
     await tapKey('tower_confirm');
     await settle(10);
 
-    // the panel: the gained die is in the bag, new, and not in play
-    expect(find.byKey(const Key('tower_dice_panel')), findsOneWidget,
-        reason: 'no "Your dice" panel after taking a die');
-    expect(find.byKey(Key('tower_die_$gained')), findsOneWidget,
-        reason: '$gained is not in the bag after taking it');
-    expect(find.byKey(Key('tower_die_new_$gained')), findsOneWidget,
-        reason: '$gained is not marked new');
-    expect(find.byKey(Key('tower_die_$startInPlay')), findsOneWidget,
+    // the landing: the Fight button is the die choice, one for each die the
+    // hero owns (v2.10.139), the gained one among them
+    expect(find.byKey(Key('tower_fight_$gained')), findsOneWidget,
+        reason: '$gained is not offered to fight with after taking it');
+    expect(find.byKey(Key('tower_fight_$startInPlay')), findsOneWidget,
         reason: 'the die the hero started with left the bag');
 
-    // open it, put it in play
-    await tapKey('tower_die_$gained');
-    expect(find.byKey(Key('tower_die_new_$gained')), findsNothing,
-        reason: 'the die is still new after being opened');
-    final roll = find.byKey(const Key('tower_die_roll'));
-    expect((tester.widget(roll) as FilledButton).onPressed, isNotNull,
-        reason: '"Roll this die" is disabled for a die not in play');
-    await tapKey('tower_die_roll');
-
-    // the choice is saved: the run's die is the gained one
+    // one tap fights with the gained die: it is put in play and saved
+    await tapKey('tower_fight_$gained');
     final prefs = await SharedPreferences.getInstance();
     final saved =
         jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map<String, dynamic>;
     expect(saved['die'], gained,
         reason:
             'the die put in play was not saved (run died: ${saved['die']})');
-    // and the panel reads it: that die is now the one in play
-    if (find.byKey(const Key('tower_die_roll')).evaluate().isEmpty) {
-      await tapKey('tower_die_$gained');
-    }
-    expect(
-        (tester.widget(find.byKey(const Key('tower_die_roll'))) as FilledButton)
-            .onPressed,
-        isNull,
-        reason: 'the die in play still offers "Roll this die"');
   });
 }

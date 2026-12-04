@@ -1,0 +1,218 @@
+// The merchant's store as a menu of goods (v2.10.137, the user's rule of
+// 3 December 2026: one choice a screen). Each good is one line (its picture,
+// its name, its price); a tap opens that good's own pop-in: an item or a
+// boon says what it is and asks Buy / Back, the smith asks which die, then
+// which face. Nothing is bought from the menu itself.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
+import '../../data/tower/tower_one_choice.dart';
+import '../../data/tower/tower_tables.dart' show towerSalveShare;
+import '../../l10n/app_strings.dart';
+import '../../theme/icon_sizes.dart';
+import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
+import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
+import '../../widgets/ink_confirm.dart';
+import '../../widgets/ink_panel.dart';
+import '../../widgets/pixel_glyph.dart';
+import 'ink/ink_palette.dart';
+
+/// A die the smith can work on: its place in the hero's dice (towerSmithDiceOf)
+/// and its name.
+typedef TowerSmithDie = ({int index, String name});
+
+String _fill(WidgetRef ref, String key, Map<String, Object> values) {
+  var text = tr(ref, key);
+  values.forEach((k, v) => text = text.replaceAll('{$k}', '$v'));
+  return text;
+}
+
+/// The goods of an open store, one line each.
+class TowerStoreMenu extends ConsumerWidget {
+  const TowerStoreMenu({
+    super.key,
+    required this.goods,
+    required this.wallet,
+    this.onBuy,
+    this.onBuyExtra,
+    this.onSmith,
+    this.smithDice = const [],
+    this.smithFaces,
+  });
+
+  final List<TowerStoreGood> goods;
+  final int wallet;
+
+  /// Buys the stock or the first boon by its id ('salve', 'potions', 'boon').
+  final void Function(String id)? onBuy;
+
+  /// Buys the next extra boon (the coin sink).
+  final VoidCallback? onBuyExtra;
+
+  /// Hones face [face] of die [dieIndex] (the coin sink's smith).
+  final void Function(int dieIndex, int face)? onSmith;
+  final List<TowerSmithDie> smithDice;
+  final List<TowerSmithFace> Function(int dieIndex)? smithFaces;
+
+  String _name(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
+        TowerStoreGoodKind.salve => tr(ref, 'tower_merchant_salve'),
+        TowerStoreGoodKind.potions => tr(ref, 'tower_merchant_potions'),
+        TowerStoreGoodKind.boon => tr(ref, 'tower_merchant_boon'),
+        TowerStoreGoodKind.extraBoon => tr(ref, 'tower_merchant_extra_boon'),
+        TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith'),
+      };
+
+  String _text(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
+        TowerStoreGoodKind.salve => _fill(ref, 'tower_merchant_salve_text',
+            {'n': (towerSalveShare * 100).round()}),
+        TowerStoreGoodKind.potions =>
+          _fill(ref, 'tower_merchant_potions_text', {'n': g.amount}),
+        TowerStoreGoodKind.boon ||
+        TowerStoreGoodKind.extraBoon =>
+          tr(ref, 'tower_merchant_boon_text'),
+        TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith_text'),
+      };
+
+  String _price(WidgetRef ref, int n) => _fill(ref,
+      n == 1 ? 'tower_merchant_price_one' : 'tower_merchant_price', {'n': n});
+
+  Widget _picture(TowerStoreGood g) => switch (g.kind) {
+        TowerStoreGoodKind.salve =>
+          PixelIcon(ItemIcons.pathFor('salve'), size: IconSize.s32),
+        TowerStoreGoodKind.potions =>
+          PixelIcon(ItemIcons.pathFor('potion_bundle'), size: IconSize.s32),
+        TowerStoreGoodKind.smith =>
+          const Icon(Icons.hardware, size: IconSize.s32, color: inkPaper),
+        _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
+      };
+
+  Future<void> _open(
+      BuildContext context, WidgetRef ref, TowerStoreGood g) async {
+    if (g.kind == TowerStoreGoodKind.smith) return _smith(context, ref, g);
+    final pick = await showInkChoice<bool>(
+      context,
+      dialogKey: Key('tower_good_dialog_${g.id}'),
+      title: '${_name(ref, g)} · ${_price(ref, g.price)}',
+      body: g.affordable
+          ? _text(ref, g)
+          : '${_text(ref, g)}\n\n${tr(ref, 'tower_merchant_poor')}',
+      back: tr(ref, 'tower_merchant_back'),
+      choices: [
+        InkChoice(
+            value: true,
+            key: const Key('tower_good_buy'),
+            enabled: g.affordable,
+            label: tr(ref, 'tower_merchant_buy')),
+      ],
+    );
+    if (pick != true) return;
+    if (g.kind == TowerStoreGoodKind.extraBoon) {
+      onBuyExtra?.call();
+    } else {
+      onBuy?.call(g.id);
+    }
+  }
+
+  Future<void> _smith(
+      BuildContext context, WidgetRef ref, TowerStoreGood g) async {
+    if (smithDice.isEmpty || smithFaces == null) return;
+    // One die goes straight to its faces.
+    TowerSmithDie? die = smithDice.length == 1 ? smithDice.first : null;
+    if (die == null) {
+      final index = await showInkChoice<int>(
+        context,
+        dialogKey: const Key('tower_smith_dice'),
+        title: '${_name(ref, g)} · ${_price(ref, g.price)}',
+        body: tr(ref, 'tower_merchant_smith_die'),
+        back: tr(ref, 'tower_merchant_back'),
+        choices: [
+          for (final d in smithDice)
+            InkChoice(
+                value: d.index,
+                key: Key('tower_smith_die_${d.index}'),
+                label: d.name),
+        ],
+      );
+      if (index == null || !context.mounted) return;
+      die = smithDice.firstWhere((d) => d.index == index);
+    }
+    final faces = smithFaces!(die.index);
+    final face = await showInkChoice<int>(
+      context,
+      dialogKey: const Key('tower_smith_faces'),
+      title: '${_name(ref, g)} · ${die.name}',
+      body: tr(ref, 'tower_merchant_smith_face'),
+      back: tr(ref, 'tower_merchant_back'),
+      choices: [
+        for (final f in faces)
+          InkChoice(
+              value: f.face,
+              key: Key('tower_smith_face_${f.face}'),
+              enabled: f.honesLeft > 0 && f.type.isNotEmpty,
+              label: '${f.face + 1} · ${f.type} ${f.value}',
+              sub: f.honesLeft > 0
+                  ? _fill(ref, 'tower_merchant_smith_to',
+                      {'from': f.value, 'to': f.value + 1})
+                  : tr(ref, 'tower_merchant_smith_none')),
+      ],
+    );
+    if (face == null) return;
+    onSmith?.call(die.index, face);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return Column(
+      key: const Key('tower_store_menu'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final g in goods)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(
+              button: !g.soldOut,
+              label: _name(ref, g),
+              child: InkWell(
+                key: Key('tower_good_${g.id}'),
+                onTap: g.soldOut ? null : () => _open(context, ref, g),
+                child: InkPanel(
+                  dim: g.soldOut,
+                  child: Row(children: [
+                    _picture(g),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_name(ref, g),
+                                style: theme.textTheme.titleSmall),
+                            Text(
+                                g.soldOut
+                                    ? tr(
+                                        ref,
+                                        g.kind == TowerStoreGoodKind.smith
+                                            ? 'tower_merchant_smith_sold'
+                                            : 'tower_merchant_bought')
+                                    : _price(ref, g.price),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    color: g.soldOut
+                                        ? theme.colorScheme.onSurfaceVariant
+                                        : g.affordable
+                                            ? inkPaper
+                                            : inkRed)),
+                          ]),
+                    ),
+                    if (!g.soldOut)
+                      const Icon(Icons.chevron_right,
+                          size: IconSize.s24, color: inkPaper),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
