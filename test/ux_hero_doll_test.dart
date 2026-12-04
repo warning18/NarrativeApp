@@ -206,4 +206,32 @@ void main() {
     // No silhouette and no "waits" line any more.
     expect(find.textContaining('waits for your calling'), findsNothing);
   });
+
+  testWidgets('the elves with weapons: warrior, mage and rogue turn',
+      (tester) async {
+    final framed = await open(tester, bundled: true);
+    // The elf is the second people; choosing it moves on to the callings
+    // (cleric, mage, ranger, rogue, warrior).
+    await tester.tap(find.byKey(const Key('rp_doll_next')));
+    await settleRounds(tester, rounds: 10, realMs: 20);
+    await tester.tap(find.byKey(const Key('rp_doll_choose')));
+    await settleRounds(tester, rounds: 10, realMs: 20);
+    for (final (name, arrows) in [('mage', 1), ('rogue', 2), ('warrior', 1)]) {
+      for (var i = 0; i < arrows; i++) {
+        await tester.tap(find.byKey(const Key('rp_doll_next')));
+        await settleRounds(tester, rounds: 10, realMs: 20);
+      }
+      expect(find.byKey(Key('choice_card_$name')), findsOneWidget);
+      // Turned a quarter round, so the weapon shows from the side.
+      final g = await tester.startGesture(
+          tester.getCenter(find.byKey(const Key('rp_doll_figure'))));
+      for (var k = 0; k < 4; k++) {
+        await g.moveBy(const Offset(heroDollStepPixels, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await g.up();
+      await settleRounds(tester, rounds: 6, realMs: 20);
+      await shot(tester, framed, 'doll_elf_$name');
+    }
+  });
 }
