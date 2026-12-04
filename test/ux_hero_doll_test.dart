@@ -204,6 +204,8 @@ void main() {
       await shot(tester, framed, 'doll_turn_$people');
     }
     // No silhouette and no "waits" line any more.
+    expect(find.byKey(const Key('rp_doll_badge')), findsNothing,
+        reason: 'a figure that turns needs no calling badge');
     expect(find.textContaining('waits for your calling'), findsNothing);
   });
 
@@ -233,5 +235,15 @@ void main() {
       await settleRounds(tester, rounds: 6, realMs: 20);
       await shot(tester, framed, 'doll_elf_$name');
     }
+  });
+
+  testWidgets('a dwarf on the Calling step has no badge once the figure turns',
+      (tester) async {
+    await open(tester, bundled: true);
+    await tester.tap(find.byKey(const Key('rp_doll_choose')));
+    await settleRounds(tester, rounds: 10, realMs: 20);
+    expect(find.byKey(const Key('choice_card_cleric')), findsOneWidget);
+    expect(find.byKey(const Key('rp_doll_ring')), findsOneWidget);
+    expect(find.byKey(const Key('rp_doll_badge')), findsNothing);
   });
 }

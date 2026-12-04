@@ -104,6 +104,11 @@ final towerCheapMerchantProvider = _flag('tower_cheap_merchant', false);
 final towerFreshBargainsProvider = _flag('tower_fresh_bargains', true);
 final towerFreshDoorsProvider = _flag('tower_fresh_doors', true);
 
+/// Calling mastery (tower_mastery.dart, the user's go of 4 December 2026): a
+/// trial, off; a climb takes it as it begins (TowerRun.mastery). The points
+/// are counted either way.
+final towerMasteryProvider = _flag('tower_mastery', false);
+
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.

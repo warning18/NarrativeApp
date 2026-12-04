@@ -23,6 +23,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
@@ -96,6 +97,11 @@ void main() {
   // TOWER_SWEEP_FRESH=bargains,doors: fresher doors and Bargains
   // (tower_fresh.dart), each forced on.
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
+  // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
+  // calling at rank 5 (its sidegrade die in the bag, the bot rolling the
+  // die it values most).
+  final masteryMax = sweepEnv('TOWER_SWEEP_MASTERY', 'none') == 'max';
+  if (masteryMax) towerMasteryOverride = true;
   if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
   if (fresh.contains('doors')) towerFreshDoorsOverride = true;
   // ... or off (the trials as v2.10.150 had them: nobargains, nodoors).
@@ -132,8 +138,13 @@ void main() {
       for (final heat in heats) {
         for (final policy in policies) {
           for (final unlocks in unlocksSet) {
-            final progress =
+            final base =
                 unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+            final progress = masteryMax
+                ? base.copyWith(mastery: {
+                    for (final c in base.professions) c: towerMasteryRanks.last,
+                  })
+                : base;
             final callings = progress.professions.toList()..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');

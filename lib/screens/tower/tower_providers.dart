@@ -22,10 +22,13 @@ import '../../providers/combat_settings_provider.dart'
         towerFreshBargainsProvider,
         towerFreshDoorsProvider,
         towerMageManaProvider,
+        towerMasteryProvider,
         towerOneStatCardProvider,
         towerPresenceProvider,
         towerRiskyGambleProvider,
         towerShortWardensProvider;
+import '../../data/tower/tower_mastery.dart'
+    show towerMasteryDieFor, towerMasteryOn;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_dice.dart';
 import '../../data/tower/tower_events.dart';
@@ -121,7 +124,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? earlyEmbers,
       bool Function()? cheapMerchant,
       bool Function()? freshBargains,
-      bool Function()? freshDoors})
+      bool Function()? freshDoors,
+      bool Function()? mastery})
       : _autoFirstRoll = autoFirstRoll,
         _mageMana = mageMana,
         _earlyDie = earlyDie,
@@ -131,6 +135,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _cheapMerchant = cheapMerchant,
         _freshBargains = freshBargains,
         _freshDoors = freshDoors,
+        _mastery = mastery,
         _coinSink = coinSink,
         _riskyGamble = riskyGamble,
         _presence = presence,
@@ -168,6 +173,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// as a climb begins.
   final bool Function()? _freshBargains;
   final bool Function()? _freshDoors;
+  final bool Function()? _mastery;
 
   TowerSave? _save;
 
@@ -265,7 +271,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   }) async {
     final save = await _opened();
     final progress = _now.progress;
-    final run = towerStart(
+    final started = towerStart(
       seed: seed ?? Random().nextInt(1 << 31),
       raceId: raceId,
       professionId: professionId,
@@ -298,6 +304,14 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         cheapMerchant: _cheapMerchant?.call(),
         freshBargains: _freshBargains?.call(),
         freshDoors: _freshDoors?.call());
+    // Calling mastery (tower_mastery.dart): its rank 2 die from the
+    // calling's points, when the trial is on.
+    final mastery = _mastery?.call() ?? towerMasteryOn;
+    final run = started.copyWith(
+        mastery: mastery,
+        masteryDie: towerMasteryDieFor(
+            professionId, progress.masteryOf(professionId),
+            on: mastery));
     await save.saveRun(run);
     state = AsyncValue.data(TowerState(progress: progress, run: run));
     return run;
@@ -502,7 +516,8 @@ final towerProvider =
             earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
             cheapMerchant: () => ref.read(towerCheapMerchantProvider),
             freshBargains: () => ref.read(towerFreshBargainsProvider),
-            freshDoors: () => ref.read(towerFreshDoorsProvider)));
+            freshDoors: () => ref.read(towerFreshDoorsProvider),
+            mastery: () => ref.read(towerMasteryProvider)));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's
