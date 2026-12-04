@@ -550,6 +550,8 @@ class TowerDoorView {
     required this.fork,
     required this.floor,
     required this.doors,
+    this.landingElite = false,
+    this.landingElitePack = false,
   });
 
   /// The fork's index (0 to 5, towerForkFloors) and its landing (the floor
@@ -557,6 +559,13 @@ class TowerDoorView {
   final int fork;
   final int floor;
   final List<TowerDoorOption> doors;
+
+  /// The landing's own fight holds an Elite (a lone one, or an Elite pack):
+  /// the fight after every door but the Elite door and a shortcut, which
+  /// say their own (the Player's playtest of 4 December: a Cache before an
+  /// Elite should say so).
+  final bool landingElite;
+  final bool landingElitePack;
 }
 
 /// The door step of [run] (towerDoorPending), or null when none is up.
@@ -659,9 +668,12 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
     }
   }
 
+  final landing = towerFloorOf(run, data);
   return TowerDoorView(
     fork: k,
     floor: floor,
+    landingElite: landing.elite,
+    landingElitePack: landing.elitePack,
     doors: [for (final id in towerDoorOfferOf(run)) option(id)],
   );
 }

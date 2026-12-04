@@ -1448,7 +1448,7 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
 ///
 /// A floor met again (floor events PR 1: at or below TowerRun.crest) pays
 /// nothing: no level (the height counts it already), no spoils, no card,
-/// no healing. The last event's result is cleared (a rival's floor sets
+/// no healing, and asks nothing: the climb goes on to the next floor. The last event's result is cleared (a rival's floor sets
 /// its own).
 TowerRun towerAfterFight(
   TowerRun run,
@@ -1509,12 +1509,19 @@ TowerRun towerAfterFight(
   );
   if (towerIsRevisit(run)) {
     final hero = towerHeroOf(leveled, data);
-    return leveled.copyWith(
-      potions: potions,
-      antidotes: antidotes,
-      offer: const [],
-      health: healthLeft.clamp(1, hero.maxHealth),
-    );
+    // Nothing to choose (the Player's playtest of 4 December: an empty
+    // "Choose one reward" screen): the climb goes on to the next floor at
+    // once, as taking nothing from the empty table did.
+    return towerPick(
+        leveled.copyWith(
+          potions: potions,
+          antidotes: antidotes,
+          offer: const [],
+          health: healthLeft.clamp(1, hero.maxHealth),
+        ),
+        data,
+        null,
+        hero: hero);
   }
   final before = maxHealthBefore ?? towerHeroOf(run, data).maxHealth;
   // Rules 2 (tower_levelup_loot.dart): the floor's XP, then its loot table
