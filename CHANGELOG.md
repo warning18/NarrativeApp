@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.136+1218]
+
+- **Tower: the rules side of "one choice a screen".** Nothing changes on screen yet; UX's screens build on it in the next versions. A landing now says which single step it is at, in a fixed order: the doors, the store (or a bargain), the floor's event when it asks a choice, Purse's pedlar, then the fight (`towerLandingStepOf`). The store lists its goods one by one: salve, potions, the boon, and with the coin sink the next extra boon and the smith (`towerStoreGoodsOf`). The pedlar is asked once a landing, and the answer is saved so a resumed climb doesn't ask again. The Fight button can carry the die to fight with. Guard: `tower_one_choice_test`.
+
 ## [2.10.135+1217]
 
 - **Tower: the third card of a fanned hand takes its taps where it is drawn.** At 360 px the card on the right of a three-card hand answered a tap in its upright box, up to 20 px left of where it is drawn, so a tap on its visible edge did nothing and the pouch or the Gamble card behind it could not be picked. The tap and swipe now turn with the card (the topmost card under the finger wins). Guard: `test/ux_hand_fan_hit_test.dart`.

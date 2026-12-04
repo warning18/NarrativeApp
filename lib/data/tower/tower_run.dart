@@ -138,6 +138,7 @@ class TowerRun {
     this.stallExtra = const {},
     this.smithed = const {},
     this.smithAt = const {},
+    this.pedlarAsked = const {},
     this.killer,
     this.held,
     this.fightOpen = false,
@@ -387,6 +388,12 @@ class TowerRun {
       },
       smithAt: {
         for (final f in (json['smithAt'] as List?) ?? const [])
+          if (f is num) f.toInt(),
+      },
+      // The pedlar's question (tower_one_choice.dart): absent in a run saved
+      // before, asked on no floor.
+      pedlarAsked: {
+        for (final f in (json['pedlarAsked'] as List?) ?? const [])
           if (f is num) f.toInt(),
       },
       // The death recap (tower_recap.dart): absent in a run saved before,
@@ -762,6 +769,11 @@ class TowerRun {
   /// The stores' floors whose hone was bought (one a stall).
   final Set<int> smithAt;
 
+  /// The landings whose pedlar was answered (Purse's potion, asked once a
+  /// landing: tower_one_choice.dart's TowerLandingStep.pedlar), bought or
+  /// declined. It steers the screens only; no rule reads it.
+  final Set<int> pedlarAsked;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -890,6 +902,7 @@ class TowerRun {
     Map<int, List<TowerReward>>? stallExtra,
     Map<String, int>? smithed,
     Set<int>? smithAt,
+    Set<int>? pedlarAsked,
   }) =>
       TowerRun(
         seed: seed,
@@ -967,6 +980,7 @@ class TowerRun {
         stallExtra: stallExtra ?? this.stallExtra,
         smithed: smithed ?? this.smithed,
         smithAt: smithAt ?? this.smithAt,
+        pedlarAsked: pedlarAsked ?? this.pedlarAsked,
         killer: killer ?? this.killer,
         held: clearHeld ? null : held ?? this.held,
         fightOpen: fightOpen ?? this.fightOpen,
@@ -1099,6 +1113,8 @@ class TowerRun {
           },
         if (smithed.isNotEmpty) 'smithed': smithed,
         if (smithAt.isNotEmpty) 'smithAt': (smithAt.toList()..sort()),
+        if (pedlarAsked.isNotEmpty)
+          'pedlarAsked': (pedlarAsked.toList()..sort()),
         if (killer != null) 'killer': killer!.toJson(),
         if (held != null) 'held': held!.toJson(),
         if (fightOpen) 'fightOpen': true,

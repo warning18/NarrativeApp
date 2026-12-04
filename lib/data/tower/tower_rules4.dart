@@ -574,7 +574,9 @@ bool towerCanBuyPotion(TowerRun run) =>
 
 /// [run] with a potion bought from the pedlar ([towerCanBuyPotion]): one
 /// in the bag, [towerPedlarPrice] coins paid; [run] as it is otherwise.
-TowerRun towerBuyPotion(TowerRun run) => !towerCanBuyPotion(run)
-    ? run
-    : run.copyWith(
-        coins: run.coins - towerPedlarPrice, potions: run.potions + 1);
+TowerRun towerBuyPotion(TowerRun run) =>
+    !towerCanBuyPotion(run) ? run : run.copyWith(
+        coins: run.coins - towerPedlarPrice,
+        potions: run.potions + 1,
+        // The pedlar answered on this landing (tower_one_choice.dart).
+        pedlarAsked: {...run.pedlarAsked, run.floor});
