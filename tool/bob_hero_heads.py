@@ -21,6 +21,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 import lock_hero_heads as L  # noqa: E402
+import png8  # noqa: E402
 
 CELL = 48
 FRAMES = 4
@@ -64,6 +65,15 @@ def main():
         print(os.path.basename(path), extra)
         if not dry:
             out.save(path)
+            # Stored as a palette PNG, like every picture that fits 256 colours
+            # (qa_png_palette_test).
+            pal = png8.palette_version(path)
+            if pal is not None:
+                rgba, image = pal
+                data = png8.encode(path, image, rgba)
+                if data is not None:
+                    with open(path, 'wb') as f:
+                        f.write(data)
 
 
 if __name__ == '__main__':
