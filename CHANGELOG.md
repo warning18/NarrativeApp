@@ -18,6 +18,12 @@ isn't reconstructable from git history alone.
   cracks, the trails and the struck die's outline stay. Tests:
   `pixel_vfx_test`.
 
+- Tower boss fights: the boss stands over his panel's header strip (the user's
+  "boss should be over the health bar"): his head is seen over the bar, right
+  of its numbers, and the name, the health numbers and the intent chips stay
+  readable. The hero's odds (Dodge, Crit, Block) are drawn over the hero, so
+  none is hidden behind him. Test: `ux_boss_scene_test`.
+
 ### Fixed
 - Tower fights: no roll until the foes' turn is over. In an ambush a tap on
   Roll during the foes' throw rolled your dice while they struck; the Roll
