@@ -45,15 +45,19 @@
 // 2. What falls over the whole screen (the leaves, the petals, the embers)
 //    may pass over a control's body within the weather's caps
 //    (support/weather_wash.dart: 30% of the screen, 5% of the controls or of
-//    the fight's action bar, no slab over 20 rows), measured the same way:
-//    the layers alone, over the screen's bare picture (no season, a clear
-//    sky, no Heat). But it crosses no text of a control or a card either
-//    (the title a leaf hid, "?ake" for Take): two pixels of a text's box are
-//    a fault, as for what settles. [_fallMayCrossText] turns that half off.
+//    the fight's action bar, no slab over 20 rows; leaves and embers
+//    together), measured the same way: the layers alone, over the screen's
+//    bare picture (no season, a clear sky, no Heat). A leaf, a petal or a
+//    blossom crosses no text of a control or a card either (the title a leaf
+//    hid, "?ake" for Take): two pixels of a text's box are a fault, as for
+//    what settles. An ember may: a spark of 4 to 6 px that passes (the
+//    Manager's decision of 6 December 2026). What the embers cross is
+//    counted and told all the same.
 //
 // Every season of the enum under a clear sky and under fog at the Heat with
 // the most embers, and every other Heat that draws embers, on the landing,
-// the pouches, the reward cards and a card picked, a door fork, the store,
+// the pouches, the reward cards, a card picked and a hand with a rare card
+// (the fall's own, test/ux_tower_petals_test.dart), a door fork, the store,
 // an event card, the arrival pop-in, the door, the Marks shop and a Tower
 // fight before and after the roll. The accents move: each case is looked at
 // at several instants (0, 1, 3 and 6 s, after 45 s on the screen for what
@@ -85,7 +89,7 @@ import 'package:narrative_data_app/data/tower/tower_doors.dart'
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
-    show towerHeatMax;
+    show TowerRewardKind, towerHeatMax;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
@@ -105,9 +109,16 @@ import 'support/weather_wash.dart';
 
 const _phone = Size(360, 780);
 
-/// Whether what falls over the whole screen may cross a control's text (it
-/// is counted and told either way).
+/// Whether the season's fall (leaves, petals, blossom) may cross a control's
+/// text, and whether the Heat's embers may (sparks of 4 to 6 px that pass:
+/// the Manager's decision of 6 December 2026). Both are counted and told
+/// either way; the caps hold for both together.
 const bool _fallMayCrossText = false;
+const bool _embersMayCrossText = true;
+
+/// Whether the painter named [name] is the embers'.
+bool _isEmber(String name) =>
+    RegExp('ember|spark', caseSensitive: false).hasMatch(name);
 
 final _trace = Platform.environment['QA_SEASON_TRACE'] == '1';
 final String? _shots = Platform.environment['QA_SEASON_SHOTS'];
@@ -204,11 +215,17 @@ class _Case {
   Set<String> wide = {};
   List<String> washFaults = [];
 
+  /// The texts crossed that are a fault: by the fall, not by the embers.
+  Map<String, _Worst> get crossFaults => {
+        for (final e in crossed.entries)
+          if (!(e.value.$3.every(_isEmber)
+              ? _embersMayCrossText
+              : _fallMayCrossText))
+            e.key: e.value
+      };
+
   bool get clean =>
-      body.isEmpty &&
-      text.isEmpty &&
-      washFaults.isEmpty &&
-      (_fallMayCrossText || crossed.isEmpty);
+      body.isEmpty && text.isEmpty && washFaults.isEmpty && crossFaults.isEmpty;
 
   static void _keep(Map<String, _Worst> into, String key, _Worst seen) {
     final had = into[key];
@@ -293,6 +310,9 @@ class _Case {
       ? 'nothing falls'
       : '${wide.join('+')}: $wash at +$washAt s; crosses ${crossed.length} '
           'texts${crossed.isEmpty ? '' : ' [${_told(crossed)}]'}';
+
+  String get crossLine => '$screen / $wear: ${crossFaults.length} texts under '
+      'what falls [${_told(crossFaults)}]';
 }
 
 Uint8List _black(int w, int h) {
@@ -557,9 +577,8 @@ class _Rig {
           '${c.screen} / ${c.wide.join('+')} at +${c.washAt} s: $f'
     ];
     final crossed = [
-      if (!_fallMayCrossText)
-        for (final c in cases)
-          if (c.crossed.isNotEmpty) '${c.screen} / ${c.wear}: ${c.fallLine}'
+      for (final c in cases)
+        if (c.crossFaults.isNotEmpty) c.crossLine
     ];
     if ([nothing, settled, washed, crossed].every((l) => l.isEmpty)) return;
     fail([
@@ -576,7 +595,10 @@ class _Rig {
             '${(weatherWashBarCap * 100).round()}% of the controls, a slab '
             'of $weatherWashSlabRows rows):\n${washed.join('\n')}',
       if (crossed.isNotEmpty)
-        'What falls crosses the controls\' texts:\n${crossed.join('\n')}',
+        'The season\'s fall crosses the controls\' texts (the leaf over a '
+            'card\'s title, "?ake" for Take). A leaf, a petal or a blossom '
+            'may pass over a control\'s body, never over its words:\n'
+            '${crossed.join('\n')}',
       if (nothing.isNotEmpty)
         'The guard could not judge these cases:\n${nothing.join('\n')}',
     ].join('\n\n'));
@@ -710,6 +732,17 @@ void main() {
             ['tower_card_0', 'tower_card_detail', 'tower_take']),
         _floorWears,
         reach: toPicked);
+
+    // A hand with a rare card: its title and its words under the fall.
+    final rare = guardRareHand();
+    expect(rare.offer.first.kind, TowerRewardKind.gear);
+    await r.boot(rare);
+    expect(await r.tap('tower_continue', rounds: 12), isTrue);
+    await r.underEvery(
+        const _Screen('rare hand', ['tower_card_0', 'tower_card_1']), [
+      for (final wear in _floorWears)
+        if (wear.season != null) wear
+    ]);
     r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
   });
 

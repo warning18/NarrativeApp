@@ -8,6 +8,7 @@ import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_gear_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
@@ -88,3 +89,26 @@ TowerRun? guardTestLanding() {
 /// [run] at Heat [heat] (copyWith has no heat).
 TowerRun guardWithHeat(TowerRun run, int heat) =>
     TowerRun.fromJson({...run.toJson(), 'heat': heat});
+
+/// A floor won, its first pouch opened, and the first card of the hand a
+/// piece of gear of the highest rarity the tables hold (Relic, else Rare): a
+/// rare card, which the season's fall is let over.
+TowerRun guardRareHand() {
+  var run = guardWon(guardClimb(3), 4);
+  if (run.atPouchStep) run = towerOpenPouch(run, guardData, 0);
+  String? pick;
+  for (final rarity in const ['relic', 'rare']) {
+    for (final e in guardData.items.entries) {
+      final row = e.value as Map;
+      if (row['equipSlot'] != null &&
+          '${row['rarity']}'.toLowerCase() == rarity) {
+        pick ??= e.key;
+      }
+    }
+  }
+  if (pick == null) throw StateError('no rare piece of gear in the tables');
+  return run.copyWith(offer: [
+    TowerReward(TowerRewardKind.gear, id: pick),
+    ...run.offer.skip(1),
+  ]);
+}
