@@ -66,7 +66,7 @@ class TowerRankDie extends ConsumerWidget {
       final f = faces[i];
       final isSkill = f['type'] == 'Skill';
       final id =
-          (hero.diceSkillAssignments['$i'] ?? '${f['linkedSkillID'] ?? ''}');
+          hero.diceSkillAssignments['$i'] ?? '${f['linkedSkillID'] ?? ''}';
       final skillRow =
           isSkill ? (skills[id.isEmpty ? 'heavy_attack' : id] as Map?) : null;
       final kind =
