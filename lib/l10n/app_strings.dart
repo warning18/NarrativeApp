@@ -2702,7 +2702,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'descent_one_way': {
     AppLanguage.en: 'ONE WAY DOWN',
-    AppLanguage.fr: 'UN SEUL CHEMIN',
+    AppLanguage.fr: 'UN SEUL CHEMIN VERS LE BAS',
   },
   'descent_then': {
     AppLanguage.en: 'then',
@@ -2741,8 +2741,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Repos',
   },
   'descent_kind_shop': {
-    AppLanguage.en: 'Shop',
-    AppLanguage.fr: 'Boutique',
+    AppLanguage.en: 'Market',
+    AppLanguage.fr: 'Étal',
   },
   'descent_kind_treasure': {
     AppLanguage.en: 'Treasure',
@@ -2852,6 +2852,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'No free face left on your die: this skill grows a rank stronger.',
     AppLanguage.fr:
         'Plus de face libre sur votre dé\u00a0: cette compétence gagne un rang.',
+  },
+  // The die under a rank-up card: the faces holding the skill are lit.
+  'tower_rank_die_lit': {
+    AppLanguage.en: 'Your die \u00b7 the upgraded face is lit',
+    AppLanguage.fr:
+        'Votre d\u00e9 \u00b7 la face mont\u00e9e est \u00e9clair\u00e9e',
+  },
+  'tower_rank_die_damage': {
+    AppLanguage.en: 'Damage {from} to {to}',
+    AppLanguage.fr: 'D\u00e9g\u00e2ts {from} \u00e0 {to}',
+  },
+  'tower_rank_die_heal': {
+    AppLanguage.en: 'Healing {from} to {to}',
+    AppLanguage.fr: 'Soin {from} \u00e0 {to}',
+  },
+  'tower_rank_die_power': {
+    AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
+    AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
+  },
+  'tower_rank_die_none': {
+    AppLanguage.en: 'Your die \u00b7 this skill is not on a face yet',
+    AppLanguage.fr:
+        'Votre d\u00e9 \u00b7 cette comp\u00e9tence n\u2019est pas encore sur une face',
   },
   // Rules 2's loot cards (Core's rules PR, placeholder words: Narrative
   // words them, UX draws them): a piece of gear, a bundle of potions and
@@ -3210,6 +3233,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The alert after a check that ends in a fight (UX, 5 December 2026; draft,
   // Narrative rewords).
+  // The ambush alert stays until the player taps.
+  'tower_check_tap': {
+    AppLanguage.en: 'Tap to continue',
+    AppLanguage.fr: 'Touchez pour continuer',
+  },
   'tower_check_ambush': {
     AppLanguage.en: 'Ambush!',
     AppLanguage.fr: 'Embuscade\u00a0!',
@@ -3315,6 +3343,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pouch',
     AppLanguage.fr: 'Choisissez une sacoche',
+  },
+  // The clan choice of a Level Up as a pantheon.
+  'tower_pantheon_title': {
+    AppLanguage.en: 'Choose a clan',
+    AppLanguage.fr: 'Choisissez un clan',
   },
   'tower_pouch_opened': {
     AppLanguage.en: '{name} pouch opened',
@@ -8801,6 +8834,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'The first fight of a climb is a plain one: no ambush, no Elite, no affix, no event. An ambush after it goes straight to its fight, with only your die and gear to choose. Applies from the next climb.',
     AppLanguage.fr:
         'Le premier combat d’une ascension est ordinaire\u00a0: ni embuscade, ni Élite, ni affixe, ni événement. Une embuscade ensuite mène droit à son combat, seuls le dé et l’équipement à choisir. S’applique dès la prochaine ascension.',
+  },
+  'tower_foe_real_dice_setting_title': {
+    AppLanguage.en: 'Tower: the foes roll their own dice (trial)',
+    AppLanguage.fr: 'Tour\u00a0: les ennemis lancent leurs propres dés (essai)',
+  },
+  'tower_foe_real_dice_setting_desc': {
+    AppLanguage.en:
+        'Each foe throws its own die, as you do, and the face decides its turn: an attack, a skill, a guard or a heal. Applies from the next climb.',
+    AppLanguage.fr:
+        'Chaque ennemi lance son propre dé, comme vous, et la face décide de son tour\u00a0: une attaque, une compétence, une garde ou un soin. S’applique dès la prochaine ascension.',
   },
   'tower_clans_open_setting_title': {
     AppLanguage.en: 'Tower: clans from your hero (trial)',

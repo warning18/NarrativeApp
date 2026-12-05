@@ -310,18 +310,34 @@ extension _FightEnemyTurn on _FightScreenState {
     // [_takeEnemyTurn] against the enemy's effects as they stand THEN, so a
     // Weaken the party lands this round cuts the very next hit rather than
     // the one after (a pre-rolled move baked the debuff in a turn late).
-    final move = resolveEnemyMove(
-      enemy: {...enemy.data, 'damage': enemy.damage},
-      skills: skills,
-      enemyCurrentHealth: enemy.currentHealth,
-      enemyMaxHealth: enemy.maxHealth,
-      random: _random,
-      language: lang,
-      elementsHitThisRound: enemy.elementsHitThisRound,
-    );
+    // The foes' own dice (foe_real_dice.dart, the Tower's trial): the move
+    // is the foe's die's roll, drawn from the same random in the same turn
+    // order, one throw per foe.
+    final roll = widget.modifiers.foeRealDice
+        ? rollFoeDie(
+            enemyId: enemy.enemyId,
+            enemy: {...enemy.data, 'damage': enemy.damage},
+            skills: skills,
+            enemyCurrentHealth: enemy.currentHealth,
+            enemyMaxHealth: enemy.maxHealth,
+            random: _random,
+            language: lang,
+            elementsHitThisRound: enemy.elementsHitThisRound,
+          )
+        : null;
+    final move = roll?.move ??
+        resolveEnemyMove(
+          enemy: {...enemy.data, 'damage': enemy.damage},
+          skills: skills,
+          enemyCurrentHealth: enemy.currentHealth,
+          enemyMaxHealth: enemy.maxHealth,
+          random: _random,
+          language: lang,
+          elementsHitThisRound: enemy.elementsHitThisRound,
+        );
     final conscious = _party.where((m) => !m.isKnockedOut).toList();
     final targetId = conscious[_random.nextInt(conscious.length)].id;
-    return _PendingEnemyMove(move: move, targetId: targetId);
+    return _PendingEnemyMove(move: move, targetId: targetId, roll: roll);
   }
 
   /// Resolves every living enemy's turn once each, in [_enemies] order --

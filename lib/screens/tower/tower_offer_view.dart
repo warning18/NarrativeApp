@@ -3,6 +3,7 @@
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
 import 'package:flutter/material.dart';
+import 'tower_halo.dart';
 
 import '../../widgets/fit_words_text.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -22,6 +23,7 @@ import '../../data/tower/tower_rules4.dart'
     show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
 import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
 import '../../data/tower/tower_run.dart';
+import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
@@ -44,6 +46,7 @@ import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
+import 'tower_pantheon.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
 import 'tower_pouch_step.dart';
@@ -515,8 +518,10 @@ class TowerOfferView extends ConsumerStatefulWidget {
   final Widget? Function(int index)? cardFooter;
   final Widget? controls;
 
-  /// The floor's event (towerEventOf): a setback's test shows above the cards,
-  /// rolled when the run moves on.
+  /// The floor's event (towerEventOf): with the event modal off, a setback's
+  /// test shows above the cards, rolled when the run moves on. With it on
+  /// (v2.10.205) it waits for the last choice and opens as the modal, never
+  /// over the cards (the user's bug: an event over a pouch's cards).
   final TowerEventView? event;
 
   final TowerRun run;
@@ -622,6 +627,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           i,
           TowerTarotCard(
             key: key,
+            halo: false,
             width: w,
             kind: kind,
             name: name,
@@ -838,15 +844,59 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(text, style: theme.textTheme.bodySmall)),
+        ..._rankDie(reward),
       ]),
     );
   }
+
+  /// A rank-up's die under its words: the faces holding the skill are lit.
+  List<Widget> _rankDie(TowerReward reward) =>
+      reward.kind != TowerRewardKind.rankUp
+          ? const []
+          : [
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: TowerRankDie(
+                    run: widget.run, data: widget.data, skillId: reward.id),
+              ),
+            ];
 
   /// A rank-up's skill's tier now (0 for any other card): the card names
   /// the step it gives (v2.4.0).
   int _tierOf(TowerReward reward) => reward.kind == TowerRewardKind.rankUp
       ? towerHeroOf(widget.run, widget.data).skillTiers[reward.id] ?? 0
       : 0;
+
+  /// The rarity of a card as a number (a skill's; null for any other).
+  int? _rarityOf(TowerReward reward) => reward.kind == TowerRewardKind.skill ||
+          reward.kind == TowerRewardKind.rankUp
+      ? towerRarityIndex('${_row(reward)['rarity'] ?? ''}')
+      : null;
+
+  /// The halos of a row of tarot cards, each at its card's place and size.
+  Widget _haloRow(List<TowerReward> offer, double room) {
+    final slots = offer.length < 2 ? 3 : offer.length;
+    final w = (room - 8 * (slots - 1)) / slots;
+    return Row(
+        mainAxisAlignment: offer.length < 2
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < offer.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            SizedBox(
+              width: w,
+              height: towerTarotCardHeight(w,
+                  footer: widget.cardFooter?.call(i) != null),
+              child: TowerHalo(
+                  index: _rarityOf(offer[i]),
+                  radius: 4,
+                  child: const SizedBox.expand()),
+            ),
+          ],
+        ]);
+  }
 
   /// The table row of a skill, a spell or a die (its rarity, its profession).
   Map<String, dynamic> _row(TowerReward r) {
@@ -974,6 +1024,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           key: const Key('tower_card_detail'),
           style: theme.textTheme.titleSmall),
       if (text.isNotEmpty) Text(text, style: theme.textTheme.bodyMedium),
+      ..._rankDie(reward),
       if (nudge != null)
         Text(
             tr(ref, 'tower_nudge_line')
@@ -1074,6 +1125,18 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final theme = Theme.of(context);
     final run = widget.run;
     final pouches = towerPouchesOf(run, widget.data);
+    // A Level Up's clans hang as banners in a pantheon (a loot table's pouches
+    // stay the three backs).
+    if (run.table == TowerTableKind.levelUp && towerPantheonFits(pouches)) {
+      return KeyedSubtree(
+        key: const Key('tower_pouch_step'),
+        child: TowerPantheon(
+            pouches: pouches,
+            professionId: run.professionId,
+            preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            onOpen: (i) => tower.openPouch(i, data: widget.data)),
+      );
+    }
     return ListView(
       key: const Key('tower_pouch_step'),
       scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
@@ -1130,7 +1193,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ..._tableHeader(theme, run, levelUp,
                     levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
                 ..._openedPouch(run),
-                if (widget.event?.kind == TowerEventKind.test) ...[
+                if (widget.event?.kind == TowerEventKind.test &&
+                    !towerEventModalOn) ...[
                   const SizedBox(height: 8),
                   TowerEventCard(widget.event!,
                       bagFull: run.potions >= towerBagCapOf(run)),
@@ -1291,7 +1355,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                           color: theme.colorScheme.onSurfaceVariant)),
                 ],
                 const SizedBox(height: 12),
-                if (widget.event?.kind == TowerEventKind.test) ...[
+                if (widget.event?.kind == TowerEventKind.test &&
+                    !towerEventModalOn) ...[
                   TowerEventCard(widget.event!,
                       bagFull: widget.run.potions >= towerBagCapOf(widget.run)),
                   const SizedBox(height: 12),
@@ -1341,17 +1406,23 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (tarot)
-                            Row(
-                                mainAxisAlignment: offer.length < 2
-                                    ? MainAxisAlignment.center
-                                    : MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  for (var i = 0; i < cards.length; i++) ...[
-                                    if (i > 0) const SizedBox(width: 8),
-                                    cards[i],
-                                  ],
-                                ])
+                            Stack(clipBehavior: Clip.none, children: [
+                              // The rarity halos under the whole row, so no
+                              // card's smoke falls on its neighbour.
+                              Positioned.fill(
+                                  child: _haloRow(offer, box.maxWidth)),
+                              Row(
+                                  mainAxisAlignment: offer.length < 2
+                                      ? MainAxisAlignment.center
+                                      : MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    for (var i = 0; i < cards.length; i++) ...[
+                                      if (i > 0) const SizedBox(width: 8),
+                                      cards[i],
+                                    ],
+                                  ]),
+                            ])
                           else
                             for (final c in cards)
                               Padding(

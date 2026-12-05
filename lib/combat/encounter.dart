@@ -77,6 +77,7 @@ class EncounterModifiers {
     this.autoFirstRoll = false,
     this.foeDice = false,
     this.foeDiceRead = 0,
+    this.foeRealDice = false,
     this.towerBlowCap,
     this.towerFastRounds = false,
     this.towerPresence = 0,
@@ -215,6 +216,10 @@ class EncounterModifiers {
   /// reads it, not the telegraph badges. 0 elsewhere.
   final int foeDiceRead;
 
+  /// The foes' own dice decide their turns (foe_real_dice.dart, the Tower's
+  /// trial): each foe's move is its die's roll.
+  final bool foeRealDice;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -307,6 +312,7 @@ class EncounterModifiers {
         autoFirstRoll: autoFirstRoll,
         foeDice: foeDice,
         foeDiceRead: foeDiceRead,
+        foeRealDice: foeRealDice,
         towerBlowCap: towerBlowCap,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,

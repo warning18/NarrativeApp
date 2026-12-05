@@ -8,6 +8,168 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.201+1283]
+
+### Changed
+- Tower pouch backs: a tattoo from Art's tiles on the cream of the picture panel
+  (the user: "sigils like tattoos from Samoa, Tonga or Thailand", "yes, ship
+  it"): a mitred band of teeth round the card, a spine of diamonds from a
+  spearhead at each end, a yantra above and below the picture (smaller, so the
+  band shows down its sides), with no coloured bar on top. The rarity halo goes
+  round it as before. Test: `ux_tower_tattoo_back_test`.
+
+### Fixed
+- Tower rain and storm: the wet streak no longer lies across a piece, over its
+  buttons and pills (QA's weather guard); the wet shows in the drips under it.
+- Tower fog: no grey square lies over a button, a tab or a panel any more (the
+  user: "remove the fog squares over the different buttons, it's too bad").
+  The pieces wore a fog veil and a fade of their own; they wear none in fog.
+- Tower fog: the fog is on the whole screen, edge to edge (the user: "should
+  be on the full screen for the effect, not just panels"): a soft mist behind
+  the content, over the floor picture, and a very light wisp drifting over
+  everything, panels and all, with no blocks. It takes no tap, and stands
+  still under Reduce Motion. Its strength stays inside QA's guard (17% of the
+  screen, none on the action bar). Test: `ux_tower_fog_test`.
+## [2.10.200+1282]
+
+### Changed
+- Tower: the trials the user marked yellow are rules of the game now, with
+  no Settings row: the riskier gamble, Presence, more to buy (the coin
+  sink), the Mage's starting mana, the second die sooner, one stat card a
+  hand, shorter Warden fights, gentler early blows, choosing a new skill's
+  face, a plain first fight, clans from your hero, Embers sooner, cheaper
+  early stalls, the new Bargain characters, fresher doors, calling mastery
+  and clan rank. The grey ones stay options in Settings: "roll for me" and
+  "every calling open" (and the foes' own dice, still off).
+  - Clans from your hero: the marks spent on clan unlocks come back once
+    (`TowerProgress.clansRefunded`), as a climb's clans no longer need
+    buying.
+  - A saved "off" for one of these rules from an older version is ignored.
+- Tower, choosing a new skill's face: the suggested face ("Let the die
+  decide") is never a caster's Mana face, and takes a free open face rather
+  than losing the skill.
+- Tower, the foes' own dice (the trial, still off): retuned so that on, a
+  climb is about as hard as off. An Attack face plays the foe's usual turn,
+  a Defend face guards at 75% health or under, a Heal face heals at 50% or
+  under, a Skill or Mana face plays a special move at its own odds.
+
+### Added
+- The Green Descent (still off): the bot plays it (`playTowerRun(descent:)`,
+  choosing its way at each fork) and the sweep has `TOWER_SWEEP_DESCENT=on`.
+- Every Tower card's rarity, 0 common to 4 legendary
+  (`towerCardRarityOf`), for the halo on every card, the cards in hand too.
+## [2.10.199+1281]
+
+### Removed
+- Cleanup: `TowerController.declineSkill`, which nothing called (the
+  "keep my die" choice goes through `placeSkill`). No behaviour change.
+
+## [2.10.198+1280]
+
+### Changed
+- The Green Descent: the route screen's shop tag reads « Étal » (as the Tower's
+  market door does) and its one-way line says « UN SEUL CHEMIN VERS LE BAS ».
+  Wording only (Narrative). The ten Descent events' text is a docs note
+  (`docs/proposals/descent-events.md`) for Core's PR 5.
+
+## [2.10.197+1278]
+
+### Changed
+- Tower, a Level Up's clan choice: the clans hang as banners in a pantheon,
+  Art's temple in the cavern, instead of three pouch backs (the user's
+  pictures of 5 December 2026: "a pantheon and 3 flags to choose from, then
+  zoom in to choose between 3 cards"). The banners hang between the temple's
+  columns with their cloth stretched and a slight sway (still under Reduce
+  Motion), each with its name plate, standing and stats below. A tap lifts the
+  banner in a small dark red glow, dims the others, brings the camera in on its
+  bay, and the clan's pouch opens into the three cards as before. One to four
+  clans fit (four hang on the columns). A loot table keeps its three pouch
+  backs. Test: `ux_tower_pantheon_test`.
+
+## [2.10.196+1277]
+
+### Changed
+- Tower cards: the rarity shows as a smoky halo round the card, dark toward
+  the outside and tinted with the rarity's colour, with no bright rim (the
+  user: "less neon, more shadowish"). It wears the pouch backs (by the chest's
+  tier), the Level Up skill cards and the clan gift cards; the common has
+  none and the legendary breathes slowly. Each row draws its halos under all
+  its cards, so one card's smoke never falls on its neighbour. Test:
+  `ux_tower_halo_test`.
+- Fights: the hero's head moves with the breath on every idle strip (one
+  pixel up on the frames where the body rises, the neck filled), no blink.
+  Tool: `tool/bob_hero_heads.py`.
+- Tower, a rank-up card: the die under its words shows the hero's real face
+  tiles (the die's plate and the skill's icon, as in a fight), the faces
+  holding the skill lit in gold and the others dimmed, with the numbers the
+  rank gives from the game's own tier formula (damage, healing, or power).
+  Test: `ux_rank_die_test`.
+- Tower boss fights: the boss stands over its health bar's strip, to the
+  right of the bar, and the hero's odds (Dodge, Crit, Block) are drawn once,
+  over the hero. Test: `ux_boss_scene_test`.
+- Tower, the ambush alert after a failed check stays until you tap (a "Tap to
+  continue" line), with a still word under Reduce Motion. "EMBUSCADE !" no
+  longer breaks into two lines at 320 px. Test: `ux_tower_check_flow_test`.
+
+### Fixed
+- Tower floor rail: on a short screen with a fork open, the red floor-number
+  tag no longer lies over the hero's head and the middle door's sign (the
+  header names the floor). Test: `ux_ladder_fork_tag_test`.
+
+
+## [2.10.195+1276]
+
+### Changed
+- Tower: "Place your new skill" (v2.10.175) is on by default, as the user
+  asked: every new skill opens the die and the player picks its face. The
+  Settings row ("Choose a new skill's face") still turns it off; a climb
+  takes it as it begins.
+
+### Added
+- `skillPowerAt(skill, tier)` (combat_engine.dart): a skill's main number
+  at a tier (damage, heal, mana or guard) by the fight's own rules, for the
+  rank-up card's "Damage 6 → 8" (UX's).
+## [2.10.194+1275]
+
+### Added
+- Tower trial, OFF (`foeRealDiceLive = false`, Settings row "the foes
+  roll their own dice"): the user's Option B, each foe's turn rolled on its
+  own die from the player's set (lib/combat/foe_real_dice.dart).
+  - Every foe has a die (`foeDieOf`): its own `dieId`, else by kind and
+    clan; the solo bosses and the Tower's floor bosses a twelve-faced die;
+    the Green Descent's beasts the greenwood die, its Lantern Husk the
+    lantern die.
+  - The face decides the turn: Attack its blow or an attacking move,
+    Skill (and Mana) a special move, Defend a guard, Heal a heal.
+  - One roll per foe, in turn order, from the fight's own random: the
+    screen throws them one at a time (`FoeDieRoll` on each foe's pending
+    move). The bot and the sweep play it too.
+  - Off, nothing changes. On, the foes are much softer for now (the sweep
+    in the PR): the retune of the foes' dice follows before the user
+    decides.
+## [2.10.193+1274]
+
+### Fixed
+- Tower: a setback's card no longer shows over the reward cards. On a floor
+  whose event is a test (a setback) the card of the test was drawn above the
+  pouch's cards, the Level Up's and the loot's, before the player had chosen
+  (the user: "the next event appears over the cards, it should only trigger
+  after the final choice"). It was the preview from before the event modal;
+  with the modal on it opens after the last choice and the gear step, as
+  Core's state already held. Test: `ux_event_gate_test`.
+
+## [2.10.192+1273]
+
+### Changed
+- Fights: a skill hit shows Art's pixel strips and nothing drawn by code (the
+  user's "I meant the skill effects generated by code"). The glowing orb that
+  flew from the caster before a bolt (arcane missile, static charge) and
+  before a drain, the meteor's code-made explosion and the ring laid under a
+  strong blow are gone, and the vector effects no longer play while a strip
+  loads (the number alone does). Every skill still has an Art strip. The clan
+  cards' accent particles and the stun, weaken, miss and phase marks stay.
+  Test: `pixel_vfx_test`.
+
 ## [2.10.191+1272]
 
 ### Fixed

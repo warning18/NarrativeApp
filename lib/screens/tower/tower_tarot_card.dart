@@ -16,6 +16,7 @@ import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart';
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
+import 'tower_halo.dart';
 import 'tower_card_art.dart';
 
 /// Art's frame is drawn at 1/1.5 of its pixels (an 11 px border becomes
@@ -23,6 +24,10 @@ import 'tower_card_art.dart';
 const double _frameScale = 1.5;
 const double _frameInset = 6;
 const double _footerBand = 28;
+
+/// A tarot card's height at [width] (with a footer band or not).
+double towerTarotCardHeight(double width, {bool footer = false}) =>
+    width * 1.75 + (footer ? _footerBand : 0);
 
 /// The narrowest a tarot card is drawn, in logical pixels; narrower, or with
 /// text bigger than [_towerTarotMaxTextScale], the offer is rows.
@@ -180,7 +185,12 @@ class TowerTarotCard extends StatelessWidget {
     this.tag,
     this.footer,
     this.nameKey,
+    this.halo = true,
   });
+
+  /// Whether the card draws its own halo (a row draws them under all its
+  /// cards, so none falls on a neighbour).
+  final bool halo;
 
   final double width;
   final String kind, name, text;
@@ -199,7 +209,7 @@ class TowerTarotCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // A footer (a price, a standing) takes its own band under the words.
-    final height = width * 1.75 + (footer != null ? _footerBand : 0);
+    final height = towerTarotCardHeight(width, footer: footer != null);
     final Widget card = SizedBox(
       width: width,
       height: height,
@@ -326,7 +336,9 @@ class TowerTarotCard extends StatelessWidget {
             const BoxShadow(
                 color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 6)),
         ]),
-        child: card,
+        // The rarity as a smoky halo behind the card (a die or a spell has
+        // none; the common none).
+        child: halo ? TowerHalo(index: rarity, radius: 4, child: card) : card,
       ),
     );
   }

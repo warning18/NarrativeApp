@@ -14,7 +14,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart'
+    show towerClansOpenOverride;
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_look.dart';
@@ -43,11 +44,11 @@ void main() {
     SharedPreferences.setMockInitialValues(
         {'app_language': lang, 'tutorial_enabled': false});
     usePhone(tester, Size(width, 860));
-    final List<Override> overrides = [
-      if (clans)
-        towerClansOpenProvider.overrideWith(
-            (ref) => PersistedFlagNotifier('x', defaultValue: true)),
-    ];
+    // Clans from the hero: a rule since v2.10.201, kept off for the suite
+    // (flutter_test_config.dart); on here for the tiles that show it.
+    towerClansOpenOverride = clans;
+    addTearDown(() => towerClansOpenOverride = false);
+    final List<Override> overrides = [];
     await tester.pumpWidget(ProviderScope(
         overrides: overrides,
         child: RepaintBoundary(

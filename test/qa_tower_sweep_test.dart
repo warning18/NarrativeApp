@@ -23,6 +23,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/foe_real_dice.dart'
+    show foeRealDiceOverride;
+
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
@@ -119,6 +122,16 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
     towerSkillFaceOverride = true;
   }
+  // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
+  // playTowerRun(descent:), tower_descent.dart).
+  if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
+    towerBotDescentOverride = true;
+  }
+  // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
+  // (foe_real_dice.dart).
+  if (sweepEnv('TOWER_SWEEP_FOEDICE', 'live') == 'on') {
+    foeRealDiceOverride = true;
+  }
   // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
   // (tower_calm_first.dart).
   if (sweepEnv('TOWER_SWEEP_CALMFIRST', 'live') == 'on') {
@@ -142,7 +155,10 @@ void main() {
   // clan at rank 5, each climb starting sworn to one of its open clans
   // (rank 4; the seed's).
   final clanMax = sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'max';
-  if (clanMax) towerClanRankOverride = true;
+  // TOWER_SWEEP_CLANRANK=on: clan rank on, as a fresh player has it.
+  if (clanMax || sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'on') {
+    towerClanRankOverride = true;
+  }
   if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
   if (fresh.contains('doors')) towerFreshDoorsOverride = true;
   // ... or off (the trials as v2.10.150 had them: nobargains, nodoors).

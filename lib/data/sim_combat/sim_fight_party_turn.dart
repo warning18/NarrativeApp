@@ -89,14 +89,23 @@ extension _SimFightPartyTurn on _SimFight {
             _hasReactiveMoves(e.data)) {
           continue;
         }
-        e.planned = resolveEnemyMove(
-          enemy: {...e.data, 'damage': e.damage},
-          skills: skills,
-          enemyCurrentHealth: e.health,
-          enemyMaxHealth: e.maxHealth,
-          random: random,
-          elementsHitThisRound: <String>{},
-        );
+        e.planned = foeRealDice
+            ? rollFoeDie(
+                enemyId: e.id,
+                enemy: {...e.data, 'damage': e.damage},
+                skills: skills,
+                enemyCurrentHealth: e.health,
+                enemyMaxHealth: e.maxHealth,
+                random: random,
+              ).move
+            : resolveEnemyMove(
+                enemy: {...e.data, 'damage': e.damage},
+                skills: skills,
+                enemyCurrentHealth: e.health,
+                enemyMaxHealth: e.maxHealth,
+                random: random,
+                elementsHitThisRound: <String>{},
+              );
       }
     }
     block = _castSpellIfWorth(
