@@ -16,8 +16,8 @@ import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/pixel_glyph.dart';
-import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import 'tower_end_style.dart';
 
 /// The rank's title, in the reader's language ('' for rank 0).
 String towerMasteryTitle(WidgetRef ref, String calling, int rank) =>
@@ -124,15 +124,12 @@ class TowerMasteryEndCard extends ConsumerWidget {
     final rank = towerMasteryRankOf(after);
     final up = rank > rankBefore;
     final on = run.mastery;
-    final theme = Theme.of(context);
-    final paper =
-        theme.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper);
+    final paper = towerEndText(context);
     final callingName = _calling(ref, calling);
     final title = towerMasteryTitle(ref, calling, rank);
-    return InkPaperPanel(
+    return TowerEndSlab(
       key: const Key('tower_mastery_card'),
       title: tr(ref, 'tower_mastery_tab').replaceAll('{calling}', callingName),
-      padding: const EdgeInsets.fromLTRB(46, 22, 22, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // The hero's name, with the epithet under it from rank 3.
         Text('${_people(ref, run.raceId)} $callingName',
@@ -141,12 +138,12 @@ class TowerMasteryEndCard extends ConsumerWidget {
           Text(tr(ref, 'tower_mastery_epithet_$calling'),
               key: const Key('tower_mastery_epithet'),
               style: paper.titleSmall
-                  ?.copyWith(fontStyle: FontStyle.italic, color: inkRedDeep)),
+                  ?.copyWith(fontStyle: FontStyle.italic, color: inkRed)),
         const SizedBox(height: 8),
         Row(children: [
           Flexible(
             child: Container(
-              color: inkBlack,
+              color: inkRedDeep,
               padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
               child: Text(
                   tr(
@@ -187,7 +184,7 @@ class TowerMasteryEndCard extends ConsumerWidget {
                     towerMasteryRanks[rank - 1]
                   )
                 : null,
-            light: true),
+            light: false),
         const SizedBox(height: 4),
         Text(towerMasteryNextText(ref, after), style: paper.bodySmall),
         if (rank >= 1) ...[
@@ -198,7 +195,7 @@ class TowerMasteryEndCard extends ConsumerWidget {
                   .replaceAll('{title}', title),
               key: const Key('tower_mastery_title'),
               style: paper.titleMedium
-                  ?.copyWith(fontFamily: InkFonts.display, color: inkRedDeep)),
+                  ?.copyWith(fontFamily: InkFonts.display, color: inkRed)),
         ],
         // What a rank just reached opens (the switch decides).
         if (on &&
@@ -229,7 +226,7 @@ class _OpenLine extends StatelessWidget {
             style: Theme.of(context)
                 .textTheme
                 .bodyMedium
-                ?.copyWith(color: inkOnPaper, fontStyle: FontStyle.italic)),
+                ?.copyWith(color: inkPaper, fontStyle: FontStyle.italic)),
       );
 }
 
