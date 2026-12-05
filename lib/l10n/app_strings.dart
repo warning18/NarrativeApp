@@ -3135,6 +3135,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Ambush: foes strike first',
     AppLanguage.fr: 'Embuscade\u00a0: les adversaires frappent d’abord',
   },
+  // The alert after a check that ends in a fight (UX, 5 December 2026; draft,
+  // Narrative rewords).
+  'tower_check_ambush': {
+    AppLanguage.en: 'Ambush!',
+    AppLanguage.fr: 'Embuscade\u00a0!',
+  },
   // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
   // pop-in; English and French drafts, Narrative rewords).
   'tower_arrival_ok': {
@@ -8712,6 +8718,26 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'The first fight of a climb is a plain one: no ambush, no Elite, no affix, no event. An ambush after it goes straight to its fight, with only your die and gear to choose. Applies from the next climb.',
     AppLanguage.fr:
         'Le premier combat d’une ascension est ordinaire\u00a0: ni embuscade, ni Élite, ni affixe, ni événement. Une embuscade ensuite mène droit à son combat, seuls le dé et l’équipement à choisir. S’applique dès la prochaine ascension.',
+  },
+  'tower_clans_open_setting_title': {
+    AppLanguage.en: 'Tower: clans from your hero (trial)',
+    AppLanguage.fr: 'Tour\u00a0: les clans selon votre héros (essai)',
+  },
+  'tower_clans_open_setting_desc': {
+    AppLanguage.en:
+        'Every clan is open: a climb meets the clans behind your people and your calling, as in the story, and none is bought with marks. Applies from the next climb.',
+    AppLanguage.fr:
+        'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun ne s’achète avec des marques. S’applique dès la prochaine ascension.',
+  },
+  'tower_callings_open_setting_title': {
+    AppLanguage.en: 'Tower: every calling open (trial)',
+    AppLanguage.fr: 'Tour\u00a0: toutes les vocations ouvertes (essai)',
+  },
+  'tower_callings_open_setting_desc': {
+    AppLanguage.en:
+        'All five callings are open from the first climb, for every people; none is bought with marks. Applies from the next climb.',
+    AppLanguage.fr:
+        'Les cinq vocations sont ouvertes dès la première ascension, pour tous les peuples\u00a0; aucune ne s’achète avec des marques. S’applique dès la prochaine ascension.',
   },
   'tower_skill_face_setting_desc': {
     AppLanguage.en:

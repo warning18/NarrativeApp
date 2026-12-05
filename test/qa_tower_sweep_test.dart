@@ -24,6 +24,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -115,13 +116,21 @@ void main() {
   }
   // TOWER_SWEEP_SKILLFACE=on: a new skill on a chosen face
   // (tower_skill_face.dart), the bot's face for each.
+  if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
+    towerSkillFaceOverride = true;
+  }
   // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
   // (tower_calm_first.dart).
   if (sweepEnv('TOWER_SWEEP_CALMFIRST', 'live') == 'on') {
     towerCalmFirstOverride = true;
   }
-  if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
-    towerSkillFaceOverride = true;
+  // TOWER_SWEEP_CLANSOPEN=on: the clans from the hero (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CLANSOPEN', 'live') == 'on') {
+    towerClansOpenOverride = true;
+  }
+  // TOWER_SWEEP_CALLINGSOPEN=on: every calling open (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CALLINGSOPEN', 'live') == 'on') {
+    towerCallingsOpenOverride = true;
   }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
@@ -184,7 +193,10 @@ void main() {
                 : mastered;
             final pool = progress.clans.toList()..sort();
             final sworn = clanMax ? pool[seed % pool.length] : null;
-            final callings = progress.professions.toList()..sort();
+            // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).
+            final callings =
+                towerOpenCallingsFor(progress, data.professions.keys).toList()
+                  ..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
             if (only.isNotEmpty) {

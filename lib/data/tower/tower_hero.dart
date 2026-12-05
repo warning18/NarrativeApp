@@ -49,6 +49,7 @@ class TowerData {
     this.clans = const TowerClanTables(),
     this.factions = const {},
     this.merges = const {},
+    this.skillTrees = const {},
   })  : dice = towerMasteryDiceTable(towerDiceTable(dice)),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
@@ -73,6 +74,7 @@ class TowerData {
         ),
         factions: tables['factions'] ?? const {},
         merges: tables['skill_merges'] ?? const {},
+        skillTrees: tables['skill_trees'] ?? const {},
       );
 
   /// The tables [TowerData.fromTables] reads.
@@ -124,6 +126,10 @@ class TowerData {
   /// The skill recipes (skill_merges.json): rules 10's fuse card
   /// (tower_rare_cards.dart). Empty, no fuse card is dealt.
   final Map<String, dynamic> merges;
+
+  /// The skill trees (skill_trees.json), raw: the clans' matrix reads the
+  /// branches they sponsor (tower_clans_open.dart).
+  final Map<String, dynamic> skillTrees;
 
   /// The clans' records parsed (the bot's fights: the standings of the
   /// clans not sworn start where the story's do), built once.
