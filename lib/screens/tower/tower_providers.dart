@@ -28,7 +28,8 @@ import '../../providers/combat_settings_provider.dart'
         towerOneStatCardProvider,
         towerPresenceProvider,
         towerRiskyGambleProvider,
-        towerShortWardensProvider;
+        towerShortWardensProvider,
+        towerSkillFaceProvider;
 import '../../data/tower/tower_clan_rank.dart'
     show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_mastery.dart'
@@ -53,6 +54,7 @@ import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
 import 'tower_fight_launcher.dart';
+import '../../data/tower/tower_skill_face.dart' show towerPlaceSkill;
 
 /// The tables the Tower's engine reads (races, professions, game config,
 /// dice, skills, items, enemies, spells), as the engine's rules see them
@@ -126,6 +128,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? oneStatCard,
       bool Function()? shortWardens,
       bool Function()? blowCap,
+      bool Function()? skillFace,
       bool Function()? earlyEmbers,
       bool Function()? cheapMerchant,
       bool Function()? freshBargains,
@@ -140,6 +143,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _oneStatCard = oneStatCard,
         _shortWardens = shortWardens,
         _blowCap = blowCap,
+        _skillFace = skillFace,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
         _freshBargains = freshBargains,
@@ -174,6 +178,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   final bool Function()? _oneStatCard;
   final bool Function()? _shortWardens;
   final bool Function()? _blowCap;
+  final bool Function()? _skillFace;
 
   /// The player's Heat-and-coins-earlier trials (tower_early.dart), read as
   /// a climb begins.
@@ -335,6 +340,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         oneStatCard: _oneStatCard?.call(),
         shortWardens: _shortWardens?.call(),
         blowCap: _blowCap?.call(),
+        skillFace: _skillFace?.call(),
         earlyEmbers: _earlyEmbers?.call(),
         cheapMerchant: _cheapMerchant?.call(),
         freshBargains: _freshBargains?.call(),
@@ -519,6 +525,13 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// saved, so a resume doesn't ask again.
   Future<void> declinePedlar() => _moveRun(towerDeclinePedlar);
 
+  /// A new skill on a face (tower_skill_face.dart, TowerLandingStep
+  /// .placeSkill): the waiting skill set on face [faceIndex] of the die in
+  /// play (one of towerSkillFacesOf; towerSkillKeptOff keeps it off the
+  /// die), the skill there lost. Saved.
+  Future<void> placeSkill(int faceIndex, {required TowerData data}) =>
+      _moveRun((run) => towerPlaceSkill(run, data, faceIndex));
+
   /// The landing's last step (TowerLandingStep.fight): the fight with die
   /// [dieId], picked with the Fight button. The die is chosen and saved
   /// (chooseDie) when it isn't the one in play; returns the run to fight
@@ -551,6 +564,7 @@ final towerProvider =
             oneStatCard: () => ref.read(towerOneStatCardProvider),
             shortWardens: () => ref.read(towerShortWardensProvider),
             blowCap: () => ref.read(towerBlowCapProvider),
+            skillFace: () => ref.read(towerSkillFaceProvider),
             earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
             cheapMerchant: () => ref.read(towerCheapMerchantProvider),
             freshBargains: () => ref.read(towerFreshBargainsProvider),
@@ -574,6 +588,7 @@ final towerProvider =
                     towerMasteryProvider,
                     towerClanRankProvider,
                     towerBlowCapProvider,
+                    towerSkillFaceProvider,
                   ])
                     ref.read(flag.notifier).loaded,
                 ])));

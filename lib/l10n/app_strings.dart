@@ -8766,6 +8766,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Aux premiers étages, aucun coup d’un adversaire ne peut prendre plus d’une part fixe de votre santé\u00a0: un mauvais jet ne met pas fin à l’ascension. S’applique dès la prochaine ascension.',
   },
+  'tower_skill_face_setting_title': {
+    AppLanguage.en: 'Tower: choose a new skill\'s face (trial)',
+    AppLanguage.fr:
+        'Tour\u00a0: choisir la face d’une nouvelle compétence (essai)',
+  },
+  'tower_skill_face_setting_desc': {
+    AppLanguage.en:
+        'A new skill goes on the face of your die you choose; the skill it replaces is lost for the climb. Applies from the next climb.',
+    AppLanguage.fr:
+        'Une nouvelle compétence va sur la face de votre dé que vous choisissez\u00a0; celle qu’elle remplace est perdue pour l’ascension. S’applique dès la prochaine ascension.',
+  },
   // Heat and coins earlier, two trial switches (Core, 4 December 2026;
   // English and French drafts, Narrative rewords).
   'tower_early_embers_setting_title': {
