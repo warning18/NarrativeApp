@@ -26,6 +26,10 @@ isn't reconstructable from git history alone.
   fully drawn, in every frame, at each frame's own bob; the body still
   breathes (`tool/lock_hero_heads.py`, all 25 idle strips).
 
+## [2.10.174+1255]
+
+- **Cleanup: dead code from the whole-game audit (#1403).** The flat polygon die (replaced by the solid dice in v1.952), the Tower's old "Your dice" panel, an ink splash painter and a loot filler helper nothing called, 29 strings no screen reads (English and French) and two empty asset folders are gone, with the tests that only exercised them. The Tower bargain lines, the rule switches and the test-only rules code are left for their owners. Nothing changes on screen or in a number.
+
 ## [2.10.173+1254]
 
 ### Added

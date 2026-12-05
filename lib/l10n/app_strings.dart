@@ -264,12 +264,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The town shrine',
     AppLanguage.fr: 'Le sanctuaire de la ville',
   },
-  'temple_neutral_line': {
-    AppLanguage.en:
-        'No clan keeps this shrine, and no clan will mind. A coin in the dish, a word to whoever is listening. Three fights.',
-    AppLanguage.fr:
-        'Aucun clan ne tient ce sanctuaire, et aucun ne s’en offusquera. Une pièce dans le plat, un mot à qui veut bien écouter. Trois combats.',
-  },
   'temple_too_poor': {
     AppLanguage.en: 'Not enough gold.',
     AppLanguage.fr: 'Pas assez d’or.',
@@ -525,10 +519,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'compass_SW': {AppLanguage.en: 'south-west', AppLanguage.fr: 'du sud-ouest'},
   'compass_W': {AppLanguage.en: 'west', AppLanguage.fr: 'd’ouest'},
   'compass_NW': {AppLanguage.en: 'north-west', AppLanguage.fr: 'du nord-ouest'},
-  'sofar_strip_title': {
-    AppLanguage.en: 'The story so far · Day {day}',
-    AppLanguage.fr: 'L’histoire jusqu’ici · Jour {day}',
-  },
   'sofar_where': {
     AppLanguage.en: 'Where you stand',
     AppLanguage.fr: 'Où vous êtes'
@@ -3418,10 +3408,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Ils montent à genoux\u00a0: ils vous feront place.',
   },
   // The Tower's dice bag (towerDiceOf): a die gained waits in it.
-  'tower_dice_title': {
-    AppLanguage.en: 'Your dice',
-    AppLanguage.fr: 'Vos dés',
-  },
   'tower_dice_in_play': {
     AppLanguage.en: 'In play',
     AppLanguage.fr: 'En jeu',
@@ -4668,7 +4654,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'sold_prefix': {AppLanguage.en: 'Sold', AppLanguage.fr: 'Vendu\u00a0:'},
   'forge_title': {AppLanguage.en: 'Forge', AppLanguage.fr: 'Forge'},
   'forge_button': {AppLanguage.en: 'Forge', AppLanguage.fr: 'Forger'},
-  'forged_prefix': {AppLanguage.en: 'Forged:', AppLanguage.fr: 'Forgé\u00a0:'},
   // The forge's roll (forge_roll.dart): its tiers, what moves it, and a
   // forged piece's name around the base item's.
   'forge_tier_flawed': {AppLanguage.en: 'Flawed', AppLanguage.fr: 'Défectueux'},
@@ -4980,10 +4965,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'status_available': {
     AppLanguage.en: 'Available',
     AppLanguage.fr: 'Disponible'
-  },
-  'quest_complete_prefix': {
-    AppLanguage.en: 'Quest complete',
-    AppLanguage.fr: 'Quête terminée',
   },
   'quest_accepted_prefix': {
     AppLanguage.en: 'Quest accepted',
@@ -6228,14 +6209,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'to raise a tier · earned with XP',
     AppLanguage.fr: 'pour monter d’un rang · gagnée avec l’XP',
   },
-  'skills_ready': {
-    AppLanguage.en: '{n} ready to learn',
-    AppLanguage.fr: '{n} à apprendre',
-  },
-  'skills_none_ready': {
-    AppLanguage.en: 'Nothing to learn right now',
-    AppLanguage.fr: 'Rien à apprendre pour l’instant',
-  },
   'skills_rules_short': {
     AppLanguage.en:
         'The clans offer skills · deeper with standing · one Mastery',
@@ -6777,10 +6750,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Move on',
     AppLanguage.fr: 'Quitter les lieux',
   },
-  'leave_settlement_hint': {
-    AppLanguage.en: 'Where the story goes next, when you are ready',
-    AppLanguage.fr: 'La suite de l’histoire, quand vous le souhaitez',
-  },
   'arrival_town_title': {
     AppLanguage.en: '{place}',
     AppLanguage.fr: '{place}',
@@ -6817,10 +6786,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tome_read_prefix': {
     AppLanguage.en: 'You read',
     AppLanguage.fr: 'Vous lisez'
-  },
-  'this_item_header': {
-    AppLanguage.en: 'This item',
-    AppLanguage.fr: 'Cet objet'
   },
   'slot_empty_label': {
     AppLanguage.en: 'Nothing worn',
@@ -6941,10 +6906,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'unlocked_skills_label': {
     AppLanguage.en: 'Unlocked Skills',
     AppLanguage.fr: 'Compétences débloquées',
-  },
-  'character_sheet_title': {
-    AppLanguage.en: 'Character Sheet',
-    AppLanguage.fr: 'Fiche de personnage'
   },
   'choose_who_desc': {
     AppLanguage.en:
@@ -7071,22 +7032,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Aléatoire',
   },
   'race_label': {AppLanguage.en: 'Race', AppLanguage.fr: 'Race'},
-  'pick_race_hint': {
-    AppLanguage.en: 'Tap a people to read about them.',
-    AppLanguage.fr: 'Touchez un peuple pour en savoir plus.',
-  },
-  'pick_profession_hint': {
-    AppLanguage.en: 'Tap a calling to read about it.',
-    AppLanguage.fr: 'Touchez une vocation pour en savoir plus.',
-  },
   'your_character_label': {
     AppLanguage.en: 'Your character',
     AppLanguage.fr: 'Votre personnage',
-  },
-  'your_character_waiting': {
-    AppLanguage.en: 'Pick a race and a profession to see what they add up to.',
-    AppLanguage.fr:
-        'Choisissez une race et une vocation pour voir ce que cela donne.',
   },
   'starting_body_label': {
     AppLanguage.en: 'At the start',
@@ -7328,10 +7276,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'level_group_fortune': {
     AppLanguage.en: 'Fortune & presence',
     AppLanguage.fr: 'Fortune et présence',
-  },
-  'inventory_slots_hint': {
-    AppLanguage.en: 'Tap a slot to choose what goes there.',
-    AppLanguage.fr: 'Touchez un emplacement pour choisir ce qui y va.',
   },
   'stat_pick_title': {
     AppLanguage.en: 'Pick a gain',
@@ -7580,11 +7524,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Chaque face lance la compétence affichée. Touchez deux fois une face ouverte (ou son crayon) pour choisir sa compétence, ou glissez-y une compétence ci-dessous. Les faces verrouillées sont la signature du dé.',
   },
-  'no_skill_faces': {
-    AppLanguage.en: 'This die has no Skill faces to customize.',
-    AppLanguage.fr:
-        'Ce dé ne possède aucune face de compétence à personnaliser.',
-  },
   'your_unlocked_skills': {
     AppLanguage.en: 'Your Unlocked Skills',
     AppLanguage.fr: 'Vos compétences débloquées',
@@ -7598,10 +7537,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'clear_assigned_skill_tooltip': {
     AppLanguage.en: 'Clear assigned skill',
     AppLanguage.fr: 'Effacer la compétence assignée',
-  },
-  'drop_skill_here': {
-    AppLanguage.en: 'Drop a skill here',
-    AppLanguage.fr: 'Déposez une compétence ici'
   },
   'custom_label': {AppLanguage.en: 'Custom', AppLanguage.fr: 'Personnalisé'},
   'fight_begins_prefix': {
@@ -8596,10 +8531,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Entrer au combat'
   },
   'you_label': {AppLanguage.en: 'You', AppLanguage.fr: 'Vous'},
-  'block_active_prefix': {
-    AppLanguage.en: 'Block active',
-    AppLanguage.fr: 'Blocage actif'
-  },
   'victory_return_button': {
     AppLanguage.en: 'Victory! Return',
     AppLanguage.fr: 'Victoire\u00a0! Retour'
@@ -8697,11 +8628,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Your Charisma unnerves ordinary foes: they lose heart sooner and may flee. Never wardens or bosses. Applies from the next climb.',
     AppLanguage.fr:
         'Votre Charisme intimide les adversaires ordinaires\u00a0: ils perdent courage plus tôt et peuvent fuir. Jamais les gardiens ni les boss. S’applique dès la prochaine ascension.',
-  },
-  'tower_presence_line': {
-    AppLanguage.en: 'Presence: foes lose heart under {n}% health.',
-    AppLanguage.fr:
-        'Prestance\u00a0: les adversaires perdent courage sous {n}\u00a0% de vie.',
   },
   // The coin sink, a trial switch (Core, 3 December 2026).
   'tower_coin_sink_setting_title': {
@@ -9708,10 +9634,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'yourself',
     AppLanguage.fr: 'vous-même'
   },
-  'mana_and_spells_title': {
-    AppLanguage.en: 'Mana & Spells',
-    AppLanguage.fr: 'Mana et sorts',
-  },
   'cast_in_battle_hint': {
     AppLanguage.en:
         'Cast from the action bar during your turn in battle, like a potion.',
@@ -10005,11 +9927,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'what_happens_next_label': {
     AppLanguage.en: 'What happens next?',
     AppLanguage.fr: 'Que se passe-t-il ensuite\u00a0?',
-  },
-  'ai_prompt_hint': {
-    AppLanguage.en: 'e.g. Lysa wakes up and finds the Grey Bundle missing.',
-    AppLanguage.fr:
-        'ex. Lysa se réveille et découvre que le Balluchon Gris a disparu.',
   },
   'generating_label': {
     AppLanguage.en: 'Generating...',
@@ -10928,10 +10845,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'compare_first_selected': {
     AppLanguage.en: 'Selected. Now tap a second one to compare.',
     AppLanguage.fr: 'Sélectionné. Touchez-en un second pour comparer.',
-  },
-  'vs_equipped_suffix': {
-    AppLanguage.en: '(equipped)',
-    AppLanguage.fr: '(équipé)'
   },
   'category_label': {AppLanguage.en: 'Category', AppLanguage.fr: 'Catégorie'},
   'required_gold_label': {
@@ -12371,10 +12284,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Quick resolve stops: the party is hurt.',
     AppLanguage.fr: 'La résolution rapide s’arrête : le groupe est blessé.',
   },
-  'turn_order_tip': {
-    AppLanguage.en: 'Acts number {n} in the round, by Dexterity',
-    AppLanguage.fr: 'Agit en position {n} dans le tour, selon la Dextérité',
-  },
   'loadout_title': {
     AppLanguage.en: 'Die for this fight',
     AppLanguage.fr: 'Dé pour ce combat',
@@ -12940,12 +12849,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Arrête {n} dégâts du prochain coup qui atteint ce combattant\u00a0; ce coup l’épuise. Il est doublé contre le coup qu’un ennemi a annoncé sur ce combattant. Il dure jusqu’au prochain lancer du groupe.',
   },
-  'shelter_tip': {
-    AppLanguage.en:
-        'Your party kept a Defend and a Heal this round: every Heal also mends each other standing member for half of it.',
-    AppLanguage.fr:
-        'Votre groupe a gardé une Défense et un Soin ce tour\u00a0: chaque Soin soigne aussi chaque autre membre debout de la moitié.',
-  },
   'effects_popin_title': {
     AppLanguage.en: '{name} · {n} effects',
     AppLanguage.fr: '{name} · {n} effets',
@@ -12967,10 +12870,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'effect_popin_sub': {
     AppLanguage.en: '{name} · {turns} turns left',
     AppLanguage.fr: '{name} · encore {turns} tours',
-  },
-  'effect_popin_sub_plain': {
-    AppLanguage.en: '{name}',
-    AppLanguage.fr: '{name}',
   },
   'effect_popin_close': {
     AppLanguage.en: 'Tap anywhere to close.',
@@ -13615,10 +13514,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Aligned',
     AppLanguage.fr: 'Aligné',
   },
-  'aligned_bonus_suffix': {
-    AppLanguage.en: 'bonus when your alignment matches',
-    AppLanguage.fr: 'bonus si votre alignement correspond',
-  },
   'alignment_rejects_label': {
     AppLanguage.en: 'Rejects your alignment',
     AppLanguage.fr: 'Rejette votre alignement',
@@ -13992,7 +13887,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Ship battle',
     AppLanguage.fr: 'Bataille navale'
   },
-  'ready_in_prefix': {AppLanguage.en: 'ready in', AppLanguage.fr: 'prêt dans'},
   'ship_log_sunk': {
     AppLanguage.en: 'The {ship} goes down',
     AppLanguage.fr: '{ship} sombre',
@@ -15084,10 +14978,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'home_port_label': {
     AppLanguage.en: 'Home port',
     AppLanguage.fr: "Port d’attache"
-  },
-  'chapter_short_prefix': {
-    AppLanguage.en: 'Chapter',
-    AppLanguage.fr: 'Chapitre'
   },
   'back_to_port_button': {
     AppLanguage.en: 'Back to port',
@@ -16201,10 +16091,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Aucun Signe pour l’instant. Les clans, les tribus, le Chœur et la Fosse en apportent dans leurs offres.',
   },
-  'sign_choose_hint': {
-    AppLanguage.en: 'Choose one sign.',
-    AppLanguage.fr: 'Choisissez un Signe.',
-  },
   'sign_replaces': {
     AppLanguage.en: 'Replaces: {name}',
     AppLanguage.fr: 'Remplace\u00a0: {name}',
@@ -16951,11 +16837,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Touch a card or a row to read its gift and its clan.',
     AppLanguage.fr:
         'Touchez une carte ou une ligne pour lire son don et son clan.',
-  },
-  'offer_hint': {
-    AppLanguage.en: 'Take one gift: the one you take is a side chosen.',
-    AppLanguage.fr:
-        'Prenez un don\u00a0: celui que vous prenez est un camp choisi.',
   },
   'offer_pending': {
     AppLanguage.en: '{n} waiting',
