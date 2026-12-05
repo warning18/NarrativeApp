@@ -44,6 +44,7 @@ import 'package:narrative_data_app/widgets/fight_plates.dart'
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart' show usePhone;
+import 'support/weather_wash.dart';
 
 const _w = 412, _h = 860;
 final _key = GlobalKey();
@@ -130,48 +131,11 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
   return (px, bar);
 }
 
-int _diff(Uint8List a, Uint8List b, int x, int y) {
-  final i = (y * _w + x) * 4;
-  return max((a[i] - b[i]).abs(),
-      max((a[i + 1] - b[i + 1]).abs(), (a[i + 2] - b[i + 2]).abs()));
-}
-
-/// What the weather did to the picture, against the clear one.
-class _Effect {
-  _Effect(this.screen, this.bar, this.barMax, this.slab);
-  final double screen; // share of pixels changed by more than 24 of 255
-  final double bar; // the same inside the action bar
-  final int barMax; // the largest change inside the bar
-  // The tallest slab: rows in a row where more than half of the width is one
-  // unbroken run changed by more than 40 (a motes' dash is 60 px, a veil
-  // changes a dark picture by 20 or so, a panel's frame is a few rows high).
-  final int slab;
-  @override
-  String toString() =>
-      'screen ${(screen * 100).toStringAsFixed(1)}%, bar ${(bar * 100).toStringAsFixed(1)}% (max $barMax), tallest slab $slab rows';
-}
-
-_Effect _effect(Uint8List clear, Uint8List sky, Rect bar) {
-  var changed = 0, inBar = 0, barPixels = 0, barMax = 0;
-  var slab = 0, tall = 0;
-  for (var y = 0; y < _h; y++) {
-    var run = 0, longest = 0;
-    for (var x = 0; x < _w; x++) {
-      final d = _diff(clear, sky, x, y);
-      if (d > 24) changed++;
-      run = d > 40 ? run + 1 : 0;
-      longest = max(longest, run);
-      if (y >= bar.top) {
-        barPixels++;
-        if (d > 24) inBar++;
-        if (d > barMax) barMax = d;
-      }
-    }
-    tall = longest > _w / 2 ? tall + 1 : 0;
-    slab = max(slab, tall);
-  }
-  return _Effect(changed / (_w * _h), inBar / barPixels, barMax, slab);
-}
+/// What the weather did to the picture, against the clear one (the measure
+/// and its caps are shared with qa_tower_weather_layer_test:
+/// support/weather_wash.dart).
+WeatherWash _effect(Uint8List clear, Uint8List sky, Rect bar) =>
+    weatherWash(clear, sky, _w, _h, (x, y) => y >= bar.top);
 
 void main() {
   testWidgets('the weather never washes a Tower fight or its controls',
@@ -194,9 +158,7 @@ void main() {
       final e = _effect(clear, px, bar);
       // ignore: avoid_print
       print('$name: $e');
-      if (e.bar > 0.05) failures.add('$name covers the action bar: $e');
-      if (e.slab > 20) failures.add('$name draws a slab over the board: $e');
-      if (e.screen > 0.30) failures.add('$name washes the screen: $e');
+      failures.addAll(weatherWashFaults(name, e));
     }
     expect(failures, isEmpty, reason: failures.join('\n'));
   });
