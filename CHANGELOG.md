@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.181+1262]
+
+### Added
+- Tower, two trials (both off; Settings): *Clans from your hero* gives a
+  climb the clans the story puts behind the hero's people and calling (3 to
+  5, the same table as the story's), every clan open and none bought with
+  marks; *Every calling open* lets all five callings climb from the first
+  climb, the cleric's and ranger's unlocks no longer sold. A climb keeps its
+  clans and calling. The marks paid for those unlocks come back when a trial
+  is switched on for good.
 ## [2.10.180+1261]
 
 ### Changed
