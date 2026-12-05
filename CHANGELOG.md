@@ -19,6 +19,8 @@ isn't reconstructable from git history alone.
   round it as before. Test: `ux_tower_tattoo_back_test`.
 
 ### Fixed
+- Tower rain and storm: the wet streak no longer lies across a piece, over its
+  buttons and pills (QA's weather guard); the wet shows in the drips under it.
 - Tower fog: no grey square lies over a button, a tab or a panel any more (the
   user: "remove the fog squares over the different buttons, it's too bad").
   The pieces wore a fog veil and a fade of their own; they wear none in fog.

@@ -870,14 +870,8 @@ class InkSkyPainter extends CustomPainter {
 
   void _rain(Canvas canvas, Size s, math.Random r) {
     final w = wet();
-    if (w > 0.35) {
-      canvas.drawLine(
-          Offset(s.width * 0.28, s.height * 0.1),
-          Offset(s.width * 0.5, s.height * 0.9),
-          Paint()
-            ..color = inkPaper.withValues(alpha: 0.10 * w)
-            ..strokeWidth = 2.5);
-    }
+    // No streak across the piece: it lay over the controls (QA's weather guard);
+    // the wet shows in the drips below.
     // The drips start once the piece is wet through.
     final drip = ((w - 0.6) / 0.4).clamp(0.0, 1.0);
     for (var i = 0; i < 4; i++) {
