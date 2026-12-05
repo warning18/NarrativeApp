@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.175+1256]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): the step "Place
+  your new skill". The die's faces go round it; tap one to put the new skill
+  there. A red strip says what that face loses (its skill, or its number) for
+  the rest of the climb before you confirm; the die's own signature face shows
+  a padlock; a gold thumb marks the pick the die would make. "Let the die
+  decide" takes that pick; "Keep my die as it is" declines, and the new skill
+  is lost too. With the trial off nothing changes.
+
 ## [2.10.172+1253]
 
 ### Fixed
