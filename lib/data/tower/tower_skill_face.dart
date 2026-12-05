@@ -284,8 +284,8 @@ int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) =>
 
 /// The face of a die of [faces] (its skills [assigned]) whose change to
 /// [skillId] raises the die's worth most (simDieValue, [tiers] applied), an
-/// open face first when one is as good; [towerSkillKeptOff] when no face
-/// would raise it.
+/// open face first when one is as good, a caster's Mana face never;
+/// [towerSkillKeptOff] when no face would raise it.
 int towerBestSkillFace(List<Map<String, dynamic>> faces,
     Map<String, String> assigned, String skillId, Map<String, dynamic> skills,
     {Map<String, int> tiers = const {},
@@ -305,6 +305,10 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
   var best = towerSkillKeptOff;
   var bestGain = 0.0;
   for (final i in towerSkillFaceIndexes(faces, current, skillId, skills)) {
+    // A caster's Mana face feeds its spells: never the pick (the player may
+    // still choose it). Without this the pick took the mage's mana for a
+    // skill, the mage 8 points weaker (Batch A's sweep, v2.10.197).
+    if (caster && faces[i]['type'] == 'Mana') continue;
     final gain = worth({...current, '$i': skillId}) - base;
     final open = isOpenSkillFace(faces[i]) &&
         (current['$i'] == null || current['$i']!.isEmpty);
