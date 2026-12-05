@@ -26,6 +26,17 @@ isn't reconstructable from git history alone.
   - Off, nothing changes. On, the foes are much softer for now (the sweep
     in the PR): the retune of the foes' dice follows before the user
     decides.
+## [2.10.193+1274]
+
+### Fixed
+- Tower: a setback's card no longer shows over the reward cards. On a floor
+  whose event is a test (a setback) the card of the test was drawn above the
+  pouch's cards, the Level Up's and the loot's, before the player had chosen
+  (the user: "the next event appears over the cards, it should only trigger
+  after the final choice"). It was the preview from before the event modal;
+  with the modal on it opens after the last choice and the gear step, as
+  Core's state already held. Test: `ux_event_gate_test`.
+
 ## [2.10.192+1273]
 
 ### Changed
