@@ -23,6 +23,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/foe_real_dice.dart'
+    show foeRealDiceOverride;
+
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
@@ -118,6 +121,11 @@ void main() {
   // (tower_skill_face.dart), the bot's face for each.
   if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
     towerSkillFaceOverride = true;
+  }
+  // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
+  // (foe_real_dice.dart).
+  if (sweepEnv('TOWER_SWEEP_FOEDICE', 'live') == 'on') {
+    foeRealDiceOverride = true;
   }
   // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
   // (tower_calm_first.dart).

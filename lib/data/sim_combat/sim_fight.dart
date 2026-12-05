@@ -42,6 +42,7 @@ class _SimFight {
     this.ashWellOpeningMana = 0,
     this.healthMultiplier = 1.0,
     this.blowCapShare,
+    this.foeRealDice = false,
     this.anomaly,
   });
 
@@ -90,6 +91,10 @@ class _SimFight {
   /// screen's EncounterModifiers.towerBlowCap: tower_gentle_start.dart);
   /// null, none.
   final double? blowCapShare;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart, the trial):
+  /// the Tower's fight, as the fight screen's EncounterModifiers.
+  final bool foeRealDice;
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see

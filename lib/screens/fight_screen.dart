@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/foe_die.dart';
+import '../combat/foe_real_dice.dart';
 import '../combat/battlefield_condition.dart';
 import '../combat/field_anomaly.dart';
 import '../combat/hero_combat_odds.dart';

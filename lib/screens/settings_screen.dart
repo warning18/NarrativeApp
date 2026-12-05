@@ -538,6 +538,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ref.read(towerCalmFirstProvider.notifier).setEnabled(value),
             ),
             SwitchListTile(
+              key: const Key('tower_foe_real_dice_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_foe_real_dice_setting_title')),
+              subtitle: Text(tr(ref, 'tower_foe_real_dice_setting_desc')),
+              value: ref.watch(towerFoeRealDiceProvider),
+              onChanged: (value) =>
+                  ref.read(towerFoeRealDiceProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
               key: const Key('tower_clans_open_setting'),
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'tower_clans_open_setting_title')),
