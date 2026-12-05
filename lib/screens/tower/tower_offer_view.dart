@@ -22,6 +22,7 @@ import '../../data/tower/tower_rules4.dart'
     show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
 import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
 import '../../data/tower/tower_run.dart';
+import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
@@ -838,9 +839,22 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(text, style: theme.textTheme.bodySmall)),
+        ..._rankDie(reward),
       ]),
     );
   }
+
+  /// A rank-up's die under its words: the faces holding the skill are lit.
+  List<Widget> _rankDie(TowerReward reward) =>
+      reward.kind != TowerRewardKind.rankUp
+          ? const []
+          : [
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: TowerRankDie(
+                    run: widget.run, data: widget.data, skillId: reward.id),
+              ),
+            ];
 
   /// A rank-up's skill's tier now (0 for any other card): the card names
   /// the step it gives (v2.4.0).
@@ -974,6 +988,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           key: const Key('tower_card_detail'),
           style: theme.textTheme.titleSmall),
       if (text.isNotEmpty) Text(text, style: theme.textTheme.bodyMedium),
+      ..._rankDie(reward),
       if (nudge != null)
         Text(
             tr(ref, 'tower_nudge_line')
