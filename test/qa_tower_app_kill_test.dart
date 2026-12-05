@@ -106,7 +106,10 @@ void main() {
       'tutorial_enabled': false,
       'combat_dice_speed': 'quad',
       towerRunPrefsKey: jsonEncode(towerStart(
-        seed: 5,
+        // Seed 3: the hero of seed 5 loses floor 1 once the ambush is played
+        // in full (the foes strike before the hand starts; a tap on Roll
+        // during their throw used to roll it early, v2.10.191).
+        seed: 3,
         raceId: 'human',
         professionId: 'warrior',
         data: towerDataFromAssets(),
