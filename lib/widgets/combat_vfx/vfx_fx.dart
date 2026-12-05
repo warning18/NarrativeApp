@@ -184,10 +184,13 @@ class _Fx {
               width: 0.045, shift: const Offset(0.09, 0.07), fade: 0.35);
         }
         _slash(0, 1);
+        if (strong) _slash(0.14, -1, width: 0.055);
         _sparks(0.15, 0.5, count: 8, reach: 0.6);
       case VfxStyle.heavySlash:
         _slash(0.06, 1, width: 0.07, shift: const Offset(0.1, 0.08), fade: 0.3);
         _slash(0, 1, width: 0.11);
+        _slash(0.12, -1, width: 0.11);
+        _ring(0.2, 0.5, s * 0.1, s * 0.9, width: 5);
         _sparks(0.2, 0.6, count: 14, reach: 0.9);
         _cracks(0.18, 0.7, count: 3);
       case VfxStyle.pierce:

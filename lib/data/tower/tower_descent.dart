@@ -13,10 +13,11 @@
 //   own nodes instead (events 0, so no door either);
 // - the last depth won wins the run ([towerTopOf]).
 //
-// Until Descent PR 3 brings the Descent's own foes and budgets, a node
-// fights a stand-in: the Tower's floor of about the same strength
-// ([descentStandInFloor]), drawn for the node's lane so two nodes of a
-// depth differ, an elite node as the Tower's Elite door (towerShortcutFloor).
+// A node's strength is a stand-in's: the Tower's floor of about the same
+// place in its first 20 floors ([descentStandInFloor]), drawn for the
+// node's lane so two nodes of a depth differ, an elite node as the Tower's
+// Elite door (towerShortcutFloor). Its foes are the Descent's own
+// ([descentFoesOf], Descent PR 3); the curve is tuned in PR 6.
 // Event, rest, shop and treasure nodes fight too until PR 5 gives them
 // their own screens.
 
@@ -135,18 +136,121 @@ int descentStandInFloor(int depth) {
 int descentNodeSeed(int seed, DescentNode node) =>
     node.single ? seed : (seed ^ ((node.lane + 1) * 0x2545F491)) & 0x7fffffff;
 
+/// The Green Descent's own foes (Narrative's roster,
+/// docs/proposals/descent-foes.md; enemies.json's `descentOnly`), drawn on
+/// its ordinary nodes, by stretch (descentStretchOf): the early beasts at the
+/// top, the plants and the Crows below, the relic-hunters and the old lamps
+/// at the bottom.
+const List<List<String>> descentFoePools = [
+  [
+    'descent_howler_pack',
+    'descent_leafcutters',
+    'descent_jaguar',
+    'descent_thorn_liana',
+  ],
+  [
+    'descent_howler_pack',
+    'descent_jaguar',
+    'descent_thorn_liana',
+    'descent_caiman',
+    'descent_strangler_fig',
+    'descent_crow_expedition',
+  ],
+  [
+    'descent_caiman',
+    'descent_strangler_fig',
+    'descent_crow_expedition',
+    'descent_relic_hunters',
+    'descent_lantern_husk',
+  ],
+  [
+    'descent_strangler_fig',
+    'descent_caiman',
+    'descent_crow_expedition',
+    'descent_relic_hunters',
+    'descent_lantern_husk',
+  ],
+];
+
+/// The foes of the single depths: the two gates' wardens (one drawn by the
+/// seed), the mid boss and the heart.
+const Map<int, List<String>> descentGuardians = {
+  6: ['descent_moss_warden', 'descent_stone_sentinel'],
+  12: ['descent_bone_keeper'],
+  18: ['descent_waking_finger'],
+  24: ['descent_gardener'],
+};
+
+/// The foes of [node] in the descent of [seed], drawn the way a Tower floor
+/// draws them: on a single depth its guardian; elsewhere one foe of the
+/// stretch's pool, or, where the stand-in floor fights a pack
+/// ([packSize] above 1), that many of one pack foe. The way in draws from
+/// the first stretch's pool. Ids missing from [enemies] are left out (a
+/// table without the Descent's foes keeps the stand-in's).
+List<String> descentFoesOf(
+    int seed, DescentNode node, Map<String, dynamic> enemies,
+    {required int packSize}) {
+  final random =
+      towerRandom(descentNodeSeed(seed, node), node.depth, TowerStream.foes);
+  if (descentGuardians[node.depth] case final guardians? when node.depth > 1) {
+    final known = [
+      for (final id in guardians)
+        if (enemies.containsKey(id)) id,
+    ];
+    return known.isEmpty ? const [] : [known[random.nextInt(known.length)]];
+  }
+  final pool = [
+    for (final id in descentFoePools[descentStretchOf(node.depth)])
+      if (enemies.containsKey(id)) id,
+  ];
+  if (pool.isEmpty) return const [];
+  final packs = [
+    for (final id in pool)
+      if ((enemies[id] as Map?)?['packEligible'] == true) id,
+  ];
+  if (packSize > 1 && packs.isNotEmpty) {
+    final id = packs[random.nextInt(packs.length)];
+    return [for (var i = 0; i < packSize; i++) id];
+  }
+  final singles = [
+    for (final id in pool)
+      if (!packs.contains(id)) id,
+  ];
+  final from = singles.isEmpty ? pool : singles;
+  return [from[random.nextInt(from.length)]];
+}
+
 /// The fight of [run]'s node (towerFloorOf for a descent). Before a way down
-/// is chosen, the first way's (a preview; the screens choose first).
+/// is chosen, the first way's (a preview; the screens choose first). The
+/// stand-in floor sets the strength (its band, curve, affixes and Elite
+/// roll); the Descent's own foes ([descentFoesOf]) fight it.
 TowerFloor descentFloorOf(TowerRun run, TowerData data) {
   final map = descentMapOfRun(run);
   final node = descentNodeOf(run) ??
       (descentWaysOf(run).firstOrNull ?? map.nodes[run.path.last]!);
-  final floor = towerFloorsFor(
+  final standIn = towerFloorsFor(
     descentNodeSeed(run.seed, node),
     data.enemies,
     heat: run.heat,
     rules: run.rules,
   )[descentStandInFloor(node.depth) - 1];
+  final foes = descentFoesOf(run.seed, node, data.enemies,
+      packSize: standIn.enemyIds.length);
+  final floor = foes.isEmpty
+      ? standIn
+      : TowerFloor(
+          floor: standIn.floor,
+          kind: standIn.kind,
+          chapter: standIn.chapter,
+          extra: standIn.extra,
+          enemyIds: List.unmodifiable(foes),
+          affixes: standIn.affixes,
+          elite: standIn.elite && foes.length == 1,
+          events: standIn.events,
+          heat: standIn.heat,
+          rules: standIn.rules,
+          foeScale: standIn.foeScale,
+        );
   final fought =
       node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;
   // The calm first fight (tower_calm_first.dart) plays at the way in.

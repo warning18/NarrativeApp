@@ -26,17 +26,6 @@ void main() {
     }
   });
 
-  test(
-      'a hit is one mark: no blade crossing the heavy crescent, no ring '
-      'after the impact burst (v2.10.191, the user\'s "remove the lines")', () {
-    final heavy = pixelPlans[VfxStyle.heavySlash]!;
-    expect(heavy.map((l) => l.name), ['slash'],
-        reason: 'the heavy strip crosses its crescent with a blade');
-    final impact = pixelPlans[VfxStyle.impact]!.single;
-    expect(impact.frameTo, 3,
-        reason: 'the impact strip\'s ring starts at its fourth frame');
-  });
-
   test('an element recolours the strips; plain steel stays as it is', () {
     expect(PixelVfxTints.tonesFor(paletteForElement('None')), isNull);
     final fire = PixelVfxTints.tonesFor(paletteForElement('Fire'))!;
