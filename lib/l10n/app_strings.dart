@@ -3051,9 +3051,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Lire la dernière page',
   },
   'descent_diary_result_0': {
-    AppLanguage.en: 'A map, a warning, and a debt in someone else’s hand.',
+    AppLanguage.en:
+        'A warning and a debt, in someone else’s hand. By the time you have read them, you have caught your breath.',
     AppLanguage.fr:
-        'Une carte, un avertissement, et une dette de la main d’un autre.',
+        'Un avertissement et une dette, de la main d’un autre. Le temps de les lire, vous avez repris souffle.',
   },
   'descent_diary_choice_1': {
     AppLanguage.en: 'Take the book',
@@ -3061,9 +3062,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'descent_diary_result_1': {
     AppLanguage.en:
-        'The Vigil would count the dead in it. The Crows would price it.',
+        'You sell it on the landing below. The Vigil would have counted the dead in it; the Crows price it by the page.',
     AppLanguage.fr:
-        'La Veille y compterait ses morts. Les Corneilles le chiffreraient.',
+        'Vous le vendez sur le palier du dessous. La Veille y aurait compté ses morts\u00a0; les Corneilles le payent à la page.',
   },
   'descent_rest_title': {
     AppLanguage.en: 'A dry hollow',
@@ -3080,8 +3081,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vous reposer',
   },
   'descent_rest_result_0': {
-    AppLanguage.en: 'You sleep, and wake mended.',
-    AppLanguage.fr: 'Vous dormez, et vous vous réveillez remis.',
+    AppLanguage.en: 'You sleep, and your strength comes back.',
+    AppLanguage.fr: 'Vous dormez, et les forces reviennent.',
   },
   'descent_rest_choice_1': {
     AppLanguage.en: 'Train',
