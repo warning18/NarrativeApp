@@ -625,11 +625,24 @@ class _RivalCard extends ConsumerWidget {
 /// the roll with the bonus, the total and the DC beside it, and only then do
 /// the verdict and the result line show. Reduce motion sets the die down at
 /// once, as the die does everywhere.
+/// The line of a Bargain taken or refused: its character's own when Narrative
+/// wrote it, else the generic one.
+String _bargainLineKey(WidgetRef ref, TowerBargainDeal? deal, bool taken) {
+  final generic = 'tower_event_bargain_${taken ? 'taken' : 'refused'}';
+  if (deal == null || deal == TowerBargainDeal.tally) return generic;
+  final own = 'tower_event_bargain_${deal.name}_${taken ? 'taken' : 'refused'}';
+  return tr(ref, own) == own ? generic : own;
+}
+
 class TowerEventResultLine extends ConsumerStatefulWidget {
   const TowerEventResultLine(this.result,
-      {super.key, this.rolls = true, this.onShown});
+      {super.key, this.rolls = true, this.onShown, this.deal});
 
   final TowerEventResult result;
+
+  /// The Bargain's character (a bargain's result): its own line when taken or
+  /// refused, the Tally-Clerk's the generic one.
+  final TowerBargainDeal? deal;
 
   /// The d20 tumbles (a result just made); false sets it down at once (a
   /// result read back on Continue climb: rolled once, never seemingly again).
@@ -681,8 +694,8 @@ class _TowerEventResultLineState extends ConsumerState<TowerEventResultLine> {
           ? 'tower_event_parley_sworn'
           : 'tower_event_parley_passed'),
       (TowerEventKind.merchant, _) => sub('tower_event_merchant_paid'),
-      (TowerEventKind.bargain, true) => sub('tower_event_bargain_taken'),
-      (TowerEventKind.bargain, false) => sub('tower_event_bargain_refused'),
+      (TowerEventKind.bargain, final taken) =>
+        sub(_bargainLineKey(ref, widget.deal, taken)),
     };
     final rolled = result.roll == null
         ? null

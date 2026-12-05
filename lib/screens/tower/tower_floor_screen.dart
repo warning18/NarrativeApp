@@ -1014,6 +1014,7 @@ class _FloorIntro extends ConsumerWidget {
               const SizedBox(height: 10),
               if (e.result case final r? when r.to == run.floor)
                 TowerEventResultLine(r,
+                    deal: e.deal,
                     rolls: ref.read(towerProvider.notifier).eventIsNew(r),
                     onShown: ref.read(towerProvider.notifier).markEventShown),
               if (e.revisit) ...[

@@ -18,6 +18,16 @@ isn't reconstructable from git history alone.
   Tower's fast rounds the hero breathes but does not walk in. A setting
   (`hero_idle_anim`, on) can switch it off; no settings row yet.
 
+## [2.10.172+1253]
+
+### Fixed
+- QA's audit of v2.10.165, the screens' half (#1399, #1402): the Marks shop's
+  Clans tab and the start's oath sheet follow the Clan rank switch in Settings
+  (they read only a constant, so they never showed); a Tower fight no longer
+  shows the story's tips card or its loadout chips; each Bargain character's
+  own "taken" and "refused" lines are shown (the Tally-Clerk keeps the
+  generic ones).
+
 ## [2.10.171+1252]
 
 ### Added
