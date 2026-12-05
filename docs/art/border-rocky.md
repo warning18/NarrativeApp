@@ -11,3 +11,11 @@ Files `art/pixellab-border/final/`:
 - `border_edge_{left,right}_{a_main,b_var,c_var}.png` 28×64 (tile vertically).
 All three variants share the same silhouette, so they can be mixed at random along an edge; a_main and c_var use texture b (c_var offset), b_var uses texture c. Tiles start at 40 px from the corner; crop the last tile to fit.
 Boards: `docs/art/boards/border-pieces.png` (contact sheet), `border-mock-screen.png` (a 206×458 screen shown ×2 with random variants). Honest notes: the edge texture reads as cobbled rock, not smooth cave wall; the rim light is faint on purpose; the corners are a diagonal bite rather than a rounded rock mass.
+
+## v2 (5 Dec 2026): a frame that matches the Tower backgrounds
+The user: "the border can be improved to match background quality". v1 (cobbled rock pieces) is kept but superseded.
+- **1 gen spent** (4 of 10 in all): `create_image_pixflux` img2img at 180×400 from a code-drawn init (rock masses on a pink key centre, `gen2.py`, seed 801, strength 140). It came back as thin blue-black crystals, nowhere near the backgrounds, so it is **not used**.
+- **v2 is built by code from the real Tower stone** (`build2.py`): crops of `fight_band2_scene` and `tower_band1` walls (same pixel density and palette), darkened to near black, cut into large irregular rock masses (a smooth jagged inner edge, 13 to 23 px thick on the sides, about 46 px radius corners), with the backgrounds' lit edge (grey 819796 then 394A50 shading in) and a faint warm rim (AD7757) on the inner edge. Transparent centre.
+- Files: `art/pixellab-border/final/border_frame_v2.png` (180×400, the Tower's pixel density; draw it stretched to cover the screen, about ×2.29 on a 412×915 phone) and `border_frame_v2_x2.png` (360×800). One image, not tileable pieces: with the masses this big the 9-slice would show seams; the frame covers one screen size and can be scaled a little in height.
+- Board `docs/art/boards/border-v2-compare.png`: v1 and v2 over the real `tower_band1` and `fight_band2_scene` at 412×915 (shown at half size).
+- Honest notes: the rock fill is almost black, so the mass reads as a dark silhouette with a lit edge rather than as visible bricks; PixelLab's own try did not match, so v2 has no new PixelLab art in it (only the Tower's).
