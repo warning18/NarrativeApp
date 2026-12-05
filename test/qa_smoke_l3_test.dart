@@ -29,7 +29,6 @@ import 'package:narrative_data_app/widgets/fight_pick_card.dart';
 import 'package:narrative_data_app/widgets/scene_stage.dart';
 import 'package:narrative_data_app/widgets/scene_vignette.dart';
 import 'package:narrative_data_app/widgets/handover_list.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 import 'package:narrative_data_app/widgets/prologue_opening.dart';
 import 'package:narrative_data_app/widgets/standing_sign.dart';
 import 'package:narrative_data_app/widgets/ward_sheet.dart';
@@ -113,15 +112,6 @@ void main() {
           'standing_signs',
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final t in StandingTier.values) StandingSign(t, size: 44),
-          ]),
-        ),
-        SmokeCase(
-          'dice_shapes',
-          Wrap(spacing: 10, runSpacing: 10, children: [
-            for (final s in DieShape.values) ...[
-              PolyDie(shape: s, size: 40, label: '20'),
-              PolyDie(shape: s, size: 96, label: '12'),
-            ],
           ]),
         ),
         SmokeCase('dice_loadout', const DiceLoadoutScreen(),

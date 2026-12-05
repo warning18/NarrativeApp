@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/rolling_die.dart';
 import 'support/pump.dart';
@@ -74,7 +73,6 @@ void main() {
             .first)
         .roll!
         .value;
-    expect(find.byType(PolyDie), findsNothing);
     expect(tester.widget<RollingDie>(find.byType(RollingDie)).face, 1);
     expect(progress(), lessThan(1));
     await tester.tap(find.byKey(const ValueKey('rolling_die')));

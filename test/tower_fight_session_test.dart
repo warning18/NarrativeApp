@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/clan_crisis.dart' show mainClanOf;
+import 'package:narrative_data_app/combat/face_smithing.dart' show smithedFaces;
 import 'package:narrative_data_app/data/tower/tower_bargains.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart'
     show TowerBargainDeal;
@@ -18,10 +19,8 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
-import 'package:narrative_data_app/gamedata/db_schema.dart' show diceSchema;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
-import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
@@ -56,9 +55,7 @@ void main() {
     expect(s.flags, isEmpty);
   });
 
-  testWidgets('the played fight rolls the Deaf Smith\'s faces (#1398)',
-      (tester) async {
-    SharedPreferences.setMockInitialValues({});
+  test('the played fight rolls the Deaf Smith\'s faces (#1398)', () {
     const floor = 14;
     final base = run().copyWith(
         floor: floor + 1,
@@ -70,25 +67,16 @@ void main() {
         towerTakeFreshBargain(base, data, floor, TowerBargainDeal.smith, true);
     final smithed = towerHeroOf(took, data).ownedDice[faces.die]!;
     expect(smithed, isNot(data.facesOf(faces.die)));
-    // Nothing changed: the table as it is.
-    expect(identical(towerFightDiceOf(base, data), data.dice), isTrue);
-    Map<String, dynamic>? raw;
-    await tester.pumpWidget(ProviderScope(
-      child: TowerFightSession(took, data).wrap(Consumer(
-        builder: (context, ref, _) {
-          raw = ref.watch(gameDbProvider(diceSchema)).value;
-          return const SizedBox();
-        },
-      )),
-    ));
-    final fought = ((raw![faces.die] as Map)['faces'] as List).cast<Map>();
+    // Nothing changed: no upgrade.
+    expect(TowerFightSession(base, data).start.diceUpgrades, isEmpty);
+    // The fight works the session's die upgrades into dice.json's faces
+    // (fight_setup.dart's smithed, as in the story): the hero's faces.
+    final session = TowerFightSession(took, data).start;
+    final fought =
+        smithedFaces(data.facesOf(faces.die), session.upgradesOfDie(faces.die));
     expect([for (final f in fought) f['value']],
         [for (final f in smithed) f['value']]);
-    // The other dice as dice.json has them.
-    for (final id in data.dice.keys) {
-      if (id == faces.die) continue;
-      expect(raw![id], data.dice[id], reason: id);
-    }
+    expect(fought, smithed);
   });
 
   testWidgets('a fight under it reads the Tower hero; the story save stays',

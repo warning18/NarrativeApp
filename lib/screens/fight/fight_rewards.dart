@@ -878,7 +878,13 @@ extension _FightRewards on _FightScreenState {
             skillsLost: result.skillsLost,
             signsLost: result.signsLost,
             nodesVisited: nodesVisited,
-            killerName: _enemies.isEmpty ? '' : _enemies.first.displayName,
+            // The foe that struck the hero last (#1402), the first foe when
+            // none did (a death from a status alone).
+            killerName: _lastStruckBy.isNotEmpty
+                ? _lastStruckBy
+                : _enemies.isEmpty
+                    ? ''
+                    : _enemies.first.displayName,
             narrationSeed: _random.nextInt(1 << 20),
           ),
         ),

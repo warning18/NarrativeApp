@@ -671,33 +671,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
               size: 112,
               skin: dieSkinOf(id),
               dieId: id,
-              glyphOf: (i) {
-                final f = faces[i];
-                final skill = f['type'] == 'Skill';
-                return skill
-                    ? const Icon(Icons.auto_awesome,
-                        size: IconSize.s32, color: Color(0xFFFFE08A))
-                    : Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text('${f['value']}',
-                            style: const TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w800,
-                                height: 1,
-                                color: Colors.white)),
-                        Text(
-                            {
-                                  'Attack': 'ATK',
-                                  'Defend': 'DEF',
-                                  'Heal': 'HEAL',
-                                  'Mana': 'MANA'
-                                }['${f['type']}'] ??
-                                '',
-                            style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white70)),
-                      ]);
-              }),
+              glyphOf: (i) => towerDieGlyph(faces[i])),
         ),
       ),
       Container(

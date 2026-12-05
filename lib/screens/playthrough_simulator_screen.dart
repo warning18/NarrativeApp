@@ -19,7 +19,7 @@ import '../combat/combat_engine.dart'
         lostFightXpShare,
         scaledReward,
         zoneBossEnemyIds;
-import '../combat/clan_dice.dart' show Resonance, resonanceOf, resonantFaces;
+import '../combat/fight_opening.dart' show resonatingFaces;
 import '../combat/context_rules.dart' show ContextRule, Reinforcement;
 import '../combat/field_anomaly.dart' show fightStageFromName;
 import '../combat/fight_ground_rule.dart' show fightGroundAt, isBossFight;
