@@ -5,6 +5,7 @@
 // so the text and panels on top read as they always did (the layout is not
 // touched; only what is drawn behind it).
 import 'package:flutter/material.dart';
+import 'ink/ink_mist.dart';
 
 /// The band of a floor: 1 for floors 1 to 10, 2 for 11 to 20, 3 above.
 int towerBandOf(int floor) => floor <= 10
@@ -88,6 +89,8 @@ class TowerBackdrop extends StatelessWidget {
                 towerBandOf(floor) == 3 ? _towerCrownVeil : _towerBackdropVeil,
           ),
         ),
+        // The fog's mist: over the picture, under every control.
+        const InkMist(),
         if (towerBandOf(floor) == 3)
           DecoratedBox(
             decoration: BoxDecoration(

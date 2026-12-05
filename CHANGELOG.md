@@ -8,6 +8,43 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.201+1282]
+
+### Changed
+- Tower pouch backs: a tattoo from Art's tiles on the cream of the picture panel
+  (the user: "sigils like tattoos from Samoa, Tonga or Thailand", "yes, ship
+  it"): a mitred band of teeth round the card, a spine of diamonds from a
+  spearhead at each end, a yantra above and below the picture (smaller, so the
+  band shows down its sides), with no coloured bar on top. The rarity halo goes
+  round it as before. Test: `ux_tower_tattoo_back_test`.
+
+### Fixed
+- Tower rain and storm: the wet streak no longer lies across a piece, over its
+  buttons and pills (QA's weather guard); the wet shows in the drips under it.
+- Tower fog: no grey square lies over a button, a tab or a panel any more (the
+  user: "remove the fog squares over the different buttons, it's too bad").
+  The pieces wore a fog veil and a fade of their own; they wear none in fog.
+- Tower fog: the fog is on the whole screen, edge to edge (the user: "should
+  be on the full screen for the effect, not just panels"): a soft mist behind
+  the content, over the floor picture, and a very light wisp drifting over
+  everything, panels and all, with no blocks. It takes no tap, and stands
+  still under Reduce Motion. Its strength stays inside QA's guard (17% of the
+  screen, none on the action bar). Test: `ux_tower_fog_test`.
+
+## [2.10.197+1278]
+
+### Changed
+- Tower, a Level Up's clan choice: the clans hang as banners in a pantheon,
+  Art's temple in the cavern, instead of three pouch backs (the user's
+  pictures of 5 December 2026: "a pantheon and 3 flags to choose from, then
+  zoom in to choose between 3 cards"). The banners hang between the temple's
+  columns with their cloth stretched and a slight sway (still under Reduce
+  Motion), each with its name plate, standing and stats below. A tap lifts the
+  banner in a small dark red glow, dims the others, brings the camera in on its
+  bay, and the clan's pouch opens into the three cards as before. One to four
+  clans fit (four hang on the columns). A loot table keeps its three pouch
+  backs. Test: `ux_tower_pantheon_test`.
+
 ## [2.10.196+1277]
 
 ### Changed
