@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_palette.dart';
+import 'tower_halo.dart';
 import 'tower_tarot_card.dart' show TowerOutlinedIcon, TowerSeal;
 
 const double _towerClanCardWidth = 210;
@@ -97,114 +98,120 @@ class TowerClanCard extends StatelessWidget {
         fontSize: 11.5,
         height: 1.2,
         color: inkOnPaper);
-    return Container(
-      width: _towerClanCardWidth,
-      height: _towerClanCardHeight,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_towerCardRadius + 4),
-          border: Border.all(
-              color: lit ? inkPaper : const Color(0x00000000), width: 2)),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-            color: inkPaper,
-            borderRadius: BorderRadius.circular(_towerCardRadius),
-            border: Border.all(color: inkBlack, width: 2)),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(_towerCardRadius - 2),
-          child: Column(children: [
-            // Art's vignette fills the top band edge to edge.
-            if (vignette != null)
-              _VignetteBand(
-                  vignette: vignette!,
-                  icon: icon,
-                  rarity: rarity,
-                  light: lightBadge),
-            Expanded(
-              child: Padding(
-                padding:
-                    EdgeInsets.fromLTRB(12, vignette == null ? 12 : 8, 12, 10),
-                child: Column(children: [
-                  if (vignette == null)
-                    Stack(alignment: Alignment.center, children: [
-                      Container(
-                        width: 96,
-                        height: 96,
-                        decoration: BoxDecoration(
-                            color: inkBlack,
-                            borderRadius:
-                                BorderRadius.circular(_towerPlateRadius)),
-                        alignment: Alignment.center,
-                        child: SizedBox(
-                            width: 72,
-                            height: 72,
-                            child: FittedBox(fit: BoxFit.contain, child: icon)),
+    return TowerHalo(
+        index: rarity,
+        radius: _towerCardRadius + 4,
+        child: Container(
+          width: _towerClanCardWidth,
+          height: _towerClanCardHeight,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_towerCardRadius + 4),
+              border: Border.all(
+                  color: lit ? inkPaper : const Color(0x00000000), width: 2)),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+                color: inkPaper,
+                borderRadius: BorderRadius.circular(_towerCardRadius),
+                border: Border.all(color: inkBlack, width: 2)),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(_towerCardRadius - 2),
+              child: Column(children: [
+                // Art's vignette fills the top band edge to edge.
+                if (vignette != null)
+                  _VignetteBand(
+                      vignette: vignette!,
+                      icon: icon,
+                      rarity: rarity,
+                      light: lightBadge),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                        12, vignette == null ? 12 : 8, 12, 10),
+                    child: Column(children: [
+                      if (vignette == null)
+                        Stack(alignment: Alignment.center, children: [
+                          Container(
+                            width: 96,
+                            height: 96,
+                            decoration: BoxDecoration(
+                                color: inkBlack,
+                                borderRadius:
+                                    BorderRadius.circular(_towerPlateRadius)),
+                            alignment: Alignment.center,
+                            child: SizedBox(
+                                width: 72,
+                                height: 72,
+                                child: FittedBox(
+                                    fit: BoxFit.contain, child: icon)),
+                          ),
+                          if (rarity != null)
+                            Align(
+                                alignment: Alignment.topRight,
+                                child: TowerSeal(rarity: rarity, size: 24)),
+                        ]),
+                      const SizedBox(height: 8),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(name.toUpperCase(),
+                            maxLines: 1,
+                            style: const TextStyle(
+                                fontFamily: InkFonts.display,
+                                fontSize: 17,
+                                height: 1.05,
+                                color: inkOnPaper)),
                       ),
-                      if (rarity != null)
-                        Align(
-                            alignment: Alignment.topRight,
-                            child: TowerSeal(rarity: rarity, size: 24)),
-                    ]),
-                  const SizedBox(height: 8),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(name.toUpperCase(),
-                        maxLines: 1,
-                        style: const TextStyle(
-                            fontFamily: InkFonts.display,
-                            fontSize: 17,
-                            height: 1.05,
-                            color: inkOnPaper)),
-                  ),
-                  const SizedBox(height: 4),
-                  // The clan's hue, once.
-                  Container(
-                      width: 44,
-                      height: 3,
-                      decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(2))),
-                  const SizedBox(height: 6),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      for (var i = 0; i < tags.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 4),
-                        tags[i],
+                      const SizedBox(height: 4),
+                      // The clan's hue, once.
+                      Container(
+                          width: 44,
+                          height: 3,
+                          decoration: BoxDecoration(
+                              color: color,
+                              borderRadius: BorderRadius.circular(2))),
+                      const SizedBox(height: 6),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          for (var i = 0; i < tags.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 4),
+                            tags[i],
+                          ],
+                        ]),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                          [clanName, if (standing != null) standing!]
+                              .join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: prose.copyWith(
+                              fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      if (ripple.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(ripple,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: prose.copyWith(
+                                color: inkOnPaper.withValues(alpha: 0.75))),
                       ],
+                      const Spacer(),
+                      Container(
+                          height: 1, color: inkOnPaper.withValues(alpha: 0.25)),
+                      const SizedBox(height: 5),
+                      Text(greeting.isEmpty ? '' : '“$greeting”',
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: prose.copyWith(fontStyle: FontStyle.italic)),
                     ]),
                   ),
-                  const SizedBox(height: 4),
-                  Text([clanName, if (standing != null) standing!].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: prose.copyWith(
-                          fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  if (ripple.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(ripple,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: prose.copyWith(
-                            color: inkOnPaper.withValues(alpha: 0.75))),
-                  ],
-                  const Spacer(),
-                  Container(
-                      height: 1, color: inkOnPaper.withValues(alpha: 0.25)),
-                  const SizedBox(height: 5),
-                  Text(greeting.isEmpty ? '' : '“$greeting”',
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: prose.copyWith(fontStyle: FontStyle.italic)),
-                ]),
-              ),
+                ),
+              ]),
             ),
-          ]),
-        ),
-      ),
-    );
+          ),
+        ));
   }
 }
 

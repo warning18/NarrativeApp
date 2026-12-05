@@ -61,12 +61,8 @@ IconData _faceTypeIcon(String type) => faceKind(type).icon;
 const Color _attackColor = Color(0xFFD9692A);
 
 /// A face's type icon and value on a die plate: cream with a dark edge.
-const Color _platedGlyphColor = Color(0xFFF2EBDD);
-const List<Shadow> _platedGlyphShadows = [
-  Shadow(color: Color(0xE6000000), blurRadius: 2, offset: Offset(0, 1)),
-  Shadow(color: Color(0xE6000000), blurRadius: 1, offset: Offset(1, 0)),
-  Shadow(color: Color(0xE6000000), blurRadius: 1, offset: Offset(-1, 0)),
-];
+const Color _platedGlyphColor = diePlateGlyphColor;
+const List<Shadow> _platedGlyphShadows = diePlateGlyphShadows;
 const Color _defendColor = Palette.stone57a;
 const Color _healColor = Color(0xFF5FA64C);
 const Color _skillColor = Color(0xFF9270DA);
