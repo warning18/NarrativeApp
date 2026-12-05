@@ -2687,6 +2687,79 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Fight',
     AppLanguage.fr: 'Combattre',
   },
+  // The Green Descent's map (Maps).
+  'descent_title': {
+    AppLanguage.en: 'The Green Descent',
+    AppLanguage.fr: 'La Descente verte',
+  },
+  'descent_depth_of': {
+    AppLanguage.en: 'DEPTH {n} OF {max}',
+    AppLanguage.fr: 'PROFONDEUR {n} SUR {max}',
+  },
+  'descent_ways': {
+    AppLanguage.en: '{n} WAYS DOWN',
+    AppLanguage.fr: '{n} CHEMINS VERS LE BAS',
+  },
+  'descent_one_way': {
+    AppLanguage.en: 'ONE WAY DOWN',
+    AppLanguage.fr: 'UN SEUL CHEMIN',
+  },
+  'descent_then': {
+    AppLanguage.en: 'then',
+    AppLanguage.fr: 'puis',
+  },
+  'descent_go': {
+    AppLanguage.en: 'Go down',
+    AppLanguage.fr: 'Descendre',
+  },
+  'descent_open_map': {
+    AppLanguage.en: 'Open the whole map',
+    AppLanguage.fr: 'Ouvrir toute la carte',
+  },
+  'descent_route': {
+    AppLanguage.en: 'The route down',
+    AppLanguage.fr: 'Le chemin de la descente',
+  },
+  'descent_tap_node': {
+    AppLanguage.en: 'Tap a place to see what it holds.',
+    AppLanguage.fr: 'Touchez un lieu pour voir ce qu’il renferme.',
+  },
+  'descent_kind_fight': {
+    AppLanguage.en: 'Fight',
+    AppLanguage.fr: 'Combat',
+  },
+  'descent_kind_elite': {
+    AppLanguage.en: 'Elite',
+    AppLanguage.fr: 'Élite',
+  },
+  'descent_kind_event': {
+    AppLanguage.en: 'Event',
+    AppLanguage.fr: 'Événement',
+  },
+  'descent_kind_rest': {
+    AppLanguage.en: 'Rest',
+    AppLanguage.fr: 'Repos',
+  },
+  'descent_kind_shop': {
+    AppLanguage.en: 'Shop',
+    AppLanguage.fr: 'Boutique',
+  },
+  'descent_kind_treasure': {
+    AppLanguage.en: 'Treasure',
+    AppLanguage.fr: 'Trésor',
+  },
+  'descent_kind_gate': {
+    AppLanguage.en: 'Gate',
+    AppLanguage.fr: 'Porte',
+  },
+  'descent_kind_midBoss': {
+    AppLanguage.en: 'Warden of the deep',
+    AppLanguage.fr: 'Gardien des profondeurs',
+  },
+  'descent_kind_heart': {
+    AppLanguage.en: 'The Heart',
+    AppLanguage.fr: 'Le Cœur',
+  },
   'tower_floor_boss': {
     AppLanguage.en: 'FLOOR {n} · BOSS',
     AppLanguage.fr: 'ÉTAGE {n} · BOSS',

@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.188+1269]
+
+- **The Green Descent: its map view (not reachable yet).** The map the Descent will be played on, drawn from Core's map data: one depth at a time, with the whole route as a strip on the left and a card for each way down (its sign, its name, and what it leads to next); a tap on the strip opens the whole route as one map that scrolls down, where a tap on a place shows it and "Go down" appears when it is one step away. All 24 depths show from the start, every place with its kind. Travelled, here, next, ahead and no-longer-reachable places differ by line and shape as well as colour. Nothing opens it in the game yet: the descent itself comes with Core's next step. The signs are placeholders until Art's are in.
+
 ## [2.10.187+1268]
 
 ### Added
