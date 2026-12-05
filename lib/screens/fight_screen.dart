@@ -728,6 +728,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   final Set<String> _foeActed = {};
   Completer<void>? _foeBeatSkip;
 
+  /// The Tower's ambush started on its own, once (fight_view.dart).
+  bool _ambushAutoStarted = false;
+
   /// A health bar held at its old value while a blow's effect plays (the
   /// number reads before the bar moves: fight_foe_dice.dart, _holdHp).
   final Map<String, int> _hpHold = {};

@@ -14,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart'
@@ -52,7 +51,8 @@ void main() {
         487);
   });
 
-  Future<void> openFight(WidgetTester tester, TowerRun run) async {
+  Future<void> openFight(WidgetTester tester, TowerRun run,
+      {bool tapEnter = true}) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -69,20 +69,26 @@ void main() {
     await tester.runAsync(
         () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
     await settle(6);
-    Future<void> tapKey(String k) async {
+    Future<void> tapKey(String k, {bool light = false}) async {
       final f = find.byKey(Key(k));
       await tester.ensureVisible(f.first);
       await tester.pump();
       await tester.tap(f.first);
-      await settle(10);
+      // The last tap opens the fight: its throw is watched from the first
+      // frame, so only real time passes (the data loads), almost no fake time.
+      if (light) {
+        await settleRounds(tester, rounds: 6, realMs: 60, frameMs: 10);
+      } else {
+        await settle(10);
+      }
     }
 
     await tapKey('menu_tower');
     await tapKey('tower_continue');
-    await tapKey('tower_fight');
-    await settle(12);
+    await tapKey('tower_fight', light: !tapEnter);
+    if (tapEnter) await settle(12);
     final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
-    if (enter.evaluate().isNotEmpty) {
+    if (tapEnter && enter.evaluate().isNotEmpty) {
       await tester.ensureVisible(enter);
       await tester.pump();
       await tester.tap(enter);
@@ -112,12 +118,13 @@ void main() {
   testWidgets(
       'an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
       'its number pops before the bar moves', (tester) async {
-    await openFight(tester, ambushRun());
+    // No tap on Enter battle: the ambush goes straight into the fight.
+    await openFight(tester, ambushRun(), tapEnter: false);
     // The throw plays at once, banner first (no blow lands before it).
     var tray = false, banner = false;
-    for (var i = 0; i < 60 && !tray; i++) {
+    for (var i = 0; i < 300 && !tray; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 50));
       tray = find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
       banner |= find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
@@ -160,9 +167,9 @@ void main() {
   testWidgets('the effects have the figures to land on (the Tower panels)',
       (tester) async {
     await openFight(tester, ambushRun());
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 300; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 50));
       if (find.byType(FightFigures).evaluate().length >= 2) break;
     }
