@@ -17,6 +17,7 @@ import '../../widgets/fit_words_text.dart';
 
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'tower_card_art.dart' show towerCardSealBlank;
+import 'tower_halo.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 
@@ -510,7 +511,17 @@ class TowerCardBack extends StatelessWidget {
     this.name,
     this.height = towerStyledCardHeight,
     this.emblem,
+    this.tier = 0,
+    this.halo = true,
   });
+
+  /// The rarity of what is behind it (a pouch's chest tier): a smoky halo
+  /// round the back ([TowerHalo]); none for the common.
+  final int tier;
+
+  /// Whether the back draws its own halo (a row of backs draws theirs under
+  /// the whole row, so no back's smoke falls on its neighbour).
+  final bool halo;
 
   final Color? band;
   final String? name;
@@ -523,7 +534,10 @@ class TowerCardBack extends StatelessWidget {
   final Widget? emblem;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) =>
+      halo ? TowerHalo(index: tier, radius: 10, child: _card()) : _card();
+
+  Widget _card() => SizedBox(
         width: towerStyledCardWidth,
         height: height,
         child: DecoratedBox(

@@ -243,6 +243,10 @@ class TowerLadderState extends State<TowerLadder>
             // notches around it (and the boss numbers): it moves onto the
             // head's lower edge as a badge instead.
             final short = row < 20;
+            // With a fork open under the head on a short screen the tag would
+            // cover the lower half of the head and the top of the middle
+            // door's sign: it is left out (the header names the floor).
+            final hideTag = short && widget.forks.any((f) => f.open != null);
             return AnimatedBuilder(
               animation: _step,
               builder: (context, _) => Stack(children: [
@@ -256,31 +260,32 @@ class TowerLadderState extends State<TowerLadder>
                 ),
                 // The floor the head stands on, as a small gold tag above
                 // it: the head covers the notch's own number.
-                Positioned(
-                  key: const Key('tower_ladder_number'),
-                  left: 0,
-                  right: 0,
-                  top: max(
-                      0,
-                      (towerTop - headFloor) * row +
-                          row / 2 -
-                          size / 2 -
-                          (short ? -size + 9 : 15)),
-                  child: Center(
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(color: inkRed),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: Text('${headFloor.round()}',
-                            style: label?.copyWith(
-                                fontFamily: InkFonts.prose,
-                                fontWeight: FontWeight.w800,
-                                color: inkPaper,
-                                height: 1.2)),
+                if (!hideTag)
+                  Positioned(
+                    key: const Key('tower_ladder_number'),
+                    left: 0,
+                    right: 0,
+                    top: max(
+                        0,
+                        (towerTop - headFloor) * row +
+                            row / 2 -
+                            size / 2 -
+                            (short ? -size + 9 : 15)),
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(color: inkRed),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: Text('${headFloor.round()}',
+                              style: label?.copyWith(
+                                  fontFamily: InkFonts.prose,
+                                  fontWeight: FontWeight.w800,
+                                  color: inkPaper,
+                                  height: 1.2)),
+                        ),
                       ),
                     ),
                   ),
-                ),
               ]),
             );
           }),

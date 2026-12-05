@@ -108,20 +108,21 @@ void main() {
   });
 
   Future<ProviderContainer> boot(WidgetTester tester, TowerRun run,
-      {bool reduce = false}) async {
+      {bool reduce = false, double width = 412, String lang = 'en'}) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
+      'app_language': lang,
       'tutorial_enabled': false,
     });
-    usePhone(tester, const Size(412, 860));
+    usePhone(tester, Size(width, 860));
     await tester.pumpWidget(ProviderScope(
         child: RepaintBoundary(
             key: shotKey,
             child: MediaQuery(
                 data: MediaQueryData(
-                    size: const Size(412, 860), disableAnimations: reduce),
+                    size: Size(width, 860), disableAnimations: reduce),
                 child: const MaterialApp(
                     debugShowCheckedModeBanner: false,
                     home: TowerFloorScreen())))));
@@ -161,13 +162,23 @@ void main() {
     expect(find.byType(TowerFloorScreen), findsOneWidget);
   });
 
-  testWidgets('a failed check whose next step is the fight: ambush, no tap',
+  testWidgets('a failed check whose next step is the fight: the alert waits',
       (tester) async {
     await boot(tester, failFight);
     await face(tester);
     expect(find.byKey(const Key('tower_check_roll')), findsOneWidget);
     await run(tester, 6000);
-    // The alert plays after the verdict, then the fight opens by itself.
+    // The alert plays after the verdict and stays: no timer closes it.
+    await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
+    expect(find.byKey(const Key('tower_check_ambush')), findsOneWidget);
+    expect(find.byKey(const Key('tower_check_tap')), findsOneWidget);
+    expect(find.byType(FightScreen), findsNothing);
+    await shot(tester, 'check-5-ambush-waits');
+    await run(tester, 8000);
+    expect(find.byKey(const Key('tower_check_ambush')), findsOneWidget);
+    expect(find.byType(FightScreen), findsNothing);
+    // A tap goes on to the fight.
+    await tester.tap(find.byKey(const Key('tower_check_roll')));
     await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
     expect(find.byType(FightScreen), findsOneWidget);
   });
@@ -218,6 +229,21 @@ void main() {
     }
     expect(seen, isTrue);
     await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
+    // Still, and still waiting for a tap.
+    expect(find.byKey(const Key('tower_check_ambush')), findsOneWidget);
+    expect(find.byType(FightScreen), findsNothing);
+    await tester.tap(find.byKey(const Key('tower_check_roll')));
+    await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
     expect(find.byType(FightScreen), findsOneWidget);
+  });
+
+  testWidgets('the waiting alert in French at 320', (tester) async {
+    await boot(tester, failFight, width: 320, lang: 'fr');
+    await face(tester);
+    await run(tester, 6000);
+    await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
+    expect(find.text('Touchez pour continuer'), findsOneWidget);
+    expect(find.byType(FightScreen), findsNothing);
+    await shot(tester, 'check-6-ambush-waits-fr-320');
   });
 }
