@@ -20,6 +20,35 @@ isn't reconstructable from git history alone.
 - `skillPowerAt(skill, tier)` (combat_engine.dart): a skill's main number
   at a tier (damage, heal, mana or guard) by the fight's own rules, for the
   rank-up card's "Damage 6 → 8" (UX's).
+## [2.10.194+1275]
+
+### Added
+- Tower trial, OFF (`foeRealDiceLive = false`, Settings row "the foes
+  roll their own dice"): the user's Option B, each foe's turn rolled on its
+  own die from the player's set (lib/combat/foe_real_dice.dart).
+  - Every foe has a die (`foeDieOf`): its own `dieId`, else by kind and
+    clan; the solo bosses and the Tower's floor bosses a twelve-faced die;
+    the Green Descent's beasts the greenwood die, its Lantern Husk the
+    lantern die.
+  - The face decides the turn: Attack its blow or an attacking move,
+    Skill (and Mana) a special move, Defend a guard, Heal a heal.
+  - One roll per foe, in turn order, from the fight's own random: the
+    screen throws them one at a time (`FoeDieRoll` on each foe's pending
+    move). The bot and the sweep play it too.
+  - Off, nothing changes. On, the foes are much softer for now (the sweep
+    in the PR): the retune of the foes' dice follows before the user
+    decides.
+## [2.10.193+1274]
+
+### Fixed
+- Tower: a setback's card no longer shows over the reward cards. On a floor
+  whose event is a test (a setback) the card of the test was drawn above the
+  pouch's cards, the Level Up's and the loot's, before the player had chosen
+  (the user: "the next event appears over the cards, it should only trigger
+  after the final choice"). It was the preview from before the event modal;
+  with the modal on it opens after the last choice and the gear step, as
+  Core's state already held. Test: `ux_event_gate_test`.
+
 ## [2.10.192+1273]
 
 ### Changed

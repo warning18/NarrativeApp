@@ -15,6 +15,7 @@ import '../combat/foe_kind.dart';
 import '../combat/enemy_response.dart';
 import '../combat/fight_goal.dart';
 import '../combat/fight_recap.dart';
+import '../combat/foe_real_dice.dart' show rollFoeDie;
 import '../combat/fight_length.dart';
 import '../combat/profession_cores.dart';
 import '../combat/spec_variants.dart';
@@ -1193,6 +1194,7 @@ SimFightOutcome simulateSimFight({
   int ashWellOpeningMana = 0,
   double healthMultiplier = 1.0,
   double? blowCapShare,
+  bool foeRealDice = false,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1233,6 +1235,7 @@ SimFightOutcome simulateSimFight({
     ashWellOpeningMana: ashWellOpeningMana,
     healthMultiplier: healthMultiplier,
     blowCapShare: blowCapShare,
+    foeRealDice: foeRealDice,
   ).._setup();
   return fight.run();
 }

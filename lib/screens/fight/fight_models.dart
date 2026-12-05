@@ -264,9 +264,17 @@ class _PartyMember {
 /// knocked out in the meantime.
 class _PendingEnemyMove {
   const _PendingEnemyMove(
-      {required this.move, required this.targetId, this.release = false});
+      {required this.move,
+      required this.targetId,
+      this.release = false,
+      this.roll});
 
   final EnemyMoveResult move;
+
+  /// The foe's own die's throw that chose [move] (foe_real_dice.dart, the
+  /// trial on): its die, the face it landed on and that face's type, for
+  /// the screen's throw. Null when the trial is off.
+  final FoeDieRoll? roll;
 
   /// True when this is the blow a wind-up (see [_EnemyMember.chargedBlow])
   /// releases: executing it spends the charge.
