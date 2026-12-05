@@ -251,6 +251,8 @@ extension _FightControls on _FightScreenState {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: (_rolling ||
+                            _foePhase ||
+                            _foeTurn ||
                             _fastRunning ||
                             rollsLeft <= 0 ||
                             allLocked)
@@ -276,6 +278,9 @@ extension _FightControls on _FightScreenState {
                     onPressed: (!anyDieAvailable ||
                             _rolling ||
                             _settlingRound ||
+                            _landing ||
+                            _foePhase ||
+                            _foeTurn ||
                             _fastRunning)
                         ? null
                         : () => _rollDice(dice, skills, items),
