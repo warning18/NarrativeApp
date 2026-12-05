@@ -8,6 +8,27 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.189+1270]
+
+### Added
+- The Green Descent, PR 2 of 6: the run and its save, behind a switch, OFF
+  (`descentLive = false`; nothing starts one yet).
+  - A descent is a TowerRun in descent mode (`TowerRun.mode`, `path`,
+    `descentRules`, saved only for a descent): the Tower's hero, cards,
+    levels, coins and trials, its floor the depth it stands on, its last
+    depth won the run. `descentStart` starts one on its map's way in, with
+    no floor events or doors.
+  - Between nodes the run waits for its way down (`descentNeedsRoute`,
+    `descentWaysOf`, `descentStep`: one of the edges, else nothing).
+  - Until PR 3 a node fights a stand-in: the Tower's floor of about its
+    place in the first 20 floors, drawn for its lane (the gates, mid boss
+    and heart the Tower's wardens and bosses of floors 5, 10, 15 and 20); an
+    elite node as the Elite door.
+  - The records: a descent's best depth, runs, wins and the Heat it won are
+    its own (the first-win bonus too); the marks, unlocks and Heat opened
+    are shared; the Tower's best floor, Early Embers and à la carte records
+    count Tower climbs only.
+
 ## [2.10.188+1269]
 
 - **The Green Descent: its map view (not reachable yet).** The map the Descent will be played on, drawn from Core's map data: one depth at a time, with the whole route as a strip on the left and a card for each way down (its sign, its name, and what it leads to next); a tap on the strip opens the whole route as one map that scrolls down, where a tap on a place shows it and "Go down" appears when it is one step away. All 24 depths show from the start, every place with its kind. Travelled, here, next, ahead and no-longer-reachable places differ by line and shape as well as colour. Nothing opens it in the game yet: the descent itself comes with Core's next step. The signs are placeholders until Art's are in.
