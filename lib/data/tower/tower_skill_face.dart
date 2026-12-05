@@ -9,9 +9,10 @@
 //   (isAssignableFace, the copy limits of maxFacesForSkill);
 // - never the die's own signature face (a special die's skill is fixed) nor
 //   a blank or fixed face;
-// - or kept off the die (face -1): the skill stays known, unplaced.
+// - or declined, "Keep my die as it is" (face -1): the new skill is lost.
 // The skill a placement replaces is lost for the rest of the climb, with its
-// tiers (it may come back as a fresh card later). A skill card stays a
+// tiers, as is a declined one (the user's answers; neither is offered
+// again: a card taken is never drawn twice). A skill card stays a
 // skill while a face can take it: it turns into a rank-up only when none
 // can (towerRankUpsFor).
 //
@@ -47,7 +48,8 @@ bool? towerSkillFaceOverride;
 /// Whether a new climb plays the trial.
 bool get towerSkillFaceOn => towerSkillFaceOverride ?? towerSkillFaceLive;
 
-/// The face index of a skill kept off the die (TowerSkillPlacement.face).
+/// The face index of a declined skill ("Keep my die as it is",
+/// TowerSkillPlacement.face): the new skill is lost.
 const int towerSkillKeptOff = -1;
 
 /// The retune measured with the trial: a skill card stays a skill only
@@ -82,7 +84,11 @@ class TowerSkillFace {
     required this.skillId,
     required this.tier,
     required this.recommended,
+    this.locked = false,
   });
+
+  /// The die's own signature face, shown with a padlock: never offered.
+  final bool locked;
 
   /// The face's index on the die in play.
   final int index;
@@ -238,9 +244,22 @@ List<TowerSkillFace> towerSkillFacesOf(TowerRun run, TowerData data,
   if (skillId == null) return const [];
   final built = hero ?? towerHeroOf(run, data);
   final pick = towerBotSkillFace(built, skillId, data);
+  final offered = _candidates(built, skillId, data).toSet();
   return [
-    for (final i in _candidates(built, skillId, data))
-      _faceOf(built, i, pick == i),
+    for (var i = 0; i < built.diceFaces.length; i++)
+      if (offered.contains(i))
+        _faceOf(built, i, pick == i)
+      else if (isSignatureFace(built.diceFaces[i]))
+        TowerSkillFace(
+          index: i,
+          kind: TowerSkillFaceKind.skill,
+          type: built.diceFaces[i]['type']?.toString() ?? '',
+          skillId: built.diceSkillAssignments['$i'] ??
+              built.diceFaces[i]['linkedSkillID']?.toString(),
+          tier: 0,
+          recommended: false,
+          locked: true,
+        ),
   ];
 }
 
@@ -308,7 +327,8 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
 }
 
 /// [run] with its waiting skill set on face [faceIndex] of the die in play
-/// ([towerSkillKeptOff]: kept off the die), the learned skill there lost;
+/// ([towerSkillKeptOff]: declined, the new skill lost), the learned skill
+/// there lost;
 /// [run] as it is when nothing waits or the face is not offered.
 TowerRun towerPlaceSkill(TowerRun run, TowerData data, int faceIndex,
     {SimCharacter? hero}) {
@@ -352,13 +372,15 @@ TowerRun towerBotPlaceSkills(TowerRun run, TowerData data) {
   return next;
 }
 
-/// The skills [run]'s placements lost: each replaced, unless a later
+/// The skills [run]'s placements lost: each replaced or declined, unless a later
 /// placement set it on a face again (a fresh card).
 Set<String> towerLostSkillsOf(TowerRun run) {
   final lost = <String>{};
   for (final p in towerSkillPlacementsOf(run)) {
     lost.remove(p.skill);
     if (p.replaced.isNotEmpty) lost.add(p.replaced);
+    // Declined: the new skill itself.
+    if (p.face == towerSkillKeptOff) lost.add(p.skill);
   }
   return lost;
 }

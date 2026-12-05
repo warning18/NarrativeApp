@@ -65,7 +65,7 @@ void main() {
     final faces = towerSkillFacesOf(run, data);
     expect(faces, isNotEmpty);
     final hero = towerHeroOf(run, data);
-    for (final f in faces) {
+    for (final f in faces.where((f) => !f.locked)) {
       expect(isSignatureFace(hero.diceFaces[f.index]), isFalse);
     }
     expect(faces.map((f) => f.kind), contains(TowerSkillFaceKind.number));
@@ -107,12 +107,40 @@ void main() {
     expect(towerLostSkillsOf(replaced), {a});
   });
 
-  test('kept off the die: known, on no face', () {
-    final kept = towerPlaceSkill(withCards([a]), data, towerSkillKeptOff);
+  test('"Keep my die as it is": the new skill is lost', () {
+    final run = withCards([a]);
+    final before = towerHeroOf(run, data).diceSkillAssignments;
+    final kept = towerPlaceSkill(run, data, towerSkillKeptOff);
     final hero = towerHeroOf(kept, data);
-    expect(hero.unlockedSkillIds, contains(a));
+    expect(hero.unlockedSkillIds, isNot(contains(a)));
     expect(hero.diceSkillAssignments.values, isNot(contains(a)));
     expect(towerPendingSkillOf(kept, data), isNull);
+    expect(towerLostSkillsOf(kept), {a});
+    // The die as it was.
+    expect(hero.diceSkillAssignments, {
+      for (final e in before.entries)
+        if (e.value != a) e.key: e.value
+    });
+  });
+
+  test('the signature face is shown locked, never offered', () {
+    // The Berserker's die in play: its own skill on a signature face.
+    final start = withCards([a]);
+    final run = start.copyWith(dieChoice: 'berserker_die', taken: {
+      ...start.taken,
+      0: const TowerReward(TowerRewardKind.die, id: 'berserker_die'),
+    });
+    final hero = towerHeroOf(run, data);
+    expect(hero.diceId, 'berserker_die');
+    final faces = towerSkillFacesOf(run, data);
+    expect(faces.where((f) => f.locked), isNotEmpty);
+    for (final f in faces) {
+      expect(f.locked, isSignatureFace(hero.diceFaces[f.index]));
+      if (f.locked) {
+        expect(f.recommended, isFalse);
+        expect(identical(towerPlaceSkill(run, data, f.index), run), isTrue);
+      }
+    }
   });
 
   test('the bot places each waiting skill', () {
