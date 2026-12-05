@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/stitched_ink.dart';
 import 'fight_sprites.dart';
+import 'hero_anim.dart';
 import 'hero_sprite.dart';
 import '../theme/icon_sizes.dart';
 
@@ -78,7 +79,10 @@ class SceneStage extends StatelessWidget {
               left: 18,
               bottom: 22,
               child: _Figure(
-                  set: heroSpriteOf(context), scale: scale, keyName: 'hero'),
+                  set: heroSpriteOf(context),
+                  scale: scale,
+                  keyName: 'hero',
+                  hero: heroIdsOf(context)),
             ),
             if (foe != null)
               Positioned(
@@ -191,7 +195,13 @@ class SceneStage extends StatelessWidget {
 /// when its art faces the other way than it should on this side.
 class _Figure extends StatelessWidget {
   const _Figure(
-      {required this.set, required this.scale, required this.keyName});
+      {required this.set,
+      required this.scale,
+      required this.keyName,
+      this.hero});
+
+  /// The hero's people and calling: the figure breathes (hero_anim.dart).
+  final ({String race, String calling})? hero;
 
   final FightSpriteSet set;
   final double scale;
@@ -209,7 +219,14 @@ class _Figure extends StatelessWidget {
           key: Key('scene_stage_$keyName'),
           width: w,
           height: h,
-          child: CustomPaint(painter: _FigurePainter(set)),
+          child: hero == null || hero!.race.isEmpty
+              ? CustomPaint(painter: _FigurePainter(set))
+              : HeroAnim(
+                  key: Key('scene_stage_${keyName}_anim'),
+                  raceId: hero!.race,
+                  professionId: hero!.calling,
+                  size: h,
+                  still: CustomPaint(painter: _FigurePainter(set))),
         );
       },
     );

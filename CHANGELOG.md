@@ -15,6 +15,20 @@ isn't reconstructable from git history alone.
   the first foe of the fight (QA audit, #1402). A death from a status alone,
   with no foe's blow, still names the first foe.
 
+## [2.10.174+1255]
+
+- **Cleanup: dead code from the whole-game audit (#1403).** The flat polygon die (replaced by the solid dice in v1.952), the Tower's old "Your dice" panel, an ink splash painter and a loot filler helper nothing called, 29 strings no screen reads (English and French) and two empty asset folders are gone, with the tests that only exercised them. The Tower bargain lines, the rule switches and the test-only rules code are left for their owners. Nothing changes on screen or in a number.
+
+## [2.10.173+1254]
+
+### Added
+- The hero is alive: on the Tower floor, in the fight's "You" panel, on the
+  Level Up stage and in the Story's scenes, the hero breathes in Art's idle
+  animation, and walks in once when a Tower floor or a fight opens. With
+  Reduce Motion, or when a hero has no strip, the still figure stays; in the
+  Tower's fast rounds the hero breathes but does not walk in. A setting
+  (`hero_idle_anim`, on) can switch it off; no settings row yet.
+
 ## [2.10.172+1253]
 
 ### Fixed

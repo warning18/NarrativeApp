@@ -7,5 +7,3 @@ import 'ink_palette.dart';
 
 const DieSkin inkDieSkin =
     DieSkin('Ink', inkOnPaper, Color(0xFFB7C0C4), DiePattern.none);
-const DieSkin inkDieSkinLit =
-    DieSkin('Ink', inkOnPaper, inkRed, DiePattern.none, inkRed);

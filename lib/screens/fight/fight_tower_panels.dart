@@ -103,6 +103,7 @@ extension _TowerPanels on _FightScreenState {
             hitAllies: foes ? const {} : hitAllies,
             onTap: aimedFigure == null ? null : _towerTapFigure,
             dragging: _draggingDie != null,
+            heroFast: _fastRunning,
             canDrop: _towerCanDrop,
             onDrop: _towerDrop,
           );

@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
+import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
 import 'package:narrative_data_app/widgets/journey_world_map.dart'
     show worldMoveTimeScale;
 import 'package:narrative_data_app/widgets/story_text.dart';
@@ -15,5 +16,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   storyTypewriterOn = false;
   introOnNewGame = false;
   worldMoveTimeScale = 0.3;
+  // The hero's idle loop never settles: off, the still figure (test/ux_hero_anim_test.dart).
+  heroAnimOn = false;
   await testMain();
 }
