@@ -31,7 +31,26 @@ String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
         ? towerClanName(ref, pouch.id)
         : tr(ref, 'tower_pouch_${pouch.id}');
 
+/// The line under a pouch: a loot pouch's hint, or a clan's standing and the
+/// stats its stat card can give this calling.
+String towerPouchHint(
+    WidgetRef ref, TowerPouch p, String professionId, String preferredStat) {
+  if (p.kind != TowerPouchKind.clan) {
+    return tr(ref, 'tower_pouch_${p.id}_hint');
+  }
+  final stats = [
+    for (final s in p.spec?.stats ?? const <String>[])
+      if (towerStatCardGives(professionId, preferredStat, s))
+        tr(ref, abilityAbbrevKey(s)),
+  ];
+  final standing = towerStandingLabel(ref, p.standing);
+  return stats.isEmpty ? standing : '$standing\n${stats.join(' · ')}';
+}
+
 /// The pouch's colour band: the clan's, or the loot pouch's own.
+Color towerPouchTint(WidgetRef ref, TowerPouch pouch) =>
+    _towerPouchTint(ref, pouch);
+
 Color _towerPouchTint(WidgetRef ref, TowerPouch pouch) {
   switch (pouch.kind) {
     case TowerPouchKind.clan:
@@ -146,18 +165,8 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
     widget.onOpen(index);
   }
 
-  String _hint(WidgetRef ref, TowerPouch p) {
-    if (p.kind != TowerPouchKind.clan) {
-      return tr(ref, 'tower_pouch_${p.id}_hint');
-    }
-    final stats = [
-      for (final s in p.spec?.stats ?? const <String>[])
-        if (towerStatCardGives(widget.professionId, widget.preferredStat, s))
-          tr(ref, abilityAbbrevKey(s)),
-    ];
-    final standing = towerStandingLabel(ref, p.standing);
-    return stats.isEmpty ? standing : '$standing\n${stats.join(' · ')}';
-  }
+  String _hint(WidgetRef ref, TowerPouch p) =>
+      towerPouchHint(ref, p, widget.professionId, widget.preferredStat);
 
   @override
   Widget build(BuildContext context) {
