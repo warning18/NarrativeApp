@@ -13,3 +13,7 @@ The user's feedback on v2.10.165.
    ghost "Revive" for later. Reduce Motion: a fade to frame 3.
 5. `B-recap-variants.png`: the recap today (white paper) and three darker looks: V1 dark ink panels, V2 blood-red band
    and dark slabs (recommended), V3 one dark ledger sheet.
+6. `3b-place-your-new-skill-with-answers.png`: picture 3 redrawn with Core's and the user's answers
+   (docs/proposals/tower-skill-on-face.md): any face but a special die's signature face (locked, padlock); the face
+   replaced says in red that its skill or number is lost for the rest of the climb, before Confirm; a gold thumb marks the
+   recommended face; "Let the die decide" and a secondary "Keep my die as it is" (the new skill is lost too).
