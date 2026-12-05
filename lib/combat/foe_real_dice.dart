@@ -10,7 +10,8 @@
 // - Attack: its usual turn, by its own moves' odds (resolveEnemyMove);
 // - Skill (and Mana): its special moves (a wind-up, a rally, a tamper, an
 //   attacking skill) at their own odds, else its blow;
-// - Defend: its guard move, else its usual turn;
+// - Defend: its guard move when at [foeGuardFaceHealth] or under, else its
+//   usual turn;
 // - Heal: its heal move when at [foeHealFaceHealth] or under, else its
 //   usual turn.
 // An Attack face weighs [foeAttackFaceWeight] times its weight on the
@@ -47,6 +48,10 @@ const double foeAttackFaceWeight = 1.0;
 /// The health (in percent) at or under which a Heal face makes a foe heal;
 /// above it, the face plays the foe's usual turn (the retune of v2.10.197).
 const double foeHealFaceHealth = 50;
+
+/// The health (in percent) at or under which a Defend face makes a foe
+/// guard; above it, the face plays its usual turn (the retune of v2.10.197).
+const double foeGuardFaceHealth = 75;
 
 /// The Tower's floor bosses and the Green Descent's mid boss and heart
 /// (tower_tables.dart's towerBosses; tower_descent.dart's guardians): a
@@ -541,7 +546,8 @@ FoeDieRoll rollFoeDie({
   // their kind (the retune of v2.10.197).
   final chosen = switch (type) {
     'Attack' => null,
-    'Defend' => pick(guards),
+    // A guard only for a foe that has taken a beating.
+    'Defend' => healthPercent <= foeGuardFaceHealth ? pick(guards) : null,
     // A heal only for a foe hurt enough to want one.
     'Heal' => healthPercent <= foeHealFaceHealth ? pick(heals) : null,
     _ => null,
