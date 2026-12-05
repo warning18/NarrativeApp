@@ -539,4 +539,57 @@ void main() {
       },
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  // Seen while writing the cases above, fixed with them (v2.10.191): in the
+  // beat between the dice landing and Reroll/Confirm coming up, the Roll
+  // button still took a tap and that tap spent a reroll without a word.
+  testWidgets(
+      '5. the landing beat: Roll takes no tap as the dice land, and no reroll is spent',
+      (tester) async {
+    addTearDown(() => _closeApp(tester));
+    String rerollLabel(_Fight fight) => [
+          for (final e in find
+              .descendant(
+                  of: fight.rerollButton.first, matching: find.byType(Text))
+              .evaluate())
+            (e.widget as Text).data ?? ''
+        ].join();
+    Future<({String label, int beat, int taps})> hand(bool poking) async {
+      final fight = await _openFight(tester, floor: _plainFloor, ambush: false);
+      await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
+      await tester.tap(fight.rollButton.first);
+      var beat = 0, taps = 0;
+      for (var i = 0; i < 200 && !fight.look().decision; i++) {
+        final now = fight.look();
+        // The dice are down, the choice not yet up: the landing beat.
+        if (now.faced && !now.inAir) {
+          beat++;
+          if (poking &&
+              now.rollEnabled &&
+              await fight._tapIfReachable(fight.rollButton)) {
+            taps++;
+          }
+        }
+        await fight.step();
+      }
+      expect(fight.look().decision, isTrue,
+          reason: 'Reroll and Confirm never came. ${_picture(fight.trace)}');
+      final label = rerollLabel(fight);
+      await _closeApp(tester);
+      return (label: label, beat: beat, taps: taps);
+    }
+
+    final control = await hand(false);
+    expect(control.beat, greaterThanOrEqualTo(3),
+        reason: 'the landing beat was not seen for 3 steps: the case would '
+            'check nothing');
+    final tapped = await hand(true);
+    expect(tapped.taps, 0,
+        reason: 'Roll took ${tapped.taps} tap(s) while the dice landed, before '
+            'Reroll and Confirm came up');
+    expect(tapped.label, control.label,
+        reason: 'a tap on Roll while the dice landed changed the rerolls '
+            'left (${tapped.taps} tap(s) went through): "${tapped.label}" '
+            'against "${control.label}" untouched');
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
