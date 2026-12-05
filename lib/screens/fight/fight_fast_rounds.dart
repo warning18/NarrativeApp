@@ -90,7 +90,7 @@ extension _FightFastRounds on _FightScreenState {
       if (!mounted) break;
       // A sheet or a dialog over the fight: the rounds wait for it.
       final covered = !(ModalRoute.of(context)?.isCurrent ?? true);
-      if (covered || _rolling || _settlingRound || _foePhase) {
+      if (covered || _rolling || _settlingRound || _foeTurn || _foePhase) {
         await Future<void>.delayed(const Duration(milliseconds: 60));
       } else if (_awaitingDecision) {
         await (_fastRerolls(skills)
