@@ -6933,7 +6933,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The Tower's hero choice, step 2 (UX, 5 December 2026; drafts, Narrative
   // rewords per people if it needs to).
   'tower_callings_row': {
-    AppLanguage.en: 'Callings of the {people}',
+    AppLanguage.en: '{people} callings',
     AppLanguage.fr: 'Vocations\u00a0: {people}',
   },
   'tower_hero_clans': {
