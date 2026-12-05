@@ -5,7 +5,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/combat/dice_faces.dart' show isSignatureFace;
+import 'package:narrative_data_app/combat/dice_faces.dart'
+    show isOpenSkillFace, isSignatureFace;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
@@ -182,6 +183,29 @@ void main() {
       final pick = towerBestSkillFace(faces, const {}, skill, data.skills,
           damage: 6, caster: true, maxHealth: 40);
       expect(mana, isNot(contains(pick)), reason: skill);
+    }
+  });
+
+  test('a free open face takes the new skill: never lost while one is free',
+      () {
+    for (final die in ['starter_die', 'apprentice_die', 'sage_die']) {
+      final faces = [
+        for (final f in (data.dice[die] as Map)['faces'] as List)
+          Map<String, dynamic>.from(f as Map),
+      ];
+      for (final skill in data.skills.keys) {
+        // Only where a free open Skill face may take it.
+        if (!towerSkillFaceIndexes(faces, const {}, skill, data.skills)
+            .any((i) => isOpenSkillFace(faces[i]))) {
+          continue;
+        }
+        for (final caster in [false, true]) {
+          final pick = towerBestSkillFace(faces, const {}, skill, data.skills,
+              damage: 6, caster: caster, maxHealth: 40);
+          expect(pick, isNot(towerSkillKeptOff),
+              reason: '$die $skill caster $caster');
+        }
+      }
     }
   });
 }

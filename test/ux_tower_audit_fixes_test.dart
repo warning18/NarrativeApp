@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -18,10 +19,12 @@ import 'package:narrative_data_app/screens/tower/tower_marks_screen.dart';
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('the Clans tab follows the Settings switch (#1399)',
-      (tester) async {
+  testWidgets('the Clans tab shows with clan rank (#1399)', (tester) async {
+    // Clan rank is a rule of the game since v2.10.197 (pinned off for the
+    // suite in flutter_test_config.dart).
+    towerClanRankOverride = true;
+    addTearDown(() => towerClanRankOverride = false);
     SharedPreferences.setMockInitialValues({
-      'tower_clan_rank': true,
       towerMarksPrefsKey: jsonEncode(const TowerProgress(marks: 5).toJson()),
     });
     usePhone(tester, const Size(400, 2000));
@@ -29,7 +32,7 @@ void main() {
         const ProviderScope(child: MaterialApp(home: TowerMarksScreen())));
     await settleRounds(tester, rounds: 15, realMs: 30);
     expect(find.byKey(const Key('tower_marks_tab_3')), findsOneWidget,
-        reason: 'the switch is on in Settings, the constant is off');
+        reason: 'clan rank on');
   });
 
   testWidgets('a Bargain taken or refused has its own character\'s line',
