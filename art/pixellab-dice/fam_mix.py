@@ -53,10 +53,15 @@ def base(f):
     im=im.crop((n,n,48-n,48-n)).resize((40,40),Image.NEAREST)
     if f in('lacquer','glass','wax','mud','silver'):im=im.filter(ImageFilter.MedianFilter(3))  # removes isolated round specks
     a=np.array(im,float)/255;return a@np.array([.3,.55,.15])
-def render(f,dk,md,lt,acc):
+def centre_lum(im):
+    a=np.array(im.convert('RGB'),float)[16:32,16:32];return float((a@np.array([.299,.587,.114])).mean()/255)
+PALE=('bamboo_tex','holy_die','apprentice_die','gambler_die','grosh_die','chorus_die','starter_die','tally_die','vigil_die','twinfang_die')
+def render(f,dk,md,lt,acc,gain=1.0):
+    g=lambda c:'%02x%02x%02x'%tuple(int(v*gain) for v in H(c))
+    md,lt=g(md),g(lt)
     L=base(f);L=(L-L.min())/(np.ptp(L)+1e-6)
     yy,xx=np.mgrid[0:40,0:40];r=np.minimum(1,np.hypot(xx-19.5,yy-19.5)/19.5)
-    L=0.5+(L-0.5)*(0.35+0.65*r**1.5)            # calm middle, detail toward the edges
+    L=0.5+(L-0.5)*((0.12 if f=='fur' else 0.35)+(0.88 if f=='fur' else 0.65)*r**1.5)            # calm middle, detail toward the edges
     ramp=np.array([H(dk),H(md),H(lt)],float);t=np.round(np.clip(L,0,1)*5)/5*2      # six tones per die
     lo=np.floor(np.minimum(t,1.999)).astype(int);fr=(t-lo)[...,None]
     col=ramp[lo]*(1-fr)+ramp[lo+1]*fr
@@ -73,4 +78,8 @@ def render(f,dk,md,lt,acc):
     return out
 if __name__=='__main__':
     os.makedirs('art/pixellab-dice/handoff_mix',exist_ok=True)
-    for k,v in D.items():render(*v).save(f'art/pixellab-dice/handoff_mix/{k}_face48_mix.png')
+    for k,v in D.items():
+        gain=1.0;im=render(*v)
+        while (k in PALE or k=='hound_die') and centre_lum(im)>0.37 and gain>0.3:
+            gain-=0.03;im=render(*v,gain=gain)
+        im.save(f'art/pixellab-dice/handoff_mix/{k}_face48_mix.png');print(k,round(centre_lum(im),2),round(gain,2))
