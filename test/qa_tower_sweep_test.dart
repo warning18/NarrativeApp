@@ -122,6 +122,11 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
     towerSkillFaceOverride = true;
   }
+  // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
+  // playTowerRun(descent:), tower_descent.dart).
+  if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
+    towerBotDescentOverride = true;
+  }
   // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
   // (foe_real_dice.dart).
   if (sweepEnv('TOWER_SWEEP_FOEDICE', 'live') == 'on') {
