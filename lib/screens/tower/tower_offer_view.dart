@@ -44,6 +44,7 @@ import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
+import 'tower_pantheon.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
 import 'tower_pouch_step.dart';
@@ -1076,6 +1077,18 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final theme = Theme.of(context);
     final run = widget.run;
     final pouches = towerPouchesOf(run, widget.data);
+    // A Level Up's clans hang as banners in a pantheon (a loot table's pouches
+    // stay the three backs).
+    if (run.table == TowerTableKind.levelUp && towerPantheonFits(pouches)) {
+      return KeyedSubtree(
+        key: const Key('tower_pouch_step'),
+        child: TowerPantheon(
+            pouches: pouches,
+            professionId: run.professionId,
+            preferredStat: towerHeroOf(run, widget.data).preferredStat,
+            onOpen: (i) => tower.openPouch(i, data: widget.data)),
+      );
+    }
     return ListView(
       key: const Key('tower_pouch_step'),
       scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
