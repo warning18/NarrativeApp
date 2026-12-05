@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_clan_rank.dart';
+import '../../providers/combat_settings_provider.dart'
+    show towerClanRankProvider;
 import '../../data/tower/tower_mastery.dart' show towerFavourOf;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
@@ -17,8 +19,15 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/pixel_banner.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import 'tower_end_style.dart';
 import 'tower_mastery_view.dart' show TowerMasteryBar;
 import 'tower_offer_view.dart' show towerClanName;
+
+/// Whether the Clan rank trial is on: the Settings switch, or the test hook
+/// ([towerClanRankOn]). A climb keeps the switch as it began; the screens that
+/// come before it (the marks shop, the start) read it here.
+bool towerClanRankSwitchOn(WidgetRef ref) =>
+    ref.watch(towerClanRankProvider) || towerClanRankOn;
 
 /// A clan's display name with a capital ("Dominion").
 String towerClanTitle(WidgetRef ref, String clanId) {
@@ -340,9 +349,7 @@ class TowerClanEndCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final earned = towerFavourOf(run);
     if (earned.isEmpty) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    final paper =
-        theme.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper);
+    final paper = towerEndText(context);
     Widget line(String clan, int gain) {
       final after = progress.favour[clan] ?? gain;
       final before = (after - gain).clamp(0, after);
@@ -387,28 +394,27 @@ class TowerClanEndCard extends ConsumerWidget {
                           towerClanRanks[rank - 1]
                         )
                       : (rank >= 5 ? (0, 1) : _span(rank)),
-                  light: true),
+                  light: false),
               if (rank >= 1)
                 Text(
                     tr(ref, 'tower_clan_rank_line')
                         .replaceAll('{clan}', towerClanTitle(ref, clan))
                         .replaceAll('{rank}', towerClanRankName(ref, rank)),
                     style: paper.titleSmall?.copyWith(
-                        color: inkRedDeep, fontFamily: InkFonts.display)),
+                        color: inkRed, fontFamily: InkFonts.display)),
               if (rank == 5)
                 Text(tr(ref, 'tower_clan_title_$clan'),
-                    style: paper.titleMedium?.copyWith(
-                        fontStyle: FontStyle.italic, color: inkRedDeep)),
+                    style: paper.titleMedium
+                        ?.copyWith(fontStyle: FontStyle.italic, color: inkRed)),
             ]),
           ),
         ]),
       );
     }
 
-    return InkPaperPanel(
+    return TowerEndSlab(
       key: const Key('tower_clan_card'),
       title: tr(ref, 'tower_clan_end_title'),
-      padding: const EdgeInsets.fromLTRB(46, 22, 22, 16),
       child: Column(children: [
         for (final c in towerClansOrder)
           if (earned.containsKey(c)) line(c, earned[c]!),

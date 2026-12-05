@@ -13,6 +13,7 @@ import '../character_start.dart' show startingDiceIdFor, startingSpellIdsFor;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_hero.dart';
 import 'tower_recap_hints.dart';
+import 'tower_rules4.dart' show towerHexedOf;
 import 'tower_run.dart';
 import 'tower_tables.dart' show TowerFloorKind;
 
@@ -111,7 +112,20 @@ class TowerKiller {
     this.otherDie = false,
     this.gearScore = 0,
     this.spellLearned = false,
+    this.foeKind = '',
+    this.element = '',
+    this.tick = '',
+    this.hexed = false,
   });
+
+  /// The death line's facts (tower_death_line.dart): the killing blow's
+  /// foe kind (enemies.json `kind`; '' when no foe struck it), its element
+  /// (skills.json `element` of the move; '' for a plain blow), the status
+  /// that ticked it ('poison', or ''), and the floor hexed.
+  final String foeKind;
+  final String element;
+  final String tick;
+  final bool hexed;
 
   /// The floor lost.
   final int floor;
@@ -181,6 +195,10 @@ class TowerKiller {
         if (otherDie) 'otherDie': true,
         'gear': gearScore,
         if (spellLearned) 'spell': true,
+        if (foeKind.isNotEmpty) 'foeKind': foeKind,
+        if (element.isNotEmpty) 'element': element,
+        if (tick.isNotEmpty) 'tick': tick,
+        if (hexed) 'hexed': true,
       };
 
   /// A saved killer; null when [json] holds none (or not one).
@@ -214,6 +232,10 @@ class TowerKiller {
       otherDie: json['otherDie'] == true,
       gearScore: n('gear'),
       spellLearned: json['spell'] == true,
+      foeKind: json['foeKind']?.toString() ?? '',
+      element: json['element']?.toString() ?? '',
+      tick: json['tick']?.toString() ?? '',
+      hexed: json['hexed'] == true,
     );
   }
 }
@@ -304,6 +326,15 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
                           : affixes.isNotEmpty
                               ? TowerDeathCause.affix
                               : TowerDeathCause.plain;
+  // The death line's facts: the killing blow's foe kind and element, or
+  // the status that ticked it; the floor hexed.
+  final blowFoe =
+      killing != null && killing.foe >= 0 && killing.foe < ids.length
+          ? ids[killing.foe]
+          : '';
+  final blowElement = blowFoe.isEmpty || killing!.skill == fightRecapPlainHit
+      ? ''
+      : ((data.skills[killing.skill] as Map?)?['element']?.toString() ?? '');
   final build = towerRecapBuildOf(run, hero, data);
   return TowerKiller(
     floor: run.floor,
@@ -328,6 +359,12 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
     oath: build.oath,
     potionsBefore: run.potions,
     otherDie: build.otherDie,
+    foeKind: blowFoe.isEmpty
+        ? ''
+        : ((data.enemies[blowFoe] as Map?)?['kind']?.toString() ?? ''),
+    element: blowElement == 'None' ? '' : blowElement,
+    tick: killing != null && killing.isStatus ? killing.skill : '',
+    hexed: towerHexedOf(run),
     gearScore: build.gearScore,
     spellLearned: build.spellLearned,
   );

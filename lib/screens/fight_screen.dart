@@ -152,6 +152,8 @@ import 'tower/ink/ink_fight_marks.dart';
 import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
 import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;
 import 'tower/tower_backdrop.dart' show towerFightScene;
+import 'tower/tower_death_moment.dart' show TowerDeathMoment;
+import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
     show InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
@@ -260,7 +262,13 @@ class FightScreen extends ConsumerStatefulWidget {
     this.onFoeDice,
     this.onFinished,
     this.rival = false,
+    this.towerDeathLine,
   });
+
+  /// The Tower's death moment (tower_death_moment.dart): the key of the one
+  /// line about this death, once the loss is known (set by onFinished); null
+  /// until then and in every other fight, which keeps its own defeat screen.
+  final String? Function()? towerDeathLine;
 
   /// Told whether the fight was won as soon as it is over and settled,
   /// before its victory or defeat screen closes: the Tower saves its result

@@ -46,6 +46,10 @@ StateNotifierProvider<PersistedFlagNotifier, bool> _flag(
 /// in combat, or a mighty blow lands. Defaults to on.
 final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 
+/// Whether the hero breathes (and walks in) where they stand, from Art's
+/// strips (widgets/hero_anim.dart); off, the still figure stays. On by default.
+final heroIdleAnimProvider = _flag('hero_idle_anim', true);
+
 /// Whether the post-fight spoils chest opens itself with every slot
 /// already revealed, instead of waiting for the player's tap. Defaults to
 /// off (the tap is the point).
@@ -112,6 +116,11 @@ final towerMasteryProvider = _flag('tower_mastery', true);
 /// The blow cap (tower_gentle_start.dart, the user's decision of 4 December
 /// 2026): a trial, on; a climb takes it as it begins (TowerRun.blowCap).
 final towerBlowCapProvider = _flag('tower_blow_cap', true);
+
+/// A new skill on a face the player chooses (tower_skill_face.dart, the
+/// user's answers of 5 December 2026): a trial, off; a climb takes it as it
+/// begins (TowerRun.skillFace).
+final towerSkillFaceProvider = _flag('tower_skill_face', false);
 
 /// Clan rank (tower_clan_rank.dart, the user's go of 4 December 2026): a
 /// trial, off; a climb takes it as it begins (TowerRun.clanRank). The

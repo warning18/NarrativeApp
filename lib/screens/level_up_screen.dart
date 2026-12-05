@@ -96,6 +96,8 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
             LevelUpStage(
               level: session.level,
               heroName: heroWalkName(session.raceId, session.professionId),
+              raceId: session.raceId,
+              professionId: session.professionId,
               levelLabel: tr(ref, 'level_field_label'),
             ),
             // The pick, on paper in an ink frame.
