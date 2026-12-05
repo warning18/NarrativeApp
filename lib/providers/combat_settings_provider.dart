@@ -122,6 +122,11 @@ final towerBlowCapProvider = _flag('tower_blow_cap', true);
 /// begins (TowerRun.skillFace).
 final towerSkillFaceProvider = _flag('tower_skill_face', false);
 
+/// The climb's first fight a plain one and its ambushes straight into
+/// their fight (tower_calm_first.dart): a trial, off; a climb takes it as it
+/// begins (TowerRun.calmFirst).
+final towerCalmFirstProvider = _flag('tower_calm_first', false);
+
 /// Clan rank (tower_clan_rank.dart, the user's go of 4 December 2026): a
 /// trial, off; a climb takes it as it begins (TowerRun.clanRank). The
 /// favour is counted either way.

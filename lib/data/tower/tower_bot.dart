@@ -7,6 +7,7 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_fresh.dart' show TowerBargainDeal;
 import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
@@ -91,7 +92,10 @@ SimFightOutcome towerBotFight({
     for (final id in floor.enemyIds)
       MapEntry(id, data.enemies[id] as Map<String, dynamic>),
   ];
-  final elite = enemies.length == 1 &&
+  // The calm first fight (tower_calm_first.dart): no Elite, affix or
+  // doctrine rolled, as the played fight's lesson path.
+  final elite = !floor.calm &&
+      enemies.length == 1 &&
       (floor.elite ||
           (isRandomDrawEnemy(enemies.first.key) &&
               floor.affixes.isEmpty &&
@@ -99,21 +103,25 @@ SimFightOutcome towerBotFight({
   final factions = [
     for (final e in enemies) e.value['faction']?.toString() ?? '',
   ];
-  final doctrine = doctrineForFight(
-      factions: factions,
-      isBoss: [for (final e in enemies) isBossEnemy(e.key, e.value)]);
-  final affixes = rollEncounterAffixes(
-    enemyIds: floor.enemyIds,
-    isElite: elite,
-    random: random,
-    tastes: [
-      for (final faction in factions)
-        if (doctrine != null && faction == doctrine.factionId)
-          doctrine.affixes
-        else
-          const <EnemyAffix>[],
-    ],
-  );
+  final doctrine = floor.calm
+      ? null
+      : doctrineForFight(
+          factions: factions,
+          isBoss: [for (final e in enemies) isBossEnemy(e.key, e.value)]);
+  final affixes = floor.calm
+      ? [for (final _ in enemies) <EnemyAffix>[]]
+      : rollEncounterAffixes(
+          enemyIds: floor.enemyIds,
+          isElite: elite,
+          random: random,
+          tastes: [
+            for (final faction in factions)
+              if (doctrine != null && faction == doctrine.factionId)
+                doctrine.affixes
+              else
+                const <EnemyAffix>[],
+          ],
+        );
   if (floor.affixes.isNotEmpty) affixes[0] = floor.affixes;
   onRolled?.call(elite, [for (final a in affixes) List.unmodifiable(a)]);
   // A clan's die with its Resonance lit rolls its low faces one more
@@ -259,7 +267,10 @@ TowerRun playTowerRun({
   while (!run.isOver) {
     // A new skill on a face (tower_skill_face.dart, the trial on): the
     // bot's face for each skill waiting, before anything else.
-    if (run.skillFace) {
+    // On an ambush taken straight into its fight (tower_calm_first.dart)
+    // it waits for the landing after the fight.
+    if (run.skillFace &&
+        !(towerStraightAmbush(run) && run.status == TowerStatus.climbing)) {
       final placed = towerBotPlaceSkills(run, data);
       if (!identical(placed, run)) {
         run = placed;
@@ -566,8 +577,11 @@ TowerRun _botStore(
     [TowerEventHook? onEvent]) {
   // Rules 4, Purse's pedlar: a potion while the bag holds fewer than
   // [_towerBotBundlePotions] and the coins pay it.
+  // Not on an ambush taken straight into its fight (tower_calm_first.dart).
   final pedlar = run;
-  while (run.potions < _towerBotBundlePotions && towerCanBuyPotion(run)) {
+  while (!towerStraightAmbush(run) &&
+      run.potions < _towerBotBundlePotions &&
+      towerCanBuyPotion(run)) {
     run = towerBuyPotion(run);
   }
   if (onEvent != null && run.potions != pedlar.potions) {

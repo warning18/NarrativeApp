@@ -16,6 +16,7 @@
 // version towerPeacefulEvents. Pure: towerAfterFight and towerPick resolve
 // them, the screen reads towerEventOf.
 
+import 'tower_calm_first.dart' show towerCalmFloor, towerStraightAmbush;
 import 'tower_clan_rank.dart'
     show towerClanBargainCostOf, towerClanParleyEdgeOf;
 import 'tower_fresh.dart';
@@ -987,6 +988,14 @@ _Drawn? _eventOf(TowerRun run) {
               : null);
   // A store is not the floor's: it opens on the landing above it.
   if (drawn == null || _isStore(drawn.kind)) return null;
+  // The calm first fight holds none; an ambush taken straight into its
+  // fight none that asks a choice before it (tower_calm_first.dart).
+  if (towerCalmFloor(run)) return null;
+  if (towerStraightAmbush(run) &&
+      (drawn.kind == TowerEventKind.parley ||
+          drawn.kind == TowerEventKind.shortcut)) {
+    return null;
+  }
   if (drawn.kind == TowerEventKind.test &&
       run.setbacks >= towerSetbacksPerRun) {
     return null;

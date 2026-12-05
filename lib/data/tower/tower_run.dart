@@ -45,6 +45,7 @@ import 'tower_presence.dart' show towerPresenceOn;
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
 import 'tower_gentle_start.dart' show towerBlowCapOn;
+import 'tower_calm_first.dart' show towerCalmFirstOn;
 import 'tower_skill_face.dart' show towerSkillFaceOn;
 
 /// Where a run stands.
@@ -142,6 +143,7 @@ class TowerRun {
     this.shortWardens = false,
     this.blowCap = false,
     this.skillFace = false,
+    this.calmFirst = false,
     this.skillPlaced = const [],
     this.earlyEmbers = false,
     this.cheapMerchant = false,
@@ -392,6 +394,7 @@ class TowerRun {
       shortWardens: json['shortWardens'] == true,
       blowCap: json['blowCap'] == true,
       skillFace: json['skillFace'] == true,
+      calmFirst: json['calmFirst'] == true,
       skillPlaced: [
         for (final p in (json['skillPlaced'] as List?) ?? const [])
           p.toString(),
@@ -812,6 +815,11 @@ class TowerRun {
   final bool skillFace;
   final List<String> skillPlaced;
 
+  /// The climb's first fight a plain one and its ambushes straight into
+  /// their fight (tower_calm_first.dart): the trial, as the climb began.
+  /// Saved with it.
+  final bool calmFirst;
+
   /// Heat and coins earlier (tower_early.dart), each trial as the climb
   /// began: Embers opened by the floor-10 boss, the early merchants at half
   /// price. Saved with it.
@@ -991,6 +999,7 @@ class TowerRun {
     bool? shortWardens,
     bool? blowCap,
     bool? skillFace,
+    bool? calmFirst,
     List<String>? skillPlaced,
     bool? earlyEmbers,
     bool? cheapMerchant,
@@ -1082,6 +1091,7 @@ class TowerRun {
         shortWardens: shortWardens ?? this.shortWardens,
         blowCap: blowCap ?? this.blowCap,
         skillFace: skillFace ?? this.skillFace,
+        calmFirst: calmFirst ?? this.calmFirst,
         skillPlaced: skillPlaced ?? this.skillPlaced,
         earlyEmbers: earlyEmbers ?? this.earlyEmbers,
         cheapMerchant: cheapMerchant ?? this.cheapMerchant,
@@ -1224,6 +1234,7 @@ class TowerRun {
         if (shortWardens) 'shortWardens': true,
         if (blowCap) 'blowCap': true,
         if (skillFace) 'skillFace': true,
+        if (calmFirst) 'calmFirst': true,
         if (skillPlaced.isNotEmpty) 'skillPlaced': skillPlaced,
         if (earlyEmbers) 'earlyEmbers': true,
         if (cheapMerchant) 'cheapMerchant': true,
@@ -1434,6 +1445,7 @@ TowerRun towerStart({
     shortWardens: towerShortWardensOn,
     blowCap: towerBlowCapOn,
     skillFace: towerSkillFaceOn,
+    calmFirst: towerCalmFirstOn,
     earlyEmbers: towerEarlyEmbersOn,
     cheapMerchant: towerCheapMerchantOn,
     freshBargains: towerFreshBargainsOn,
@@ -1473,7 +1485,7 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
     heat: run.heat,
     rules: run.rules,
   )[run.floor - 1];
-  return towerRareFloorOf(
+  final built = towerRareFloorOf(
     run,
     towerCallingBandFloorOf(
         run,
@@ -1489,6 +1501,8 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
           ),
         )),
   );
+  // The calm first fight (tower_calm_first.dart): a plain fight.
+  return run.calmFirst && run.floor == 1 ? built.calmed() : built;
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,
