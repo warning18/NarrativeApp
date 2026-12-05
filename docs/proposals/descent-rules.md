@@ -1,4 +1,4 @@
-# The Descent: rules proposal (Core)
+# The Green Descent: rules proposal (Core)
 
 Core, 5 December 2026. The user's idea: a second climb-like mode that goes down into a jungle titan's ruins, picked at the Tower's door instead of the Ashen Tower. This note proposes rules and code shape only. No numbers are final; they come from sweeps.
 
@@ -8,6 +8,17 @@ The user's picks:
 - its own foes, events and boss.
 
 Narrative writes the lore and the foes, Maps and UX draw it, and Core builds after the current queue.
+
+## The user's decisions (5 December 2026)
+- **Name:** "The Green Descent" / « La Descente verte » (Narrative's strings).
+- **Length:** 24 depths in 4 stretches, as proposed (§1).
+- **The map:** the whole map is visible from the start. Every node shows its kind and its edges from depth 1, so no reveal rule is needed (see the answers to Maps below).
+- **Entry:** open from the first run. Both plates show on "Choose your way" with no Tower win needed (§3).
+- **Shared progress:** Ash Marks, unlocks, Heat, mastery, favour and clan rank are shared; best depth, runs and wins are kept per mode (§5).
+- **Trials:** the Tower's trials (clans from the hero, every calling open, calm first fight, skill on a face) apply to the Descent through the same switches. There are no separate Descent switches.
+- **Boss:** the Gardener, at depth 24 (the heart).
+- **Fever:** for now only the Descent's name for Heat: the same levels, curses and unlocks, with no new mechanic. If the user decides otherwise, it gets its own note.
+- **Build:** the 6-PR plan (§7) stands, behind an OFF switch (`descentLive = false`). It starts only once the current queue (v2.10.179–.184) has merged, and the manager reserves the versions then.
 
 ## 1. The map
 
@@ -85,6 +96,7 @@ Weights per stretch, all to tune:
   - `node` (the node the run stands on).
 - `depth` is `path.length`.
 - Same storage keys (`tower_run_v1`, `tower_marks_v1`): one run at a time across both modes, as today. The start screen offers the mode only when no run is open.
+- **Entry (decided):** both modes are open from the first run. There is no unlock and no Tower win needed; while the switch is off, only the Tower plate shows.
 - The run's `rules` keeps meaning the rule set, and descents start at their own `descentRulesLive`. A later change to the map makes a new rules number, so saved descents replay the map they began with.
 
 ## 4. Difficulty by depth
@@ -98,6 +110,7 @@ Weights per stretch, all to tune:
 - **Heat:**
   - The same Heat levels and curses, keyed by depth band instead of floor band.
   - A Heat won in one mode opens it in both (§5).
+  - **Fever (decided for now):** the Descent shows Heat as "Fever". It is the same value, the same levels and the same curses: a label only (Narrative's strings), with no code beyond picking the string by mode.
 
 ## 5. Records, marks and Heat across both modes
 
@@ -141,7 +154,7 @@ Weights per stretch, all to tune:
 
 UX and Maps build the map screen and the node screens alongside PRs 2–5, on the API of PRs 1 and 2. Narrative supplies the foes before PR 3 and the events before PR 5.
 
-## Open questions for the user
+## Open questions for the user (answered, see "The user's decisions" at the top)
 1. **Length:** 24 depths with 4 stretches (proposed), or the Tower's 30?
 2. **Can the player see the whole map from the start (proposed), or only the next two depths?**
 3. **Shared Heat (proposed), or each mode its own?**
@@ -149,12 +162,12 @@ UX and Maps build the map screen and the node screens alongside PRs 2–5, on th
 
 ## Answers to Maps (map screen)
 1. **At most 3 nodes per depth.** There is no 4th lane. A depth has 1 node (depths 1, 6, 12, 18, 24), or 2 or 3. `descentMapOf` asserts this, and the map screen can size for 3 columns.
-2. **If the user picks "next two depths only":**
+2. **"Next two depths only" (not chosen: the user picked the whole map).** Kept for the record, if a later trial wants it:
    - The two depths below the current node are shown in full: each node, its kind icon and its edges.
    - Below those, the screen shows only that the depths exist: a faint row of unlabelled dots, so the lane count reads, with no kinds and no edges.
    - Fixed-depth nodes (gate, mid boss, heart) always show, kind included, so the player can plan towards them.
    - Visited nodes and the path taken stay drawn.
-   - The rule is one Core helper, `descentRevealOf(map, path, {wholeMap})`. It returns, for each node, *hidden*, *exists* or *known*, so Maps never decides it.
+   - The rule would be one Core helper, `descentRevealOf`. With the whole map shown, PR 1 doesn't build it: every node is *known*.
 3. **No path skips a depth.** Every edge goes from depth *d* to *d+1*.
    - The "Collapsing floor" event drops the player one depth, as a forced move along an edge. The player doesn't choose the lane; it is seeded among the node's ways down. The skipped choice is the loss.
    - The node landed on is played as normal, so there is no jump past a depth and nothing is drawn across rows. The map shows it as a normal edge with a "fell" marker on the path (a flag in the saved path entry).
