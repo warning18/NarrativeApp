@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.209+1291]
+
+- **The Green Descent: its map, ready for the run (not reachable yet).** The map view of v2.10.188 gets its pass before the run screen is built on it. The four stretches of the descent (depths 1 to 6, 7 to 12, 13 to 18, 19 to 24) are bracketed down the left of the whole map and of the strip, the one stood in lit, as the Tower's rail brackets its bands. The hero's own head stands on the place the party is at. The view reads a descent as Core saves it (its map from the seed, its path), so the run screen can show it as it is. Still nothing opens it in the game: that is the run screen's step, next.
+
 ## [2.10.201+1283]
 
 ### Changed
