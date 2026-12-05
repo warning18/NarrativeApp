@@ -305,6 +305,22 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
   final base = worth(current);
   var best = towerSkillKeptOff;
   var bestGain = 0.0;
+  // An open face still free takes the new skill rather than losing it,
+  // even when the face's generic technique rates higher (Batch A's sweep:
+  // without this the mage lost about half its new skills).
+  var open = towerSkillKeptOff;
+  var openGain = double.negativeInfinity;
+  for (final i in towerSkillFaceIndexes(faces, current, skillId, skills)) {
+    if (caster && faces[i]['type'] == 'Mana') continue;
+    if (isOpenSkillFace(faces[i]) &&
+        (current['$i'] == null || current['$i']!.isEmpty)) {
+      final gain = worth({...current, '$i': skillId}) - base;
+      if (gain > openGain) {
+        open = i;
+        openGain = gain;
+      }
+    }
+  }
   for (final i in towerSkillFaceIndexes(faces, current, skillId, skills)) {
     // A caster's Mana face feeds its spells: never the pick (the player may
     // still choose it). Without this the pick took the mage's mana for a
@@ -318,7 +334,7 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
       bestGain = gain;
     }
   }
-  return best;
+  return best == towerSkillKeptOff ? open : best;
 }
 
 /// [run] with its waiting skill set on face [faceIndex] of the die in play
