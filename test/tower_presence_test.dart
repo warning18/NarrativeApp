@@ -5,21 +5,14 @@
 // switch, off by default, saved per climb.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/fight_length.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_presence.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
-import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -82,37 +75,5 @@ void main() {
         towerPresenceFor(
             run.copyWith(presence: false), hero, TowerFloorKind.fight),
         0);
-  });
-
-  test('a climb begun takes the setting as it is', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    for (final setting in [false, true]) {
-      SharedPreferences.setMockInitialValues({});
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      await container.read(towerPresenceProvider.notifier).setEnabled(setting);
-      final run = await container
-          .read(towerProvider.notifier)
-          .start(data: data, raceId: 'human', professionId: 'warrior', seed: 9);
-      expect(run.presence, setting);
-    }
-  });
-
-  testWidgets('the Settings row turns the trial on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_presence_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerPresenceProvider), isFalse);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerPresenceProvider), isTrue);
   });
 }

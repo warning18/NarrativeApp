@@ -8,10 +8,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/tower/tower_clans_open.dart' show towerClanPoolOf;
+import '../../data/tower/tower_clans_open.dart'
+    show towerClanPoolOf, towerClansOpenOn;
 import '../../l10n/app_strings.dart';
-import '../../providers/combat_settings_provider.dart'
-    show towerClansOpenProvider;
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/hero_doll.dart';
@@ -174,7 +173,7 @@ class TowerHeroClans extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(towerClansOpenProvider)) return const SizedBox.shrink();
+    if (!towerClansOpenOn) return const SizedBox.shrink();
     final data = ref.watch(towerDataProvider).value;
     if (data == null) return const SizedBox.shrink();
     final pool = towerClanPoolOf(people, calling, data);

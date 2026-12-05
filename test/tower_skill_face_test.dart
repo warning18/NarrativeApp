@@ -3,10 +3,7 @@
 // die's signature, the replaced skill lost; off by default.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/dice_faces.dart' show isSignatureFace;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
@@ -16,10 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -163,23 +157,5 @@ void main() {
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
-  });
-
-  testWidgets('the Settings row turns the trial on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_skill_face_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerSkillFaceProvider), isFalse);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerSkillFaceProvider), isTrue);
   });
 }

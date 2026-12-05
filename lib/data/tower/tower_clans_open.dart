@@ -18,7 +18,8 @@ import 'tower_hero.dart' show TowerData;
 import 'tower_progress.dart';
 import 'tower_tables.dart';
 
-const bool towerClansOpenLive = false;
+const bool towerClansOpenLive =
+    true; // A rule of the game since v2.10.201 (the user's call).
 @visibleForTesting
 bool? towerClansOpenOverride;
 bool get towerClansOpenOn => towerClansOpenOverride ?? towerClansOpenLive;

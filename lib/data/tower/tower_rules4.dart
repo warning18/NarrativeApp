@@ -88,7 +88,8 @@ const Map<TowerGambleOutcome, int> towerRiskyGambleLevelUpWeights = {
 };
 
 /// The riskier gamble for new climbs: off until the user has tried it.
-const bool towerRiskyGambleLive = false;
+const bool towerRiskyGambleLive =
+    true; // A rule of the game since v2.10.201 (the user's call).
 
 /// Tests, the simulator and a debug toggle only: in place of
 /// [towerRiskyGambleLive]; null, as it says.

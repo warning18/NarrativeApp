@@ -187,22 +187,4 @@ void main() {
     await tester.pump();
     expect(container.read(towerCallingsOpenProvider), isTrue);
   });
-
-  testWidgets('the Settings row turns the trial on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_clans_open_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerClansOpenProvider), isFalse);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerClansOpenProvider), isTrue);
-  });
 }
