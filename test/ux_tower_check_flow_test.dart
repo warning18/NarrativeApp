@@ -28,7 +28,6 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_check_roll.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
-import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
