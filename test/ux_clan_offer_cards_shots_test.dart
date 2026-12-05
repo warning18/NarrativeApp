@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
@@ -35,24 +36,29 @@ void main() {
       professionId: 'warrior',
       data: data,
       events: 0,
-      rules: 1);
+      rules: 2);
   final shots = Platform.environment['UX_SHOTS'];
 
   // The gifts of the three start clans; and a run whose Mire stands at the
   // oath's step (three of its gifts taken), its oath on the table.
-  final gifts = start.copyWith(status: TowerStatus.choosing, offer: const [
-    TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
-    TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
-    TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
-  ]);
+  final gifts = start.copyWith(
+      status: TowerStatus.choosing,
+      table: TowerTableKind.levelUp,
+      offer: const [
+        TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
+        TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
+        TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
+      ]);
   final oath = start.copyWith(
     floor: 4,
     status: TowerStatus.choosing,
-    taken: {
-      ...start.taken,
+    table: TowerTableKind.levelUp,
+    // On rules 2 a clan's gift is a Level Up card (TowerRun.levelUps).
+    levelUps: {
       for (var f = 1; f <= 3; f++)
-        f: const TowerReward(TowerRewardKind.skill,
-            id: 'human_resolve', clan: 'mire'),
+        f: const [
+          TowerReward(TowerRewardKind.skill, id: 'human_resolve', clan: 'mire'),
+        ],
     },
     offer: const [
       TowerReward(TowerRewardKind.clanOath, id: 'mire'),
@@ -63,15 +69,22 @@ void main() {
   // The floor-15 oath (#1153): an unsworn run at floor 16 (floor 15 is a
   // boon floor), the Mire at 4, none at the oath's step: the highest-standing
   // clan's oath dealt as built by towerAfterFight.
-  final pity = towerAfterFight(
-      start.copyWith(floor: 16, taken: {
-        for (var f = 1; f <= 2; f++)
-          f: const TowerReward(TowerRewardKind.skill,
-              id: 'human_resolve', clan: 'mire'),
-      }),
+  // On rules 2 the loot table comes first; none taken, the Level Up table
+  // follows with the oath in front.
+  final pity = towerPick(
+      towerAfterFight(
+          start.copyWith(floor: 16, levelUps: {
+            for (var f = 1; f <= 2; f++)
+              f: const [
+                TowerReward(TowerRewardKind.skill,
+                    id: 'human_resolve', clan: 'mire'),
+              ],
+          }),
+          data,
+          won: true,
+          healthLeft: start.health),
       data,
-      won: true,
-      healthLeft: start.health);
+      null);
 
   testWidgets('the clans\' offer and the oath, English and French',
       (tester) async {
@@ -115,7 +128,12 @@ void main() {
 
         await settle();
         for (var i = 0;
-            i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+            i < 20 &&
+                find.byKey(const Key('tower_card_0')).evaluate().isEmpty &&
+                find
+                    .byKey(const Key('tower_oath_moment_mire'))
+                    .evaluate()
+                    .isEmpty;
             i++) {
           final level = find.byType(LevelUpScreen);
           if (level.evaluate().isNotEmpty) {
@@ -140,27 +158,36 @@ void main() {
                 .writeAsBytesSync(bytes!.buffer.asUint8List());
           });
         }
-        if (shots != null && name == 'pity') {
-          await tester.tap(find.byKey(const Key('tower_card_2')));
-          await settle(8);
-          await tester.runAsync(() async {
-            final b = key.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
-            final image = await b.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
-            File('$shots/floor16-held-${lang.name}-${width.toInt()}.png')
-                .writeAsBytesSync(bytes!.buffer.asUint8List());
-          });
-        }
         expect(error, isNull, reason: '$name ${lang.name}');
-        expect(find.byKey(const Key('tower_card_0')), findsOneWidget,
+        // The floor-15 oath is the oath moment of rules 2 (its own screen:
+        // the standing, the die, Swear and Not now), not a card on the table.
+        expect(
+            find.byKey(Key(
+                name == 'pity' ? 'tower_oath_moment_mire' : 'tower_card_0')),
+            findsOneWidget,
             reason: '$name ${lang.name}');
+        if (name == 'pity') {
+          expect(find.text('4/$towerOathStep'), findsOneWidget,
+              reason: 'the Mire stands at 4');
+          expect(
+              find.byKey(const Key('tower_oath_swear_mire')), findsOneWidget);
+          expect(find.byKey(const Key('tower_oath_not_now')), findsOneWidget);
+        }
         if (name == 'gifts') {
-          expect(find.byKey(const Key('tower_offer_frame')), findsOneWidget);
-          expect(find.textContaining('+$towerGiftStanding'), findsWidgets);
+          // (The frame title of the plain table of rules 1 is not on the
+          // styled table of rules 2: its cards carry the standing line.)
+          expect(find.byKey(const Key('tower_offer_frame')), findsNothing);
+          expect(
+              find.text(trFor(lang, 'tower_standing_line')
+                  .replaceAll('{n}', '0')
+                  .replaceAll('{max}', '$towerOathStep')),
+              findsWidgets);
         } else if (name == 'oath') {
-          expect(find.textContaining('$towerOathStep/$towerOathStep'),
+          // The styled card sets the kind in capitals.
+          final kind = trFor(lang, 'tower_kind_oath').toLowerCase();
+          expect(
+              find.byWidgetPredicate(
+                  (w) => w is Text && (w.data ?? '').toLowerCase() == kind),
               findsWidgets);
         } else {
           expect(run.offer.first,
