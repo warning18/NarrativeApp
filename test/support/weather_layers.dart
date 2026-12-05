@@ -14,20 +14,23 @@
 //    the first, a foreground painter at the second.
 // 2. The weather's painters. A weather layer is a RenderCustomPaint whose
 //    painter is one of the weather's (by the words of its class name: Sky,
-//    Storm, Drift, Snow, Flakes, Fog, Rain, Ash, Dust..., see
-//    [isWeatherPainter]). It is above a control when it paints after any
-//    painted piece of that control (its plate, its label, its picture).
-// 3. Its ink. For each control, the painters above it are drawn alone, by
-//    their own paint(), where they stand on the screen, clipped to the
-//    control's face; whatever a control paints after them (a plate by its
-//    own paint, a text or a picture as its box) wipes what it covers; and
-//    the pixels of weather left on the control's own body are counted. So a
-//    painter under the button's plate is behind it, a layer stacked above
-//    the controls that leaves them clear (a veil with the controls masked
-//    out) is not a fault, and a cap resting on a top edge is not one either
-//    (the face is the control's box less a rim of [weatherRim] px, and a
-//    piece's own painter is judged inside the piece's box, less that rim).
+//    Storm, Drift, Snow, Flakes, Fog, Mist, Rain, Ash, Dust..., see
+//    [isWeatherPainter]), or one under a key the test names. It is wide when
+//    its box spans the screen (a layer over everything), a piece's own
+//    otherwise (a button's, a panel's, a tab's).
+// 3. Its ink. For each control, the pieces' painters that paint after any
+//    painted piece of it are drawn alone, by their own paint(), where they
+//    stand on the screen, clipped to the control's face; whatever a control
+//    paints after them (a plate by its own paint, a text or a picture as its
+//    box) wipes what it covers; and the pixels of weather left on the
+//    control's own body are counted. So a painter under the button's plate
+//    is behind it, and a cap resting on a top edge is no fault (the face is
+//    the control's box less a rim of [weatherRim] px, and a piece's painter
+//    is judged inside the piece's box, less that rim). The wide layers are
+//    drawn alone too, at the strength they have, as one picture of the
+//    screen ([WeatherLook.wash]): what they change is the test's to cap.
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -138,9 +141,10 @@ Rect? _globalRect(RenderObject o) {
 
 /// What can be seen of [o]: the product of the opacities above it and the
 /// rect, on the screen, the clips above it leave.
-({double alpha, Rect? clip}) _sight(RenderObject o) {
+({double alpha, Rect? clip, List<Path> holes}) _sight(RenderObject o) {
   var alpha = 1.0;
   Rect? clip;
+  final holes = <Path>[];
   RenderObject child = o;
   var parent = o.parent;
   while (parent != null) {
@@ -148,6 +152,11 @@ Rect? _globalRect(RenderObject o) {
       alpha *= parent.opacity;
     } else if (parent is RenderAnimatedOpacity) {
       alpha *= parent.opacity.value;
+    } else if (parent is RenderClipPath && parent.clipper != null) {
+      // A cut-out (the fight's weather is cut round the dice).
+      holes.add(parent.clipper!
+          .getClip(parent.size)
+          .transform(parent.getTransformTo(null).storage));
     }
     final c = parent.describeApproximatePaintClip(child);
     if (c != null) {
@@ -157,7 +166,7 @@ Rect? _globalRect(RenderObject o) {
     child = parent;
     parent = parent.parent;
   }
-  return (alpha: alpha.clamp(0.0, 1.0), clip: clip);
+  return (alpha: alpha.clamp(0.0, 1.0), clip: clip, holes: holes);
 }
 
 bool _within(RenderObject o, RenderObject ancestor) {
@@ -169,7 +178,9 @@ bool _within(RenderObject o, RenderObject ancestor) {
 
 /// A weather painter on the screen.
 class WeatherLayer {
-  WeatherLayer(this.box, this.painter, this.step, this.rect, this.clip);
+  WeatherLayer(this.box, this.painter, this.step, this.rect, this.clip,
+      this.holes, this.alpha, this.wide,
+      [this.tag]);
 
   final RenderCustomPaint box;
   final CustomPainter painter;
@@ -178,27 +189,48 @@ class WeatherLayer {
   final int step;
   final Rect rect;
 
-  /// What the clips above it leave of the screen (null: all of it).
+  /// What the clips above it leave of the screen (null: all of it), and the
+  /// cut-outs above it.
   final Rect? clip;
+  final List<Path> holes;
 
-  String get name => '${painter.runtimeType}';
+  /// The product of the opacities above it (a sky easing in, a lull).
+  final double alpha;
 
-  /// Its own paint, where it stands on the screen, at full strength: an
-  /// opacity above it (a sky easing in, a lull) is not counted, a veil at a
-  /// tenth of its strength over a button is still over the button.
+  /// A layer over the whole screen (its box spans the screen: the rain, the
+  /// snow, a storm, a wisp of fog), not a piece's own painter (its box is a
+  /// button's, a panel's, a tab's).
+  final bool wide;
+
+  /// The key it was found by, when it is not one of the weather's by name.
+  final String? tag;
+
+  String get name =>
+      tag == null ? '${painter.runtimeType}' : '$tag:${painter.runtimeType}';
+
+  /// Its own paint, where it stands on the screen. At full strength unless
+  /// [real], which counts the opacity above it.
   ///
-  /// A piece's own painter (not a layer over the screen) is drawn inside the
-  /// piece's box only, less the rim at its top: what it rests on the top edge
-  /// or hangs under it (a cap, the drips) belongs to the edge.
-  void paintOn(Canvas canvas, Rect view) {
+  /// A piece's own painter is drawn inside the piece's box only, less the rim
+  /// at its top: what it rests on the top edge or hangs under it (a cap, the
+  /// drips) belongs to the edge.
+  void paintOn(Canvas canvas, {bool real = false}) {
     canvas.save();
     if (clip != null) canvas.clipRect(clip!);
-    if (rect.width * rect.height < 0.5 * view.width * view.height) {
+    for (final hole in holes) {
+      canvas.clipPath(hole);
+    }
+    if (!wide) {
       canvas.clipRect(Rect.fromLTRB(
           rect.left, rect.top + weatherRim, rect.right, rect.bottom));
     }
+    if (real) {
+      canvas.saveLayer(null,
+          Paint()..color = Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0)));
+    } else {
+      canvas.save();
+    }
     canvas.transform(box.getTransformTo(null).storage);
-    canvas.save();
     painter.paint(canvas, box.size);
     canvas.restore();
     canvas.restore();
@@ -252,8 +284,13 @@ class WeatherFinding {
 
 /// One look at the screen.
 class WeatherLook {
-  WeatherLook(
-      this.layers, this.targets, this.findings, this.screenInk, this.near);
+  WeatherLook(this.layers, this.targets, this.findings, this.screenInk,
+      this.near, this.wash, this.width, this.height);
+
+  /// The layers over the whole screen, drawn alone at the strength they have
+  /// now: premultiplied RGBA, [width] by [height].
+  final Uint8List wash;
+  final int width, height;
 
   final List<WeatherLayer> layers;
   final List<WeatherTarget> targets;
@@ -462,8 +499,26 @@ List<WeatherTarget> weatherTargets(WidgetTester tester, PaintWalk walk,
   return byBox.values.toList();
 }
 
-/// The weather's painters on the screen, in paint order.
-List<WeatherLayer> weatherLayers(PaintWalk walk) {
+/// The weather's painters on the screen, in paint order: those that are the
+/// weather's by name, and every painter under a widget keyed [layerKeys] (a
+/// weather layer whose painter is not named for it: the fight's
+/// `fight_weather`).
+List<WeatherLayer> weatherLayers(WidgetTester tester, PaintWalk walk,
+    {Set<String> layerKeys = const {}}) {
+  final view =
+      Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
+  final tagged = <RenderObject, String>{};
+  for (final key in layerKeys) {
+    for (final e in find.byKey(Key(key)).evaluate()) {
+      final root = e.renderObject;
+      if (root == null || !walk.painted(root)) continue;
+      for (var i = walk.order.indexOf(root); i < walk.order.length; i++) {
+        final o = walk.order[i];
+        if (walk.enter[o]! > walk.exit[root]!) break;
+        if (o is RenderCustomPaint) tagged[o] = key;
+      }
+    }
+  }
   final out = <WeatherLayer>[];
   for (final o in walk.order) {
     if (o is! RenderCustomPaint || !o.hasSize || o.size.isEmpty) continue;
@@ -471,13 +526,18 @@ List<WeatherLayer> weatherLayers(PaintWalk walk) {
     if (rect == null) continue;
     final sight = _sight(o);
     if (sight.alpha <= 0.004) continue;
-    if (isWeatherPainter(o.painter)) {
-      out.add(WeatherLayer(o, o.painter!, walk.enter[o]!, rect, sight.clip));
+    final wide =
+        rect.width >= 0.9 * view.width && rect.height >= 0.9 * view.height;
+    final tag = tagged[o];
+    void add(CustomPainter? painter, int step) {
+      if (painter == null) return;
+      if (tag == null && !isWeatherPainter(painter)) return;
+      out.add(WeatherLayer(o, painter, step, rect, sight.clip, sight.holes,
+          sight.alpha, wide, isWeatherPainter(painter) ? null : tag));
     }
-    if (isWeatherPainter(o.foregroundPainter)) {
-      out.add(WeatherLayer(
-          o, o.foregroundPainter!, walk.exit[o]!, rect, sight.clip));
-    }
+
+    add(o.painter, walk.enter[o]!);
+    add(o.foregroundPainter, walk.exit[o]!);
   }
   return out;
 }
@@ -487,18 +547,20 @@ List<WeatherLayer> weatherLayers(PaintWalk walk) {
 Future<WeatherLook> lookAtWeather(WidgetTester tester,
     {List<String> prefixes = const ['tower_'],
     bool pills = false,
-    Set<String> cards = const {}}) async {
+    Set<String> cards = const {},
+    Set<String> layerKeys = const {}}) async {
   final view =
       Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   final walk = PaintWalk(tester.binding.renderViews.first);
-  final layers = weatherLayers(walk);
+  final layers = weatherLayers(tester, walk, layerKeys: layerKeys);
   final targets = weatherTargets(tester, walk,
       prefixes: prefixes, pills: pills, cards: cards);
 
-  // Which painters are judged against which control: those that paint after
-  // its first painted piece, whose reach meets its face; a painter inside a
-  // control nested in this one is that one's (a cap on a button of a card
-  // rests on the button).
+  // Which painters are judged against which control: a piece's own (not a
+  // layer over the whole screen) that paints after the control's first
+  // painted piece, whose reach meets its face; a painter inside a control
+  // nested in this one is that one's (a cap on a button of a card rests on
+  // the button).
   final above = <WeatherTarget, List<WeatherLayer>>{};
   for (final t in targets) {
     final nested = [
@@ -507,7 +569,8 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
     ];
     above[t] = [
       for (final l in layers)
-        if (l.step > t.firstPaint &&
+        if (!l.wide &&
+            l.step > t.firstPaint &&
             l.rect.inflate(_reach).overlaps(t.face) &&
             !nested.any((n) => _within(l.box, n.box)))
           l
@@ -539,7 +602,15 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
     canvas.clipRect(face);
     if (t == null) {
       for (final l in layers) {
-        l.paintOn(canvas, view);
+        l.paintOn(canvas);
+      }
+      // Beside: the layers over the whole screen, at their strength now.
+      canvas.restore();
+      canvas.save();
+      canvas.translate(side, 0);
+      canvas.clipRect(view);
+      for (final l in layers) {
+        if (l.wide) l.paintOn(canvas, real: true);
       }
     } else {
       // In paint order: the painters above the control lay their ink, and
@@ -559,7 +630,7 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
       final clear = Paint()..blendMode = BlendMode.clear;
       for (final (_, layer, plate, mark) in steps) {
         if (layer != null) {
-          layer.paintOn(canvas, view);
+          layer.paintOn(canvas);
         } else if (plate != null) {
           if (wiped.add(plate)) _drawPlate(canvas, plate, wipe: true);
         } else if (wiped.add(mark!)) {
@@ -628,5 +699,12 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
   final near = targets
       .where((t) => layers.any((l) => l.rect.inflate(_reach).overlaps(t.face)))
       .length;
-  return WeatherLook(layers, targets, findings, screenInk, near);
+  final vw = view.width.toInt(), vh = view.height.toInt();
+  final wash = Uint8List(vw * vh * 4);
+  final all = bytes.buffer.asUint8List();
+  for (var row = 0; row < vh; row++) {
+    final from = (row * w + side.toInt()) * 4;
+    wash.setRange(row * vw * 4, (row + 1) * vw * 4, all, from);
+  }
+  return WeatherLook(layers, targets, findings, screenInk, near, wash, vw, vh);
 }
