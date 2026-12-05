@@ -161,6 +161,8 @@ class RewardLeavesPainter extends CustomPainter {
     final t = time.value;
     final span = size.height + 60;
     final hidden = behind?.call() ?? const <Rect>[];
+    canvas.save();
+    if (hidden.isNotEmpty) canvas.clipPath(inkSeasonOpenArea(size, hidden));
     for (final front in [false, true]) {
       final n = front ? counts.$2 : counts.$1;
       final tb = _table(rarity, front, n, names.length);
@@ -177,7 +179,6 @@ class RewardLeavesPainter extends CustomPainter {
         final x = tb[i * 7 + 1] * (size.width - _clear) +
             math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4];
         final px = inkSeasonFallX(x, size.width);
-        if (hidden.any((r) => r.contains(Offset(px, y)))) continue;
         canvas.save();
         canvas.translate(px, y);
         canvas.rotate(t * tb[i * 7 + 5] + phase * 6.2832);
@@ -186,6 +187,7 @@ class RewardLeavesPainter extends CustomPainter {
         canvas.restore();
       }
     }
+    canvas.restore();
   }
 
   @override

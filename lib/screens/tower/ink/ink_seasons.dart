@@ -65,6 +65,19 @@ TowerSeason? towerSeasonOverride;
 /// column, 40 px, and the half of a leaf).
 const double _ladderClear = 64;
 
+/// The area of [size] the fall may be drawn in: all of it but the [hidden]
+/// boxes, so a leaf passing a panel slides BEHIND it, edge and all, instead
+/// of vanishing when its centre goes in.
+Path inkSeasonOpenArea(Size size, List<Rect> hidden) {
+  final open = Path()..addRect(Offset.zero & size);
+  if (hidden.isEmpty) return open;
+  var covered = Path();
+  for (final r in hidden) {
+    covered = Path.combine(PathOperation.union, covered, Path()..addRect(r));
+  }
+  return Path.combine(PathOperation.difference, open, covered);
+}
+
 /// Where a falling piece at [x] (counted from the ladder's edge) is drawn on a
 /// screen [width] wide: always right of the ladder's column, wrapping at the
 /// right edge.
@@ -258,6 +271,8 @@ class InkSeasonPainter extends CustomPainter {
     final summer = season == TowerSeason.summer;
     final span = h + 40;
     final hidden = behind?.call() ?? const <Rect>[];
+    canvas.save();
+    if (hidden.isNotEmpty) canvas.clipPath(inkSeasonOpenArea(size, hidden));
     for (var i = 0; i < _counts[season]!; i++) {
       final img = images[names[tb[i * 7].toInt()]];
       if (img == null) continue;
@@ -270,7 +285,6 @@ class InkSeasonPainter extends CustomPainter {
           math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4] +
           (summer ? t * 6 : 0);
       final px = inkSeasonFallX(x, w);
-      if (hidden.any((r) => r.contains(Offset(px, y)))) continue;
       canvas.save();
       canvas.translate(px, y);
       canvas.rotate(summer
@@ -280,6 +294,7 @@ class InkSeasonPainter extends CustomPainter {
       canvas.drawImage(img, Offset(-img.width / 2, -img.height / 2), _sprite);
       canvas.restore();
     }
+    canvas.restore();
   }
 
   @override

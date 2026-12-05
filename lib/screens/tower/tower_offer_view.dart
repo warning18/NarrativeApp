@@ -1054,9 +1054,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         Padding(
           // Room for the bookmark tabs at the top right.
           padding: const EdgeInsets.only(left: 8, right: 150),
-          child: LevelUpRibbon(
-              level: towerLevelUpsTaken(run) + 2,
-              levelLabel: tr(ref, 'level_field_label')),
+          child: InkSeasonBehind(
+              minWidth: 0,
+              tight: true,
+              child: LevelUpRibbon(
+                  level: towerLevelUpsTaken(run) + 2,
+                  levelLabel: tr(ref, 'level_field_label'))),
         )
       else
         Padding(
