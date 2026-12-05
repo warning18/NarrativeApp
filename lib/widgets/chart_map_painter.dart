@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import '../data/map_art_proto.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -1011,6 +1012,7 @@ class ChartMapPainter extends CustomPainter {
   /// light in the upper left, a soft highlight toward it, a thin pale air
   /// round the edge, and the limb drawn.
   void _globeLight(Canvas canvas, GlobeView g) {
+    if (MapArtProto.flat) return;
     final c = g.centre, r = g.radius;
     canvas.drawCircle(
         c,
@@ -1768,7 +1770,7 @@ class ChartMapPainter extends CustomPainter {
   /// inside the chart and clear of the other names and marks), then the
   /// regions' names where there is room for them.
   void _names(Canvas canvas, Landmark? standing) {
-    if (!names) return;
+    if (!names || MapArtProto.layer != 0) return;
     final bounds = Rect.fromLTRB(_whole.left + 1, _whole.top + 1,
         _whole.right - 1 - labelInsetRight / _k, _whole.bottom - 1);
     final reached = [
@@ -2339,6 +2341,10 @@ class ChartMapPainter extends CustomPainter {
     }
     if (calque.climate && detail) _climateLegend(canvas, whole);
 
+    if (MapArtProto.layer == 1) {
+      canvas.restore();
+      return;
+    }
     // The way on, dotted, to the next place the story goes.
     final next = ahead;
     final standing = here;
@@ -2385,6 +2391,8 @@ class ChartMapPainter extends CustomPainter {
       final p = _at(geography.of(l));
       final isHere = l.id == standing?.id;
       final opacity = _active(l) ? 1.0 : 0.35;
+      MapArtProto.marks.add(
+          '${isHere ? 'here' : l.atSea ? 'sea' : l.big ? 'big' : 'town'} ${p.dx * _k} ${p.dy * _k}');
       final color = (_voidPlaces.contains(l.id)
               ? palette.voidColor
               : chapterColor(l.chapter))
