@@ -8,6 +8,22 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.187+1268]
+
+### Added
+- The Green Descent, PR 1 of 6 (docs/proposals/descent-rules.md): its map,
+  data and rules only, not yet played or shown. `descentMapOf(seed)` lays
+  out 24 depths in four stretches: a single node at the way in, the two
+  gates (6, 18), the mid boss (12) and the heart (24, the Gardener); two
+  or three nodes on up to three lanes between them, each one depth down to
+  its own lane or a neighbour, so paths cross and rejoin and none skips a
+  depth. Node kinds by weight (fight, elite, event, rest, shop, treasure)
+  under the placement rules: no rest or shop just below a single node, no
+  two elites in a row, a rest before each single node, a shop in each
+  half. The map is rebuilt from the seed and never saved; a run will save
+  its path (`descentPathValid`). The Tower plays as before: the map draws
+  from a new stream of its own.
+
 ## [2.10.186+1267]
 
 ### Changed

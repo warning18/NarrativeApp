@@ -56,6 +56,11 @@ enum TowerStream {
   /// The coin sink's 2nd and 3rd stall boons (tower_coin_sink.dart):
   /// towerRandom(seed, floor x 4 + n, stallBoon).
   stallBoon,
+
+  /// The Green Descent's map (descent_map.dart): towerRandom(seed, depth,
+  /// descentMap) lays out a depth's lanes, edges and node kinds. Appended
+  /// last, so every other stream keeps its draws.
+  descentMap,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
