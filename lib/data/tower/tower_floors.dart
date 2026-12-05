@@ -84,7 +84,26 @@ class TowerFloor {
     this.heat = 0,
     this.rules = 1,
     this.foeScale = 1.0,
+    this.calm = false,
   });
+
+  /// The climb's calm first fight (tower_calm_first.dart): no ambush, no
+  /// Elite, no affix, no condition or weather anomaly.
+  final bool calm;
+
+  /// This floor as the calm first fight: its foes as drawn, plain.
+  TowerFloor calmed() => TowerFloor(
+        floor: floor,
+        kind: kind,
+        chapter: chapter,
+        extra: extra,
+        enemyIds: enemyIds,
+        events: events,
+        heat: heat,
+        rules: rules,
+        foeScale: foeScale,
+        calm: true,
+      );
 
   /// 1..[towerTop].
   final int floor;
@@ -154,11 +173,12 @@ class TowerFloor {
         heat: heat,
         rules: rules,
         foeScale: foeScale * scale,
+        calm: calm,
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
   /// towerEarlyFloorOf): the app's ambush, forced.
-  bool get ambush => towerEarlyFloorOf(rules, floor);
+  bool get ambush => !calm && towerEarlyFloorOf(rules, floor);
 
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
@@ -203,6 +223,8 @@ class TowerFloor {
         forcedCondition: ambush ? BattlefieldCondition.ambush : null,
         forcedAffixes: affixes,
         forceElite: elite,
+        // The calm first fight: no Elite or affix rolled, no condition.
+        calmOpening: calm,
         keepWounds: true,
         lossContinues: true,
         tower: true,

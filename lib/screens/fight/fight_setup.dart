@@ -25,8 +25,11 @@ extension _FightSetup on _FightScreenState {
     // A lesson (the story's first fight) is never Elite, rolls no affixes
     // and no battlefield condition, and ignores the threat.
     final lesson = modifiers.tutorial;
+    // The Tower's calm first fight rolls as a lesson does: no Elite, no
+    // affix, no doctrine, no condition (its own lesson screens aside).
+    final plain = lesson || modifiers.calmOpening;
     // The opening's rolls (fight_opening.dart), the bot's too.
-    _isElite = !lesson &&
+    _isElite = !plain &&
         rollFightElite(
             enemies: entries,
             forceElite: modifiers.forceElite,
@@ -42,7 +45,7 @@ extension _FightSetup on _FightScreenState {
     // On the feature ladder no condition is rolled before the ambush at
     // 1140 (feature_unlocks.dart); a forced one stands.
     _condition = modifiers.forcedCondition ??
-        (lesson || !session.featureOpen(GameFeature.conditions)
+        (plain || !session.featureOpen(GameFeature.conditions)
             ? null
             : rollBattlefieldCondition(
                 enemyCount: entries.length, random: _random, light: _light));
@@ -60,7 +63,7 @@ extension _FightSetup on _FightScreenState {
         elite: _isElite,
         random: _random,
         forcedAffixes: modifiers.forcedAffixes,
-        lesson: lesson,
+        lesson: plain,
         noDoctrine: modifiers.isTest);
     _doctrine = opening.doctrine;
     final affixes = opening.affixes;

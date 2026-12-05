@@ -72,6 +72,7 @@ class EncounterModifiers {
     this.forcedGoal,
     this.forcedSquad,
     this.tower = false,
+    this.calmOpening = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
     this.foeDice = false,
@@ -188,6 +189,10 @@ class EncounterModifiers {
   /// the story's next scene; the Tower takes the result.
   final bool tower;
 
+  /// A plain opening (the Tower's calm first fight, tower_calm_first.dart):
+  /// no Elite, no affix and no doctrine rolled, no battlefield condition.
+  final bool calmOpening;
+
   /// A second die the player rolls once as the party's first round opens,
   /// before their own (the Tower's rules-10 Spare die,
   /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
@@ -290,6 +295,7 @@ class EncounterModifiers {
         forcedStage: forcedStage ?? this.forcedStage,
         placeId: placeId ?? this.placeId,
         forceElite: forceElite,
+        calmOpening: calmOpening,
         keepWounds: keepWounds,
         tutorial: tutorial,
         luckyDieReveal: luckyDieReveal,
