@@ -53,12 +53,12 @@ void main() {
     expect(find.byType(PolyDie), findsNothing);
   });
 
-  test('the d4 and the d10 rest turned, so two faces show and the d10 stands',
-      () {
+  test('the d4 rests apex up and turned, the d10 stands', () {
     final d4 = dieRestPoseOf(DieShape.d4);
     final d8 = dieRestPoseOf(DieShape.d8);
-    expect(d4.tip, greaterThan(d8.tip));
-    expect(d4.turn, greaterThan(d8.turn));
+    // Turned further than the d8, so two faces show; apex up (rolled).
+    expect(d4.turn.abs(), greaterThan(d8.turn.abs()));
+    expect(d4.roll, isNot(0));
     expect(dieRestPoseOf(DieShape.d10).roll, isNot(0));
     expect(d8.roll, 0);
     expect(dieRestPoseOf(DieShape.d12).roll, 0);
