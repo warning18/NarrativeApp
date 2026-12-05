@@ -530,6 +530,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// reads this, and an Ambush hides every telegraph while it's still 1.
   int _roundsStarted = 0;
 
+  /// The foe whose blow last hurt the hero: the death screen's killer.
+  String _lastStruckBy = '';
+
   /// The fight-length rules' tallies (see fight_length.dart).
   final _FightLength _length = _FightLength();
 
