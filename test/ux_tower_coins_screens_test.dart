@@ -39,11 +39,12 @@ TowerRun _table({int coins = 20, int heat = 0}) => towerStart(
             data: _data,
             heat: heat,
             events: 0,
-            rules: 1)
+            rules: 2)
         .copyWith(
             floor: 5,
             coins: coins,
             status: TowerStatus.choosing,
+            table: TowerTableKind.loot,
             offer: const [
           TowerReward(TowerRewardKind.skill, id: 'second_wind'),
           TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
@@ -100,20 +101,30 @@ void main() {
       await _settle(t);
     }
     await _noLevelUp(t);
-    expect(find.byKey(const Key('tower_coin_chip')), findsOneWidget);
+    // The table of rules 2 (the styled cards) has no chip: the purse is read in
+    // the pop-in of the ways to change the hand (below).
     // Reroll and Banish are in the "Change the hand" pop-in (v2.10.139).
     expect(find.byKey(const Key('tower_reroll')), findsNothing);
     expect(find.byKey(const Key('tower_hand_change')), findsOneWidget);
     await t.tap(find.byKey(const Key('tower_hand_change')));
     await _settle(t);
     expect(find.byKey(const Key('tower_hand_dialog')), findsOneWidget);
+    expect(find.text('Coins to spend: 20'), findsWidgets,
+        reason: 'the purse is in the pop-in');
     expect(find.byKey(const Key('tower_hand_skip')), findsOneWidget);
     await t.tap(find.byKey(const Key('tower_reroll')));
     await _settle(t);
     expect(c.read(towerProvider).value!.run!.coins, lessThan(20));
     final after = c.read(towerProvider).value!.run!.coins;
+    // The reroll dealt a hand of its own: put the three skills back (Banish
+    // takes skills, dice and spells, not gear), then tap one.
+    final dealt = c.read(towerProvider).value!.run!;
+    await c
+        .read(towerProvider.notifier)
+        .setRun(dealt.copyWith(offer: _table().offer));
+    await _settle(t);
     // Banish works on the card in hand: none is until one is tapped.
-    await t.tap(find.byKey(const Key('tower_card_0')));
+    await t.tap(find.byKey(const Key('tower_card_1')));
     await _settle(t);
     await t.tap(find.byKey(const Key('tower_hand_change')));
     await _settle(t);
