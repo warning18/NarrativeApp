@@ -48,9 +48,14 @@ import 'tower_rules4.dart';
 import 'tower_tables.dart';
 import 'tower_gentle_start.dart' show towerBlowCapOn;
 import 'tower_calm_first.dart' show towerCalmFirstOn;
+import 'tower_descent.dart' show descentFloorOf, towerTopOf;
 import 'tower_skill_face.dart' show towerSkillFaceOn;
 
 /// Where a run stands.
+/// The mode a run plays: the Tower's climb, or the Green Descent's way down
+/// its map (tower_descent.dart).
+enum TowerMode { tower, descent }
+
 enum TowerStatus {
   /// The next fight is floor [TowerRun.floor].
   climbing,
@@ -130,6 +135,9 @@ class TowerRun {
     this.tableRerolls = 0,
     this.tableBanished = false,
     this.leftAtTable = false,
+    this.mode = TowerMode.tower,
+    this.path = const [],
+    this.descentRules = 0,
     this.rareCards = false,
     this.fuseCards = false,
     this.fillerCut = false,
@@ -366,6 +374,15 @@ class TowerRun {
       tableBanished: json['tableBanished'] == true,
       // #1423: absent in a run saved before, not left at a table.
       leftAtTable: json['leftAtTable'] == true,
+      // The Green Descent (tower_descent.dart): absent, a Tower climb.
+      mode: json['mode'] == TowerMode.descent.name
+          ? TowerMode.descent
+          : TowerMode.tower,
+      path: [
+        if (json['path'] case final List<dynamic> path)
+          for (final id in path) id.toString(),
+      ],
+      descentRules: (json['descentRules'] as num?)?.toInt() ?? 0,
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
@@ -743,6 +760,21 @@ class TowerRun {
   /// its card not taken (#1423): that floor counts as cleared.
   final bool leftAtTable;
 
+  /// The mode the run plays (the Green Descent, tower_descent.dart): the
+  /// Tower's climb, or a descent through its map.
+  final TowerMode mode;
+
+  /// A descent's way so far: the node ids taken, the way in first
+  /// (descent_map.dart). Empty on a Tower climb.
+  final List<String> path;
+
+  /// The map rules a descent was laid out under (descentMapOf), so a saved
+  /// descent replays the map it began on. 0 on a Tower climb.
+  final int descentRules;
+
+  /// Whether the run is a descent.
+  bool get isDescent => mode == TowerMode.descent;
+
   /// Rules 10 (tower_rare_cards.dart): the climb deals the rare rule cards
   /// (towerRareCardsOn), the fuse card (towerFuseCardOn) and plays the
   /// filler cut (towerFillerCutOn), as each switch stood when it began on
@@ -915,7 +947,7 @@ class TowerRun {
   /// Floors won: at a table, or left at one ([leftAtTable]), the floor
   /// just won counts.
   int get floorsCleared => switch (status) {
-        TowerStatus.won => towerTop,
+        TowerStatus.won => towerTopOf(this),
         TowerStatus.choosing => floor,
         TowerStatus.abandoned when leftAtTable => floor,
         _ => floor - 1,
@@ -924,7 +956,7 @@ class TowerRun {
   /// The highest floor reached (fought, won or lost; a floor fallen from
   /// counts).
   int get floorReached =>
-      status == TowerStatus.won ? towerTop : max(floor, crest);
+      status == TowerStatus.won ? towerTopOf(this) : max(floor, crest);
 
   /// The marks the run has earned so far (§7), paid by the height cleared,
   /// before the stores (floor events PR 4), raised for its [heat]
@@ -994,6 +1026,9 @@ class TowerRun {
     int? tableRerolls,
     bool? tableBanished,
     bool? leftAtTable,
+    TowerMode? mode,
+    List<String>? path,
+    int? descentRules,
     List<String>? doors,
     List<String>? doorOffer,
     bool clearDoorOffer = false,
@@ -1088,6 +1123,9 @@ class TowerRun {
         tableRerolls: tableRerolls ?? this.tableRerolls,
         tableBanished: tableBanished ?? this.tableBanished,
         leftAtTable: leftAtTable ?? this.leftAtTable,
+        mode: mode ?? this.mode,
+        path: path ?? this.path,
+        descentRules: descentRules ?? this.descentRules,
         rareCards: rareCards,
         fuseCards: fuseCards,
         fillerCut: fillerCut,
@@ -1232,6 +1270,11 @@ class TowerRun {
         if (tableRerolls != 0) 'tableRerolls': tableRerolls,
         if (tableBanished) 'tableBanished': true,
         if (leftAtTable) 'leftAtTable': true,
+        if (isDescent) ...{
+          'mode': mode.name,
+          'path': path,
+          'descentRules': descentRules,
+        },
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (fillerCut) 'fillerCut': true,
@@ -1492,6 +1535,8 @@ TowerRun towerStart({
 /// too. The app's fight (tower_fight_launcher.dart, TowerFloor.modifiersFor)
 /// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
+  // A descent fights its node (tower_descent.dart).
+  if (run.isDescent) return descentFloorOf(run, data);
   final floor = towerFloorsFor(
     run.seed,
     data.enemies,
@@ -1581,7 +1626,7 @@ TowerRun towerAfterFight(
   final antidotes = antidotesLeft == null
       ? run.antidotes
       : min(run.antidotes, max(0, antidotesLeft));
-  if (run.floor >= towerTop) {
+  if (run.floor >= towerTopOf(run)) {
     return run.copyWith(
       status: TowerStatus.won,
       health: max(1, healthLeft),
