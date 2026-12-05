@@ -8,6 +8,25 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.206+1288]
+
+### Added
+- Tower, leaves by reward rarity (the user's leaf-variety note): the rarer the
+  best card on the table, the more and the redder the leaves that fall over
+  the offer: dark spring green for an uncommon one, autumn yellow for a rare
+  one, red for an epic one, thick red for a legendary one; none on a common
+  table. Two layers, small and slow behind, large and quick in front, from
+  Art's season sprites; still under Reduce Motion. Tests:
+  `ux_reward_leaves_test`.
+
+### Fixed
+- Tower: the season's leaves and petals go behind every card and every button,
+  never over their words (a leaf hid "VIGIL DIE" and made Take read "?ake").
+  Every card of a hand now stands in front of the fall (rare ones too; the
+  v2.10.154 rule that let petals fall over them is gone), and the Tower's
+  buttons hide it through their background. Tests: `ux_season_behind_test`,
+  `ux_tower_petals_test`.
+
 ## [2.10.201+1283]
 
 ### Changed
