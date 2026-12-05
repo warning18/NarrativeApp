@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/tower/tower_skill_face.dart' show towerSkillFaceOn;
+
 /// An on/off setting saved in [SharedPreferences] under [prefsKey]. It
 /// starts at [defaultValue] and takes the saved value a moment later;
 /// anything that reads it once, at the start of something long (a ship
@@ -118,9 +120,10 @@ final towerMasteryProvider = _flag('tower_mastery', true);
 final towerBlowCapProvider = _flag('tower_blow_cap', true);
 
 /// A new skill on a face the player chooses (tower_skill_face.dart, the
-/// user's answers of 5 December 2026): a trial, off; a climb takes it as it
+/// user's answers of 5 December 2026): on by default since v2.10.200 (the
+/// user's call), the Settings row turns it off; a climb takes it as it
 /// begins (TowerRun.skillFace).
-final towerSkillFaceProvider = _flag('tower_skill_face', false);
+final towerSkillFaceProvider = _flag('tower_skill_face', towerSkillFaceOn);
 
 /// The climb's first fight a plain one and its ambushes straight into
 /// their fight (tower_calm_first.dart): a trial, off; a climb takes it as it
