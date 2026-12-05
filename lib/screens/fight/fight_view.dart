@@ -42,19 +42,6 @@ extension _FightView on _FightScreenState {
         ? dice[_selectedDiceId] as Map<String, dynamic>?
         : null;
     final faceCount = (equippedDie?['faces'] as List?)?.length ?? 0;
-    // The Tower's ambush goes straight into the fight (v2.10.184): the die
-    // and the gear were chosen on the landing, so no second screen to wait
-    // on; the foes' throw is the first thing seen.
-    if (widget.modifiers.tower &&
-        widget.modifiers.forcedCondition == BattlefieldCondition.ambush &&
-        equippedDie != null &&
-        !_started &&
-        !_ambushAutoStarted) {
-      _ambushAutoStarted = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_started) _startFight(skills, items);
-      });
-    }
     final activeAllies = _party.skip(1).toList();
     final lang = ref.watch(appLanguageProvider);
     final knownSpellNames = <String>[

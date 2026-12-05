@@ -12,8 +12,8 @@ isn't reconstructable from git history alone.
 
 ### Changed
 - Tower fights: the foes' turn is slower and readable (the user's "build as
-  drawn"). An ambush starts the fight at once, with no second screen, and the
-  foes' dice are thrown first (it had no throw before): a "Foe's turn" banner,
+  drawn"). The foes' dice are thrown first, in an ambush too (it had no throw): a
+  "Foe's turn" banner,
   then the tumble and the read, about 2 s. Each foe then acts alone, about 2 s:
   its die lit, its blow flying from its figure to the target's, the number
   popping at the figure, and only then the health bar dropping. Your own

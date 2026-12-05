@@ -125,12 +125,8 @@ void main() {
     expect(inner.read(playerSessionProvider).raceId, 'human');
 
     // A Tower floor has no retreat: once the fight starts it is won or lost.
-    // (An ambush floor has already started on its own.)
-    final begin = find.byIcon(Icons.sports_martial_arts);
-    if (begin.evaluate().isNotEmpty) {
-      await tester.ensureVisible(begin);
-      await tester.tap(begin);
-    }
+    await tester.ensureVisible(find.byIcon(Icons.sports_martial_arts));
+    await tester.tap(find.byIcon(Icons.sports_martial_arts));
     await settleApp(tester);
     expect(find.byIcon(Icons.directions_run), findsNothing);
 

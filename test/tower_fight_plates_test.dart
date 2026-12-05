@@ -55,13 +55,10 @@ void main() {
     await tapKey('menu_tower');
     await tapKey('tower_continue');
     await tapKey('tower_fight');
-    // An ambush floor goes straight into the fight (no card to enter).
     final enter = find.text('Enter Battle');
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
-    }
+    await tester.ensureVisible(enter);
+    await tester.pump();
+    await tester.tap(enter);
     await settle(14);
 
     // The plates: names and bars with "29 / 29" inside them (v2.10.43).

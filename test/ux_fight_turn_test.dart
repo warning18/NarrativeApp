@@ -61,7 +61,7 @@ void main() {
   });
 
   Future<void> openFight(WidgetTester tester, TowerRun run,
-      {bool tapEnter = true}) async {
+      {bool tapEnter = true, bool tapLate = false}) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -102,7 +102,14 @@ void main() {
     await tapKey('tower_fight', light: !tapEnter);
     if (tapEnter) await settle(12);
     final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
-    if (tapEnter && enter.evaluate().isNotEmpty) {
+    if (tapLate) {
+      for (var i = 0; i < 100 && enter.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+    if ((tapEnter || tapLate) && enter.evaluate().isNotEmpty) {
       await tester.ensureVisible(enter);
       await tester.pump();
       await tester.tap(enter);
@@ -132,8 +139,9 @@ void main() {
   testWidgets(
       'an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
       'its number pops before the bar moves', (tester) async {
-    // No tap on Enter battle: the ambush goes straight into the fight.
-    await openFight(tester, ambushRun(), tapEnter: false);
+    // Enter battle is tapped as the first frame of the fight opens: the ambush's
+    // throw is watched from there.
+    await openFight(tester, ambushRun(), tapEnter: false, tapLate: true);
     // The throw plays at once, banner first (no blow lands before it).
     var tray = false, banner = false;
     for (var i = 0; i < 300 && !tray; i++) {
