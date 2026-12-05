@@ -17,6 +17,7 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../data/tower/tower_one_choice.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
+import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/d20_roll.dart';
 import 'ink/ink_palette.dart';
@@ -160,7 +161,7 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
                   ),
                 AnimatedOpacity(
                   opacity: showVerdict ? 1 : 0,
-                  duration: const Duration(milliseconds: 200),
+                  duration: Motion.fast,
                   child: Column(children: [
                     if (check != null)
                       Text(
