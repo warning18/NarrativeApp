@@ -13,6 +13,12 @@ part 'combat_vfx/vfx_fx.dart';
 part 'combat_vfx/vfx_blocks.dart';
 part 'combat_vfx/vfx_tiers.dart';
 
+/// Whether the vector effects (every style drawn by code in vfx_blocks.dart,
+/// vfx_tiers.dart) play while a strip or its tint is not in yet. Off: a hit
+/// shows its pixel strips, or its number alone (v2.10.192). Tests that draw
+/// the vector effects turn it on.
+bool vfxVectorFallback = false;
+
 /// What a floating number says, which sets its color.
 enum VfxTextKind { damage, hurt, heal, block, mana, crit, info }
 
