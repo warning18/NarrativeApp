@@ -167,6 +167,4 @@ flutter:
     - assets/visuals/companion/dog_companion_animations/Make_it_with_angel_w/rotations/south.png
     - assets/visuals/companion/dog_companion_animations/Make_it_with_demon_w/rotations/south.png
     - assets/visuals/companion/dog_companion_animations/walking_angel/east/
-    - assets/visuals/companion/dog_companion_animations/walking_angel/west/
     - assets/visuals/companion/dog_companion_animations/walking_evil/east/
-    - assets/visuals/companion/dog_companion_animations/walking_evil/west/

@@ -12,7 +12,6 @@ import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/die_solids.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 
 List<DieCubeFace> _faces(int n) => [
       for (var i = 0; i < n; i++)
@@ -71,7 +70,6 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_die(DieShape.d20, 20));
     expect(find.byType(PolyDie3D), findsOneWidget);
-    expect(find.byType(PolyDie), findsNothing);
     // The landed facet (face 0) is square to the viewer and carries its glyph.
     expect(find.byKey(const ValueKey('glyph_0')), findsOneWidget);
     final glyphs = find.byWidgetPredicate(
@@ -101,7 +99,6 @@ void main() {
         await tester.pumpWidget(_die(shape, n, size: size));
         expect(find.byType(PolyDie3D), findsOneWidget,
             reason: '$shape at $size');
-        expect(find.byType(PolyDie), findsNothing, reason: '$shape at $size');
       }
     }
     // Under 40 px a facet has no room for its glyph: a plain solid.
@@ -109,7 +106,6 @@ void main() {
     expect(find.byKey(const ValueKey('glyph_0')), findsNothing);
     await tester.pumpWidget(_die(DieShape.d6, 6));
     expect(find.byType(PolyDie3D), findsNothing);
-    expect(find.byType(PolyDie), findsNothing);
     // Any other count reads as the next size up, never as a coin.
     expect(dieShapeOf(2), DieShape.d4);
     expect(dieShapeOf(7), DieShape.d8);
