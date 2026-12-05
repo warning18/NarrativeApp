@@ -102,8 +102,11 @@ const DieSkin boneSkin =
     DieSkin('Bone', Color(0xFFCFC6AE), Palette.stone42, DiePattern.pips);
 
 /// The skin of the die [id] (dice.json key).
-DieSkin dieSkinOf(String? id) =>
-    (dieSkins[id] ?? boneSkin).withPlate(diePlateOf(id));
+DieSkin dieSkinOf(String? id) {
+  final skin = dieSkins[id] ?? boneSkin;
+  final plate = diePlateOf(id);
+  return plate == null ? skin : skin.withPlate(plate);
+}
 
 const Map<String, DieSkin> dieSkins = {
   'starter_die': boneSkin,
