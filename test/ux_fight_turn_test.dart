@@ -4,6 +4,7 @@
 // before the health bar moves, the FAST pill plays the same turn about 3
 // times shorter, and the effects land on the figures.
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart'
     show DiceSpeed;
 import 'package:narrative_data_app/screens/fight_screen.dart';
@@ -60,7 +62,11 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, const Size(412, 860));
-    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    // The fight's dice and dodges seeded: the foe's blow lands the same way
+    // each run.
+    await tester.pumpWidget(ProviderScope(
+        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+        child: const MyApp()));
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     await settle(10);

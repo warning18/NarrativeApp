@@ -8,6 +8,25 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.184+1265]
+
+### Changed
+- Tower fights: the foes' turn is slower and readable (the user's "build as
+  drawn"). An ambush starts the fight at once, with no second screen, and the
+  foes' dice are thrown first (it had no throw before): a "Foe's turn" banner,
+  then the tumble and the read, about 2 s. Each foe then acts alone, about 2 s:
+  its die lit, its blow flying from its figure to the target's, the number
+  popping at the figure, and only then the health bar dropping. Your own
+  actions are spaced the same way, the bars dropping once the last number has
+  read.
+- The FAST pill keeps its auto-play but plays the same turn about 3 times
+  shorter, instead of dropping the throw and landing every blow together.
+  Dice speed still divides on top; quick resolve and Reduce Motion are as
+  before.
+- Skills and blows land on the fighters' figures, not on the health cards:
+  the Tower's panels already had them, the Story board's figures are keyed
+  too; the card stays the fallback where no figure is drawn.
+
 ## [2.10.178+1259]
 
 ### Changed
