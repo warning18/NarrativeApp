@@ -12,7 +12,6 @@ import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 
 List<DieCubeFace> _faces(int n) => [
       for (var i = 0; i < n; i++)
@@ -41,16 +40,8 @@ void main() {
             showGlyphs: glyphs,
             turns: glyphs ? null : 1.2,
           );
-      Widget flat(double t) => PolyDie(
-          shape: shape,
-          size: 80,
-          skin: dieSkinOf('tearglass_die'),
-          progress: t,
-          still: true);
-
       final results = <String, double>{};
       for (final (name, build) in <(String, Widget Function(double))>[
-        ('flat polygon (the old slow-phone die)', flat),
         ('solid, full', (t) => solid(t, glyphs: true)),
         ('solid, cheap (slow phone)', (t) => solid(t, glyphs: false)),
       ]) {
