@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.170+1251]
+## [2.10.167+1248]
 
 ### Changed
 - The Tower's Dice tab uses the story's die: the real solid in the middle of the
