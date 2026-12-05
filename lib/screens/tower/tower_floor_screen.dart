@@ -1165,6 +1165,8 @@ class _FloorIntro extends ConsumerWidget {
               InkHeroBand(
                 plate: towerBackdropAsset(band),
                 sprite: heroSpriteFor(run.raceId, run.professionId),
+                raceId: run.raceId,
+                professionId: run.professionId,
                 health: hp,
                 healthText: '${run.health} / ${hero.maxHealth}',
                 healthKey: const Key('tower_health'),

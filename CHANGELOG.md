@@ -19,6 +19,16 @@ isn't reconstructable from git history alone.
   decide" takes that pick; "Keep my die as it is" declines, and the new skill
   is lost too. With the trial off nothing changes.
 
+## [2.10.173+1254]
+
+### Added
+- The hero is alive: on the Tower floor, in the fight's "You" panel, on the
+  Level Up stage and in the Story's scenes, the hero breathes in Art's idle
+  animation, and walks in once when a Tower floor or a fight opens. With
+  Reduce Motion, or when a hero has no strip, the still figure stays; in the
+  Tower's fast rounds the hero breathes but does not walk in. A setting
+  (`hero_idle_anim`, on) can switch it off; no settings row yet.
+
 ## [2.10.172+1253]
 
 ### Fixed
