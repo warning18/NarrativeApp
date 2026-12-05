@@ -132,8 +132,10 @@ void main() {
 
   test('only the strips that end with the object in view fade', () {
     // The flame and the heal, and the Apollo strips of v1.946 that end on
-    // their object (the rest end on their own).
+    // their object (the rest end on their own); the impact's burst, cut
+    // before its ring (v2.10.191), ends on its object too.
     const fading = {
+      'impact',
       'flame',
       'heal',
       'slash',

@@ -10,11 +10,19 @@ isn't reconstructable from git history alone.
 
 ## [2.10.191+1272]
 
+### Changed
+- Fights: a hit is one mark (the user's "remove the added lines on hit", the
+  crossed slash arcs and the ring at impact). The heavy slash is one crescent
+  (the blade crossing it is gone) and the impact is its burst alone (the ring
+  that followed it is gone); the vector fallbacks match. The sparks, the
+  cracks, the trails and the struck die's outline stay. Tests:
+  `pixel_vfx_test`.
+
 ### Fixed
 - Tower fights: no roll until the foes' turn is over. In an ambush a tap on
   Roll during the foes' throw rolled your dice while they struck; the Roll
-  button, Roll for me and the fast rounds now wait from the foes' throw to the
-  last blow and its bar. Test: `ux_fight_turn_test`.
+  button, Roll for me and the fast rounds now wait from the foes' throw (a
+  round's opening one too) to the last blow and its bar. Test: `ux_fight_turn_test`.
 
 ## [2.10.189+1270]
 

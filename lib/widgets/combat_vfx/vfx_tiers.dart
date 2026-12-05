@@ -22,14 +22,12 @@ extension _FxTiers on _Fx {
     if (burst.hit) {
       _flashCore(at, 0.18);
       if (strong) {
-        _ring(at, 0.45, s * 0.2, s * 0.95, width: 2.5, color: secondary);
         if (full) _embers(at + 0.1, 1 - at - 0.1);
       }
       if (mighty) {
         _screenFlash(at, 0.25);
         _groundRing(at, 0.55);
         if (full) _rays(at, 0.45);
-        _ring(at + 0.08, 0.45, s * 0.3, s * 1.2, width: 4);
       }
     } else {
       if (strong) {
