@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_clan_rank.dart';
+import '../../providers/combat_settings_provider.dart'
+    show towerClanRankProvider;
 import '../../data/tower/tower_mastery.dart' show towerFavourOf;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
@@ -19,6 +21,12 @@ import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_mastery_view.dart' show TowerMasteryBar;
 import 'tower_offer_view.dart' show towerClanName;
+
+/// Whether the Clan rank trial is on: the Settings switch, or the test hook
+/// ([towerClanRankOn]). A climb keeps the switch as it began; the screens that
+/// come before it (the marks shop, the start) read it here.
+bool towerClanRankSwitchOn(WidgetRef ref) =>
+    ref.watch(towerClanRankProvider) || towerClanRankOn;
 
 /// A clan's display name with a capital ("Dominion").
 String towerClanTitle(WidgetRef ref, String clanId) {
