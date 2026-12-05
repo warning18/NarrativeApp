@@ -512,6 +512,8 @@ class DieFaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plate = skin.plate;
+    if (plate != null) return _plateTile(plate);
     final base = Color.alphaBlend(
         face.color.withValues(alpha: skinned ? 0.24 : 0.34), skin.base);
     return SizedBox(
@@ -548,6 +550,46 @@ class DieFaceTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The die's plate for the stone: Art's picture with its cream frame, the
+  /// face's kind as a 2 px border outside it (no tint over the picture), the
+  /// glyph on top and the lamp's shade over all.
+  Widget _plateTile(String plate) {
+    final radius = BorderRadius.circular(size * 0.06);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: radius,
+            child: Image.asset(plate,
+                key: const Key('die_face_plate'),
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.none,
+                gaplessPlayback: true,
+                errorBuilder: (_, __, ___) => ColoredBox(color: skin.base)),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                  color: ring ?? face.color, width: ring == null ? 2 : 2.6),
+            ),
+          ),
+          Center(child: FittedBox(fit: BoxFit.scaleDown, child: face.glyph)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              color:
+                  Colors.black.withValues(alpha: (1 - placement.light) * 0.62),
+            ),
+          ),
+        ],
       ),
     );
   }

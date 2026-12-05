@@ -59,6 +59,31 @@ void main() {
     towerRetireOldRulesOn = true;
   });
 
+  test('left at a table, the floor just won stays cleared (#1423)', () {
+    for (final rules in [1, towerRulesLive]) {
+      final table = climb(rules).copyWith(status: TowerStatus.choosing);
+      final left = towerAbandon(table);
+      expect(left.status, TowerStatus.abandoned);
+      expect(left.leftAtTable, isTrue);
+      expect(left.floorsCleared, table.floorsCleared);
+      expect(left.floorsCleared, 6);
+      expect(left.marksEarned, table.marksEarned);
+      // Saved and read back the same; a run left mid-floor saves nothing.
+      final back = TowerRun.fromJson(
+          jsonDecode(jsonEncode(left.toJson())) as Map<String, dynamic>);
+      expect(back.leftAtTable, isTrue);
+      expect(back.floorsCleared, 6);
+      final climbing = towerAbandon(climb(rules));
+      expect(climbing.leftAtTable, isFalse);
+      expect(climbing.floorsCleared, 5);
+      expect(climbing.toJson().containsKey('leftAtTable'), isFalse);
+    }
+    // Retired on load at a table: the same.
+    final retired =
+        towerRetireOldRules(climb(1).copyWith(status: TowerStatus.choosing))!;
+    expect(retired.floorsCleared, 6);
+  });
+
   test('it loads as ended, its marks and mastery banked', () async {
     final old = climb(1);
     SharedPreferences.setMockInitialValues(

@@ -8,6 +8,34 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.186+1267]
+
+### Changed
+- Dice: every die's faces wear Art's picture, a face plate with the die's own
+  material frame, in place of the stone and its pattern. The face's kind (the
+  attack, the guard, a heal...) is a 2 px coloured border outside the plate, no
+  tint over the picture; a face's type icon and value are cream with a dark
+  edge so they read on any texture. It shows on the cube, on the d8, d10 and
+  d12 facets, on the face sheets and in the Tower's ink look (the die's plate
+  on the ink die). A die with no plate keeps its pattern. The 36 plates are in
+  `assets/visuals/dice/plates/` (the bamboo texture is staged, not wired). Test:
+  `ux_die_plates_test`.
+
+## [2.10.185+1266]
+
+### Fixed
+- Tower: a climb left at a table (the floor won, its card not taken),
+  whether left by the player or closed as it loads under the first rules,
+  keeps the floor it won: its marks, mastery and end tally count it
+  (`TowerRun.leftAtTable`, #1423). Climbs already ended are as they were.
+
+### Changed
+- Tests: Core's rules-1 fixtures moved for the retirement of rules 1
+  (v2.10.179). Of the 18 files, 2 load a saved climb: the die choice's now
+  starts on today's rules, and the clan offer's screenshots (rules 1's own
+  table screen) load theirs unretired until rules 1's branches go. The
+  other 16 test rules 1's own logic and pass with the retirement on.
+
 ## [2.10.184+1265]
 
 ### Changed

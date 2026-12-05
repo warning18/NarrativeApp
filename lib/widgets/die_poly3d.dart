@@ -264,9 +264,24 @@ class _Facet extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          // A plate shows through the facet's shape; its edge is the kind.
+          if (skin.plate != null)
+            ClipPath(
+              clipper: _FacetClip(points),
+              child: Image.asset(skin.plate!,
+                  key: const Key('die_facet_plate'),
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, __, ___) => ColoredBox(color: fill)),
+            ),
           CustomPaint(
-              painter: _FacetPainter(points, fill, skin.edge,
-                  muted ? 1 - light * 0.7 : 1 - light, front)),
+              painter: _FacetPainter(
+                  points,
+                  skin.plate != null ? Colors.transparent : fill,
+                  skin.plate != null ? face.color : skin.edge,
+                  muted ? 1 - light * 0.7 : 1 - light,
+                  front)),
           if (glyphBox > 0)
             Center(
               // Solid (v2.2.2): a glyph is never faded, the lamp darkens the
@@ -281,6 +296,18 @@ class _Facet extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FacetClip extends CustomClipper<Path> {
+  _FacetClip(this.points);
+
+  final List<Offset> points;
+
+  @override
+  Path getClip(Size size) => Path()..addPolygon(points, true);
+
+  @override
+  bool shouldReclip(_FacetClip old) => old.points != points;
 }
 
 class _FacetPainter extends CustomPainter {

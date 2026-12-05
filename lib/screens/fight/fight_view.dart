@@ -924,7 +924,7 @@ extension _FightView on _FightScreenState {
       // The die's own skin, a gold ring when kept, and what the landed face
       // adds to the burst: its rule words, its element, a surge, a curse.
       skin: TowerPanelStyle.of(context)
-          ? inkDieSkin
+          ? inkDieSkin.withPlate(diePlateOf(actor.equippedDiceId))
           : dieSkinOf(actor.equippedDiceId),
       shape: dieShapeOf(actor.dieFaces.length),
       artId: actor.equippedDiceId,
@@ -1300,7 +1300,8 @@ extension _FightView on _FightScreenState {
           final inkTint =
               _faceKindOf(face) == FaceKind.attack ? inkRed : inkGrey;
           return DieCubeFace(
-              glyph: _cubeGlyph(face),
+              glyph: _cubeGlyph(face,
+                  plated: diePlateOf(actor.equippedDiceId) != null),
               color: TowerPanelStyle.of(context)
                   ? inkTint
                   : _faceKindOf(face).color);
@@ -1311,8 +1312,12 @@ extension _FightView on _FightScreenState {
   /// A side of the cube: a skill face holds the skill's own icon, large, on
   /// a pale plaque ringed in what the skill does so the pixel art reads on
   /// the dark stone (v1.214); any other face, its type icon over its value.
-  Widget _cubeGlyph(DiceFaceResult face) {
-    if (face.type != 'Skill') return _buildFaceGlyph(face, size: 30);
+  Widget _cubeGlyph(DiceFaceResult face, {bool plated = false}) {
+    // On a plate (v2.10.186) the type icon and value are cream with a dark
+    // edge so they read on any texture; the kind is the tile's border.
+    if (face.type != 'Skill') {
+      return _buildFaceGlyph(face, size: 30, plated: plated);
+    }
     final color = TowerPanelStyle.of(context)
         ? (_faceKindOf(face) == FaceKind.attack ? inkRed : inkGrey)
         : _faceKindOf(face).color;
@@ -1332,17 +1337,21 @@ extension _FightView on _FightScreenState {
 
   /// A rolled face as a glyph: its type icon over its value (a Skill face
   /// shows the skill's own pixel icon instead).
-  Widget _buildFaceGlyph(DiceFaceResult face, {double size = 28}) {
+  Widget _buildFaceGlyph(DiceFaceResult face,
+      {double size = 28, bool plated = false}) {
     if (face.type == 'Skill') {
       return SkillPixelIcon(_effectiveSkillId(face), size: size);
     }
-    final color = _faceKindOf(face).color;
+    final color = plated ? _platedGlyphColor : _faceKindOf(face).color;
+    final shadows = plated ? _platedGlyphShadows : null;
     final showValue = face.value > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(_faceTypeIcon(face.type),
-            size: showValue ? size * 0.62 : size, color: color),
+            size: showValue ? size * 0.62 : size,
+            color: color,
+            shadows: shadows),
         if (showValue)
           Text(
             '${face.value}',
@@ -1351,6 +1360,7 @@ extension _FightView on _FightScreenState {
               fontWeight: FontWeight.bold,
               color: color,
               height: 1,
+              shadows: shadows,
             ),
           ),
       ],
