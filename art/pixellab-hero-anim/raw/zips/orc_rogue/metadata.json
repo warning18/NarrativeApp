@@ -1,0 +1,55 @@
+{
+  "group_id": "6ea2ee92-9534-4821-8ad7-dfceaa69bb9f",
+  "states": [
+    {
+      "character": {
+        "id": "2ee6238f-b81a-4572-aeee-ff100fb669f1",
+        "name": "Idle",
+        "prompt": "orc rogue, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T11:17:34.026602+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "walk_skel": {
+            "east": [
+              "Idle/animations/walk_skel/east/frame_000.png",
+              "Idle/animations/walk_skel/east/frame_001.png",
+              "Idle/animations/walk_skel/east/frame_002.png",
+              "Idle/animations/walk_skel/east/frame_003.png",
+              "Idle/animations/walk_skel/east/frame_004.png",
+              "Idle/animations/walk_skel/east/frame_005.png"
+            ]
+          },
+          "idle_east": {
+            "east": [
+              "Idle/animations/idle_east/east/frame_000.png",
+              "Idle/animations/idle_east/east/frame_001.png",
+              "Idle/animations/idle_east/east/frame_002.png",
+              "Idle/animations/idle_east/east/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-05T09:25:15.475688"
+}

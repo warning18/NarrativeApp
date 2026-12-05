@@ -1,0 +1,55 @@
+{
+  "group_id": "97831e57-0d01-426a-b4b8-2d68a34ae239",
+  "states": [
+    {
+      "character": {
+        "id": "39531a51-99fe-479b-99cb-85905356333c",
+        "name": "Idle",
+        "prompt": "dwarf ranger, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T09:58:41.397215+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "walk_skel": {
+            "east": [
+              "Idle/animations/walk_skel/east/frame_000.png",
+              "Idle/animations/walk_skel/east/frame_001.png",
+              "Idle/animations/walk_skel/east/frame_002.png",
+              "Idle/animations/walk_skel/east/frame_003.png",
+              "Idle/animations/walk_skel/east/frame_004.png",
+              "Idle/animations/walk_skel/east/frame_005.png"
+            ]
+          },
+          "idle_east": {
+            "east": [
+              "Idle/animations/idle_east/east/frame_000.png",
+              "Idle/animations/idle_east/east/frame_001.png",
+              "Idle/animations/idle_east/east/frame_002.png",
+              "Idle/animations/idle_east/east/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-05T09:23:44.807558"
+}

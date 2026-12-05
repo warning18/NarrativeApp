@@ -1,0 +1,55 @@
+{
+  "group_id": "26bce4b6-37e6-4ce6-9aaa-9609cc27d868",
+  "states": [
+    {
+      "character": {
+        "id": "9e05b4bf-4fa9-4afd-af3e-413d85515682",
+        "name": "Idle",
+        "prompt": "orc warrior, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-04T11:17:32.187576+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "walk_skel": {
+            "east": [
+              "Idle/animations/walk_skel/east/frame_000.png",
+              "Idle/animations/walk_skel/east/frame_001.png",
+              "Idle/animations/walk_skel/east/frame_002.png",
+              "Idle/animations/walk_skel/east/frame_003.png",
+              "Idle/animations/walk_skel/east/frame_004.png",
+              "Idle/animations/walk_skel/east/frame_005.png"
+            ]
+          },
+          "idle_east": {
+            "east": [
+              "Idle/animations/idle_east/east/frame_000.png",
+              "Idle/animations/idle_east/east/frame_001.png",
+              "Idle/animations/idle_east/east/frame_002.png",
+              "Idle/animations/idle_east/east/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-05T09:25:16.540301"
+}
