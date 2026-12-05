@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
 import '../../gamedata/db_schema.dart';
@@ -33,6 +34,40 @@ List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
   ];
 }
 
+/// What a rank-up changes in [skill]: its damage, its healing or, for a skill
+/// that changes neither, its multiplier, at [tier] and the next one (the story's
+/// applySkillTier, no second formula). Each row is its label key and the two
+/// values as written.
+List<({String key, String from, String to})> towerRankDieNumbers(
+    Map<String, dynamic> skill, int tier) {
+  final next = (tier + 1).clamp(0, maxSkillTier);
+  final a = applySkillTier(skill, tier), b = applySkillTier(skill, next);
+  int n(Map<String, dynamic> m, String k) => (m[k] as num?)?.toInt() ?? 0;
+  final rows = <({String key, String from, String to})>[];
+  if (n(b, 'damageMod') != n(a, 'damageMod')) {
+    rows.add((
+      key: 'tower_rank_die_damage',
+      from: '${n(a, 'damageMod')}',
+      to: '${n(b, 'damageMod')}'
+    ));
+  }
+  if (n(b, 'healAmount') != n(a, 'healAmount')) {
+    rows.add((
+      key: 'tower_rank_die_heal',
+      from: '${n(a, 'healAmount')}',
+      to: '${n(b, 'healAmount')}'
+    ));
+  }
+  if (rows.isEmpty) {
+    String x(Map<String, dynamic> m) =>
+        ((m['damageMultiplier'] as num?)?.toDouble() ?? 1.0).toStringAsFixed(1);
+    if (x(a) != x(b)) {
+      rows.add((key: 'tower_rank_die_power', from: x(a), to: x(b)));
+    }
+  }
+  return rows;
+}
+
 class TowerRankDie extends ConsumerWidget {
   const TowerRankDie({
     super.key,
@@ -40,11 +75,15 @@ class TowerRankDie extends ConsumerWidget {
     required this.data,
     required this.skillId,
     this.tile = 46,
+    this.tier = 0,
   });
 
   final TowerRun run;
   final TowerData data;
   final String skillId;
+
+  /// The skill's tier now (the card's step is tier + 1 to tier + 2).
+  final int tier;
 
   /// A face's side.
   final double tile;
@@ -58,6 +97,10 @@ class TowerRankDie extends ConsumerWidget {
         ref.watch(localizedDbProvider(skillsSchema)).value ?? const {};
     final lit =
         towerRankDieLitFaces(faces, hero.diceSkillAssignments, skillId).toSet();
+    final skillRow = (data.skills[skillId] as Map?)?.cast<String, dynamic>();
+    final numbers = skillRow == null
+        ? const <({String key, String from, String to})>[]
+        : towerRankDieNumbers(skillRow, tier);
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);
@@ -130,6 +173,25 @@ class TowerRankDie extends ConsumerWidget {
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (var i = 0; i < faces.length; i++) face(i),
         ]),
+        for (final r in numbers)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                  border: Border.all(color: inkGold, width: 1.5),
+                  color: inkDark.withValues(alpha: 0.5)),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: Text(
+                    tr(ref, r.key)
+                        .replaceAll('{from}', r.from)
+                        .replaceAll('{to}', r.to),
+                    key: Key('${r.key}_line'),
+                    style: Theme.of(context).textTheme.titleSmall),
+              ),
+            ),
+          ),
       ],
     );
   }

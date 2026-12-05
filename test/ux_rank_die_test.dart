@@ -35,6 +35,22 @@ void main() {
   final onDie = hero.diceSkillAssignments.values.first;
   final shots = Platform.environment['UX_SHOTS'];
 
+  test('the numbers come from applySkillTier', () {
+    final skill = {'damageMod': 6, 'healAmount': 0, 'damageMultiplier': 1.0};
+    final rows = towerRankDieNumbers(skill, 0);
+    expect(rows.single.key, 'tower_rank_die_damage');
+    expect((rows.single.from, rows.single.to), ('6', '8'));
+    expect(towerRankDieNumbers({'healAmount': 8}, 1).single.to, '12');
+    // 1 x 1.25 rounds to 1: no damage row, the multiplier says it.
+    expect(
+        towerRankDieNumbers({'damageMod': 1, 'damageMultiplier': 1.0}, 0)
+            .single
+            .key,
+        'tower_rank_die_power');
+    expect(towerRankDieNumbers({'damageMultiplier': 1.2}, 0).single.key,
+        'tower_rank_die_power');
+  });
+
   test('the lit faces are the Skill faces holding the skill', () {
     final faces = [
       {'type': 'Attack', 'value': 3},

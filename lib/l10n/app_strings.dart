@@ -2859,6 +2859,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Votre d\u00e9 \u00b7 la face mont\u00e9e est \u00e9clair\u00e9e',
   },
+  'tower_rank_die_damage': {
+    AppLanguage.en: 'Damage {from} to {to}',
+    AppLanguage.fr: 'D\u00e9g\u00e2ts {from} \u00e0 {to}',
+  },
+  'tower_rank_die_heal': {
+    AppLanguage.en: 'Healing {from} to {to}',
+    AppLanguage.fr: 'Soin {from} \u00e0 {to}',
+  },
+  'tower_rank_die_power': {
+    AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
+    AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
+  },
   'tower_rank_die_none': {
     AppLanguage.en: 'Your die \u00b7 this skill is not on a face yet',
     AppLanguage.fr:
