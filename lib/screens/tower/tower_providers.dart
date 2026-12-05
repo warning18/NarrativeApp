@@ -17,6 +17,7 @@ import '../../providers/combat_settings_provider.dart'
         towerAutoFirstRollProvider,
         towerBlowCapProvider,
         towerCallingsOpenProvider,
+        towerCalmFirstProvider,
         towerCheapMerchantProvider,
         towerClanRankProvider,
         towerClansOpenProvider,
@@ -140,6 +141,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? shortWardens,
       bool Function()? blowCap,
       bool Function()? skillFace,
+      bool Function()? calmFirst,
       bool Function()? earlyEmbers,
       bool Function()? cheapMerchant,
       bool Function()? freshBargains,
@@ -157,6 +159,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _shortWardens = shortWardens,
         _blowCap = blowCap,
         _skillFace = skillFace,
+        _calmFirst = calmFirst,
         _clansOpen = clansOpen,
         _callingsOpen = callingsOpen,
         _earlyEmbers = earlyEmbers,
@@ -194,6 +197,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   final bool Function()? _shortWardens;
   final bool Function()? _blowCap;
   final bool Function()? _skillFace;
+
+  /// The calm first fight and straight ambushes (tower_calm_first.dart),
+  /// read as a climb begins.
+  final bool Function()? _calmFirst;
 
   /// The Tower's clans from the hero (tower_clans_open.dart), read as a
   /// climb begins and as the shop sells.
@@ -375,6 +382,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         shortWardens: _shortWardens?.call(),
         blowCap: _blowCap?.call(),
         skillFace: _skillFace?.call(),
+        calmFirst: _calmFirst?.call(),
         earlyEmbers: _earlyEmbers?.call(),
         cheapMerchant: _cheapMerchant?.call(),
         freshBargains: _freshBargains?.call(),
@@ -604,6 +612,7 @@ final towerProvider =
             shortWardens: () => ref.read(towerShortWardensProvider),
             blowCap: () => ref.read(towerBlowCapProvider),
             skillFace: () => ref.read(towerSkillFaceProvider),
+            calmFirst: () => ref.read(towerCalmFirstProvider),
             earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
             cheapMerchant: () => ref.read(towerCheapMerchantProvider),
             freshBargains: () => ref.read(towerFreshBargainsProvider),
@@ -630,6 +639,7 @@ final towerProvider =
                     towerClanRankProvider,
                     towerBlowCapProvider,
                     towerSkillFaceProvider,
+                    towerCalmFirstProvider,
                     towerClansOpenProvider,
                     towerCallingsOpenProvider,
                   ])

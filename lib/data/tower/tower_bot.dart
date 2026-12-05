@@ -7,6 +7,7 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_fresh.dart' show TowerBargainDeal;
 import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
@@ -90,18 +91,21 @@ SimFightOutcome towerBotFight({
     for (final id in floor.enemyIds)
       MapEntry(id, data.enemies[id] as Map<String, dynamic>),
   ];
-  // The opening's rolls, the played fight's (fight_opening.dart).
-  final elite = rollFightElite(
-      enemies: enemies,
-      forceElite: floor.elite,
-      forcedAffixes: floor.affixes.isNotEmpty,
-      chance: eliteChance,
-      random: random);
+  // The opening's rolls, the played fight's (fight_opening.dart). The calm
+  // first fight (tower_calm_first.dart) rolls none, as the lesson path.
+  final elite = !floor.calm &&
+      rollFightElite(
+          enemies: enemies,
+          forceElite: floor.elite,
+          forcedAffixes: floor.affixes.isNotEmpty,
+          chance: eliteChance,
+          random: random);
   final opening = rollFightAffixes(
       enemies: enemies,
       elite: elite,
       random: random,
-      forcedAffixes: floor.affixes);
+      forcedAffixes: floor.affixes,
+      lesson: floor.calm);
   final affixes = opening.affixes;
   onRolled?.call(elite, [for (final a in affixes) List.unmodifiable(a)]);
   // A clan's die with its Resonance lit rolls its low faces one more
@@ -251,7 +255,10 @@ TowerRun playTowerRun({
   while (!run.isOver) {
     // A new skill on a face (tower_skill_face.dart, the trial on): the
     // bot's face for each skill waiting, before anything else.
-    if (run.skillFace) {
+    // On an ambush taken straight into its fight (tower_calm_first.dart)
+    // it waits for the landing after the fight.
+    if (run.skillFace &&
+        !(towerStraightAmbush(run) && run.status == TowerStatus.climbing)) {
       final placed = towerBotPlaceSkills(run, data);
       if (!identical(placed, run)) {
         run = placed;
@@ -558,8 +565,11 @@ TowerRun _botStore(
     [TowerEventHook? onEvent]) {
   // Rules 4, Purse's pedlar: a potion while the bag holds fewer than
   // [_towerBotBundlePotions] and the coins pay it.
+  // Not on an ambush taken straight into its fight (tower_calm_first.dart).
   final pedlar = run;
-  while (run.potions < _towerBotBundlePotions && towerCanBuyPotion(run)) {
+  while (!towerStraightAmbush(run) &&
+      run.potions < _towerBotBundlePotions &&
+      towerCanBuyPotion(run)) {
     run = towerBuyPotion(run);
   }
   if (onEvent != null && run.potions != pedlar.potions) {

@@ -23,6 +23,53 @@ isn't reconstructable from git history alone.
   table screen) load theirs unretired until rules 1's branches go. The
   other 16 test rules 1's own logic and pass with the retirement on.
 
+## [2.10.184+1265]
+
+### Changed
+- Tower fights: the foes' turn is slower and readable (the user's "build as
+  drawn"). The foes' dice are thrown first, in an ambush too (it had no throw): a
+  "Foe's turn" banner,
+  then the tumble and the read, about 2 s. Each foe then acts alone, about 2 s:
+  its die lit, its blow flying from its figure to the target's, the number
+  popping at the figure, and only then the health bar dropping. Your own
+  actions are spaced the same way, the bars dropping once the last number has
+  read.
+- The FAST pill keeps its auto-play but plays the same turn about 3 times
+  shorter, instead of dropping the throw and landing every blow together.
+  Dice speed still divides on top; quick resolve and Reduce Motion are as
+  before.
+- Skills and blows land on the fighters' figures, not on the health cards:
+  the Tower's panels already had them, the Story board's figures are keyed
+  too; the card stays the fallback where no figure is drawn.
+
+
+## [2.10.183+1264]
+
+### Added
+- Tower trial, OFF (`towerCalmFirstLive = false`, Settings row "Calm first
+  fight"): the user's calm first fight and straight ambush.
+  - Floor 1 is a plain fight: no ambush, Elite, affix, doctrine, condition,
+    anomaly or event. The early-floor balance stays (the foes' x0.85 health,
+    the damage factor, 25% back).
+  - An ambush floor draws no parley or shortcut and goes straight into the
+    fight (`towerLandingStepOf` returns the fight). The events it loses are
+    redrawn on floor 4 and up (the user's pick); the pedlar and the skill
+    placement wait for the landing after the fight.
+  - The bot and the sweep follow it; with the trial off nothing plays
+    differently.
+
+## [2.10.182+1263]
+
+### Changed
+- Tower: the hero choice shows the people's five callings together. After the
+  people, the calling step shows that people's five callings as small figures
+  drawn as that people (a row, "Human callings"), a tap picks one and the
+  figure above follows; the mastery strip stays. Under the calling card a row
+  "Your clans" shows the clans of that people and calling. With Core's trial
+  "every calling open" on, no calling lies locked. New strings
+  `tower_callings_row`, `tower_hero_clans` (English and French drafts).
+  Tests: `ux_tower_calling_tiles_test`.
+
 ## [2.10.181+1262]
 
 ### Added

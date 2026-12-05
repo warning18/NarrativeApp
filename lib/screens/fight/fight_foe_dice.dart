@@ -8,19 +8,118 @@ part of '../fight_screen.dart';
 /// Roll for me and the fast rounds wait for the phase to end
 /// ([_foePhaseDone]); a tap on Roll lands the foes' dice at once.
 /// The foes' throw (storyboard A): the tumble and the read, in ms at x1.
-const int foeThrowTumbleMs = 900;
-const int foeThrowReadMs = 350;
+/// A "Foes' turn" banner first (the tray alone, 0.4 s), then the tumble and
+/// the read.
+const int foeThrowBannerMs = 400;
+const int foeThrowTumbleMs = 950;
+const int foeThrowReadMs = 600;
 
-/// Each foe's turn, in ms at x1: its die lit before its blow, the blow
-/// landing, the pause before the next foe.
-const int foeActGlowMs = 250;
-const int foeActBlowMs = 450;
-const int foeActPauseMs = 600;
+/// Each foe's turn, in ms at x1 (v2.10.184, the user's "build as drawn",
+/// about 1.95 s a foe): its die lit before its blow (0.35), the blow flying
+/// figure to figure (0.30) and the number popping at the figure (0.45), then
+/// the health bar dropping (0.40), then a beat before the next foe (0.45).
+const int foeActGlowMs = 350;
+const int foeFlightMs = 300;
+const int foeNumberMs = 450;
+const int foeBarMs = 400;
+const int foeActBlowMs = foeFlightMs + foeNumberMs + foeBarMs;
+const int foeActPauseMs = 450;
+
+/// Each of the player's actions, in ms at x1, alone (v2.10.184, about 1.9 s):
+/// the caster glows (0.30), the skill flies (0.35) and the number pops at the
+/// target (0.45), then that target's bar drops (0.40), then a beat (0.40).
+const int playerActGlowMs = 300;
+const int playerFlightMs = 350;
+const int playerNumberMs = 450;
+const int playerBarMs = 400;
+const int playerBeatMs = 400;
+const int playerActMs = playerActGlowMs +
+    playerFlightMs +
+    playerNumberMs +
+    playerBarMs +
+    playerBeatMs;
+
+/// How much shorter the FAST pill plays the same turn (about 3 times).
+const int foeFastDivisor = 3;
+
+/// One beat of the foes' turn of [ms] (at x1) as it plays: [foeFastDivisor]
+/// times shorter under FAST, divided by the Dice [speed] on top.
+Duration foeBeatTime(int ms, {required bool fast, required DiceSpeed speed}) =>
+    diceTimeFor(
+        Duration(milliseconds: fast ? ms ~/ foeFastDivisor : ms), speed);
 
 extension _FightFoePacing on _FightScreenState {
   /// Whether the foes' turn is played foe by foe: the Tower's foe dice, not
-  /// under a quick resolve or fast rounds (the blows then land together).
-  bool get _foePaced => widget.modifiers.foeDice && !_quick && !_fastOn;
+  /// under a quick resolve (the blows then land together). The FAST pill plays
+  /// it too, about 3 times shorter ([foeFastDivisor]).
+  bool get _foePaced => widget.modifiers.foeDice && !_quick;
+
+  /// [ms] (at x1) as this fight plays it: about 3 times shorter under FAST,
+  /// divided by the Dice speed on top.
+  Duration _foeTime(int ms) =>
+      foeBeatTime(ms, fast: _fastOn, speed: ref.read(diceSpeedProvider));
+
+  /// Whether a blow's health bar waits for its number (the Tower's effects
+  /// playing, not under a quick resolve or Reduce Motion).
+  bool get _hpLag => widget.modifiers.tower && _effectsOn && !_quick && !_still;
+
+  /// The health a bar shows for [id] (`m:` plus a member's id or `e:` plus a foe's key): held at what
+  /// it was while a blow's effect plays, so the number reads before the bar
+  /// moves.
+  int _shownHp(String id, int actual) => _hpHold[id] ?? actual;
+
+  /// The health of every fighter now, by bar id.
+  Map<String, int> _hpSnapshot() => {
+        for (final m in _party) 'm:${m.id}': m.currentHealth,
+        for (final e in _enemies) 'e:${e.key}': e.currentHealth,
+      };
+
+  /// The bars of a round of the player's actions: held at [before] (their
+  /// health as the round began) and moved to each action's own [steps] (the
+  /// health after it, at [atMs] x1 from now: after its number), then let go
+  /// at [endMs]. Timers the screen cancels when it goes.
+  void _holdHpSteps(Map<String, int> before,
+      List<({int atMs, Map<String, int> shown})> steps, int endMs) {
+    if (!_hpLag) return;
+    final now = _hpSnapshot();
+    final ids = [
+      for (final e in now.entries)
+        if (e.value != before[e.key]) e.key,
+    ];
+    if (ids.isEmpty) return;
+    for (final id in ids) {
+      _hpHold[id] = before[id]!;
+      _hpTimers[id]?.cancel();
+    }
+    for (final (k, step) in steps.indexed) {
+      _hpTimers['step#$k'] = Timer(_foeTime(step.atMs), () {
+        for (final id in ids) {
+          if (_hpHold.containsKey(id)) _hpHold[id] = step.shown[id] ?? now[id]!;
+        }
+        if (mounted) _update(() {});
+      });
+    }
+    _hpTimers['step#end'] = Timer(_foeTime(endMs), () {
+      for (final id in ids) {
+        _hpHold.remove(id);
+      }
+      if (mounted) _update(() {});
+    });
+  }
+
+  /// Holds [id]'s bar at [before] until [ms] (at x1) from now, and holds it
+  /// that long again if another blow comes first. The release is a timer the
+  /// screen cancels when it goes.
+  void _holdHp(String id, int before, int ms) {
+    if (!_hpLag) return;
+    _hpHold.putIfAbsent(id, () => before);
+    _hpTimers[id]?.cancel();
+    _hpTimers[id] = Timer(_foeTime(ms), () {
+      _hpHold.remove(id);
+      _hpTimers.remove(id);
+      if (mounted) _update(() {});
+    });
+  }
 
   /// Waits [ms] (at x1; the Dice speed divides it), or until a tap skips it.
   /// The wait is a timer the screen cancels when it goes ([_skipFoeBeat]):
@@ -28,9 +127,7 @@ extension _FightFoePacing on _FightScreenState {
   Future<void> _foeBeat(int ms) {
     final skip = _foeBeatSkip = Completer<void>();
     _foeBeatTimer?.cancel();
-    _foeBeatTimer = Timer(
-        diceTimeFor(Duration(milliseconds: ms), ref.read(diceSpeedProvider)),
-        () {
+    _foeBeatTimer = Timer(_foeTime(ms), () {
       if (!skip.isCompleted) skip.complete();
     });
     return skip.future.whenComplete(() {
@@ -101,7 +198,7 @@ extension _FightFoeDice on _FightScreenState {
     _foeDieLanded = landed;
     _foeDieLocked = locked;
     final done = _foePhaseDone = Completer<void>();
-    final instant = _quick || _still || _fastOn || faces.isEmpty;
+    final instant = _quick || _still || faces.isEmpty;
     if (instant) {
       _closeFoePhase();
       return;
@@ -113,9 +210,7 @@ extension _FightFoeDice on _FightScreenState {
     // The Dice speed divides it; a tap on the tray lands them at once.
     _foePhaseTimer?.cancel();
     _foePhaseTimer = Timer(
-        diceTimeFor(
-            const Duration(milliseconds: foeThrowTumbleMs + foeThrowReadMs),
-            ref.read(diceSpeedProvider)), () {
+        _foeTime(foeThrowBannerMs + foeThrowTumbleMs + foeThrowReadMs), () {
       if (identical(_foePhaseDone, done)) _closeFoePhase();
     });
   }

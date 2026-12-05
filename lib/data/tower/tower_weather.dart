@@ -228,7 +228,9 @@ TowerFightWeather towerFightWeatherFor(int seed, int floor,
 /// The sky is the floor the run stands on (the one the screen shows).
 TowerFightWeather? towerFightWeatherOf(TowerRun run, TowerFloor floor) {
   if (!run.weather || run.rules < towerWeatherRules) return null;
-  return towerFightWeatherFor(run.seed, run.floor, ambush: floor.ambush);
+  // The calm first fight: no anomaly, as an ambush's.
+  return towerFightWeatherFor(run.seed, run.floor,
+      ambush: floor.ambush || floor.calm);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,

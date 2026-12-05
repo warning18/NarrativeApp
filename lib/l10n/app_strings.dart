@@ -6942,6 +6942,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Qui sont les vôtres\u00a0? Les clans qui les soutiennent vous courtiseront.',
   },
+  // The Tower's hero choice, step 2 (UX, 5 December 2026; drafts, Narrative
+  // rewords per people if it needs to).
+  'tower_callings_row': {
+    AppLanguage.en: '{people} callings',
+    AppLanguage.fr: 'Vocations\u00a0: {people}',
+  },
+  'tower_hero_clans': {
+    AppLanguage.en: 'Your clans',
+    AppLanguage.fr: 'Vos clans',
+  },
   'tower_hint_people': {
     AppLanguage.en: 'Who climbs the Tower?',
     AppLanguage.fr: 'Qui gravit la Tour\u00a0?',
@@ -8708,6 +8718,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Tower: choose a new skill\'s face (trial)',
     AppLanguage.fr:
         'Tour\u00a0: choisir la face d’une nouvelle compétence (essai)',
+  },
+  'tower_calm_first_setting_title': {
+    AppLanguage.en: 'Tower: a plain first fight (trial)',
+    AppLanguage.fr: 'Tour\u00a0: un premier combat ordinaire (essai)',
+  },
+  'tower_calm_first_setting_desc': {
+    AppLanguage.en:
+        'The first fight of a climb is a plain one: no ambush, no Elite, no affix, no event. An ambush after it goes straight to its fight, with only your die and gear to choose. Applies from the next climb.',
+    AppLanguage.fr:
+        'Le premier combat d’une ascension est ordinaire\u00a0: ni embuscade, ni Élite, ni affixe, ni événement. Une embuscade ensuite mène droit à son combat, seuls le dé et l’équipement à choisir. S’applique dès la prochaine ascension.',
   },
   'tower_clans_open_setting_title': {
     AppLanguage.en: 'Tower: clans from your hero (trial)',

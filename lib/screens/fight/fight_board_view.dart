@@ -487,6 +487,7 @@ extension _FightBoardView on _FightScreenState {
           bar: Tooltip(
             message: boss ? '' : tr(ref, 'execute_tick_tip'),
             child: _buildHpBar(enemy.currentHealth, enemy.maxHealth,
+                holdId: 'e:${enemy.key}',
                 pending: enemy.isAlive ? pending : 0,
                 executeLine: enemy.isAlive && !boss,
                 foe: true),
@@ -681,6 +682,14 @@ extension _FightBoardView on _FightScreenState {
                                 ],
                                 foes: [for (final e in _enemies) e.enemyId],
                                 height: fightFigureHeight(size.width),
+                                // The effects land on the figures (the Story
+                                // board's too), the cards their fallback.
+                                allyKeys: [
+                                  for (final m in _party) _figureKey(m.id),
+                                ],
+                                foeKeys: [
+                                  for (final e in _enemies) _figureKey(e.key),
+                                ],
                               ),
                             ),
                           ),
