@@ -18,6 +18,7 @@ import '../../widgets/fit_words_text.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'tower_card_art.dart' show towerCardSealBlank;
 import 'tower_halo.dart';
+import 'tower_tattoo_back.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 
@@ -534,10 +535,14 @@ class TowerCardBack extends StatelessWidget {
   final Widget? emblem;
 
   @override
-  Widget build(BuildContext context) =>
-      halo ? TowerHalo(index: tier, radius: 10, child: _card()) : _card();
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: towerTattooBack,
+        builder: (context, tattoo, _) => halo
+            ? TowerHalo(index: tier, radius: 10, child: _card(tattoo))
+            : _card(tattoo),
+      );
 
-  Widget _card() => SizedBox(
+  Widget _card(bool tattoo) => SizedBox(
         width: towerStyledCardWidth,
         height: height,
         child: DecoratedBox(
@@ -550,27 +555,39 @@ class TowerCardBack extends StatelessWidget {
             child: Stack(fit: StackFit.expand, children: [
               Padding(
                 padding: const EdgeInsets.all(7),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      border: Border.all(
-                          color: inkPaper.withValues(alpha: 0.9), width: 1)),
-                  child: ClipRect(
-                    child: CustomPaint(
-                        painter:
-                            _DiamondsPainter(rings: _diamondRings(height - 14)),
-                        size: Size(108, height - 14)),
-                  ),
-                ),
+                child: tattoo
+                    ? ClipRect(
+                        child: TowerTattooBack(size: Size(108, height - 14)))
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                            border: Border.all(
+                                color: inkPaper.withValues(alpha: 0.9),
+                                width: 1)),
+                        child: ClipRect(
+                          child: CustomPaint(
+                              painter: _DiamondsPainter(
+                                  rings: _diamondRings(height - 14)),
+                              size: Size(108, height - 14)),
+                        ),
+                      ),
               ),
               Center(
-                child: emblem ??
-                    Image.asset(towerCardSealBlank,
-                        width: 56,
-                        height: 56,
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none),
+                // On the tattoo the picture is smaller, so the band shows
+                // down its sides.
+                child: (emblem == null || !tattoo)
+                    ? emblem
+                    : Transform.scale(scale: 0.74, child: emblem),
               ),
-              if (band != null)
+              if (emblem == null)
+                Center(
+                  child: emblem ??
+                      Image.asset(towerCardSealBlank,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.none),
+                ),
+              if (band != null && !tattoo)
                 Positioned(
                     top: 0,
                     left: 0,
