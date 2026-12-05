@@ -2,6 +2,9 @@
 // the-tower-designs.md, direction A): the marks and the best floor, a run
 // to continue, and the pick of a people, a calling and a clan for a new
 // one (the ones not bought yet lie locked), then Climb.
+import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
+import '../../providers/combat_settings_provider.dart'
+    show towerCallingsOpenProvider;
 import '../../widgets/fit_title.dart';
 import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +102,17 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
       if (heat == null || !mounted) return;
       _heat = heat;
     }
-    final locks = _locks(progress?.professions ?? towerStartProfessions);
+    // Every calling open (Core's trial, off): no padlock at all.
+    final allCallings = {
+      ...towerStartProfessions,
+      for (final u in towerUnlocks)
+        if (u.kind == TowerUnlockKind.profession) u.value,
+    };
+    final callingsOpen =
+        ref.read(towerCallingsOpenProvider) || towerCallingsOpenOn;
+    final locks = _locks(callingsOpen
+        ? allCallings
+        : (progress?.professions ?? towerStartProfessions));
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => TowerNight(
         child: RaceProfessionScreen(
