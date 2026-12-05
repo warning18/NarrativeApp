@@ -3139,6 +3139,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Ambush: foes strike first',
     AppLanguage.fr: 'Embuscade\u00a0: les adversaires frappent d’abord',
   },
+  // The alert after a check that ends in a fight (UX, 5 December 2026; draft,
+  // Narrative rewords).
+  'tower_check_ambush': {
+    AppLanguage.en: 'Ambush!',
+    AppLanguage.fr: 'Embuscade\u00a0!',
+  },
   // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
   // pop-in; English and French drafts, Narrative rewords).
   'tower_arrival_ok': {
