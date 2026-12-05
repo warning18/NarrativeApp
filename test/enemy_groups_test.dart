@@ -39,7 +39,9 @@ void main() {
     }
     expect(grouped.keys.toSet(), containsAll(enemyGroupIds),
         reason: 'every group has a member');
-    expect(grouped.values.fold<int>(0, (n, ids) => n + ids.length), 22);
+    // 23 since v2.10.190: the Green Descent's Gardener, among the common folk.
+    expect(grouped.values.fold<int>(0, (n, ids) => n + ids.length), 23);
+    expect(grouped['common_folk'], contains('descent_gardener'));
     expect(grouped['turned'], hasLength(8));
     expect(grouped['champions'], hasLength(6));
     expect(
