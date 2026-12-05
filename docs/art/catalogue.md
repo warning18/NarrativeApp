@@ -126,3 +126,6 @@ Chosen by the user: **pantheon C** (cavern hall with a shaft of light). Final fi
 
 ## Doll-theatre flats (Dec 2026)
 11 of 12 gens: `create_image_pixflux`, transparent, Apollo forced, single colour black outline, seeds 601 (first pass), 611 (column_broken, plants_b, chain), 621 (plants_b). 6 PixelLab flats + the broken column by code. Prompts `art/pixellab-flats/gen.py`; files `art/pixellab-flats/final/`; details `docs/art/flats-theatre.md`.
+
+## Rocky screen border (Dec 2026)
+3 of 10 gens: three 64×64 stone textures (`create_image_pixflux`, Apollo forced, seed 701; `art/pixellab-border/gen.py`). Frame pieces built by code (`build.py`): 4 corners 40×40, 4 edges × 3 variants 64×28. Details `docs/art/border-rocky.md`; files `art/pixellab-border/final/`; boards `border-pieces.png`, `border-mock-screen.png`.
