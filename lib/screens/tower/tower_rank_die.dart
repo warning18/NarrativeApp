@@ -121,16 +121,16 @@ class TowerRankDie extends ConsumerWidget {
           : Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(kind.icon,
                   size: value > 0 ? tile * 0.42 : tile * 0.6,
-                  color: plated ? const Color(0xFFF2EBDD) : kind.color,
-                  shadows: plated ? _shade : null),
+                  color: plated ? diePlateGlyphColor : kind.color,
+                  shadows: plated ? diePlateGlyphShadows : null),
               if (value > 0)
                 Text('$value',
                     style: TextStyle(
                         fontSize: tile * 0.3,
                         fontWeight: FontWeight.bold,
                         height: 1,
-                        color: plated ? const Color(0xFFF2EBDD) : kind.color,
-                        shadows: plated ? _shade : null)),
+                        color: plated ? diePlateGlyphColor : kind.color,
+                        shadows: plated ? diePlateGlyphShadows : null)),
             ]);
       final tint = kind == FaceKind.attack ? inkRed : inkGrey;
       return AnimatedOpacity(
@@ -196,9 +196,3 @@ class TowerRankDie extends ConsumerWidget {
     );
   }
 }
-
-const List<Shadow> _shade = [
-  Shadow(color: Color(0xE6000000), blurRadius: 2, offset: Offset(0, 1)),
-  Shadow(color: Color(0xE6000000), blurRadius: 1, offset: Offset(1, 0)),
-  Shadow(color: Color(0xE6000000), blurRadius: 1, offset: Offset(-1, 0)),
-];
