@@ -19,6 +19,16 @@ isn't reconstructable from git history alone.
   The bot picks the face that raises the die's worth most. UX's screen comes
   next; with the trial off nothing changes.
 
+## [2.10.168+1249]
+
+### Fixed
+- Tower: the Deaf Smith's Bargain now changes the die you actually roll in
+  the fight. Since v2.10.151 its weaker and stronger faces showed on the Dice
+  tab and counted in the simulator, but the fight itself rolled the die as
+  dice.json has it, so the Bargain cost a face and gave nothing (QA audit,
+  #1398). The Tower's fight now reads each owned die with the faces the climb
+  left it (the coin-sink smith too, still off).
+
 ## [2.10.167+1248]
 
 ### Changed
