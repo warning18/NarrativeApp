@@ -33,7 +33,6 @@ const _unreferenced = <String>{
   'tower_ladder_number',
   'tower_ladder_ward_',
   'tower_merchant_half_price',
-  'tower_oath_moment_',
   'tower_parley_forgo',
   'tower_standing_toast',
 };
