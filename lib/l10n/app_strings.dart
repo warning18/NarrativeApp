@@ -6942,6 +6942,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Qui sont les vôtres\u00a0? Les clans qui les soutiennent vous courtiseront.',
   },
+  // The Tower's hero choice, step 2 (UX, 5 December 2026; drafts, Narrative
+  // rewords per people if it needs to).
+  'tower_callings_row': {
+    AppLanguage.en: '{people} callings',
+    AppLanguage.fr: 'Vocations\u00a0: {people}',
+  },
+  'tower_hero_clans': {
+    AppLanguage.en: 'Your clans',
+    AppLanguage.fr: 'Vos clans',
+  },
   'tower_hint_people': {
     AppLanguage.en: 'Who climbs the Tower?',
     AppLanguage.fr: 'Qui gravit la Tour\u00a0?',
