@@ -19,6 +19,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import 'tower_card_art.dart' show towerCardSealBlank;
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
+import 'tower_back_looks.dart';
 
 /// The styles, one per kind of card on a table.
 enum TowerCardStyle {
@@ -541,10 +542,15 @@ class TowerCardBack extends StatelessWidget {
                       border: Border.all(
                           color: inkPaper.withValues(alpha: 0.9), width: 1)),
                   child: ClipRect(
-                    child: CustomPaint(
-                        painter:
-                            _DiamondsPainter(rings: _diamondRings(height - 14)),
-                        size: Size(108, height - 14)),
+                    child: ValueListenableBuilder<TowerBackLook>(
+                      valueListenable: towerBackLook,
+                      builder: (context, look, _) => CustomPaint(
+                          painter: look == TowerBackLook.diamonds
+                              ? _DiamondsPainter(
+                                  rings: _diamondRings(height - 14))
+                              : TowerBackPainter(look),
+                          size: Size(108, height - 14)),
+                    ),
                   ),
                 ),
               ),
