@@ -665,10 +665,11 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
       );
     }
     final kind = clock.kind;
+    // Fog is a mist behind the content (ink_mist.dart): a piece, a button
+    // above all, wears no veil of it.
+    if (kind == WeatherKind.fog) return widget.child;
     Widget body = widget.child;
-    if (kind == WeatherKind.fog) {
-      body = Opacity(opacity: 1 - 0.2 * clock.fall, child: body);
-    } else if (kind == WeatherKind.rain) {
+    if (kind == WeatherKind.rain) {
       body = ValueListenableBuilder<double>(
         valueListenable: clock.seconds,
         builder: (context, _, child) => ColorFiltered(
