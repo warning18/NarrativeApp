@@ -29,12 +29,17 @@ void main() {
         professionId: 'warrior',
         data: data,
         events: 0,
-        rules: 1);
-    final run = start.copyWith(status: TowerStatus.choosing, offer: const [
-      TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
-      TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
-      TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
-    ]);
+        rules: 2);
+    final run = start.copyWith(
+        status: TowerStatus.choosing,
+        table: TowerTableKind.levelUp,
+        offer: const [
+          TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
+          TowerReward(TowerRewardKind.skill,
+              id: 'shadow_step', clan: 'dominion'),
+          TowerReward(TowerRewardKind.skill,
+              id: 'void_blast', clan: 'penitents'),
+        ]);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
       'tower_run_v1': jsonEncode(run.toJson()),
@@ -84,7 +89,8 @@ void main() {
     await t.tap(find.byKey(const Key('tower_confirm')));
     await settle(10);
     final after = c.read(towerProvider).value?.run;
-    expect(after?.taken[1]?.id, 'shadow_step');
+    // On rules 2 a clan's gift is a Level Up card (TowerRun.levelUps).
+    expect(after?.levelUps[1]?.map((r) => r?.id), contains('shadow_step'));
     expect(after?.status, isNot(TowerStatus.choosing),
         reason: 'the offer is closed: the climb goes on');
     expect(find.byKey(const Key('tower_take')), findsNothing);
