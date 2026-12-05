@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.177+1258]
+
+### Changed
+- Tower: the faces the climb changes on its dice (the Deaf Smith's Bargain,
+  the coin-sink smith's hones) now go through the story's die upgrades, a
+  new `shift` on a face that only the Tower writes, worked in by the same
+  `smithedFaces` the story uses for the Hammersmith. The bot, the Dice tab
+  and the fight share one path. Nothing plays differently: the Tower's
+  sweeps are byte-identical before and after, and a story save re-saves byte
+  for byte (QA's audit A1, the user's go).
+
 ## [2.10.171+1252]
 
 ### Added
