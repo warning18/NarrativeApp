@@ -34,6 +34,7 @@ class TowerEndScreen extends StatelessWidget {
       required this.run,
       required this.progress,
       this.fightLeft = false,
+      this.oldRules = false,
       this.heatBefore = -1,
       this.firstWinBonus = 0});
 
@@ -54,6 +55,10 @@ class TowerEndScreen extends StatelessWidget {
   /// TowerRun.fightBegun): a line says so.
   final bool fightLeft;
 
+  /// The run was begun under the Tower's first rules and closed as it
+  /// loaded (towerRetireOldRules): a line says so.
+  final bool oldRules;
+
   @override
   Widget build(BuildContext context) => TowerNight(
       floor: run.floor,
@@ -61,6 +66,7 @@ class TowerEndScreen extends StatelessWidget {
           run: run,
           progress: progress,
           fightLeft: fightLeft,
+          oldRules: oldRules,
           heatBefore: heatBefore,
           firstWinBonus: firstWinBonus));
 }
@@ -70,6 +76,7 @@ class _TowerEndBody extends ConsumerWidget {
       {required this.run,
       required this.progress,
       this.fightLeft = false,
+      this.oldRules = false,
       this.heatBefore = -1,
       this.firstWinBonus = 0});
 
@@ -79,6 +86,7 @@ class _TowerEndBody extends ConsumerWidget {
   final TowerRun run;
   final TowerProgress progress;
   final bool fightLeft;
+  final bool oldRules;
 
   /// A new climb with the hero and the Heat that just ended, started at once.
   Future<void> _climbSame(BuildContext context, WidgetRef ref) async {
@@ -148,6 +156,11 @@ class _TowerEndBody extends ConsumerWidget {
                               fontFamily: InkFonts.display,
                               color: won ? inkOnPaper : inkRed)),
                       const SizedBox(height: 8),
+                      if (oldRules)
+                        Text(tr(ref, 'tower_old_climb_ended'),
+                            key: const Key('tower_end_old_rules'),
+                            style: paper.bodyLarge
+                                ?.copyWith(fontWeight: FontWeight.w700)),
                       if (fightLeft)
                         Text(tr(ref, 'tower_fight_left'),
                             key: const Key('tower_end_fight_left'),

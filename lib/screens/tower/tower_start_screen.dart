@@ -149,12 +149,16 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
     if (state.fightLeft case final lost? when !_fightLeftShown) {
       _fightLeftShown = true;
       final midway = state.leftMidway;
+      final oldRules = state.oldRules;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(towerProvider.notifier).fightLeftSeen();
         Navigator.of(context).pushReplacement(MaterialPageRoute(
             builder: (_) => TowerEndScreen(
-                run: lost, progress: progress, fightLeft: midway)));
+                run: lost,
+                progress: progress,
+                fightLeft: midway,
+                oldRules: oldRules)));
       });
     }
     return Scaffold(

@@ -1853,6 +1853,18 @@ TowerRun towerPick(
   );
 }
 
+/// The first rule set a climb may still be played under: a climb saved
+/// under rules 1 and still going is closed as it loads (towerRetireOldRules,
+/// the user's answer 3a of 5 December 2026). New climbs start at
+/// towerRulesLive.
+const int towerRulesPlayable = 2;
+
+/// [run] as it loads: a climb begun under rules 1 and still going ends here,
+/// as a retreat (towerAbandon: its record, marks and mastery kept); null
+/// when [run] plays on as it is.
+TowerRun? towerRetireOldRules(TowerRun run) =>
+    run.isOver || run.rules >= towerRulesPlayable ? null : towerAbandon(run);
+
 /// [run] left by the player: over, its marks earned.
 TowerRun towerAbandon(TowerRun run) =>
     run.isOver ? run : run.copyWith(status: TowerStatus.abandoned);

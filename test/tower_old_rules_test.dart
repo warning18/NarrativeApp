@@ -1,0 +1,112 @@
+// A climb begun under the Tower's first rules (rules 1) is closed as it
+// loads (towerRetireOldRules, the user's answer 3a of 5 December 2026): a
+// retreat, its record, marks and mastery kept, its end screen saying why.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
+import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
+
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
+
+void main() {
+  final data = towerDataFromAssets();
+  TowerRun climb(int rules) => towerStart(
+          seed: 5,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: rules,
+          data: data)
+      .copyWith(floor: 6, health: 9);
+
+  Future<TowerController> opened() async {
+    final controller = TowerController();
+    for (var i = 0; i < 50 && controller.state.value == null; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    return controller;
+  }
+
+  test('only an open rules-1 climb is retired', () {
+    expect(towerRulesLive, greaterThanOrEqualTo(towerRulesPlayable));
+    final old = climb(1);
+    final retired = towerRetireOldRules(old)!;
+    expect(retired.status, TowerStatus.abandoned);
+    expect(retired.floor, old.floor);
+    expect(towerRetireOldRules(climb(2)), isNull);
+    expect(towerRetireOldRules(climb(towerRulesLive)), isNull);
+    // Already over: left as it ended.
+    expect(towerRetireOldRules(towerAbandon(old)), isNull);
+  });
+
+  test('it loads as ended, its marks and mastery banked', () async {
+    final old = climb(1);
+    SharedPreferences.setMockInitialValues(
+        {towerRunPrefsKey: jsonEncode(old.toJson())});
+    final controller = await opened();
+    final state = controller.state.value!;
+    expect(state.run, isNull);
+    expect(state.oldRules, isTrue);
+    expect(state.leftMidway, isFalse);
+    final retired = towerAbandon(old);
+    expect(state.fightLeft!.toJson(), retired.toJson());
+    expect(state.progress.toJson(),
+        const TowerProgress().afterRun(retired).toJson());
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(towerRunPrefsKey), isNull);
+    controller.dispose();
+
+    // A climb on today's rules loads as it was.
+    final live = climb(towerRulesLive);
+    SharedPreferences.setMockInitialValues(
+        {towerRunPrefsKey: jsonEncode(live.toJson())});
+    final plain = await opened();
+    expect(plain.state.value!.run!.toJson(), live.toJson());
+    expect(plain.state.value!.oldRules, isFalse);
+    plain.dispose();
+  });
+
+  testWidgets('the end screen says why, in English and French', (tester) async {
+    mockTts();
+    for (final lang in AppLanguage.values) {
+      SharedPreferences.setMockInitialValues({
+        'app_language': lang.name,
+        towerRunPrefsKey: jsonEncode(climb(1).toJson()),
+        'tutorial_enabled': false,
+      });
+      usePhone(tester, const Size(412, 900));
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await container.read(appLanguageProvider.notifier).setLanguage(lang);
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(key: UniqueKey(), home: const TowerStartScreen()),
+      ));
+      for (var i = 0; i < 30; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull, reason: lang.name);
+      expect(find.byType(TowerEndScreen), findsOneWidget, reason: lang.name);
+      expect(find.text(trFor(lang, 'tower_old_climb_ended')), findsOneWidget,
+          reason: lang.name);
+      expect(
+          trFor(lang, 'tower_old_climb_ended'), isNot('tower_old_climb_ended'));
+      expect(find.text(trFor(lang, 'tower_fight_left')), findsNothing);
+    }
+  });
+}
