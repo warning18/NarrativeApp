@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.176+1257]
+
+### Fixed
+- Story: the death screen names the foe whose blow last hurt the hero, not
+  the first foe of the fight (QA audit, #1402). A death from a status alone,
+  with no foe's blow, still names the first foe.
+
 ## [2.10.169+1250]
 
 ### Added
