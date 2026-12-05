@@ -8,6 +8,21 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.185+1266]
+
+### Fixed
+- Tower: a climb left at a table (the floor won, its card not taken),
+  whether left by the player or closed as it loads under the first rules,
+  keeps the floor it won: its marks, mastery and end tally count it
+  (`TowerRun.leftAtTable`, #1423). Climbs already ended are as they were.
+
+### Changed
+- Tests: Core's rules-1 fixtures moved for the retirement of rules 1
+  (v2.10.179). Of the 18 files, 2 load a saved climb: the die choice's now
+  starts on today's rules, and the clan offer's screenshots (rules 1's own
+  table screen) load theirs unretired until rules 1's branches go. The
+  other 16 test rules 1's own logic and pass with the retirement on.
+
 ## [2.10.181+1262]
 
 ### Added
