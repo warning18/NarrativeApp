@@ -44,6 +44,7 @@ import 'tower_end_screen.dart';
 import 'tower_face_disc.dart';
 import 'tower_backdrop.dart';
 import 'tower_event_card.dart';
+import 'tower_theatre.dart' show TowerTheatreAnchor, TowerTheatreScene;
 import 'tower_sheet_over_snow.dart';
 import 'tower_check_roll.dart';
 import 'tower_gear_replace.dart';
@@ -1026,6 +1027,8 @@ class _FloorIntro extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // The doll theatre's props lean on this scene (tower_theatre.dart).
+            const TowerTheatreAnchor(TowerTheatreScene.floor),
             // The band and the floor's number clear of the bookmark tabs
             // (on a narrow phone they wrap instead of running under them).
             TowerTabsClear(

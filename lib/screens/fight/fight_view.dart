@@ -551,6 +551,9 @@ extension _FightView on _FightScreenState {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: TutorialTarget(id: 'fight.top', child: _buildTopStrip()),
           ),
+          // The doll theatre's props lean on this scene (tower_theatre.dart).
+          if (TowerPanelStyle.of(context))
+            const TowerTheatreAnchor(TowerTheatreScene.fight),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             // The Tower's ink: the slanted picture panels (fight_tower_panels).

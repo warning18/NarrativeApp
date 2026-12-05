@@ -14,6 +14,7 @@ import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_images.dart';
 import 'ink/ink_mist.dart';
+import 'tower_theatre.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_seasons.dart';
 import 'ink/ink_storm.dart';
@@ -131,6 +132,9 @@ class TowerNight extends ConsumerWidget {
                         : 1.0),
             child: Stack(fit: StackFit.passthrough, children: [
               TowerPanelStyle(child: child),
+              // The doll theatre's props, in front of the fight and the floor
+              // (tower_theatre.dart).
+              const Positioned.fill(child: TowerTheatre()),
               // The fog's wisp over the whole screen, edge to edge, panels
               // and all: very light, soft, no blocks (ink_mist.dart).
               const Positioned.fill(child: InkMist(wisp: true)),
