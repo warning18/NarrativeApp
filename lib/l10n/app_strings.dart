@@ -2456,7 +2456,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'This climb began under the Tower’s first rules, and they no longer stand. It ends here as a retreat; what it earned is kept.',
     AppLanguage.fr:
-        'Cette ascension a commencé sous les premières règles de la Tour, qui ne tiennent plus. Elle s’achève ici comme une retraite ; ce qu’elle a rapporté est conservé.',
+        'Cette ascension a commencé sous les premières règles de la Tour, qui ne tiennent plus. Elle s’achève ici comme une retraite\u00a0; ce qu’elle a rapporté est conservé.',
   },
   'tower_fight_left': {
     AppLanguage.en: 'You left the fight: it counts as lost.',
