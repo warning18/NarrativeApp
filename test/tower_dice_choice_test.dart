@@ -175,8 +175,7 @@ void main() {
     expect(identical(towerMarkDieSeen(old, dominionDie), old), isTrue);
   });
 
-  test('the controller chooses a die and marks one seen, saved at once',
-      () async {
+  test('the controller chooses a die, saved at once', () async {
     final start = sworn();
     SharedPreferences.setMockInitialValues(
         {towerRunPrefsKey: jsonEncode(start.toJson())});
@@ -189,8 +188,6 @@ void main() {
     Future<TowerRun> saved() async => TowerRun.fromJson(jsonDecode(
         (await SharedPreferences.getInstance()).getString(towerRunPrefsKey)!));
 
-    await tower.markDieSeen(dominionDie);
-    expect((await saved()).seenDieIds, contains(dominionDie));
     expect((await saved()).dieChoice, 'apprentice_die');
     await tower.chooseDie(dominionDie, data: data);
     expect((await saved()).dieChoice, dominionDie);

@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/pump.dart';
 
@@ -109,17 +108,6 @@ void main() {
       );
     }
 
-    Widget tile(String id, int n) => Padding(
-          padding: const EdgeInsets.all(6),
-          child: PolyDie(
-              shape: dieShapeOf(n),
-              size: 48,
-              skin: dieSkinOf(id),
-              dieId: id,
-              still: true,
-              glowing: false),
-        );
-
     usePhone(tester, const Size(760, 520));
     await tester.pumpWidget(RepaintBoundary(
       key: key,
@@ -142,13 +130,6 @@ void main() {
                               color: Colors.white70, fontSize: 11))),
                   for (final (id, n) in dice) die(id, n, board(n), roll: roll),
                 ]),
-              Row(children: [
-                const SizedBox(
-                    width: 56,
-                    child: Text('tiles 48',
-                        style: TextStyle(color: Colors.white70, fontSize: 11))),
-                for (final (id, n) in dice) tile(id, n),
-              ]),
               Row(children: [
                 const SizedBox(
                     width: 56,
