@@ -2994,7 +2994,7 @@
     ],
     "facing": "crape_courier",
     "prompt": "How do you get into Saltmouth?",
-    "prompt_fr": "Comment entrez-vous dans Saltmouth ?"
+    "prompt_fr": "Comment entrez-vous dans Bouche-de-Sel ?"
   },
   "2010": {
     "id": "2010",
@@ -3554,7 +3554,7 @@
       {
         "flag": "void_banner_bearer",
         "en": "Vane had said it over his ledger, to nobody: “Two books for one cargo. Saltmouth keeps only one honestly. Guess which.”",
-        "fr": "Vane l’avait dit penché sur son registre, à personne : « Deux livres pour une seule cargaison. Saltmouth n’en tient qu’un honnêtement. Devinez lequel. »",
+        "fr": "Vane l’avait dit penché sur son registre, à personne : « Deux livres pour une seule cargaison. Bouche-de-Sel n’en tient qu’un honnêtement. Devinez lequel. »",
         "unlessFlags": [
           "hub_2015_route_sold"
         ],
@@ -7431,7 +7431,7 @@
       {
         "flag": "intrigue_hooded_lantern_stage_1",
         "en": "The caravan master’s riddle about the lamp-oil is still open. The shuttered lantern has a master, and he has not left Saltmouth.",
-        "fr": "L’énigme du chef de caravane sur l’huile de lampe reste ouverte. La lanterne voilée a un maître, et il n’a pas quitté Saltmouth.",
+        "fr": "L’énigme du chef de caravane sur l’huile de lampe reste ouverte. La lanterne voilée a un maître, et il n’a pas quitté Bouche-de-Sel.",
         "unlessFlags": [
           "intrigue_hooded_lantern_stage_2",
           "intrigue_hooded_lantern_stage_3",
@@ -28466,7 +28466,7 @@
     "campErrandText": "Share a cup with Grosh",
     "campErrandText_fr": "Partager une chope avec Grosh",
     "description": "Grosh had never asked for more than the coin we had agreed, and had never said what he did with it. That night he put a cup down in front of me and sat across the barrel as if it were a witness stand.\n\n“**Forty-one coins a month**,” he said. “That is what a hole in a mountain costs. Forty-one a month for six years, to a man in Highhearth who holds the paper on my mother’s hall.” He turned the cup. “I am eleven months short. Miss one more, and he sells the hall to a clan that burns halls.”\n\nHe did not ask. An orc will pay a debt with his hands before he asks for coin. “I wanted you to know what the coin is for,” he said. “That is all.”",
-    "description_fr": "Grosh n’avait jamais demandé plus que la somme convenue, ni dit ce qu’il en faisait. Ce soir-là, il posa une chope devant moi et s’assit de l’autre côté du tonneau comme à la barre d’un tribunal.\n\n« **Quarante et une pièces par mois**, dit-il. C’est ce que coûte un trou dans une montagne. Quarante et une par mois pendant six ans, à un homme de Hautefoyer qui détient le papier de la salle de ma mère. » Il fit tourner la chope. « Il me manque onze mois. Si j’en rate un de plus, il vend la salle à un clan qui brûle les salles. »\n\nIl ne demanda rien. Un orc paie une dette de ses mains avant de demander de l’or. « Je voulais que vous sachiez à quoi sert l’or, dit-il. C’est tout. »",
+    "description_fr": "Grosh n’avait jamais demandé plus que la somme convenue, ni dit ce qu’il en faisait. Ce soir-là, il posa une chope devant moi et s’assit de l’autre côté du tonneau comme à la barre d’un tribunal.\n\n« **Quarante et une pièces par mois**, dit-il. C’est ce que coûte un trou dans une montagne. Quarante et une par mois pendant six ans, à un homme de Haut-Âtre qui détient le papier de la salle de ma mère. » Il fit tourner la chope. « Il me manque onze mois. Si j’en rate un de plus, il vend la salle à un clan qui brûle les salles. »\n\nIl ne demanda rien. Un orc paie une dette de ses mains avant de demander de l’or. « Je voulais que vous sachiez à quoi sert l’or, dit-il. C’est tout. »",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "bitter",
