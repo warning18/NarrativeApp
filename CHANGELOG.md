@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.182+1263]
+
+### Changed
+- Tower: the hero choice shows the people's five callings together. After the
+  people, the calling step shows that people's five callings as small figures
+  drawn as that people (a row, "Human callings"), a tap picks one and the
+  figure above follows; the mastery strip stays. Under the calling card a row
+  "Your clans" shows the clans of that people and calling. With Core's trial
+  "every calling open" on, no calling lies locked. New strings
+  `tower_callings_row`, `tower_hero_clans` (English and French drafts).
+  Tests: `ux_tower_calling_tiles_test`.
+
 ## [2.10.181+1262]
 
 ### Added
