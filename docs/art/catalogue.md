@@ -116,3 +116,6 @@ Final (the user's pick: material frames, a bit stronger): frames are now **5 px*
 
 ## The Green Descent: redo and the Gardener (Dec 2026)
 33 of 35 gens in total (set 1 = 24). Redo: Gardener plate (seed 221) plus code fill, jaguar and howler (seed 321), finger (seeds 321, 331, both rejected; the first pillar kept). Gardener figure: `create_character` v3 text, chibi, 48 px (2 gens), template breathing-idle east (1), template walking east (1). Details `docs/art/descent-set-1.md`; files `art/pixellab-descent/handoff/`.
+
+## Pantheon backgrounds for the Tower level-up clan choice (Dec 2026)
+3 gens (cap 8): `create_image_pixflux` 180×320 (shown ×2), Apollo palette forced, lineless basic shading, medium detail, seed 401, one try each. A frontal temple at dusk with two braziers; B ruined temple half-buried in ash with broken columns and skulls on the pediment; C temple inside a cavern hall lit by a shaft of light from above. All have four fluted columns, so three bays; the bays sit in the middle third. A tiny generator mark in the bottom-right corner was painted out by code. Raw `art/pixellab-pantheon/raw_png/`, palette-reduced `final/pantheon_{A,B,C}.png` (Apollo snap). Prompts in `art/pixellab-pantheon/gen.py`. Board `docs/art/boards/pantheon-3.png`.
