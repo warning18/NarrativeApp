@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.200+1281]
+## [2.10.200+1282]
 
 ### Changed
 - Tower: the trials the user marked yellow are rules of the game now, with
@@ -36,6 +36,33 @@ isn't reconstructable from git history alone.
   choosing its way at each fork) and the sweep has `TOWER_SWEEP_DESCENT=on`.
 - Every Tower card's rarity, 0 common to 4 legendary
   (`towerCardRarityOf`), for the halo on every card, the cards in hand too.
+## [2.10.199+1281]
+
+### Removed
+- Cleanup: `TowerController.declineSkill`, which nothing called (the
+  "keep my die" choice goes through `placeSkill`). No behaviour change.
+
+## [2.10.198+1280]
+
+### Changed
+- The Green Descent: the route screen's shop tag reads « Étal » (as the Tower's
+  market door does) and its one-way line says « UN SEUL CHEMIN VERS LE BAS ».
+  Wording only (Narrative). The ten Descent events' text is a docs note
+  (`docs/proposals/descent-events.md`) for Core's PR 5.
+
+## [2.10.197+1278]
+
+### Changed
+- Tower, a Level Up's clan choice: the clans hang as banners in a pantheon,
+  Art's temple in the cavern, instead of three pouch backs (the user's
+  pictures of 5 December 2026: "a pantheon and 3 flags to choose from, then
+  zoom in to choose between 3 cards"). The banners hang between the temple's
+  columns with their cloth stretched and a slight sway (still under Reduce
+  Motion), each with its name plate, standing and stats below. A tap lifts the
+  banner in a small dark red glow, dims the others, brings the camera in on its
+  bay, and the clan's pouch opens into the three cards as before. One to four
+  clans fit (four hang on the columns). A loot table keeps its three pouch
+  backs. Test: `ux_tower_pantheon_test`.
 
 ## [2.10.196+1277]
 

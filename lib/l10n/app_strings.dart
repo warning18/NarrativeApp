@@ -2702,7 +2702,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'descent_one_way': {
     AppLanguage.en: 'ONE WAY DOWN',
-    AppLanguage.fr: 'UN SEUL CHEMIN',
+    AppLanguage.fr: 'UN SEUL CHEMIN VERS LE BAS',
   },
   'descent_then': {
     AppLanguage.en: 'then',
@@ -2741,8 +2741,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Repos',
   },
   'descent_kind_shop': {
-    AppLanguage.en: 'Shop',
-    AppLanguage.fr: 'Boutique',
+    AppLanguage.en: 'Market',
+    AppLanguage.fr: 'Étal',
   },
   'descent_kind_treasure': {
     AppLanguage.en: 'Treasure',
@@ -3343,6 +3343,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pouch',
     AppLanguage.fr: 'Choisissez une sacoche',
+  },
+  // The clan choice of a Level Up as a pantheon.
+  'tower_pantheon_title': {
+    AppLanguage.en: 'Choose a clan',
+    AppLanguage.fr: 'Choisissez un clan',
   },
   'tower_pouch_opened': {
     AppLanguage.en: '{name} pouch opened',
