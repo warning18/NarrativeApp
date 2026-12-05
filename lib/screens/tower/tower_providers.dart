@@ -16,6 +16,7 @@ import '../../providers/combat_settings_provider.dart'
     show
         towerAutoFirstRollProvider,
         towerBlowCapProvider,
+        towerCallingsOpenProvider,
         towerCheapMerchantProvider,
         towerClanRankProvider,
         towerClansOpenProvider,
@@ -141,6 +142,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? mastery,
       bool Function()? clanRank,
       bool Function()? clansOpen,
+      bool Function()? callingsOpen,
       Future<void> Function()? flagsLoaded})
       : _flagsLoaded = flagsLoaded,
         _autoFirstRoll = autoFirstRoll,
@@ -151,6 +153,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _blowCap = blowCap,
         _skillFace = skillFace,
         _clansOpen = clansOpen,
+        _callingsOpen = callingsOpen,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
         _freshBargains = freshBargains,
@@ -190,6 +193,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// The Tower's clans from the hero (tower_clans_open.dart), read as a
   /// climb begins and as the shop sells.
   final bool Function()? _clansOpen;
+
+  /// Every calling open (tower_clans_open.dart), read as the shop sells.
+  final bool Function()? _callingsOpen;
 
   /// The player's Heat-and-coins-earlier trials (tower_early.dart), read as
   /// a climb begins.
@@ -454,9 +460,12 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
   /// The unlock [id] bought, if its marks and its need are there.
   Future<void> buy(String id) {
-    // With the clans open, no clan is bought (tower_clans_open.dart).
+    // With the clans open no clan is bought, with the callings open no
+    // calling (tower_clans_open.dart).
     final unlock = towerUnlockOf(id);
-    if (unlock != null && !towerUnlockOffered(unlock, on: _clansOpen?.call())) {
+    if (unlock != null &&
+        !towerUnlockOffered(unlock,
+            on: _clansOpen?.call(), callings: _callingsOpen?.call())) {
       return Future.value();
     }
     return _setProgress(_now.progress.buy(id));
@@ -596,6 +605,7 @@ final towerProvider =
             mastery: () => ref.read(towerMasteryProvider),
             clanRank: () => ref.read(towerClanRankProvider),
             clansOpen: () => ref.read(towerClansOpenProvider),
+            callingsOpen: () => ref.read(towerCallingsOpenProvider),
             flagsLoaded: () => Future.wait([
                   for (final flag in [
                     towerAutoFirstRollProvider,
@@ -615,6 +625,7 @@ final towerProvider =
                     towerBlowCapProvider,
                     towerSkillFaceProvider,
                     towerClansOpenProvider,
+                    towerCallingsOpenProvider,
                   ])
                     ref.read(flag.notifier).loaded,
                 ])));

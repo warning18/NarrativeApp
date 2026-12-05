@@ -23,7 +23,7 @@ import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_growth.dart' show simSkillScore;
 import '../training.dart' show statPickForShares;
-import 'tower_clans_open.dart' show towerStartPoolFor;
+import 'tower_clans_open.dart' show towerOpenCallingsFor, towerStartPoolFor;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
@@ -227,7 +227,10 @@ TowerRun playTowerRun({
   final pick = towerRandom(seed, 0, TowerStream.start);
   T draw<T>(List<T> from) => from[pick.nextInt(from.length)];
   final races = data.races.keys.toList()..sort();
-  final professions = progress.professions.toList()..sort();
+  // The callings open: the record's, or with the callings open every one
+  // (tower_clans_open.dart).
+  final professions =
+      towerOpenCallingsFor(progress, data.professions.keys).toList()..sort();
   // The race drawn first, then the calling (the draws' order kept).
   final race = raceId ?? draw<String>(races);
   final calling = professionId ?? draw<String>(professions);

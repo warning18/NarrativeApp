@@ -119,6 +119,10 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_CLANSOPEN', 'live') == 'on') {
     towerClansOpenOverride = true;
   }
+  // TOWER_SWEEP_CALLINGSOPEN=on: every calling open (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CALLINGSOPEN', 'live') == 'on') {
+    towerCallingsOpenOverride = true;
+  }
   if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
     towerSkillFaceOverride = true;
   }

@@ -123,6 +123,10 @@ final towerSkillFaceProvider = _flag('tower_skill_face', false);
 /// begins (TowerRun.clanPool).
 final towerClansOpenProvider = _flag('tower_clans_open', false);
 
+/// Every calling open in the Tower from the first climb
+/// (tower_clans_open.dart): a trial, off.
+final towerCallingsOpenProvider = _flag('tower_callings_open', false);
+
 /// Clan rank (tower_clan_rank.dart, the user's go of 4 December 2026): a
 /// trial, off; a climb takes it as it begins (TowerRun.clanRank). The
 /// favour is counted either way.

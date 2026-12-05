@@ -8781,6 +8781,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun clan ne s’achète avec des marques. S’applique dès la prochaine ascension.',
   },
+  'tower_callings_open_setting_title': {
+    AppLanguage.en: 'Tower: every calling open (trial)',
+    AppLanguage.fr: 'Tour\u00a0: toutes les vocations ouvertes (essai)',
+  },
+  'tower_callings_open_setting_desc': {
+    AppLanguage.en:
+        'All five callings can climb from the first climb, for every people; none is bought with marks. Applies from the next climb.',
+    AppLanguage.fr:
+        'Les cinq vocations peuvent grimper dès la première ascension, pour tous les peuples\u00a0; aucune ne s’achète avec des marques. S’applique dès la prochaine ascension.',
+  },
   'tower_skill_face_setting_desc': {
     AppLanguage.en:
         'A new skill goes on the face of your die you choose; the skill it replaces is lost for the climb. Applies from the next climb.',

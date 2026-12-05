@@ -6,6 +6,10 @@
 // bought with Ash Marks. A trial, off by default: off, the pool is the
 // record's (TowerProgress.clans: the start's three and the clans bought).
 // A climb keeps the pool it began with (TowerRun.clanPool, saved).
+//
+// Its sibling (the user's request of 5 December 2026): every calling open
+// from the first climb, for every people (towerCallingsOpenOn); the
+// cleric's and the ranger's unlocks are then not sold. A trial, off.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -18,6 +22,20 @@ const bool towerClansOpenLive = false;
 @visibleForTesting
 bool? towerClansOpenOverride;
 bool get towerClansOpenOn => towerClansOpenOverride ?? towerClansOpenLive;
+
+const bool towerCallingsOpenLive = false;
+@visibleForTesting
+bool? towerCallingsOpenOverride;
+bool get towerCallingsOpenOn =>
+    towerCallingsOpenOverride ?? towerCallingsOpenLive;
+
+/// The callings a new climb may take: all of [professions] (the game's,
+/// TowerData.professions' ids) with the trial [on], else [progress]' (the
+/// start's three and those bought).
+Set<String> towerOpenCallingsFor(
+        TowerProgress progress, Iterable<String> professions,
+        {bool? on}) =>
+    (on ?? towerCallingsOpenOn) ? professions.toSet() : progress.professions;
 
 /// The clans the story's matrix puts behind [raceId] or [professionId]
 /// (ChoiceBook.firstCourtiers' set), in the Tower's clan order.
@@ -50,8 +68,13 @@ List<String> towerStartPoolFor(TowerProgress progress, String raceId,
               if (progress.clans.contains(c)) c,
           ];
 
-/// Whether unlock [unlock] is offered in the Ash Marks shop: a clan's
-/// unlock is not with the trial [on] (every clan opens with the hero who
-/// fits it).
-bool towerUnlockOffered(TowerUnlock unlock, {bool? on}) =>
-    unlock.kind != TowerUnlockKind.clan || !(on ?? towerClansOpenOn);
+/// Whether unlock [unlock] is offered in the Ash Marks shop: not a clan's
+/// with the clans open ([on], towerClansOpenOn: every clan opens with the
+/// hero who fits it), nor a calling's with the callings open ([callings],
+/// towerCallingsOpenOn: every calling is open).
+bool towerUnlockOffered(TowerUnlock unlock, {bool? on, bool? callings}) =>
+    switch (unlock.kind) {
+      TowerUnlockKind.clan => !(on ?? towerClansOpenOn),
+      TowerUnlockKind.profession => !(callings ?? towerCallingsOpenOn),
+      _ => true,
+    };

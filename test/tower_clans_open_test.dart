@@ -26,7 +26,10 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerClansOpenOverride = null);
+  tearDown(() {
+    towerClansOpenOverride = null;
+    towerCallingsOpenOverride = null;
+  });
 
   test('off by default: the record\'s clans, the shop sells them', () {
     expect(towerClansOpenOn, isFalse);
@@ -111,13 +114,78 @@ void main() {
     c.dispose();
   });
 
+  test('every calling open: off the record\'s three, on all five', () {
+    expect(towerCallingsOpenOn, isFalse);
+    const progress = TowerProgress();
+    final all = data.professions.keys;
+    expect(towerOpenCallingsFor(progress, all), towerStartProfessions);
+    towerCallingsOpenOverride = true;
+    expect(towerOpenCallingsFor(progress, all),
+        {'warrior', 'mage', 'rogue', 'cleric', 'ranger'});
+    // The shop sells no calling; nothing left depends on one.
+    final offered = [
+      for (final u in towerUnlocks)
+        if (towerUnlockOffered(u)) u,
+    ];
+    expect(offered.where((u) => u.kind == TowerUnlockKind.profession), isEmpty);
+    final ids = {for (final u in offered) u.id};
+    for (final u in offered) {
+      if (u.needs != null) expect(ids, contains(u.needs), reason: u.id);
+    }
+    // The clans' unlocks are still sold (their own switch is off).
+    expect(offered.where((u) => u.kind == TowerUnlockKind.clan), isNotEmpty);
+    // The bot draws every calling with no unlock.
+    final drawn = {
+      for (var seed = 1; seed <= 40; seed++)
+        playTowerRun(seed: seed, data: data, rules: towerRulesLive)
+            .professionId,
+    };
+    expect(drawn, containsAll(['cleric', 'ranger']));
+  });
+
+  test('the controller refuses a calling\'s unlock with the callings open',
+      () async {
+    SharedPreferences.setMockInitialValues({
+      towerMarksPrefsKey: jsonEncode(const TowerProgress(marks: 100).toJson()),
+    });
+    final c = TowerController(callingsOpen: () => true);
+    for (var i = 0; i < 50 && c.state.value == null; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    await c.buy('cleric');
+    expect(c.state.value!.progress.unlocked, isNot(contains('cleric')));
+    await c.buy('crows');
+    expect(c.state.value!.progress.unlocked, contains('crows'));
+    c.dispose();
+  });
+
   test('the words', () {
     for (final key in [
       'tower_clans_open_setting_title',
       'tower_clans_open_setting_desc',
+      'tower_callings_open_setting_title',
+      'tower_callings_open_setting_desc',
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
+  });
+
+  testWidgets('the callings\' Settings row turns its trial on', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    usePhone(tester, const Size(412, 860));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: SettingsScreen())));
+    await tester.pump();
+    final row = find.byKey(const Key('tower_callings_open_setting'));
+    await tester.scrollUntilVisible(row, 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(container.read(towerCallingsOpenProvider), isFalse);
+    await tester.tap(row);
+    await tester.pump();
+    expect(container.read(towerCallingsOpenProvider), isTrue);
   });
 
   testWidgets('the Settings row turns the trial on', (tester) async {
