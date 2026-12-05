@@ -18,6 +18,17 @@ isn't reconstructable from git history alone.
   the user's answer 3a). The first rules' screens and branches are removed
   later, each session its own.
 
+## [2.10.178+1259]
+
+### Changed
+- One fight opening for every fight (QA's audit A4, the user's answer 2a):
+  the Elite roll, the doctrine and the affixes (`rollFightElite`,
+  `rollFightAffixes`) and a clan die's Resonance (`resonatingFaces`) live in
+  `lib/combat/fight_opening.dart`; the played fight, the Tower's bot and the
+  story's simulator call them, the draws in the same order. Each keeps its
+  own stat scaling and rounding. Nothing plays differently: the Tower's
+  sweeps are byte-identical before and after.
+
 ## [2.10.177+1258]
 
 ### Changed
