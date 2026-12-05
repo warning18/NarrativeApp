@@ -21,7 +21,6 @@ isn't reconstructable from git history alone.
   files in `assets/visuals/tower_theatre/` (sizes in `docs/ux/tower-theatre.md`).
   Test: `ux_tower_theatre_test`.
 
-## [2.10.201+1282]
 ## [2.10.201+1283]
 
 ### Changed
