@@ -61,8 +61,7 @@ import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
 import 'tower_fight_launcher.dart';
-import '../../data/tower/tower_skill_face.dart'
-    show towerPlaceSkill, towerSkillKeptOff;
+import '../../data/tower/tower_skill_face.dart' show towerPlaceSkill;
 
 /// The tables the Tower's engine reads (races, professions, game config,
 /// dice, skills, items, enemies, spells), as the engine's rules see them
@@ -582,10 +581,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// lost. Saved.
   Future<void> placeSkill(int faceIndex, {required TowerData data}) =>
       _moveRun((run) => towerPlaceSkill(run, data, faceIndex));
-
-  /// "Keep my die as it is": the waiting skill declined, lost. Saved.
-  Future<void> declineSkill({required TowerData data}) =>
-      _moveRun((run) => towerPlaceSkill(run, data, towerSkillKeptOff));
 
   /// The landing's last step (TowerLandingStep.fight): the fight with die
   /// [dieId], picked with the Fight button. The die is chosen and saved
