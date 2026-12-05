@@ -8,6 +8,33 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.168+1249]
+
+### Fixed
+- Tower: the Deaf Smith's Bargain now changes the die you actually roll in
+  the fight. Since v2.10.151 its weaker and stronger faces showed on the Dice
+  tab and counted in the simulator, but the fight itself rolled the die as
+  dice.json has it, so the Bargain cost a face and gave nothing (QA audit,
+  #1398). The Tower's fight now reads each owned die with the faces the climb
+  left it (the coin-sink smith too, still off).
+
+## [2.10.167+1248]
+
+### Changed
+- The Tower's Dice tab uses the story's die: the real solid in the middle of the
+  ring turns to the face tapped, showing that face's own content (its value and
+  kind, or a skill's star), and a drag turns it freely to read every face. The
+  story's dice loadout gets the same drag.
+
+## [2.10.166+1247]
+
+### Fixed
+- The d4 lands as a real one does: on a face, an apex up, the landed face
+  leaning back the 19.47 degrees a tetrahedron's side faces lean, its corner
+  up and the next face showing beside it. Before, it was drawn tipped over an
+  edge (the user's screenshot of a Headsman Die). The d8, d10, d12 and d20
+  already landed with their face to the front.
+
 ## [2.10.165+1246]
 
 ### Changed
