@@ -343,18 +343,6 @@ Widget towerStyledCardFor(
   final gearNumbers = reward.kind == TowerRewardKind.gear
       ? _towerGearNumbers(ref, run, data, reward.id)
       : null;
-  // The season's petals fall only over a rare card or better: a skill or a
-  // piece of gear of a lower rarity stands in front of them (v2.10.154).
-  final rarityName = switch (reward.kind) {
-    TowerRewardKind.skill ||
-    TowerRewardKind.rankUp =>
-      '${row(skillsSchema)['rarity'] ?? ''}',
-    TowerRewardKind.gear => '${row(itemsSchema)['rarity'] ?? ''}',
-    _ => null,
-  };
-  final plain = rarityName != null &&
-      rarityName.isNotEmpty &&
-      !towerCardCatchesPetals(rarityName);
   final card = TowerStyledCard(
     key: key,
     style: style,
@@ -403,7 +391,8 @@ Widget towerStyledCardFor(
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
   );
-  return plain ? InkSeasonBehind(minWidth: 100, child: card) : card;
+  // The season's leaves and petals go behind every card, never over its words.
+  return InkSeasonBehind(minWidth: 100, child: card);
 }
 
 /// What a gear card shows: its numbers against the worn piece, both icons.

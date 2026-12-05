@@ -168,6 +168,12 @@ const InkColors _towerInkColors = InkColors(
   ash: inkGrey,
 );
 
+/// A button the season's leaves and petals go behind, never over its label
+/// ("?ake" for Take): its box hides what falls there (InkSeasonBehind).
+Widget _behindSeason(
+        BuildContext context, Set<WidgetState> states, Widget? child) =>
+    InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
+
 ThemeData _inkButtons(ThemeData t) {
   const square = RoundedRectangleBorder();
   return t.copyWith(
@@ -183,6 +189,7 @@ ThemeData _inkButtons(ThemeData t) {
         disabledBackgroundColor: inkSlate,
         disabledForegroundColor: inkGrey,
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -193,6 +200,7 @@ ThemeData _inkButtons(ThemeData t) {
         disabledForegroundColor: inkGrey,
         elevation: 0,
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -201,6 +209,7 @@ ThemeData _inkButtons(ThemeData t) {
         foregroundColor: inkPaper,
         side: const BorderSide(color: inkPaper),
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
   );
