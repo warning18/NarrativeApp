@@ -52,16 +52,6 @@ bool get towerSkillFaceOn => towerSkillFaceOverride ?? towerSkillFaceLive;
 /// TowerSkillPlacement.face): the new skill is lost.
 const int towerSkillKeptOff = -1;
 
-/// The retune measured with the trial: a skill card stays a skill only
-/// while some face would gain from it ([towerBestSkillFace]); a card no
-/// face wants is the rank-up it was before the trial. False: a skill while
-/// any face can take it.
-const bool towerSkillFaceGainLive = false;
-@visibleForTesting
-bool? towerSkillFaceGainOverride;
-bool get towerSkillFaceGainOnly =>
-    towerSkillFaceGainOverride ?? towerSkillFaceGainLive;
-
 /// What a face holds as a new skill may go on it.
 enum TowerSkillFaceKind {
   /// A Skill face with no skill of its own (or the generic Heavy Blow):

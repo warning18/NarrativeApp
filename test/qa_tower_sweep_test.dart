@@ -114,11 +114,8 @@ void main() {
   }
   // TOWER_SWEEP_SKILLFACE=on: a new skill on a chosen face
   // (tower_skill_face.dart), the bot's face for each.
-  // =gain: the retune, a card stays a skill only while a face gains from it.
-  final skillFace = sweepEnv('TOWER_SWEEP_SKILLFACE', 'live');
-  if (skillFace == 'on' || skillFace == 'gain') {
+  if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
     towerSkillFaceOverride = true;
-    towerSkillFaceGainOverride = skillFace == 'gain';
   }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
