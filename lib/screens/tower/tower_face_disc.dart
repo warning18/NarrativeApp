@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../l10n/app_locale.dart';
+import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 
@@ -114,4 +115,24 @@ class TowerFaceRow extends ConsumerWidget {
         ),
     ]);
   }
+}
+
+/// A face as it is drawn on the die's own faces (the Dice tab, the place-your-
+/// skill step): a skill face a gold star, the others their value and kind.
+Widget towerDieGlyph(Map<String, dynamic> f) {
+  if (f['type'] == 'Skill') {
+    return const Icon(Icons.auto_awesome,
+        size: IconSize.s32, color: Color(0xFFFFE08A));
+  }
+  return Column(mainAxisSize: MainAxisSize.min, children: [
+    Text('${f['value']}',
+        style: const TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            height: 1,
+            color: Colors.white)),
+    Text(_kindAbbr['${f['type']}'] ?? '',
+        style: const TextStyle(
+            fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
+  ]);
 }

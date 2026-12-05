@@ -13,15 +13,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/screens/tower/tower_dice_panel.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
-import 'package:narrative_data_app/screens/tower/tower_look.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
@@ -67,11 +64,6 @@ void main() {
     await shoot(tester, key, name);
     await tester.pumpWidget(const SizedBox());
   }
-
-  List<Map<String, dynamic>> faces() => [
-        for (var i = 1; i <= 6; i++)
-          {'type': i.isEven ? 'Defend' : 'Attack', 'value': i},
-      ];
 
   testWidgets('the Tower in ink: the climb', skip: shots == null,
       (tester) async {
@@ -138,41 +130,6 @@ void main() {
       for (final e in found.entries) {
         await floor('event-${e.key.name}', e.value);
       }
-      await show(
-          tester,
-          'dice-$w',
-          width,
-          MaterialApp(
-              home: TowerNight(
-                  child: Scaffold(
-                      body: SingleChildScrollView(
-                          child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: TowerDicePanel(
-                                dice: [
-                                  TowerDieView(
-                                      id: 'apprentice_die',
-                                      faces: faces(),
-                                      inPlay: true,
-                                      resonates: false,
-                                      isNew: false),
-                                  TowerDieView(
-                                      id: 'flame_die',
-                                      faces: faces(),
-                                      inPlay: false,
-                                      resonates: true,
-                                      isNew: true),
-                                  TowerDieView(
-                                      id: 'ward_die',
-                                      faces: faces().sublist(0, 4),
-                                      inPlay: false,
-                                      resonates: false,
-                                      isNew: false),
-                                ],
-                                onChoose: (_) {},
-                                onSeen: (_) {},
-                              )))))),
-          height: 400);
     }
   });
 }
