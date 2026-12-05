@@ -44,13 +44,15 @@ def row_width(img, y):
     return (xs[-1] - xs[0] + 1) if xs else 0
 
 
-def neck_row(frame, top, bottom):
+def neck_row(frame, top, bottom, guess=None, reach=3):
     """The row (relative to top) where the head ends: the narrowest row near
-    HEAD_SHARE of the figure's height, searched in a window of +-3 rows."""
+    [guess] (default HEAD_SHARE of the figure's height), searched in a window
+    of +-[reach] rows."""
     height = bottom - top + 1
-    guess = round(height * HEAD_SHARE)
+    if guess is None:
+        guess = round(height * HEAD_SHARE)
     best, best_w = guess, 10 ** 6
-    for k in range(guess - 3, guess + 4):
+    for k in range(guess - reach, guess + reach + 1):
         w = row_width(frame, top + k)
         if w < best_w:
             best, best_w = k, w
@@ -72,14 +74,19 @@ def lock(strip):
     cut = neck_row(frames[0], top0, bottom0)
     # The head to keep: the frame whose face is the most fully drawn.
     ref = max(range(FRAMES), key=lambda f: (detail(frames[f], tops[f], cut), -f))
+    cut = neck_row(frames[ref], tops[ref], bbox_rows(frames[ref])[1])
     head = frames[ref].crop((0, tops[ref], CELL, tops[ref] + cut))
+    ref_cut = cut
     out = []
     for f, fr in enumerate(frames):
         top = tops[f]
+        # This frame's own neck: the head is set so that its bottom row sits
+        # right on it (PixelLab drew the head a row taller or shorter in some
+        # frames: a fixed top would leave a gap, or a head sunk in the body).
+        own = neck_row(fr, top, bbox_rows(fr)[1], guess=ref_cut, reach=2)
         new = fr.copy()
-        # clear what PixelLab drew of the head, then set the kept head there
-        new.paste(Image.new('RGBA', (CELL, cut), (0, 0, 0, 0)), (0, top))
-        new.alpha_composite(head, (0, top))
+        new.paste(Image.new('RGBA', (CELL, own), (0, 0, 0, 0)), (0, top))
+        new.alpha_composite(head, (0, top + own - ref_cut))
         out.append(new)
     sheet = Image.new('RGBA', strip.size, (0, 0, 0, 0))
     for f, fr in enumerate(out):

@@ -49,16 +49,53 @@ void main() {
               bytes[o + 3];
         }
 
-        final top0 = top(0);
-        for (var f = 1; f < 4; f++) {
-          final dy = top(f) - top0;
-          for (var y = 0; y < _headRows; y++) {
+        // No empty row inside the figure: the head sits on the body, with no
+        // gap (a floating head) in any frame.
+        for (var f = 0; f < 4; f++) {
+          var bottom = 0;
+          for (var y = 0; y < _cell; y++) {
             for (var x = 0; x < _cell; x++) {
-              expect(px(f, x, y + top0 + dy), px(0, x, y + top0),
-                  reason: '$people $call frame $f differs from frame 0 at '
-                      '($x, $y)');
+              if (alpha(f, x, y) != 0) bottom = y;
             }
           }
+          for (var y = top(f); y <= bottom; y++) {
+            var any = false;
+            for (var x = 0; x < _cell; x++) {
+              if (alpha(f, x, y) != 0) any = true;
+            }
+            expect(any, isTrue,
+                reason: '$people $call frame $f has an empty row $y');
+          }
+        }
+
+        // A piece of the head of frame 0, 12 rows tall with a good many
+        // pixels in it (the face, not an empty corner), is found again whole
+        // in every other frame: at some shift of a few rows (each frame's own
+        // bob). Frames drawn one by one by PixelLab never hold such a piece.
+        final top0 = top(0);
+        bool sameAt(int f, int r0, int dy) {
+          var opaque = 0;
+          for (var y = 0; y < _headRows; y++) {
+            final a0 = y + r0, af = y + r0 + dy;
+            if (a0 < 0 || a0 >= _cell || af < 0 || af >= _cell) return false;
+            for (var x = 0; x < _cell; x++) {
+              if (alpha(0, x, a0) != 0) opaque++;
+              if (px(f, x, af) != px(0, x, a0)) return false;
+            }
+          }
+          return opaque > 80;
+        }
+
+        for (var f = 1; f < 4; f++) {
+          var found = false;
+          for (var r0 = top0 - 2; r0 <= top0 + 8 && !found; r0++) {
+            for (var dy = -4; dy <= 4 && !found; dy++) {
+              found = sameAt(f, r0, dy);
+            }
+          }
+          expect(found, isTrue,
+              reason: '$people $call frame $f does not hold the head of '
+                  'frame 0');
         }
       }
     }
