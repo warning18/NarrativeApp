@@ -34,7 +34,7 @@ class TowerEndTally extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final row = theme.textTheme.bodyMedium
-        ?.copyWith(fontFamily: InkFonts.prose, color: inkOnPaper);
+        ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper);
     var wardens = 0, bosses = 0;
     for (var f = 1; f <= run.floorsCleared; f++) {
       switch (towerBudgetOf(f).kind) {
@@ -73,7 +73,7 @@ class TowerEndTally extends ConsumerWidget {
       if (firstWinBonus > 0)
         line('tower_end_first_win', '+$firstWinBonus',
             k: const Key('tower_end_first_win')),
-      const Divider(color: inkSlate, height: 14),
+      const Divider(color: inkIron, height: 14),
       line('tower_end_banked', run.marks + firstWinBonus,
           k: const Key('tower_end_banked')),
       const SizedBox(height: 6),
