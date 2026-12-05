@@ -27,7 +27,6 @@ const _unreferenced = <String>{
   'tower_event_shortcut_won',
   'tower_event_vignette_',
   'tower_face_strip',
-  'tower_foe_',
   'tower_hero_figure',
   'tower_ladder_bands',
   'tower_ladder_ward_',

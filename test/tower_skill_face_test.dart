@@ -24,7 +24,8 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerSkillFaceOverride = null);
+  // The suite runs with it off (flutter_test_config.dart); back to that.
+  tearDown(() => towerSkillFaceOverride = false);
 
   // Two skills a warrior can learn, not mana skills.
   final skills = [
@@ -47,8 +48,16 @@ void main() {
     });
   }
 
-  test('off by default; saved with the climb', () {
-    expect(towerSkillFaceOn, isFalse);
+  test('on by default (v2.10.200); saved with the climb', () {
+    expect(towerSkillFaceLive, isTrue);
+    towerSkillFaceOverride = null;
+    expect(towerSkillFaceOn, isTrue);
+    expect(
+        towerStart(
+                seed: 5, raceId: 'human', professionId: 'warrior', data: data)
+            .skillFace,
+        isTrue);
+    towerSkillFaceOverride = false;
     expect(withCards([a], on: false).skillFace, isFalse);
     expect(towerPendingSkillOf(withCards([a], on: false), data), isNull);
     final run = towerPlaceSkill(withCards([a]), data, towerSkillKeptOff);
@@ -165,7 +174,7 @@ void main() {
     }
   });
 
-  testWidgets('the Settings row turns the trial on', (tester) async {
+  testWidgets('the Settings row turns it off and on', (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 860));
     final container = ProviderContainer();
@@ -177,9 +186,10 @@ void main() {
     final row = find.byKey(const Key('tower_skill_face_setting'));
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerSkillFaceProvider), isFalse);
+    // The suite's default (off, flutter_test_config.dart); the app's is on.
+    expect(container.read(towerSkillFaceProvider), towerSkillFaceOn);
     await tester.tap(row);
     await tester.pump();
-    expect(container.read(towerSkillFaceProvider), isTrue);
+    expect(container.read(towerSkillFaceProvider), !towerSkillFaceOn);
   });
 }

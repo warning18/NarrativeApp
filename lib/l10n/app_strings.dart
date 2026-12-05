@@ -8830,6 +8830,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Le premier combat d’une ascension est ordinaire\u00a0: ni embuscade, ni Élite, ni affixe, ni événement. Une embuscade ensuite mène droit à son combat, seuls le dé et l’équipement à choisir. S’applique dès la prochaine ascension.',
   },
+  'tower_foe_real_dice_setting_title': {
+    AppLanguage.en: 'Tower: the foes roll their own dice (trial)',
+    AppLanguage.fr: 'Tour\u00a0: les ennemis lancent leurs propres dés (essai)',
+  },
+  'tower_foe_real_dice_setting_desc': {
+    AppLanguage.en:
+        'Each foe throws its own die, as you do, and the face decides its turn: an attack, a skill, a guard or a heal. Applies from the next climb.',
+    AppLanguage.fr:
+        'Chaque ennemi lance son propre dé, comme vous, et la face décide de son tour\u00a0: une attaque, une compétence, une garde ou un soin. S’applique dès la prochaine ascension.',
+  },
   'tower_clans_open_setting_title': {
     AppLanguage.en: 'Tower: clans from your hero (trial)',
     AppLanguage.fr: 'Tour\u00a0: les clans selon votre héros (essai)',

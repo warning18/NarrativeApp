@@ -837,6 +837,46 @@ Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
   };
 }
 
+/// What a skill's main number measures ([skillPowerAt]).
+enum SkillPowerKind { damage, heal, mana, block }
+
+/// A skill's main number at a tier, as its face resolves it: what the
+/// rank-up card shows before and after ("Damage 6 → 8", the user's card of
+/// 5 December 2026), read through the same rules as the fight.
+class SkillPower {
+  const SkillPower(this.kind, this.value);
+  final SkillPowerKind kind;
+  final int value;
+}
+
+/// [skill]'s main number at [tier] ([applySkillTier]): its damage when it
+/// strikes (the hero's [baseDamage] plus its damageMod, times its
+/// multiplier, once per blow, as resolveFace), else its heal, else the mana
+/// it gives, else the block it raises. Null for a skill with none of those.
+/// The Wisdom and alignment bonuses, crits and a channeled face are left
+/// out: the card compares the tiers, not one roll.
+SkillPower? skillPowerAt(Map<String, dynamic> skill, int tier,
+    {int baseDamage = 0}) {
+  final s = applySkillTier(skill, tier);
+  final damageMod = (s['damageMod'] as num?)?.toInt() ?? 0;
+  final multiplier = (s['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+  final extras = SkillExtras.fromRecord(s);
+  // The kind is the skill's own (its base record): a tier raises a heal's
+  // multiplier too, and that does not make it a strike.
+  final strikes = ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
+      ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0) > 1.0;
+  if (strikes) {
+    return SkillPower(SkillPowerKind.damage,
+        ((baseDamage + damageMod) * multiplier * extras.strikes).round());
+  }
+  final heal = (s['healAmount'] as num?)?.toInt() ?? 0;
+  if (heal > 0) return SkillPower(SkillPowerKind.heal, heal);
+  final mana = (s['manaGain'] as num?)?.toInt() ?? 0;
+  if (mana > 0) return SkillPower(SkillPowerKind.mana, mana);
+  if (extras.block > 0) return SkillPower(SkillPowerKind.block, extras.block);
+  return null;
+}
+
 int scaledMaxHealth(int base, int playerLevel) {
   return (base * (1 + 0.12 * (playerLevel - 1))).round();
 }

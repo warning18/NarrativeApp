@@ -137,6 +137,8 @@ SimFightOutcome towerBotFight({
         : 1.0,
     // The blow cap (tower_gentle_start.dart), as the app's fight.
     blowCapShare: towerBlowCapOf(floor.floor, on: run.blowCap),
+    // The foes' own dice (foe_real_dice.dart), as the app's fight.
+    foeRealDice: run.foeRealDice,
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,

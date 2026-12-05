@@ -68,6 +68,7 @@ FightScreen towerFightScreen(
         shortWardens: run.shortWardens,
         blowCap: towerBlowCapOf(floor.floor, on: run.blowCap),
         foeDiceRead: towerFoeDiceReadOf(floor.floor),
+        foeRealDice: run.foeRealDice,
         fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
         presence: data == null || !run.presence
             ? 0
