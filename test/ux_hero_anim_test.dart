@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_bands.dart';
+import 'package:narrative_data_app/widgets/fight_sprites.dart';
 import 'package:narrative_data_app/widgets/hero_anim.dart';
 import 'package:narrative_data_app/widgets/level_up_art.dart';
 
@@ -143,5 +145,28 @@ void main() {
     await t.pumpWidget(stage(''));
     expect(find.byKey(const Key('level_up_hero_anim')), findsNothing);
     expect(find.byKey(const Key('level_up_hero')), findsOneWidget);
+  });
+
+  testWidgets('the Tower floor band wears the hero animation', (t) async {
+    Widget band(String race) => ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: InkHeroBand(
+                plate: 'assets/visuals/fight_plates/missing.png',
+                sprite: heroSpriteFor(race, 'cleric'),
+                raceId: race,
+                professionId: 'cleric',
+                health: 1,
+                healthText: '1 / 1',
+                healthKey: const Key('hp'),
+                title: 'You',
+              ),
+            ),
+          ),
+        );
+    await t.pumpWidget(band('dwarf'));
+    expect(find.byKey(const Key('tower_hero_anim')), findsOneWidget);
+    await t.pumpWidget(band(''));
+    expect(find.byKey(const Key('tower_hero_anim')), findsNothing);
   });
 }
