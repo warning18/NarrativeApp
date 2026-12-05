@@ -8777,6 +8777,50 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une nouvelle compétence va sur la face de votre dé que vous choisissez\u00a0; celle qu’elle remplace est perdue pour l’ascension. S’applique dès la prochaine ascension.',
   },
+  // The step "Place your new skill" (UX, 5 December 2026; English and French
+  // drafts, Narrative has the final words).
+  'tower_place_title': {
+    AppLanguage.en: 'Place your new skill',
+    AppLanguage.fr: 'Placez votre nouvelle compétence',
+  },
+  'tower_place_hint': {
+    AppLanguage.en:
+        'Tap a face to put it there. Locked faces keep their skill.',
+    AppLanguage.fr:
+        'Touchez une face pour l’y placer. Les faces verrouillées gardent leur compétence.',
+  },
+  'tower_place_confirm': {
+    AppLanguage.en: 'Place it here',
+    AppLanguage.fr: 'La placer ici',
+  },
+  'tower_place_decide': {
+    AppLanguage.en: 'Let the die decide',
+    AppLanguage.fr: 'Laisser le dé décider',
+  },
+  'tower_place_keep': {
+    AppLanguage.en: 'Keep my die as it is',
+    AppLanguage.fr: 'Garder mon dé tel quel',
+  },
+  'tower_place_keep_note': {
+    AppLanguage.en: 'The new skill is lost too.',
+    AppLanguage.fr: 'La nouvelle compétence est perdue aussi.',
+  },
+  'tower_place_replaced': {
+    AppLanguage.en: 'Face {n} is replaced',
+    AppLanguage.fr: 'La face {n} est remplacée',
+  },
+  'tower_place_lost': {
+    AppLanguage.en: '{what} is lost for the rest of the climb.',
+    AppLanguage.fr: '{what} est perdue pour le reste de l’ascension.',
+  },
+  'tower_place_open': {
+    AppLanguage.en: 'Face {n} is open: nothing is lost.',
+    AppLanguage.fr: 'La face {n} est libre\u00a0: rien n’est perdu.',
+  },
+  'tower_place_locked': {
+    AppLanguage.en: 'Locked: the die’s own skill.',
+    AppLanguage.fr: 'Verrouillée\u00a0: la compétence propre du dé.',
+  },
   // Heat and coins earlier, two trial switches (Core, 4 December 2026;
   // English and French drafts, Narrative rewords).
   'tower_early_embers_setting_title': {
