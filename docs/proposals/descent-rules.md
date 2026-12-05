@@ -146,3 +146,16 @@ UX and Maps build the map screen and the node screens alongside PRs 2–5, on th
 2. **Can the player see the whole map from the start (proposed), or only the next two depths?**
 3. **Shared Heat (proposed), or each mode its own?**
 4. **Do the Tower's trials (clans, callings, calm first fight, skill on a face) apply to the Descent from the start, or does it ship with only the Tower's defaults?**
+
+## Answers to Maps (map screen)
+1. **At most 3 nodes per depth.** There is no 4th lane. A depth has 1 node (depths 1, 6, 12, 18, 24), or 2 or 3. `descentMapOf` asserts this, and the map screen can size for 3 columns.
+2. **If the user picks "next two depths only":**
+   - The two depths below the current node are shown in full: each node, its kind icon and its edges.
+   - Below those, the screen shows only that the depths exist: a faint row of unlabelled dots, so the lane count reads, with no kinds and no edges.
+   - Fixed-depth nodes (gate, mid boss, heart) always show, kind included, so the player can plan towards them.
+   - Visited nodes and the path taken stay drawn.
+   - The rule is one Core helper, `descentRevealOf(map, path, {wholeMap})`. It returns, for each node, *hidden*, *exists* or *known*, so Maps never decides it.
+3. **No path skips a depth.** Every edge goes from depth *d* to *d+1*.
+   - The "Collapsing floor" event drops the player one depth, as a forced move along an edge. The player doesn't choose the lane; it is seeded among the node's ways down. The skipped choice is the loss.
+   - The node landed on is played as normal, so there is no jump past a depth and nothing is drawn across rows. The map shows it as a normal edge with a "fell" marker on the path (a flag in the saved path entry).
+   - If Narrative later wants a true two-depth drop, it would be a separate rule with its own edge kind. I don't propose it: it breaks the "every depth asks a choice" rhythm and the guaranteed rest before each gate.
