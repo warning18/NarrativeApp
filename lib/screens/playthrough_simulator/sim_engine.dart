@@ -1447,11 +1447,11 @@ _SimResult _simulate(
       // A clan's die with its Resonance lit rolls its low faces one more
       // (clan_dice.dart), for this fight.
       final ownFaces = c.diceFaces;
-      if (growth != null &&
-          resonanceOf(sim.dice[c.diceId] as Map<String, dynamic>?,
-                  politics: growth.politics, data: growth.tables.clans) ==
-              Resonance.lit) {
-        c.diceFaces = resonantFaces(ownFaces);
+      if (growth != null) {
+        c.diceFaces = resonatingFaces(
+                ownFaces, sim.dice[c.diceId] as Map<String, dynamic>?,
+                politics: growth.politics, clans: growth.tables.clans)
+            .faces;
       }
       final outcome = simulateSimFight(
         character: c,
