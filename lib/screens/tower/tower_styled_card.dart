@@ -537,14 +537,19 @@ class TowerCardBack extends StatelessWidget {
             child: Stack(fit: StackFit.expand, children: [
               Padding(
                 padding: const EdgeInsets.all(7),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      border: Border.all(
-                          color: inkPaper.withValues(alpha: 0.9), width: 1)),
-                  child: ClipRect(
-                    child: ValueListenableBuilder<TowerBackLook>(
-                      valueListenable: towerBackLook,
-                      builder: (context, look, _) => CustomPaint(
+                child: ValueListenableBuilder<TowerBackLook>(
+                  valueListenable: towerBackLook,
+                  // The cream backs take an ink hairline; the black one its
+                  // paper one.
+                  builder: (context, look, _) => DecoratedBox(
+                    decoration: BoxDecoration(
+                        border: Border.all(
+                            color: look == TowerBackLook.diamonds
+                                ? inkPaper.withValues(alpha: 0.9)
+                                : inkOnPaper,
+                            width: 1)),
+                    child: ClipRect(
+                      child: CustomPaint(
                           painter: look == TowerBackLook.diamonds
                               ? _DiamondsPainter(
                                   rings: _diamondRings(height - 14))
