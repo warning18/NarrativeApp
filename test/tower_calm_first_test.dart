@@ -19,7 +19,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
-    show TowerRewardKind;
+    show TowerRewardKind, towerTop;
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart';
@@ -110,6 +110,38 @@ void main() {
     }
     expect(choices, greaterThan(0));
     expect(tests, greaterThan(0));
+  });
+
+  test('the parleys and shortcuts dropped come back on floor 4 or later', () {
+    int count(TowerRun run, TowerEventKind kind, {int from = 1}) => [
+          for (var f = from; f < towerTop; f++)
+            if (towerEventKindOf(run.copyWith(floor: f)) == kind) f,
+        ].length;
+    var moved = 0, kept = 0, all = 0;
+    for (var seed = 1; seed <= 400; seed++) {
+      final off = start(seed, calm: false);
+      final on = start(seed);
+      for (final kind in [TowerEventKind.parley, TowerEventKind.shortcut]) {
+        // Never more; fewer only when no floor above has room (a door
+        // climb's forks keep their own events; a shortcut needs its skip).
+        expect(count(on, kind), lessThanOrEqualTo(count(off, kind)),
+            reason: 'seed $seed $kind');
+        all += count(off, kind);
+        kept += count(on, kind);
+        moved += count(on, kind, from: 4) - count(off, kind, from: 4);
+      }
+      for (final MapEntry(key: f, value: kind)
+          in towerCalmMovedOf(on).entries) {
+        expect(f, greaterThanOrEqualTo(4));
+        expect(towerEventKindOf(on.copyWith(floor: f)), kind);
+      }
+      // Nothing else moves.
+      for (final kind in [TowerEventKind.rival, TowerEventKind.test]) {
+        expect(count(on, kind, from: 4), count(off, kind, from: 4));
+      }
+    }
+    expect(moved, greaterThan(0));
+    expect(kept / all, greaterThan(.95));
   });
 
   test('a new skill waiting is placed on the landing after the ambush', () {
