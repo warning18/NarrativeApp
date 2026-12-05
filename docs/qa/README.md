@@ -2,6 +2,8 @@
 
 **Last L3: 2.10.152** (Tower, 2026-12-04; [report](l3-2.10.152.md)). Before it: [2.10.101](l3-2.10.101.md) (Tower, 2026-12-02, head `34b76215`), [2.1.1](l3-2.1.1.md) (2026-11-24, head `70888c2a`). Before it: [1.996.0](l3-1.996.md), [1.888.0](l3-1.888.0.md), [1.696.0](l3-1.696.0.md), [1.654.0](l3-1.654.0.md) (no simulator batch) and [1.501.0](l3-1.501.0.md). Next L3 on request, before a release the user shares, or after a big refactor. See "QA levels" in `CLAUDE.md` for what each level covers.
 
+Whole-game audit (Story/Tower unification, dead code, security) at v2.10.165: [audit-2.10.165.md](audit-2.10.165.md).
+
 Suite time at v1.499.0 (839 s, 3,086 tests) and where it goes: [suite-time-1.499.0.md](suite-time-1.499.0.md).
 
 The baselines taken ahead of the L3s: [1.270.0](l3-prep-1.270.0.md), [1.285.0](l3-prep-1.285.0.md), [1.473.0](l3-prep-1.473.0.md).
