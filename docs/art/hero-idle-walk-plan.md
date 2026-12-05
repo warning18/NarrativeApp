@@ -30,3 +30,7 @@ Sample total: **4 gens** (5 with a west idle), no more than 6 with one retry eac
 
 ## Palette and size
 Apollo / hero palette snap after the clip (as the stills and the walks); 48x48 frames, feet on the last row; 4 idle frames at about 3 to 4 fps (ping-pong to 6 for a softer breath), 6 walk frames at 8 to 10 fps. UX wires the strips (the same layout as `<name>_walk_east.png`: frames side by side).
+
+## Sample result (5 Dec 2026): 4 gens, no retries
+Board `docs/art/boards/hero-idle-walk-sample.png`; strips and GIFs `art/pixellab-hero-anim/final/` (48x48 frames, hero palette snap): `human_warrior_idle_east` (4 frames; the human warrior is the game's state `Hero_basic_warrior`, character `706d0ba1-b659-48df-b47e-caede4b5fec4`), `elf_warrior_idle_east` (4), `elf_warrior_walk_east` (6), `elf_warrior_walk_west` (6), and today's human walk for comparison.
+Findings: the idle is a small breath and sway, readable and in the same size and palette; the walk is a normal 6-frame cycle. **Drift:** the template clips redraw the figure, so the elf warrior's outfit differs from the still and between directions (white shirt in both, but the east legs are green and the west legs red); the human warrior's idle is darker than the still. The existing human walks drifted less because the user picked them state by state. A fix to test (not done, over the cap of 6): skeleton-v3 mode (colours hold closer to the still), 2 to 4 gens per direction, on the elf warrior east first.

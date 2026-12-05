@@ -1,0 +1,1278 @@
+{
+  "group_id": "9f5d87f7-f360-4fe9-b842-205a09c575bd",
+  "states": [
+    {
+      "character": {
+        "id": "cf3fcc5b-ad6d-4f87-b91b-271a0ae4cf01",
+        "name": "Idle-Walking",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-09T17:56:33.855771+00:00"
+      },
+      "folder": "Idle-Walking",
+      "frames": {
+        "rotations": {
+          "south": "Idle-Walking/rotations/south.png",
+          "south-east": "Idle-Walking/rotations/south-east.png",
+          "east": "Idle-Walking/rotations/east.png",
+          "north-east": "Idle-Walking/rotations/north-east.png",
+          "north": "Idle-Walking/rotations/north.png",
+          "north-west": "Idle-Walking/rotations/north-west.png",
+          "west": "Idle-Walking/rotations/west.png",
+          "south-west": "Idle-Walking/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "west": [
+              "Idle-Walking/animations/Walking/west/frame_000.png",
+              "Idle-Walking/animations/Walking/west/frame_001.png",
+              "Idle-Walking/animations/Walking/west/frame_002.png",
+              "Idle-Walking/animations/Walking/west/frame_003.png",
+              "Idle-Walking/animations/Walking/west/frame_004.png",
+              "Idle-Walking/animations/Walking/west/frame_005.png",
+              "Idle-Walking/animations/Walking/west/frame_006.png",
+              "Idle-Walking/animations/Walking/west/frame_007.png"
+            ],
+            "east": [
+              "Idle-Walking/animations/Walking/east/frame_000.png",
+              "Idle-Walking/animations/Walking/east/frame_001.png",
+              "Idle-Walking/animations/Walking/east/frame_002.png",
+              "Idle-Walking/animations/Walking/east/frame_003.png",
+              "Idle-Walking/animations/Walking/east/frame_004.png",
+              "Idle-Walking/animations/Walking/east/frame_005.png",
+              "Idle-Walking/animations/Walking/east/frame_006.png",
+              "Idle-Walking/animations/Walking/east/frame_007.png"
+            ],
+            "north-west": [
+              "Idle-Walking/animations/Walking/north-west/frame_000.png",
+              "Idle-Walking/animations/Walking/north-west/frame_001.png",
+              "Idle-Walking/animations/Walking/north-west/frame_002.png",
+              "Idle-Walking/animations/Walking/north-west/frame_003.png",
+              "Idle-Walking/animations/Walking/north-west/frame_004.png",
+              "Idle-Walking/animations/Walking/north-west/frame_005.png",
+              "Idle-Walking/animations/Walking/north-west/frame_006.png",
+              "Idle-Walking/animations/Walking/north-west/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "479eba0d-e447-412a-b023-017702b34652",
+        "name": "sleeping",
+        "prompt": "",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-09T18:00:30.091641+00:00"
+      },
+      "folder": "sleeping",
+      "frames": {
+        "rotations": {
+          "south": "sleeping/rotations/south.png",
+          "south-east": "sleeping/rotations/south-east.png",
+          "east": "sleeping/rotations/east.png",
+          "north-east": "sleeping/rotations/north-east.png",
+          "north": "sleeping/rotations/north.png",
+          "north-west": "sleeping/rotations/north-west.png",
+          "west": "sleeping/rotations/west.png",
+          "south-west": "sleeping/rotations/south-west.png"
+        },
+        "animations": {
+          "Running": {
+            "east": [
+              "sleeping/animations/Running/east/frame_000.png",
+              "sleeping/animations/Running/east/frame_001.png",
+              "sleeping/animations/Running/east/frame_002.png",
+              "sleeping/animations/Running/east/frame_003.png",
+              "sleeping/animations/Running/east/frame_004.png",
+              "sleeping/animations/Running/east/frame_005.png",
+              "sleeping/animations/Running/east/frame_006.png",
+              "sleeping/animations/Running/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "37fe5186-fedf-4ba0-8221-15be6a785cb9",
+        "name": "Idle (copy)",
+        "prompt": "",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-09T18:08:56.322343+00:00"
+      },
+      "folder": "Idle_copy",
+      "frames": {
+        "rotations": {
+          "south": "Idle_copy/rotations/south.png",
+          "south-east": "Idle_copy/rotations/south-east.png",
+          "east": "Idle_copy/rotations/east.png",
+          "north-east": "Idle_copy/rotations/north-east.png",
+          "north": "Idle_copy/rotations/north.png",
+          "north-west": "Idle_copy/rotations/north-west.png",
+          "west": "Idle_copy/rotations/west.png",
+          "south-west": "Idle_copy/rotations/south-west.png"
+        },
+        "animations": {
+          "Picking_Up": {
+            "west": [
+              "Idle_copy/animations/Picking_Up/west/frame_000.png",
+              "Idle_copy/animations/Picking_Up/west/frame_001.png",
+              "Idle_copy/animations/Picking_Up/west/frame_002.png",
+              "Idle_copy/animations/Picking_Up/west/frame_003.png",
+              "Idle_copy/animations/Picking_Up/west/frame_004.png"
+            ],
+            "south": [
+              "Idle_copy/animations/Picking_Up/south/frame_000.png",
+              "Idle_copy/animations/Picking_Up/south/frame_001.png",
+              "Idle_copy/animations/Picking_Up/south/frame_002.png",
+              "Idle_copy/animations/Picking_Up/south/frame_003.png",
+              "Idle_copy/animations/Picking_Up/south/frame_004.png"
+            ],
+            "east": [
+              "Idle_copy/animations/Picking_Up/east/frame_000.png",
+              "Idle_copy/animations/Picking_Up/east/frame_001.png",
+              "Idle_copy/animations/Picking_Up/east/frame_002.png",
+              "Idle_copy/animations/Picking_Up/east/frame_003.png",
+              "Idle_copy/animations/Picking_Up/east/frame_004.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "3cd4c1e2-a9b9-4b5b-945a-a219c084b7bd",
+        "name": "Idle-Walking (copy)",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-09T18:36:48.068113+00:00"
+      },
+      "folder": "Idle-Walking_copy",
+      "frames": {
+        "rotations": {
+          "south": "Idle-Walking_copy/rotations/south.png",
+          "south-east": "Idle-Walking_copy/rotations/south-east.png",
+          "east": "Idle-Walking_copy/rotations/east.png",
+          "north-east": "Idle-Walking_copy/rotations/north-east.png",
+          "north": "Idle-Walking_copy/rotations/north.png",
+          "north-west": "Idle-Walking_copy/rotations/north-west.png",
+          "west": "Idle-Walking_copy/rotations/west.png",
+          "south-west": "Idle-Walking_copy/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking_forward_and_triggering_a_sword_slash_from": {
+            "north-east": [
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_000.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_001.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_002.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_003.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_004.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_005.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_006.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_007.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_008.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_009.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_010.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_011.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_012.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_013.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/north-east/frame_014.png"
+            ],
+            "west": [
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_000.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_001.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_002.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_003.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_004.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_005.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_006.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_007.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_008.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_009.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_010.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_011.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_012.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_013.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/west/frame_014.png"
+            ],
+            "east": [
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_000.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_001.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_002.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_003.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_004.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_005.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_006.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_007.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_008.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_009.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_010.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_011.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_012.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_013.png",
+              "Idle-Walking_copy/animations/Walking_forward_and_triggering_a_sword_slash_from/east/frame_014.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "17503a22-1be9-453a-a14d-012d87f05ded",
+        "name": "Idle-Walking (copy 2)",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-09T21:56:21.427498+00:00"
+      },
+      "folder": "Idle-Walking_copy_2",
+      "frames": {
+        "rotations": {
+          "south": "Idle-Walking_copy_2/rotations/south.png",
+          "south-east": "Idle-Walking_copy_2/rotations/south-east.png",
+          "east": "Idle-Walking_copy_2/rotations/east.png",
+          "north-east": "Idle-Walking_copy_2/rotations/north-east.png",
+          "north": "Idle-Walking_copy_2/rotations/north.png",
+          "north-west": "Idle-Walking_copy_2/rotations/north-west.png",
+          "west": "Idle-Walking_copy_2/rotations/west.png",
+          "south-west": "Idle-Walking_copy_2/rotations/south-west.png"
+        },
+        "animations": {
+          "Taking_Punch": {
+            "south": [
+              "Idle-Walking_copy_2/animations/Taking_Punch/south/frame_000.png",
+              "Idle-Walking_copy_2/animations/Taking_Punch/south/frame_001.png",
+              "Idle-Walking_copy_2/animations/Taking_Punch/south/frame_002.png",
+              "Idle-Walking_copy_2/animations/Taking_Punch/south/frame_003.png",
+              "Idle-Walking_copy_2/animations/Taking_Punch/south/frame_004.png",
+              "Idle-Walking_copy_2/animations/Taking_Punch/south/frame_005.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "80271b30-e792-4466-920f-cd7ff9cd9a8c",
+        "name": "Without a weapon and",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-09T22:44:20.167649+00:00"
+      },
+      "folder": "Without_a_weapon_and",
+      "frames": {
+        "rotations": {
+          "south": "Without_a_weapon_and/rotations/south.png",
+          "south-east": "Without_a_weapon_and/rotations/south-east.png",
+          "east": "Without_a_weapon_and/rotations/east.png",
+          "north-east": "Without_a_weapon_and/rotations/north-east.png",
+          "north": "Without_a_weapon_and/rotations/north.png",
+          "north-west": "Without_a_weapon_and/rotations/north-west.png",
+          "west": "Without_a_weapon_and/rotations/west.png",
+          "south-west": "Without_a_weapon_and/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "d7ac8750-e0ec-480a-bfcd-443081c0237f",
+        "name": "Without a weapon and (copy)",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-10T06:41:06.826316+00:00"
+      },
+      "folder": "Without_a_weapon_and_copy",
+      "frames": {
+        "rotations": {
+          "south": "Without_a_weapon_and_copy/rotations/south.png",
+          "south-east": "Without_a_weapon_and_copy/rotations/south-east.png",
+          "east": "Without_a_weapon_and_copy/rotations/east.png",
+          "north-east": "Without_a_weapon_and_copy/rotations/north-east.png",
+          "north": "Without_a_weapon_and_copy/rotations/north.png",
+          "north-west": "Without_a_weapon_and_copy/rotations/north-west.png",
+          "west": "Without_a_weapon_and_copy/rotations/west.png",
+          "south-west": "Without_a_weapon_and_copy/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "east": [
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_000.png",
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_001.png",
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_002.png",
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_003.png",
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_004.png",
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_005.png",
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_006.png",
+              "Without_a_weapon_and_copy/animations/Walking/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "de5e44f4-1c9d-4043-96cf-eed8d324a086",
+        "name": "Starter_basic_hero",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-10T06:41:45.306262+00:00"
+      },
+      "folder": "Starter_basic_hero",
+      "frames": {
+        "rotations": {
+          "south": "Starter_basic_hero/rotations/south.png",
+          "south-east": "Starter_basic_hero/rotations/south-east.png",
+          "east": "Starter_basic_hero/rotations/east.png",
+          "north-east": "Starter_basic_hero/rotations/north-east.png",
+          "north": "Starter_basic_hero/rotations/north.png",
+          "north-west": "Starter_basic_hero/rotations/north-west.png",
+          "west": "Starter_basic_hero/rotations/west.png",
+          "south-west": "Starter_basic_hero/rotations/south-west.png"
+        },
+        "animations": {
+          "walking": {
+            "west": [
+              "Starter_basic_hero/animations/walking/west/frame_000.png",
+              "Starter_basic_hero/animations/walking/west/frame_001.png",
+              "Starter_basic_hero/animations/walking/west/frame_002.png",
+              "Starter_basic_hero/animations/walking/west/frame_003.png",
+              "Starter_basic_hero/animations/walking/west/frame_004.png",
+              "Starter_basic_hero/animations/walking/west/frame_005.png",
+              "Starter_basic_hero/animations/walking/west/frame_006.png",
+              "Starter_basic_hero/animations/walking/west/frame_007.png"
+            ],
+            "east": [
+              "Starter_basic_hero/animations/walking/east/frame_000.png",
+              "Starter_basic_hero/animations/walking/east/frame_001.png",
+              "Starter_basic_hero/animations/walking/east/frame_002.png",
+              "Starter_basic_hero/animations/walking/east/frame_003.png",
+              "Starter_basic_hero/animations/walking/east/frame_004.png",
+              "Starter_basic_hero/animations/walking/east/frame_005.png",
+              "Starter_basic_hero/animations/walking/east/frame_006.png",
+              "Starter_basic_hero/animations/walking/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "20e1ac76-6d02-47d2-8adc-39ea4864f51f",
+        "name": "Wearing same weapon",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-10T12:09:39.202713+00:00"
+      },
+      "folder": "Wearing_same_weapon",
+      "frames": {
+        "rotations": {
+          "south": "Wearing_same_weapon/rotations/south.png",
+          "south-east": "Wearing_same_weapon/rotations/south-east.png",
+          "east": "Wearing_same_weapon/rotations/east.png",
+          "north-east": "Wearing_same_weapon/rotations/north-east.png",
+          "north": "Wearing_same_weapon/rotations/north.png",
+          "north-west": "Wearing_same_weapon/rotations/north-west.png",
+          "west": "Wearing_same_weapon/rotations/west.png",
+          "south-west": "Wearing_same_weapon/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "east": [
+              "Wearing_same_weapon/animations/Walking/east/frame_000.png",
+              "Wearing_same_weapon/animations/Walking/east/frame_001.png",
+              "Wearing_same_weapon/animations/Walking/east/frame_002.png",
+              "Wearing_same_weapon/animations/Walking/east/frame_003.png",
+              "Wearing_same_weapon/animations/Walking/east/frame_004.png",
+              "Wearing_same_weapon/animations/Walking/east/frame_005.png",
+              "Wearing_same_weapon/animations/Walking/east/frame_006.png",
+              "Wearing_same_weapon/animations/Walking/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "26b212a1-7338-42ce-8565-e3ae37986fc9",
+        "name": "Add cheap medieval a",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-10T16:19:58.800638+00:00"
+      },
+      "folder": "Add_cheap_medieval_a",
+      "frames": {
+        "rotations": {
+          "south": "Add_cheap_medieval_a/rotations/south.png",
+          "south-east": "Add_cheap_medieval_a/rotations/south-east.png",
+          "east": "Add_cheap_medieval_a/rotations/east.png",
+          "north-east": "Add_cheap_medieval_a/rotations/north-east.png",
+          "north": "Add_cheap_medieval_a/rotations/north.png",
+          "north-west": "Add_cheap_medieval_a/rotations/north-west.png",
+          "west": "Add_cheap_medieval_a/rotations/west.png",
+          "south-west": "Add_cheap_medieval_a/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "east": [
+              "Add_cheap_medieval_a/animations/Walking/east/frame_000.png",
+              "Add_cheap_medieval_a/animations/Walking/east/frame_001.png",
+              "Add_cheap_medieval_a/animations/Walking/east/frame_002.png",
+              "Add_cheap_medieval_a/animations/Walking/east/frame_003.png",
+              "Add_cheap_medieval_a/animations/Walking/east/frame_004.png",
+              "Add_cheap_medieval_a/animations/Walking/east/frame_005.png",
+              "Add_cheap_medieval_a/animations/Walking/east/frame_006.png",
+              "Add_cheap_medieval_a/animations/Walking/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "706d0ba1-b659-48df-b47e-caede4b5fec4",
+        "name": "Hero_basic_warrior",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-10T19:32:27.333594+00:00"
+      },
+      "folder": "Hero_basic_warrior",
+      "frames": {
+        "rotations": {
+          "south": "Hero_basic_warrior/rotations/south.png",
+          "south-east": "Hero_basic_warrior/rotations/south-east.png",
+          "east": "Hero_basic_warrior/rotations/east.png",
+          "north-east": "Hero_basic_warrior/rotations/north-east.png",
+          "north": "Hero_basic_warrior/rotations/north.png",
+          "north-west": "Hero_basic_warrior/rotations/north-west.png",
+          "west": "Hero_basic_warrior/rotations/west.png",
+          "south-west": "Hero_basic_warrior/rotations/south-west.png"
+        },
+        "animations": {
+          "idle_east": {
+            "east": [
+              "Hero_basic_warrior/animations/idle_east/east/frame_000.png",
+              "Hero_basic_warrior/animations/idle_east/east/frame_001.png",
+              "Hero_basic_warrior/animations/idle_east/east/frame_002.png",
+              "Hero_basic_warrior/animations/idle_east/east/frame_003.png"
+            ]
+          },
+          "Walking": {
+            "west": [
+              "Hero_basic_warrior/animations/Walking/west/frame_000.png",
+              "Hero_basic_warrior/animations/Walking/west/frame_001.png",
+              "Hero_basic_warrior/animations/Walking/west/frame_002.png",
+              "Hero_basic_warrior/animations/Walking/west/frame_003.png",
+              "Hero_basic_warrior/animations/Walking/west/frame_004.png",
+              "Hero_basic_warrior/animations/Walking/west/frame_005.png"
+            ],
+            "east": [
+              "Hero_basic_warrior/animations/Walking/east/frame_000.png",
+              "Hero_basic_warrior/animations/Walking/east/frame_001.png",
+              "Hero_basic_warrior/animations/Walking/east/frame_002.png",
+              "Hero_basic_warrior/animations/Walking/east/frame_003.png",
+              "Hero_basic_warrior/animations/Walking/east/frame_004.png",
+              "Hero_basic_warrior/animations/Walking/east/frame_005.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "b1d85982-2a99-4ed6-b59e-03d6c9c14bf7",
+        "name": "Same armor but add a",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-10T19:36:21.504076+00:00"
+      },
+      "folder": "Same_armor_but_add_a",
+      "frames": {
+        "rotations": {
+          "south": "Same_armor_but_add_a/rotations/south.png",
+          "south-east": "Same_armor_but_add_a/rotations/south-east.png",
+          "east": "Same_armor_but_add_a/rotations/east.png",
+          "north-east": "Same_armor_but_add_a/rotations/north-east.png",
+          "north": "Same_armor_but_add_a/rotations/north.png",
+          "north-west": "Same_armor_but_add_a/rotations/north-west.png",
+          "west": "Same_armor_but_add_a/rotations/west.png",
+          "south-west": "Same_armor_but_add_a/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "5a60a95c-1ee2-4646-88fa-69378caad225",
+        "name": "Hero_orc_art",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-09-11T14:26:25.952938+00:00"
+      },
+      "folder": "Hero_orc_art",
+      "frames": {
+        "rotations": {
+          "south": "Hero_orc_art/rotations/south.png",
+          "south-east": "Hero_orc_art/rotations/south-east.png",
+          "east": "Hero_orc_art/rotations/east.png",
+          "north-east": "Hero_orc_art/rotations/north-east.png",
+          "north": "Hero_orc_art/rotations/north.png",
+          "north-west": "Hero_orc_art/rotations/north-west.png",
+          "west": "Hero_orc_art/rotations/west.png",
+          "south-west": "Hero_orc_art/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "373ff8af-28f5-4dae-8dc2-1cd0595de38b",
+        "name": "Hero_Warrior_Basic",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-14T06:28:29.944818+00:00"
+      },
+      "folder": "Hero_Warrior_Basic",
+      "frames": {
+        "rotations": {
+          "south": "Hero_Warrior_Basic/rotations/south.png",
+          "south-east": "Hero_Warrior_Basic/rotations/south-east.png",
+          "east": "Hero_Warrior_Basic/rotations/east.png",
+          "north-east": "Hero_Warrior_Basic/rotations/north-east.png",
+          "north": "Hero_Warrior_Basic/rotations/north.png",
+          "north-west": "Hero_Warrior_Basic/rotations/north-west.png",
+          "west": "Hero_Warrior_Basic/rotations/west.png",
+          "south-west": "Hero_Warrior_Basic/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "6ba1dc51-69ab-4e8f-a406-866935517e50",
+        "name": "Hero_Mage",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-16T08:26:24.797092+00:00"
+      },
+      "folder": "Hero_Mage",
+      "frames": {
+        "rotations": {
+          "south": "Hero_Mage/rotations/south.png",
+          "south-east": "Hero_Mage/rotations/south-east.png",
+          "east": "Hero_Mage/rotations/east.png",
+          "north-east": "Hero_Mage/rotations/north-east.png",
+          "north": "Hero_Mage/rotations/north.png",
+          "north-west": "Hero_Mage/rotations/north-west.png",
+          "west": "Hero_Mage/rotations/west.png",
+          "south-west": "Hero_Mage/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "west": [
+              "Hero_Mage/animations/Walking/west/frame_000.png",
+              "Hero_Mage/animations/Walking/west/frame_001.png",
+              "Hero_Mage/animations/Walking/west/frame_002.png",
+              "Hero_Mage/animations/Walking/west/frame_003.png",
+              "Hero_Mage/animations/Walking/west/frame_004.png",
+              "Hero_Mage/animations/Walking/west/frame_005.png"
+            ],
+            "east": [
+              "Hero_Mage/animations/Walking/east/frame_000.png",
+              "Hero_Mage/animations/Walking/east/frame_001.png",
+              "Hero_Mage/animations/Walking/east/frame_002.png",
+              "Hero_Mage/animations/Walking/east/frame_003.png",
+              "Hero_Mage/animations/Walking/east/frame_004.png",
+              "Hero_Mage/animations/Walking/east/frame_005.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "f2222363-dac1-467b-a40e-6754f2b1b21a",
+        "name": "Basic_Orc",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-16T08:26:57.786265+00:00"
+      },
+      "folder": "Basic_Orc",
+      "frames": {
+        "rotations": {
+          "south": "Basic_Orc/rotations/south.png",
+          "south-east": "Basic_Orc/rotations/south-east.png",
+          "east": "Basic_Orc/rotations/east.png",
+          "north-east": "Basic_Orc/rotations/north-east.png",
+          "north": "Basic_Orc/rotations/north.png",
+          "north-west": "Basic_Orc/rotations/north-west.png",
+          "west": "Basic_Orc/rotations/west.png",
+          "south-west": "Basic_Orc/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "9a4b92f1-37b8-49f5-a34d-11b2fe0373e8",
+        "name": "Hero_Rogue_Basic",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-16T08:27:16.101284+00:00"
+      },
+      "folder": "Hero_Rogue_Basic",
+      "frames": {
+        "rotations": {
+          "south": "Hero_Rogue_Basic/rotations/south.png",
+          "south-east": "Hero_Rogue_Basic/rotations/south-east.png",
+          "east": "Hero_Rogue_Basic/rotations/east.png",
+          "north-east": "Hero_Rogue_Basic/rotations/north-east.png",
+          "north": "Hero_Rogue_Basic/rotations/north.png",
+          "north-west": "Hero_Rogue_Basic/rotations/north-west.png",
+          "west": "Hero_Rogue_Basic/rotations/west.png",
+          "south-west": "Hero_Rogue_Basic/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "west": [
+              "Hero_Rogue_Basic/animations/Walking/west/frame_000.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_001.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_002.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_003.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_004.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_005.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_006.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_007.png",
+              "Hero_Rogue_Basic/animations/Walking/west/frame_008.png"
+            ],
+            "east": [
+              "Hero_Rogue_Basic/animations/Walking/east/frame_000.png",
+              "Hero_Rogue_Basic/animations/Walking/east/frame_001.png",
+              "Hero_Rogue_Basic/animations/Walking/east/frame_002.png",
+              "Hero_Rogue_Basic/animations/Walking/east/frame_003.png",
+              "Hero_Rogue_Basic/animations/Walking/east/frame_004.png",
+              "Hero_Rogue_Basic/animations/Walking/east/frame_005.png",
+              "Hero_Rogue_Basic/animations/Walking/east/frame_006.png",
+              "Hero_Rogue_Basic/animations/Walking/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "c12e5b2d-4d22-41b6-9f92-9aa8f3a2ace9",
+        "name": "rogue starter",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-16T08:58:27.806084+00:00"
+      },
+      "folder": "rogue_starter",
+      "frames": {
+        "rotations": {
+          "south": "rogue_starter/rotations/south.png",
+          "south-east": "rogue_starter/rotations/south-east.png",
+          "east": "rogue_starter/rotations/east.png",
+          "north-east": "rogue_starter/rotations/north-east.png",
+          "north": "rogue_starter/rotations/north.png",
+          "north-west": "rogue_starter/rotations/north-west.png",
+          "west": "rogue_starter/rotations/west.png",
+          "south-west": "rogue_starter/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "east": [
+              "rogue_starter/animations/Walking/east/frame_000.png",
+              "rogue_starter/animations/Walking/east/frame_001.png",
+              "rogue_starter/animations/Walking/east/frame_002.png",
+              "rogue_starter/animations/Walking/east/frame_003.png",
+              "rogue_starter/animations/Walking/east/frame_004.png",
+              "rogue_starter/animations/Walking/east/frame_005.png"
+            ],
+            "west": [
+              "rogue_starter/animations/Walking/west/frame_000.png",
+              "rogue_starter/animations/Walking/west/frame_001.png",
+              "rogue_starter/animations/Walking/west/frame_002.png",
+              "rogue_starter/animations/Walking/west/frame_003.png",
+              "rogue_starter/animations/Walking/west/frame_004.png",
+              "rogue_starter/animations/Walking/west/frame_005.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "a37c22ca-f7ea-4c2d-8687-ce3ea4581bbb",
+        "name": "No weapon",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-16T09:01:20.667245+00:00"
+      },
+      "folder": "No_weapon",
+      "frames": {
+        "rotations": {
+          "south": "No_weapon/rotations/south.png",
+          "south-east": "No_weapon/rotations/south-east.png",
+          "east": "No_weapon/rotations/east.png",
+          "north-east": "No_weapon/rotations/north-east.png",
+          "north": "No_weapon/rotations/north.png",
+          "north-west": "No_weapon/rotations/north-west.png",
+          "west": "No_weapon/rotations/west.png",
+          "south-west": "No_weapon/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "0956210a-e625-4878-a92a-92b0ae09fcd8",
+        "name": "Hero_Mage_Basic",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-16T09:33:21.126830+00:00"
+      },
+      "folder": "Hero_Mage_Basic",
+      "frames": {
+        "rotations": {
+          "south": "Hero_Mage_Basic/rotations/south.png",
+          "south-east": "Hero_Mage_Basic/rotations/south-east.png",
+          "east": "Hero_Mage_Basic/rotations/east.png",
+          "north-east": "Hero_Mage_Basic/rotations/north-east.png",
+          "north": "Hero_Mage_Basic/rotations/north.png",
+          "north-west": "Hero_Mage_Basic/rotations/north-west.png",
+          "west": "Hero_Mage_Basic/rotations/west.png",
+          "south-west": "Hero_Mage_Basic/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "2fb76406-45b7-4616-8c68-c1b5777a2649",
+        "name": "dwarf warrior",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-27T08:26:30.157218+00:00"
+      },
+      "folder": "dwarf_warrior",
+      "frames": {
+        "rotations": {
+          "south": "dwarf_warrior/rotations/south.png",
+          "south-east": "dwarf_warrior/rotations/south-east.png",
+          "east": "dwarf_warrior/rotations/east.png",
+          "north-east": "dwarf_warrior/rotations/north-east.png",
+          "north": "dwarf_warrior/rotations/north.png",
+          "north-west": "dwarf_warrior/rotations/north-west.png",
+          "west": "dwarf_warrior/rotations/west.png",
+          "south-west": "dwarf_warrior/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "798d283e-d68e-411e-b64e-916ea922bb99",
+        "name": "cleric",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-27T08:26:46.051553+00:00"
+      },
+      "folder": "cleric",
+      "frames": {
+        "rotations": {
+          "south": "cleric/rotations/south.png",
+          "south-east": "cleric/rotations/south-east.png",
+          "east": "cleric/rotations/east.png",
+          "north-east": "cleric/rotations/north-east.png",
+          "north": "cleric/rotations/north.png",
+          "north-west": "cleric/rotations/north-west.png",
+          "west": "cleric/rotations/west.png",
+          "south-west": "cleric/rotations/south-west.png"
+        },
+        "animations": {
+          "Walking": {
+            "west": [
+              "cleric/animations/Walking/west/frame_000.png",
+              "cleric/animations/Walking/west/frame_001.png",
+              "cleric/animations/Walking/west/frame_002.png",
+              "cleric/animations/Walking/west/frame_003.png",
+              "cleric/animations/Walking/west/frame_004.png",
+              "cleric/animations/Walking/west/frame_005.png"
+            ],
+            "east": [
+              "cleric/animations/Walking/east/frame_000.png",
+              "cleric/animations/Walking/east/frame_001.png",
+              "cleric/animations/Walking/east/frame_002.png",
+              "cleric/animations/Walking/east/frame_003.png",
+              "cleric/animations/Walking/east/frame_004.png",
+              "cleric/animations/Walking/east/frame_005.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "7b81d4b0-d8be-4c1b-9656-cb21108bc359",
+        "name": "orc starter",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-27T08:27:33.216332+00:00"
+      },
+      "folder": "orc_starter",
+      "frames": {
+        "rotations": {
+          "south": "orc_starter/rotations/south.png",
+          "south-east": "orc_starter/rotations/south-east.png",
+          "east": "orc_starter/rotations/east.png",
+          "north-east": "orc_starter/rotations/north-east.png",
+          "north": "orc_starter/rotations/north.png",
+          "north-west": "orc_starter/rotations/north-west.png",
+          "west": "orc_starter/rotations/west.png",
+          "south-west": "orc_starter/rotations/south-west.png"
+        },
+        "animations": {
+          "walking": {
+            "east": [
+              "orc_starter/animations/walking/east/frame_000.png",
+              "orc_starter/animations/walking/east/frame_001.png",
+              "orc_starter/animations/walking/east/frame_002.png",
+              "orc_starter/animations/walking/east/frame_003.png",
+              "orc_starter/animations/walking/east/frame_004.png",
+              "orc_starter/animations/walking/east/frame_005.png"
+            ],
+            "west": [
+              "orc_starter/animations/walking/west/frame_000.png",
+              "orc_starter/animations/walking/west/frame_001.png",
+              "orc_starter/animations/walking/west/frame_002.png",
+              "orc_starter/animations/walking/west/frame_003.png",
+              "orc_starter/animations/walking/west/frame_004.png",
+              "orc_starter/animations/walking/west/frame_005.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "ee518ef0-3ef1-4678-9a6b-12e3b1cd5e68",
+        "name": "No weapon cheaper eq",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-27T09:25:21.016816+00:00"
+      },
+      "folder": "No_weapon_cheaper_eq",
+      "frames": {
+        "rotations": {
+          "south": "No_weapon_cheaper_eq/rotations/south.png",
+          "south-east": "No_weapon_cheaper_eq/rotations/south-east.png",
+          "east": "No_weapon_cheaper_eq/rotations/east.png",
+          "north-east": "No_weapon_cheaper_eq/rotations/north-east.png",
+          "north": "No_weapon_cheaper_eq/rotations/north.png",
+          "north-west": "No_weapon_cheaper_eq/rotations/north-west.png",
+          "west": "No_weapon_cheaper_eq/rotations/west.png",
+          "south-west": "No_weapon_cheaper_eq/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "d3be186f-092f-4c51-b6d6-36e9339798cc",
+        "name": "No weapon cheaper eq",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-27T09:25:44.705519+00:00"
+      },
+      "folder": "No_weapon_cheaper_eq_2",
+      "frames": {
+        "rotations": {
+          "south": "No_weapon_cheaper_eq_2/rotations/south.png",
+          "south-east": "No_weapon_cheaper_eq_2/rotations/south-east.png",
+          "east": "No_weapon_cheaper_eq_2/rotations/east.png",
+          "north-east": "No_weapon_cheaper_eq_2/rotations/north-east.png",
+          "north": "No_weapon_cheaper_eq_2/rotations/north.png",
+          "north-west": "No_weapon_cheaper_eq_2/rotations/north-west.png",
+          "west": "No_weapon_cheaper_eq_2/rotations/west.png",
+          "south-west": "No_weapon_cheaper_eq_2/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "1402e798-01bc-4550-b481-6f4d15a4966f",
+        "name": "No armor and no shie",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-27T10:12:51.550689+00:00"
+      },
+      "folder": "No_armor_and_no_shie",
+      "frames": {
+        "rotations": {
+          "south": "No_armor_and_no_shie/rotations/south.png",
+          "south-east": "No_armor_and_no_shie/rotations/south-east.png",
+          "east": "No_armor_and_no_shie/rotations/east.png",
+          "north-east": "No_armor_and_no_shie/rotations/north-east.png",
+          "north": "No_armor_and_no_shie/rotations/north.png",
+          "north-west": "No_armor_and_no_shie/rotations/north-west.png",
+          "west": "No_armor_and_no_shie/rotations/west.png",
+          "south-west": "No_armor_and_no_shie/rotations/south-west.png"
+        },
+        "animations": {
+          "walking": {
+            "east": [
+              "No_armor_and_no_shie/animations/walking/east/frame_000.png",
+              "No_armor_and_no_shie/animations/walking/east/frame_001.png",
+              "No_armor_and_no_shie/animations/walking/east/frame_002.png",
+              "No_armor_and_no_shie/animations/walking/east/frame_003.png",
+              "No_armor_and_no_shie/animations/walking/east/frame_004.png",
+              "No_armor_and_no_shie/animations/walking/east/frame_005.png"
+            ],
+            "west": [
+              "No_armor_and_no_shie/animations/walking/west/frame_000.png",
+              "No_armor_and_no_shie/animations/walking/west/frame_001.png",
+              "No_armor_and_no_shie/animations/walking/west/frame_002.png",
+              "No_armor_and_no_shie/animations/walking/west/frame_003.png",
+              "No_armor_and_no_shie/animations/walking/west/frame_004.png",
+              "No_armor_and_no_shie/animations/walking/west/frame_005.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "ea17dde3-c503-4863-8349-7893f4e239f3",
+        "name": "cleric starter",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-10-27T10:21:23.145265+00:00"
+      },
+      "folder": "cleric_starter",
+      "frames": {
+        "rotations": {
+          "south": "cleric_starter/rotations/south.png",
+          "south-east": "cleric_starter/rotations/south-east.png",
+          "east": "cleric_starter/rotations/east.png",
+          "north-east": "cleric_starter/rotations/north-east.png",
+          "north": "cleric_starter/rotations/north.png",
+          "north-west": "cleric_starter/rotations/north-west.png",
+          "west": "cleric_starter/rotations/west.png",
+          "south-west": "cleric_starter/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "ad2b5689-78ce-49c0-b9a1-8db93030bc99",
+        "name": "Hero_Warrior_Basic (copy)",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-11-13T08:14:35.664411+00:00"
+      },
+      "folder": "Hero_Warrior_Basic_copy",
+      "frames": {
+        "rotations": {
+          "south": "Hero_Warrior_Basic_copy/rotations/south.png",
+          "south-east": "Hero_Warrior_Basic_copy/rotations/south-east.png",
+          "east": "Hero_Warrior_Basic_copy/rotations/east.png",
+          "north-east": "Hero_Warrior_Basic_copy/rotations/north-east.png",
+          "north": "Hero_Warrior_Basic_copy/rotations/north.png",
+          "north-west": "Hero_Warrior_Basic_copy/rotations/north-west.png",
+          "west": "Hero_Warrior_Basic_copy/rotations/west.png",
+          "south-west": "Hero_Warrior_Basic_copy/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "fa40dd88-b2b4-4c13-a3cb-b094be5de7fd",
+        "name": "Hero_Warrior_Basic (copy 2)",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-11-13T08:14:50.022071+00:00"
+      },
+      "folder": "Hero_Warrior_Basic_copy_2",
+      "frames": {
+        "rotations": {
+          "south": "Hero_Warrior_Basic_copy_2/rotations/south.png",
+          "south-east": "Hero_Warrior_Basic_copy_2/rotations/south-east.png",
+          "east": "Hero_Warrior_Basic_copy_2/rotations/east.png",
+          "north-east": "Hero_Warrior_Basic_copy_2/rotations/north-east.png",
+          "north": "Hero_Warrior_Basic_copy_2/rotations/north.png",
+          "north-west": "Hero_Warrior_Basic_copy_2/rotations/north-west.png",
+          "west": "Hero_Warrior_Basic_copy_2/rotations/west.png",
+          "south-west": "Hero_Warrior_Basic_copy_2/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "cad5b4c4-28c0-48bc-9acb-f1a249acce5f",
+        "name": "Keeper_hammersmith",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-11-15T07:38:04.320556+00:00"
+      },
+      "folder": "Keeper_hammersmith",
+      "frames": {
+        "rotations": {
+          "south": "Keeper_hammersmith/rotations/south.png",
+          "south-east": "Keeper_hammersmith/rotations/south-east.png",
+          "east": "Keeper_hammersmith/rotations/east.png",
+          "north-east": "Keeper_hammersmith/rotations/north-east.png",
+          "north": "Keeper_hammersmith/rotations/north.png",
+          "north-west": "Keeper_hammersmith/rotations/north-west.png",
+          "west": "Keeper_hammersmith/rotations/west.png",
+          "south-west": "Keeper_hammersmith/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "d84b42f5-6a87-4055-b626-785175fd0de1",
+        "name": "Companion_liora",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-11-15T07:38:12.437667+00:00"
+      },
+      "folder": "Companion_liora",
+      "frames": {
+        "rotations": {
+          "south": "Companion_liora/rotations/south.png",
+          "south-east": "Companion_liora/rotations/south-east.png",
+          "east": "Companion_liora/rotations/east.png",
+          "north-east": "Companion_liora/rotations/north-east.png",
+          "north": "Companion_liora/rotations/north.png",
+          "north-west": "Companion_liora/rotations/north-west.png",
+          "west": "Companion_liora/rotations/west.png",
+          "south-west": "Companion_liora/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "cdd2b8a4-5e77-4081-9f15-8e3ed7fea951",
+        "name": "Companion_grosh",
+        "prompt": "A ronin samurai vagabond",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-11-15T07:38:13.335902+00:00"
+      },
+      "folder": "Companion_grosh",
+      "frames": {
+        "rotations": {
+          "south": "Companion_grosh/rotations/south.png",
+          "south-east": "Companion_grosh/rotations/south-east.png",
+          "east": "Companion_grosh/rotations/east.png",
+          "north-east": "Companion_grosh/rotations/north-east.png",
+          "north": "Companion_grosh/rotations/north.png",
+          "north-west": "Companion_grosh/rotations/north-west.png",
+          "west": "Companion_grosh/rotations/west.png",
+          "south-west": "Companion_grosh/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-05T09:02:13.925777"
+}
