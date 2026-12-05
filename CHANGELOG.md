@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.198+1279]
+## [2.10.197+1278]
 
 ### Changed
 - Tower, a Level Up's clan choice: the clans hang as banners in a pantheon,
@@ -21,6 +21,37 @@ isn't reconstructable from git history alone.
   bay, and the clan's pouch opens into the three cards as before. One to four
   clans fit (four hang on the columns). A loot table keeps its three pouch
   backs. Test: `ux_tower_pantheon_test`.
+
+## [2.10.196+1277]
+
+### Changed
+- Tower cards: the rarity shows as a smoky halo round the card, dark toward
+  the outside and tinted with the rarity's colour, with no bright rim (the
+  user: "less neon, more shadowish"). It wears the pouch backs (by the chest's
+  tier), the Level Up skill cards and the clan gift cards; the common has
+  none and the legendary breathes slowly. Each row draws its halos under all
+  its cards, so one card's smoke never falls on its neighbour. Test:
+  `ux_tower_halo_test`.
+- Fights: the hero's head moves with the breath on every idle strip (one
+  pixel up on the frames where the body rises, the neck filled), no blink.
+  Tool: `tool/bob_hero_heads.py`.
+- Tower, a rank-up card: the die under its words shows the hero's real face
+  tiles (the die's plate and the skill's icon, as in a fight), the faces
+  holding the skill lit in gold and the others dimmed, with the numbers the
+  rank gives from the game's own tier formula (damage, healing, or power).
+  Test: `ux_rank_die_test`.
+- Tower boss fights: the boss stands over its health bar's strip, to the
+  right of the bar, and the hero's odds (Dodge, Crit, Block) are drawn once,
+  over the hero. Test: `ux_boss_scene_test`.
+- Tower, the ambush alert after a failed check stays until you tap (a "Tap to
+  continue" line), with a still word under Reduce Motion. "EMBUSCADE !" no
+  longer breaks into two lines at 320 px. Test: `ux_tower_check_flow_test`.
+
+### Fixed
+- Tower floor rail: on a short screen with a fork open, the red floor-number
+  tag no longer lies over the hero's head and the middle door's sign (the
+  header names the floor). Test: `ux_ladder_fork_tag_test`.
+
 
 ## [2.10.195+1276]
 
