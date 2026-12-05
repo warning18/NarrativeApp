@@ -466,6 +466,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// hand starts, whatever the button, the auto roll or the fast rounds say.
   bool _foeTurn = false;
 
+  /// The dice have landed and rest for a beat before Reroll and Confirm
+  /// appear: a tap on Roll there would silently spend a reroll.
+  bool _landing = false;
+
   /// The Stack the aim line is drawn in and measured against.
   final GlobalKey _battleSpaceKey = GlobalKey();
 

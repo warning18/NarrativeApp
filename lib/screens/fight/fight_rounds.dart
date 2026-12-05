@@ -52,6 +52,7 @@ extension _FightRounds on _FightScreenState {
         _settlingRound ||
         _foeTurn ||
         _foePhase ||
+        _landing ||
         _rollCount >= _rollCap) {
       // No hand starts while the foes throw or strike (a tap on their tray
       // still lands their dice, fight_foe_dice.dart).
@@ -107,6 +108,7 @@ extension _FightRounds on _FightScreenState {
     final forced = rollNumber >= _rollCap;
     _update(() {
       _rolling = false;
+      _landing = true;
       _rollingTo = const {};
       _rollCount = rollNumber;
       _currentFaces
@@ -132,6 +134,7 @@ extension _FightRounds on _FightScreenState {
       if (!mounted) return;
     }
     _update(() {
+      _landing = false;
       _awaitingDecision = !forced;
       _autoAssignTargets();
     });

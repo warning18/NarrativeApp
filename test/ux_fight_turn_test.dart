@@ -245,6 +245,37 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets(
+      'once the first roll is on its way the Roll button stays off until '
+      'Reroll and Confirm appear (the landing beat spends no reroll)',
+      (tester) async {
+    await openFight(tester, ambushRun());
+    final rollButton = find.ancestor(
+        of: find.byIcon(Icons.casino), matching: find.byType(ElevatedButton));
+    final confirm = find.text(trFor(AppLanguage.en, 'confirm_roll_button'));
+    var started = false;
+    for (var i = 0; i < 700 && confirm.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      final enabled = rollButton.evaluate().isNotEmpty &&
+          tester.widget<ElevatedButton>(rollButton).onPressed != null;
+      if (enabled) {
+        // The hand is tapped as soon as it can be, as an impatient player
+        // would; nothing may be enabled again before Confirm shows.
+        expect(started, isFalse,
+            reason: 'Roll is enabled again in the landing beat');
+        await tester.tap(rollButton, warnIfMissed: false);
+        started = true;
+      }
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(started, isTrue);
+    expect(confirm, findsOneWidget, reason: 'the first roll landed');
+    // Three rolls a round: after the first, two rerolls are left.
+    expect(find.text('Reroll (2)'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the effects have the figures to land on (the Tower panels)',
       (tester) async {
     await openFight(tester, ambushRun());

@@ -10,25 +10,13 @@ isn't reconstructable from git history alone.
 
 ## [2.10.191+1272]
 
-### Changed
-- Fights: a hit is one mark (the user's "remove the added lines on hit", the
-  crossed slash arcs and the ring at impact). The heavy slash is one crescent
-  (the blade crossing it is gone) and the impact is its burst alone (the ring
-  that followed it is gone); the vector fallbacks match. The sparks, the
-  cracks, the trails and the struck die's outline stay. Tests:
-  `pixel_vfx_test`.
-
-- Tower boss fights: the boss stands over his panel's header strip (the user's
-  "boss should be over the health bar"): his head is seen over the bar, right
-  of its numbers, and the name, the health numbers and the intent chips stay
-  readable. The hero's odds (Dodge, Crit, Block) are drawn over the hero, so
-  none is hidden behind him. Test: `ux_boss_scene_test`.
-
 ### Fixed
 - Tower fights: no roll until the foes' turn is over. In an ambush a tap on
   Roll during the foes' throw rolled your dice while they struck; the Roll
   button, Roll for me and the fast rounds now wait from the foes' throw (a
-  round's opening one too) to the last blow and its bar. Test: `ux_fight_turn_test`.
+  round's opening one too) to the last blow and its bar. The Roll button also
+  stays off in the beat after your dice land, before Reroll and Confirm
+  appear (a tap there spent a reroll). Test: `ux_fight_turn_test`.
 
 ## [2.10.189+1270]
 

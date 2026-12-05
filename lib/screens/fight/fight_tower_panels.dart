@@ -63,7 +63,6 @@ extension _TowerPanels on _FightScreenState {
       bool mirror = false,
       double plateInset = 0,
       double plateRight = 0,
-      bool showPips = true,
       Widget? overlay,
       List<Offset> Function(double w, double h)? shape,
     }) =>
@@ -152,7 +151,7 @@ extension _TowerPanels on _FightScreenState {
                             ),
                       ]),
                     ),
-                  if (figures && !foes && _party.isNotEmpty && showPips)
+                  if (figures && !foes && _party.isNotEmpty)
                     Positioned(
                       left: 96,
                       right: 14,
@@ -262,41 +261,26 @@ extension _TowerPanels on _FightScreenState {
               Column(children: [
                 SizedBox(
                     height: bh,
-                    child: panel(bh, true, foeCards, mode: _PanelMode.slim)),
+                    child: panel(bh, true, foeCards,
+                        mode: _PanelMode.slim,
+                        overlay: Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 10,
+                            child: Center(
+                                child: BossSceneFigure(
+                                    key: const Key('boss_scene_foe'),
+                                    asset: bossFrame,
+                                    height: bh - 62))))),
                 const SizedBox(height: _panelGap),
                 SizedBox(
                     height: stripH,
                     child: LayoutBuilder(
-                        builder: (context, box) =>
-                            panel(stripH, false, partyCards,
-                                mode: _PanelMode.slim,
-                                // The odds (Crit, Block...) are drawn over
-                                // the hero, below: he must not hide one.
-                                showPips: false,
-                                plateRight: box.maxWidth * 0.3))),
+                        builder: (context, box) => panel(
+                            stripH, false, partyCards,
+                            mode: _PanelMode.slim,
+                            plateRight: box.maxWidth * 0.3))),
               ]),
-              // The boss stands over its panel's header strip (name, health
-              // bar), to the right of the bar's numbers, so his head is seen
-              // (the user's "the boss should be over the health bar").
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: bh,
-                child: PanelFxShake(
-                  foe: true,
-                  child: Align(
-                    alignment: const Alignment(0.42, 1),
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: BossSceneFigure(
-                          key: const Key('boss_scene_foe'),
-                          asset: bossFrame,
-                          height: bh - 34),
-                    ),
-                  ),
-                ),
-              ),
               // The hero, over the seam (outside the panels' clip).
               Positioned(
                 left: 0,
@@ -310,21 +294,6 @@ extension _TowerPanels on _FightScreenState {
                         key: const Key('boss_scene_hero'),
                         asset: heroFrame,
                         height: 92),
-                  ),
-                ),
-              ),
-              // The odds of the strip, over the hero.
-              Positioned(
-                left: 0,
-                right: 14,
-                bottom: 9,
-                child: LayoutBuilder(
-                  builder: (context, box) => Padding(
-                    padding: EdgeInsets.only(left: box.maxWidth * 0.3),
-                    child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: _towerOddsPips()),
                   ),
                 ),
               ),

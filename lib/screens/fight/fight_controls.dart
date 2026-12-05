@@ -278,6 +278,7 @@ extension _FightControls on _FightScreenState {
                     onPressed: (!anyDieAvailable ||
                             _rolling ||
                             _settlingRound ||
+                            _landing ||
                             _foePhase ||
                             _foeTurn ||
                             _fastRunning)

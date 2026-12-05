@@ -89,13 +89,11 @@ const Map<VfxStyle, List<PixelLayer>> pixelPlans = {
   // Art's Apollo strips: each effect is one strip drawn at the target; the
   // ones that end with the object still in view fade out in code.
   VfxStyle.slash: [PixelLayer('slash', fade: true)],
-  // One crescent (the heavy strip's blade crossing it is gone, v2.10.191).
-  VfxStyle.heavySlash: [PixelLayer('slash', size: 1.5, fade: true)],
+  VfxStyle.heavySlash: [PixelLayer('heavy_slash', fade: true)],
   VfxStyle.pierce: [PixelLayer('pierce', fade: true)],
   VfxStyle.whirl: [PixelLayer('whirl')],
   VfxStyle.claw: [PixelLayer('claw', fade: true)],
-  // The burst alone: the ring that followed it is gone (v2.10.191).
-  VfxStyle.impact: [PixelLayer('impact', frameTo: 3, fade: true)],
+  VfxStyle.impact: [PixelLayer('impact')],
   // The arrow, the fireball and the volley keep their flight from the
   // caster; Art's strip holds the flight (head to the lower left, turned
   // along the path) and the burst, cut in two layers.
