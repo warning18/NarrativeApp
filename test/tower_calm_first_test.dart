@@ -25,7 +25,7 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   tearDown(() {
-    towerCalmFirstOverride = null;
+    towerCalmFirstOverride = false;
     towerSkillFaceOverride = null;
   });
   TowerRun start(int seed, {bool calm = true}) => towerStart(

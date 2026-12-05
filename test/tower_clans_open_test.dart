@@ -27,7 +27,7 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   tearDown(() {
-    towerClansOpenOverride = null;
+    towerClansOpenOverride = false;
     towerCallingsOpenOverride = null;
   });
 

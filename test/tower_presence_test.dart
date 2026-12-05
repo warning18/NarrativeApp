@@ -17,7 +17,7 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerPresenceOverride = null);
+  tearDown(() => towerPresenceOverride = false);
 
   test(
       'Charisma to Presence: the score itself (the small scale), never '
@@ -47,8 +47,8 @@ void main() {
     expect(wavers(health: 0, maxHealth: 100, presence: 5), isFalse);
   });
 
-  test('off by default; saved with the climb when on', () {
-    expect(towerPresenceLive, isFalse);
+  test('off when pinned; saved with the climb when on', () {
+    expect(towerPresenceLive, isTrue);
     final off = towerStart(
         seed: 3, raceId: 'human', professionId: 'warrior', data: data);
     expect(off.presence, isFalse);

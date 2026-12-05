@@ -15,7 +15,7 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test('a restart: the saved trial switches are played, Settings unopened',
+  test('a restart: the rules are played, whatever an old switch saved',
       () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.resetStatic();
@@ -40,8 +40,8 @@ void main() {
     expect(run.earlyDie, isTrue);
     expect(run.earlyEmbers, isTrue);
     expect(run.cheapMerchant, isTrue);
-    // A switch on by default and turned off is played off.
-    expect(run.freshDoors, isFalse);
+    // A rule of the game since v2.10.201: an old saved "off" is ignored.
+    expect(run.freshDoors, isTrue);
     expect(run.freshBargains, isTrue);
   });
 

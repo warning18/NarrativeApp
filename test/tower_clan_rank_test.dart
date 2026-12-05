@@ -18,7 +18,7 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerClanRankOverride = null);
+  tearDown(() => towerClanRankOverride = false);
 
   TowerRun start({Map<String, int> favour = const {}}) => towerStart(
       seed: 4,

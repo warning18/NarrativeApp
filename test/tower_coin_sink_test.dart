@@ -20,7 +20,7 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerCoinSinkOverride = null);
+  tearDown(() => towerCoinSinkOverride = false);
 
   TowerRun start(int seed, {String clan = '', bool sink = true}) => towerStart(
           seed: seed,
@@ -72,8 +72,8 @@ void main() {
     return towerTakeStallBoon(bought, 0);
   }
 
-  test('off by default: nothing more to buy', () {
-    expect(towerCoinSinkLive, isFalse);
+  test('off when pinned: nothing more to buy', () {
+    expect(towerCoinSinkLive, isTrue);
     final off = towerStart(
         seed: 3, raceId: 'human', professionId: 'warrior', data: data);
     expect(off.coinSink, isFalse);

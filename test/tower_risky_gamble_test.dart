@@ -31,13 +31,13 @@ double _badShare(Map<TowerGambleOutcome, int> weights) {
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerRiskyGambleOverride = null);
+  tearDown(() => towerRiskyGambleOverride = false);
 
   TowerRun start() =>
       towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data);
 
-  test('off by default; the live weights are as before', () {
-    expect(towerRiskyGambleLive, isFalse);
+  test('off when pinned; the old weights', () {
+    expect(towerRiskyGambleLive, isTrue);
     expect(towerRiskyGambleOn, isFalse);
     final run = start();
     expect(run.riskyGamble, isFalse);
