@@ -13,9 +13,9 @@ import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/stitched_ink.dart';
-import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_card_art.dart';
+import 'tower_end_style.dart';
 
 /// The words of a recap: the killer's name and place, its blows and the hint.
 class TowerRecapWords {
@@ -136,13 +136,10 @@ class TowerRecapPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final w = towerRecapWordsOf(ref, killer, hint);
-    final theme = Theme.of(context);
-    final paper =
-        theme.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper);
-    return InkPaperPanel(
+    final paper = towerEndText(context);
+    return TowerEndSlab(
       key: const Key('tower_recap_panel'),
       title: tr(ref, 'tower_recap_title'),
-      padding: const EdgeInsets.fromLTRB(46, 22, 22, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -151,7 +148,7 @@ class TowerRecapPanel extends ConsumerWidget {
               width: 96,
               height: 64,
               decoration:
-                  BoxDecoration(border: Border.all(color: inkBlack, width: 2)),
+                  BoxDecoration(border: Border.all(color: inkIron, width: 2)),
               child: Image.asset(towerCardVignette('fall'),
                   fit: BoxFit.cover, filterQuality: FilterQuality.none),
             ),
@@ -181,7 +178,7 @@ class TowerRecapPanel extends ConsumerWidget {
             Text(tr(ref, 'tower_recap_blows').toUpperCase(),
                 style: paper.labelSmall?.copyWith(letterSpacing: 0.8)),
             const SizedBox(height: 3),
-            _Blows(blows: w.blows, style: paper.bodyMedium!, last: inkRedDeep),
+            _Blows(blows: w.blows, style: paper.bodyMedium!, last: inkRed),
           ],
           const SizedBox(height: 4),
           Text(w.potions, style: paper.bodySmall),

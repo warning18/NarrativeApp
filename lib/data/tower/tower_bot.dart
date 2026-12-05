@@ -45,6 +45,7 @@ import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_tables.dart';
 import 'tower_weather.dart' show towerFightWeatherOf;
 import 'tower_gentle_start.dart' show towerBlowCapOf;
+import 'tower_skill_face.dart' show towerBotPlaceSkills;
 
 export 'tower_records.dart';
 
@@ -256,6 +257,15 @@ TowerRun playTowerRun({
       if (id != start.diceId) id,
   ]);
   while (!run.isOver) {
+    // A new skill on a face (tower_skill_face.dart, the trial on): the
+    // bot's face for each skill waiting, before anything else.
+    if (run.skillFace) {
+      final placed = towerBotPlaceSkills(run, data);
+      if (!identical(placed, run)) {
+        run = placed;
+        continue;
+      }
+    }
     // Rules 12's doors: the fork's door chosen first (towerBotDoorChoice);
     // a Market's store shopped and left at once.
     if (towerDoorPending(run)) {

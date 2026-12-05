@@ -11,12 +11,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/clan_crisis.dart' show mainClanOf;
+import 'package:narrative_data_app/data/tower/tower_bargains.dart';
+import 'package:narrative_data_app/data/tower/tower_fresh.dart'
+    show TowerBargainDeal;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/gamedata/db_schema.dart' show diceSchema;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
@@ -49,6 +54,41 @@ void main() {
     expect(mainClanOf(s.politics), 'vigil');
     expect(s.gold, 0);
     expect(s.flags, isEmpty);
+  });
+
+  testWidgets('the played fight rolls the Deaf Smith\'s faces (#1398)',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    const floor = 14;
+    final base = run().copyWith(
+        floor: floor + 1,
+        store: floor,
+        freshBargains: true,
+        bargainDeals: {floor: TowerBargainDeal.smith.name});
+    final faces = towerSmithDealFacesOf(towerHeroOf(base, data))!;
+    final took =
+        towerTakeFreshBargain(base, data, floor, TowerBargainDeal.smith, true);
+    final smithed = towerHeroOf(took, data).ownedDice[faces.die]!;
+    expect(smithed, isNot(data.facesOf(faces.die)));
+    // Nothing changed: the table as it is.
+    expect(identical(towerFightDiceOf(base, data), data.dice), isTrue);
+    Map<String, dynamic>? raw;
+    await tester.pumpWidget(ProviderScope(
+      child: TowerFightSession(took, data).wrap(Consumer(
+        builder: (context, ref, _) {
+          raw = ref.watch(gameDbProvider(diceSchema)).value;
+          return const SizedBox();
+        },
+      )),
+    ));
+    final fought = ((raw![faces.die] as Map)['faces'] as List).cast<Map>();
+    expect([for (final f in fought) f['value']],
+        [for (final f in smithed) f['value']]);
+    // The other dice as dice.json has them.
+    for (final id in data.dice.keys) {
+      if (id == faces.die) continue;
+      expect(raw![id], data.dice[id], reason: id);
+    }
   });
 
   testWidgets('a fight under it reads the Tower hero; the story save stays',

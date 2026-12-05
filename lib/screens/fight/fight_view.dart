@@ -669,9 +669,27 @@ extension _FightView on _FightScreenState {
                 ),
               ),
               _buildAnomalyToast(),
+              if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
             ],
           ),
         ));
+  }
+
+  /// The Tower's death moment over the lost fight (tower_death_moment.dart):
+  /// the blood, "You died", one line about this death, Continue.
+  List<Widget> _buildTowerDeathMoment() {
+    final key = widget.towerDeathLine?.call();
+    if (key == null) return const [];
+    return [
+      Positioned.fill(
+        child: TowerDeathMoment(
+          title: tr(ref, towerDeathTitleKey),
+          line: tr(ref, key),
+          continueLabel: tr(ref, 'defeat_continue_button'),
+          onContinue: _leaveFight,
+        ),
+      ),
+    ];
   }
 
   // --- Top strip -----------------------------------------------------------
