@@ -3,6 +3,7 @@
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
 import 'package:flutter/material.dart';
+import 'tower_halo.dart';
 
 import '../../widgets/fit_words_text.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -623,6 +624,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           i,
           TowerTarotCard(
             key: key,
+            halo: false,
             width: w,
             kind: kind,
             name: name,
@@ -861,6 +863,37 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   int _tierOf(TowerReward reward) => reward.kind == TowerRewardKind.rankUp
       ? towerHeroOf(widget.run, widget.data).skillTiers[reward.id] ?? 0
       : 0;
+
+  /// The rarity of a card as a number (a skill's; null for any other).
+  int? _rarityOf(TowerReward reward) => reward.kind == TowerRewardKind.skill ||
+          reward.kind == TowerRewardKind.rankUp
+      ? towerRarityIndex('${_row(reward)['rarity'] ?? ''}')
+      : null;
+
+  /// The halos of a row of tarot cards, each at its card's place and size.
+  Widget _haloRow(List<TowerReward> offer, double room) {
+    final slots = offer.length < 2 ? 3 : offer.length;
+    final w = (room - 8 * (slots - 1)) / slots;
+    return Row(
+        mainAxisAlignment: offer.length < 2
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < offer.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            SizedBox(
+              width: w,
+              height: towerTarotCardHeight(w,
+                  footer: widget.cardFooter?.call(i) != null),
+              child: TowerHalo(
+                  index: _rarityOf(offer[i]),
+                  radius: 4,
+                  child: const SizedBox.expand()),
+            ),
+          ],
+        ]);
+  }
 
   /// The table row of a skill, a spell or a die (its rarity, its profession).
   Map<String, dynamic> _row(TowerReward r) {
@@ -1356,17 +1389,23 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (tarot)
-                            Row(
-                                mainAxisAlignment: offer.length < 2
-                                    ? MainAxisAlignment.center
-                                    : MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  for (var i = 0; i < cards.length; i++) ...[
-                                    if (i > 0) const SizedBox(width: 8),
-                                    cards[i],
-                                  ],
-                                ])
+                            Stack(clipBehavior: Clip.none, children: [
+                              // The rarity halos under the whole row, so no
+                              // card's smoke falls on its neighbour.
+                              Positioned.fill(
+                                  child: _haloRow(offer, box.maxWidth)),
+                              Row(
+                                  mainAxisAlignment: offer.length < 2
+                                      ? MainAxisAlignment.center
+                                      : MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    for (var i = 0; i < cards.length; i++) ...[
+                                      if (i > 0) const SizedBox(width: 8),
+                                      cards[i],
+                                    ],
+                                  ]),
+                            ])
                           else
                             for (final c in cards)
                               Padding(
