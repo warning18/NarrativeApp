@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.204+1286]
+
+### Fixed
+- Tower, choosing a new skill's face (a rule since v2.10.200): the mage is
+  as strong as before the rule. A Level Up card becomes a rank-up of a skill
+  on the die exactly as it did with the rule off (it stayed a new skill
+  while any face could take it, so the mage got far fewer rank-ups), and a
+  caster's mana skill (the mage's Channel) keeps its face when the die is
+  rebuilt, the suggested face never taking it. A Level Up table keeps its
+  skill card when every skill to raise is already raised on it (the card
+  stays the new skill, for the player to place).
+
 ## [2.10.203+1285]
 
 ### Changed
