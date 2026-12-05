@@ -66,13 +66,15 @@ extension _FightView on _FightScreenState {
             children: [
               // What this fight's goal, doctrine and situation mean, the
               // first time this save meets each (fight_tips.dart).
-              FightTipsCard(
-                shown: fightTipIdsFor(
-                    goal: _goal.kind,
-                    doctrineFactionId: _doctrine?.factionId,
-                    condition: condition),
-                holdRounds: _goal.rounds,
-              ),
+              // (Not in the Tower: its fights are many, its tips the story's.)
+              if (!widget.modifiers.tower)
+                FightTipsCard(
+                  shown: fightTipIdsFor(
+                      goal: _goal.kind,
+                      doctrineFactionId: _doctrine?.factionId,
+                      condition: condition),
+                  holdRounds: _goal.rounds,
+                ),
               // The chapter's goals this fight can still settle (v2.5.0).
               if (!widget.modifiers.tower && !widget.modifiers.isTest)
                 ChapterGoalSetupLine(
@@ -303,7 +305,10 @@ extension _FightView on _FightScreenState {
                     subtitle: Text('$faceCount ${tr(ref, 'faces_label')}'),
                   ),
                 ),
-              if (session.ownedDiceIds.length > 1) ...[
+              // The story's loadout chips: the Tower's dice are its own (a
+              // swap here would fight with no skills placed).
+              if (session.ownedDiceIds.length > 1 &&
+                  !widget.modifiers.tower) ...[
                 const SizedBox(height: 8),
                 _buildLoadoutPicker(dice, skills, session),
               ],
