@@ -803,10 +803,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   Widget _hint(BuildContext context) => Padding(
         key: const Key('tower_card_hint'),
         padding: const EdgeInsets.only(top: 12),
-        child: Text(tr(ref, 'tower_swipe_hint'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontStyle: FontStyle.italic)),
+        child: InkSeasonBehind(
+          minWidth: 0,
+          child: Text(tr(ref, 'tower_swipe_hint'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontStyle: FontStyle.italic)),
+        ),
       );
 
   /// The card in hand, in full under the tarot row: its name and all its words
@@ -1239,7 +1242,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: words,
+          // The words under the hand: the fall goes behind them too.
+          child: InkSeasonBehind(minWidth: 0, child: words),
         ),
         // The radar (a Level Up) on the left, the buttons on its right:
         // Take, Reroll (and Banish), and Not now on the loot.
