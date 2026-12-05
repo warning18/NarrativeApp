@@ -31,6 +31,8 @@ extension _FightRewards on _FightScreenState {
     try {
       await _settleFight(won: won);
       widget.onFinished?.call(won);
+      // The Tower's death moment reads what onFinished just learned.
+      if (mounted && !won && widget.towerDeathLine != null) _update(() {});
     } catch (error, stack) {
       // A reward that failed to pay (a save that threw) never strands the
       // party on a fight already over: the error is reported and the way
