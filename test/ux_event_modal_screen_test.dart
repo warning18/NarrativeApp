@@ -30,11 +30,14 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 Future<void> _settle(WidgetTester tester, [int n = 10]) =>
     settleRounds(tester, rounds: n, realMs: 40);
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   // Not about the pouches (on since v2.10.84): pinned off so the test keeps
   // what it checks; ux_tower_pouch_screen_test covers the pouch step.
   setUp(() => towerPouchOverride = false);
