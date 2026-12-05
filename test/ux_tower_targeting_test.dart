@@ -98,11 +98,17 @@ void main() {
         await tester.tap(enter);
         await settle(14);
       }
+      // The foes' throw (and, in an ambush, their blows) comes first: Roll is
+      // off until it is over (v2.10.191), so it is tapped as soon as it works.
       final roll = find.text(trFor(lang, 'roll_dice_button'));
-      if (roll.evaluate().isNotEmpty) {
-        await tester.tap(roll.first);
-        await settle(40);
+      final rolled = find.text(trFor(lang, 'confirm_roll_button'));
+      for (var i = 0; i < 60 && rolled.evaluate().isEmpty; i++) {
+        if (roll.evaluate().isNotEmpty) {
+          await tester.tap(roll.first, warnIfMissed: false);
+        }
+        await settle(6);
       }
+      await settle(4);
     }
 
     // No text on screen is a raw string key ("fight_odds_dodge") or carries
