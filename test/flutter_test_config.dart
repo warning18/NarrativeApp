@@ -5,6 +5,8 @@
 // the world chart takes a third of its time, so the waits stay short.
 import 'dart:async';
 
+import 'package:narrative_data_app/data/tower/tower_run.dart'
+    show towerRetireOldRulesOn;
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
@@ -18,5 +20,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   worldMoveTimeScale = 0.3;
   // The hero's idle loop never settles: off, the still figure (test/ux_hero_anim_test.dart).
   heroAnimOn = false;
+  // A Tower climb on rules 1 loads as it was saved: many fixtures start one
+  // (test/tower_old_rules_test.dart turns the app's retirement on).
+  towerRetireOldRulesOn = false;
   await testMain();
 }
