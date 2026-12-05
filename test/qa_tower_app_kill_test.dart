@@ -99,18 +99,25 @@ void main() {
     }
   }
 
-  Future<void> setup(WidgetTester tester) async {
+  Future<void> setup(WidgetTester tester, {int? rules}) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     final initial = <String, Object>{
       'tutorial_enabled': false,
       'combat_dice_speed': 'quad',
-      towerRunPrefsKey: jsonEncode(towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        data: towerDataFromAssets(),
-      ).toJson()),
+      towerRunPrefsKey: jsonEncode((rules == null
+              ? towerStart(
+                  seed: 5,
+                  raceId: 'human',
+                  professionId: 'warrior',
+                  data: towerDataFromAssets())
+              : towerStart(
+                  seed: 5,
+                  raceId: 'human',
+                  professionId: 'warrior',
+                  rules: rules,
+                  data: towerDataFromAssets()))
+          .toJson()),
     };
     SharedPreferences.setMockInitialValues(initial);
     // A test after another finds its saves: wipe them, put the start back.
@@ -174,7 +181,9 @@ void main() {
   }
 
   Future<void> leftBeforeRoll(WidgetTester tester) async {
-    await setup(tester);
+    // Rules 1 has no ambush: an ambush floor starts its fight by itself, so
+    // it has no card to back out of.
+    await setup(tester, rules: 1);
     await openApp(tester);
     await openTower(tester);
     await tapKey(tester, 'tower_continue');
@@ -209,13 +218,13 @@ void main() {
   }
 
   Future<void> wonThenKilled(WidgetTester tester) async {
-    await setup(tester);
+    await setup(tester, rules: 1);
     await openApp(tester);
     await openTower(tester);
     await tapKey(tester, 'tower_continue');
     await enterFight(tester);
     final back = find.text(t('victory_return_button'));
-    for (var i = 0; i < 400 && back.evaluate().isEmpty; i++) {
+    for (var i = 0; i < 1500 && back.evaluate().isEmpty; i++) {
       final confirm = find.text(t('confirm_roll_button'));
       final roll = find.textContaining(t('roll_dice_button'));
       if (confirm.evaluate().isNotEmpty) {

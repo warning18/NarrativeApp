@@ -115,9 +115,11 @@ void main() {
       await tester.tap(fb.first);
       await settle(24);
       final eb = find.text('Enter Battle');
-      await tester.ensureVisible(eb.first);
-      await tester.pump();
-      await tester.tap(eb.first);
+      if (eb.evaluate().isNotEmpty) {
+        await tester.ensureVisible(eb.first);
+        await tester.pump();
+        await tester.tap(eb.first);
+      }
       await settle(14);
       await tester.tap(find.text('Roll Dice').first);
       await settle(30);

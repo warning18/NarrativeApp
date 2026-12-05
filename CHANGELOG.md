@@ -27,6 +27,16 @@ isn't reconstructable from git history alone.
   the Tower's panels already had them, the Story board's figures are keyed
   too; the card stays the fallback where no figure is drawn.
 
+## [2.10.179+1260]
+
+### Changed
+- Tower: a climb begun under the Tower's first rules (rules 1) and still
+  going is closed as it loads, as a retreat: its record, marks and mastery
+  kept, the end screen saying why (Narrative's line). New climbs already
+  start on today's rules, so nothing else plays differently (QA's audit,
+  the user's answer 3a). The first rules' screens and branches are removed
+  later, each session its own.
+
 ## [2.10.178+1259]
 
 ### Changed

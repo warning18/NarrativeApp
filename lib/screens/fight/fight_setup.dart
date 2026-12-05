@@ -662,9 +662,6 @@ extension _FightSetup on _FightScreenState {
       if (widget.modifiers.foeDice) {
         // The Tower's foes throw their dice first, as they do at every
         // round's start (fight_foe_dice.dart), then they strike.
-        for (final enemy in _enemies) {
-          _preRollMoveFor(enemy, skills);
-        }
         _openFoePhase();
         _afterFoePhase(() => unawaited(_takeEnemyTurn(skills, items)));
       } else {
