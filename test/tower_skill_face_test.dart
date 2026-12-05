@@ -18,7 +18,8 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerSkillFaceOverride = null);
+  // The suite runs with it off (flutter_test_config.dart); back to that.
+  tearDown(() => towerSkillFaceOverride = false);
 
   // Two skills a warrior can learn, not mana skills.
   final skills = [
@@ -41,8 +42,16 @@ void main() {
     });
   }
 
-  test('off by default; saved with the climb', () {
-    expect(towerSkillFaceOn, isFalse);
+  test('on by default (v2.10.200); saved with the climb', () {
+    expect(towerSkillFaceLive, isTrue);
+    towerSkillFaceOverride = null;
+    expect(towerSkillFaceOn, isTrue);
+    expect(
+        towerStart(
+                seed: 5, raceId: 'human', professionId: 'warrior', data: data)
+            .skillFace,
+        isTrue);
+    towerSkillFaceOverride = false;
     expect(withCards([a], on: false).skillFace, isFalse);
     expect(towerPendingSkillOf(withCards([a], on: false), data), isNull);
     final run = towerPlaceSkill(withCards([a]), data, towerSkillKeptOff);
