@@ -8,6 +8,19 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.200+1281]
+
+### Changed
+- Tower: "Place your new skill" (v2.10.175) is on by default, as the user
+  asked: every new skill opens the die and the player picks its face. The
+  Settings row ("Choose a new skill's face") still turns it off; a climb
+  takes it as it begins.
+
+### Added
+- `skillPowerAt(skill, tier)` (combat_engine.dart): a skill's main number
+  at a tier (damage, heal, mana or guard) by the fight's own rules, for the
+  rank-up card's "Damage 6 → 8" (UX's).
+
 ## [2.10.191+1272]
 
 ### Fixed
