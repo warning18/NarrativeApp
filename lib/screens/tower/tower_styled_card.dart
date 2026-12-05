@@ -20,6 +20,7 @@ import 'tower_card_art.dart' show towerCardSealBlank;
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 import 'tower_back_looks.dart';
+import 'tower_halo.dart';
 
 /// The styles, one per kind of card on a table.
 enum TowerCardStyle {
@@ -512,11 +513,16 @@ class TowerCardBack extends StatelessWidget {
     this.height = towerStyledCardHeight,
     this.emblem,
     this.tier = 0,
+    this.halo = true,
   });
 
-  /// The rarity of what is behind it (a pouch's chest tier): a soft light
-  /// round the cream backs ([towerBackGlowOf]); none for the common.
+  /// The rarity of what is behind it (a pouch's chest tier): a smoky halo
+  /// round the cream backs ([TowerHalo]); none for the common.
   final int tier;
+
+  /// Whether the card draws its own halo (a row of backs draws theirs under
+  /// the whole row, so no card's smoke falls on its neighbour).
+  final bool halo;
 
   final Color? band;
   final String? name;
@@ -531,9 +537,10 @@ class TowerCardBack extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<TowerBackLook>(
         valueListenable: towerBackLook,
-        builder: (context, look, _) => look == TowerBackLook.diamonds
+        builder: (context, look, _) => look == TowerBackLook.diamonds || !halo
             ? _card(look)
-            : TowerBackGlowBox(glow: towerBackGlowOf(tier), child: _card(look)),
+            : TowerHalo(
+                index: towerBackHaloOf(tier), radius: 10, child: _card(look)),
       );
 
   Widget _card(TowerBackLook look) => SizedBox(

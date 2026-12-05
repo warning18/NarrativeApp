@@ -16,6 +16,8 @@ import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../providers/clans_provider.dart';
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'ink/ink_palette.dart';
+import 'tower_halo.dart';
+import 'tower_back_looks.dart';
 import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
 import 'tower_motion.dart';
@@ -92,6 +94,7 @@ class TowerPouchBack extends ConsumerWidget {
             height: towerPouchBackHeight,
             band: _towerPouchTint(ref, pouch),
             tier: pouch.tier,
+            halo: false,
             name: plate ? towerPouchLabel(ref, pouch) : null,
             emblem: _towerPouchEmblem(pouch),
           ),
@@ -195,7 +198,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
         animation: _exit,
         builder: (context, _) {
           final t = Curves.easeInOut.transform(_exit.value);
-          return Row(
+          final cards = Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -216,6 +219,37 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                       opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: pouch(i)),
               ],
             ],
+          );
+          // The halos of the cream backs (the rarity) under the whole row, so
+          // no card's smoke falls on its neighbour.
+          return ValueListenableBuilder<TowerBackLook>(
+            valueListenable: towerBackLook,
+            builder: (context, look, _) => look == TowerBackLook.diamonds
+                ? cards
+                : Stack(clipBehavior: Clip.none, children: [
+                    Positioned.fill(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < pouches.length; i++) ...[
+                            if (i > 0) const SizedBox(width: gap),
+                            SizedBox(
+                              width: width,
+                              height: width *
+                                  towerPouchBackHeight /
+                                  towerStyledCardWidth,
+                              child: TowerHalo(
+                                  index: towerBackHaloOf(pouches[i].tier),
+                                  radius: 10,
+                                  child: const SizedBox.expand()),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    cards,
+                  ]),
           );
         },
       );

@@ -8,7 +8,7 @@
 // eye, a key, a flame, an anchor, a tower), come in from the borders in the
 // ink, with a red accent; the middle is left to the pouch's picture. Three
 // ways to lay them until the user picks: [towerBackLook] chooses (pictures,
-// tests). The rarity is a soft light round the card ([towerBackGlowOf]).
+// tests). The rarity is a smoky halo round the card ([TowerHalo]).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -110,23 +110,9 @@ const List<String> _tower = [
   '#########..',
 ];
 
-/// How the light behind a card is drawn: its colour and strength, and whether
-/// it breathes.
-typedef TowerBackGlow = ({Color color, double strength, bool pulse});
-
-/// The light round a pouch's back for its chest tier (0 wooden, the common;
-/// 1 iron; 2 silver, a rare; 3 gold; 4 void, the top). Wooden none, so the
-/// common stays plain.
-TowerBackGlow? towerBackGlowOf(int tier) {
-  final t = towerBackTierOverride?.call(tier) ?? tier;
-  return switch (t) {
-    <= 0 => null,
-    1 => (color: const Color(0xFF8FA3AD), strength: 0.35, pulse: false),
-    2 => (color: const Color(0xFF3F8FE0), strength: 0.6, pulse: false),
-    3 => (color: const Color(0xFFE0A93A), strength: 0.7, pulse: false),
-    _ => (color: const Color(0xFFB04BE0), strength: 0.8, pulse: true),
-  };
-}
+/// The rarity index a pouch's chest tier shows (0 wooden, the common: none,
+/// to 4 void): the halo is [TowerHalo]'s.
+int towerBackHaloOf(int tier) => towerBackTierOverride?.call(tier) ?? tier;
 
 /// Tests' and pictures' override of the tier a back shows.
 @visibleForTesting
@@ -247,74 +233,4 @@ class TowerBackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TowerBackPainter old) => old.look != look;
-}
-
-/// The light behind a card: a soft halo round its outline in [glow]'s colour,
-/// slowly breathing for the top tier; nothing when [glow] is null.
-class TowerBackGlowBox extends StatefulWidget {
-  const TowerBackGlowBox({super.key, required this.glow, required this.child});
-
-  final TowerBackGlow? glow;
-  final Widget child;
-
-  @override
-  State<TowerBackGlowBox> createState() => _TowerBackGlowBoxState();
-}
-
-class _TowerBackGlowBoxState extends State<TowerBackGlowBox>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 2400));
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.glow?.pulse ?? false) _c.repeat(reverse: true);
-  }
-
-  @override
-  void didUpdateWidget(TowerBackGlowBox old) {
-    super.didUpdateWidget(old);
-    final pulse = widget.glow?.pulse ?? false;
-    if (pulse && !_c.isAnimating) {
-      _c.repeat(reverse: true);
-    } else if (!pulse && _c.isAnimating) {
-      _c.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final g = widget.glow;
-    if (g == null) return widget.child;
-    return AnimatedBuilder(
-      animation: _c,
-      child: widget.child,
-      builder: (context, child) {
-        final k = g.pulse ? 0.7 + 0.3 * _c.value : 1.0;
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                  color: g.color.withValues(alpha: g.strength * k),
-                  blurRadius: 16,
-                  spreadRadius: 2),
-              BoxShadow(
-                  color: g.color.withValues(alpha: g.strength * 0.5 * k),
-                  blurRadius: 34,
-                  spreadRadius: 4),
-            ],
-          ),
-          child: child,
-        );
-      },
-    );
-  }
 }
