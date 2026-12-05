@@ -517,8 +517,10 @@ class TowerOfferView extends ConsumerStatefulWidget {
   final Widget? Function(int index)? cardFooter;
   final Widget? controls;
 
-  /// The floor's event (towerEventOf): a setback's test shows above the cards,
-  /// rolled when the run moves on.
+  /// The floor's event (towerEventOf): with the event modal off, a setback's
+  /// test shows above the cards, rolled when the run moves on. With it on
+  /// (v2.10.205) it waits for the last choice and opens as the modal, never
+  /// over the cards (the user's bug: an event over a pouch's cards).
   final TowerEventView? event;
 
   final TowerRun run;
@@ -1178,7 +1180,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ..._tableHeader(theme, run, levelUp,
                     levelUp ? 'tower_levelup_hint' : 'tower_choose_one'),
                 ..._openedPouch(run),
-                if (widget.event?.kind == TowerEventKind.test) ...[
+                if (widget.event?.kind == TowerEventKind.test &&
+                    !towerEventModalOn) ...[
                   const SizedBox(height: 8),
                   TowerEventCard(widget.event!,
                       bagFull: run.potions >= towerBagCapOf(run)),
@@ -1339,7 +1342,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                           color: theme.colorScheme.onSurfaceVariant)),
                 ],
                 const SizedBox(height: 12),
-                if (widget.event?.kind == TowerEventKind.test) ...[
+                if (widget.event?.kind == TowerEventKind.test &&
+                    !towerEventModalOn) ...[
                   TowerEventCard(widget.event!,
                       bagFull: widget.run.potions >= towerBagCapOf(widget.run)),
                   const SizedBox(height: 12),
