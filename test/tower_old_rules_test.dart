@@ -32,6 +32,9 @@ void main() {
           data: data)
       .copyWith(floor: 6, health: 9);
 
+  setUp(() => towerRetireOldRulesOn = true);
+  tearDown(() => towerRetireOldRulesOn = false);
+
   Future<TowerController> opened() async {
     final controller = TowerController();
     for (var i = 0; i < 50 && controller.state.value == null; i++) {
@@ -50,6 +53,10 @@ void main() {
     expect(towerRetireOldRules(climb(towerRulesLive)), isNull);
     // Already over: left as it ended.
     expect(towerRetireOldRules(towerAbandon(old)), isNull);
+    // Off (the test suite's default): left as it was.
+    towerRetireOldRulesOn = false;
+    expect(towerRetireOldRules(old), isNull);
+    towerRetireOldRulesOn = true;
   });
 
   test('it loads as ended, its marks and mastery banked', () async {
@@ -104,6 +111,7 @@ void main() {
       expect(find.byType(TowerEndScreen), findsOneWidget, reason: lang.name);
       expect(find.text(trFor(lang, 'tower_old_climb_ended')), findsOneWidget,
           reason: lang.name);
+      expect(find.byKey(const Key('tower_end_old_rules')), findsOneWidget);
       expect(
           trFor(lang, 'tower_old_climb_ended'), isNot('tower_old_climb_ended'));
       expect(find.text(trFor(lang, 'tower_fight_left')), findsNothing);
