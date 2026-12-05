@@ -91,6 +91,7 @@ class TowerPouchBack extends ConsumerWidget {
           child: TowerCardBack(
             height: towerPouchBackHeight,
             band: _towerPouchTint(ref, pouch),
+            tier: pouch.tier,
             name: plate ? towerPouchLabel(ref, pouch) : null,
             emblem: _towerPouchEmblem(pouch),
           ),

@@ -1,10 +1,14 @@
 // The backs of the Tower's face-down cards in pixel art (UX-2). The user's
-// answer to the first four patterns: "the colour the same as the centre, in
-// cream, and then maybe sigils from the borders". The field is the cream of
-// the picture panel at the card's heart; small ink sigils (pixel glyphs on a
-// 2 px grid, in the Tower's ink and red) come in from the borders, leaving
-// the middle clear for the pouch's picture. Three ways to lay them, until
-// the user picks: [towerBackLook] chooses (pictures, tests).
+// answers: "the colour the same as the centre, in cream, and then maybe sigils
+// from the borders", then "better the art of the sigils; remove the top
+// colours and add a small light from behind the card, to show rarity".
+//
+// The field is the cream of the picture panel at the card's heart. A few
+// emblems, each a clear little drawing on an 11 x 11 grid of 3 px pixels (an
+// eye, a key, a flame, an anchor, a tower), come in from the borders in the
+// ink, with a red accent; the middle is left to the pouch's picture. Three
+// ways to lay them until the user picks: [towerBackLook] chooses (pictures,
+// tests). The rarity is a soft light round the card ([towerBackGlowOf]).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,13 +19,14 @@ enum TowerBackLook {
   /// Today's: concentric diamonds in paper and red on black stock.
   diamonds,
 
-  /// A: a big ornament at each corner, sigils thinning out along the edges.
+  /// A: a bracket in each corner and one emblem at the head and the foot.
   corners,
 
-  /// B: a full band of sigils all round the border.
+  /// B: a row of three emblems at the head and the foot, a line down each side.
   band,
 
-  /// C: sigils large at the border, smaller and sparser toward the middle.
+  /// C: three emblems at the head, a fainter pair under them, and as many at
+  /// the foot, fading toward the picture.
   inward,
 }
 
@@ -35,75 +40,97 @@ const double towerBackPixel = 3;
 /// The cream of the picture panel (the art's own paper).
 const Color towerBackCream = Color(0xFFE7E1CD);
 
-/// The cream's shadow, for the sigils' soft pixels.
+/// The cream's shadow, for the emblems' soft pixels.
 const Color towerBackCreamShade = Color(0xFFC9C2A6);
 
-// Sigils: '#' ink, 'r' red, 's' shade of the cream, '.' nothing.
-const List<List<String>> _sigils = [
-  // A diamond with a red heart.
-  [
-    '...#...',
-    '..#s#..',
-    '.#sss#.',
-    '#ssrss#',
-    '.#sss#.',
-    '..#s#..',
-    '...#...',
-  ],
-  // A cross.
-  [
-    '...#...',
-    '...#...',
-    '..s#s..',
-    '#######',
-    '..s#s..',
-    '...#...',
-    '...#...',
-  ],
-  // An eye.
-  [
-    '.......',
-    '..###..',
-    '.#sss#.',
-    '#s#r#s#',
-    '.#sss#.',
-    '..###..',
-    '.......',
-  ],
-  // A crossed rune.
-  [
-    '#.....#',
-    '.#...#.',
-    '..#.#..',
-    '...r...',
-    '..#.#..',
-    '.#...#.',
-    '#.....#',
-  ],
-  // Three drops.
-  [
-    '...#...',
-    '..#s#..',
-    '...#...',
-    '.......',
-    '#.....#',
-    's#...#s',
-    '#.....#',
-  ],
+// Emblems on 11 x 11: '#' ink, 'r' red, 's' the cream's shade, '.' nothing.
+const List<String> _eye = [
+  '...........',
+  '...........',
+  '...#####...',
+  '.##sssss##.',
+  '#ss##r##ss#',
+  '#s#rrrrr#s#',
+  '#ss##r##ss#',
+  '.##sssss##.',
+  '...#####...',
+  '...........',
+  '...........',
+];
+const List<String> _key = [
+  '....###....',
+  '...#sss#...',
+  '...#srs#...',
+  '...#sss#...',
+  '....###....',
+  '.....#.....',
+  '.....#.....',
+  '.....###...',
+  '.....#.....',
+  '.....###...',
+  '.....#.....',
+];
+const List<String> _flame = [
+  '.....#.....',
+  '....#r#....',
+  '....#r#.#..',
+  '...#rrr#r#.',
+  '..#rrsrrr#.',
+  '..#rssssr#.',
+  '..#rsssr##.',
+  '..#rrssrr#.',
+  '...#rrrr#..',
+  '....####...',
+  '...........',
+];
+const List<String> _anchor = [
+  '....###....',
+  '....#s#....',
+  '....###....',
+  '..#######..',
+  '.....#.....',
+  '.....#.....',
+  '#....#....#',
+  '##...#...##',
+  '.##..#..##.',
+  '..#######..',
+  '....###....',
+];
+const List<String> _tower = [
+  '#.#.#.#.#.#',
+  '#########.#',
+  '.#sssss#...',
+  '.#s#r#s#...',
+  '.#sssss#...',
+  '.#######...',
+  '#sssssss#..',
+  '#ss###ss#..',
+  '#ss#r#ss#..',
+  '#ss#r#ss#..',
+  '#########..',
 ];
 
-// A corner ornament: nested brackets and a red pixel.
-const List<String> _corner = [
-  '#########',
-  '#s.s.s.s#',
-  '#.#####..',
-  '#s#...#.#',
-  '#.#.r.#..',
-  '#s#...#.#',
-  '#.#####..',
-  '#s.s.s.s#',
-  '#########',
-];
+/// How the light behind a card is drawn: its colour and strength, and whether
+/// it breathes.
+typedef TowerBackGlow = ({Color color, double strength, bool pulse});
+
+/// The light round a pouch's back for its chest tier (0 wooden, the common;
+/// 1 iron; 2 silver, a rare; 3 gold; 4 void, the top). Wooden none, so the
+/// common stays plain.
+TowerBackGlow? towerBackGlowOf(int tier) {
+  final t = towerBackTierOverride?.call(tier) ?? tier;
+  return switch (t) {
+    <= 0 => null,
+    1 => (color: const Color(0xFF8FA3AD), strength: 0.35, pulse: false),
+    2 => (color: const Color(0xFF3F8FE0), strength: 0.6, pulse: false),
+    3 => (color: const Color(0xFFE0A93A), strength: 0.7, pulse: false),
+    _ => (color: const Color(0xFFB04BE0), strength: 0.8, pulse: true),
+  };
+}
+
+/// Tests' and pictures' override of the tier a back shows.
+@visibleForTesting
+int Function(int tier)? towerBackTierOverride;
 
 class TowerBackPainter extends CustomPainter {
   const TowerBackPainter(this.look);
@@ -121,14 +148,8 @@ class TowerBackPainter extends CustomPainter {
     final cx = cols / 2, cy = rows / 2;
     // The heart stays clear: an ellipse round the picture.
     double heart(int x, int y) {
-      final dx = (x - cx) / (cols * 0.47), dy = (y - cy) / (rows * 0.30);
+      final dx = (x - cx) / (cols * 0.5), dy = (y - cy) / (rows * 0.21);
       return math.sqrt(dx * dx + dy * dy);
-    }
-
-    int hash(int x, int y, [int salt = 0]) {
-      var h = x * 374761393 + y * 668265263 + salt * 2246822519;
-      h = (h ^ (h >> 13)) * 1274126177;
-      return (h ^ (h >> 16)) & 0x7fffffff;
     }
 
     void px(int x, int y, Color c) {
@@ -140,107 +161,160 @@ class TowerBackPainter extends CustomPainter {
           paint..color = c);
     }
 
-    Color colourOf(String ch) => switch (ch) {
-          '#' => inkOnPaper,
-          'r' => inkRed,
+    // [faint]: the emblem seen through the cream, for the second row.
+    Color colourOf(String ch, bool faint) => switch (ch) {
+          '#' => faint ? const Color(0xFF9C957C) : inkOnPaper,
+          'r' => faint ? const Color(0xFFC98A86) : inkRed,
           's' => towerBackCreamShade,
           _ => Colors.transparent,
         };
 
-    void glyph(List<String> g, int gx, int gy,
-        {bool flipX = false, bool flipY = false}) {
-      final h = g.length, w = g.first.length;
-      for (var y = 0; y < h; y++) {
-        for (var x = 0; x < w; x++) {
-          final ch = g[flipY ? h - 1 - y : y][flipX ? w - 1 - x : x];
+    void emblem(List<String> g, int gx, int gy, {bool faint = false}) {
+      for (var y = 0; y < g.length; y++) {
+        for (var x = 0; x < g[y].length; x++) {
+          final ch = g[y][x];
           if (ch == '.') continue;
-          px(gx + x, gy + y, colourOf(ch));
+          px(gx + x, gy + y, colourOf(ch, faint));
         }
       }
     }
 
-    void corners() {
-      glyph(_corner, 1, 1);
-      glyph(_corner, cols - 1 - _corner.first.length, 1, flipX: true);
-      glyph(_corner, 1, rows - 1 - _corner.length, flipY: true);
-      glyph(_corner, cols - 1 - _corner.first.length, rows - 1 - _corner.length,
-          flipX: true, flipY: true);
+    // A bracket in a corner: an ink L and a shade one inside it, a red pixel
+    // where they meet. [fx], [fy] turn it toward the card's heart.
+    void bracket(int ox, int oy, bool fx, bool fy) {
+      const n = 9;
+      int sx(int i) => fx ? ox - i : ox + i;
+      int sy(int i) => fy ? oy - i : oy + i;
+      for (var i = 0; i < n; i++) {
+        px(sx(i), oy, inkOnPaper);
+        px(ox, sy(i), inkOnPaper);
+      }
+      for (var i = 2; i < n - 2; i++) {
+        px(sx(i), fy ? oy - 2 : oy + 2, towerBackCreamShade);
+        px(fx ? ox - 2 : ox + 2, sy(i), towerBackCreamShade);
+      }
+      px(sx(2), sy(2), inkRed);
     }
 
-    // Sigils along the four edges, [step] apart, [margin] in; [keep] decides
-    // which are drawn (index along the edge, its distance from a corner).
-    void along(int margin, int step, bool Function(int k, double t) keep,
-        {int salt = 0}) {
-      const w = 7;
-      final across = ((cols - 2 * margin - w) / step).floor();
-      for (var k = 0; k <= across; k++) {
-        final x =
-            margin + k * step + ((cols - 2 * margin - w) - across * step) ~/ 2;
-        final t = (k < across / 2 ? k : across - k) / math.max(1, across / 2);
-        if (!keep(k, t)) continue;
-        final g = _sigils[hash(k, margin, salt) % _sigils.length];
-        glyph(g, x, margin);
-        glyph(g, x, rows - margin - w, flipY: true);
-      }
-      final down = ((rows - 2 * margin - w) / step).floor();
-      for (var k = 0; k <= down; k++) {
-        final y =
-            margin + k * step + ((rows - 2 * margin - w) - down * step) ~/ 2;
-        final t = (k < down / 2 ? k : down - k) / math.max(1, down / 2);
-        if (!keep(k, t)) continue;
-        final g = _sigils[hash(margin, k, salt + 1) % _sigils.length];
-        glyph(g, margin, y);
-        glyph(g, cols - margin - w, y, flipX: true);
-      }
+    void brackets() {
+      bracket(1, 1, false, false);
+      bracket(cols - 2, 1, true, false);
+      bracket(1, rows - 2, false, true);
+      bracket(cols - 2, rows - 2, true, true);
     }
+
+    // The foot's rows sit above the name plate (about 11 rows).
+    final footY = rows - 12 - 11;
+    int centre(int n, int step) => ((cols - ((n - 1) * step + 11)) / 2).round();
 
     switch (look) {
       case TowerBackLook.diamonds:
         return;
       case TowerBackLook.corners:
-        corners();
-        // Sigils close to a corner, thinning out along the edge.
-        along(1, 8,
-            (k, t) => t < 0.55 && hash(k, 3, 9) % 100 < 100 * (1 - t * 1.4),
-            salt: 4);
-        // Single pixels drift in from each corner.
-        for (var y = 0; y < rows; y++) {
-          for (var x = 0; x < cols; x++) {
-            final d = math.min(x, cols - 1 - x) + math.min(y, rows - 1 - y);
-            if (d > 5 && d < 16 && hash(x, y, 5) % 100 < (16 - d) * 3) {
-              px(x, y, hash(x, y, 6) % 7 == 0 ? inkRed : towerBackCreamShade);
-            }
-          }
-        }
+        brackets();
+        emblem(_eye, (cols - 11) ~/ 2, 5);
+        emblem(_tower, (cols - 11) ~/ 2, footY);
       case TowerBackLook.band:
-        corners();
-        along(1, 8, (k, t) => t > 0.0 || k.isEven, salt: 8);
-        // A dotted line inside the band.
-        for (var x = 9; x < cols - 9; x += 2) {
-          px(x, 9, inkOnPaper);
-          px(x, rows - 10, inkOnPaper);
+        brackets();
+        final x0 = centre(3, 12);
+        for (var i = 0; i < 3; i++) {
+          emblem([_eye, _flame, _key][i], x0 + i * 12, 4);
+          emblem([_anchor, _tower, _eye][i], x0 + i * 12, footY);
         }
-        for (var y = 9; y < rows - 9; y += 2) {
-          px(9, y, inkOnPaper);
-          px(cols - 10, y, inkOnPaper);
+        // A line down each side, a red bead every so often.
+        for (var y = 14; y < rows - 14; y++) {
+          px(1, y, inkOnPaper);
+          px(cols - 2, y, inkOnPaper);
+          if (y % 9 == 0) {
+            px(2, y, inkRed);
+            px(cols - 3, y, inkRed);
+          }
         }
       case TowerBackLook.inward:
-        // The first ring: full sigils; the second: every other one, drawn in
-        // the cream's shade; then single ink pixels thinning to nothing.
-        along(1, 8, (k, t) => true, salt: 12);
-        along(9, 8, (k, t) => k.isOdd, salt: 14);
-        for (var y = 0; y < rows; y++) {
-          for (var x = 0; x < cols; x++) {
-            final d =
-                math.min(math.min(x, cols - 1 - x), math.min(y, rows - 1 - y));
-            if (d > 12 && d < 24 && hash(x, y, 20) % 100 < (24 - d) * 2) {
-              px(x, y, hash(x, y, 21) % 6 == 0 ? inkRed : inkSlate);
-            }
-          }
+        final x0 = centre(3, 12);
+        for (var i = 0; i < 3; i++) {
+          emblem([_key, _eye, _flame][i], x0 + i * 12, 3);
+        }
+        final x1 = centre(2, 12);
+        for (var i = 0; i < 2; i++) {
+          emblem([_anchor, _tower][i], x1 + i * 12, 3 + 13, faint: true);
+        }
+        for (var i = 0; i < 3; i++) {
+          emblem([_tower, _anchor, _eye][i], x0 + i * 12, footY);
         }
     }
   }
 
   @override
   bool shouldRepaint(TowerBackPainter old) => old.look != look;
+}
+
+/// The light behind a card: a soft halo round its outline in [glow]'s colour,
+/// slowly breathing for the top tier; nothing when [glow] is null.
+class TowerBackGlowBox extends StatefulWidget {
+  const TowerBackGlowBox({super.key, required this.glow, required this.child});
+
+  final TowerBackGlow? glow;
+  final Widget child;
+
+  @override
+  State<TowerBackGlowBox> createState() => _TowerBackGlowBoxState();
+}
+
+class _TowerBackGlowBoxState extends State<TowerBackGlowBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2400));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.glow?.pulse ?? false) _c.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(TowerBackGlowBox old) {
+    super.didUpdateWidget(old);
+    final pulse = widget.glow?.pulse ?? false;
+    if (pulse && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    } else if (!pulse && _c.isAnimating) {
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.glow;
+    if (g == null) return widget.child;
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final k = g.pulse ? 0.7 + 0.3 * _c.value : 1.0;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                  color: g.color.withValues(alpha: g.strength * k),
+                  blurRadius: 16,
+                  spreadRadius: 2),
+              BoxShadow(
+                  color: g.color.withValues(alpha: g.strength * 0.5 * k),
+                  blurRadius: 34,
+                  spreadRadius: 4),
+            ],
+          ),
+          child: child,
+        );
+      },
+    );
+  }
 }

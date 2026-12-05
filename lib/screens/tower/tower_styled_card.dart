@@ -511,7 +511,12 @@ class TowerCardBack extends StatelessWidget {
     this.name,
     this.height = towerStyledCardHeight,
     this.emblem,
+    this.tier = 0,
   });
+
+  /// The rarity of what is behind it (a pouch's chest tier): a soft light
+  /// round the cream backs ([towerBackGlowOf]); none for the common.
+  final int tier;
 
   final Color? band;
   final String? name;
@@ -524,7 +529,14 @@ class TowerCardBack extends StatelessWidget {
   final Widget? emblem;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => ValueListenableBuilder<TowerBackLook>(
+        valueListenable: towerBackLook,
+        builder: (context, look, _) => look == TowerBackLook.diamonds
+            ? _card(look)
+            : TowerBackGlowBox(glow: towerBackGlowOf(tier), child: _card(look)),
+      );
+
+  Widget _card(TowerBackLook look) => SizedBox(
         width: towerStyledCardWidth,
         height: height,
         child: DecoratedBox(
@@ -537,25 +549,22 @@ class TowerCardBack extends StatelessWidget {
             child: Stack(fit: StackFit.expand, children: [
               Padding(
                 padding: const EdgeInsets.all(7),
-                child: ValueListenableBuilder<TowerBackLook>(
-                  valueListenable: towerBackLook,
+                child: DecoratedBox(
                   // The cream backs take an ink hairline; the black one its
                   // paper one.
-                  builder: (context, look, _) => DecoratedBox(
-                    decoration: BoxDecoration(
-                        border: Border.all(
-                            color: look == TowerBackLook.diamonds
-                                ? inkPaper.withValues(alpha: 0.9)
-                                : inkOnPaper,
-                            width: 1)),
-                    child: ClipRect(
-                      child: CustomPaint(
-                          painter: look == TowerBackLook.diamonds
-                              ? _DiamondsPainter(
-                                  rings: _diamondRings(height - 14))
-                              : TowerBackPainter(look),
-                          size: Size(108, height - 14)),
-                    ),
+                  decoration: BoxDecoration(
+                      border: Border.all(
+                          color: look == TowerBackLook.diamonds
+                              ? inkPaper.withValues(alpha: 0.9)
+                              : inkOnPaper,
+                          width: 1)),
+                  child: ClipRect(
+                    child: CustomPaint(
+                        painter: look == TowerBackLook.diamonds
+                            ? _DiamondsPainter(
+                                rings: _diamondRings(height - 14))
+                            : TowerBackPainter(look),
+                        size: Size(108, height - 14)),
                   ),
                 ),
               ),
@@ -567,7 +576,7 @@ class TowerCardBack extends StatelessWidget {
                         fit: BoxFit.fill,
                         filterQuality: FilterQuality.none),
               ),
-              if (band != null)
+              if (band != null && look == TowerBackLook.diamonds)
                 Positioned(
                     top: 0,
                     left: 0,
