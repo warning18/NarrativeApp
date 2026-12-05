@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.169+1250]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): a new skill card
+  waits for you to set it on a face of the die in play. Any Skill face or
+  numbered face (Attack, Defend, Heal, Mana) may take it, as in Story; the
+  die's own signature face is locked. A learned skill it replaces is lost
+  with its tiers, and so is a new skill you decline ("Keep my die as it is").
+  The bot picks the face that raises the die's worth most. UX's screen comes
+  next; with the trial off nothing changes.
+
 ## [2.10.168+1249]
 
 ### Fixed
