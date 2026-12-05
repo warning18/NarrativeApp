@@ -158,4 +158,21 @@ void main() {
       expect(hasStringKey(key), isTrue, reason: key);
     }
   });
+
+  test("a caster's Mana face is never the pick", () {
+    final faces = [
+      for (final f in (data.dice['sage_die'] as Map)['faces'] as List)
+        Map<String, dynamic>.from(f as Map),
+    ];
+    final mana = [
+      for (var i = 0; i < faces.length; i++)
+        if (faces[i]['type'] == 'Mana') i,
+    ];
+    expect(mana, isNotEmpty);
+    for (final skill in data.skills.keys) {
+      final pick = towerBestSkillFace(faces, const {}, skill, data.skills,
+          damage: 6, caster: true, maxHealth: 40);
+      expect(mana, isNot(contains(pick)), reason: skill);
+    }
+  });
 }
