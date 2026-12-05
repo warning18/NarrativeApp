@@ -19,6 +19,13 @@ isn't reconstructable from git history alone.
   decide" takes that pick; "Keep my die as it is" declines, and the new skill
   is lost too. With the trial off nothing changes.
 
+### Fixed
+- The hero's idle animation no longer changes the face: PixelLab had redrawn
+  the head in each of the four frames (an eye that came and went, hair and
+  skin that shifted colour). Each idle strip now holds one head, the most
+  fully drawn, in every frame, at each frame's own bob; the body still
+  breathes (`tool/lock_hero_heads.py`, all 25 idle strips).
+
 ## [2.10.173+1254]
 
 ### Added
