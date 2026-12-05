@@ -127,6 +127,11 @@ final towerSkillFaceProvider = _flag('tower_skill_face', false);
 /// begins (TowerRun.calmFirst).
 final towerCalmFirstProvider = _flag('tower_calm_first', false);
 
+/// The foes' own dice decide their turns (foe_real_dice.dart, the user's
+/// Option B): a trial, off; a climb takes it as it begins
+/// (TowerRun.foeRealDice).
+final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', false);
+
 /// The Tower's clans from the hero (tower_clans_open.dart, the user's
 /// request of 5 December 2026): a trial, off; a climb takes its pool as it
 /// begins (TowerRun.clanPool).

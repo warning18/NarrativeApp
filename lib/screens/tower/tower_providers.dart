@@ -24,6 +24,7 @@ import '../../providers/combat_settings_provider.dart'
         towerCoinSinkProvider,
         towerEarlyDieProvider,
         towerEarlyEmbersProvider,
+        towerFoeRealDiceProvider,
         towerFreshBargainsProvider,
         towerFreshDoorsProvider,
         towerMageManaProvider,
@@ -142,6 +143,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? blowCap,
       bool Function()? skillFace,
       bool Function()? calmFirst,
+      bool Function()? foeRealDice,
       bool Function()? earlyEmbers,
       bool Function()? cheapMerchant,
       bool Function()? freshBargains,
@@ -160,6 +162,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _blowCap = blowCap,
         _skillFace = skillFace,
         _calmFirst = calmFirst,
+        _foeRealDice = foeRealDice,
         _clansOpen = clansOpen,
         _callingsOpen = callingsOpen,
         _earlyEmbers = earlyEmbers,
@@ -201,6 +204,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// The calm first fight and straight ambushes (tower_calm_first.dart),
   /// read as a climb begins.
   final bool Function()? _calmFirst;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart), read as a
+  /// climb begins.
+  final bool Function()? _foeRealDice;
 
   /// The Tower's clans from the hero (tower_clans_open.dart), read as a
   /// climb begins and as the shop sells.
@@ -383,6 +390,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         blowCap: _blowCap?.call(),
         skillFace: _skillFace?.call(),
         calmFirst: _calmFirst?.call(),
+        foeRealDice: _foeRealDice?.call(),
         earlyEmbers: _earlyEmbers?.call(),
         cheapMerchant: _cheapMerchant?.call(),
         freshBargains: _freshBargains?.call(),
@@ -613,6 +621,7 @@ final towerProvider =
             blowCap: () => ref.read(towerBlowCapProvider),
             skillFace: () => ref.read(towerSkillFaceProvider),
             calmFirst: () => ref.read(towerCalmFirstProvider),
+            foeRealDice: () => ref.read(towerFoeRealDiceProvider),
             earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
             cheapMerchant: () => ref.read(towerCheapMerchantProvider),
             freshBargains: () => ref.read(towerFreshBargainsProvider),
@@ -640,6 +649,7 @@ final towerProvider =
                     towerBlowCapProvider,
                     towerSkillFaceProvider,
                     towerCalmFirstProvider,
+                    towerFoeRealDiceProvider,
                     towerClansOpenProvider,
                     towerCallingsOpenProvider,
                   ])

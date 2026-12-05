@@ -168,14 +168,24 @@ extension _SimFightEnemyTurn on _SimFight {
       e.charged = null;
       final move = held ??
           plannedMove ??
-          resolveEnemyMove(
-            enemy: {...e.data, 'damage': e.damage},
-            skills: skills,
-            enemyCurrentHealth: e.health,
-            enemyMaxHealth: e.maxHealth,
-            random: random,
-            elementsHitThisRound: e.elementsHit,
-          );
+          (foeRealDice
+              ? rollFoeDie(
+                  enemyId: e.id,
+                  enemy: {...e.data, 'damage': e.damage},
+                  skills: skills,
+                  enemyCurrentHealth: e.health,
+                  enemyMaxHealth: e.maxHealth,
+                  random: random,
+                  elementsHitThisRound: e.elementsHit,
+                ).move
+              : resolveEnemyMove(
+                  enemy: {...e.data, 'damage': e.damage},
+                  skills: skills,
+                  enemyCurrentHealth: e.health,
+                  enemyMaxHealth: e.maxHealth,
+                  random: random,
+                  elementsHitThisRound: e.elementsHit,
+                ));
       final baseMax = (e.data['maxHealth'] as num?)?.toInt() ?? e.maxHealth;
       if (held == null && move.intent != EnemyIntent.attack) {
         switch (move.intent) {

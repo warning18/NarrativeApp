@@ -8,6 +8,24 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.194+1275]
+
+### Added
+- Tower trial, OFF (`foeRealDiceLive = false`, Settings row "the foes
+  roll their own dice"): the user's Option B, each foe's turn rolled on its
+  own die from the player's set (lib/combat/foe_real_dice.dart).
+  - Every foe has a die (`foeDieOf`): its own `dieId`, else by kind and
+    clan; the solo bosses and the Tower's floor bosses a twelve-faced die;
+    the Green Descent's beasts the greenwood die, its Lantern Husk the
+    lantern die.
+  - The face decides the turn: Attack its blow or an attacking move,
+    Skill (and Mana) a special move, Defend a guard, Heal a heal.
+  - One roll per foe, in turn order, from the fight's own random: the
+    screen throws them one at a time (`FoeDieRoll` on each foe's pending
+    move). The bot and the sweep play it too.
+  - Off, nothing changes. On, the foes are much softer for now (the sweep
+    in the PR): the retune of the foes' dice follows before the user
+    decides.
 ## [2.10.193+1274]
 
 ### Fixed
