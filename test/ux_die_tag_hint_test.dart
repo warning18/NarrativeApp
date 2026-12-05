@@ -79,6 +79,12 @@ void main() {
         await tester.tap(find.text(trFor(cfg.$2, 'enter_battle_button')));
         await settle(14);
       }
+      // The foes' dice are thrown first (about 1.3 s, longer on a slow
+      // machine): a tap on the tray lands them, as a tap on Roll does.
+      if (find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const Key('foe_dice_tray')));
+        await settle(6);
+      }
       final tag = find.byWidgetPredicate((w) =>
           w.key is ValueKey<String> &&
           (w.key! as ValueKey<String>).value.startsWith('tower_die_tag_'));
