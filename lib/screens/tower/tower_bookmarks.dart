@@ -35,6 +35,8 @@ import '../skills/die_slot_ring.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
+import '../../widgets/rolling_die.dart';
+import '../../widgets/die_skins.dart';
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart' show towerChangesProvider, towerProvider;
 import 'tower_motion.dart';
@@ -663,8 +665,39 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         child: DieSlotRing(
           count: faces.length,
           slot: (i, side, compact) => disc(i, side),
-          center:
-              DieTile(dieId: id, faces: faces.length, size: 96, cutPaper: true),
+          center: RollingDie(
+              faceCount: faces.length,
+              face: _face ?? 0,
+              size: 112,
+              skin: dieSkinOf(id),
+              dieId: id,
+              glyphOf: (i) {
+                final f = faces[i];
+                final skill = f['type'] == 'Skill';
+                return skill
+                    ? const Icon(Icons.auto_awesome,
+                        size: IconSize.s32, color: Color(0xFFFFE08A))
+                    : Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text('${f['value']}',
+                            style: const TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                                color: Colors.white)),
+                        Text(
+                            {
+                                  'Attack': 'ATK',
+                                  'Defend': 'DEF',
+                                  'Heal': 'HEAL',
+                                  'Mana': 'MANA'
+                                }['${f['type']}'] ??
+                                '',
+                            style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white70)),
+                      ]);
+              }),
         ),
       ),
       Container(
