@@ -144,6 +144,7 @@ flutter:
     - assets/visuals/keepers/
     - assets/visuals/heroes/
     - assets/visuals/heroes/doll/
+    - assets/visuals/heroes/anim/
     - assets/visuals/hero_north/
     - assets/visuals/boss_south/
     - assets/visuals/boss_east/

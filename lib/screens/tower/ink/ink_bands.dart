@@ -3,6 +3,7 @@
 // slanted panel (the slant belongs to the picture only), a skewed black
 // nameplate on every figure. The plates are the recoloured ones; the figures
 // are the sprites in ink.
+import '../../../widgets/hero_anim.dart';
 import 'package:flutter/material.dart';
 
 import '../../fight/fight_boss_scene.dart' show bossEastSprite;
@@ -189,7 +190,13 @@ class InkHeroBand extends StatelessWidget {
     required this.healthText,
     required this.healthKey,
     required this.title,
+    this.raceId = '',
+    this.professionId = '',
   });
+
+  /// With the hero's people and calling, the figure walks in once and then
+  /// breathes (widgets/hero_anim.dart); without, today's still.
+  final String raceId, professionId;
 
   final String plate;
   final FightSpriteSet sprite;
@@ -206,7 +213,19 @@ class InkHeroBand extends StatelessWidget {
         slantTop: 0,
         slantBottom: 12,
         builder: (w) => Stack(children: [
-          Positioned(left: 14, bottom: 8, child: InkFigure(sprite, size: 84)),
+          Positioned(
+              left: 14,
+              bottom: 8,
+              child: raceId.isEmpty
+                  ? InkFigure(sprite, size: 84)
+                  : HeroAnim(
+                      key: const Key('tower_hero_anim'),
+                      raceId: raceId,
+                      professionId: professionId,
+                      ink: true,
+                      walkIn: true,
+                      delayMs: 400,
+                      still: InkFigure(sprite, size: 84))),
           Positioned(
             left: 108,
             right: 18,
