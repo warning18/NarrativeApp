@@ -25,10 +25,12 @@ extension _FightAutoRoll on _FightScreenState {
     }
     final round = _roundsStarted;
     if (round <= _autoRolledRound) return;
-    // Rolled for the player is never slower than by hand, and a tap on Roll
-    // lands the foes' dice at once (fight_foe_dice.dart): so does this, and
-    // the icons are there under the bars.
-    if (_foePhase) _closeFoePhase();
+    // The foes' dice first: the roll waits for them to land (their throw and
+    // their blows are theirs, no hand starts under them).
+    if (_foePhase || _foeTurn) {
+      if (_foePhase) _afterFoePhase(_armAutoFirstRoll);
+      return;
+    }
     // After the call that opened the round has set it up.
     Future<void>.delayed(Duration.zero, () => _autoFirstRollFor(round));
   }
@@ -42,6 +44,7 @@ extension _FightAutoRoll on _FightScreenState {
         round <= _autoRolledRound ||
         _rolling ||
         _foePhase ||
+        _foeTurn ||
         _settlingRound ||
         _awaitingDecision ||
         _rollCount != 0) {

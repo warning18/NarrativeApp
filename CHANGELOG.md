@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.198+1279]
+## [2.10.192+1273]
 
 ### Changed
 - Fights: a skill hit shows Art's pixel strips and nothing drawn by code (the
@@ -19,6 +19,16 @@ isn't reconstructable from git history alone.
   loads (the number alone does). Every skill still has an Art strip. The clan
   cards' accent particles and the stun, weaken, miss and phase marks stay.
   Test: `pixel_vfx_test`.
+
+## [2.10.191+1272]
+
+### Fixed
+- Tower fights: no roll until the foes' turn is over. In an ambush a tap on
+  Roll during the foes' throw rolled your dice while they struck; the Roll
+  button, Roll for me and the fast rounds now wait from the foes' throw (a
+  round's opening one too) to the last blow and its bar. The Roll button also
+  stays off in the beat after your dice land, before Reroll and Confirm
+  appear (a tap there spent a reroll). Test: `ux_fight_turn_test`.
 
 ## [2.10.190+1271]
 
