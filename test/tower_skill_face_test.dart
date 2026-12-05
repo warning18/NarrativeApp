@@ -3,12 +3,10 @@
 // die's signature, the replaced skill lost; off by default.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/combat/dice_faces.dart' show isSignatureFace;
+import 'package:narrative_data_app/combat/dice_faces.dart'
+    show isOpenSkillFace, isSignatureFace;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
@@ -16,10 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -174,22 +169,43 @@ void main() {
     }
   });
 
-  testWidgets('the Settings row turns it off and on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_skill_face_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    // The suite's default (off, flutter_test_config.dart); the app's is on.
-    expect(container.read(towerSkillFaceProvider), towerSkillFaceOn);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerSkillFaceProvider), !towerSkillFaceOn);
+  test("a caster's Mana face is never the pick", () {
+    final faces = [
+      for (final f in (data.dice['sage_die'] as Map)['faces'] as List)
+        Map<String, dynamic>.from(f as Map),
+    ];
+    final mana = [
+      for (var i = 0; i < faces.length; i++)
+        if (faces[i]['type'] == 'Mana') i,
+    ];
+    expect(mana, isNotEmpty);
+    for (final skill in data.skills.keys) {
+      final pick = towerBestSkillFace(faces, const {}, skill, data.skills,
+          damage: 6, caster: true, maxHealth: 40);
+      expect(mana, isNot(contains(pick)), reason: skill);
+    }
+  });
+
+  test('a free open face takes the new skill: never lost while one is free',
+      () {
+    for (final die in ['starter_die', 'apprentice_die', 'sage_die']) {
+      final faces = [
+        for (final f in (data.dice[die] as Map)['faces'] as List)
+          Map<String, dynamic>.from(f as Map),
+      ];
+      for (final skill in data.skills.keys) {
+        // Only where a free open Skill face may take it.
+        if (!towerSkillFaceIndexes(faces, const {}, skill, data.skills)
+            .any((i) => isOpenSkillFace(faces[i]))) {
+          continue;
+        }
+        for (final caster in [false, true]) {
+          final pick = towerBestSkillFace(faces, const {}, skill, data.skills,
+              damage: 6, caster: caster, maxHealth: 40);
+          expect(pick, isNot(towerSkillKeptOff),
+              reason: '$die $skill caster $caster');
+        }
+      }
+    }
   });
 }

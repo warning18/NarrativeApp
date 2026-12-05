@@ -20,7 +20,8 @@ import 'tower_run.dart';
 import 'tower_tables.dart' show towerClans;
 
 /// Whether a new climb plays the clan ranks' rewards: off.
-const bool towerClanRankLive = false;
+const bool towerClanRankLive =
+    true; // A rule of the game since v2.10.201 (the user's call).
 
 /// Test hook: when set, wins over [towerClanRankLive].
 @visibleForTesting

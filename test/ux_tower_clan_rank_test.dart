@@ -28,7 +28,7 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final key = GlobalKey();
   final data = towerDataFromAssets();
-  tearDown(() => towerClanRankOverride = null);
+  tearDown(() => towerClanRankOverride = false);
 
   Future<void> show(WidgetTester tester, Widget home,
       {Map<String, Object> prefs = const {}}) async {

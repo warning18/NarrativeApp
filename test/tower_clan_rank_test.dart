@@ -4,30 +4,21 @@
 // default; a climb keeps the ranks it began with.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bargains.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
-import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
-import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
-import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerClanRankOverride = null);
+  tearDown(() => towerClanRankOverride = false);
 
   TowerRun start({Map<String, int> favour = const {}}) => towerStart(
       seed: 4,
@@ -137,34 +128,6 @@ void main() {
     expect(towerClanStartOathsOf(const {}), isEmpty);
   });
 
-  test('the controller starts sworn only when rank 4 opens it', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    for (final (on, favour, sworn) in [
-      (true, 100, 'mire'),
-      (true, 99, ''),
-      (false, 160, ''),
-    ]) {
-      SharedPreferences.resetStatic();
-      SharedPreferences.setMockInitialValues({
-        towerMarksPrefsKey:
-            jsonEncode(TowerProgress(favour: {'mire': favour}).toJson()),
-        'tower_clan_rank': on,
-      });
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      await container.read(towerClanRankProvider.notifier).loaded;
-      final run = await container.read(towerProvider.notifier).start(
-          data: data,
-          raceId: 'human',
-          professionId: 'warrior',
-          seed: 9,
-          sworn: 'mire');
-      expect(run.mainClanId, sworn, reason: 'on $on favour $favour');
-      expect(run.clanRank, on);
-      expect(run.clanRanks['mire'] ?? 0, on ? towerClanRankOf(favour) : 0);
-    }
-  });
-
   test('the words: the Settings row and Narrative\'s ranks', () {
     for (final key in [
       'tower_clan_rank_setting_title',
@@ -173,23 +136,5 @@ void main() {
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
-  });
-
-  testWidgets('the Settings row turns the trial on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_clan_rank_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerClanRankProvider), isFalse);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerClanRankProvider), isTrue);
   });
 }

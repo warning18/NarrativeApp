@@ -19,7 +19,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'tower_run.dart';
 import 'tower_tables.dart' show towerEarlyFloorOf;
 
-const bool towerCalmFirstLive = false;
+const bool towerCalmFirstLive =
+    true; // A rule of the game since v2.10.201 (the user's call).
 @visibleForTesting
 bool? towerCalmFirstOverride;
 bool get towerCalmFirstOn => towerCalmFirstOverride ?? towerCalmFirstLive;
