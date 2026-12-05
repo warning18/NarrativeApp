@@ -2084,6 +2084,69 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Des pièces, laissées par quelqu’un qui n’est pas revenu les chercher.',
   },
+  'tower_clan_end_title': {
+    AppLanguage.en: 'Clan favour',
+    AppLanguage.fr: 'Faveur des clans',
+  },
+  'tower_clan_sworn_go': {
+    AppLanguage.en: 'Begin the climb',
+    AppLanguage.fr: 'Commencer l’ascension',
+  },
+  'tower_clans_tab': {
+    AppLanguage.en: 'Clans',
+    AppLanguage.fr: 'Clans',
+  },
+  'tower_clans_intro': {
+    AppLanguage.en: 'Oaths, gifts, Bargains and parleys earn a clan’s favour.',
+    AppLanguage.fr:
+        'Serments, dons, marchés et pourparlers gagnent la faveur d’un clan.',
+  },
+  'tower_clan_unknown': {
+    AppLanguage.en: 'Unknown',
+    AppLanguage.fr: 'Inconnu',
+  },
+  'tower_clan_to_go': {
+    AppLanguage.en: '{n} to go',
+    AppLanguage.fr: 'encore {n}',
+  },
+  'tower_clan_next_at': {
+    AppLanguage.en: 'At rank {n}: {what}',
+    AppLanguage.fr: 'Au rang {n}\u00a0: {what}',
+  },
+  'tower_clan_next_1': {
+    AppLanguage.en: 'its people greet you.',
+    AppLanguage.fr: 'on vous y salue.',
+  },
+  'tower_clan_next_2': {
+    AppLanguage.en: 'its guardian gives your parley more weight.',
+    AppLanguage.fr: 'son gardien donne plus de poids à votre parole.',
+  },
+  'tower_clan_next_3': {
+    AppLanguage.en: 'its Bargain costs less.',
+    AppLanguage.fr: 'son marché coûte moins cher.',
+  },
+  'tower_clan_next_4': {
+    AppLanguage.en: 'you may begin a climb sworn to it.',
+    AppLanguage.fr: 'vous pouvez commencer l’ascension sous son serment.',
+  },
+  'tower_clan_next_5': {
+    AppLanguage.en: 'its title and its emblem.',
+    AppLanguage.fr: 'son titre et son emblème.',
+  },
+  'tower_clan_sworn_title': {
+    AppLanguage.en: 'Swear at the start?',
+    AppLanguage.fr: 'Prêter serment au départ\u00a0?',
+  },
+  'tower_clan_sworn_hint': {
+    AppLanguage.en:
+        'A clan that counts you as its own may take your oath before the climb: its die is in your bag from the first floor.',
+    AppLanguage.fr:
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension\u00a0: son dé est dans votre sac dès le premier étage.',
+  },
+  'tower_clan_sworn_none': {
+    AppLanguage.en: 'No oath: swear on the way up',
+    AppLanguage.fr: 'Aucun serment\u00a0: jurez en chemin',
+  },
   'tower_bargain_title': {
     AppLanguage.en: 'The Tally-Clerk',
     AppLanguage.fr: 'Le Greffier des comptes',
@@ -8694,14 +8757,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Les gardiens ont moins de vie\u00a0: leurs combats finissent plus tôt. S’applique dès la prochaine ascension.',
   },
   'tower_blow_cap_setting_title': {
-    AppLanguage.en: 'Tower: no crushing blows early (trial)',
-    AppLanguage.fr: 'Tour\u00a0: pas de coups écrasants au début (essai)',
+    AppLanguage.en: 'Tower: gentler early blows (trial)',
+    AppLanguage.fr: 'Tour\u00a0: coups adoucis au début (essai)',
   },
   'tower_blow_cap_setting_desc': {
     AppLanguage.en:
-        'On floors 1 to 10, one foe blow takes at most 30% of your max health. Applies from the next climb.',
+        'On the first floors, no single blow from a foe can take more than a set share of your health, so one bad roll does not end the climb. Applies from the next climb.',
     AppLanguage.fr:
-        'Aux étages 1 à 10, un coup ennemi prend au plus 30\u00a0% de votre santé maximale. S’applique dès la prochaine ascension.',
+        'Aux premiers étages, aucun coup d’un adversaire ne peut prendre plus d’une part fixe de votre santé\u00a0: un mauvais jet ne met pas fin à l’ascension. S’applique dès la prochaine ascension.',
   },
   // Heat and coins earlier, two trial switches (Core, 4 December 2026;
   // English and French drafts, Narrative rewords).

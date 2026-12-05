@@ -9,6 +9,7 @@ import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart';
 import 'tower_look.dart';
+import 'tower_clan_rank_view.dart' show TowerClansTab;
 import 'tower_marks_shop.dart';
 import 'tower_providers.dart';
 import '../../widgets/ink_panel.dart' show InkLabel;
@@ -88,6 +89,7 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
             TowerMarksTabs(tab: _tab, onTab: (i) => setState(() => _tab = i)),
             if (_tab == 1) const TowerPerksTab(),
             if (_tab == 2) const TowerLooksTab(),
+            if (_tab == 3) TowerClansTab(progress: progress),
             if (_tab == 0 && progress.treeFull)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),

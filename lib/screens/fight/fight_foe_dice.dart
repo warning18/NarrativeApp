@@ -7,6 +7,39 @@ part of '../fight_screen.dart';
 /// plays as before. Nothing is rolled here: the phase only shows the roll.
 /// Roll for me and the fast rounds wait for the phase to end
 /// ([_foePhaseDone]); a tap on Roll lands the foes' dice at once.
+/// The foes' throw (storyboard A): the tumble and the read, in ms at x1.
+const int foeThrowTumbleMs = 900;
+const int foeThrowReadMs = 350;
+
+/// Each foe's turn, in ms at x1: its die lit before its blow, the blow
+/// landing, the pause before the next foe.
+const int foeActGlowMs = 250;
+const int foeActBlowMs = 450;
+const int foeActPauseMs = 600;
+
+extension _FightFoePacing on _FightScreenState {
+  /// Whether the foes' turn is played foe by foe: the Tower's foe dice, not
+  /// under a quick resolve or fast rounds (the blows then land together).
+  bool get _foePaced => widget.modifiers.foeDice && !_quick && !_fastOn;
+
+  /// Waits [ms] (at x1; the Dice speed divides it), or until a tap skips it.
+  Future<void> _foeBeat(int ms) async {
+    final skip = _foeBeatSkip = Completer<void>();
+    await Future.any<void>([
+      Future<void>.delayed(
+          diceTimeFor(Duration(milliseconds: ms), ref.read(diceSpeedProvider))),
+      skip.future,
+    ]);
+    if (identical(_foeBeatSkip, skip)) _foeBeatSkip = null;
+  }
+
+  /// A tap on the board: the step in progress ends.
+  void _skipFoeBeat() {
+    final skip = _foeBeatSkip;
+    if (skip != null && !skip.isCompleted) skip.complete();
+  }
+}
+
 extension _FightFoeDice on _FightScreenState {
   /// Opens the round's foes' phase: each living foe's die built from its
   /// moves (enemyDieFacesOf) and set on the move it rolled. A wind-up's
@@ -66,11 +99,15 @@ extension _FightFoeDice on _FightScreenState {
       return;
     }
     _update(() => _foePhase = true);
-    // The throw (150 ms) and the beat the foe validates it (100 ms); the
-    // flight to the icons (130 ms) follows in _closeFoePhase: about 380 ms
-    // a round, however many foes (UX's drawing, the 400 ms rule).
+    // The throw: the dice tumble together for 900 ms and are read for 350
+    // ms (storyboard A of the user's "slow the foes down, as a dice
+    // throw"); the flight to the icons (130 ms) follows in _closeFoePhase.
+    // The Dice speed divides it; a tap on the tray lands them at once.
     _foePhaseTimer?.cancel();
-    _foePhaseTimer = Timer(const Duration(milliseconds: 250), () {
+    _foePhaseTimer = Timer(
+        diceTimeFor(
+            const Duration(milliseconds: foeThrowTumbleMs + foeThrowReadMs),
+            ref.read(diceSpeedProvider)), () {
       if (identical(_foePhaseDone, done)) _closeFoePhase();
     });
   }

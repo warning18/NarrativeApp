@@ -8,6 +8,37 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.165+1246]
+
+### Changed
+- The foes' turn in the Tower is slower and played like a dice throw
+  (storyboard A, docs/ux-shots/round-foe-throw): the foes' dice tumble
+  together face down for 0.9 s and turn up to be read for 0.35 s; then each
+  foe acts in turn, its die icon ringed in gold, its blow landing, a short
+  pause, the icon dimmed once it has acted. A tap on the board skips the beat
+  in progress; FAST rounds play as before; Reduce Motion fades the dice in
+  at rest; the Dice speed setting divides every time. The Perception tiers
+  and the golem's face-down die are unchanged. The Roll button waits while
+  the foes act.
+
+## [2.10.164+1245]
+
+### Added
+- Clan rank on screen (a trial, off by default: Settings, Tower, Clan rank),
+  as drawn in docs/ux-shots/round-clan-rank: a Clans tab on the marks screen
+  (each clan's banner, rank name, favour bar and what the next rank opens), the
+  clan's greeting and a gold strip (the parley's edge, the Bargain's lower
+  cost) on its cards, a sheet before the climb to start sworn to a clan of
+  rank 4, and a favour card on the end screen with a seal on a new rank and
+  the title at rank 5. Narrative's words; clan names capitalised.
+
+## [2.10.163+1244]
+
+### Added
+- A die's faces on the die reward card (one disc each under its size) and under
+  each "Fight with <die>" button, so the choice of die is made on what it
+  does; a tap on a face names it (a skill face: the skill). The Dice tab draws
+  its faces with the same widget.
 ## [2.10.162+1243]
 
 **Tower: a gentler start** (the user's "all recommended", after the Player's second playtest):

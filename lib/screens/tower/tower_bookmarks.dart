@@ -34,6 +34,7 @@ import '../../widgets/level_up_art.dart'
 import '../skills/die_slot_ring.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_face_disc.dart';
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart' show towerChangesProvider, towerProvider;
 import 'tower_motion.dart';
@@ -607,14 +608,6 @@ class _DiceViewState extends ConsumerState<_DiceView> {
   String? _die;
   int? _face;
 
-  static const _abbr = {
-    'Attack': 'ATK',
-    'Defend': 'DEF',
-    'Skill': 'SKL',
-    'Heal': 'HEAL',
-    'Mana': 'MANA',
-  };
-
   @override
   Widget build(BuildContext context) {
     final hero = widget.hero;
@@ -625,33 +618,12 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         : (ids.contains(inPlay) ? inPlay : ids.first);
     final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
-    Widget disc(int i, double side) {
-      final f = faces[i];
-      final skill = f['type'] == 'Skill';
-      final sel = _face == i;
-      return GestureDetector(
+    Widget disc(int i, double side) => TowerFaceDisc(
         key: Key('tower_die_face_$i'),
-        onTap: () => setState(() => _face = i),
-        child: Container(
-          width: side,
-          height: side,
-          decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: inkDark,
-              border: Border.all(
-                  color: sel ? inkRed : (skill ? inkGold : inkPaper),
-                  width: sel ? 2.5 : 1.5)),
-          alignment: Alignment.center,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            skill
-                ? Icon(Icons.auto_awesome, size: side * 0.34, color: inkGold)
-                : Text('${f['value']}', style: _display(side * 0.36, inkPaper)),
-            Text(_abbr['${f['type']}'] ?? '',
-                style: _prose(side * 0.17, inkGrey, w: FontWeight.w700)),
-          ]),
-        ),
-      );
-    }
+        face: faces[i],
+        side: side,
+        selected: _face == i,
+        onTap: () => setState(() => _face = i));
 
     final face = _face != null && _face! < faces.length ? faces[_face!] : null;
     final assigned = _face == null ? null : hero.diceSkillAssignments['$_face'];
