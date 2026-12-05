@@ -8,6 +8,21 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.183+1264]
+
+### Added
+- Tower trial, OFF (`towerCalmFirstLive = false`, Settings row "Calm first
+  fight"): the user's calm first fight and straight ambush.
+  - Floor 1 is a plain fight: no ambush, Elite, affix, doctrine, condition,
+    anomaly or event. The early-floor balance stays (the foes' x0.85 health,
+    the damage factor, 25% back).
+  - An ambush floor draws no parley or shortcut and goes straight into the
+    fight (`towerLandingStepOf` returns the fight). The events it loses are
+    redrawn on floor 4 and up (the user's pick); the pedlar and the skill
+    placement wait for the landing after the fight.
+  - The bot and the sweep follow it; with the trial off nothing plays
+    differently.
+
 ## [2.10.179+1260]
 
 ### Changed
