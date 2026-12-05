@@ -502,6 +502,8 @@ extension _FightBoardView on _FightScreenState {
                     key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
                     child: FoeDieChip(
                       view: dieView,
+                      acting: _foeActing == enemy.key,
+                      done: _foeActed.contains(enemy.key),
                       onTap: () => showFoeDieDetail(context, ref,
                           view: dieView,
                           foeName: enemy.displayName,

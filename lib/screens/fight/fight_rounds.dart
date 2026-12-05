@@ -721,7 +721,7 @@ extension _FightRounds on _FightScreenState {
       return;
     }
 
-    _takeEnemyTurn(skills, items);
+    unawaited(_takeEnemyTurn(skills, items));
   }
 
   /// A Skittish enemy that's been hurt enough runs for it -- out of the
@@ -933,7 +933,7 @@ extension _FightRounds on _FightScreenState {
     }
 
     if (!canAct) {
-      _takeEnemyTurn(skills, items);
+      unawaited(_takeEnemyTurn(skills, items));
     }
   }
 
