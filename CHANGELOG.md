@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.203+1285]
+
+### Changed
+- Tests: the Tower's rules of v2.10.200 (the trials made rules) are played
+  by every test by default; the suite-wide pins in
+  `test/flutter_test_config.dart` are gone. The 35 test files written with
+  them off pin them off for themselves (`towerPinRulesOff`,
+  `test/support/tower_old_rules.dart`) until each moves to them. No change
+  in the game.
+
 ## [2.10.200+1282]
 
 ### Changed
