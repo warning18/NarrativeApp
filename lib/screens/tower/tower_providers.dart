@@ -103,7 +103,8 @@ class TowerState {
       {this.progress = const TowerProgress(),
       this.run,
       this.fightLeft,
-      this.leftMidway = false});
+      this.leftMidway = false,
+      this.oldRules = false});
 
   final TowerProgress progress;
   final TowerRun? run;
@@ -119,6 +120,10 @@ class TowerState {
   /// Whether [fightLeft] was left mid-way (lost by leaving), not ended by
   /// its fight: the end screen then says why.
   final bool leftMidway;
+
+  /// Whether [fightLeft] is a climb begun under the Tower's first rules,
+  /// closed as it loaded (towerRetireOldRules): the end screen says why.
+  final bool oldRules;
 }
 
 /// Loads the Tower's save and changes it: a run started, a card picked,
@@ -220,6 +225,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   Future<void> _load() async {
     final save = _save = await TowerSave.open();
     final run = save.loadRun();
+    // A climb begun under the first rules and still going: ended as a
+    // retreat, its record kept, the end screen saying why.
+    if (run != null) {
+      if (towerRetireOldRules(run) case final retired?) {
+        final progress = await save.endRun(retired);
+        state = AsyncValue.data(
+            TowerState(progress: progress, fightLeft: retired, oldRules: true));
+        return;
+      }
+    }
     // A fight begun and never finished counts as lost: the run ends there.
     // A run saved already over (its fight's result saved as the fight
     // ended, [fightOver], and the app closed before its end screen): it

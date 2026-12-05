@@ -45,7 +45,9 @@ import 'tower_face_disc.dart';
 import 'tower_backdrop.dart';
 import 'tower_event_card.dart';
 import 'tower_sheet_over_snow.dart';
+import 'tower_check_roll.dart';
 import 'tower_gear_replace.dart';
+import 'tower_place_skill.dart';
 import 'tower_coin_view.dart';
 import 'tower_store_menu.dart';
 import '../../data/sim_combat.dart' show SimCharacter;
@@ -156,6 +158,43 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             firstWinBonus: firstWin)));
   }
 
+  /// The check being played (Face it was tapped, the result saved): its d20
+  /// pop-in is over the floor until it goes on by itself (tower_check_roll.dart),
+  /// and whether the fight follows it.
+  TowerEventResult? _checkRolling;
+  bool _checkAmbush = false;
+
+  /// Face it: the check is rolled and saved (towerResolveCheck), then its d20
+  /// plays in a pop-in and goes on with no tap, back to the floor or, when
+  /// the fight is the landing's next step, through the ambush alert into it.
+  Future<void> _faceCheck(TowerData data) async {
+    if (_checkRolling != null) return;
+    await ref.read(towerProvider.notifier).resolveCheck(data: data);
+    if (!mounted) return;
+    final run = ref.read(towerProvider).value?.run;
+    if (run == null || run.isOver) return;
+    final result = towerEventOf(run, data)?.result;
+    if (result == null || result.kind != TowerEventKind.test) return;
+    if (result.roll == null) return;
+    // The pop-in plays the die: the floor's line sets it down at once.
+    ref.read(towerProvider.notifier).markEventShown();
+    setState(() {
+      _checkRolling = result;
+      _checkAmbush = towerCheckAmbushOf(run, data);
+    });
+  }
+
+  void _checkDone(TowerData data) {
+    final ambush = _checkAmbush;
+    setState(() => _checkRolling = null);
+    if (!ambush) return;
+    final run = ref.read(towerProvider).value?.run;
+    if (run == null || run.isOver) return;
+    // The arrival pop-in is not for a floor entered by an ambush.
+    _arrivalSeen = '${run.seed}:${run.floor}';
+    _fight(run, data);
+  }
+
   /// The floor whose pedlar pop-in was put up this visit (once a landing).
   int? _pedlarFloor;
 
@@ -189,6 +228,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   void _maybeArrival(TowerRun run, TowerData data) {
     if (!_arrivalLoaded || _arrivalUp != null) return;
     if (towerLandingStepOf(run, data) == null) return;
+    if (_checkRolling != null) return;
     if (_arrivalFast || ref.read(towerFastRoundsProvider)) return;
     final key = '${run.seed}:${run.floor}';
     if (_arrivalSeen == key) return;
@@ -424,6 +464,30 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         });
       }
     }
+    // A new skill waits for its face (the trial, tower_skill_face.dart): the
+    // step comes before anything else on the landing.
+    if (towerLandingStepOf(run, data) == TowerLandingStep.placeSkill) {
+      return Scaffold(
+        appBar: AppBar(
+          title: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(tr(ref, 'tower_name'))),
+          actions: const [FeedbackSlot()],
+        ),
+        body: TowerBackdrop(
+          floor: run.floor,
+          child: SafeArea(
+            child: TowerPlaceSkill(
+              run: run,
+              data: data,
+              onPlace: (face) =>
+                  ref.read(towerProvider.notifier).placeSkill(face, data: data),
+            ),
+          ),
+        ),
+      );
+    }
     final choosing = run.status == TowerStatus.choosing;
     _maybePedlar(run, data);
     _maybeArrival(run, data);
@@ -576,11 +640,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                       busy: _busy,
                                                       onFight: () =>
                                                           _fight(run, data),
-                                                      onFace: () => ref
-                                                          .read(towerProvider
-                                                              .notifier)
-                                                          .resolveCheck(
-                                                              data: data),
+                                                      onFace: () =>
+                                                          _faceCheck(data),
                                                     )
                                                   : choosing &&
                                                           run.pendingGear !=
@@ -831,6 +892,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 data: data,
                 which: _bookmark!,
                 onClose: () => setState(() => _bookmark = null)),
+          ),
+        // The check's d20 in its own pop-in, then straight on.
+        if (_checkRolling != null)
+          Positioned.fill(
+            child: TowerCheckRoll(
+              key: ValueKey('tower_check_${run.seed}_${run.floor}'),
+              result: _checkRolling!,
+              ambush: _checkAmbush,
+              onDone: () => _checkDone(data),
+            ),
           ),
       ]),
     );

@@ -2452,6 +2452,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Le sommet. Pas de porte, seulement le ciel, et toute la montée derrière vous.',
   },
+  'tower_old_climb_ended': {
+    AppLanguage.en:
+        'This climb began under the Tower’s first rules, and they no longer stand. It ends here as a retreat; what it earned is kept.',
+    AppLanguage.fr:
+        'Cette ascension a commencé sous les premières règles de la Tour, qui ne tiennent plus. Elle s’achève ici comme une retraite\u00a0; ce qu’elle a rapporté est conservé.',
+  },
   'tower_fight_left': {
     AppLanguage.en: 'You left the fight: it counts as lost.',
     AppLanguage.fr: 'Vous avez quitté le combat : il compte comme perdu.',
@@ -3128,6 +3134,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_ambush_tag': {
     AppLanguage.en: 'Ambush: foes strike first',
     AppLanguage.fr: 'Embuscade\u00a0: les adversaires frappent d’abord',
+  },
+  // The alert after a check that ends in a fight (UX, 5 December 2026; draft,
+  // Narrative rewords).
+  'tower_check_ambush': {
+    AppLanguage.en: 'Ambush!',
+    AppLanguage.fr: 'Embuscade\u00a0!',
   },
   // The floor-arrival pop-in's words (Core, 4 December 2026, for UX's
   // pop-in; English and French drafts, Narrative rewords).
@@ -8713,9 +8725,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_clans_open_setting_desc': {
     AppLanguage.en:
-        'Every clan is open: a climb meets the clans behind your people and your calling, as in the story, and no clan is bought with marks. Applies from the next climb.',
+        'Every clan is open: a climb meets the clans behind your people and your calling, as in the story, and none is bought with marks. Applies from the next climb.',
     AppLanguage.fr:
-        'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun clan ne s’achète avec des marques. S’applique dès la prochaine ascension.',
+        'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun ne s’achète avec des marques. S’applique dès la prochaine ascension.',
   },
   'tower_callings_open_setting_title': {
     AppLanguage.en: 'Tower: every calling open (trial)',
@@ -8723,15 +8735,59 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_callings_open_setting_desc': {
     AppLanguage.en:
-        'All five callings can climb from the first climb, for every people; none is bought with marks. Applies from the next climb.',
+        'All five callings are open from the first climb, for every people; none is bought with marks. Applies from the next climb.',
     AppLanguage.fr:
-        'Les cinq vocations peuvent grimper dès la première ascension, pour tous les peuples\u00a0; aucune ne s’achète avec des marques. S’applique dès la prochaine ascension.',
+        'Les cinq vocations sont ouvertes dès la première ascension, pour tous les peuples\u00a0; aucune ne s’achète avec des marques. S’applique dès la prochaine ascension.',
   },
   'tower_skill_face_setting_desc': {
     AppLanguage.en:
         'A new skill goes on the face of your die you choose; the skill it replaces is lost for the climb. Applies from the next climb.',
     AppLanguage.fr:
         'Une nouvelle compétence va sur la face de votre dé que vous choisissez\u00a0; celle qu’elle remplace est perdue pour l’ascension. S’applique dès la prochaine ascension.',
+  },
+  // The step "Place your new skill" (UX, 5 December 2026; English and French
+  // drafts, Narrative has the final words).
+  'tower_place_title': {
+    AppLanguage.en: 'Place your new skill',
+    AppLanguage.fr: 'Placez votre nouvelle compétence',
+  },
+  'tower_place_hint': {
+    AppLanguage.en:
+        'Tap a face to put it there. Locked faces keep their skill.',
+    AppLanguage.fr:
+        'Touchez une face pour l’y placer. Les faces verrouillées gardent leur compétence.',
+  },
+  'tower_place_confirm': {
+    AppLanguage.en: 'Place it here',
+    AppLanguage.fr: 'La placer ici',
+  },
+  'tower_place_decide': {
+    AppLanguage.en: 'Let the die decide',
+    AppLanguage.fr: 'Laisser le dé décider',
+  },
+  'tower_place_keep': {
+    AppLanguage.en: 'Keep my die as it is',
+    AppLanguage.fr: 'Garder mon dé tel quel',
+  },
+  'tower_place_keep_note': {
+    AppLanguage.en: 'The new skill is lost too.',
+    AppLanguage.fr: 'La nouvelle compétence est perdue aussi.',
+  },
+  'tower_place_replaced': {
+    AppLanguage.en: 'Face {n} is replaced',
+    AppLanguage.fr: 'La face {n} est remplacée',
+  },
+  'tower_place_lost': {
+    AppLanguage.en: '{what} is lost for the rest of the climb.',
+    AppLanguage.fr: 'Vous perdez {what} pour le reste de l’ascension.',
+  },
+  'tower_place_open': {
+    AppLanguage.en: 'Face {n} is open: nothing is lost.',
+    AppLanguage.fr: 'La face {n} est libre\u00a0: rien n’est perdu.',
+  },
+  'tower_place_locked': {
+    AppLanguage.en: 'Locked: the die’s own skill.',
+    AppLanguage.fr: 'Verrouillée\u00a0: la compétence propre du dé.',
   },
   // Heat and coins earlier, two trial switches (Core, 4 December 2026;
   // English and French drafts, Narrative rewords).

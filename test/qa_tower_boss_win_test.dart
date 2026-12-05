@@ -5,8 +5,12 @@
 // "Victory! Return" stayed disabled, so no run could pass floor 5.
 //
 // Every foe has 1 health so the climb to floor 5 is quick: floors 1 to 4 are
-// played through the screens as a player does (fight, Level Up, spoils, the
-// oaths), then the warden of floor 5 falls and Return must work.
+// played through the screens as a player does, then the warden of floor 5
+// falls and Return must work. The climb is on rules 2 (a rules-1 climb is
+// retired on load since v2.10.179): between two fights the Tower's own table
+// deals the loot, the Level Up cards and the oaths (tower_card_N, Take or
+// Not now, Confirm), a piece of gear taken asks to be put on, and a second
+// die turns the Fight button into one for each die.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -20,7 +24,6 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
-import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
@@ -43,7 +46,7 @@ void main() {
         professionId: 'warrior',
         data: towerDataFromAssets(),
         events: 0,
-        rules: 1);
+        rules: 2);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
@@ -93,9 +96,22 @@ void main() {
     var floor = 0;
     var wardenWon = false;
     for (var step = 0; step < 300 && !wardenWon; step++) {
-      if (has('tower_fight')) {
+      // The Fight button: one for each die once the hero owns two
+      // ("Fight with <die>", tower_fight_<id>); the die in play comes first.
+      final fight = find.byWidgetPredicate((w) => switch (w.key) {
+            ValueKey<String>(:final value) => value == 'tower_fight' ||
+                (value.startsWith('tower_fight_') &&
+                    !value.startsWith('tower_fight_faces_')),
+            _ => false,
+          });
+      if (fight.evaluate().isNotEmpty) {
         floor++;
-        await tapKey('tower_fight');
+        // The fifth fight is the warden's: no floor was skipped on the way.
+        expect(find.text('Floor $floor of 30'), findsOneWidget,
+            reason: 'fight $floor is not on floor $floor');
+        final key =
+            (fight.evaluate().first.widget.key! as ValueKey<String>).value;
+        await tapKey(key);
         await settle(10);
         final enter = find.text('Enter Battle');
         if (enter.evaluate().isNotEmpty) {
@@ -188,25 +204,9 @@ void main() {
         if (floor == 5) wardenWon = true;
         continue;
       }
-      if (find.byType(LevelUpScreen).evaluate().isNotEmpty) {
-        final take = find.text('Take this pick');
-        if (take.evaluate().isNotEmpty) {
-          final card = find.textContaining(RegExp(
-              r'^(Constitution|Strength|Dexterity|Intelligence|Wisdom|Perception|Luck|Charisma)$'));
-          if (card.evaluate().isNotEmpty) await tester.tap(card.first);
-          await settle();
-          await tester.ensureVisible(take);
-          await tester.pump(const Duration(milliseconds: 200));
-          await tester.tap(take);
-          await settle(10);
-        }
-        await tester.tap(find.byIcon(Icons.arrow_back).first);
-        await settle(10);
-        continue;
-      }
-      if (find.text('What the spoils change').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Take'));
-        await settle(10);
+      // Rules 2: a piece of gear taken off the loot table asks to be put on.
+      if (has('tower_gear_replace_yes')) {
+        await tapKey('tower_gear_replace_yes');
         continue;
       }
       if (has('tower_take') || has('tower_refuse')) {
@@ -219,7 +219,10 @@ void main() {
         if (has('tower_confirm')) await tapKey('tower_confirm');
         continue;
       }
-      fail('stuck on an unknown screen at step $step (floor $floor)');
+      fail('stuck on an unknown screen at step $step (floor $floor). Keys: ${[
+        for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
+          '${e.widget.key}'
+      ].where((k) => k.contains('tower_')).join(' ')}');
     }
     expect(wardenWon, isTrue, reason: 'floor 5 was never won');
   }, timeout: const Timeout(Duration(minutes: 5)));

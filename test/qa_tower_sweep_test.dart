@@ -187,7 +187,10 @@ void main() {
                 : mastered;
             final pool = progress.clans.toList()..sort();
             final sworn = clanMax ? pool[seed % pool.length] : null;
-            final callings = progress.professions.toList()..sort();
+            // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).
+            final callings =
+                towerOpenCallingsFor(progress, data.professions.keys).toList()
+                  ..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
             if (only.isNotEmpty) {

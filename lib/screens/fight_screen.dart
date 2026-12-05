@@ -43,6 +43,7 @@ import '../combat/face_element.dart';
 import '../combat/dice_faces.dart';
 import '../combat/dice_tamper.dart';
 import '../combat/clan_dice.dart';
+import '../combat/fight_opening.dart';
 import '../combat/die_locks.dart';
 import '../combat/party_pick.dart';
 import '../providers/fight_pick_provider.dart';
@@ -529,6 +530,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Party rounds begun so far -- the spoils chest's "swift fight" bonus
   /// reads this, and an Ambush hides every telegraph while it's still 1.
   int _roundsStarted = 0;
+
+  /// The foe whose blow last hurt the hero: the death screen's killer.
+  String _lastStruckBy = '';
 
   /// The fight-length rules' tallies (see fight_length.dart).
   final _FightLength _length = _FightLength();

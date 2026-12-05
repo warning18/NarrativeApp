@@ -15,7 +15,7 @@ import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
-import 'tower_coin_sink.dart' show towerApplySmithing;
+import 'tower_die_upgrades.dart';
 import 'tower_clans.dart' show TowerClanTables, towerGiftHealthOf;
 import 'tower_floors.dart' show TowerStream, towerRandom;
 import 'tower_levelup_loot.dart';
@@ -567,7 +567,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     hero.maxHealth = max(1, hero.maxHealth - cut);
   }
   // Fresher Bargains (tower_bargains.dart): the Croupier's Luck, the
-  // Courtier's max health, the Smith's faces.
+  // Courtier's max health (the Smith's faces are a die upgrade, below).
   towerApplyFreshBargains(run, hero);
   // Rules 10's Grudge (tower_rare_cards.dart): a point to the damage stat a
   // setback and a bargain taken, outside the nudges' caps.
@@ -578,8 +578,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The flask, filled every floor (towerFlaskOf: rules 4's perks too), and
   // the bag the spoils filled.
   hero.potions = towerFlaskOf(run) + run.potions;
-  // The coin sink's hones (tower_coin_sink.dart), on the hero returned only.
-  towerApplySmithing(run, hero);
+  // The faces the climb changed, as Story's die upgrades (the Deaf Smith's
+  // Bargain, the coin sink's hones; tower_die_upgrades.dart), on the hero
+  // returned only.
+  towerApplyDieUpgrades(hero, towerDieUpgradesOf(run, data));
   return hero;
 }
 

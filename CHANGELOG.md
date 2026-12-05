@@ -8,6 +8,84 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.181+1262]
+
+### Added
+- Tower, two trials (both off; Settings): *Clans from your hero* gives a
+  climb the clans the story puts behind the hero's people and calling (3 to
+  5, the same table as the story's), every clan open and none bought with
+  marks; *Every calling open* lets all five callings climb from the first
+  climb, the cleric's and ranger's unlocks no longer sold. A climb keeps its
+  clans and calling. The marks paid for those unlocks come back when a trial
+  is switched on for good.
+## [2.10.180+1261]
+
+### Changed
+- Tower: a skill check's d20 plays in its own pop-in and goes on by itself, with
+  no extra screen and no tap. "Face it" saves the roll as before; the die
+  tumbles, the verdict holds a second, then the pop-in fades back to the floor
+  (showing the next step, never skipping one), or, when the fight is next, goes
+  straight into it. After a failed check that ends in the fight, a red edge
+  flashes twice and "Ambush!" slams in first; a passed one fades calmly into
+  the fight. Reduce Motion: the die is set down at once, no flash or slam.
+
+## [2.10.179+1260]
+
+### Changed
+- Tower: a climb begun under the Tower's first rules (rules 1) and still
+  going is closed as it loads, as a retreat: its record, marks and mastery
+  kept, the end screen saying why (Narrative's line). New climbs already
+  start on today's rules, so nothing else plays differently (QA's audit,
+  the user's answer 3a). The first rules' screens and branches are removed
+  later, each session its own.
+
+## [2.10.178+1259]
+
+### Changed
+- One fight opening for every fight (QA's audit A4, the user's answer 2a):
+  the Elite roll, the doctrine and the affixes (`rollFightElite`,
+  `rollFightAffixes`) and a clan die's Resonance (`resonatingFaces`) live in
+  `lib/combat/fight_opening.dart`; the played fight, the Tower's bot and the
+  story's simulator call them, the draws in the same order. Each keeps its
+  own stat scaling and rounding. Nothing plays differently: the Tower's
+  sweeps are byte-identical before and after.
+
+## [2.10.177+1258]
+
+### Changed
+- Tower: the faces the climb changes on its dice (the Deaf Smith's Bargain,
+  the coin-sink smith's hones) now go through the story's die upgrades, a
+  new `shift` on a face that only the Tower writes, worked in by the same
+  `smithedFaces` the story uses for the Hammersmith. The bot, the Dice tab
+  and the fight share one path. Nothing plays differently: the Tower's
+  sweeps are byte-identical before and after, and a story save re-saves byte
+  for byte (QA's audit A1, the user's go).
+
+## [2.10.176+1257]
+
+### Fixed
+- Story: the death screen names the foe whose blow last hurt the hero, not
+  the first foe of the fight (QA audit, #1402). A death from a status alone,
+  with no foe's blow, still names the first foe.
+
+## [2.10.175+1256]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): the step "Place
+  your new skill". The die's faces go round it; tap one to put the new skill
+  there. A red strip says what that face loses (its skill, or its number) for
+  the rest of the climb before you confirm; the die's own signature face shows
+  a padlock; a gold thumb marks the pick the die would make. "Let the die
+  decide" takes that pick; "Keep my die as it is" declines, and the new skill
+  is lost too. With the trial off nothing changes.
+
+### Fixed
+- The hero's idle animation no longer changes the face: PixelLab had redrawn
+  the head in each of the four frames (an eye that came and went, hair and
+  skin that shifted colour). Each idle strip now holds one head, the most
+  fully drawn, in every frame, at each frame's own bob; the body still
+  breathes (`tool/lock_hero_heads.py`, all 25 idle strips).
+
 ## [2.10.174+1255]
 
 - **Cleanup: dead code from the whole-game audit (#1403).** The flat polygon die (replaced by the solid dice in v1.952), the Tower's old "Your dice" panel, an ink splash painter and a loot filler helper nothing called, 29 strings no screen reads (English and French) and two empty asset folders are gone, with the tests that only exercised them. The Tower bargain lines, the rule switches and the test-only rules code are left for their owners. Nothing changes on screen or in a number.
