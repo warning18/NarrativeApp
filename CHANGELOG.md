@@ -8,6 +8,40 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.171+1252]
+
+### Added
+- Tower: when the hero dies in a fight, a blood filter runs down over the
+  fight from the top and uncovers a big "You died", one short line about this
+  death in italics (Narrative's lines, picked by `towerDeathLineKeyOf`), then
+  Continue. A tap lets the blood finish at once; with Reduce Motion it is a
+  plain fade. The room under Continue is kept for a Revive later (not built).
+
+### Changed
+- Tower: the end screen is darker, in the death moment's look (blood-red
+  band, dark slabs), with the recap and the mastery and clan-rank cards in it.
+  Nothing it says changes.
+
+## [2.10.170+1251]
+
+### Added
+- Tower: the run's end record keeps how the hero died: the kind of foe that
+  struck the last blow, its element (or a plain blow), a poison tick, and
+  whether the floor was hexed. `towerDeathLineKeyOf` picks one of
+  Narrative's short death lines from them (EN and FR), the same each time
+  for a climb. UX's death screen shows it next; nothing on screen yet.
+
+## [2.10.169+1250]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): a new skill card
+  waits for you to set it on a face of the die in play. Any Skill face or
+  numbered face (Attack, Defend, Heal, Mana) may take it, as in Story; the
+  die's own signature face is locked. A learned skill it replaces is lost
+  with its tiers, and so is a new skill you decline ("Keep my die as it is").
+  The bot picks the face that raises the die's worth most. UX's screen comes
+  next; with the trial off nothing changes.
+
 ## [2.10.168+1249]
 
 ### Fixed

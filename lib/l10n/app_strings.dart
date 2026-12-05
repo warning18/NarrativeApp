@@ -8766,6 +8766,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Aux premiers étages, aucun coup d’un adversaire ne peut prendre plus d’une part fixe de votre santé\u00a0: un mauvais jet ne met pas fin à l’ascension. S’applique dès la prochaine ascension.',
   },
+  'tower_skill_face_setting_title': {
+    AppLanguage.en: 'Tower: choose a new skill\'s face (trial)',
+    AppLanguage.fr:
+        'Tour\u00a0: choisir la face d’une nouvelle compétence (essai)',
+  },
+  'tower_skill_face_setting_desc': {
+    AppLanguage.en:
+        'A new skill goes on the face of your die you choose; the skill it replaces is lost for the climb. Applies from the next climb.',
+    AppLanguage.fr:
+        'Une nouvelle compétence va sur la face de votre dé que vous choisissez\u00a0; celle qu’elle remplace est perdue pour l’ascension. S’applique dès la prochaine ascension.',
+  },
   // Heat and coins earlier, two trial switches (Core, 4 December 2026;
   // English and French drafts, Narrative rewords).
   'tower_early_embers_setting_title': {
@@ -8814,6 +8825,172 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Narrative's words (docs/proposals/tower-mastery-text.md): each calling's
   // titles (ranks 1 to 5), its sidegrade die and line (rank 2), its epithet
   // (rank 3), rank 4's look and the end screen's new-rank line.
+  'tower_death_title': {
+    AppLanguage.en: 'You died',
+    AppLanguage.fr: 'Vous avez péri',
+  },
+  'tower_death_generic_1': {
+    AppLanguage.en: 'The stair won. It usually does.',
+    AppLanguage.fr: 'L’escalier a gagné. Il gagne souvent.',
+  },
+  'tower_death_generic_2': {
+    AppLanguage.en: 'You will be remembered. Briefly. By the stair.',
+    AppLanguage.fr: 'On se souviendra de vous. Un peu. L’escalier, surtout.',
+  },
+  'tower_death_generic_3': {
+    AppLanguage.en: 'That was a choice. Not a good one.',
+    AppLanguage.fr: 'C’était un choix. Pas le bon.',
+  },
+  'tower_death_generic_4': {
+    AppLanguage.en: 'Somewhere, a landing sighs with relief.',
+    AppLanguage.fr: 'Quelque part, un palier soupire de soulagement.',
+  },
+  'tower_death_generic_5': {
+    AppLanguage.en: 'Death, unimpressed, files you under « again ».',
+    AppLanguage.fr: 'La mort, blasée, vous range sous «\u00a0encore\u00a0».',
+  },
+  'tower_death_generic_6': {
+    AppLanguage.en: 'You found the one thing the Tower always delivers.',
+    AppLanguage.fr: 'Vous avez trouvé ce que la Tour livre toujours.',
+  },
+  'tower_death_person_1': {
+    AppLanguage.en: 'A person did this. On purpose. Rude.',
+    AppLanguage.fr: 'Quelqu’un l’a fait. Exprès. Quelle grossièreté.',
+  },
+  'tower_death_person_2': {
+    AppLanguage.en: 'Outdone by someone who goes to work in a Tower.',
+    AppLanguage.fr: 'Quelqu’un d’ici a eu raison de vous. Presque un collègue.',
+  },
+  'tower_death_beast_1': {
+    AppLanguage.en: 'Eaten, to a fairly standard recipe.',
+    AppLanguage.fr:
+        'Une recette plutôt classique, et vous en étiez l’ingrédient.',
+  },
+  'tower_death_beast_2': {
+    AppLanguage.en: 'Bested by something with fewer opinions than you.',
+    AppLanguage.fr:
+        'Une bête avec moins d’opinions que vous a eu le dernier mot.',
+  },
+  'tower_death_undead_1': {
+    AppLanguage.en: 'The dead are patient. You were not.',
+    AppLanguage.fr: 'Les morts sont patients. Vous, non.',
+  },
+  'tower_death_undead_2': {
+    AppLanguage.en: 'Now you queue with the rest of the dead.',
+    AppLanguage.fr: 'Voilà\u00a0: vous faites la queue avec les morts.',
+  },
+  'tower_death_construct_1': {
+    AppLanguage.en: 'Beaten by something that never lived. Insult added.',
+    AppLanguage.fr:
+        'Ce qui n’a jamais vécu a eu raison de vous\u00a0: l’injure en prime.',
+  },
+  'tower_death_void_1': {
+    AppLanguage.en: 'The Void took you, and did not even say thanks.',
+    AppLanguage.fr: 'Le Néant a pris, sans même un merci.',
+  },
+  'tower_death_angel_1': {
+    AppLanguage.en: 'Smitten, politely, from above.',
+    AppLanguage.fr: 'Un châtiment poli, venu d’en haut.',
+  },
+  'tower_death_demon_1': {
+    AppLanguage.en: 'Felled by the Pit. It will tell its friends.',
+    AppLanguage.fr: 'La Fosse a eu raison de vous. Elle le dira à ses amis.',
+  },
+  'tower_death_giant_1': {
+    AppLanguage.en: 'It was large. You were in the way.',
+    AppLanguage.fr: 'Il était grand. Vous étiez sur son chemin.',
+  },
+  'tower_death_fire_1': {
+    AppLanguage.en: 'Cooked, and not to anyone’s taste.',
+    AppLanguage.fr: 'La cuisson était à point. Personne n’en voulait.',
+  },
+  'tower_death_ice_1': {
+    AppLanguage.en: 'Chilled to a stop. The stair was cold anyway.',
+    AppLanguage.fr:
+        'Le froid a eu le dernier mot, sur un escalier déjà glacial.',
+  },
+  'tower_death_water_1': {
+    AppLanguage.en: 'Drowning on a staircase: almost an achievement.',
+    AppLanguage.fr: 'Se noyer dans un escalier\u00a0: presque un exploit.',
+  },
+  'tower_death_earth_1': {
+    AppLanguage.en: 'A stone. That was all it took.',
+    AppLanguage.fr: 'Un caillou. C’est tout ce qu’il a fallu.',
+  },
+  'tower_death_wind_1': {
+    AppLanguage.en: 'The wind struck you from the stair like a bad idea.',
+    AppLanguage.fr:
+        'Le vent a rayé votre nom de l’escalier, comme une mauvaise idée.',
+  },
+  'tower_death_light_1': {
+    AppLanguage.en: 'Far too bright an end for the Tower.',
+    AppLanguage.fr: 'Une fin bien trop lumineuse pour la Tour.',
+  },
+  'tower_death_voidel_1': {
+    AppLanguage.en: 'The Void is tidy: nothing left to sweep.',
+    AppLanguage.fr: 'Le Néant est ordonné\u00a0: il n’y a rien à balayer.',
+  },
+  'tower_death_electric_1': {
+    AppLanguage.en: 'A spark, a jump, and nothing.',
+    AppLanguage.fr: 'Une étincelle, un sursaut, puis plus rien.',
+  },
+  'tower_death_physical_1': {
+    AppLanguage.en: 'Nothing exotic: a good old blow.',
+    AppLanguage.fr: 'Rien d’exotique\u00a0: un bon vieux coup.',
+  },
+  'tower_death_poison_1': {
+    AppLanguage.en: 'The poison took its time. So did you, to notice.',
+    AppLanguage.fr: 'Le poison a pris son temps. Vous aussi, pour comprendre.',
+  },
+  'tower_death_hex_1': {
+    AppLanguage.en: 'A Hex did the rest, in no hurry.',
+    AppLanguage.fr: 'Un mauvais sort a fait le reste, sans se presser.',
+  },
+  'tower_death_early_1': {
+    AppLanguage.en: 'So low in the Tower the stair felt embarrassed for you.',
+    AppLanguage.fr: 'Si bas dans la Tour que l’escalier a eu honte pour vous.',
+  },
+  'tower_death_early_2': {
+    AppLanguage.en: 'The Tower had barely started. So had you.',
+    AppLanguage.fr: 'La Tour commençait à peine. Vous aussi.',
+  },
+  'tower_death_early_3': {
+    AppLanguage.en: 'A short climb, but a sincere one.',
+    AppLanguage.fr: 'Une courte ascension, mais sincère.',
+  },
+  'tower_death_mid_1': {
+    AppLanguage.en: 'Halfway to something. Not quite anything.',
+    AppLanguage.fr: 'À mi-chemin de quelque chose. Pas tout à fait.',
+  },
+  'tower_death_mid_2': {
+    AppLanguage.en: 'The Middle Halls keep their guests.',
+    AppLanguage.fr: 'Les Salles du milieu gardent leurs hôtes.',
+  },
+  'tower_death_top_1': {
+    AppLanguage.en: 'So close to the Crown you could smell the draught.',
+    AppLanguage.fr: 'Si près de la Couronne qu’on en sentait le courant d’air.',
+  },
+  'tower_death_top_2': {
+    AppLanguage.en: 'The view up here is wonderful. For the stair.',
+    AppLanguage.fr: 'De là-haut, la vue est superbe. Pour l’escalier.',
+  },
+  'tower_death_warden_1': {
+    AppLanguage.en: 'The warden did what wardens do. Professionally.',
+    AppLanguage.fr: 'Le gardien a fait son métier. Proprement.',
+  },
+  'tower_death_warden_2': {
+    AppLanguage.en: 'Wardens ask for a word. You offered a die.',
+    AppLanguage.fr: 'Les gardiens demandent un mot. Vous avez offert un dé.',
+  },
+  'tower_death_boss_1': {
+    AppLanguage.en: 'What stood between you and the top had the last word.',
+    AppLanguage.fr:
+        'Ce qui se tenait entre vous et le sommet a eu le dernier mot.',
+  },
+  'tower_death_boss_2': {
+    AppLanguage.en: 'The Crown asked you to leave. Firmly.',
+    AppLanguage.fr: 'La Couronne vous a demandé de partir. Fermement.',
+  },
   'tower_mastery_setting_title': {
     AppLanguage.en: 'Tower: calling mastery (trial)',
     AppLanguage.fr: 'Tour\u00a0: maîtrise de la vocation (essai)',

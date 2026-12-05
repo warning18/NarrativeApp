@@ -386,7 +386,7 @@ class TowerHeatEndLines extends ConsumerWidget {
     final style = Theme.of(context)
         .textTheme
         .bodyMedium
-        ?.copyWith(color: inkOnPaper, fontWeight: FontWeight.w700);
+        ?.copyWith(color: inkPaper, fontWeight: FontWeight.w700);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
