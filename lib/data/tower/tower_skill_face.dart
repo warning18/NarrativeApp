@@ -50,6 +50,16 @@ bool get towerSkillFaceOn => towerSkillFaceOverride ?? towerSkillFaceLive;
 /// The face index of a skill kept off the die (TowerSkillPlacement.face).
 const int towerSkillKeptOff = -1;
 
+/// The retune measured with the trial: a skill card stays a skill only
+/// while some face would gain from it ([towerBestSkillFace]); a card no
+/// face wants is the rank-up it was before the trial. False: a skill while
+/// any face can take it.
+const bool towerSkillFaceGainLive = false;
+@visibleForTesting
+bool? towerSkillFaceGainOverride;
+bool get towerSkillFaceGainOnly =>
+    towerSkillFaceGainOverride ?? towerSkillFaceGainLive;
+
 /// What a face holds as a new skill may go on it.
 enum TowerSkillFaceKind {
   /// A Skill face with no skill of its own (or the generic Heavy Blow):
@@ -253,27 +263,39 @@ TowerSkillFace _faceOf(SimCharacter hero, int i, bool recommended) {
   );
 }
 
-/// The bot's face for [skillId] on [hero]'s die ("Let the die decide"): the
-/// face whose change raises the die's worth most (simDieValue, the tiers
-/// applied), an open face first when one is as good; [towerSkillKeptOff]
-/// when no face would raise it.
-int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) {
-  final faces = hero.diceFaces;
-  final current = Map<String, String>.of(hero.diceSkillAssignments);
-  final skills = {
-    ...data.skills,
-    for (final MapEntry(:key, :value) in hero.skillTiers.entries)
-      if (data.skills[key] is Map<String, dynamic> && value > 0)
-        key: applySkillTier(data.skills[key] as Map<String, dynamic>, value),
+/// The bot's face for [skillId] on [hero]'s die ("Let the die decide"):
+/// [towerBestSkillFace].
+int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) =>
+    towerBestSkillFace(
+        hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills,
+        tiers: hero.skillTiers,
+        damage: hero.baseDamage,
+        caster: hero.knownSpells.isNotEmpty,
+        maxHealth: hero.maxHealth);
+
+/// The face of a die of [faces] (its skills [assigned]) whose change to
+/// [skillId] raises the die's worth most (simDieValue, [tiers] applied), an
+/// open face first when one is as good; [towerSkillKeptOff] when no face
+/// would raise it.
+int towerBestSkillFace(List<Map<String, dynamic>> faces,
+    Map<String, String> assigned, String skillId, Map<String, dynamic> skills,
+    {Map<String, int> tiers = const {},
+    required int damage,
+    bool caster = false,
+    int maxHealth = 0}) {
+  final current = Map<String, String>.of(assigned);
+  final tiered = {
+    ...skills,
+    for (final MapEntry(:key, :value) in tiers.entries)
+      if (skills[key] is Map<String, dynamic> && value > 0)
+        key: applySkillTier(skills[key] as Map<String, dynamic>, value),
   };
-  double worth(Map<String, String> a) => simDieValue(faces, a, skills,
-      damage: hero.baseDamage,
-      caster: hero.knownSpells.isNotEmpty,
-      maxHealth: hero.maxHealth);
+  double worth(Map<String, String> a) => simDieValue(faces, a, tiered,
+      damage: damage, caster: caster, maxHealth: maxHealth);
   final base = worth(current);
   var best = towerSkillKeptOff;
   var bestGain = 0.0;
-  for (final i in _candidates(hero, skillId, data)) {
+  for (final i in towerSkillFaceIndexes(faces, current, skillId, skills)) {
     final gain = worth({...current, '$i': skillId}) - base;
     final open = isOpenSkillFace(faces[i]) &&
         (current['$i'] == null || current['$i']!.isEmpty);

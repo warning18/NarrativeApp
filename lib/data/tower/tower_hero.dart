@@ -605,6 +605,7 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       diceSkillAssignments: hero.diceSkillAssignments,
       skillTiers: hero.skillTiers,
       skillFace: run.skillFace,
+      baseDamage: hero.baseDamage,
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {

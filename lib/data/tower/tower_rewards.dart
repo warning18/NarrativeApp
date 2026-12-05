@@ -14,7 +14,12 @@ import '../sim_policy.dart' show simSkillAssignments;
 import 'tower_clans.dart';
 import 'tower_floors.dart';
 import 'tower_tables.dart';
-import 'tower_skill_face.dart' show towerSkillFaceFits;
+import 'tower_skill_face.dart'
+    show
+        towerBestSkillFace,
+        towerSkillFaceFits,
+        towerSkillFaceGainOnly,
+        towerSkillKeptOff;
 
 /// One card: what it gives. [id] is the item, die, skill or spell (empty
 /// for a heal, and for a clan gift that is a stat point); [amount] is a
@@ -90,7 +95,11 @@ class TowerHeroView {
     this.diceSkillAssignments = const {},
     this.skillTiers = const {},
     this.skillFace = false,
+    this.baseDamage = 0,
   });
+
+  /// The hero's base damage (the worth of a die's faces).
+  final int baseDamage;
 
   /// The climb plays a new skill on a face the player chooses
   /// (tower_skill_face.dart): a skill card stays a skill while a face can
@@ -154,8 +163,16 @@ List<String>? towerRankUpsFor(
   if (hero.diceFaces.isEmpty) return null;
   // A new skill on a chosen face: a skill while any face can take it.
   if (hero.skillFace &&
-      towerSkillFaceFits(
-          hero.diceFaces, hero.diceSkillAssignments, skillId, skills)) {
+      (towerSkillFaceGainOnly
+          ? towerBestSkillFace(
+                  hero.diceFaces, hero.diceSkillAssignments, skillId, skills,
+                  tiers: hero.skillTiers,
+                  damage: hero.baseDamage,
+                  caster: hero.knownSpellIds.isNotEmpty,
+                  maxHealth: hero.maxHealth) !=
+              towerSkillKeptOff
+          : towerSkillFaceFits(
+              hero.diceFaces, hero.diceSkillAssignments, skillId, skills))) {
     return null;
   }
   final placed = simSkillAssignments(
