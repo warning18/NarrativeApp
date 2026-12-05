@@ -1,0 +1,192 @@
+cases 97, with a fault 85
+
+== fall over a text: InkSeasonPainter: 60 (screen, control+text) pairs
+  -- landing: 6
+     tower_fight "Fight": 294 px (53%) at +3.0 s, worst under [summer, fog, Heat 3]; seen under autumn/spring/summer
+     tower_heat_chip "Flame": 192 px (25%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_dice "DICE": 57 px (26%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_stats "STATS": 25 px (9%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_floor_label "Floor 2 of 30": 20 px (0%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+     tower_coin_chip "0": 11 px (8%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+  -- pouches: 10
+     tower_pouch_1 "Potions and one piece of gear": 567 px (13%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring/summer
+     tower_pouch_2 "Coins and two lesser pieces of gear": 527 px (12%) at +6.0 s, worst under [spring, fog, Heat 3]; seen under spring/summer
+     tower_pouch_0 "Three pieces of gear": 387 px (14%) at +6.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring/summer
+     tower_health_band_text "Your health  29 / 29": 237 px (12%) at +6.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring
+     tower_pouch_0 "Gear": 104 px (62%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+     tower_pouch_2 "Purse": 64 px (34%) at +3.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_bookmark_dice "DICE": 57 px (26%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_pouch_1 "Supplies": 40 px (15%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring/summer
+     tower_bookmark_stats "STATS": 25 px (9%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_cleared "Floor 4 cleared": 16 px (0%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+  -- reward cards: 6
+     tower_health_band_text "Your health  29 / 29": 237 px (12%) at +6.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring
+     tower_card_hint "Tap a card, or swipe it up to take it.": 194 px (6%) at +6.0 s, worst under [summer, fog, Heat 3]; seen under spring/summer
+     tower_refuse "Not now (+1 mark)": 134 px (8%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring/summer
+     tower_bookmark_dice "DICE": 57 px (26%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_stats "STATS": 25 px (9%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_cleared "Floor 4 cleared": 16 px (0%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+  -- reward card picked: 8
+     tower_refuse "Not now (+1 mark)": 261 px (16%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_health_band_text "Your health  29 / 29": 237 px (12%) at +6.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring
+     tower_take "Take": 211 px (33%) at +3.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring
+     tower_card_detail "Iron Sword": 172 px (11%) at +3.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring/summer
+     tower_bookmark_dice "DICE": 57 px (26%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_stats "STATS": 25 px (9%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_hand_change "Change the hand": 18 px (1%) at +3.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+     tower_cleared "Floor 4 cleared": 16 px (0%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+  -- door fork: 6
+     tower_heat_chip "Flame": 356 px (46%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_health_band_text "Your health  15 / 29": 237 px (12%) at +6.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring
+     tower_coin_chip "60": 172 px (59%) at +6.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_dice "DICE": 57 px (26%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_stats "STATS": 25 px (9%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_door_floor "Floor 4 of 30": 2 px (0%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+  -- store: 6
+     tower_heat_chip "Flame": 182 px (23%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_merchant_leave "Back to the stair": 99 px (4%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under autumn/spring
+     tower_coin_chip "60": 59 px (20%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+     tower_bookmark_dice "DICE": 57 px (26%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_stats "STATS": 25 px (9%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_floor_label "Floor 13 of 30": 10 px (0%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+  -- event card: 6
+     tower_floor_label "Floor 6 of 30": 245 px (5%) at +3.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_fight "Fight": 157 px (28%) at +3.0 s, worst under [summer, fog, Heat 3]; seen under autumn/spring/summer
+     tower_heat_chip "Flame": 92 px (12%) at +1.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_bookmark_dice "DICE": 57 px (26%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn/spring
+     tower_bookmark_stats "STATS": 25 px (9%) at +0.0 s, worst under [spring, fog, Heat 3]; seen under spring
+     tower_coin_chip "1": 9 px (6%) at +1.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+  -- arrival pop-in: 12
+     tower_arrival_panel "Hits much harder once below half health.": 534 px (7%) at +0.4 s, worst under [autumn, clear, Heat 3]; seen under autumn/spring/summer
+     tower_arrival_panel "The air turns heavy: Thunderstorm is coming.": 521 px (7%) at +0.4 s, worst under [autumn, clear, Heat 3]; seen under autumn/spring/summer
+     tower_arrival_panel "A Warden guards the way up: a long, hard fight.": 367 px (5%) at +0.0 s, worst under [spring, clear, Heat 3]; seen under spring/summer
+     tower_arrival_row_1 "Skittish": 265 px (17%) at +0.8 s, worst under [spring, clear, Heat 3]; seen under spring/summer
+     tower_heat_chip "Flame": 238 px (31%) at +0.8 s, worst under [autumn, clear, Heat 3]; seen under autumn
+     tower_arrival_panel "Flees below a quarter health, taking part of the spoils.": 176 px (2%) at +0.0 s, worst under [spring, clear, Heat 3]; seen under autumn/spring
+     tower_arrival_row_2 "Frenzied": 168 px (10%) at +0.8 s, worst under [autumn, clear, Heat 3]; seen under autumn/summer
+     tower_coin_chip "0": 133 px (91%) at +0.4 s, worst under [autumn, clear, Heat 3]; seen under autumn
+     tower_arrival_row_0 "FLOOR 5 · WARDEN": 130 px (3%) at +0.0 s, worst under [summer, clear, Heat 3]; seen under spring/summer
+     tower_arrival_panel "Wardens and bosses carry one affix more.": 107 px (1%) at +0.8 s, worst under [spring, clear, Heat 3]; seen under spring
+     tower_arrival_panel "Every foe hits a little harder.": 59 px (2%) at +0.8 s, worst under [autumn, clear, Heat 3]; seen under autumn
+     tower_floor_label "Floor 5 of 30": 20 px (0%) at +0.0 s, worst under [autumn, clear, Heat 3]; seen under autumn
+
+== fall over a text: _EmberPainter: 91 (screen, control+text) pairs
+  -- pouches: 4
+     tower_pouch_2 "Coins and two lesser pieces of gear": 48 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_pouch_1 "Potions and one piece of gear": 48 px (1%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_pouch_0 "Three pieces of gear": 36 px (1%) at +1.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_pouch_1 "Supplies": 8 px (3%) at +0.0 s, worst under [no season, clear, Heat 2]; seen under no season
+  -- reward cards: 13
+     tower_styled_0 "Nothing worn in this slot yet": 72 px (2%) at +3.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_2 "Nothing worn in this slot yet": 36 px (1%) at +1.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_1 "Nothing worn in this slot yet": 36 px (1%) at +3.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_0 "Iron Sword": 36 px (1%) at +1.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_0 "ATK 2": 36 px (7%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/spring/summer/winter
+     tower_card_hint "Tap a card, or swipe it up to take it.": 36 px (1%) at +6.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_hand_change "Change the hand": 30 px (1%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_styled_1 "Boiled Leather Jerkin": 18 px (1%) at +6.0 s, worst under [no season, clear, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_2 "Hide Greaves": 16 px (0%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_refuse "Not now (+1 mark)": 16 px (1%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_styled_1 "GEAR": 8 px (2%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/spring/summer/winter
+     tower_styled_1 "ARM 1": 8 px (9%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_styled_0 "GEAR": 6 px (1%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under no season
+  -- reward card picked: 12
+     tower_styled_0 "Iron Sword": 64 px (2%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_2 "Nothing worn in this slot yet": 52 px (1%) at +1.0 s, worst under [no season, clear, Heat 2]; seen under autumn/no season/spring/summer/winter
+     tower_styled_1 "Nothing worn in this slot yet": 52 px (2%) at +1.0 s, worst under [no season, clear, Heat 2]; seen under autumn/no season/spring/summer/winter
+     tower_styled_2 "Hide Greaves": 36 px (1%) at +1.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_1 "Boiled Leather Jerkin": 36 px (1%) at +3.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_styled_0 "Nothing worn in this slot yet": 36 px (1%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_styled_0 "GEAR": 36 px (6%) at +1.0 s, worst under [no season, clear, Heat 1]; seen under no season
+     tower_styled_0 "ATK 2": 36 px (5%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_refuse "Not now (+1 mark)": 36 px (2%) at +1.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_hand_change "Change the hand": 36 px (2%) at +1.0 s, worst under [winter, fog, Heat 3]; seen under autumn/spring/summer/winter
+     tower_card_detail "Iron Sword": 36 px (2%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under autumn/no season/spring/summer/winter
+     tower_styled_2 "GEAR": 16 px (4%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under no season
+  -- door fork: 13
+     tower_door_0 "A candle someone left lit, and room to kneel.": 80 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_figures_shrine "Heal 4 health; a Hex on the next fight is lifted.": 72 px (1%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_figures_parley "Guardian (Vigil), 80%: skip a floor.  ￼": 72 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_2 "Parley": 72 px (7%) at +1.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_0 "SHRINE": 60 px (9%) at +1.0 s, worst under [winter, fog, Heat 3]; seen under autumn/spring/summer/winter
+     tower_door_1 "Cache": 54 px (5%) at +3.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_2 "Someone waits to talk.": 52 px (2%) at +0.0 s, worst under [no season, clear, Heat 2]; seen under autumn/no season/spring/summer/winter
+     tower_door_1 "A loose stone, and something behind it.": 52 px (1%) at +0.0 s, worst under [no season, clear, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_0 "Shrine": 36 px (3%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_figures_cache "+6 coins.": 24 px (3%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_door_ability_parley "CHA": 24 px (12%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_floor "Floor 4 of 30": 16 px (0%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_door_1 "CACHE": 16 px (3%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under no season
+  -- store: 11
+     tower_merchant "Salves, potions, the odd boon: by candlelight, for coins. Nothing here leaves the Tower.": 124 px (1%) at +6.0 s, worst under [no season, clear, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_good_potions "Potion bundle": 66 px (4%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_merchant "Half price for those sworn to The Salt Crows": 52 px (1%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under autumn/no season/spring/summer/winter
+     tower_merchant "The Stair-Chandler": 40 px (1%) at +0.0 s, worst under [no season, clear, Heat 2]; seen under autumn/no season/spring/summer/winter
+     tower_merchant_leave "Back to the stair": 36 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_merchant "MERCHANT": 36 px (3%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_merchant "Coins to spend: 60": 36 px (2%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_good_salve "4 coins": 16 px (3%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_good_boon "": 16 px (3%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_good_boon "A boon": 16 px (2%) at +0.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_good_potions "5 coins": 6 px (1%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+  -- arrival pop-in: 17
+     tower_arrival_panel "The rain dampens the flames (Fire −30%), water and lightning bite harder (+20%), and the enemy is a little harder to read": 76 px (0%) at +0.4 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_arrival_panel "Wardens and bosses carry one affix more.": 52 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_storm_tag "Thunderstorm": 36 px (3%) at +0.8 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_arrival_row_6 "Smoke": 36 px (3%) at +0.4 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_arrival_row_5 "Embers": 36 px (3%) at +0.4 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_arrival_row_1 "Skittish": 36 px (2%) at +0.8 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_arrival_row_0 "FLOOR 5 · WARDEN": 36 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_arrival_panel "The air turns heavy: Thunderstorm is coming.": 36 px (0%) at +0.8 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_arrival_panel "Flees below a quarter health, taking part of the spoils.": 36 px (0%) at +0.4 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_arrival_panel "Every foe hits a little harder.": 36 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_arrival_panel "A Warden guards the way up: a long, hard fight.": 36 px (0%) at +0.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_heat_chip "Embers": 16 px (2%) at +0.0 s, worst under [no season, clear, Heat 1]; seen under no season
+     tower_arrival_panel "Not yet legible. Enough Perception, and their dice show.": 16 px (0%) at +0.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_arrival_panel "Hits much harder once below half health.": 16 px (0%) at +0.8 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+     tower_health "29 / 29": 12 px (2%) at +0.8 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_arrival_row_4 "Thunderstorm": 12 px (0%) at +0.8 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_arrival_ok "Got it": 12 px (1%) at +0.8 s, worst under [winter, fog, Heat 3]; seen under autumn/no season/spring/summer/winter
+  -- fight, before the roll: 9
+     fight_block_You_ally "24 / 29": 36 px (11%) at +0.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     fight_block_Elite Inquisition Warden_dominion "45 / 45": 30 px (10%) at +1.0 s, worst under [no season, fog, Heat 3]; seen under autumn/no season
+     tower_odds_block "3%": 24 px (12%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_odds_crit "Crit": 16 px (8%) at +3.0 s, worst under [no season, fog, Heat 3]; seen under autumn/no season
+     die_unrolled_mark "?": 16 px (8%) at +1.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     tower_die_tag_player "Lucky Die · d6": 12 px (2%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     fight_block_You_ally "": 12 px (8%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     fight_block_Elite Inquisition Warden_dominion "×3": 12 px (14%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     ElevatedButton "/Roll Dice" "Roll Dice": 12 px (1%) at +6.0 s, worst under [no season, fog, Heat 3]; seen under autumn/no season
+  -- fight, dice thrown: 12
+     die_drag_player "Attack": 52 px (5%) at +1.0 s, worst under [no season, clear, Heat 2]; seen under autumn/no season
+     fight_block_You_ally "24 / 29": 36 px (11%) at +0.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     ElevatedButton "/Confirm" "Confirm": 36 px (3%) at +0.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     fight_block_Elite Inquisition Warden_dominion "45 / 45": 30 px (10%) at +1.0 s, worst under [no season, fog, Heat 3]; seen under autumn/no season
+     tower_odds_block "3%": 24 px (12%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     OutlinedButton "/Reroll (2)" "Reroll (2)": 24 px (2%) at +0.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     tower_odds_crit "Crit": 16 px (8%) at +3.0 s, worst under [no season, fog, Heat 3]; seen under autumn/no season
+     fight_block_You_ally "": 12 px (8%) at +1.0 s, worst under [no season, clear, Heat 3]; seen under no season
+     fight_block_Elite Inquisition Warden_dominion "×3": 12 px (14%) at +3.0 s, worst under [no season, clear, Heat 2]; seen under no season
+     die_drag_player "You": 8 px (3%) at +6.0 s, worst under [no season, fog, Heat 3]; seen under autumn/no season
+     die_drag_player "1": 8 px (36%) at +6.0 s, worst under [no season, clear, Heat 1]; seen under no season
+     die_drag_player "": 6 px (2%) at +3.0 s, worst under [no season, clear, Heat 3]; seen under no season
+
+== settled on a body: 4 (screen, control+text) pairs
+  -- reward cards: 1
+     tower_hand_change: 278 px (4%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under winter
+  -- reward card picked: 2
+     tower_hand_change: 278 px (4%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under winter
+     tower_take: 164 px (3%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+  -- door fork: 1
+     tower_door_2: 11 px (0%) at +0.0 s, worst under [autumn, fog, Heat 3]; seen under autumn
+
+== settled on a text: 2 (screen, control+text) pairs
+  -- reward cards: 1
+     tower_hand_change "Change the hand": 19 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under winter
+  -- reward card picked: 1
+     tower_hand_change "Change the hand": 19 px (1%) at +0.0 s, worst under [winter, fog, Heat 3]; seen under winter
+
+== wash over a cap
+  pouches / autumn, fog, Heat 3: InkSeasonPainter+_EmberPainter screen 3.4% bar 7.0% slab 0 at +3.0 s
+  pouches / autumn, clear, Heat 3: InkSeasonPainter+_EmberPainter screen 3.4% bar 7.0% slab 0 at +3.0 s
+largest wash: [(7.0, 3.4, 0, 'pouches', 'autumn, fog, Heat 3', 'InkSeasonPainter+_EmberPainter', '3.0')]
