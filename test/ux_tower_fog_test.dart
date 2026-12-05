@@ -111,4 +111,28 @@ void main() {
         findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('the wisp covers the whole screen and takes no tap',
+      (tester) async {
+    usePhone(tester, const Size(360, 600));
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: WeatherScope(
+                id: 'wisp_test',
+                kind: WeatherKind.fog,
+                fall: 1,
+                child: Stack(children: [
+                  Center(
+                      child: InkButton(label: 'Take', onPressed: () => taps++)),
+                  const Positioned.fill(child: InkMist(wisp: true)),
+                ])))));
+    await tester.pump(const Duration(seconds: 2));
+    // Edge to edge: the layer is the screen's size.
+    expect(tester.getSize(find.byType(InkMist)), const Size(360, 600));
+    // A tap goes through it.
+    await tester.tap(find.byType(FilledButton));
+    expect(taps, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
