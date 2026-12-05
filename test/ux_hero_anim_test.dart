@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart';
 import 'package:narrative_data_app/widgets/hero_anim.dart';
+import 'package:narrative_data_app/widgets/level_up_art.dart';
 
 Widget _host(
         {bool walkIn = true,
@@ -116,5 +117,31 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
     await t.pump(const Duration(milliseconds: 200));
     expect(find.byKey(const Key('still')), findsOneWidget);
+  });
+
+  testWidgets('the level-up hero breathes, and keeps its still without people',
+      (t) async {
+    Widget stage(String race) => ProviderScope(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: const MediaQueryData(),
+              child: SizedBox(
+                width: 360,
+                child: LevelUpStage(
+                    level: 3,
+                    heroName: 'cleric',
+                    levelLabel: 'Level',
+                    raceId: race,
+                    professionId: 'cleric'),
+              ),
+            ),
+          ),
+        );
+    await t.pumpWidget(stage('dwarf'));
+    expect(find.byKey(const Key('level_up_hero_anim')), findsOneWidget);
+    await t.pumpWidget(stage(''));
+    expect(find.byKey(const Key('level_up_hero_anim')), findsNothing);
+    expect(find.byKey(const Key('level_up_hero')), findsOneWidget);
   });
 }
