@@ -16,7 +16,9 @@ isn't reconstructable from git history alone.
   on the die exactly as it did with the rule off (it stayed a new skill
   while any face could take it, so the mage got far fewer rank-ups), and a
   caster's mana skill (the mage's Channel) keeps its face when the die is
-  rebuilt, the suggested face never taking it.
+  rebuilt, the suggested face never taking it. A Level Up table keeps its
+  skill card when every skill to raise is already raised on it (the card
+  stays the new skill, for the player to place).
 
 ## [2.10.203+1285]
 

@@ -945,6 +945,12 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
         return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
       }
     }
+    // A new skill on a chosen face (tower_skill_face.dart): every skill to
+    // raise is already raised on this table, so the card stays the new
+    // skill for the player to place, the table keeping its skill.
+    if (view.skillFace && !onTable(id)) {
+      return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
+    }
     return null;
   }
 
