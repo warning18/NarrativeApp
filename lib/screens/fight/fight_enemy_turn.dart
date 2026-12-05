@@ -385,6 +385,7 @@ extension _FightEnemyTurn on _FightScreenState {
       _foeActing = null;
       _foeActed.clear();
       // The round is not the player's yet: no Roll while the foes act.
+      _foeTurn = true;
       if (paced) _settlingRound = true;
     });
     for (final enemy in _enemies) {
@@ -829,6 +830,7 @@ extension _FightEnemyTurn on _FightScreenState {
       _foeActing = null;
       _foeActed.clear();
       _settlingRound = false;
+      _foeTurn = false;
     });
 
     if (_enemies.every((e) => !e.isAlive)) {

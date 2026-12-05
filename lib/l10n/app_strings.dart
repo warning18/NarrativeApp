@@ -9930,11 +9930,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'fight_lab_city_desc': {
     AppLanguage.en: 'Saltmouth from above: zoom in and out, tap a district',
     AppLanguage.fr:
-        'Saltmouth vue d\u2019en haut\u00a0: zoomez, touchez un quartier',
+        'Bouche-de-Sel vue d\u2019en haut\u00a0: zoomez, touchez un quartier',
   },
   'city_chart_title': {
     AppLanguage.en: 'Saltmouth',
-    AppLanguage.fr: 'Saltmouth'
+    AppLanguage.fr: 'Bouche-de-Sel'
   },
   'city_fog_toggle': {
     AppLanguage.en: 'Fog over districts not found',
