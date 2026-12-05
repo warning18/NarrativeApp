@@ -10,6 +10,14 @@ isn't reconstructable from git history alone.
 
 ## [2.10.201+1282]
 
+### Changed
+- Tower pouch backs: a tattoo from Art's tiles on the cream of the picture panel
+  (the user: "sigils like tattoos from Samoa, Tonga or Thailand", "yes, ship
+  it"): a mitred band of teeth round the card, a spine of diamonds from a
+  spearhead at each end, a yantra above and below the picture (smaller, so the
+  band shows down its sides), with no coloured bar on top. The rarity halo goes
+  round it as before. Test: `ux_tower_tattoo_back_test`.
+
 ### Fixed
 - Tower fog: no grey square lies over a button, a tab or a panel any more (the
   user: "remove the fog squares over the different buttons, it's too bad").
