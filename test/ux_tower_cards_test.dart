@@ -18,9 +18,12 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show TowerTableKind;
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_tarot_card.dart';
 
 import 'support/fonts.dart';
@@ -57,7 +60,7 @@ void main() {
               professionId: 'warrior',
               data: data,
               events: 0,
-              rules: 1)
+              rules: 2)
           .copyWith(floor: 5);
       final offer = towerOfferFor(
         seed: at.seed,
@@ -69,7 +72,10 @@ void main() {
         skills: data.skills,
         spells: data.spells,
       );
-      var run = at.copyWith(status: TowerStatus.choosing, offer: offer);
+      var run = at.copyWith(
+          status: TowerStatus.choosing,
+          table: TowerTableKind.loot,
+          offer: offer);
       while (towerPendingPicks(run) > 0) {
         final picks =
             towerStatPickOffer(run, data, hero: towerHeroOf(run, data));
@@ -121,15 +127,19 @@ void main() {
       await settle(6);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
-      await tapKey('loot_sheet_take');
+      // The spoils sheet, when the floor has one, comes first.
+      if (find.byKey(const Key('loot_sheet_take')).evaluate().isNotEmpty) {
+        await tapKey('loot_sheet_take');
+      }
       expect(find.byKey(const Key('tower_card_0')), findsOneWidget);
+      // Rules 2's table is the styled one (TowerStyledCard): no tarot/rows
+      // choice any more (that layout was the plain table of rules 1).
       void kinds(bool tarot, String when) {
-        expect(find.byType(TowerTarotCard),
-            tarot ? findsNWidgets(offer.length) : findsNothing,
-            reason: '$name $when: ${tarot ? 'tarot' : 'the rows'}');
-        expect(find.byType(TowerRowCard),
-            tarot ? findsNothing : findsNWidgets(offer.length),
+        expect(find.byType(TowerStyledCard), findsNWidgets(offer.length),
+            reason: '$name $when: the styled cards');
+        expect(find.byType(TowerTarotCard), findsNothing,
             reason: '$name $when');
+        expect(find.byType(TowerRowCard), findsNothing, reason: '$name $when');
         expect(tester.takeException(), isNull,
             reason: 'no overflow: $name $when');
       }
@@ -148,7 +158,9 @@ void main() {
       expect(tester.takeException(), isNull);
       await shoot('cards-held');
       await tapKey('tower_take');
-      await tapKey('tower_confirm');
+      if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
+        await tapKey('tower_confirm');
+      }
       expect(find.byKey(const Key('tower_card_0')), findsNothing);
       expect(tester.takeException(), isNull);
     });

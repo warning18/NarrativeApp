@@ -121,13 +121,16 @@ void main() {
         professionId: 'warrior',
         data: data,
         events: 0,
-        rules: 1);
-    final run =
-        start.copyWith(floor: 6, status: TowerStatus.choosing, offer: const [
-      TowerReward(TowerRewardKind.skill, id: 'fireball'),
-      TowerReward(TowerRewardKind.die, id: 'flame_die'),
-      TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
-    ]);
+        rules: 2);
+    final run = start.copyWith(
+        floor: 6,
+        status: TowerStatus.choosing,
+        table: TowerTableKind.levelUp,
+        offer: const [
+          TowerReward(TowerRewardKind.skill, id: 'fireball'),
+          TowerReward(TowerRewardKind.die, id: 'flame_die'),
+          TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
+        ]);
 
     Future<ProviderContainer> open(WidgetTester t) async {
       SharedPreferences.setMockInitialValues({
@@ -186,7 +189,8 @@ void main() {
 
       // And a swipe up takes a card at once, held or not.
 
-      expect(c.read(towerProvider).value?.run?.taken.containsKey(6), isFalse);
+      expect(
+          c.read(towerProvider).value?.run?.levelUps.containsKey(6), isFalse);
       await t.drag(
           find.byKey(const Key('tower_card_0')), const Offset(0, -260));
       await t.pump(const Duration(milliseconds: 600));
@@ -197,15 +201,18 @@ void main() {
       }
       // The swipe opens the confirm sheet; Confirm takes the card.
       expect(find.byKey(const Key('tower_pick_confirm')), findsOneWidget);
-      expect(c.read(towerProvider).value?.run?.taken.containsKey(6), isFalse);
+      expect(
+          c.read(towerProvider).value?.run?.levelUps.containsKey(6), isFalse);
       await t.tap(find.byKey(const Key('tower_confirm')));
       for (var i = 0; i < 10; i++) {
         await t.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 20)));
         await t.pump(const Duration(milliseconds: 100));
       }
-      final taken = c.read(towerProvider).value?.run?.taken[6];
-      expect(taken?.id, 'fireball', reason: 'the swiped card was taken');
+      // On rules 2 a skill is a Level Up card (TowerRun.levelUps).
+      final taken = c.read(towerProvider).value?.run?.levelUps[6];
+      expect(taken?.map((r) => r?.id), contains('fireball'),
+          reason: 'the swiped card was taken');
     });
   });
 }
