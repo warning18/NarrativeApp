@@ -15,6 +15,11 @@ import 'package:narrative_data_app/widgets/combat_vfx.dart';
 import 'support/pump.dart';
 
 void main() {
+  // The vector effects are what these tests measure (the game plays Art's
+  // strips or nothing: vfxVectorFallback is off).
+  setUp(() => vfxVectorFallback = true);
+  tearDown(() => vfxVectorFallback = false);
+
   group('power', () {
     test('rarity sets the base, from common to legendary', () {
       final powers = [
