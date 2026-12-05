@@ -25,12 +25,14 @@ extension _FightSetup on _FightScreenState {
     // A lesson (the story's first fight) is never Elite, rolls no affixes
     // and no battlefield condition, and ignores the threat.
     final lesson = modifiers.tutorial;
+    // The opening's rolls (fight_opening.dart), the bot's too.
     _isElite = !lesson &&
-        entries.length == 1 &&
-        (modifiers.forceElite ||
-            (isRandomDrawEnemy(entries.first.key) &&
-                modifiers.forcedAffixes.isEmpty &&
-                _random.nextDouble() < _eliteChance));
+        rollFightElite(
+            enemies: entries,
+            forceElite: modifiers.forceElite,
+            forcedAffixes: modifiers.forcedAffixes.isNotEmpty,
+            chance: _eliteChance,
+            random: _random);
     final session = ref.read(playerSessionProvider);
     _threat =
         modifiers.isTest || modifiers.isZoneBoss || lesson || modifiers.tower
@@ -53,31 +55,15 @@ extension _FightSetup on _FightScreenState {
 
     // The doctrine the enemies fight under (v1.212), unless one of them is
     // a boss or a unique; its affix taste shapes the affix roll below.
-    final factions = [
-      for (final e in entries) e.value['faction']?.toString() ?? '',
-    ];
-    _doctrine = lesson || modifiers.isTest
-        ? null
-        : doctrineForFight(factions: factions, isBoss: [
-            for (final e in entries) isBossEnemy(e.key, e.value),
-          ]);
-    final affixes = lesson
-        ? [for (final _ in entries) <EnemyAffix>[]]
-        : rollEncounterAffixes(
-            enemyIds: [for (final e in entries) e.key],
-            isElite: _isElite,
-            random: _random,
-            tastes: [
-              for (final faction in factions)
-                if (_doctrine != null && faction == _doctrine!.factionId)
-                  _doctrine!.affixes
-                else
-                  const <EnemyAffix>[],
-            ],
-          );
-    if (modifiers.forcedAffixes.isNotEmpty) {
-      affixes[0] = modifiers.forcedAffixes;
-    }
+    final opening = rollFightAffixes(
+        enemies: entries,
+        elite: _isElite,
+        random: _random,
+        forcedAffixes: modifiers.forcedAffixes,
+        lesson: lesson,
+        noDoctrine: modifiers.isTest);
+    _doctrine = opening.doctrine;
+    final affixes = opening.affixes;
     _events.foesRolled(FightFoesRolledEvent(elite: _isElite, affixes: [
       for (final a in affixes) [for (final x in a) x.name],
     ]));
@@ -581,9 +567,11 @@ extension _FightSetup on _FightScreenState {
   List<Map<String, dynamic>> _resonating(
       List<Map<String, dynamic>> faces, String? dieId, PlayerSession session) {
     final dice = ref.read(gameDbProvider(diceSchema)).value ?? const {};
-    _dieResonance = resonanceOf(dice[dieId ?? ''] as Map<String, dynamic>?,
-        politics: session.politics, data: ref.read(clanDataProvider));
-    return _dieResonance == Resonance.lit ? resonantFaces(faces) : faces;
+    final rolled = resonatingFaces(
+        faces, dice[dieId ?? ''] as Map<String, dynamic>?,
+        politics: session.politics, clans: ref.read(clanDataProvider));
+    _dieResonance = rolled.resonance;
+    return rolled.faces;
   }
 
   void _startFight(Map<String, dynamic> skills, Map<String, dynamic> items) {

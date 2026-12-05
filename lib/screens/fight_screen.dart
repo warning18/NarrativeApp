@@ -43,6 +43,7 @@ import '../combat/face_element.dart';
 import '../combat/dice_faces.dart';
 import '../combat/dice_tamper.dart';
 import '../combat/clan_dice.dart';
+import '../combat/fight_opening.dart';
 import '../combat/die_locks.dart';
 import '../combat/party_pick.dart';
 import '../providers/fight_pick_provider.dart';
