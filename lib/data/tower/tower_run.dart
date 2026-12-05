@@ -48,6 +48,7 @@ import 'tower_rules4.dart';
 import 'tower_tables.dart';
 import 'tower_gentle_start.dart' show towerBlowCapOn;
 import 'tower_calm_first.dart' show towerCalmFirstOn;
+import '../../combat/foe_real_dice.dart' show foeRealDiceOn;
 import 'tower_descent.dart' show descentFloorOf, towerTopOf;
 import 'tower_skill_face.dart' show towerSkillFaceOn;
 
@@ -155,6 +156,7 @@ class TowerRun {
     this.blowCap = false,
     this.skillFace = false,
     this.calmFirst = false,
+    this.foeRealDice = false,
     this.skillPlaced = const [],
     this.earlyEmbers = false,
     this.cheapMerchant = false,
@@ -417,6 +419,8 @@ class TowerRun {
       blowCap: json['blowCap'] == true,
       skillFace: json['skillFace'] == true,
       calmFirst: json['calmFirst'] == true,
+      // The foes' own dice (foe_real_dice.dart): absent, off.
+      foeRealDice: json['foeRealDice'] == true,
       skillPlaced: [
         for (final p in (json['skillPlaced'] as List?) ?? const [])
           p.toString(),
@@ -861,6 +865,10 @@ class TowerRun {
   /// Saved with it.
   final bool calmFirst;
 
+  /// The foes' own dice decide their turns (foe_real_dice.dart, a trial):
+  /// set as the climb begins, saved only when on.
+  final bool foeRealDice;
+
   /// Heat and coins earlier (tower_early.dart), each trial as the climb
   /// began: Embers opened by the floor-10 boss, the early merchants at half
   /// price. Saved with it.
@@ -1047,6 +1055,7 @@ class TowerRun {
     bool? blowCap,
     bool? skillFace,
     bool? calmFirst,
+    bool? foeRealDice,
     List<String>? skillPlaced,
     bool? earlyEmbers,
     bool? cheapMerchant,
@@ -1143,6 +1152,7 @@ class TowerRun {
         blowCap: blowCap ?? this.blowCap,
         skillFace: skillFace ?? this.skillFace,
         calmFirst: calmFirst ?? this.calmFirst,
+        foeRealDice: foeRealDice ?? this.foeRealDice,
         skillPlaced: skillPlaced ?? this.skillPlaced,
         earlyEmbers: earlyEmbers ?? this.earlyEmbers,
         cheapMerchant: cheapMerchant ?? this.cheapMerchant,
@@ -1292,6 +1302,7 @@ class TowerRun {
         if (blowCap) 'blowCap': true,
         if (skillFace) 'skillFace': true,
         if (calmFirst) 'calmFirst': true,
+        if (foeRealDice) 'foeRealDice': true,
         if (skillPlaced.isNotEmpty) 'skillPlaced': skillPlaced,
         if (earlyEmbers) 'earlyEmbers': true,
         if (cheapMerchant) 'cheapMerchant': true,
@@ -1503,6 +1514,7 @@ TowerRun towerStart({
     blowCap: towerBlowCapOn,
     skillFace: towerSkillFaceOn,
     calmFirst: towerCalmFirstOn,
+    foeRealDice: foeRealDiceOn,
     earlyEmbers: towerEarlyEmbersOn,
     cheapMerchant: towerCheapMerchantOn,
     freshBargains: towerFreshBargainsOn,
