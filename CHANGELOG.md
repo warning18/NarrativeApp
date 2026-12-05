@@ -18,6 +18,14 @@ isn't reconstructable from git history alone.
   #1398). The Tower's fight now reads each owned die with the faces the climb
   left it (the coin-sink smith too, still off).
 
+## [2.10.167+1248]
+
+### Changed
+- The Tower's Dice tab uses the story's die: the real solid in the middle of the
+  ring turns to the face tapped, showing that face's own content (its value and
+  kind, or a skill's star), and a drag turns it freely to read every face. The
+  story's dice loadout gets the same drag.
+
 ## [2.10.166+1247]
 
 ### Fixed
