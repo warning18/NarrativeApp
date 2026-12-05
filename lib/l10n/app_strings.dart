@@ -3233,6 +3233,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The alert after a check that ends in a fight (UX, 5 December 2026; draft,
   // Narrative rewords).
+  // The ambush alert stays until the player taps.
+  'tower_check_tap': {
+    AppLanguage.en: 'Tap to continue',
+    AppLanguage.fr: 'Touchez pour continuer',
+  },
   'tower_check_ambush': {
     AppLanguage.en: 'Ambush!',
     AppLanguage.fr: 'Embuscade\u00a0!',
