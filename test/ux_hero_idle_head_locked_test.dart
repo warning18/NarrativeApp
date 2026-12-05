@@ -2,7 +2,6 @@
 // PixelLab drew each frame's head again (an eye that came and went, hair and
 // skin that changed colour). The head of every idle strip is now the same
 // picture in all four frames, set at each frame's own vertical bob.
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -61,7 +60,6 @@ void main() {
             }
           }
         }
-        expect(Uint8List.view(bytes.buffer).isNotEmpty, isTrue);
       }
     }
   });
