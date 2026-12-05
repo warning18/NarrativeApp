@@ -139,6 +139,8 @@ void main() {
           find.text(
               trFor(lang, lit ? 'tower_rank_die_lit' : 'tower_rank_die_none')),
           findsOneWidget);
+      // The title line is the one that carries the key.
+      expect(find.byKey(const Key('tower_rank_die_title')), findsOneWidget);
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
         await tester.runAsync(() async {
