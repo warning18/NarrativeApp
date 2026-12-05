@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.166+1247]
+
+### Fixed
+- The d4 lands as a real one does: on a face, an apex up, the landed face
+  leaning back the 19.47 degrees a tetrahedron's side faces lean, its corner
+  up and the next face showing beside it. Before, it was drawn tipped over an
+  edge (the user's screenshot of a Headsman Die). The d8, d10, d12 and d20
+  already landed with their face to the front.
+
 ## [2.10.165+1246]
 
 ### Changed

@@ -23,14 +23,22 @@ extension _FightFoePacing on _FightScreenState {
   bool get _foePaced => widget.modifiers.foeDice && !_quick && !_fastOn;
 
   /// Waits [ms] (at x1; the Dice speed divides it), or until a tap skips it.
-  Future<void> _foeBeat(int ms) async {
+  /// The wait is a timer the screen cancels when it goes ([_skipFoeBeat]):
+  /// no timer is left pending when the fight is left mid-turn.
+  Future<void> _foeBeat(int ms) {
     final skip = _foeBeatSkip = Completer<void>();
-    await Future.any<void>([
-      Future<void>.delayed(
-          diceTimeFor(Duration(milliseconds: ms), ref.read(diceSpeedProvider))),
-      skip.future,
-    ]);
-    if (identical(_foeBeatSkip, skip)) _foeBeatSkip = null;
+    _foeBeatTimer?.cancel();
+    _foeBeatTimer = Timer(
+        diceTimeFor(Duration(milliseconds: ms), ref.read(diceSpeedProvider)),
+        () {
+      if (!skip.isCompleted) skip.complete();
+    });
+    return skip.future.whenComplete(() {
+      if (identical(_foeBeatSkip, skip)) {
+        _foeBeatSkip = null;
+        _foeBeatTimer?.cancel();
+      }
+    });
   }
 
   /// A tap on the board: the step in progress ends.
