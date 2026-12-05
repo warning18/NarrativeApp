@@ -34,23 +34,13 @@ import 'player_session_provider.dart';
 
 /// One Tower floor's fight: the hero's session for it, and what it left.
 class TowerFightSession {
-  factory TowerFightSession(TowerRun run, TowerData data) {
-    final hero = towerHeroOf(run, data);
-    return TowerFightSession._(run, data, towerSessionOf(run, data, hero: hero),
-        towerFightDiceOf(run, data, hero: hero));
-  }
-
-  TowerFightSession._(this.run, this.data, this.start, this.dice);
+  TowerFightSession(this.run, this.data) : start = towerSessionOf(run, data);
 
   final TowerRun run;
   final TowerData data;
 
   /// The hero as the fight begins.
   final PlayerSession start;
-
-  /// The dice the fight rolls: the hero's as the climb left their faces
-  /// (towerFightDiceOf).
-  final Map<String, dynamic> dice;
 
   PlayerSession? _last;
 
@@ -111,7 +101,7 @@ class TowerFightSession {
       record: _record,
       child: ProviderScope(
         overrides: [
-          ...gameDbScopedTo(diceSchema, dice),
+          ...gameDbScopedTo(diceSchema, data.dice),
           playerSessionProvider.overrideWith((ref) {
             final notifier = PlayerSessionNotifier.detached(start);
             notifier.addListener((session) => _last = session);
