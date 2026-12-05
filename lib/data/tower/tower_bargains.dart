@@ -178,8 +178,8 @@ bool towerBargainCutGivesStat(TowerRun run, int floor) =>
     towerBargainDealAt(run, floor) != TowerBargainDeal.broker;
 
 /// What the fresh Bargains taken give [hero] for the rest of the climb (in
-/// towerHeroOf): the Croupier's Luck, the Courtier's max health, the
-/// Smith's faces.
+/// towerHeroOf): the Croupier's Luck, the Courtier's max health. The
+/// Smith's faces are a die upgrade (towerDieUpgradesOf).
 void towerApplyFreshBargains(TowerRun run, SimCharacter hero) {
   for (final floor in run.bargainTaken) {
     final record = run.bargainDeals[floor] ?? '';
@@ -190,27 +190,7 @@ void towerApplyFreshBargains(TowerRun run, SimCharacter hero) {
       case TowerBargainDeal.courtier:
         hero.maxHealth += int.tryParse(parts.length > 1 ? parts[1] : '') ?? 0;
       case TowerBargainDeal.smith:
-        if (parts.length < 4) continue;
-        final die = parts[1];
-        final weak = int.tryParse(parts[2]);
-        final best = int.tryParse(parts[3]);
-        // A record from before clan rank: the usual loss.
-        final loss = parts.length > 4
-            ? int.tryParse(parts[4]) ?? towerSmithDealLoss
-            : towerSmithDealLoss;
-        final faces = hero.ownedDice[die];
-        if (faces == null || weak == null || best == null) continue;
-        int value(int i) => (faces[i]['value'] as num?)?.toInt() ?? 0;
-        final changed = [
-          for (var i = 0; i < faces.length; i++)
-            i == weak && i < faces.length
-                ? {...faces[i], 'value': max(0, value(i) - loss)}
-                : i == best
-                    ? {...faces[i], 'value': value(i) + towerSmithDealGain}
-                    : faces[i],
-        ];
-        hero.ownedDice[die] = changed;
-        if (hero.diceId == die) hero.diceFaces = changed;
+      // The Smith's faces: towerDieUpgradesOf (tower_die_upgrades.dart).
       case TowerBargainDeal.tally:
       case TowerBargainDeal.broker:
       case TowerBargainDeal.ember:
