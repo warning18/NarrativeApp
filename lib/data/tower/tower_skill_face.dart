@@ -38,8 +38,9 @@ import 'tower_run.dart';
 import 'tower_rewards.dart' show TowerReward;
 import 'tower_tables.dart' show TowerRewardKind;
 
-/// Whether a new climb plays the trial: off.
-const bool towerSkillFaceLive = false;
+/// Whether a new climb plays it: on by default since v2.10.200 (the
+/// user's call of 5 December 2026); Settings can still turn it off.
+const bool towerSkillFaceLive = true;
 
 /// Test hook: when set, wins over [towerSkillFaceLive].
 @visibleForTesting

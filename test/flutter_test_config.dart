@@ -7,6 +7,8 @@ import 'dart:async';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart'
     show towerRetireOldRulesOn;
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart'
+    show towerSkillFaceOverride;
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
@@ -23,5 +25,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // A Tower climb on rules 1 loads as it was saved: many fixtures start one
   // (test/tower_old_rules_test.dart turns the app's retirement on).
   towerRetireOldRulesOn = false;
+  // "Place your new skill" is on by default since v2.10.200; the fixtures
+  // and flows were written with it off (test/tower_skill_face_test.dart
+  // reads the live default and turns it on).
+  towerSkillFaceOverride = false;
   await testMain();
 }
