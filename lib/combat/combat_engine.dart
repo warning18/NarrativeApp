@@ -985,6 +985,12 @@ DifficultyCurve difficultyCurveFor({
 
 /// Whether [enemy] is a boss for the difficulty floor's purposes: it has
 /// phases, or it is one of the individually tuned solo-only uniques.
+/// Whether [enemy] is one of the Green Descent's own foes (enemies.json's
+/// `descentOnly`, tower_descent.dart): met only on a descent, never as a
+/// story draw, a champion or a Tower floor's.
+bool isDescentOnlyEnemy(Object? enemy) =>
+    enemy is Map && enemy['descentOnly'] == true;
+
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;
   final phases = enemy['phases'];

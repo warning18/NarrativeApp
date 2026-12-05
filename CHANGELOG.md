@@ -18,6 +18,24 @@ isn't reconstructable from git history alone.
   stays off in the beat after your dice land, before Reroll and Confirm
   appear (a tap there spent a reroll). Test: `ux_fight_turn_test`.
 
+## [2.10.190+1271]
+
+### Added
+- The Green Descent, PR 3 of 6: its own foes (still OFF, `descentLive`).
+  - The 14 foes of Narrative's roster (docs/proposals/descent-foes.md) are
+    in enemies.json, marked `descentOnly`: beasts and plants, the ruins'
+    constructs, the Titan's relics, the relic-hunters (Dominion) and the
+    Crows' expedition, the Bone Terrace's Keeper and the Gardener. Their
+    numbers are set from the Tower's foes of the same band.
+  - A descent's node draws them by stretch (`descentFoePools`), a pack as
+    one pack foe; the gates' wardens, the mid boss and the heart are
+    `descentGuardians`. The strength stays the stand-in floor's (curve,
+    affixes, Elite), tuned in PR 6.
+  - Never drawn elsewhere: the Tower's pools, the story's random draws and
+    the road's champions leave `descentOnly` foes out.
+  - Their icons and heads borrow the nearest foe's until UX wires Art's
+    drawings.
+
 ## [2.10.189+1270]
 
 ### Added

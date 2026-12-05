@@ -10,7 +10,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/battlefield_condition.dart';
-import '../../combat/combat_engine.dart' show isBossEnemy;
+import '../../combat/combat_engine.dart' show isBossEnemy, isDescentOnlyEnemy;
 import '../../combat/encounter.dart';
 import '../../combat/enemy_affix.dart';
 import 'tower_tables.dart';
@@ -262,6 +262,7 @@ List<String> towerPoolOf(int chapter, Map<String, dynamic> enemies) => [
             ((value['minChapter'] as num?)?.toInt() ?? 1) <= chapter &&
             !isBossEnemy(key, value) &&
             value['hunterOnly'] != true &&
+            !isDescentOnlyEnemy(value) &&
             !key.endsWith('_turned') &&
             !towerExcludedEnemies.contains(key))
           key,
