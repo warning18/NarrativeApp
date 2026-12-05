@@ -372,13 +372,6 @@ const Set<String> towerFillerDeadBundles = {'p0a1', 'p2a1', 'p3a1'};
 // pouches follow the same rule (towerFillerGearOf, towerSuppliesOf). See
 // docs/proposals/tower-rare-cards.md.
 
-/// Whether loot card [card] is filler the cut takes off: a dead bundle or a
-/// filler piece of gear.
-bool towerIsFillerLoot(TowerReward card) =>
-    (card.kind == TowerRewardKind.bundle &&
-        towerFillerDeadBundles.contains(card.id)) ||
-    (card.kind == TowerRewardKind.gear && towerFillerGear.contains(card.id));
-
 /// The gear the loot never deals with the cut: offered often, picked under
 /// 5% of the time, no better on towerGearScore than what is worn at its
 /// tier (docs/proposals/tower-round-core.md R2).

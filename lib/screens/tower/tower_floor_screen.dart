@@ -46,6 +46,7 @@ import 'tower_backdrop.dart';
 import 'tower_event_card.dart';
 import 'tower_sheet_over_snow.dart';
 import 'tower_gear_replace.dart';
+import 'tower_place_skill.dart';
 import 'tower_coin_view.dart';
 import 'tower_store_menu.dart';
 import '../../data/sim_combat.dart' show SimCharacter;
@@ -423,6 +424,30 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           if (mounted) _fight(run, data);
         });
       }
+    }
+    // A new skill waits for its face (the trial, tower_skill_face.dart): the
+    // step comes before anything else on the landing.
+    if (towerLandingStepOf(run, data) == TowerLandingStep.placeSkill) {
+      return Scaffold(
+        appBar: AppBar(
+          title: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(tr(ref, 'tower_name'))),
+          actions: const [FeedbackSlot()],
+        ),
+        body: TowerBackdrop(
+          floor: run.floor,
+          child: SafeArea(
+            child: TowerPlaceSkill(
+              run: run,
+              data: data,
+              onPlace: (face) =>
+                  ref.read(towerProvider.notifier).placeSkill(face, data: data),
+            ),
+          ),
+        ),
+      );
     }
     final choosing = run.status == TowerStatus.choosing;
     _maybePedlar(run, data);
@@ -1014,6 +1039,7 @@ class _FloorIntro extends ConsumerWidget {
               const SizedBox(height: 10),
               if (e.result case final r? when r.to == run.floor)
                 TowerEventResultLine(r,
+                    deal: e.deal,
                     rolls: ref.read(towerProvider.notifier).eventIsNew(r),
                     onShown: ref.read(towerProvider.notifier).markEventShown),
               if (e.revisit) ...[
@@ -1139,6 +1165,8 @@ class _FloorIntro extends ConsumerWidget {
               InkHeroBand(
                 plate: towerBackdropAsset(band),
                 sprite: heroSpriteFor(run.raceId, run.professionId),
+                raceId: run.raceId,
+                professionId: run.professionId,
                 health: hp,
                 healthText: '${run.health} / ${hero.maxHealth}',
                 healthKey: const Key('tower_health'),

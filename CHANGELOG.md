@@ -8,6 +8,78 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.176+1257]
+
+### Fixed
+- Story: the death screen names the foe whose blow last hurt the hero, not
+  the first foe of the fight (QA audit, #1402). A death from a status alone,
+  with no foe's blow, still names the first foe.
+
+## [2.10.175+1256]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): the step "Place
+  your new skill". The die's faces go round it; tap one to put the new skill
+  there. A red strip says what that face loses (its skill, or its number) for
+  the rest of the climb before you confirm; the die's own signature face shows
+  a padlock; a gold thumb marks the pick the die would make. "Let the die
+  decide" takes that pick; "Keep my die as it is" declines, and the new skill
+  is lost too. With the trial off nothing changes.
+
+### Fixed
+- The hero's idle animation no longer changes the face: PixelLab had redrawn
+  the head in each of the four frames (an eye that came and went, hair and
+  skin that shifted colour). Each idle strip now holds one head, the most
+  fully drawn, in every frame, at each frame's own bob; the body still
+  breathes (`tool/lock_hero_heads.py`, all 25 idle strips).
+
+## [2.10.174+1255]
+
+- **Cleanup: dead code from the whole-game audit (#1403).** The flat polygon die (replaced by the solid dice in v1.952), the Tower's old "Your dice" panel, an ink splash painter and a loot filler helper nothing called, 29 strings no screen reads (English and French) and two empty asset folders are gone, with the tests that only exercised them. The Tower bargain lines, the rule switches and the test-only rules code are left for their owners. Nothing changes on screen or in a number.
+
+## [2.10.173+1254]
+
+### Added
+- The hero is alive: on the Tower floor, in the fight's "You" panel, on the
+  Level Up stage and in the Story's scenes, the hero breathes in Art's idle
+  animation, and walks in once when a Tower floor or a fight opens. With
+  Reduce Motion, or when a hero has no strip, the still figure stays; in the
+  Tower's fast rounds the hero breathes but does not walk in. A setting
+  (`hero_idle_anim`, on) can switch it off; no settings row yet.
+
+## [2.10.172+1253]
+
+### Fixed
+- QA's audit of v2.10.165, the screens' half (#1399, #1402): the Marks shop's
+  Clans tab and the start's oath sheet follow the Clan rank switch in Settings
+  (they read only a constant, so they never showed); a Tower fight no longer
+  shows the story's tips card or its loadout chips; each Bargain character's
+  own "taken" and "refused" lines are shown (the Tally-Clerk keeps the
+  generic ones).
+
+## [2.10.171+1252]
+
+### Added
+- Tower: when the hero dies in a fight, a blood filter runs down over the
+  fight from the top and uncovers a big "You died", one short line about this
+  death in italics (Narrative's lines, picked by `towerDeathLineKeyOf`), then
+  Continue. A tap lets the blood finish at once; with Reduce Motion it is a
+  plain fade. The room under Continue is kept for a Revive later (not built).
+
+### Changed
+- Tower: the end screen is darker, in the death moment's look (blood-red
+  band, dark slabs), with the recap and the mastery and clan-rank cards in it.
+  Nothing it says changes.
+
+## [2.10.170+1251]
+
+### Added
+- Tower: the run's end record keeps how the hero died: the kind of foe that
+  struck the last blow, its element (or a plain blow), a poison tick, and
+  whether the floor was hexed. `towerDeathLineKeyOf` picks one of
+  Narrative's short death lines from them (EN and FR), the same each time
+  for a climb. UX's death screen shows it next; nothing on screen yet.
+
 ## [2.10.169+1250]
 
 ### Added
