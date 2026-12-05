@@ -1,17 +1,22 @@
 # The Descent: lore, places, foes and events (a proposal, no build)
 
+**Decided by the user (5 December 2026):** the name is **The Green Descent** /
+**La Descente verte**; the bottom boss is **the Gardener** / **Le Jardinier**; the Descent is
+**open from the start**, not after the first Tower win, so no line assumes the player has
+climbed the Tower (see section 2); **Fever** is the Descent's *name* for Heat only, not a new
+mechanic for now. Core will ask for the foes before its PR 3 and the events' text before PR 5.
+
 Written by Narrative for the user's idea: a second mode that goes **down** into jungle-grown
 Titan ruins, a branching map, the same core as the Ashen Tower. Words and ideas only; every
 number and rule is Core's. Checked against `Cleaned_Narrative_DAG.json`, `chapters.json`,
 `factions.json`, `biomes.json` and the Tower's strings.
 
-## 1. Its name
+## 1. Its name (decided)
 
 | | EN | FR |
 |---|---|---|
 | The Tower | The Ashen Tower | La Tour de Cendre |
-| **The Descent (my pick)** | **The Green Descent** | **La Descente verte** |
-| Other options | The Verdant Deep; The Overgrown Stair | La Profondeur verte; L’Escalier envahi |
+| **The Descent** | **The Green Descent** | **La Descente verte** |
 
 "Green" is the Tower's opposite (ash, flame, cold) in one word, and « verte » reads as plainly
 as « de Cendre » does.
@@ -26,6 +31,13 @@ it. The Green Descent is **a sister well the Lantern never reached**: the jungle
 roots went down the stair, and nobody sealed it. In the Tower you climb *out* of the abyss; in
 the Descent you walk *in*, down the same kind of stair the other way.
 
+**Open from the start.** The player may enter the Descent before ever seeing the Tower's top,
+so the Descent never says "you have climbed out of one of these". It says it as a **rumour**:
+a Scribes' Cellar inscription, a hunter's diary or a Penitent's saying tells of "a well in the
+north that ends in open sky", and the player is left to wonder. A player who did win the
+Tower reads the same line as a wink; a player who did not reads it as a story told by others.
+Nothing in the Descent's text depends on either.
+
 Why it fits what the game already says:
 
 - **The Drowned Stair** (ch. 4) is the *small* inverted tower the player has already walked down;
@@ -33,9 +45,10 @@ Why it fits what the game already says:
 - The game already has a **jungle** biome (`biomes.json`: "a road that has to be cut again by
   whoever walks it next", Jungle fever, strangler fig, caiman) and **no place on any map
   uses it**. The Descent can be that place, south of the last charted coast, where no chapter goes.
-- The Tower's **Heat** (Embers, Smoke, Flame, Pyre, Ash) is the Lantern burning. The Descent's
-  matching idea is **Fever** (the jungle's heat is wet, not dry): same slot, other flavour, Core
-  decides if it is a real mechanic or only a name.
+- The Tower's **Heat** (Embers, Smoke, Flame, Pyre, Ash) is the Lantern burning. The Descent
+  calls the same thing **Fever** (the jungle's heat is wet, not dry): a **name only**, same
+  numbers, same levels. I will write its five level names (EN and FR) when Core asks, in the
+  green's words (a first itch, a sweat, a shiver, a delirium, the white sweats).
 
 **The clans, in one line each** (they are the same six as the Tower's):
 the Dominion wants the relics; the Vigil counts the dead who went below; the Compact asks the
@@ -72,10 +85,10 @@ A branching map of 2-3 paths per depth, each node one of these:
 | Titan relics | The Waking Finger; Lantern Husk | Le Doigt qui s’éveille; Coque de lanterne |
 | People | Relic-hunters (Inquisition scavengers); Crow expedition | Chasseurs de reliques; Expédition des Corneilles |
 
-Wardens (mid-depth): **the Bone Terrace's Keeper**. Foe kinds map onto the Tower's existing ones
+Wardens (mid-depth): **the Bone Terrace's Keeper**; bottom boss: **the Gardener** (section 5). Foe kinds map onto the Tower's existing ones
 (beast, construct, person, giant), so no new kind is needed.
 
-## 5. The bottom boss
+## 5. The bottom boss (decided)
 
 **The Gardener** / **Le Jardinier**: the last of the Dissidents, who dug down, never came up,
 and has been tending the stillness for so long that the roots are part of him. He is not evil
@@ -98,11 +111,8 @@ you do not wake what he has watered."
 | A seed falls | Une graine tombe | Plant it: a gift on a later depth |
 | The last diary | Le dernier journal | An expedition’s end: a map, a warning, a debt |
 
-## 7. For the user to decide
+## 7. What is left
 
-1. The name (my pick: **The Green Descent**).
-2. Is the Descent entered from the title screen (a choice of "Ashen Tower" or "Green Descent"),
-   or after the Tower's first win? (Story-wise either works; the lore reads better if the Tower
-   comes first, as the Descent's mouth is the Tower's open sky.)
-3. Whether Fever is a mechanic or just a name (Core).
-4. The Gardener as the boss, or a Titan relic (my pick: the Gardener).
+Decided: the name, the Gardener, open from the start, Fever as a name. Still open: nothing
+from my side. When Core asks I write, in this order: **the foes** (names, one line each, EN and
+FR, before Core's PR 3), **the five Fever names**, then **the events' text** (before PR 5).
