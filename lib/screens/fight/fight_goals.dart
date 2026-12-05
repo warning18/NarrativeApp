@@ -87,7 +87,10 @@ extension _FightGoals on _FightScreenState {
       if (!enemy.isAlive || enemy.yielded || boss(enemy)) continue;
       // Only people and beasts break (foe_kind.dart).
       if (!canWaver(enemy.data)) continue;
-      if (!wavers(health: enemy.currentHealth, maxHealth: enemy.maxHealth)) {
+      if (!wavers(
+          health: enemy.currentHealth,
+          maxHealth: enemy.maxHealth,
+          presence: widget.modifiers.towerPresence)) {
         continue;
       }
       if (_random.nextDouble() < moraleFleeChance) flee(enemy);

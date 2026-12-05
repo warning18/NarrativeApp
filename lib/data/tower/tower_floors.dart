@@ -3,6 +3,8 @@
 // stream, so a floor's foes never depend on how the floors below it were
 // played.
 
+import '../../combat/foe_die.dart' show foeDiceOn;
+import 'tower_pace.dart' show towerWardenHealthScale;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -12,6 +14,7 @@ import '../../combat/combat_engine.dart' show isBossEnemy;
 import '../../combat/encounter.dart';
 import '../../combat/enemy_affix.dart';
 import 'tower_tables.dart';
+import 'tower_weather.dart' show TowerFightWeather;
 
 /// What a random stream of the Tower is for: one stream per floor and
 /// purpose ([towerRandom]).
@@ -46,6 +49,13 @@ enum TowerStream {
   /// Rules 10's rare and fuse cards (tower_rare_cards.dart): whether a Level
   /// Up table deals one, and which.
   rare,
+
+  /// Rules 13's weather (tower_weather.dart): a floor's field anomaly.
+  weather,
+
+  /// The coin sink's 2nd and 3rd stall boons (tower_coin_sink.dart):
+  /// towerRandom(seed, floor x 4 + n, stallBoon).
+  stallBoon,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -74,7 +84,26 @@ class TowerFloor {
     this.heat = 0,
     this.rules = 1,
     this.foeScale = 1.0,
+    this.calm = false,
   });
+
+  /// The climb's calm first fight (tower_calm_first.dart): no ambush, no
+  /// Elite, no affix, no condition or weather anomaly.
+  final bool calm;
+
+  /// This floor as the calm first fight: its foes as drawn, plain.
+  TowerFloor calmed() => TowerFloor(
+        floor: floor,
+        kind: kind,
+        chapter: chapter,
+        extra: extra,
+        enemyIds: enemyIds,
+        events: events,
+        heat: heat,
+        rules: rules,
+        foeScale: foeScale,
+        calm: true,
+      );
 
   /// 1..[towerTop].
   final int floor;
@@ -144,11 +173,12 @@ class TowerFloor {
         heat: heat,
         rules: rules,
         foeScale: foeScale * scale,
+        calm: calm,
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
   /// towerEarlyFloorOf): the app's ambush, forced.
-  bool get ambush => towerEarlyFloorOf(rules, floor);
+  bool get ambush => !calm && towerEarlyFloorOf(rules, floor);
 
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
@@ -170,23 +200,52 @@ class TowerFloor {
   /// ambush forced) and their damage is [damageFor] the hero of [raceId]
   /// with [unlocksOwned] unlocks (none given: ×1). [openingDieFaces] and
   /// [openingDieAssignments]: rules 10's Spare die (towerOpeningDieOf).
+  /// [weather]: rules 13's (towerFightWeatherOf), the floor's sky and its
+  /// anomaly; null, no sky (the fight as before rules 13).
   EncounterModifiers modifiersFor(String professionId,
           {String raceId = '',
           int unlocksOwned = 0,
           List<Map<String, dynamic>> openingDieFaces = const [],
-          Map<String, String> openingDieAssignments = const {}}) =>
+          Map<String, String> openingDieAssignments = const {},
+          TowerFightWeather? weather,
+          bool autoFirstRoll = false,
+          bool fastRounds = false,
+          int presence = 0,
+          int mageMana = 0,
+          bool shortWardens = false,
+          double? blowCap,
+          int foeDiceRead = 0}) =>
       EncounterModifiers(
         chapter: chapter,
-        difficultyMultiplier: extraFor(professionId),
+        difficultyMultiplier:
+            extraFor(professionId) * (weather?.foeScale ?? 1.0),
         damageMultiplier: damageFor(raceId, professionId, unlocksOwned),
         forcedCondition: ambush ? BattlefieldCondition.ambush : null,
         forcedAffixes: affixes,
         forceElite: elite,
+        // The calm first fight: no Elite or affix rolled, no condition.
+        calmOpening: calm,
         keepWounds: true,
         lossContinues: true,
         tower: true,
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
+        autoFirstRoll: autoFirstRoll,
+        // The foes' dice (foe_die.dart): a picture of their rolls.
+        foeDice: foeDiceOn,
+        // A gentler start (tower_gentle_start.dart).
+        foeDiceRead: foeDiceRead,
+        towerBlowCap: blowCap,
+        towerFastRounds: fastRounds,
+        // Presence on an ordinary floor only: never a warden or a boss.
+        towerPresence: kind == TowerFloorKind.fight ? presence : 0,
+        // Builds and pace (tower_pace.dart).
+        towerMageMana: mageMana,
+        healthMultiplier: shortWardens && kind == TowerFloorKind.warden
+            ? towerWardenHealthScale
+            : 1.0,
+        sky: weather?.sky.kind,
+        forcedAnomaly: weather?.anomaly,
       );
 }
 
@@ -287,7 +346,8 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
   final extra =
       heat > 0 ? climb * towerHeatScaleOf(heat, floor, rules: rules) : climb;
   // Smoke: one affix more on a warden's or a boss's floor.
-  final more = towerHeatAffixesOf(heat, budget.kind, rules: rules);
+  final more =
+      towerHeatAffixesOf(heat, budget.kind, rules: rules, floor: floor);
   final random = towerRandom(seed, floor, TowerStream.foes);
   final affixRandom = towerRandom(seed, floor, TowerStream.affix);
   List<EnemyAffix> affixes(bool pack) {

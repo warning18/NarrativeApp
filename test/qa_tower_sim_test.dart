@@ -40,6 +40,7 @@ import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
@@ -99,10 +100,16 @@ import 'support/tower_data.dart';
 // climb with the pouches, as wide as before; a climb without them (begun
 // before, saved so) keeps 0.02 to 0.08. The median and the top with none
 // hold both.
-const _medianFloor = (min: 6, max: 10);
-const _floor20Pouches = (min: 0.09, max: 0.15);
+// v2.10.162, a gentler start (the user's "all recommended" of 4 December
+// 2026: the new-player trials on, a blow cap on floors 1 to 10, mastery on):
+// on the 500 guard seeds, no unlocks, the median floor 10 -> 14, floor 20
+// 12.8% -> 19.6%, the top 1.0%; every unlock, the top 21.6%. The median's
+// band and floor 20's (with the pouches) moved up with it, as wide as before
+// or wider; the top with none to 2%. With the floor events off: median 11.
+const _medianFloor = (min: 8, max: 16);
+const _floor20Pouches = (min: 0.14, max: 0.24);
 const _floor20 = (min: 0.02, max: 0.08);
-const _topNone = (min: 0.0, max: 0.01);
+const _topNone = (min: 0.0, max: 0.02);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
 // rank-up, boons on floors 13, 23 and 28; Core's PR, the user's call).
@@ -136,7 +143,9 @@ const _topNone = (min: 0.0, max: 0.01);
 // approved design): every unlock's top 14.85% on 2,000 seeds, 16.2% on the
 // guard seeds. The band re-centred for a climb with the pouches, as wide
 // as before; a climb without them keeps 0.06 to 0.15.
-const _topAllPouches = (min: 0.11, max: 0.20);
+// doors on: +1.5 points of top (the user's decision), guard seeds read 0.202
+// (0.206 with weather); docs/qa/l3-2.10.101.md
+const _topAllPouches = (min: 0.12, max: 0.22);
 const _topAll = (min: 0.06, max: 0.15);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
@@ -344,16 +353,24 @@ void main() {
   // PR 2): its own foes' scale, held by the same bands on the same seeds.
   // A climb with the events off began before them, so before the clan
   // pouches too (v2.10.82, saved with the climb): played with them off,
-  // unless TOWER_POUCH forces them.
+  // unless TOWER_POUCH forces them; and before rules 10's rare cards, fuse
+  // card and filler cut (switched on for new climbs, saved with the climb):
+  // played with them off.
   test('the balance holds with the floor events off', () {
     if (_events == 0) return;
     final pouch = towerPouchOverride;
     towerPouchOverride = pouch ?? false;
+    towerRareCardsOverride = false;
+    towerFuseCardOverride = false;
+    towerFillerCutOverride = false;
     try {
       balance(_play(1, _guardSeeds, const TowerProgress(), events: 0),
           _play(1, _guardSeeds, towerAllUnlocked, events: 0));
     } finally {
       towerPouchOverride = pouch;
+      towerRareCardsOverride = null;
+      towerFuseCardOverride = null;
+      towerFillerCutOverride = null;
     }
   });
 }

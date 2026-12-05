@@ -19,6 +19,8 @@
 // landing, before the fight), [towerDoorViewOf] what to show,
 // [towerTakeDoor] the choice. Maps: [towerForkFloors].
 
+import 'tower_clan_rank.dart' show towerClanParleyEdgeOf;
+import 'tower_bargains.dart' show towerDrawBargain;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -26,6 +28,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../ability_check.dart' show checkChance;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_events.dart';
+import 'tower_fresh.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_run.dart';
@@ -37,9 +40,10 @@ import 'tower_tables.dart';
 /// The first rules that may play the doors.
 const int towerDoorRules = 12;
 
-/// The doors in the app: off (UX's door screen, Maps' fork markers,
-/// Narrative's door names and Art's icons first).
-const bool towerDoorsLive = false;
+/// The doors in the app: on for new climbs (UX's door screen, Maps' fork
+/// markers, Narrative's door names and Art's icons are in; the user's go,
+/// docs/proposals/tower-doors.md).
+const bool towerDoorsLive = true;
 
 /// Tests and the simulator only: in place of [towerDoorsLive]; null, as it
 /// says.
@@ -75,8 +79,9 @@ const double towerDoorRestShare = .30;
 const double towerDoorRestShareAsh = .15;
 
 /// The share a Rest door heals at [heat].
-double towerDoorRestShareOf(int heat) =>
-    heat >= towerHeatMax ? towerDoorRestShareAsh : towerDoorRestShare;
+double towerDoorRestShareOf(int heat) => towerHeatHas(heat, towerHeatMax)
+    ? towerDoorRestShareAsh
+    : towerDoorRestShare;
 
 /// Elite: the chest tiers its floor's loot is raised and the coins it pays
 /// more (on top of the Elite's own: its XP, 3 for 2, and its band's coin).
@@ -114,6 +119,63 @@ TowerFloor towerDoorFloorOf(TowerRun run, TowerFloor floor) {
   return scale == null ? floor : floor.scaledBy(scale);
 }
 
+/// Rules 12: a calling's foes by the floor's band, (the last floor of the
+/// early band, its scale, the scale from the floor after), on top of the
+/// rest. The ranger died before floor 10 in 14.1% of climbs (the others 7.7
+/// to 9.2%), nearly all on floors 8 and 9; with these, 9.1% at Heat 0 and
+/// 10.8% (16.9) at Heat 3, its top 15.85 -> 16.65 and 8.03 -> 7.25, the
+/// same on the two Heats together (the user's go of 2 December 2026,
+/// docs/proposals/tower-doors.md). A climb begun on rules 11 keeps its
+/// numbers.
+const Map<String, (int, double, double)> towerCallingBandScale = {
+  'ranger': (9, .93, 1.01),
+};
+
+/// The first rules of the late walls ([towerLateWallScale]).
+const int towerLateWallRules = 14;
+
+/// Rules 14, the late walls (the user's go of 3 December 2026, option a,
+/// all four; docs/proposals/core-deep-review.md): the floor that kills a
+/// calling most in its late band, its wall, is eased (its foes times the
+/// wall's scale) and the floors before it, from `from` to the wall's floor
+/// minus one, made harder by `before`, so the climb's top stays about
+/// where it was and the deaths spread out. (wall floor, wall scale, from,
+/// before). A climb begun on rules 13 or before keeps its numbers.
+const Map<String, (int, double, int, double)> towerLateWallScale = {
+  'warrior': (30, .93, 21, 1.04),
+  'mage': (30, .93, 21, 1.02),
+  'rogue': (20, .93, 11, 1.04),
+  'ranger': (20, .93, 11, 1.02),
+};
+
+/// The late wall's scale of [run]'s calling on the floor [run] stands on
+/// ([towerLateWallScale]; 1, none).
+double towerLateWallScaleOf(TowerRun run) {
+  if (run.rules < towerLateWallRules) return 1.0;
+  final wall = towerLateWallScale[run.professionId];
+  if (wall == null) return 1.0;
+  final (floor, wallScale, from, before) = wall;
+  if (run.floor == floor) return wallScale;
+  if (run.floor >= from && run.floor < floor) return before;
+  return 1.0;
+}
+
+/// [floor] as [run] fights it: on rules 12 or more, the calling's
+/// [towerCallingBandScale] for the floor [run] stands on, and on rules 14
+/// its late wall's ([towerLateWallScaleOf]) (towerFloorOf, the bot's
+/// fight).
+TowerFloor towerCallingBandFloorOf(TowerRun run, TowerFloor floor) {
+  final band = run.rules >= towerDoorRules
+      ? towerCallingBandScale[run.professionId]
+      : null;
+  var scale = towerLateWallScaleOf(run);
+  if (band != null) {
+    final (last, early, late) = band;
+    scale *= run.floor <= last ? early : late;
+  }
+  return scale == 1.0 ? floor : floor.scaledBy(scale);
+}
+
 // ---------------------------------------------------------------------------
 // The doors.
 
@@ -131,6 +193,13 @@ enum TowerDoorKind {
   /// The next floor fought as a shortcut's (towerShortcutFloor), for
   /// [towerDoorEliteTiers] chest tier and [towerDoorEliteCoins] coins more.
   elite,
+
+  /// Fresher doors (tower_fresh.dart): [towerShrineHealShare] of the max
+  /// health back, and a Hex on the floor fought next lifted.
+  shrine,
+
+  /// Fresher doors: [towerCacheCoins] coins.
+  cache,
 }
 
 /// The door ids (TowerRun.doors, doorOffer), with their kind: an Event's
@@ -144,6 +213,8 @@ const Map<String, TowerDoorKind> towerDoorIds = {
   'bargain': TowerDoorKind.market,
   'rest': TowerDoorKind.rest,
   'elite': TowerDoorKind.elite,
+  'shrine': TowerDoorKind.shrine,
+  'cache': TowerDoorKind.cache,
 };
 
 /// What TowerRun.doors holds for a fork the climb went past without
@@ -178,15 +249,24 @@ bool _skipFits(int floor) =>
     floor + 1 < towerTop &&
     towerBudgetOf(floor + 1).kind == TowerFloorKind.fight;
 
+/// The first fork that may deal the Elite door: the Stairs' forks (after
+/// floors 3 and 7) deal Market and Rest. An Elite door after floor 7 made
+/// floor 8 a wall (its deaths 3.2% -> 7.5% of climbs at Heat 0, QA's #1317);
+/// without it 3.8%, the Stairs' deaths 10.4% (12.0 live), the mean floor
+/// 21.2 (20.9). The user's choice of 2 December 2026, option A.
+const int towerDoorFirstEliteFork = 2;
+
 /// The three doors of fork [k] in the climb of [seed], in the order shown,
 /// as the seed draws them: two of Market, Rest and Elite (the one left out
-/// drawn), the Event's event (a skill test while [testOpen], a parley, and
+/// drawn; the Elite before [towerDoorFirstEliteFork]), the Event's event (a skill test while [testOpen], a parley, and
 /// a rival or a shortcut where a skip fits: _skipFits), the Market's store
 /// (merchant or bargain in today's landing shares, towerMerchantShare to
 /// towerBargainShare), and the Event's place among the three.
-List<String> towerDoorDrawOf(int seed, int k, {bool testOpen = true}) {
+List<String> towerDoorDrawOf(int seed, int k,
+    {bool testOpen = true, bool fresh = false, bool fullHealth = false}) {
   final random = towerRandom(seed, towerDoorDraw + k, TowerStream.board);
-  final left = random.nextInt(3);
+  final drawn = random.nextInt(3);
+  final left = k < towerDoorFirstEliteFork ? 2 : drawn;
   final events = [
     if (testOpen) 'test',
     'parley',
@@ -198,10 +278,27 @@ List<String> towerDoorDrawOf(int seed, int k, {bool testOpen = true}) {
       ? 'merchant'
       : 'bargain';
   final slot = random.nextInt(3);
-  final others = [
+  var others = [
     for (final (i, id) in [store, 'rest', 'elite'].indexed)
       if (i != left) id,
   ];
+  // Fresher doors (tower_fresh.dart), drawn after the above so the event,
+  // the store and the slot stay the same: the early forks from every kind
+  // but the Elite (the store kept, as the sweep showed an early fork without
+  // it costs lives; the Rest half the time for a hurt hero, else the Shrine
+  // or the Cache), and no Rest at full health.
+  if (fresh) {
+    if (k < towerDoorFirstEliteFork) {
+      final roll = random.nextInt(4);
+      others = [
+        store,
+        !fullHealth && roll < 2 ? 'rest' : (roll.isEven ? 'shrine' : 'cache')
+      ];
+    } else if (fullHealth && others.contains('rest')) {
+      final swap = random.nextBool() ? 'shrine' : 'cache';
+      others = [for (final id in others) id == 'rest' ? swap : id];
+    }
+  }
   return [...others]..insert(slot, event);
 }
 
@@ -243,21 +340,28 @@ bool towerDoorPending(TowerRun run) => towerDoorPendingFork(run) != null;
 /// The three doors on [run]'s landing (TowerRun.doorOffer once dealt, else
 /// drawn now: towerDoorDrawOf, the skill test only while a setback is
 /// left); none when no door step is up.
-List<String> towerDoorOfferOf(TowerRun run) {
+List<String> towerDoorOfferOf(TowerRun run, {bool fullHealth = false}) {
   final k = towerDoorPendingFork(run);
   if (k == null) return const [];
   return run.doorOffer ??
       towerDoorDrawOf(run.seed, k,
-          testOpen: run.setbacks < towerSetbacksPerRun);
+          testOpen: run.setbacks < towerSetbacksPerRun,
+          fresh: run.freshDoors,
+          fullHealth: fullHealth);
 }
 
 /// [run] with its door step's three doors dealt (TowerRun.doorOffer, saved
 /// while the player chooses); [run] as it is when no door step is up or
 /// they are dealt already. Every move that lands a run on a floor ends here
 /// (towerOpenStore, a parley passed).
-TowerRun towerDealDoors(TowerRun run) {
+TowerRun towerDealDoors(TowerRun run, {TowerData? data}) {
   if (run.doorOffer != null || !towerDoorPending(run)) return run;
-  return run.copyWith(doorOffer: towerDoorOfferOf(run));
+  // Fresher doors: no Rest for a hero at full health (read when [data] is
+  // given: every move of the app and the bot gives it).
+  final full = run.freshDoors &&
+      data != null &&
+      run.health >= towerHeroOf(run, data).maxHealth;
+  return run.copyWith(doorOffer: towerDoorOfferOf(run, fullHealth: full));
 }
 
 /// [run] through door [index] of its door step: the door saved
@@ -284,7 +388,13 @@ TowerRun towerTakeDoor(TowerRun run, TowerData data, int index,
   );
   switch (towerDoorKindOf(id)) {
     case TowerDoorKind.market:
-      return taken.copyWith(store: towerForkFloors[k]);
+      final opened = taken.copyWith(store: towerForkFloors[k]);
+      // Fresher Bargains: the character drawn as the store opens, never the
+      // Ember Sister beside a Shrine (Narrative's guard).
+      return id == 'bargain'
+          ? towerDrawBargain(opened, data, towerForkFloors[k],
+              shrineOnFork: offer.contains('shrine'))
+          : opened;
     case TowerDoorKind.rest:
       final built = hero ?? towerHeroOf(run, data);
       return taken.copyWith(
@@ -293,8 +403,25 @@ TowerRun towerTakeDoor(TowerRun run, TowerData data, int index,
     case TowerDoorKind.event:
     case TowerDoorKind.elite:
       return taken;
+    // Fresher doors (tower_fresh.dart): the Shrine heals (its Hex lift is
+    // read by towerHexedOf, the door taken), the Cache pays.
+    case TowerDoorKind.shrine:
+      final built = hero ?? towerHeroOf(run, data);
+      return taken.copyWith(
+          health: min(built.maxHealth, run.health + towerShrineHealOf(built)));
+    case TowerDoorKind.cache:
+      final coins = towerCacheCoinsOf(towerForkFloors[k]);
+      return taken.copyWith(
+          coins: run.coins + coins, coinsEarned: run.coinsEarned + coins);
   }
 }
+
+/// The health a Shrine door heals [hero] (fresher doors).
+int towerShrineHealOf(SimCharacter hero) =>
+    (hero.maxHealth * towerShrineHealShare).round();
+
+/// The coins a Cache door pays on the fork of [floor] (fresher doors).
+int towerCacheCoinsOf(int floor) => towerCacheCoins[towerBandOf(floor)];
 
 /// The health a Rest door heals [hero] at [heat].
 int towerDoorRestHealOf(SimCharacter hero, int heat) =>
@@ -368,6 +495,8 @@ class TowerDoorOption {
     this.clanId,
     this.landsOn,
     this.skip,
+    this.fallTo,
+    this.setbacksLeft,
   });
 
   /// The door's id (towerDoorIds: the event's or the store's name for an
@@ -407,6 +536,12 @@ class TowerDoorOption {
   /// skipped.
   final int? landsOn;
   final int? skip;
+
+  /// A skill test: the floor a failure falls to (never below the floor after
+  /// the last gate) and the setbacks the run may still take, counting this
+  /// one (v2.10.144, so the door can say what a fail costs).
+  final int? fallTo;
+  final int? setbacksLeft;
 }
 
 /// What the door screen shows of [run]'s door step (towerDoorPending):
@@ -416,6 +551,8 @@ class TowerDoorView {
     required this.fork,
     required this.floor,
     required this.doors,
+    this.landingElite = false,
+    this.landingElitePack = false,
   });
 
   /// The fork's index (0 to 5, towerForkFloors) and its landing (the floor
@@ -423,6 +560,13 @@ class TowerDoorView {
   final int fork;
   final int floor;
   final List<TowerDoorOption> doors;
+
+  /// The landing's own fight holds an Elite (a lone one, or an Elite pack):
+  /// the fight after every door but the Elite door and a shortcut, which
+  /// say their own (the Player's playtest of 4 December: a Cache before an
+  /// Elite should say so).
+  final bool landingElite;
+  final bool landingElitePack;
 }
 
 /// The door step of [run] (towerDoorPending), or null when none is up.
@@ -474,7 +618,9 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             dc: dc,
             chance: checkChance(
                 modifier: towerCheckModifierOf(built, ability), dc: dc),
-            tiers: towerDoorTestTiers);
+            tiers: towerDoorTestTiers,
+            fallTo: max(towerFloorAfterGate(floor), floor - numbers.fall + 1),
+            setbacksLeft: max(0, towerSetbacksPerRun - run.setbacks));
       case 'parley':
         final ability = towerParleyAbilityOf(floor);
         final dc = towerSetbackDcOf(floor);
@@ -487,7 +633,9 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             chance: run.clanIds.contains(numbers.clanId)
                 ? 1.0
                 : checkChance(
-                    modifier: towerCheckModifierOf(built, ability), dc: dc),
+                    modifier: towerCheckModifierOf(built, ability) +
+                        towerClanParleyEdgeOf(run, numbers.clanId),
+                    dc: dc),
             clanId: numbers.clanId,
             landsOn: floor + 1);
       case 'rival':
@@ -509,14 +657,26 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             elitePack: foes.elitePack,
             landsOn: landsOn,
             skip: landsOn - floor - 1);
+      // Fresher doors (tower_fresh.dart).
+      case 'shrine':
+        return TowerDoorOption(
+            id: id,
+            kind: kind,
+            heal: min(built.maxHealth - run.health, towerShrineHealOf(built)));
+      case 'cache':
+        return TowerDoorOption(
+            id: id, kind: kind, coins: towerCacheCoinsOf(floor));
       default:
         return TowerDoorOption(id: id, kind: kind);
     }
   }
 
+  final landing = towerFloorOf(run, data);
   return TowerDoorView(
     fork: k,
     floor: floor,
+    landingElite: landing.elite,
+    landingElitePack: landing.elitePack,
     doors: [for (final id in towerDoorOfferOf(run)) option(id)],
   );
 }

@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import '../../../data/climate.dart' show WeatherKind;
 import '../tower_sky.dart';
 import 'ink_frame_time.dart';
+import 'ink_weather.dart' show inkWeatherClockOf;
 
 /// The seasons' sprites (Art's), decoded once and shared by the falling layer
 /// and the pieces that leaves rest on.
@@ -131,12 +132,29 @@ class InkSeasonLayer extends StatefulWidget {
 class _InkSeasonLayerState extends State<InkSeasonLayer>
     with InkFrameTime<InkSeasonLayer> {
   Map<String, ui.Image> _images = const {};
+  final GlobalKey _layerKey = GlobalKey(debugLabel: 'season_layer');
 
   @override
   double get frameStartAt => widget.startAt;
 
   @override
   double get frameMinStep => 0.03;
+
+  /// The boxes of the panels the leaves and petals go behind, in the layer's
+  /// own coordinates (none without a weather scope).
+  List<Rect> _behind() {
+    final clock = inkWeatherClockOf(context);
+    final layer = _layerKey.currentContext?.findRenderObject();
+    if (clock == null || layer is! RenderBox || !layer.hasSize) {
+      return const [];
+    }
+    return [
+      for (final o in clock.occluders)
+        if (o.occluderRect() case final r?)
+          Rect.fromPoints(layer.globalToLocal(r.topLeft),
+              layer.globalToLocal(r.bottomRight)),
+    ];
+  }
 
   @override
   void initState() {
@@ -145,12 +163,15 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
   }
 
   Future<void> _loadAll() async {
-    final names = _sprites[widget.season]!.toSet();
+    final season = widget.season;
+    final names = _sprites[season]!.toSet();
     final out = <String, ui.Image>{};
     await Future.wait([
       for (final n in names) InkSeasonSprites.load(n).then((i) => out[n] = i),
     ]);
-    if (mounted) setState(() => _images = out);
+    // A season changed under the load (a door climb crosses a season's
+    // floors) does not take the other season's pictures.
+    if (mounted && widget.season == season) setState(() => _images = out);
   }
 
   @override
@@ -167,10 +188,14 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
       ? const SizedBox.shrink()
       : IgnorePointer(
           child: RepaintBoundary(
-            child: CustomPaint(
-              key: Key('tower_season_${widget.season.name}'),
-              size: Size.infinite,
-              painter: InkSeasonPainter(widget.season, time, _images),
+            child: KeyedSubtree(
+              key: _layerKey,
+              child: CustomPaint(
+                key: Key('tower_season_${widget.season.name}'),
+                size: Size.infinite,
+                painter: InkSeasonPainter(widget.season, time, _images,
+                    behind: _behind),
+              ),
             ),
           ),
         );
@@ -178,7 +203,12 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
 
 /// The painter; public so pictures can drive its time by hand.
 class InkSeasonPainter extends CustomPainter {
-  InkSeasonPainter(this.season, this.time, this.images) : super(repaint: time);
+  InkSeasonPainter(this.season, this.time, this.images, {this.behind})
+      : super(repaint: time);
+
+  /// The boxes (in this painter's coordinates) that what falls goes behind: a
+  /// leaf or a petal inside one is not drawn, as if the panel lay over it.
+  final List<Rect> Function()? behind;
 
   final TowerSeason season;
   final ValueNotifier<double> time;
@@ -221,12 +251,16 @@ class InkSeasonPainter extends CustomPainter {
     final w = size.width, h = size.height;
     if (season == TowerSeason.winter) return; // frost on the pieces instead
     final names = _sprites[season]!;
-    if (images.length < names.toSet().length) return;
+    // Not drawn until every sprite of THIS season is loaded (the map may hold
+    // another season's, or be empty).
+    if (names.any((n) => !images.containsKey(n))) return;
     final tb = _table(season);
     final summer = season == TowerSeason.summer;
     final span = h + 40;
+    final hidden = behind?.call() ?? const <Rect>[];
     for (var i = 0; i < _counts[season]!; i++) {
-      final img = images[names[tb[i * 7].toInt()]]!;
+      final img = images[names[tb[i * 7].toInt()]];
+      if (img == null) continue;
       final phase = tb[i * 7 + 3];
       var y = (t * tb[i * 7 + 2] + phase * span) % span;
       if (summer) y = span - y; // summer leaves drift up
@@ -235,8 +269,10 @@ class InkSeasonPainter extends CustomPainter {
       final x = tb[i * 7 + 1] * (w - _ladderClear) +
           math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4] +
           (summer ? t * 6 : 0);
+      final px = inkSeasonFallX(x, w);
+      if (hidden.any((r) => r.contains(Offset(px, y)))) continue;
       canvas.save();
-      canvas.translate(inkSeasonFallX(x, w), y);
+      canvas.translate(px, y);
       canvas.rotate(summer
           ? math.sin(t + phase * 6) * 0.6
           : t * tb[i * 7 + 5] + phase * 6.2832);

@@ -36,8 +36,10 @@ extension _TowerPanels on _FightScreenState {
         (figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0) +
             spare * 0.45;
     final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
-    // The foe the picked die is aimed at (its index in the row), if any.
-    final aimed = _towerAimedFoe();
+    // The figure the picked die is aimed at (a foe it strikes, a hero it
+    // heals or guards) and the heroes a blow is on its way to.
+    final aimedFigure = _towerAimedFigure();
+    final hitAllies = _towerHitAllies(items);
     // The layout of the two panels (null: today's, foe above and "You" under).
     // The fight's own layout: a rival's two panels side by side (one foe), a
     // boss's tall panel, an Elite's small step; a forced one wins (pictures,
@@ -89,6 +91,21 @@ extension _TowerPanels on _FightScreenState {
             allies: foes ? const [] : [for (final m in _party) _headIdFor(m)],
             foes: foes ? [for (final e in _enemies) e.enemyId] : const [],
             height: figureH * figScale,
+            allyKeys: foes ? null : [for (final m in _party) _figureKey(m.id)],
+            foeKeys:
+                foes ? [for (final e in _enemies) _figureKey(e.key)] : null,
+            aimedAlly: aimedFigure != null && !aimedFigure.foe && !foes
+                ? aimedFigure.index
+                : null,
+            aimedFoe: aimedFigure != null && aimedFigure.foe && foes
+                ? aimedFigure.index
+                : null,
+            hitAllies: foes ? const {} : hitAllies,
+            onTap: aimedFigure == null ? null : _towerTapFigure,
+            dragging: _draggingDie != null,
+            heroFast: _fastRunning,
+            canDrop: _towerCanDrop,
+            onDrop: _towerDrop,
           );
           if (mirror) {
             figure = Transform.flip(flipX: true, child: figure);
@@ -120,17 +137,30 @@ extension _TowerPanels on _FightScreenState {
                     Positioned.fill(
                         child:
                             SnowFlakesLayer(field: snow, salt: foes ? 1 : 2)),
-                  if (figures && foes && aimed != null)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: CustomPaint(
-                          key: const Key('tower_aim_splash'),
-                          painter: InkSplashPainter(
-                              (aimed + 0.5) / _enemies.length, height - 40),
-                        ),
-                      ),
-                    ),
                   if (overlay != null) overlay,
+                  if (figures && foes)
+                    Positioned(
+                      right: 14,
+                      bottom: 14,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (final e in _enemies)
+                          if (e.isAlive)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: _towerEye(e),
+                            ),
+                      ]),
+                    ),
+                  if (figures && !foes && _party.isNotEmpty)
+                    Positioned(
+                      left: 96,
+                      right: 14,
+                      bottom: 14,
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: _towerOddsPips()),
+                    ),
                   if (showFigure)
                     Positioned(
                       // A lone fighter: a box 176 wide holds its half (84) at the
@@ -142,6 +172,7 @@ extension _TowerPanels on _FightScreenState {
                           cards.length == 1 && !stacked ? 176 * figScale : null,
                       bottom: figBottom,
                       child: IgnorePointer(
+                        ignoring: aimedFigure == null,
                         child: stacked ? Center(child: figure) : figure,
                       ),
                     ),
@@ -329,17 +360,151 @@ extension _TowerPanels on _FightScreenState {
     ]);
   }
 
-  /// The index of the foe the picked die is aimed at (more than one foe
-  /// standing, a die picked and not kept), else null.
-  int? _towerAimedFoe() {
-    final picked = _dieLocks.selected;
-    if (picked == null || _isDieLocked(picked) || _enemies.length < 2) {
+  /// The eye of a foe's telegraph tier (what the party reads of its blow).
+  Widget _towerEye(_EnemyMember foe) {
+    final tier = _effectiveTierFor(foe);
+    return InkEyeMark(tier,
+        key: Key('tower_eye_${foe.key}'),
+        tip: tr(ref, 'fight_eye_${tier.name}'));
+  }
+
+  /// The hero's odds as three small plates: dodge, crit, block (a calling with
+  /// no block shows two).
+  Widget _towerOddsPips() {
+    final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final odds = heroCombatOdds(hero);
+    Widget pip(String key, double value) => InkOddsPip(
+          key: Key('tower_odds_$key'),
+          label: tr(ref, 'fight_odds_$key'),
+          percent: value.round(),
+          tip: tr(ref, 'fight_odds_${key}_tip')
+              .replaceAll('{n}', '${value.round()}'),
+        );
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      pip('dodge', odds.dodge),
+      const SizedBox(width: 3),
+      pip('crit', odds.crit),
+      if (odds.block > 0) ...[
+        const SizedBox(width: 3),
+        pip('block', odds.block),
+      ],
+    ]);
+  }
+
+  /// The key of the figure of the fighter [id] (a party member's id, a foe's
+  /// key): where the aim line ends and where the targeting marks stand.
+  GlobalKey _figureKey(String id) =>
+      _cardKeys.putIfAbsent('figure:$id', GlobalKey.new);
+
+  /// The figure the picked die is aimed at: the foe it strikes, the hero it
+  /// heals, or (a guard, a ward) its own hero. Null with no die picked, or
+  /// while the dice fly.
+  ({bool foe, int index})? _towerAimedFigure() {
+    final id = _dieLocks.selected;
+    if (id == null || _rolling || !_awaitingDecision || _over) return null;
+    final actor = _memberById(id);
+    if (actor == null || _currentFaces[id] == null || _isDieLocked(id)) {
       return null;
     }
-    final target = _selectedTargets[picked];
-    if (target == null) return null;
-    final i = _enemies.indexWhere((e) => e.key == target);
-    return i < 0 ? null : i;
+    if (_strikerIds().contains(id)) {
+      final target = _strikeTargetFor(actor);
+      if (target != null) {
+        final i = _enemies.indexWhere((e) => e.key == target.key);
+        if (i >= 0) return (foe: true, index: i);
+      }
+    }
+    final heals = _healAimable(id);
+    final who = heals ? _healTargetFor(actor) : actor;
+    final i = _party.indexWhere((m) => m.id == who.id);
+    return i < 0 ? null : (foe: false, index: i);
+  }
+
+  /// The blows the party reads at some tier: each living foe that will strike
+  /// a hero standing, with that hero and how much of the blow is read.
+  List<({_EnemyMember foe, _PartyMember hero, TelegraphTier tier})>
+      _towerThreats() {
+    if (_over || _rolling || !_awaitingDecision) return const [];
+    return [
+      for (final e in _enemies)
+        if (e.isAlive && !e.staggered && e.pendingMove != null)
+          if (_memberById(e.pendingMove!.targetId) case final hero?)
+            if (!hero.isKnockedOut &&
+                _effectiveTierFor(e) != TelegraphTier.none)
+              (foe: e, hero: hero, tier: _effectiveTierFor(e)),
+    ];
+  }
+
+  /// The heroes a blow the party reads is on its way to (tinted red).
+  Set<int> _towerHitAllies(Map<String, dynamic> items) => {
+        for (final t in _towerThreats())
+          if (_party.indexWhere((m) => m.id == t.hero.id) case final i
+              when i >= 0)
+            i,
+      };
+
+  /// The arrows of the blows the party reads, from the foe to the hero it
+  /// will strike: broken while only who is read, solid from the category on.
+  List<Widget> _buildTowerThreatLines() => [
+        if (!_shortPhone)
+          for (final t in _towerThreats())
+            Positioned.fill(
+              child: FightAimLine(
+                key: Key('tower_threat_${t.foe.key}'),
+                from: _figureKey(t.foe.key),
+                to: _figureKey(t.hero.id),
+                space: _battleSpaceKey,
+                color: inkRed,
+                threat: true,
+                dashed: t.tier == TelegraphTier.target,
+              ),
+            ),
+      ];
+
+  /// Whether the die being dragged may be dropped on a figure: a striking die
+  /// on a living foe, a healing die on a hero.
+  bool _towerCanDrop(bool foe, int index) {
+    final id = _draggingDie;
+    final actor = id == null ? null : _memberById(id);
+    if (actor == null) return false;
+    if (foe) {
+      return index < _enemies.length &&
+          _enemies[index].isAlive &&
+          _strikerIds().contains(id);
+    }
+    return index < _party.length && _healAimable(id);
+  }
+
+  /// A die dropped on a figure aims it there.
+  void _towerDrop(bool foe, int index, String dieId) =>
+      _towerAim(dieId, foe, index);
+
+  /// A tap on a figure with a die picked: the same as a tap on its card.
+  void _towerTapFigure(bool foe, int index) {
+    final id = _dieLocks.selected;
+    if (id != null) _towerAim(id, foe, index);
+  }
+
+  void _towerAim(String id, bool foe, int index) {
+    final picked = _memberById(id);
+    if (picked == null) return;
+    _update(() {
+      _draggingDie = null;
+      if (foe) {
+        if (index >= _enemies.length) return;
+        final enemy = _enemies[index];
+        if (_enemies.length > 1 &&
+            enemy.isAlive &&
+            _strikerIds().contains(picked.id) &&
+            (picked.isPlayer || !_companionsAutoAim) &&
+            _selectedTargets.containsKey(picked.id)) {
+          _selectedTargets[picked.id] = enemy.key;
+          _selectedActorId = picked.id;
+          _autoAssignTargets();
+        }
+      } else if (index < _party.length && _healAimable(id)) {
+        _setHealTarget(id, _party[index].id);
+      }
+    });
   }
 
   /// The faces of the first acting die in one strip under the board, the one

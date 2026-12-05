@@ -1,0 +1,323 @@
+// The Tower's door step (rules 12, Core's tower_doors.dart; the user's
+// design of 1 December 2026): on a fork's landing, before the floor's fight,
+// three doors, each with its sign, its name and one line; a tap on one reads
+// it, "Go through" takes it. The signs are shared with the rail's fork marks
+// (tower_ladder.dart): a "?" for an Event, a coin for a Market, a flame for
+// a Rest, a skull for an Elite (stand-ins until Art's four icons).
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/tower/tower_change.dart' show towerHealthOf, towerRestFillOf;
+import '../../data/tower/tower_doors.dart';
+import '../../data/tower/tower_run.dart';
+import '../../data/tower/tower_hero.dart' show TowerData;
+import '../../l10n/app_strings.dart';
+import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
+import '../../widgets/ink_panel.dart';
+import 'ink/ink_kit.dart' show InkButton;
+import 'ink/ink_fight_marks.dart' show InkAbilityMark;
+import 'ink/ink_palette.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_door_signs.dart';
+import 'tower_floor_header.dart';
+import 'tower_motion.dart';
+import 'tower_offer_view.dart' show towerClanName;
+
+/// A door's sign in a small black box (the card's left side).
+class TowerDoorSign extends StatelessWidget {
+  const TowerDoorSign(this.kind, {super.key, this.size = 40});
+
+  final TowerDoorKind kind;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            color: inkBlack, border: Border.all(color: inkSlate, width: 2)),
+        child: TowerDoorIcon(kind, scale: 2),
+      );
+}
+
+/// A door's name in the reader's language (Narrative's: "Trial", "Parley",
+/// "Merchant").
+String towerDoorName(WidgetRef ref, TowerDoorOption door) =>
+    tr(ref, 'tower_door_${door.id}');
+
+/// A door's flavour line (Narrative's).
+String towerDoorLine(WidgetRef ref, TowerDoorOption door) =>
+    tr(ref, 'tower_door_${door.id}_line');
+
+/// The figures of a door, from Core's numbers as they are (the odds, the
+/// guardian's clan, the floor a win lands on, the heal, the extra coins);
+/// empty for a door with none (a merchant, a bargain).
+String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
+  if (door.kind == TowerDoorKind.market) return '';
+  final key =
+      'tower_door_figure_${door.id}${door.id == 'rest' && door.heal == 0 ? '_full' : ''}';
+  final line = tr(ref, key);
+  if (line == key) return '';
+  final chance = door.chance == null ? '' : '${(door.chance! * 100).round()}';
+  return line
+      .replaceAll('{ability}',
+          door.ability == null ? '' : tr(ref, abilityAbbrevKey(door.ability!)))
+      .replaceAll('{chance}', chance)
+      .replaceAll(
+          '{clan}', door.clanId == null ? '' : towerClanName(ref, door.clanId!))
+      .replaceAll('{to}', '${door.landsOn ?? ''}')
+      .replaceAll('{n}', '${door.heal ?? ''}')
+      .replaceAll('{coins}', '${door.coins ?? ''}');
+}
+
+/// The door step: the three doors of [run]'s fork, one chosen with a tap and
+/// taken with the button ([onTake] gets its index).
+class TowerDoorStep extends ConsumerStatefulWidget {
+  const TowerDoorStep(
+      {super.key, required this.run, required this.data, required this.onTake});
+
+  final TowerRun run;
+  final TowerData data;
+  final void Function(int index) onTake;
+
+  @override
+  ConsumerState<TowerDoorStep> createState() => _TowerDoorStepState();
+}
+
+class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
+    with SingleTickerProviderStateMixin {
+  int _held = -1;
+
+  /// The door taken, while the step leaves: it stays, rises to the step's
+  /// header and fades into it while the other doors fade (v2.10.120). The floor
+  /// has already moved on; this view is the one the step switcher keeps for
+  /// the length of the move.
+  int _taken = -1;
+  double _lift = 0;
+  late final AnimationController _exit =
+      AnimationController(vsync: this, duration: TowerMotion.step);
+  final _column = GlobalKey();
+  final _cards = <GlobalKey>[GlobalKey(), GlobalKey(), GlobalKey()];
+
+  @override
+  void dispose() {
+    _exit.dispose();
+    super.dispose();
+  }
+
+  void _take(int index) {
+    if (TowerMotion.read(context, ref).full) {
+      final card = _cards[index].currentContext?.findRenderObject();
+      final column = _column.currentContext?.findRenderObject();
+      if (card is RenderBox && column is RenderBox) {
+        _lift = card.localToGlobal(Offset.zero, ancestor: column).dy;
+      }
+      _taken = index;
+      _exit.forward();
+    }
+    widget.onTake(index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final view = towerDoorViewOf(widget.run, widget.data);
+    if (view == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      key: const Key('tower_door_step'),
+      padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
+      child: AnimatedBuilder(
+        animation: _exit,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_exit.value);
+          // The others, the header and the button fade as the taken door goes.
+          Widget quiet(Widget w) => _taken < 0
+              ? w
+              : Opacity(opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: w);
+          return Column(
+            key: _column,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The floor's own header, the same on both sides of the move: it
+              // stays still while the doors go and the step arrives.
+              TowerFloorHeader(
+                  run: widget.run,
+                  floor: view.floor,
+                  floorKey: const Key('tower_door_floor')),
+              quiet(Padding(
+                padding: const EdgeInsets.only(top: 4, right: 150, bottom: 14),
+                child: InkSeasonBehind(
+                  minWidth: 0,
+                  tight: true,
+                  child: Text(tr(ref, 'tower_door_title'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                ),
+              )),
+              // The fight after the doors holds an Elite: say so before the
+              // choice (the playtest: a Cache before an Elite should warn).
+              if (view.landingElite || view.landingElitePack)
+                quiet(Padding(
+                  padding: const EdgeInsets.only(bottom: 10, right: 150),
+                  child: Text(
+                      tr(
+                              ref,
+                              view.landingElitePack
+                                  ? 'tower_door_landing_elite_pack'
+                                  : 'tower_door_landing_elite')
+                          .replaceAll('{n}', '${view.floor}'),
+                      key: const Key('tower_door_landing_elite'),
+                      style:
+                          theme.textTheme.bodyMedium?.copyWith(color: inkRed)),
+                )),
+              for (var i = 0; i < view.doors.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _card(view, i, t),
+              ],
+              const SizedBox(height: 16),
+              quiet(InkButton(
+                buttonKey: const Key('tower_door_take'),
+                primary: true,
+                label: tr(ref, 'tower_door_take'),
+                onPressed: _held < 0 ? null : () => _take(_held),
+              )),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _card(TowerDoorView view, int i, double t) {
+    final door = view.doors[i];
+    // A Rest door says where it brings the hero's health (F2).
+    String? fills;
+    if (door.kind == TowerDoorKind.rest && (door.heal ?? 0) > 0) {
+      final max = towerHealthOf(widget.run, widget.data).max;
+      fills = tr(ref, 'tower_door_rest_fills')
+          .replaceAll('{n}', '${towerRestFillOf(widget.run, widget.data)}')
+          .replaceAll('{max}', '$max');
+    }
+    final card = _DoorCard(
+      key: Key('tower_door_$i'),
+      door: door,
+      fills: fills,
+      lit: _held == i,
+      onTap: () => setState(() => _held = i),
+    );
+    final keyed =
+        KeyedSubtree(key: i < _cards.length ? _cards[i] : null, child: card);
+    if (_taken < 0) return keyed;
+    if (i != _taken) {
+      return Opacity(opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: keyed);
+    }
+    // The door taken: up to the header, a little larger, then into it.
+    return Transform.translate(
+      offset: Offset(0, -_lift * t),
+      child: Transform.scale(
+        scale: 1 + 0.03 * t,
+        alignment: Alignment.topCenter,
+        child: Opacity(
+            opacity: (1 - ((t - 0.55) / 0.45)).clamp(0.0, 1.0), child: keyed),
+      ),
+    );
+  }
+}
+
+class _DoorCard extends ConsumerWidget {
+  const _DoorCard(
+      {super.key,
+      required this.door,
+      required this.lit,
+      required this.onTap,
+      this.fills});
+
+  final TowerDoorOption door;
+
+  /// "Fills to 29 / 29", on a Rest door that heals.
+  final String? fills;
+  final bool lit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return InkPanel(
+      lit: lit,
+      onTap: onTap,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        TowerDoorSign(door.kind),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: inkSand, letterSpacing: 1)),
+              Text(towerDoorName(ref, door),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                      fontFamily: InkFonts.display, color: inkPaper)),
+              const SizedBox(height: 2),
+              Text(towerDoorLine(ref, door),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (fills != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(fills!,
+                      key: Key('tower_door_fills_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper, fontWeight: FontWeight.w700)),
+                ),
+              if (door.fallTo != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                      tr(ref, 'tower_door_fail')
+                          .replaceAll('{n}', '${door.fallTo}'),
+                      key: Key('tower_door_fail_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkRed, fontWeight: FontWeight.w700)),
+                ),
+                Text(
+                    tr(ref, 'tower_door_setback')
+                        .replaceAll('{n}', '${door.setbacksLeft ?? 0}'),
+                    key: Key('tower_door_setback_${door.id}'),
+                    style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+              ],
+              if (towerDoorFigures(ref, door).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                          text: towerDoorFigures(ref, door),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: inkPaper, fontWeight: FontWeight.w700)),
+                      // A door that is a roll shows the stat it is made with.
+                      if (door.ability != null && door.chance != null) ...[
+                        const TextSpan(text: '  '),
+                        WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: InkAbilityMark(
+                                key: Key('tower_door_ability_${door.id}'),
+                                small: true,
+                                label: tr(ref, abilityAbbrevKey(door.ability!)),
+                                tip: tr(ref, 'stat_mark_tip').replaceAll(
+                                    '{ability}',
+                                    tr(ref, '${door.ability}_label')))),
+                      ],
+                    ]),
+                    key: Key('tower_door_figures_${door.id}'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
+}

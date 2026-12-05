@@ -398,6 +398,12 @@ extension _FightBoardView on _FightScreenState {
     final who = enemy.displayName;
     final extras = _enemyExtraCount(enemy);
     _fxGroup = [];
+    final dieView = widget.modifiers.foeDice && enemy.isAlive
+        ? _foeDiceViews
+            .where((v) => v.enemyKey == enemy.key)
+            .cast<FoeDieView?>()
+            .firstOrNull
+        : null;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
@@ -424,7 +430,10 @@ extension _FightBoardView on _FightScreenState {
       if (enemy.isAlive &&
           !enemy.yielded &&
           !_enemies.any((e) => isBossEnemy(e.enemyId, e.data)) &&
-          wavers(health: enemy.currentHealth, maxHealth: enemy.maxHealth))
+          wavers(
+              health: enemy.currentHealth,
+              maxHealth: enemy.maxHealth,
+              presence: widget.modifiers.towerPresence))
         _effectIcon(FightEffect.flee, tr(ref, 'effect_flee_label'),
             who: who, body: tr(ref, 'wavering_tip')),
       if (enemy.isAlive && enemy.rallyStacks > 0)
@@ -478,11 +487,31 @@ extension _FightBoardView on _FightScreenState {
           bar: Tooltip(
             message: boss ? '' : tr(ref, 'execute_tick_tip'),
             child: _buildHpBar(enemy.currentHealth, enemy.maxHealth,
+                holdId: 'e:${enemy.key}',
                 pending: enemy.isAlive ? pending : 0,
                 executeLine: enemy.isAlive && !boss,
                 foe: true),
           ),
           chips: icons,
+          // The foe's die, a small icon under the bar for the round (version
+          // B): a tap opens what the party reads of its move.
+          dieIcon: dieView == null
+              ? null
+              : Opacity(
+                  opacity: _foePhase || _foeFlying ? 0 : 1,
+                  child: KeyedSubtree(
+                    key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
+                    child: FoeDieChip(
+                      view: dieView,
+                      acting: _foeActing == enemy.key,
+                      done: _foeActed.contains(enemy.key),
+                      onTap: () => showFoeDieDetail(context, ref,
+                          view: dieView,
+                          foeName: enemy.displayName,
+                          targetName: (id) => _memberById(id)?.displayName),
+                    ),
+                  ),
+                ),
           intent: enemy.isAlive ? _buildIntentBox(enemy, compact: true) : null,
         ),
       ),
@@ -572,15 +601,21 @@ extension _FightBoardView on _FightScreenState {
     ];
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
-        : _currentFaces.isEmpty
-            ? 'roll_hint'
-            : _dieLocks.selected != null && canLock
-                ? (_weakFoeForPickedDie() != null
-                    ? 'dice_weak_hint'
-                    : 'dice_picked_hint')
-                : canLock
-                    ? 'dice_pick_hint'
-                    : 'confirm_hint';
+        // The Tower's fast rounds: the rounds play themselves.
+        : _fastRunning
+            ? 'fight_fast_hint'
+            : _currentFaces.isEmpty
+                // The Tower's automatic first roll: the dice roll themselves.
+                ? (widget.modifiers.autoFirstRoll
+                    ? 'fight_auto_roll_hint'
+                    : 'roll_hint')
+                : _dieLocks.selected != null && canLock
+                    ? (_weakFoeForPickedDie() != null
+                        ? 'dice_weak_hint'
+                        : 'dice_picked_hint')
+                    : canLock
+                        ? 'dice_pick_hint'
+                        : 'confirm_hint';
     return Column(
       children: [
         Expanded(
@@ -647,6 +682,14 @@ extension _FightBoardView on _FightScreenState {
                                 ],
                                 foes: [for (final e in _enemies) e.enemyId],
                                 height: fightFigureHeight(size.width),
+                                // The effects land on the figures (the Story
+                                // board's too), the cards their fallback.
+                                allyKeys: [
+                                  for (final m in _party) _figureKey(m.id),
+                                ],
+                                foeKeys: [
+                                  for (final e in _enemies) _figureKey(e.key),
+                                ],
                               ),
                             ),
                           ),
@@ -937,15 +980,24 @@ extension _FightBoardView on _FightScreenState {
               ? '⛨$block'
               : '';
     }
+    // The Tower's ink aims at the figure (its brackets), not the nameplate.
+    final figure = TowerPanelStyle.of(context) && !_shortPhone
+        ? _towerAimedFigure()
+        : null;
     return FightAimLine(
       from: _dieKey(id),
-      to: to,
+      to: figure == null
+          ? to
+          : _figureKey(figure.foe
+              ? _enemies[figure.index].key
+              : _party[figure.index].id),
       space: _battleSpaceKey,
       // The Tower's ink: red for a blow, paper for the rest.
       color: TowerPanelStyle.of(context)
           ? (target != null ? inkRed : inkPaper)
           : color,
-      label: label,
+      // The Tower's ink says the blow's size on the foe's bar (its ghost).
+      label: TowerPanelStyle.of(context) && target != null ? '' : label,
     );
   }
 

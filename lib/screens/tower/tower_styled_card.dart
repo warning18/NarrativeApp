@@ -13,8 +13,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/fit_words_text.dart';
+
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'tower_card_art.dart' show towerCardSealBlank;
+import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 
 /// The styles, one per kind of card on a table.
@@ -157,9 +160,30 @@ class TowerStyledCard extends StatelessWidget {
     this.darkBadge = false,
     this.flag,
     this.small = false,
+    this.stats = const [],
+    this.statsMore = 0,
+    this.kindIcon,
+    this.noteIcon,
+    this.faces,
   });
 
   final TowerCardStyle style;
+
+  /// A piece of gear's numbers (v2.10.144): one row each, "ATK 2 +1", in
+  /// place of the words. Empty for every other card.
+  final List<TowerCardStat> stats;
+
+  /// Stats beyond the rows the card can hold ("+2 more").
+  final int statsMore;
+
+  /// The piece's own icon, beside the kind line.
+  final Widget? kindIcon;
+
+  /// A die's faces as a row of discs, under its size (the die card).
+  final Widget? faces;
+
+  /// The worn piece's small icon, beside the note ("vs your Oakwood Staff").
+  final Widget? noteIcon;
 
   /// The type's label ("Skill", "Gift · Crows", "Supplies").
   final String kind;
@@ -203,10 +227,13 @@ class TowerStyledCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = _lookOf(style);
     const radius = 10.0;
+    // A big text setting gives the words a larger share of the card and the
+    // picture a smaller one.
+    final big = MediaQuery.textScalerOf(context).scale(10) / 10 > 1.15;
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
-        flex: _longNote ? 7 : 9,
+        flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
           Image.asset(vignette,
               fit: BoxFit.cover,
@@ -256,28 +283,61 @@ class TowerStyledCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
           child: Column(children: [
-            Text(kind.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _prose(8, look.ink.withValues(alpha: 0.75))
-                    .copyWith(letterSpacing: 0.6, fontWeight: FontWeight.w700)),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              if (kindIcon != null) ...[kindIcon!, const SizedBox(width: 3)],
+              Flexible(
+                child: Text(kind.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _prose(8, look.ink.withValues(alpha: 0.75)).copyWith(
+                        letterSpacing: 0.6, fontWeight: FontWeight.w700)),
+              ),
+            ]),
             const SizedBox(height: 2),
-            Expanded(
-              child: Text(text,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines:
-                      note == null ? (small ? 7 : 5) : (_longNote ? 4 : 3),
-                  style: _prose(small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
-            ),
+            if (faces != null) ...[
+              Text(text,
+                  textAlign: TextAlign.center, style: _display(15, look.ink)),
+              const SizedBox(height: 4),
+              Expanded(
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: faces),
+                ),
+              ),
+            ] else
+              Expanded(
+                child: stats.isNotEmpty
+                    ? _StatRows(stats, statsMore, look.ink)
+                    // The words shrink, then give lines up with an ellipsis, to
+                    // stay inside their box: at French 320 with the text
+                    // setting at 1.3x they ran under the standing line below.
+                    : FitWordsText(text,
+                        textAlign: TextAlign.center,
+                        fitHeight: true,
+                        intrinsicSafe: true,
+                        minScale: 0.7,
+                        maxLines: note == null
+                            ? (small ? 7 : 5)
+                            : (_longNote ? 4 : 3),
+                        style: _prose(
+                            small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
+              ),
             if (note != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
-                child: Text(note!,
-                    textAlign: TextAlign.center,
-                    maxLines: _longNote ? 3 : 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: _prose(8, look.ink.withValues(alpha: 0.85))),
+                child:
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  if (noteIcon != null) ...[
+                    noteIcon!,
+                    const SizedBox(width: 3)
+                  ],
+                  Flexible(
+                    child: Text(note!,
+                        textAlign: TextAlign.center,
+                        maxLines: _longNote ? 3 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: _prose(8, look.ink.withValues(alpha: 0.85))),
+                  ),
+                ]),
               ),
             if (nudge != null)
               Container(
@@ -328,6 +388,54 @@ class TowerStyledCard extends StatelessWidget {
             ),
           ),
       ]),
+    );
+  }
+}
+
+/// One number of a piece of gear on its card: "ATK" 2, and how much better
+/// (+1, green) or worse (-1, red) it is than the piece worn.
+class TowerCardStat {
+  const TowerCardStat(this.label, this.value, this.delta);
+  final String label;
+  final String value;
+
+  /// Null with nothing worn to compare with.
+  final int? delta;
+}
+
+class _StatRows extends StatelessWidget {
+  const _StatRows(this.stats, this.more, this.ink);
+  final List<TowerCardStat> stats;
+  final int more;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final s in stats)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1),
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '${s.label} ${s.value}'),
+                  if (s.delta != null && s.delta != 0)
+                    TextSpan(
+                        text:
+                            ' ${s.delta! > 0 ? '+' : '\u2212'}${s.delta!.abs()}',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: s.delta! > 0 ? Palette.goodStrong : inkRed)),
+                ]),
+                style: _prose(9.5, ink),
+              ),
+            ),
+          if (more > 0)
+            Text('+$more', style: _prose(9, ink.withValues(alpha: 0.7))),
+        ]),
+      ),
     );
   }
 }

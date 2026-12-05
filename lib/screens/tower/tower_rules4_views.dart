@@ -4,6 +4,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../../widgets/fit_words_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/stat_pick_text.dart' show statPickPreview;
@@ -131,12 +133,16 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
               style: FilledButton.styleFrom(
                   backgroundColor: inkRed,
                   foregroundColor: inkPaper,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size.fromHeight(46)),
               onPressed: stat == null ? null : () => widget.onConfirm(stat),
-              child: Text(stat == null
-                  ? tr(ref, 'tower_confirm')
-                  : tr(ref, 'tower_stat_confirm')
-                      .replaceAll('{stat}', tr(ref, abilityAbbrevKey(stat)))),
+              child: FitWordsText(
+                  stat == null
+                      ? tr(ref, 'tower_confirm')
+                      : tr(ref, 'tower_stat_confirm').replaceAll(
+                          '{stat}', tr(ref, abilityAbbrevKey(stat))),
+                  maxLines: 2,
+                  textAlign: TextAlign.center),
             ),
           ),
           const SizedBox(width: 10),

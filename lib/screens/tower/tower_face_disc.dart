@@ -1,0 +1,138 @@
+// A die's faces as discs (v2.10.163, the pictures of docs/ux-shots/round-die-faces):
+// the value and the kind (ATK, DEF, HEAL, MANA) on a round dark disc, a skill
+// face a gold star ringed in gold (SKL). The Dice tab draws them round its
+// die; the die reward card and each "Fight with <die>" button show a row of
+// them, and a tap on a disc says what it is (a skill face: the skill's name).
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../l10n/app_locale.dart';
+import '../../theme/icon_sizes.dart';
+import '../../theme/stitched_ink.dart' show InkFonts;
+import 'ink/ink_palette.dart';
+
+const Map<String, String> _kindAbbr = {
+  'Attack': 'ATK',
+  'Defend': 'DEF',
+  'Skill': 'SKL',
+  'Heal': 'HEAL',
+  'Mana': 'MANA',
+};
+
+/// What a face is, as a tip: a skill face its skill (the one set on it,
+/// else the one it is linked to, else its own name), a numbered face its
+/// name and value.
+String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
+    {String? assigned}) {
+  if (face['type'] == 'Skill') {
+    final linked = face['linkedSkillID'] as String?;
+    final id = assigned ?? linked;
+    return id != null
+        ? skillDisplayName(id, language: lang)
+        : '${face['faceName'] ?? face['type']}';
+  }
+  return '${face['faceName'] ?? face['type']} ${face['value']}';
+}
+
+/// One face as a disc of [side] px.
+class TowerFaceDisc extends StatelessWidget {
+  const TowerFaceDisc(
+      {super.key,
+      required this.face,
+      required this.side,
+      this.selected = false,
+      this.onTap});
+
+  final Map<String, dynamic> face;
+  final double side;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final skill = face['type'] == 'Skill';
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: side,
+        height: side,
+        decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: inkDark,
+            border: Border.all(
+                color: selected ? inkRed : (skill ? inkGold : inkPaper),
+                width: selected ? 2.5 : 1.5)),
+        alignment: Alignment.center,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          skill
+              ? Icon(Icons.auto_awesome, size: side * 0.34, color: inkGold)
+              : Text('${face['value']}',
+                  style: TextStyle(
+                      fontFamily: InkFonts.display,
+                      fontSize: side * 0.36,
+                      height: 1.1,
+                      color: inkPaper)),
+          Text(_kindAbbr['${face['type']}'] ?? '',
+              style: TextStyle(
+                  fontFamily: InkFonts.prose,
+                  fontSize: side * 0.17,
+                  height: 1.2,
+                  color: inkGrey,
+                  fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A wrapping row of a die's faces, each a disc that says what it is on a
+/// tap. [assigned]: the skills set on the faces of the die in play, by index.
+class TowerFaceRow extends ConsumerWidget {
+  const TowerFaceRow(
+      {super.key,
+      required this.faces,
+      required this.side,
+      this.assigned = const {},
+      this.alignment = WrapAlignment.start});
+
+  final List<Map<String, dynamic>> faces;
+  final double side;
+  final Map<String, String> assigned;
+  final WrapAlignment alignment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLanguageProvider);
+    return Wrap(alignment: alignment, spacing: 4, runSpacing: 4, children: [
+      for (final (i, f) in faces.indexed)
+        Tooltip(
+          key: Key('tower_face_$i'),
+          message: towerFaceTip(f, lang, assigned: assigned['$i']),
+          triggerMode: TooltipTriggerMode.tap,
+          showDuration: const Duration(seconds: 2),
+          child: TowerFaceDisc(face: f, side: side),
+        ),
+    ]);
+  }
+}
+
+/// A face as it is drawn on the die's own faces (the Dice tab, the place-your-
+/// skill step): a skill face a gold star, the others their value and kind.
+Widget towerDieGlyph(Map<String, dynamic> f) {
+  if (f['type'] == 'Skill') {
+    return const Icon(Icons.auto_awesome,
+        size: IconSize.s32, color: Color(0xFFFFE08A));
+  }
+  return Column(mainAxisSize: MainAxisSize.min, children: [
+    Text('${f['value']}',
+        style: const TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            height: 1,
+            color: Colors.white)),
+    Text(_kindAbbr['${f['type']}'] ?? '',
+        style: const TextStyle(
+            fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
+  ]);
+}

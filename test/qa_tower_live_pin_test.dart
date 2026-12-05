@@ -139,8 +139,42 @@ void main() {
   // callings' foe scales, a merchant before the floor-20 boss, the weak
   // gift branches' max health): on rules 9 these were 3 / 64 / 5576 and
   // 81 / 296 / 10392.
-  const none = (top: 5, floor20: 54, floorSum: 5285);
-  const all = (top: 82, floor20: 279, floorSum: 10276);
+  // Rules 10's R1 on for new climbs (docs/proposals/tower-rare-cards.md, the
+  // user's go of 2 December 2026: the rare rule cards, the fuse card, the
+  // filler cut B): on rules 11 with them off these were 5 / 54 / 5285 and
+  // 82 / 279 / 10276. On these 500 seeds the top with every unlock falls
+  // 10 climbs; on 2,000 seeds a calling, every calling on the same seeds,
+  // it rises from 15.92% to 17.42% (Heat 0): the 500-seed move is noise.
+  // R1's calling touch-up (towerRareCallingScale, on the climbs dealing the
+  // rare cards): 3 / 55 / 5334 and 72 / 280 / 10214 became the pins below.
+  // Rules 12 live, the doors on for new climbs (docs/proposals/tower-doors.md,
+  // the user's go of 2 December 2026, the doors' lift kept): 5 / 55 / 5346
+  // and 73 / 282 / 10309 became the pins below, with the ranger's band
+  // (towerCallingBandScale) and no Elite door at the Stairs' forks
+  // (towerDoorFirstEliteFork, QA's #1317, option A). On 4,000 seeds a
+  // calling, every calling on the same seeds, the top rises 16.50 -> 18.56%
+  // (Heat 0) and 7.47 -> 8.90% (Heat 3), the mean floor 20.93 -> 21.21.
+  // Rules 13 live, the weather on (the user's decisions; QA's sweep
+  // docs/qa/tower-weather-2.10.101.md: about even on wins, +0.2 to +0.55
+  // floors): 4 / 57 / 5513 and 109 / 309 / 10883 became the pins below.
+  // Rules 14 live, the late walls (towerLateWallScale, the user's go of 3
+  // December 2026, option a): 3 / 60 / 5551 and 103 / 334 / 11021 became
+  // the pins below. On 4,000 seeds a calling, every calling on the same
+  // seeds, the top rises 18.94 -> 19.61% (Heat 0) and 9.72 -> 10.12%
+  // (Heat 3); each wall floor's deaths fall 1.2 to 5.2 points.
+  // v2.10.151, Fresher doors and Bargains on for new climbs (the user's
+  // decision; the Tally-Clerk alone on floors 1 to 5): 5 / 58 / 5541 and
+  // 102 / 325 / 10980 became the pins below. On 7,500 and 12,500 climbs
+  // (Heat 0, every calling), wins 0.89 -> 0.85% without unlocks and
+  // 20.02 -> 20.62% with all of them (the v2.10.151 changelog).
+  // v2.10.162, a gentler start (the user's "all recommended"): the six
+  // new-player trials on, the blow cap on floors 1 to 10 (30% of max
+  // health) and calling mastery on (no points in this pin: no effect).
+  // 3 / 56 / 5519 and 99 / 313 / 10855 became the pins below. On 7,500 and
+  // 12,500 climbs (Heat 0, every calling): wins 0.85 -> 2.24% and
+  // 20.62 -> 23.46%; deaths by floor 10 57.6 -> 27.5% and 9.8 -> 5.6%.
+  const none = (top: 5, floor20: 98, floorSum: 7112);
+  const all = (top: 108, floor20: 349, floorSum: 11440);
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

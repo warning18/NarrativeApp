@@ -18,8 +18,13 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   final data = towerDataFromAssets();
   const seeds = 60;
   const heats = [0, 1, 2, 3, 4, 5];
@@ -150,7 +155,7 @@ void main() {
         progress: towerAllUnlocked,
         events: 2,
         heat: 3,
-        rules: 1);
+        rules: 2);
     expect(run.marksEarned,
         towerMarksOf(run.heightCleared, run.refused.length, heat: 3));
     expect(
@@ -169,7 +174,7 @@ void main() {
             progress: towerAllUnlocked,
             events: 2,
             heat: heat,
-            rules: 1);
+            rules: 2);
         if (r.status == status) return r;
       }
       return null;
@@ -215,7 +220,11 @@ void main() {
       expect(back.heatWon, 4);
       expect(back.heatOpen, 5);
       // A save from before Heat: no win opens nothing, a win opens Heat 1.
-      final old = progress.toJson()..remove('heatWon');
+      // (Its best floor left out: one above 10 opens Embers on its own,
+      // Early Embers' old saves, v2.10.151.)
+      final old = progress.toJson()
+        ..remove('heatWon')
+        ..remove('bestFloor');
       expect(TowerProgress.fromJson({...old, 'wins': 0}).heatOpen, 0);
       expect(TowerProgress.fromJson({...old, 'wins': 2}).heatOpen, 1);
       // A run at Heat 0 writes nothing new.
@@ -265,7 +274,7 @@ void main() {
             progress: towerAllUnlocked,
             events: 2,
             heat: h,
-            rules: 1);
+            rules: 2);
         if (r.status == TowerStatus.won) won++;
       }
       top.add(won / climbs);
@@ -289,4 +298,4 @@ TowerRun playUnfinished() => towerStart(
     professionId: 'warrior',
     data: towerDataFromAssets(),
     events: 0,
-    rules: 1);
+    rules: 2);

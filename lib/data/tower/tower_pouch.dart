@@ -19,6 +19,7 @@
 // climb begins (TowerRun.pouches): a climb dealt without pouches keeps
 // rules 6's tables. Pure, as the rest of lib/data/tower/.
 
+import 'tower_pace.dart';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -705,7 +706,7 @@ int _pouchDraw(TowerRun run) =>
           outcomes: [
             for (var i = 0; i < _towerPouchCards; i++)
               towerDrawGambleOutcome(
-                  towerGambleLootWeights, random.nextInt(1 << 30)),
+                  towerGambleLootWeightsOf(run), random.nextInt(1 << 30)),
           ],
         );
       }
@@ -715,7 +716,7 @@ int _pouchDraw(TowerRun run) =>
               .toList();
       final at = random.nextInt(faceUp.length + 1);
       final outcome = towerDrawGambleOutcome(
-          towerGambleLootWeights, random.nextInt(1 << 30));
+          towerGambleLootWeightsOf(run), random.nextInt(1 << 30));
       return (
         offer: [...faceUp]
           ..insert(at, const TowerReward(TowerRewardKind.gamble)),
@@ -994,6 +995,11 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
     if (statCards + cards.where(_isStatCard).length >= towerStatCardCap) {
       return null;
     }
+    // One stat card a hand (tower_pace.dart).
+    if (run.oneStatCard &&
+        cards.where(_isStatCard).length >= towerHandStatCardsMax) {
+      return null;
+    }
     final open = [
       for (final stat in spec.stats)
         if (towerStatCardGives(run.professionId, hero.preferredStat, stat) &&
@@ -1083,6 +1089,24 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
       cards.add(card);
     } else {
       cards[cards.length - 1] = card;
+    }
+  }
+  // A second die earlier (tower_pace.dart): a die in a card's place (the
+  // last one) on the early floors, while the hero owns only its first.
+  if (run.earlyDie &&
+      towerEarlyDieFloors.contains(run.floor) &&
+      hero.ownedDice.length <= towerEarlyDieOwnedMax &&
+      !cards.any((c) => c.kind == TowerRewardKind.die)) {
+    final boon = towerRunOfferFor(run, data, run.floor, hero,
+        boon: true, random: random, avoid: avoid);
+    for (final card in boon) {
+      if (card.kind != TowerRewardKind.die) continue;
+      if (cards.isEmpty) {
+        cards.add(card);
+      } else {
+        cards[cards.length - 1] = card;
+      }
+      break;
     }
   }
   return cards;

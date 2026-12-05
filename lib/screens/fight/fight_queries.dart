@@ -94,15 +94,37 @@ extension _FightQueries on _FightScreenState {
   /// [telegraphTierFor] off the party's best Perception, one step worse
   /// under a Dark battlefield, and nothing at all during an Ambush's
   /// opening round.
-  TelegraphTier _effectiveTierFor(_EnemyMember enemy) {
+  /// [read] is Perception added to the party's own (the Tower's foe dice
+  /// on the early floors, EncounterModifiers.foeDiceRead); 0 elsewhere.
+  TelegraphTier _effectiveTierFor(_EnemyMember enemy, {int read = 0}) {
     if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
       return TelegraphTier.none;
     }
     // Fog, dust and snow take from the party's read (v1.208).
     final tier = telegraphTierFor(
-        _bestPartyPerception() - _groundPerceptionPenalty, enemy.guile);
+        _bestPartyPerception() + read - _groundPerceptionPenalty, enemy.guile);
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
+
+  /// [member]'s odds as the fight rolls them, and the party's read of each
+  /// foe still standing (hero_combat_odds.dart; the passive stat display).
+  HeroCombatOdds heroCombatOdds(_PartyMember member) => heroCombatOddsFor(
+        professionId: member.professionId,
+        dexterity: member.dexterity,
+        luck: member.luck,
+        perception: member.perception,
+        nudgesLeft: _nudgesLeft,
+        gearDodge: member.gear.dodgeChance,
+        gearCrit: member.gear.critChance,
+        gearBlock: member.gear.blockChance,
+        luckBonus: member.isPlayer && _luckyCoinArmed ? _luckyCoinLuckBonus : 0,
+        chainBonus: member.isPlayer ? _core.ledgerChain : 0,
+        cannotDodge: member.isPlayer && _core.has(Spec.briarGuard),
+        telegraph: {
+          for (final e in _enemies)
+            if (e.currentHealth > 0) e.key: _effectiveTierFor(e),
+        },
+      );
 
   /// The elements [enemy] is known to be weak to or to resist. Its
   /// weaknesses show from the start of the fight (v1.994, the user's call:
@@ -435,5 +457,34 @@ extension _FightQueries on _FightScreenState {
     if (acting.length < 2) return null;
     final index = acting.indexWhere((a) => a.id == member.id);
     return index < 0 ? null : index + 1;
+  }
+
+  /// The fight as labelled lines for the feedback note (fight_snapshot.dart):
+  /// lent to fightSnapshotProvider while the fight is open.
+  Map<String, String> _snapshotNow() {
+    final hero = _party.where((m) => m.isPlayer).firstOrNull;
+    return fightSnapshotOf(
+      round: _roundsStarted,
+      foes: [
+        for (final e in _enemies)
+          FightSnapshotFoe(e.enemyId, e.currentHealth, e.maxHealth),
+      ],
+      heroHealth: hero?.currentHealth ?? 0,
+      heroMaxHealth: hero?.maxHealth ?? 0,
+      mana: _mana,
+      maxMana: _maxMana,
+      dice: [
+        for (final m in _party)
+          FightSnapshotDie(m.id, _currentFaces[m.id]?.faceName,
+              held: _dieLocks.locked.contains(m.id)),
+      ],
+      modifiers: widget.modifiers,
+      anomaly: _anomaly?.anomaly.id,
+      weather: _sky.kind.name,
+      doctrine: _doctrine?.factionId,
+      stage: _stage.name,
+      contextRule: _length.rule.name,
+      odds: hero == null ? null : heroOddsLine(heroCombatOdds(hero)),
+    );
   }
 }

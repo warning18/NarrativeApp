@@ -23,13 +23,30 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
+import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
+import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
+import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_doors.dart';
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
+    show towerCoinSinkOverride;
+import 'package:narrative_data_app/data/tower/tower_early.dart';
+import 'package:narrative_data_app/data/tower/tower_pace.dart';
+import 'package:narrative_data_app/data/tower/tower_presence.dart'
+    show towerPresenceOverride;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rules4.dart'
+    show towerRiskyGambleOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/data/tower/tower_weather.dart';
 
 import 'support/tower_sweep.dart';
 import 'support/tower_data.dart';
@@ -60,6 +77,87 @@ void main() {
     towerGearPouchOverride = false;
   }
   sweepPouchChoice = sweepPouchForce(sweepEnv('TOWER_SWEEP_FORCE', ''));
+  // TOWER_SWEEP_WEATHER=on: rules 13 with its switch forced on (the floors'
+  // sky plays in the fights); live (default): the app's rules.
+  final weather = sweepEnv('TOWER_SWEEP_WEATHER', 'live') == 'on';
+  if (weather) towerWeatherOverride = true;
+  // TOWER_SWEEP_DOORS=on: rules 12 with the doors forced on (with WEATHER=on
+  // too: rules 13, both).
+  // TOWER_SWEEP_COINSINK=on: the coin sink (towerCoinSinkOn).
+  if (sweepEnv('TOWER_SWEEP_COINSINK', 'live') == 'on') {
+    towerCoinSinkOverride = true;
+  }
+  // TOWER_SWEEP_PACE=mana,die,stat,wardens (any of them): the builds-and-pace
+  // trials (tower_pace.dart), each forced on.
+  final pace = sweepEnv('TOWER_SWEEP_PACE', '').split(',');
+  if (pace.contains('mana')) towerMageManaOverride = true;
+  if (pace.contains('die')) towerEarlyDieOverride = true;
+  if (pace.contains('stat')) towerOneStatCardOverride = true;
+  if (pace.contains('wardens')) towerShortWardensOverride = true;
+  // TOWER_SWEEP_EARLY=embers,merchant: Heat and coins earlier
+  // (tower_early.dart), each forced on.
+  final early = sweepEnv('TOWER_SWEEP_EARLY', '').split(',');
+  if (early.contains('embers')) towerEarlyEmbersOverride = true;
+  if (early.contains('merchant')) towerCheapMerchantOverride = true;
+  // TOWER_SWEEP_FRESH=bargains,doors: fresher doors and Bargains
+  // (tower_fresh.dart), each forced on.
+  // TOWER_SWEEP_DEFAULTS=v161: the climb as v2.10.161 played it, before the
+  // user's "all recommended" (v2.10.162): the six new-player trials, the
+  // blow cap and calling mastery forced off.
+  if (sweepEnv('TOWER_SWEEP_DEFAULTS', 'live') == 'v161') {
+    towerMageManaOverride = false;
+    towerEarlyDieOverride = false;
+    towerOneStatCardOverride = false;
+    towerShortWardensOverride = false;
+    towerEarlyEmbersOverride = false;
+    towerCheapMerchantOverride = false;
+    towerBlowCapOverride = false;
+    towerMasteryOverride = false;
+  }
+  // TOWER_SWEEP_SKILLFACE=on: a new skill on a chosen face
+  // (tower_skill_face.dart), the bot's face for each.
+  if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
+    towerSkillFaceOverride = true;
+  }
+  // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
+  // (tower_calm_first.dart).
+  if (sweepEnv('TOWER_SWEEP_CALMFIRST', 'live') == 'on') {
+    towerCalmFirstOverride = true;
+  }
+  // TOWER_SWEEP_CLANSOPEN=on: the clans from the hero (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CLANSOPEN', 'live') == 'on') {
+    towerClansOpenOverride = true;
+  }
+  // TOWER_SWEEP_CALLINGSOPEN=on: every calling open (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CALLINGSOPEN', 'live') == 'on') {
+    towerCallingsOpenOverride = true;
+  }
+  final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
+  // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
+  // calling at rank 5 (its sidegrade die in the bag, the bot rolling the
+  // die it values most).
+  final masteryMax = sweepEnv('TOWER_SWEEP_MASTERY', 'none') == 'max';
+  if (masteryMax) towerMasteryOverride = true;
+  // TOWER_SWEEP_CLANRANK=max: clan rank on (tower_clan_rank.dart), every
+  // clan at rank 5, each climb starting sworn to one of its open clans
+  // (rank 4; the seed's).
+  final clanMax = sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'max';
+  if (clanMax) towerClanRankOverride = true;
+  if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
+  if (fresh.contains('doors')) towerFreshDoorsOverride = true;
+  // ... or off (the trials as v2.10.150 had them: nobargains, nodoors).
+  if (fresh.contains('nobargains')) towerFreshBargainsOverride = false;
+  if (fresh.contains('nodoors')) towerFreshDoorsOverride = false;
+  // TOWER_SWEEP_PRESENCE=on: Presence (towerPresenceOn).
+  if (sweepEnv('TOWER_SWEEP_PRESENCE', 'live') == 'on') {
+    towerPresenceOverride = true;
+  }
+  // TOWER_SWEEP_GAMBLE=risky: the riskier gamble (towerRiskyGambleOn).
+  if (sweepEnv('TOWER_SWEEP_GAMBLE', 'live') == 'risky') {
+    towerRiskyGambleOverride = true;
+  }
+  final doors = sweepEnv('TOWER_SWEEP_DOORS', 'live') == 'on';
+  if (doors) towerDoorsOverride = true;
   final data = towerDataFromAssets();
   if (career != null && career.isNotEmpty) _careers(career, data);
   if (out == null || out.isEmpty) return;
@@ -81,9 +179,29 @@ void main() {
       for (final heat in heats) {
         for (final policy in policies) {
           for (final unlocks in unlocksSet) {
-            final progress =
+            final base =
                 unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
-            final callings = progress.professions.toList()..sort();
+            final mastered = masteryMax
+                ? base.copyWith(mastery: {
+                    for (final c in base.professions) c: towerMasteryRanks.last,
+                  })
+                : base;
+            final progress = clanMax
+                ? mastered.copyWith(favour: {
+                    for (final c in towerClans) c: towerClanRanks.last,
+                  })
+                : mastered;
+            final pool = progress.clans.toList()..sort();
+            final sworn = clanMax ? pool[seed % pool.length] : null;
+            // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).
+            final callings =
+                towerOpenCallingsFor(progress, data.professions.keys).toList()
+                  ..sort();
+            // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
+            final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
+            if (only.isNotEmpty) {
+              callings.retainWhere(only.split(',').contains);
+            }
             // TOWER_SWEEP_CROSS=1: every calling plays every seed (the same
             // seeds, so the callings are compared on equal ground); else one
             // calling a seed (seed % callings), a cheaper sweep whose
@@ -98,7 +216,13 @@ void main() {
                   progress,
                   calling,
                   data,
-                  resumeEvery > 0 && seed % resumeEvery == 0)));
+                  resumeEvery > 0 && seed % resumeEvery == 0,
+                  clanId: sworn,
+                  rules: weather
+                      ? towerWeatherRules
+                      : doors
+                          ? towerDoorRules
+                          : null)));
               runs++;
             }
           }

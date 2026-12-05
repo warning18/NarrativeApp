@@ -97,6 +97,16 @@ int? towerRarityIndex(String? rarity) {
   return i < 0 ? null : i;
 }
 
+/// Whether a card of this rarity lets the season's petals and leaves fall over
+/// it (v2.10.154): only the top of each ladder (skills rare, epic, legendary;
+/// gear Rare, Relic). A card with a lower rarity stands in front of them, plain.
+bool towerCardCatchesPetals(String? rarity) => const {
+      'rare',
+      'epic',
+      'legendary',
+      'relic'
+    }.contains((rarity ?? '').toLowerCase());
+
 /// A spell's family for the vignette: its `effect` in Art's words (Damage,
 /// Ward, Heal, Hex).
 String towerSpellFamily(String? effect) => switch (effect) {

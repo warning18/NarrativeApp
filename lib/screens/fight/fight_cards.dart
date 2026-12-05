@@ -78,7 +78,16 @@ extension _FightCards on _FightScreenState {
             text: '×${weaknessMultiplier.round()}',
             weak: true,
             lit: e == picked,
-            tip: '${trFor(lang, 'weak_to_label')} ${elementLabel(e, lang)}'),
+            tip: [
+              trFor(lang, 'tower_weak_tip_title')
+                  .replaceAll('{element}', elementLabel(e, lang)),
+              trFor(lang, 'tower_weak_tip_body')
+                  .replaceAll('{element}', elementLabel(e, lang))
+                  .replaceAll('{n}', '${weaknessMultiplier.round()}'),
+              trFor(lang, 'tower_weak_tip_glow')
+                  .replaceAll('{element}', elementLabel(e, lang)),
+              trFor(lang, 'tower_resist_tip'),
+            ].join('\n')),
       for (final e in known.resist)
         FightMark(
             icon: elementIcon(e),
@@ -116,8 +125,8 @@ extension _FightCards on _FightScreenState {
   /// long press.
   Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items) {
     final incoming = _incomingOn(member, items);
-    final bar =
-        _buildHpBar(member.currentHealth, member.maxHealth, pending: incoming);
+    final bar = _buildHpBar(member.currentHealth, member.maxHealth,
+        pending: incoming, holdId: 'm:${member.id}');
     if (incoming <= 0) return bar;
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
@@ -147,7 +156,10 @@ extension _FightCards on _FightScreenState {
       {double height = 14,
       int pending = 0,
       bool executeLine = false,
-      bool foe = false}) {
+      bool foe = false,
+      String? holdId}) {
+    // A blow's number reads before the bar moves (fight_foe_dice.dart).
+    if (holdId != null) current = _shownHp(holdId, current);
     // The Tower's ink: a taller bar with the numbers inside it (v2.10.43).
     final thin = TowerPanelStyle.of(context);
     if (thin) height = 15;
@@ -228,9 +240,7 @@ extension _FightCards on _FightScreenState {
             ),
             if (thin)
               Text(
-                pending > 0
-                    ? '$current → $after / $maxValue'
-                    : '$current / $maxValue',
+                inkBarText(current, after, maxValue),
                 style: const TextStyle(
                   fontFamily: InkFonts.display,
                   fontSize: 10.5,

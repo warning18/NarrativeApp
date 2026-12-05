@@ -3,6 +3,7 @@
 // slanted panel (the slant belongs to the picture only), a skewed black
 // nameplate on every figure. The plates are the recoloured ones; the figures
 // are the sprites in ink.
+import '../../../widgets/hero_anim.dart';
 import 'package:flutter/material.dart';
 
 import '../../fight/fight_boss_scene.dart' show bossEastSprite;
@@ -40,10 +41,14 @@ class InkNamePlate extends StatelessWidget {
 
 /// What a band shows for one foe.
 class InkBandFoe {
-  const InkBandFoe(this.id, this.name);
+  const InkBandFoe(this.id, this.name, {this.windUpLabel});
 
   final String id;
   final String name;
+
+  /// "Can wind up: −18", the blow its wind-up releases (towerFoeWindUpOf),
+  /// worded by the screen; null for none.
+  final String? windUpLabel;
 }
 
 /// The slanted picture: [plate] cover-fitted, slanted top and bottom edges.
@@ -144,6 +149,31 @@ class InkFoeBand extends StatelessWidget {
                   ),
                 ),
               ),
+              if (foes[i].windUpLabel != null)
+                Positioned(
+                  left: 14 + i * cell,
+                  top: 54,
+                  width: cell - 8,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      key: Key('tower_windup_plate_$i'),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                          color: inkRed,
+                          border: Border.all(color: inkPaper, width: 1)),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(foes[i].windUpLabel!,
+                            style: const TextStyle(
+                                color: inkPaper,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ]);
         },
@@ -160,7 +190,13 @@ class InkHeroBand extends StatelessWidget {
     required this.healthText,
     required this.healthKey,
     required this.title,
+    this.raceId = '',
+    this.professionId = '',
   });
+
+  /// With the hero's people and calling, the figure walks in once and then
+  /// breathes (widgets/hero_anim.dart); without, today's still.
+  final String raceId, professionId;
 
   final String plate;
   final FightSpriteSet sprite;
@@ -177,7 +213,19 @@ class InkHeroBand extends StatelessWidget {
         slantTop: 0,
         slantBottom: 12,
         builder: (w) => Stack(children: [
-          Positioned(left: 14, bottom: 8, child: InkFigure(sprite, size: 84)),
+          Positioned(
+              left: 14,
+              bottom: 8,
+              child: raceId.isEmpty
+                  ? InkFigure(sprite, size: 84)
+                  : HeroAnim(
+                      key: const Key('tower_hero_anim'),
+                      raceId: raceId,
+                      professionId: professionId,
+                      ink: true,
+                      walkIn: true,
+                      delayMs: 400,
+                      still: InkFigure(sprite, size: 84))),
           Positioned(
             left: 108,
             right: 18,

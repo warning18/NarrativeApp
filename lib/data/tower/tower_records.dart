@@ -29,11 +29,15 @@ class TowerFightRecord {
     required this.kind,
     required this.foes,
     required this.affixes,
+    this.fled = 0,
   });
 
   /// The floor fought (a refight after a fall: the same floor again).
   final int floor;
   final bool won;
+
+  /// SimFightOutcome.fled: the foes that fled on morale.
+  final int fled;
 
   /// SimFightOutcome.rounds.
   final int rounds;

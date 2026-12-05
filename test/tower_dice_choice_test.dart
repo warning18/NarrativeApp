@@ -33,14 +33,14 @@ void main() {
 
   // A human mage sworn to the Dominion from the start (the review's repro:
   // the automatic rule rolls the Dominion's die at once).
-  TowerRun sworn() => towerStart(
+  TowerRun sworn({int rules = 1}) => towerStart(
       seed: 14,
       raceId: 'human',
       professionId: 'mage',
       clanId: 'dominion',
       data: data,
       events: 0,
-      rules: 1);
+      rules: rules);
   final dominionDie = towerClanDieOf('dominion', data.dice)!;
 
   /// [run] on floor 1 won, [card] the one card on the table, taken.
@@ -175,9 +175,9 @@ void main() {
     expect(identical(towerMarkDieSeen(old, dominionDie), old), isTrue);
   });
 
-  test('the controller chooses a die and marks one seen, saved at once',
-      () async {
-    final start = sworn();
+  test('the controller chooses a die, saved at once', () async {
+    // On today's rules: a rules-1 climb is retired as it loads (v2.10.179).
+    final start = sworn(rules: towerRulesLive);
     SharedPreferences.setMockInitialValues(
         {towerRunPrefsKey: jsonEncode(start.toJson())});
     final container = ProviderContainer();
@@ -189,8 +189,6 @@ void main() {
     Future<TowerRun> saved() async => TowerRun.fromJson(jsonDecode(
         (await SharedPreferences.getInstance()).getString(towerRunPrefsKey)!));
 
-    await tower.markDieSeen(dominionDie);
-    expect((await saved()).seenDieIds, contains(dominionDie));
     expect((await saved()).dieChoice, 'apprentice_die');
     await tower.chooseDie(dominionDie, data: data);
     expect((await saved()).dieChoice, dominionDie);

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../data/climate.dart' show WeatherKind;
 import '../models/story_node.dart';
 import 'battlefield_condition.dart';
 import 'combat_engine.dart' show zoneTierMultiplier;
@@ -71,8 +72,17 @@ class EncounterModifiers {
     this.forcedGoal,
     this.forcedSquad,
     this.tower = false,
+    this.calmOpening = false,
     this.openingDieFaces = const [],
+    this.autoFirstRoll = false,
+    this.foeDice = false,
+    this.foeDiceRead = 0,
+    this.towerBlowCap,
+    this.towerFastRounds = false,
+    this.towerPresence = 0,
+    this.towerMageMana = 0,
     this.openingDieAssignments = const {},
+    this.sky,
   });
 
   static const EncounterModifiers none = EncounterModifiers();
@@ -179,12 +189,55 @@ class EncounterModifiers {
   /// the story's next scene; the Tower takes the result.
   final bool tower;
 
+  /// A plain opening (the Tower's calm first fight, tower_calm_first.dart):
+  /// no Elite, no affix and no doctrine rolled, no battlefield condition.
+  final bool calmOpening;
+
   /// A second die the player rolls once as the party's first round opens,
   /// before their own (the Tower's rules-10 Spare die,
   /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
   /// placed on them by face index. Empty, none (every other fight).
   final List<Map<String, dynamic>> openingDieFaces;
   final Map<String, String> openingDieAssignments;
+
+  /// A Tower fight whose rounds open with the dice already rolled (the
+  /// climb's TowerRun.autoFirstRoll, F8's A): the first tap is Confirm or
+  /// Reroll. False, every other fight.
+  final bool autoFirstRoll;
+
+  /// The foes' dice (foe_die.dart, version B): each round opens with the
+  /// foes throwing their dice, set on the moves they already rolled. It
+  /// shows the roll; it changes no rule.
+  final bool foeDice;
+
+  /// The Perception the foes' dice are read with over the party's own (the
+  /// Tower's early floors, tower_gentle_start.dart): only the dice's picture
+  /// reads it, not the telegraph badges. 0 elsewhere.
+  final int foeDiceRead;
+
+  /// One foe blow's most on the player, a share of their max health (the
+  /// Tower's first floors, tower_gentle_start.dart); null, none.
+  final double? towerBlowCap;
+
+  /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
+  /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
+  /// every other fight.
+  final bool towerFastRounds;
+
+  /// The Tower hero's Presence on an ordinary floor (fight_length.dart's
+  /// waverShareOf; the climb's TowerRun.presence): the foes waver sooner.
+  /// 0, every other fight.
+  final int towerPresence;
+
+  /// The Tower's Mage mana trial (tower_pace.dart): the Ash Well opens the
+  /// fight with this much mana (at most its max), not none.
+  final int towerMageMana;
+
+  /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
+  /// the floor's own, in place of the day's, its WeatherEffects in play),
+  /// with its anomaly, if any, in [forcedAnomaly] and none rolled; null, a
+  /// Tower fight under no sky (as before rules 13). Read only with [tower].
+  final WeatherKind? sky;
 
   bool get isDefault =>
       forcedAffixes.isEmpty &&
@@ -211,7 +264,8 @@ class EncounterModifiers {
       !hostFight &&
       forcedGoal == null &&
       forcedSquad == null &&
-      openingDieFaces.isEmpty;
+      openingDieFaces.isEmpty &&
+      sky == null;
 
   /// The same modifiers stamped with a fight's chapter and/or zone-tier
   /// multiplier (an expedition applies its zone's to every draw), or made
@@ -241,6 +295,7 @@ class EncounterModifiers {
         forcedStage: forcedStage ?? this.forcedStage,
         placeId: placeId ?? this.placeId,
         forceElite: forceElite,
+        calmOpening: calmOpening,
         keepWounds: keepWounds,
         tutorial: tutorial,
         luckyDieReveal: luckyDieReveal,
@@ -249,6 +304,14 @@ class EncounterModifiers {
         forcedSquad: forcedSquad,
         openingDieFaces: openingDieFaces,
         openingDieAssignments: openingDieAssignments,
+        autoFirstRoll: autoFirstRoll,
+        foeDice: foeDice,
+        foeDiceRead: foeDiceRead,
+        towerBlowCap: towerBlowCap,
+        towerFastRounds: towerFastRounds,
+        towerPresence: towerPresence,
+        towerMageMana: towerMageMana,
+        sky: sky,
       );
 
   /// A zone boss: never below a Gold chest, half again the reward, at the

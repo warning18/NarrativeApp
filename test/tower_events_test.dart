@@ -10,6 +10,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/combat/fight_numbers.dart'
     show eliteStatMultiplier, potionHealAmount;
 import 'package:narrative_data_app/combat/stat_rules.dart' show levelStatPicks;
@@ -24,8 +25,18 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
+  // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
+  // covers the six characters).
+  setUpAll(() => towerFreshBargainsOverride = false);
+  tearDownAll(() => towerFreshBargainsOverride = null);
+
   // These test the rule as it rolls when the run moves on (the event modal off).
   setUp(() => towerEventModalOverride = false);
   tearDown(() => towerEventModalOverride = null);
@@ -351,17 +362,18 @@ void main() {
         if (fell.lastEvent!.passed) continue;
         final before = towerHeroOf(fell, data);
         final picks = towerPendingPicks(fell);
-        final again =
+        // Nothing to choose: the climb goes on to the next floor at once
+        // (the Player's playtest of 4 December: no empty reward screen).
+        final moved =
             towerAfterFight(fell, data, won: true, healthLeft: 10, rounds: 1);
-        expect(again.status, TowerStatus.choosing);
-        expect(again.offer, isEmpty);
-        expect(again.health, 10);
-        expect(again.spoils, fell.spoils);
-        expect(again.lastEvent, isNull);
-        expect(towerPendingPicks(again), picks);
-        expect(towerHeroOf(again, data).maxHealth, before.maxHealth);
-        expect(again.marks, fell.marks);
-        final moved = towerPick(again, data, null);
+        expect(moved.status, TowerStatus.climbing);
+        expect(moved.offer, isEmpty);
+        expect(moved.health, 10);
+        expect(moved.spoils, fell.spoils);
+        expect(moved.lastEvent, isNull);
+        expect(towerPendingPicks(moved), picks);
+        expect(towerHeroOf(moved, data).maxHealth, before.maxHealth);
+        expect(moved.marks, fell.marks);
         expect(moved.refused, fell.refused);
         expect(moved.floor, fell.floor + 1);
         expect(moved.crest, fell.crest);

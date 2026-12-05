@@ -1,7 +1,7 @@
 name: narrative_data_app
 description: "An interactive narrative reader with a story map and AI-assisted generation."
 publish_to: 'none'
-version: 2.10.94+1176
+version: 2.10.185+1266
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -121,6 +121,9 @@ flutter:
     - assets/visuals/tower/npc/
     # The Tower's ink look (v1.1004): its plates in the ink greys, Art's brush frames.
     - assets/visuals/tower_cards/
+    - assets/visuals/tower_doors/
+    - assets/visuals/tower_arrival/
+    - assets/visuals/tower_icons/
     - assets/visuals/tower_ink/
     - assets/visuals/tower_seasons/
     - assets/visuals/tower_pouches/
@@ -140,6 +143,8 @@ flutter:
     - assets/visuals/heads/
     - assets/visuals/keepers/
     - assets/visuals/heroes/
+    - assets/visuals/heroes/doll/
+    - assets/visuals/heroes/anim/
     - assets/visuals/hero_north/
     - assets/visuals/boss_south/
     - assets/visuals/boss_east/
@@ -163,6 +168,4 @@ flutter:
     - assets/visuals/companion/dog_companion_animations/Make_it_with_angel_w/rotations/south.png
     - assets/visuals/companion/dog_companion_animations/Make_it_with_demon_w/rotations/south.png
     - assets/visuals/companion/dog_companion_animations/walking_angel/east/
-    - assets/visuals/companion/dog_companion_animations/walking_angel/west/
     - assets/visuals/companion/dog_companion_animations/walking_evil/east/
-    - assets/visuals/companion/dog_companion_animations/walking_evil/west/

@@ -19,6 +19,8 @@
 // Every knob here is read behind `rules >= towerRoundTwoRules`: rules 1 to
 // 3 deal, give and fight as before. Pure, as the rest of lib/data/tower/.
 
+import 'tower_doors.dart' show towerDoorTakenAt;
+import 'tower_bargains.dart' show towerCourtierHexOf;
 import 'dart:math';
 
 import '../sim_combat.dart' show SimCharacter;
@@ -60,6 +62,52 @@ const Map<TowerGambleOutcome, int> towerGambleLevelUpWeights = {
   TowerGambleOutcome.wound: 12,
   TowerGambleOutcome.hex: 8,
 };
+
+/// The riskier gamble (the user's answer to Core's deep review, 3 December
+/// 2026): the bad outcomes about a third of the gambles taken (the bot,
+/// which reads the cards' hints, took 78% good under the weights above).
+/// Behind its own switch, [towerRiskyGambleLive], off until the user has
+/// tried it; a climb saves whether it plays them (TowerRun.riskyGamble).
+/// Loot: 52 good, 48 bad (was 70 and 30).
+const Map<TowerGambleOutcome, int> towerRiskyGambleLootWeights = {
+  TowerGambleOutcome.gilded: 27,
+  TowerGambleOutcome.twin: 18,
+  TowerGambleOutcome.hoard: 7,
+  TowerGambleOutcome.dud: 15,
+  TowerGambleOutcome.wound: 21,
+  TowerGambleOutcome.spill: 12,
+};
+
+/// The riskier gamble on a Level Up table: 48 good, 52 bad (was 65, 35).
+const Map<TowerGambleOutcome, int> towerRiskyGambleLevelUpWeights = {
+  TowerGambleOutcome.bright: 27,
+  TowerGambleOutcome.twin: 21,
+  TowerGambleOutcome.dud: 20,
+  TowerGambleOutcome.wound: 20,
+  TowerGambleOutcome.hex: 12,
+};
+
+/// The riskier gamble for new climbs: off until the user has tried it.
+const bool towerRiskyGambleLive = false;
+
+/// Tests, the simulator and a debug toggle only: in place of
+/// [towerRiskyGambleLive]; null, as it says.
+bool? towerRiskyGambleOverride;
+
+/// Whether a climb begun now plays the riskier gamble (read once, by
+/// towerStart: TowerRun.riskyGamble).
+bool get towerRiskyGambleOn => towerRiskyGambleOverride ?? towerRiskyGambleLive;
+
+/// [run]'s gamble weights on a loot table: the riskier ones when it plays
+/// them.
+Map<TowerGambleOutcome, int> towerGambleLootWeightsOf(TowerRun run) =>
+    run.riskyGamble ? towerRiskyGambleLootWeights : towerGambleLootWeights;
+
+/// [run]'s gamble weights on a Level Up table.
+Map<TowerGambleOutcome, int> towerGambleLevelUpWeightsOf(TowerRun run) =>
+    run.riskyGamble
+        ? towerRiskyGambleLevelUpWeights
+        : towerGambleLevelUpWeights;
 
 /// The good outcomes (the hint "it feels lucky"); the others are bad.
 const Set<TowerGambleOutcome> _towerGambleGood = {
@@ -174,7 +222,9 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
   if (gambleRoll <
       (levelUp ? _towerGambleLevelUpChance : towerGambleLootChance)) {
     outcome = _drawOutcome(
-        levelUp ? towerGambleLevelUpWeights : towerGambleLootWeights,
+        levelUp
+            ? towerGambleLevelUpWeightsOf(run)
+            : towerGambleLootWeightsOf(run),
         outcomeRoll);
     out[gambleAt] = const TowerReward(TowerRewardKind.gamble);
   }
@@ -385,8 +435,12 @@ const TowerReward towerHexMark = TowerReward(TowerRewardKind.gamble, id: 'hex');
 
 /// Whether [run]'s next fight is hexed: a Hex taken on the floor below it.
 bool towerHexedOf(TowerRun run) =>
-    towerRoundTwoOf(run.rules) &&
-    (run.gambles[run.floor - 1] ?? const []).contains(towerHexMark);
+    ((towerRoundTwoOf(run.rules) &&
+            (run.gambles[run.floor - 1] ?? const []).contains(towerHexMark)) ||
+        // Fresher Bargains: the Courtier's promise.
+        towerCourtierHexOf(run)) &&
+    // Fresher doors: a Shrine taken on this landing lifts it.
+    towerDoorTakenAt(run, run.floor) != 'shrine';
 
 /// [floor] (the one [run] fights next) as it is fought: its foes
 /// [towerHexFoeScale] stronger when hexed ([towerHexedOf]). Both the app's
@@ -526,7 +580,9 @@ bool towerCanBuyPotion(TowerRun run) =>
 
 /// [run] with a potion bought from the pedlar ([towerCanBuyPotion]): one
 /// in the bag, [towerPedlarPrice] coins paid; [run] as it is otherwise.
-TowerRun towerBuyPotion(TowerRun run) => !towerCanBuyPotion(run)
-    ? run
-    : run.copyWith(
-        coins: run.coins - towerPedlarPrice, potions: run.potions + 1);
+TowerRun towerBuyPotion(TowerRun run) =>
+    !towerCanBuyPotion(run) ? run : run.copyWith(
+        coins: run.coins - towerPedlarPrice,
+        potions: run.potions + 1,
+        // The pedlar answered on this landing (tower_one_choice.dart).
+        pedlarAsked: {...run.pedlarAsked, run.floor});

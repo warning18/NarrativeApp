@@ -27,6 +27,57 @@ for the player yet.
    pouch is opened**, at the same deal rates. With the pouches off they are
    dealt on the plain Level Up table, as before. Built; measured below.
 
+## Switched on (2 December 2026)
+
+The user's go: `towerRareCardsLive`, `towerFuseCardLive` and
+`towerFillerCutLive` are now **true**. A new climb on the live rules (11,
+the calling pass, which is 10 or more) saves all three as on; a climb saved
+before (no flags) reads them off and keeps them off. The live rules number
+did not change. Spare die plays in the app's fight as built below.
+
+Measured on QA's same-seed method (`TOWER_SWEEP_CROSS=1`, every calling on
+seeds 1 to 2,000, every unlock, the pouches on, the bot's own picks): % of
+climbs won.
+
+| set | Heat | all | cleric | mage | ranger | rogue | warrior | spread |
+|---|---|---|---|---|---|---|---|---|
+| rules 11, R1 off | 0 | 15.92 | 16.00 | 15.45 | 15.30 | 15.75 | 17.10 | 1.80 |
+| rules 11, R1 on | 0 | 17.42 | 19.00 | 18.30 | 15.95 | 17.35 | 16.50 | 3.05 |
+| rules 11, R1 off | 3 | 7.07 | 6.85 | 8.00 | 7.60 | 7.35 | 5.55 | 2.45 |
+| rules 11, R1 on | 3 | 7.54 | 7.95 | 9.00 | 8.15 | 7.45 | 5.15 | 3.85 |
+
+The "R1 on" rows of `tower-callings.md` (16.76, spread 2.0; Heat 3 7.12,
+spread 2.2) were measured with the sweep's `greedy` pick, which did not yet
+take the rare and fuse cards (`sweepBotIndex` skipped `towerBotRareChoice`):
+they are the filler cut with the cards dealt but never taken. The sweep now
+picks as `playTowerRun` does, and both give the numbers above. The bot takes
+a rare card in 38% of climbs at Heat 0 (seen in 41%) and a fuse card in 4%
+(seen in 5%). The Heat ladder with R1 on (same method): 17.42 / 13.65 /
+10.07 / 7.54 / 5.21 / 0.18.
+
+## The touch-up (2 December 2026)
+
+The user's go (option B): with the cards on, the callings' spread widened
+(3.05 at Heat 0, 3.85 at Heat 3, above). A climb dealing the rare cards
+(`TowerRun.rareCards`) now scales each calling's foes on every floor, on top
+of rules 11's: `towerRareCallingScale` in `tower_rare_cards.dart`, cleric
+×1.005, mage ×1.01, ranger ×0.99, warrior ×0.99, rogue ×1. A climb without
+the cards (rules 9 and before, or saved before the flip) is unchanged.
+
+Same method, seeds 1 to 4,000 for every calling (20,000 climbs a Heat):
+
+| set | Heat | all | cleric | mage | ranger | rogue | warrior | spread |
+|---|---|---|---|---|---|---|---|---|
+| R1 on | 0 | 16.62 | 17.88 | 17.58 | 15.10 | 16.05 | 16.50 | 2.78 |
+| R1 on, touch-up | 0 | 16.50 | 15.68 | 17.10 | 15.85 | 16.05 | 17.83 | 2.15 |
+| R1 on | 3 | 7.31 | 7.85 | 9.18 | 7.35 | 6.95 | 5.23 | 3.95 |
+| R1 on, touch-up | 3 | 7.48 | 7.40 | 8.18 | 8.03 | 6.95 | 6.83 | 1.35 |
+
+The warrior rises and the cleric and the mage fall at both Heats. Seeds 1
+to 2,000 alone read 1.50 and 1.35, seeds 2,001 to 4,000 3.20 and 1.85: a
+half moves each calling by about 1.5 points. A foe's numbers round, so a
+scale acts in steps (the cleric at ×1.015 fell 4 points).
+
 ## How it is switched
 
 - `towerRulesMax` is now 10. `towerRulesLive` **stays 9**.

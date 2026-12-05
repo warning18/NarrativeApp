@@ -50,18 +50,24 @@ void main() {
     throw StateError('no seed offers $id at fork $k');
   }
 
-  test('rules 12 is built and off: live stays 11, the switch saved per climb',
-      () {
-    expect(towerRulesLive, 11);
-    expect(towerRulesMax, 12);
+  test('rules 12 is built with the doors on, the switch saved per climb', () {
+    expect(towerRulesLive, 16);
+    expect(towerRulesMax, 16);
     expect(towerDoorRules, 12);
-    expect(towerDoorsLive, isFalse);
+    expect(towerDoorsLive, isTrue);
     expect(start().doorsOn, isTrue);
     expect(start(rules: 11).doorsOn, isFalse);
+    // The app's switch: a new live climb plays the doors.
     towerDoorsOverride = null;
-    expect(start().doorsOn, isFalse);
+    expect(start().doorsOn, isTrue);
     expect(start().rules, 12);
+    // A climb saved before the flip (no flag) reads them off and keeps them
+    // off when saved again.
+    final old = TowerRun.fromJson(start().toJson()..remove('doorsOn'));
+    expect(old.doorsOn, isFalse);
+    expect(TowerRun.fromJson(old.toJson()).doorsOn, isFalse);
     // Without the doors no step is up and nothing is dealt.
+    towerDoorsOverride = false;
     final off = start().copyWith(floor: 4);
     expect(towerDoorPending(off), isFalse);
     expect(towerDoorOfferOf(off), isEmpty);
@@ -91,6 +97,14 @@ void main() {
         expect({for (final d in doors) towerDoorKindOf(d)}, hasLength(3));
         expect(doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.event),
             hasLength(1));
+        // The Stairs' forks (after floors 3 and 7) deal no Elite door; it
+        // comes from the fork after floor 12 (towerDoorFirstEliteFork).
+        if (k < towerDoorFirstEliteFork) {
+          expect(doors, isNot(contains('elite')), reason: 'fork $k');
+          expect(doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.market),
+              hasLength(1));
+          expect(doors, contains('rest'));
+        }
         // Floor 4 (fork 0): no skip fits under the warden of 5.
         if (k == 0) {
           expect(doors, isNot(contains('rival')));
@@ -102,7 +116,15 @@ void main() {
         expect(towerDoorDrawOf(seed, k), doors);
       }
     }
-    expect(seen, towerDoorIds.keys.toSet());
+    // The Shrine and the Cache come with the fresher doors only.
+    expect(seen, towerDoorIds.keys.toSet()..removeAll(['shrine', 'cache']));
+    expect(towerForkFloors[towerDoorFirstEliteFork], 12);
+    expect(
+        [
+          for (var seed = 1; seed <= 300; seed++)
+            towerDoorDrawOf(seed, towerDoorFirstEliteFork)
+        ].any((d) => d.contains('elite')),
+        isTrue);
   });
 
   test('no double choice: no random event or store on the fork floors', () {
@@ -235,6 +257,31 @@ void main() {
     expect(towerDoorEliteOf(towerTakeDoor(run, data, (i + 1) % 3)), isFalse);
   });
 
+  test('the ranger\'s band: foes eased to floor 9, raised after, rules 12 on',
+      () {
+    towerDoorsOverride = false;
+    TowerRun at(String calling, int rules, int floor) => towerStart(
+            seed: 3,
+            raceId: 'human',
+            professionId: calling,
+            rules: rules,
+            data: data)
+        .copyWith(floor: floor);
+    expect(towerCallingBandScale['ranger'], (9, .93, 1.01));
+    for (final (floor, scale) in [(1, .93), (9, .93), (10, 1.01), (25, 1.01)]) {
+      final twelve = towerFloorOf(at('ranger', 12, floor), data);
+      final eleven = towerFloorOf(at('ranger', 11, floor), data);
+      expect(twelve.foeScale, closeTo(eleven.foeScale * scale, 1e-12),
+          reason: 'floor $floor');
+    }
+    // Another calling, and a ranger's climb begun on rules 11: unchanged.
+    expect(towerFloorOf(at('rogue', 12, 8), data).foeScale,
+        closeTo(towerFloorOf(at('rogue', 11, 8), data).foeScale, 1e-12));
+    final eleven = at('ranger', 11, 8);
+    expect(towerCallingBandFloorOf(eleven, towerFloorOf(eleven, data)).foeScale,
+        towerFloorOf(eleven, data).foeScale);
+  });
+
   test('a door climb\'s foes: the calling\'s door scale, on door climbs only',
       () {
     for (final calling in ['cleric', 'mage', 'ranger', 'rogue', 'warrior']) {
@@ -319,7 +366,10 @@ void main() {
           if (d != towerDoorSkipped) towerDoorKindOf(d),
       ]);
     }
-    expect(kinds, TowerDoorKind.values.toSet());
+    expect(
+        kinds,
+        TowerDoorKind.values.toSet()
+          ..removeAll([TowerDoorKind.shrine, TowerDoorKind.cache]));
   });
 
   test('the sweep\'s checks hold on a door climb, saved and read back', () {

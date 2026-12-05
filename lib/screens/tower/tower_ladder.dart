@@ -7,17 +7,52 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../data/tower/tower_doors.dart' show TowerDoorKind;
 import '../../data/tower/tower_tables.dart';
 import '../../widgets/head_avatar.dart';
 import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
+import 'tower_door_signs.dart';
 
 /// The width the ladder takes.
 const double towerLadderWidth = 40;
 
+/// One fork of the climb on the rail (rules 12, Maps' spec): a flat landing
+/// mark with three dots on the line above floor [after]; while its door step
+/// is up the mark opens into the three doors' signs ([open]); once a door is
+/// taken it closes to that door's sign in gold ([taken]) and stays.
+class TowerForkMark {
+  const TowerForkMark({required this.after, this.open, this.taken});
+
+  /// The floor under the fork: the mark sits on the line between it and the
+  /// next.
+  final int after;
+
+  /// The three doors on offer (the door step is up).
+  final List<TowerDoorKind>? open;
+
+  /// The door taken.
+  final TowerDoorKind? taken;
+}
+
 class TowerLadder extends StatefulWidget {
-  const TowerLadder({super.key, required this.floor, this.jump, this.best = 0});
+  const TowerLadder(
+      {super.key,
+      required this.floor,
+      this.jump,
+      this.best = 0,
+      this.forks = const [],
+      this.skipped = const []});
+
+  /// The floors passed without a fight (TowerRun.skippedFloors: a parley
+  /// passed, a shortcut or a rival won): their notches count as climbed but
+  /// carry a slash in place of the lit bar.
+  final List<int> skipped;
+
+  /// The forks of a door climb, from floor 1 (none on a climb without
+  /// doors).
+  final List<TowerForkMark> forks;
 
   /// The best floor any run reached (TowerProgress.bestFloor), or 0 for none:
   /// a small gold pennant in the margin left of its notch, until the climb
@@ -125,13 +160,19 @@ class TowerLadderState extends State<TowerLadder>
                           ),
                         ),
                       )
-                    : Container(
-                        width: w * 0.36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: lit ? inkPaper : dark,
-                        ),
-                      ),
+                    : widget.skipped.contains(n) && lit
+                        // Passed, not fought: a slash in place of the bar.
+                        ? CustomPaint(
+                            key: Key('tower_ladder_skipped_$n'),
+                            size: Size(w * 0.4, 8),
+                            painter: const _SlashPainter())
+                        : Container(
+                            width: w * 0.36,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: lit ? inkPaper : dark,
+                            ),
+                          ),
       );
     }
 
@@ -170,6 +211,15 @@ class TowerLadderState extends State<TowerLadder>
                     opacity: floor <= best ? 1 : 0,
                     duration: Motion.slow,
                     child: CustomPaint(painter: _BestPainter(best))))),
+      // The forks of a door climb: a flat mark on the line between two
+      // floors, opening into the three doors, closing to the door taken.
+      if (widget.forks.isNotEmpty)
+        Positioned.fill(
+            child: IgnorePointer(
+                child: CustomPaint(
+                    key: const Key('tower_ladder_forks'),
+                    painter: _ForkPainter(widget.forks),
+                    child: _ForkSigns(widget.forks)))),
       // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
       // band the climb is in is drawn in paper, the others in slate.
       Positioned.fill(
@@ -338,4 +388,133 @@ class _BestPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BestPainter old) => old.best != best;
+}
+
+/// The fork marks, on the line between floor `after` and the next: a flat box
+/// of three dots (closed), three small boxes with their signs (open), one gold
+/// box with the sign of the door taken. All sit 3 px lower on the line, clear
+/// of the head standing on the floor above it.
+/// A door's sign on the rail is its 16 px picture at 1x, in a black 16 px box;
+/// the three open ones stand 17 px apart: the rail is 52 px wide, so the three
+/// boxes (16 + 1 + 16 + 1 + 16 = 50) sit whole inside it.
+const double _forkBox = 16;
+const double _forkStep = 17;
+
+/// The line's height under floor [after]: the marks 8 px lower on it, so the
+/// head standing on the floor above never covers them.
+double _forkY(int after, double rowHeight) =>
+    (towerTop - after) * rowHeight + 8;
+
+/// The pictures of the fork marks, over the boxes [_ForkPainter] draws.
+class _ForkSigns extends StatelessWidget {
+  const _ForkSigns(this.forks);
+
+  final List<TowerForkMark> forks;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final row = box.maxHeight / towerTop;
+        final mid = box.maxWidth / 2;
+        Widget at(TowerDoorKind kind, double cx, double y) => Positioned(
+            left: (cx - _forkBox / 2).roundToDouble(),
+            top: (y - _forkBox / 2).roundToDouble(),
+            child: TowerDoorIcon(kind));
+        return Stack(clipBehavior: Clip.none, children: [
+          for (final f in forks) ...[
+            if (f.open case final open?)
+              for (var i = 0; i < open.length; i++)
+                at(open[i], mid + (i - 1) * _forkStep, _forkY(f.after, row))
+            else if (f.taken case final taken?)
+              at(taken, mid, _forkY(f.after, row)),
+          ],
+        ]);
+      });
+}
+
+class _ForkPainter extends CustomPainter {
+  _ForkPainter(this.forks);
+
+  final List<TowerForkMark> forks;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final row = size.height / towerTop;
+    final mid = size.width / 2;
+    final fill = Paint()..color = inkBlack;
+    for (final f in forks) {
+      // The line between floor `after` (below) and the floor above it, the
+      // marks 3 px lower on it so the head standing on the floor above never
+      // covers them.
+      final y = _forkY(f.after, row);
+      final open = f.open;
+      final taken = f.taken;
+      if (open != null) {
+        for (var i = 0; i < open.length; i++) {
+          final cx = mid + (i - 1) * _forkStep;
+          canvas.drawRect(
+              Rect.fromCenter(
+                  center: Offset(cx, y), width: _forkBox, height: _forkBox),
+              fill);
+        }
+      } else if (taken != null) {
+        final box = Rect.fromCenter(
+            center: Offset(mid, y), width: _forkBox + 2, height: _forkBox + 2);
+        canvas.drawRect(box, fill);
+        canvas.drawRect(
+            box,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4
+              ..color = inkGold);
+      } else {
+        final box =
+            Rect.fromCenter(center: Offset(mid, y), width: 22, height: 7);
+        canvas.drawRect(box, fill);
+        canvas.drawRect(
+            box,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
+              ..color = inkSlate);
+        for (var i = -1; i <= 1; i++) {
+          canvas.drawCircle(
+              Offset(mid + i * 5.5, y), 1.2, Paint()..color = inkGrey);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ForkPainter old) {
+    if (old.forks.length != forks.length) return true;
+    for (var i = 0; i < forks.length; i++) {
+      final a = old.forks[i], b = forks[i];
+      if (a.after != b.after ||
+          a.taken != b.taken ||
+          a.open?.join() != b.open?.join()) {
+        return true;
+      }
+    }
+    return false;
+  }
+}
+
+/// The slash of a floor passed without a fight: a short diagonal in gold, in
+/// the place of the lit bar.
+class _SlashPainter extends CustomPainter {
+  const _SlashPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawLine(
+        Offset(0, size.height),
+        Offset(size.width, 0),
+        Paint()
+          ..color = inkGold
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.square);
+  }
+
+  @override
+  bool shouldRepaint(_SlashPainter old) => false;
 }

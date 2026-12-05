@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// Keys (or the stems of keys built with `$`) the Tower's screens carry that
 /// no test names yet.
 const _unreferenced = <String>{
-  'tower_aim_splash',
   'tower_banish_no',
   'tower_bm_nudges',
   'tower_check_modal',
@@ -20,7 +19,6 @@ const _unreferenced = <String>{
   'tower_end_back',
   'tower_end_coins_lost',
   'tower_end_earned',
-  'tower_end_fight_left',
   'tower_end_heat_ash',
   'tower_end_heat_opened',
   'tower_end_line',
@@ -30,7 +28,6 @@ const _unreferenced = <String>{
   'tower_event_vignette_',
   'tower_face_strip',
   'tower_foe_',
-  'tower_health',
   'tower_hero_figure',
   'tower_ladder_bands',
   'tower_ladder_number',
@@ -39,7 +36,6 @@ const _unreferenced = <String>{
   'tower_oath_moment_',
   'tower_parley_forgo',
   'tower_standing_toast',
-  'tower_unlock_',
 };
 
 void main() {

@@ -46,10 +46,100 @@ StateNotifierProvider<PersistedFlagNotifier, bool> _flag(
 /// in combat, or a mighty blow lands. Defaults to on.
 final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 
+/// Whether the hero breathes (and walks in) where they stand, from Art's
+/// strips (widgets/hero_anim.dart); off, the still figure stays. On by default.
+final heroIdleAnimProvider = _flag('hero_idle_anim', true);
+
 /// Whether the post-fight spoils chest opens itself with every slot
 /// already revealed, instead of waiting for the player's tap. Defaults to
 /// off (the tap is the point).
 final chestAutoOpenProvider = _flag('combat_chest_auto_open', false);
+
+/// Whether a Tower fight's rounds open with the dice already rolled, so the
+/// first tap is Confirm or Reroll (the F8 note's A,
+/// docs/proposals/tower-fight-taps.md). Defaults to off. A climb takes it
+/// as it begins (TowerRun.autoFirstRoll): changing it mid-climb waits for
+/// the next one.
+final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
+
+/// Whether the Tower's fast rounds play an easy floor's fight by themselves
+/// (the F8 note's C, tower_fast_rounds.dart): the fight's FAST pill is this
+/// switch, kept from one fight to the next. Defaults to off. Only floors
+/// that offer them (no warden or boss, Heat 3 or less) and a hero above half
+/// health play fast.
+final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
+
+/// Whether a new Tower climb plays the riskier gamble (tower_rules4.dart's
+/// towerRiskyGambleLootWeights: about a third of the gambles taken go
+/// bad), for the user to try before it is the default (the user's answer
+/// to Core's deep review, 3 December 2026). Defaults to off; a climb takes
+/// it as it begins (TowerRun.riskyGamble).
+final towerRiskyGambleProvider = _flag('tower_risky_gamble', false);
+
+/// Whether a new Tower climb plays Presence (tower_presence.dart: the
+/// hero's Charisma makes an ordinary floor's foes waver sooner), for the
+/// user to try before it is the default (3 December 2026). Defaults to off;
+/// a climb takes it as it begins (TowerRun.presence).
+final towerPresenceProvider = _flag('tower_presence', false);
+
+/// Whether a new Tower climb plays the coin sink (tower_coin_sink.dart: a
+/// stall's 2nd and 3rd boon, Smith a face from floor 21), for the user to try
+/// before it is the default (3 December 2026). Defaults to off; a climb takes
+/// it as it begins (TowerRun.coinSink).
+final towerCoinSinkProvider = _flag('tower_coin_sink', false);
+
+/// Builds and pace (tower_pace.dart, the user's go of 4 December 2026): four
+/// trials, each off by default; a climb takes them as it begins (TowerRun
+/// .mageMana, earlyDie, oneStatCard, shortWardens).
+final towerMageManaProvider = _flag('tower_mage_mana', true);
+final towerEarlyDieProvider = _flag('tower_early_die', true);
+final towerOneStatCardProvider = _flag('tower_one_stat_card', true);
+final towerShortWardensProvider = _flag('tower_short_wardens', true);
+
+/// Heat and coins earlier (tower_early.dart, the user's decision of 4
+/// December 2026): two trials, each off; a climb takes them as it begins
+/// (TowerRun.earlyEmbers, cheapMerchant).
+final towerEarlyEmbersProvider = _flag('tower_early_embers', true);
+final towerCheapMerchantProvider = _flag('tower_cheap_merchant', true);
+
+/// Fresher doors and Bargains (tower_fresh.dart, the user's go of 4 December
+/// 2026): two trials, on since v2.10.151 (the user's decision); a climb takes
+/// them as it begins (TowerRun.freshBargains, freshDoors).
+final towerFreshBargainsProvider = _flag('tower_fresh_bargains', true);
+final towerFreshDoorsProvider = _flag('tower_fresh_doors', true);
+
+/// Calling mastery (tower_mastery.dart, the user's go of 4 December 2026): a
+/// trial, off; a climb takes it as it begins (TowerRun.mastery). The points
+/// are counted either way.
+final towerMasteryProvider = _flag('tower_mastery', true);
+
+/// The blow cap (tower_gentle_start.dart, the user's decision of 4 December
+/// 2026): a trial, on; a climb takes it as it begins (TowerRun.blowCap).
+final towerBlowCapProvider = _flag('tower_blow_cap', true);
+
+/// A new skill on a face the player chooses (tower_skill_face.dart, the
+/// user's answers of 5 December 2026): a trial, off; a climb takes it as it
+/// begins (TowerRun.skillFace).
+final towerSkillFaceProvider = _flag('tower_skill_face', false);
+
+/// The climb's first fight a plain one and its ambushes straight into
+/// their fight (tower_calm_first.dart): a trial, off; a climb takes it as it
+/// begins (TowerRun.calmFirst).
+final towerCalmFirstProvider = _flag('tower_calm_first', false);
+
+/// The Tower's clans from the hero (tower_clans_open.dart, the user's
+/// request of 5 December 2026): a trial, off; a climb takes its pool as it
+/// begins (TowerRun.clanPool).
+final towerClansOpenProvider = _flag('tower_clans_open', false);
+
+/// Every calling open in the Tower from the first climb
+/// (tower_clans_open.dart): a trial, off.
+final towerCallingsOpenProvider = _flag('tower_callings_open', false);
+
+/// Clan rank (tower_clan_rank.dart, the user's go of 4 December 2026): a
+/// trial, off; a climb takes it as it begins (TowerRun.clanRank). The
+/// favour is counted either way.
+final towerClanRankProvider = _flag('tower_clan_rank', false);
 
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a

@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -68,7 +69,8 @@ Map<String, dynamic> sweepClimb(
     bool resume,
     {int? rules,
     TowerBotCoins coins = TowerBotCoins.full,
-    SweepCustomPick? custom}) {
+    SweepCustomPick? custom,
+    String? clanId}) {
   final problems = <String>[];
   final offers = <Map<String, dynamic>>[];
   final events = <Map<String, dynamic>>[];
@@ -198,10 +200,11 @@ Map<String, dynamic> sweepClimb(
       }
     }
     // A gamble taken last time shows what it gave (lastGamble): it is what
-    // was drawn under the card.
+    // was drawn under the card (with Hexborn taken, a Wound or a Spill
+    // shows as the Hex it became: towerHexbornOutcome).
     if (gambled != null &&
         run.lastGamble != null &&
-        run.lastGamble != gambled) {
+        run.lastGamble != towerHexbornOutcome(run, gambled!)) {
       problem('gamble',
           'took ${gambled!.name}, the reveal says ${run.lastGamble!.name}');
     }
@@ -283,6 +286,7 @@ Map<String, dynamic> sweepClimb(
               'floor': f.floor,
               'won': f.won,
               'rounds': f.rounds,
+              'fled': f.fled,
               'lost': f.healthBefore - f.healthAfter,
               'max': f.maxHealth,
               'kind': f.kind.name,
@@ -295,6 +299,7 @@ Map<String, dynamic> sweepClimb(
         data: data,
         progress: progress,
         professionId: calling,
+        clanId: clanId,
         events: towerEventsLive,
         rules: rules ?? towerRulesLive,
         heat: heat,
@@ -358,16 +363,27 @@ Map<String, dynamic> sweepClimb(
 /// purse pouch, round two's, the loot table's, the clans', then K4's spell
 /// first). The sweep's `greedy`, so that what it measures is the bot.
 int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
-  final index = run.pouches && run.table == TowerTableKind.levelUp
-      ? towerBotPouchCardChoice(run, hero, data)
-      : run.pouch == TowerPouchKind.purse.name
-          ? towerBotPurseChoice(run, hero, data: data)
-          : towerRoundTwoOf(run.rules)
-              ? towerBotRoundTwoChoice(run, hero, data)
-              : run.table == TowerTableKind.loot
-                  ? towerBotLootChoice(run, hero, data)
-                  : towerBotChoice(run, clans: data.clans);
-  return towerBotSpellFirst(run, hero, index);
+  // Rules 10's rare and fuse cards: taken by their own rules, else the plain
+  // choice among the others (as playTowerRun does when it is given no choice).
+  final hasRare = run.offer.any(towerIsRareCard);
+  final rare = hasRare ? towerBotRareChoice(run, hero, data) : null;
+  if (rare != null) return rare;
+  final plain = hasRare
+      ? run.copyWith(offer: [
+          for (final c in run.offer)
+            if (!towerIsRareCard(c)) c,
+        ])
+      : run;
+  final index = plain.pouches && plain.table == TowerTableKind.levelUp
+      ? towerBotPouchCardChoice(plain, hero, data)
+      : plain.pouch == TowerPouchKind.purse.name
+          ? towerBotPurseChoice(plain, hero, data: data)
+          : towerRoundTwoOf(plain.rules)
+              ? towerBotRoundTwoChoice(plain, hero, data)
+              : plain.table == TowerTableKind.loot
+                  ? towerBotLootChoice(plain, hero, data)
+                  : towerBotChoice(plain, clans: data.clans);
+  return towerBotSpellFirst(plain, hero, index);
 }
 
 /// [policy] (`die`, `spell`, `gamble`): the first card of that kind when the

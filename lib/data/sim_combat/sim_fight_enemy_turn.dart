@@ -53,9 +53,11 @@ extension _SimFightEnemyTurn on _SimFight {
             !boss(e) &&
             // Only people and beasts break (foe_kind.dart).
             (!on('kinds') || canWaver(e.data)) &&
-            wavers(health: e.health, maxHealth: e.maxHealth) &&
+            wavers(
+                health: e.health, maxHealth: e.maxHealth, presence: presence) &&
             random.nextDouble() < moraleFleeChance) {
           e.health = 0;
+          fled++;
         }
       }
     }
@@ -283,6 +285,9 @@ extension _SimFightEnemyTurn on _SimFight {
             : move.damage,
         e.statusEffects,
       );
+      // The sky and the anomaly on the enemy's element (the fight screen's
+      // _incomingDamage, after the Weaken); unchanged without them.
+      weakened = ground(weakened, move.element, byParty: false);
       // Frenzied below half health, and a standing Pack Leader's boost to
       // the rest (the fight screen's _incomingDamage, in its order).
       if (e.has(EnemyAffix.frenzied) &&
@@ -360,6 +365,10 @@ extension _SimFightEnemyTurn on _SimFight {
           blockChance > 0 &&
           random.nextDouble() * 100 < blockChance) {
         taken = blockedBlow(taken);
+      }
+      // The Tower's blow cap (tower_gentle_start.dart), as the fight screen.
+      if (blowCapShare case final share?) {
+        taken = min(taken, max(1, (c.maxHealth * share).round()));
       }
       if (taken >= c.currentHealth &&
           c.currentHealth > 0 &&

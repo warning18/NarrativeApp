@@ -117,6 +117,41 @@ class InkSprites {
     return done.future;
   }
 
+  /// A strip of [frames] frames in ink (the hero's idle and walk, v2.10.173):
+  /// each frame recoloured on its own, laid side by side, each (w + 2) wide.
+  static Future<ui.Image> strip(String asset, int frames) =>
+      _cache.putIfAbsent('$asset#$frames', () => _makeStrip(asset, frames));
+
+  static Future<ui.Image> _makeStrip(String asset, int frames) async {
+    final data = await rootBundle.load(asset);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final image = (await codec.getNextFrame()).image;
+    final bytes = (await image.toByteData())!.buffer.asUint8List();
+    final fw = image.width ~/ frames, h = image.height;
+    final ow = fw + 2;
+    final out = Uint8List(ow * frames * (h + 2) * 4);
+    for (var f = 0; f < frames; f++) {
+      final cell = Uint8List(fw * h * 4);
+      for (var y = 0; y < h; y++) {
+        cell.setRange(
+            y * fw * 4,
+            (y + 1) * fw * 4,
+            bytes.sublist((y * image.width + f * fw) * 4,
+                (y * image.width + (f + 1) * fw) * 4));
+      }
+      final ink = inkRecolour(cell, fw, h);
+      for (var y = 0; y < h + 2; y++) {
+        out.setRange((y * ow * frames + f * ow) * 4,
+            (y * ow * frames + (f + 1) * ow) * 4, ink, y * ow * 4);
+      }
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+        out, ow * frames, h + 2, ui.PixelFormat.rgba8888, done.complete);
+    recolours++;
+    return done.future;
+  }
+
   @visibleForTesting
   static void reset() {
     _cache.clear();

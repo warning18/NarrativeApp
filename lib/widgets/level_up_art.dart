@@ -4,6 +4,7 @@
 // hero's south frame standing in the plate, and Art's eight stat symbols.
 // Under it, the stats area: the ability radar with the symbols at its
 // corners, the hero's shape, the pick ghosted over it in red dashes.
+import 'hero_anim.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -83,7 +84,12 @@ class LevelUpStage extends StatelessWidget {
     required this.level,
     required this.heroName,
     required this.levelLabel,
+    this.raceId = '',
+    this.professionId = '',
   });
+
+  /// With the hero's people and calling, the hero breathes (hero_anim.dart).
+  final String raceId, professionId;
 
   final int level;
 
@@ -92,6 +98,24 @@ class LevelUpStage extends StatelessWidget {
 
   /// "Level" in the language.
   final String levelLabel;
+
+  Widget _hero(double side) {
+    final still = Image.asset(
+      levelUpHeroAsset(heroName),
+      key: const Key('level_up_hero'),
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.none,
+      isAntiAlias: false,
+    );
+    return raceId.isEmpty
+        ? still
+        : HeroAnim(
+            key: const Key('level_up_hero_anim'),
+            raceId: raceId,
+            professionId: professionId,
+            size: side,
+            still: still);
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -165,13 +189,7 @@ class LevelUpStage extends StatelessWidget {
                     top: 96 * k,
                     width: 96 * k,
                     height: 96 * k,
-                    child: Image.asset(
-                      levelUpHeroAsset(heroName),
-                      key: const Key('level_up_hero'),
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.none,
-                      isAntiAlias: false,
-                    ),
+                    child: _hero(96 * k),
                   ),
                 ],
               ),
@@ -202,22 +220,30 @@ class LevelUpRibbon extends StatelessWidget {
               isAntiAlias: false,
             ),
           ),
-          Text.rich(
-            key: const Key('level_up_ribbon'),
-            TextSpan(children: [
-              TextSpan(
-                text: '$levelLabel ',
-                style: const TextStyle(
-                    fontFamily: InkFonts.display,
-                    fontSize: 24,
-                    height: 1.1,
-                    color: Colors.white),
+          // One line, shrunk to the ribbon's width ("Niveau 2" in French
+          // beside the tabs of a 320 dp screen), never wrapped under it.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                key: const Key('level_up_ribbon'),
+                TextSpan(children: [
+                  TextSpan(
+                    text: '$levelLabel ',
+                    style: const TextStyle(
+                        fontFamily: InkFonts.display,
+                        fontSize: 24,
+                        height: 1.1,
+                        color: Colors.white),
+                  ),
+                  TextSpan(
+                    text: '$level',
+                    style: _digits(24, Colors.white, weight: FontWeight.w700),
+                  ),
+                ]),
               ),
-              TextSpan(
-                text: '$level',
-                style: _digits(24, Colors.white, weight: FontWeight.w700),
-              ),
-            ]),
+            ),
           ),
         ]),
       );

@@ -79,6 +79,31 @@ void main() {
         await tester.tap(find.text(trFor(cfg.$2, 'enter_battle_button')));
         await settle(14);
       }
+      // The foes' dice are thrown first (about 1.3 s, longer on a slow
+      // machine; each beat can be skipped by a tap): wait for the tag and
+      // the hint, tapping the tray or the skip layer while the turn plays,
+      // for a bounded time, so a slow runner does not fail the check.
+      final hintText = trFor(cfg.$2, 'roll_hint');
+      bool ready() =>
+          find
+              .byWidgetPredicate((w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>)
+                      .value
+                      .startsWith('tower_die_tag_'))
+              .evaluate()
+              .isNotEmpty &&
+          find.text(hintText).evaluate().isNotEmpty;
+      for (var i = 0; i < 40 && !ready(); i++) {
+        for (final k in ['foe_turn_skip', 'foe_dice_tray']) {
+          final f = find.byKey(Key(k));
+          if (f.evaluate().isNotEmpty) {
+            await tester.tap(f.first, warnIfMissed: false);
+            break;
+          }
+        }
+        await settle(2);
+      }
       final tag = find.byWidgetPredicate((w) =>
           w.key is ValueKey<String> &&
           (w.key! as ValueKey<String>).value.startsWith('tower_die_tag_'));

@@ -158,7 +158,7 @@ extension _FightEnemyTurn on _FightScreenState {
       enemy.staggered = true;
       enemy.pendingMove = null;
       _chargesBroken++;
-      _fx(VfxStyle.stun, _enemyCardKey(enemy.key), delayMs: 250, big: true);
+      _fx(VfxStyle.stun, _enemyAimKey(enemy.key), delayMs: 250, big: true);
       entries.add(_LogEntry(
         '${enemy.displayName} ${trFor(lang, 'charge_broken_suffix')}',
         _LogKind.playerDamage,
@@ -171,7 +171,7 @@ extension _FightEnemyTurn on _FightScreenState {
   void _resolveEnemyStance(
       _EnemyMember enemy, EnemyMoveResult move, AppLanguage lang, int delay,
       {required String targetId, required Map<String, dynamic> skills}) {
-    final key = _enemyCardKey(enemy.key);
+    final key = _enemyAimKey(enemy.key);
     switch (move.intent) {
       case EnemyIntent.tamper:
         _applyTamper(enemy, move, targetId, lang, delay);
@@ -223,7 +223,7 @@ extension _FightEnemyTurn on _FightScreenState {
           other.damage = (other.damage * (1 + move.rallyPercent / 100)).round();
           other.rallyStacks++;
           rallied++;
-          _fx(VfxStyle.shout, _enemyCardKey(other.key), delayMs: delay);
+          _fx(VfxStyle.shout, _enemyAimKey(other.key), delayMs: delay);
         }
         _update(() {
           _log.add(_LogEntry(
@@ -283,7 +283,7 @@ extension _FightEnemyTurn on _FightScreenState {
       if (entered) {
         enemy.nextMove = null;
         _preRollMoveFor(enemy, skills);
-        _fx(VfxStyle.phase, _enemyCardKey(enemy.key), delayMs: 300, big: true);
+        _fx(VfxStyle.phase, _enemyAimKey(enemy.key), delayMs: 300, big: true);
       }
     }
   }
@@ -338,7 +338,8 @@ extension _FightEnemyTurn on _FightScreenState {
   /// who it lands on is renegotiated. Affixes (Frenzied, Pack Leader,
   /// Venomous) and a Cramped battlefield shape the damage and who gets to
   /// swing at all.
-  void _takeEnemyTurn(Map<String, dynamic> skills, Map<String, dynamic> items) {
+  Future<void> _takeEnemyTurn(
+      Map<String, dynamic> skills, Map<String, dynamic> items) async {
     final lang = ref.read(appLanguageProvider);
     final leaderStanding =
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
@@ -358,15 +359,43 @@ extension _FightEnemyTurn on _FightScreenState {
     _squadHealersMend(lang);
     var enemyFx = 0;
     var guardAnnounced = false;
+    // The Tower's foes act one by one (storyboard A, the user's "slow the
+    // foes down"): each one's die lights, its blow lands, a pause, the next.
+    // The blows are resolved in this same order; only the beats between
+    // them are new. Not under a quick resolve or fast rounds.
+    final paced = _foePaced;
+    String? lastActed;
+    _update(() {
+      _foeActing = null;
+      _foeActed.clear();
+      // The round is not the player's yet: no Roll while the foes act.
+      if (paced) _settlingRound = true;
+    });
     for (final enemy in _enemies) {
       if (!enemy.isAlive) continue;
-      final fxDelay = enemyFx++ * 220;
+      if (paced) {
+        if (lastActed != null) {
+          await _foeBeat(foeActBlowMs);
+          if (!mounted || _over) return;
+          _update(() {
+            _foeActed.add(lastActed!);
+            _foeActing = null;
+          });
+          await _foeBeat(foeActPauseMs);
+          if (!mounted || _over) return;
+        }
+        _update(() => _foeActing = enemy.key);
+        await _foeBeat(foeActGlowMs);
+        if (!mounted || _over) return;
+        lastActed = enemy.key;
+      }
+      final fxDelay = paced ? 0 : enemyFx++ * 220;
       // A raised guard lasts until the enemy's next turn comes round.
       enemy.guard = 0;
 
       final poison = poisonDamageFor(enemy.statusEffects);
       if (poison > 0) {
-        _fx(VfxStyle.poison, _enemyCardKey(enemy.key),
+        _fx(VfxStyle.poison, _enemyAimKey(enemy.key),
             delayMs: fxDelay, text: '-$poison', textKind: VfxTextKind.damage);
         _update(() {
           enemy.currentHealth = max(0, enemy.currentHealth - poison);
@@ -396,7 +425,7 @@ extension _FightEnemyTurn on _FightScreenState {
       }
 
       if (isStunned(enemy.statusEffects)) {
-        _fx(VfxStyle.stun, _enemyCardKey(enemy.key), delayMs: fxDelay);
+        _fx(VfxStyle.stun, _enemyAimKey(enemy.key), delayMs: fxDelay);
         _update(() {
           _log.add(_LogEntry(
             '${enemy.displayName} ${trFor(lang, 'stunned_skip_turn_suffix')}',
@@ -479,7 +508,7 @@ extension _FightEnemyTurn on _FightScreenState {
       // fight are cancelled before they land -- no damage, no status.
       if (target.isPlayer && _writCharges > 0) {
         _writCharges--;
-        _fx(VfxStyle.radiance, _memberCardKey(target.id), delayMs: fxDelay);
+        _fx(VfxStyle.radiance, _memberAimKey(target.id), delayMs: fxDelay);
         _update(() {
           _log.add(_LogEntry(
             '${move.message} ${trFor(lang, 'sign_log_writ')}',
@@ -539,6 +568,14 @@ extension _FightEnemyTurn on _FightScreenState {
         damageTaken = 0;
         warded = true;
       }
+      // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
+      // most a share of the player's max health on the first floors.
+      if (target.isPlayer && widget.modifiers.towerBlowCap != null) {
+        damageTaken = min(
+            damageTaken,
+            max(1,
+                (target.maxHealth * widget.modifiers.towerBlowCap!).round()));
+      }
       // A Phoenix Sigil (see UniqueEffect.secondWind) turns one lethal
       // blow per fight into a 1 HP survival.
       var secondWind = false;
@@ -572,6 +609,11 @@ extension _FightEnemyTurn on _FightScreenState {
           : move.inflictedStatus ??
               (enemy.hasAffix(EnemyAffix.venomous) ? _venomousPoison : null);
 
+      // The number reads before the bar moves (the Tower's effects).
+      if (damageTaken > 0) {
+        _holdHp(
+            'm:${target.id}', target.currentHealth, foeFlightMs + foeNumberMs);
+      }
       _update(() {
         target.currentHealth = max(0, target.currentHealth - damageTaken);
         target.block = 0;
@@ -588,7 +630,7 @@ extension _FightEnemyTurn on _FightScreenState {
               wardBite.type == StatusEffectType.poison
                   ? VfxStyle.poison
                   : VfxStyle.frost,
-              _enemyCardKey(enemy.key),
+              _enemyAimKey(enemy.key),
               delayMs: fxDelay + 250);
         }
         _lastDamageTaken = damageTaken;
@@ -611,6 +653,9 @@ extension _FightEnemyTurn on _FightScreenState {
               _LogKind.playerDamage));
         }
         if (damageTaken > 0) _momentum = momentumAfterHit(_momentum);
+        if (damageTaken > 0 && target.isPlayer) {
+          _lastStruckBy = enemy.displayName;
+        }
         if (damageTaken > 0) _plunderFrom(enemy, lang);
         if (wasDodged) {
           _log.add(_LogEntry(
@@ -705,7 +750,7 @@ extension _FightEnemyTurn on _FightScreenState {
             enemy.maxHealth - enemy.currentHealth);
         if (healed > 0) {
           enemy.noteHeal(skills);
-          _fx(VfxStyle.heal, _enemyCardKey(enemy.key),
+          _fx(VfxStyle.heal, _enemyAimKey(enemy.key),
               delayMs: fxDelay + 300,
               text: '+$healed',
               textKind: VfxTextKind.heal);
@@ -720,7 +765,7 @@ extension _FightEnemyTurn on _FightScreenState {
         }
       }
       if (secondWind) {
-        _fx(VfxStyle.heal, _memberCardKey(target.id),
+        _fx(VfxStyle.heal, _memberAimKey(target.id),
             delayMs: fxDelay + 450, big: true);
         _update(() {
           _log.add(_LogEntry(
@@ -734,8 +779,8 @@ extension _FightEnemyTurn on _FightScreenState {
         _advancePhasesNow(lang, skills);
       }
       if (thorns > 0 && enemy.isAlive) {
-        _fx(VfxStyle.impact, _enemyCardKey(enemy.key),
-            source: _memberCardKey(target.id),
+        _fx(VfxStyle.impact, _enemyAimKey(enemy.key),
+            source: _memberAimKey(target.id),
             delayMs: fxDelay + 400,
             text: '-$thorns',
             textKind: VfxTextKind.damage);
@@ -754,20 +799,31 @@ extension _FightEnemyTurn on _FightScreenState {
       if (damageTaken > 0 && target.isPlayer) _triggerShake();
 
       if (target.isPlayer && target.currentHealth <= 0) {
-        _finishFight(won: false);
+        unawaited(_finishFight(won: false));
         return;
       }
     }
 
+    if (paced && lastActed != null) {
+      // The last blow lands before the fight goes on.
+      await _foeBeat(foeActBlowMs);
+      if (!mounted || _over) return;
+    }
+    _update(() {
+      _foeActing = null;
+      _foeActed.clear();
+      _settlingRound = false;
+    });
+
     if (_enemies.every((e) => !e.isAlive)) {
-      _finishFight(won: true);
+      unawaited(_finishFight(won: true));
       return;
     }
 
     if (_holdHeld) {
       _update(() => _log
           .add(_LogEntry(trFor(lang, 'goal_won_hold_log'), _LogKind.victory)));
-      _finishFight(won: true);
+      unawaited(_finishFight(won: true));
       return;
     }
 

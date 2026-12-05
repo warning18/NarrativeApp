@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_heat_step.dart';
 import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 
 import 'support/fonts.dart';
@@ -43,6 +44,11 @@ String _progress(int heatWon) => jsonEncode(TowerProgress(
         heatWon: heatWon)
     .toJson());
 
+/// The Heat step of a save that has won at [heatWon] (the door's picker).
+Widget _step(int heatWon) => TowerHeatStepScreen(
+    progress: TowerProgress.fromJson(
+        jsonDecode(_progress(heatWon)) as Map<String, dynamic>));
+
 Future<void> _settle(WidgetTester t) => settleRounds(t, rounds: 12, realMs: 30);
 
 Future<void> _open(WidgetTester t, Widget screen,
@@ -67,8 +73,9 @@ void main() {
 
   testWidgets('the picker picks a level and shows the next one locked',
       (t) async {
-    await _open(t, const TowerStartScreen(),
-        prefs: {towerMarksPrefsKey: _progress(1)});
+    // The picker is on the Heat step now (v2.10.138), asked on a screen of
+    // its own once a level is open.
+    await _open(t, _step(1), prefs: {towerMarksPrefsKey: _progress(1)});
     // Embers and Smoke open (heatOpen 2), Flame locked.
     for (final h in [0, 1, 2, 3]) {
       expect(find.byKey(Key('tower_heat_$h')), findsOneWidget, reason: '$h');
@@ -150,7 +157,7 @@ void main() {
     mockTts();
     for (final w in [412.0, 360.0]) {
       final n = w.toInt();
-      await shot(t, 'door-$n', w, const TowerStartScreen(),
+      await shot(t, 'door-$n', w, _step(2),
           prefs: {towerMarksPrefsKey: _progress(2)}, h: 1500);
       await shot(t, 'floor-$n', w, const TowerFloorScreen(),
           prefs: {towerRunPrefsKey: jsonEncode(_run(3).toJson())}, h: 900);

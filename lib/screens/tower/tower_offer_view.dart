@@ -3,11 +3,16 @@
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
 import 'package:flutter/material.dart';
+
+import '../../widgets/fit_words_text.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_coins.dart';
+import '../../data/tower/tower_gear_choice.dart' show towerGearCompareOf;
+import '../../utils/pixel_icons/game_pixel_icons.dart' show ItemPixelIcon;
+import '../../widgets/item_stats.dart' show gearStatLines;
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_rare_cards.dart' show towerIsRareCard;
 import '../../data/tower/tower_levelup_loot.dart'
@@ -37,15 +42,18 @@ import '../../data/tower/tower_clans.dart'
     show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
 import 'tower_pouch_step.dart';
 import 'tower_providers.dart';
 import 'tower_event_card.dart';
+import 'tower_face_disc.dart';
 import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
+import 'tower_motion.dart';
 
 /// What a card reads: its kind, its name and what it does.
 class TowerCardText {
@@ -229,7 +237,9 @@ Widget towerStyledCardFor(
           : '+1 ${tr(ref, abilityAbbrevKey(reward.id))}',
       text: tr(ref, 'tower_stat_pick_text'),
       vignette: 'assets/visuals/tower_cards/stat_point.png',
-      badge: const Icon(Icons.add, size: IconSize.s16, color: inkOnPaper),
+      badge: const PixelIcon('assets/visuals/tower_icons/offer_stat.png',
+          size: IconSize.s16,
+          fallback: Icon(Icons.add, size: IconSize.s16, color: inkOnPaper)),
       nudge: '+1 ?',
     );
   }
@@ -248,8 +258,13 @@ Widget towerStyledCardFor(
       vignette: fuse
           ? towerCardVignette('fuse')
           : towerCardVignette('rare', variant: reward.id),
-      badge: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
-          size: IconSize.s16, color: inkOnPaper),
+      badge: PixelIcon(
+          fuse
+              ? 'assets/visuals/tower_icons/offer_fuse.png'
+              : 'assets/visuals/tower_icons/offer_skill.png',
+          size: IconSize.s16,
+          fallback: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
+              size: IconSize.s16, color: inkOnPaper)),
       small: fuse,
     );
   }
@@ -292,10 +307,14 @@ Widget towerStyledCardFor(
     badge = switch (reward.kind) {
       TowerRewardKind.bundle =>
         PixelIcon(ItemIcons.pathFor('potion_bundle'), size: IconSize.s16),
-      TowerRewardKind.gear =>
-        const Icon(Icons.shield, size: IconSize.s16, color: inkOnPaper),
-      _ => const Icon(Icons.monetization_on,
-          size: IconSize.s16, color: inkOnPaper),
+      TowerRewardKind.gear => const PixelIcon(
+          'assets/visuals/tower_icons/offer_gear.png',
+          size: IconSize.s16,
+          fallback: Icon(Icons.shield, size: IconSize.s16, color: inkOnPaper)),
+      _ => const PixelIcon('assets/visuals/tower_icons/offer_gold.png',
+          size: IconSize.s16,
+          fallback: Icon(Icons.monetization_on,
+              size: IconSize.s16, color: inkOnPaper)),
     };
   } else {
     vignette = towerCardVignette(k,
@@ -317,7 +336,23 @@ Widget towerStyledCardFor(
   final text = reward.kind == TowerRewardKind.die && t.text.isNotEmpty
       ? 'd${t.text}'
       : t.text;
-  return TowerStyledCard(
+  // A piece of gear shows its numbers against the piece worn (v2.10.144).
+  final gearNumbers = reward.kind == TowerRewardKind.gear
+      ? _towerGearNumbers(ref, run, data, reward.id)
+      : null;
+  // The season's petals fall only over a rare card or better: a skill or a
+  // piece of gear of a lower rarity stands in front of them (v2.10.154).
+  final rarityName = switch (reward.kind) {
+    TowerRewardKind.skill ||
+    TowerRewardKind.rankUp =>
+      '${row(skillsSchema)['rarity'] ?? ''}',
+    TowerRewardKind.gear => '${row(itemsSchema)['rarity'] ?? ''}',
+    _ => null,
+  };
+  final plain = rarityName != null &&
+      rarityName.isNotEmpty &&
+      !towerCardCatchesPetals(rarityName);
+  final card = TowerStyledCard(
     key: key,
     style: style,
     kind: t.kind,
@@ -325,6 +360,17 @@ Widget towerStyledCardFor(
     text: text,
     vignette: vignette,
     badge: badge,
+    stats: gearNumbers?.stats ?? const [],
+    statsMore: gearNumbers?.more ?? 0,
+    kindIcon: gearNumbers?.icon,
+    noteIcon: gearNumbers?.wornIcon,
+    faces: reward.kind == TowerRewardKind.die
+        ? TowerFaceRow(
+            key: const Key('tower_card_faces'),
+            faces: data.facesOf(reward.id),
+            side: 26,
+            alignment: WrapAlignment.center)
+        : null,
     darkBadge: !loot &&
         (reward.kind == TowerRewardKind.die ||
             reward.kind == TowerRewardKind.spell ||
@@ -350,10 +396,57 @@ Widget towerStyledCardFor(
             if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
               tr(ref, 'tower_gift_health'),
           ].join('\n')
-        : null,
+        : gearNumbers?.note,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
   );
+  return plain ? InkSeasonBehind(minWidth: 100, child: card) : card;
+}
+
+/// What a gear card shows: its numbers against the worn piece, both icons.
+class _GearNumbers {
+  const _GearNumbers(
+      this.stats, this.more, this.icon, this.wornIcon, this.note);
+  final List<TowerCardStat> stats;
+  final int more;
+  final Widget icon;
+  final Widget? wornIcon;
+  final String note;
+}
+
+/// Rows a gear card holds before "+n".
+const int towerGearCardRows = 3;
+
+_GearNumbers _towerGearNumbers(
+    WidgetRef ref, TowerRun run, TowerData data, String itemId) {
+  final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
+  Map<String, dynamic>? row(String? id) =>
+      id == null ? null : (items[id] as Map?)?.cast<String, dynamic>();
+  final compare = towerGearCompareOf(run, data, itemId);
+  final item = row(itemId);
+  final worn = row(compare.wornId);
+  final lines = gearStatLines(item, worn, ref.watch(appLanguageProvider))
+      .where((l) => l.value != 0 || l.delta != 0)
+      .toList();
+  String fmt(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
+  final stats = [
+    for (final l in lines)
+      TowerCardStat(
+          l.label, fmt(l.value), worn == null ? null : l.delta.round()),
+  ];
+  final shown = stats.take(towerGearCardRows).toList();
+  return _GearNumbers(
+      shown,
+      stats.length - shown.length,
+      ItemPixelIcon(itemId, item?['itemType']?.toString(), size: IconSize.s16),
+      worn == null
+          ? null
+          : ItemPixelIcon(compare.wornId, worn['itemType']?.toString(),
+              size: IconSize.s16),
+      worn == null
+          ? tr(ref, 'slot_empty_compare_note')
+          : tr(ref, 'tower_gear_vs')
+              .replaceAll('{worn}', '${worn['itemName'] ?? compare.wornId}'));
 }
 
 /// The gamble card dealt face down: a real card back (TowerCardBack). A hero
@@ -901,6 +994,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// the floor cleared), clear of the bookmark tabs.
   List<Widget> _tableHeader(
       ThemeData theme, TowerRun run, bool levelUp, String hintKey) {
+    final narrow = MediaQuery.sizeOf(context).width < 360;
     return [
       if (levelUp)
         Padding(
@@ -913,22 +1007,37 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       else
         Padding(
           padding: const EdgeInsets.only(right: 150),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-                tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
-                key: const Key('tower_cleared'),
-                style: theme.textTheme.headlineSmall),
+          child: InkSeasonBehind(
+            minWidth: 0,
+            tight: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                  tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+                  key: const Key('tower_cleared'),
+                  style: theme.textTheme.headlineSmall),
+            ),
           ),
         ),
       Padding(
         // The floor's title sits beside the tabs: its line stays clear of them
-        // (the Level Up's ribbon is wide, its line below the tabs).
-        padding: EdgeInsets.only(top: 4, right: levelUp ? 0 : 150),
-        child: Text(tr(ref, hintKey),
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        // (the Level Up's ribbon is wide, its line below the tabs). On a
+        // narrow phone the line goes under the tabs, the width of the screen,
+        // not a column of one word a line beside them.
+        padding: EdgeInsets.only(
+            top: !levelUp && narrow ? 36 : 4,
+            right: levelUp || narrow ? 0 : 150),
+        child: InkSeasonBehind(
+          minWidth: 0,
+          tight: true,
+          // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
+          // it shrinks before a word would break.
+          child: FitWordsText(tr(ref, hintKey),
+              maxLines: 3,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ),
       ),
     ];
   }
@@ -949,9 +1058,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           TowerPouchBack(pouch: pouch, width: 34, plate: false),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: FitWordsText(
                 tr(ref, 'tower_pouch_opened')
                     .replaceAll('{name}', towerPouchLabel(ref, pouch)),
+                maxLines: 3,
                 style: Theme.of(context).textTheme.titleMedium),
           ),
         ]),
@@ -1086,6 +1196,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                     if (mounted) setState(() => _held = -1);
                                     tower.banish(i);
                                   },
+                                  onSkip: levelUp || _done
+                                      ? null
+                                      : () => _pick(null),
                                 ),
                                 if (widget.controls != null) widget.controls!,
                                 // No skip on a Level Up; the loot keeps its mark.
@@ -1113,7 +1226,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TowerStepSwitcher(
+        // The pouch opens into its cards (the pouch step has its own exit).
+        stepKey: widget.run.atPouchStep
+            ? 'pouches_${widget.run.floor}'
+            : 'cards_${widget.run.floor}',
+        child: _table(context),
+      );
+
+  Widget _table(BuildContext context) {
     final theme = Theme.of(context);
     // Held before the dialogs of Reroll and Banish open: they answer after the
     // table may have changed under them.
@@ -1269,6 +1390,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                               if (mounted) setState(() => _held = -1);
                               tower.banish(i);
                             },
+                            onSkip: offer.isEmpty || _done
+                                ? null
+                                : () => _pick(null),
                           ),
                           if (widget.controls != null) widget.controls!,
                         ]);

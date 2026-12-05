@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
+import '../../widgets/ink_confirm.dart' show InkChoice, showInkChoice;
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
@@ -74,7 +75,8 @@ class TowerTableCoinRow extends ConsumerWidget {
       required this.run,
       required this.held,
       required this.onReroll,
-      required this.onBanish});
+      required this.onBanish,
+      this.onSkip});
 
   final TowerRun run;
 
@@ -82,6 +84,9 @@ class TowerTableCoinRow extends ConsumerWidget {
   final int held;
   final VoidCallback onReroll;
   final ValueChanged<int> onBanish;
+
+  /// The table skipped (the pop-in's "Skip the table"); null leaves it out.
+  final VoidCallback? onSkip;
 
   Future<void> _ask(BuildContext context, WidgetRef ref) async {
     final yes = await showDialog<bool>(
@@ -102,6 +107,7 @@ class TowerTableCoinRow extends ConsumerWidget {
           InkButton(
               buttonKey: const Key('tower_banish_yes'),
               primary: true,
+              intrinsicSafe: true,
               label: tr(ref, 'tower_banish'),
               onPressed: () => Navigator.of(ctx).pop(true)),
         ],
@@ -110,30 +116,66 @@ class TowerTableCoinRow extends ConsumerWidget {
     if (yes ?? false) onBanish(held);
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  /// The table's one extra: a button that opens the pop-in of the ways to
+  /// change the hand (Reroll, Banish, Skip), so the table itself holds one
+  /// choice, which card (the user's one-choice rule, v2.10.139).
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
     final canReroll = towerCanReroll(run);
     final price = towerRerollPriceOf(run);
     final canBanish = towerCanBanish(run, held);
+    final pick = await showInkChoice<String>(
+      context,
+      dialogKey: const Key('tower_hand_dialog'),
+      title: tr(ref, 'tower_hand_change'),
+      body: tr(ref, 'tower_merchant_wallet').replaceAll('{n}', '${run.coins}'),
+      back: tr(ref, 'tower_merchant_back'),
+      choices: [
+        if (canReroll)
+          InkChoice(
+              value: 'reroll',
+              key: const Key('tower_reroll'),
+              enabled: price <= run.coins,
+              label: price == 0
+                  ? tr(ref, 'tower_reroll')
+                  : tr(ref, 'tower_reroll_price').replaceAll('{n}', '$price')),
+        if (towerBanishesPerRun - run.banished.length > 0)
+          InkChoice(
+              value: 'banish',
+              key: const Key('tower_banish'),
+              enabled: canBanish,
+              label: '${tr(ref, 'tower_banish')} · $towerBanishPrice',
+              sub: held < 0 ? tr(ref, 'tower_hand_banish_first') : null),
+        if (onSkip != null)
+          InkChoice(
+              value: 'skip',
+              key: const Key('tower_hand_skip'),
+              label: tr(ref, 'tower_hand_skip')),
+      ],
+    );
+    if (!context.mounted) return;
+    switch (pick) {
+      case 'reroll':
+        onReroll();
+      case 'banish':
+        await _ask(context, ref);
+      case 'skip':
+        onSkip?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canReroll = towerCanReroll(run);
+    final canBanish = towerCanBanish(run, held);
     final left = towerBanishesPerRun - run.banished.length;
+    if (!canReroll && !(canBanish && left > 0)) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Wrap(spacing: 10, runSpacing: 8, children: [
-        if (canReroll)
-          InkButton(
-            buttonKey: const Key('tower_reroll'),
-            label: price == 0
-                ? tr(ref, 'tower_reroll')
-                : tr(ref, 'tower_reroll_price').replaceAll('{n}', '$price'),
-            onPressed: price <= run.coins ? onReroll : null,
-          ),
-        if (canBanish && left > 0)
-          InkButton(
-            buttonKey: const Key('tower_banish'),
-            label: '${tr(ref, 'tower_banish')} · $towerBanishPrice',
-            onPressed: () => _ask(context, ref),
-          ),
-      ]),
+      child: InkButton(
+        buttonKey: const Key('tower_hand_change'),
+        label: tr(ref, 'tower_hand_change'),
+        onPressed: () => _open(context, ref),
+      ),
     );
   }
 }

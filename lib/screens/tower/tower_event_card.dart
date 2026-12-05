@@ -7,7 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_event_outcomes.dart' show towerCheckResultOf;
+import '../../data/tower/tower_clan_rank.dart'
+    show towerClanBargainRank, towerClanParleyEdge, towerClanParleyRank;
 import '../../data/tower/tower_events.dart';
+import '../../data/tower/tower_fresh.dart' show TowerBargainDeal;
+import '../../data/tower/tower_mastery.dart' show towerBargainClans;
 import '../../widgets/d20_roll.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
@@ -15,8 +19,11 @@ import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_kit.dart' show InkBar, InkButton;
 import 'ink/ink_palette.dart';
+import 'tower_clan_rank_view.dart' show towerClanLead;
+import 'tower_providers.dart' show towerProvider;
 import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
+import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../widgets/pixel_glyph.dart';
 import '../../data/tower/tower_tables.dart' show towerSalveShare;
 import 'tower_peaceful_cards.dart'
@@ -34,6 +41,7 @@ class TowerEventCard extends ConsumerWidget {
       this.onLeaveStore,
       this.onBargain,
       this.onFace,
+      this.storeMenu,
       this.foeId});
 
   final TowerEventView view;
@@ -54,6 +62,10 @@ class TowerEventCard extends ConsumerWidget {
   final VoidCallback? onLeaveStore;
   final void Function(bool accept)? onBargain;
 
+  /// The merchant's goods as a menu of pop-ins (TowerStoreMenu); null keeps
+  /// the stall's buy-button rows.
+  final Widget? storeMenu;
+
   /// The setback's check waiting (the event modal): Face it rolls it.
   final VoidCallback? onFace;
 
@@ -63,6 +75,13 @@ class TowerEventCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Clan rank (a trial): the ranks this climb keeps, for the greetings and
+    // the gold strips of the clan's own cards.
+    final ranks = ref.watch(towerProvider.select((s) {
+          final run = s.value?.run;
+          return run != null && run.clanRank ? run.clanRanks : null;
+        })) ??
+        const <String, int>{};
     switch (view.kind) {
       case TowerEventKind.test:
         return _TestCard(view, bagFull, onFace);
@@ -83,6 +102,10 @@ class TowerEventCard extends ConsumerWidget {
           clanId: view.clanId,
           oathPass: view.oathPass ?? false,
           foeId: foeId,
+          lead: towerClanLead(ref, ranks, view.clanId, 'guardian',
+              edge: tr(ref, 'tower_clan_parley_edge')
+                  .replaceAll('{n}', '$towerClanParleyEdge'),
+              edgeRank: towerClanParleyRank),
           onTalk: onParley == null ? null : () => onParley!(true),
           onFight: onParley == null ? null : () => onParley!(false),
         );
@@ -94,6 +117,7 @@ class TowerEventCard extends ConsumerWidget {
         return TowerMerchantRoom(
           wallet: view.wallet ?? 0,
           clanId: view.clanId,
+          lead: towerClanLead(ref, ranks, view.clanId, 'merchant'),
           discount: view.discount ?? false,
           stock: [
             for (final item in [
@@ -126,12 +150,23 @@ class TowerEventCard extends ConsumerWidget {
           ],
           onBuy: onBuy,
           onLeave: onLeaveStore,
+          menu: storeMenu,
         );
       case TowerEventKind.bargain:
         if (view.accepted != null) return const SizedBox.shrink();
         return TowerBargainCard(
           maxHealthCost: view.maxHealthCost ?? 0,
           stat: view.stat ?? 'strength',
+          deal: view.deal,
+          dealCost: view.dealCost ?? 0,
+          dealGain: view.dealGain ?? 0,
+          lead: towerClanLead(ref, ranks,
+              towerBargainClans[view.deal?.name ?? 'tally'], 'bargain',
+              // The Courtier's cost is his Hex, never lowered by the rank.
+              edge: view.deal == TowerBargainDeal.courtier
+                  ? null
+                  : tr(ref, 'tower_clan_bargain_edge'),
+              edgeRank: towerClanBargainRank),
           onAccept: onBargain == null ? null : () => onBargain!(true),
           onRefuse: onBargain == null ? null : () => onBargain!(false),
         );
@@ -161,7 +196,10 @@ class TowerEventRecap extends ConsumerWidget {
       key: const Key('tower_event_recap'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.casino_outlined, size: IconSize.s16, color: inkPaper),
+        const PixelIcon('assets/visuals/tower_icons/tag_dice.png',
+            size: IconSize.s16,
+            fallback: Icon(Icons.casino_outlined,
+                size: IconSize.s16, color: inkPaper)),
         const SizedBox(width: 8),
         Expanded(
             child: Text(text,
@@ -223,9 +261,17 @@ class TowerEventTag extends StatelessWidget {
         child: PixelGlyph(glyph, size: IconSize.s24, color: inkOnPaper),
       ),
       const SizedBox(width: 8),
-      Text(text.toUpperCase(),
-          style: theme.textTheme.labelMedium
-              ?.copyWith(color: color, letterSpacing: 1.2)),
+      // A long word (French: POURPARLERS) beside a figure shrinks to the
+      // room it has instead of running past the card.
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(text.toUpperCase(),
+              style: theme.textTheme.labelMedium
+                  ?.copyWith(color: color, letterSpacing: 1.2)),
+        ),
+      ),
     ]);
   }
 }
@@ -430,7 +476,7 @@ class _ShortcutCard extends ConsumerWidget {
         key: const Key('tower_event_shortcut_taken'),
         lit: true,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.stairs, size: IconSize.s16, color: inkPaper),
+          const PixelGlyph(PixelGlyphs.towerShortcut, size: IconSize.s24),
           const SizedBox(width: 10),
           Expanded(
               child: Text(tr(ref, 'tower_event_shortcut_taken'),
@@ -579,11 +625,24 @@ class _RivalCard extends ConsumerWidget {
 /// the roll with the bonus, the total and the DC beside it, and only then do
 /// the verdict and the result line show. Reduce motion sets the die down at
 /// once, as the die does everywhere.
+/// The line of a Bargain taken or refused: its character's own when Narrative
+/// wrote it, else the generic one.
+String _bargainLineKey(WidgetRef ref, TowerBargainDeal? deal, bool taken) {
+  final generic = 'tower_event_bargain_${taken ? 'taken' : 'refused'}';
+  if (deal == null || deal == TowerBargainDeal.tally) return generic;
+  final own = 'tower_event_bargain_${deal.name}_${taken ? 'taken' : 'refused'}';
+  return tr(ref, own) == own ? generic : own;
+}
+
 class TowerEventResultLine extends ConsumerStatefulWidget {
   const TowerEventResultLine(this.result,
-      {super.key, this.rolls = true, this.onShown});
+      {super.key, this.rolls = true, this.onShown, this.deal});
 
   final TowerEventResult result;
+
+  /// The Bargain's character (a bargain's result): its own line when taken or
+  /// refused, the Tally-Clerk's the generic one.
+  final TowerBargainDeal? deal;
 
   /// The d20 tumbles (a result just made); false sets it down at once (a
   /// result read back on Continue climb: rolled once, never seemingly again).
@@ -635,8 +694,8 @@ class _TowerEventResultLineState extends ConsumerState<TowerEventResultLine> {
           ? 'tower_event_parley_sworn'
           : 'tower_event_parley_passed'),
       (TowerEventKind.merchant, _) => sub('tower_event_merchant_paid'),
-      (TowerEventKind.bargain, true) => sub('tower_event_bargain_taken'),
-      (TowerEventKind.bargain, false) => sub('tower_event_bargain_refused'),
+      (TowerEventKind.bargain, final taken) =>
+        sub(_bargainLineKey(ref, widget.deal, taken)),
     };
     final rolled = result.roll == null
         ? null

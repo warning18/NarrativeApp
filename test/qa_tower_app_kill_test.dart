@@ -203,7 +203,7 @@ void main() {
     final nav2 = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav2.maybePop);
     await settle(tester, 6);
-    expect(find.textContaining('The fight is not over'), findsOneWidget,
+    expect(find.text('No retreat in the Tower.'), findsOneWidget,
         reason: 'Back left a fight begun');
     expect((await savedRun())!['fighting'], isTrue);
   }
@@ -218,7 +218,17 @@ void main() {
     for (var i = 0; i < 400 && back.evaluate().isEmpty; i++) {
       final confirm = find.text(t('confirm_roll_button'));
       final roll = find.textContaining(t('roll_dice_button'));
-      if (confirm.evaluate().isNotEmpty) {
+      // The foes' turn plays out first (their throw, each foe's blow): a tap
+      // in the middle of it would play another hand.
+      final foesAct = find.byWidgetPredicate((w) =>
+          w.key == const Key('foe_dice_tray') ||
+          (w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>)
+                  .value
+                  .startsWith('foe_die_acting_')));
+      if (foesAct.evaluate().isNotEmpty) {
+        // wait
+      } else if (confirm.evaluate().isNotEmpty) {
         await tester.tap(confirm.first);
       } else if (roll.evaluate().isNotEmpty) {
         await tester.tap(roll.first);

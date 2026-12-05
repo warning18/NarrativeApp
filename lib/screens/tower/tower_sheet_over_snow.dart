@@ -19,11 +19,20 @@ class _TowerSheetOverSnowState extends State<TowerSheetOverSnow> {
   final _portal = OverlayPortalController();
   Size _size = Size.zero;
 
+  /// Until the overlay is up (the frame after this one is built), the sheet is
+  /// laid over the floor in place, so the step never shows a frame without its
+  /// card (QA's v2.10.113 numbers: 50 to 100 ms of rail and tabs only).
+  bool _inPlace = true;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_portal.isShowing) _portal.show();
+      if (!mounted || _portal.isShowing) return;
+      _portal.show();
+      // The first frame wore the sheet in place (see build): now the overlay
+      // carries it and the stand-in goes.
+      setState(() => _inPlace = false);
     });
   }
 
@@ -36,7 +45,7 @@ class _TowerSheetOverSnowState extends State<TowerSheetOverSnow> {
   @override
   Widget build(BuildContext context) {
     final theme = InheritedTheme.capture(from: context, to: null);
-    return OverlayPortal(
+    final portal = OverlayPortal(
       controller: _portal,
       overlayChildBuilder: (overlayContext) => Positioned(
         left: 0,
@@ -62,5 +71,13 @@ class _TowerSheetOverSnowState extends State<TowerSheetOverSnow> {
         }),
       ),
     );
+    // One tree for both frames, so the portal is never rebuilt from scratch.
+    return Stack(fit: StackFit.passthrough, children: [
+      portal,
+      if (_inPlace)
+        Positioned.fill(
+            child:
+                Material(type: MaterialType.transparency, child: widget.sheet)),
+    ]);
   }
 }

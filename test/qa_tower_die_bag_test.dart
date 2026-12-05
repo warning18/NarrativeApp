@@ -2,9 +2,11 @@
 // shows in the floor's "Your dice" panel (new dot), and the player can put it
 // in play with "Roll this die"; the choice is saved and the die in play moves.
 //
-// A saved run of a fixed seed is put in "choosing" with one offer, a die the
-// hero does not own; the card is taken through the real offer screen, then
-// the panel is used as a player does.
+// A saved run of a fixed seed (rules 2: a rules-1 climb is retired on load
+// since v2.10.179) is put in "choosing" on a Level Up table of one card, a die
+// the hero does not own (on rules 2 a die is a Level Up card: with no table
+// named the pick gives nothing, towerPickRules2); the card is taken through
+// the real offer screen, then the landing is used as a player does.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -34,7 +36,7 @@ void main() {
         professionId: 'warrior',
         data: data,
         events: 0,
-        rules: 1);
+        rules: 2);
     final owned = {for (final d in towerDiceOf(start, data)) d.id};
     final startInPlay = towerDiceOf(start, data).firstWhere((d) => d.inPlay).id;
     final gained = ['void_die', 'iron_die', 'flame_die', 'tide_die']
@@ -42,6 +44,7 @@ void main() {
     final run = start.copyWith(
       status: TowerStatus.choosing,
       offer: [TowerReward(TowerRewardKind.die, id: gained)],
+      table: TowerTableKind.levelUp,
     );
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -75,67 +78,30 @@ void main() {
     await tapKey('tower_continue');
     await settle(10);
 
-    // the floor was cleared with a level: its Level Up comes first
-    if (find.byType(LevelUpScreen).evaluate().isNotEmpty) {
-      final card = find.textContaining(RegExp(
-          r'^(Constitution|Strength|Dexterity|Intelligence|Wisdom|Perception|Luck|Charisma)$'));
-      await tester.tap(card.first);
-      await settle();
-      final take = find.text('Take this pick');
-      await tester.ensureVisible(take);
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(take);
-      await settle(10);
-      await tapKey('level_up_done');
-      await settle(10);
-    }
-
-    // the floor's spoils sheet (nothing in it): Take
-    if (find.text('What the spoils change').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Take').last);
-      await settle(10);
-    }
-
+    // Rules 2: the die is a card of the floor's Level Up table, on the
+    // Tower's own table (no story Level Up screen, no spoils sheet).
+    expect(find.byType(LevelUpScreen), findsNothing,
+        reason: 'a rules-2 climb opened the story Level Up screen');
     // take the die card
     await tapKey('tower_card_0');
     await tapKey('tower_take');
     await tapKey('tower_confirm');
     await settle(10);
 
-    // the panel: the gained die is in the bag, new, and not in play
-    expect(find.byKey(const Key('tower_dice_panel')), findsOneWidget,
-        reason: 'no "Your dice" panel after taking a die');
-    expect(find.byKey(Key('tower_die_$gained')), findsOneWidget,
-        reason: '$gained is not in the bag after taking it');
-    expect(find.byKey(Key('tower_die_new_$gained')), findsOneWidget,
-        reason: '$gained is not marked new');
-    expect(find.byKey(Key('tower_die_$startInPlay')), findsOneWidget,
+    // the landing: the Fight button is the die choice, one for each die the
+    // hero owns (v2.10.139), the gained one among them
+    expect(find.byKey(Key('tower_fight_$gained')), findsOneWidget,
+        reason: '$gained is not offered to fight with after taking it');
+    expect(find.byKey(Key('tower_fight_$startInPlay')), findsOneWidget,
         reason: 'the die the hero started with left the bag');
 
-    // open it, put it in play
-    await tapKey('tower_die_$gained');
-    expect(find.byKey(Key('tower_die_new_$gained')), findsNothing,
-        reason: 'the die is still new after being opened');
-    final roll = find.byKey(const Key('tower_die_roll'));
-    expect((tester.widget(roll) as FilledButton).onPressed, isNotNull,
-        reason: '"Roll this die" is disabled for a die not in play');
-    await tapKey('tower_die_roll');
-
-    // the choice is saved: the run's die is the gained one
+    // one tap fights with the gained die: it is put in play and saved
+    await tapKey('tower_fight_$gained');
     final prefs = await SharedPreferences.getInstance();
     final saved =
         jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map<String, dynamic>;
     expect(saved['die'], gained,
         reason:
             'the die put in play was not saved (run died: ${saved['die']})');
-    // and the panel reads it: that die is now the one in play
-    if (find.byKey(const Key('tower_die_roll')).evaluate().isEmpty) {
-      await tapKey('tower_die_$gained');
-    }
-    expect(
-        (tester.widget(find.byKey(const Key('tower_die_roll'))) as FilledButton)
-            .onPressed,
-        isNull,
-        reason: 'the die in play still offers "Roll this die"');
   });
 }

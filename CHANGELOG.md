@@ -8,6 +8,601 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.185+1266]
+
+### Fixed
+- Tower: a climb left at a table (the floor won, its card not taken),
+  whether left by the player or closed as it loads under the first rules,
+  keeps the floor it won: its marks, mastery and end tally count it
+  (`TowerRun.leftAtTable`, #1423). Climbs already ended are as they were.
+
+### Changed
+- Tests: Core's rules-1 fixtures moved for the retirement of rules 1
+  (v2.10.179). Of the 18 files, 2 load a saved climb: the die choice's now
+  starts on today's rules, and the clan offer's screenshots (rules 1's own
+  table screen) load theirs unretired until rules 1's branches go. The
+  other 16 test rules 1's own logic and pass with the retirement on.
+
+## [2.10.184+1265]
+
+### Changed
+- Tower fights: the foes' turn is slower and readable (the user's "build as
+  drawn"). The foes' dice are thrown first, in an ambush too (it had no throw): a
+  "Foe's turn" banner,
+  then the tumble and the read, about 2 s. Each foe then acts alone, about 2 s:
+  its die lit, its blow flying from its figure to the target's, the number
+  popping at the figure, and only then the health bar dropping. Your own
+  actions are spaced the same way, the bars dropping once the last number has
+  read.
+- The FAST pill keeps its auto-play but plays the same turn about 3 times
+  shorter, instead of dropping the throw and landing every blow together.
+  Dice speed still divides on top; quick resolve and Reduce Motion are as
+  before.
+- Skills and blows land on the fighters' figures, not on the health cards:
+  the Tower's panels already had them, the Story board's figures are keyed
+  too; the card stays the fallback where no figure is drawn.
+
+
+## [2.10.183+1264]
+
+### Added
+- Tower trial, OFF (`towerCalmFirstLive = false`, Settings row "Calm first
+  fight"): the user's calm first fight and straight ambush.
+  - Floor 1 is a plain fight: no ambush, Elite, affix, doctrine, condition,
+    anomaly or event. The early-floor balance stays (the foes' x0.85 health,
+    the damage factor, 25% back).
+  - An ambush floor draws no parley or shortcut and goes straight into the
+    fight (`towerLandingStepOf` returns the fight). The events it loses are
+    redrawn on floor 4 and up (the user's pick); the pedlar and the skill
+    placement wait for the landing after the fight.
+  - The bot and the sweep follow it; with the trial off nothing plays
+    differently.
+
+## [2.10.182+1263]
+
+### Changed
+- Tower: the hero choice shows the people's five callings together. After the
+  people, the calling step shows that people's five callings as small figures
+  drawn as that people (a row, "Human callings"), a tap picks one and the
+  figure above follows; the mastery strip stays. Under the calling card a row
+  "Your clans" shows the clans of that people and calling. With Core's trial
+  "every calling open" on, no calling lies locked. New strings
+  `tower_callings_row`, `tower_hero_clans` (English and French drafts).
+  Tests: `ux_tower_calling_tiles_test`.
+
+## [2.10.181+1262]
+
+### Added
+- Tower, two trials (both off; Settings): *Clans from your hero* gives a
+  climb the clans the story puts behind the hero's people and calling (3 to
+  5, the same table as the story's), every clan open and none bought with
+  marks; *Every calling open* lets all five callings climb from the first
+  climb, the cleric's and ranger's unlocks no longer sold. A climb keeps its
+  clans and calling. The marks paid for those unlocks come back when a trial
+  is switched on for good.
+## [2.10.180+1261]
+
+### Changed
+- Tower: a skill check's d20 plays in its own pop-in and goes on by itself, with
+  no extra screen and no tap. "Face it" saves the roll as before; the die
+  tumbles, the verdict holds a second, then the pop-in fades back to the floor
+  (showing the next step, never skipping one), or, when the fight is next, goes
+  straight into it. After a failed check that ends in the fight, a red edge
+  flashes twice and "Ambush!" slams in first; a passed one fades calmly into
+  the fight. Reduce Motion: the die is set down at once, no flash or slam.
+
+## [2.10.179+1260]
+
+### Changed
+- Tower: a climb begun under the Tower's first rules (rules 1) and still
+  going is closed as it loads, as a retreat: its record, marks and mastery
+  kept, the end screen saying why (Narrative's line). New climbs already
+  start on today's rules, so nothing else plays differently (QA's audit,
+  the user's answer 3a). The first rules' screens and branches are removed
+  later, each session its own.
+
+## [2.10.178+1259]
+
+### Changed
+- One fight opening for every fight (QA's audit A4, the user's answer 2a):
+  the Elite roll, the doctrine and the affixes (`rollFightElite`,
+  `rollFightAffixes`) and a clan die's Resonance (`resonatingFaces`) live in
+  `lib/combat/fight_opening.dart`; the played fight, the Tower's bot and the
+  story's simulator call them, the draws in the same order. Each keeps its
+  own stat scaling and rounding. Nothing plays differently: the Tower's
+  sweeps are byte-identical before and after.
+
+## [2.10.177+1258]
+
+### Changed
+- Tower: the faces the climb changes on its dice (the Deaf Smith's Bargain,
+  the coin-sink smith's hones) now go through the story's die upgrades, a
+  new `shift` on a face that only the Tower writes, worked in by the same
+  `smithedFaces` the story uses for the Hammersmith. The bot, the Dice tab
+  and the fight share one path. Nothing plays differently: the Tower's
+  sweeps are byte-identical before and after, and a story save re-saves byte
+  for byte (QA's audit A1, the user's go).
+
+## [2.10.176+1257]
+
+### Fixed
+- Story: the death screen names the foe whose blow last hurt the hero, not
+  the first foe of the fight (QA audit, #1402). A death from a status alone,
+  with no foe's blow, still names the first foe.
+
+## [2.10.175+1256]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): the step "Place
+  your new skill". The die's faces go round it; tap one to put the new skill
+  there. A red strip says what that face loses (its skill, or its number) for
+  the rest of the climb before you confirm; the die's own signature face shows
+  a padlock; a gold thumb marks the pick the die would make. "Let the die
+  decide" takes that pick; "Keep my die as it is" declines, and the new skill
+  is lost too. With the trial off nothing changes.
+
+### Fixed
+- The hero's idle animation no longer changes the face: PixelLab had redrawn
+  the head in each of the four frames (an eye that came and went, hair and
+  skin that shifted colour). Each idle strip now holds one head, the most
+  fully drawn, in every frame, at each frame's own bob; the body still
+  breathes (`tool/lock_hero_heads.py`, all 25 idle strips).
+
+## [2.10.174+1255]
+
+- **Cleanup: dead code from the whole-game audit (#1403).** The flat polygon die (replaced by the solid dice in v1.952), the Tower's old "Your dice" panel, an ink splash painter and a loot filler helper nothing called, 29 strings no screen reads (English and French) and two empty asset folders are gone, with the tests that only exercised them. The Tower bargain lines, the rule switches and the test-only rules code are left for their owners. Nothing changes on screen or in a number.
+
+## [2.10.173+1254]
+
+### Added
+- The hero is alive: on the Tower floor, in the fight's "You" panel, on the
+  Level Up stage and in the Story's scenes, the hero breathes in Art's idle
+  animation, and walks in once when a Tower floor or a fight opens. With
+  Reduce Motion, or when a hero has no strip, the still figure stays; in the
+  Tower's fast rounds the hero breathes but does not walk in. A setting
+  (`hero_idle_anim`, on) can switch it off; no settings row yet.
+
+## [2.10.172+1253]
+
+### Fixed
+- QA's audit of v2.10.165, the screens' half (#1399, #1402): the Marks shop's
+  Clans tab and the start's oath sheet follow the Clan rank switch in Settings
+  (they read only a constant, so they never showed); a Tower fight no longer
+  shows the story's tips card or its loadout chips; each Bargain character's
+  own "taken" and "refused" lines are shown (the Tally-Clerk keeps the
+  generic ones).
+
+## [2.10.171+1252]
+
+### Added
+- Tower: when the hero dies in a fight, a blood filter runs down over the
+  fight from the top and uncovers a big "You died", one short line about this
+  death in italics (Narrative's lines, picked by `towerDeathLineKeyOf`), then
+  Continue. A tap lets the blood finish at once; with Reduce Motion it is a
+  plain fade. The room under Continue is kept for a Revive later (not built).
+
+### Changed
+- Tower: the end screen is darker, in the death moment's look (blood-red
+  band, dark slabs), with the recap and the mastery and clan-rank cards in it.
+  Nothing it says changes.
+
+## [2.10.170+1251]
+
+### Added
+- Tower: the run's end record keeps how the hero died: the kind of foe that
+  struck the last blow, its element (or a plain blow), a poison tick, and
+  whether the floor was hexed. `towerDeathLineKeyOf` picks one of
+  Narrative's short death lines from them (EN and FR), the same each time
+  for a climb. UX's death screen shows it next; nothing on screen yet.
+
+## [2.10.169+1250]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): a new skill card
+  waits for you to set it on a face of the die in play. Any Skill face or
+  numbered face (Attack, Defend, Heal, Mana) may take it, as in Story; the
+  die's own signature face is locked. A learned skill it replaces is lost
+  with its tiers, and so is a new skill you decline ("Keep my die as it is").
+  The bot picks the face that raises the die's worth most. UX's screen comes
+  next; with the trial off nothing changes.
+
+## [2.10.168+1249]
+
+### Fixed
+- Tower: the Deaf Smith's Bargain now changes the die you actually roll in
+  the fight. Since v2.10.151 its weaker and stronger faces showed on the Dice
+  tab and counted in the simulator, but the fight itself rolled the die as
+  dice.json has it, so the Bargain cost a face and gave nothing (QA audit,
+  #1398). The Tower's fight now reads each owned die with the faces the climb
+  left it (the coin-sink smith too, still off).
+
+## [2.10.167+1248]
+
+### Changed
+- The Tower's Dice tab uses the story's die: the real solid in the middle of the
+  ring turns to the face tapped, showing that face's own content (its value and
+  kind, or a skill's star), and a drag turns it freely to read every face. The
+  story's dice loadout gets the same drag.
+
+## [2.10.166+1247]
+
+### Fixed
+- The d4 lands as a real one does: on a face, an apex up, the landed face
+  leaning back the 19.47 degrees a tetrahedron's side faces lean, its corner
+  up and the next face showing beside it. Before, it was drawn tipped over an
+  edge (the user's screenshot of a Headsman Die). The d8, d10, d12 and d20
+  already landed with their face to the front.
+
+## [2.10.165+1246]
+
+### Changed
+- The foes' turn in the Tower is slower and played like a dice throw
+  (storyboard A, docs/ux-shots/round-foe-throw): the foes' dice tumble
+  together face down for 0.9 s and turn up to be read for 0.35 s; then each
+  foe acts in turn, its die icon ringed in gold, its blow landing, a short
+  pause, the icon dimmed once it has acted. A tap on the board skips the beat
+  in progress; FAST rounds play as before; Reduce Motion fades the dice in
+  at rest; the Dice speed setting divides every time. The Perception tiers
+  and the golem's face-down die are unchanged. The Roll button waits while
+  the foes act.
+
+## [2.10.164+1245]
+
+### Added
+- Clan rank on screen (a trial, off by default: Settings, Tower, Clan rank),
+  as drawn in docs/ux-shots/round-clan-rank: a Clans tab on the marks screen
+  (each clan's banner, rank name, favour bar and what the next rank opens), the
+  clan's greeting and a gold strip (the parley's edge, the Bargain's lower
+  cost) on its cards, a sheet before the climb to start sworn to a clan of
+  rank 4, and a favour card on the end screen with a seal on a new rank and
+  the title at rank 5. Narrative's words; clan names capitalised.
+
+## [2.10.163+1244]
+
+### Added
+- A die's faces on the die reward card (one disc each under its size) and under
+  each "Fight with <die>" button, so the choice of die is made on what it
+  does; a tap on a face names it (a skill face: the skill). The Dice tab draws
+  its faces with the same widget.
+## [2.10.162+1243]
+
+**Tower: a gentler start** (the user's "all recommended", after the Player's second playtest):
+
+- **On by default:**
+  - the six new-player trials: Mage mana, a second die earlier, one stat card a hand, shorter Wardens, Embers sooner, cheap merchants;
+  - calling mastery.
+
+  Their Settings rows stay. Clan rank stays off.
+- **The blow cap (new trial, on).** On floors 1 to 10, one foe blow takes at most 30% of the hero's max health; four of five deaths in the playtest were single spikes. Settings, Tower: *No crushing blows early (trial)*.
+- **The foe dice read.** In the Tower, the foes' dice are read with +5 Perception on floors 1 to 10 and +3 on 11 to 20. Most heroes start at Perception 1 against foes of Guile 1, so every die showed "?"; most early foes now show their move's kind. Only the dice read it: the telegraph badges and the story's fights are unchanged.
+- **Fix:** the hero choice showed calling mastery's die row with the Settings switch off; it now follows the switch.
+
+Simulator, against v2.10.161 (greedy bot, every calling; 7,500 climbs without unlocks, 12,500 with all):
+
+| Unlocks | Heat | Wins | Deaths by floor 10 |
+|---|---|---|---|
+| none | 0 | 0.85% → 2.24% | 57.6% → 27.5% |
+| none | 3 | 0.40% → 0.91% | 68.4% → 36.6% |
+| all | 0 | 20.62% → 23.46% | 9.8% → 5.6% |
+| all | 3 | 10.30% → 12.82% | 14.4% → 9.3% |
+
+The live pins and QA's balance bands moved with it. Test: `tower_gentle_start_test`.
+
+## [2.10.161+1242]
+
+### Fixed
+- The floor-arrival pop-in fits at every Heat and in French (issue #1376): it
+  starts under the header's chips, scrolls when its rows are too many and then
+  waits for "Got it" instead of fading; its rows open with a capital.
+- The Tower's tight spots at 360 wide (issue #1378): the fresher Bargains' story
+  no longer repeats the price the buttons' block gives, so the Courtier's
+  Decline button stays on the screen in French; a pack foe's long name is set
+  at 8 px, not squeezed to 6; a long people name ("Enfant du Néant") shrinks to
+  its tab; the doll's calling badge no longer covers the hint line.
+- The door step warns when the landing holds an Elite (or an Elite pack): a
+  red line above the doors (Core's landingElite, v2.10.158).
+
+## [2.10.160+1241]
+
+- **Tower: clan rank (trial, off by default).** Each clan's favour, counted since v2.10.155 whether or not this trial is on, gives it a rank: five names shared by all clans (Narrative's), at 10, 30, 60, 100 and 160 favour. A climb keeps the ranks it began with. The rewards:
+  - rank 1: the clan's people greet the hero (words, shown by UX next);
+  - rank 2: +1 on the check against the clan's parley guardian;
+  - rank 3: the clan's Bargain character costs one step less (a quarter less, at least one; a blood cut stays at one or more). The Croupier belongs to no clan, and the Courtier's cost is his Hex: both unchanged;
+  - rank 4: a climb may start sworn to the clan, plus its banner trim (look);
+  - rank 5: the clan's title and emblem (looks).
+
+  Settings, Tower: *Clan rank (trial)*. Simulator, Heat 0, every clan at rank 5 (each climb starting sworn) against none: wins 0.85% → 1.25% without unlocks, 20.62% → 20.82% with all unlocks; at Heat 3 with all unlocks, 10.30% → 10.85%. Test: `tower_clan_rank_test`.
+
+## [2.10.159+1240]
+
+### Changed
+- The playtest's fixes. The Tower's Perks tab says why it is shut ("Unlock
+  every die first") and a tap on a shut perk shows the same line. The
+  floor-arrival pop-in and the foe dice, when the party cannot read them, say
+  what reads them (Perception). The calling step no longer shows "You will play
+  as…" for a hero you are only browsing.
+
+## [2.10.158+1239]
+
+Fixes from the Player's second playtest (`docs/playtest/tower-fun-2026-12.md`):
+
+- **Fix: trial switches were ignored after a restart.** A climb started before Settings was opened in the session read every Tower trial switch as its default, so a trial turned on the day before was played off. The climb now waits for the saved switches before it starts. Test: `tower_playtest_fixes_test` (a restart with saved switches, Settings unopened).
+- **Fix: no empty "Choose one reward" after a Setback.** A floor climbed a second time pays nothing; it now goes straight on to the next floor instead of showing a reward screen with no reward.
+- **The door step says when its landing holds an Elite** (`TowerDoorView.landingElite` and `landingElitePack`): the fight after every door but the Elite door and a shortcut. UX shows it on the doors next (the Cache before an Elite, from the playtest).
+## [2.10.157+1238]
+
+- **Tower: calling mastery on screen.** On Core's calling mastery (v2.10.155, off by default): the end screen gets a "mastery" card under the Ash Marks (the calling's points this climb, a bar for the rank in progress, a gold "Rank N" seal when a rank was just reached, the rank's title; with the switch on, the epithet under the hero's name from rank 3 and a line for what a rank just opened: the sidegrade die at rank 2, the new look at rank 4). The hero choice's Calling step shows each calling's rank strip (rank, title, bar to the next rank), and with the switch on the calling's sidegrade die row (locked with "Rank 2 · 75 points", or its name and line, in the bag from the first floor) and rank 4's weapon accent on the doll (a gold gleam and a label; a padlock and what it needs while shut). The end screen is now a plain scroll so its buttons are always built. Banner trims stay with Art. Tests: `ux_tower_mastery_test`.
+## [2.10.156+1237]
+
+- **Tower: Art's pictures replace the stock icons.** The floor-arrival pop-in draws Art's nine 16 px icons (boss crown, warden shield, ambush slash, elite skull, hex, affix rune, weather, storm, heat flame) at 2x. The five fresher Bargains show their own characters, each deal its own (Cup-Factor, Ember Sister, Last Croupier, Deaf Smith, Courtier of the Reeds; the Tally-Clerk keeps hers). The reward cards' corner badges wear Art's gold, gear, skill, fuse and stat-point icons, and the event card's dice, shortcut and sworn-parley marks Art's pictures. Art's eight PixelLab 24 px glyphs (setback, shortcut, rival, merchant, bargain, parley, boon, heat) and the five tag pictures (timer, history, leave, warning, dice, on the 24 px canvas, 1x) replace the earlier glyph files. Test: `ux_tower_art_wiring_test`.
+## [2.10.155+1236]
+
+- **Tower: calling mastery (trial, off by default).** Each calling earns mastery points at the end of every climb played with it: one per floor cleared, 2 per Warden, 5 per boss, 10 for the top, and 1 per Heat level per boss. The points are kept whether the trial is on or off, so turning it on later loses nothing. Five ranks at 25, 75, 150, 300 and 500 points: a title (1), a second starting die (2), an epithet (3), a weapon accent and banner trim (4, a look) and the master's title (5). Ranks 1, 3, 4 and 5 are words and looks that UX shows next. Rank 2's die is the calling's own six faces with one face traded, the same total value: Edge Die (warrior), Loaded Die (rogue), Waymark Die (ranger), Inkwell Die (mage), Censer Die (cleric). It waits in the bag from floor 0 and is never offered as a reward. Settings, Tower: *Calling mastery (trial)*. An old save's calling that has already won the top starts at rank 2. Simulator, Heat 0, every calling at rank 5 against none: wins 0.85% → 1.03% without unlocks (the mage's die +0.40 points, the others under +0.1), and no change with all unlocks; Heat 3 0.40% → 0.45%. Words by Narrative. Test: `tower_mastery_test`.
+- **Tower: the clans' favour is counted** (no rank and no effect yet; the clan rank PR reads it). Each clan earns favour at the end of a climb: 3 for its oath, +2 per boss and +5 for the top while sworn to it, 1 per gift card taken, 1 per deal with its Bargain character. Narrative's clan rank words are in, for the next PR.
+
+## [2.10.154+1235]
+
+- **Tower: petals only on rare cards.** The season's falling petals and leaves now fall over a card only when it is rare or better (a skill rare, epic or legendary; a piece of gear Rare or Relic). Skill and gear cards of a lower rarity stand in front of them, plain. Cards with no rarity (dice, spells, supplies, purses, oaths, gifts) are unchanged. Also fixes the hero doll's Calling step: a dwarf or an orc no longer shows the "calling" badge over the turn hint now that their figure turns (the badge stays only for a figure with no turntable). Tests: `ux_tower_petals_test`, `ux_hero_doll_test`.
+
+## [2.10.153+1234]
+
+- **Fix: the Shrine and Cache doors showed a broken picture.** Their sign files (`door_shrine.png`, `door_cache.png`) did not exist, so the door step and the rail showed a broken image since v2.10.151. Art's real signs (a shrine, a chest) are in, and a door sign whose picture cannot be loaded now shows a "?" instead of a broken image. Test: `ux_tower_door_signs_test` (every door kind has its picture, and a missing one falls back).
+
+## [2.10.152+1233]
+
+- **Tower: the elves on the doll carry their weapons.** Art's new turntables replace the elf warrior, mage and rogue on the hero doll (24 pictures in `assets/visuals/heroes/doll/`): the warrior's sword at the hip, the mage's flame-tipped staff, the rogue's dagger in the front views. The elf cleric and ranger keep their figures (the new cleric still has no mace). Tests: `ux_hero_doll_test` (the three elves turn), `qa_png_palette_test`.
+## [2.10.151+1232]
+
+- **Tower: fresher doors and Bargains are on.** New climbs play both (the user's decision); Settings, Tower can still turn each off. On floors 1 to 5 the bargain is always the Tally-Clerk (blood for a stat point), so the early climb keeps its point; the other five characters come from floor 6 (the Cup-Factor from floor 11). Simulator, Heat 0, both on vs both off (7,500 climbs without unlocks, 12,500 with all): wins 0.89% → 0.85% and 20.02% → 20.62%; deaths by floor 10 56.4% → 57.6% and 9.4% → 9.8%.
+- **Tower: Embers for old saves.** A save that already beat the floor-10 boss (best floor above 10) opens Embers (Heat 1) when it loads.
+- **Fix:** the Cache's and the Cup-Factor's coins now count as coins earned (the end-of-climb tally and the coin guard read them).
+
+## [2.10.150+1231]
+
+- **Tower: fresher doors and Bargains, two trials (off by default).** Settings, Tower: *Fresher Bargains* and *Fresher doors*, each saved with the climb it starts with. **Bargains:** the bargain door now meets one of six characters, in Narrative's words: the Tally-Clerk (blood for a stat point, as before, of the Dominion), the Cup-Factor of the Salt Crows (blood for coin, from floor 11), the Ember Sister of the Penitents (coin for health; never on a fork that has a Shrine), the Last Croupier (a potion for a point of Luck; only with a potion in the bag), the Deaf Smith of the Compact (one face of the die in play down 1, its best up 2; only when a face can lose), the Courtier of the Reeds (max health now, a Hex on the next floor). **Doors:** two new doors, the Shrine (heals 15% and lifts a Hex on its floor) and the Cache (6, 9 or 12 coins by depth); no Rest door for a hero at full health (a Shrine or a Cache in its place); the forks after floors 3 and 7 keep their store and show a Rest, a Shrine or a Cache beside it. Simulator (Heat 0, 7,500 climbs without unlocks, 12,500 with all): doors change nothing measurable; Bargains raise wins with all unlocks 20.0% → 20.7% and cost early lives without unlocks (deaths by floor 10 56.4% → 59.4%, as the Tally-Clerk's stat point comes less often). Test: `tower_fresh_test`.
+
+## [2.10.149+1230]
+
+- **Tower: the floor-arrival pop-in.** On reaching a floor, a pop-in over the dimmed floor lists what it does to the fight, one row each with its glyph, a short title and one sentence, from Core's `towerFloorEffectsOf` (a boss or warden, an ambush, an Elite, a hex, each affix, the weather, a storm, each Heat curse; dangers in red). A plain floor gets only a short "Floor N" banner. It asks nothing: a tap closes it (and goes on to what is under it), or it fades after about 1.5 s (the banner 0.8 s). It comes once a floor and not again when the same landing is resumed (kept on the device); FAST rounds skip it; under Reduce Motion or Short it only fades. It comes before any sheet of the landing. New string `tower_arrival_floor` ("Floor {n}"), for Narrative. Test: `ux_tower_arrival_test`.
+
+## [2.10.148+1229]
+
+- **Tower: the hero doll turns.** Art's figures for every people and calling are in the app (`assets/visuals/heroes/doll/`: elf, dwarf, orc, voidkin and the human row, five callings each, eight directions, 200 pictures, about 125 KB as palette PNGs). On the People step a people stands in as a warrior; on the Calling step the figure wears the calling, so a dwarf or an orc no longer keeps one figure whatever the calling. A drag on the figure turns it through the eight directions, with the ring of pips and the hint. The silhouette, the "waits for your calling" line and the "Mage" badge only show when a figure's turntable is missing. Known flaws from Art (orcs read goblin-like, most elves and the dwarf cleric hold no weapon) ship as they are. Test: `ux_hero_doll_test` (every people turns).
+## [2.10.147+1228]
+
+- **Tower: what a floor does to its fight, in one list (for the floor-arrival pop-in).** Nothing changes on screen yet; UX's pop-in builds on it next. `towerFloorEffectsOf` lists, in order, a floor's boss or warden, its ambush, an Elite, a hex, each affix, the weather, a certain storm and each Heat curse, with a title, one sentence and a danger flag each; a plain floor has none. New words (English and French drafts, Narrative rewords): "Ambushed!", "Foes strike first.", the Elite's, the Warden's and the hex's sentences. Guard: `tower_floor_effects_test`.
+## [2.10.146+1227]
+
+- **Tower: Heat and coins earlier, two trials (each off by default).** Two new Settings rows, each taken by a climb as it begins:
+  - **Embers sooner:** beating the floor-10 boss opens Embers (Heat 1), not only a win at the top. Heat 2 and up still open with a win at the level below.
+  - **Cheaper early merchants:** on floors 1 to 10, merchants sell salves and potions at half price (a sworn clan's half price doesn't stack).
+  - In the simulator, a new player beats floor 10 in 43% of climbs against 0.9% wins: Embers opens after about 2 climbs instead of about 115. With cheaper merchants, the floor 1–10 stores sell something in 69% of visits (48% before), with no change in wins.
+  - Saves from before keep Heat shut until a climb with the trial on beats floor 10.
+
+## [2.10.145+1226]
+
+- **Tower: the hero is chosen like a doll.** The People and Calling steps show one figure at a time on a stage: round arrows, a swipe, dots for the position, the name, tag, lore and stat chips under it (the same card as before, padlocks kept) and a red "Choose the Dwarf" button that moves on to the callings; Compare and the random die stay. An elf, a human or a voidkin shows a silhouette with the people's emblem until a calling is chosen ("The Elf figure waits for your calling"); a dwarf or an orc keeps their own figure with a badge for the calling. The figure is looked up by people, calling and direction (`assets/visuals/heroes/doll/<people>_<calling>_<direction>.png`, found by name with no code change), falling back to the east idle, then to `heroSpriteFor`. When all eight directions exist for a figure, a drag on it turns it (a ring of eight pips at its feet, a hint for the first three visits); until then the ring and the gesture are hidden and a swipe anywhere changes the choice. A returning player's last people and calling are already picked (kept on the device when a climb starts): Climb is one tap, the arrows change either. Tests: `ux_hero_doll_test`; `tower_screens_test` and `qa_tower_climb_again_test` follow the new taps (a new hero from scratch takes 9 taps: three more than before; a returning player takes 1). New strings (`tower_doll_*`) for Narrative to reword.
+
+## [2.10.144+1225]
+
+- **Tower: clear numbers and danger.** A gear card in hand shows its numbers against the worn piece (ATK 2 +1, green better, red worse; three rows, then "+n"), the piece's own icon beside "Gear" and the worn piece's small icon by "vs your <piece>"; with nothing worn it says so. The Trial door shows what a fail costs: a red "Fail: fall to floor N" and a grey "A setback · N left this climb" (`TowerDoorOption.fallTo` and `setbacksLeft`, read from Core's rules). A foe that can wind up wears a red plate "Can wind up: −18" on the floor landing (`towerFoeWindUpOf`). The "×3" badge tip on a foe in the fight now says what it is: "Weak to Fire · Fire hits deal ×3 damage to this foe. The badge glows when your die is Fire. A shield mark is the other badge: it resists." New strings (`tower_gear_vs`, `tower_door_fail`, `tower_door_setback`, `tower_windup_plate`, `tower_weak_tip_*`, `tower_resist_tip`) for Narrative to reword. Tests: `ux_tower_clear_numbers_test`, `ux_tower_trial_door_fail_test`.
+
+## [2.10.142+1224]
+
+- **Tower: builds and pace, four trials (each off by default).** Four new Settings rows, each taken by a climb as it begins:
+  - **Mage mana:** on floors 1 to 10 the Mage opens each fight with enough mana for one spell (2) instead of none.
+  - **Second die earlier:** on floors 3 to 5, a Level Up hand offers a new die while you own only one.
+  - **One stat card a hand:** a Level Up hand holds at most one "+1 to a stat" card.
+  - **Shorter Warden fights:** Wardens have a fifth less health.
+  - In the simulator (Heat 0, all unlocks), all four together lift wins from 20.2% to 22.2% and cut Warden fights from 7.4 to 6.1 rounds. A new Mage's deaths on floors 1 to 3 fall from 12% to 2%.
+## [2.10.141+1223]
+
+- **Tower fight: the foes throw their dice (version B, on).** Each round opens with "Foe's turn": all the foes' dice are thrown together into the dice tray in the foes' colour (about 250 ms), land on the move each foe already rolled, then fly up and shrink into a small icon under that foe's bar (about 130 ms), and "your turn" goes on as before. What a die shows follows the party's read of the foe: none and target a face-down "?", category the move's icon, full its name and number ("Strike -4"); a wind-up waiting to be released is a big red plate ("Wind-up -18, releases next"), a broken charge is grey and struck, a stunned foe has "zz", a fallen foe's icon is gone, a foe rolled at its own turn stays a "?". A tap on the icon opens a pop-in: the move, its damage (before Weaken), element, target and the die's faces, with Open Eyes' "then: ..." line; what the read does not give is "?". A tap on the tray, the Roll button, Roll for me and FAST skip the throw (the icons are simply there). Core's `foeDiceLive` is switched on.
+
+## [2.10.140+1222]
+
+- **Tower fight: the foes' dice, the rules side (off until UX's picture).** Each round can open with the foes' phase: every foe throws a die that lands on the move it already chose for its turn, then the player's turn plays as before. Nothing is rolled anew, so no rule, number or save changes. The die's faces are the foe's moves in proportion to their real odds (a d10, or a d20 when the d10 is too coarse); what a die shows follows the party's read of the foe (nothing at "none", the target at "target", the kind of move at "category", the moves at "full"). Roll for me and the fast rounds wait for the dice to land; a tap on Roll lands them at once. Off (`foeDiceLive`) until UX's screens turn it on. Also: `towerFoeWindUpOf`, the blow each foe's wind-up releases at the floor's scale, for the landing's warning. Guards: `foe_dice_test`, `tower_auto_roll_test`.
+
+## [2.10.139+1221]
+
+- **Tower: the landing and the card table hold one choice each (one choice a screen).** The pedlar (the Purse perk) is a pop-in of its own before the landing ("Buy a potion for 4 coins?", Yes or Go on, asked once a landing). The landing's Fight button is the die choice once the hero owns two dice: "Fight with <die>", one tap fights with that die (one die keeps a plain Fight); the "Your dice" panel and its "Roll this die" leave the landing (the Dice tab keeps the bag). A merchant's store stands alone on its step (the foes and the oaths wait behind it). The card table is Take and Not now with a "Change the hand" button: its pop-in holds Reroll, Banish (the card in hand) and Skip the table. Draws on Core's v2.10.136 steps (`towerLandingStepOf`, `TowerController.fight`, `declinePedlar`).
+
+## [2.10.138+1220]
+
+- **Tower: the door holds one card, and the Heat is asked on a step of its own (one choice a screen).** The start screen is now the tagline, one card (Continue the climb, or Climb when none is saved, with "Start a new climb" under it when one is), the best floor line and the three bands as art; the Ash Marks are a count and a Marks button in the corner, no longer a panel. Climb opens "The Heat" once a level is open: **Ladder** (the plain climb and the open levels, the best Heat by calling) and **À la carte** (Embers, Smoke, Flame, Pyre, Ash: pick 2 or 3; "Marks ×" for the set, its best floor and whether it was won; locked until a win at Smoke), with one Climb button. A climb à la carte shows its rules on the floor's Heat chip ("Smoke + Ash"). Draws on Core's v2.10.133 rules. "Climb again, another hero" is one tap longer (the Heat step) once a level is open.
+
+## [2.10.137+1219]
+
+- **Tower: the merchant's store is a menu of goods, one pop-in each (one choice a screen).** The stall lists its goods as lines (the salve, the potion bundle, the boon, a further boon and Smith a face on a coin-sink climb) with their prices; a tap opens that good's own pop-in with Buy and Back (a good you cannot pay says "Not enough coins" and its Buy is off), and a bought good is dimmed. Smith a face asks the die first (skipped with one die), then the face, and reads "sold out for this stall" once used. Draws on Core's v2.10.136 goods. The older buy-button rows stay for the places that give no goods.
+
+## [2.10.136+1218]
+
+- **Tower: the rules side of "one choice a screen".** Nothing changes on screen yet; UX's screens build on it in the next versions. A landing now says which single step it is at, in a fixed order: the doors, the store (or a bargain), the floor's event when it asks a choice, Purse's pedlar, then the fight (`towerLandingStepOf`). The store lists its goods one by one: salve, potions, the boon, and with the coin sink the next extra boon and the smith (`towerStoreGoodsOf`). The pedlar is asked once a landing, and the answer is saved so a resumed climb doesn't ask again. The Fight button can carry the die to fight with. Guard: `tower_one_choice_test`.
+
+## [2.10.135+1217]
+
+- **Tower: the third card of a fanned hand takes its taps where it is drawn.** At 360 px the card on the right of a three-card hand answered a tap in its upright box, up to 20 px left of where it is drawn, so a tap on its visible edge did nothing and the pouch or the Gamble card behind it could not be picked. The tap and swipe now turn with the card (the topmost card under the finger wins). Guard: `test/ux_hand_fan_hit_test.dart`.
+
+## [2.10.134+1216]
+
+- **Tower fight: "Roll for me" no longer hangs on "Rolling…".** With FAST switched on too and the hero at half health or under, fast rounds don't run, and the round waited with the die unrolled until the player tapped (the Player's playtest, December 2026). The first roll is now the automatic one's whenever fast rounds aren't running. Guard: `tower_auto_roll_test`.
+
+## [2.10.133+1215]
+
+- **Tower: Heat à la carte (rules 16).** After a win at Heat 2 or higher with any calling, a new climb can pick 2 or 3 of the five Heat rules (Embers, Smoke, Flame, Pyre, Ash) instead of a ladder level. The picks are fixed for the whole climb. Each picked rule plays as it does on the ladder; marks are raised by the picked rules' weights (Embers and Smoke +20%, Flame and Pyre +25%, Ash +40%). The record keeps the best floor and the wins for each set of picks; an à la carte win opens no ladder level and pays no first-win bonus. A climb begun before keeps its ladder. The picker comes with UX's next version.
+
+## [2.10.132+1214]
+
+- Tower Presence: the Settings row and the fight line reworded (EN and FR): ordinary foes "lose heart" and may flee, never wardens or bosses. Words only.
+
+## [2.10.131+1213]
+
+- **Tower: a coin sink, as a trial (off by default).** A new Settings row, "Tower: Coin sink (trial)", gives coins a use late in a climb. At a stall, after the first boon, a second costs 22 coins and a third 30 (three at most; half price at a sworn clan's stall). From floor 21 the smith hones one face of a chosen die by one step, for 20 coins plus 10 for each hone before it, once per stall. A climb takes the setting when it begins. The store's screens come with UX's next version; until then the bot and the simulator use it.
+  - In the simulator, coins left at a win fall from 65 to 50 at Heat 0, and wins rise by 0.8 points (by 0.3 at Heat 3).
+
+## [2.10.130+1212]
+
+- **Tower: Presence, Charisma in fights, as a trial (off by default).** A new Settings row, "Tower: Presence (trial)", lets the hero's Charisma make an ordinary floor's foes break sooner. Normally a foe wavers under 25% health; each point of Charisma raises that to 3% more, up to 40%. A wavering foe flees at 50% a round, as before. It never applies to wardens or bosses, and a climb takes the setting when it begins.
+  - In the simulator, wins rise by 0.3 points overall and by 1.2 points for the cleric.
+
+## [2.10.129+1211]
+
+- **Tower fight: the foe's and the hero's bars go back to the plain preview.** The striped ghost, the boxed "−5" tag and "89 » 84 / 89" of v2.10.111 are gone: the blow a picked die would deal shows as a plain grey end of the bar, and the bar reads "89 / 89". The hero's own red "−N" beside its bar is back. The targeting brackets, the drag, the threat arrows, the odds plates and the eyes stay. The glyph guard for the bar text stays.
+- **The notes button is in the header on the Tower's screens.** On the Tower's floor, start, end, marks and fight screens a round, ringed button with the count of notes lies at the right end of the header (their app bars keep a 44 px slot for it); on every other screen it keeps its old place in the status bar's strip. Guards: `ux_feedback_header_test`, `ux_tower_targeting_test`.
+
+## [2.10.127+1209]
+
+- **Tower: a riskier gamble, as a trial (off by default).** A new Settings row, "Tower: riskier gamble (trial)", makes about a third of the face-down cards go bad instead of about a fifth. In the simulator, 37% of the gambles taken go bad instead of 22%. A climb takes the setting when it begins. Wins barely move. With the trial off, nothing changes.
+
+## [2.10.126+1208]
+
+- **Tower: the Heat eased (rules 15, new climbs only).**
+  - **Smoke:** the floor-10 boss now takes 1 extra affix instead of 2. Its deaths fall from 5.89% to 3.67% of climbs. The wardens and later bosses keep 2.
+  - **Ash:** the upper floors' foes go from ×1.30 to ×1.18, and Ash now starts on floor 1, with floors 1 to 10 ×1.05. Wins go from 0.39% to 1.39%.
+  - Heat 0 and Embers are unchanged. A climb begun earlier keeps its ladder.
+
+## [2.10.125+1207]
+
+- **Tower: the late walls eased (rules 14, new climbs only).** Each calling's deadliest late floor now has its foes ×0.93: floor 30 for the warrior and the mage, floor 20 for the rogue and the ranger. The floors before it are a little harder: ×1.04 for the warrior and the rogue, ×1.02 for the mage and the ranger. Deaths now spread across those floors instead of piling up on one. The cleric is unchanged, and a climb begun earlier keeps its numbers.
+  - On 4,000 seeds per calling, the top rises from 18.94% to 19.61% at Heat 0 and from 9.72% to 10.12% at Heat 3.
+  - Deaths on each wall floor fall by 1.2 to 5.2 points.
+
+## [2.10.124+1206]
+
+- **Fix: with "Roll for me" on, a Tower round is no longer slower than rolling by hand.** The automatic roll waited a beat of its own before the throw: 300 ms plus 220 ms per living foe. It now starts as soon as the round opens. From Confirm to the next Reroll / Confirm, at normal dice speed: 3.16 s before, 2.64 s now, the same as tapping Roll the moment it is ready. Fast rounds had no such beat (2.62 s a round). A guard test holds it.
+
+## [2.10.123+1205]
+
+- **French: foe titles read right.** The affix now comes after the foe's full name, in lower case and agreed with the foe's gender, and Elite reads "d’élite". For example: "Sentinelle du Chœur venimeuse", "Rat des quais d’élite", "Chandelle grise enragée".
+  - Twelve foes are marked feminine in `enemies.json` (`gender_fr`); the rest default to masculine.
+  - English titles are unchanged, and tags that show an affix alone still read "Venimeux".
+
+## [2.10.122+1204]
+
+- **Fix: two damage numbers on one card no longer print over each other.** A number landing on a card while another is still floating off it now starts a row lower (the second under the first), so "−6" then "−4" on the hero's card read as two numbers, not "−646". Guard: `ux_vfx_text_stack_test`.
+
+## [2.10.121+1203]
+
+- **Tower: fast rounds, an easy floor's fight played for you (off by default).** A FAST pill on the fight screen switches it on, and the choice carries from one fight to the next.
+  - **Where:** floors with no warden or boss, at Heat 3 or less, and only while the hero is above half health.
+  - **What it does:** each round rolls, rerolls a weak face as the simulator's bot does, and confirms by itself. A banner names each round, and the bar is greyed while it plays.
+  - **When it stops:** when the hero falls to half health, or when the blows the foes have telegraphed could fell them. A red banner says why, and the board is yours again.
+  - **Unchanged:** no rule or number of the fight, and story fights.
+
+## [2.10.120+1202]
+
+- **Tower: the steps move, and the setting is yours.** A "Tower transitions: Full / Short / Off" row in Settings (Combat group, under "Combat effects"); Short, or the phone's Reduce Motion, is a 100 ms fade, Off keeps the plain cuts. On Full: the floor opens on the saved run's header (band, floor, coins, weather, name) with the rail in place instead of a loader, and the content fades in; the door taken rises into the step's header while the others fade and the step arrives under it; a pouch opens into its cards, which fan out of it; a card gained flies to the Stats, Gear or Dice tab it changed, which pulses once (driven by the climb's change events). Every move is under 400 ms. A thin read-only health band shows over the doors, the pouches, the cards and the confirm, and a Rest door says where it brings the health ("fills to 24 / 29"). Guards: `ux_tower_motion_test`, `ux_tower_door_open_test`, `ux_tower_card_flight_test`.
+
+## [2.10.119+1201]
+
+- **Tower: "Roll for me", a new switch in Settings (off by default).** With it on, each round of a Tower fight opens with the dice already rolled, so the first tap is Confirm or Reroll. A "Round N · rolled" stamp shows for a moment as the round rolls itself. The roll never starts under a sheet or a dialog, or during a quick resolve. A climb takes the setting when it begins, so a change applies from the next climb. Story fights are unchanged.
+
+## [2.10.118+1200]
+
+- **Tower: each move now reports what it changed, for the screens to show it as it happens.** A new read-only event (`towerChangesProvider`) carries the floor, health, coins, XP, cards gained, the event's result, the door taken and, after a fight, the damage taken and the health recovered. Also new: the hero's health now and at most (`towerHealthOf`) and what a Rest door would heal to (`towerRestFillOf`). No rule changed; UX draws them next.
+- **Fix: the card table's confirm shows the coins the floor really paid**, counting the Hexborn and door coins it left out before.
+
+## [2.10.117+1199]
+
+- **Fix: no blank frame between two steps of a Tower floor, no flash before an event.** The gear question and the event modal are sheets over the snow, shown in an overlay one frame after the step changes; that frame showed the rail and tabs with no card (36 of 52 pouch Takes in QA's numbers) or the floor stand before the modal. The sheet is now laid in place on the first frame and the overlay takes over on the second, with no new animation. Guard: `ux_tower_step_first_frame_test`.
+- **Tower: Back in a fight says "No retreat in the Tower".** Once a Tower fight has begun, Back showed the generic "The fight is not over" notice; it now names the rule (English and French). Test: `ux_tower_no_retreat_test`.
+
+## [2.10.116+1198]
+
+- **Tower: leaving a step and coming back shows the same step.** A card taken and waiting on its gear question (or its Confirm) is kept, so Continue shows the question again rather than the table; leaving on the pre-battle screen opens it again rather than the floor.
+- **French:** the new-climb question keeps "étage" and its number on one line.
+
+## [2.10.115+1197]
+
+- **Fix: the ink confirm dialog no longer clips its first line under the stitched frame.** With no title, the body's first line sat under the top of the frame ring ("Leave the Tower?", "Start a new climb"); the title, the sides and the buttons were as close. `showInkConfirm` now keeps its text and buttons inside the ring of the framed dialog, with or without a title; unframed dialogs are unchanged. A guard test (`ux_ink_confirm_frame_test`) checks the first line and both buttons sit inside the frame, English and French at 360.
+
+## [2.10.114+1196]
+
+- **Tower: a won fight is kept if the app closes on the victory screen.** The fight's result is saved the moment it ends, so closing the app before the screen leaves no longer turns a win into a defeat; a defeat keeps its death recap too.
+- **Tower: Climb asks before replacing a climb in progress.** With a climb saved, Climb now asks first; starting afresh ends the old climb and banks its marks, where before it was overwritten without them.
+- **Tower: a double tap no longer acts twice** on "Climb again", a pouch, or a card's Confirm, Replace and Keep.
+## [2.10.113+1195]
+
+- **Fix: French at 320 dp no longer breaks words in the Tower's step screens (QA #1316).** A new text, `FitWordsText`, shrinks a line before a word would be cut in two; the pouch hints (all three at one size), the gear step ("Nouvelle", "Emplacement vide", the piece's name), the Change and Confirm buttons, the Level Up ribbon ("Niveau 2" on one line) and the opened pouch's title use it. On a narrow phone the line under the floor's title ("Choisissez une sacoche", "Gardez cette carte…") now sits under the tabs, the width of the screen, instead of a column of one word a line beside them. A guard (`ux_tower_fr320_words_test`) reads every paragraph of these screens at French 320, 1.3x text and fails on a split word.
+
+## [2.10.112+1194]
+
+- **Tower: the stat a parley or a test is rolled with shows by its odds.** A small plate (CHA, WIS or DEX; in French CHR, SAG, DEX) stands beside the percentage on the parley card and after the figures of a door that is a roll; a tap says "Your Charisma counts in this roll." Charisma has no part in a fight, so nothing shows there. Fix: the parley card's tag ("POURPARLERS") no longer runs past the card beside the guardian at French 360.
+
+## [2.10.111+1193]
+
+- **Tower fight: a die is aimed at the figure, not the bar.** A picked die puts gold brackets, a chevron and a glow on the foe it strikes (or the hero it heals); tap a figure, or drag the die onto it, to aim there (the figures under the finger light up, the others dim). The blow is ghosted on the foe's bar, striped with its "-N" tag, exactly as a blow on the hero is ghosted on the hero's. Arrows run from each foe to the hero it will strike (broken while only who is read, solid from the kind on) and tint that hero. The hero's odds (Dodge, Crit, Block) stand on its panel and an eye on the foe's panel shows how much of its blow the party reads (closed, half open, open, open with its pupil), each with a sentence on a tap. The dice hint speaks of the drag. The numbers in the health bars no longer show a box (the display face had no arrow: it reads "18 » 11 / 18"), and a board too short for the hint drops the die's words so the hint never lies over them.
+
+## [2.10.110+1192]
+
+- **Tower: the weather plays in the fight.** On a new climb each floor's sky now acts as the day's sky does in the story: its element bonuses on every hit, its cost to reading the foes, and its anomalies. The storms of floors 5 and 10 (a thunderstorm on a rain floor) and of floors 15 and 20 (a sandstorm) are certain and shown before the fight; snow floors' foes are slightly weaker. Climbs begun before keep playing without it.
+
+## [2.10.109+1191]
+
+- **Tower: the six rule cards have Art's cut-paper pictures.** The rare cards (Brimming, Spare Die, Grudge, Hexborn), the fuse card and the generic rule card show the hand-cut paper pictures in place of the drawn ones. No rule or number changes.
+
+## [2.10.108+1190]
+
+- **Tower: the doors are open.** A new climb meets a fork of three doors after floors 3, 7, 12, 17, 22 and 27: an Event, a Market or a Rest, and from the fork after floor 12 an Elite. Climbs begun before keep playing without doors.
+- **Tower: the ranger is steadier early.** On the doors' rules the ranger's foes are a little weaker on floors 1 to 9 and a little stronger after, so it dies less often early without winning more.
+
+## [2.10.107+1189]
+
+- **Fix: the Tower's seasons no longer crash when a door climb changes the season.** The falling leaves and petals drew a sprite its season had not loaded (spring's pictures were looked up in autumn's set) and threw "Null check operator used on a null value". The layer now draws nothing until every picture of its own season is loaded, and ignores a load that finished for another season. Nothing changes on screen.
+
+## [2.10.106+1188]
+
+- **Feedback notes: a "Fight:" block when a note is written in a fight.** After the Tower block, the note lists the fight's round, foes and their health, the hero's health and mana, the dice in play, the anomaly, the weather, the ground and the fight's modifiers, read from Core's fight snapshot when the sheet opens; nothing is added outside a fight.
+
+## [2.10.105+1187]
+
+- **Fights can show the hero's odds.** The fight now works out, as it rolls them, the hero's chance to dodge, to land a critical hit and to block, the Luck nudges left, and how much of each foe's next move is read. UX's passive stat display will show them; the feedback note includes them. Nothing changes in play.
+
+## [2.10.104+1186]
+
+- **Tower: the door signs are Art's 16 px pictures.** The rail's fork marks show a "?" for an Event, a coin for a Market, a campfire for a Rest and a red skull for an Elite, in black 16 px boxes that sit whole inside the rail; the door cards show them at twice the size in a 40 px box. The stand-in glyphs and their colours are gone.
+
+## [2.10.103+1185]
+
+- **Tower: the floor's weather shown before the fight (switched off with the weather rules).** Under the foes, a tag names the sky and what it does to the hits ("Rain · Fire −30% · Water +20% · Lightning +20%"; a tap reads the sentence), and a storm floor adds a red tag for its certain storm. Nothing shows while the climb plays no weather. The season's petals and leaves now fall behind the ambush, Hex, affix and Elite tags too.
+
+## [2.10.102+1184]
+
+- **Fights can hand their state to the feedback note.** While a fight is open, the in-app feedback note can include the round, each foe's health, the hero's health and mana, the dice in play and which are held, the anomaly, the weather, the ground and the fight's modifiers. Nothing changes in play.
+
+## [2.10.101+1183]
+
+- **Tower: the floor's weather in its fight, built and switched off.** On rules 13, the sky of each floor would play in its fight as the day's sky does in the story: its element bonuses, its Perception cost, and its anomalies. The storms of floors 5 and 10 (thunderstorm) and 15 and 20 (sandstorm) would be certain, and snow floors' foes slightly weaker. Nothing changes in play until it is turned on.
+
+## [2.10.100+1182]
+
+- **Tower: rare cards, the fuse card and the trimmed loot tables are on for new climbs.** A climb now meets rare rule cards (Overflow, Spare die, Grudge, Hexborn) and, rarely, a fuse card that joins two skills; the loot tables lose their filler. Climbs already under way keep their old rules.
+- **Tower: callings evened for climbs with the rare cards.** The warrior's foes are slightly weaker, the cleric's and the mage's slightly stronger, so no calling pulls ahead (spread of the callings' wins 2.15 points at Heat 0, 1.35 at Heat 3).
+## [2.10.99+1181]
+
+- **Feedback notes: a small button on every screen opens a sheet to write a note about it.** Notes are kept until cleared; "Copy all" puts them on the clipboard as one Markdown block (comment, version and build, time, screen, language, size and text scale, theme, and on Tower screens the seed, floor, band, calling, Heat, rules, switches, sky, season, health, coins and step). "Clear" empties the list. A Settings switch, "Feedback notes" (on by default), hides the button.
+
+## [2.10.98+1180]
+
+- **Tower: the door step and the rail's forks (doors still switched off in play).** On a fork's landing the three doors come before the floor's fight: one card each with its sign (? Event, a coin Market, a flame Rest, a skull-stand-in Elite), Narrative's name and line, and Core's figures under them (the odds, the guardian's clan, the floor a win lands on, the heal, the extra coins); a tap lights one and "Go through" takes it. The rail shows six flat landing marks from floor 1, the open fork's three signs under the head, the door taken in gold, and a gold slash on the floors passed without a fight. A shortcut won shows its arrow from the door.
+- **Fix: leaves and petals no longer cross text.** The season's falling leaves and petals are drawn behind every Tower panel, the floor and offer titles, the door step's words and the Stats, Gear and Dice tabs, instead of over them.
+
+## [2.10.97+1179]
+
+- **Tower: the climb remembers the floors it skipped.** A rival beaten in time, a shortcut won, or a door's skip now records the floors jumped over, so the rail can mark them. Nothing changes in play.
+## [2.10.96+1178]
+
+- Tower doors: names and one-line texts (EN/FR) for the eight doors, the fork title and the skipped-fork line. Text only; the doors stay off.
+
+## [2.10.95+1177]
+
+- **Fix: a Tower fight no longer depends on where your story stands.** Before, a Tower fight read the story's current place:
+  - its field anomalies (about one fight in three: a flash flood, a fog bank…);
+  - its rule (the city watch, holy ground, rising water…) instead of the Tide;
+  - the clan reinforcements of whoever holds that place;
+  - its light.
+  Now every Tower fight plays the Tower's own ground and the Tide, as it was always balanced. The Tower's own forced anomalies still play.
+
 ## [2.10.94+1176]
 
 - **Tower: the doors, built and switched off (ruleset 12).** Nothing changes in play yet; they go live once their screen, names and icons are ready.
@@ -56,7 +651,6 @@ isn't reconstructable from git history alone.
 ## [2.10.85+1167]
 
 - **Tower: your best Heat for each calling, on the door.** Above the Heat picker, a row of chips shows the highest Heat each calling has won (for example "Warrior · Flame"), when there is one. The levels stay open account-wide; the row only reminds you where each calling got to.
-
 
 ## [2.10.84+1166]
 
@@ -319,14 +913,17 @@ isn't reconstructable from git history alone.
 
 ## [2.10.20+1102]
 - The dice are thrown and roll instead of dropping on their face: five throws (from the left, from the right, dropped from above then rolling sideways, tossed from the bottom-left corner up the board, flung at the side edge and rolling back), a different one for each die and each roll, 1.7 s at normal speed. A die turns over its edges two full turns or more, fast at first and slowing, then a final rock. The shadow and the puff at each contact stay; reduce motion keeps the short drop.
+
 ## [2.10.19+1101]
 - The Level Up screen is painted like the rest of the Tower: Art's plate behind the hero (shrine, anvil or yard, turning with the level), the red ribbon with the level, the hero's south frame. The three offers are paper cards with Art's stat symbols and the numbers each pick changes, before and after (from the same rules the fight uses), or "No effect in the Tower". The stats are one radar with the symbols at its corners and the pick ghosted over it in red dashes. The base stats show the pick's change too, and Take stays at the foot of the screen.
 
 ## [2.10.18+1100]
 
 - **Tower: no more three times the same reward (the user's report).** With a full die, every clan's gift became a rank-up of the same best skill on the die, so the three clan cards could offer one and the same reward. Each card on a table is now a different gift: the clans' rank-ups raise different skills on the die. **Always three:** a table never shows fewer cards either. When the draws come short, a clan left without a card offers another of its gifts (a skill that lands on a face, or a rank-up of another skill), then a boon card takes the place (a skill, a die, a spell); never a repeat. The same rule holds on boon floors (Fourth card's fourth on top), the stall's boon, rerolls and the landing table; a lone oath beside them stays as it was. Bot, 2000 climbs: a repeat on 24% of tables before, none now; about one clans' table in six needed a fill (mostly a die).
+
 ## [2.10.17+1099]
 - Snow in the Tower is now one field: flakes fall, drifts build on the top edge of every panel and button, and break off in irregular slabs when they are heavy (heavier on higher floors). A tap on a piece, or a blow on a fight panel, knocks its snow off. Reduce motion shows a still dusting.
+
 ## [2.10.16+1098]
 
 - **The dice land on the floor.** The dice board's throw is new, in the Tower and in the story's fights, for one die or several: each die falls from above on a short arc with a shadow on the floor that grows and sharpens, touches the floor with a puff of dust or snow, bounces once or twice, lower each time, tumbles a face or two and settles flat on its face. It takes 880 ms (the dice speed setting still scales it); several dice start a moment apart and land in a scatter. With reduced motion it is a short drop and a settle (about 200 ms), no bounce, no dust. No dark disc and no black shadow ellipse. No rule or number changes.
@@ -334,6 +931,7 @@ isn't reconstructable from git history alone.
 ## [2.10.15+1097]
 
 - Level Up: what a stat pick changes, before and after, for UX's new cards (no rule change).
+
 ## [2.10.14+1096]
 
 - **Tower dice: the black ball behind the die is gone.** Three things painted a solid mass behind or over the die: its landing burst (flattened to one colour, so the flash showed as a disc), the picked die's blurred gold glow, and the dark archway at the top of Art's dice plate, which on a short board sat right behind the die. The landing burst is now rings and sparks only, a picked die keeps its gold outline without the glow, and the plate is drawn a third larger from its foot so the archway is cut off. No rule or number changes.

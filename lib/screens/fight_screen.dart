@@ -5,14 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../combat/foe_die.dart';
 import '../combat/battlefield_condition.dart';
 import '../combat/field_anomaly.dart';
+import '../combat/hero_combat_odds.dart';
 import '../combat/fight_ground_rule.dart';
 import '../data/chapter_goals.dart';
 import '../data/hunter_mercy.dart';
 import '../data/place_traits.dart';
 import '../data/climate.dart' show WeatherKind;
 import '../providers/fight_events_provider.dart';
+import '../providers/fight_snapshot_provider.dart';
 import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
@@ -28,6 +31,8 @@ import '../widgets/enemy_groups.dart';
 import '../widgets/fight_block.dart';
 import '../widgets/fight_effect_icons.dart';
 import '../widgets/fight_figures.dart';
+import '../widgets/foe_die.dart';
+import '../widgets/foe_die_throw.dart';
 import '../widgets/head_avatar.dart';
 import '../widgets/fight_pick_card.dart';
 import '../data/weather_effects.dart';
@@ -39,6 +44,7 @@ import '../combat/face_element.dart';
 import '../combat/dice_faces.dart';
 import '../combat/dice_tamper.dart';
 import '../combat/clan_dice.dart';
+import '../combat/fight_opening.dart';
 import '../combat/die_locks.dart';
 import '../combat/party_pick.dart';
 import '../providers/fight_pick_provider.dart';
@@ -55,6 +61,7 @@ import '../combat/parry.dart';
 import '../combat/loadout.dart';
 import '../combat/quick_resolve.dart';
 import '../combat/turn_order.dart';
+import '../combat/enemy_title.dart';
 import '../combat/enemy_affix.dart';
 import '../combat/fight_goal.dart';
 import '../combat/fight_tips.dart';
@@ -138,19 +145,24 @@ import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/hero_sprite.dart' show heroWalkOf;
 import '../widgets/pixel_glyph.dart';
+import '../feedback/feedback_ui.dart' show FeedbackSlot;
 import 'tower/ink/ink_palette.dart' show inkGold, inkGrey, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
+import 'tower/ink/ink_fight_marks.dart';
 import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
 import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;
 import 'tower/tower_backdrop.dart' show towerFightScene;
+import 'tower/tower_death_moment.dart' show TowerDeathMoment;
+import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
-    show InkSlantPanel, InkSplashPainter, TowerPanelLayout, towerPanelLayout;
+    show InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
+import '../data/tower/tower_fast_rounds.dart';
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
 
@@ -173,6 +185,9 @@ part 'fight/fight_rounds.dart';
 part 'fight/fight_setup.dart';
 part 'fight/fight_sign_rounds.dart';
 part 'fight/fight_squad.dart';
+part 'fight/fight_auto_roll.dart';
+part 'fight/fight_fast_rounds.dart';
+part 'fight/fight_foe_dice.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
@@ -246,8 +261,22 @@ class FightScreen extends ConsumerStatefulWidget {
     this.random,
     this.landLayers,
     this.onRound,
+    this.onFoeDice,
+    this.onFinished,
     this.rival = false,
+    this.towerDeathLine,
   });
+
+  /// The Tower's death moment (tower_death_moment.dart): the key of the one
+  /// line about this death, once the loss is known (set by onFinished); null
+  /// until then and in every other fight, which keeps its own defeat screen.
+  final String? Function()? towerDeathLine;
+
+  /// Told whether the fight was won as soon as it is over and settled,
+  /// before its victory or defeat screen closes: the Tower saves its result
+  /// there, so closing the app on that screen keeps it. Null (every other
+  /// fight) changes nothing.
+  final void Function(bool won)? onFinished;
 
   /// A rival's fight (the Tower's rival floor): the two fighters stand in two
   /// tall panels side by side. False (every other fight) keeps the usual
@@ -258,6 +287,11 @@ class FightScreen extends ConsumerStatefulWidget {
   /// the Tower's rival counts the rounds a fight took. Null (every other
   /// fight) changes nothing.
   final ValueChanged<int>? onRound;
+
+  /// Told the round's foes' dice as they land (fight_foe_dice.dart's
+  /// FoeDieView list, read at the party's tier), each round of a fight
+  /// with EncounterModifiers.foeDice.
+  final ValueChanged<List<FoeDieView>>? onFoeDice;
 
   /// The land the fight stands on, when it is met on a road: the side-view
   /// kit of the place (the camera's at the party's x, see world_camera.dart),
@@ -307,6 +341,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// This fight's panel keys (two fights alive at once never share one).
   final PanelFxKeys _panelFxKeys = PanelFxKeys();
 
+  late final FightSnapshotHub _snapshotHub = ref.read(fightSnapshotProvider);
   bool _started = false;
   bool _over = false;
   bool _won = false;
@@ -419,6 +454,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   String? _selectedDiceId;
   bool _rolling = false;
 
+  /// The die being dragged onto a figure (the Tower's ink), or null.
+  String? _draggingDie;
+
   /// True in the beat between a confirmed roll and the enemies' answer
   /// (see [_confirmRoll]): no die is rolled while the round settles.
   bool _settlingRound = false;
@@ -493,6 +531,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Party rounds begun so far -- the spoils chest's "swift fight" bonus
   /// reads this, and an Ambush hides every telegraph while it's still 1.
   int _roundsStarted = 0;
+
+  /// The foe whose blow last hurt the hero: the death screen's killer.
+  String _lastStruckBy = '';
 
   /// The fight-length rules' tallies (see fight_length.dart).
   final _FightLength _length = _FightLength();
@@ -660,6 +701,49 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// flight is cut short).
   Completer<void>? _landNow;
 
+  /// The last round rolled by itself (fight_auto_roll.dart), and the round
+  /// whose stamp is up (null, none).
+  int _autoRolledRound = 0;
+  int? _autoStampRound;
+
+  /// The foes' dice (fight_foe_dice.dart): whether the round's foes' phase
+  /// is on, done when it ends; each foe's die (by its key; empty, face down
+  /// until its turn), the face it landed on, and the foes set on a wind-up's
+  /// release.
+  bool _foePhase = false;
+  Completer<void>? _foePhaseDone;
+  Timer? _foePhaseTimer;
+  Map<String, List<FoeDieFace>> _foeDieFaces = const {};
+  Map<String, int?> _foeDieLanded = const {};
+  Set<String> _foeDieLocked = const {};
+
+  /// The tray's dice and the icons under the bars, by foe (their flight).
+  final Map<String, GlobalKey> _foeTrayKeys = {};
+  final Map<String, GlobalKey> _foeChipKeys = {};
+
+  /// The icons are in flight from the tray: they appear when it lands.
+  bool _foeFlying = false;
+
+  /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
+  /// foes that have acted, and the beat a tap skips.
+  String? _foeActing;
+  final Set<String> _foeActed = {};
+  Completer<void>? _foeBeatSkip;
+
+  /// A health bar held at its old value while a blow's effect plays (the
+  /// number reads before the bar moves: fight_foe_dice.dart, _holdHp).
+  final Map<String, int> _hpHold = {};
+  final Map<String, Timer> _hpTimers = {};
+  Timer? _foeBeatTimer;
+
+  /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
+  /// is playing, why they stopped this fight (null, they did not), and
+  /// whether the stop's banner is up.
+  bool _fastRunning = false;
+  TowerFastStop? _fastStop;
+  bool _fastStopShown = false;
+  bool _fastLoaded = false;
+
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
   final GlobalKey _weatherKey = GlobalKey();
@@ -712,6 +796,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     super.initState();
     _vfx.addImpactListener(_onVfxImpact);
     _panelFxStart();
+    // The feedback note's snapshot (fight_snapshot.dart), while open.
+    _snapshotHub.attach(this, _snapshotNow);
     final session = ref.read(playerSessionProvider);
     _playerLevel = session.level;
     _newGamePlusCycle = session.newGamePlusCycle;
@@ -742,11 +828,18 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void dispose() {
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
+    _foePhaseTimer?.cancel();
+    _foeBeatTimer?.cancel();
+    for (final t in _hpTimers.values) {
+      t.cancel();
+    }
+    _skipFoeBeat();
     _anomalyToastTimer?.cancel();
     _anomalyToast.dispose();
     _shakeController.dispose();
     _vfx.removeImpactListener(_onVfxImpact);
     _panelFxStop();
+    _snapshotHub.detach(this);
     _vfx.dispose();
     _rollController.dispose();
     super.dispose();
@@ -919,7 +1012,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
         showImmersiveNotice(
           context,
           icon: Icons.sports_martial_arts,
-          message: tr(ref, 'fight_not_over_notice'),
+          // The Tower has no way out of a fight: it says so.
+          message: tr(
+              ref,
+              widget.modifiers.tower
+                  ? 'tower_no_retreat'
+                  : 'fight_not_over_notice'),
         );
       },
       child: Scaffold(
@@ -939,6 +1037,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
                 tooltip: tr(ref, 'edit_auto_win_tooltip'),
                 onPressed: _rolling ? null : () => _autoWin(skills, items),
               ),
+            // The Tower's fight keeps the feedback button in its header.
+            if (widget.modifiers.tower) const FeedbackSlot(),
           ],
         ),
         body: _withEntrance(_victoryTapArea(!_started

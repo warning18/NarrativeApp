@@ -30,6 +30,9 @@ extension _FightRewards on _FightScreenState {
     });
     try {
       await _settleFight(won: won);
+      widget.onFinished?.call(won);
+      // The Tower's death moment reads what onFinished just learned.
+      if (mounted && !won && widget.towerDeathLine != null) _update(() {});
     } catch (error, stack) {
       // A reward that failed to pay (a save that threw) never strands the
       // party on a fight already over: the error is reported and the way
@@ -875,7 +878,13 @@ extension _FightRewards on _FightScreenState {
             skillsLost: result.skillsLost,
             signsLost: result.signsLost,
             nodesVisited: nodesVisited,
-            killerName: _enemies.isEmpty ? '' : _enemies.first.displayName,
+            // The foe that struck the hero last (#1402), the first foe when
+            // none did (a death from a status alone).
+            killerName: _lastStruckBy.isNotEmpty
+                ? _lastStruckBy
+                : _enemies.isEmpty
+                    ? ''
+                    : _enemies.first.displayName,
             narrationSeed: _random.nextInt(1 << 20),
           ),
         ),

@@ -101,13 +101,21 @@ void main() {
     }
     await _noLevelUp(t);
     expect(find.byKey(const Key('tower_coin_chip')), findsOneWidget);
-    expect(find.byKey(const Key('tower_reroll')), findsOneWidget);
+    // Reroll and Banish are in the "Change the hand" pop-in (v2.10.139).
+    expect(find.byKey(const Key('tower_reroll')), findsNothing);
+    expect(find.byKey(const Key('tower_hand_change')), findsOneWidget);
+    await t.tap(find.byKey(const Key('tower_hand_change')));
+    await _settle(t);
+    expect(find.byKey(const Key('tower_hand_dialog')), findsOneWidget);
+    expect(find.byKey(const Key('tower_hand_skip')), findsOneWidget);
     await t.tap(find.byKey(const Key('tower_reroll')));
     await _settle(t);
     expect(c.read(towerProvider).value!.run!.coins, lessThan(20));
     final after = c.read(towerProvider).value!.run!.coins;
     // Banish works on the card in hand: none is until one is tapped.
     await t.tap(find.byKey(const Key('tower_card_0')));
+    await _settle(t);
+    await t.tap(find.byKey(const Key('tower_hand_change')));
     await _settle(t);
     await t.tap(find.byKey(const Key('tower_banish')));
     await _settle(t);
