@@ -19,3 +19,10 @@ The user: "the border can be improved to match background quality". v1 (cobbled 
 - Files: `art/pixellab-border/final/border_frame_v2.png` (180×400, the Tower's pixel density; draw it stretched to cover the screen, about ×2.29 on a 412×915 phone) and `border_frame_v2_x2.png` (360×800). One image, not tileable pieces: with the masses this big the 9-slice would show seams; the frame covers one screen size and can be scaled a little in height.
 - Board `docs/art/boards/border-v2-compare.png`: v1 and v2 over the real `tower_band1` and `fight_band2_scene` at 412×915 (shown at half size).
 - Honest notes: the rock fill is almost black, so the mass reads as a dark silhouette with a lit edge rather than as visible bricks; PixelLab's own try did not match, so v2 has no new PixelLab art in it (only the Tower's).
+
+## v3 (5 Dec 2026): 9-slice pieces for any screen size (the Manager: phones go from 360×640 to 412×915, one stretched frame would smear)
+Same look as v2 (the real Tower stone darkened, lit grey inner edge, faint warm rim, jagged irregular masses), cut into pieces by code (`build3.py`), **0 new gens** (4 of 10 used in all):
+- `art/pixellab-border/final/border3_corner_{tl,tr,bl,br}.png` 52×52.
+- `border3_edge_{top,bottom}.png` 96×32 and `border3_edge_{left,right}.png` 32×96: tileable along their length (the jagged depth is periodic with a 96 px period, so tile after tile joins exactly), 19±10 px thick on the top and 17±10 on the sides at art scale.
+- Use: draw at the Tower's art scale ×2. Corners at the four corners; run the edge tiles from 52 px after each corner, crop the last tile. Where two runs meet (the middle of each side) the jagged edge may step by a few px; that reads as rock.
+- Boards: `docs/art/boards/border-v3-pieces.png` (the pieces) and `border-v3-mock.png` (composed by the same rule over the real `tower_band1` and `fight_band2_scene`, at 412×915 and at 360×640, half size). The single images `border_frame_v2*.png` are superseded.

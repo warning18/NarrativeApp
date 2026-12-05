@@ -129,3 +129,4 @@ Chosen by the user: **pantheon C** (cavern hall with a shaft of light). Final fi
 
 ## Rocky screen border (Dec 2026)
 3 of 10 gens: three 64×64 stone textures (`create_image_pixflux`, Apollo forced, seed 701; `art/pixellab-border/gen.py`). Frame pieces built by code (`build.py`): 4 corners 40×40, 4 edges × 3 variants 64×28. Details `docs/art/border-rocky.md`; files `art/pixellab-border/final/`; boards `border-pieces.png`, `border-mock-screen.png`.
+Rocky border v2 and v3 (Dec 2026): 1 more gen (a PixelLab img2img frame from a code init, seed 801, rejected), 4 of 10 in all. v2 and v3 are built by code from crops of the real Tower stone; v3 is the 9-slice kit (4 corners 52×52, edges 96×32 and 32×96) in `art/pixellab-border/final/border3_*`.
