@@ -15,6 +15,15 @@ isn't reconstructable from git history alone.
   the first foe of the fight (QA audit, #1402). A death from a status alone,
   with no foe's blow, still names the first foe.
 
+## [2.10.170+1251]
+
+### Added
+- Tower: the run's end record keeps how the hero died: the kind of foe that
+  struck the last blow, its element (or a plain blow), a poison tick, and
+  whether the floor was hexed. `towerDeathLineKeyOf` picks one of
+  Narrative's short death lines from them (EN and FR), the same each time
+  for a climb. UX's death screen shows it next; nothing on screen yet.
+
 ## [2.10.169+1250]
 
 ### Added
