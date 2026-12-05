@@ -6264,8 +6264,8 @@
     "biomes": [],
     "kind": "beast",
     "descentOnly": true,
-    "packText": "A troop of howlers has the canopy above the path, and the whole jungle hears them call you out.",
-    "packText_fr": "Une troupe de hurleurs tient la canopée au-dessus du sentier, et toute la jungle les entend vous désigner."
+    "packText": "Howlers hold the canopy over the path. One cry, and the whole jungle knows where you are.",
+    "packText_fr": "Des hurleurs tiennent la canopée au-dessus du sentier. Un seul cri, et toute la jungle sait où vous êtes."
   },
   "descent_jaguar": {
     "enemyName": "Jaguar",
@@ -6376,8 +6376,8 @@
     "biomes": [],
     "kind": "beast",
     "descentOnly": true,
-    "packText": "A column of leaf-cutters crosses the hall, and the hall is getting smaller.",
-    "packText_fr": "Une colonne de coupe-feuilles traverse la salle, et la salle rétrécit."
+    "packText": "A green line of leaf-cutters crosses the hall, carrying it off piece by piece. There is less hall each time you look.",
+    "packText_fr": "Une ligne verte de coupe-feuilles traverse la salle et l’emporte morceau par morceau. À chaque regard, il y a moins de salle."
   },
   "descent_strangler_fig": {
     "enemyName": "Strangler Fig",
@@ -6676,8 +6676,8 @@
     "biomes": [],
     "kind": "person",
     "descentOnly": true,
-    "packText": "A band of relic-hunters is digging in the next chamber, and they do not like to be watched.",
-    "packText_fr": "Une bande de chasseurs de reliques fouille la salle suivante, et ils n’aiment pas qu’on les regarde."
+    "packText": "Relic-hunters are digging in the next chamber, and they do not like to be watched. They like witnesses less.",
+    "packText_fr": "Des chasseurs de reliques fouillent la salle suivante et n’aiment pas qu’on les regarde. Les témoins, encore moins."
   },
   "descent_crow_expedition": {
     "enemyName": "Crow Expedition",
@@ -6722,8 +6722,8 @@
     "biomes": [],
     "kind": "person",
     "descentOnly": true,
-    "packText": "A Crow expedition has roped off the terrace ahead, and every member of it wants a word about the fee.",
-    "packText_fr": "Une expédition des Corneilles a tendu des cordes sur la terrasse devant vous, et chacun de ses membres veut vous parler du péage."
+    "packText": "A Crow expedition has roped off the terrace ahead. Every one of them has a word to say about the fee.",
+    "packText_fr": "Une expédition des Corneilles a tendu des cordes sur la terrasse devant vous. Chacun d’eux a son mot à dire sur le péage."
   },
   "descent_bone_keeper": {
     "enemyName": "The Bone Terrace’s Keeper",
