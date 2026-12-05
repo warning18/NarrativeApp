@@ -318,3 +318,13 @@ class DiePatternPainter extends CustomPainter {
   bool shouldRepaint(DiePatternPainter old) =>
       old.pattern != pattern || old.color != color || old.seed != seed;
 }
+
+/// A face's type icon and value on a die plate: cream with a dark edge, so it
+/// reads on any texture (the kind is the tile's border). Shared by the fight's
+/// dice and the rank-up card's die.
+const Color diePlateGlyphColor = Color(0xFFF2EBDD);
+const List<Shadow> diePlateGlyphShadows = [
+  Shadow(color: Color(0xE6000000), blurRadius: 2, offset: Offset(0, 1)),
+  Shadow(color: Color(0xE6000000), blurRadius: 1, offset: Offset(1, 0)),
+  Shadow(color: Color(0xE6000000), blurRadius: 1, offset: Offset(-1, 0)),
+];

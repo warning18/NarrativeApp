@@ -1,11 +1,13 @@
 // The skill check's d20 in its own pop-in, then straight on (v2.10.180, the
 // user's feedback of 5 December 2026, the storyboard docs/ux-shots/round-skill-
 // check): Face it saves the roll (towerResolveCheck); this pop-in then
-// tumbles the die, holds the verdict, and goes on by itself, no tap: back to
-// the floor, or, when the landing's next step is the fight, through an
-// "Ambush!" alert (red edge flashing twice, the word slamming in) into the
-// fight. Reduce Motion: the die is set down at once, no flash or slam, a
-// short cross-fade and the word held still. Looks only.
+// tumbles the die, holds the verdict, and goes on by itself: back to the
+// floor, or, when the landing's next step is the fight and the check failed,
+// to an "Ambush!" alert (red edge flashing twice, the word slamming in) that
+// stays until the player taps (v2.10.194, the user: "the ambush pop-in stays
+// until tapped"), then the fight. A passed check that ends in the fight
+// still fades into it. Reduce Motion: the die is set down at once, no flash
+// or slam, a short cross-fade and the word held still. Looks only.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -95,12 +97,12 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
     // The alert is for a failed check; a passed one that ends in the fight
     // goes on with the calm fade (no flash, no word).
     if (widget.ambush && !widget.result.passed) {
+      // The alert waits for a tap (it is never closed by a timer).
       setState(() => _phase = _Phase.alert);
       if (_still) {
         _alert.value = 1;
-        _timer = Timer(towerCheckAlertStill, _finish);
       } else {
-        _alert.forward().whenComplete(_finish);
+        _alert.forward();
       }
     } else {
       setState(() => _phase = _Phase.fading);
@@ -134,64 +136,67 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
             : '- ${-check.modifier}');
     final showVerdict = _phase != _Phase.rolling;
     final alert = _phase == _Phase.alert;
-    return AnimatedOpacity(
-      key: const Key('tower_check_roll'),
-      opacity: _phase == _Phase.fading ? 0 : 1,
-      duration: _still ? const Duration(milliseconds: 200) : towerCheckFade,
-      child: ColoredBox(
-        color: inkBlack.withValues(alpha: 0.88),
-        child: Stack(fit: StackFit.expand, children: [
-          Center(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 28),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                  color: inkBlack.withValues(alpha: 0.97),
-                  border: Border.all(color: inkPaper, width: 2),
-                  borderRadius: BorderRadius.circular(10)),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (check != null)
-                  D20Roll(
-                    key: const Key('tower_check_d20'),
-                    roll: check.roll,
-                    success: result.passed,
-                    size: 120,
-                    rolling: !_still,
-                    onLanded: _landed,
-                  ),
-                AnimatedOpacity(
-                  opacity: showVerdict ? 1 : 0,
-                  duration: Motion.fast,
-                  child: Column(children: [
+    return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: alert ? _finish : null,
+        child: AnimatedOpacity(
+          key: const Key('tower_check_roll'),
+          opacity: _phase == _Phase.fading ? 0 : 1,
+          duration: _still ? const Duration(milliseconds: 200) : towerCheckFade,
+          child: ColoredBox(
+            color: inkBlack.withValues(alpha: 0.88),
+            child: Stack(fit: StackFit.expand, children: [
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 28),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      color: inkBlack.withValues(alpha: 0.97),
+                      border: Border.all(color: inkPaper, width: 2),
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
                     if (check != null)
-                      Text(
-                          tr(ref, 'tower_event_roll_line')
-                              .replaceAll('{roll}', '${check.roll}')
-                              .replaceAll('{mod}', signed)
-                              .replaceAll('{total}', '${check.total}')
-                              .replaceAll('{dc}', '${check.dc}'),
-                          key: const Key('tower_check_line'),
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(color: color)),
-                    Text(
-                        tr(
-                                ref,
-                                result.passed
-                                    ? 'tower_event_passed'
-                                    : 'tower_event_failed')
-                            .toUpperCase(),
-                        key: const Key('tower_check_verdict'),
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(color: color, letterSpacing: 2)),
+                      D20Roll(
+                        key: const Key('tower_check_d20'),
+                        roll: check.roll,
+                        success: result.passed,
+                        size: 120,
+                        rolling: !_still,
+                        onLanded: _landed,
+                      ),
+                    AnimatedOpacity(
+                      opacity: showVerdict ? 1 : 0,
+                      duration: Motion.fast,
+                      child: Column(children: [
+                        if (check != null)
+                          Text(
+                              tr(ref, 'tower_event_roll_line')
+                                  .replaceAll('{roll}', '${check.roll}')
+                                  .replaceAll('{mod}', signed)
+                                  .replaceAll('{total}', '${check.total}')
+                                  .replaceAll('{dc}', '${check.dc}'),
+                              key: const Key('tower_check_line'),
+                              style: theme.textTheme.titleMedium
+                                  ?.copyWith(color: color)),
+                        Text(
+                            tr(
+                                    ref,
+                                    result.passed
+                                        ? 'tower_event_passed'
+                                        : 'tower_event_failed')
+                                .toUpperCase(),
+                            key: const Key('tower_check_verdict'),
+                            style: theme.textTheme.titleSmall
+                                ?.copyWith(color: color, letterSpacing: 2)),
+                      ]),
+                    ),
                   ]),
                 ),
-              ]),
-            ),
+              ),
+              if (alert) _AmbushAlert(progress: _alert, still: _still),
+            ]),
           ),
-          if (alert) _AmbushAlert(progress: _alert, still: _still),
-        ]),
-      ),
-    );
+        ));
   }
 }
 
@@ -230,18 +235,41 @@ class _AmbushAlert extends ConsumerWidget {
                   scale: scale,
                   child: Container(
                     key: const Key('tower_check_ambush'),
+                    constraints: BoxConstraints(
+                        maxWidth: MediaQuery.sizeOf(context).width - 56),
                     padding: const EdgeInsets.symmetric(
                         horizontal: 28, vertical: 14),
                     color: inkBlack.withValues(alpha: 0.9),
-                    child: Text(tr(ref, 'tower_check_ambush').toUpperCase(),
-                        style: const TextStyle(
-                            fontFamily: InkFonts.display,
-                            fontSize: 40,
-                            letterSpacing: 3,
-                            color: inkRed,
-                            shadows: [Shadow(blurRadius: 6, color: inkBlack)])),
+                    // One line, shrunk to the width (French is longer: it
+                    // wrapped to "EMBUSCAD / E !" at 320).
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(tr(ref, 'tower_check_ambush').toUpperCase(),
+                          maxLines: 1,
+                          style: const TextStyle(
+                              fontFamily: InkFonts.display,
+                              fontSize: 40,
+                              letterSpacing: 3,
+                              color: inkRed,
+                              shadows: [
+                                Shadow(blurRadius: 6, color: inkBlack)
+                              ])),
+                    ),
                   ),
                 ),
+              ),
+            ),
+            // The way on, once the word has landed.
+            Align(
+              alignment: const Alignment(0, 0.62),
+              child: Opacity(
+                opacity: still || t >= 1 ? 1 : 0,
+                child: Text(tr(ref, 'tower_check_tap'),
+                    key: const Key('tower_check_tap'),
+                    style: const TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: 14,
+                        color: inkPaper)),
               ),
             ),
           ]);

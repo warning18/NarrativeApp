@@ -8,11 +8,64 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.200+1277]
+## [2.10.199+1281]
 
 ### Removed
 - Cleanup: `TowerController.declineSkill`, which nothing called (the
   "keep my die" choice goes through `placeSkill`). No behaviour change.
+
+## [2.10.198+1280]
+
+### Changed
+- The Green Descent: the route screen's shop tag reads « Étal » (as the Tower's
+  market door does) and its one-way line says « UN SEUL CHEMIN VERS LE BAS ».
+  Wording only (Narrative). The ten Descent events' text is a docs note
+  (`docs/proposals/descent-events.md`) for Core's PR 5.
+
+## [2.10.197+1278]
+
+### Changed
+- Tower, a Level Up's clan choice: the clans hang as banners in a pantheon,
+  Art's temple in the cavern, instead of three pouch backs (the user's
+  pictures of 5 December 2026: "a pantheon and 3 flags to choose from, then
+  zoom in to choose between 3 cards"). The banners hang between the temple's
+  columns with their cloth stretched and a slight sway (still under Reduce
+  Motion), each with its name plate, standing and stats below. A tap lifts the
+  banner in a small dark red glow, dims the others, brings the camera in on its
+  bay, and the clan's pouch opens into the three cards as before. One to four
+  clans fit (four hang on the columns). A loot table keeps its three pouch
+  backs. Test: `ux_tower_pantheon_test`.
+
+## [2.10.196+1277]
+
+### Changed
+- Tower cards: the rarity shows as a smoky halo round the card, dark toward
+  the outside and tinted with the rarity's colour, with no bright rim (the
+  user: "less neon, more shadowish"). It wears the pouch backs (by the chest's
+  tier), the Level Up skill cards and the clan gift cards; the common has
+  none and the legendary breathes slowly. Each row draws its halos under all
+  its cards, so one card's smoke never falls on its neighbour. Test:
+  `ux_tower_halo_test`.
+- Fights: the hero's head moves with the breath on every idle strip (one
+  pixel up on the frames where the body rises, the neck filled), no blink.
+  Tool: `tool/bob_hero_heads.py`.
+- Tower, a rank-up card: the die under its words shows the hero's real face
+  tiles (the die's plate and the skill's icon, as in a fight), the faces
+  holding the skill lit in gold and the others dimmed, with the numbers the
+  rank gives from the game's own tier formula (damage, healing, or power).
+  Test: `ux_rank_die_test`.
+- Tower boss fights: the boss stands over its health bar's strip, to the
+  right of the bar, and the hero's odds (Dodge, Crit, Block) are drawn once,
+  over the hero. Test: `ux_boss_scene_test`.
+- Tower, the ambush alert after a failed check stays until you tap (a "Tap to
+  continue" line), with a still word under Reduce Motion. "EMBUSCADE !" no
+  longer breaks into two lines at 320 px. Test: `ux_tower_check_flow_test`.
+
+### Fixed
+- Tower floor rail: on a short screen with a fork open, the red floor-number
+  tag no longer lies over the hero's head and the middle door's sign (the
+  header names the floor). Test: `ux_ladder_fork_tag_test`.
+
 
 ## [2.10.195+1276]
 
