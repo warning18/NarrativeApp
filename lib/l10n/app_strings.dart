@@ -8771,6 +8771,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Tour\u00a0: choisir la face d’une nouvelle compétence (essai)',
   },
+  'tower_clans_open_setting_title': {
+    AppLanguage.en: 'Tower: clans from your hero (trial)',
+    AppLanguage.fr: 'Tour\u00a0: les clans selon votre héros (essai)',
+  },
+  'tower_clans_open_setting_desc': {
+    AppLanguage.en:
+        'Every clan is open: a climb meets the clans behind your people and your calling, as in the story, and no clan is bought with marks. Applies from the next climb.',
+    AppLanguage.fr:
+        'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun clan ne s’achète avec des marques. S’applique dès la prochaine ascension.',
+  },
   'tower_skill_face_setting_desc': {
     AppLanguage.en:
         'A new skill goes on the face of your die you choose; the skill it replaces is lost for the climb. Applies from the next climb.',

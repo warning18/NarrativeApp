@@ -18,6 +18,7 @@ import '../../providers/combat_settings_provider.dart'
         towerBlowCapProvider,
         towerCheapMerchantProvider,
         towerClanRankProvider,
+        towerClansOpenProvider,
         towerCoinSinkProvider,
         towerEarlyDieProvider,
         towerEarlyEmbersProvider,
@@ -30,6 +31,9 @@ import '../../providers/combat_settings_provider.dart'
         towerRiskyGambleProvider,
         towerShortWardensProvider,
         towerSkillFaceProvider;
+import '../../data/tower/tower_clans_open.dart'
+    show towerStartPoolFor, towerUnlockOffered;
+import '../../data/tower/tower_tables.dart' show towerUnlockOf;
 import '../../data/tower/tower_clan_rank.dart'
     show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_mastery.dart'
@@ -136,6 +140,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? freshDoors,
       bool Function()? mastery,
       bool Function()? clanRank,
+      bool Function()? clansOpen,
       Future<void> Function()? flagsLoaded})
       : _flagsLoaded = flagsLoaded,
         _autoFirstRoll = autoFirstRoll,
@@ -145,6 +150,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _shortWardens = shortWardens,
         _blowCap = blowCap,
         _skillFace = skillFace,
+        _clansOpen = clansOpen,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
         _freshBargains = freshBargains,
@@ -180,6 +186,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   final bool Function()? _shortWardens;
   final bool Function()? _blowCap;
   final bool Function()? _skillFace;
+
+  /// The Tower's clans from the hero (tower_clans_open.dart), read as a
+  /// climb begins and as the shop sells.
+  final bool Function()? _clansOpen;
 
   /// The player's Heat-and-coins-earlier trials (tower_early.dart), read as
   /// a climb begins.
@@ -305,9 +315,12 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // oath it may start with.
     final clanRank = _clanRank?.call() ?? towerClanRankOn;
     final clanRanks = towerClanRanksFor(progress.favour, on: clanRank);
+    // The clans that may offer their oath on the way up (v1.855): the
+    // record's, or with the clans open the hero's (tower_clans_open.dart).
+    final pool = towerStartPoolFor(progress, raceId, professionId, data,
+        on: _clansOpen?.call());
     final oath = sworn != null &&
-            towerClanStartOathsOf(clanRanks, pool: progress.clans)
-                .contains(sworn)
+            towerClanStartOathsOf(clanRanks, pool: pool).contains(sworn)
         ? sworn
         : '';
     final started = towerStart(
@@ -315,8 +328,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       seed: seed ?? Random().nextInt(1 << 31),
       raceId: raceId,
       professionId: professionId,
-      // The clans that may offer their oath on the way up (v1.855).
-      clanPool: progress.clans,
+      clanPool: pool,
       startUnlocks: progress.startUnlocks,
       unlocksOwned: progress.unlocksOwned,
       events: towerEventsLive,
@@ -441,7 +453,14 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   }
 
   /// The unlock [id] bought, if its marks and its need are there.
-  Future<void> buy(String id) => _setProgress(_now.progress.buy(id));
+  Future<void> buy(String id) {
+    // With the clans open, no clan is bought (tower_clans_open.dart).
+    final unlock = towerUnlockOf(id);
+    if (unlock != null && !towerUnlockOffered(unlock, on: _clansOpen?.call())) {
+      return Future.value();
+    }
+    return _setProgress(_now.progress.buy(id));
+  }
 
   /// The record changed to [progress] (saved), nothing when it is the same.
   Future<void> _setProgress(TowerProgress progress) async {
@@ -576,6 +595,7 @@ final towerProvider =
             freshDoors: () => ref.read(towerFreshDoorsProvider),
             mastery: () => ref.read(towerMasteryProvider),
             clanRank: () => ref.read(towerClanRankProvider),
+            clansOpen: () => ref.read(towerClansOpenProvider),
             flagsLoaded: () => Future.wait([
                   for (final flag in [
                     towerAutoFirstRollProvider,
@@ -594,6 +614,7 @@ final towerProvider =
                     towerClanRankProvider,
                     towerBlowCapProvider,
                     towerSkillFaceProvider,
+                    towerClansOpenProvider,
                   ])
                     ref.read(flag.notifier).loaded,
                 ])));

@@ -118,6 +118,11 @@ final towerBlowCapProvider = _flag('tower_blow_cap', true);
 /// begins (TowerRun.skillFace).
 final towerSkillFaceProvider = _flag('tower_skill_face', false);
 
+/// The Tower's clans from the hero (tower_clans_open.dart, the user's
+/// request of 5 December 2026): a trial, off; a climb takes its pool as it
+/// begins (TowerRun.clanPool).
+final towerClansOpenProvider = _flag('tower_clans_open', false);
+
 /// Clan rank (tower_clan_rank.dart, the user's go of 4 December 2026): a
 /// trial, off; a climb takes it as it begins (TowerRun.clanRank). The
 /// favour is counted either way.

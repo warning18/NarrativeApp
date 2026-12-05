@@ -529,6 +529,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ref.read(towerSkillFaceProvider.notifier).setEnabled(value),
             ),
             SwitchListTile(
+              key: const Key('tower_clans_open_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_clans_open_setting_title')),
+              subtitle: Text(tr(ref, 'tower_clans_open_setting_desc')),
+              value: ref.watch(towerClansOpenProvider),
+              onChanged: (value) =>
+                  ref.read(towerClansOpenProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
               key: const Key('tower_early_embers_setting'),
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'tower_early_embers_setting_title')),
