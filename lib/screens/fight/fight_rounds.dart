@@ -34,8 +34,7 @@ extension _FightRounds on _FightScreenState {
   /// round of dice reads as a sequence rather than one flash. The Tower plays
   /// each action alone (v2.10.184: the effect flies figure to figure, the
   /// number pops, a beat), about 3 times shorter under FAST.
-  int get _fxStagger =>
-      _hpLag ? _foeTime(foeFlightMs + foeNumberMs + 250).inMilliseconds : 160;
+  int get _fxStagger => _hpLag ? _foeTime(playerActMs).inMilliseconds : 160;
 
   /// Rolls a die for every acting party member at once — one face per
   /// member, shown side by side — instead of each combatant taking a
@@ -239,10 +238,8 @@ extension _FightRounds on _FightScreenState {
     }
     // Every health bar as it stood before this round's actions: held there
     // until the last number has popped (the Tower).
-    final hpBefore = {
-      for (final m in _party) 'm:${m.id}': m.currentHealth,
-      for (final e in _enemies) 'e:${e.key}': e.currentHealth,
-    };
+    final hpBefore = _hpSnapshot();
+    final hpSteps = <({int atMs, Map<String, int> shown})>[];
     // Only a Defend face played this round arms the guard signs.
     _signGuardArmed = false;
 
@@ -289,7 +286,8 @@ extension _FightRounds on _FightScreenState {
       final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
           (actor.isPlayer && _core.piercing);
-      final fxDelay = fxIndex++ * _fxStagger;
+      final fxDelay = fxIndex++ * _fxStagger +
+          (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);
       var dealt = 0;
       var drainedFx = 0;
       // Momentum: the built-up hits cash in as a guaranteed critical on
@@ -640,6 +638,16 @@ extension _FightRounds on _FightScreenState {
         drained: drainedFx,
         delayMs: fxDelay,
       );
+      // This action's own bars drop after its number (the Tower).
+      if (_hpLag) {
+        hpSteps.add((
+          atMs: (fxIndex - 1) * playerActMs +
+              playerActGlowMs +
+              playerFlightMs +
+              playerNumberMs,
+          shown: _hpSnapshot(),
+        ));
+      }
     }
 
     // A Growth face grows each time it's used; an Echo repeats the face
@@ -698,18 +706,8 @@ extension _FightRounds on _FightScreenState {
     _noteSkittishFlights(newEntries, lang);
 
     if (_hpLag) {
-      final hold = (fxIndex - 1) * _fxStagger +
-          _foeTime(foeFlightMs + foeNumberMs).inMilliseconds;
-      for (final m in _party) {
-        if (m.currentHealth != hpBefore['m:${m.id}']) {
-          _holdHp('m:${m.id}', hpBefore['m:${m.id}']!, hold);
-        }
-      }
-      for (final e in _enemies) {
-        if (e.currentHealth != hpBefore['e:${e.key}']) {
-          _holdHp('e:${e.key}', hpBefore['e:${e.key}']!, hold);
-        }
-      }
+      _holdHpSteps(hpBefore, hpSteps,
+          (fxIndex - 1) * playerActMs + playerActMs - playerBeatMs);
     }
     _update(() {
       _awaitingDecision = false;
@@ -735,8 +733,7 @@ extension _FightRounds on _FightScreenState {
             ? 60
             : _effectsOn
                 ? (_hpLag
-                    ? (fxIndex - 1) * _fxStagger +
-                        _foeTime(foeActBlowMs + foeActPauseMs).inMilliseconds
+                    ? fxIndex * _fxStagger
                     : max(400, (fxIndex - 1) * _fxStagger + 450))
                 : 400));
     if (!mounted) return;

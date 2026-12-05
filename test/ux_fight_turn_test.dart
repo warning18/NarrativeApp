@@ -23,6 +23,8 @@ import 'package:narrative_data_app/providers/combat_settings_provider.dart'
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/widgets/fight_figures.dart';
+import 'package:narrative_data_app/widgets/foe_die.dart' show FoeDieGlyph;
+import 'package:narrative_data_app/widgets/foe_die_throw.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 
 import 'support/fonts.dart';
@@ -41,6 +43,11 @@ void main() {
         reason: 'lit .35, flight .30, number .45, bar .40, beat .45');
     expect(foeActBlowMs, foeFlightMs + foeNumberMs + foeBarMs);
     expect(foeThrowBannerMs + foeThrowTumbleMs + foeThrowReadMs, 1950);
+    // Your own action alone: glow .30, flight .35, number .45, bar .40, beat
+    // .40.
+    expect(playerActMs, 1900);
+    expect(playerActGlowMs + playerFlightMs + playerNumberMs, 1100,
+        reason: 'the bar moves 1.1 s after the action starts');
     final normal = foeBeatTime(1950, fast: false, speed: DiceSpeed.normal);
     final fast = foeBeatTime(1950, fast: true, speed: DiceSpeed.normal);
     expect(normal.inMilliseconds, 1950);
@@ -60,6 +67,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
+      'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     usePhone(tester, const Size(412, 860));
     // The fight's dice and dodges seeded: the foe's blow lands the same way
@@ -137,6 +145,26 @@ void main() {
     }
     expect(tray, isTrue, reason: 'the throw plays in an ambush too');
     expect(banner, isTrue);
+    // The dice are thrown across the board, not set in a tray: once thrown
+    // a die is on the move, then at rest inside the board.
+    expect(find.byType(FoeDieThrow), findsOneWidget);
+    final throwBox = tester.getRect(find.byType(FoeDieThrow));
+    Rect? firstSeen, lastSeen;
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      final dice = find.descendant(
+          of: find.byType(FoeDieThrow), matching: find.byType(FoeDieGlyph));
+      if (dice.evaluate().isEmpty) continue;
+      final r = tester.getRect(dice.first);
+      firstSeen ??= r;
+      lastSeen = r;
+    }
+    expect(firstSeen, isNotNull);
+    expect(lastSeen, isNotNull);
+    expect(firstSeen!.center, isNot(lastSeen!.center),
+        reason: 'the die travelled across the board');
+    expect(throwBox.inflate(2).contains(lastSeen.center), isTrue,
+        reason: 'and landed inside it');
     // The throw (banner, tumble, read: about 1.95 s), then the foe acts: its
     // ring is lit 0.35 s before the blow, the number pops at the figure and
     // only then (about 0.75 s on) the bar moves.

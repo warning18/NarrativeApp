@@ -184,7 +184,12 @@ extension _FightEffects on _FightScreenState {
       final targetKey = _enemyAimKey(target.key);
       // The hero steps in with its blow (see fight_figure.dart).
       if (actor.isPlayer) {
-        _vfx.cue(_memberCardKey(actor.id), PortraitCue.lunge, delayMs: delayMs);
+        // The caster glows first (the Tower's paced turn: 0.3 s before the
+        // effect leaves).
+        _vfx.cue(_memberCardKey(actor.id), PortraitCue.lunge,
+            delayMs: _hpLag
+                ? max(0, delayMs - _foeTime(playerActGlowMs).inMilliseconds)
+                : delayMs);
       }
       if (dealt > 0) {
         final power =

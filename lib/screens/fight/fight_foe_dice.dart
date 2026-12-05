@@ -25,6 +25,20 @@ const int foeBarMs = 400;
 const int foeActBlowMs = foeFlightMs + foeNumberMs + foeBarMs;
 const int foeActPauseMs = 450;
 
+/// Each of the player's actions, in ms at x1, alone (v2.10.184, about 1.9 s):
+/// the caster glows (0.30), the skill flies (0.35) and the number pops at the
+/// target (0.45), then that target's bar drops (0.40), then a beat (0.40).
+const int playerActGlowMs = 300;
+const int playerFlightMs = 350;
+const int playerNumberMs = 450;
+const int playerBarMs = 400;
+const int playerBeatMs = 400;
+const int playerActMs = playerActGlowMs +
+    playerFlightMs +
+    playerNumberMs +
+    playerBarMs +
+    playerBeatMs;
+
 /// How much shorter the FAST pill plays the same turn (about 3 times).
 const int foeFastDivisor = 3;
 
@@ -53,6 +67,45 @@ extension _FightFoePacing on _FightScreenState {
   /// it was while a blow's effect plays, so the number reads before the bar
   /// moves.
   int _shownHp(String id, int actual) => _hpHold[id] ?? actual;
+
+  /// The health of every fighter now, by bar id.
+  Map<String, int> _hpSnapshot() => {
+        for (final m in _party) 'm:${m.id}': m.currentHealth,
+        for (final e in _enemies) 'e:${e.key}': e.currentHealth,
+      };
+
+  /// The bars of a round of the player's actions: held at [before] (their
+  /// health as the round began) and moved to each action's own [steps] (the
+  /// health after it, at [atMs] x1 from now: after its number), then let go
+  /// at [endMs]. Timers the screen cancels when it goes.
+  void _holdHpSteps(Map<String, int> before,
+      List<({int atMs, Map<String, int> shown})> steps, int endMs) {
+    if (!_hpLag) return;
+    final now = _hpSnapshot();
+    final ids = [
+      for (final e in now.entries)
+        if (e.value != before[e.key]) e.key,
+    ];
+    if (ids.isEmpty) return;
+    for (final id in ids) {
+      _hpHold[id] = before[id]!;
+      _hpTimers[id]?.cancel();
+    }
+    for (final (k, step) in steps.indexed) {
+      _hpTimers['step#$k'] = Timer(_foeTime(step.atMs), () {
+        for (final id in ids) {
+          if (_hpHold.containsKey(id)) _hpHold[id] = step.shown[id] ?? now[id]!;
+        }
+        if (mounted) _update(() {});
+      });
+    }
+    _hpTimers['step#end'] = Timer(_foeTime(endMs), () {
+      for (final id in ids) {
+        _hpHold.remove(id);
+      }
+      if (mounted) _update(() {});
+    });
+  }
 
   /// Holds [id]'s bar at [before] until [ms] (at x1) from now, and holds it
   /// that long again if another blow comes first. The release is a timer the
