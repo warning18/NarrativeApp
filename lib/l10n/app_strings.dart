@@ -8811,7 +8811,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_place_lost': {
     AppLanguage.en: '{what} is lost for the rest of the climb.',
-    AppLanguage.fr: '{what} est perdue pour le reste de l’ascension.',
+    AppLanguage.fr: 'Vous perdez {what} pour le reste de l’ascension.',
   },
   'tower_place_open': {
     AppLanguage.en: 'Face {n} is open: nothing is lost.',
