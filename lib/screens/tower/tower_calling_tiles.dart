@@ -36,12 +36,22 @@ class TowerCallingTiles extends ConsumerWidget {
 
   final String people, peopleName;
   final List<String> callings;
+
+  /// The order the tiles stand in: the picture the user approved.
+  static const order = ['warrior', 'mage', 'rogue', 'cleric', 'ranger'];
   final String Function(String calling) nameOf;
   final String shown;
 
   /// The callings not open, by id, with the line saying what they cost.
   final Map<String, String> locks;
   final void Function(String calling) onTap;
+
+  List<String> get _ordered => [
+        for (final c in order)
+          if (callings.contains(c)) c,
+        for (final c in callings)
+          if (!order.contains(c)) c,
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,7 +73,7 @@ class TowerCallingTiles extends ConsumerWidget {
       ),
       IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final id in callings) ...[
+        for (final id in _ordered) ...[
           Expanded(
             child: _Tile(
               key: Key('rp_calling_tile_$id'),
@@ -74,7 +84,7 @@ class TowerCallingTiles extends ConsumerWidget {
               onTap: () => onTap(id),
             ),
           ),
-          if (id != callings.last) const SizedBox(width: 5),
+          if (id != _ordered.last) const SizedBox(width: 5),
         ],
       ])),
     ]);

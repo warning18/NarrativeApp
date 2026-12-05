@@ -94,6 +94,12 @@ void main() {
               (w.image as AssetImage).assetName.contains('elf_${c}_')));
       expect(image, findsOneWidget, reason: c);
     }
+    // The picture's order: Warrior, Mage, Rogue, Cleric, Ranger.
+    final xs = [
+      for (final c in ['warrior', 'mage', 'rogue', 'cleric', 'ranger'])
+        tester.getTopLeft(find.byKey(Key('rp_calling_tile_$c'))).dx
+    ];
+    expect([...xs]..sort(), xs);
     await shot(tester, 'step2-elf-412-en');
     // A tap on the mage: the figure follows, Choose names it.
     await tester.tap(find.byKey(const Key('rp_calling_tile_mage')));
