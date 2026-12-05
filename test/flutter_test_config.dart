@@ -5,6 +5,18 @@
 // the world chart takes a third of its time, so the waits stay short.
 import 'dart:async';
 
+import 'package:narrative_data_app/data/tower/tower_calm_first.dart'
+    show towerCalmFirstOverride;
+import 'package:narrative_data_app/data/tower/tower_clan_rank.dart'
+    show towerClanRankOverride;
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart'
+    show towerClansOpenOverride;
+import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
+    show towerCoinSinkOverride;
+import 'package:narrative_data_app/data/tower/tower_presence.dart'
+    show towerPresenceOverride;
+import 'package:narrative_data_app/data/tower/tower_rules4.dart'
+    show towerRiskyGambleOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart'
     show towerRetireOldRulesOn;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart'
@@ -29,5 +41,14 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // and flows were written with it off (test/tower_skill_face_test.dart
   // reads the live default and turns it on).
   towerSkillFaceOverride = false;
+  // The Tower's trials made rules (v2.10.201, the user's call) were off when
+  // the fixtures and flows were written: kept off here until each test moves
+  // to them (the next PR). Their own tests turn them on.
+  towerRiskyGambleOverride = false;
+  towerPresenceOverride = false;
+  towerCoinSinkOverride = false;
+  towerCalmFirstOverride = false;
+  towerClansOpenOverride = false;
+  towerClanRankOverride = false;
   await testMain();
 }

@@ -31,7 +31,7 @@ void main() {
   });
   tearDown(() {
     towerPouchOverride = null;
-    towerCoinSinkOverride = null;
+    towerCoinSinkOverride = false;
   });
 
   final data = towerDataFromAssets();

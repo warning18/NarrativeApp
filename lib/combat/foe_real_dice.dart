@@ -7,11 +7,15 @@
 // picks by its kind, its clan and whether it is a boss. With the trial on,
 // a foe's turn is that die's roll ([rollFoeDie]): the face's type picks the
 // move, from the foe's own moves:
-// - Attack: its plain blow or one of its attacking moves (by their odds);
-// - Skill (and Mana): one of its special moves (a wind-up, a rally, a
-//   tamper, an attacking skill), else its blow;
-// - Defend: its guard move, else a plain guard ([foePlainGuardSkill]);
-// - Heal: its heal move, else its guard, else a plain guard.
+// - Attack: its usual turn, by its own moves' odds (resolveEnemyMove);
+// - Skill (and Mana): its special moves (a wind-up, a rally, a tamper, an
+//   attacking skill) at their own odds, else its blow;
+// - Defend: its guard move when at [foeGuardFaceHealth] or under, else its
+//   usual turn;
+// - Heal: its heal move when at [foeHealFaceHealth] or under, else its
+//   usual turn.
+// An Attack face weighs [foeAttackFaceWeight] times its weight on the
+// player's die (the retune of v2.10.197).
 // A move still gated by health (OnLowHealth) or by an element just hit
 // (OnHitByElement) counts only while its gate is open.
 //
@@ -36,9 +40,18 @@ bool? foeRealDiceOverride;
 /// Whether the trial is on (saved with a Tower climb as it begins).
 bool get foeRealDiceOn => foeRealDiceOverride ?? foeRealDiceLive;
 
-/// The skill a plain guard plays (skills.json): a foe with no guard of its
-/// own sets its feet.
-const String foePlainGuardSkill = 'brace';
+/// How much more an Attack face weighs on a foe's die than on the player's
+/// (the retune of v2.10.197): the foes keep the player's plates and their
+/// faces, and attack about as often as their own moves made them.
+const double foeAttackFaceWeight = 1.0;
+
+/// The health (in percent) at or under which a Heal face makes a foe heal;
+/// above it, the face plays the foe's usual turn (the retune of v2.10.197).
+const double foeHealFaceHealth = 50;
+
+/// The health (in percent) at or under which a Defend face makes a foe
+/// guard; above it, the face plays its usual turn (the retune of v2.10.197).
+const double foeGuardFaceHealth = 75;
 
 /// The Tower's floor bosses and the Green Descent's mid boss and heart
 /// (tower_tables.dart's towerBosses; tower_descent.dart's guardians): a
@@ -467,11 +480,13 @@ FoeDieRoll rollFoeDie({
 }) {
   final dieId = foeDieOf(enemyId, enemy);
   final faces = foeDieFaces[dieId]!;
-  final total = faces.fold<double>(0, (n, f) => n + f.$2);
+  double weightOf((String, double) f) =>
+      f.$2 * (f.$1 == 'Attack' ? foeAttackFaceWeight : 1.0);
+  final total = faces.fold<double>(0, (n, f) => n + weightOf(f));
   var roll = random.nextDouble() * total;
   var face = faces.length - 1;
   for (var i = 0; i < faces.length; i++) {
-    roll -= faces[i].$2;
+    roll -= weightOf(faces[i]);
     if (roll < 0) {
       face = i;
       break;
@@ -500,7 +515,6 @@ FoeDieRoll rollFoeDie({
         for (final (m, intent) in open)
           if (intents.contains(intent)) m,
       ];
-  final attacks = of({EnemyIntent.attack});
   final specials = of({
     EnemyIntent.charge,
     EnemyIntent.rally,
@@ -527,22 +541,31 @@ FoeDieRoll rollFoeDie({
     return withBlow ? null : moves.last;
   }
 
-  final plainGuard = skills.containsKey(foePlainGuardSkill)
-      ? <String, dynamic>{'skillID': foePlainGuardSkill}
-      : null;
+  // An Attack face, and any face the foe has no move for, plays its usual
+  // turn (resolveEnemyMove, its own odds); the others steer it to a move of
+  // their kind (the retune of v2.10.197).
   final chosen = switch (type) {
-    'Attack' => pick(attacks, withBlow: true),
-    'Defend' => pick(guards) ?? plainGuard,
-    'Heal' => pick(heals) ?? pick(guards) ?? plainGuard,
-    _ => pick(specials) ?? pick(attacks, withBlow: true),
+    'Attack' => null,
+    // A guard only for a foe that has taken a beating.
+    'Defend' => healthPercent <= foeGuardFaceHealth ? pick(guards) : null,
+    // A heal only for a foe hurt enough to want one.
+    'Heal' => healthPercent <= foeHealFaceHealth ? pick(heals) : null,
+    _ => null,
   };
+  // A Skill (or Mana) face plays the foe's special moves at their own odds
+  // (a wind-up or a curse is not forced); with none firing, its blow.
+  final skillTurn = (type == 'Skill' || type == 'Mana') && specials.isNotEmpty;
   final move = resolveEnemyMove(
-    enemy: {
-      ...enemy,
-      'skillMoves': [
-        if (chosen != null) {...chosen, 'condition': 'Always'},
-      ],
-    },
+    enemy: chosen != null
+        ? {
+            ...enemy,
+            'skillMoves': [
+              {...chosen, 'condition': 'Always'},
+            ],
+          }
+        : skillTurn
+            ? {...enemy, 'skillMoves': specials}
+            : enemy,
     skills: skills,
     enemyCurrentHealth: enemyCurrentHealth,
     enemyMaxHealth: enemyMaxHealth,

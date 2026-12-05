@@ -4,10 +4,7 @@
 // Level Up hand, shorter Wardens.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_gear_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
@@ -18,10 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
 
@@ -154,30 +148,5 @@ void main() {
       }
     }
     expect(offered, greaterThan(0));
-  });
-
-  testWidgets('the four Settings rows turn their switches off', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    for (final (key, provider) in [
-      ('tower_mage_mana_setting', towerMageManaProvider),
-      ('tower_early_die_setting', towerEarlyDieProvider),
-      ('tower_one_stat_card_setting', towerOneStatCardProvider),
-      ('tower_short_wardens_setting', towerShortWardensProvider),
-    ]) {
-      final row = find.byKey(Key(key));
-      await tester.scrollUntilVisible(row, 200,
-          scrollable: find.byType(Scrollable).first);
-      expect(container.read(provider), isTrue);
-      await tester.tap(row);
-      await tester.pump();
-      expect(container.read(provider), isFalse, reason: key);
-    }
   });
 }

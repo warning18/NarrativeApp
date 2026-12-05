@@ -70,18 +70,31 @@ void main() {
         );
         seen.add(roll.faceType);
         expect(foeDieFaces[roll.dieId]![roll.face].$1, roll.faceType);
+        // A face steers the turn to a move of its kind when the foe has
+        // one open (no gate here); otherwise it plays its usual turn.
+        final kinds = <EnemyIntent>{
+          for (final m in (enemy['skillMoves'] as List? ?? const []))
+            if (const {
+                  'Always',
+                  'Chance'
+                }.contains((m as Map)['condition']?.toString() ?? 'Always') &&
+                skills[m['skillID']] is Map<String, dynamic>)
+              enemyIntentOf(skills[m['skillID']] as Map<String, dynamic>),
+        };
         final intent = roll.move.intent;
         switch (roll.faceType) {
-          case 'Defend':
+          case 'Defend' when kinds.contains(EnemyIntent.guard):
             expect(intent, EnemyIntent.guard, reason: '$key defend');
-          case 'Heal':
-            expect(intent, anyOf(EnemyIntent.heal, EnemyIntent.guard),
-                reason: '$key heal');
-          case 'Attack':
-            expect(intent, EnemyIntent.attack, reason: '$key attack');
-          default:
+          case 'Heal' when kinds.contains(EnemyIntent.heal):
+            // At 10 of 20 health (50%): hurt enough to heal.
+            expect(intent, EnemyIntent.heal, reason: '$key heal');
+          case 'Skill' || 'Mana'
+              when kinds
+                  .any((k) => k != EnemyIntent.guard && k != EnemyIntent.heal):
             expect(intent, isNot(anyOf(EnemyIntent.guard, EnemyIntent.heal)),
                 reason: '$key skill');
+          default:
+            break;
         }
       }
     }
