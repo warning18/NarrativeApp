@@ -8,6 +8,19 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.202+1283]
+
+### Added
+- Tower, the doll theatre (the user's pick of 5 December 2026, version B
+  "dressed"): flat cut-out props in front of the fight and the floor scenes,
+  from Art's flats: broken and upright columns at the edges, a brazier with
+  its flame, plant clumps that sway slightly, hanging chains, rubble at the
+  columns' feet, each with a soft drop shadow. They keep off the toolbar, the
+  chips, the dice and the buttons, take no tap, and stand still under Reduce
+  Motion. The plants are darkened toward the Tower's palette. The flats are
+  files in `assets/visuals/tower_theatre/` (sizes in `docs/ux/tower-theatre.md`).
+  Test: `ux_tower_theatre_test`.
+
 ## [2.10.201+1282]
 
 ### Changed
@@ -28,6 +41,13 @@ isn't reconstructable from git history alone.
   everything, panels and all, with no blocks. It takes no tap, and stands
   still under Reduce Motion. Its strength stays inside QA's guard (17% of the
   screen, none on the action bar). Test: `ux_tower_fog_test`.
+## [2.10.198+1280]
+
+### Changed
+- The Green Descent: the route screen's shop tag reads « Étal » (as the Tower's
+  market door does) and its one-way line says « UN SEUL CHEMIN VERS LE BAS ».
+  Wording only (Narrative). The ten Descent events' text is a docs note
+  (`docs/proposals/descent-events.md`) for Core's PR 5.
 
 ## [2.10.197+1278]
 
