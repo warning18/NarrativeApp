@@ -125,8 +125,8 @@ extension _FightCards on _FightScreenState {
   /// long press.
   Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items) {
     final incoming = _incomingOn(member, items);
-    final bar =
-        _buildHpBar(member.currentHealth, member.maxHealth, pending: incoming);
+    final bar = _buildHpBar(member.currentHealth, member.maxHealth,
+        pending: incoming, holdId: 'm:${member.id}');
     if (incoming <= 0) return bar;
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
@@ -156,7 +156,10 @@ extension _FightCards on _FightScreenState {
       {double height = 14,
       int pending = 0,
       bool executeLine = false,
-      bool foe = false}) {
+      bool foe = false,
+      String? holdId}) {
+    // A blow's number reads before the bar moves (fight_foe_dice.dart).
+    if (holdId != null) current = _shownHp(holdId, current);
     // The Tower's ink: a taller bar with the numbers inside it (v2.10.43).
     final thin = TowerPanelStyle.of(context);
     if (thin) height = 15;

@@ -264,11 +264,15 @@ class FoeDieTray extends ConsumerWidget {
       {super.key,
       required this.views,
       this.trayKeys = const {},
+      this.lead = Duration.zero,
       this.tumble = const Duration(milliseconds: 150)});
 
   /// How long the dice tumble before they show their faces (the dice speed
   /// divides it); reduced motion fades them in at rest instead.
   final Duration tumble;
+
+  /// The banner alone first: the dice wait this long, then are thrown.
+  final Duration lead;
 
   final List<FoeDieView> views;
 
@@ -310,9 +314,16 @@ class FoeDieTray extends ConsumerWidget {
                     Column(mainAxisSize: MainAxisSize.min, children: [
                       TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: 1),
-                        duration:
-                            still ? const Duration(milliseconds: 120) : tumble,
-                        curve: still ? Curves.linear : Curves.easeOut,
+                        duration: still
+                            ? const Duration(milliseconds: 120)
+                            : lead + tumble,
+                        curve: still || lead == Duration.zero
+                            ? (still ? Curves.linear : Curves.easeOut)
+                            : Interval(
+                                lead.inMicroseconds /
+                                    (lead + tumble).inMicroseconds,
+                                1,
+                                curve: Curves.easeOut),
                         builder: (_, t, __) {
                           // Face down while it tumbles, up once it lands.
                           final glyph = FoeDieGlyph(

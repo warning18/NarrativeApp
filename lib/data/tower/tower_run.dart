@@ -47,6 +47,7 @@ import 'tower_presence.dart' show towerPresenceOn;
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
 import 'tower_gentle_start.dart' show towerBlowCapOn;
+import 'tower_calm_first.dart' show towerCalmFirstOn;
 import 'tower_skill_face.dart' show towerSkillFaceOn;
 
 /// Where a run stands.
@@ -128,6 +129,7 @@ class TowerRun {
     this.tableKey,
     this.tableRerolls = 0,
     this.tableBanished = false,
+    this.leftAtTable = false,
     this.rareCards = false,
     this.fuseCards = false,
     this.fillerCut = false,
@@ -144,6 +146,7 @@ class TowerRun {
     this.shortWardens = false,
     this.blowCap = false,
     this.skillFace = false,
+    this.calmFirst = false,
     this.skillPlaced = const [],
     this.earlyEmbers = false,
     this.cheapMerchant = false,
@@ -361,6 +364,8 @@ class TowerRun {
       tableKey: json['tableKey']?.toString(),
       tableRerolls: (json['tableRerolls'] as num?)?.toInt() ?? 0,
       tableBanished: json['tableBanished'] == true,
+      // #1423: absent in a run saved before, not left at a table.
+      leftAtTable: json['leftAtTable'] == true,
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
@@ -394,6 +399,7 @@ class TowerRun {
       shortWardens: json['shortWardens'] == true,
       blowCap: json['blowCap'] == true,
       skillFace: json['skillFace'] == true,
+      calmFirst: json['calmFirst'] == true,
       skillPlaced: [
         for (final p in (json['skillPlaced'] as List?) ?? const [])
           p.toString(),
@@ -733,6 +739,10 @@ class TowerRun {
   final int tableRerolls;
   final bool tableBanished;
 
+  /// The run was left (towerAbandon) standing at a table, its floor won and
+  /// its card not taken (#1423): that floor counts as cleared.
+  final bool leftAtTable;
+
   /// Rules 10 (tower_rare_cards.dart): the climb deals the rare rule cards
   /// (towerRareCardsOn), the fuse card (towerFuseCardOn) and plays the
   /// filler cut (towerFillerCutOn), as each switch stood when it began on
@@ -813,6 +823,11 @@ class TowerRun {
   /// (TowerSkillPlacement's `die|face|skill|replaced`). Saved with it.
   final bool skillFace;
   final List<String> skillPlaced;
+
+  /// The climb's first fight a plain one and its ambushes straight into
+  /// their fight (tower_calm_first.dart): the trial, as the climb began.
+  /// Saved with it.
+  final bool calmFirst;
 
   /// Heat and coins earlier (tower_early.dart), each trial as the climb
   /// began: Embers opened by the floor-10 boss, the early merchants at half
@@ -897,10 +912,12 @@ class TowerRun {
       status == TowerStatus.won ||
       status == TowerStatus.abandoned;
 
-  /// Floors won.
+  /// Floors won: at a table, or left at one ([leftAtTable]), the floor
+  /// just won counts.
   int get floorsCleared => switch (status) {
         TowerStatus.won => towerTop,
         TowerStatus.choosing => floor,
+        TowerStatus.abandoned when leftAtTable => floor,
         _ => floor - 1,
       };
 
@@ -976,6 +993,7 @@ class TowerRun {
     String? tableKey,
     int? tableRerolls,
     bool? tableBanished,
+    bool? leftAtTable,
     List<String>? doors,
     List<String>? doorOffer,
     bool clearDoorOffer = false,
@@ -993,6 +1011,7 @@ class TowerRun {
     bool? shortWardens,
     bool? blowCap,
     bool? skillFace,
+    bool? calmFirst,
     List<String>? skillPlaced,
     bool? earlyEmbers,
     bool? cheapMerchant,
@@ -1068,6 +1087,7 @@ class TowerRun {
         tableKey: tableKey ?? this.tableKey,
         tableRerolls: tableRerolls ?? this.tableRerolls,
         tableBanished: tableBanished ?? this.tableBanished,
+        leftAtTable: leftAtTable ?? this.leftAtTable,
         rareCards: rareCards,
         fuseCards: fuseCards,
         fillerCut: fillerCut,
@@ -1084,6 +1104,7 @@ class TowerRun {
         shortWardens: shortWardens ?? this.shortWardens,
         blowCap: blowCap ?? this.blowCap,
         skillFace: skillFace ?? this.skillFace,
+        calmFirst: calmFirst ?? this.calmFirst,
         skillPlaced: skillPlaced ?? this.skillPlaced,
         earlyEmbers: earlyEmbers ?? this.earlyEmbers,
         cheapMerchant: cheapMerchant ?? this.cheapMerchant,
@@ -1210,6 +1231,7 @@ class TowerRun {
         if (tableKey != null) 'tableKey': tableKey,
         if (tableRerolls != 0) 'tableRerolls': tableRerolls,
         if (tableBanished) 'tableBanished': true,
+        if (leftAtTable) 'leftAtTable': true,
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (fillerCut) 'fillerCut': true,
@@ -1226,6 +1248,7 @@ class TowerRun {
         if (shortWardens) 'shortWardens': true,
         if (blowCap) 'blowCap': true,
         if (skillFace) 'skillFace': true,
+        if (calmFirst) 'calmFirst': true,
         if (skillPlaced.isNotEmpty) 'skillPlaced': skillPlaced,
         if (earlyEmbers) 'earlyEmbers': true,
         if (cheapMerchant) 'cheapMerchant': true,
@@ -1436,6 +1459,7 @@ TowerRun towerStart({
     shortWardens: towerShortWardensOn,
     blowCap: towerBlowCapOn,
     skillFace: towerSkillFaceOn,
+    calmFirst: towerCalmFirstOn,
     earlyEmbers: towerEarlyEmbersOn,
     cheapMerchant: towerCheapMerchantOn,
     freshBargains: towerFreshBargainsOn,
@@ -1475,7 +1499,7 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
     heat: run.heat,
     rules: run.rules,
   )[run.floor - 1];
-  return towerRareFloorOf(
+  final built = towerRareFloorOf(
     run,
     towerCallingBandFloorOf(
         run,
@@ -1491,6 +1515,8 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
           ),
         )),
   );
+  // The calm first fight (tower_calm_first.dart): a plain fight.
+  return run.calmFirst && run.floor == 1 ? built.calmed() : built;
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,
@@ -1877,8 +1903,13 @@ TowerRun? towerRetireOldRules(TowerRun run) =>
         : towerAbandon(run);
 
 /// [run] left by the player: over, its marks earned.
-TowerRun towerAbandon(TowerRun run) =>
-    run.isOver ? run : run.copyWith(status: TowerStatus.abandoned);
+/// Left at a table, the floor just won stays cleared ([TowerRun.leftAtTable],
+/// #1423).
+TowerRun towerAbandon(TowerRun run) => run.isOver
+    ? run
+    : run.copyWith(
+        status: TowerStatus.abandoned,
+        leftAtTable: run.status == TowerStatus.choosing ? true : null);
 
 /// The run's leading clan (v2.6.0, the ink accent's colour, UX's): the
 /// sworn clan once sworn; before, the clan with the highest run standing if

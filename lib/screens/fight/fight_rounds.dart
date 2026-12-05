@@ -31,8 +31,10 @@ extension _FightRounds on _FightScreenState {
       );
 
   /// Milliseconds between one party member's effect and the next, so a
-  /// round of dice reads as a sequence rather than one flash.
-  static const int _fxStagger = 160;
+  /// round of dice reads as a sequence rather than one flash. The Tower plays
+  /// each action alone (v2.10.184: the effect flies figure to figure, the
+  /// number pops, a beat), about 3 times shorter under FAST.
+  int get _fxStagger => _hpLag ? _foeTime(playerActMs).inMilliseconds : 160;
 
   /// Rolls a die for every acting party member at once — one face per
   /// member, shown side by side — instead of each combatant taking a
@@ -234,6 +236,10 @@ extension _FightRounds on _FightScreenState {
     for (final enemy in _enemies) {
       enemy.elementsHitThisRound = {};
     }
+    // Every health bar as it stood before this round's actions: held there
+    // until the last number has popped (the Tower).
+    final hpBefore = _hpSnapshot();
+    final hpSteps = <({int atMs, Map<String, int> shown})>[];
     // Only a Defend face played this round arms the guard signs.
     _signGuardArmed = false;
 
@@ -280,7 +286,8 @@ extension _FightRounds on _FightScreenState {
       final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
           (actor.isPlayer && _core.piercing);
-      final fxDelay = fxIndex++ * _fxStagger;
+      final fxDelay = fxIndex++ * _fxStagger +
+          (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);
       var dealt = 0;
       var drainedFx = 0;
       // Momentum: the built-up hits cash in as a guaranteed critical on
@@ -332,7 +339,7 @@ extension _FightRounds on _FightScreenState {
       healed.currentHealth =
           min(healed.maxHealth, healed.currentHealth + healing);
       if (healed != actor) {
-        _fx(VfxStyle.heal, _memberCardKey(healed.id),
+        _fx(VfxStyle.heal, _memberAimKey(healed.id),
             delayMs: fxDelay, text: '+$healing', textKind: VfxTextKind.heal);
         newEntries.add(_LogEntry(
             trFor(lang, 'heal_target_log')
@@ -605,7 +612,7 @@ extension _FightRounds on _FightScreenState {
               target.currentHealth = max(0, target.currentHealth - cost);
             }
           }
-          _fx(VfxStyle.drain, _memberCardKey(actor.id),
+          _fx(VfxStyle.drain, _memberAimKey(actor.id),
               delayMs: fxDelay + 250,
               text: '-$cost',
               textKind: VfxTextKind.hurt);
@@ -631,6 +638,16 @@ extension _FightRounds on _FightScreenState {
         drained: drainedFx,
         delayMs: fxDelay,
       );
+      // This action's own bars drop after its number (the Tower).
+      if (_hpLag) {
+        hpSteps.add((
+          atMs: (fxIndex - 1) * playerActMs +
+              playerActGlowMs +
+              playerFlightMs +
+              playerNumberMs,
+          shown: _hpSnapshot(),
+        ));
+      }
     }
 
     // A Growth face grows each time it's used; an Echo repeats the face
@@ -688,6 +705,10 @@ extension _FightRounds on _FightScreenState {
     _noteFightLength(newEntries, lang);
     _noteSkittishFlights(newEntries, lang);
 
+    if (_hpLag) {
+      _holdHpSteps(hpBefore, hpSteps,
+          (fxIndex - 1) * playerActMs + playerActMs - playerBeatMs);
+    }
     _update(() {
       _awaitingDecision = false;
       _rollCount = 0;
@@ -711,7 +732,9 @@ extension _FightRounds on _FightScreenState {
         milliseconds: _quick
             ? 60
             : _effectsOn
-                ? max(400, (fxIndex - 1) * _fxStagger + 450)
+                ? (_hpLag
+                    ? fxIndex * _fxStagger
+                    : max(400, (fxIndex - 1) * _fxStagger + 450))
                 : 400));
     if (!mounted) return;
     _settlingRound = false;
@@ -802,7 +825,7 @@ extension _FightRounds on _FightScreenState {
       if (member.isKnockedOut) continue;
       final poison = poisonDamageFor(member.statusEffects);
       if (poison > 0) {
-        _fx(VfxStyle.poison, _memberCardKey(member.id),
+        _fx(VfxStyle.poison, _memberAimKey(member.id),
             text: '-$poison', textKind: VfxTextKind.hurt);
         member.currentHealth = max(0, member.currentHealth - poison);
         _events.tick(FightStatusTickEvent(
@@ -835,7 +858,7 @@ extension _FightRounds on _FightScreenState {
         }
       }
       if (!member.isKnockedOut && isStunned(member.statusEffects)) {
-        _fx(VfxStyle.stun, _memberCardKey(member.id), delayMs: 200);
+        _fx(VfxStyle.stun, _memberAimKey(member.id), delayMs: 200);
         newEntries.add(_LogEntry(
           '${member.displayName} ${trFor(lang, 'stunned_skip_turn_suffix')}',
           _LogKind.info,
@@ -1050,7 +1073,7 @@ extension _FightRounds on _FightScreenState {
     final target = standing.first;
     final dealt = min(_sellswordStrike, target.currentHealth);
     target.currentHealth -= dealt;
-    _fx(VfxStyle.slash, _enemyCardKey(target.key),
+    _fx(VfxStyle.slash, _enemyAimKey(target.key),
         text: '-$dealt', textKind: VfxTextKind.hurt);
     entries.add(_LogEntry(
       trFor(lang, 'sellsword_strikes')

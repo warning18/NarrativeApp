@@ -21,6 +21,56 @@ isn't reconstructable from git history alone.
   `assets/visuals/dice/plates/` (the bamboo texture is staged, not wired). Test:
   `ux_die_plates_test`.
 
+## [2.10.185+1266]
+
+### Fixed
+- Tower: a climb left at a table (the floor won, its card not taken),
+  whether left by the player or closed as it loads under the first rules,
+  keeps the floor it won: its marks, mastery and end tally count it
+  (`TowerRun.leftAtTable`, #1423). Climbs already ended are as they were.
+
+### Changed
+- Tests: Core's rules-1 fixtures moved for the retirement of rules 1
+  (v2.10.179). Of the 18 files, 2 load a saved climb: the die choice's now
+  starts on today's rules, and the clan offer's screenshots (rules 1's own
+  table screen) load theirs unretired until rules 1's branches go. The
+  other 16 test rules 1's own logic and pass with the retirement on.
+
+## [2.10.184+1265]
+
+### Changed
+- Tower fights: the foes' turn is slower and readable (the user's "build as
+  drawn"). The foes' dice are thrown first, in an ambush too (it had no throw): a
+  "Foe's turn" banner,
+  then the tumble and the read, about 2 s. Each foe then acts alone, about 2 s:
+  its die lit, its blow flying from its figure to the target's, the number
+  popping at the figure, and only then the health bar dropping. Your own
+  actions are spaced the same way, the bars dropping once the last number has
+  read.
+- The FAST pill keeps its auto-play but plays the same turn about 3 times
+  shorter, instead of dropping the throw and landing every blow together.
+  Dice speed still divides on top; quick resolve and Reduce Motion are as
+  before.
+- Skills and blows land on the fighters' figures, not on the health cards:
+  the Tower's panels already had them, the Story board's figures are keyed
+  too; the card stays the fallback where no figure is drawn.
+
+
+## [2.10.183+1264]
+
+### Added
+- Tower trial, OFF (`towerCalmFirstLive = false`, Settings row "Calm first
+  fight"): the user's calm first fight and straight ambush.
+  - Floor 1 is a plain fight: no ambush, Elite, affix, doctrine, condition,
+    anomaly or event. The early-floor balance stays (the foes' x0.85 health,
+    the damage factor, 25% back).
+  - An ambush floor draws no parley or shortcut and goes straight into the
+    fight (`towerLandingStepOf` returns the fight). The events it loses are
+    redrawn on floor 4 and up (the user's pick); the pedlar and the skill
+    placement wait for the landing after the fight.
+  - The bot and the sweep follow it; with the trial off nothing plays
+    differently.
+
 ## [2.10.182+1263]
 
 ### Changed

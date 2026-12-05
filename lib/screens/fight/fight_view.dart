@@ -584,19 +584,28 @@ extension _FightView on _FightScreenState {
                         key: const Key('foe_dice_tray'),
                         behavior: HitTestBehavior.opaque,
                         onTap: _closeFoePhase,
-                        child: FoeDieTray(
-                            views: _foeDiceViews,
-                            tumble: _still
-                                ? Duration.zero
-                                : diceTimeFor(
-                                    const Duration(
-                                        milliseconds: foeThrowTumbleMs),
-                                    ref.read(diceSpeedProvider)),
-                            trayKeys: {
-                              for (final v in _foeDiceViews)
-                                v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                    v.enemyKey, GlobalKey.new),
-                            }),
+                        // The foes' dice are thrown across the board (the
+                        // player's own throw, v2.10.184); Reduce Motion keeps
+                        // the quiet tray.
+                        child: _still
+                            ? FoeDieTray(
+                                views: _foeDiceViews,
+                                tumble: Duration.zero,
+                                trayKeys: {
+                                    for (final v in _foeDiceViews)
+                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                          v.enemyKey, GlobalKey.new),
+                                  })
+                            : FoeDieThrow(
+                                views: _foeDiceViews,
+                                seed: _roundsStarted,
+                                lead: _foeTime(foeThrowBannerMs),
+                                tumble: _foeTime(foeThrowTumbleMs),
+                                trayKeys: {
+                                    for (final v in _foeDiceViews)
+                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                          v.enemyKey, GlobalKey.new),
+                                  }),
                       ),
                     ),
                   ),

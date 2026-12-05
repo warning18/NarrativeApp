@@ -16,6 +16,7 @@
 // version towerPeacefulEvents. Pure: towerAfterFight and towerPick resolve
 // them, the screen reads towerEventOf.
 
+import 'tower_calm_first.dart' show towerCalmFloor, towerStraightAmbush;
 import 'tower_clan_rank.dart'
     show towerClanBargainCostOf, towerClanParleyEdgeOf;
 import 'tower_fresh.dart';
@@ -979,19 +980,83 @@ bool towerIsRevisit(TowerRun run) =>
 /// (towerDoorNumbersOf).
 _Drawn? _eventOf(TowerRun run) {
   if (run.events < 1 || run.isOver || run.floor <= run.crest) return null;
-  final drawn = run.doorsOn && towerForkQuiet(run.floor)
+  final quiet = run.doorsOn && towerForkQuiet(run.floor);
+  final drawn = quiet
       ? _doorDrawn(run)
-      : _drawn(run.seed, run.floor) ??
-          (run.events >= towerPeacefulEvents
-              ? _peacefulDrawn(run.seed, run.floor)
-              : null);
+      : _floorDrawn(run, run.floor) ??
+          // The calm first fight's parleys and shortcuts, drawn again higher
+          // (tower_calm_first.dart, the user's pick).
+          (run.calmFirst ? _calmMovedTo(run)[run.floor] : null);
   // A store is not the floor's: it opens on the landing above it.
   if (drawn == null || _isStore(drawn.kind)) return null;
+  // The calm first fight holds none; an ambush taken straight into its
+  // fight none that asks a choice before it (tower_calm_first.dart).
+  if (towerCalmFloor(run)) return null;
+  if (towerStraightAmbush(run) &&
+      (drawn.kind == TowerEventKind.parley ||
+          drawn.kind == TowerEventKind.shortcut)) {
+    return null;
+  }
   if (drawn.kind == TowerEventKind.test &&
       run.setbacks >= towerSetbacksPerRun) {
     return null;
   }
   return drawn;
+}
+
+/// The event the seed draws on [floor] of [run] (a floor event, else the
+/// peaceful draw's), before the run's state is read.
+_Drawn? _floorDrawn(TowerRun run, int floor) =>
+    _drawn(run.seed, floor) ??
+    (run.events >= towerPeacefulEvents
+        ? _peacefulDrawn(run.seed, floor)
+        : null);
+
+/// The floors at most the calm climb's moved events need: the first ones.
+const int _towerCalmMovedFirst = 4;
+
+/// The parleys and shortcuts [run]'s first floors would hold but its calm
+/// first fight and straight ambushes drop (tower_calm_first.dart), each
+/// drawn again, in order, on the first ordinary floor from
+/// [_towerCalmMovedFirst] up that holds no event of its own (a shortcut
+/// only where its skip fits, not on a door's fork): the climb keeps as many
+/// of each. By floor, as drawn.
+/// The floors [run]'s calm climb moved a parley or a shortcut to
+/// (_calmMovedTo), by floor: the event's kind.
+Map<int, TowerEventKind> towerCalmMovedOf(TowerRun run) => {
+      for (final MapEntry(:key, :value) in _calmMovedTo(run).entries)
+        key: value.kind,
+    };
+
+Map<int, _Drawn> _calmMovedTo(TowerRun run) {
+  final lost = [
+    for (var f = 1; f < _towerCalmMovedFirst; f++)
+      if (!(run.doorsOn && towerForkQuiet(f)))
+        if (_floorDrawn(run, f) case final d?
+            when (d.kind == TowerEventKind.parley ||
+                    d.kind == TowerEventKind.shortcut) &&
+                (f == 1 || towerEarlyFloorOf(run.rules, f)))
+          d,
+  ];
+  final moved = <int, _Drawn>{};
+  var floor = _towerCalmMovedFirst;
+  for (final d in lost) {
+    while (floor < towerTop) {
+      final f = floor++;
+      if (_isGate(f) ||
+          _floorDrawn(run, f) != null ||
+          (run.doorsOn && towerForkQuiet(f))) {
+        continue;
+      }
+      if (d.kind == TowerEventKind.shortcut &&
+          (f + 2 >= towerTop || _isGate(f + 1) || _isGate(f + 2))) {
+        continue;
+      }
+      moved[f] = d;
+      break;
+    }
+  }
+  return moved;
 }
 
 /// The event an Event door set on [run]'s floor (rules 12), as drawn.

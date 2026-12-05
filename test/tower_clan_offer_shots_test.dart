@@ -73,6 +73,11 @@ void main() {
       won: true,
       healthLeft: start.health);
 
+  // These tables are rules 1's (its clan pace and its table screen); the
+  // save loads as it was, not retired (towerRetireOldRules, v2.10.179). It
+  // goes with rules 1's branches.
+  setUp(() => towerRetireOldRulesOn = false);
+
   testWidgets('the clans\' offer and the oath, English and French',
       (tester) async {
     await tester.runAsync(loadAppFonts);

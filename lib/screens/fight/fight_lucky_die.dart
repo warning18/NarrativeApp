@@ -54,11 +54,11 @@ extension _FightLuckyDie on _FightScreenState {
     });
     if (blow > 0) {
       _triggerShake();
-      _fx(VfxStyle.impact, _memberCardKey(player.id),
+      _fx(VfxStyle.impact, _memberAimKey(player.id),
           delayMs: 250, text: '-$blow', textKind: VfxTextKind.hurt);
     }
-    _fx(VfxStyle.radiance, _enemyCardKey(foe.key),
-        source: _memberCardKey(player.id),
+    _fx(VfxStyle.radiance, _enemyAimKey(foe.key),
+        source: _memberAimKey(player.id),
         delayMs: 900,
         text: '-$strike',
         textKind: VfxTextKind.damage,

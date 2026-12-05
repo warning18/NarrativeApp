@@ -301,7 +301,7 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (member.currentHealth - before).abs();
           if (change == 0) continue;
-          _fx(hit.mend ? VfxStyle.heal : style, _memberCardKey(member.id),
+          _fx(hit.mend ? VfxStyle.heal : style, _memberAimKey(member.id),
               delayMs: delay += 140,
               text: '${hit.mend ? '+' : '-'}$change',
               textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.hurt);
@@ -321,7 +321,7 @@ extension _FightGround on _FightScreenState {
               : healthAfterHurt(before, amount);
           final change = (enemy.currentHealth - before).abs();
           if (change == 0) continue;
-          _fx(hit.mend ? VfxStyle.heal : style, _enemyCardKey(enemy.key),
+          _fx(hit.mend ? VfxStyle.heal : style, _enemyAimKey(enemy.key),
               delayMs: delay += 140,
               text: '${hit.mend ? '+' : '-'}$change',
               textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.damage);
