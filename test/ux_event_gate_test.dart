@@ -18,8 +18,11 @@ import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_coins.dart'
+    show towerRunOfferFor;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
@@ -93,6 +96,48 @@ void main() {
     expect(find.byKey(const Key('tower_pouch_opened')), findsOneWidget);
     expect(find.byType(TowerEventCard), findsNothing);
     expect(find.byKey(const Key('tower_event_modal')), findsNothing);
+    // The Level Up's table over a setback floor (the offer view's other
+    // table layout): its cards, no event over them.
+    towerPouchOverride = false;
+    TowerRun? levelUp;
+    for (var seed = 1; seed < 400 && levelUp == null; seed++) {
+      for (var floor = 2; floor < 28 && levelUp == null; floor++) {
+        final run = towerStart(
+                seed: seed,
+                raceId: 'human',
+                professionId: 'warrior',
+                events: towerEventsLive,
+                rules: 4,
+                data: data)
+            .copyWith(floor: floor);
+        if (towerEventKindOf(run) != TowerEventKind.test) continue;
+        final hero = towerHeroOf(run, data);
+        final cards = towerRunOfferFor(run, data, floor, hero, levelUp: true);
+        if (cards.isEmpty) continue;
+        levelUp = run.copyWith(
+            status: TowerStatus.choosing,
+            health: hero.maxHealth,
+            table: TowerTableKind.levelUp,
+            offer: cards);
+      }
+    }
+    expect(levelUp, isNotNull, reason: 'a Level Up table over a setback floor');
+    await c.read(towerProvider.notifier).setRun(levelUp!);
+    await settleRounds(tester, rounds: 20, realMs: 40);
+    // The Level Up's own screen opens first: closed, the table shows.
+    for (var i = 0;
+        i < 4 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+        i++) {
+      final level = find.byType(LevelUpScreen);
+      if (level.evaluate().isNotEmpty) {
+        Navigator.of(tester.element(level)).pop();
+      }
+      await settleRounds(tester, rounds: 20, realMs: 40);
+    }
+    expect(find.byKey(const Key('tower_card_0')), findsOneWidget);
+    expect(find.byType(TowerEventCard), findsNothing);
+    expect(find.byKey(const Key('tower_event_modal')), findsNothing);
+    towerPouchOverride = true;
     final shots = Platform.environment['UX_SHOTS'];
     if (shots != null) {
       await tester.runAsync(() async {
