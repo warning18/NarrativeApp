@@ -42,7 +42,7 @@ void main() {
             professionId: 'warrior',
             data: data,
             events: 0,
-            rules: 1)
+            rules: 2)
         .copyWith(floor: floorNo);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),

@@ -18,6 +18,17 @@ isn't reconstructable from git history alone.
   climb, the cleric's and ranger's unlocks no longer sold. A climb keeps its
   clans and calling. The marks paid for those unlocks come back when a trial
   is switched on for good.
+## [2.10.180+1261]
+
+### Changed
+- Tower: a skill check's d20 plays in its own pop-in and goes on by itself, with
+  no extra screen and no tap. "Face it" saves the roll as before; the die
+  tumbles, the verdict holds a second, then the pop-in fades back to the floor
+  (showing the next step, never skipping one), or, when the fight is next, goes
+  straight into it. After a failed check that ends in the fight, a red edge
+  flashes twice and "Ambush!" slams in first; a passed one fades calmly into
+  the fight. Reduce Motion: the die is set down at once, no flash or slam.
+
 ## [2.10.179+1260]
 
 ### Changed
