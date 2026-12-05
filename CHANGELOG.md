@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.200+1277]
+
+### Removed
+- Cleanup: `TowerController.declineSkill`, which nothing called (the
+  "keep my die" choice goes through `placeSkill`). No behaviour change.
+
 ## [2.10.195+1276]
 
 ### Changed
