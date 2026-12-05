@@ -4,10 +4,21 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart';
 import 'package:narrative_data_app/combat/foe_real_dice.dart';
+import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
+import 'package:narrative_data_app/providers/combat_settings_provider.dart';
+import 'package:narrative_data_app/screens/settings_screen.dart';
+
+import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   Map<String, dynamic> load(String path) =>
@@ -44,7 +55,7 @@ void main() {
   });
 
   test('each face type plays its kind of move', () {
-    var seen = <String>{};
+    final seen = <String>{};
     for (final MapEntry(:key, :value) in enemies.entries) {
       final enemy = value as Map<String, dynamic>;
       final random = Random(key.hashCode);
@@ -90,6 +101,51 @@ void main() {
       expect(roll(s).face, roll(s).face);
       expect(roll(s).move.skillId, roll(s).move.skillId);
     }
+  });
+
+  test('a climb takes it as it begins, saved only when on; the bot plays it',
+      () {
+    final data = towerDataFromAssets();
+    addTearDown(() => foeRealDiceOverride = null);
+    final off = towerStart(
+        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+    expect(off.foeRealDice, isFalse);
+    expect(off.toJson().containsKey('foeRealDice'), isFalse);
+    foeRealDiceOverride = true;
+    final on = towerStart(
+        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+    expect(on.foeRealDice, isTrue);
+    expect(TowerRun.fromJson(on.toJson()).foeRealDice, isTrue);
+    final played = playTowerRun(seed: 7, data: data);
+    expect(played.foeRealDice, isTrue);
+    expect(played.floorReached, greaterThanOrEqualTo(1));
+  });
+
+  test('the words', () {
+    for (final key in [
+      'tower_foe_real_dice_setting_title',
+      'tower_foe_real_dice_setting_desc',
+    ]) {
+      expect(hasStringKey(key), isTrue, reason: key);
+    }
+  });
+
+  testWidgets('the Settings row turns the trial on', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    usePhone(tester, const Size(412, 860));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: SettingsScreen())));
+    await tester.pump();
+    final row = find.byKey(const Key('tower_foe_real_dice_setting'));
+    await tester.scrollUntilVisible(row, 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(container.read(towerFoeRealDiceProvider), isFalse);
+    await tester.tap(row);
+    await tester.pump();
+    expect(container.read(towerFoeRealDiceProvider), isTrue);
   });
 
   test('the trial is off', () {
