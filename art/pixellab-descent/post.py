@@ -7,7 +7,7 @@ def snap(im):
     a=np.array(im.convert('RGBA'));d=((a[...,None,:3].astype(float)-PAL[None,None])**2*np.array([2,4,3])).sum(3)
     o=a.copy();o[...,:3]=PAL[d.argmin(2)];o[...,3]=np.where(a[...,3]>=128,255,0);return Image.fromarray(o)
 J=json.load(open('art/pixellab-descent/jobs2.json'));J1=json.load(open('art/pixellab-descent/jobs.json'))
-PICK={'node_hazard':0,'node_boss':0,'node_fork':0,'foe_howler':0,'foe_jaguar':1,'foe_strangler_fig':0,'foe_moss_warden':0,'foe_stone_sentinel':0,'foe_waking_finger':1,'foe_gardener':0,'wea_drip':1}
+PICK={'node_hazard':0,'node_boss':0,'node_fork':0,'foe_howler':1,'foe_jaguar':2,'foe_strangler_fig':0,'foe_moss_warden':0,'foe_stone_sentinel':0,'foe_waking_finger':1,'foe_gardener':0,'wea_drip':1}
 def code_spore():
     im=Image.new('RGBA',(16,16),(0,0,0,0));p=im.load()
     for (x,y,c) in ((4,5,'A8CA58'),(5,5,'D0DA91'),(10,3,'75A743'),(11,3,'A8CA58'),(8,10,'D0DA91'),(9,10,'FFF6E0'),(8,11,'A8CA58'),(3,12,'75A743'),(12,9,'75A743')):p[x,y]=H(c)+(255,)

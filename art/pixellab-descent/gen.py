@@ -17,6 +17,7 @@ S={
 'cistern':"a round stone cistern, a quiet pool lit softly from below, glowing faintly amber, wet stone and ferns around, calm and odd",
 'gardener':"a round root chamber at the very bottom of a well, thick roots covering the walls and ceiling, a still dark pool in the middle, a single small amber lantern, watered earth, solemn and sleepy",
 }
+S['gardener']="inside a round chamber completely grown through with roots, thick tangled roots covering the walls, the floor and the ceiling like a cage, a bed of dark watered earth, one small amber lantern hanging from a root, a worn watering can on the earth, a low seat made of roots, no well, no pool, no stone ring"
 def b64(im):
     b=io.BytesIO();im.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
 def main():
