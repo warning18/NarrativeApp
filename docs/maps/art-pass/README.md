@@ -26,6 +26,20 @@ Each is one PR with its own version; 2 and 3 can swap. A real-device timing
 is owed before PR 4 (the chart is the heavy painter); PR 1 measured no
 slower than today in the test runner (`docs/maps/art-a/timings.txt`).
 
+## Batches (the user's ask of 5 December: fewer, bigger releases)
+
+The six parts ship as **two PRs**, not six:
+
+- **Batch A, the town level:** parts 1, 2 and 3 (city plan, its small
+  things, room and place plans). One thing to test by hand: walk a town
+  from its plan down into a room.
+- **Batch B, the world level:** parts 4, 5 and 6 (chart, globe, layers and
+  legend). It stays apart because the chart is the heavy painter and needs
+  its device timing, and because it waits on Art's place marks.
+
+Batch A can ship with my placeholder marks if Art's set is not ready, and
+take Art's marks in batch B.
+
 ## PR 1 in pictures
 
 `pr1-city-plan-three-looks-360.jpg`: Saltmouth at 360, today beside new,
