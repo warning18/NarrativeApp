@@ -415,6 +415,8 @@ class DescentWallPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rnd = math.Random(seed);
+    // The blocks of an odd row start left of the box: keep them inside it.
+    canvas.clipRect(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, Paint()..color = inkBlack);
     final block = Paint()..isAntiAlias = false;
     final ink = Paint()
@@ -436,9 +438,9 @@ class DescentWallPainter extends CustomPainter {
                     ? const Color(0xFF12161A)
                     : const Color(0xFF161B1E));
           canvas.drawRect(r, ink);
-          if (rnd.nextDouble() < 0.2) {
+          if (rnd.nextDouble() < 0.3) {
             canvas.drawRect(Rect.fromLTWH(x + 1, y + 1, w - 2, 3),
-                block..color = descentMoss.withValues(alpha: 0.55));
+                block..color = descentMoss.withValues(alpha: 0.9));
           }
         }
         x += w;
@@ -449,7 +451,7 @@ class DescentWallPainter extends CustomPainter {
     final vine = Paint()
       ..color = descentMoss
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = 3
       ..isAntiAlias = false;
     final leaf = Paint()
       ..color = descentMoss
@@ -462,7 +464,7 @@ class DescentWallPainter extends CustomPainter {
         if (rnd.nextBool()) {
           final s = x0 < size.width / 2 ? 1.0 : -1.0;
           canvas.drawRect(
-              Rect.fromLTWH(x + (s > 0 ? 1 : -5), y - 2, 4, 3), leaf);
+              Rect.fromLTWH(x + (s > 0 ? 2 : -9), y - 3, 7, 5), leaf);
         }
       }
       canvas.drawPath(path, vine);

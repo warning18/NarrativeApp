@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/descent_map.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart' show trFor;
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/descent_map_view.dart';
@@ -105,7 +106,10 @@ void main() {
         late StateSetter rebuild;
         Widget page(BuildContext context) => Scaffold(
               backgroundColor: Colors.black,
-              appBar: AppBar(title: const Text('—')),
+              // The run's own screen will give the header; a stand-in here.
+              appBar: AppBar(
+                  leading: const BackButton(),
+                  title: Text(trFor(language, 'descent_title'))),
               body: StatefulBuilder(builder: (context, setState) {
                 rebuild = setState;
                 final progress = DescentProgress(map, path);
@@ -147,6 +151,17 @@ void main() {
         }
 
         expect(tester.takeException(), isNull);
+        // The wall beside the strip stays out of it (it once spilled over
+        // the strip's right-hand marks).
+        final wall = tester.renderObjectList<RenderCustomPaint>(find.descendant(
+            of: find.byType(DescentDepthView),
+            matching: find.byWidgetPredicate(
+                (w) => w is CustomPaint && w.painter is DescentWallPainter)));
+        final strip = tester.getRect(find.byKey(const Key('descent_minimap')));
+        for (final w in wall) {
+          expect(w.localToGlobal(Offset.zero).dx,
+              greaterThanOrEqualTo(strip.right));
+        }
         final ways = map.nodes[path.last]!.next;
         // Nothing is picked yet: "Go down" does nothing.
         await tester.tap(find.byKey(const Key('descent_go')));
