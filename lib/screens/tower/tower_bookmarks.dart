@@ -676,7 +676,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                 final skill = f['type'] == 'Skill';
                 return skill
                     ? const Icon(Icons.auto_awesome,
-                        size: 30, color: Color(0xFFFFE08A))
+                        size: IconSize.s32, color: Color(0xFFFFE08A))
                     : Column(mainAxisSize: MainAxisSize.min, children: [
                         Text('${f['value']}',
                             style: const TextStyle(
