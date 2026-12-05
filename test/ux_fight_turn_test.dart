@@ -1,0 +1,180 @@
+// The Tower's fight turn, slower and thrown (v2.10.184, the user's "build as
+// drawn", docs/ux-shots/round-fight-turn): the foes' dice are thrown first
+// (in an ambush too), each foe then acts alone in about 1.95 s, the number pops
+// before the health bar moves, the FAST pill plays the same turn about 3
+// times shorter, and the effects land on the figures.
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
+import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/providers/combat_settings_provider.dart'
+    show DiceSpeed;
+import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/widgets/fight_figures.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+
+import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
+
+void main() {
+  setUp(() {
+    rootBundle.clear();
+    InkSprites.reset();
+  });
+
+  test('a foe takes about 1.95 s; FAST plays it about 3 times shorter', () {
+    expect(foeActGlowMs + foeActBlowMs + foeActPauseMs, 1950,
+        reason: 'lit .35, flight .30, number .45, bar .40, beat .45');
+    expect(foeActBlowMs, foeFlightMs + foeNumberMs + foeBarMs);
+    expect(foeThrowBannerMs + foeThrowTumbleMs + foeThrowReadMs, 1950);
+    final normal = foeBeatTime(1950, fast: false, speed: DiceSpeed.normal);
+    final fast = foeBeatTime(1950, fast: true, speed: DiceSpeed.normal);
+    expect(normal.inMilliseconds, 1950);
+    expect(fast.inMilliseconds, 650);
+    // The Dice speed still divides on top.
+    expect(
+        foeBeatTime(1950, fast: true, speed: DiceSpeed.double).inMilliseconds,
+        325);
+    expect(foeBeatTime(1950, fast: false, speed: DiceSpeed.quad).inMilliseconds,
+        487);
+  });
+
+  Future<void> openFight(WidgetTester tester, TowerRun run) async {
+    await tester.runAsync(loadAppFonts);
+    mockTts();
+    SharedPreferences.setMockInitialValues({
+      towerRunPrefsKey: jsonEncode(run.toJson()),
+      'tutorial_enabled': false,
+    });
+    usePhone(tester, const Size(412, 860));
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    Future<void> settle([int n = 8]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
+    await settle(10);
+    final c =
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    await settle(6);
+    Future<void> tapKey(String k) async {
+      final f = find.byKey(Key(k));
+      await tester.ensureVisible(f.first);
+      await tester.pump();
+      await tester.tap(f.first);
+      await settle(10);
+    }
+
+    await tapKey('menu_tower');
+    await tapKey('tower_continue');
+    await tapKey('tower_fight');
+    await settle(12);
+    final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
+    if (enter.evaluate().isNotEmpty) {
+      await tester.ensureVisible(enter);
+      await tester.pump();
+      await tester.tap(enter);
+    }
+  }
+
+  /// An ambush floor: the early floors of a rules-5 climb.
+  TowerRun ambushRun() {
+    final data = towerDataFromAssets();
+    for (var seed = 5; seed < 200; seed++) {
+      final run = towerStart(
+          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      if (towerFloorOf(run, data).ambush) return run;
+    }
+    throw StateError('no ambush floor');
+  }
+
+  /// The health numbers on the bars ("12 / 14"), as a set.
+  Set<String> barTexts() => {
+        for (final e in find
+            .byWidgetPredicate((w) =>
+                w is Text && RegExp(r'^\d+ / \d+$').hasMatch(w.data ?? ''))
+            .evaluate())
+          (e.widget as Text).data!,
+      };
+
+  testWidgets(
+      'an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
+      'its number pops before the bar moves', (tester) async {
+    await openFight(tester, ambushRun());
+    // The throw plays at once, banner first (no blow lands before it).
+    var tray = false, banner = false;
+    for (var i = 0; i < 60 && !tray; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+      tray = find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
+      banner |= find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
+    }
+    expect(tray, isTrue, reason: 'the throw plays in an ambush too');
+    expect(banner, isTrue);
+    // The throw (banner, tumble, read: about 1.95 s), then the foe acts: its
+    // ring is lit 0.35 s before the blow, the number pops at the figure and
+    // only then (about 0.75 s on) the bar moves.
+    bool ringed() => find
+        .byWidgetPredicate((w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('foe_die_acting_'))
+        .evaluate()
+        .isNotEmpty;
+    var guard = 0;
+    while (!ringed() && guard++ < 200) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(ringed(), isTrue, reason: 'the foe acts after the throw');
+    final before = barTexts();
+    var sinceRing = 0, barMoved = -1, ringGone = -1;
+    for (var i = 0; i < 160 && ringGone < 0; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      sinceRing += 50;
+      if (barMoved < 0 && !setEquals(barTexts(), before)) barMoved = sinceRing;
+      if (!ringed()) ringGone = sinceRing;
+    }
+    expect(barMoved, greaterThanOrEqualTo(900),
+        reason: 'the bar moves after the number, not with the blow');
+    expect(barMoved, lessThanOrEqualTo(1400));
+    expect(ringGone, inInclusiveRange(1350, 1700),
+        reason:
+            'lit 0.35 s, then the blow 1.15 s: about 1.5 s for the last foe');
+    expect(find.byType(FightScreen), findsOneWidget);
+    // Leave no timer pending.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the effects have the figures to land on (the Tower panels)',
+      (tester) async {
+    await openFight(tester, ambushRun());
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.byType(FightFigures).evaluate().length >= 2) break;
+    }
+    final figures =
+        tester.widgetList<FightFigures>(find.byType(FightFigures)).toList();
+    expect(figures, isNotEmpty);
+    for (final f in figures) {
+      for (final k in [...?f.allyKeys, ...?f.foeKeys]) {
+        expect(k.currentContext, isNotNull,
+            reason: 'a figure the effects can find');
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+}

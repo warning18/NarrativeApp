@@ -13,7 +13,7 @@ extension _FightActions on _FightScreenState {
     final heal =
         _healOf(player, HealSource.potion, _potionHealAmount + _potionBonus);
     _potionUsed = true;
-    _fx(VfxStyle.heal, _memberCardKey(player.id),
+    _fx(VfxStyle.heal, _memberAimKey(player.id),
         text: '+$heal', textKind: VfxTextKind.heal);
     _update(() {
       final spilled = <_LogEntry>[];
@@ -56,7 +56,7 @@ extension _FightActions on _FightScreenState {
     }
     ref.read(playerSessionProvider.notifier).consumeAntidote();
     final lang = ref.read(appLanguageProvider);
-    _fx(VfxStyle.splash, _memberCardKey(player.id), element: 'Water');
+    _fx(VfxStyle.splash, _memberAimKey(player.id), element: 'Water');
     _update(() {
       player.statusEffects = [];
       _log.add(
@@ -198,12 +198,12 @@ extension _FightActions on _FightScreenState {
     // A dearer spell plays bigger, and more so the more it does.
     double spellPower({int amount = 0, int maxHealth = 0}) => vfxPowerFor(
         manaCost: spell.manaCost, amount: amount, targetMaxHealth: maxHealth);
-    final casterKey = _memberCardKey(player.id);
+    final casterKey = _memberAimKey(player.id);
     var spellFx = 0;
     for (final enemy in enemyTargets) {
       final fxDelay = spellFx++ * 120;
       if (spell.effect != SpellEffectKind.damage) {
-        _fx(spellStyle, _enemyCardKey(enemy.key),
+        _fx(spellStyle, _enemyAimKey(enemy.key),
             source: casterKey,
             element: spell.element,
             delayMs: fxDelay,
@@ -212,7 +212,7 @@ extension _FightActions on _FightScreenState {
       if (spell.effect == SpellEffectKind.damage) {
         final damage =
             _landHitOnEnemy(enemy, amount, spell.element, entries, lang);
-        _fx(spellStyle, _enemyCardKey(enemy.key),
+        _fx(spellStyle, _enemyAimKey(enemy.key),
             source: casterKey,
             element: spell.element,
             delayMs: fxDelay,
@@ -276,7 +276,7 @@ extension _FightActions on _FightScreenState {
         ));
       }
       if (status != null && enemy.isAlive) {
-        _fx(styleForStatus(status.type), _enemyCardKey(enemy.key),
+        _fx(styleForStatus(status.type), _enemyAimKey(enemy.key),
             delayMs: fxDelay + 350);
         enemy.statusEffects = applyStatusEffect(
             enemy.statusEffects, _signs.playerInflicted(status));
@@ -290,7 +290,7 @@ extension _FightActions on _FightScreenState {
     }
     for (final member in memberTargets) {
       final fxDelay = spellFx++ * 120;
-      final memberKey = _memberCardKey(member.id);
+      final memberKey = _memberAimKey(member.id);
       switch (spell.effect) {
         case SpellEffectKind.heal:
           // The heal rule (heal_rules.dart): the shrine, the ground's

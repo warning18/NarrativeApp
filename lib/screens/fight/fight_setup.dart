@@ -671,7 +671,17 @@ extension _FightSetup on _FightScreenState {
       // The enemies strike before the party's first roll; the party round
       // that follows is the opening one, so nothing reads off them yet.
       _roundsStarted = 0;
-      unawaited(_takeEnemyTurn(skills, items));
+      if (widget.modifiers.foeDice) {
+        // The Tower's foes throw their dice first, as they do at every
+        // round's start (fight_foe_dice.dart), then they strike.
+        for (final enemy in _enemies) {
+          _preRollMoveFor(enemy, skills);
+        }
+        _openFoePhase();
+        _afterFoePhase(() => unawaited(_takeEnemyTurn(skills, items)));
+      } else {
+        unawaited(_takeEnemyTurn(skills, items));
+      }
       return;
     }
     // The party's first round starts here, and the sellsword with it.

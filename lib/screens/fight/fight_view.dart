@@ -586,12 +586,12 @@ extension _FightView on _FightScreenState {
                         onTap: _closeFoePhase,
                         child: FoeDieTray(
                             views: _foeDiceViews,
+                            lead: _still
+                                ? Duration.zero
+                                : _foeTime(foeThrowBannerMs),
                             tumble: _still
                                 ? Duration.zero
-                                : diceTimeFor(
-                                    const Duration(
-                                        milliseconds: foeThrowTumbleMs),
-                                    ref.read(diceSpeedProvider)),
+                                : _foeTime(foeThrowTumbleMs),
                             trayKeys: {
                               for (final v in _foeDiceViews)
                                 v.enemyKey: _foeTrayKeys.putIfAbsent(

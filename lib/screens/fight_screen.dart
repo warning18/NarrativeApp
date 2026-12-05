@@ -727,6 +727,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   String? _foeActing;
   final Set<String> _foeActed = {};
   Completer<void>? _foeBeatSkip;
+
+  /// A health bar held at its old value while a blow's effect plays (the
+  /// number reads before the bar moves: fight_foe_dice.dart, _holdHp).
+  final Map<String, int> _hpHold = {};
+  final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
   /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
@@ -823,6 +828,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
     _foeBeatTimer?.cancel();
+    for (final t in _hpTimers.values) {
+      t.cancel();
+    }
     _skipFoeBeat();
     _anomalyToastTimer?.cancel();
     _anomalyToast.dispose();
