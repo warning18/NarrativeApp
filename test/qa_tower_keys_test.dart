@@ -29,7 +29,6 @@ const _unreferenced = <String>{
   'tower_face_strip',
   'tower_hero_figure',
   'tower_ladder_bands',
-  'tower_ladder_number',
   'tower_ladder_ward_',
   'tower_merchant_half_price',
   'tower_parley_forgo',

@@ -1,0 +1,198 @@
+// The die under a rank-up card (v2.10.204, the user's answer of 5 December
+// 2026): the hero's die as it is in play, each face the real die tile of the
+// fights (DieFaceTile, the die's own plate and the skill's pixel icon), the
+// faces holding the skill a rank-up makes stronger lit in gold with a glow,
+// the others dimmed. A skill on several faces lights all of them; a skill not
+// on the die yet leaves every face dim. Looks only: which faces hold the
+// skill is the hero's own (skill tiers and assignments), no number is
+// computed here.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
+import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
+import '../../data/tower/tower_run.dart';
+import '../../gamedata/db_schema.dart';
+import '../../l10n/app_strings.dart';
+import '../../providers/game_db_providers.dart';
+import '../../theme/motion.dart';
+import '../../utils/face_style.dart';
+import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
+import '../../widgets/die_3d.dart';
+import '../../widgets/die_skins.dart';
+import 'ink/ink_palette.dart';
+
+/// The indexes of the faces of [faces] that hold [skillId]: a Skill face by
+/// the skill set on it ([assigned], by index) or else linked to it.
+List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
+    Map<String, String> assigned, String skillId) {
+  return [
+    for (final (i, f) in faces.indexed)
+      if (f['type'] == 'Skill' &&
+          (assigned['$i'] ?? '${f['linkedSkillID'] ?? ''}') == skillId)
+        i,
+  ];
+}
+
+/// What a rank-up changes in [skill]: its damage, its healing or, for a skill
+/// that changes neither, its multiplier, at [tier] and the next one (the story's
+/// applySkillTier, no second formula). Each row is its label key and the two
+/// values as written.
+List<({String key, String from, String to})> towerRankDieNumbers(
+    Map<String, dynamic> skill, int tier) {
+  final next = (tier + 1).clamp(0, maxSkillTier);
+  final a = applySkillTier(skill, tier), b = applySkillTier(skill, next);
+  int n(Map<String, dynamic> m, String k) => (m[k] as num?)?.toInt() ?? 0;
+  final rows = <({String key, String from, String to})>[];
+  if (n(b, 'damageMod') != n(a, 'damageMod')) {
+    rows.add((
+      key: 'tower_rank_die_damage',
+      from: '${n(a, 'damageMod')}',
+      to: '${n(b, 'damageMod')}'
+    ));
+  }
+  if (n(b, 'healAmount') != n(a, 'healAmount')) {
+    rows.add((
+      key: 'tower_rank_die_heal',
+      from: '${n(a, 'healAmount')}',
+      to: '${n(b, 'healAmount')}'
+    ));
+  }
+  if (rows.isEmpty) {
+    String x(Map<String, dynamic> m) =>
+        ((m['damageMultiplier'] as num?)?.toDouble() ?? 1.0).toStringAsFixed(1);
+    if (x(a) != x(b)) {
+      rows.add((key: 'tower_rank_die_power', from: x(a), to: x(b)));
+    }
+  }
+  return rows;
+}
+
+class TowerRankDie extends ConsumerWidget {
+  const TowerRankDie({
+    super.key,
+    required this.run,
+    required this.data,
+    required this.skillId,
+    this.tile = 46,
+    this.tier = 0,
+  });
+
+  final TowerRun run;
+  final TowerData data;
+  final String skillId;
+
+  /// The skill's tier now (the card's step is tier + 1 to tier + 2).
+  final int tier;
+
+  /// A face's side.
+  final double tile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hero = towerHeroOf(run, data);
+    final faces = hero.diceFaces;
+    if (faces.isEmpty) return const SizedBox.shrink();
+    final skills =
+        ref.watch(localizedDbProvider(skillsSchema)).value ?? const {};
+    final lit =
+        towerRankDieLitFaces(faces, hero.diceSkillAssignments, skillId).toSet();
+    final skillRow = (data.skills[skillId] as Map?)?.cast<String, dynamic>();
+    final numbers = skillRow == null
+        ? const <({String key, String from, String to})>[]
+        : towerRankDieNumbers(skillRow, tier);
+    final skin = dieSkinOf(hero.diceId);
+    final plated = skin.plate != null;
+    final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);
+
+    Widget face(int i) {
+      final f = faces[i];
+      final isSkill = f['type'] == 'Skill';
+      final id =
+          hero.diceSkillAssignments['$i'] ?? '${f['linkedSkillID'] ?? ''}';
+      final skillRow =
+          isSkill ? (skills[id.isEmpty ? 'heavy_attack' : id] as Map?) : null;
+      final kind =
+          faceKind('${f['type']}', skill: skillRow?.cast<String, dynamic>());
+      final on = lit.contains(i);
+      final value = (f['value'] as num?)?.toInt() ?? 0;
+      final glyph = isSkill
+          ? SkillPixelIcon(id.isEmpty ? 'heavy_attack' : id, size: tile * 0.7)
+          : Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(kind.icon,
+                  size: value > 0 ? tile * 0.42 : tile * 0.6,
+                  color: plated ? diePlateGlyphColor : kind.color,
+                  shadows: plated ? diePlateGlyphShadows : null),
+              if (value > 0)
+                Text('$value',
+                    style: TextStyle(
+                        fontSize: tile * 0.3,
+                        fontWeight: FontWeight.bold,
+                        height: 1,
+                        color: plated ? diePlateGlyphColor : kind.color,
+                        shadows: plated ? diePlateGlyphShadows : null)),
+            ]);
+      final tint = kind == FaceKind.attack ? inkRed : inkGrey;
+      return AnimatedOpacity(
+        key: Key('tower_rank_die_face_$i'),
+        duration: Motion.fast,
+        opacity: on || lit.isEmpty ? 1 : 0.5,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(tile * 0.1),
+              boxShadow: on
+                  ? [
+                      BoxShadow(
+                          color: inkGold.withValues(alpha: 0.7),
+                          blurRadius: 10,
+                          spreadRadius: 1),
+                    ]
+                  : const []),
+          child: DieFaceTile(
+            face: DieCubeFace(glyph: glyph, color: tint),
+            size: tile,
+            skin: skin,
+            skinned: true,
+            placement: placement,
+            ring: on ? inkGold : null,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      key: const Key('tower_rank_die'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+            tr(ref, lit.isEmpty ? 'tower_rank_die_none' : 'tower_rank_die_lit'),
+            key: const Key('tower_rank_die_title'),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (var i = 0; i < faces.length; i++) face(i),
+        ]),
+        for (final r in numbers)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                  border: Border.all(color: inkGold, width: 1.5),
+                  color: inkDark.withValues(alpha: 0.5)),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: Text(
+                    tr(ref, r.key)
+                        .replaceAll('{from}', r.from)
+                        .replaceAll('{to}', r.to),
+                    key: Key('${r.key}_line'),
+                    style: Theme.of(context).textTheme.titleSmall),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
