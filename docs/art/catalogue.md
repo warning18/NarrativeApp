@@ -123,3 +123,6 @@ Chosen by the user: **pantheon C** (cavern hall with a shaft of light). Final fi
 
 ## Tattoo tiles for the clan pouch card backs (Dec 2026)
 8 of 12 gens: `create_image_pixen` 16 px (band, corner, cap, spine; unusable noise, drawn by code instead) and 28 px (yantra1, yantra2, seed 501; both retried at seed 511, yantra1 retry kept, cropped to 22). Prompts in `art/pixellab-tattoo/gen.py`; tiles by `tiles.py`; files `art/pixellab-tattoo/final/`; boards `docs/art/boards/tattoo-tiles.png`, `tattoo-mock-card.png`. Details `docs/art/tattoo-tiles.md`.
+
+## Doll-theatre flats (Dec 2026)
+11 of 12 gens: `create_image_pixflux`, transparent, Apollo forced, single colour black outline, seeds 601 (first pass), 611 (column_broken, plants_b, chain), 621 (plants_b). 6 PixelLab flats + the broken column by code. Prompts `art/pixellab-flats/gen.py`; files `art/pixellab-flats/final/`; details `docs/art/flats-theatre.md`.
