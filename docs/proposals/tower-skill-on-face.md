@@ -4,6 +4,18 @@ Core, 5 December 2026. The user's feedback: "when you discover a new skill you
 should put it on a face instead of an existing one, no?" No code yet. The rule
 ships as v2.10.167, off; UX's screen follows.
 
+## Decided (5 December 2026, built in v2.10.169)
+
+The user's answers changed the proposal below:
+- **Numbered faces may take a skill**, as in Story; the die's signature face
+  is locked (shown with a padlock, never offered).
+- **A replaced skill is lost** with its tiers; so is a new skill declined
+  ("Keep my die as it is"). Neither is offered again.
+- The "half its tiers back" lever is dropped.
+- A skill card stays a skill while any face can take it.
+- Sweep (Heat 0, bot): wins no unlocks 2.24% → 1.67%, all unlocks 23.46% →
+  23.11%, inside the ±1 point bound.
+
 ## Today
 
 - A skill card (Level Up, pouch, clan gift) is placed **automatically**
