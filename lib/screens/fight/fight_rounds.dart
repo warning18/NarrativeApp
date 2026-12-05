@@ -51,11 +51,12 @@ extension _FightRounds on _FightScreenState {
         _rolling ||
         _settlingRound ||
         _foeTurn ||
+        _foePhase ||
         _rollCount >= _rollCap) {
+      // No hand starts while the foes throw or strike (a tap on their tray
+      // still lands their dice, fight_foe_dice.dart).
       return;
     }
-    // A roll while the foes' dice are in the air lands them at once.
-    if (_foePhase) _closeFoePhase();
     final acting = _actingParty;
     // The locks kept through this roll are frozen for the round.
     _dieLocks.rolled();

@@ -219,17 +219,17 @@ void main() {
             (w.key! as ValueKey<String>).value.startsWith('foe_die_acting_'))
         .evaluate()
         .isNotEmpty;
-    // The ambush: the throw, then each foe's blow; the next tray is the new
-    // round's (the player's, a roll is allowed there).
-    var sawThrow = false, sawRing = false, checked = 0;
-    for (var i = 0; i < 600; i++) {
+    // The ambush (the throw, then each foe's blow) and the round after it
+    // (its own throw): no hand starts while the foes' banner or a lit chip
+    // is up.
+    var sawThrow = false, checked = 0;
+    for (var i = 0; i < 500; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 50));
-      if (tray() && !sawRing) sawThrow = true;
-      if (ring()) sawRing = true;
-      if (sawRing && !ring()) break;
-      if (!sawThrow || rollButton.evaluate().isEmpty) continue;
+      final busy = tray() || ring();
+      if (tray()) sawThrow = true;
+      if (!busy || rollButton.evaluate().isEmpty) continue;
       checked++;
       expect(tester.widget<ElevatedButton>(rollButton).onPressed, isNull,
           reason: 'the Roll button is off while the foes throw and strike');
