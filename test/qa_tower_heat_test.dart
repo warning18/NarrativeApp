@@ -155,7 +155,7 @@ void main() {
         progress: towerAllUnlocked,
         events: 2,
         heat: 3,
-        rules: 1);
+        rules: 2);
     expect(run.marksEarned,
         towerMarksOf(run.heightCleared, run.refused.length, heat: 3));
     expect(
@@ -174,7 +174,7 @@ void main() {
             progress: towerAllUnlocked,
             events: 2,
             heat: heat,
-            rules: 1);
+            rules: 2);
         if (r.status == status) return r;
       }
       return null;
@@ -274,7 +274,7 @@ void main() {
             progress: towerAllUnlocked,
             events: 2,
             heat: h,
-            rules: 1);
+            rules: 2);
         if (r.status == TowerStatus.won) won++;
       }
       top.add(won / climbs);
@@ -298,4 +298,4 @@ TowerRun playUnfinished() => towerStart(
     professionId: 'warrior',
     data: towerDataFromAssets(),
     events: 0,
-    rules: 1);
+    rules: 2);
