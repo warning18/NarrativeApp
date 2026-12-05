@@ -8,6 +8,35 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.200+1281]
+
+### Changed
+- Tower: the trials the user marked yellow are rules of the game now, with
+  no Settings row: the riskier gamble, Presence, more to buy (the coin
+  sink), the Mage's starting mana, the second die sooner, one stat card a
+  hand, shorter Warden fights, gentler early blows, choosing a new skill's
+  face, a plain first fight, clans from your hero, Embers sooner, cheaper
+  early stalls, the new Bargain characters, fresher doors, calling mastery
+  and clan rank. The grey ones stay options in Settings: "roll for me" and
+  "every calling open" (and the foes' own dice, still off).
+  - Clans from your hero: the marks spent on clan unlocks come back once
+    (`TowerProgress.clansRefunded`), as a climb's clans no longer need
+    buying.
+  - A saved "off" for one of these rules from an older version is ignored.
+- Tower, choosing a new skill's face: the suggested face ("Let the die
+  decide") is never a caster's Mana face, and takes a free open face rather
+  than losing the skill.
+- Tower, the foes' own dice (the trial, still off): retuned so that on, a
+  climb is about as hard as off. An Attack face plays the foe's usual turn,
+  a Defend face guards at 75% health or under, a Heal face heals at 50% or
+  under, a Skill or Mana face plays a special move at its own odds.
+
+### Added
+- The Green Descent (still off): the bot plays it (`playTowerRun(descent:)`,
+  choosing its way at each fork) and the sweep has `TOWER_SWEEP_DESCENT=on`.
+- Every Tower card's rarity, 0 common to 4 legendary
+  (`towerCardRarityOf`), for the halo on every card, the cards in hand too.
+
 ## [2.10.196+1277]
 
 ### Changed
