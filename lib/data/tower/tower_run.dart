@@ -129,6 +129,7 @@ class TowerRun {
     this.tableKey,
     this.tableRerolls = 0,
     this.tableBanished = false,
+    this.leftAtTable = false,
     this.rareCards = false,
     this.fuseCards = false,
     this.fillerCut = false,
@@ -363,6 +364,8 @@ class TowerRun {
       tableKey: json['tableKey']?.toString(),
       tableRerolls: (json['tableRerolls'] as num?)?.toInt() ?? 0,
       tableBanished: json['tableBanished'] == true,
+      // #1423: absent in a run saved before, not left at a table.
+      leftAtTable: json['leftAtTable'] == true,
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
@@ -736,6 +739,10 @@ class TowerRun {
   final int tableRerolls;
   final bool tableBanished;
 
+  /// The run was left (towerAbandon) standing at a table, its floor won and
+  /// its card not taken (#1423): that floor counts as cleared.
+  final bool leftAtTable;
+
   /// Rules 10 (tower_rare_cards.dart): the climb deals the rare rule cards
   /// (towerRareCardsOn), the fuse card (towerFuseCardOn) and plays the
   /// filler cut (towerFillerCutOn), as each switch stood when it began on
@@ -905,10 +912,12 @@ class TowerRun {
       status == TowerStatus.won ||
       status == TowerStatus.abandoned;
 
-  /// Floors won.
+  /// Floors won: at a table, or left at one ([leftAtTable]), the floor
+  /// just won counts.
   int get floorsCleared => switch (status) {
         TowerStatus.won => towerTop,
         TowerStatus.choosing => floor,
+        TowerStatus.abandoned when leftAtTable => floor,
         _ => floor - 1,
       };
 
@@ -984,6 +993,7 @@ class TowerRun {
     String? tableKey,
     int? tableRerolls,
     bool? tableBanished,
+    bool? leftAtTable,
     List<String>? doors,
     List<String>? doorOffer,
     bool clearDoorOffer = false,
@@ -1077,6 +1087,7 @@ class TowerRun {
         tableKey: tableKey ?? this.tableKey,
         tableRerolls: tableRerolls ?? this.tableRerolls,
         tableBanished: tableBanished ?? this.tableBanished,
+        leftAtTable: leftAtTable ?? this.leftAtTable,
         rareCards: rareCards,
         fuseCards: fuseCards,
         fillerCut: fillerCut,
@@ -1220,6 +1231,7 @@ class TowerRun {
         if (tableKey != null) 'tableKey': tableKey,
         if (tableRerolls != 0) 'tableRerolls': tableRerolls,
         if (tableBanished) 'tableBanished': true,
+        if (leftAtTable) 'leftAtTable': true,
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (fillerCut) 'fillerCut': true,
@@ -1891,8 +1903,13 @@ TowerRun? towerRetireOldRules(TowerRun run) =>
         : towerAbandon(run);
 
 /// [run] left by the player: over, its marks earned.
-TowerRun towerAbandon(TowerRun run) =>
-    run.isOver ? run : run.copyWith(status: TowerStatus.abandoned);
+/// Left at a table, the floor just won stays cleared ([TowerRun.leftAtTable],
+/// #1423).
+TowerRun towerAbandon(TowerRun run) => run.isOver
+    ? run
+    : run.copyWith(
+        status: TowerStatus.abandoned,
+        leftAtTable: run.status == TowerStatus.choosing ? true : null);
 
 /// The run's leading clan (v2.6.0, the ink accent's colour, UX's): the
 /// sworn clan once sworn; before, the clan with the highest run standing if

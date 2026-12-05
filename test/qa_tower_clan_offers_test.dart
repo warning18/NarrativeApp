@@ -23,7 +23,6 @@
 // floor's own card (TowerRun.taken), and the oath comes before its floor's
 // Level Up cards (lib/data/tower/tower_levelup_loot.dart, towerDealTable).
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -225,27 +224,18 @@ void main() {
         expect(retired!.status, TowerStatus.abandoned);
         expect(retired.isOver, isTrue);
         expect(retired.floor, old.floor);
-        // Its marks: all of them for a climb saved on a floor. One saved at
-        // a table ends on a floor it had won (TowerRun.floorsCleared counts
-        // the floor of a table, not the floor of a retreat), so that floor's
-        // marks may go: never more than it had earned, never less than the
-        // floors before paid.
-        if (old.status == TowerStatus.climbing) {
-          expect(retired.marks, old.marks);
-        } else {
-          expect(
-              retired.marks,
-              inInclusiveRange(
-                  towerMarksOf(
-                      max(old.floor - 1, old.crest), old.refused.length),
-                  old.marks));
-        }
+        // Its marks, all of them: one saved at a table keeps the floor it
+        // had won (TowerRun.leftAtTable, #1423).
+        expect(retired.marks, old.marks);
         expect(retired.refused, old.refused);
         expect(retired.taken.length, old.taken.length);
         expect(
             towerStandingOf(retired, data).values.every((v) => v == 0), isTrue);
-        expect(jsonDecode(jsonEncode(retired.toJson())),
-            {...json, 'status': TowerStatus.abandoned.name});
+        expect(jsonDecode(jsonEncode(retired.toJson())), {
+          ...json,
+          'status': TowerStatus.abandoned.name,
+          if (old.status == TowerStatus.choosing) 'leftAtTable': true,
+        });
       }
       towerRetireOldRulesOn = wasOn;
     }
