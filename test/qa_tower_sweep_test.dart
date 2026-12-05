@@ -155,7 +155,10 @@ void main() {
   // clan at rank 5, each climb starting sworn to one of its open clans
   // (rank 4; the seed's).
   final clanMax = sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'max';
-  if (clanMax) towerClanRankOverride = true;
+  // TOWER_SWEEP_CLANRANK=on: clan rank on, as a fresh player has it.
+  if (clanMax || sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'on') {
+    towerClanRankOverride = true;
+  }
   if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
   if (fresh.contains('doors')) towerFreshDoorsOverride = true;
   // ... or off (the trials as v2.10.150 had them: nobargains, nodoors).
