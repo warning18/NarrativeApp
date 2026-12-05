@@ -14,6 +14,7 @@ import '../screens/tower/ink/ink_palette.dart' show inkGold, inkPaper, inkRed;
 import '../screens/tower/ink/ink_sprites.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import 'fight_sprites.dart';
+import 'hero_anim.dart';
 import 'hero_sprite.dart';
 
 /// The height of the figure row for a board [width] in logical pixels: 62 on a
@@ -50,7 +51,11 @@ class FightFigures extends StatefulWidget {
     this.canDrop,
     this.onDrop,
     this.dragging = false,
+    this.heroFast = false,
   });
+
+  /// The Tower's fast rounds play: the hero breathes but does not walk in.
+  final bool heroFast;
 
   /// A die dragged over a figure ([foe], its position): whether it may be
   /// dropped there, and what the drop does. A drag in progress ([dragging])
@@ -121,29 +126,46 @@ class _FightFiguresState extends State<FightFigures> {
         final k = widget.height / 48 * use.drawScale;
         final w = use.frameWidth * k;
         final h = use.frameHeight * k;
+        final ids = heroIdsOf(context);
+        final still = inked
+            // The Tower's ink (v1.1006): the sprite recoloured, cached.
+            ? FutureBuilder<ui.Image>(
+                future: InkSprites.of(use.idleAsset),
+                builder: (context, snap) => snap.data == null
+                    ? const SizedBox.shrink()
+                    : _stand(
+                        w, h, use, ally, _InkFigurePainter(snap.data!, use, k)),
+              )
+            : image == null
+                ? null
+                : _stand(w, h, use, ally, _FigurePainter(image, use));
         return SizedBox(
           key: Key('fight_figure_$id'),
           width: w,
           height: widget.height,
-          child: inked
-              // The Tower's ink (v1.1006): the sprite recoloured, cached.
-              ? FutureBuilder<ui.Image>(
-                  future: InkSprites.of(use.idleAsset),
-                  builder: (context, snap) => snap.data == null
-                      ? const SizedBox.shrink()
-                      : _stand(w, h, use, ally,
-                          _InkFigurePainter(snap.data!, use, k)),
-                )
-              : image == null
-                  ? null
-                  : _stand(w, h, use, ally, _FigurePainter(image, use)),
+          // The hero breathes, and walks in once (hero_anim.dart); the still
+          // is what shows with no strips, Reduce Motion or the setting off.
+          child: id == 'hero' && ids.race.isNotEmpty
+              ? _stand(w, h, use, ally, null,
+                  child: HeroAnim(
+                      key: const Key('fight_hero_anim'),
+                      raceId: ids.race,
+                      professionId: ids.calling,
+                      size: h,
+                      ink: inked,
+                      walkIn: true,
+                      walkInMs: 600,
+                      fast: widget.heroFast,
+                      still: still ?? const SizedBox.shrink()))
+              : still,
         );
       },
     );
   }
 
   Widget _stand(
-          double w, double h, FightSpriteSet use, bool ally, CustomPainter p) =>
+          double w, double h, FightSpriteSet use, bool ally, CustomPainter? p,
+          {Widget? child}) =>
       OverflowBox(
         alignment: Alignment.bottomCenter,
         minWidth: w,
@@ -154,7 +176,7 @@ class _FightFiguresState extends State<FightFigures> {
           offset: Offset(0, use.footInset * (h / use.frameHeight)),
           child: Transform.scale(
             scaleX: (ally && !use.facesEast) ? -1 : 1,
-            child: CustomPaint(size: Size(w, h), painter: p),
+            child: child ?? CustomPaint(size: Size(w, h), painter: p),
           ),
         ),
       );
