@@ -205,6 +205,10 @@ class WeatherLayer {
   /// The key it was found by, when it is not one of the weather's by name.
   final String? tag;
 
+  /// A wide layer that paints after a control at least: over the screen. One
+  /// painted before every control is behind it (a mist behind the content).
+  bool over = false;
+
   String get name =>
       tag == null ? '${painter.runtimeType}' : '$tag:${painter.runtimeType}';
 
@@ -556,6 +560,13 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
   final targets = weatherTargets(tester, walk,
       prefixes: prefixes, pills: pills, cards: cards);
 
+  final firstControl = targets.isEmpty
+      ? null
+      : targets.map((t) => t.firstPaint).reduce(math.min);
+  for (final l in layers) {
+    l.over = l.wide && (firstControl == null || l.step > firstControl);
+  }
+
   // Which painters are judged against which control: a piece's own (not a
   // layer over the whole screen) that paints after the control's first
   // painted piece, whose reach meets its face; a painter inside a control
@@ -604,13 +615,40 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
       for (final l in layers) {
         l.paintOn(canvas);
       }
-      // Beside: the layers over the whole screen, at their strength now.
+      // Beside: the layers over the whole screen, at their strength now, in
+      // paint order; what a control paints after one of them wipes what it
+      // covers. A layer painted before every control (a mist behind the
+      // content) is behind the screen, not over it, and is left out.
       canvas.restore();
       canvas.save();
       canvas.translate(side, 0);
       canvas.clipRect(view);
-      for (final l in layers) {
-        if (l.wide) l.paintOn(canvas, real: true);
+      final over = [
+        for (final l in layers)
+          if (l.over) l
+      ];
+      if (over.isNotEmpty) {
+        final first = over.map((l) => l.step).reduce(math.min);
+        final steps = <(int, WeatherLayer?, RenderBox?, Rect?)>[
+          for (final l in over) (l.step, l, null, null),
+          for (final other in targets) ...[
+            for (final (step, plate, _) in other.plates)
+              if (step > first) (step, null, plate, null),
+            for (final (step, rect) in other.marks)
+              if (step > first) (step, null, null, rect),
+          ],
+        ]..sort((a, b) => a.$1.compareTo(b.$1));
+        final wiped = <Object>{};
+        final clear = Paint()..blendMode = BlendMode.clear;
+        for (final (_, layer, plate, mark) in steps) {
+          if (layer != null) {
+            layer.paintOn(canvas, real: true);
+          } else if (plate != null) {
+            if (wiped.add(plate)) _drawPlate(canvas, plate, wipe: true);
+          } else if (wiped.add(mark!)) {
+            canvas.drawRect(mark, clear);
+          }
+        }
       }
     } else {
       // In paint order: the painters above the control lay their ink, and

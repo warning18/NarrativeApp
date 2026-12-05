@@ -33,14 +33,18 @@
 //   strength; what a control paints after them (its plate, its label) wipes
 //   what it covers; the pixels of weather left on the control's own body are
 //   counted, and four is painted over;
-// - rule 2: the layers over the whole screen are drawn alone, at the
+// - rule 2: the layers over the whole screen that paint after a control (a
+//   mist behind the content is behind, not over) are drawn alone, at the
 //   strength they have, over the same screen's picture under a clear sky
 //   (over black, the most a light particle can change a pixel, where the sky
 //   cannot be taken off: the door's and the Marks shop's own snow), and the
-//   two pictures are compared as the fight guard compares its own, the
-//   controls' faces standing for its action bar. That guard draws a fight
-//   built by hand under fog, dust and ash and compares whole pictures; this
-//   one adds rule 1, the Tower's own layers and a fight opened from a run.
+//   two pictures are compared as the fight guard compares its own. In the
+//   fight the action bar is that guard's (from Roll, or Reroll and Confirm,
+//   to the screen's end); on the other screens the controls' faces stand
+//   for it. That guard draws a fight built by hand under fog, dust and ash
+//   and compares whole pictures; this one adds rule 1, the Tower's own
+//   layers on every screen and under every sky, and a fight opened from a
+//   run.
 //
 // The controls: every enabled button, every `tower_` widget that takes a tap
 // (the Fight button, the pouches, the cards, Take, the doors, the goods, the
@@ -243,7 +247,8 @@ class _Case {
   bool get drawn => painters.isNotEmpty && screenInk > 0;
   bool get clean => over.isEmpty && washFaults.isEmpty;
 
-  void add(WeatherLook look, Uint8List? picture, {bool wash = true}) {
+  void add(WeatherLook look, Uint8List? picture,
+      {bool wash = true, double? barTop}) {
     painters.addAll(look.layers.map((l) => l.name));
     controls.addAll(look.targets.map((t) => t.label));
     if (look.screenInk > screenInk) screenInk = look.screenInk;
@@ -257,7 +262,7 @@ class _Case {
     }
     final layers = {
       for (final l in look.layers)
-        if (l.wide) l.name
+        if (l.over) l.name
     };
     if (layers.isEmpty || !wash) return;
     wide.addAll(layers);
@@ -266,12 +271,18 @@ class _Case {
     // be had), against that picture: the fight guard's measure.
     final w = look.width, h = look.height;
     final under = picture ?? _black(w, h);
+    // The action bar: the fight's own (from the top of Roll to the screen's
+    // end, as the fight guard takes it); elsewhere, the controls' faces.
     final mask = Uint8List(w * h);
-    for (final t in look.targets) {
-      final f = t.face;
-      for (var y = max(0, f.top.floor()); y < min(h, f.bottom.ceil()); y++) {
-        mask.fillRange(
-            y * w + max(0, f.left.floor()), y * w + min(w, f.right.ceil()), 1);
+    if (barTop != null) {
+      mask.fillRange(max(0, barTop.floor()) * w, w * h, 1);
+    } else {
+      for (final t in look.targets) {
+        final f = t.face;
+        for (var y = max(0, f.top.floor()); y < min(h, f.bottom.ceil()); y++) {
+          mask.fillRange(y * w + max(0, f.left.floor()),
+              y * w + min(w, f.right.ceil()), 1);
+        }
       }
     }
     final e = weatherWash(under, weatherOver(under, look.wash), w, h,
@@ -316,14 +327,36 @@ class _Screen {
   const _Screen(this.name, this.mustShow,
       {this.cards = const {},
       this.prefixes = const ['tower_'],
-      this.layerKeys = const {}});
+      this.layerKeys = const {},
+      this.barTop});
 
   final String name;
   final List<String> mustShow;
   final Set<String> cards;
   final List<String> prefixes;
   final Set<String> layerKeys;
+
+  /// The top of the screen's action bar, where it has one (the fight).
+  final double Function(WidgetTester tester)? barTop;
 }
+
+Finder _fightButton<T extends ButtonStyleButton>(IconData icon) =>
+    find.ancestor(
+        of: find.byIcon(icon), matching: find.byWidgetPredicate((w) => w is T));
+
+final Finder _roll = _fightButton<ElevatedButton>(Icons.casino);
+final Finder _confirm = _fightButton<ElevatedButton>(Icons.check);
+final Finder _reroll = _fightButton<OutlinedButton>(Icons.refresh);
+
+/// The top of the fight's action bar, as the fight guard takes it: 8 px
+/// above its first button (Roll; or Reroll and Confirm).
+double _fightBarTop(WidgetTester tester) =>
+    [
+      for (final f in [_roll, _confirm, _reroll])
+        for (final e in f.evaluate())
+          tester.getRect(find.byWidget(e.widget)).top
+    ].fold<double>(double.infinity, min) -
+    8;
 
 class _Rig {
   _Rig(this.tester);
@@ -403,9 +436,9 @@ class _Rig {
   /// Two looks 400 ms apart (the fall moves), and one more at the end of the
   /// screen's list when it scrolls.
   Future<void> looks(_Case c, _Screen s) async {
-    c.add(await _look(s), clear[s.name]);
+    c.add(await _look(s), clear[s.name], barTop: s.barTop?.call(tester));
     await tester.pump(const Duration(milliseconds: 400));
-    c.add(await _look(s), clear[s.name]);
+    c.add(await _look(s), clear[s.name], barTop: s.barTop?.call(tester));
     ScrollPosition? list;
     for (final e in find.byType(Scrollable).evaluate()) {
       final state = (e as StatefulElement).state as ScrollableState;
@@ -475,7 +508,7 @@ class _Rig {
     if (sky == 'clear') clear[s.name] = await picture();
     c.against = clear.containsKey(s.name) ? 'the clear picture' : 'black';
     if (once) {
-      c.add(await _look(s), clear[s.name]);
+      c.add(await _look(s), clear[s.name], barTop: s.barTop?.call(tester));
     } else {
       await looks(c, s);
     }
@@ -718,15 +751,10 @@ void main() {
     // The fight's own weather layer is not named for the weather: its key.
     const prefixes = ['tower_', 'die_', 'fight_block_', 'foe_die_'];
     const board = _Screen('fight, before the roll', ['die_tile_player'],
-        prefixes: prefixes, layerKeys: {'fight_weather'});
+        prefixes: prefixes, layerKeys: {'fight_weather'}, barTop: _fightBarTop);
     const thrown = _Screen('fight, dice thrown', ['die_tile_player'],
-        prefixes: prefixes, layerKeys: {'fight_weather'});
-    final roll = find.ancestor(
-        of: find.byIcon(Icons.casino),
-        matching: find.byWidgetPredicate((w) => w is ElevatedButton));
-    final confirm = find.ancestor(
-        of: find.byIcon(Icons.check),
-        matching: find.byWidgetPredicate((w) => w is ElevatedButton));
+        prefixes: prefixes, layerKeys: {'fight_weather'}, barTop: _fightBarTop);
+    final roll = _roll, confirm = _confirm;
 
     // A sky to or from snow rebuilds the fight from its first step, so the
     // snow has a fight of its own; the same seeds, so the clear pictures of
