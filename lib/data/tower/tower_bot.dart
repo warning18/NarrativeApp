@@ -21,6 +21,7 @@ import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_growth.dart' show simSkillScore;
 import '../training.dart' show statPickForShares;
+import 'tower_clans_open.dart' show towerOpenCallingsFor, towerStartPoolFor;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
@@ -212,11 +213,16 @@ TowerRun playTowerRun({
   final pick = towerRandom(seed, 0, TowerStream.start);
   T draw<T>(List<T> from) => from[pick.nextInt(from.length)];
   final races = data.races.keys.toList()..sort();
-  final professions = progress.professions.toList()..sort();
-  final clans = progress.clans.toList()..sort();
+  // The callings open: the record's, or with the callings open every one
+  // (tower_clans_open.dart).
+  final professions =
+      towerOpenCallingsFor(progress, data.professions.keys).toList()..sort();
   // The race drawn first, then the calling (the draws' order kept).
   final race = raceId ?? draw<String>(races);
   final calling = professionId ?? draw<String>(professions);
+  // The clans that may offer their oath: the record's, or with the clans
+  // open (tower_clans_open.dart) the hero's.
+  final clans = towerStartPoolFor(progress, race, calling, data);
   var run = towerStart(
     seed: seed,
     raceId: race,
