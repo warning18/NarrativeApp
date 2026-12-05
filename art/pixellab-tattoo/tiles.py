@@ -20,13 +20,13 @@ def band():
         p[per+7,3]=GREY;p[per+7,12]=GREY                          # a dot in each gap
     return im
 def corner():
-    im=new();p=im.load()
-    for i in range(1,16):p[i,1]=INK;p[1,i]=INK
-    for y,(x0,x1) in zip((2,3,4,5),((4,10),(5,9),(6,8),(7,7))):
-        for x in range(x0,x1+1):p[x,y]=INK
-    for x,(y0,y1) in zip((2,3,4,5),((4,10),(5,9),(6,8),(7,7))):
-        for y in range(y0,y1+1):p[x,y]=INK
-    for x,y in((3,3),(2,3),(3,2)):p[x,y]=GREY
+    """A mitred join: above the diagonal the top band, below it the left band (the band turned a quarter), with a small knot in the corner."""
+    b=band();l=b.rotate(90,expand=True);im=new();p=im.load();pb=b.load();pl=l.load()
+    for y in range(16):
+        for x in range(16):
+            p[x,y]=pb[x,y] if x>=y else pl[x,y]
+    for x,y in((2,2),(3,2),(2,3),(3,3),(4,3),(3,4)):p[x,y]=INK
+    for x,y in((1,1),):p[x,y]=INK
     return im
 def cap():
     im=new();d=ImageDraw.Draw(im)
