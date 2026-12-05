@@ -30,6 +30,7 @@ import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerFlaskOf;
 import 'tower_run.dart';
 import 'tower_tables.dart';
+import 'tower_skill_face.dart' show towerApplySkillPlacements;
 
 /// The game's tables the Tower reads, by their file name in
 /// assets/gamedata/ (races, professions, game_config, dice, skills, items,
@@ -531,6 +532,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The die the player chose (the floors' heroes are kept on the calling's
   // own, so a new choice rebuilds nothing).
   if (run.dieChoice case final die?) towerRollDie(hero, die, data);
+  // A new skill on a face the player chose (tower_skill_face.dart): the
+  // lost skills gone, the die in play's faces as set.
+  if (run.skillFace) towerApplySkillPlacements(run, hero, data.skills);
   // Rules 11 (towerR11GiftHealth): each gift of a weak branch taken, its
   // share of max health, after the levels and before the bargains' cuts.
   if (run.rules >= towerCallingRules) {
@@ -600,6 +604,7 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       diceFaces: hero.diceFaces,
       diceSkillAssignments: hero.diceSkillAssignments,
       skillTiers: hero.skillTiers,
+      skillFace: run.skillFace,
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {

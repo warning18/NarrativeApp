@@ -8,6 +8,36 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.170+1251]
+
+### Added
+- Tower: the run's end record keeps how the hero died: the kind of foe that
+  struck the last blow, its element (or a plain blow), a poison tick, and
+  whether the floor was hexed. `towerDeathLineKeyOf` picks one of
+  Narrative's short death lines from them (EN and FR), the same each time
+  for a climb. UX's death screen shows it next; nothing on screen yet.
+
+## [2.10.169+1250]
+
+### Added
+- Tower (trial, off; Settings: *Choose a new skill's face*): a new skill card
+  waits for you to set it on a face of the die in play. Any Skill face or
+  numbered face (Attack, Defend, Heal, Mana) may take it, as in Story; the
+  die's own signature face is locked. A learned skill it replaces is lost
+  with its tiers, and so is a new skill you decline ("Keep my die as it is").
+  The bot picks the face that raises the die's worth most. UX's screen comes
+  next; with the trial off nothing changes.
+
+## [2.10.168+1249]
+
+### Fixed
+- Tower: the Deaf Smith's Bargain now changes the die you actually roll in
+  the fight. Since v2.10.151 its weaker and stronger faces showed on the Dice
+  tab and counted in the simulator, but the fight itself rolled the die as
+  dice.json has it, so the Bargain cost a face and gave nothing (QA audit,
+  #1398). The Tower's fight now reads each owned die with the faces the climb
+  left it (the coin-sink smith too, still off).
+
 ## [2.10.167+1248]
 
 ### Changed

@@ -104,8 +104,10 @@ void main() {
     }
     expect(
         seen,
-        containsAll(
-            TowerLandingStep.values.toSet()..remove(TowerLandingStep.pedlar)));
+        containsAll(TowerLandingStep.values.toSet()
+          ..remove(TowerLandingStep.pedlar)
+          // A trial's step (tower_skill_face_test), off here.
+          ..remove(TowerLandingStep.placeSkill)));
   });
 
   test('a fight begun, a table or the end: no landing step', () {
