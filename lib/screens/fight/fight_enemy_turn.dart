@@ -648,6 +648,9 @@ extension _FightEnemyTurn on _FightScreenState {
               _LogKind.playerDamage));
         }
         if (damageTaken > 0) _momentum = momentumAfterHit(_momentum);
+        if (damageTaken > 0 && target.isPlayer) {
+          _lastStruckBy = enemy.displayName;
+        }
         if (damageTaken > 0) _plunderFrom(enemy, lang);
         if (wasDodged) {
           _log.add(_LogEntry(

@@ -13,10 +13,8 @@ import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
 import 'dart:math';
 
-import '../../combat/clan_dice.dart';
+import '../../combat/fight_opening.dart';
 import '../../combat/dice_faces.dart' show dieSignatureSkillIds;
-import '../../combat/combat_engine.dart' show isBossEnemy, isRandomDrawEnemy;
-import '../../combat/doctrine.dart';
 import '../../combat/enemy_affix.dart';
 import '../../combat/fight_numbers.dart';
 import '../../combat/fight_recap.dart' show FightRecapRecorder;
@@ -92,46 +90,30 @@ SimFightOutcome towerBotFight({
     for (final id in floor.enemyIds)
       MapEntry(id, data.enemies[id] as Map<String, dynamic>),
   ];
-  // The calm first fight (tower_calm_first.dart): no Elite, affix or
-  // doctrine rolled, as the played fight's lesson path.
+  // The opening's rolls, the played fight's (fight_opening.dart). The calm
+  // first fight (tower_calm_first.dart) rolls none, as the lesson path.
   final elite = !floor.calm &&
-      enemies.length == 1 &&
-      (floor.elite ||
-          (isRandomDrawEnemy(enemies.first.key) &&
-              floor.affixes.isEmpty &&
-              random.nextDouble() < eliteChance));
-  final factions = [
-    for (final e in enemies) e.value['faction']?.toString() ?? '',
-  ];
-  final doctrine = floor.calm
-      ? null
-      : doctrineForFight(
-          factions: factions,
-          isBoss: [for (final e in enemies) isBossEnemy(e.key, e.value)]);
-  final affixes = floor.calm
-      ? [for (final _ in enemies) <EnemyAffix>[]]
-      : rollEncounterAffixes(
-          enemyIds: floor.enemyIds,
-          isElite: elite,
-          random: random,
-          tastes: [
-            for (final faction in factions)
-              if (doctrine != null && faction == doctrine.factionId)
-                doctrine.affixes
-              else
-                const <EnemyAffix>[],
-          ],
-        );
-  if (floor.affixes.isNotEmpty) affixes[0] = floor.affixes;
+      rollFightElite(
+          enemies: enemies,
+          forceElite: floor.elite,
+          forcedAffixes: floor.affixes.isNotEmpty,
+          chance: eliteChance,
+          random: random);
+  final opening = rollFightAffixes(
+      enemies: enemies,
+      elite: elite,
+      random: random,
+      forcedAffixes: floor.affixes,
+      lesson: floor.calm);
+  final affixes = opening.affixes;
   onRolled?.call(elite, [for (final a in affixes) List.unmodifiable(a)]);
   // A clan's die with its Resonance lit rolls its low faces one more
   // (clan_dice.dart), for this fight.
   final ownFaces = hero.diceFaces;
-  if (resonanceOf(data.dice[hero.diceId] as Map<String, dynamic>?,
-          politics: politics, data: clanData) ==
-      Resonance.lit) {
-    hero.diceFaces = resonantFaces(ownFaces);
-  }
+  hero.diceFaces = resonatingFaces(
+          ownFaces, data.dice[hero.diceId] as Map<String, dynamic>?,
+          politics: politics, clans: clanData)
+      .faces;
   // The die's signature skills, lent for the fight (fight_setup.dart): the
   // headless fight casts only the skills learned.
   final lent = [

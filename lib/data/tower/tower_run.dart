@@ -10,6 +10,8 @@ import 'tower_early.dart';
 import 'tower_pace.dart';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../../combat/fight_numbers.dart' show potionHealAmount;
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../combat/stat_rules.dart' show levelStatPicks;
@@ -1866,6 +1868,27 @@ TowerRun towerPick(
     data: data,
   );
 }
+
+/// The first rule set a climb may still be played under: a climb saved
+/// under rules 1 and still going is closed as it loads (towerRetireOldRules,
+/// the user's answer 3a of 5 December 2026). New climbs start at
+/// towerRulesLive.
+const int towerRulesPlayable = 2;
+
+/// Whether a climb begun under rules 1 is closed as it loads (the app:
+/// always). The test suite keeps it off (test/flutter_test_config.dart):
+/// its fixtures still start climbs on rules 1 until each owner moves them
+/// (the list in PR #1419); test/tower_old_rules_test.dart turns it on.
+@visibleForTesting
+bool towerRetireOldRulesOn = true;
+
+/// [run] as it loads: a climb begun under rules 1 and still going ends here,
+/// as a retreat (towerAbandon: its record, marks and mastery kept); null
+/// when [run] plays on as it is.
+TowerRun? towerRetireOldRules(TowerRun run) =>
+    !towerRetireOldRulesOn || run.isOver || run.rules >= towerRulesPlayable
+        ? null
+        : towerAbandon(run);
 
 /// [run] left by the player: over, its marks earned.
 TowerRun towerAbandon(TowerRun run) =>

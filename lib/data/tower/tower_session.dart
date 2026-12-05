@@ -5,6 +5,7 @@
 import '../../providers/player_session_provider.dart';
 import '../factions.dart' show PoliticsState;
 import '../sim_combat.dart' show SimCharacter;
+import 'tower_die_upgrades.dart';
 import 'tower_hero.dart';
 import 'tower_run.dart';
 
@@ -63,6 +64,9 @@ PlayerSession towerSessionOf(TowerRun run, TowerData data,
     trainingTaken: {...hero.trainingTaken},
     // The skills ranked up (v2.4.0): the fight plays them at their tier.
     skillTiers: {...hero.skillTiers},
+    // The faces the climb changed (the Deaf Smith, the coin sink), as the
+    // story's die upgrades: the fight works them in (smithedFaces).
+    diceUpgrades: towerDieUpgradesOf(run, data),
     statPickOffer: towerStatPickOffer(run, data),
     politics: towerPoliticsOf(run),
   );
@@ -76,34 +80,3 @@ PoliticsState towerPoliticsOf(TowerRun run) => PoliticsState(standings: {
       for (final c in run.clanIds)
         c: c == run.mainClanId ? _towerClanStanding + 1 : _towerClanStanding,
     });
-
-/// The dice table [run]'s fight reads (tower_fight_session.dart): dice.json
-/// with each die the hero owns as the climb left its faces (towerHeroOf:
-/// the Deaf Smith's Bargain, the coin-sink smith), so the played fight
-/// rolls what the bot and the Dice tab show (#1398). [data.dice] itself
-/// when nothing changed.
-Map<String, dynamic> towerFightDiceOf(TowerRun run, TowerData data,
-    {SimCharacter? hero}) {
-  hero ??= towerHeroOf(run, data);
-  final changed = <String, dynamic>{
-    for (final MapEntry(key: id, value: faces) in hero.ownedDice.entries)
-      if (data.dice[id] case final Map<String, dynamic> die
-          when !_sameFaces(die['faces'], faces))
-        id: {...die, 'faces': faces},
-  };
-  return changed.isEmpty ? data.dice : {...data.dice, ...changed};
-}
-
-bool _sameFaces(Object? table, List<Map<String, dynamic>> faces) {
-  if (table is! List || table.length != faces.length) return false;
-  for (var i = 0; i < faces.length; i++) {
-    final a = table[i];
-    if (a is! Map) return false;
-    final b = faces[i];
-    if (a.length != b.length) return false;
-    for (final MapEntry(:key, :value) in b.entries) {
-      if (a[key] != value) return false;
-    }
-  }
-  return true;
-}
