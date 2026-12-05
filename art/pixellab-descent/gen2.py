@@ -32,6 +32,7 @@ WEA['drip']=NB+"a single blue-grey teardrop-shaped water drop with a small highl
 FOE['jaguar']=M+"dull amber, "+B+"the front of a black jaguar's head, very dark fur with faint darker rosette spots, glowing yellow-green eyes, menacing, dark jungle leaves around"
 FOE['waking_finger']=M+"cold grey, "+B+"a colossal grey stone finger of a giant rising out of the ground and bending slightly as if waking, a big knuckle and a fingernail of stone, cracks, moss on the knuckle, a thin glowing amber crack, carved like a giant stone hand"
 FOE['howler']=M+"dull amber, "+B+"a single howler monkey seen from the front, head thrown back with a wide open howling mouth, black fur and a dark red-brown beard, wild and menacing, dark jungle leaves, not an ape"
+FOE['waking_finger']=M+"cold grey, a giant stone finger rising from the earth, cracked, with moss, one tall rounded stone column with a knuckle line, a thin amber glow in a crack, "
 def b64(im):
     b=io.BytesIO();im.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
 def main():

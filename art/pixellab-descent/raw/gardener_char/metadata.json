@@ -1,0 +1,55 @@
+{
+  "group_id": "273b3c69-d1fa-43c5-941a-5b75291c196c",
+  "states": [
+    {
+      "character": {
+        "id": "6c781ebf-86d6-4213-bba4-0ff1bce5e20f",
+        "name": "Idle",
+        "prompt": "grim dark fantasy chibi pixel art, an old hunched gardener in a hooded robe woven of roots and leaves, a long beard of roots, holding a small amber lantern hung on a short staff, muted dark green and brown, worn and weathered, solemn and kind",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-05T17:15:13.408721+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "walk_east": {
+            "east": [
+              "Idle/animations/walk_east/east/frame_000.png",
+              "Idle/animations/walk_east/east/frame_001.png",
+              "Idle/animations/walk_east/east/frame_002.png",
+              "Idle/animations/walk_east/east/frame_003.png",
+              "Idle/animations/walk_east/east/frame_004.png",
+              "Idle/animations/walk_east/east/frame_005.png"
+            ]
+          },
+          "idle_east": {
+            "east": [
+              "Idle/animations/idle_east/east/frame_000.png",
+              "Idle/animations/idle_east/east/frame_001.png",
+              "Idle/animations/idle_east/east/frame_002.png",
+              "Idle/animations/idle_east/east/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-05T17:17:30.554445"
+}

@@ -113,3 +113,6 @@ Final (the user's pick: material frames, a bit stronger): frames are now **5 px*
 
 ## The Green Descent, set 1 (Dec 2026)
 24 gens: 6 plates 180×320 (pixflux, 15 forced colours, seed 201), 4 node icons 16 px (pixen), 7 foe icons 32 px (pixflux, dark palette, seed 301; jaguar and waking_finger retried at seed 311), 2 weather sprites (pixen; drip retried; spore by code), node_descent by code. Details `docs/art/descent-set-1.md`; files `art/pixellab-descent/handoff/`.
+
+## The Green Descent: redo and the Gardener (Dec 2026)
+33 of 35 gens in total (set 1 = 24). Redo: Gardener plate (seed 221) plus code fill, jaguar and howler (seed 321), finger (seeds 321, 331, both rejected; the first pillar kept). Gardener figure: `create_character` v3 text, chibi, 48 px (2 gens), template breathing-idle east (1), template walking east (1). Details `docs/art/descent-set-1.md`; files `art/pixellab-descent/handoff/`.
