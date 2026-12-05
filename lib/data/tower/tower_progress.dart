@@ -32,6 +32,7 @@ class TowerProgress {
     this.carteBest = const {},
     this.carteWon = const {},
     this.embersOpen = false,
+    this.clansRefunded = false,
     this.bestDepth = 0,
     this.descentRuns = 0,
     this.descentWins = 0,
@@ -81,6 +82,7 @@ class TowerProgress {
         // Early Embers (tower_early.dart): a save from before it opens Embers
         // when it has beaten the floor-10 boss (its best floor above it; the
         // user's decision of 4 December 2026).
+        clansRefunded: json['clansRefunded'] == true,
         embersOpen: json['embersOpen'] == true ||
             ((json['bestFloor'] as num?)?.toInt() ?? 0) > towerEarlyEmbersFloor,
         marks: (json['marks'] as num?)?.toInt() ?? 0,
@@ -163,6 +165,26 @@ class TowerProgress {
   /// Embers (Heat 1) opened by a climb that beat the floor-10 boss with
   /// Early Embers on (tower_early.dart), before any win at the top.
   final bool embersOpen;
+
+  /// The clans bought with marks were paid back, once, when the clans came
+  /// from the hero for good (tower_clans_open.dart, v2.10.201: the user's
+  /// "give the marks back once"). See [withClansRefunded].
+  final bool clansRefunded;
+
+  /// The marks the clans bought with marks are worth: the refund
+  /// [withClansRefunded] pays, 0 once paid or with none bought.
+  int get clansRefund => clansRefunded
+      ? 0
+      : towerUnlocks
+          .where(
+              (u) => u.kind == TowerUnlockKind.clan && unlocked.contains(u.id))
+          .fold<int>(0, (n, u) => n + u.cost);
+
+  /// This record with the clans' marks given back once ([clansRefund]):
+  /// the clans stay owned (they no longer gate anything), the flag set.
+  TowerProgress withClansRefunded() => clansRefunded
+      ? this
+      : copyWith(marks: marks + clansRefund, clansRefunded: true);
 
   /// The highest Heat won with each calling (R6): calling (profession) id
   /// to Heat. A calling with no win is absent. [heatWon] stays the record
@@ -457,6 +479,7 @@ class TowerProgress {
     Map<String, int>? carteBest,
     Set<String>? carteWon,
     bool? embersOpen,
+    bool? clansRefunded,
     int? bestDepth,
     int? descentRuns,
     int? descentWins,
@@ -466,6 +489,7 @@ class TowerProgress {
         carteBest: carteBest ?? this.carteBest,
         carteWon: carteWon ?? this.carteWon,
         embersOpen: embersOpen ?? this.embersOpen,
+        clansRefunded: clansRefunded ?? this.clansRefunded,
         bestDepth: bestDepth ?? this.bestDepth,
         descentRuns: descentRuns ?? this.descentRuns,
         descentWins: descentWins ?? this.descentWins,
@@ -523,6 +547,7 @@ class TowerProgress {
           },
         if (carteWon.isNotEmpty) 'carteWon': (carteWon.toList()..sort()),
         if (embersOpen) 'embersOpen': true,
+        if (clansRefunded) 'clansRefunded': true,
       };
 }
 

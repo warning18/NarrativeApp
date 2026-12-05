@@ -15,25 +15,8 @@ import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
     show
         towerAutoFirstRollProvider,
-        towerBlowCapProvider,
         towerCallingsOpenProvider,
-        towerCalmFirstProvider,
-        towerCheapMerchantProvider,
-        towerClanRankProvider,
-        towerClansOpenProvider,
-        towerCoinSinkProvider,
-        towerEarlyDieProvider,
-        towerEarlyEmbersProvider,
-        towerFoeRealDiceProvider,
-        towerFreshBargainsProvider,
-        towerFreshDoorsProvider,
-        towerMageManaProvider,
-        towerMasteryProvider,
-        towerOneStatCardProvider,
-        towerPresenceProvider,
-        towerRiskyGambleProvider,
-        towerShortWardensProvider,
-        towerSkillFaceProvider;
+        towerFoeRealDiceProvider;
 import '../../data/tower/tower_clans_open.dart'
     show towerStartPoolFor, towerUnlockOffered;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
@@ -61,8 +44,7 @@ import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
 import 'tower_fight_launcher.dart';
-import '../../data/tower/tower_skill_face.dart'
-    show towerPlaceSkill, towerSkillKeptOff;
+import '../../data/tower/tower_skill_face.dart' show towerPlaceSkill;
 
 /// The tables the Tower's engine reads (races, professions, game config,
 /// dice, skills, items, enemies, spells), as the engine's rules see them
@@ -583,10 +565,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   Future<void> placeSkill(int faceIndex, {required TowerData data}) =>
       _moveRun((run) => towerPlaceSkill(run, data, faceIndex));
 
-  /// "Keep my die as it is": the waiting skill declined, lost. Saved.
-  Future<void> declineSkill({required TowerData data}) =>
-      _moveRun((run) => towerPlaceSkill(run, data, towerSkillKeptOff));
-
   /// The landing's last step (TowerLandingStep.fight): the fight with die
   /// [dieId], picked with the Fight button. The die is chosen and saved
   /// (chooseDie) when it isn't the one in play; returns the run to fight
@@ -611,46 +589,12 @@ final towerProvider =
     StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
         (ref) => TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
-            riskyGamble: () => ref.read(towerRiskyGambleProvider),
-            presence: () => ref.read(towerPresenceProvider),
-            coinSink: () => ref.read(towerCoinSinkProvider),
-            mageMana: () => ref.read(towerMageManaProvider),
-            earlyDie: () => ref.read(towerEarlyDieProvider),
-            oneStatCard: () => ref.read(towerOneStatCardProvider),
-            shortWardens: () => ref.read(towerShortWardensProvider),
-            blowCap: () => ref.read(towerBlowCapProvider),
-            skillFace: () => ref.read(towerSkillFaceProvider),
-            calmFirst: () => ref.read(towerCalmFirstProvider),
             foeRealDice: () => ref.read(towerFoeRealDiceProvider),
-            earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
-            cheapMerchant: () => ref.read(towerCheapMerchantProvider),
-            freshBargains: () => ref.read(towerFreshBargainsProvider),
-            freshDoors: () => ref.read(towerFreshDoorsProvider),
-            mastery: () => ref.read(towerMasteryProvider),
-            clanRank: () => ref.read(towerClanRankProvider),
-            clansOpen: () => ref.read(towerClansOpenProvider),
             callingsOpen: () => ref.read(towerCallingsOpenProvider),
             flagsLoaded: () => Future.wait([
                   for (final flag in [
                     towerAutoFirstRollProvider,
-                    towerRiskyGambleProvider,
-                    towerPresenceProvider,
-                    towerCoinSinkProvider,
-                    towerMageManaProvider,
-                    towerEarlyDieProvider,
-                    towerOneStatCardProvider,
-                    towerShortWardensProvider,
-                    towerEarlyEmbersProvider,
-                    towerCheapMerchantProvider,
-                    towerFreshBargainsProvider,
-                    towerFreshDoorsProvider,
-                    towerMasteryProvider,
-                    towerClanRankProvider,
-                    towerBlowCapProvider,
-                    towerSkillFaceProvider,
-                    towerCalmFirstProvider,
                     towerFoeRealDiceProvider,
-                    towerClansOpenProvider,
                     towerCallingsOpenProvider,
                   ])
                     ref.read(flag.notifier).loaded,

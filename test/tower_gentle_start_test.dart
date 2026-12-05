@@ -3,10 +3,7 @@
 // the new-player trials and calling mastery on by default.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_early.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
@@ -15,10 +12,7 @@ import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_pace.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -76,23 +70,5 @@ void main() {
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
-  });
-
-  testWidgets('the blow cap\'s Settings row turns it off', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_blow_cap_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerBlowCapProvider), isTrue);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerBlowCapProvider), isFalse);
   });
 }

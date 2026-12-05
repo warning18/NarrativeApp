@@ -24,7 +24,8 @@ import 'tower_run.dart';
 
 /// The coin sink for new climbs: off until the user has tried it (the
 /// Settings row, towerCoinSinkProvider, turns it on for the player's).
-const bool towerCoinSinkLive = false;
+const bool towerCoinSinkLive =
+    true; // A rule of the game since v2.10.201 (the user's call).
 
 /// Tests and the simulator only: in place of [towerCoinSinkLive]; null, as
 /// it says.

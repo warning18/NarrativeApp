@@ -4,19 +4,13 @@
 // Heat 1. Cheap merchants: salves and potions at half price on floors 1-10.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_early.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
 
@@ -111,28 +105,5 @@ void main() {
         towerStockPriceOf(cheap.copyWith(floor: 4), TowerStockKind.boon, 'x'),
         towerStockPriceOf(
             start().copyWith(floor: 4), TowerStockKind.boon, 'x'));
-  });
-
-  testWidgets('the two Settings rows turn their switches off', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    for (final (key, provider) in [
-      ('tower_early_embers_setting', towerEarlyEmbersProvider),
-      ('tower_cheap_merchant_setting', towerCheapMerchantProvider),
-    ]) {
-      final row = find.byKey(Key(key));
-      await tester.scrollUntilVisible(row, 200,
-          scrollable: find.byType(Scrollable).first);
-      expect(container.read(provider), isTrue);
-      await tester.tap(row);
-      await tester.pump();
-      expect(container.read(provider), isFalse, reason: key);
-    }
   });
 }

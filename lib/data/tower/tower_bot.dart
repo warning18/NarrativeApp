@@ -46,6 +46,15 @@ import 'tower_tables.dart';
 import 'tower_weather.dart' show towerFightWeatherOf;
 import 'tower_gentle_start.dart' show towerBlowCapOf;
 import 'tower_skill_face.dart' show towerBotPlaceSkills;
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'descent_map.dart' show DescentNode, DescentNodeKind;
+import 'tower_descent.dart'
+    show
+        descentFloorOf,
+        descentNeedsRoute,
+        descentStart,
+        descentStep,
+        descentWaysOf;
 
 export 'tower_records.dart';
 
@@ -206,6 +215,7 @@ TowerRun playTowerRun({
   TowerEventHook? onEvent,
   TowerPouchChoice? pouchChoice,
   void Function(TowerRun run, int? index)? onTable,
+  bool descent = false,
 }) {
   // A new floor event's result on [after] (TowerRun.lastEvent), reported.
   void reportEvent(TowerRun before, TowerRun after, {int? rounds}) {
@@ -229,22 +239,40 @@ TowerRun playTowerRun({
   // The clans that may offer their oath: the record's, or with the clans
   // open (tower_clans_open.dart) the hero's.
   final clans = towerStartPoolFor(progress, race, calling, data);
-  var run = towerStart(
-    seed: seed,
-    raceId: race,
-    professionId: calling,
-    masteryPoints: progress.masteryOf(calling),
-    favour: progress.favour,
-    clanId: clanId ?? '',
-    clanPool: clans,
-    startUnlocks: progress.startUnlocks,
-    unlocksOwned: progress.unlocksOwned,
-    events: events,
-    heat: heat,
-    perks: perks ?? progress.wornPerks,
-    rules: rules,
-    data: data,
-  );
+  // The Green Descent (tower_descent.dart): the same start on its map.
+  final down = descent || (towerBotDescentOverride ?? false);
+  var run = down
+      ? descentStart(
+          seed: seed,
+          raceId: race,
+          professionId: calling,
+          masteryPoints: progress.masteryOf(calling),
+          favour: progress.favour,
+          clanId: clanId ?? '',
+          clanPool: clans,
+          startUnlocks: progress.startUnlocks,
+          unlocksOwned: progress.unlocksOwned,
+          heat: heat,
+          perks: perks ?? progress.wornPerks,
+          rules: rules,
+          data: data,
+        )
+      : towerStart(
+          seed: seed,
+          raceId: race,
+          professionId: calling,
+          masteryPoints: progress.masteryOf(calling),
+          favour: progress.favour,
+          clanId: clanId ?? '',
+          clanPool: clans,
+          startUnlocks: progress.startUnlocks,
+          unlocksOwned: progress.unlocksOwned,
+          events: events,
+          heat: heat,
+          perks: perks ?? progress.wornPerks,
+          rules: rules,
+          data: data,
+        );
   final floors = towerFloorsFor(seed, data.enemies,
       events: events, heat: run.heat, rules: run.rules);
   // The start's dice (its unlocks', a clan sworn at the start) tried
@@ -272,6 +300,11 @@ TowerRun playTowerRun({
     if (towerDoorPending(run)) {
       run = towerTakeDoor(run, data, towerBotDoorChoice(run, data));
       if (run.store != null) run = _botStore(run, data, floors, coins, onEvent);
+      continue;
+    }
+    // A descent's fork: the bot's way down (towerBotWayOf).
+    if (descentNeedsRoute(run)) {
+      run = descentStep(run, towerBotWayOf(run, data).id);
       continue;
     }
     if (run.status == TowerStatus.climbing) {
@@ -315,9 +348,12 @@ TowerRun playTowerRun({
                   run,
                   towerHexFloor(
                       run,
-                      (run.shortcut ?? false) || towerDoorEliteOf(run)
-                          ? towerShortcutFloor(floors[run.floor - 1])
-                          : floors[run.floor - 1]))));
+                      run.isDescent
+                          // A descent fights its node (descentFloorOf).
+                          ? descentFloorOf(run, data)
+                          : (run.shortcut ?? false) || towerDoorEliteOf(run)
+                              ? towerShortcutFloor(floors[run.floor - 1])
+                              : floors[run.floor - 1]))));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
       final potionsBefore = hero.potions;
@@ -803,7 +839,8 @@ TowerRun towerBotRollBest(TowerRun run, TowerData data, List<TowerFloor> floors,
     if (hero.ownedDice.containsKey(id) && !tried.contains(id)) tried.add(id);
   }
   if (tried.length < 2) return run;
-  final floor = towerHexFloor(run, floors[run.floor - 1]);
+  final floor = towerHexFloor(
+      run, run.isDescent ? descentFloorOf(run, data) : floors[run.floor - 1]);
   var best = current, bestWins = -1;
   for (final id in tried) {
     final trial = run.copyWith(dieChoice: id);
@@ -1255,4 +1292,32 @@ int? towerBotPurseChoice(TowerRun run, SimCharacter hero, {TowerData? data}) {
     if (best == null || card.amount > run.offer[best].amount) best = i;
   }
   return best ?? (run.offer.isEmpty ? null : 0);
+}
+
+/// Test hook (the sweep's TOWER_SWEEP_DESCENT): every bot run is a descent.
+@visibleForTesting
+bool? towerBotDescentOverride;
+
+/// The way down the bot takes at a descent's fork (descentWaysOf): each node
+/// scored by its kind against the hero's state, a rest when hurt, an elite
+/// when healthy, a shop with coins to spend, a treasure always welcome; the
+/// best, the first lane on a tie.
+DescentNode towerBotWayOf(TowerRun run, TowerData data) {
+  final ways = descentWaysOf(run);
+  final hero = towerHeroOf(run, data);
+  final health =
+      hero.maxHealth <= 0 ? 1.0 : hero.currentHealth / hero.maxHealth;
+  double score(DescentNode n) => switch (n.kind) {
+        DescentNodeKind.rest => health < 0.5 ? 6 : (health < 0.8 ? 3 : 1),
+        DescentNodeKind.elite => health > 0.75 ? 4 : 0,
+        DescentNodeKind.shop => run.coins >= 20 ? 3.5 : 1,
+        DescentNodeKind.treasure => 3,
+        DescentNodeKind.event => 2,
+        _ => 2,
+      };
+  var best = ways.first;
+  for (final n in ways.skip(1)) {
+    if (score(n) > score(best)) best = n;
+  }
+  return best;
 }
