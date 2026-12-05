@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_clan_rank.dart'
-    show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
+    show towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
@@ -19,7 +19,8 @@ import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_marks_text.dart';
 import 'tower_backdrop.dart';
-import 'tower_clan_rank_view.dart' show showTowerSwornSheet;
+import 'tower_clan_rank_view.dart'
+    show showTowerSwornSheet, towerClanRankSwitchOn;
 import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
 import 'tower_heat_step.dart';
@@ -115,7 +116,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
     // climb; a dismissed sheet stays on the hero choice.
     final progress = ref.read(towerProvider).value?.progress;
     var sworn = '';
-    if (towerClanRankOn && progress != null) {
+    if (towerClanRankSwitchOn(ref) && progress != null) {
       final oaths = towerClanStartOathsOf(towerClanRanksFor(progress.favour),
           pool: progress.clans);
       if (oaths.isNotEmpty) {

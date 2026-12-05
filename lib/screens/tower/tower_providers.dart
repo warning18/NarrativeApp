@@ -425,15 +425,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     if (!identical(chosen, run)) await setRun(chosen);
   }
 
-  /// The die [dieId] of the bag seen, no longer new (towerMarkDieSeen),
-  /// saved at once.
-  Future<void> markDieSeen(String dieId) async {
-    final run = _now.run;
-    if (run == null) return;
-    final seen = towerMarkDieSeen(run, dieId);
-    if (!identical(seen, run)) await setRun(seen);
-  }
-
   /// The last event's result made by a move of this session (setRun), its
   /// d20 not yet shown: the only one that tumbles. A result read from the
   /// save (Continue climb) was rolled and shown already: it is set down.

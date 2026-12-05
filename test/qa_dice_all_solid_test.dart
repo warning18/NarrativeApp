@@ -1,14 +1,14 @@
 // QA guard (the user's feedback of 12 November: "all dice must be 3D objects,
 // some in Tower mode still seem to be a flat animation"; UX-2's v1.952): every
-// die the game has is drawn as a real solid, never as the flat polygon
-// (PolyDie), at every size, resting or mid-roll, with the cheap-solid flag
+// die the game has is drawn as a real solid, never as a flat polygon, at
+// every size, resting or mid-roll, with the cheap-solid flag
 // (`dieCheapSolids`, what one slow roll sets) forced on as well.
 //
 // The dice come from the DATA, not a list in this file: every id of dice.json
 // and every die of the Tower's own table (the Tower rolls its own faces of
 // some dice), each with the shape its face count gives (`dieShapeOf`). A die
 // is a solid when it is the cube (d6: the faces' `DieFaceTile`s) or a
-// `PolyDie3D` (d4, d8, d10, d12, d20); anything with a `PolyDie` is flat.
+// `PolyDie3D` (d4, d8, d10, d12, d20).
 //
 // It draws the three places a die is drawn: `Die3D` (the fight's party row,
 // the Tower's roll), `DieTile` (the Tower's "Your dice", the loadout's list,
@@ -26,7 +26,6 @@ import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/die_tile.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 import 'package:narrative_data_app/widgets/rolling_die.dart';
 import 'support/tower_data.dart';
 
@@ -71,11 +70,9 @@ void main() {
   setUp(dieResetQuality);
   tearDown(dieResetQuality);
 
-  /// What is on screen says "solid": the cube's faces or a PolyDie3D, and no
-  /// flat PolyDie. [what] names the die and the drawing for the failure.
+  /// What is on screen says "solid": the cube's faces or a PolyDie3D. [what]
+  /// names the die and the drawing for the failure.
   void expectSolid(WidgetTester tester, String what, DieShape shape) {
-    expect(find.byType(PolyDie), findsNothing,
-        reason: '$what draws a flat PolyDie');
     if (shape == DieShape.d6) {
       expect(find.byType(DieFaceTile), findsWidgets,
           reason: '$what (a d6) draws no cube');

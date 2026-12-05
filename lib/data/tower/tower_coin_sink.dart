@@ -117,33 +117,5 @@ List<TowerSmithFace> towerSmithFacesOf(
   ];
 }
 
-/// [hero] with [run]'s hones on its dice (towerHeroOf's last step): each
-/// honed face's value raised, the die's face list copied (the tables' own
-/// stay as they are).
-void towerApplySmithing(TowerRun run, SimCharacter hero) {
-  if (run.smithed.isEmpty) return;
-  final byDie = <String, Map<int, int>>{};
-  for (final MapEntry(:key, :value) in run.smithed.entries) {
-    final at = key.lastIndexOf(':');
-    if (at <= 0) continue;
-    final face = int.tryParse(key.substring(at + 1));
-    if (face == null || value <= 0) continue;
-    (byDie[key.substring(0, at)] ??= {})[face] = value;
-  }
-  for (final MapEntry(key: dieId, value: hones) in byDie.entries) {
-    final faces = hero.ownedDice[dieId];
-    if (faces == null) continue;
-    final honed = [
-      for (var i = 0; i < faces.length; i++)
-        hones[i] != null && towerSmithTypes.contains(faces[i]['type'])
-            ? {
-                ...faces[i],
-                'value':
-                    ((faces[i]['value'] as num?)?.toInt() ?? 0) + hones[i]!,
-              }
-            : faces[i],
-    ];
-    hero.ownedDice[dieId] = honed;
-    if (hero.diceId == dieId) hero.diceFaces = honed;
-  }
-}
+// [run]'s hones on its dice: a die upgrade (towerDieUpgradesOf, in
+// tower_die_upgrades.dart), worked in at towerHeroOf's last step.
