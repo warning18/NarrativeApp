@@ -28,6 +28,33 @@ isn't reconstructable from git history alone.
   too; the card stays the fallback where no figure is drawn.
 
 
+## [2.10.183+1264]
+
+### Added
+- Tower trial, OFF (`towerCalmFirstLive = false`, Settings row "Calm first
+  fight"): the user's calm first fight and straight ambush.
+  - Floor 1 is a plain fight: no ambush, Elite, affix, doctrine, condition,
+    anomaly or event. The early-floor balance stays (the foes' x0.85 health,
+    the damage factor, 25% back).
+  - An ambush floor draws no parley or shortcut and goes straight into the
+    fight (`towerLandingStepOf` returns the fight). The events it loses are
+    redrawn on floor 4 and up (the user's pick); the pedlar and the skill
+    placement wait for the landing after the fight.
+  - The bot and the sweep follow it; with the trial off nothing plays
+    differently.
+
+## [2.10.182+1263]
+
+### Changed
+- Tower: the hero choice shows the people's five callings together. After the
+  people, the calling step shows that people's five callings as small figures
+  drawn as that people (a row, "Human callings"), a tap picks one and the
+  figure above follows; the mastery strip stays. Under the calling card a row
+  "Your clans" shows the clans of that people and calling. With Core's trial
+  "every calling open" on, no calling lies locked. New strings
+  `tower_callings_row`, `tower_hero_clans` (English and French drafts).
+  Tests: `ux_tower_calling_tiles_test`.
+
 ## [2.10.181+1262]
 
 ### Added
