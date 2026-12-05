@@ -8703,9 +8703,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_clans_open_setting_desc': {
     AppLanguage.en:
-        'Every clan is open: a climb meets the clans behind your people and your calling, as in the story, and no clan is bought with marks. Applies from the next climb.',
+        'Every clan is open: a climb meets the clans behind your people and your calling, as in the story, and none is bought with marks. Applies from the next climb.',
     AppLanguage.fr:
-        'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun clan ne s’achète avec des marques. S’applique dès la prochaine ascension.',
+        'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun ne s’achète avec des marques. S’applique dès la prochaine ascension.',
   },
   'tower_callings_open_setting_title': {
     AppLanguage.en: 'Tower: every calling open (trial)',
@@ -8713,9 +8713,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_callings_open_setting_desc': {
     AppLanguage.en:
-        'All five callings can climb from the first climb, for every people; none is bought with marks. Applies from the next climb.',
+        'All five callings are open from the first climb, for every people; none is bought with marks. Applies from the next climb.',
     AppLanguage.fr:
-        'Les cinq vocations peuvent grimper dès la première ascension, pour tous les peuples\u00a0; aucune ne s’achète avec des marques. S’applique dès la prochaine ascension.',
+        'Les cinq vocations sont ouvertes dès la première ascension, pour tous les peuples\u00a0; aucune ne s’achète avec des marques. S’applique dès la prochaine ascension.',
   },
   'tower_skill_face_setting_desc': {
     AppLanguage.en:
