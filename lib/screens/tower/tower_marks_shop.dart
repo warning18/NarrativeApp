@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coins.dart';
-import '../../data/tower/tower_clan_rank.dart' show towerClanRankOn;
 import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
@@ -15,6 +14,7 @@ import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_palette.dart';
+import 'tower_clan_rank_view.dart' show towerClanRankSwitchOn;
 import 'tower_heat_view.dart' show towerSeamRadius;
 import 'tower_providers.dart';
 
@@ -32,7 +32,7 @@ class TowerMarksTabs extends ConsumerWidget {
       'tower_marks_tab_perks',
       'tower_marks_tab_looks',
       // Clan rank (a trial, off by default): the clans' ranks.
-      if (towerClanRankOn) 'tower_clans_tab',
+      if (towerClanRankSwitchOn(ref)) 'tower_clans_tab',
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
