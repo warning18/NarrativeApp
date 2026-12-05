@@ -46,7 +46,8 @@ class DieTile extends StatelessWidget {
     final skin = dieSkinOf(dieId);
     final tone = glowing || skin.glow == null
         ? skin
-        : DieSkin(skin.material, skin.base, skin.edge, skin.pattern);
+        : DieSkin(skin.material, skin.base, skin.edge, skin.pattern, null,
+            skin.plate);
     if (cutPaper && const {4, 6, 8, 10, 12, 20}.contains(faces)) {
       return _cutPaperTile(shape, skin);
     }

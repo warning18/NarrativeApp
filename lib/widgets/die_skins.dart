@@ -29,7 +29,8 @@ enum DiePattern {
 }
 
 class DieSkin {
-  const DieSkin(this.material, this.base, this.edge, this.pattern, [this.glow]);
+  const DieSkin(this.material, this.base, this.edge, this.pattern,
+      [this.glow, this.plate]);
 
   /// What the die is made of, for its sheet.
   final String material;
@@ -43,13 +44,69 @@ class DieSkin {
 
   /// The light it gives off, if any.
   final Color? glow;
+
+  /// The die's face plate (Art's 48 x 48 picture, with its own cream frame),
+  /// drawn in place of the stone and its pattern; null keeps the pattern.
+  final String? plate;
+
+  /// This skin with [plate] (kept when it is null).
+  DieSkin withPlate(String? plate) =>
+      DieSkin(material, base, edge, pattern, glow, plate ?? this.plate);
 }
+
+/// The dice that have a plate in assets/visuals/dice/plates (v2.10.186).
+const Set<String> diePlateIds = {
+  'apprentice_die',
+  'arcane_die',
+  'berserker_die',
+  'bulwark_die',
+  'chorus_die',
+  'cinder_die',
+  'court_die',
+  'flame_die',
+  'frost_die',
+  'gambler_die',
+  'greenwood_die',
+  'grosh_die',
+  'headsman_die',
+  'holy_die',
+  'hound_die',
+  'huntsman_die',
+  'iron_die',
+  'lantern_die',
+  'liora_die',
+  'malrik_die',
+  'ossuary_die',
+  'pilgrim_die',
+  'sage_die',
+  'shadow_die',
+  'starter_die',
+  'stone_die',
+  'storm_die',
+  'tally_die',
+  'tearglass_die',
+  'tempest_die',
+  'tide_die',
+  'tobin_die',
+  'twinfang_die',
+  'vess_die',
+  'vigil_die',
+  'void_die',
+};
+
+/// The plate file of die [id], or null when it has none.
+String? diePlateOf(String? id) =>
+    diePlateIds.contains(id) ? 'assets/visuals/dice/plates/$id.png' : null;
 
 const DieSkin boneSkin =
     DieSkin('Bone', Color(0xFFCFC6AE), Palette.stone42, DiePattern.pips);
 
 /// The skin of the die [id] (dice.json key).
-DieSkin dieSkinOf(String? id) => dieSkins[id] ?? boneSkin;
+DieSkin dieSkinOf(String? id) {
+  final skin = dieSkins[id] ?? boneSkin;
+  final plate = diePlateOf(id);
+  return plate == null ? skin : skin.withPlate(plate);
+}
 
 const Map<String, DieSkin> dieSkins = {
   'starter_die': boneSkin,

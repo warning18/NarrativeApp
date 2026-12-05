@@ -8,6 +8,35 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.187+1268]
+
+### Added
+- The Green Descent, PR 1 of 6 (docs/proposals/descent-rules.md): its map,
+  data and rules only, not yet played or shown. `descentMapOf(seed)` lays
+  out 24 depths in four stretches: a single node at the way in, the two
+  gates (6, 18), the mid boss (12) and the heart (24, the Gardener); two
+  or three nodes on up to three lanes between them, each one depth down to
+  its own lane or a neighbour, so paths cross and rejoin and none skips a
+  depth. Node kinds by weight (fight, elite, event, rest, shop, treasure)
+  under the placement rules: no rest or shop just below a single node, no
+  two elites in a row, a rest before each single node, a shop in each
+  half. The map is rebuilt from the seed and never saved; a run will save
+  its path (`descentPathValid`). The Tower plays as before: the map draws
+  from a new stream of its own.
+
+## [2.10.186+1267]
+
+### Changed
+- Dice: every die's faces wear Art's picture, a face plate with the die's own
+  material frame, in place of the stone and its pattern. The face's kind (the
+  attack, the guard, a heal...) is a 2 px coloured border outside the plate, no
+  tint over the picture; a face's type icon and value are cream with a dark
+  edge so they read on any texture. It shows on the cube, on the d8, d10 and
+  d12 facets, on the face sheets and in the Tower's ink look (the die's plate
+  on the ink die). A die with no plate keeps its pattern. The 36 plates are in
+  `assets/visuals/dice/plates/` (the bamboo texture is staged, not wired). Test:
+  `ux_die_plates_test`.
+
 ## [2.10.185+1266]
 
 ### Fixed
