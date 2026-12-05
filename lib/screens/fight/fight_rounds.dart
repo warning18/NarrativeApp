@@ -47,7 +47,13 @@ extension _FightRounds on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) async {
-    if (_over || _rolling || _settlingRound || _rollCount >= _rollCap) return;
+    if (_over ||
+        _rolling ||
+        _settlingRound ||
+        _foeTurn ||
+        _rollCount >= _rollCap) {
+      return;
+    }
     // A roll while the foes' dice are in the air lands them at once.
     if (_foePhase) _closeFoePhase();
     final acting = _actingParty;

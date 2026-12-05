@@ -461,6 +461,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (see [_confirmRoll]): no die is rolled while the round settles.
   bool _settlingRound = false;
 
+  /// The foes' turn is on (from their throw in an ambush, or from the first
+  /// blow of a round, to the last blow and its bar): nothing of the player's
+  /// hand starts, whatever the button, the auto roll or the fast rounds say.
+  bool _foeTurn = false;
+
   /// The Stack the aim line is drawn in and measured against.
   final GlobalKey _battleSpaceKey = GlobalKey();
 

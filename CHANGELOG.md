@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.191+1272]
+
+### Fixed
+- Tower fights: no roll until the foes' turn is over. In an ambush a tap on
+  Roll during the foes' throw rolled your dice while they struck; the Roll
+  button, Roll for me and the fast rounds now wait from the foes' throw to the
+  last blow and its bar. Test: `ux_fight_turn_test`.
+
 ## [2.10.189+1270]
 
 ### Added

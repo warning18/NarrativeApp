@@ -276,6 +276,7 @@ extension _FightControls on _FightScreenState {
                     onPressed: (!anyDieAvailable ||
                             _rolling ||
                             _settlingRound ||
+                            _foeTurn ||
                             _fastRunning)
                         ? null
                         : () => _rollDice(dice, skills, items),

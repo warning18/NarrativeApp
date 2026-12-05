@@ -206,6 +206,45 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets(
+      'no roll until the foes\' turn is over: an ambush ignores the Roll '
+      'button from the throw to the last bar', (tester) async {
+    await openFight(tester, ambushRun());
+    final rollButton = find.ancestor(
+        of: find.byIcon(Icons.casino), matching: find.byType(ElevatedButton));
+    bool tray() => find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
+    bool ring() => find
+        .byWidgetPredicate((w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('foe_die_acting_'))
+        .evaluate()
+        .isNotEmpty;
+    // The ambush: the throw, then each foe's blow; the next tray is the new
+    // round's (the player's, a roll is allowed there).
+    var sawThrow = false, sawRing = false, checked = 0;
+    for (var i = 0; i < 600; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+      if (tray() && !sawRing) sawThrow = true;
+      if (ring()) sawRing = true;
+      if (sawRing && !ring()) break;
+      if (!sawThrow || rollButton.evaluate().isEmpty) continue;
+      checked++;
+      expect(tester.widget<ElevatedButton>(rollButton).onPressed, isNull,
+          reason: 'the Roll button is off while the foes throw and strike');
+    }
+    expect(sawThrow, isTrue);
+    expect(checked, greaterThan(5));
+    // The turn over, the hand is the player's again.
+    for (var i = 0; i < 100; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the effects have the figures to land on (the Tower panels)',
       (tester) async {
     await openFight(tester, ambushRun());
