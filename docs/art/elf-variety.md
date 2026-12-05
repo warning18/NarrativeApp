@@ -17,3 +17,6 @@ Per calling: dress frame 1 + turntable (8 dirs) 1 + idle 1 + walk (skeleton-v3) 
 Recolour all five (0 gens) and regenerate the weakest (rogue or ranger): 6-8 gens.
 
 Recommendation: C. Nothing is generated before the Manager's go and a cap.
+
+## Status (5 Dec 2026)
+On hold, no generation. The user's real concern is the hero choice screen (pick the people first, then see the callings drawn as that people); UX draws it. These options stay on file in case the elves still look alike on the new screen.
