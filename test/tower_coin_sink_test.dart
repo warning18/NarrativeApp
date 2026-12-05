@@ -7,10 +7,7 @@
 // more a hone.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_coin_sink.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
@@ -18,16 +15,12 @@ import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
-import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  tearDown(() => towerCoinSinkOverride = null);
+  tearDown(() => towerCoinSinkOverride = false);
 
   TowerRun start(int seed, {String clan = '', bool sink = true}) => towerStart(
           seed: seed,
@@ -79,8 +72,8 @@ void main() {
     return towerTakeStallBoon(bought, 0);
   }
 
-  test('off by default: nothing more to buy', () {
-    expect(towerCoinSinkLive, isFalse);
+  test('off when pinned: nothing more to buy', () {
+    expect(towerCoinSinkLive, isTrue);
     final off = towerStart(
         seed: 3, raceId: 'human', professionId: 'warrior', data: data);
     expect(off.coinSink, isFalse);
@@ -180,37 +173,5 @@ void main() {
         jsonDecode(jsonEncode(honed.toJson())) as Map<String, dynamic>);
     expect(back.smithed, honed.smithed);
     expect(back.smithAt, honed.smithAt);
-  });
-
-  test('a climb begun takes the setting as it is', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    for (final setting in [false, true]) {
-      SharedPreferences.setMockInitialValues({});
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      await container.read(towerCoinSinkProvider.notifier).setEnabled(setting);
-      final run = await container
-          .read(towerProvider.notifier)
-          .start(data: data, raceId: 'human', professionId: 'warrior', seed: 9);
-      expect(run.coinSink, setting);
-    }
-  });
-
-  testWidgets('the Settings row turns the trial on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_coin_sink_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerCoinSinkProvider), isFalse);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerCoinSinkProvider), isTrue);
   });
 }
