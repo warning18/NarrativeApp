@@ -48,7 +48,8 @@ class TowerCheckRoll extends ConsumerStatefulWidget {
 
   final TowerEventResult result;
 
-  /// The fight follows (towerCheckAmbushOf): the alert plays.
+  /// The fight follows (towerCheckAmbushOf): after a failed check the alert
+  /// plays, after a passed one the pop-in fades into the fight.
   final bool ambush;
 
   /// The pop-in is over; the screen goes on to the floor, or to the fight
@@ -90,7 +91,9 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
 
   void _next() {
     if (!mounted) return;
-    if (widget.ambush) {
+    // The alert is for a failed check; a passed one that ends in the fight
+    // goes on with the calm fade (no flash, no word).
+    if (widget.ambush && !widget.result.passed) {
       setState(() => _phase = _Phase.alert);
       if (_still) {
         _alert.value = 1;

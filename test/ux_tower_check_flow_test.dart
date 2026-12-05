@@ -83,10 +83,11 @@ void main() {
 
   // Found by scanning the seeds: a failed check whose landing's next step is
   // the fight, and a passed one whose landing holds an event first.
-  late TowerRun failFight, passEvent;
+  late TowerRun failFight, passEvent, passFight;
   setUp(() {
     failFight = waiting(1, 12);
     passEvent = waiting(2, 3);
+    passFight = waiting(1, 6);
   });
 
   test('the landing after each check: its next step says if it is an ambush',
@@ -94,6 +95,9 @@ void main() {
     final failed = towerResolveCheck(failFight, data);
     expect(failed.lastEvent!.passed, isFalse);
     expect(towerCheckAmbushOf(failed, data), isTrue);
+    final calm = towerResolveCheck(passFight, data);
+    expect(calm.lastEvent!.passed, isTrue);
+    expect(towerCheckAmbushOf(calm, data), isTrue);
     final passed = towerResolveCheck(passEvent, data);
     expect(passed.lastEvent!.passed, isTrue);
     expect(towerCheckAmbushOf(passed, data), isFalse);
@@ -165,6 +169,21 @@ void main() {
     expect(find.byKey(const Key('tower_check_roll')), findsOneWidget);
     await run(tester, 6000);
     // The alert plays after the verdict, then the fight opens by itself.
+    await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
+    expect(find.byType(FightScreen), findsOneWidget);
+  });
+
+  testWidgets('a passed check that ends in the fight: a calm fade, no alert',
+      (tester) async {
+    await boot(tester, passFight);
+    await face(tester);
+    var alert = false;
+    for (var t = 0; t < 6000; t += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+      alert |=
+          find.byKey(const Key('tower_check_ambush')).evaluate().isNotEmpty;
+    }
+    expect(alert, isFalse);
     await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
     expect(find.byType(FightScreen), findsOneWidget);
   });
