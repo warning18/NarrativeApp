@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.170+1251]
+
+### Added
+- Tower: the run's end record keeps how the hero died: the kind of foe that
+  struck the last blow, its element (or a plain blow), a poison tick, and
+  whether the floor was hexed. `towerDeathLineKeyOf` picks one of
+  Narrative's short death lines from them (EN and FR), the same each time
+  for a climb. UX's death screen shows it next; nothing on screen yet.
+
 ## [2.10.168+1249]
 
 ### Fixed
