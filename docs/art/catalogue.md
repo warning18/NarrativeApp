@@ -97,3 +97,6 @@ Update (2 Dec 2026): the user approved the set; hexborn was retried once (seed 1
 
 ## Hero idle and walk animations (5 Dec 2026)
 `art/pixellab-hero-anim/final/` (25 idles of 4 frames, 20 walks of 6 frames, 48x48, hero palette), GIFs in `final/gifs/`, board `docs/art/boards/hero-idle-walk-all.png`, brief `docs/art/handoff-ux-hero-anim.md`. PixelLab `animate_character`: idle = template `breathing-idle` east (1 gen each); walk = skeleton-v3 `walking` east (3 gens each, west by mirror). Scripts `art/pixellab-hero-anim/batch.py` and `post.py`. Cost: sample 4 (human warrior idle, elf warrior idle and two template walks) + skeleton-v3 test 3 + batch 80 (23 idles + 19 walks x 3) = 87 gens; the batch alone was 80 of its cap of 85.
+
+## Die face plates, sample (Dec 2026)
+flame, frost, void, liora: 48×48, pixflux, Apollo forced, lineless basic shading. Prompts in `art/pixellab-dice/gen.py` (seed 11; flame and void retry seed 23). 6 gens. For: die face background under the glyph (UX mock). Files `art/pixellab-dice/handoff/`.
