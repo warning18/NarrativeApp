@@ -76,8 +76,8 @@ const List<_Flat> _fight = [
   _Flat('plant_b', 0.82, 0.50, move: _Move.sway),
   _Flat('plant_b', 0.2, 0.30, move: _Move.sway),
   _Flat('plant_a', 0.7, 0.30, move: _Move.sway, flip: true),
-  _Flat('chain', 0.03, 0.13, bottom: false, move: _Move.hang),
-  _Flat('chain', 0.95, 0.13, bottom: false, move: _Move.hang),
+  _Flat('chain', -0.01, 0.13, bottom: false, move: _Move.hang),
+  _Flat('chain', 0.975, 0.13, bottom: false, move: _Move.hang),
 ];
 
 // The floor scene: the headline and the tabs on top, the cards and the Fight
