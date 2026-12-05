@@ -87,8 +87,12 @@ class _Fx {
       _accent();
       return;
     }
-    _style();
-    _tierDetails();
+    // The vector effect (drawn by code) plays only when asked: a hit shows
+    // Art's pixel strips or nothing but its number (v2.10.192).
+    if (vfxVectorFallback) {
+      _style();
+      _tierDetails();
+    }
     _accent();
   }
 
