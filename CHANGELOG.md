@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.200+1281]
+## [2.10.195+1276]
 
 ### Changed
 - Tower: "Place your new skill" (v2.10.175) is on by default, as the user
