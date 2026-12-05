@@ -17,9 +17,14 @@ import 'tower_events.dart';
 import 'tower_hero.dart' show TowerData;
 import 'tower_rules4.dart' show towerCanBuyPotion;
 import 'tower_run.dart';
+import 'tower_skill_face.dart' show towerPendingSkillOf;
 
 /// The step a landing is at (towerLandingStepOf).
 enum TowerLandingStep {
+  /// A new skill waiting for its face (tower_skill_face.dart, the trial
+  /// on): placed before anything else, wherever the climb stands.
+  placeSkill,
+
   /// The fork's doors (towerDoorPending).
   doors,
 
@@ -43,6 +48,9 @@ enum TowerLandingStep {
 /// The step [run]'s landing is at, or null when it is not on a landing (a
 /// table to choose, a check to roll, a fight begun, the climb over).
 TowerLandingStep? towerLandingStepOf(TowerRun run, TowerData data) {
+  if (towerPendingSkillOf(run, data) != null) {
+    return TowerLandingStep.placeSkill;
+  }
   if (run.status != TowerStatus.climbing || run.fightBegun) {
     return run.status == TowerStatus.climbing ? TowerLandingStep.fight : null;
   }
