@@ -28,6 +28,8 @@ import 'package:narrative_data_app/combat/foe_real_dice.dart'
 
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
+import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
+    show basicSkillsOverride;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -124,6 +126,11 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
     towerSkillFaceOverride = true;
   }
+  // TOWER_SWEEP_BASIC=on: the basic faces as skills
+  // (tower_basic_skills.dart), rank-ups raising them.
+  if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'on') {
+    basicSkillsOverride = true;
+  }
   // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
   // playTowerRun(descent:), tower_descent.dart).
   if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
@@ -191,11 +198,14 @@ void main() {
   if (out == null || out.isEmpty) return;
   final first = int.parse(sweepEnv('TOWER_SWEEP_FIRST', '1'));
   final count = int.parse(sweepEnv('TOWER_SWEEP_COUNT', '100'));
-  final heats =
-      sweepEnv('TOWER_SWEEP_HEATS', '0,1,2,3').split(',').map(int.parse);
-  final policies = sweepEnv('TOWER_SWEEP_POLICIES',
-          'greedy,random,first,last,refuse,die,spell,gamble')
-      .split(',');
+  final heats = sweepEnv(
+    'TOWER_SWEEP_HEATS',
+    '0,1,2,3',
+  ).split(',').map(int.parse);
+  final policies = sweepEnv(
+    'TOWER_SWEEP_POLICIES',
+    'greedy,random,first,last,refuse,die,spell,gamble',
+  ).split(',');
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
   final resumeEvery = int.parse(sweepEnv('TOWER_SWEEP_RESUME', '8'));
@@ -207,24 +217,31 @@ void main() {
       for (final heat in heats) {
         for (final policy in policies) {
           for (final unlocks in unlocksSet) {
-            final base =
-                unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+            final base = unlocks == 'all'
+                ? towerAllUnlocked
+                : const TowerProgress();
             final mastered = masteryMax
-                ? base.copyWith(mastery: {
-                    for (final c in base.professions) c: towerMasteryRanks.last,
-                  })
+                ? base.copyWith(
+                    mastery: {
+                      for (final c in base.professions)
+                        c: towerMasteryRanks.last,
+                    },
+                  )
                 : base;
             final progress = clanMax
-                ? mastered.copyWith(favour: {
-                    for (final c in towerClans) c: towerClanRanks.last,
-                  })
+                ? mastered.copyWith(
+                    favour: {
+                      for (final c in towerClans) c: towerClanRanks.last,
+                    },
+                  )
                 : mastered;
             final pool = progress.clans.toList()..sort();
             final sworn = clanMax ? pool[seed % pool.length] : null;
             // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).
-            final callings =
-                towerOpenCallingsFor(progress, data.professions.keys).toList()
-                  ..sort();
+            final callings = towerOpenCallingsFor(
+              progress,
+              data.professions.keys,
+            ).toList()..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
             if (only.isNotEmpty) {
@@ -236,21 +253,26 @@ void main() {
             // per-calling cells are each a different slice of the seeds.
             for (final calling
                 in cross ? callings : [callings[seed % callings.length]]) {
-              lines.writeln(jsonEncode(sweepClimb(
-                  seed,
-                  heat,
-                  policy,
-                  unlocks,
-                  progress,
-                  calling,
-                  data,
-                  resumeEvery > 0 && seed % resumeEvery == 0,
-                  clanId: sworn,
-                  rules: weather
-                      ? towerWeatherRules
-                      : doors
-                          ? towerDoorRules
-                          : null)));
+              lines.writeln(
+                jsonEncode(
+                  sweepClimb(
+                    seed,
+                    heat,
+                    policy,
+                    unlocks,
+                    progress,
+                    calling,
+                    data,
+                    resumeEvery > 0 && seed % resumeEvery == 0,
+                    clanId: sworn,
+                    rules: weather
+                        ? towerWeatherRules
+                        : doors
+                        ? towerDoorRules
+                        : null,
+                  ),
+                ),
+              );
               runs++;
             }
           }
@@ -281,12 +303,13 @@ void _careers(String out, TowerData data) {
         for (var c = 1; c <= maxClimbs && shop == null; c++) {
           final heat = climbHeat ? progress.heatOpen : 0;
           final run = playTowerRun(
-              seed: p * 1000 + c,
-              data: data,
-              progress: progress,
-              events: towerEventsLive,
-              rules: towerRulesLive,
-              heat: heat);
+            seed: p * 1000 + c,
+            data: data,
+            progress: progress,
+            events: towerEventsLive,
+            rules: towerRulesLive,
+            heat: heat,
+          );
           final before = progress.marks;
           progress = progress.afterRun(run);
           paid.add(progress.marks - before);
@@ -297,7 +320,7 @@ void _careers(String out, TowerData data) {
             bought = false;
             final options = [
               for (final u in towerUnlocks)
-                if (progress.canBuy(u.id)) u
+                if (progress.canBuy(u.id)) u,
             ]..sort((a, b) => a.cost.compareTo(b.cost));
             if (options.isNotEmpty) {
               progress = progress.buy(options.first.id);
@@ -340,8 +363,9 @@ void _careers(String out, TowerData data) {
           'shop': shop,
           'firstWin': firstWin,
           'spent': spent,
-          'avgMarks':
-              paid.isEmpty ? 0 : paid.reduce((a, b) => a + b) / paid.length,
+          'avgMarks': paid.isEmpty
+              ? 0
+              : paid.reduce((a, b) => a + b) / paid.length,
           'heatWon': progress.heatWon,
           'climbs': paid.length,
         });
