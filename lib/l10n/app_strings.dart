@@ -2692,6 +2692,35 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Green Descent',
     AppLanguage.fr: 'La Descente verte',
   },
+  // The Green Descent's entry and its run screen (UX-2).
+  'descent_try_setting_title': {
+    AppLanguage.en: 'Try the Green Descent',
+    AppLanguage.fr: 'Essayer la Descente verte',
+  },
+  'descent_try_setting_desc': {
+    AppLanguage.en:
+        'Shows the Green Descent next to the climb in the Tower, before it opens for everyone. Your climb is not touched.',
+    AppLanguage.fr:
+        'Montre la Descente verte à côté de l\'ascension dans la Tour, avant son ouverture à tous. Votre ascension n\'est pas touchée.',
+  },
+  'descent_start_line': {
+    AppLanguage.en:
+        'No stairs: a map of {max} depths, and a way down chosen at each fork.',
+    AppLanguage.fr:
+        'Pas d\'escalier : une carte de {max} profondeurs, et un chemin choisi à chaque embranchement.',
+  },
+  'descent_start': {
+    AppLanguage.en: 'Go down',
+    AppLanguage.fr: 'Descendre',
+  },
+  'descent_depth_short': {
+    AppLanguage.en: 'Depth {n} of {max}',
+    AppLanguage.fr: 'Profondeur {n} sur {max}',
+  },
+  'descent_fever': {
+    AppLanguage.en: 'Fever',
+    AppLanguage.fr: 'Fièvre',
+  },
   'descent_depth_of': {
     AppLanguage.en: 'DEPTH {n} OF {max}',
     AppLanguage.fr: 'PROFONDEUR {n} SUR {max}',
