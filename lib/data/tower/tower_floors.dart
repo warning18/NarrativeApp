@@ -224,7 +224,8 @@ class TowerFloor {
           bool shortWardens = false,
           double? blowCap,
           int foeDiceRead = 0,
-          bool foeRealDice = false}) =>
+          bool foeRealDice = false,
+          bool armourMeter = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -244,6 +245,8 @@ class TowerFloor {
         // The foes' dice (foe_die.dart): a picture of their rolls.
         foeDice: foeDiceOn,
         foeRealDice: foeRealDice,
+        // Armour as a fight meter (the climb's switch, armour_meter.dart).
+        armourMeter: armourMeter,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,

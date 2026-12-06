@@ -44,6 +44,7 @@ class _SimFight {
     this.blowCapShare,
     this.foeRealDice = false,
     this.anomaly,
+    this.armourMeter = false,
   });
 
   // simulateSimFight's arguments ([c] the character, [s] its signs).
@@ -95,6 +96,12 @@ class _SimFight {
   /// The foes' own dice decide their turns (foe_real_dice.dart, the trial):
   /// the Tower's fight, as the fight screen's EncounterModifiers.
   final bool foeRealDice;
+
+  /// Armour as a fight meter (armour_meter.dart), as the fight screen plays
+  /// it: the hero's [meter] filled as the fight opens, raised by each
+  /// turn's block, drained by the blows; each ally its own.
+  final bool armourMeter;
+  int meter = 0;
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see

@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/ability_check.dart' show checkPasses;
 
+import '../combat/armour_meter.dart' show armourMeterOn;
 import '../combat/combat_engine.dart'
     show
         chapterRewardMultiplier,

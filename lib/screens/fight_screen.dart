@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../combat/armour_meter.dart';
 import '../combat/foe_die.dart';
 import '../combat/foe_real_dice.dart';
 import '../combat/battlefield_condition.dart';

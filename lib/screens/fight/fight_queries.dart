@@ -267,6 +267,16 @@ extension _FightQueries on _FightScreenState {
         boss: isBossEnemy(enemy.enemyId, enemy.data));
   }
 
+  /// Whether this fight plays armour as a meter (combat/armour_meter.dart):
+  /// a Tower fight its climb's switch, any other fight the switch as it is.
+  bool get _armourMeterOn =>
+      widget.modifiers.tower ? widget.modifiers.armourMeter : armourMeterOn;
+
+  /// [member]'s armour with no element's resist: what fills the meter as
+  /// the fight opens (_mitigationFor less the resist).
+  int _armourOf(_PartyMember member, Map<String, dynamic> items) =>
+      _mitigationFor(member, '', items);
+
   /// How much of a hit of [element] [target]'s armor soaks: base armor,
   /// gear (with its stat scaling, alignment bonus and set/unique effects),
   /// an armed Iron Skin charm and the gear's resist to the element. Block
@@ -321,6 +331,18 @@ extension _FightQueries on _FightScreenState {
     final planned = previews[target.id];
     if (planned != null) {
       block = max(block, planned.block + (_spellBlock[target.id] ?? 0));
+    }
+    if (_armourMeterOn) {
+      // The meter (armour_meter.dart): the element's resist cuts the blow,
+      // the meter as it will stand in the foes' turn (this turn's block in
+      // it) soaks the rest. [absorbed] is what the meter takes.
+      final resist =
+          _elementalResist(pending.move.element, target.equippedItemIds, items);
+      final meter =
+          armourMeterRaised(target.armourMeter, block, target.maxHealth);
+      final cut = max(0, raw - resist);
+      final soak = armourMeterSoak(cut, meter);
+      return (raw: raw, net: soak.damage, absorbed: cut - soak.damage);
     }
     final net = max(
         0, raw - block - _mitigationFor(target, pending.move.element, items));

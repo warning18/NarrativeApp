@@ -48,6 +48,7 @@ import 'tower_rules4.dart';
 import 'tower_tables.dart';
 import 'tower_gentle_start.dart' show towerBlowCapOn;
 import 'tower_calm_first.dart' show towerCalmFirstOn;
+import '../../combat/armour_meter.dart' show armourMeterOn;
 import 'tower_basic_skills.dart' show basicSkillsOn;
 import '../../combat/foe_real_dice.dart' show foeRealDiceOn;
 import 'tower_descent.dart' show descentFloorOf, towerTopOf;
@@ -157,6 +158,7 @@ class TowerRun {
     this.blowCap = false,
     this.skillFace = false,
     this.calmFirst = false,
+    this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
     this.skillPlaced = const [],
@@ -423,6 +425,7 @@ class TowerRun {
       blowCap: json['blowCap'] == true,
       skillFace: json['skillFace'] == true,
       calmFirst: json['calmFirst'] == true,
+      armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
       foeRealDice: json['foeRealDice'] == true,
@@ -876,6 +879,11 @@ class TowerRun {
   /// Saved with it.
   final bool calmFirst;
 
+  /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
+  /// climb began, so a climb never changes its rules halfway. A climb saved
+  /// before has none (the flat cut, as then). Saved with it.
+  final bool armourMeter;
+
   /// The basic faces as skills (tower_basic_skills.dart): each Attack,
   /// Defend, Heal and Mana face worth its number plus its basic skill's
   /// rank, and rank-up cards may raise them. The switch, as the climb
@@ -1083,6 +1091,7 @@ class TowerRun {
     bool? blowCap,
     bool? skillFace,
     bool? calmFirst,
+    bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
     List<String>? skillPlaced,
@@ -1183,6 +1192,7 @@ class TowerRun {
         blowCap: blowCap ?? this.blowCap,
         skillFace: skillFace ?? this.skillFace,
         calmFirst: calmFirst ?? this.calmFirst,
+        armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
         skillPlaced: skillPlaced ?? this.skillPlaced,
@@ -1336,6 +1346,7 @@ class TowerRun {
         if (blowCap) 'blowCap': true,
         if (skillFace) 'skillFace': true,
         if (calmFirst) 'calmFirst': true,
+        if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
         if (skillPlaced.isNotEmpty) 'skillPlaced': skillPlaced,
@@ -1555,6 +1566,7 @@ TowerRun towerStart({
     blowCap: towerBlowCapOn,
     skillFace: towerSkillFaceOn,
     calmFirst: towerCalmFirstOn,
+    armourMeter: armourMeterOn,
     basicSkills: basicSkillsOn,
     foeRealDice: foeRealDiceOn,
     earlyEmbers: towerEarlyEmbersOn,

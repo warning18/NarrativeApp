@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'ability_check.dart' show checkBonusFor;
 
+import '../combat/armour_meter.dart';
 import '../combat/combat_engine.dart';
 import '../combat/dice_faces.dart';
 import '../combat/dice_tamper.dart';
@@ -1195,6 +1196,7 @@ SimFightOutcome simulateSimFight({
   double healthMultiplier = 1.0,
   double? blowCapShare,
   bool foeRealDice = false,
+  bool armourMeter = false,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1236,6 +1238,7 @@ SimFightOutcome simulateSimFight({
     healthMultiplier: healthMultiplier,
     blowCapShare: blowCapShare,
     foeRealDice: foeRealDice,
+    armourMeter: armourMeter,
   ).._setup();
   return fight.run();
 }

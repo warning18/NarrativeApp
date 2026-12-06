@@ -244,6 +244,15 @@ class _PartyMember {
   int currentHealth;
   int block = 0;
 
+  /// Armour as a fight meter (combat/armour_meter.dart), when the fight
+  /// plays it (_armourMeterOn): filled as the fight opens, raised by the
+  /// block of each turn, drained by the foes' blows, gone at its end.
+  int armourMeter = 0;
+
+  /// What [armourMeter] was filled with as the fight opened (the chip's
+  /// full mark).
+  int armourOpening = 0;
+
   /// The status this member's shield lays on the enemy that strikes it
   /// (Glacial Ward, Thornwall), for the round the shield stands.
   StatusEffect? reflect;
