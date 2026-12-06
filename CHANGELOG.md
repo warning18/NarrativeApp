@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.215+1297]
+## [2.10.212+1294]
 
 ### Changed
 - Tower cards: the tag says the card's type only (a clan's skill says "Skill",
@@ -22,6 +22,17 @@ isn't reconstructable from git history alone.
   skill placed on it too, a skill face's own skill), in place of the same gold
   star on every skill face; the rank-up die reads the same. Tests:
   `ux_die_disc_skill_test`.
+
+## [2.10.211+1293]
+
+### Added
+- Foes breathe (the user: "can you add idle to the monsters too?"): the foes'
+  one standing frame gets an idle made in code, no new art. The head and
+  shoulders rise one art pixel for half of each breath while the feet stay
+  planted, the pixel opened is filled with the row below; each foe in a pack
+  breathes a little later than the last. Still under Reduce Motion, with the
+  hero-idle setting off. (A hand-made PixelLab idle can replace the frames
+  later.) Test: `ux_foe_breath_test`.
 
 ## [2.10.210+1292]
 
