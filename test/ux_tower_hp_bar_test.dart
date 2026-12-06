@@ -73,6 +73,16 @@ void main() {
     expect(find.byKey(const Key('hp_weaken')), findsOneWidget);
     expect(find.byKey(const Key('hp_poison_tick')), findsOneWidget,
         reason: 'two statuses at once');
+    // A stun shows on a poisoned (green) bar too: ice-blue rails.
+    await show(tester,
+        const InkHpBar(current: 25, max: 29, poisoned: true, stunned: true));
+    expect(fillOf(tester), inkPoison);
+    expect(find.byKey(const Key('hp_stun')), findsOneWidget);
+    await show(tester, const InkHpBar(current: 25, max: 29, stunned: true));
+    expect(find.byKey(const Key('hp_stun')), findsOneWidget);
+    expect(fillOf(tester), inkIce);
+    await show(tester, const InkHpBar(current: 25, max: 29));
+    expect(find.byKey(const Key('hp_stun')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -146,5 +156,42 @@ void main() {
     await tray(true);
     expect(find.byKey(const Key('foe_ambush_tag')), findsOneWidget);
     expect(find.byType(FoeAmbushTag), findsOneWidget);
+  });
+
+  testWidgets('the foes\' throw at a full die read raises no layout error',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    usePhone(tester, const Size(360, 640));
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: ProviderContainer(),
+        child: MaterialApp(
+            home: Scaffold(
+                body: FoeDieThrow(
+                    views: [
+              foeDieViewOf(
+                  enemyKey: 'e0',
+                  enemyId: 'rat',
+                  tier: TelegraphTier.full,
+                  faces: const [
+                    FoeDieFace(
+                        skillId: '',
+                        intent: EnemyIntent.attack,
+                        category: MoveCategory.attack,
+                        damage: 4,
+                        element: ''),
+                  ],
+                  landed: 0,
+                  targetId: 'hero',
+                  locked: false,
+                  live: false,
+                  broken: false),
+            ],
+                    lead: const Duration(milliseconds: 100),
+                    tumble: const Duration(milliseconds: 300))))));
+    // Every frame of the throw, the landed label included.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(tester.takeException(), isNull);
   });
 }

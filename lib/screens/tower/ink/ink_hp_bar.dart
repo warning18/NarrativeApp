@@ -2,7 +2,8 @@
 // user: "the current state and the future are mainly shown on the health
 // bar"): the health now; poison turns the fill green and its next tick is the
 // hatched green end, a stun turns it ice blue, a weakening lays grey stripes
-// on it; the blow to come is the pale end ("34 » 29 / 34" inside), what a
+// on it (a stun also rails it in ice, so it shows on a green bar); the blow to
+// come is the pale end ("34 » 29 / 34" inside), what a
 // guard soaks is the light striped part beside it; low health (a quarter or
 // less) has a white frame. No arrows anywhere: this is where it shows.
 import 'dart:math' as math;
@@ -86,6 +87,18 @@ class InkHpBar extends StatelessWidget {
                   ),
                 ),
               ),
+              // A stun: ice-blue rails along the whole bar, so it shows on a
+              // poisoned (green) bar too.
+              if (stunned)
+                const Positioned.fill(
+                  key: Key('hp_stun'),
+                  child: IgnorePointer(
+                      child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              border: Border.symmetric(
+                                  horizontal:
+                                      BorderSide(color: inkIce, width: 2.5))))),
+                ),
               if (weakened && ratio > 0)
                 Positioned(
                   left: 0,
