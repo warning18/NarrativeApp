@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.223+1305]
+
+### Changed
+- The rival fight puts the player on the left and the rival on the right (the
+  user's ask): each figure stands as drawn, facing the other, and the plates,
+  the bars, the foe's die chip and the odds follow their panels. Test:
+  `ux_tower_panel_layouts_test`.
+
 ## [2.10.222+1304]
 
 ### Changed
