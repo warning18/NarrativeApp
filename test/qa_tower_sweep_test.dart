@@ -217,9 +217,8 @@ void main() {
       for (final heat in heats) {
         for (final policy in policies) {
           for (final unlocks in unlocksSet) {
-            final base = unlocks == 'all'
-                ? towerAllUnlocked
-                : const TowerProgress();
+            final base =
+                unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
             final mastered = masteryMax
                 ? base.copyWith(
                     mastery: {
@@ -241,7 +240,8 @@ void main() {
             final callings = towerOpenCallingsFor(
               progress,
               data.professions.keys,
-            ).toList()..sort();
+            ).toList()
+              ..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
             if (only.isNotEmpty) {
@@ -268,8 +268,8 @@ void main() {
                     rules: weather
                         ? towerWeatherRules
                         : doors
-                        ? towerDoorRules
-                        : null,
+                            ? towerDoorRules
+                            : null,
                   ),
                 ),
               );
@@ -363,9 +363,8 @@ void _careers(String out, TowerData data) {
           'shop': shop,
           'firstWin': firstWin,
           'spent': spent,
-          'avgMarks': paid.isEmpty
-              ? 0
-              : paid.reduce((a, b) => a + b) / paid.length,
+          'avgMarks':
+              paid.isEmpty ? 0 : paid.reduce((a, b) => a + b) / paid.length,
           'heatWon': progress.heatWon,
           'climbs': paid.length,
         });
