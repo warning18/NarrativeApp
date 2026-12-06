@@ -346,7 +346,7 @@ void main() {
       final fr = lang == AppLanguage.fr;
       // The tarot card shows its kind in capitals; the card in hand is
       // repeated in full under the row.
-      final kind = fr ? 'Montée en rang' : 'Rank up';
+      final kind = fr ? 'Amélioration' : 'Upgrade';
       expect(
           find.byWidgetPredicate(
               (w) => w is Text && w.data?.toLowerCase() == kind.toLowerCase()),

@@ -172,6 +172,7 @@ class TowerRun {
     this.descentStops = const {},
     this.bargainTaken = const {},
     this.coinSink = false,
+    this.refusalCoins = false,
     this.stallExtra = const {},
     this.smithed = const {},
     this.smithAt = const {},
@@ -458,6 +459,7 @@ class TowerRun {
           if (f is num) f.toInt(),
       },
       coinSink: json['coinSink'] == true,
+      refusalCoins: json['refusalCoins'] == true,
       stallExtra: {
         for (final MapEntry(:key, :value)
             in ((json['stallExtra'] as Map?) ?? const {}).entries)
@@ -926,6 +928,11 @@ class TowerRun {
   /// stores' Smith a face. Saved with it.
   final bool coinSink;
 
+  /// Whether a table refused pays [towerCoinsPerRefusal] coins at once
+  /// rather than a mark at the end (v2.10.220): true for a climb begun since;
+  /// a climb saved before keeps its marks for refusals. Saved with it.
+  final bool refusalCoins;
+
   /// The 2nd and 3rd boons bought at a stall, by the store's floor, in the
   /// order taken (towerHeroOf replays them after [stallBoons]' first).
   final Map<int, List<TowerReward>> stallExtra;
@@ -990,7 +997,8 @@ class TowerRun {
   /// before the stores (floor events PR 4), raised for its [heat]
   /// (towerHeatMarksOf).
   int get marksEarned =>
-      towerMarksOf(heightCleared, refused.length, heat: heat, rules: rules);
+      towerMarksOf(heightCleared, refusalCoins ? 0 : refused.length,
+          heat: heat, rules: rules);
 
   /// The marks the run banks when it ends: those it earned, less those it
   /// spent in the stores ([marksSpent]). Also what a store may still take.
@@ -1090,6 +1098,7 @@ class TowerRun {
     Map<int, String>? descentStops,
     Set<int>? bargainTaken,
     bool? coinSink,
+    bool? refusalCoins,
     Map<int, List<TowerReward>>? stallExtra,
     Map<String, int>? smithed,
     Set<int>? smithAt,
@@ -1189,6 +1198,7 @@ class TowerRun {
         descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
         coinSink: coinSink ?? this.coinSink,
+        refusalCoins: refusalCoins ?? this.refusalCoins,
         stallExtra: stallExtra ?? this.stallExtra,
         smithed: smithed ?? this.smithed,
         smithAt: smithAt ?? this.smithAt,
@@ -1353,6 +1363,7 @@ class TowerRun {
         if (bargainTaken.isNotEmpty)
           'bargainTaken': (bargainTaken.toList()..sort()),
         if (coinSink) 'coinSink': true,
+        if (refusalCoins) 'refusalCoins': true,
         if (stallExtra.isNotEmpty)
           'stallExtra': {
             for (final MapEntry(:key, :value) in stallExtra.entries)
@@ -1556,6 +1567,7 @@ TowerRun towerStart({
     clanRank: towerClanRankOn,
     clanRanks: towerClanRanksFor(favour, on: towerClanRankOn),
     coinSink: towerCoinSinkOn,
+    refusalCoins: true,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(
             seed,
@@ -1938,6 +1950,8 @@ TowerRun towerPick(
           floor: run.floor + 1,
           refused:
               run.offer.isEmpty ? run.refused : {...run.refused, run.floor},
+          coins: run.coins + towerRefusalCoinsOf(run),
+          coinsEarned: run.coinsEarned + towerRefusalCoinsOf(run),
           offer: const [],
           clearShortcut: true,
           clearParley: true,
@@ -2029,3 +2043,9 @@ const int _towerLeadingClanMinStanding = 4;
 /// [towerEarlyFloors]): its fight is the forced ambush, the foes striking
 /// first. The floor screen's "Ambush: foes strike first" tag reads it.
 bool towerAmbushFloor(TowerRun run) => towerEarlyFloorOf(run.rules, run.floor);
+
+/// The coins refusing [run]'s table pays at once: [towerCoinsPerRefusal] on
+/// a climb that pays refusals in coins (TowerRun.refusalCoins) with a table
+/// to refuse; none otherwise (a climb saved before earns its mark instead).
+int towerRefusalCoinsOf(TowerRun run) =>
+    run.refusalCoins && run.offer.isNotEmpty ? towerCoinsPerRefusal : 0;
