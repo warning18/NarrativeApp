@@ -127,13 +127,12 @@ const double _leastAlpha = 0.05;
 /// Rule A. The least share of the screen outside the controls that the
 /// dust's drift must change, on the floor screen, at any instant.
 ///
-/// TO BE SET WITH UX once the fix of v2.10.219 is up. Proposed: what the
-/// drizzle (rain at 0.5, the weakest air nobody doubts) gives on the same
-/// screen on main, 0.194% at its least (the ash gives 0.124%, a rain storm
-/// 0.92%, the sandstorm 1.37%, the snow 1.58%), a little under. Main
-/// (v2.10.209) gives 0.042 to 0.055% for the dust, a quarter of it: too
-/// faint. The caps leave room up to 4.3%.
-const double _dustDriftFloor = 0.0018;
+/// Set with UX's fix (200 sand motes, `_dustCount` in ink_storm.dart): it
+/// gives 0.737 to 0.795% on the floor screen in every season; the floor is
+/// two thirds of its least, well above the drizzle (rain at 0.5: 0.194%).
+/// Before the fix (v2.10.209) the dust gave 0.042 to 0.055%: too faint, the
+/// user's report. The caps leave room up to 4.3%.
+const double _dustDriftFloor = 0.005;
 
 /// Rule B3. The least share of the pixels outside the controls a sky that
 /// draws must change: half of the least that rain (0.5), snow (1.0) and a
