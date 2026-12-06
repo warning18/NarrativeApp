@@ -25,6 +25,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
@@ -176,6 +178,17 @@ void main() {
       expect(find.byKey(const Key('tower_descent_route')), findsNothing);
       expect(find.byKey(const Key('descent_minimap')), findsOneWidget,
           reason: lang.name);
+      // The title bar and the labels are the Descent's, not the Tower's.
+      expect(
+          find.text(lang == AppLanguage.en
+              ? 'The Green Descent'
+              : 'La Descente verte'),
+          findsOneWidget);
+      expect(
+          find.text(
+              lang == AppLanguage.en ? 'The Ashen Tower' : 'La Tour de Cendre'),
+          findsNothing);
+      expect(find.text('THE LOWER STAIRS'), findsNothing);
       // The Heat reads Fever on a descent.
       expect(
           find.descendant(
@@ -192,6 +205,27 @@ void main() {
               : 'Profondeur 5 sur 24'));
       expect(tester.takeException(), isNull, reason: lang.name);
       await shot(tester, key, 'node-${lang.name}-${w.toInt()}');
+    }
+  });
+
+  testWidgets('the end screen of a descent says the depth', (tester) async {
+    await tester.runAsync(loadAppFonts);
+    mockTts();
+    descentOverride = true;
+    final over = atDepth(5).copyWith(status: TowerStatus.dead);
+    for (final (lang, w, text) in [
+      (AppLanguage.en, 412.0, 'Depth 5 of 24'),
+      (AppLanguage.fr, 360.0, 'Profondeur 5 sur 24'),
+    ]) {
+      await boot(
+          tester,
+          TowerEndScreen(run: over, progress: const TowerProgress()),
+          lang,
+          w, {});
+      final title =
+          tester.widget<Text>(find.byKey(const Key('tower_end_floor')));
+      expect(title.data, contains(text), reason: lang.name);
+      expect(tester.takeException(), isNull, reason: lang.name);
     }
   });
 }

@@ -44,11 +44,12 @@ class TowerFloorHeader extends ConsumerWidget {
       children: [
         TowerTabsClear(
           lines: [
-            (
-              bandName,
-              theme.textTheme.labelMedium
-                  ?.copyWith(letterSpacing: 1.2, color: inkGrey)
-            ),
+            if (!run.isDescent)
+              (
+                bandName,
+                theme.textTheme.labelMedium
+                    ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+              ),
             (
               title,
               theme.textTheme.headlineMedium
@@ -68,10 +69,11 @@ class TowerFloorHeader extends ConsumerWidget {
             return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  fit(Text(bandName,
-                      maxLines: shrink ? 1 : null,
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+                  if (!run.isDescent)
+                    fit(Text(bandName,
+                        maxLines: shrink ? 1 : null,
+                        style: theme.textTheme.labelMedium
+                            ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
                   fit(Text(title,
                       key: floorKey,
                       maxLines: shrink ? 1 : null,

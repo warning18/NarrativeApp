@@ -92,6 +92,10 @@ import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 const _checkModalKey = Key('tower_check_modal');
 
+/// The title bar: the Tower, or the Green Descent on a descent.
+String _towerTitleOf(WidgetRef ref, TowerRun run) =>
+    tr(ref, run.isDescent ? 'descent_title' : 'tower_name');
+
 /// "Floor 7 of 30", or a descent's "Depth 7 of 24".
 String _floorTitleOf(WidgetRef ref, TowerRun run) => run.isDescent
     ? tr(ref, 'descent_depth_short')
@@ -527,7 +531,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           title: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(tr(ref, 'tower_name'))),
+              child: Text(_towerTitleOf(ref, run))),
           actions: const [FeedbackSlot()],
         ),
         body: TowerBackdrop(
@@ -585,7 +589,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         title: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(tr(ref, 'tower_name'))),
+            child: Text(_towerTitleOf(ref, run))),
         actions: [
           IconButton(
             key: const Key('tower_leave'),
@@ -1095,11 +1099,13 @@ class _FloorIntro extends ConsumerWidget {
             // (on a narrow phone they wrap instead of running under them).
             TowerTabsClear(
               lines: [
-                (
-                  tr(ref, 'tower_band_$band').toUpperCase(),
-                  theme.textTheme.labelMedium
-                      ?.copyWith(letterSpacing: 1.2, color: inkGrey)
-                ),
+                // A descent has no band of the Tower: its depth stands alone.
+                if (!run.isDescent)
+                  (
+                    tr(ref, 'tower_band_$band').toUpperCase(),
+                    theme.textTheme.labelMedium
+                        ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+                  ),
                 (
                   _floorTitleOf(ref, run),
                   theme.textTheme.headlineMedium
@@ -1120,10 +1126,11 @@ class _FloorIntro extends ConsumerWidget {
                 return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
-                          maxLines: shrink ? 1 : null,
-                          style: theme.textTheme.labelMedium
-                              ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+                      if (!run.isDescent)
+                        fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
+                            maxLines: shrink ? 1 : null,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                                letterSpacing: 1.2, color: inkGrey))),
                       // The floor's number, large and paper white (v1.1005).
                       fit(Text(_floorTitleOf(ref, run),
                           key: const Key('tower_floor_label'),
@@ -1142,9 +1149,10 @@ class _FloorIntro extends ConsumerWidget {
               if (run.heat > 0)
                 TowerHeatChip(heat: run.heat, fever: run.isDescent),
             ]),
-            Text(tr(ref, 'tower_floor_${run.floor}'),
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+            if (!run.isDescent)
+              Text(tr(ref, 'tower_floor_${run.floor}'),
+                  style: theme.textTheme.bodyLarge
+                      ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
             if (event case final e?) ...[
               const SizedBox(height: 10),
               if (e.result case final r? when r.to == run.floor)
@@ -1430,7 +1438,7 @@ class _FloorSkeleton extends ConsumerWidget {
         title: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(tr(ref, 'tower_name'))),
+            child: Text(_towerTitleOf(ref, run))),
         actions: const [FeedbackSlot()],
       ),
       body: TowerBackdrop(
@@ -1498,9 +1506,10 @@ class TowerSkeletonHeader extends ConsumerWidget {
                 towerTagBehind(InkTag(tr(ref, 'weather_${kind.name}')))
               ]),
             ),
-          Text(tr(ref, 'tower_floor_${run.floor}'),
-              style: theme.textTheme.bodyLarge
-                  ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+          if (!run.isDescent)
+            Text(tr(ref, 'tower_floor_${run.floor}'),
+                style: theme.textTheme.bodyLarge
+                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
         ],
       ),
     );
