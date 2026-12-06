@@ -182,6 +182,9 @@ ThemeData _inkButtons(ThemeData t) {
         if (e is! InkColors) e,
       _towerInkColors,
     ],
+    textButtonTheme: TextButtonThemeData(
+        style: (t.textButtonTheme.style ?? const ButtonStyle())
+            .copyWith(backgroundBuilder: _behindSeason)),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: inkRed,
