@@ -1106,32 +1106,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     ];
   }
 
-  /// A pouch opened (rules 7): its small back and "Crows pouch opened" above
-  /// its cards. Nothing on a table with no pouches.
-  List<Widget> _openedPouch(TowerRun run) {
-    final id = run.pouch;
-    if (id == null) return const [];
-    final pouch =
-        towerPouchesOf(run, widget.data).where((p) => p.id == id).firstOrNull;
-    if (pouch == null) return const [];
-    return [
-      Padding(
-        key: const Key('tower_pouch_opened'),
-        padding: const EdgeInsets.only(top: 10),
-        child: Row(children: [
-          TowerPouchBack(pouch: pouch, width: 34, plate: false),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FitWordsText(
-                tr(ref, 'tower_pouch_opened')
-                    .replaceAll('{name}', towerPouchLabel(ref, pouch)),
-                maxLines: 3,
-                style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ]),
-      ),
-    ];
-  }
+  /// A pouch opened (rules 7): nothing says so above its cards (the user's
+  /// note: "we just did it"). A marker with no size stays, for the tests and
+  /// the guards that read the step from it.
+  List<Widget> _openedPouch(TowerRun run) => run.pouch == null
+      ? const []
+      : const [SizedBox.shrink(key: Key('tower_pouch_opened'))];
 
   /// The pouch step: the table's pouches face down, a tap opens one.
   Widget _pouchStep(BuildContext context, TowerController tower) {

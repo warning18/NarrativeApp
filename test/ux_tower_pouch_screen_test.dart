@@ -122,6 +122,13 @@ void main() {
           reason: why);
       expect(find.byKey(const Key('tower_pouch_opened')), findsOneWidget,
           reason: why);
+      // The marker has no size and no words: nothing says "pouch opened"
+      // (the user's note: "we just did it").
+      expect(tester.getSize(find.byKey(const Key('tower_pouch_opened'))),
+          Size.zero,
+          reason: why);
+      expect(find.textContaining('pouch opened'), findsNothing, reason: why);
+      expect(find.textContaining('ouverte'), findsNothing, reason: why);
       expect(find.byKey(const Key('tower_card_0')), findsOneWidget,
           reason: why);
       expect(tester.takeException(), isNull, reason: why);
