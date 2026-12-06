@@ -158,13 +158,20 @@ class _FoeDieThrowState extends ConsumerState<FoeDieThrow>
                       if (v.tier == TelegraphTier.full && !v.live && landed)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: OverflowBox(
-                            maxWidth: 110,
-                            child: Text(foeFaceLabel(ref, foeLandedFaceOf(v)),
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                style: theme.textTheme.labelMedium
-                                    ?.copyWith(color: inkPaper)),
+                          // A box of its own height: an OverflowBox in a
+                          // Column got an unbounded one (a layout error on
+                          // every frame of the throw).
+                          child: SizedBox(
+                            height: 20,
+                            child: OverflowBox(
+                              maxWidth: 110,
+                              maxHeight: 20,
+                              child: Text(foeFaceLabel(ref, foeLandedFaceOf(v)),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  style: theme.textTheme.labelMedium
+                                      ?.copyWith(color: inkPaper)),
+                            ),
                           ),
                         ),
                     ]),
