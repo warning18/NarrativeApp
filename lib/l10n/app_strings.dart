@@ -498,8 +498,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'weather_rain': {AppLanguage.en: 'Rain', AppLanguage.fr: 'Pluie'},
   'weather_snow': {AppLanguage.en: 'Snow', AppLanguage.fr: 'Neige'},
   'weather_dust': {
-    AppLanguage.en: 'Dust storm',
-    AppLanguage.fr: 'Tempête de poussière'
+    AppLanguage.en: 'Dusty air',
+    AppLanguage.fr: 'Air poussiéreux'
   },
   'weather_ash': {
     AppLanguage.en: 'Ash fall',
