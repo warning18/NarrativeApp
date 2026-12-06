@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.233+1315]
+
+### Changed
+- The Lantern Dominion's French name is « Domaine de la Lanterne » (the user's
+  choice), short « Domaine », in place of « Dominion » / « Dominion de la
+  Lanterne », everywhere the French shows it: the story, the gamedata text
+  fields, the Tower's clan names and the map notes. English, keys and ids are
+  unchanged. Text only (Narrative).
+
 ## [2.10.229+1311]
 
 ### Changed

@@ -306,8 +306,8 @@ void main() {
           _app(container, const SingleChildScrollView(child: LandsCodex())));
       await tester.pumpAndSettle();
       expect(find.text('Les Mers'), findsOneWidget);
-      expect(find.text('Autorité$_nb: Le Domaine de la Lanterne'),
-          findsOneWidget);
+      expect(
+          find.text('Autorité$_nb: Le Domaine de la Lanterne'), findsOneWidget);
       expect(find.text('Aucune autorité$_nb: une terre libre'), findsWidgets);
       await tester.tap(find.text('Les Marches'));
       await tester.pumpAndSettle();
