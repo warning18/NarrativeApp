@@ -8,7 +8,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../combat/dice_faces.dart'
+    show faceSkillId, limitedFaceAssignments, skillDisplayName;
 import '../../data/sim_combat.dart';
 import '../../data/tower/tower_session.dart' show towerSessionOf;
 import '../../models/ally_state.dart'
@@ -620,10 +621,19 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         : (ids.contains(inPlay) ? inPlay : ids.first);
     final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
+    // The skills of the faces of the die in play show on its discs, as the
+    // fight rolls them (the picks that hold, a skill face's own skill).
+    final kept = id == inPlay
+        ? limitedFaceAssignments(faces, hero.diceSkillAssignments,
+            widget.data.skills.cast<String, dynamic>())
+        : const <String, String>{};
+    String? placed(int i) =>
+        id == inPlay ? faceSkillId(faces[i], kept['$i']) : null;
     Widget disc(int i, double side) => TowerFaceDisc(
         key: Key('tower_die_face_$i'),
         face: faces[i],
         side: side,
+        skillId: placed(i),
         selected: _face == i,
         onTap: () => setState(() => _face = i));
 
@@ -671,7 +681,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
               size: 112,
               skin: dieSkinOf(id),
               dieId: id,
-              glyphOf: (i) => towerDieGlyph(faces[i])),
+              glyphOf: (i) => towerDieGlyph(faces[i], skillId: placed(i))),
         ),
       ),
       Container(

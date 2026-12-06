@@ -1,6 +1,6 @@
 class AppInfo {
   static const String name = 'Narrative Data App';
-  static const String version = '2.10.211';
+  static const String version = '2.10.212';
 
   static String get displayName => '$name v$version';
 }
