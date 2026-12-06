@@ -3580,7 +3580,7 @@
     "battleMessage": "You strike.",
     "vfx": "slash",
     "name_fr": "Frappe",
-    "description_fr": "Un coup simple : le chiffre de la face en dégâts, un de plus par rang.",
+    "description_fr": "Un coup simple : le chiffre de la face en dégâts, un de plus par rang.",
     "battleMessage_fr": "Vous frappez."
   },
   "basic_guard": {
@@ -3601,7 +3601,7 @@
     "battleMessage": "You raise your guard.",
     "vfx": "shield",
     "name_fr": "Garde",
-    "description_fr": "Vous levez votre garde : le chiffre de la face en parade, un de plus par rang.",
+    "description_fr": "Levez votre garde : le chiffre de la face en blocage, un de plus par rang.",
     "battleMessage_fr": "Vous levez votre garde."
   },
   "basic_mend": {
@@ -3622,7 +3622,7 @@
     "battleMessage": "You tend your wounds.",
     "vfx": "heal",
     "name_fr": "Soin",
-    "description_fr": "Vous pansez une blessure : le chiffre de la face en santé, un de plus par rang.",
+    "description_fr": "Pansez une blessure : le chiffre de la face en santé, un de plus par rang.",
     "battleMessage_fr": "Vous pansez vos blessures."
   },
   "basic_focus": {
@@ -3643,7 +3643,7 @@
     "battleMessage": "You gather yourself.",
     "vfx": "mana",
     "name_fr": "Concentration",
-    "description_fr": "Vous vous recueillez : le chiffre de la face en mana, un de plus par rang.",
+    "description_fr": "Recueillez-vous : le chiffre de la face en mana, un de plus par rang.",
     "battleMessage_fr": "Vous vous recueillez."
   }
 }
