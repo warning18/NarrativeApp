@@ -19,8 +19,9 @@ isn't reconstructable from git history alone.
   bargain, a setback's check) first flips in a card with its own picture and
   its name (« Sudden event », it waits for a tap) and the tap opens its choice.
   The words are Narrative's (`tower_popin_*`: a teaser line per kind under the
-  event's own name). Reduce Motion or the Tower's motion Off: no slam, no flip. Tests:
-  `ux_tower_popins_test`.
+  event's own name). The card has rounded corners (the user: « make the card rounder »),
+  its picture a little too. Reduce Motion or the Tower's motion Off: no slam,
+  no flip. Tests: `ux_tower_popins_test`.
 
 ## [2.10.229+1311]
 

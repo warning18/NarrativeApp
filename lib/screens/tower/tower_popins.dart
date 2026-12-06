@@ -136,6 +136,11 @@ class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
 
 /// The picture of an event's card: its own vignette, or (a parley, a
 /// bargain) the picture of its card cropped to the vignette's shape.
+/// The event card's corners and its picture's (the user: "make the card
+/// rounder").
+const double _cardRadius = 14;
+const double _pictureRadius = 6;
+
 Widget _eventPicture(TowerEventKind kind) {
   final name = switch (kind) {
     TowerEventKind.shortcut => 'shortcut',
@@ -146,13 +151,19 @@ Widget _eventPicture(TowerEventKind kind) {
     _ => 'setback',
   };
   return DecoratedBox(
-    decoration: BoxDecoration(border: Border.all(color: inkSlate)),
-    child: Image.asset('assets/visuals/tower_ink/event_$name.png',
-        width: 192,
-        height: 128,
-        fit: BoxFit.fill,
-        filterQuality: FilterQuality.none,
-        errorBuilder: (_, __, ___) => const SizedBox(width: 192, height: 128)),
+    decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_pictureRadius),
+        border: Border.all(color: inkSlate)),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(_pictureRadius - 1),
+      child: Image.asset('assets/visuals/tower_ink/event_$name.png',
+          width: 192,
+          height: 128,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.none,
+          errorBuilder: (_, __, ___) =>
+              const SizedBox(width: 192, height: 128)),
+    ),
   );
 }
 
@@ -243,6 +254,7 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
               decoration: BoxDecoration(
                 color: inkBlack,
+                borderRadius: BorderRadius.circular(_cardRadius),
                 border: Border.all(color: inkPaper, width: 3),
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
