@@ -11,6 +11,7 @@ import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
 import '../../combat/loot_box.dart';
 import '../sim_growth.dart' show simSkillScore;
 import '../sim_policy.dart' show simSkillAssignments;
+import 'tower_basic_skills.dart' show towerBasicRankUps;
 import 'tower_clans.dart';
 import 'tower_floors.dart';
 import 'tower_tables.dart';
@@ -89,7 +90,12 @@ class TowerHeroView {
     this.diceSkillAssignments = const {},
     this.skillTiers = const {},
     this.skillFace = false,
+    this.basicSkills = false,
   });
+
+  /// The basic faces are skills (tower_basic_skills.dart): a rank-up card
+  /// may raise the basic skill of a numbered face on the die.
+  final bool basicSkills;
 
   /// The climb plays a new skill on a face the player chooses
   /// (tower_skill_face.dart): a skill card stays a skill while a face can
@@ -166,10 +172,15 @@ List<String>? towerRankUpsFor(
       if (skills[id] is Map<String, dynamic> &&
           (hero.skillTiers[id] ?? 0) < maxSkillTier)
         id,
-  ]..sort((a, b) {
+  ]
+    ..sort((a, b) {
       final byScore = score(b).compareTo(score(a));
       return byScore != 0 ? byScore : a.compareTo(b);
-    });
+    })
+    // The basic faces as skills: their skills after the die's own.
+    ..addAll(hero.basicSkills
+        ? towerBasicRankUps(hero.diceFaces, skills, hero.skillTiers)
+        : const []);
 }
 
 /// How many skills one card of a table tries before it is left off: each

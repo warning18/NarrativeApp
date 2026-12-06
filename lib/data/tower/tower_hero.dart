@@ -15,6 +15,7 @@ import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
+import 'tower_basic_skills.dart' show towerApplyBasicSkills;
 import 'tower_die_upgrades.dart';
 import 'tower_clans.dart' show TowerClanTables, towerGiftHealthOf;
 import 'tower_floors.dart' show TowerStream, towerRandom;
@@ -582,6 +583,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // Bargain, the coin sink's hones; tower_die_upgrades.dart), on the hero
   // returned only.
   towerApplyDieUpgrades(hero, towerDieUpgradesOf(run, data));
+  // The basic faces as skills (tower_basic_skills.dart): each worth its
+  // skill's rank, after the smith's work (a recast face counts as its new
+  // kind).
+  if (run.basicSkills) towerApplyBasicSkills(hero, data.skills);
   return hero;
 }
 
@@ -613,6 +618,7 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       diceSkillAssignments: hero.diceSkillAssignments,
       skillTiers: hero.skillTiers,
       skillFace: run.skillFace,
+      basicSkills: run.basicSkills,
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {
