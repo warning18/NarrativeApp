@@ -132,3 +132,6 @@ Chosen by the user: **pantheon C** (cavern hall with a shaft of light). Final fi
 Rocky border v2 and v3 (Dec 2026): 1 more gen (a PixelLab img2img frame from a code init, seed 801, rejected), 4 of 10 in all. v2 and v3 are built by code from crops of the real Tower stone; v3 is the 9-slice kit (4 corners 52×52, edges 96×32 and 32×96) in `art/pixellab-border/final/border3_*`.
 Rocky border v4 and v5 (Dec 2026): ancient-ruins versions, by code, 0 gens (still 4 of 10): `art/pixellab-border/final/border4_*` (edges 96×28, corners 52) and `border5_*` (thin: 96×20, corners 40). `docs/art/border-rocky.md`.
 Rocky border: **the user picked v5 (thin ruins) with the code corners** (6 Dec 2026). Final files `art/pixellab-border/handoff_v5/border5_*` (Apollo snap), brief `docs/art/handoff-ux-border.md`, picture `docs/art/boards/border-v5-full.png`. 4 of 10 gens used, 6 unspent, closed.
+
+## Tower Stats and Gear sheets mock art (Dec 2026)
+6 gens, first tries (cap 10): 4 chip icons 16 px (pixen), a radar medallion 96 px and a hero alcove 180×320 (pixflux, Apollo forced), seed 901. `art/pixellab-sheets/`; details `docs/art/sheets-stats-gear.md`; mocks `docs/art/boards/sheets-*.png`.
