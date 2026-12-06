@@ -2701,13 +2701,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'Shows the Green Descent next to the climb in the Tower, before it opens for everyone. Your climb is not touched.',
     AppLanguage.fr:
-        'Montre la Descente verte à côté de l\'ascension dans la Tour, avant son ouverture à tous. Votre ascension n\'est pas touchée.',
+        'Montre la Descente verte à côté de l’ascension dans la Tour, avant son ouverture à tous. Votre ascension n’est pas touchée.',
   },
   'descent_start_line': {
     AppLanguage.en:
         'No stairs: a map of {max} depths, and a way down chosen at each fork.',
     AppLanguage.fr:
-        'Pas d\'escalier : une carte de {max} profondeurs, et un chemin choisi à chaque embranchement.',
+        'Pas d’escalier\u00a0: une carte de {max} profondeurs, et un chemin choisi à chaque embranchement.',
   },
   'descent_start': {
     AppLanguage.en: 'Go down',
