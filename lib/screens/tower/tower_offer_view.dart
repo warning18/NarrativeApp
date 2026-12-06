@@ -3,6 +3,7 @@
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
 import 'package:flutter/material.dart';
+import '../../data/tower/tower_card_rarity.dart';
 import 'tower_halo.dart';
 
 import '../../widgets/fit_words_text.dart';
@@ -215,6 +216,11 @@ String towerStandingLabel(WidgetRef ref, int n) =>
         .replaceAll('{n}', '$n')
         .replaceAll('{max}', '$towerOathStep');
 
+/// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
+/// common card.
+Widget _hand(TowerReward reward, TowerData data, Widget card) =>
+    TowerHalo(index: towerCardRarityOf(reward, data), radius: 9, child: card);
+
 /// [reward] as its styled card (the tables of rules 2 and the spoils sheet
 /// draw it). [nudge]: the stat a skill raises, shown as a chip.
 Widget towerStyledCardFor(
@@ -252,24 +258,27 @@ Widget towerStyledCardFor(
       reward.kind == TowerRewardKind.fuse) {
     final t = towerCardText(ref, reward);
     final fuse = reward.kind == TowerRewardKind.fuse;
-    return TowerStyledCard(
-      key: key,
-      style: fuse ? TowerCardStyle.fuse : TowerCardStyle.rare,
-      kind: t.kind,
-      name: t.name,
-      text: t.text,
-      vignette: fuse
-          ? towerCardVignette('fuse')
-          : towerCardVignette('rare', variant: reward.id),
-      badge: PixelIcon(
-          fuse
-              ? 'assets/visuals/tower_icons/offer_fuse.png'
-              : 'assets/visuals/tower_icons/offer_skill.png',
-          size: IconSize.s16,
-          fallback: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
-              size: IconSize.s16, color: inkOnPaper)),
-      small: fuse,
-    );
+    return _hand(
+        reward,
+        data,
+        TowerStyledCard(
+          key: key,
+          style: fuse ? TowerCardStyle.fuse : TowerCardStyle.rare,
+          kind: t.kind,
+          name: t.name,
+          text: t.text,
+          vignette: fuse
+              ? towerCardVignette('fuse')
+              : towerCardVignette('rare', variant: reward.id),
+          badge: PixelIcon(
+              fuse
+                  ? 'assets/visuals/tower_icons/offer_fuse.png'
+                  : 'assets/visuals/tower_icons/offer_skill.png',
+              size: IconSize.s16,
+              fallback: Icon(fuse ? Icons.merge_type : Icons.auto_awesome,
+                  size: IconSize.s16, color: inkOnPaper)),
+          small: fuse,
+        ));
   }
   final factions = ref.watch(factionsProvider);
   final tier = reward.kind == TowerRewardKind.rankUp
@@ -403,7 +412,8 @@ Widget towerStyledCardFor(
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
   );
-  return plain ? InkSeasonBehind(minWidth: 100, child: card) : card;
+  final shown = _hand(reward, data, card);
+  return plain ? InkSeasonBehind(minWidth: 100, child: shown) : shown;
 }
 
 /// What a gear card shows: its numbers against the worn piece, both icons.
@@ -867,11 +877,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ? towerHeroOf(widget.run, widget.data).skillTiers[reward.id] ?? 0
       : 0;
 
-  /// The rarity of a card as a number (a skill's; null for any other).
-  int? _rarityOf(TowerReward reward) => reward.kind == TowerRewardKind.skill ||
-          reward.kind == TowerRewardKind.rankUp
-      ? towerRarityIndex('${_row(reward)['rarity'] ?? ''}')
-      : null;
+  /// The rarity of a card as a number, for its halo: every kind has one
+  /// (towerCardRarityOf: a skill's, a piece of gear's, a die's by its price, a
+  /// spell's by its mana, an oath or a rare rule epic, a fuse legendary).
+  int _rarityOf(TowerReward reward) => towerCardRarityOf(reward, widget.data);
 
   /// The halos of a row of tarot cards, each at its card's place and size.
   Widget _haloRow(List<TowerReward> offer, double room) {
