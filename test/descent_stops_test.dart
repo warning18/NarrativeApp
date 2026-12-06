@@ -118,6 +118,8 @@ void main() {
     final left = descentChooseStop(on(seed, shop), data, 0);
     expect(left.floor, shop.depth + 1);
     expect(towerStoreKindOf(left), TowerEventKind.merchant);
+    // The screen's view of it (events 0 on a descent, its store shown).
+    expect(towerEventOf(left, data)?.kind, TowerEventKind.merchant);
   });
 
   test('the stops saved with the run read back', () {
