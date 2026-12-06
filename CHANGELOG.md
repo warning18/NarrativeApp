@@ -19,6 +19,7 @@ isn't reconstructable from git history alone.
   it), and the winter's frost is painted behind each piece's body. The reward
   leaves and the fog are unchanged. Tests: `ux_tower_settle_test`,
   `ux_season_behind_test`.
+
 ## [2.10.214+1296]
 
 ### Changed
