@@ -735,7 +735,10 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
   var oathShown = false;
   void refuse() {
     if (run.offer.isNotEmpty) {
-      next = next.copyWith(refused: {...run.refused, run.floor});
+      next = next.copyWith(
+          refused: {...run.refused, run.floor},
+          coins: next.coins + towerRefusalCoinsOf(run),
+          coinsEarned: next.coinsEarned + towerRefusalCoinsOf(run));
     }
   }
 

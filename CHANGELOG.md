@@ -8,21 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.219+1301]
+## [2.10.213+1295]
 
-### Fixed
-- Tower fights: nothing of the player's acts while the foes' phase is on (the
-  user: "I can send a spell while the enemy die is rolling"). Spells, potions,
-  antidotes, the fireball scroll, Confirm, and a die dropped or tapped on a
-  figure now wait from the foes' throw to their last blow, and while the
-  player's own hand is being played out, as the roll already did (a target
-  asked before the foes' turn and answered during it casts nothing).
-- The notes button: a second tap closes the note sheet instead of opening a
-  second one (the user's note).
-- Dust floors: a thicker, clearly visible dust drift (200 sand motes of 2 to 6
-  px, some streaked, in place of 40 grey specks); the floor tag reads « Dusty
-  air » (Narrative), not a storm. QA's guard `qa_tower_sky_draws_test` holds.
-
+### Changed
+- Tower: refusing a card table pays 2 coins at once, during the climb,
+  instead of an Ash Mark at its end (the user's call). The button reads
+  "Not now (+2 coins)". A climb saved before keeps its marks for the tables
+  it refuses (`TowerRun.refusalCoins`, set on every new climb).
 ## [2.10.212+1294]
 
 ### Changed
