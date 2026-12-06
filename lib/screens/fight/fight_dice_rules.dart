@@ -281,7 +281,9 @@ extension _FightDiceRules on _FightScreenState {
               perceptionCritBonus(actor.professionId, actor.perception) +
               (actor.isPlayer ? _core.ledgerChain : 0)
           : 0,
-      armor: actor.armor,
+      // With the armour meter, a skill that strikes from armour (Bastion
+      // Slam) reads the meter as it stands.
+      armor: _armourMeterOn ? actor.armourMeter : actor.armor,
     );
     if (!played.hasKeyword(FaceKeyword.pain) || result.damageDealt <= 0) {
       return result;

@@ -394,7 +394,14 @@ extension _SimFightEnemyTurn on _SimFight {
                       c.elementalResist(items, move.element),
                 );
       if (armourMeter && taken > 0) {
-        final soak = armourMeterSoak(taken, meter);
+        // The Standfast: no blow drains more than half the meter.
+        final soak = has(Spec.standfast)
+            ? standfastSoak(taken, meter)
+            : armourMeterSoak(taken, meter);
+        // Fury: a blow the meter stops whole adds 1.
+        if (soak.damage == 0 && core == ProfessionCore.fury && fury < furyMax) {
+          fury++;
+        }
         taken = soak.damage;
         meter = soak.meter;
       }

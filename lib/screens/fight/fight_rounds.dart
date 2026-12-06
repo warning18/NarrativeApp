@@ -387,6 +387,13 @@ extension _FightRounds on _FightScreenState {
           parryEnemy = candidate;
         }
       }
+      // With the armour meter, the Glacial Ward and a Defend face dealt as
+      // the ranger's Verdict count double into it.
+      if (_armourMeterOn &&
+          (face.linkedSkillID == glacialWardSkillId ||
+              (actor.isPlayer && _core.verdict && face.type == 'Defend'))) {
+        block *= 2;
+      }
       actor.block = (parryEnemy != null ? 0 : block) +
           (_spellBlock[actor.id] ?? 0) +
           signShield;
@@ -606,12 +613,28 @@ extension _FightRounds on _FightScreenState {
           _rollSignStatuses(_signs.strikeStatuses, target, newEntries, lang);
         }
       }
+      // The Lantern Vanguard's heavy blow raises the armour meter.
+      if (_armourMeterOn &&
+          actor.isPlayer &&
+          _core.heavy &&
+          _core.has(Spec.lanternVanguard) &&
+          result.damageDealt > 0) {
+        _addArmourMeter(
+            actor, (result.damageDealt * vanguardMeterShare).floor());
+      }
       // Pain: the strike hurt its roller too.
       if (face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0) {
         final cost = painCost(
             maxHealth: actor.maxHealth, currentHealth: actor.currentHealth);
         if (cost > 0) {
-          actor.currentHealth -= cost;
+          // The Berserker with the armour meter pays from the meter first.
+          if (_armourMeterOn && actor.isPlayer && _core.has(Spec.berserker)) {
+            final paid = painFromMeter(cost, actor.armourMeter);
+            actor.armourMeter = paid.meter;
+            actor.currentHealth -= paid.life;
+          } else {
+            actor.currentHealth -= cost;
+          }
           // The Berserker's life paid feeds Fury (specialisations.dart);
           // the Tar-Hands bleed it into the foe.
           if (actor.isPlayer && _core.has(Spec.berserker)) {
@@ -806,6 +829,20 @@ extension _FightRounds on _FightScreenState {
     if (writ) _silenced = true;
     _bestHitThisRound = 0;
     _signGuardArmed = false;
+    // The fight styles with the armour meter (combat/armour_meter.dart):
+    // the Briar Guard regains some, the Long Vigil adds some above half
+    // health.
+    if (_armourMeterOn) {
+      final hero = _party.where((m) => m.isPlayer && !m.isKnockedOut);
+      for (final m in hero) {
+        if (_core.has(Spec.briarGuard)) {
+          m.armourMeter = briarMeterRegained(m.armourMeter, m.armourOpening);
+        }
+        if (_core.has(Spec.longVigil) && m.currentHealth * 2 > m.maxHealth) {
+          _addArmourMeter(m, longVigilMeterPerRound);
+        }
+      }
+    }
     // An enemy that fell in their turn (poison, thorns, a guard sign)
     // feeds a kill-heal sign now.
     _feedSignKills(newEntries, lang);
