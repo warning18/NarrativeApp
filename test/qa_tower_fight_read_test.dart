@@ -59,10 +59,8 @@
 // Perception blocks half a blow now and then, a critical hit takes more than
 // the bar said (seen: "-5" said, 13 taken), and neither can be read ahead.
 //
-// Not held here, reported to UX (v2.10.225): once a stunned foe has lost its
-// turn, its blow comes back on the hero's bar until the next throw
-// (lib/screens/fight/fight_enemy_turn.dart, the lost turns do not spend the
-// pending blow). The wind-up case reads its third round until the foes act.
+// A stunned foe's lost turn does not bring its blow back on the bar (#1483,
+// fixed in v2.10.228): the wind-up case holds its third round to the end.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -842,13 +840,11 @@ void main() {
       }
       final rounds = _Round.all(w);
       expect(rounds.length, greaterThanOrEqualTo(3));
-      // The third round is judged until the foes act: once the stunned foe
-      // has lost its turn its blow comes back on the bar until the next
-      // throw (v2.10.225, fight_enemy_turn.dart: a lost turn does not spend
-      // the pending blow), reported to UX and not held here.
+      // All three rounds to their end: a stunned foe's lost turn leaves its
+      // blow off the bar (v2.10.228).
       _judgeBarAgainstDice(w, rounds[0]);
       _judgeBarAgainstDice(w, rounds[1]);
-      _judgeBarAgainstDice(w, rounds[2], to: rounds[2].firstActing);
+      _judgeBarAgainstDice(w, rounds[2]);
       bool blowOf(FoeDieChip c) =>
           c.view.tier == TelegraphTier.full &&
           (foeLandedFaceOf(c.view)?.damage ?? 0) > 0 &&

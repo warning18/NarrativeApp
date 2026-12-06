@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.232+1314]
+## [2.10.230+1312]
 
 ### Added
 - Pop-ins for the Tower's ambush and its sudden events (the user's pick: A for
@@ -21,6 +21,17 @@ isn't reconstructable from git history alone.
   The words are Narrative's (`tower_popin_*`: a teaser line per kind under the
   event's own name). Reduce Motion or the Tower's motion Off: no slam, no flip. Tests:
   `ux_tower_popins_test`.
+
+## [2.10.229+1311]
+
+### Changed
+- The code-drawn lines are gone from the skill effects (the user: « remove the
+  lines code generated triggered on almost every skill »): the white slash
+  strokes that crossed the foe's panel on every blow (two more on a strong
+  one) and the rays of the poison fist's punch are removed from the Tower's
+  panel effects; the frame flash, the bar's chunk, the floating number, the
+  crit flash, the embers and the poison's drips stay. Test:
+  `ux_skill_no_lines_test`.
 
 ## [2.10.228+1310]
 
