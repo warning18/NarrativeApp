@@ -143,6 +143,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await boot(tester, climb(), size: const Size(320, 568), lang: 'fr');
     expect(find.byKey(const Key('tower_place_title')), findsOneWidget);
+    expect(find.byKey(const Key('tower_place_scroll')), findsOneWidget);
     expect(tester.takeException(), isNull);
     for (final k in [
       'tower_place_confirm',
