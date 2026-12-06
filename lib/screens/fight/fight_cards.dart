@@ -101,11 +101,12 @@ extension _FightCards on _FightScreenState {
   /// armor, resist and block, from the enemies the party reads in full (see
   /// [telegraphTierFor]); each blow is figured on its own, as on its
   /// enemy's intent box. Zero when none is read or none is aimed here.
-  int _incomingOn(_PartyMember member, Map<String, dynamic> items) {
-    if (member.isKnockedOut) return 0;
+  ({int net, int absorbed}) _incomingBreakdown(
+      _PartyMember member, Map<String, dynamic> items) {
+    if (member.isKnockedOut) return (net: 0, absorbed: 0);
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
-    var sum = 0;
+    var sum = 0, soaked = 0;
     for (final enemy in _enemies) {
       final pending = enemy.pendingMove;
       if (!enemy.isAlive ||
@@ -115,18 +116,24 @@ extension _FightCards on _FightScreenState {
           _effectiveTierFor(enemy) != TelegraphTier.full) {
         continue;
       }
-      sum += _expectedHit(enemy, skills, items)?.net ?? 0;
+      final hit = _expectedHit(enemy, skills, items);
+      sum += hit?.net ?? 0;
+      soaked += hit?.absorbed ?? 0;
     }
-    return sum;
+    return (net: sum, absorbed: soaked);
   }
 
   /// A member's health bar; the blow the party can read is drawn on it as
   /// the part it would take off, with "−N" at its end and the sentence on a
   /// long press.
   Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items) {
-    final incoming = _incomingOn(member, items);
+    final breakdown = _incomingBreakdown(member, items);
+    final incoming = breakdown.net;
     final bar = _buildHpBar(member.currentHealth, member.maxHealth,
-        pending: incoming, holdId: 'm:${member.id}');
+        pending: incoming,
+        absorbed: breakdown.absorbed,
+        statuses: member.statusEffects,
+        holdId: 'm:${member.id}');
     if (incoming <= 0) return bar;
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
@@ -155,6 +162,8 @@ extension _FightCards on _FightScreenState {
   Widget _buildHpBar(int current, int maxValue,
       {double height = 14,
       int pending = 0,
+      int absorbed = 0,
+      List<StatusEffect> statuses = const [],
       bool executeLine = false,
       bool foe = false,
       String? holdId}) {
@@ -169,6 +178,23 @@ extension _FightCards on _FightScreenState {
     final afterRatio = maxValue <= 0 ? 0.0 : (after / maxValue).clamp(0.0, 1.0);
     // A foe's bar reads red and orange, so it never passes for an ally's green.
     final inked = TowerPanelStyle.of(context);
+    // The Tower's bar is the main readout (v2.10.222): its own widget.
+    if (thin) {
+      return InkHpBar(
+        current: current,
+        max: maxValue,
+        pending: pending,
+        absorbed: absorbed,
+        poisonTick: statuses
+            .where((e) => e.type == StatusEffectType.poison)
+            .fold<int>(0, (sum, e) => sum + e.magnitude),
+        poisoned: statuses.any((e) => e.type == StatusEffectType.poison),
+        stunned: statuses.any((e) => e.type == StatusEffectType.stun),
+        weakened: statuses.any((e) => e.type == StatusEffectType.weaken),
+        height: height,
+        executeShare: executeLine ? executeShare : null,
+      );
+    }
     final barColor = inked
         // The Tower's ink: a foe red, a friend slate grey, red when low.
         ? (foe || ratio <= 0.25 || thin ? inkRed : inkSlate)

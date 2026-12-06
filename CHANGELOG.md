@@ -8,6 +8,21 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.222+1304]
+
+### Changed
+- The Tower fight's health bar is the readout (the user: « show what will
+  happen on the enemy die or health bar », no arrows): both arrows are gone
+  (the red foe-to-hero line and the aim line). Your picked die's blow shows
+  on the foe's bar (the pale end, « 34 » 29 / 34 » inside, « -5 » at its end);
+  the blow read on you shows on yours with the red tint on the hero it will
+  hit; what your guard soaks is a light striped part; poison turns the fill
+  green and its next tick is the hatched green end; a stun makes it ice blue,
+  a weakening lays grey stripes on it; a quarter of health or less has a white
+  frame. Only the three statuses the game has (poison, stun, weaken).
+- An ambush says « Ambush! » under the foes' banner on their first turn.
+  Tests: `ux_tower_hp_bar_test`, `ux_tower_targeting_test`.
+
 ## [2.10.221+1303]
 
 ### Changed

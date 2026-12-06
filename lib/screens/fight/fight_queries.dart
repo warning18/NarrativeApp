@@ -296,7 +296,11 @@ extension _FightQueries on _FightScreenState {
   /// its target, less the target's armor, resist and block -- the block
   /// already up, or the one the dice on the table would raise. Null when
   /// nothing is telegraphed.
-  ({int raw, int net})? _expectedHit(_EnemyMember enemy,
+  /// The foes' first turn of an ambush (they strike before the party).
+  bool get _isAmbushRound =>
+      _condition == BattlefieldCondition.ambush && _roundsStarted <= 1;
+
+  ({int raw, int net, int absorbed})? _expectedHit(_EnemyMember enemy,
       Map<String, dynamic> skills, Map<String, dynamic> items) {
     final pending = enemy.pendingMove;
     if (pending == null) return null;
@@ -320,7 +324,7 @@ extension _FightQueries on _FightScreenState {
     }
     final net = max(
         0, raw - block - _mitigationFor(target, pending.move.element, items));
-    return (raw: raw, net: net);
+    return (raw: raw, net: net, absorbed: min(raw, block));
   }
 
   /// The acting members whose face as played this round (see

@@ -372,6 +372,22 @@ extension _FightBoardView on _FightScreenState {
       enemy.affixes.length +
       (enemy.currentPhase == null ? 0 : 1);
 
+  /// The Tower's foe bar says the blow your die will land in a number at its
+  /// end (the bar's pale part is the same blow).
+  Widget _foeBarWithBlow(Widget bar, int blow) {
+    if (!TowerPanelStyle.of(context) || blow <= 0) return bar;
+    return Row(key: const Key('foe_blow_preview'), children: [
+      Expanded(child: bar),
+      const SizedBox(width: 4),
+      Text('-$blow',
+          style: const TextStyle(
+              fontFamily: InkFonts.display,
+              fontSize: 12,
+              color: inkPaper,
+              shadows: [Shadow(color: inkBlack, blurRadius: 2)])),
+    ]);
+  }
+
   Widget _buildEnemySlot(
       _EnemyMember enemy, Map<String, _FacePreview> previews) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -486,11 +502,14 @@ extension _FightBoardView on _FightScreenState {
           armor: enemy.isAlive && enemy.guard > 0 ? enemy.guard : null,
           bar: Tooltip(
             message: boss ? '' : tr(ref, 'execute_tick_tip'),
-            child: _buildHpBar(enemy.currentHealth, enemy.maxHealth,
-                holdId: 'e:${enemy.key}',
-                pending: enemy.isAlive ? pending : 0,
-                executeLine: enemy.isAlive && !boss,
-                foe: true),
+            child: _foeBarWithBlow(
+                _buildHpBar(enemy.currentHealth, enemy.maxHealth,
+                    holdId: 'e:${enemy.key}',
+                    pending: enemy.isAlive ? pending : 0,
+                    statuses: enemy.statusEffects,
+                    executeLine: enemy.isAlive && !boss,
+                    foe: true),
+                enemy.isAlive ? pending : 0),
           ),
           chips: icons,
           // The foe's die, a small icon under the bar for the round (version
