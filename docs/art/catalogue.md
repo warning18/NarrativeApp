@@ -140,3 +140,6 @@ Rocky border: **the user picked v5 (thin ruins) with the code corners** (6 Dec 2
 6 gens (cap 10): 4 icons by `create_image_pixen` (doctrine 16 px, ground 16 px, mana 16 px, versus 28 px; seeds 1001 and 1011 for the retries; ground failed twice and is drawn by code). `art/pixellab-prefight/`; `docs/art/prefight-screen.md`; mock `docs/art/boards/prefight-mock.png`.
 
 Rocky border (all versions, v1 to v5): **not used (user, 6 Dec 2026, after an in-game try)**. Files kept under `art/pixellab-border/`. See `docs/art/border-rocky.md`.
+
+## Tower event vignettes in the original ink style (Dec 2026)
+8 of 12 gens: six 192×128 vignettes (pixflux, the originals' five colours forced), seeds 1101 and 1111 (setback and shortcut retried); setback's arrow and parley's ghost shadow fixed by code. `art/pixellab-events/handoff/`; `docs/art/event-vignettes.md`; sheet `docs/art/boards/event-vignettes-old-new.png`.
