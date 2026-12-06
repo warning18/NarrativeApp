@@ -24,8 +24,11 @@ import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   final data = towerDataFromAssets();
   final storyDice =
       jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())

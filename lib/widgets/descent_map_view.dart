@@ -12,10 +12,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/tower/descent_map.dart';
+import '../data/tower/tower_descent.dart' show descentMapOfRun;
+import '../data/tower/tower_run.dart' show TowerRun;
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import '../theme/stitched_ink.dart' show InkFonts;
+import 'head_avatar.dart';
 
 /// How a node stands for the party.
 enum DescentNodeState {
@@ -55,6 +58,10 @@ class DescentProgress {
       queue.addAll(map.nodes[id]!.next);
     }
   }
+
+  /// The progress of a descent [run] (its map from its seed, its path).
+  factory DescentProgress.ofRun(TowerRun run) =>
+      DescentProgress(descentMapOfRun(run), run.path);
 
   final DescentMap map;
   final List<String> path;
@@ -221,10 +228,15 @@ class DescentRoutePainter extends CustomPainter {
     required this.layout,
     this.selected,
     this.fell = const {},
+    this.head = true,
   });
 
   final DescentProgress progress;
   final DescentLayout layout;
+
+  /// A drawn head on the node stood on (off where the host lays the hero's
+  /// own head over it).
+  final bool head;
 
   /// The node picked (a brighter frame).
   final String? selected;
@@ -383,7 +395,7 @@ class DescentRoutePainter extends CustomPainter {
             ..strokeWidth = 2);
     }
     paintDescentSign(canvas, n.kind, c, s * 0.5, colour, ground);
-    if (state == DescentNodeState.here) {
+    if (state == DescentNodeState.here && head) {
       // The party: a hooded head on the node's corner.
       final h = Offset(r.right - 2, r.top + 2);
       final hr = s * 0.24;
@@ -402,6 +414,40 @@ class DescentRoutePainter extends CustomPainter {
       old.layout.rowHeight != layout.rowHeight ||
       old.layout.node != layout.node ||
       old.fell != fell;
+}
+
+/// The four stretches of the descent as thin brackets down an edge (as the
+/// Tower's rail brackets its three bands): the one stood in lit in paper.
+class DescentStretchPainter extends CustomPainter {
+  const DescentStretchPainter(
+      {required this.rowHeight, required this.top, required this.depth});
+
+  final double rowHeight;
+  final double top;
+
+  /// The depth stood on.
+  final int depth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width / 2;
+    for (var k = 0; k < 4; k++) {
+      final y0 = top + k * 6 * rowHeight + 3;
+      final y1 = top + (k + 1) * 6 * rowHeight - 3;
+      final paint = Paint()
+        ..isAntiAlias = false
+        ..strokeWidth = 1.5
+        ..color =
+            descentStretchOf(math.max(1, depth)) == k ? inkPaper : inkSlate;
+      canvas.drawLine(Offset(x, y0), Offset(x, y1), paint);
+      canvas.drawLine(Offset(x, y0), Offset(x + 3, y0), paint);
+      canvas.drawLine(Offset(x, y1), Offset(x + 3, y1), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(DescentStretchPainter old) =>
+      old.rowHeight != rowHeight || old.top != top || old.depth != depth;
 }
 
 /// The ruin behind the map: a wall of stone blocks, moss on their tops, a
@@ -515,6 +561,15 @@ class DescentMiniMap extends StatelessWidget {
                       child: CustomPaint(
                           painter: DescentRoutePainter(
                               progress: progress, layout: layout))),
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 6,
+                    child: CustomPaint(
+                        painter: DescentStretchPainter(
+                            rowHeight: row, top: 8, depth: depth)),
+                  ),
                   // The depth stood on and the one below it.
                   Positioned(
                     left: 2,
@@ -599,6 +654,18 @@ class _DescentRouteMapState extends State<DescentRouteMap> {
                     child: CustomPaint(
                         painter: DescentWallPainter(
                             seed: widget.progress.map.seed)))),
+            Positioned(
+              left: 2,
+              top: 0,
+              width: 8,
+              height: layout.height,
+              child: CustomPaint(
+                  key: const Key('descent_route_stretches'),
+                  painter: DescentStretchPainter(
+                      rowHeight: layout.rowHeight,
+                      top: layout.top,
+                      depth: widget.progress.depth)),
+            ),
             for (var d = 1; d <= descentDepths; d++)
               Positioned(
                 left: 12,
@@ -627,10 +694,21 @@ class _DescentRouteMapState extends State<DescentRouteMap> {
                           progress: widget.progress,
                           layout: layout,
                           selected: widget.selected,
-                          fell: widget.fell)),
+                          fell: widget.fell,
+                          head: false)),
                 ),
               ),
             ),
+            if (widget.progress.here case final here?)
+              Positioned(
+                key: const Key('descent_route_head'),
+                left: 28 + layout.at(here).dx + layout.node / 2 - 13,
+                top: layout.at(here).dy - layout.node / 2 - 9,
+                width: 22,
+                height: 22,
+                child: const IgnorePointer(
+                    child: HeadAvatar(id: 'hero', name: '', size: 22)),
+              ),
           ]),
         ),
       );

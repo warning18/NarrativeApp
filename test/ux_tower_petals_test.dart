@@ -1,7 +1,7 @@
-// v2.10.154: the season's petals fall only over a rare card or better. A skill
-// or a piece of gear of a lower rarity stands in front of them (it sits in an
-// InkSeasonBehind), a rare one does not. With UX_SHOTS=<folder> it saves a
-// picture.
+// The season's petals and leaves go behind every card, whatever its rarity
+// (v2.10.154 let them fall over the rare ones; the user's weather rule since:
+// nothing falls over a card's words). Each sits in an InkSeasonBehind. With
+// UX_SHOTS=<folder> it saves a picture.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -116,7 +116,7 @@ void main() {
       ]..sort())
           .first;
 
-  testWidgets('petals only over rare cards: gear and skills', (tester) async {
+  testWidgets('petals go behind every card: gear and skills', (tester) async {
     final run = table('sword_t1').copyWith(offer: [
       const TowerReward(TowerRewardKind.gear, id: 'sword_t1'),
       const TowerReward(TowerRewardKind.gear, id: 'sword_t6'),
@@ -131,12 +131,10 @@ void main() {
             matching: find.byType(InkSeasonBehind))
         .evaluate()
         .isNotEmpty;
-    // Common gear and a common skill stand in front of the petals...
-    expect(wrapped(0), isTrue);
-    expect(wrapped(2), isTrue);
-    // ...the Rare gear and an epic skill let them fall over.
-    expect(wrapped(1), isFalse);
-    expect(wrapped(3), isFalse);
+    // Common and rare, gear and skill alike stand in front of the petals.
+    for (var i = 0; i < 4; i++) {
+      expect(wrapped(i), isTrue, reason: 'card $i');
+    }
     await shot(tester, 'petals_rare_360');
   });
 }
