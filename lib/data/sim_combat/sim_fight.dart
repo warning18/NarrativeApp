@@ -103,6 +103,16 @@ class _SimFight {
   final bool armourMeter;
   int meter = 0;
 
+  /// What [meter] opened the fight with (the Briar Guard's regain stops
+  /// there).
+  int meterOpening = 0;
+
+  /// [meter] raised by [amount] armour, never past the cap.
+  void addMeter(int amount) {
+    if (amount <= 0) return;
+    meter = max(meter, min(armourMeterCap(c.maxHealth), meter + amount));
+  }
+
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
   /// [simulateSimFight]).

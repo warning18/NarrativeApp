@@ -571,8 +571,13 @@ extension _FightEnemyTurn on _FightScreenState {
               parry: parry,
               block: meterOn ? 0 : target.block,
               mitigation: mitigation);
+      var meterStoppedWhole = false;
       if (meterOn && damageTaken > 0) {
-        final soak = armourMeterSoak(damageTaken, target.armourMeter);
+        // The Standfast: no blow drains more than half the meter.
+        final soak = target.isPlayer && _core.has(Spec.standfast)
+            ? standfastSoak(damageTaken, target.armourMeter)
+            : armourMeterSoak(damageTaken, target.armourMeter);
+        meterStoppedWhole = soak.damage == 0;
         damageTaken = soak.damage;
         target.armourMeter = soak.meter;
       }
@@ -674,8 +679,9 @@ extension _FightEnemyTurn on _FightScreenState {
         }
         _lastDamageTaken = damageTaken;
         _lastDamagedMemberId = target.id;
-        // A blow that got through feeds the warrior's Fury.
-        if (damageTaken > 0 &&
+        // A blow that got through feeds the warrior's Fury; with the
+        // armour meter, so does a blow the meter stopped whole.
+        if ((damageTaken > 0 || meterStoppedWhole) &&
             target.isPlayer &&
             _core.core == ProfessionCore.fury) {
           _addFury(_log, lang);
