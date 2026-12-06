@@ -3,6 +3,8 @@
 // marks, another climb, the menu).
 import '../../widgets/fit_title.dart';
 import 'package:flutter/material.dart';
+
+import '../../data/tower/descent_map.dart' show descentDepths;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_progress.dart';
@@ -125,7 +127,8 @@ class _TowerEndBody extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: FitTitle(tr(ref, 'tower_name')),
+        title:
+            FitTitle(tr(ref, run.isDescent ? 'descent_title' : 'tower_name')),
         actions: const [FeedbackSlot()],
       ),
       body: TowerBackdrop(
@@ -143,8 +146,12 @@ class _TowerEndBody extends ConsumerWidget {
                 // Where it ended: a band across the top (the user's pick, V2:
                 // blood for a death), then the cards as dark slabs.
                 TowerEndBand(
-                  title: tr(ref, 'tower_floor_of')
-                      .replaceAll('{n}', '${run.floorReached}'),
+                  title: run.isDescent
+                      ? tr(ref, 'descent_depth_short')
+                          .replaceAll('{n}', '${run.floorReached}')
+                          .replaceAll('{max}', '$descentDepths')
+                      : tr(ref, 'tower_floor_of')
+                          .replaceAll('{n}', '${run.floorReached}'),
                   titleKey: const Key('tower_end_floor'),
                   line: line,
                   lineKey: const Key('tower_end_line'),

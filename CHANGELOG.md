@@ -19,6 +19,62 @@ isn't reconstructable from git history alone.
   hero-idle setting off. (A hand-made PixelLab idle can replace the frames
   later.) Test: `ux_foe_breath_test`.
 
+## [2.10.210+1292]
+
+### Added
+- The Green Descent's entry (behind the Settings switch "Try the Green
+  Descent", until the game opens it): the Tower's door gets a second card,
+  "The Green Descent", beside the climb. A run goes down Maps' map: between two
+  nodes the depth's view shows a card for each way down ("Go down"), the whole
+  map opens from the strip; a stop (a rest, a trader, a treasure, one of the
+  ten events) is a scene with its choices, what the choice gave, and "Go on
+  down"; a trader, camp or pool opens the Tower's merchant on the landing
+  below. On a node the title is "The Green Descent", the header says "Depth n
+  of 24" (the Tower's band and floor name are gone), the Heat chip says
+  "Fever", the rail is the map's strip, and the end screen says the depth.
+  Tests: `ux_descent_entry_test`.
+- Not done yet: the fell mark for a collapsing floor (needs Core's fall
+  event); the merchant still speaks in the Tower's words.
+
+## [2.10.209+1291]
+
+- **The Green Descent: its map, ready for the run (not reachable yet).** The map view of v2.10.188 gets its pass before the run screen is built on it. The four stretches of the descent (depths 1 to 6, 7 to 12, 13 to 18, 19 to 24) are bracketed down the left of the whole map and of the strip, the one stood in lit, as the Tower's rail brackets its bands. The hero's own head stands on the place the party is at. The view reads a descent as Core saves it (its map from the seed, its path), so the run screen can show it as it is. Still nothing opens it in the game: that is the run screen's step, next.
+
+## [2.10.207+1289]
+
+### Added
+- The Green Descent (still off): its stops play without a fight
+  (`lib/data/tower/descent_stops.dart`, Descent PR 5).
+  - Rest: heal a third of the health, or train (+1 to the calling's stat).
+  - Treasure: the node's spoils and card table, with no fight.
+  - Shop: the Tower's merchant, open on the landing below.
+  - The ten events (Narrative's text, English and French): each choice
+    heals or hurts, gives coins, a potion, an antidote or a stat, lays a
+    Hex on the next fight, turns the node into its fight, switches to
+    another branch of the depth, drops the hero one depth, leaves a gift
+    a few depths below, or opens a merchant or a Bargain. Three choices
+    roll a check (d20 against the depth's DC).
+  - What each stop gave is saved by depth (`TowerRun.descentStops`); the
+    bot plays every stop it meets.
+
+## [2.10.206+1288]
+
+### Added
+- Tower, leaves by reward rarity (the user's leaf-variety note): the rarer the
+  best card on the table, the more and the redder the leaves that fall over
+  the offer: dark spring green for an uncommon one, autumn yellow for a rare
+  one, red for an epic one, thick red for a legendary one; none on a common
+  table. Two layers, small and slow behind, large and quick in front, from
+  Art's season sprites; still under Reduce Motion. Tests:
+  `ux_reward_leaves_test`.
+
+### Fixed
+- Tower: the season's leaves and petals go behind every card and every button,
+  never over their words (a leaf hid "VIGIL DIE" and made Take read "?ake").
+  Every card of a hand now stands in front of the fall (rare ones too; the
+  v2.10.154 rule that let petals fall over them is gone), and the Tower's
+  buttons hide it through their background. Tests: `ux_season_behind_test`,
+  `ux_tower_petals_test`.
 ## [2.10.205+1287]
 
 ### Added

@@ -48,6 +48,8 @@ import 'tower_gentle_start.dart' show towerBlowCapOf;
 import 'tower_skill_face.dart' show towerBotPlaceSkills;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'descent_map.dart' show DescentNode, DescentNodeKind;
+import 'descent_stops.dart'
+    show descentBotStopChoice, descentChooseStop, descentStopPending;
 import 'tower_descent.dart'
     show
         descentFloorOf,
@@ -306,6 +308,15 @@ TowerRun playTowerRun({
     if (descentNeedsRoute(run)) {
       run = descentStep(run, towerBotWayOf(run, data).id);
       continue;
+    }
+    // A stop node (descent_stops.dart): its choice, no fight.
+    if (descentStopPending(run)) {
+      final played =
+          descentChooseStop(run, data, descentBotStopChoice(run, data));
+      if (!identical(played, run)) {
+        run = played;
+        continue;
+      }
     }
     if (run.status == TowerStatus.climbing) {
       var hero = towerHeroOf(run, data);
