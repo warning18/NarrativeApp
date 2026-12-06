@@ -6,6 +6,7 @@
 // touched; only what is drawn behind it).
 import 'package:flutter/material.dart';
 import 'ink/ink_mist.dart';
+import 'tower_border.dart';
 
 /// The band of a floor: 1 for floors 1 to 10, 2 for 11 to 20, 3 above.
 int towerBandOf(int floor) => floor <= 10
@@ -91,6 +92,9 @@ class TowerBackdrop extends StatelessWidget {
         ),
         // The fog's mist: over the picture, under every control.
         const InkMist(),
+        // The border of old stone round the screen: over the picture, under
+        // every control and text (tower_border.dart).
+        const TowerBorder(),
         if (towerBandOf(floor) == 3)
           DecoratedBox(
             decoration: BoxDecoration(
