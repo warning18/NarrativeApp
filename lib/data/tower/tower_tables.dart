@@ -1243,6 +1243,11 @@ const int towerMarksPerBoss = 5;
 const int towerMarksForTop = 15;
 const int towerMarksPerRefusal = 1;
 
+/// The coins a card table refused pays at once (v2.10.220, the user's call:
+/// refusing earns coins during the climb, not a mark at its end); a small
+/// purse's worth, so taking a card stays the better choice.
+const int towerCoinsPerRefusal = 2;
+
 /// The six main clans a run may be sworn to.
 const List<String> towerClans = [
   'dominion',

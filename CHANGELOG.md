@@ -27,6 +27,59 @@ isn't reconstructable from git history alone.
   px, some streaked, in place of 40 grey specks); the floor tag reads « Dusty
   air » (Narrative), not a storm. QA's guard `qa_tower_sky_draws_test` holds.
 
+
+## [2.10.216+1298]
+
+### Added
+- Tower (still off, `basicSkillsLive`): the basic faces as skills. Four
+  skills, `basic_strike`, `basic_guard`, `basic_mend` and `basic_focus`,
+  one for each numbered face (Attack, Defend, Heal, Mana; skills.json's
+  `basicFace`). Each rank adds one to every face of its kind, on every die
+  the hero holds (ranks 0 to 3). Rank-up cards may raise them, after the
+  die's own skills. No pool draws them. A climb keeps the switch as it
+  began (`TowerRun.basicSkills`, saved); a climb saved before has no ranks.
+- `towerFaceSkillOf(face, skills, tiers)`: a face's basic skill and its
+  number with the rank, for the die's display.
+
+## [2.10.215+1297]
+
+### Fixed
+- Tower seasons: the leaves and petals now pass behind every card, button and
+  text, never over them (the Manager's rule, QA's season guard
+  `qa_tower_season_layer_test`). The fall is drawn inside the backdrop, over the
+  floor's picture and under the screen's pieces; no leaf or petal rests on a
+  piece any more (a resting one on a button reached over the control above
+  it), and the winter's frost is painted behind each piece's body. The reward
+  leaves and the fog are unchanged. Tests: `ux_tower_settle_test`,
+  `ux_season_behind_test`.
+
+## [2.10.214+1296]
+
+### Changed
+- The Green Descent (still off): its curve, so the bot wins about as often
+  as in the Tower (22.2% with every unlock at Heat 0; 0.4% before).
+  - The guardians (the gate wardens, the Bone Keeper, the Waking Finger,
+    the Gardener) fight as tuned, like the Tower's own bosses: never
+    promoted to Elite, never given an affix, on the boss curve
+    (`guardianEnemyIds`). The rolls made the depth-12 Bone Keeper a wall
+    (82% of the bot's descents ended there).
+  - Every depth's foes at 1.15 (`descentFoeScale`).
+
+### Fixed
+- The Green Descent: a depth switches branch once (the lost path, the rope
+  bridge). Two such nodes side by side sent the hero back and forth.
+
+### Added
+- `towerDieAssignmentsOf(run, data, dieId)`: the skills on any owned die's
+  faces, for the dice slot.
+
+## [2.10.213+1295]
+
+### Changed
+- Tower: refusing a card table pays 2 coins at once, during the climb,
+  instead of an Ash Mark at its end (the user's call). The button reads
+  "Not now (+2 coins)". A climb saved before keeps its marks for the tables
+  it refuses (`TowerRun.refusalCoins`, set on every new climb).
 ## [2.10.212+1294]
 
 ### Changed

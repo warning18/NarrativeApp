@@ -31,11 +31,8 @@ import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
-import 'support/tower_old_rules.dart';
 
 void main() {
-  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
-  towerPinRulesOff();
   // The rules as v2.10.161 played them (support/tower_defaults.dart).
   towerPlayV161Defaults();
   tearDownAll(towerPlayLiveDefaults);
@@ -318,7 +315,15 @@ void main() {
               run.marks +
               towerFirstWinBonusOf(run, towerAllUnlocked.heatWon),
           reason: 'seed ${run.seed}');
-      expect(jsonEncode(after.toJson()), isNot(contains('coin')));
+      // The record keeps the climb's rule, never a coin: the coin sink's
+      // flag (a rule since v2.10.201, tower_coin_sink.dart; a bool in the
+      // last climb's replay) is the one place the word is written.
+      expect(run.coinSink, isTrue, reason: 'seed ${run.seed}');
+      final saved = jsonEncode(after.toJson());
+      expect('"coinSink"'.allMatches(saved), hasLength(1),
+          reason: 'seed ${run.seed}');
+      expect(saved.replaceFirst('"coinSink":true', ''), isNot(contains('coin')),
+          reason: 'seed ${run.seed}');
       final next = towerStart(
           seed: run.seed + 1,
           raceId: 'human',

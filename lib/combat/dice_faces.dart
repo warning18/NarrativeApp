@@ -22,6 +22,7 @@ const List<String> _skillIdPrefixes = [
   'warrior_',
   'mage_',
   'rogue_',
+  'basic_',
   'cleric_',
   'ranger_',
 ];
