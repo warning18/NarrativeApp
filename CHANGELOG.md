@@ -8,6 +8,19 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.216+1298]
+
+### Added
+- Tower (still off, `basicSkillsLive`): the basic faces as skills. Four
+  skills, `basic_strike`, `basic_guard`, `basic_mend` and `basic_focus`,
+  one for each numbered face (Attack, Defend, Heal, Mana; skills.json's
+  `basicFace`). Each rank adds one to every face of its kind, on every die
+  the hero holds (ranks 0 to 3). Rank-up cards may raise them, after the
+  die's own skills. No pool draws them. A climb keeps the switch as it
+  began (`TowerRun.basicSkills`, saved); a climb saved before has no ranks.
+- `towerFaceSkillOf(face, skills, tiers)`: a face's basic skill and its
+  number with the rank, for the die's display.
+
 ## [2.10.215+1297]
 
 ### Fixed
