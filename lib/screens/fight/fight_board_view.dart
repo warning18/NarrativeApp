@@ -635,6 +635,12 @@ extension _FightBoardView on _FightScreenState {
                     : canLock
                         ? 'dice_pick_hint'
                         : 'confirm_hint';
+    // The Tower says how to aim and keep a die on the first round of a fight
+    // only; the kept strip and the long press say the rest.
+    final hushed = TowerPanelStyle.of(context) &&
+        _roundsStarted > 1 &&
+        (hintKey == 'dice_pick_hint' || hintKey == 'dice_picked_hint');
+    final hintText = hushed ? '' : tr(ref, hintKey);
     return Column(
       children: [
         Expanded(
@@ -746,8 +752,8 @@ extension _FightBoardView on _FightScreenState {
                                   hideName: TowerPanelStyle.of(context) &&
                                       size.height <
                                           tileH +
-                                              _hintHeight(tr(ref, hintKey),
-                                                  size.width - 16) +
+                                              _hintHeight(
+                                                  hintText, size.width - 16) +
                                               16,
                                   // A thrown die turns by the plan's own
                                   // angles (the throw's time is the roll);
@@ -771,11 +777,8 @@ extension _FightBoardView on _FightScreenState {
                           Positioned(
                             left: 8,
                             right: 8,
-                            bottom: max(
-                                40.0,
-                                10 +
-                                    _hintHeight(
-                                        tr(ref, hintKey), size.width - 16)),
+                            bottom: max(40.0,
+                                10 + _hintHeight(hintText, size.width - 16)),
                             child: IgnorePointer(
                               child: Row(
                                 mainAxisAlignment:
@@ -794,7 +797,7 @@ extension _FightBoardView on _FightScreenState {
                           bottom: 6,
                           child: IgnorePointer(
                             child: Text(
-                              tr(ref, hintKey),
+                              hintText,
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -819,15 +822,14 @@ extension _FightBoardView on _FightScreenState {
           ),
         ),
         if (TowerPanelStyle.of(context) && acting.isNotEmpty)
-          KeyedSubtree(
-              key: _faceStripKey, child: _buildTowerFaceStrip(acting.first)),
+          KeyedSubtree(key: _faceStripKey, child: _buildTowerKeptStrip(acting)),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
           _buildComboChips(plan),
         const SizedBox(height: 6),
-        // The Tower's ink folds "Kept" away: a kept die wears its ring on the
-        // board, the room goes to the pictures above.
+        // The Tower's ink has its own kept strip (above), in place of the
+        // old row of faces.
         if (!TowerPanelStyle.of(context))
           _buildKeptRow(acting, canLock, colorScheme),
       ],

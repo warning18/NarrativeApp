@@ -532,44 +532,59 @@ extension _TowerPanels on _FightScreenState {
     });
   }
 
-  /// The faces of the first acting die in one strip under the board, the one
-  /// rolled lit red (the approved A: the real dice with the face strip).
-  Widget _buildTowerFaceStrip(_PartyMember actor) {
-    final faces = actor.dieFaces;
-    if (faces.isEmpty) return const SizedBox.shrink();
-    final lit = _currentFaces[actor.id]?.faceIndex;
-    return Padding(
-      key: const Key('tower_face_strip'),
-      padding: const EdgeInsets.only(top: 6),
+  /// The kept dice in one strip under the board, in the Tower's ink (the
+  /// user: "the die stored instead of the faces"): "Kept 0/1" and "No die
+  /// kept", or the die kept with the face it holds. A double tap puts it back
+  /// while it can be; a long press on it (or on the die on the board) opens
+  /// its faces ([_showFaceSheet]).
+  Widget _buildTowerKeptStrip(List<_PartyMember> acting) {
+    final kept = [
+      for (final a in acting)
+        if (_lockedActorIds.contains(a.id)) a,
+    ];
+    final any = kept.isNotEmpty;
+    const label = TextStyle(
+        fontFamily: InkFonts.display,
+        fontSize: 11,
+        height: 1.15,
+        color: inkPaper);
+    return Container(
+      key: const Key('tower_kept_strip'),
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+      constraints: const BoxConstraints(minHeight: 48),
+      decoration: BoxDecoration(
+        color: inkDark,
+        border: Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
+      ),
       child: Row(children: [
-        for (var i = 0; i < faces.length; i++)
+        Text('${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
+            style: label),
+        const SizedBox(width: 12),
+        if (!any)
           Expanded(
-            child: Container(
-              height: 28,
-              margin: const EdgeInsets.symmetric(horizontal: 1.5),
-              decoration: BoxDecoration(
-                color: inkDeep,
-                border: Border.all(
-                    color: i == lit ? inkRed : inkGrey.withValues(alpha: 0.6),
-                    width: i == lit ? 2 : 1),
-              ),
-              alignment: Alignment.center,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(faceKind('${faces[i]['type']}').icon,
-                      size: IconSize.inline,
-                      color: i == lit ? inkPaper : inkGrey),
-                  if (faces[i]['value'] != null)
-                    Text(' ${faces[i]['value']}',
-                        style: TextStyle(
-                            fontSize: 10,
-                            height: 1,
-                            color: i == lit ? inkPaper : inkGrey)),
-                ]),
-              ),
-            ),
+            child: Text(tr(ref, 'dice_kept_none'),
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                    color: inkGrey)),
+          )
+        else ...[
+          for (final actor in kept) _keptDie(actor),
+          Expanded(
+            child: Text(
+                [
+                  for (final actor in kept)
+                    if (_currentFaces[actor.id] case final f?)
+                      '${f.faceName.isEmpty ? f.type : f.faceName} ${f.value}',
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose, fontSize: 12, color: inkPaper)),
           ),
+        ],
       ]),
     );
   }
