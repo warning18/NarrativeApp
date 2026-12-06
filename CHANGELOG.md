@@ -15,6 +15,16 @@ isn't reconstructable from git history alone.
   instead of an Ash Mark at its end (the user's call). The button reads
   "Not now (+2 coins)". A climb saved before keeps its marks for the tables
   it refuses (`TowerRun.refusalCoins`, set on every new climb).
+## [2.10.211+1293]
+
+### Added
+- Foes breathe (the user: "can you add idle to the monsters too?"): the foes'
+  one standing frame gets an idle made in code, no new art. The head and
+  shoulders rise one art pixel for half of each breath while the feet stay
+  planted, the pixel opened is filled with the row below; each foe in a pack
+  breathes a little later than the last. Still under Reduce Motion, with the
+  hero-idle setting off. (A hand-made PixelLab idle can replace the frames
+  later.) Test: `ux_foe_breath_test`.
 
 ## [2.10.210+1292]
 
