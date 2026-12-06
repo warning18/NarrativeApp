@@ -14,6 +14,7 @@ import '../screens/tower/ink/ink_palette.dart' show inkGold, inkPaper, inkRed;
 import '../screens/tower/ink/ink_sprites.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import 'fight_sprites.dart';
+import 'foe_breath.dart';
 import 'hero_anim.dart';
 import 'hero_sprite.dart';
 
@@ -114,7 +115,7 @@ class _FightFiguresState extends State<FightFigures> {
     }
   }
 
-  Widget _figure(String id, {required bool ally}) {
+  Widget _figure(String id, {required bool ally, int index = 0}) {
     final set = _fightFigureSet(id, ally: ally, hero: heroSpriteOf(context));
     if (set == null) return const SizedBox.shrink();
     return ValueListenableBuilder<int>(
@@ -133,12 +134,30 @@ class _FightFiguresState extends State<FightFigures> {
                 future: InkSprites.of(use.idleAsset),
                 builder: (context, snap) => snap.data == null
                     ? const SizedBox.shrink()
-                    : _stand(
-                        w, h, use, ally, _InkFigurePainter(snap.data!, use, k)),
+                    : ally
+                        ? _stand(w, h, use, ally,
+                            _InkFigurePainter(snap.data!, use, k))
+                        // A foe breathes (foe_breath.dart).
+                        : _stand(w, h, use, ally, null,
+                            child: FoeBreath(
+                                image: snap.data!,
+                                phase: index,
+                                src: Rect.fromLTWH(0, 0, use.frameWidth + 2.0,
+                                    use.frameHeight + 2.0),
+                                dst: (s) => Rect.fromLTWH(-k, -k,
+                                    s.width + 2 * k, s.height + 2 * k))),
               )
             : image == null
                 ? null
-                : _stand(w, h, use, ally, _FigurePainter(image, use));
+                : ally
+                    ? _stand(w, h, use, ally, _FigurePainter(image, use))
+                    : _stand(w, h, use, ally, null,
+                        child: FoeBreath(
+                            image: image,
+                            phase: index,
+                            src: Rect.fromLTWH(0, 0, use.frameWidth.toDouble(),
+                                use.frameHeight.toDouble()),
+                            dst: (s) => Offset.zero & s));
         return SizedBox(
           key: Key('fight_figure_$id'),
           width: w,
@@ -274,7 +293,8 @@ class _FightFiguresState extends State<FightFigures> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.bottomCenter,
-                  child: _marked(_figure(ids[i], ally: ally), ally, i),
+                  child:
+                      _marked(_figure(ids[i], ally: ally, index: i), ally, i),
                 ),
               ),
           ],

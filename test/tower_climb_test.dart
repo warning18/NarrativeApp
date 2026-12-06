@@ -227,7 +227,7 @@ void main() {
     // Each gift card says what it moves (its clan +2) and the standing.
     expect(find.textContaining('+$towerGiftStanding'), findsWidgets);
     expect(find.textContaining('Standing 0/$towerOathStep'), findsWidgets);
-    expect(find.text('Not now (+1 mark)'), findsOneWidget);
+    expect(find.text('Not now (+2 coins)'), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('tower_take')));

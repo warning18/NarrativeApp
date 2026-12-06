@@ -163,14 +163,22 @@ void main() {
       expect(run.floor, 5);
       expect(run.offer.map((r) => r.kind).toSet(),
           {TowerRewardKind.skill, TowerRewardKind.die, TowerRewardKind.spell});
-      // Picking takes the card to the next floor; refusing earns a mark.
+      // Picking takes the card to the next floor; refusing earns coins at
+      // once (v2.10.220), no mark.
       final picked = towerPick(run, data, 0);
       expect(picked.floor, 6);
       expect(picked.status, TowerStatus.climbing);
       expect(picked.taken[5], run.offer.first);
       final refused = towerPick(run, data, null);
       expect(refused.refused, contains(5));
-      expect(refused.marks, run.marks + towerMarksPerRefusal);
+      expect(refused.marks, run.marks);
+      expect(refused.coins, run.coins + towerCoinsPerRefusal);
+      // A climb saved before v2.10.220 keeps its mark for a refusal.
+      final old = towerPick(run.copyWith(refusalCoins: false), data, null);
+      expect(old.marks, run.marks + towerMarksPerRefusal);
+      expect(old.coins, run.coins);
+      final back = TowerRun.fromJson(refused.toJson());
+      expect(back.refusalCoins, isTrue);
     });
 
     test('the bag keeps the spoils\' potions past the flask', () {

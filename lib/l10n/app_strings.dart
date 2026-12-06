@@ -3782,8 +3782,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Une compétence, une stat, une pièce',
   },
   'tower_not_now': {
-    AppLanguage.en: 'Not now (+1 mark)',
-    AppLanguage.fr: 'Pas maintenant (+1 marque)',
+    AppLanguage.en: 'Not now (+2 coins)',
+    AppLanguage.fr: 'Pas maintenant (+2 pièces)',
   },
   // The late oath (v2.8.0): why a climb with no oath is offered one below
   // standing 6/6, in the clan's envoy's voice (Narrative).
@@ -9818,6 +9818,84 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_clan_title_penitents': {
     AppLanguage.en: 'Bearer of Ash',
     AppLanguage.fr: 'Porte-cendre',
+  },
+  // The clans' full two-word names, their mottos and the card type words
+  // (user decisions of 6 December 2026; Narrative; docs/proposals/tower-clan-names.md).
+  'tower_clan_full_dominion': {
+    AppLanguage.en: 'Lantern Dominion',
+    AppLanguage.fr: 'Dominion',
+  },
+  'tower_clan_full_vigil': {
+    AppLanguage.en: 'Grey Vigil',
+    AppLanguage.fr: 'Veille grise',
+  },
+  'tower_clan_full_compact': {
+    AppLanguage.en: 'Cinder Compact',
+    AppLanguage.fr: 'Pacte des cendres',
+  },
+  'tower_clan_full_mire': {
+    AppLanguage.en: 'Mire Courts',
+    AppLanguage.fr: 'Cours du marais',
+  },
+  'tower_clan_full_crows': {
+    AppLanguage.en: 'Salt Crows',
+    AppLanguage.fr: 'Corneilles de sel',
+  },
+  'tower_clan_full_penitents': {
+    AppLanguage.en: 'Ashen Penitents',
+    AppLanguage.fr: 'Pénitents de cendre',
+  },
+  'tower_clan_motto_dominion': {
+    AppLanguage.en: 'One flame, one law',
+    AppLanguage.fr: 'Une flamme, une loi',
+  },
+  'tower_clan_motto_vigil': {
+    AppLanguage.en: 'We do not look away',
+    AppLanguage.fr: 'Nous ne détournons pas le regard',
+  },
+  'tower_clan_motto_compact': {
+    AppLanguage.en: 'Asked for, and why',
+    AppLanguage.fr: 'Demandé, et pourquoi',
+  },
+  'tower_clan_motto_mire': {
+    AppLanguage.en: 'Courtesy first',
+    AppLanguage.fr: 'La courtoisie d’abord',
+  },
+  'tower_clan_motto_crows': {
+    AppLanguage.en: 'Every door has a price',
+    AppLanguage.fr: 'Chaque porte a son prix',
+  },
+  'tower_clan_motto_penitents': {
+    AppLanguage.en: 'Carry what you must',
+    AppLanguage.fr: 'Portez ce qu’il faut',
+  },
+  'tower_card_type_skill': {
+    AppLanguage.en: 'Skill',
+    AppLanguage.fr: 'Compétence',
+  },
+  'tower_card_type_upgrade': {
+    AppLanguage.en: 'Upgrade',
+    AppLanguage.fr: 'Amélioration',
+  },
+  'tower_card_type_die': {
+    AppLanguage.en: 'Die',
+    AppLanguage.fr: 'Dé',
+  },
+  'tower_card_type_sign': {
+    AppLanguage.en: 'Sign',
+    AppLanguage.fr: 'Signe',
+  },
+  'tower_card_type_object': {
+    AppLanguage.en: 'Object',
+    AppLanguage.fr: 'Objet',
+  },
+  'tower_card_type_title': {
+    AppLanguage.en: 'Title',
+    AppLanguage.fr: 'Titre',
+  },
+  'tower_card_type_stat': {
+    AppLanguage.en: 'Stat',
+    AppLanguage.fr: 'Stat',
   },
   'tower_greet_dominion_merchant_1': {
     AppLanguage.en:

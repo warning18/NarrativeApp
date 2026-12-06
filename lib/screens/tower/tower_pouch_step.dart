@@ -16,7 +16,6 @@ import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../providers/clans_provider.dart';
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'ink/ink_palette.dart';
-import 'tower_halo.dart';
 import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
 import 'tower_motion.dart';
@@ -111,8 +110,6 @@ class TowerPouchBack extends ConsumerWidget {
           child: TowerCardBack(
             height: towerPouchBackHeight,
             band: _towerPouchTint(ref, pouch),
-            tier: pouch.tier,
-            halo: false,
             name: plate ? towerPouchLabel(ref, pouch) : null,
             emblem: _towerPouchEmblem(pouch),
           ),
@@ -228,31 +225,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
               ],
             ],
           );
-          // The rarity halos of the backs under the whole row, so no back's
-          // smoke falls on its neighbour (a back of the common has none).
-          return Stack(clipBehavior: Clip.none, children: [
-            Positioned.fill(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < pouches.length; i++) ...[
-                    if (i > 0) const SizedBox(width: gap),
-                    SizedBox(
-                      width: width,
-                      height:
-                          width * towerPouchBackHeight / towerStyledCardWidth,
-                      child: TowerHalo(
-                          index: pouches[i].tier,
-                          radius: 10,
-                          child: const SizedBox.expand()),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            cards,
-          ]);
+          // No halo on a pouch: the rarity is what is inside, shown on the
+          // cards when they open (the user's note).
+          return cards;
         },
       );
     });
