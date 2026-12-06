@@ -135,3 +135,6 @@ Rocky border: **the user picked v5 (thin ruins) with the code corners** (6 Dec 2
 
 ## Tower Stats and Gear sheets mock art (Dec 2026)
 6 gens, first tries (cap 10): 4 chip icons 16 px (pixen), a radar medallion 96 px and a hero alcove 180×320 (pixflux, Apollo forced), seed 901. `art/pixellab-sheets/`; details `docs/art/sheets-stats-gear.md`; mocks `docs/art/boards/sheets-*.png`.
+
+## Tower pre-fight screen mock art (Dec 2026)
+6 gens (cap 10): 4 icons by `create_image_pixen` (doctrine 16 px, ground 16 px, mana 16 px, versus 28 px; seeds 1001 and 1011 for the retries; ground failed twice and is drawn by code). `art/pixellab-prefight/`; `docs/art/prefight-screen.md`; mock `docs/art/boards/prefight-mock.png`.
