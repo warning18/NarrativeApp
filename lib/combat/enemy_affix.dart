@@ -119,7 +119,9 @@ List<List<EnemyAffix>> rollEncounterAffixes({
   final result = <List<EnemyAffix>>[];
   for (var i = 0; i < enemyIds.length; i++) {
     final id = enemyIds[i];
-    if (soloOnlyEnemyIds.contains(id) || (!isPack && isElite)) {
+    if (soloOnlyEnemyIds.contains(id) ||
+        guardianEnemyIds.contains(id) ||
+        (!isPack && isElite)) {
       result.add(const []);
       continue;
     }
