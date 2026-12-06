@@ -31,6 +31,7 @@ import '../../combat/fight_numbers.dart'
 import '../../combat/stat_rules.dart' show levelStatPicks;
 import '../ability_check.dart' show checkBonusFor, checkChance, checkPasses;
 import '../sim_combat.dart' show SimCharacter;
+import 'descent_stops.dart' show descentStoreAt;
 import 'tower_coin_sink.dart';
 import 'tower_coins.dart';
 import 'tower_doors.dart';
@@ -601,6 +602,15 @@ _Drawn? _storeDrawn(int seed, int floor, int rules) {
 /// Market door taken there, its merchant's clan drawn with the fork's
 /// numbers (towerDoorNumbersOf).
 _Drawn? _storeOf(TowerRun run, int floor) {
+  // A Green Descent's store (descent_stops.dart): its shop node, the
+  // hunters' camp traded with, the pool spoken to.
+  if (run.isDescent) {
+    final drawn = descentStoreAt(run, floor);
+    if (drawn == null) return null;
+    return _Drawn(
+        drawn.bargain ? TowerEventKind.bargain : TowerEventKind.merchant, 0, 0,
+        clanId: drawn.clanId);
+  }
   if (!run.doorsOn || !towerForkQuiet(floor)) {
     return _storeDrawn(run.seed, floor, run.rules);
   }
@@ -624,7 +634,7 @@ TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) =>
     towerDealDoors(_withStore(chose, next, data: data), data: data);
 
 TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
-  if (chose.events < towerPeacefulEvents ||
+  if ((!chose.isDescent && chose.events < towerPeacefulEvents) ||
       chose.status != TowerStatus.choosing ||
       towerIsRevisit(chose) ||
       towerIsShortcutLanding(chose) ||
@@ -646,7 +656,7 @@ TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
 _Drawn? _openStore(TowerRun run) {
   final floor = run.store;
   if (floor == null ||
-      run.events < towerPeacefulEvents ||
+      (!run.isDescent && run.events < towerPeacefulEvents) ||
       run.status != TowerStatus.climbing ||
       run.floor != floor + 1) {
     return null;
@@ -1249,9 +1259,11 @@ int _towerSetbackFallTo(int floor, int fall) =>
 /// already built (towerHeroOf): a test's modifier is read from it.
 TowerEventView? towerEventOf(TowerRun run, TowerData data,
     {SimCharacter? hero}) {
-  if (run.events < 1 || run.isOver) return null;
+  // A descent has no floor events (events 0) but its stops open stores.
+  if ((run.events < 1 && !run.isDescent) || run.isOver) return null;
   final store = _openStore(run);
   if (store != null) return _storeView(run, data, store, hero);
+  if (run.events < 1) return null;
   // A shortcut's landing card: no event, the shortcut's result.
   final event = towerIsShortcutLanding(run) ? null : _eventOf(run);
   final revisit = towerIsRevisit(run);

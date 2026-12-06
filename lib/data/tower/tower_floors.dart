@@ -61,6 +61,10 @@ enum TowerStream {
   /// descentMap) lays out a depth's lanes, edges and node kinds. Appended
   /// last, so every other stream keeps its draws.
   descentMap,
+
+  /// The Green Descent's stops (descent_stops.dart): towerRandom(seed,
+  /// depth x 8 + lane, descentStop) draws a node's event and its checks.
+  descentStop,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by

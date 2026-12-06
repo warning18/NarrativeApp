@@ -17,6 +17,7 @@ import '../../providers/combat_settings_provider.dart'
         towerAutoFirstRollProvider,
         towerCallingsOpenProvider,
         towerFoeRealDiceProvider;
+import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
 import '../../data/tower/tower_clans_open.dart'
     show towerStartPoolFor, towerUnlockOffered;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
@@ -288,6 +289,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     Set<TowerHeatRule>? carte,
     String? friend,
     String? sworn,
+    bool descent = false,
   }) =>
       _starting ??= _start(
         data: data,
@@ -298,6 +300,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         carte: carte,
         friend: friend,
         sworn: sworn,
+        descent: descent,
       ).whenComplete(() => _starting = null);
 
   Future<TowerRun>? _starting;
@@ -324,6 +327,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     Set<TowerHeatRule>? carte,
     String? friend,
     String? sworn,
+    bool descent = false,
   }) async {
     final save = await _opened();
     await _flagsLoaded?.call();
@@ -340,15 +344,17 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
             towerClanStartOathsOf(clanRanks, pool: pool).contains(sworn)
         ? sworn
         : '';
-    final started = towerStart(
+    final runSeed = seed ?? Random().nextInt(1 << 31);
+    var started = towerStart(
       clanId: oath,
-      seed: seed ?? Random().nextInt(1 << 31),
+      seed: runSeed,
       raceId: raceId,
       professionId: professionId,
       clanPool: pool,
       startUnlocks: progress.startUnlocks,
       unlocksOwned: progress.unlocksOwned,
-      events: towerEventsLive,
+      // A descent has its own nodes in place of the floors' events.
+      events: descent ? 0 : towerEventsLive,
       // The Level Up and loot rules (Core's rules 2).
       rules: towerRulesLive,
       heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
@@ -360,7 +366,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       perks: progress.wornPerks,
       friend: friend ?? '',
       data: data,
-    ).copyWith(
+    );
+    // The Green Descent (tower_descent.dart descentStart): the same start,
+    // its map's way in as the first node.
+    if (descent) {
+      started = started.copyWith(
+          mode: TowerMode.descent,
+          path: [descentMapOf(runSeed, rules: descentRulesLive).entry.id],
+          descentRules: descentRulesLive);
+    }
+    started = started.copyWith(
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
         riskyGamble: _riskyGamble?.call(),
         presence: _presence?.call(),
