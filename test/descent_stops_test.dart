@@ -118,6 +118,8 @@ void main() {
     final left = descentChooseStop(on(seed, shop), data, 0);
     expect(left.floor, shop.depth + 1);
     expect(towerStoreKindOf(left), TowerEventKind.merchant);
+    // The screen's view of it (events 0 on a descent, its store shown).
+    expect(towerEventOf(left, data)?.kind, TowerEventKind.merchant);
   });
 
   test('the stops saved with the run read back', () {
@@ -167,5 +169,32 @@ void main() {
       has('descent_${stop}_choice_0');
     }
     has('descent_rest_choice_1');
+  });
+
+  test('a depth switches branch once: no back and forth', () {
+    int? switchOf(DescentEvent? e) => switch (e) {
+          DescentEvent.lostPath => 0,
+          DescentEvent.bridge => 1,
+          _ => null,
+        };
+    var switched = 0, twice = 0;
+    for (final (seed, node) in stops(20, DescentNodeKind.event)) {
+      final run = on(seed, node, health: 5);
+      final first = switchOf(descentStopOf(run)!.event);
+      if (first == null) continue;
+      final after = descentChooseStop(run, data, first);
+      if (after.floor != run.floor) continue;
+      switched++;
+      expect(descentSwitchedAt(after, run.floor), isTrue);
+      expect(after.path.last, isNot(node.id));
+      // A depth that has switched already: the switch moves on instead.
+      final marked =
+          run.copyWith(descentStops: {...run.descentStops, -node.depth: 'x'});
+      final moved = descentChooseStop(marked, data, first);
+      expect(moved.floor, run.floor + 1, reason: '$seed ${node.id}');
+      twice++;
+    }
+    expect(switched, greaterThan(0));
+    expect(twice, greaterThan(0));
   });
 }

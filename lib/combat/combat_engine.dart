@@ -713,11 +713,24 @@ const Set<String> zoneBossEnemyIds = {
   'glass_shepherd',
 };
 
+/// The Green Descent's guardians (tower_descent.dart's descentGuardians):
+/// fought as tuned, as the Tower's own bosses are, never promoted to Elite
+/// and never given an affix (Descent PR 6: the rolls made its depth-12 keeper
+/// a wall, 82% of the bot's climbs ending there), without a story trophy.
+const Set<String> guardianEnemyIds = {
+  'descent_moss_warden',
+  'descent_stone_sentinel',
+  'descent_bone_keeper',
+  'descent_waking_finger',
+  'descent_gardener',
+};
+
 /// Whether [enemyId] may be drawn at random (a detour, an expedition's
 /// events, a pack) or promoted to Elite: not a boss, a story duel, a
-/// story-only enemy or a zone's boss.
+/// story-only enemy, a zone's boss or a Descent guardian.
 bool isRandomDrawEnemy(String enemyId) =>
     !soloOnlyEnemyIds.contains(enemyId) &&
+    !guardianEnemyIds.contains(enemyId) &&
     !storyOnlyEnemyIds.contains(enemyId) &&
     !zoneBossEnemyIds.contains(enemyId);
 
@@ -1033,6 +1046,9 @@ bool isDescentOnlyEnemy(Object? enemy) =>
 
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;
+  // The Green Descent's guardians: bosses on the boss curve, as the
+  // Tower's own (Descent PR 6).
+  if (guardianEnemyIds.contains(enemyId)) return true;
   final phases = enemy['phases'];
   return phases is List && phases.isNotEmpty;
 }
