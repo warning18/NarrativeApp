@@ -2789,6 +2789,365 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Heart',
     AppLanguage.fr: 'Le Cœur',
   },
+  // The Green Descent's stops (Descent PR 5, descent_stops.dart): the ten
+  // events (Narrative's text, docs/proposals/descent-events.md) and the
+  // rest, shop and treasure (Core's drafts, Narrative to word).
+  'descent_lost_path_title': {
+    AppLanguage.en: 'Lost path',
+    AppLanguage.fr: 'Chemin perdu',
+  },
+  'descent_lost_path_scene': {
+    AppLanguage.en:
+        'The way you took is not the way you chose. The stair has bent, or you have.',
+    AppLanguage.fr:
+        'Le chemin que vous avez pris n’est pas celui que vous aviez choisi. L’escalier a tourné, ou vous.',
+  },
+  'descent_lost_path_choice_0': {
+    AppLanguage.en: 'Go on',
+    AppLanguage.fr: 'Continuer',
+  },
+  'descent_lost_path_result_0': {
+    AppLanguage.en:
+        'You come out on a branch you did not mean to take. It is, at least, a way down.',
+    AppLanguage.fr:
+        'Vous débouchez sur une branche que vous ne visiez pas. C’est, au moins, un chemin vers le bas.',
+  },
+  'descent_lost_path_choice_1': {
+    AppLanguage.en: 'Go back',
+    AppLanguage.fr: 'Revenir sur vos pas',
+  },
+  'descent_lost_path_result_1': {
+    AppLanguage.en:
+        'You retrace it, and lose time. The stair is patient; you are not.',
+    AppLanguage.fr:
+        'Vous refaites le trajet et perdez du temps. L’escalier est patient. Pas vous.',
+  },
+  'descent_collapse_title': {
+    AppLanguage.en: 'Collapsing floor',
+    AppLanguage.fr: 'Plancher qui cède',
+  },
+  'descent_collapse_scene': {
+    AppLanguage.en: 'The floor remembers it was only ever a ceiling. It gives.',
+    AppLanguage.fr:
+        'Le plancher se souvient qu’il n’a jamais été qu’un plafond. Il cède.',
+  },
+  'descent_collapse_choice_0': {
+    AppLanguage.en: 'Leap for the edge',
+    AppLanguage.fr: 'Bondir vers le bord',
+  },
+  'descent_collapse_pass_0': {
+    AppLanguage.en: 'You catch the lip and haul yourself out.',
+    AppLanguage.fr: 'Vous agrippez le rebord et vous hissez dehors.',
+  },
+  'descent_collapse_fail_0': {
+    AppLanguage.en: 'You fall to the next depth, bruised.',
+    AppLanguage.fr: 'Vous tombez d’un cran, et le choc se paie.',
+  },
+  'descent_collapse_choice_1': {
+    AppLanguage.en: 'Let it fall',
+    AppLanguage.fr: 'Vous laisser tomber',
+  },
+  'descent_collapse_result_1': {
+    AppLanguage.en: 'You drop a depth, hurt but quicker.',
+    AppLanguage.fr:
+        'Vous chutez d’un cran : un choc, mais un chemin plus court.',
+  },
+  'descent_inscription_title': {
+    AppLanguage.en: 'Titan inscription',
+    AppLanguage.fr: 'Inscription titanesque',
+  },
+  'descent_inscription_scene': {
+    AppLanguage.en:
+        'A wall of letters taller than a house, cut by something that never needed a ladder.',
+    AppLanguage.fr:
+        'Un mur de lettres plus haut qu’une maison, gravé par quelque chose qui n’a jamais eu besoin d’échelle.',
+  },
+  'descent_inscription_choice_0': {
+    AppLanguage.en: 'Read it',
+    AppLanguage.fr: 'La lire',
+  },
+  'descent_inscription_pass_0': {
+    AppLanguage.en: 'One line comes clear and stays with you.',
+    AppLanguage.fr: 'Une ligne se fait claire et reste avec vous.',
+  },
+  'descent_inscription_fail_0': {
+    AppLanguage.en: 'It reads you back.',
+    AppLanguage.fr: 'C’est elle qui vous lit.',
+  },
+  'descent_inscription_choice_1': {
+    AppLanguage.en: 'Leave it',
+    AppLanguage.fr: 'La laisser',
+  },
+  'descent_inscription_result_1': {
+    AppLanguage.en: 'Some walls are not for reading.',
+    AppLanguage.fr: 'Certains murs ne sont pas faits pour être lus.',
+  },
+  'descent_fig_fruit_title': {
+    AppLanguage.en: 'Strangler-fig fruit',
+    AppLanguage.fr: 'Fruit du figuier',
+  },
+  'descent_fig_fruit_scene': {
+    AppLanguage.en:
+        'The fig bears fruit, heavy and bright. Nothing else down here looks so well fed.',
+    AppLanguage.fr:
+        'Le figuier porte un fruit lourd et luisant. Rien d’autre, ici-bas, n’a l’air si bien nourri.',
+  },
+  'descent_fig_fruit_choice_0': {
+    AppLanguage.en: 'Eat it',
+    AppLanguage.fr: 'Le manger',
+  },
+  'descent_fig_fruit_result_0': {
+    AppLanguage.en:
+        'It feeds you, or it does not. The fig keeps its own counsel.',
+    AppLanguage.fr:
+        'Il vous nourrit, ou non. Le figuier garde ses idées pour lui.',
+  },
+  'descent_fig_fruit_choice_1': {
+    AppLanguage.en: 'Wrap it in a leaf',
+    AppLanguage.fr: 'L’envelopper dans une feuille',
+  },
+  'descent_fig_fruit_result_1': {
+    AppLanguage.en: 'You carry it for later. It is warm.',
+    AppLanguage.fr: 'Vous le gardez pour plus tard. Il est tiède.',
+  },
+  'descent_fig_fruit_choice_2': {
+    AppLanguage.en: 'Pass',
+    AppLanguage.fr: 'Passer',
+  },
+  'descent_fig_fruit_result_2': {
+    AppLanguage.en: 'Fed things are not always friends.',
+    AppLanguage.fr: 'Ce qui est bien nourri n’est pas toujours un ami.',
+  },
+  'descent_bridge_title': {
+    AppLanguage.en: 'Rope bridge',
+    AppLanguage.fr: 'Pont de cordes',
+  },
+  'descent_bridge_scene': {
+    AppLanguage.en:
+        'A bridge of rope and root across a hollow. Someone mended it recently, or cut it recently.',
+    AppLanguage.fr:
+        'Un pont de cordes et de racines au-dessus d’un vide. Quelqu’un l’a réparé récemment, ou coupé récemment.',
+  },
+  'descent_bridge_choice_0': {
+    AppLanguage.en: 'Cross',
+    AppLanguage.fr: 'Traverser',
+  },
+  'descent_bridge_pass_0': {
+    AppLanguage.en: 'It holds, and swings.',
+    AppLanguage.fr: 'Il tient, en se balançant.',
+  },
+  'descent_bridge_fail_0': {
+    AppLanguage.en: 'It does not.',
+    AppLanguage.fr: 'Il ne tient pas.',
+  },
+  'descent_bridge_choice_1': {
+    AppLanguage.en: 'Take another branch',
+    AppLanguage.fr: 'Prendre une autre branche',
+  },
+  'descent_bridge_result_1': {
+    AppLanguage.en: 'You turn back to a different way down.',
+    AppLanguage.fr: 'Vous retournez vers un autre chemin.',
+  },
+  'descent_den_title': {
+    AppLanguage.en: 'Beast’s den',
+    AppLanguage.fr: 'Tanière',
+  },
+  'descent_den_scene': {
+    AppLanguage.en:
+        'A den among old bones, and a cub in it, asleep. The hoard lies in plain sight.',
+    AppLanguage.fr:
+        'Une tanière parmi de vieux os, et un petit qui y dort. Le butin est à la vue de tous.',
+  },
+  'descent_den_choice_0': {
+    AppLanguage.en: 'Spare it',
+    AppLanguage.fr: 'L’épargner',
+  },
+  'descent_den_result_0': {
+    AppLanguage.en:
+        'You leave the den as you found it. Something outside notices.',
+    AppLanguage.fr:
+        'Vous laissez la tanière telle que vous l’avez trouvée. Quelque chose, dehors, le remarque.',
+  },
+  'descent_den_choice_1': {
+    AppLanguage.en: 'Take the hoard',
+    AppLanguage.fr: 'Prendre le butin',
+  },
+  'descent_den_result_1': {
+    AppLanguage.en: 'Coins, and the mother comes back.',
+    AppLanguage.fr: 'Des pièces, et la mère qui revient.',
+  },
+  'descent_camp_title': {
+    AppLanguage.en: 'Hunters’ camp',
+    AppLanguage.fr: 'Camp de chasseurs',
+  },
+  'descent_camp_scene': {
+    AppLanguage.en:
+        'A camp with the fire still warm and nobody at it. Their crates stand open.',
+    AppLanguage.fr:
+        'Un camp au feu encore tiède, et personne devant. Leurs caisses sont ouvertes.',
+  },
+  'descent_camp_choice_0': {
+    AppLanguage.en: 'Trade',
+    AppLanguage.fr: 'Faire affaire',
+  },
+  'descent_camp_result_0': {
+    AppLanguage.en:
+        'Whoever left their prices chalked on the crates will not mind.',
+    AppLanguage.fr:
+        'Celui qui a laissé ses prix à la craie sur les caisses n’y verra pas d’inconvénient.',
+  },
+  'descent_camp_choice_1': {
+    AppLanguage.en: 'Take what you can',
+    AppLanguage.fr: 'Prendre ce que vous pouvez',
+  },
+  'descent_camp_result_1': {
+    AppLanguage.en: 'Their owners come back sooner than you hoped.',
+    AppLanguage.fr: 'Leurs propriétaires reviennent plus tôt que prévu.',
+  },
+  'descent_pool_title': {
+    AppLanguage.en: 'Mirror pool',
+    AppLanguage.fr: 'Bassin-miroir',
+  },
+  'descent_pool_scene': {
+    AppLanguage.en:
+        'A pool lit from below. Your reflection looks up a moment after you do.',
+    AppLanguage.fr:
+        'Un bassin éclairé d’en dessous. Votre reflet lève les yeux un instant après vous.',
+  },
+  'descent_pool_choice_0': {
+    AppLanguage.en: 'Drink',
+    AppLanguage.fr: 'Boire',
+  },
+  'descent_pool_result_0': {
+    AppLanguage.en: 'The water is cold and means well.',
+    AppLanguage.fr: 'L’eau est froide et ne vous veut pas de mal.',
+  },
+  'descent_pool_choice_1': {
+    AppLanguage.en: 'Speak to it',
+    AppLanguage.fr: 'Lui parler',
+  },
+  'descent_pool_result_1': {
+    AppLanguage.en: 'It does not say what it is. It offers a trade.',
+    AppLanguage.fr: 'Il ne dit pas ce qu’il est. Il propose un marché.',
+  },
+  'descent_pool_choice_2': {
+    AppLanguage.en: 'Walk away',
+    AppLanguage.fr: 'S’éloigner',
+  },
+  'descent_pool_result_2': {
+    AppLanguage.en: 'It watches you go, and is courteous about it.',
+    AppLanguage.fr: 'Il vous regarde partir, avec courtoisie.',
+  },
+  'descent_seed_title': {
+    AppLanguage.en: 'A seed falls',
+    AppLanguage.fr: 'Une graine tombe',
+  },
+  'descent_seed_scene': {
+    AppLanguage.en:
+        'Something small falls from the canopy into your hand. It is warm.',
+    AppLanguage.fr:
+        'Quelque chose de petit tombe de la canopée dans votre main. C’est tiède.',
+  },
+  'descent_seed_choice_0': {
+    AppLanguage.en: 'Plant it here',
+    AppLanguage.fr: 'La planter ici',
+  },
+  'descent_seed_result_0': {
+    AppLanguage.en: 'You press it into a crack. Later, something is there.',
+    AppLanguage.fr:
+        'Vous l’enfoncez dans une fissure. Plus tard, quelque chose y est.',
+  },
+  'descent_seed_choice_1': {
+    AppLanguage.en: 'Keep it',
+    AppLanguage.fr: 'La garder',
+  },
+  'descent_seed_result_1': {
+    AppLanguage.en: 'It beats very slightly, like a second pulse.',
+    AppLanguage.fr: 'Elle bat à peine, comme un second pouls.',
+  },
+  'descent_diary_title': {
+    AppLanguage.en: 'The last diary',
+    AppLanguage.fr: 'Le dernier journal',
+  },
+  'descent_diary_scene': {
+    AppLanguage.en:
+        'A diary under a stone, its pages swollen with damp. The last entry stops mid-word.',
+    AppLanguage.fr:
+        'Un journal sous une pierre, aux pages gonflées d’humidité. La dernière entrée s’arrête au milieu d’un mot.',
+  },
+  'descent_diary_choice_0': {
+    AppLanguage.en: 'Read the last page',
+    AppLanguage.fr: 'Lire la dernière page',
+  },
+  'descent_diary_result_0': {
+    AppLanguage.en:
+        'A warning and a debt, in someone else’s hand. By the time you have read them, you have caught your breath.',
+    AppLanguage.fr:
+        'Un avertissement et une dette, de la main d’un autre. Le temps de les lire, vous avez repris souffle.',
+  },
+  'descent_diary_choice_1': {
+    AppLanguage.en: 'Take the book',
+    AppLanguage.fr: 'Prendre le livre',
+  },
+  'descent_diary_result_1': {
+    AppLanguage.en:
+        'You sell it on the landing below. The Vigil would have counted the dead in it; the Crows price it by the page.',
+    AppLanguage.fr:
+        'Vous le vendez sur le palier du dessous. La Veille y aurait compté ses morts\u00a0; les Corneilles le payent à la page.',
+  },
+  'descent_rest_title': {
+    AppLanguage.en: 'A dry hollow',
+    AppLanguage.fr: 'Un creux au sec',
+  },
+  'descent_rest_scene': {
+    AppLanguage.en:
+        'Roots arch over a patch of dry ground. Nothing here is hunting.',
+    AppLanguage.fr:
+        'Des racines forment une voûte sur un coin de terre sèche. Rien ici ne chasse.',
+  },
+  'descent_rest_choice_0': {
+    AppLanguage.en: 'Rest',
+    AppLanguage.fr: 'Vous reposer',
+  },
+  'descent_rest_result_0': {
+    AppLanguage.en: 'You sleep, and your strength comes back.',
+    AppLanguage.fr: 'Vous dormez, et les forces reviennent.',
+  },
+  'descent_rest_choice_1': {
+    AppLanguage.en: 'Train',
+    AppLanguage.fr: 'Vous entraîner',
+  },
+  'descent_rest_result_1': {
+    AppLanguage.en: 'You work the stiffness out. Something stays sharper.',
+    AppLanguage.fr: 'Vous chassez la raideur. Quelque chose reste plus vif.',
+  },
+  'descent_shop_title': {
+    AppLanguage.en: 'A trader among the roots',
+    AppLanguage.fr: 'Un marchand parmi les racines',
+  },
+  'descent_shop_scene': {
+    AppLanguage.en: 'Someone has set out wares on a fallen trunk, and waits.',
+    AppLanguage.fr:
+        'Quelqu’un a disposé ses marchandises sur un tronc tombé, et attend.',
+  },
+  'descent_shop_choice_0': {
+    AppLanguage.en: 'Go in',
+    AppLanguage.fr: 'Approcher',
+  },
+  'descent_treasure_title': {
+    AppLanguage.en: 'A cache',
+    AppLanguage.fr: 'Une cache',
+  },
+  'descent_treasure_scene': {
+    AppLanguage.en:
+        'A bundle wedged in the roots, left by someone who meant to come back.',
+    AppLanguage.fr:
+        'Un paquet coincé dans les racines, laissé par quelqu’un qui comptait revenir.',
+  },
+  'descent_treasure_choice_0': {
+    AppLanguage.en: 'Open it',
+    AppLanguage.fr: 'L’ouvrir',
+  },
   'tower_floor_boss': {
     AppLanguage.en: 'FLOOR {n} · BOSS',
     AppLanguage.fr: 'ÉTAGE {n} · BOSS',

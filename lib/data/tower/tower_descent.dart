@@ -22,6 +22,7 @@
 // their own screens.
 
 import 'descent_map.dart';
+import 'descent_stops.dart' show descentGiftsOn;
 import 'tower_events.dart' show towerShortcutFloor;
 import 'tower_floors.dart';
 import 'tower_hero.dart' show TowerData;
@@ -114,7 +115,8 @@ List<DescentNode> descentWaysOf(TowerRun run) => descentNeedsRoute(run)
 /// fight next. [run] as it is if that way is not one of [descentWaysOf].
 TowerRun descentStep(TowerRun run, String nodeId) {
   if (!descentWaysOf(run).any((n) => n.id == nodeId)) return run;
-  return run.copyWith(path: [...run.path, nodeId]);
+  // What the stops above leave for this depth (descent_stops.dart).
+  return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor);
 }
 
 /// The Tower floor a descent's [depth] fights as, until Descent PR 3: the

@@ -125,7 +125,8 @@ class _InkSeasonBehindState extends State<InkSeasonBehind>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final clock = _InkWeather.maybeOf(context);
-    final wanted = clock?.season != null ? clock : null;
+    // Always registered: the season's and the reward's leaves both go behind.
+    final wanted = clock;
     if (identical(wanted, _clock)) return;
     _clock?.occluders.remove(this);
     _clock = wanted;
@@ -538,7 +539,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
   }
 
   void _useOccluder(InkWeatherClock? clock) {
-    final wanted = clock?.season != null ? clock : null;
+    final wanted = clock;
     if (identical(wanted, _occluded)) return;
     _occluded?.occluders.remove(this);
     _occluded = wanted;

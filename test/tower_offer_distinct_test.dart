@@ -22,6 +22,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 const int _seeds = 500;
 const _heroes = [
@@ -48,6 +49,8 @@ int _gifts(List<TowerReward> table) =>
     table.where((c) => c.kind != TowerRewardKind.clanOath).length;
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   final data = towerDataFromAssets();
   final races = {...data.races.keys};
   final professions = {...data.professions.keys};

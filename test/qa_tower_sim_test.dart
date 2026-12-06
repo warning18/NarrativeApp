@@ -44,6 +44,7 @@ import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 /// What the design asks of a naive bot (tower-mechanics.md §11): the median
 /// floor it reaches, how many reach floor 20, how many win floor 30.
@@ -243,6 +244,8 @@ Map<String, dynamic> _json(TowerRun run) => {
     };
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   towerPouchOverride = _pouchSwitch('TOWER_POUCH');
   towerLootPouchOverride = _pouchSwitch('TOWER_LOOT_POUCH');
   towerGearPouchOverride = _pouchSwitch('TOWER_GEAR_POUCH');
