@@ -35,7 +35,9 @@ String towerClanTitle(WidgetRef ref, String clanId) {
 /// the subject; [towerClanTitle] stays for tight lines.
 String towerClanFull(WidgetRef ref, String clanId) {
   final full = tr(ref, 'tower_clan_full_$clanId');
-  return full.startsWith('tower_clan_full_') ? towerClanTitle(ref, clanId) : full;
+  return full.startsWith('tower_clan_full_')
+      ? towerClanTitle(ref, clanId)
+      : full;
 }
 
 /// A clan's one-line motto ('' when it has none).
@@ -192,8 +194,8 @@ class TowerClanRow extends ConsumerWidget {
             if (towerClanMotto(ref, clan).isNotEmpty)
               Text(towerClanMotto(ref, clan),
                   key: Key('tower_clan_motto_$clan'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      color: inkGrey, fontStyle: FontStyle.italic)),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: inkGrey, fontStyle: FontStyle.italic)),
             const SizedBox(height: 6),
             TowerMasteryBar(
                 before: favour,
