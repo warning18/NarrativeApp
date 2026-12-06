@@ -81,13 +81,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
-import 'package:narrative_data_app/data/tower/tower_doors.dart';
-import 'package:narrative_data_app/data/tower/tower_gear_choice.dart';
-import 'package:narrative_data_app/data/tower/tower_hero.dart';
-import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_doors.dart'
+    show towerDoorsOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
@@ -100,7 +97,7 @@ import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
-import 'support/tower_data.dart';
+import 'support/tower_guard_runs.dart';
 import 'support/weather_layers.dart';
 import 'support/weather_wash.dart';
 
@@ -108,8 +105,6 @@ const _phone = Size(360, 780);
 
 final _controlsToo = Platform.environment['QA_WEATHER_TRACE'] == '2';
 final _trace = _controlsToo || Platform.environment['QA_WEATHER_TRACE'] == '1';
-
-final TowerData _data = towerDataFromAssets();
 
 // ---------------------------------------------------------------------------
 // The skies.
@@ -149,77 +144,6 @@ final Map<String, TowerSky> _skies = () {
 /// Whether [sky] draws anything at all (a clear or cloudy floor wears none).
 bool _draws(TowerSky sky) =>
     sky.kind != WeatherKind.clear && sky.kind != WeatherKind.cloud;
-
-// ---------------------------------------------------------------------------
-// The runs.
-
-TowerRun _climb(int seed, {int events = towerEventsLive}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    events: events,
-    data: _data);
-
-/// [base] having just won [floor], its hand still to be picked.
-TowerRun _won(TowerRun base, int floor) {
-  final at = base.copyWith(floor: floor);
-  final run = at.copyWith(health: towerHeroOf(at, _data).maxHealth);
-  return towerAfterFight(run, _data, won: true, healthLeft: run.health);
-}
-
-/// A plain landing (one Fight button) whose own sky is fog: found with the
-/// engine, no override.
-TowerRun _fogLanding() {
-  for (var seed = 1; seed < 400; seed++) {
-    final sky = towerSkyFor(seed, 2);
-    if (sky.kind == WeatherKind.fog && !sky.storm) {
-      return _climb(seed, events: 0).copyWith(floor: 2);
-    }
-  }
-  throw StateError('no seed deals fog on floor 2');
-}
-
-/// The landing of fork [k] with [doors] dealt.
-TowerRun _fork(int k, List<String> doors, {List<String> taken = const []}) =>
-    towerDealDoors(
-        _climb(5).copyWith(
-            floor: towerForkFloors[k] + 1,
-            crest: towerForkFloors[k],
-            doors: taken,
-            doorOffer: doors,
-            health: 15,
-            coins: 60),
-        data: _data);
-
-/// A floor won and its choices made as the engine plays them (the first
-/// pouch opened, its first card taken, the gear put on), or null when the
-/// floor asks for more than that.
-TowerRun? _played(TowerRun run) {
-  for (var i = 0; i < 8; i++) {
-    if (run.status != TowerStatus.choosing || run.checkPending) return run;
-    if (run.pendingGear != null) {
-      run = towerEquip(run, _data);
-    } else if (run.atPouchStep) {
-      run = towerOpenPouch(run, _data, 0);
-    } else if (run.offer.isEmpty) {
-      return null;
-    } else {
-      run = towerPick(run, _data, 0);
-    }
-  }
-  return null;
-}
-
-/// The first landing where a setback's test waits, its card on the floor.
-TowerRun? _testLanding() {
-  for (var seed = 1; seed < 150; seed++) {
-    for (var floor = 1; floor < 10; floor++) {
-      final run = _played(_won(_climb(seed), floor));
-      if (run != null && run.checkPending) return run;
-    }
-  }
-  return null;
-}
 
 // ---------------------------------------------------------------------------
 // The rig.
@@ -621,7 +545,7 @@ void main() {
       'the landing: no veil on the Fight button, the tabs and the pills, '
       'no wash', (tester) async {
     final r = await _rig(tester);
-    final run = _fogLanding();
+    final run = guardFogLanding();
     await r.boot(run);
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
     const landing = _Screen('landing', ['tower_fight']);
@@ -638,7 +562,7 @@ void main() {
       'the door and the Marks shop: no veil on their buttons and tabs, no '
       'wash', (tester) async {
     final r = await _rig(tester);
-    await r.boot(_fogLanding());
+    await r.boot(guardFogLanding());
     // No floor here: the Tower's own snow, whatever the run's sky.
     const snow = 'snow';
     await tester.pump(const Duration(milliseconds: 1600));
@@ -653,7 +577,7 @@ void main() {
       'the pouches, the reward cards and Take: no veil on them, no wash',
       (tester) async {
     final r = await _rig(tester);
-    await r.boot(_won(_climb(3), 4));
+    await r.boot(guardWon(guardClimb(3), 4));
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
     if (r.has('loot_sheet_take')) await r.tap('loot_sheet_take', rounds: 10);
 
@@ -693,13 +617,13 @@ void main() {
     towerDoorsOverride = true;
     addTearDown(() => towerDoorsOverride = null);
     final r = await _rig(tester);
-    await r.boot(_fork(0, const ['shrine', 'cache', 'parley']));
+    await r.boot(guardFork(0, const ['shrine', 'cache', 'parley']));
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
     await r.underEverySky(const _Screen(
         'door fork', ['tower_door_0', 'tower_door_1', 'tower_door_2']));
 
     // The store, behind the merchant's door.
-    await r.boot(_fork(2, const ['merchant', 'cache', 'shrine'],
+    await r.boot(guardFork(2, const ['merchant', 'cache', 'shrine'],
         taken: const ['rest', 'parley']));
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
     expect(await r.tap('tower_door_0', rounds: 4), isTrue);
@@ -709,7 +633,7 @@ void main() {
         cards: {'tower_merchant'}));
 
     // A setback's card (a test of strength) on its floor.
-    final run = _testLanding();
+    final run = guardTestLanding();
     expect(run, isNotNull, reason: 'no floor with a test waiting was found');
     await r.boot(run!);
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
@@ -726,7 +650,7 @@ void main() {
     // look is taken as the pop-in stands.
     for (final sky in _skies.entries) {
       towerSkyOverride = sky.value;
-      await r.boot(_climb(5).copyWith(floor: 5), arrival: true);
+      await r.boot(guardClimb(5).copyWith(floor: 5), arrival: true);
       await r.tap('tower_continue', rounds: 2);
       for (var i = 0; i < 25 && !panel.any(r.has); i++) {
         await r.settle(1);
@@ -769,7 +693,7 @@ void main() {
     };
     for (final skies in [others, snow]) {
       towerSkyOverride = skies.values.first;
-      await r.boot(_climb(11, events: 0).copyWith(floor: 2),
+      await r.boot(guardClimb(11, events: 0).copyWith(floor: 2),
           fightSeed: 7,
           prefs: const {
             'tower_auto_first_roll': false,

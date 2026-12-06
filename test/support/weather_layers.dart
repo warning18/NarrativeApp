@@ -47,6 +47,12 @@ const double weatherRim = 3;
 const int weatherInkAlpha = 8;
 const int weatherInkPixels = 4;
 
+/// The least alpha (of 255) of a pixel over a text that counts as covering
+/// it, and the least number of such pixels: a text takes no weather or
+/// accent at all, beyond the fringe of an anti-aliased edge.
+const int weatherTextAlpha = 64;
+const int weatherTextPixels = 2;
+
 /// The least alpha (of 255) of a control's own body under a pixel of weather
 /// for that pixel to be over the control (its box may be wider than what it
 /// paints: a panel's ragged frame, the gaps of a card).
@@ -69,12 +75,29 @@ const Set<String> _weatherWords = {
 /// Whether [painter] is one of the weather's, by the words of its class name
 /// (InkSkyPainter, _StormPainter, _DriftPainter, _SnowPainter,
 /// _FlakesPainter...).
-bool isWeatherPainter(CustomPainter? painter) {
+bool isWeatherPainter(CustomPainter? painter) => _named(painter, _weatherWords);
+
+/// The words of a season accent's painter: the leaves and petals that fall
+/// (InkSeasonPainter), those that rest on a piece and the frost
+/// (_SettlePainter), the Heat's sparks (_EmberPainter).
+const Set<String> _accentWords = {
+  'season', 'seasons', 'settle', 'settled', 'ember', 'embers', 'leaf', //
+  'leaves', 'petal', 'petals', 'blossom', 'frost', 'spark', 'sparks',
+};
+
+/// Whether [painter] is a season accent's, by the words of its class name.
+bool isSeasonPainter(CustomPainter? painter) => _named(painter, _accentWords);
+
+/// The test of the look under way: which painters are its layers (the
+/// weather's, unless [lookAtWeather] is told another).
+bool Function(CustomPainter? painter) _isLayer = isWeatherPainter;
+
+bool _named(CustomPainter? painter, Set<String> names) {
   if (painter == null) return false;
   final words = RegExp('[A-Z][a-z0-9]*|[a-z0-9]+')
       .allMatches('${painter.runtimeType}')
       .map((m) => m[0]!.toLowerCase());
-  return words.any(_weatherWords.contains);
+  return words.any(names.contains);
 }
 
 /// The render tree in paint order.
@@ -205,6 +228,11 @@ class WeatherLayer {
   /// The key it was found by, when it is not one of the weather's by name.
   final String? tag;
 
+  /// Whether a piece's painter is judged inside the piece's box only (the
+  /// weather's caps); false, wherever it draws (a leaf resting on a button
+  /// reaches over what stands above the button).
+  bool ownBox = true;
+
   /// A wide layer that paints after a control at least: over the screen. One
   /// painted before every control is behind it (a mist behind the content).
   bool over = false;
@@ -224,7 +252,7 @@ class WeatherLayer {
     for (final hole in holes) {
       canvas.clipPath(hole);
     }
-    if (!wide) {
+    if (!wide && ownBox) {
       canvas.clipRect(Rect.fromLTRB(
           rect.left, rect.top + weatherRim, rect.right, rect.bottom));
     }
@@ -265,6 +293,27 @@ class WeatherTarget {
   /// screen: with the plates, the control's own body. Weather is over the
   /// control where it is over that, and painted after it.
   final List<(int, Rect)> marks = [];
+
+  /// Its texts: each with its paint step, its box on the screen and what it
+  /// says.
+  final List<(int, RenderParagraph, Rect, String)> texts = [];
+}
+
+/// What lies over one text of a control at one instant.
+class WeatherTextFinding {
+  WeatherTextFinding(this.target, this.text, this.rect);
+
+  final WeatherTarget target;
+  final String text;
+  final Rect rect;
+
+  /// The pixels of the text's box under a piece's own painter (painted after
+  /// the text), and those painters.
+  int pieceInk = 0;
+  final Set<String> piecePainters = {};
+
+  /// The same under each class of layer over the whole screen.
+  final Map<String, int> wideInk = {};
 }
 
 /// What the weather does to one control at one instant.
@@ -289,7 +338,15 @@ class WeatherFinding {
 /// One look at the screen.
 class WeatherLook {
   WeatherLook(this.layers, this.targets, this.findings, this.screenInk,
-      this.near, this.wash, this.width, this.height);
+      this.near, this.wash, this.width, this.height,
+      {this.texts = const [], this.inkBy = const {}});
+
+  /// What lies over the controls' texts (when the look was asked for it).
+  final List<WeatherTextFinding> texts;
+
+  /// The pixels of the whole screen each painter class lays ink on (when the
+  /// look was asked for it).
+  final Map<String, int> inkBy;
 
   /// The layers over the whole screen, drawn alone at the strength they have
   /// now: premultiplied RGBA, [width] by [height].
@@ -316,9 +373,8 @@ bool _paints(RenderObject o) =>
     o is RenderPhysicalShape ||
     o is RenderEditable ||
     (o is RenderCustomPaint &&
-        ((o.painter != null && !isWeatherPainter(o.painter)) ||
-            (o.foregroundPainter != null &&
-                !isWeatherPainter(o.foregroundPainter)))) ||
+        ((o.painter != null && !_isLayer(o.painter)) ||
+            (o.foregroundPainter != null && !_isLayer(o.foregroundPainter)))) ||
     '${o.runtimeType}'.contains('ColoredBox');
 
 /// The fill of a plain box ([RenderPhysicalModel], a ColoredBox...), or
@@ -343,7 +399,7 @@ bool _plate(RenderObject o) {
     return o.position == DecorationPosition.background;
   }
   if (o is RenderCustomPaint) {
-    return o.painter != null && !isWeatherPainter(o.painter);
+    return o.painter != null && !_isLayer(o.painter);
   }
   return _fillOf(o) != null;
 }
@@ -480,6 +536,7 @@ List<WeatherTarget> weatherTargets(WidgetTester tester, PaintWalk walk,
     int? first;
     final plates = <(int, RenderBox, Rect)>[];
     final marks = <(int, Rect)>[];
+    final texts = <(int, RenderParagraph, Rect, String)>[];
     for (var i = walk.order.indexOf(ro); i < walk.order.length; i++) {
       final o = walk.order[i];
       if (walk.enter[o]! > walk.exit[ro]!) break;
@@ -494,11 +551,16 @@ List<WeatherTarget> weatherTargets(WidgetTester tester, PaintWalk walk,
         plates.add((walk.enter[o]!, o as RenderBox, r));
       } else {
         marks.add((walk.enter[o]!, r));
+        if (o is RenderParagraph) {
+          final said = o.text.toPlainText().trim();
+          if (said.isNotEmpty) texts.add((walk.enter[o]!, o, r, said));
+        }
       }
     }
     byBox[ro] = WeatherTarget(label, ro, rect, face, first ?? walk.exit[ro]!)
       ..plates.addAll(plates)
-      ..marks.addAll(marks);
+      ..marks.addAll(marks)
+      ..texts.addAll(texts);
   }
   return byBox.values.toList();
 }
@@ -535,9 +597,9 @@ List<WeatherLayer> weatherLayers(WidgetTester tester, PaintWalk walk,
     final tag = tagged[o];
     void add(CustomPainter? painter, int step) {
       if (painter == null) return;
-      if (tag == null && !isWeatherPainter(painter)) return;
+      if (tag == null && !_isLayer(painter)) return;
       out.add(WeatherLayer(o, painter, step, rect, sight.clip, sight.holes,
-          sight.alpha, wide, isWeatherPainter(painter) ? null : tag));
+          sight.alpha, wide, _isLayer(painter) ? null : tag));
     }
 
     add(o.painter, walk.enter[o]!);
@@ -552,11 +614,41 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
     {List<String> prefixes = const ['tower_'],
     bool pills = false,
     Set<String> cards = const {},
-    Set<String> layerKeys = const {}}) async {
+    Set<String> layerKeys = const {},
+    bool Function(CustomPainter? painter)? isLayer,
+    bool pieceReach = false,
+    bool texts = false,
+    bool byPainter = false}) async {
+  _isLayer = isLayer ?? isWeatherPainter;
+  try {
+    return await _look(tester,
+        prefixes: prefixes,
+        pills: pills,
+        cards: cards,
+        layerKeys: layerKeys,
+        pieceReach: pieceReach,
+        texts: texts,
+        byPainter: byPainter);
+  } finally {
+    _isLayer = isWeatherPainter;
+  }
+}
+
+Future<WeatherLook> _look(WidgetTester tester,
+    {required List<String> prefixes,
+    required bool pills,
+    required Set<String> cards,
+    required Set<String> layerKeys,
+    required bool pieceReach,
+    required bool texts,
+    required bool byPainter}) async {
   final view =
       Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   final walk = PaintWalk(tester.binding.renderViews.first);
   final layers = weatherLayers(tester, walk, layerKeys: layerKeys);
+  for (final l in layers) {
+    l.ownBox = !pieceReach;
+  }
   final targets = weatherTargets(tester, walk,
       prefixes: prefixes, pills: pills, cards: cards);
 
@@ -605,8 +697,82 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
     cells.add((t, t.face, Offset(0, y)));
     y += t.face.height.ceilToDouble() + 1;
   }
+  // A cell a painter class (what does each draw at all), and two a text: the
+  // pieces' painters over it, the wide layers over it.
+  final names =
+      byPainter ? {for (final l in layers) l.name}.toList() : const [];
+  final nameCells = <(String, Offset)>[];
+  for (final name in names) {
+    nameCells.add((name, Offset(0, y)));
+    y += view.height.ceilToDouble() + 1;
+  }
+  final said = <RenderParagraph, (WeatherTarget, int, Rect, String)>{};
+  if (texts) {
+    // A text belongs to the smallest control that holds it.
+    for (final t in targets) {
+      for (final (step, box, rect, text) in t.texts) {
+        final had = said[box];
+        if (had == null || _area(t.rect) < _area(had.$1.rect)) {
+          said[box] = (t, step, rect, text);
+        }
+      }
+    }
+  }
+  // A cell for the pieces' painters over the text (null), and one for each
+  // class of wide layer over it.
+  final textCells = <(RenderParagraph, String?, Offset, List<WeatherLayer>)>[];
+  for (final e in said.entries) {
+    final (_, step, rect, _) = e.value;
+    final groups = <String?, List<WeatherLayer>>{};
+    for (final l in layers) {
+      if (l.step <= step) continue;
+      if (!l.wide && !l.rect.inflate(_reach).overlaps(rect)) continue;
+      groups.putIfAbsent(l.wide ? l.name : null, () => []).add(l);
+    }
+    for (final g in groups.entries) {
+      textCells.add((e.key, g.key, Offset(0, y), g.value));
+      y += rect.height.ceilToDouble() + 1;
+    }
+  }
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
+  for (final (name, at) in nameCells) {
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.clipRect(view);
+    for (final l in layers) {
+      if (l.name == name) l.paintOn(canvas);
+    }
+    canvas.restore();
+  }
+  for (final (box, _, at, over) in textCells) {
+    final (_, _, rect, _) = said[box]!;
+    final first = over.map((l) => l.step).reduce(math.min);
+    canvas.save();
+    canvas.translate(at.dx - rect.left, at.dy - rect.top);
+    canvas.clipRect(rect);
+    final steps = <(int, WeatherLayer?, RenderBox?, Rect?)>[
+      for (final l in over) (l.step, l, null, null),
+      for (final other in targets) ...[
+        for (final (step, plate, r) in other.plates)
+          if (step > first && r.overlaps(rect)) (step, null, plate, null),
+        for (final (step, r) in other.marks)
+          if (step > first && r.overlaps(rect)) (step, null, null, r),
+      ],
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final wiped = <Object>{};
+    final clear = Paint()..blendMode = BlendMode.clear;
+    for (final (_, layer, plate, mark) in steps) {
+      if (layer != null) {
+        layer.paintOn(canvas);
+      } else if (plate != null) {
+        if (wiped.add(plate)) _drawPlate(canvas, plate, wipe: true);
+      } else if (wiped.add(mark!)) {
+        canvas.drawRect(mark, clear);
+      }
+    }
+    canvas.restore();
+  }
   for (final (t, face, at) in cells) {
     canvas.save();
     canvas.translate(at.dx - face.left, at.dy - face.top);
@@ -704,14 +870,14 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
 
   // The weather's pixels in [cell]; with [body], only those that lie on the
   // control's own body ([body] to the right of the cell).
-  int inkIn(Rect cell, {int body = 0}) {
+  int inkIn(Rect cell, {int body = 0, int alpha = weatherInkAlpha}) {
     var n = 0;
     final x0 = cell.left.floor(), x1 = math.min(w, cell.right.ceil());
     final y0 = cell.top.floor(), y1 = math.min(h, cell.bottom.ceil());
     for (var py = y0; py < y1; py++) {
       var i = (py * w + x0) * 4 + 3;
       for (var px = x0; px < x1; px++, i += 4) {
-        if (bytes.getUint8(i) < weatherInkAlpha) continue;
+        if (bytes.getUint8(i) < alpha) continue;
         if (body > 0 && bytes.getUint8(i + body * 4) < weatherBodyAlpha) {
           continue;
         }
@@ -744,5 +910,23 @@ Future<WeatherLook> lookAtWeather(WidgetTester tester,
     final from = (row * w + side.toInt()) * 4;
     wash.setRange(row * vw * 4, (row + 1) * vw * 4, all, from);
   }
-  return WeatherLook(layers, targets, findings, screenInk, near, wash, vw, vh);
+  final inkBy = {
+    for (final (name, at) in nameCells) name: inkIn(at & view.size),
+  };
+  final byText = <RenderParagraph, WeatherTextFinding>{};
+  for (final (box, name, at, over) in textCells) {
+    final (target, _, rect, text) = said[box]!;
+    final found =
+        byText.putIfAbsent(box, () => WeatherTextFinding(target, text, rect));
+    final ink = inkIn(at & rect.size, alpha: weatherTextAlpha);
+    if (name == null) {
+      found.pieceInk = ink;
+      found.piecePainters.addAll(over.map((l) => l.name));
+    } else {
+      found.wideInk[name] = ink;
+    }
+  }
+  final textFindings = byText.values.toList();
+  return WeatherLook(layers, targets, findings, screenInk, near, wash, vw, vh,
+      texts: textFindings, inkBy: inkBy);
 }

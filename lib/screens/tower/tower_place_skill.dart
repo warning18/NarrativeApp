@@ -149,152 +149,172 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           '{what}', '${face['faceName'] ?? face['type']} ${face['value']}');
     }
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-        child: Text(tr(ref, 'tower_place_title'),
-            key: const Key('tower_place_title'),
-            style: const TextStyle(
-                fontFamily: InkFonts.display,
-                fontSize: 26,
-                height: 1.1,
-                color: inkPaper)),
-      ),
-      Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-            color: inkDark.withValues(alpha: 0.92),
-            border: Border.all(color: inkGold, width: 2)),
-        child: Row(children: [
-          SkillPixelIcon(skillId, size: IconSize.s32),
-          const SizedBox(width: 10),
-          Expanded(
+    // The die takes what the rest leaves, never less than a ring that reads;
+    // on a small phone with large text the step scrolls instead of
+    // overflowing (issue #1470: 320 px, French, 1.3x text).
+    final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    return LayoutBuilder(builder: (context, box) {
+      final ringHeight = (box.maxHeight - 340 * scale).clamp(230.0, 640.0);
+      return SingleChildScrollView(
+          key: const Key('tower_place_scroll'),
+          child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                Text(name,
-                    key: const Key('tower_place_skill'),
-                    style: const TextStyle(
-                        fontFamily: InkFonts.display,
-                        fontSize: 17,
-                        color: inkPaper)),
-                Text(tr(ref, 'tower_place_hint'),
-                    style: const TextStyle(
-                        fontFamily: InkFonts.prose,
-                        fontSize: 12.5,
-                        height: 1.25,
-                        color: inkGrey)),
-              ])),
-        ]),
-      ),
-      Expanded(
-        child: DieSlotRing(
-          count: faces.length,
-          slot: (i, side, compact) => disc(i, side),
-          center: RollingDie(
-              faceCount: faces.length,
-              face: sel,
-              size: 104,
-              skin: dieSkinOf(hero.diceId),
-              dieId: hero.diceId,
-              glyphOf: (i) => i == sel
-                  ? SkillPixelIcon(skillId, size: IconSize.s32)
-                  : towerDieGlyph(faces[i])),
-        ),
-      ),
-      Container(
-        key: const Key('tower_place_strip'),
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-            color: (losing ? inkRed : inkDark).withValues(alpha: 0.35),
-            border: Border.all(color: losing ? inkRed : inkSlate)),
-        child: Row(children: [
-          before,
-          const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6),
-              child: Icon(Icons.arrow_forward,
-                  size: IconSize.s24, color: inkGold)),
-          Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: inkDark,
-                  border: Border.all(color: inkGold, width: 1.5)),
-              alignment: Alignment.center,
-              child: SkillPixelIcon(skillId, size: IconSize.s24)),
-          const SizedBox(width: 10),
-          Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                if (losing)
-                  Text(
-                      tr(ref, 'tower_place_replaced')
-                          .replaceAll('{n}', '${sel + 1}')
-                          .toUpperCase(),
-                      style: const TextStyle(
-                          fontFamily: InkFonts.prose,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.6,
-                          color: inkRed)),
-                Text(line,
-                    key: const Key('tower_place_line'),
-                    style: const TextStyle(
-                        fontFamily: InkFonts.prose,
-                        fontSize: 14,
-                        height: 1.25,
-                        color: inkPaper)),
-              ])),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-        child: InkButton(
-          buttonKey: const Key('tower_place_confirm'),
-          primary: true,
-          height: 46,
-          label: tr(ref, 'tower_place_confirm'),
-          onPressed: () => widget.onPlace(sel),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: InkButton(
-              buttonKey: const Key('tower_place_decide'),
-              label: tr(ref, 'tower_place_decide'),
-              onPressed: () => widget.onPlace(pick),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(children: [
-              TextButton(
-                key: const Key('tower_place_keep'),
-                onPressed: () => widget.onPlace(towerSkillKeptOff),
-                child: Text(tr(ref, 'tower_place_keep'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontFamily: InkFonts.prose,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: inkPaper)),
-              ),
-              Text(tr(ref, 'tower_place_keep_note'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontFamily: InkFonts.prose,
-                      fontSize: 11,
-                      color: inkGrey)),
-            ]),
-          ),
-        ]),
-      ),
-    ]);
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                      child: Text(tr(ref, 'tower_place_title'),
+                          key: const Key('tower_place_title'),
+                          style: const TextStyle(
+                              fontFamily: InkFonts.display,
+                              fontSize: 26,
+                              height: 1.1,
+                              color: inkPaper)),
+                    ),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                          color: inkDark.withValues(alpha: 0.92),
+                          border: Border.all(color: inkGold, width: 2)),
+                      child: Row(children: [
+                        SkillPixelIcon(skillId, size: IconSize.s32),
+                        const SizedBox(width: 10),
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                              Text(name,
+                                  key: const Key('tower_place_skill'),
+                                  style: const TextStyle(
+                                      fontFamily: InkFonts.display,
+                                      fontSize: 17,
+                                      color: inkPaper)),
+                              Text(tr(ref, 'tower_place_hint'),
+                                  style: const TextStyle(
+                                      fontFamily: InkFonts.prose,
+                                      fontSize: 12.5,
+                                      height: 1.25,
+                                      color: inkGrey)),
+                            ])),
+                      ]),
+                    ),
+                    SizedBox(
+                      height: ringHeight,
+                      child: DieSlotRing(
+                        count: faces.length,
+                        slot: (i, side, compact) => disc(i, side),
+                        center: RollingDie(
+                            faceCount: faces.length,
+                            face: sel,
+                            size: 104,
+                            skin: dieSkinOf(hero.diceId),
+                            dieId: hero.diceId,
+                            glyphOf: (i) => i == sel
+                                ? SkillPixelIcon(skillId, size: IconSize.s32)
+                                : towerDieGlyph(faces[i])),
+                      ),
+                    ),
+                    Container(
+                      key: const Key('tower_place_strip'),
+                      margin: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                          color: (losing ? inkRed : inkDark)
+                              .withValues(alpha: 0.35),
+                          border:
+                              Border.all(color: losing ? inkRed : inkSlate)),
+                      child: Row(children: [
+                        before,
+                        const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6),
+                            child: Icon(Icons.arrow_forward,
+                                size: IconSize.s24, color: inkGold)),
+                        Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: inkDark,
+                                border: Border.all(color: inkGold, width: 1.5)),
+                            alignment: Alignment.center,
+                            child: SkillPixelIcon(skillId, size: IconSize.s24)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                              if (losing)
+                                Text(
+                                    tr(ref, 'tower_place_replaced')
+                                        .replaceAll('{n}', '${sel + 1}')
+                                        .toUpperCase(),
+                                    style: const TextStyle(
+                                        fontFamily: InkFonts.prose,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.6,
+                                        color: inkRed)),
+                              Text(line,
+                                  key: const Key('tower_place_line'),
+                                  style: const TextStyle(
+                                      fontFamily: InkFonts.prose,
+                                      fontSize: 14,
+                                      height: 1.25,
+                                      color: inkPaper)),
+                            ])),
+                      ]),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                      child: InkButton(
+                        buttonKey: const Key('tower_place_confirm'),
+                        primary: true,
+                        height: 46,
+                        label: tr(ref, 'tower_place_confirm'),
+                        onPressed: () => widget.onPlace(sel),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                      child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: InkButton(
+                                buttonKey: const Key('tower_place_decide'),
+                                label: tr(ref, 'tower_place_decide'),
+                                onPressed: () => widget.onPlace(pick),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(children: [
+                                TextButton(
+                                  key: const Key('tower_place_keep'),
+                                  onPressed: () =>
+                                      widget.onPlace(towerSkillKeptOff),
+                                  child: Text(tr(ref, 'tower_place_keep'),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                          fontFamily: InkFonts.prose,
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: inkPaper)),
+                                ),
+                                Text(tr(ref, 'tower_place_keep_note'),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                        fontFamily: InkFonts.prose,
+                                        fontSize: 11,
+                                        color: inkGrey)),
+                              ]),
+                            ),
+                          ]),
+                    ),
+                  ])));
+    });
   }
 }

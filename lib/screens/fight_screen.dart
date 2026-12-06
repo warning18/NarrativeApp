@@ -735,7 +735,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _foeFlying = false;
 
   /// Whether the foes' phase is on (their dice thrown, flying, or a foe
-  /// acting): nothing of the player's acts until it ends, as no roll does
+  /// acting) or the player's own hand is being played out: nothing of the
+  /// player's acts until it ends, as no roll does
   /// (the user's note: no spell while a foe die is rolling).
   bool get _foesBusy =>
       _foePhase || _foeTurn || _foeFlying || _foeActing != null;
