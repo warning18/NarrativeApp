@@ -24,10 +24,7 @@
 //     off code it goes with it, or stays as a reader of saved old climbs.
 //
 // Rules 1 is not in 2: the game starts no climb on it and closes one as it
-// loads (towerRetireOldRules), and a rules-1 climb started now with the skill
-// face on trips the sweep's "what was taken was granted" check on its boon
-// tables (a skill declined or replaced on its face is lost by design,
-// towerLostSkillsOf; the check does not know it).
+// loads (towerRetireOldRules).
 import 'dart:convert';
 import 'dart:io';
 
