@@ -25,3 +25,11 @@ In-app notes, no screenshots. Seed 583524740, 384 × 832 dp, EN.
 | 12 | Refusing a card earns coins, not marks (the label says "+1 mark") | Core (which is right) → UX/Narrative label |
 | 13 | Tapping an open node's button again should close it | UX (or Maps if it is the map rail) |
 | 14 | In a fight, show the hero's chosen die under the hero, like the foes, instead of the faces below | UX (picture first) |
+
+## Third note (phone, floor 1, Inquisition Warden, rain)
+
+Screenshot: `docs/feedback/2026-12-06-fight-turn-order.jpg`
+
+| # | Note | Owner |
+|---|---|---|
+| 15 | "The action is in the wrong sense." During the player's turn the red dashed arrow runs from the foe to the hero (the foe's read blow, `tower_threat_*`), so the fight reads as the foe acting first. Wanted order: the player throws (up to 3 times), picks a die and strikes the foe; then the foe throws its die and strikes the hero; then the player again. | UX (what the arrow shows and when, picture first) + Core (confirm the turn order in the rules); QA guard |
