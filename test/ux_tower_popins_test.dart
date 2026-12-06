@@ -77,15 +77,15 @@ void main() {
       TowerEventKind.test,
       TowerEventKind.shortcut,
       TowerEventKind.parley,
+      TowerEventKind.merchant,
       TowerEventKind.bargain,
       TowerEventKind.rival,
     ]) {
-      for (final part in ['title', 'sub']) {
-        expect(
-            hasStringKey('tower_popin_event_${towerEventKindWord(kind)}_$part'),
-            isTrue,
-            reason: '$kind $part');
-      }
+      expect(
+          hasStringKey('tower_popin_tease_${towerEventKindWord(kind)}'), isTrue,
+          reason: '$kind teaser');
+      expect(hasStringKey(towerEventTitleKey(kind)), isTrue,
+          reason: '$kind name');
     }
     var taps = 0;
     await tester.pumpWidget(_host(

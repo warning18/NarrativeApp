@@ -1446,7 +1446,7 @@ class _FloorIntro extends ConsumerWidget {
       return Stack(fit: StackFit.expand, children: [
         IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
         TowerEventIntro(
-          key: ValueKey('tower_event_intro_$introKey'),
+          key: ValueKey('popin:$introKey'),
           kind: shown.kind!,
           onTap: () => onEventIntro!(introKey),
         ),

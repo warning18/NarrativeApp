@@ -113,14 +113,14 @@ class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Text(
-                              tr(ref, 'tower_popin_ambush_title').toUpperCase(),
+                              tr(ref, 'tower_check_ambush').toUpperCase(),
                               maxLines: 1,
                               style: const TextStyle(
                                   fontFamily: InkFonts.display,
                                   fontSize: 38,
                                   color: inkRed)),
                         ),
-                        Text(tr(ref, 'tower_popin_ambush_sub'),
+                        Text(tr(ref, 'tower_popin_ambush_line'),
                             style: theme.textTheme.bodyMedium?.copyWith(
                                 color: inkPaper, fontStyle: FontStyle.italic)),
                       ]),
@@ -165,14 +165,25 @@ Widget _eventPicture(TowerEventKind kind) {
   );
 }
 
-/// The words of an event's card, by its kind (placeholders, Narrative's to
-/// reword): `tower_popin_event_<kind>_title` / `_sub`.
+/// The words of an event's card, by its kind (Narrative's teasers
+/// `tower_popin_tease_<kind>`; the name is the event's own title).
 String towerEventKindWord(TowerEventKind kind) => switch (kind) {
       TowerEventKind.shortcut => 'shortcut',
       TowerEventKind.parley => 'parley',
+      TowerEventKind.merchant => 'merchant',
       TowerEventKind.bargain => 'bargain',
       TowerEventKind.rival => 'rival',
       _ => 'test',
+    };
+
+/// The key of the event's name on its card.
+String towerEventTitleKey(TowerEventKind kind) => switch (kind) {
+      TowerEventKind.shortcut => 'tower_event_shortcut_title',
+      TowerEventKind.parley => 'tower_parley_title',
+      TowerEventKind.merchant => 'tower_merchant_title',
+      TowerEventKind.bargain => 'tower_door_bargain',
+      TowerEventKind.rival => 'tower_event_rival_title',
+      _ => 'tower_event_setback',
     };
 
 /// The sudden event's card (B): flips in the middle, waits for a tap.
@@ -244,20 +255,20 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                 border: Border.all(color: inkPaper, width: 3),
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(tr(ref, 'tower_popin_event').toUpperCase(),
+                Text(tr(ref, 'tower_popin_sudden_head').toUpperCase(),
                     style:
                         theme.textTheme.labelSmall?.copyWith(color: inkGold)),
                 const SizedBox(height: 10),
                 _eventPicture(widget.kind),
                 const SizedBox(height: 12),
-                Text(tr(ref, 'tower_popin_event_${word}_title'),
+                Text(tr(ref, towerEventTitleKey(widget.kind)),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         fontFamily: InkFonts.display,
                         fontSize: 24,
                         color: inkPaper)),
                 const SizedBox(height: 8),
-                Text(tr(ref, 'tower_popin_event_${word}_sub'),
+                Text(tr(ref, 'tower_popin_tease_$word'),
                     textAlign: TextAlign.center,
                     style:
                         theme.textTheme.bodyMedium?.copyWith(color: inkPaper)),

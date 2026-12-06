@@ -1496,16 +1496,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The Tower's floor events (floor events PR 1): the setback's test, the
   // rival, how an event ended, a floor met again. Narrative words them.
   // The pop-ins of the ambush and the sudden events (UX, 6 December 2026: A for
-  // the ambush, B for the events). Placeholders: Narrative rewords them.
-  'tower_popin_ambush_title': {
-    AppLanguage.en: 'Ambush!',
-    AppLanguage.fr: 'Embuscade\u00a0!',
-  },
-  'tower_popin_ambush_sub': {
+  // the ambush, B for the events). Words by Narrative (the ambush header is
+  // `tower_check_ambush`); `tower_popin_tap` is UX's.
+  'tower_popin_ambush_line': {
     AppLanguage.en: 'The foes strike first.',
     AppLanguage.fr: 'Les adversaires frappent d’abord.',
   },
-  'tower_popin_event': {
+  'tower_popin_sudden_head': {
     AppLanguage.en: 'Sudden event',
     AppLanguage.fr: 'Événement soudain',
   },
@@ -1513,47 +1510,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Tap to continue',
     AppLanguage.fr: 'Touchez pour continuer',
   },
-  'tower_popin_event_test_title': {
-    AppLanguage.en: 'A setback',
-    AppLanguage.fr: 'Un contretemps',
+  'tower_popin_tease_test': {
+    AppLanguage.en: 'The stair sets you a test.',
+    AppLanguage.fr: 'L’escalier vous met à l’épreuve.',
   },
-  'tower_popin_event_test_sub': {
-    AppLanguage.en: 'The floor tests you before the fight.',
-    AppLanguage.fr: 'L’étage vous met à l’épreuve avant le combat.',
+  'tower_popin_tease_rival': {
+    AppLanguage.en: 'Win fast, and skip ahead.',
+    AppLanguage.fr: 'Gagnez vite et sautez des étages.',
   },
-  'tower_popin_event_shortcut_title': {
-    AppLanguage.en: 'A stair in the wall',
-    AppLanguage.fr: 'Un escalier dans le mur',
+  'tower_popin_tease_shortcut': {
+    AppLanguage.en: 'A shortcut: a tougher guard holds it.',
+    AppLanguage.fr: 'Un raccourci\u00a0: un garde plus coriace.',
   },
-  'tower_popin_event_shortcut_sub': {
-    AppLanguage.en:
-        'A shortcut past the next floors. A tougher guard holds it.',
-    AppLanguage.fr:
-        'Un raccourci au-delà des prochains étages. Une garde plus coriace le tient.',
+  'tower_popin_tease_parley': {
+    AppLanguage.en: 'A guardian wants a word, not a blow.',
+    AppLanguage.fr: 'Un gardien veut des mots, pas des coups.',
   },
-  'tower_popin_event_parley_title': {
-    AppLanguage.en: 'A guardian bars the way',
-    AppLanguage.fr: 'Un gardien barre la route',
+  'tower_popin_tease_merchant': {
+    AppLanguage.en: 'A lamp, a table, wares for coin.',
+    AppLanguage.fr: 'Une lampe, une table, des marchandises.',
   },
-  'tower_popin_event_parley_sub': {
-    AppLanguage.en: 'Talk your way past, or fight.',
-    AppLanguage.fr: 'Passez par la parole, ou combattez.',
-  },
-  'tower_popin_event_bargain_title': {
-    AppLanguage.en: 'A bargain is offered',
-    AppLanguage.fr: 'Un marché vous est offert',
-  },
-  'tower_popin_event_bargain_sub': {
-    AppLanguage.en: 'Something for something, once.',
-    AppLanguage.fr: 'Quelque chose contre quelque chose, une seule fois.',
-  },
-  'tower_popin_event_rival_title': {
-    AppLanguage.en: 'A rival races you up',
-    AppLanguage.fr: 'Un rival vous devance',
-  },
-  'tower_popin_event_rival_sub': {
-    AppLanguage.en: 'Beat them fast and the stair will not make you climb.',
-    AppLanguage.fr: 'Battez-le vite et l’escalier ne vous fera pas monter.',
+  'tower_popin_tease_bargain': {
+    AppLanguage.en: 'Someone names a price, and a prize.',
+    AppLanguage.fr: 'Quelqu’un annonce un prix et un gain.',
   },
   'tower_event_setback': {
     AppLanguage.en: 'Setback',
