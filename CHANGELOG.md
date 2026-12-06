@@ -8,6 +8,25 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.226+1308]
+
+### Added
+- Armour as a fight meter, **switched off** (`armourMeterLive`), for the
+  user to try in Settings (UX's row follows). The user's model
+  (docs/proposals/armour-pool.md):
+  - as each fight opens, the meter fills from the hero's armour (people,
+    gear, an armed Iron Skin) × 4;
+  - the block of each turn (a Defend face, a guard skill, a block spell)
+    adds × 3;
+  - every foe blow drains it first, after a parry and before the
+    Perception half-block;
+  - it carries from round to round, up to half the max health, and is gone
+    when the fight ends.
+  Elemental resists stay a cut on each blow. Companions have their own.
+  Both the fight screen and the simulators play it. A Tower climb keeps the
+  switch as it began (`TowerRun.armourMeter`); a story fight reads it as it
+  opens. With the switch off, nothing changes.
+
 ## [2.10.224+1306]
 
 ### Changed

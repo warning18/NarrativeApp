@@ -598,6 +598,17 @@ extension _FightSetup on _FightScreenState {
       _preRollMoveFor(enemy, skills);
     }
     _applyArmedCharms(items);
+    // Armour as a fight meter (combat/armour_meter.dart): each one's armour
+    // (gear, people, an armed Iron Skin; not the resists) fills it now.
+    if (_armourMeterOn) {
+      for (final member in _party) {
+        final opening =
+            armourMeterOpening(_armourOf(member, items), member.maxHealth);
+        member
+          ..armourMeter = opening
+          ..armourOpening = opening;
+      }
+    }
     final signLines = _openSignsForFight(lang);
     // Luck nudges (v1.182): the party's luckiest member sets how many.
     _nudgesLeft = nudgesForLuck(

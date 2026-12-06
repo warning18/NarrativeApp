@@ -372,6 +372,15 @@ extension _FightEnemyTurn on _FightScreenState {
           rotated.skip(crampedMaxActingEnemies).map((e) => e.key).toSet();
     }
 
+    // Armour as a fight meter (combat/armour_meter.dart): the block raised
+    // in the party's turn goes into each one's meter; the blows below drain
+    // the meter, not the block.
+    if (_armourMeterOn) {
+      for (final member in _party) {
+        member.armourMeter = armourMeterRaised(
+            member.armourMeter, member.block, member.maxHealth);
+      }
+    }
     _squadHealersMend(lang);
     var enemyFx = 0;
     var guardAnnounced = false;
@@ -535,7 +544,12 @@ extension _FightEnemyTurn on _FightScreenState {
         });
         continue;
       }
-      final mitigation = _mitigationFor(target, move.element, items);
+      // With the armour meter, only the element's resist cuts the blow; the
+      // meter soaks below (combat/armour_meter.dart).
+      final meterOn = _armourMeterOn;
+      final mitigation = meterOn
+          ? _elementalResist(move.element, target.equippedItemIds, items)
+          : _mitigationFor(target, move.element, items);
       // A dodge evades the hit outright -- no damage, no status effect --
       // rather than just softening it further on top of block/armor/resist.
       // The Briar Guard can't dodge (specialisations.dart).
@@ -553,8 +567,13 @@ extension _FightEnemyTurn on _FightScreenState {
           : damageAfterParry(
               blow: moveDamage,
               parry: parry,
-              block: target.block,
+              block: meterOn ? 0 : target.block,
               mitigation: mitigation);
+      if (meterOn && damageTaken > 0) {
+        final soak = armourMeterSoak(damageTaken, target.armourMeter);
+        damageTaken = soak.damage;
+        target.armourMeter = soak.meter;
+      }
       // A warrior's Perception blocks a blow now and then: half of it
       // (stat_rules.dart); signs, titles and Iron Hide lend anyone a block.
       final blockChance = blockChanceWith(
