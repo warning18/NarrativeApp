@@ -212,8 +212,8 @@ class TowerEventRecap extends ConsumerWidget {
   }
 }
 
-/// Art's picture of an event ('rival', 'setback' or 'shortcut': 192 x 128,
-/// drawn at 1x), above its card's tag.
+/// Art's picture of an event ('rival', 'setback' or 'shortcut': 96 x 64 art
+/// pixels drawn at 2x, whole pixels), above its card's tag.
 class TowerEventVignette extends StatelessWidget {
   const TowerEventVignette(this.name, {super.key});
 
