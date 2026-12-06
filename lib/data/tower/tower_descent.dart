@@ -21,6 +21,8 @@
 // Event, rest, shop and treasure nodes fight too until PR 5 gives them
 // their own screens.
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'descent_map.dart';
 import 'descent_stops.dart' show descentGiftsOn;
 import 'tower_events.dart' show towerShortcutFloor;
