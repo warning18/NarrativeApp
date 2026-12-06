@@ -27,11 +27,14 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 /// The seed of every fight's dice (env QA_BOSS_SEED to try others).
 final fightSeed = int.tryParse(Platform.environment['QA_BOSS_SEED'] ?? '') ?? 7;
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   testWidgets('a Tower warden won through the real launcher lets you leave',
       (tester) async {
     mockTts();

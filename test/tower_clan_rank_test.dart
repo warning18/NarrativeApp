@@ -15,8 +15,11 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   final data = towerDataFromAssets();
   tearDown(() => towerClanRankOverride = false);
 

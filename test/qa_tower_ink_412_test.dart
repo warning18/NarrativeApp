@@ -10,8 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 
 import 'support/tower_playthrough.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   testWidgets('the Tower\'s tarot cards at 412, French', (tester) async {
     final play = await playTower(
       tester,

@@ -167,6 +167,7 @@ class TowerRun {
     this.clanRank = false,
     this.clanRanks = const {},
     this.bargainDeals = const {},
+    this.descentStops = const {},
     this.bargainTaken = const {},
     this.coinSink = false,
     this.stallExtra = const {},
@@ -442,6 +443,11 @@ class TowerRun {
       bargainDeals: {
         for (final MapEntry(:key, :value)
             in ((json['bargainDeals'] as Map?) ?? const {}).entries)
+          if (int.tryParse(key.toString()) case final f?) f: value.toString(),
+      },
+      descentStops: {
+        for (final MapEntry(:key, :value)
+            in ((json['descentStops'] as Map?) ?? const {}).entries)
           if (int.tryParse(key.toString()) case final f?) f: value.toString(),
       },
       bargainTaken: {
@@ -899,6 +905,11 @@ class TowerRun {
   /// was taken (the Tally-Clerk's and the Cup-Factor's cuts stay in
   /// [bargains]).
   final Map<int, String> bargainDeals;
+
+  /// A Green Descent's stops (Descent PR 5, descent_stops.dart): by depth,
+  /// what its event, rest or shop node gave (`<stop>:<choice>[:pass|fail]`,
+  /// as descentStopOf reads it back). Empty on a Tower climb.
+  final Map<int, String> descentStops;
   final Set<int> bargainTaken;
 
   /// Whether this climb plays the coin sink (tower_coin_sink.dart's
@@ -1066,6 +1077,7 @@ class TowerRun {
     bool? clanRank,
     Map<String, int>? clanRanks,
     Map<int, String>? bargainDeals,
+    Map<int, String>? descentStops,
     Set<int>? bargainTaken,
     bool? coinSink,
     Map<int, List<TowerReward>>? stallExtra,
@@ -1163,6 +1175,7 @@ class TowerRun {
         clanRank: clanRank ?? this.clanRank,
         clanRanks: clanRanks ?? this.clanRanks,
         bargainDeals: bargainDeals ?? this.bargainDeals,
+        descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
         coinSink: coinSink ?? this.coinSink,
         stallExtra: stallExtra ?? this.stallExtra,
@@ -1319,6 +1332,11 @@ class TowerRun {
           'bargainDeals': {
             for (final f in bargainDeals.keys.toList()..sort())
               '$f': bargainDeals[f],
+          },
+        if (descentStops.isNotEmpty)
+          'descentStops': {
+            for (final f in descentStops.keys.toList()..sort())
+              '$f': descentStops[f],
           },
         if (bargainTaken.isNotEmpty)
           'bargainTaken': (bargainTaken.toList()..sort()),

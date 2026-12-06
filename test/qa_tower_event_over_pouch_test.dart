@@ -62,6 +62,7 @@ import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 /// One case: a climb of [seed] on the live rules and events, standing on
 /// [floor], which opens pouch [pouch] of its loot.
@@ -97,6 +98,8 @@ const _plain = {
 };
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   // Each case starts the app again: without these the second one never gets
   // its sprites, nor a Fight button.
   setUp(() {
