@@ -3782,8 +3782,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Une compétence, une stat, une pièce',
   },
   'tower_not_now': {
-    AppLanguage.en: 'Not now (+1 mark)',
-    AppLanguage.fr: 'Pas maintenant (+1 marque)',
+    AppLanguage.en: 'Not now (+2 coins)',
+    AppLanguage.fr: 'Pas maintenant (+2 pièces)',
   },
   // The late oath (v2.8.0): why a climb with no oath is offered one below
   // standing 6/6, in the clan's envoy's voice (Narrative).
