@@ -12,6 +12,7 @@ import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_coin_view.dart' show TowerCoinChip;
 import 'tower_tabs_clear.dart';
+import '../../data/tower/descent_map.dart' show descentDepths;
 import 'tower_heat_view.dart' show TowerHeatChip;
 
 class TowerFloorHeader extends ConsumerWidget {
@@ -32,18 +33,23 @@ class TowerFloorHeader extends ConsumerWidget {
         : floor <= 20
             ? 2
             : 3;
-    final title = tr(ref, 'tower_floor_of').replaceAll('{n}', '$floor');
+    final title = run.isDescent
+        ? tr(ref, 'descent_depth_short')
+            .replaceAll('{n}', '$floor')
+            .replaceAll('{max}', '$descentDepths')
+        : tr(ref, 'tower_floor_of').replaceAll('{n}', '$floor');
     final bandName = tr(ref, 'tower_band_$band').toUpperCase();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TowerTabsClear(
           lines: [
-            (
-              bandName,
-              theme.textTheme.labelMedium
-                  ?.copyWith(letterSpacing: 1.2, color: inkGrey)
-            ),
+            if (!run.isDescent)
+              (
+                bandName,
+                theme.textTheme.labelMedium
+                    ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+              ),
             (
               title,
               theme.textTheme.headlineMedium
@@ -63,10 +69,11 @@ class TowerFloorHeader extends ConsumerWidget {
             return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  fit(Text(bandName,
-                      maxLines: shrink ? 1 : null,
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+                  if (!run.isDescent)
+                    fit(Text(bandName,
+                        maxLines: shrink ? 1 : null,
+                        style: theme.textTheme.labelMedium
+                            ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
                   fit(Text(title,
                       key: floorKey,
                       maxLines: shrink ? 1 : null,

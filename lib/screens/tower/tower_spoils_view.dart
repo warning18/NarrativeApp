@@ -60,7 +60,7 @@ class TowerSpoilsView extends ConsumerWidget {
       language: lang,
       title: tr(ref, 'tower_spoils_title').replaceAll('{n}', '${run.floor}'),
       chestAsset: 'assets/icons/chests/wooden_open.png',
-      tierLabel: tr(ref, 'tower_floor_${run.floor}'),
+      tierLabel: run.isDescent ? '' : tr(ref, 'tower_floor_${run.floor}'),
       showHandle: false,
       // The bookmark tabs hang over the top right.
       titleClearOf: towerTabsReach,

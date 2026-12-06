@@ -21,8 +21,6 @@
 // Event, rest, shop and treasure nodes fight too until PR 5 gives them
 // their own screens.
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
-
 import 'descent_map.dart';
 import 'descent_stops.dart' show descentGiftsOn;
 import 'tower_events.dart' show towerShortcutFloor;
@@ -35,7 +33,8 @@ import 'tower_tables.dart';
 /// once the numbers are agreed).
 const bool descentLive = false;
 
-@visibleForTesting
+/// Tests, and the player's "try the Green Descent" setting (Settings, the
+/// Tower's rows): on until the flip, null to follow [descentLive].
 bool? descentOverride;
 
 /// Whether the Green Descent is on.
