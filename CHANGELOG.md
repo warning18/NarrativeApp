@@ -8,9 +8,27 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.210+1292]
+
+### Added
+- The Green Descent's entry (behind the Settings switch "Try the Green
+  Descent", until the game opens it): the Tower's door gets a second card,
+  "The Green Descent", beside the climb. A run goes down Maps' map: between two
+  nodes the depth's view shows a card for each way down ("Go down"), the whole
+  map opens from the strip; a stop (a rest, a trader, a treasure, one of the
+  ten events) is a scene with its choices, what the choice gave, and "Go on
+  down"; a trader, camp or pool opens the Tower's merchant on the landing
+  below. On a node the title is "The Green Descent", the header says "Depth n
+  of 24" (the Tower's band and floor name are gone), the Heat chip says
+  "Fever", the rail is the map's strip, and the end screen says the depth.
+  Tests: `ux_descent_entry_test`.
+- Not done yet: the fell mark for a collapsing floor (needs Core's fall
+  event); the merchant still speaks in the Tower's words.
+
 ## [2.10.209+1291]
 
 - **The Green Descent: its map, ready for the run (not reachable yet).** The map view of v2.10.188 gets its pass before the run screen is built on it. The four stretches of the descent (depths 1 to 6, 7 to 12, 13 to 18, 19 to 24) are bracketed down the left of the whole map and of the strip, the one stood in lit, as the Tower's rail brackets its bands. The hero's own head stands on the place the party is at. The view reads a descent as Core saves it (its map from the seed, its path), so the run screen can show it as it is. Still nothing opens it in the game: that is the run screen's step, next.
+
 ## [2.10.207+1289]
 
 ### Added
