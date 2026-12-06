@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.224+1306]
+
+### Changed
+- The Tower fight keeps the stored die where the row of six faces was (the
+  user: « the die stored instead of the faces »): a « Kept 0/1 » strip, « No
+  die kept » or the die kept with the face it holds (double tap puts it back
+  while it can be, long press on it shows its faces). The hint on how to aim
+  and keep a die shows on the first round of a fight only. Test:
+  `ux_tower_kept_strip_test`.
+
 ## [2.10.223+1305]
 
 ### Changed
