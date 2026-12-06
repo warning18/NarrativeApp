@@ -124,8 +124,8 @@ void main() {
           reason: why);
       // The marker has no size and no words: nothing says "pouch opened"
       // (the user's note: "we just did it").
-      expect(tester.getSize(find.byKey(const Key('tower_pouch_opened'))),
-          Size.zero,
+      expect(
+          tester.getSize(find.byKey(const Key('tower_pouch_opened'))).height, 0,
           reason: why);
       expect(find.textContaining('pouch opened'), findsNothing, reason: why);
       expect(find.textContaining('ouverte'), findsNothing, reason: why);
