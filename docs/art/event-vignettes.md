@@ -14,3 +14,7 @@ Size **192×128** (the originals were 96×64 shown at ×2, so UX draws these at 
 | bargain | balance scales: black coins on one pan, a red gem on the other | PixelLab, first try |
 
 Honest notes: shortcut shows a door but no stair or arrow (the original had a stair); parley keeps a black vertical bar at the right (a rail); setback's arrow is a plain code arrow. Scripts `art/pixellab-events/gen.py`.
+
+## Status (6 Dec 2026): the user's pick; set closed at 8 gens (4 unspent)
+- **Used:** `event_parley.png`, `event_merchant.png`, `event_bargain.png` (UX wires them in #1492).
+- **Not used (the user keeps the original):** `event_setback.png` and `event_shortcut.png`, as the Manager asked, and also `event_rival.png` (the user keeps the original rival too). The files stay in `art/pixellab-events/`.
