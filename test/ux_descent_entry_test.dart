@@ -16,11 +16,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart'
     show towerBotOpenPouch;
+import 'package:narrative_data_app/data/tower/descent_stops.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/screens/tower/tower_descent_stop.dart';
 import 'package:narrative_data_app/data/tower/tower_gear_choice.dart'
     show towerBotGear;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart'
+    show towerSkillFaceOverride;
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
@@ -108,6 +112,8 @@ void main() {
   }
 
   setUp(() {
+    // Not about the skill's face (its own step, ux_tower_skill_face tests).
+    towerSkillFaceOverride = false;
     rootBundle.clear();
     InkSprites.reset();
   });
@@ -167,8 +173,20 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     descentOverride = true;
-    final deep = atDepth(5, heat: 2);
-    final stepped = descentStep(deep, descentWaysOf(deep).first.id);
+    // The first depth (from 5) with a way that is a fight: a stop has its own
+    // screen.
+    late TowerRun stepped;
+    for (var d = 5; d < 20; d++) {
+      final deep = atDepth(d, heat: 2);
+      final fight = descentWaysOf(deep)
+          .where((n) => descentStopKindOf(n) == null)
+          .firstOrNull;
+      if (fight != null) {
+        stepped = descentStep(deep, fight.id);
+        break;
+      }
+    }
+    final depthText = '${stepped.floor}';
     for (final (lang, w) in [
       (AppLanguage.en, 412.0),
       (AppLanguage.fr, 360.0)
@@ -201,8 +219,8 @@ void main() {
       expect(
           label.data,
           contains(lang == AppLanguage.en
-              ? 'Depth 5 of 24'
-              : 'Profondeur 5 sur 24'));
+              ? 'Depth $depthText of 24'
+              : 'Profondeur $depthText sur 24'));
       expect(tester.takeException(), isNull, reason: lang.name);
       await shot(tester, key, 'node-${lang.name}-${w.toInt()}');
     }
@@ -225,6 +243,64 @@ void main() {
       final title =
           tester.widget<Text>(find.byKey(const Key('tower_end_floor')));
       expect(title.data, contains(text), reason: lang.name);
+      expect(tester.takeException(), isNull, reason: lang.name);
+    }
+  });
+
+  testWidgets('a stop shows its scene, its choices and what the choice gave',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    mockTts();
+    descentOverride = true;
+    // The first stop met walking the first way down, and its kind.
+    var run = atDepth(2);
+    for (var guard = 0; guard < 400 && descentStopOf(run) == null; guard++) {
+      if (descentNeedsRoute(run)) {
+        run = descentStep(run, descentWaysOf(run).first.id);
+      } else if (run.status == TowerStatus.climbing) {
+        run = towerAfterFight(run, data, won: true, healthLeft: run.health);
+      } else if (run.status == TowerStatus.choosing) {
+        run = take(run);
+      }
+    }
+    final view = descentStopOf(run)!;
+    final stem = descentStopStem(view);
+    for (final (lang, w) in [
+      (AppLanguage.en, 412.0),
+      (AppLanguage.fr, 360.0)
+    ]) {
+      final key = await boot(tester, const TowerFloorScreen(), lang, w,
+          {'tower_run_v1': jsonEncode(run.toJson())});
+      for (var i = 0;
+          i < 10 && find.byType(LevelUpScreen).evaluate().isNotEmpty;
+          i++) {
+        Navigator.of(tester.element(find.byType(LevelUpScreen))).pop();
+        await settleRounds(tester, rounds: 5, realMs: 20);
+      }
+      expect(find.byKey(const Key('tower_descent_stop')), findsOneWidget,
+          reason: '${lang.name} $stem');
+      expect(find.byKey(const Key('tower_descent_stop_title')), findsOneWidget);
+      for (var i = 0; i < view.options; i++) {
+        expect(find.byKey(Key('tower_descent_stop_choice_$i')), findsOneWidget,
+            reason: '$stem choice $i');
+      }
+      expect(tester.takeException(), isNull, reason: lang.name);
+      await shot(tester, key, 'stop-$stem-${lang.name}-${w.toInt()}');
+      // The choice: its result (when the stop says one) and the way on.
+      await tester.tap(find.byKey(const Key('tower_descent_stop_choice_0')));
+      await settleRounds(tester, rounds: 12, realMs: 20);
+      expect(
+          find.byKey(const Key('tower_descent_stop_choice_0')), findsNothing);
+      if (find
+          .byKey(const Key('tower_descent_stop_result'))
+          .evaluate()
+          .isNotEmpty) {
+        await shot(tester, key, 'stop-$stem-result-${lang.name}-${w.toInt()}');
+        await tester.tap(find.byKey(const Key('tower_descent_stop_continue')));
+        await settleRounds(tester, rounds: 8, realMs: 20);
+        expect(
+            find.byKey(const Key('tower_descent_stop_result')), findsNothing);
+      }
       expect(tester.takeException(), isNull, reason: lang.name);
     }
   });

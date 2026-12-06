@@ -12,8 +12,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/enemy_affix.dart';
 import '../../data/tower/descent_map.dart' show DescentNode, descentDepths;
+import '../../data/tower/descent_stops.dart'
+    show descentChooseStop, descentStopOf, descentStopResultOf;
 import '../../data/tower/tower_descent.dart'
     show descentNeedsRoute, descentStep;
+import 'tower_descent_stop.dart';
 import '../../widgets/descent_map_view.dart'
     show DescentDepthView, DescentMapScreen, DescentMiniMap, DescentProgress;
 import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
@@ -34,6 +37,7 @@ import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
+import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -132,6 +136,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The card picked on a table, waiting for Confirm (its index in the offer):
   /// the choice only counts then, and Change goes back to the cards.
   int? _pending;
+
+  /// A Green Descent's stop just played: the result's key, shown with
+  /// "Continue" before the run goes on (tower_descent_stop.dart).
+  ({String stem, int depth, int options, String result})? _stopShown;
 
   /// Whether the held card of the run (TowerRun.held) was looked for as
   /// the screen opened.
@@ -458,6 +466,50 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     );
   }
 
+  /// A stop of the descent (a rest, a trader, a treasure, an event): the
+  /// choice is Core's (descentChooseStop); the screen says what it gave.
+  Widget _descentStop(TowerRun run, TowerData data) {
+    final shown = _stopShown;
+    final view = descentStopOf(run);
+    final stem = shown?.stem ?? descentStopStem(view!);
+    Future<void> choose(int option) async {
+      final language = ref.read(appLanguageProvider);
+      final next = descentChooseStop(run, data, option);
+      if (identical(next, run)) return;
+      await ref.read(towerProvider.notifier).setRun(next);
+      final done = descentStopResultOf(next, run.floor);
+      final key =
+          descentStopResultKey(language, stem, option, passed: done?.passed);
+      if (key != null && mounted) {
+        setState(() => _stopShown = (
+              stem: stem,
+              depth: run.floor,
+              options: view!.options,
+              result: key
+            ));
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'descent_title')),
+          actions: const [FeedbackSlot()]),
+      body: TowerBackdrop(
+        floor: run.floor,
+        child: SafeArea(
+          child: DescentStopScreen(
+            stem: stem,
+            depth: shown?.depth ?? run.floor,
+            options: shown?.options ?? view!.options,
+            resultKey: shown?.result,
+            onChoose: choose,
+            onContinue: () => setState(() => _stopShown = null),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// The way picked on the map: saved as the run's path; the node's fight
   /// follows as a floor's does.
   void _descentGo(TowerRun run, DescentNode node) =>
@@ -520,6 +572,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           if (mounted) _fight(run, data);
         });
       }
+    }
+    // A descent's stop: its scene and choices, then what the choice gave.
+    if (_stopShown != null || descentStopOf(run) != null) {
+      return _descentStop(run, data);
     }
     // A descent between two nodes: the map's way down comes first.
     if (descentNeedsRoute(run)) return _descentRoute(run);
