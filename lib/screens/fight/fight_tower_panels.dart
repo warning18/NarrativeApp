@@ -62,6 +62,7 @@ extension _TowerPanels on _FightScreenState {
       double figBottom = 22,
       bool mirror = false,
       double plateInset = 0,
+      bool insetAtGutterRight = false,
       double plateRight = 0,
       bool showPips = true,
       Widget? overlay,
@@ -155,7 +156,8 @@ extension _TowerPanels on _FightScreenState {
                   if (figures && !foes && _party.isNotEmpty && showPips)
                     Positioned(
                       left: 96,
-                      right: 14,
+                      // Off the slanted gutter when the player stands left.
+                      right: 14 + (insetAtGutterRight ? plateInset : 0),
                       bottom: 14,
                       child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -181,14 +183,21 @@ extension _TowerPanels on _FightScreenState {
                     // One fighter's plate leaves its picture room to stand
                     // beside it (the hero left, a lone foe right), as in the
                     // approved A.
+                    // [plateInset] keeps a plate off the slanted gutter: on the
+                    // party's side by default, on the left panel's right edge
+                    // and the right panel's left edge in the rival layout.
                     left: 12 +
-                        (!foes ? plateInset : 0) +
+                        (insetAtGutterRight
+                            ? (foes ? plateInset : 0)
+                            : (!foes ? plateInset : 0)) +
                         (wide && !foes && figures && cards.length == 1
                             ? 96
                             : 0),
                     right: 12 +
                         plateRight +
-                        (foes ? plateInset : 0) +
+                        (insetAtGutterRight
+                            ? (!foes ? plateInset : 0)
+                            : (foes ? plateInset : 0)) +
                         (wide && foes && figures && cards.length == 1 ? 96 : 0),
                     top: foes ? 18 : 10,
                     child: Row(
@@ -343,7 +352,10 @@ extension _TowerPanels on _FightScreenState {
                   mode: _PanelMode.slim)),
         ]);
       case TowerPanelLayout.rival:
-        // Two tall panels side by side, facing each other, a slanted gutter.
+        // Two tall panels side by side, facing each other, a slanted gutter:
+        // the player on the left, the rival on the right (the user's ask, 6
+        // December). Each figure stands as drawn (the hero faces right, the
+        // foe left), so no mirroring.
         const slant = 16.0;
         List<Offset> left(double w, double h) => [
               const Offset(6, 6),
@@ -362,21 +374,21 @@ extension _TowerPanels on _FightScreenState {
             height: total,
             child: Row(children: [
               Expanded(
-                child: panel(total, true, foeCards,
-                    mode: _PanelMode.stacked,
-                    figScale: 2.3,
-                    figBottom: 12,
-                    mirror: true,
-                    plateInset: slant + 6,
-                    shape: left),
-              ),
-              Expanded(
                 child: panel(total, false, partyCards,
                     mode: _PanelMode.stacked,
                     figScale: 2.3,
                     figBottom: 12,
-                    mirror: true,
                     plateInset: slant + 6,
+                    insetAtGutterRight: true,
+                    shape: left),
+              ),
+              Expanded(
+                child: panel(total, true, foeCards,
+                    mode: _PanelMode.stacked,
+                    figScale: 2.3,
+                    figBottom: 12,
+                    plateInset: slant + 6,
+                    insetAtGutterRight: true,
                     shape: right),
               ),
             ]),
