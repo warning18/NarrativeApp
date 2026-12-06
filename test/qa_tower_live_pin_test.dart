@@ -192,8 +192,13 @@ void main() {
   // 19.9 -> 20.8% and 68.9 -> 69.2%, the mean floor 14.33 -> 14.25 and
   // 22.99 -> 22.83. The 500-seed top without unlocks (5 -> 15 climbs) is
   // mostly these seeds: 44 -> 52 climbs on the 2,000.
-  const none = (top: 15, floor20: 102, floorSum: 7095);
-  const all = (top: 117, floor20: 349, floorSum: 11381);
+  // v2.10.221 (Core, the user's 2% cap kept, #1471): the mage's foes 1.00
+  // (was .96) and its health an unlock 1.45 (was 1.15). On 4,000 seeds a
+  // calling the top with no unlocks 2.29 -> 1.85% (the mage 3.10 -> 1.77%),
+  // with every unlock unchanged (the mage 22.07%). Here: the top 15 -> 12
+  // climbs without unlocks, 117 -> 113 with all.
+  const none = (top: 12, floor20: 95, floorSum: 6977);
+  const all = (top: 113, floor20: 350, floorSum: 11414);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

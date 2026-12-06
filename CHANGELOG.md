@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.221+1303]
+
+### Changed
+- Tower balance: climbs with no unlocks back under the 2% cap (the user's
+  call, #1471). Two of the mage's numbers change: its foes 1.00 (was .96)
+  and its health per unlock owned 1.45 (was 1.15). On 4,000 seeds a
+  calling, the top with no unlocks goes 2.29% → 1.85% (the mage 3.10% →
+  1.77%), and every calling with all unlocks is unchanged (the mage
+  22.07%). QA's live pin re-pinned (qa_tower_live_pin_test).
+
 ## [2.10.220+1302]
 
 ### Changed

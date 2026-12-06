@@ -114,8 +114,10 @@ void main() {
               : 1.0;
           final wall = floor == 4 ? 2.4 / 3.0 : 1.0;
           final ranger = p == 'ranger' ? 1.00 / .96 : 1.0;
+          // v2.10.221: the mage 1.00 (was .96) on the calling pass.
+          final mage = p == 'mage' ? 1.00 / .96 : 1.0;
           expect(towerRulesScaleOf(6, p, floor: floor),
-              closeTo(five * early * wall * ranger, 1e-12),
+              closeTo(five * early * wall * ranger * mage, 1e-12),
               reason: '$p floor $floor');
         }
       }
@@ -131,7 +133,7 @@ void main() {
             data);
         expect(f(6).enemyIds, f(5).enemyIds);
         expect(f(6).extraFor('mage') / f(5).extraFor('mage'),
-            closeTo(.80 * 2.4 / 3.0, 1e-9));
+            closeTo(.80 * 2.4 / 3.0 * 1.00 / .96, 1e-9));
       }
     });
   });
@@ -165,7 +167,10 @@ void main() {
     test('the ranger 1.00 on the calling pass (was .96)', () {
       expect(towerRetuneSurvivalProfessionScale['ranger'], 1.00);
       expect(towerSurvivalProfessionScale['ranger'], .96);
-      for (final p in ['cleric', 'rogue', 'mage', 'warrior']) {
+      // v2.10.221: the mage 1.00 (was .96), the no-unlocks cap.
+      expect(towerRetuneSurvivalProfessionScale['mage'], 1.00);
+      expect(towerSurvivalProfessionScale['mage'], .96);
+      for (final p in ['cleric', 'rogue', 'warrior']) {
         expect(towerRetuneSurvivalProfessionScale[p],
             towerSurvivalProfessionScale[p]);
       }

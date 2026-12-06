@@ -43,3 +43,33 @@ change:
 - before the fix: 4,135 false "granted" problems;
 - the skill check alone: 325, all rank-ups of a skill lost later;
 - both checks: 0.
+
+## The 2% cap kept (v2.10.221, the user's call)
+
+The user kept the 2% cap for climbs with no unlocks. Without unlocks only the
+mage, rogue and warrior play, and the mage stood out at 3.10% (rogue 2.17%,
+warrior 1.60%). The fix changes two of the mage's numbers:
+
+- its foes on the calling pass, `towerRetuneSurvivalProfessionScale`:
+  1.00 (was .96);
+- its health per unlock owned, `towerSurvivalProfessionHealthPerUnlock`:
+  1.45 (was 1.15). This pays the difficulty back to unlocked mages only.
+
+How it was measured: 4,000 seeds a calling, Heat 0, greedy bot.
+
+| Mage | No unlocks | All unlocks |
+|---|---|---|
+| today | 3.10% | 22.07% |
+| foes 1.00, health per unlock 1.30 | 1.77% | 19.40% |
+| foes 1.00, health per unlock 1.60 | 1.77% | 24.93% |
+| **foes 1.00, health per unlock 1.45** | **1.77%** | **22.07%** |
+
+No unlocks overall: 2.29% → 1.85%. The all-unlocks spread is unchanged
+(the other callings' numbers do not move).
+
+Tried and rejected: tougher wardens and bosses for the warrior (and the
+rogue). The warrior's floor-5 and floor-10 wardens are its whole threshold.
+- warrior .96: −7.4 points with all unlocks, and 60% of the no-unlock
+  warriors dead by floor 10;
+- warrior .92 or .93 with rogue .96: 2.12% and 2.07% with no unlocks, still
+  over the cap, and −2 to −4 points for the warrior with all unlocks.
