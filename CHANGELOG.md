@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.214+1296]
+
+### Fixed
+- Tower seasons: the leaves and petals now pass behind every card, button and
+  text, never over them (the Manager's rule, QA's season guard
+  `qa_tower_season_layer_test`). The fall is drawn inside the backdrop, over the
+  floor's picture and under the screen's pieces; no leaf or petal rests on a
+  piece any more (a resting one on a button reached over the control above
+  it), and the winter's frost is painted behind each piece's body. The reward
+  leaves and the fog are unchanged. Tests: `ux_tower_settle_test`,
+  `ux_season_behind_test`.
+
 ## [2.10.211+1293]
 
 ### Added
