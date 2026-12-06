@@ -17,6 +17,7 @@ extension _FightEnemyTurn on _FightScreenState {
   /// exactly as every enemy did before telegraphing existed, and shows no
   /// telegraph.
   void _preRollMoveFor(_EnemyMember enemy, Map<String, dynamic> skills) {
+    enemy.pendingSpent = false;
     if (!enemy.isAlive) {
       enemy.pendingMove = null;
       return;
@@ -541,6 +542,7 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.playerBlock,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -651,6 +653,7 @@ extension _FightEnemyTurn on _FightScreenState {
             'm:${target.id}', target.currentHealth, foeFlightMs + foeNumberMs);
       }
       _update(() {
+        enemy.pendingSpent = true;
         target.currentHealth = max(0, target.currentHealth - damageTaken);
         target.block = 0;
         target.reflect = null;
