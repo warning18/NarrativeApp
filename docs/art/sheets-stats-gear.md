@@ -17,3 +17,4 @@ User (playing v2.10.207, mage, floor 10): "Review stat pop-in with pixel lab art
 - Chip icons: HP heart red, armour grey shield, damage steel sword with a gold guard, level a gold star in a green wreath.
 - The alcove is lit and calm in the middle; its pedestal is where the hero stands, so the bigger hero fits (the pedestal is about 95 px wide in the panel at ×2.29, the hero 384 px tall is wide enough to look right).
 - Honest notes: the mock uses stand-in text and stand-in items (iron cap, staff, worn boots); the radar polygon and spokes are drawn by code, UX's real radar stays; the bigger hero at ×8 is bigger than the sprite's native pixel grid of the Tower (×2) and reads chunky; the Level Up hero sprites are the old art, so a hero from `heroes/anim` is used in the mock.
+Approved by the user (6 Dec 2026), hero size unchanged; handed to UX in `docs/art/handoff-ux-sheets.md` (files `art/pixellab-sheets/handoff/`, Apollo snap). Set closed at 6 of 10 gens.
