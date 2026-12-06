@@ -620,10 +620,14 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         : (ids.contains(inPlay) ? inPlay : ids.first);
     final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
+    // The skills set on the faces of the die in play show on its discs.
+    String? placed(int i) =>
+        id == inPlay ? hero.diceSkillAssignments['$i'] : null;
     Widget disc(int i, double side) => TowerFaceDisc(
         key: Key('tower_die_face_$i'),
         face: faces[i],
         side: side,
+        skillId: placed(i),
         selected: _face == i,
         onTap: () => setState(() => _face = i));
 
@@ -671,7 +675,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
               size: 112,
               skin: dieSkinOf(id),
               dieId: id,
-              glyphOf: (i) => towerDieGlyph(faces[i])),
+              glyphOf: (i) => towerDieGlyph(faces[i], skillId: placed(i))),
         ),
       ),
       Container(
