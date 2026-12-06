@@ -83,4 +83,42 @@ void main() {
     }
     expect(differ, greaterThan(0));
   });
+
+  group('the fight styles with the meter', () {
+    test('the Briar Guard regains up to its opening', () {
+      expect(briarMeterRegained(10, 30), 10 + briarMeterRegen);
+      expect(briarMeterRegained(29, 30), 30);
+      expect(briarMeterRegained(30, 30), 30);
+      // Raised past the opening by its turns' blocks: kept.
+      expect(briarMeterRegained(40, 30), 40);
+    });
+
+    test('the Standfast loses at most half its meter to one blow', () {
+      // A blow bigger than the meter: all soaked, half lost.
+      expect(standfastSoak(30, 20), (damage: 10, meter: 10));
+      // A small blow drains what it soaks.
+      expect(standfastSoak(4, 20), (damage: 0, meter: 16));
+      // An odd meter rounds the loss up.
+      expect(standfastSoak(9, 7), (damage: 2, meter: 3));
+      expect(standfastSoak(5, 0), (damage: 5, meter: 0));
+    });
+
+    test('the Berserker pays Pain from the meter first', () {
+      expect(painFromMeter(6, 10), (life: 0, meter: 4));
+      expect(painFromMeter(6, 4), (life: 2, meter: 0));
+      expect(painFromMeter(6, 0), (life: 6, meter: 0));
+    });
+
+    test('every warrior and calling climbs with the meter', () {
+      armourMeterOverride = true;
+      for (final calling in ['warrior', 'cleric', 'mage', 'rogue', 'ranger']) {
+        for (var seed = 1; seed <= 3; seed++) {
+          final run =
+              playTowerRun(seed: seed, data: data, professionId: calling);
+          expect(run.armourMeter, isTrue);
+          expect(run.isOver, isTrue, reason: '$calling $seed');
+        }
+      }
+    });
+  });
 }
