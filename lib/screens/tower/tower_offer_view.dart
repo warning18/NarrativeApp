@@ -13,7 +13,8 @@ import '../../widgets/fit_words_text.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../combat/dice_faces.dart' show dieDisplayName, skillDisplayName;
+import '../../l10n/dice_names_fr.dart' show diceNamesFr;
 import '../../data/tower/tower_coins.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearCompareOf;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show ItemPixelIcon;
@@ -74,6 +75,13 @@ class TowerCardText {
 /// A die's name in the reader's language: its English name is its id
 /// ("lantern_die"), worded as a title.
 String towerDieName(WidgetRef ref, String id) {
+  // In French the dice have their own names (dice_names_fr.dart): the table's
+  // row is English only, so the oath said "Court Die" under "Leur dé".
+  final lang = ref.watch(appLanguageProvider);
+  if (lang == AppLanguage.fr) {
+    final french = dieDisplayName(id, language: lang);
+    if (diceNamesFr.containsKey(id)) return french;
+  }
   final row = ((ref.watch(localizedDbProvider(diceSchema)).value ??
           const {})[id] as Map?)
       ?.cast<String, dynamic>();

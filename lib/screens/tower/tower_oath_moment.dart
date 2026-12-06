@@ -10,13 +10,13 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../data/tower/tower_rewards.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
-import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../theme/stitched_ink.dart';
 import '../../widgets/die_tile.dart';
 import '../../widgets/pixel_banner.dart';
 import 'ink/ink_palette.dart';
+import 'tower_clan_rank_view.dart' show towerClanFull, towerClanMotto;
 import 'tower_offer_view.dart' show towerDieName;
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
@@ -79,10 +79,9 @@ class _State extends ConsumerState<TowerOathMoment> {
     if (oaths.isEmpty) return const SizedBox.shrink();
     final i = oaths[_at.clamp(0, oaths.length - 1)];
     final id = widget.run.offer[i].id;
-    final lang = ref.watch(appLanguageProvider);
     final f = ref.watch(factionsProvider)[id];
-    final clan = f?.shortFor(lang) ?? id;
-    final clanFull = f?.nameFor(lang) ?? id;
+    final clanFull = towerClanFull(ref, id);
+    final motto = towerClanMotto(ref, id);
     final colour = f == null ? inkRed : Color(f.color | 0xFF000000);
     final dieId = towerClanDieOf(id, widget.data.dice);
     final faces = dieId == null
@@ -114,13 +113,15 @@ class _State extends ConsumerState<TowerOathMoment> {
                     fit: BoxFit.fill,
                     child: PixelBanner(id: banner, scale: 1))),
           const SizedBox(height: 10),
-          Text(clan,
-              textAlign: TextAlign.center,
-              style: _p(12, inkGrey, w: FontWeight.w700)),
           Text(tr(ref, 'tower_oath_ask').replaceAll('{clan}', clanFull),
               key: Key('tower_oath_title_$id'),
               textAlign: TextAlign.center,
               style: _d(26, inkPaper)),
+          if (motto.isNotEmpty)
+            Text(motto,
+                key: Key('tower_oath_motto_$id'),
+                textAlign: TextAlign.center,
+                style: _p(14, inkGold).copyWith(fontStyle: FontStyle.italic)),
           const SizedBox(height: 8),
           Text(tr(ref, 'tower_oath_line_$id'),
               textAlign: TextAlign.center, style: _p(13, inkPaper)),

@@ -53,6 +53,23 @@ void main() {
     return picks;
   }
 
+  testWidgets('the oath heading is the full name with its motto',
+      (tester) async {
+    await play(tester, 1, const []);
+    final title = find.byWidgetPredicate((w) =>
+        w.key is ValueKey &&
+        (w.key! as ValueKey).value.toString().startsWith('tower_oath_title_'));
+    expect(title, findsOneWidget);
+    expect(
+        find.byWidgetPredicate((w) =>
+            w.key is ValueKey &&
+            (w.key! as ValueKey)
+                .value
+                .toString()
+                .startsWith('tower_oath_motto_')),
+        findsOneWidget);
+  });
+
   testWidgets('Swear picks the oath', (tester) async {
     final picks = await play(tester, 1, ['tower_oath_swear_']);
     expect(picks, [0]);
