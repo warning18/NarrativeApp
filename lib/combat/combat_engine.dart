@@ -1046,6 +1046,9 @@ bool isDescentOnlyEnemy(Object? enemy) =>
 
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;
+  // The Green Descent's guardians: bosses on the boss curve, as the
+  // Tower's own (Descent PR 6).
+  if (guardianEnemyIds.contains(enemyId)) return true;
   final phases = enemy['phases'];
   return phases is List && phases.isNotEmpty;
 }
