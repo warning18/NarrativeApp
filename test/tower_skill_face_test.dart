@@ -211,4 +211,24 @@ void main() {
       }
     }
   });
+
+  test('towerDieAssignmentsOf: any owned die, the one in play as played', () {
+    final run = towerStart(
+        seed: 4,
+        raceId: 'human',
+        professionId: 'mage',
+        startUnlocks: const ['flame_die'],
+        data: data);
+    final hero = towerHeroOf(run, data);
+    expect(hero.ownedDice.length, greaterThan(1));
+    expect(towerDieAssignmentsOf(run, data, hero.diceId),
+        hero.diceSkillAssignments);
+    final other = hero.ownedDice.keys.firstWhere((d) => d != hero.diceId);
+    final faces = hero.ownedDice[other]!;
+    final placed = towerDieAssignmentsOf(run, data, other);
+    for (final key in placed.keys) {
+      expect(int.parse(key), inInclusiveRange(0, faces.length - 1));
+    }
+    expect(towerDieAssignmentsOf(run, data, 'no_such_die'), isEmpty);
+  });
 }
