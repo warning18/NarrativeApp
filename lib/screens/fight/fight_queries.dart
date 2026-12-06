@@ -272,6 +272,13 @@ extension _FightQueries on _FightScreenState {
   bool get _armourMeterOn =>
       widget.modifiers.tower ? widget.modifiers.armourMeter : armourMeterOn;
 
+  /// [member]'s meter raised by [amount] armour, never past the cap.
+  void _addArmourMeter(_PartyMember member, int amount) {
+    if (amount <= 0) return;
+    member.armourMeter = max(member.armourMeter,
+        min(armourMeterCap(member.maxHealth), member.armourMeter + amount));
+  }
+
   /// [member]'s armour with no element's resist: what fills the meter as
   /// the fight opens (_mitigationFor less the resist).
   int _armourOf(_PartyMember member, Map<String, dynamic> items) =>

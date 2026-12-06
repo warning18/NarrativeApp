@@ -46,6 +46,7 @@ extension _SimFightSetup on _SimFight {
         ? armourMeterOpening(
             c.armor(items, itemSets: itemSets) + s.armor, c.maxHealth)
         : 0;
+    meterOpening = meter;
     for (final a in allies) {
       a.meter = armourMeter ? armourMeterOpening(a.armor, a.maxHealth) : 0;
     }

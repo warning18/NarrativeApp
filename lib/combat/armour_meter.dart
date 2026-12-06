@@ -67,3 +67,54 @@ int armourMeterRaised(int meter, int block, int maxHealth) {
   final soaked = min(meter, damage);
   return (damage: damage - soaked, meter: meter - soaked);
 }
+
+// --- The fight styles with the meter (PR 2, docs/proposals/armour-pool.md,
+// the user's "warrior twists as a set") -------------------------------------
+//
+// - Fury (every warrior): a blow the meter stops whole adds 1 Fury.
+// - Briar Guard: [briarMeterRegen] armour back at the start of each of its
+//   turns, up to the meter it opened with.
+// - Standfast: no single blow drains more than half the meter
+//   ([standfastSoak]).
+// - Berserker: a Pain strike's cost comes off the meter first, then life
+//   ([painFromMeter]).
+// - Lantern Vanguard: the heavy blow adds [vanguardMeterShare] of its damage
+//   to the meter.
+// - Long Vigil (cleric): [longVigilMeterPerRound] armour each round while
+//   above half health.
+// - Glacial Ward (mage): its block counts double into the meter.
+// - The ranger's Verdict: a Defend face dealt as the Verdict counts double.
+// - Bastion Slam (damage from armour) reads the meter as it stands.
+
+/// The Briar Guard's armour back at the start of each of its turns.
+const int briarMeterRegen = 2;
+
+/// [meter] after the Briar Guard's turn opens: [briarMeterRegen] back, up
+/// to [opening] (never lowered).
+int briarMeterRegained(int meter, int opening) =>
+    meter >= opening ? meter : min(opening, meter + briarMeterRegen);
+
+/// A blow of [damage] on the Standfast's [meter]: the meter soaks what it
+/// can, but loses at most half of itself (rounded up) to one blow.
+({int damage, int meter}) standfastSoak(int damage, int meter) {
+  if (damage <= 0 || meter <= 0) return (damage: max(0, damage), meter: meter);
+  final soaked = min(meter, damage);
+  final drained = min(soaked, (meter + 1) ~/ 2);
+  return (damage: damage - soaked, meter: meter - drained);
+}
+
+/// A Pain strike's [cost] paid by the Berserker: from [meter] first, the
+/// rest from life.
+({int life, int meter}) painFromMeter(int cost, int meter) {
+  final fromMeter = min(max(0, cost), max(0, meter));
+  return (life: max(0, cost) - fromMeter, meter: meter - fromMeter);
+}
+
+/// The share of the Lantern Vanguard's heavy blow that goes into the meter.
+const double vanguardMeterShare = .25;
+
+/// The Long Vigil's armour each round above half health.
+const int longVigilMeterPerRound = 1;
+
+/// The skill whose block counts double into the meter (the mage's ward).
+const String glacialWardSkillId = 'mage_glacial_ward';

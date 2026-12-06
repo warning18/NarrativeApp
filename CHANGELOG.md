@@ -17,6 +17,25 @@ isn't reconstructable from git history alone.
   (« -8 » jumped to « -11 »). The turn's blow is now spent as the turn ends.
   Guard: `qa_tower_fight_read_test` (QA).
 
+## [2.10.227+1309]
+
+### Added
+- The fight styles with the armour meter (still **switched off** with it):
+  - **Fury** (every warrior): a blow the meter stops whole adds 1 Fury.
+  - **Briar Guard:** 2 armour back at the start of each of its turns, up to
+    the meter it opened with.
+  - **Standfast:** no single blow drains more than half the meter.
+  - **Berserker:** a Pain strike's cost comes off the meter first, then
+    life.
+  - **Lantern Vanguard:** the heavy blow adds a quarter of its damage to
+    the meter.
+  - **Long Vigil** (cleric): 1 armour each round while above half health.
+  - **Glacial Ward** (mage): its block counts double into the meter.
+  - **The ranger's Verdict:** a Defend face dealt as the Verdict counts
+    double.
+  - **Bastion Slam** (damage from armour) reads the meter as it stands.
+  Both the fight screen and the simulators play them.
+
 ## [2.10.226+1308]
 
 ### Added
