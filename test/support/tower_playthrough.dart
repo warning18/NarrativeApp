@@ -1,7 +1,8 @@
 // QA: a player's run through the Tower in the real app, shared by the picture
 // driver (qa_tower_playthrough_test, QA_PLAY) and the guard of the ink screens
-// (qa_tower_ink_screens_test). Door, creation, floors with REAL fights,
-// spoils, oaths and boons, Level Up, leaving, the end, the marks. The fights
+// (qa_tower_ink_screens_test). Door, creation, floors with REAL fights, the
+// pouches and their cards, the gear step, the Level Up table, a new skill set
+// on a face, leaving, the end, the marks. The fights
 // are played the naive way (Roll Dice, Confirm, a potion when hurt). It never
 // edits lib/.
 import 'dart:convert';
@@ -42,6 +43,37 @@ class TowerPlay {
       ];
 }
 
+/// [play] went through the stages of a climb on the game's rules: each of
+/// its [floors] fought and won, a pouch opened and a card of it shown after
+/// each, a piece of gear put on, the end screen and the marks; with
+/// [placeSkill], the Level Up's clan pouch and a new skill set on a face
+/// (the rule of v2.10.200) too.
+void expectTowerStages(TowerPlay play,
+    {required int floors, required bool placeSkill}) {
+  int count(String start) =>
+      play.trace.where((l) => l.startsWith(start)).length;
+  for (var f = 1; f <= floors; f++) {
+    expect(count('FLOOR $f stand'), 1, reason: 'floor $f was not stood on');
+    expect(count('FIGHT $f won'), 1, reason: 'floor $f was not won');
+  }
+  expect(count('POUCH STEP'), greaterThanOrEqualTo(floors),
+      reason: 'a floor won deals its pouches');
+  expect(count('POUCH OPENED'), count('POUCH STEP'));
+  expect(count('GEAR STEP'), greaterThanOrEqualTo(1),
+      reason: 'no piece of gear was put on');
+  expect(count('PLACE SKILL TEXT'), placeSkill ? greaterThanOrEqualTo(1) : 0,
+      reason: placeSkill
+          ? 'no new skill was set on a face: the skill face is a rule'
+          : 'a skill came before the third floor: play it, with placeSkill');
+  if (placeSkill) {
+    expect(count('POUCH STEP'), greaterThan(floors),
+        reason: 'no Level Up pouch after the third floor');
+  }
+  expect(count('FINDING'), 0, reason: play.trace.join('\n'));
+  expect(count('END '), 1, reason: 'the climb was not left by its end screen');
+  expect(count('MARKS '), 1);
+}
+
 Future<TowerPlay> playTower(
   WidgetTester tester, {
   String? out,
@@ -61,15 +93,15 @@ Future<TowerPlay> playTower(
     'tutorial_enabled': false,
     'combat_dice_speed': 'quad',
     // A run begun in advance (seed 5): the same floors, foes and events on
-    // every pass; the creation is skipped.
+    // every pass; the creation is skipped. It is the climb the game starts
+    // (the live rules and floor events, the rules of v2.10.200 on): a climb
+    // on rules 1 is closed as it loads (towerRetireOldRules).
     if (seed != null)
       towerRunPrefsKey: jsonEncode(towerStart(
         seed: seed,
         raceId: race,
         professionId: calling,
         data: towerDataFromAssets(),
-        events: 0,
-        rules: 1,
       ).toJson()),
   };
   SharedPreferences.setMockInitialValues(initial);
@@ -210,6 +242,9 @@ Future<TowerPlay> playTower(
   var patient = 0;
   for (var step = 0; step < 400; step++) {
     if (has('tower_end_floor')) break;
+    // A fork of doors (rules 12) once the floors asked for are played: the
+    // run stops here, as at the next floor's stand.
+    if (has('tower_door_step') && floorsPlayed >= maxFloors) break;
     if (has('tower_fight')) {
       // The floors asked for are played: stop at the next floor's stand, so
       // the Level Up, the spoils and the offer of the last one are done first.
@@ -442,6 +477,49 @@ Future<TowerPlay> playTower(
       await settle(10);
       continue;
     }
+    // A new skill waits for its face (a rule since v2.10.200,
+    // tower_skill_face.dart): the face the screen has in hand ("Place it
+    // here": an open face first, nothing lost) is confirmed.
+    if (has('tower_place_confirm')) {
+      await shot('place-skill');
+      note('PLACE SKILL ${seen()}');
+      // Its three ways out must be on the screen: the step has no scroll.
+      for (final k in const [
+        'tower_place_confirm',
+        'tower_place_decide',
+        'tower_place_keep',
+      ]) {
+        final f = find.byKey(Key(k));
+        if (f.evaluate().isEmpty) continue;
+        final rect = tester.getRect(f.first);
+        if (rect.bottom > size.height || rect.top < 0) {
+          note('FINDING place skill: "$k" is off the screen '
+              '(${rect.top.round()} to ${rect.bottom.round()} of '
+              '${size.height.round()})');
+        }
+      }
+      // A clan's standing toast can lie over the button for a moment (a
+      // small phone, big text): the player waits for it, and so does this.
+      final place = find.byKey(const Key('tower_place_confirm'));
+      var covered = 0;
+      for (;
+          covered < 40 && place.hitTestable().evaluate().isEmpty;
+          covered++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      if (covered > 0) {
+        note('PLACE SKILL: "Place it here" could not be tapped for '
+            '${covered * 250} ms (covered: toast '
+            '${has('tower_standing_toast') ? 'still up' : 'gone'})');
+      }
+      await tapKey('tower_place_confirm');
+      await settle(10);
+      if (has('tower_place_confirm')) {
+        note('STUCK: the skill is still waiting for its face. ${seen()}');
+        break;
+      }
+      continue;
+    }
     // The pouch step (v2.10.59): three pouches face down; open the first.
     if (has('tower_pouch_0')) {
       await shot('pouch-step');
@@ -464,7 +542,12 @@ Future<TowerPlay> playTower(
       if (has('tower_take') && has('tower_card_0')) {
         await tapKey('tower_card_0');
       }
-      await tapKey(has('tower_take') ? 'tower_take' : 'tower_refuse');
+      // (On a narrow phone a tapped card goes straight to its Confirm.)
+      if (has('tower_take')) {
+        await tapKey('tower_take');
+      } else if (has('tower_refuse')) {
+        await tapKey('tower_refuse');
+      }
       // The pick counts at Confirm.
       if (has('tower_confirm')) await tapKey('tower_confirm');
       await settle(10);
@@ -478,10 +561,22 @@ Future<TowerPlay> playTower(
       await settle(10);
       continue;
     }
+    // A fork of doors: the first door is taken.
+    if (has('tower_door_step') && has('tower_door_0')) {
+      await shot('doors');
+      note('DOORS ${seen()}');
+      await tapKey('tower_door_0');
+      if (has('tower_door_take')) await tapKey('tower_door_take');
+      await settle(10);
+      continue;
+    }
     // The events of a floor: talk to the warden, say no to a bargain, a
     // shortcut or a merchant, so each card is drawn once and the run goes on.
     var eventKey = '';
     for (final k in const [
+      'tower_arrival_ok',
+      'tower_check_tap',
+      'tower_pedlar_no',
       'tower_parley_talk',
       'tower_bargain_refuse',
       'tower_shortcut_decline',
@@ -510,7 +605,11 @@ Future<TowerPlay> playTower(
         if (vertical.evaluate().isEmpty) break;
         await tester.drag(vertical.first, Offset(0, -size.height * 0.4));
         await tester.pump(const Duration(milliseconds: 150));
-        found = has('tower_fight') || has('tower_end_floor');
+        found = has('tower_fight') ||
+            has('tower_end_floor') ||
+            has('tower_confirm') ||
+            has('tower_place_confirm') ||
+            has('tower_door_step');
       }
       if (found) continue;
     }
@@ -523,7 +622,10 @@ Future<TowerPlay> playTower(
       }
       continue;
     }
-    note('STUCK at step $step: no known screen. ${seen()}');
+    note('STUCK at step $step: no known screen. ${seen()} || KEYS ${[
+      for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
+        '${e.widget.key}'
+    ].where((k) => k.contains('tower_')).join(' ')}');
     await shot('stuck');
     break;
   }
