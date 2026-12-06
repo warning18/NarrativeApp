@@ -462,15 +462,6 @@ class _FxPainter extends CustomPainter {
         _px(col, a));
   }
 
-  void _line(Canvas c, Offset a, Offset b, Color col, double w, double alpha) {
-    c.drawLine(
-        a,
-        b,
-        _px(col, alpha)
-          ..strokeWidth = w
-          ..strokeCap = StrokeCap.butt);
-  }
-
   void _frameFlash(Canvas c, Rect r, Color col, double a, {double w = 3}) {
     if (a <= 0) return;
     c.drawRect(
@@ -561,33 +552,12 @@ class _FxPainter extends CustomPainter {
     }
   }
 
-  // ---- Basic attack: a slash across the panel, its frame flashing ----
+  // ---- Basic attack: the frame flashing, the bar losing its chunk and the
+  // number (no generated slash lines across the panel: the user's ask) ----
 
   void _basic(Canvas c, Size size, PanelFxPlay p, double ms) {
     final strong = p.strong;
     final r = _panel(p.onFoe);
-    final spot = _spot(p);
-    final w = r.width, h = r.height;
-    // A pack's slash stays on its own foe's share of the panel.
-    final cx = spot.dx;
-    final half = min(w * 0.22, w / max(1, p.count) * 0.5);
-    void slash(Offset a, Offset b, double start, double width) {
-      final t = _easeOut(_seg(ms, start, start + 90));
-      if (t <= 0) return;
-      final alpha = 1 - _seg(ms, 150, 300);
-      final end = Offset.lerp(a, b, t)!;
-      _line(c, a, end, inkBlack, width + 4, alpha);
-      _line(c, a, end, inkPaper, width, alpha);
-    }
-
-    slash(Offset(cx - half, r.top + h * .14),
-        Offset(cx + half, r.top + h * .86), 0, strong ? 4 : 3);
-    if (strong) {
-      slash(Offset(cx + half, r.top + h * .18),
-          Offset(cx - half, r.top + h * .80), 40, 4);
-      slash(Offset(cx - half * .3, r.top + h * .10),
-          Offset(cx + half * .4, r.top + h * .40), 70, 3);
-    }
     _frameFlash(c, r, inkPaper, 1 - _seg(ms, 110, strong ? 330 : 250));
     final bar = _bar(p);
     _chunk(c, ms, bar, 110, strong ? 0.22 : 0.12, inkRed);
@@ -692,7 +662,7 @@ class _FxPainter extends CustomPainter {
     }
   }
 
-  // ---- Poison fist: a punch, a green splash ----
+  // ---- Poison fist: a green splash (no generated rays: the user's ask) ----
 
   void _poisonHit(Canvas c, PanelFxPlay p, double ms) {
     final strong = p.strong;
@@ -700,17 +670,6 @@ class _FxPainter extends CustomPainter {
     const hit = 90.0;
     final spot = _spot(p);
     if (ms < hit) return;
-    final star = 1 - _seg(ms, hit, hit + 150);
-    if (star > 0) {
-      final len =
-          (strong ? 34 : 24) * (0.6 + 0.4 * _easeOut(_seg(ms, hit, hit + 50)));
-      for (var i = 0; i < 8; i++) {
-        final a = i * pi / 4;
-        final l = i.isEven ? len : len * .55;
-        _line(c, spot + Offset(cos(a), sin(a)) * 5,
-            spot + Offset(cos(a), sin(a)) * l, inkPaper, 3, star);
-      }
-    }
     final rnd = Random(p.seed);
     final n = strong ? 22 : 11;
     for (var i = 0; i < n; i++) {
