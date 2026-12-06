@@ -461,6 +461,8 @@ extension _FightEnemyTurn on _FightScreenState {
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
           enemy.chargedBlow = null;
           enemy.staggered = false;
+          // The lost turn's blow does not come back on the hero's bar.
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -474,6 +476,7 @@ extension _FightEnemyTurn on _FightScreenState {
           ));
           enemy.staggered = false;
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -485,6 +488,7 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.info,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }

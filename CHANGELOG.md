@@ -19,6 +19,15 @@ isn't reconstructable from git history alone.
   crit flash, the embers and the poison's drips stay. Test:
   `ux_skill_no_lines_test`.
 
+## [2.10.228+1310]
+
+### Fixed
+- The hero's bar no longer announces a lost turn's blow (QA's guard #1487): a
+  stunned foe's turn, a staggered one's or one held back ends without its
+  blow, and the blow's « -N » came back on the bar until the next throw
+  (« -8 » jumped to « -11 »). The turn's blow is now spent as the turn ends.
+  Guard: `qa_tower_fight_read_test` (QA).
+
 ## [2.10.227+1309]
 
 ### Added
