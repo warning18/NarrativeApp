@@ -431,6 +431,10 @@ class _EnemyMember {
   /// pre-roll has run.
   _PendingEnemyMove? pendingMove;
 
+  /// The blow of [pendingMove] has landed this round (the party's bar stops
+  /// announcing it); cleared with the next pre-roll.
+  bool pendingSpent = false;
+
   /// The move after [pendingMove], pre-rolled too while the party sees an
   /// intent one round further (Open Eyes, see signs.dart's
   /// intentLookahead); it becomes [pendingMove] next round.

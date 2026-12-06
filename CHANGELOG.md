@@ -46,6 +46,21 @@ isn't reconstructable from git history alone.
   switch as it began (`TowerRun.armourMeter`); a story fight reads it as it
   opens. With the switch off, nothing changes.
 
+## [2.10.225+1307]
+
+### Fixed
+- The Tower fight's bars read only what lands this round (QA's #1483): the
+  hero's « -N » no longer counts a wind-up being charged (« -11 » shown, 3
+  taken), a blow that has already landed (it stayed until the next throw), nor
+  a stunned foe's; and it follows the foe die's read, the early floors' dice
+  read included (where the die says « Strike 4 » the bar says -4, nothing where
+  the die shows nothing).
+- A stun shows on a poisoned bar too: ice-blue rails along it (the green fill
+  is poison's).
+- The foes' throw at a full die read no longer raises a layout error on every
+  frame (an OverflowBox with no height).
+- One minus sign on both bars (the ASCII « - »). Tests: `ux_tower_hp_bar_test`.
+
 ## [2.10.224+1306]
 
 ### Changed
