@@ -6,6 +6,8 @@
 // touched; only what is drawn behind it).
 import 'package:flutter/material.dart';
 import 'ink/ink_mist.dart';
+import 'ink/ink_seasons.dart';
+import 'ink/ink_weather.dart' show inkWeatherClockOf;
 
 /// The band of a floor: 1 for floors 1 to 10, 2 for 11 to 20, 3 above.
 int towerBandOf(int floor) => floor <= 10
@@ -89,6 +91,11 @@ class TowerBackdrop extends StatelessWidget {
                 towerBandOf(floor) == 3 ? _towerCrownVeil : _towerBackdropVeil,
           ),
         ),
+        // The season's leaves and petals: over the picture, under every
+        // control and text, never over them (the user's weather rule).
+        if (inkWeatherClockOf(context)?.season case final season?
+            when season != TowerSeason.winter)
+          InkSeasonLayer(season: season),
         // The fog's mist: over the picture, under every control.
         const InkMist(),
         if (towerBandOf(floor) == 3)
