@@ -19,6 +19,8 @@ import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart'
+    show towerLostSkillsOf;
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 String sweepEnv(String k, String d) {
@@ -125,11 +127,16 @@ Map<String, dynamic> sweepClimb(
     }
     // (A table with no card is a floor that deals none: the player goes on.)
     // --- what was taken was granted ---
+    // (A skill declined or replaced on its face is lost by design, its
+    // ranks with it: towerLostSkillsOf in tower_skill_face.dart.)
+    final lost = towerLostSkillsOf(run);
     for (final e in run.taken.entries) {
       final c = e.value;
       final owned = switch (c.kind) {
-        TowerRewardKind.skill => hero.unlockedSkillIds.contains(c.id),
-        TowerRewardKind.rankUp => (hero.skillTiers[c.id] ?? 0) >= 1,
+        TowerRewardKind.skill =>
+          hero.unlockedSkillIds.contains(c.id) || lost.contains(c.id),
+        TowerRewardKind.rankUp =>
+          (hero.skillTiers[c.id] ?? 0) >= 1 || lost.contains(c.id),
         TowerRewardKind.die => hero.ownedDice.containsKey(c.id),
         TowerRewardKind.spell => hero.knownSpells.any((x) => x.id == c.id),
         _ => true,
