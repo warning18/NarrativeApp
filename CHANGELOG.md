@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.232+1314]
+
+### Added
+- Pop-ins for the Tower's ambush and its sudden events (the user's pick: A for
+  the ambush, B for the events). An ambush floor opens with a banner that
+  slams across the top (« Ambush! The foes strike first. », about 1.6 s, a tap
+  closes it) and then the fight starts with the foes first; it stands in for
+  the arrival pop-in on that floor. A sudden event (a shortcut, a parley, a
+  bargain, a setback's check) first flips in a card with its own picture and
+  its name (« Sudden event », it waits for a tap) and the tap opens its choice.
+  The words are placeholders in new keys (`tower_popin_*`, Narrative to
+  reword). Reduce Motion or the Tower's motion Off: no slam, no flip. Tests:
+  `ux_tower_popins_test`.
+
 ## [2.10.228+1310]
 
 ### Fixed

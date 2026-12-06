@@ -1,0 +1,275 @@
+// The pop-ins of the Tower's ambush and its sudden events (the user's pick of
+// 6 December 2026: "A for the ambush, B for the events").
+//
+// - [TowerAmbushBanner] (A): a band that slams across the top of the floor,
+//   "Ambush! The foes strike first.", for about 1.6 s; a tap closes it, and
+//   the fight starts with the foes first.
+// - [TowerEventIntro] (B): a card that flips in the middle with the event's
+//   own picture and its name; it waits for a tap, and the tap opens the
+//   choice (the event's modal).
+// Tower only. Under Reduce Motion (or the Tower's motion Off) nothing slams or
+// flips: the pop-in is simply there.
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/tower/tower_events.dart' show TowerEventKind;
+import '../../l10n/app_strings.dart';
+import '../../theme/stitched_ink.dart' show InkFonts;
+import 'ink/ink_palette.dart';
+import 'tower_motion.dart';
+
+/// How long the ambush banner stays before it closes by itself.
+const Duration towerAmbushBannerStay = Duration(milliseconds: 1600);
+
+/// The ambush's banner (A).
+class TowerAmbushBanner extends ConsumerStatefulWidget {
+  const TowerAmbushBanner({super.key, required this.onClose});
+
+  /// Called once, when the banner is gone (a tap, or the end of its stay).
+  final VoidCallback onClose;
+
+  @override
+  ConsumerState<TowerAmbushBanner> createState() => _TowerAmbushBannerState();
+}
+
+class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
+  Timer? _timer;
+  bool _in = false;
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _in = true);
+    });
+    _timer = Timer(towerAmbushBannerStay, _close);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _close() {
+    if (_done || !mounted) return;
+    _done = true;
+    _timer?.cancel();
+    widget.onClose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = TowerMotion.read(context, ref);
+    final slam = motion.full
+        ? const Duration(milliseconds: 260)
+        : const Duration(milliseconds: 1);
+    final width = MediaQuery.sizeOf(context).width;
+    final theme = Theme.of(context);
+    return GestureDetector(
+      key: const Key('tower_ambush_banner'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _close,
+      child: Stack(fit: StackFit.expand, children: [
+        ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
+        Align(
+          alignment: const Alignment(0, -0.5),
+          child: AnimatedSlide(
+            offset: _in || !motion.full ? Offset.zero : const Offset(-1.2, 0),
+            duration: slam,
+            curve: Curves.easeOutBack,
+            child: Container(
+              width: width,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              decoration: const BoxDecoration(
+                color: inkBlack,
+                border: Border.symmetric(
+                    horizontal: BorderSide(color: inkRed, width: 6)),
+              ),
+              child: Row(children: [
+                // The icon on a plate of its own, so Art's thin red blade reads.
+                Container(
+                  width: 56,
+                  height: 56,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                      color: inkDark, border: Border.all(color: inkIron)),
+                  child: Image.asset(
+                      'assets/visuals/tower_arrival/arrival_ambush.png',
+                      filterQuality: FilterQuality.none,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                              tr(ref, 'tower_popin_ambush_title').toUpperCase(),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                  fontFamily: InkFonts.display,
+                                  fontSize: 38,
+                                  color: inkRed)),
+                        ),
+                        Text(tr(ref, 'tower_popin_ambush_sub'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: inkPaper, fontStyle: FontStyle.italic)),
+                      ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The picture of an event's card: its own vignette, or (a parley, a
+/// bargain) the picture of its card cropped to the vignette's shape.
+Widget _eventPicture(TowerEventKind kind) {
+  final (asset, crop) = switch (kind) {
+    TowerEventKind.shortcut => (
+        'assets/visuals/tower_ink/event_shortcut.png',
+        false
+      ),
+    TowerEventKind.rival => ('assets/visuals/tower_ink/event_rival.png', false),
+    TowerEventKind.parley => (
+        'assets/visuals/tower_ink/tower_parley.png',
+        true
+      ),
+    TowerEventKind.bargain => (
+        'assets/visuals/tower_ink/tower_bargain.png',
+        true
+      ),
+    _ => ('assets/visuals/tower_ink/event_setback.png', false),
+  };
+  return DecoratedBox(
+    decoration: BoxDecoration(border: Border.all(color: inkSlate)),
+    child: Image.asset(asset,
+        width: 192,
+        height: 128,
+        fit: crop ? BoxFit.cover : BoxFit.fill,
+        alignment: Alignment.topCenter,
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) => const SizedBox(width: 192, height: 128)),
+  );
+}
+
+/// The words of an event's card, by its kind (placeholders, Narrative's to
+/// reword): `tower_popin_event_<kind>_title` / `_sub`.
+String towerEventKindWord(TowerEventKind kind) => switch (kind) {
+      TowerEventKind.shortcut => 'shortcut',
+      TowerEventKind.parley => 'parley',
+      TowerEventKind.bargain => 'bargain',
+      TowerEventKind.rival => 'rival',
+      _ => 'test',
+    };
+
+/// The sudden event's card (B): flips in the middle, waits for a tap.
+class TowerEventIntro extends ConsumerStatefulWidget {
+  const TowerEventIntro({super.key, required this.kind, required this.onTap});
+
+  final TowerEventKind kind;
+
+  /// The tap on the card: it opens the choice.
+  final VoidCallback onTap;
+
+  @override
+  ConsumerState<TowerEventIntro> createState() => _TowerEventIntroState();
+}
+
+class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flip = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 450));
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    final motion = TowerMotion.read(context, ref);
+    if (motion.full) {
+      _flip.forward();
+    } else {
+      _flip.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _flip.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final word = towerEventKindWord(widget.kind);
+    return GestureDetector(
+      key: const Key('tower_event_intro'),
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onTap,
+      child: Stack(fit: StackFit.expand, children: [
+        ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
+        Center(
+          child: AnimatedBuilder(
+            animation: _flip,
+            builder: (context, child) {
+              final t = Curves.easeOutCubic.transform(_flip.value);
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.001)
+                  ..rotateY((1 - t) * math.pi / 2),
+                child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+              );
+            },
+            child: Container(
+              width: math.min(MediaQuery.sizeOf(context).width * 0.72, 320),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+              decoration: BoxDecoration(
+                color: inkBlack,
+                border: Border.all(color: inkPaper, width: 3),
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(tr(ref, 'tower_popin_event').toUpperCase(),
+                    style:
+                        theme.textTheme.labelSmall?.copyWith(color: inkGold)),
+                const SizedBox(height: 10),
+                _eventPicture(widget.kind),
+                const SizedBox(height: 12),
+                Text(tr(ref, 'tower_popin_event_${word}_title'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontFamily: InkFonts.display,
+                        fontSize: 24,
+                        color: inkPaper)),
+                const SizedBox(height: 8),
+                Text(tr(ref, 'tower_popin_event_${word}_sub'),
+                    textAlign: TextAlign.center,
+                    style:
+                        theme.textTheme.bodyMedium?.copyWith(color: inkPaper)),
+                const SizedBox(height: 14),
+                Text(tr(ref, 'tower_popin_tap'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: inkGrey, fontStyle: FontStyle.italic)),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
