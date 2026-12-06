@@ -18,8 +18,8 @@ isn't reconstructable from git history alone.
   the arrival pop-in on that floor. A sudden event (a shortcut, a parley, a
   bargain, a setback's check) first flips in a card with its own picture and
   its name (« Sudden event », it waits for a tap) and the tap opens its choice.
-  The words are placeholders in new keys (`tower_popin_*`, Narrative to
-  reword). Reduce Motion or the Tower's motion Off: no slam, no flip. Tests:
+  The words are Narrative's (`tower_popin_*`: a teaser line per kind under the
+  event's own name). Reduce Motion or the Tower's motion Off: no slam, no flip. Tests:
   `ux_tower_popins_test`.
 
 ## [2.10.228+1310]
