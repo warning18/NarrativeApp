@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.231+1313]
+## [2.10.229+1311]
 
 ### Changed
 - The code-drawn lines are gone from the skill effects (the user: « remove the
