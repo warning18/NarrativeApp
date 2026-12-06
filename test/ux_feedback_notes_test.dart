@@ -132,6 +132,14 @@ void main() {
     await settleApp(tester);
     expect(find.byKey(const Key('feedback_sheet')), findsOneWidget);
     expect(find.text('Screen: Tower floor screen'), findsOneWidget);
+    // The button again closes the sheet (it is a toggle, not a second sheet).
+    await tester.tap(find.byKey(const Key('feedback_button')),
+        warnIfMissed: false);
+    await settleApp(tester);
+    expect(find.byKey(const Key('feedback_sheet')), findsNothing);
+    await tester.tap(find.byKey(const Key('feedback_button')));
+    await settleApp(tester);
+    expect(find.byKey(const Key('feedback_sheet')), findsOneWidget);
     await tester.enterText(
         find.byKey(const Key('feedback_text')), 'The title is cut at 360.');
     await tester.tap(find.byKey(const Key('feedback_add')));
