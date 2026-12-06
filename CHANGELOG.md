@@ -25,6 +25,13 @@ isn't reconstructable from git history alone.
   - What each stop gave is saved by depth (`TowerRun.descentStops`); the
     bot plays every stop it meets.
 
+## [2.10.205+1287]
+
+### Added
+- Tower: the rarity halo on every card in hand (the user: "yes, ship it"):
+  the fanned hand's gear, dice, spells and rule cards now wear the smoky halo
+  of their rarity (Core's `towerCardRarityOf`), and the tarot row's too; a
+  common card stays bare. Test: `ux_tower_hand_halo_test`.
 ## [2.10.204+1286]
 
 ### Fixed
