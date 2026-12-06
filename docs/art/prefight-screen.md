@@ -21,3 +21,4 @@ Today: the floor's plate dimmed behind (veil 0.55) with the weather over it; two
 - Files: raw in `art/pixellab-prefight/raw/`; mock script `mock.py`; nothing is in a handoff folder yet.
 - The mock's text, stats and affixes are stand-ins; the rule chips are shortened to fit.
 - The 'Enter battle' button reads in the existing gold-primary style; the old purple Material button is replaced.
+Approved by the user (6 Dec 2026), versus badge included; handed to UX in `docs/art/handoff-ux-prefight.md` (files `art/pixellab-prefight/handoff/`). Set closed at 6 of 10 gens.
