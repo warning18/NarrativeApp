@@ -151,6 +151,10 @@ Widget _eventPicture(TowerEventKind kind) {
         'assets/visuals/tower_ink/tower_bargain.png',
         true
       ),
+    TowerEventKind.merchant => (
+        'assets/visuals/tower_ink/tower_shop.png',
+        true
+      ),
     _ => ('assets/visuals/tower_ink/event_setback.png', false),
   };
   return DecoratedBox(
