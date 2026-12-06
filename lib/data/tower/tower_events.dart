@@ -1259,9 +1259,11 @@ int _towerSetbackFallTo(int floor, int fall) =>
 /// already built (towerHeroOf): a test's modifier is read from it.
 TowerEventView? towerEventOf(TowerRun run, TowerData data,
     {SimCharacter? hero}) {
-  if (run.events < 1 || run.isOver) return null;
+  // A descent has no floor events (events 0) but its stops open stores.
+  if ((run.events < 1 && !run.isDescent) || run.isOver) return null;
   final store = _openStore(run);
   if (store != null) return _storeView(run, data, store, hero);
+  if (run.events < 1) return null;
   // A shortcut's landing card: no event, the shortcut's result.
   final event = towerIsShortcutLanding(run) ? null : _eventOf(run);
   final revisit = towerIsRevisit(run);

@@ -96,7 +96,7 @@ class DescentStopScreen extends ConsumerWidget {
           InkButton(
             buttonKey: const Key('tower_descent_stop_continue'),
             primary: true,
-            label: tr(ref, 'tower_continue'),
+            label: tr(ref, 'descent_stop_continue'),
             onPressed: onContinue,
           ),
         ] else

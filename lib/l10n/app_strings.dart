@@ -2717,6 +2717,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Depth {n} of {max}',
     AppLanguage.fr: 'Profondeur {n} sur {max}',
   },
+  'descent_stop_continue': {
+    AppLanguage.en: 'Go on down',
+    AppLanguage.fr: 'Continuer la descente',
+  },
   'descent_fever': {
     AppLanguage.en: 'Fever',
     AppLanguage.fr: 'Fièvre',

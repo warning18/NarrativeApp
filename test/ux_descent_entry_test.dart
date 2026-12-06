@@ -304,4 +304,44 @@ void main() {
       expect(tester.takeException(), isNull, reason: lang.name);
     }
   });
+
+  testWidgets('a shop stop opens the trader on the landing below',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    mockTts();
+    descentOverride = true;
+    final base = atDepth(2);
+    final map = descentMapOfRun(base);
+    // A shop node with a fight below it.
+    final shop = map.nodes.values.firstWhere((n) =>
+        descentStopKindOf(n) == DescentStopKind.shop &&
+        map.nextOf(n.id).any((w) => descentStopKindOf(w) == null));
+    // A real way down to that node.
+    List<String>? pathTo(String from, List<String> sofar) {
+      if (from == shop.id) return [...sofar, from];
+      for (final n in map.nextOf(from)) {
+        final found = pathTo(n.id, [...sofar, from]);
+        if (found != null) return found;
+      }
+      return null;
+    }
+
+    final on = base.copyWith(
+        floor: shop.depth,
+        path: pathTo(map.entry.id, []),
+        status: TowerStatus.climbing);
+    expect(descentStopOf(on)?.kind, DescentStopKind.shop);
+    final gone = descentChooseStop(on, data, 0);
+    expect(gone.store, shop.depth, reason: 'the store waits below');
+    // Down the way that is a fight: the landing shows the trader.
+    final way =
+        descentWaysOf(gone).firstWhere((n) => descentStopKindOf(n) == null);
+    final below = descentStep(gone, way.id);
+    final key0 = await boot(tester, const TowerFloorScreen(), AppLanguage.en,
+        412, {'tower_run_v1': jsonEncode(below.toJson())});
+    await shot(tester, key0, 'shop-landing');
+    expect(find.byKey(const Key('tower_descent_route')), findsNothing);
+    expect(find.byKey(const Key('tower_merchant')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
