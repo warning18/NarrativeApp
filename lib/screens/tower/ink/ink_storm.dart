@@ -331,6 +331,9 @@ class _InkDriftLayerState extends State<InkDriftLayer>
         );
 }
 
+/// How many motes the dust drift holds.
+const int _dustCount = 200;
+
 class _DriftPainter extends CustomPainter {
   _DriftPainter(this.time, this.kind) : super(repaint: time);
 
@@ -365,12 +368,16 @@ class _DriftPainter extends CustomPainter {
             }
             return t;
           default:
-            final t = Float64List(40 * 5);
-            for (var i = 0; i < 40; i++) {
+            // Dust: a thick haze of sand motes, 2 to 4 px, some streaked by
+            // the wind (the user: "a thicker, clearly visible dust drift").
+            final t = Float64List(_dustCount * 5);
+            for (var i = 0; i < _dustCount; i++) {
               t[i * 5] = r.nextDouble();
-              t[i * 5 + 1] = 14 + r.nextDouble() * 26;
+              t[i * 5 + 1] = 16 + r.nextDouble() * 34;
               t[i * 5 + 2] = r.nextDouble();
-              t[i * 5 + 3] = 0.25 + 0.2 * r.nextDouble();
+              t[i * 5 + 3] = 0.3 + 0.45 * r.nextDouble();
+              t[i * 5 + 4] =
+                  2.0 + 2 * r.nextInt(2) + (r.nextInt(5) == 0 ? 2 : 0);
             }
             return t;
         }
@@ -410,14 +417,20 @@ class _DriftPainter extends CustomPainter {
               _paint);
         }
       default:
-        for (var i = 0; i < 40; i++) {
+        for (var i = 0; i < _dustCount; i++) {
           final phase = tb[i * 5 + 2];
           final x = (t * tb[i * 5 + 1] + phase * w) % w;
           final y = tb[i * 5] * h + math.sin(t * 0.6 + phase * 6.2832) * 8;
-          _paint.color = inkGrey.withValues(alpha: tb[i * 5 + 3]);
+          final side = tb[i * 5 + 4];
+          _paint.color =
+              (i % 3 == 0 ? inkGrey : inkSand).withValues(alpha: tb[i * 5 + 3]);
+          // The bigger motes are streaked sideways, like blown grit.
           canvas.drawRect(
-              Rect.fromLTWH((x / 2).floorToDouble() * 2,
-                  (y / 2).floorToDouble() * 2, 2, 2),
+              Rect.fromLTWH(
+                  (x / 2).floorToDouble() * 2,
+                  (y / 2).floorToDouble() * 2,
+                  side > 4 ? side * 2 : side,
+                  side > 4 ? 2 : side),
               _paint);
         }
     }

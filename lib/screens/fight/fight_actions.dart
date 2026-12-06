@@ -4,7 +4,7 @@ part of '../fight_screen.dart';
 extension _FightActions on _FightScreenState {
   void _usePotion() {
     final session = ref.read(playerSessionProvider);
-    if (session.potionCount <= 0 || _over) return;
+    if (session.potionCount <= 0 || _over || _foesBusy) return;
     final player = _party.firstWhere((m) => m.isPlayer);
     ref.read(playerSessionProvider.notifier).consumePotion();
     final lang = ref.read(appLanguageProvider);
@@ -51,7 +51,10 @@ extension _FightActions on _FightScreenState {
   void _useAntidote() {
     final session = ref.read(playerSessionProvider);
     final player = _party.firstWhere((m) => m.isPlayer);
-    if (session.antidoteCount <= 0 || _over || player.statusEffects.isEmpty) {
+    if (session.antidoteCount <= 0 ||
+        _over ||
+        _foesBusy ||
+        player.statusEffects.isEmpty) {
       return;
     }
     ref.read(playerSessionProvider.notifier).consumeAntidote();
@@ -130,7 +133,13 @@ extension _FightActions on _FightScreenState {
     Map<String, dynamic> items, {
     String? scrollItemId,
   }) async {
-    if (_over || _rolling || !_started || _mana < _spellCost(spell)) return;
+    if (_over ||
+        _rolling ||
+        _foesBusy ||
+        !_started ||
+        _mana < _spellCost(spell)) {
+      return;
+    }
     if (scrollItemId != null &&
         !ref
             .read(playerSessionProvider)

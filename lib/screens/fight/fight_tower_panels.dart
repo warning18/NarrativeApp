@@ -496,7 +496,7 @@ extension _TowerPanels on _FightScreenState {
   bool _towerCanDrop(bool foe, int index) {
     final id = _draggingDie;
     final actor = id == null ? null : _memberById(id);
-    if (actor == null) return false;
+    if (actor == null || _foesBusy) return false;
     if (foe) {
       return index < _enemies.length &&
           _enemies[index].isAlive &&
@@ -517,7 +517,7 @@ extension _TowerPanels on _FightScreenState {
 
   void _towerAim(String id, bool foe, int index) {
     final picked = _memberById(id);
-    if (picked == null) return;
+    if (picked == null || _foesBusy) return;
     _update(() {
       _draggingDie = null;
       if (foe) {
