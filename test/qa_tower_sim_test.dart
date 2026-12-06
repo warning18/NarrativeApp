@@ -44,7 +44,6 @@ import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
-import 'support/tower_old_rules.dart';
 
 /// What the design asks of a naive bot (tower-mechanics.md §11): the median
 /// floor it reaches, how many reach floor 20, how many win floor 30.
@@ -107,9 +106,25 @@ import 'support/tower_old_rules.dart';
 // 12.8% -> 19.6%, the top 1.0%; every unlock, the top 21.6%. The median's
 // band and floor 20's (with the pouches) moved up with it, as wide as before
 // or wider; the top with none to 2%. With the floor events off: median 11.
+// v2.10.200 to v2.10.204, the seven trials made rules (the user's "all
+// yellow become integrated in the game": a new skill on a face, the riskier
+// gamble, Presence, the coin sink, the calm first fight, the clans from the
+// hero, clan rank; the mage's rank-ups kept with the skill face, v2.10.204).
+// The guards played them off until now (test/support/tower_old_rules.dart).
+// On the 500 guard seeds, off -> on: no unlocks, the median floor 14 -> 13,
+// floor 20 19.6% -> 20.4%, the top 1.0% -> 3.0%; every unlock, the top
+// 21.6% -> 23.4% (the bands below). With the floor events off: median 11
+// both, floor 20 7.8% -> 7.0%, the top 0.0% -> 0.2% and 7.6% -> 6.8%. On
+// 2,000 seeds (the same both ways): the top 2.2% -> 2.6% and 24.0% -> 23.9%,
+// floor 20 19.9% -> 20.8% and 68.9% -> 69.2%: the guard seeds' 2 points of
+// top are mostly theirs. The median's band and floor 20's hold the new
+// numbers; the top with none got its own band for a climb with the pouches,
+// re-centred, as wide as before (it was 0.0 to 0.02 for both; a climb
+// without them keeps that).
 const _medianFloor = (min: 8, max: 16);
 const _floor20Pouches = (min: 0.14, max: 0.24);
 const _floor20 = (min: 0.02, max: 0.08);
+const _topNonePouches = (min: 0.02, max: 0.04);
 const _topNone = (min: 0.0, max: 0.02);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
@@ -146,7 +161,10 @@ const _topNone = (min: 0.0, max: 0.02);
 // as before; a climb without them keeps 0.06 to 0.15.
 // doors on: +1.5 points of top (the user's decision), guard seeds read 0.202
 // (0.206 with weather); docs/qa/l3-2.10.101.md
-const _topAllPouches = (min: 0.12, max: 0.22);
+// The rules of v2.10.200 (above): every unlock's top 21.6% -> 23.4% on the
+// guard seeds, over the band's edge. Re-centred for a climb with the
+// pouches, as wide as before (it was 0.12 to 0.22).
+const _topAllPouches = (min: 0.18, max: 0.28);
 const _topAll = (min: 0.06, max: 0.15);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
@@ -244,8 +262,6 @@ Map<String, dynamic> _json(TowerRun run) => {
     };
 
 void main() {
-  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
-  towerPinRulesOff();
   towerPouchOverride = _pouchSwitch('TOWER_POUCH');
   towerLootPouchOverride = _pouchSwitch('TOWER_LOOT_POUCH');
   towerGearPouchOverride = _pouchSwitch('TOWER_GEAR_POUCH');
@@ -324,6 +340,7 @@ void main() {
   void balance(List<TowerRun> none, List<TowerRun> all) {
     final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
     final topAll = towerPouchOn ? _topAllPouches : _topAll;
+    final topNone = towerPouchOn ? _topNonePouches : _topNone;
     String line(String name, List<TowerRun> runs) => '$name: median floor '
         '${_median([for (final r in runs) r.floorReached])}, floor 20 '
         '${(100 * _share(runs, (r) => r.floorReached >= 20)).toStringAsFixed(1)}'
@@ -337,7 +354,7 @@ void main() {
         inInclusiveRange(floor20.min, floor20.max),
         reason: reason);
     expect(_share(none, (r) => r.status == TowerStatus.won),
-        inInclusiveRange(_topNone.min, _topNone.max),
+        inInclusiveRange(topNone.min, topNone.max),
         reason: reason);
     expect(_share(all, (r) => r.status == TowerStatus.won),
         inInclusiveRange(topAll.min, topAll.max),
