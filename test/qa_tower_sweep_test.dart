@@ -33,6 +33,8 @@ import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentDepthScale;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
@@ -126,6 +128,16 @@ void main() {
   // playTowerRun(descent:), tower_descent.dart).
   if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
     towerBotDescentOverride = true;
+  }
+  // TOWER_SWEEP_DSCALE=12:0.8,6:0.9: the descent's strength by depth
+  // (tower_descent.dart's descentDepthScale), for the curve's tries.
+  final dscale = sweepEnv('TOWER_SWEEP_DSCALE', '');
+  if (dscale.isNotEmpty) {
+    descentDepthScale = {
+      for (final pair in dscale.split(','))
+        if (pair.split(':') case [final d, final f])
+          int.parse(d): double.parse(f),
+    };
   }
   // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
   // (foe_real_dice.dart).
