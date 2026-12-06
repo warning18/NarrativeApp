@@ -36,3 +36,6 @@ The user: "Redo it but with ancient ruins like inspired from background." Not pl
 - Same 9-slice use as v3: corners at the four corners, edge tiles from the corner width on, crop the last tile; bottom and right are flips.
 - Boards: `docs/art/boards/border-v4-compare.png` (v3 rock vs v4 ruins over `tower_band1` and `fight_band2_scene`), `border-v4-full.png` (v4 around a full 412×916 Tower screen and a 360×640 one), `border-v4-pieces.png`, and the same three for v5 (`border-v5-*`; its compare board is v3 vs the thin ruins).
 - Honest notes: the corner drum reads as a carved round capital, not a broken column shaft; a PixelLab capital or relief band could be better, but the code ones are clean and match the grain, so I spent no gens. The meeting point of two edge runs may step by a few px.
+
+## Status: NOT USED (the user, 6 Dec 2026, after an in-game try)
+After seeing the thin ruins border (v5) wired in the game, the user said "Remove". The border does not ship. The files stay under `art/pixellab-border/` as they are (v1 to v5, handoff_v5, scripts).

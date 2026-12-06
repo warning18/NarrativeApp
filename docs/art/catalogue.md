@@ -138,3 +138,5 @@ Rocky border: **the user picked v5 (thin ruins) with the code corners** (6 Dec 2
 
 ## Tower pre-fight screen mock art (Dec 2026)
 6 gens (cap 10): 4 icons by `create_image_pixen` (doctrine 16 px, ground 16 px, mana 16 px, versus 28 px; seeds 1001 and 1011 for the retries; ground failed twice and is drawn by code). `art/pixellab-prefight/`; `docs/art/prefight-screen.md`; mock `docs/art/boards/prefight-mock.png`.
+
+Rocky border (all versions, v1 to v5): **not used (user, 6 Dec 2026, after an in-game try)**. Files kept under `art/pixellab-border/`. See `docs/art/border-rocky.md`.
