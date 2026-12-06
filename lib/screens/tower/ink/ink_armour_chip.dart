@@ -5,6 +5,7 @@
 // foe's is the guard it has up, and is not drawn at 0.
 import 'package:flutter/material.dart';
 
+import '../../../theme/icon_sizes.dart';
 import '../../../theme/stitched_ink.dart' show InkFonts;
 import 'ink_palette.dart';
 
@@ -28,7 +29,8 @@ class InkArmourChip extends StatelessWidget {
       decoration: BoxDecoration(
           color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.shield_outlined, size: 14, color: inkGuardLight),
+        const Icon(Icons.shield_outlined,
+            size: IconSize.inline, color: inkGuardLight),
         const SizedBox(width: 4),
         Text(drain ? '$value » $after' : '$value',
             style: const TextStyle(
