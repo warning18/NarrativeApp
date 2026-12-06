@@ -734,6 +734,13 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The icons are in flight from the tray: they appear when it lands.
   bool _foeFlying = false;
 
+  /// Whether the foes' phase is on (their dice thrown, flying, or a foe
+  /// acting) or the player's own hand is being played out: nothing of the
+  /// player's acts until it ends, as no roll does
+  /// (the user's note: no spell while a foe die is rolling).
+  bool get _foesBusy =>
+      _foePhase || _foeTurn || _foeFlying || _foeActing != null;
+
   /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
   /// foes that have acted, and the beat a tap skips.
   String? _foeActing;
