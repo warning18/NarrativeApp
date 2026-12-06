@@ -188,7 +188,7 @@ const Map<int, List<String>> descentGuardians = {
 /// them hold the descent near the Tower's (the bot about 20 to 25% wins
 /// with every unlock, Heat 0). 1 where a depth is not named.
 @visibleForTesting
-Map<int, double> descentDepthScale = const {12: 0.8};
+Map<int, double> descentDepthScale = const {};
 
 /// [depth]'s strength factor ([descentDepthScale]).
 double descentScaleOf(int depth) => descentDepthScale[depth] ?? 1.0;
