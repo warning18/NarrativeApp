@@ -188,7 +188,7 @@ extension _FightActions on _FightScreenState {
       case SpellTarget.self:
         memberTargets.add(player);
     }
-    if (!mounted || _over || _rolling) return;
+    if (!mounted || _over || _rolling || _foesBusy) return;
 
     final entries = <_LogEntry>[
       _LogEntry(
