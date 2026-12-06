@@ -12,6 +12,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 const _bad = {
   TowerGambleOutcome.dud,
@@ -30,6 +31,8 @@ double _badShare(Map<TowerGambleOutcome, int> weights) {
 }
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   final data = towerDataFromAssets();
   tearDown(() => towerRiskyGambleOverride = false);
 
