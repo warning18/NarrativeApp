@@ -154,7 +154,8 @@ void main() {
       expect(refused.refused, {1});
       expect(
           towerStandingOf(refused, data).values.every((s) => s == 0), isTrue);
-      expect(refused.marksEarned, run.marksEarned + towerMarksPerRefusal);
+      expect(refused.marksEarned, run.marksEarned);
+      expect(refused.coins, run.coins + towerCoinsPerRefusal);
     });
 
     test('boon floors deal the boon only, never a clan or an oath', () {
