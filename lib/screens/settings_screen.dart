@@ -25,6 +25,7 @@ import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
+import 'tower/tower_descent_try.dart';
 import 'tower/tower_motion.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -454,6 +455,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               value: ref.watch(towerFoeRealDiceProvider),
               onChanged: (value) =>
                   ref.read(towerFoeRealDiceProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('descent_try_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'descent_try_setting_title')),
+              subtitle: Text(tr(ref, 'descent_try_setting_desc')),
+              value: ref.watch(descentTryProvider),
+              onChanged: (value) =>
+                  ref.read(descentTryProvider.notifier).setEnabled(value),
             ),
             SwitchListTile(
               key: const Key('tower_callings_open_setting'),
