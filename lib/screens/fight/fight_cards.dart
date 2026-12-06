@@ -109,11 +109,20 @@ extension _FightCards on _FightScreenState {
     var sum = 0, soaked = 0;
     for (final enemy in _enemies) {
       final pending = enemy.pendingMove;
+      // Only the blow that lands this round, as far as the party reads it
+      // (the foe's die read, early floors' dice read included: where its die
+      // says "Strike 4" the bar says -4, and nothing where the die shows
+      // nothing): not a wind-up being charged, a blow already landed, nor a
+      // stunned foe's.
       if (!enemy.isAlive ||
           enemy.staggered ||
+          enemy.pendingSpent ||
           pending == null ||
           pending.targetId != member.id ||
-          _effectiveTierFor(enemy) != TelegraphTier.full) {
+          !(pending.release || pending.move.intent == EnemyIntent.attack) ||
+          isStunned(enemy.statusEffects) ||
+          _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+              TelegraphTier.full) {
         continue;
       }
       final hit = _expectedHit(enemy, skills, items);
@@ -145,7 +154,7 @@ extension _FightCards on _FightScreenState {
         children: [
           Expanded(child: bar),
           const SizedBox(width: 4),
-          Text('−$incoming',
+          Text('-$incoming',
               style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
