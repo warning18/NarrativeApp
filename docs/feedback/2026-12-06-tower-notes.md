@@ -14,3 +14,14 @@ In-app notes, no screenshots. Seed 583524740, 384 × 832 dp, EN.
 | 6 | Redo the stat pop-in with PixelLab art | Art → UX (picture first, cost first) |
 | 7 | Redo the gear screen with PixelLab art like the skills; bigger hero in the middle | Art → UX (picture first, cost first) |
 | 8 | Pouches are not rare themselves; what is inside is | UX (+ Core if the rarity comes from data) |
+
+## Second batch (v2.10.207, mage, floors 11–12)
+
+| # | Note | Owner |
+|---|---|---|
+| 9 | Sandstorm (sky dust) seems to miss its code effect | UX (bug) + QA guard |
+| 10 | Redo the pre-fight screen with PixelLab elements | Art → UX (picture first, cost first) |
+| 11 | Fight actions must follow each other: a spell can be cast while a foe's die is rolling | UX (bug) + QA guard |
+| 12 | Refusing a card earns coins, not marks (the label says "+1 mark") | Core (which is right) → UX/Narrative label |
+| 13 | Tapping an open node's button again should close it | UX (or Maps if it is the map rail) |
+| 14 | In a fight, show the hero's chosen die under the hero, like the foes, instead of the faces below | UX (picture first) |
