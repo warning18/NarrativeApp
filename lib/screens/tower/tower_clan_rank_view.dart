@@ -31,6 +31,19 @@ String towerClanTitle(WidgetRef ref, String clanId) {
   return name.isEmpty ? name : name[0].toUpperCase() + name.substring(1);
 }
 
+/// A clan's full two-word name ("Lantern Dominion"), for where the clan is
+/// the subject; [towerClanTitle] stays for tight lines.
+String towerClanFull(WidgetRef ref, String clanId) {
+  final full = tr(ref, 'tower_clan_full_$clanId');
+  return full.startsWith('tower_clan_full_') ? towerClanTitle(ref, clanId) : full;
+}
+
+/// A clan's one-line motto ('' when it has none).
+String towerClanMotto(WidgetRef ref, String clanId) {
+  final m = tr(ref, 'tower_clan_motto_$clanId');
+  return m.startsWith('tower_clan_motto_') ? '' : m;
+}
+
 /// The rank's name ('' for rank 0).
 String towerClanRankName(WidgetRef ref, int rank) =>
     rank < 1 ? '' : tr(ref, 'tower_clan_rank_$rank');
@@ -165,7 +178,7 @@ class TowerClanRow extends ConsumerWidget {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(
-                child: Text(towerClanTitle(ref, clan),
+                child: Text(towerClanFull(ref, clan),
                     style: theme.textTheme.titleSmall?.copyWith(
                         color: inkPaper, fontFamily: InkFonts.system)),
               ),
@@ -176,6 +189,11 @@ class TowerClanRow extends ConsumerWidget {
                   style: theme.textTheme.labelLarge
                       ?.copyWith(color: rank == 0 ? inkGrey : inkGold)),
             ]),
+            if (towerClanMotto(ref, clan).isNotEmpty)
+              Text(towerClanMotto(ref, clan),
+                  key: Key('tower_clan_motto_$clan'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                      color: inkGrey, fontStyle: FontStyle.italic)),
             const SizedBox(height: 6),
             TowerMasteryBar(
                 before: favour,
@@ -318,8 +336,7 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
               const SizedBox(height: 10),
               _choice('', tr(ref, 'tower_clan_sworn_none'), null),
               for (final c in widget.clans)
-                _choice(
-                    c, towerClanTitle(ref, c), tr(ref, 'tower_oath_line_$c')),
+                _choice(c, towerClanFull(ref, c), towerClanMotto(ref, c)),
               const SizedBox(height: 6),
               InkButton(
                   buttonKey: const Key('tower_sworn_go'),

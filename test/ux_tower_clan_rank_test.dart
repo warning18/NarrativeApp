@@ -83,8 +83,8 @@ void main() {
     // Rank names are Narrative's: 112 favour is rank 4, "Kin"; 165 rank 5.
     expect(find.text('4 · Kin'), findsOneWidget);
     expect(find.text('5 · Honoured Guest'), findsOneWidget);
-    expect(find.text('Dominion'), findsOneWidget,
-        reason: 'the display name, capitalised');
+    expect(find.text('Lantern Dominion'), findsOneWidget,
+        reason: 'the full two-word name');
     await shot(tester, 'clans_tab_360');
   });
 
