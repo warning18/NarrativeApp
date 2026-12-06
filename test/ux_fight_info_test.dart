@@ -1,6 +1,6 @@
 // The fight's chips explain themselves on a long press, and a party member's
 // health bar shows the blow the party can read (v1.426): the round, momentum,
-// the condition and the goal's chips, and "−N" on the bar of the one aimed at.
+// the condition and the goal's chips, and "-N" on the bar of the one aimed at.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -136,7 +136,7 @@ void main() {
     await close();
 
     // The foe's telegraphed blow, read in full (Perception 30), is on the
-    // bar of the one it is aimed at, as "−N", and says so on a long press.
+    // bar of the one it is aimed at, as "-N", and says so on a long press.
     final bar = find.byWidgetPredicate((w) =>
         w.key is ValueKey<String> &&
         (w.key as ValueKey<String>).value.startsWith('incoming_'));
@@ -145,7 +145,7 @@ void main() {
         .widgetList<Text>(find.descendant(of: bar, matching: find.byType(Text)))
         .last
         .data!;
-    expect(text, matches(RegExp(r'^−\d+$')));
+    expect(text, matches(RegExp(r'^-\d+$')));
     await tester.pump(const Duration(seconds: 3));
     await _longPress(tester, bar);
     expect(find.textContaining('after armour and block'), findsOneWidget);
