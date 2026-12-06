@@ -4,7 +4,9 @@
 // die or health bar". Built by UX in v2.10.222: both arrows are gone from the
 // Tower fight (the foe-to-hero line and the picked die's aim line) and the
 // health bars carry the read: the blow read on the hero, the picked die's
-// blow on the foe it is aimed at, and poison, stun and weaken.
+// blow on the foe it is aimed at, and poison, stun and weaken. What this
+// guard first found (issue 1483) was fixed in v2.10.225, and the rules below
+// are that version's.
 //
 // Real Tower fights are opened through the real app from a saved, seeded run
 // (support/tower_foes_turn.dart) and read 50 ms at a time, on public widgets,
@@ -13,57 +15,54 @@
 // - an arrow is a `FightAimLine`, its drawn line (`fight_aim_line`) or any
 //   widget whose key begins with `tower_threat_`;
 // - a figure's plate is `party_slot_<id>` or `enemy_slot_<key>`; its bar is
-//   the `InkHpBar` inside, and the loss it announces is the text "−N" (the
-//   hero's) or "-N" (a foe's) beside the bar, whose pale end (`hp_pending`)
-//   is the same N;
-// - the party's read of a foe is its eye (`tower_eye_<foe>`, InkEyeMark.tier)
-//   and what its die shows (FoeDieChip.view);
+//   the `InkHpBar` inside, and the loss it announces is the text "-N" beside
+//   the bar, whose pale end (`hp_pending`) is the same N;
+// - what the party reads of a foe's blow is what its die shows
+//   (FoeDieChip.view, and its words under the foe's bar, "Strike −4"); the
+//   eye (`tower_eye_<foe>`, InkEyeMark.tier) is the read without the Tower's
+//   early floors' dice read;
 // - poison is the bar's green fill and its hatched next tick
-//   (`hp_poison_tick`), a stun its ice-blue fill, a weakening its grey
-//   stripes (`hp_weaken`).
+//   (`hp_poison_tick`), a stun its ice-blue fill or its ice rails (`hp_stun`,
+//   which show on a green bar too), a weakening its grey stripes
+//   (`hp_weaken`).
 //
 // What the fight is made of comes from saved settings only: the hero's
-// Perception (the race's bonus, `gamedb_races`), the foes' health, guile and
-// moves (`gamedb_enemies`), what the hero's techniques inflict
+// Perception (the race's bonus, `gamedb_races`), the foes' health, guile,
+// blow and moves (`gamedb_enemies`), what the hero's techniques inflict
 // (`gamedb_skills`), the dice speed.
 //
-// The rules, as main draws them (v2.10.222):
+// The rules:
 // 1. No arrow at any step of a Tower fight. The story's fight still draws
 //    the picked die's line: the same finder sees it there.
-// 2. The hero's bar says "−N" only when the party reads the blow in full
-//    (the eye at TelegraphTier.full: its target AND its damage; at target
-//    and category the damage is not read, so no number can be shown). N is
-//    the sum of the blows aimed at the hero and equals the health they take.
-//    The Tower's party is the hero alone: no foe aims elsewhere.
+// 2. The hero's bar follows the foes' dice: it says "-N" exactly when a die
+//    shows the number of a blow that falls on the hero this round, never
+//    more than the dice show. The die's read is the party's Perception over
+//    the foe's guile plus the floor's dice read (+5 to floor 10, +3 to floor
+//    20, none above): on floor 4 a hero whose eye reads the kind of move
+//    only has the number on the die and on the bar; on floor 22 the same
+//    hero has neither. N is the sum of the dice's numbers and the health the
+//    blows take. A wind-up being charged, a guard, a stunned foe's blow and
+//    a blow that has landed are not on the bar. The Tower's party is the
+//    hero alone: no foe aims elsewhere.
 // 3. Once the player's dice are down, the foe their striking die is aimed at
 //    wears "-N" (picked or not, kept or not), N being what Confirm takes;
 //    another target moves it; a face that strikes nobody shows none.
 // 4. Poison, stun and weaken show on the bar of whoever carries them for as
-//    long as they last, and not otherwise. The witness is the hero's sheet
-//    and each foe's, read each time the board is the player's; a foe's stun
-//    is its die's "zz", the hero's the turn it costs.
-//
-// THREE CASES FAIL ON MAIN (v2.10.222) and are kept as they are, for UX:
-// - rule 2, a wind-up being charged is counted as this round's loss (the bar
-//   said "−11", the round took 3) and
-// - rule 2, a blow stays on the hero's bar after it has landed, until the
-//   next throw (lib/screens/fight/fight_cards.dart, _incomingBreakdown: every
-//   pending move is summed, whatever its kind, and a move stays pending
-//   until the next throw);
-// - rule 4, a stun does not show on a bar poison has turned green
-//   (lib/screens/tower/ink/ink_hp_bar.dart: the fill is green OR ice blue).
-// The other cases set those three aside (plain strikers, the bar read until
-// the first foe acts, a stun judged where there is no poison).
+//    long as they last, and not otherwise, a stun on a poisoned bar too. The
+//    witness is the hero's sheet and each foe's, read each time the board is
+//    the player's; a foe's stun is its die's "zz", the hero's the turn it
+//    costs.
+// No frame of a fight may raise an error (the foes' throw at a full read did
+// on every frame until v2.10.225).
 //
 // The hero's blows are picked where the dice land them in full: a warrior's
 // Perception blocks half a blow now and then, a critical hit takes more than
 // the bar said (seen: "-5" said, 13 taken), and neither can be read ahead.
 //
-// Not judged here, seen while writing: when the party reads a foe's die in
-// full, the foes' throw raises layout errors at every frame
-// (lib/widgets/foe_die_throw.dart:161, an OverflowBox with no height, since
-// v2.10.184). The watch counts the rendering errors of those frames and lets
-// every other error fail the case.
+// Not held here, reported to UX (v2.10.225): once a stunned foe has lost its
+// turn, its blow comes back on the hero's bar until the next throw
+// (lib/screens/fight/fight_enemy_turn.dart, the lost turns do not spend the
+// pending blow). The wind-up case reads its third round until the foes act.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -75,7 +74,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart'
-    show MoveCategory, TelegraphTier;
+    show EnemyIntent, MoveCategory, TelegraphTier;
+import 'package:narrative_data_app/data/tower/tower_gentle_start.dart'
+    show towerFoeDiceReadOf;
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
@@ -101,8 +102,15 @@ const _hero = 'player';
 const _foeA = 'enemy_0';
 const _foeB = 'enemy_1';
 
-/// "−N" beside the hero's bar (U+2212), "-N" beside a foe's.
+/// A plain floor of two foes above floor 20 (the same run): no dice read.
+const _lateFloor = 22;
+
+/// The loss beside a bar: "-N" (either minus sign: the glyph is not the
+/// rule).
 final _figureText = RegExp(r'^[−-](\d+)$');
+
+/// A foe's die's words at a full read: its move and its number.
+final _dieText = RegExp(r'^\D+ [−-](\d+)$');
 
 String? _keyOf(Widget w) => switch (w.key) {
       ValueKey<String>(:final value) => value,
@@ -134,11 +142,23 @@ class _Bar {
   bool get pale => keys.contains('hp_pending');
   bool get poison => fill == inkPoison;
   bool get tick => keys.contains('hp_poison_tick');
-  bool get ice => fill == inkIce;
+
+  /// A stun's sign: the ice-blue fill, or the ice rails (`hp_stun`, which
+  /// show on a bar poison has turned green too).
+  bool get stun => fill == inkIce || keys.contains('hp_stun');
   bool get stripes => keys.contains('hp_weaken');
 
+  /// The number a foe's die says under its bar ("Strike −4"), if any.
+  int? get dieSays {
+    for (final t in texts) {
+      final m = _dieText.firstMatch(t);
+      if (m != null) return int.parse(m.group(1)!);
+    }
+    return null;
+  }
+
   /// The signs as letters: P poison, S stun, W weaken.
-  String get signs => '${poison ? 'P' : ''}${ice ? 'S' : ''}'
+  String get signs => '${poison ? 'P' : ''}${stun ? 'S' : ''}'
       '${stripes ? 'W' : ''}';
 
   @override
@@ -251,9 +271,8 @@ _Read _read(WidgetTester tester, FoesLook look) {
 /// A Tower fight read at every step of its watch.
 class _Watch {
   _Watch(this.tester, this.fight, this.name) {
-    _listen();
-    addTearDown(_unlisten);
     fight.onStep = (now) {
+      _noError();
       final r = _read(tester, now);
       log.add(r);
       if (_printTrace && '$r' != _last) {
@@ -270,40 +289,17 @@ class _Watch {
   /// One reading per step, as fight.trace.
   final log = <_Read>[];
 
-  /// The foes' throw's layout errors at a full read (see the header).
-  int throwNoise = 0;
   String _last = '';
 
-  /// The errors the fight raises go through here while it is watched: the
-  /// throw's known one is counted, the others go on to the test.
-  void Function(FlutterErrorDetails)? _handler;
-  bool _listening = false;
-
-  void _listen() {
-    _handler = FlutterError.onError;
-    _listening = true;
-    FlutterError.onError = (details) {
-      // The throw's label with no height (foe_die_throw.dart:161) and what
-      // the frame then makes of it: rendering errors, only while the foes'
-      // dice are thrown and one of them is read in full.
-      final ofTheThrow = details.library == 'rendering library' &&
-          log.isNotEmpty &&
-          log.last.look.banner &&
-          log.last.chips.values.any((c) => c.view.tier == TelegraphTier.full);
-      if (ofTheThrow) {
-        throwNoise++;
-      } else {
-        // Anything else is the test's own business (a failed expectation
-        // comes through here too).
-        _handler?.call(details);
-      }
-    };
-  }
-
-  void _unlisten() {
-    if (!_listening) return;
-    _listening = false;
-    FlutterError.onError = _handler;
+  /// No frame of the fight raises an error (the foes' throw at a full read
+  /// raised a layout error on every frame until v2.10.225).
+  void _noError() {
+    final error = tester.takeException();
+    if (error == null) return;
+    final at = log.length - 1;
+    fail('$name: the frame after step $at '
+        '(${at < 0 ? 'the first' : _phaseOf(log[at].look)}) raised an error: '
+        '${'$error'.split('\n').take(3).join(' ')}');
   }
 
   /// The screen now (not a step of the watch).
@@ -311,7 +307,7 @@ class _Watch {
 
   /// Rule 1 and the watch's own health, judged on every fight of the file.
   void judge() {
-    _unlisten();
+    _noError();
     final at = log.indexWhere((r) => r.arrows.isNotEmpty);
     if (at >= 0) {
       final r = log[at];
@@ -654,28 +650,78 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
 
-  group('2. the hero\'s bar says the blow the party reads in full', () {
-    // Perception over the foes' guile (0 in the Tower's table for the plain
-    // floor's thugs) for each read of the eye; the hero starts at 0.
-    const bonusFor = {
-      TelegraphTier.none: -1,
-      TelegraphTier.target: 0,
-      TelegraphTier.category: 5,
-      TelegraphTier.full: 12,
-    };
+  group('2. the hero\'s bar says the blow the foe\'s die shows', () {
+    // The bar follows the die's read (v2.10.225): the party's Perception
+    // over the foe's guile, plus the Tower's dice read on the early floors
+    // (+5 to floor 10, +3 to floor 20, none above). The ranger's Perception
+    // is 1; each case sets the bonus over it, the foes' guile and the floor.
+    const cases = <({
+      String name,
+      int floor,
+      int bonus,
+      int guile,
+      TelegraphTier eye,
+      TelegraphTier die
+    })>[
+      (
+        name: 'floor 4, guile far over the eye: the die face down',
+        floor: foesPlainFloor,
+        bonus: 0,
+        guile: 20,
+        eye: TelegraphTier.none,
+        die: TelegraphTier.none
+      ),
+      (
+        name: 'floor 4: the die says who, no more',
+        floor: foesPlainFloor,
+        bonus: 0,
+        guile: 4,
+        eye: TelegraphTier.none,
+        die: TelegraphTier.target
+      ),
+      (
+        name: 'floor 4: the die says the kind of move',
+        floor: foesPlainFloor,
+        bonus: 0,
+        guile: 0,
+        eye: TelegraphTier.target,
+        die: TelegraphTier.category
+      ),
+      (
+        name: 'floor 4: the early floors\' dice read makes the die, and the '
+            'bar, say the number',
+        floor: foesPlainFloor,
+        bonus: 4,
+        guile: 0,
+        eye: TelegraphTier.category,
+        die: TelegraphTier.full
+      ),
+      (
+        name: 'floor 22, the same hero: no dice read, the die says the kind '
+            'and the bar no number',
+        floor: _lateFloor,
+        bonus: 4,
+        guile: 0,
+        eye: TelegraphTier.category,
+        die: TelegraphTier.category
+      ),
+    ];
 
-    for (final tier in TelegraphTier.values) {
-      final full = tier == TelegraphTier.full;
+    for (final c in cases) {
+      final full = c.die == TelegraphTier.full;
       testWidgets(
-          'read ${tier.name}: two foes strike the hero, the bar says '
-          '${full ? '"−N", their sum, and N is the health they take' : 'no number'}',
+          '${c.name}: two foes strike the hero, the bar says '
+          '${full ? '"-N", the dice\'s sum, and N is the health they take' : 'no number'}',
           (tester) async {
-        final name = 'Read ${tier.name}';
+        final name = c.name;
         // Plain strikers: no wind-up, no guard (the cases after).
         final w = await _open(tester, name,
+            floor: c.floor,
             profession: 'ranger',
             prefs: _prefs(
-                perception: bonusFor[tier]!,
+                perception: c.bonus,
+                guile: c.guile,
+                damage: c.floor == _lateFloor ? 1 : null,
                 moves: const ['heavy_attack'],
                 speed: 'quad'));
         await w.roll();
@@ -683,8 +729,17 @@ void main() {
         await w.foesTurn();
         final round = _Round.first(w);
         final seen = _story(w, round.from, round.to);
-        expect(w.log.first.eyes, {_foeA: tier, _foeB: tier},
-            reason: '$name: the party\'s read of the two foes (their eyes)');
+        expect([
+          towerFoeDiceReadOf(c.floor),
+          w.log.first.eyes,
+          _dieTiers(w)
+        ], [
+          c.floor == _lateFloor ? 0 : 5,
+          {_foeA: c.eye, _foeB: c.eye},
+          {_foeA: c.die, _foeB: c.die}
+        ],
+            reason: '$name: the floor\'s dice read, the party\'s read of the '
+                'two foes (their eyes) and what their dice show');
         // The blows are real: each foe takes health from the hero.
         final a = round.lossWhile(_foeA), b = round.lossWhile(_foeB);
         expect([a > 0, b > 0], [true, true],
@@ -692,6 +747,8 @@ void main() {
                 '($a and $b): the case would check nothing. $seen');
         final loss = round.loss;
         expect(loss, a + b, reason: '$name: the hero lost $loss. $seen');
+        // The bar against the dice, at every step of the round.
+        _judgeBarAgainstDice(w, round);
         // From the throw until the first foe acts.
         final before = w.log.sublist(round.from, round.firstActing);
         expect(before.length, greaterThan(40),
@@ -704,27 +761,22 @@ void main() {
               '(${_phaseOf(before[i].look)})';
           if (!full) {
             expect(hero.figures, isEmpty,
-                reason: '$name: the hero\'s bar says "−${hero.figure}" at $at '
-                    'though the party does not read the blows\' damage '
-                    '(the eye is at ${tier.name}). $seen');
+                reason: '$name: the hero\'s bar says "-${hero.figure}" at $at '
+                    'though the foes\' dice show no number (they read at '
+                    '${c.die.name}). $seen');
             expect(hero.pale, isFalse,
                 reason: '$name: the hero\'s bar has a pale end at $at though '
-                    'the blows\' damage is not read. $seen');
+                    'the foes\' dice show no number. $seen');
             continue;
           }
           expect(hero.figures, [loss],
               reason: '$name: at $at the hero\'s bar says '
-                  '${hero.figures.isEmpty ? 'no loss' : '"−${hero.figures.join(', −')}"'}; '
-                  'the two blows read in full then take $a + $b = $loss. '
+                  '${hero.figures.isEmpty ? 'no loss' : '"-${hero.figures.join(', -')}"'}; '
+                  'the two blows the dice show then take $a + $b = $loss. '
                   '$seen');
           expect([hero.bar.pending, hero.pale], [loss, true],
               reason: '$name: at $at the bar\'s pale end is not the $loss '
                   'written beside it. $seen');
-        }
-        if (full) {
-          expect(w.throwNoise, greaterThan(0),
-              reason: 'the header\'s note on foe_die_throw.dart:161 is out '
-                  'of date: the throw no longer raises its layout error');
         }
         w.judge();
       }, timeout: const Timeout(Duration(minutes: 3)));
@@ -768,6 +820,7 @@ void main() {
             'more is to come this round');
       }
       w.judge();
+      _judgeBarAgainstDice(w, round);
       expect(failures, isEmpty,
           reason: '$name: a blow stays on the hero\'s bar after it has '
               'landed. ${failures.join('; ')}. $seen');
@@ -780,10 +833,41 @@ void main() {
       // The floor's own moves: its first foe winds up in round 1.
       final w = await _open(tester, name,
           prefs: _prefs(perception: 12, speed: 'quad'));
-      await w.roll();
-      await w.confirm();
-      await w.foesTurn();
-      final round = _Round.first(w);
+      // Three rounds: the wind-up charged, then released; in the third the
+      // hero's Shield Bash stuns a foe whose die shows a blow.
+      for (var i = 0; i < 3; i++) {
+        await w.roll();
+        await w.confirm();
+        await w.foesTurn();
+      }
+      final rounds = _Round.all(w);
+      expect(rounds.length, greaterThanOrEqualTo(3));
+      // The third round is judged until the foes act: once the stunned foe
+      // has lost its turn its blow comes back on the bar until the next
+      // throw (v2.10.225, fight_enemy_turn.dart: a lost turn does not spend
+      // the pending blow), reported to UX and not held here.
+      _judgeBarAgainstDice(w, rounds[0]);
+      _judgeBarAgainstDice(w, rounds[1]);
+      _judgeBarAgainstDice(w, rounds[2], to: rounds[2].firstActing);
+      bool blowOf(FoeDieChip c) =>
+          c.view.tier == TelegraphTier.full &&
+          (foeLandedFaceOf(c.view)?.damage ?? 0) > 0 &&
+          c.view.targetId == _hero;
+      expect(
+          w.log.any((r) =>
+              r.chips.values.any((c) => blowOf(c) && c.view.locked) &&
+              r.hero!.figure != null),
+          isTrue,
+          reason: '$name: no wind-up was seen released with its blow on the '
+              'hero\'s bar. ${_story(w, 0, w.log.length)}');
+      expect(
+          w.log.any((r) => r.chips.values
+              .any((c) => blowOf(c) && c.view.stunned && !c.done && !c.acting)),
+          isTrue,
+          reason: '$name: no foe was seen stunned with a blow on its die '
+              '(that blow is not on the hero\'s bar): the case would check '
+              'nothing of it. ${_story(w, 0, w.log.length)}');
+      final round = rounds.first;
       final seen = _story(w, round.from, round.to);
       final start = w.log[round.firstActing - 1];
       final charging = [
@@ -841,6 +925,7 @@ void main() {
                 'hero\'s bar does not say the striker\'s blow alone '
                 '(${round.loss}); $guard guards. $seen');
       }
+      _judgeBarAgainstDice(w, round);
       w.judge();
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
@@ -1030,6 +1115,10 @@ void main() {
       // The hero's poison is renewed by every blow of the Venomous thug:
       // its coming is seen, and the sheet agrees at every read.
       seen.judge(ids: const [_hero], wanted: 'P', going: false);
+      // The poisoned foe is then stunned by the Shield Bash: both show.
+      expect(seen.foeStunnedPoisoned, greaterThan(0),
+          reason: '$name: no foe was seen stunned while poisoned. '
+              '${_story(w, 0, w.log.length)}');
       w.judge();
     }, timeout: const Timeout(Duration(minutes: 3)));
 
@@ -1055,15 +1144,12 @@ void main() {
               damage: 0,
               speed: 'quad'));
       final seen = await _watchStatuses(w, hands: 3);
-      seen.judge(ids: const [_hero], wanted: 'P', going: false);
+      seen.judge(ids: const [_hero], wanted: 'PS', going: false);
       w.judge();
-      expect(seen.lost, greaterThan(0),
-          reason: '$name: the hero never lost a turn to a stun: the case '
-              'would check nothing');
-      expect(seen.masked, isEmpty,
-          reason: '$name: a stun does not show on a bar that poison has '
-              'turned green (the fill is green OR ice blue, poison first). '
-              '${seen.masked.join('; ')}. ${_story(w, 0, w.log.length)}');
+      expect(seen.lostPoisoned, greaterThan(0),
+          reason: '$name: the hero never lost a turn to a stun while '
+              'poisoned: the case would check nothing. '
+              '${_story(w, 0, w.log.length)}');
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
 }
@@ -1081,12 +1167,12 @@ class _Statuses {
   /// The steps at which the player rolled.
   final rolls = <int>[];
 
-  /// The turns the hero lost to a stun.
-  int lost = 0;
+  /// The turns the hero lost to a stun, and those lost while poisoned (the
+  /// bar green: the stun is its ice rails, `hp_stun`).
+  int lost = 0, lostPoisoned = 0;
 
-  /// Stuns that did not show because the bar was green with poison: judged
-  /// by their own case (it fails on main), set aside in the others.
-  final masked = <String>[];
+  /// The steps a foe was stunned ("zz" on its die) with its bar green.
+  int foeStunnedPoisoned = 0;
   bool _judged = false;
 
   void _judgeAll() {
@@ -1110,27 +1196,26 @@ class _Statuses {
                 '${bar.tick ? '' : 'not '}drawn');
       }
     }
-    // A foe's stun: its bar is ice exactly while its die wears "zz".
+    // A foe's stun: its bar wears the stun's sign (the ice-blue fill or the
+    // ice rails) exactly while its die wears "zz", poisoned or not.
     for (var i = 0; i < w.log.length; i++) {
       final r = w.log[i];
       for (final c in r.chips.values) {
         final bar = r.bars[c.view.enemyKey]!;
-        if (c.view.stunned && bar.poison) {
-          if (masked.isEmpty || !masked.last.startsWith(c.view.enemyKey)) {
-            masked.add('${c.view.enemyKey}\'s die wears "zz" at step $i and '
-                'its bar is green, not ice blue');
-          }
-          continue;
-        }
-        expect(bar.ice, c.view.stunned,
+        if (c.view.stunned && bar.poison) foeStunnedPoisoned++;
+        expect(bar.stun, c.view.stunned,
             reason: '$name: at step $i ${c.view.enemyKey}\'s die '
                 '${c.view.stunned ? 'wears "zz" (stunned)' : 'is not stunned'} '
-                'and its bar is ${bar.ice ? '' : 'not '}ice blue. $story');
+                'and its bar ${bar.stun ? 'shows' : 'does not show'} a stun '
+                '(the ice-blue fill or the ice rails, hp_stun)'
+                '${bar.poison ? '; the bar is green with poison' : ''}. '
+                '$story');
       }
     }
     // The hero's stun: it comes in the foes' turn and takes the hero's next
-    // turn as the next round is thrown. The bar is ice at the end of a round
-    // exactly when the turn of the round after is lost (no roll in it).
+    // turn as the next round is thrown. The bar shows a stun at the end of a
+    // round exactly when the turn of the round after is lost (no roll in
+    // it), poisoned or not.
     final throws = [
       for (var i = 0; i < w.log.length; i++)
         if (w.log[i].look.banner && (i == 0 || !w.log[i - 1].look.banner)) i
@@ -1140,18 +1225,16 @@ class _Statuses {
       final hero = w.log[end].hero!;
       final rolled = rolls.any((r) => r > throws[k] && r < throws[k + 1]);
       if (!rolled) lost++;
-      if (!rolled && hero.poison) {
-        masked.add('the hero lost the turn of the round thrown at step '
-            '${throws[k]} (stunned in the foes\' turn before it) and the '
-            'hero\'s bar was green, not ice blue, at step $end');
-        continue;
-      }
-      expect(hero.ice, !rolled,
+      if (!rolled && hero.poison) lostPoisoned++;
+      expect(hero.stun, !rolled,
           reason: '$name: the hero '
               '${rolled ? 'rolled in' : 'lost the turn of'} the round thrown '
-              'at step ${throws[k]} and the hero\'s bar was '
-              '${hero.ice ? '' : 'not '}ice blue at the end of the round '
-              'before (step $end). $story');
+              'at step ${throws[k]} and the hero\'s bar '
+              '${hero.stun ? 'showed' : 'did not show'} a stun (the ice-blue '
+              'fill or the ice rails, hp_stun) at the end of the round '
+              'before (step $end)'
+              '${hero.poison ? '; the bar was green with poison' : ''}. '
+              '$story');
     }
   }
 
@@ -1256,6 +1339,75 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
   return out;
 }
 
+/// What each foe's die shows as the fight begins (FoeDieChip.view.tier).
+Map<String, TelegraphTier> _dieTiers(_Watch w) => {
+      for (final c in w.log.first.chips.values) c.view.enemyKey: c.view.tier,
+    };
+
+/// The hero's bar against the foes' dice at every step of [round]: the bar
+/// says a number exactly when a die shows one for a blow that falls on the
+/// hero this round, and the number is the dice's sum.
+///
+/// A die counts while it is read in full, aimed at the hero, shows a blow
+/// (a strike, or a wind-up released: not one being charged, a guard or a
+/// heal), is not stunned ("zz") nor broken, and its blow has not landed
+/// (its foe has not acted). While a foe acts its blow lands at some step:
+/// the bar may count it or not. The heroes of these cases wear no armour
+/// and raise no block, so what lands is what the die says.
+void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
+  var spoke = 0;
+  for (var i = round.from; i < (to ?? round.to); i++) {
+    final r = w.log[i];
+    var must = 0, may = 0;
+    final dice = <String>[];
+    for (final c in r.chips.values) {
+      final v = c.view;
+      final face = foeLandedFaceOf(v);
+      final damage = face?.damage ?? 0;
+      final said = r.bars[v.enemyKey]!.dieSays;
+      final full = v.tier == TelegraphTier.full;
+      // The die's own words and what it holds agree (the number only at a
+      // full read).
+      expect(said, full && damage > 0 ? damage : null,
+          reason: '${w.name}: at step $i ${v.enemyKey}\'s die (read at '
+              '${v.tier.name}, a ${face?.category?.name ?? 'hidden'} face of '
+              '$damage) is written '
+              '${said == null ? 'with no number' : '"-$said"'} under its '
+              'bar. ${_story(w, i - 1, i + 1)}');
+      final blow = full &&
+          damage > 0 &&
+          v.targetId == _hero &&
+          (face!.intent == EnemyIntent.attack || v.locked) &&
+          !v.stunned &&
+          !v.broken;
+      dice.add('${v.enemyKey} ${v.tier.name}'
+          '${face?.category == null ? '' : ' ${face!.category!.name}'}'
+          '${full && damage > 0 ? ' -$damage' : ''}'
+          '${c.acting ? ' (acting)' : c.done ? ' (done)' : ''}'
+          '${v.stunned ? ' (stunned)' : ''}');
+      if (!blow || c.done) continue;
+      if (c.acting) {
+        may += damage;
+      } else {
+        must += damage;
+      }
+    }
+    final hero = r.hero!;
+    final figure = hero.figure ?? 0;
+    if (figure > 0) spoke++;
+    expect(figure == must || figure == must + may, isTrue,
+        reason: '${w.name}: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
+            'says ${hero.figure == null ? 'no loss' : '"-$figure"'} and the '
+            'foes\' dice show ${must == 0 && may == 0 ? 'no blow to come' : 'a blow of $must to come${may > 0 ? ' (and $may landing)' : ''}'} '
+            '($dice): the bar does not follow the dice. '
+            '${_story(w, i - 2, i + 1)}');
+    expect(hero.pale, figure > 0,
+        reason: '${w.name}: at step $i the bar\'s pale end and its number '
+            'disagree');
+  }
+  if (_printTrace) debugPrint('${w.name}: the bar spoke at $spoke steps');
+}
+
 /// One round of a watch: from the foes' throw to the step before the next.
 class _Round {
   _Round(this.w, this.from, this.to)
@@ -1272,6 +1424,18 @@ class _Round {
     final next = w.log.indexWhere((r) => r.look.banner, i);
     expect(next, greaterThan(0), reason: '${w.name}: the next throw');
     return _Round(w, 0, next);
+  }
+
+  /// Every round of the watch that was seen to its end (the next throw).
+  static List<_Round> all(_Watch w) {
+    final throws = [
+      for (var i = 0; i < w.log.length; i++)
+        if (w.log[i].look.banner && (i == 0 || !w.log[i - 1].look.banner)) i
+    ];
+    return [
+      for (var k = 0; k + 1 < throws.length; k++)
+        _Round(w, throws[k], throws[k + 1])
+    ];
   }
 
   int _hp(int at) => w.log[at].hero!.hp;
