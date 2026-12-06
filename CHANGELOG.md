@@ -27,7 +27,6 @@ isn't reconstructable from git history alone.
   px, some streaked, in place of 40 grey specks); the floor tag reads « Dusty
   air » (Narrative), not a storm. QA's guard `qa_tower_sky_draws_test` holds.
 
-
 ## [2.10.216+1298]
 
 ### Added
