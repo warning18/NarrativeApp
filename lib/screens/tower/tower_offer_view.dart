@@ -100,10 +100,10 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
       return TowerCardText(tr(ref, 'tower_kind_die'), dieName(reward.id),
           '${row(diceSchema, reward.id)['numberOfFaces'] ?? ''}');
     case TowerRewardKind.skill:
+      // The card says what it is (the user's note: "Skill", not "Gift ·
+      // Dominion"); the clan stays on its banner and its standing.
       return TowerCardText(
-          reward.clan.isEmpty
-              ? tr(ref, 'tower_kind_skill')
-              : towerGiftKind(ref, reward.clan),
+          tr(ref, 'tower_kind_skill'),
           skillDisplayName(reward.id, language: lang),
           '${row(skillsSchema, reward.id)['description'] ?? ''}');
     case TowerRewardKind.spell:
@@ -112,10 +112,7 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
           '${r['spellName'] ?? reward.id}', '${r['description'] ?? ''}');
     case TowerRewardKind.rankUp:
       return TowerCardText(
-          reward.clan.isEmpty
-              ? tr(ref, 'tower_kind_rank_up')
-              : '${tr(ref, 'tower_kind_rank_up')} · '
-                  '${towerGiftKind(ref, reward.clan)}',
+          tr(ref, 'tower_kind_rank_up'),
           // The name is the skill; the step ("rank 1 to 2") leads the text, so
           // a long French name does not wrap tight in the plate (Core's note
           // on #1134).
