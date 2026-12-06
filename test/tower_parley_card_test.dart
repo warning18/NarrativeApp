@@ -76,6 +76,7 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 100));
     }
+    await dismissPopins(tester);
     return container;
   }
 

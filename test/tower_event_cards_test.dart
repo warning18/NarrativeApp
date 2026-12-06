@@ -189,6 +189,7 @@ void main() {
       Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
       await settle();
+      await dismissPopins(tester);
       // The choice comes first: no fight button until it is made.
       expect(find.byKey(const Key('tower_event_shortcut')), findsOneWidget);
       expect(find.byKey(const Key('tower_fight')), findsNothing);

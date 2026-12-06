@@ -38,6 +38,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'app_language': lang,
       towerRunPrefsKey: jsonEncode(run.toJson()),
+      'tower_arrival_seen': '${run.seed}:${run.floor}',
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(w, 860));

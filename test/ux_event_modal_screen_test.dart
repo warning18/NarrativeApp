@@ -111,6 +111,7 @@ void main() {
             child: const MaterialApp(
                 debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
     await _settle(tester, 30);
+    await dismissPopins(tester);
     return ProviderScope.containerOf(
         tester.element(find.byType(TowerFloorScreen)));
   }
@@ -168,6 +169,7 @@ void main() {
     expect(next.checkPending, isTrue);
     await c.read(towerProvider.notifier).setRun(next);
     await _settle(tester, 12);
+    await dismissPopins(tester);
     expect(find.byKey(const Key('tower_event_modal')), findsOneWidget);
     expect(find.byKey(const Key('tower_event_face')), findsOneWidget);
     await shot(tester, 'modal-setback-face');

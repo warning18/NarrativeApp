@@ -518,6 +518,11 @@ void main() {
           await tester.tap(byKey('tower_arrival_ok'));
           continue;
         }
+        if (has('tower_event_intro')) {
+          // The sudden-event card comes first; a tap opens the choice.
+          await tester.tap(byKey('tower_event_intro'));
+          continue;
+        }
         for (final e in find.byType(TowerEventCard).evaluate()) {
           final view = (e.widget as TowerEventCard).view;
           if (view.kind == c.event) shown = view.kind!.name;
