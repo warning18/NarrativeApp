@@ -137,33 +137,20 @@ class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
 /// The picture of an event's card: its own vignette, or (a parley, a
 /// bargain) the picture of its card cropped to the vignette's shape.
 Widget _eventPicture(TowerEventKind kind) {
-  final (asset, crop) = switch (kind) {
-    TowerEventKind.shortcut => (
-        'assets/visuals/tower_ink/event_shortcut.png',
-        false
-      ),
-    TowerEventKind.rival => ('assets/visuals/tower_ink/event_rival.png', false),
-    TowerEventKind.parley => (
-        'assets/visuals/tower_ink/tower_parley.png',
-        true
-      ),
-    TowerEventKind.bargain => (
-        'assets/visuals/tower_ink/tower_bargain.png',
-        true
-      ),
-    TowerEventKind.merchant => (
-        'assets/visuals/tower_ink/tower_shop.png',
-        true
-      ),
-    _ => ('assets/visuals/tower_ink/event_setback.png', false),
+  final name = switch (kind) {
+    TowerEventKind.shortcut => 'shortcut',
+    TowerEventKind.rival => 'rival',
+    TowerEventKind.parley => 'parley',
+    TowerEventKind.merchant => 'merchant',
+    TowerEventKind.bargain => 'bargain',
+    _ => 'setback',
   };
   return DecoratedBox(
     decoration: BoxDecoration(border: Border.all(color: inkSlate)),
-    child: Image.asset(asset,
+    child: Image.asset('assets/visuals/tower_ink/event_$name.png',
         width: 192,
         height: 128,
-        fit: crop ? BoxFit.cover : BoxFit.fill,
-        alignment: Alignment.topCenter,
+        fit: BoxFit.fill,
         filterQuality: FilterQuality.none,
         errorBuilder: (_, __, ___) => const SizedBox(width: 192, height: 128)),
   );
