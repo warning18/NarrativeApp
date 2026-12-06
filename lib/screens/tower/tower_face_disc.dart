@@ -63,7 +63,9 @@ class TowerFaceDisc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final skill = face['type'] == 'Skill';
+    // A face that casts a skill (its own, or the one placed on it) is a skill
+    // disc, whatever its number.
+    final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -132,7 +134,7 @@ class TowerFaceRow extends ConsumerWidget {
 /// A face as it is drawn on the die's own faces (the Dice tab, the place-your-
 /// skill step): a skill face a gold star, the others their value and kind.
 Widget towerDieGlyph(Map<String, dynamic> f, {String? skillId}) {
-  if (f['type'] == 'Skill') {
+  if (f['type'] == 'Skill' || (skillId?.isNotEmpty ?? false)) {
     return _skillMark(skillId, IconSize.s32, const Color(0xFFFFE08A));
   }
   return Column(mainAxisSize: MainAxisSize.min, children: [

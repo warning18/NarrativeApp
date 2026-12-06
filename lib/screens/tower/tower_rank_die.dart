@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
+import '../../combat/dice_faces.dart' show faceSkillId, limitedFaceAssignments;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
 import '../../gamedata/db_schema.dart';
@@ -105,19 +106,22 @@ class TowerRankDie extends ConsumerWidget {
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);
 
+    // The skill each face casts, as the fight rolls it: a pick that holds on
+    // a numbered face too, else a skill face's own.
+    final kept = limitedFaceAssignments(
+        faces, hero.diceSkillAssignments, data.skills.cast<String, dynamic>());
     Widget face(int i) {
       final f = faces[i];
-      final isSkill = f['type'] == 'Skill';
-      final id =
-          hero.diceSkillAssignments['$i'] ?? '${f['linkedSkillID'] ?? ''}';
-      final skillRow =
-          isSkill ? (skills[id.isEmpty ? 'heavy_attack' : id] as Map?) : null;
+      final cast = faceSkillId(f, kept['$i']);
+      final isSkill = cast != null;
+      final id = cast ?? '';
+      final skillRow = isSkill ? (skills[id] as Map?) : null;
       final kind =
           faceKind('${f['type']}', skill: skillRow?.cast<String, dynamic>());
       final on = lit.contains(i);
       final value = (f['value'] as num?)?.toInt() ?? 0;
       final glyph = isSkill
-          ? SkillPixelIcon(id.isEmpty ? 'heavy_attack' : id, size: tile * 0.7)
+          ? SkillPixelIcon(id, size: tile * 0.7)
           : Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(kind.icon,
                   size: value > 0 ? tile * 0.42 : tile * 0.6,
