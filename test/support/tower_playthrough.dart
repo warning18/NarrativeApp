@@ -483,14 +483,18 @@ Future<TowerPlay> playTower(
     if (has('tower_place_confirm')) {
       await shot('place-skill');
       note('PLACE SKILL ${seen()}');
-      // Its three ways out must be on the screen: the step has no scroll.
+      // Its three ways out must be within reach: on the screen, or brought
+      // onto it by the step's own scroll (v2.10.219, a small phone with big
+      // text).
       for (final k in const [
-        'tower_place_confirm',
-        'tower_place_decide',
         'tower_place_keep',
+        'tower_place_decide',
+        'tower_place_confirm',
       ]) {
         final f = find.byKey(Key(k));
         if (f.evaluate().isEmpty) continue;
+        await tester.ensureVisible(f.first);
+        await tester.pump(const Duration(milliseconds: 200));
         final rect = tester.getRect(f.first);
         if (rect.bottom > size.height || rect.top < 0) {
           note('FINDING place skill: "$k" is off the screen '
