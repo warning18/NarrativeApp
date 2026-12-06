@@ -33,3 +33,11 @@ Screenshot: `docs/feedback/2026-12-06-fight-turn-order.jpg`
 | # | Note | Owner |
 |---|---|---|
 | 15 | "The action is in the wrong sense." During the player's turn the red dashed arrow runs from the foe to the hero (the foe's read blow, `tower_threat_*`), so the fight reads as the foe acting first. Wanted order: the player throws (up to 3 times), picks a die and strikes the foe; then the foe throws its die and strikes the hero; then the player again. | UX (what the arrow shows and when, picture first) + Core (confirm the turn order in the rules); QA guard |
+
+## Fourth note (on the v2.10.222 build shot, 320 FR)
+
+Screenshot: `docs/feedback/2026-12-06-fight-kept-die.jpg`
+
+| # | Note | Owner |
+|---|---|---|
+| 16 | Circled: the hint line and the row of six faces under the die. "It is not the highlighted die to inherit but the die stored instead of the faces under." Answers note 14 ("like in story mode"): the faces row gives way to the kept (stored) die, as the story fight's "Kept" strip. | UX (picture first) |
