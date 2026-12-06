@@ -8,6 +8,32 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.212+1294]
+
+### Changed
+- Tower cards: the tag says the card's type only (a clan's skill says "Skill",
+  its upgrade "Upgrade"); the clan stays on the banner and the standing line
+  (the user: "show the card type instead of Gift · Dominion").
+- Tower pouches: a pouch wears no rarity halo (on the backs, in the pantheon's
+  row); the rarity is what is inside, shown on the cards when they open. The
+  "{clan} pouch opened" line above the cards is gone ("we just did it").
+- The Dice tab: the skill a face casts shows on its disc and on the die's
+  centre, as the fight rolls it (the pick that holds, a numbered face with a
+  skill placed on it too, a skill face's own skill), in place of the same gold
+  star on every skill face; the rank-up die reads the same. Tests:
+  `ux_die_disc_skill_test`.
+
+## [2.10.211+1293]
+
+### Added
+- Foes breathe (the user: "can you add idle to the monsters too?"): the foes'
+  one standing frame gets an idle made in code, no new art. The head and
+  shoulders rise one art pixel for half of each breath while the feet stay
+  planted, the pixel opened is filled with the row below; each foe in a pack
+  breathes a little later than the last. Still under Reduce Motion, with the
+  hero-idle setting off. (A hand-made PixelLab idle can replace the frames
+  later.) Test: `ux_foe_breath_test`.
+
 ## [2.10.210+1292]
 
 ### Added
