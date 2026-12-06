@@ -473,24 +473,6 @@ extension _TowerPanels on _FightScreenState {
             i,
       };
 
-  /// The arrows of the blows the party reads, from the foe to the hero it
-  /// will strike: broken while only who is read, solid from the category on.
-  List<Widget> _buildTowerThreatLines() => [
-        if (!_shortPhone)
-          for (final t in _towerThreats())
-            Positioned.fill(
-              child: FightAimLine(
-                key: Key('tower_threat_${t.foe.key}'),
-                from: _figureKey(t.foe.key),
-                to: _figureKey(t.hero.id),
-                space: _battleSpaceKey,
-                color: inkRed,
-                threat: true,
-                dashed: t.tier == TelegraphTier.target,
-              ),
-            ),
-      ];
-
   /// Whether the die being dragged may be dropped on a figure: a striking die
   /// on a living foe, a healing die on a hero.
   bool _towerCanDrop(bool foe, int index) {

@@ -24,6 +24,7 @@ class FoeDieThrow extends ConsumerStatefulWidget {
     this.lead = const Duration(milliseconds: 400),
     this.tumble = const Duration(milliseconds: 950),
     this.seed = 0,
+    this.ambush = false,
   });
 
   final List<FoeDieView> views;
@@ -36,6 +37,9 @@ class FoeDieThrow extends ConsumerStatefulWidget {
 
   /// Varies the throw from one round to the next.
   final int seed;
+
+  /// An ambush: the foes strike first, and the banner says so.
+  final bool ambush;
 
   @override
   ConsumerState<FoeDieThrow> createState() => _FoeDieThrowState();
@@ -119,6 +123,9 @@ class _FoeDieThrowState extends ConsumerState<FoeDieThrow>
                 ),
               ),
             ),
+            if (widget.ambush)
+              const Positioned(
+                  top: 52, left: 0, right: 0, child: FoeAmbushTag()),
             for (final (k, v) in throwing.indexed)
               () {
                 final lift = plan.lift(k, u);
@@ -180,4 +187,23 @@ class _FoeDieThrowState extends ConsumerState<FoeDieThrow>
       );
     });
   }
+}
+
+/// "Ambush!" under the foes' banner: they strike first this fight.
+class FoeAmbushTag extends ConsumerWidget {
+  const FoeAmbushTag({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+        child: Container(
+          key: const Key('foe_ambush_tag'),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          color: inkRed,
+          child: Text(tr(ref, 'tower_check_ambush').toUpperCase(),
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(color: inkPaper, fontWeight: FontWeight.w800)),
+        ),
+      );
 }
