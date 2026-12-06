@@ -142,8 +142,6 @@ class TowerNight extends ConsumerWidget {
                       seed: runSeed,
                       floor: floorNow,
                       drift: drift)),
-              if (seasonOnFloor != null && seasonOnFloor != TowerSeason.winter)
-                Positioned.fill(child: InkSeasonLayer(season: seasonOnFloor)),
               if (embers > 0)
                 Positioned.fill(child: InkEmberLayer(count: embers)),
             ])),

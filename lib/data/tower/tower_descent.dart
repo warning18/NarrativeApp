@@ -21,6 +21,8 @@
 // Event, rest, shop and treasure nodes fight too until PR 5 gives them
 // their own screens.
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'descent_map.dart';
 import 'descent_stops.dart' show descentGiftsOn;
 import 'tower_events.dart' show towerShortcutFloor;
@@ -182,6 +184,20 @@ const Map<int, List<String>> descentGuardians = {
   24: ['descent_gardener'],
 };
 
+/// The strength of a descent's fights (Descent PR 6, the curve): on top of
+/// the stand-in floor's, by depth, so the guardians and the stretches below
+/// them hold the descent near the Tower's (the bot about 20 to 25% wins
+/// with every unlock, Heat 0: 22.7% at 1.15, 45.3% at 1, 10.2% at 1.3).
+const double descentFoeScale = 1.15;
+
+/// A depth's own factor in place of [descentFoeScale] (none today; the
+/// sweep's TOWER_SWEEP_DSCALE tries them).
+@visibleForTesting
+Map<int, double> descentDepthScale = const {};
+
+/// [depth]'s strength factor ([descentDepthScale], else [descentFoeScale]).
+double descentScaleOf(int depth) => descentDepthScale[depth] ?? descentFoeScale;
+
 /// The foes of [node] in the descent of [seed], drawn the way a Tower floor
 /// draws them: on a single depth its guardian; elsewhere one foe of the
 /// stretch's pool, or, where the stand-in floor fights a pack
@@ -250,7 +266,7 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
           events: standIn.events,
           heat: standIn.heat,
           rules: standIn.rules,
-          foeScale: standIn.foeScale,
+          foeScale: standIn.foeScale * descentScaleOf(node.depth),
         );
   final fought =
       node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;

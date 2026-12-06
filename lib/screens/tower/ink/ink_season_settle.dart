@@ -137,7 +137,8 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _knocked(),
       child: Stack(clipBehavior: Clip.none, children: [
-        widget.child,
+        // What settles is painted behind the piece's body (QA's season guard):
+        // the frost lays no ink on a control or its words.
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(
@@ -154,6 +155,7 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
             ),
           ),
         ),
+        widget.child,
       ]),
     );
   }
@@ -202,6 +204,12 @@ class _SettlePainter extends CustomPainter {
       _frost(canvas, s);
       return;
     }
+    // No leaf or petal rests on a piece any more (the Manager's rule of 6
+    // December 2026: a resting leaf on a button reaches over the control
+    // above it; the season's fall passes behind the screen instead,
+    // tower_backdrop.dart). The frost stays.
+    return;
+    // ignore: dead_code
     final names = _restSprites[season];
     if (names == null || images.length < names.length) return;
     final times = season == TowerSeason.autumn ? _leafAt : _petalAt;
