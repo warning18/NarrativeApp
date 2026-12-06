@@ -303,6 +303,16 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
   double worth(Map<String, String> a) => simDieValue(faces, a, tiered,
       damage: damage, caster: caster, maxHealth: maxHealth);
   final base = worth(current);
+  // A caster's mana skill on a face (the mage's Channel) feeds its spells:
+  // never the pick to replace (Batch A's sweep: the pick took the mage's
+  // Channel for a damage skill, the mage 6 to 8 points weaker).
+  bool holdsMana(int i) {
+    final id = current['$i'];
+    final skill = id == null || id.isEmpty ? null : skills[id];
+    return skill is Map &&
+        ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1) <= 0;
+  }
+
   var best = towerSkillKeptOff;
   var bestGain = 0.0;
   // An open face still free takes the new skill rather than losing it,
@@ -311,7 +321,7 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
   var open = towerSkillKeptOff;
   var openGain = double.negativeInfinity;
   for (final i in towerSkillFaceIndexes(faces, current, skillId, skills)) {
-    if (caster && faces[i]['type'] == 'Mana') continue;
+    if (caster && (faces[i]['type'] == 'Mana' || holdsMana(i))) continue;
     if (isOpenSkillFace(faces[i]) &&
         (current['$i'] == null || current['$i']!.isEmpty)) {
       final gain = worth({...current, '$i': skillId}) - base;
@@ -325,7 +335,7 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
     // A caster's Mana face feeds its spells: never the pick (the player may
     // still choose it). Without this the pick took the mage's mana for a
     // skill, the mage 8 points weaker (Batch A's sweep, v2.10.197).
-    if (caster && faces[i]['type'] == 'Mana') continue;
+    if (caster && (faces[i]['type'] == 'Mana' || holdsMana(i))) continue;
     final gain = worth({...current, '$i': skillId}) - base;
     final open = isOpenSkillFace(faces[i]) &&
         (current['$i'] == null || current['$i']!.isEmpty);
@@ -427,9 +437,21 @@ void towerApplySkillPlacements(
     chosen['${p.face}'] = p.skill;
     offDie.remove(p.skill);
   }
+  // The faces the hero's die held before, minus the chosen and lost: a mana
+  // skill keeps its face there, as with the trial off (simSkillAssignments
+  // places a mana skill only where it already is: the mage's Channel).
+  final before = {
+    for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
+      if (!chosen.containsKey(key) &&
+          !chosen.containsValue(value) &&
+          !lost.contains(value) &&
+          !offDie.contains(value) &&
+          !waiting.contains(value))
+        key: value,
+  };
   final rest = simSkillAssignments(
     faces: faces,
-    current: const {},
+    current: before,
     unlocked: hero.unlockedSkillIds.where((id) =>
         !chosen.containsValue(id) &&
         !offDie.contains(id) &&

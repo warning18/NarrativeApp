@@ -20,6 +20,7 @@ import 'package:narrative_data_app/screens/tower/tower_marks_screen.dart';
 import 'support/bundle.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_old_rules.dart';
 
 Future<TowerProgress> _saved() async {
   final prefs = await SharedPreferences.getInstance();
@@ -28,6 +29,8 @@ Future<TowerProgress> _saved() async {
 }
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   freshBundlePerTest();
   testWidgets(
       'the marks shop buys, refuses, wears and shows on the real screen',

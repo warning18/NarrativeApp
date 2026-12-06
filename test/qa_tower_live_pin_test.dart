@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 /// (won the top, reached floor 20, sum of the floors reached) over seeds 1..500.
 typedef _Pin = ({int top, int floor20, int floorSum});
@@ -45,6 +46,8 @@ _Pin _measure(TowerProgress progress) {
 }
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   // v1.944: the floor events switched on (towerEventsLive 1, the user's
   // call); events off, these were 55 / 242 / 9522 and 145 / 335 / 11294.
   // A pack's shortcut an Elite pack, no foe added, the events' foes 1.16
