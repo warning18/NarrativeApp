@@ -17,6 +17,10 @@ isn't reconstructable from git history alone.
   figure now wait from the foes' throw to their last blow, and while the
   player's own hand is being played out, as the roll already did (a target
   asked before the foes' turn and answered during it casts nothing).
+- The place-your-skill step no longer overflows on a small phone with large
+  text (320 px, French, 1.3x: it scrolled out of reach by 113 px, issue
+  #1470): the die takes what the rest leaves and the step scrolls. Test:
+  `ux_tower_place_skill_test`.
 - The notes button: a second tap closes the note sheet instead of opening a
   second one (the user's note).
 - Dust floors: a thicker, clearly visible dust drift (200 sand motes of 2 to 6
