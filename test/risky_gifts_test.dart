@@ -463,7 +463,7 @@ void main() {
           'The curse of the Lantern Dominion: −2 Charisma for two levels.');
       expect(
           riskyResultText(curse, dominion, AppLanguage.fr),
-          'Malédiction du Dominion de la Lanterne : −2 Charisme pendant '
+          'Malédiction du Domaine de la Lanterne : −2 Charisme pendant '
           'deux niveaux.');
       expect(
           riskyResultText(const RiskyResult(RiskyOutcome.gold, amount: 40),

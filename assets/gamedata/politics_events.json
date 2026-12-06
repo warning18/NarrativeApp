@@ -371,7 +371,7 @@
   "the_truth_told": {
     "id": "the_truth_told",
     "name": "The Dominion splits",
-    "name_fr": "Le Dominion se divise",
+    "name_fr": "Le Domaine se divise",
     "trigger": {
       "flag": "truth_told"
     },
@@ -415,14 +415,14 @@
           ]
         },
         "news": "The Reliquary’s own roll is being read aloud in every port from the Ashen Coast to the Hollow Shore: the tear was the Dominion’s doing, on the first night. The Houses are blaming one another in the open, and the Dominion is splitting.",
-        "news_fr": "Le rouleau du Reliquaire lui-même est lu à voix haute dans chaque port, de la Côte de Cendre à la Rive Creuse : la déchirure fut l’œuvre du Dominion, la première nuit. Les Maisons s’accusent les unes les autres au grand jour, et le Dominion se divise."
+        "news_fr": "Le rouleau du Reliquaire lui-même est lu à voix haute dans chaque port, de la Côte de Cendre à la Rive Creuse : la déchirure fut l’œuvre du Domaine, la première nuit. Les Maisons s’accusent les unes les autres au grand jour, et le Domaine se divise."
       }
     ]
   },
   "the_throne_filled": {
     "id": "the_throne_filled",
     "name": "The Dominion’s succession",
-    "name_fr": "La succession du Dominion",
+    "name_fr": "La succession du Domaine",
     "once": true,
     "variants": [
       {
@@ -561,7 +561,7 @@
           ]
         },
         "news": "Regent Oriel sits the Lantern Throne on the Admiralty’s vote you cast, and the Dominion is an inquisition now. His first decree names anyone who draws a heretic; his second shuts Candlehold’s gates against your banner.",
-        "news_fr": "Le Régent Oriel siège sur le Trône de la Lanterne grâce à la voix de l’Amirauté que vous avez donnée, et le Dominion est désormais une inquisition. Son premier décret déclare hérétique quiconque trace ; le second ferme les portes de Candlehold à votre bannière."
+        "news_fr": "Le Régent Oriel siège sur le Trône de la Lanterne grâce à la voix de l’Amirauté que vous avez donnée, et le Domaine est désormais une inquisition. Son premier décret déclare hérétique quiconque trace ; le second ferme les portes de Candlehold à votre bannière."
       },
       {
         "conditions": {
@@ -584,7 +584,7 @@
           ]
         },
         "news": "Grand Master Morrow takes the Lantern Throne on the Admiralty’s vote you cast, and the Dominion is a crusade again. He has asked the Vigil, for once, to his war council, and shut Candlehold’s gates against your banner.",
-        "news_fr": "Le Grand Maître Morrow prend le Trône de la Lanterne grâce à la voix de l’Amirauté que vous avez donnée, et le Dominion redevient une croisade. Il a convié la Veille, pour une fois, à son conseil de guerre, et fermé les portes de Candlehold à votre bannière."
+        "news_fr": "Le Grand Maître Morrow prend le Trône de la Lanterne grâce à la voix de l’Amirauté que vous avez donnée, et le Domaine redevient une croisade. Il a convié la Veille, pour une fois, à son conseil de guerre, et fermé les portes de Candlehold à votre bannière."
       },
       {
         "conditions": {
@@ -612,7 +612,7 @@
           ]
         },
         "news": "Maud Tallis, Eldest of the Wickwardens, takes the Lantern Throne on the Admiralty’s vote you cast, and the Dominion is a church again. She has opened the cliff-light chapels to the hunted, and shut Candlehold’s gates against your banner.",
-        "news_fr": "Maud Tallis, Aînée des Garde-Mèches, prend le Trône de la Lanterne grâce à la voix de l’Amirauté que vous avez donnée, et le Dominion redevient une Église. Elle a ouvert les chapelles des feux de falaise aux traqués, et fermé les portes de Candlehold à votre bannière."
+        "news_fr": "Maud Tallis, Aînée des Garde-Mèches, prend le Trône de la Lanterne grâce à la voix de l’Amirauté que vous avez donnée, et le Domaine redevient une Église. Elle a ouvert les chapelles des feux de falaise aux traqués, et fermé les portes de Candlehold à votre bannière."
       },
       {
         "conditions": {
@@ -645,7 +645,7 @@
           ]
         },
         "news": "With the Inquisition’s writ carried up and down the coast, the Houses gave the Lantern Throne to Regent Oriel. The Dominion is an inquisition now, and its gates are shut against your banner.",
-        "news_fr": "Avec le mandat de l’Inquisition porté d’un bout à l’autre de la côte, les Maisons ont donné le Trône de la Lanterne au Régent Oriel. Le Dominion est désormais une inquisition, et ses portes sont fermées à votre bannière."
+        "news_fr": "Avec le mandat de l’Inquisition porté d’un bout à l’autre de la côte, les Maisons ont donné le Trône de la Lanterne au Régent Oriel. Le Domaine est désormais une inquisition, et ses portes sont fermées à votre bannière."
       },
       {
         "conditions": {
@@ -678,7 +678,7 @@
           ]
         },
         "news": "The Houses gave the Lantern Throne to Regent Oriel, who had spent the most and remembered every coin. The Dominion is an inquisition now, and its gates are shut against your banner.",
-        "news_fr": "Les Maisons ont donné le Trône de la Lanterne au Régent Oriel, qui avait le plus dépensé et se souvenait de chaque pièce. Le Dominion est désormais une inquisition, et ses portes sont fermées à votre bannière."
+        "news_fr": "Les Maisons ont donné le Trône de la Lanterne au Régent Oriel, qui avait le plus dépensé et se souvenait de chaque pièce. Le Domaine est désormais une inquisition, et ses portes sont fermées à votre bannière."
       },
       {
         "conditions": {
@@ -701,7 +701,7 @@
           ]
         },
         "news": "With the Order turned against the Inquisition, the Houses gave the Lantern Throne to Grand Master Morrow. The Dominion is a crusade again, and its gates are shut against your banner.",
-        "news_fr": "L’Ordre retourné contre l’Inquisition, les Maisons ont donné le Trône de la Lanterne au Grand Maître Morrow. Le Dominion redevient une croisade, et ses portes sont fermées à votre bannière."
+        "news_fr": "L’Ordre retourné contre l’Inquisition, les Maisons ont donné le Trône de la Lanterne au Grand Maître Morrow. Le Domaine redevient une croisade, et ses portes sont fermées à votre bannière."
       },
       {
         "conditions": {
@@ -724,7 +724,7 @@
           ]
         },
         "news": "The Houses gave the Lantern Throne to Grand Master Morrow, whose knights had held the coast when nobody else would. The Dominion is a crusade again, and its gates are shut against your banner.",
-        "news_fr": "Les Maisons ont donné le Trône de la Lanterne au Grand Maître Morrow, dont les chevaliers avaient tenu la côte quand personne d’autre ne le voulait. Le Dominion redevient une croisade, et ses portes sont fermées à votre bannière."
+        "news_fr": "Les Maisons ont donné le Trône de la Lanterne au Grand Maître Morrow, dont les chevaliers avaient tenu la côte quand personne d’autre ne le voulait. Le Domaine redevient une croisade, et ses portes sont fermées à votre bannière."
       },
       {
         "effects": {
@@ -747,7 +747,7 @@
           ]
         },
         "news": "The Houses could not agree, and gave the Lantern Throne to the one claimant none of them feared: Maud Tallis, Eldest of the Wickwardens. The Dominion is a church again, for now, and its gates are shut against your banner.",
-        "news_fr": "Les Maisons n’ont pas su s’entendre, et ont donné le Trône de la Lanterne à la seule prétendante qu’aucune ne craignait : Maud Tallis, Aînée des Garde-Mèches. Le Dominion redevient une Église, pour l’instant, et ses portes sont fermées à votre bannière."
+        "news_fr": "Les Maisons n’ont pas su s’entendre, et ont donné le Trône de la Lanterne à la seule prétendante qu’aucune ne craignait : Maud Tallis, Aînée des Garde-Mèches. Le Domaine redevient une Église, pour l’instant, et ses portes sont fermées à votre bannière."
       }
     ]
   },
@@ -768,7 +768,7 @@
         },
         "effects": {},
         "news": "Every House of the Dominion has sent its ships to the cove under the new Lantern-Bearer’s writ, and the clans have sent theirs behind them, because they knelt at Candlehold and have not yet decided whether they meant it.",
-        "news_fr": "Chaque Maison du Dominion a envoyé ses navires à la crique sous le mandat du nouveau Porte-Lanterne, et les clans ont envoyé les leurs derrière, parce qu’ils se sont agenouillés à Candlehold et n’ont pas encore décidé s’ils le pensaient."
+        "news_fr": "Chaque Maison du Domaine a envoyé ses navires à la crique sous le mandat du nouveau Porte-Lanterne, et les clans ont envoyé les leurs derrière, parce qu’ils se sont agenouillés à Candlehold et n’ont pas encore décidé s’ils le pensaient."
       },
       {
         "conditions": {
@@ -1102,7 +1102,7 @@
       {
         "effects": {},
         "news": "Not one House of the Dominion sent anyone to the grey hand. Some of them sent spies.",
-        "news_fr": "Aucune Maison du Dominion n’a envoyé personne à la main grise. Certaines ont envoyé des espions."
+        "news_fr": "Aucune Maison du Domaine n’a envoyé personne à la main grise. Certaines ont envoyé des espions."
       }
     ]
   },
@@ -1248,7 +1248,7 @@
           ]
         },
         "news": "The Grey Vigil has entered Orsabet Vell’s four hundred and eleven in the ossuary books of every House it keeps; the Dominion’s absence notices in the Reliquary Quarter are coming down, and the Candlebearers light a candle on each one.",
-        "news_fr": "La Veille Grise a inscrit les quatre cent onze d’Orsabet Vell dans les livres d’ossuaire de chaque Maison qu’elle tient ; les avis d’absence du Dominion au Quartier des Reliquaires tombent un à un, et les Porte-Chandelles allument une chandelle sur chacun."
+        "news_fr": "La Veille Grise a inscrit les quatre cent onze d’Orsabet Vell dans les livres d’ossuaire de chaque Maison qu’elle tient ; les avis d’absence du Domaine au Quartier des Reliquaires tombent un à un, et les Porte-Chandelles allument une chandelle sur chacun."
       },
       {
         "conditions": {
@@ -1270,7 +1270,7 @@
       },
       {
         "news": "Orsabet Vell’s tally stone was found by the Dominion’s clerks past the frost and broken up for the stone; the count of the Reliquary Quarter’s taken now exists only in her candles, and she has begun to miscount them.",
-        "news_fr": "La pierre des noms d’Orsabet Vell a été trouvée par les clercs du Dominion au-delà du givre et débitée pour la pierre ; le compte des disparus du Quartier des Reliquaires n’existe plus que dans ses chandelles, et elle a commencé à les compter de travers."
+        "news_fr": "La pierre des noms d’Orsabet Vell a été trouvée par les clercs du Domaine au-delà du givre et débitée pour la pierre ; le compte des disparus du Quartier des Reliquaires n’existe plus que dans ses chandelles, et elle a commencé à les compter de travers."
       }
     ]
   },
@@ -1396,7 +1396,7 @@
           }
         },
         "news": "The Tribunal’s vote reached Candlehold, and by the next tide the Salt Ledger had sold what it said. The Dominion took Cinder Row’s forges under its writ; the Row’s smiths were told to hand over their charter, and the Crows were paid for knowing first.",
-        "news_fr": "Le vote du Tribunal est arrivé à Candlehold, et à la marée suivante le Registre du Sel avait vendu ce qu’il disait. Le Dominion a mis les forges de la Rue des Braises sous son mandat ; on a ordonné aux forgerons de la Rue de rendre leur charte, et les Corneilles ont été payées pour l’avoir su les premières."
+        "news_fr": "Le vote du Tribunal est arrivé à Candlehold, et à la marée suivante le Registre du Sel avait vendu ce qu’il disait. Le Domaine a mis les forges de la Rue des Braises sous son mandat ; on a ordonné aux forgerons de la Rue de rendre leur charte, et les Corneilles ont été payées pour l’avoir su les premières."
       },
       {
         "conditions": {
@@ -1414,7 +1414,7 @@
           }
         },
         "news": "The Tribunal’s vote reached Candlehold sealed, as it was written. The Dominion took Cinder Row’s forges under its writ, and the Row’s smiths were told to hand over their charter.",
-        "news_fr": "Le vote du Tribunal est arrivé à Candlehold sous scellés, tel qu’il avait été écrit. Le Dominion a mis les forges de la Rue des Braises sous son mandat, et l’on a ordonné aux forgerons de la Rue de rendre leur charte."
+        "news_fr": "Le vote du Tribunal est arrivé à Candlehold sous scellés, tel qu’il avait été écrit. Le Domaine a mis les forges de la Rue des Braises sous son mandat, et l’on a ordonné aux forgerons de la Rue de rendre leur charte."
       },
       {
         "conditions": {
@@ -1433,7 +1433,7 @@
           }
         },
         "news": "The Tribunal’s vote never reached Candlehold. Four hundred names were read at the Row’s door instead, and the Compact took the Spire Stair while the Dominion argued over who had lost the vote.",
-        "news_fr": "Le vote du Tribunal n’est jamais arrivé à Candlehold. On a lu quatre cents noms à la porte de la Rue, et le Pacte a pris l’Escalier de la Flèche pendant que le Dominion cherchait qui avait perdu le vote."
+        "news_fr": "Le vote du Tribunal n’est jamais arrivé à Candlehold. On a lu quatre cents noms à la porte de la Rue, et le Pacte a pris l’Escalier de la Flèche pendant que le Domaine cherchait qui avait perdu le vote."
       }
     ]
   },
@@ -1478,7 +1478,7 @@
           }
         },
         "news": "The Houses came up the stair behind the new Lantern-Bearer’s lamp, and the Dominion stood stronger for it.",
-        "news_fr": "Les Maisons ont gravi l’escalier derrière la lampe du nouveau Porte-Lanterne, et le Dominion en est sorti plus fort."
+        "news_fr": "Les Maisons ont gravi l’escalier derrière la lampe du nouveau Porte-Lanterne, et le Domaine en est sorti plus fort."
       },
       {
         "conditions": {
@@ -1492,7 +1492,7 @@
           }
         },
         "news": "The Houses came up the stair behind the new Lantern-Bearer’s lamp, and the Dominion stood stronger for it.",
-        "news_fr": "Les Maisons ont gravi l’escalier derrière la lampe du nouveau Porte-Lanterne, et le Dominion en est sorti plus fort."
+        "news_fr": "Les Maisons ont gravi l’escalier derrière la lampe du nouveau Porte-Lanterne, et le Domaine en est sorti plus fort."
       },
       {
         "conditions": {
@@ -1514,7 +1514,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Vigil already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé la Veille déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé la Veille déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1532,7 +1532,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Vigil already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé la Veille déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé la Veille déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1554,7 +1554,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Compact already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Pacte déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Pacte déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1572,7 +1572,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Compact already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Pacte déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Pacte déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1594,7 +1594,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Mire already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Marais déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Marais déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1612,7 +1612,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Mire already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Marais déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé le Marais déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1634,7 +1634,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Crows already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Corneilles déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Corneilles déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1652,7 +1652,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Crows already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Corneilles déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Corneilles déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1674,7 +1674,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Penitents already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Pénitents déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Pénitents déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1692,7 +1692,7 @@
           }
         },
         "news": "The Houses counted their votes and found the Penitents already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Pénitents déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé les Pénitents déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1713,7 +1713,7 @@
           }
         },
         "news": "The Houses counted their votes and found the grey hand already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé la main grise déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé la main grise déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1730,7 +1730,7 @@
           }
         },
         "news": "The Houses counted their votes and found the grey hand already in the Lantern Hall. The Dominion lost the Hall it had held for six hundred years.",
-        "news_fr": "Les Maisons ont compté leurs voix et trouvé la main grise déjà dans la Salle de la Lanterne. Le Dominion a perdu la Salle qu’il tenait depuis six cents ans."
+        "news_fr": "Les Maisons ont compté leurs voix et trouvé la main grise déjà dans la Salle de la Lanterne. Le Domaine a perdu la Salle qu’il tenait depuis six cents ans."
       },
       {
         "conditions": {
@@ -1745,7 +1745,7 @@
           }
         },
         "news": "Candlehold’s stair ran with blood before the Conclave sat. The Dominion kept the Hall, and lost some of its name for it.",
-        "news_fr": "L’escalier de Candlehold a coulé de sang avant que le Conclave siège. Le Dominion a gardé la Salle, et y a perdu un peu de son nom."
+        "news_fr": "L’escalier de Candlehold a coulé de sang avant que le Conclave siège. Le Domaine a gardé la Salle, et y a perdu un peu de son nom."
       },
       {
         "conditions": {
@@ -1759,7 +1759,7 @@
           }
         },
         "news": "Candlehold’s stair ran with blood before the Conclave sat. The Dominion kept the Hall, and lost some of its name for it.",
-        "news_fr": "L’escalier de Candlehold a coulé de sang avant que le Conclave siège. Le Dominion a gardé la Salle, et y a perdu un peu de son nom."
+        "news_fr": "L’escalier de Candlehold a coulé de sang avant que le Conclave siège. Le Domaine a gardé la Salle, et y a perdu un peu de son nom."
       },
       {
         "conditions": {
@@ -1774,7 +1774,7 @@
           }
         },
         "news": "The claimant spoke before the Houses and was heard. The Conclave named no one, and the Dominion, which likes to be asked, grew stronger.",
-        "news_fr": "Le prétendant a parlé devant les Maisons et a été entendu. Le Conclave n’a nommé personne, et le Dominion, qui aime qu’on le consulte, s’en est trouvé renforcé."
+        "news_fr": "Le prétendant a parlé devant les Maisons et a été entendu. Le Conclave n’a nommé personne, et le Domaine, qui aime qu’on le consulte, s’en est trouvé renforcé."
       },
       {
         "conditions": {
@@ -1788,7 +1788,7 @@
           }
         },
         "news": "The claimant spoke before the Houses and was heard. The Conclave named no one, and the Dominion, which likes to be asked, grew stronger.",
-        "news_fr": "Le prétendant a parlé devant les Maisons et a été entendu. Le Conclave n’a nommé personne, et le Dominion, qui aime qu’on le consulte, s’en est trouvé renforcé."
+        "news_fr": "Le prétendant a parlé devant les Maisons et a été entendu. Le Conclave n’a nommé personne, et le Domaine, qui aime qu’on le consulte, s’en est trouvé renforcé."
       },
       {
         "conditions": {
@@ -1804,7 +1804,7 @@
           }
         },
         "news": "The Wickwardens lit the cliff and the Vigil walked under the lamps. The Houses saw both, and the Dominion and the Vigil each came out a little stronger.",
-        "news_fr": "Les Garde-Mèches ont éclairé la falaise et la Veille a marché sous les lampes. Les Maisons ont vu l’un et l’autre, et le Dominion comme la Veille en sont sortis un peu plus forts."
+        "news_fr": "Les Garde-Mèches ont éclairé la falaise et la Veille a marché sous les lampes. Les Maisons ont vu l’un et l’autre, et le Domaine comme la Veille en sont sortis un peu plus forts."
       },
       {
         "conditions": {
@@ -1819,7 +1819,7 @@
           }
         },
         "news": "The Wickwardens lit the cliff and the Vigil walked under the lamps. The Houses saw both, and the Dominion and the Vigil each came out a little stronger.",
-        "news_fr": "Les Garde-Mèches ont éclairé la falaise et la Veille a marché sous les lampes. Les Maisons ont vu l’un et l’autre, et le Dominion comme la Veille en sont sortis un peu plus forts."
+        "news_fr": "Les Garde-Mèches ont éclairé la falaise et la Veille a marché sous les lampes. Les Maisons ont vu l’un et l’autre, et le Domaine comme la Veille en sont sortis un peu plus forts."
       }
     ]
   }
