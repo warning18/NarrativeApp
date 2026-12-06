@@ -85,6 +85,9 @@ void main() {
     expect(find.text('5 · Honoured Guest'), findsOneWidget);
     expect(find.text('Lantern Dominion'), findsOneWidget,
         reason: 'the full two-word name');
+    expect(find.byKey(const Key('tower_clan_motto_dominion')), findsOneWidget);
+    expect(find.text('One flame, one law'), findsOneWidget,
+        reason: 'the motto under the name');
     await shot(tester, 'clans_tab_360');
   });
 

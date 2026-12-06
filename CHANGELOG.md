@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.220+1302]
+
+### Changed
+- Clan names (the user's choice): where a clan is the subject the Tower says
+  its full two-word name with a one-line motto, in English and French: the
+  oath heading (« Swear to Lantern Dominion? » and « One flame, one law »),
+  the Clans page rows and the sworn-start sheet. The short name stays in
+  tight lines (greetings, toasts, pouch labels). The strings are Narrative's
+  (`tower_clan_full_*`, `tower_clan_motto_*`).
+- The Tower's die names in French come from `dice_names_fr.dart` directly, so
+  the oath never shows an English name while the table loads.
+
 ## [2.10.219+1301]
 
 ### Fixed
