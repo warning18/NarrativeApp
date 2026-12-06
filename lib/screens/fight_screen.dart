@@ -148,7 +148,8 @@ import '../widgets/hero_sprite.dart' show heroWalkOf;
 import '../widgets/pixel_glyph.dart';
 import '../feedback/feedback_ui.dart' show FeedbackSlot;
 import 'tower/ink/ink_hp_bar.dart';
-import 'tower/ink/ink_palette.dart' show inkGold, inkGrey, inkRed, inkSlate;
+import 'tower/ink/ink_palette.dart'
+    show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
