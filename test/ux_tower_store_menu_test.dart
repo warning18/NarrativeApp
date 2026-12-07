@@ -91,6 +91,7 @@ void main() {
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 20);
+    await dismissPopins(tester);
     final c = ProviderScope.containerOf(
         tester.element(find.byType(TowerFloorScreen)));
     expect(find.byKey(const Key('tower_store_menu')), findsOneWidget);
@@ -170,6 +171,7 @@ void main() {
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 20);
+    await dismissPopins(tester);
     await tester.ensureVisible(find.byKey(const Key('tower_good_smith')));
     await tester.tap(find.byKey(const Key('tower_good_smith')));
     await settleRounds(tester, rounds: 8, realMs: 20);
