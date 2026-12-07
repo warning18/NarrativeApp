@@ -14,7 +14,6 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
-import '../../widgets/ink_panel.dart';
 import 'ink/ink_kit.dart' show InkButton;
 import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
@@ -276,6 +275,38 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
   }
 }
 
+/// A door card's worn-edge frame (Art's, 48 x 32 art pixels in nine slices,
+/// 6 px corners, drawn at 2x): the plain one, and the Tower red for the held
+/// door. The strip stands inside it.
+class _DoorFrame extends StatelessWidget {
+  const _DoorFrame(
+      {required this.child, required this.lit, required this.onTap});
+
+  final Widget child;
+  final bool lit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = DecoratedBox(
+      decoration: BoxDecoration(
+        color: inkBlack,
+        image: DecorationImage(
+          image: AssetImage(lit
+              ? 'assets/visuals/tower_ink/door_frame_lit_red.png'
+              : 'assets/visuals/tower_ink/door_frame_normal.png'),
+          centerSlice: const Rect.fromLTRB(6, 6, 42, 26),
+          scale: 0.5,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.none,
+        ),
+      ),
+      child: Padding(padding: const EdgeInsets.all(14), child: child),
+    );
+    return InkSeasonBehind(child: InkWell(onTap: onTap, child: frame));
+  }
+}
+
 class _DoorCard extends ConsumerWidget {
   const _DoorCard(
       {super.key,
@@ -294,7 +325,7 @@ class _DoorCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return InkPanel(
+    return _DoorFrame(
       lit: lit,
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

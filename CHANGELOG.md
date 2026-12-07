@@ -16,6 +16,14 @@ isn't reconstructable from git history alone.
   cream, where the generic gear picture was. Every item already has its own
   icon (134 of 134), nothing to draw. Test: `ux_tower_gear_art_test`.
 
+## [2.10.241+1323]
+
+### Changed
+- The door cards wear Art's worn-edge frame (the user's pick): a nine-slice
+  frame with 6 px corners drawn at 2x, the plain one for a door not held and
+  the Tower red for the held door; the painted strip and the sign stand inside
+  it. Test: the door tests and QA's three layer tests pass with it.
+
 ## [2.10.240+1322]
 
 ### Added
