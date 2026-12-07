@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.238+1320]
+## [2.10.235+1317]
 
 ### Changed
 - The door step's cards carry Art's painted strips (the user approved them): a
