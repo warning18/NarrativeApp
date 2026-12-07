@@ -42,7 +42,22 @@ String _sub(WidgetRef ref, String key, Map<String, Object> values) {
 /// assets/visuals/tower/npc/): the Stair-Chandler, the
 /// Tally-Clerk and the guardian of a Dominion or Vigil parley. A missing file
 /// draws nothing.
-const Set<String> towerNpcNames = {'chandler', 'clerk', 'guardian'};
+const Set<String> towerNpcNames = {
+  'chandler',
+  'clerk',
+  'guardian',
+  // The Bargain characters of the fresher doors (v2.10.156, Art's group 3).
+  'broker',
+  'ember',
+  'croupier',
+  'smith',
+  'courtier',
+};
+
+/// The figure standing beside a Bargain's deal: the Tally-Clerk's, or the
+/// deal's own character (its name is the deal's).
+String towerBargainNpcOf(TowerBargainDeal? deal) =>
+    deal == null || deal == TowerBargainDeal.tally ? 'clerk' : deal.name;
 
 /// The clans whose guardian wears the officer's coat of the picture.
 const Set<String> towerOfficerClans = {'dominion', 'vigil'};
@@ -59,7 +74,14 @@ class TowerNpcFigure extends StatelessWidget {
 
   final String name;
 
-  static const _x0 = 18, _y0 = 6, _w = 29, _h = 51;
+  static const _y0 = 6, _h = 51;
+
+  /// The part of the 64 x 64 canvas that holds the figure: the three first
+  /// figures are 29 wide; the Bargain characters stand wider (a ladle, a
+  /// top hat, a hammer), 40 wide.
+  static const _wide = {'broker', 'ember', 'croupier', 'smith', 'courtier'};
+  int get _x0 => _wide.contains(name) ? 12 : 18;
+  int get _w => _wide.contains(name) ? 40 : 29;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +198,7 @@ class TowerParleyCard extends ConsumerWidget {
     this.clanId,
     this.oathPass = false,
     this.foeId,
+    this.lead,
     this.onTalk,
     this.onFight,
   });
@@ -197,6 +220,9 @@ class TowerParleyCard extends ConsumerWidget {
   /// The floor's own foe, whose figure stands by the card when the guardian's
   /// clan has no picture of its own.
   final String? foeId;
+
+  /// A greeting and a gold strip of the clan's rank, above the card.
+  final Widget? lead;
   final VoidCallback? onTalk;
   final VoidCallback? onFight;
 
@@ -229,6 +255,7 @@ class TowerParleyCard extends ConsumerWidget {
       key: const Key('tower_parley'),
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (lead != null) lead!,
         _Head(
           figure: towerOfficerClans.contains(clanId)
               ? const TowerNpcFigure('guardian')
@@ -254,8 +281,7 @@ class TowerParleyCard extends ConsumerWidget {
         const SizedBox(height: 4),
         if (oathPass)
           Row(children: [
-            const Icon(Icons.verified_outlined,
-                size: IconSize.s16, color: inkPaper),
+            const PixelGlyph(PixelGlyphs.towerParley, size: IconSize.s24),
             const SizedBox(width: 8),
             Expanded(
                 child: Text(tr(ref, 'tower_parley_sworn'),
@@ -346,6 +372,7 @@ class TowerMerchantRoom extends ConsumerWidget {
     required this.wallet,
     required this.stock,
     this.clanId,
+    this.lead,
     this.discount = false,
     this.onBuy,
     this.onLeave,
@@ -360,6 +387,9 @@ class TowerMerchantRoom extends ConsumerWidget {
   final List<TowerStallItem> stock;
   final String? clanId;
 
+  /// A greeting of the clan's people (clan rank), above the stall.
+  final Widget? lead;
+
   /// Sworn to its clan: everything at half price.
   final bool discount;
   final void Function(String id)? onBuy;
@@ -370,6 +400,7 @@ class TowerMerchantRoom extends ConsumerWidget {
     final theme = Theme.of(context);
     final faction = clanId == null ? null : ref.watch(factionsProvider)[clanId];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (lead != null) lead!,
       InkPanel(
         key: const Key('tower_merchant'),
         lit: true,
@@ -496,6 +527,7 @@ class TowerBargainCard extends ConsumerWidget {
     this.deal,
     this.dealCost = 0,
     this.dealGain = 0,
+    this.lead,
     this.onAccept,
     this.onRefuse,
   });
@@ -510,6 +542,9 @@ class TowerBargainCard extends ConsumerWidget {
   final TowerBargainDeal? deal;
   final int dealCost;
   final int dealGain;
+
+  /// A greeting and a gold strip of the clan's rank, above the card.
+  final Widget? lead;
   final VoidCallback? onAccept;
   final VoidCallback? onRefuse;
 
@@ -547,6 +582,22 @@ class TowerBargainCard extends ConsumerWidget {
               _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
         ];
 
+  /// A fresher Bargain's story, without its closing "Price: ... In return: ..."
+  /// line: the gain and cost block under the buttons says it again (the L3 of
+  /// v2.10.152 found the card too long for it, the Courtier's button below
+  /// the fold).
+  String _freshBody(WidgetRef ref) {
+    final cost = _costText(ref), gain = _gainText(ref);
+    final lines =
+        _sub(ref, _key('body'), {'cost': cost, 'gain': gain}).split('\n');
+    if (lines.length > 1 &&
+        lines.last.contains(cost) &&
+        lines.last.contains(gain)) {
+      lines.removeLast();
+    }
+    return lines.join('\n');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -554,8 +605,9 @@ class TowerBargainCard extends ConsumerWidget {
       key: const Key('tower_bargain'),
       lit: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (lead != null) lead!,
         _Head(
-          figure: const TowerNpcFigure('clerk'),
+          figure: TowerNpcFigure(towerBargainNpcOf(deal)),
           children: [
             TowerEventTag(
                 PixelGlyphs.towerBargain, tr(ref, 'tower_bargain'), inkPaper),
@@ -563,11 +615,7 @@ class TowerBargainCard extends ConsumerWidget {
             Text(tr(ref, _key('title')),
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontFamily: InkFonts.display)),
-            Text(
-                _fresh
-                    ? _sub(ref, _key('body'),
-                        {'cost': _costText(ref), 'gain': _gainText(ref)})
-                    : tr(ref, 'tower_bargain_body'),
+            Text(_fresh ? _freshBody(ref) : tr(ref, 'tower_bargain_body'),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],

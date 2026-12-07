@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart'
+    show towerCallingsOpenOverride;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -39,6 +41,10 @@ void main() {
   testWidgets(
       'the main game\'s creation screen picks the hero: the unbought calling '
       'lies padlocked, no clan is told', (tester) async {
+    // The padlock of a climb with the callings bought (every calling open
+    // is a rule since v2.10.238; the suite plays the padlock as before).
+    towerCallingsOpenOverride = false;
+    addTearDown(() => towerCallingsOpenOverride = null);
     final container = await _open(tester, const TowerStartScreen());
     final story = container.read(playerSessionProvider);
     // The start screen opens the main game's Race & Profession screen.

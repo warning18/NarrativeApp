@@ -62,7 +62,9 @@ extension _TowerPanels on _FightScreenState {
       double figBottom = 22,
       bool mirror = false,
       double plateInset = 0,
+      bool insetAtGutterRight = false,
       double plateRight = 0,
+      bool showPips = true,
       Widget? overlay,
       List<Offset> Function(double w, double h)? shape,
     }) =>
@@ -103,6 +105,7 @@ extension _TowerPanels on _FightScreenState {
             hitAllies: foes ? const {} : hitAllies,
             onTap: aimedFigure == null ? null : _towerTapFigure,
             dragging: _draggingDie != null,
+            heroFast: _fastRunning,
             canDrop: _towerCanDrop,
             onDrop: _towerDrop,
           );
@@ -150,10 +153,11 @@ extension _TowerPanels on _FightScreenState {
                             ),
                       ]),
                     ),
-                  if (figures && !foes && _party.isNotEmpty)
+                  if (figures && !foes && _party.isNotEmpty && showPips)
                     Positioned(
                       left: 96,
-                      right: 14,
+                      // Off the slanted gutter when the player stands left.
+                      right: 14 + (insetAtGutterRight ? plateInset : 0),
                       bottom: 14,
                       child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -179,14 +183,21 @@ extension _TowerPanels on _FightScreenState {
                     // One fighter's plate leaves its picture room to stand
                     // beside it (the hero left, a lone foe right), as in the
                     // approved A.
+                    // [plateInset] keeps a plate off the slanted gutter: on the
+                    // party's side by default, on the left panel's right edge
+                    // and the right panel's left edge in the rival layout.
                     left: 12 +
-                        (!foes ? plateInset : 0) +
+                        (insetAtGutterRight
+                            ? (foes ? plateInset : 0)
+                            : (!foes ? plateInset : 0)) +
                         (wide && !foes && figures && cards.length == 1
                             ? 96
                             : 0),
                     right: 12 +
                         plateRight +
-                        (foes ? plateInset : 0) +
+                        (insetAtGutterRight
+                            ? (!foes ? plateInset : 0)
+                            : (foes ? plateInset : 0)) +
                         (wide && foes && figures && cards.length == 1 ? 96 : 0),
                     top: foes ? 18 : 10,
                     child: Row(
@@ -260,26 +271,41 @@ extension _TowerPanels on _FightScreenState {
               Column(children: [
                 SizedBox(
                     height: bh,
-                    child: panel(bh, true, foeCards,
-                        mode: _PanelMode.slim,
-                        overlay: Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 10,
-                            child: Center(
-                                child: BossSceneFigure(
-                                    key: const Key('boss_scene_foe'),
-                                    asset: bossFrame,
-                                    height: bh - 62))))),
+                    child: panel(bh, true, foeCards, mode: _PanelMode.slim)),
                 const SizedBox(height: _panelGap),
                 SizedBox(
                     height: stripH,
                     child: LayoutBuilder(
-                        builder: (context, box) => panel(
-                            stripH, false, partyCards,
-                            mode: _PanelMode.slim,
-                            plateRight: box.maxWidth * 0.3))),
+                        builder: (context, box) =>
+                            panel(stripH, false, partyCards,
+                                mode: _PanelMode.slim,
+                                // The odds (Crit, Block...) are drawn over
+                                // the hero, below: he must not hide one.
+                                showPips: false,
+                                plateRight: box.maxWidth * 0.3))),
               ]),
+              // The boss stands over its panel's header strip (name, health
+              // bar), to the right of the bar's numbers, so his head is seen
+              // (the user's "the boss should be over the health bar").
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: bh,
+                child: PanelFxShake(
+                  foe: true,
+                  child: Align(
+                    alignment: const Alignment(0.42, 1),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: BossSceneFigure(
+                          key: const Key('boss_scene_foe'),
+                          asset: bossFrame,
+                          height: bh - 34),
+                    ),
+                  ),
+                ),
+              ),
               // The hero, over the seam (outside the panels' clip).
               Positioned(
                 left: 0,
@@ -293,6 +319,21 @@ extension _TowerPanels on _FightScreenState {
                         key: const Key('boss_scene_hero'),
                         asset: heroFrame,
                         height: 92),
+                  ),
+                ),
+              ),
+              // The odds of the strip, over the hero.
+              Positioned(
+                left: 0,
+                right: 14,
+                bottom: 9,
+                child: LayoutBuilder(
+                  builder: (context, box) => Padding(
+                    padding: EdgeInsets.only(left: box.maxWidth * 0.3),
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: _towerOddsPips()),
                   ),
                 ),
               ),
@@ -311,7 +352,10 @@ extension _TowerPanels on _FightScreenState {
                   mode: _PanelMode.slim)),
         ]);
       case TowerPanelLayout.rival:
-        // Two tall panels side by side, facing each other, a slanted gutter.
+        // Two tall panels side by side, facing each other, a slanted gutter:
+        // the player on the left, the rival on the right (the user's ask, 6
+        // December). Each figure stands as drawn (the hero faces right, the
+        // foe left), so no mirroring.
         const slant = 16.0;
         List<Offset> left(double w, double h) => [
               const Offset(6, 6),
@@ -330,21 +374,21 @@ extension _TowerPanels on _FightScreenState {
             height: total,
             child: Row(children: [
               Expanded(
-                child: panel(total, true, foeCards,
-                    mode: _PanelMode.stacked,
-                    figScale: 2.3,
-                    figBottom: 12,
-                    mirror: true,
-                    plateInset: slant + 6,
-                    shape: left),
-              ),
-              Expanded(
                 child: panel(total, false, partyCards,
                     mode: _PanelMode.stacked,
                     figScale: 2.3,
                     figBottom: 12,
-                    mirror: true,
                     plateInset: slant + 6,
+                    insetAtGutterRight: true,
+                    shape: left),
+              ),
+              Expanded(
+                child: panel(total, true, foeCards,
+                    mode: _PanelMode.stacked,
+                    figScale: 2.3,
+                    figBottom: 12,
+                    plateInset: slant + 6,
+                    insetAtGutterRight: true,
                     shape: right),
               ),
             ]),
@@ -441,30 +485,12 @@ extension _TowerPanels on _FightScreenState {
             i,
       };
 
-  /// The arrows of the blows the party reads, from the foe to the hero it
-  /// will strike: broken while only who is read, solid from the category on.
-  List<Widget> _buildTowerThreatLines() => [
-        if (!_shortPhone)
-          for (final t in _towerThreats())
-            Positioned.fill(
-              child: FightAimLine(
-                key: Key('tower_threat_${t.foe.key}'),
-                from: _figureKey(t.foe.key),
-                to: _figureKey(t.hero.id),
-                space: _battleSpaceKey,
-                color: inkRed,
-                threat: true,
-                dashed: t.tier == TelegraphTier.target,
-              ),
-            ),
-      ];
-
   /// Whether the die being dragged may be dropped on a figure: a striking die
   /// on a living foe, a healing die on a hero.
   bool _towerCanDrop(bool foe, int index) {
     final id = _draggingDie;
     final actor = id == null ? null : _memberById(id);
-    if (actor == null) return false;
+    if (actor == null || _foesBusy) return false;
     if (foe) {
       return index < _enemies.length &&
           _enemies[index].isAlive &&
@@ -485,7 +511,7 @@ extension _TowerPanels on _FightScreenState {
 
   void _towerAim(String id, bool foe, int index) {
     final picked = _memberById(id);
-    if (picked == null) return;
+    if (picked == null || _foesBusy) return;
     _update(() {
       _draggingDie = null;
       if (foe) {
@@ -506,44 +532,59 @@ extension _TowerPanels on _FightScreenState {
     });
   }
 
-  /// The faces of the first acting die in one strip under the board, the one
-  /// rolled lit red (the approved A: the real dice with the face strip).
-  Widget _buildTowerFaceStrip(_PartyMember actor) {
-    final faces = actor.dieFaces;
-    if (faces.isEmpty) return const SizedBox.shrink();
-    final lit = _currentFaces[actor.id]?.faceIndex;
-    return Padding(
-      key: const Key('tower_face_strip'),
-      padding: const EdgeInsets.only(top: 6),
+  /// The kept dice in one strip under the board, in the Tower's ink (the
+  /// user: "the die stored instead of the faces"): "Kept 0/1" and "No die
+  /// kept", or the die kept with the face it holds. A double tap puts it back
+  /// while it can be; a long press on it (or on the die on the board) opens
+  /// its faces ([_showFaceSheet]).
+  Widget _buildTowerKeptStrip(List<_PartyMember> acting) {
+    final kept = [
+      for (final a in acting)
+        if (_lockedActorIds.contains(a.id)) a,
+    ];
+    final any = kept.isNotEmpty;
+    const label = TextStyle(
+        fontFamily: InkFonts.display,
+        fontSize: 11,
+        height: 1.15,
+        color: inkPaper);
+    return Container(
+      key: const Key('tower_kept_strip'),
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+      constraints: const BoxConstraints(minHeight: 48),
+      decoration: BoxDecoration(
+        color: inkDark,
+        border: Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
+      ),
       child: Row(children: [
-        for (var i = 0; i < faces.length; i++)
+        Text('${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
+            style: label),
+        const SizedBox(width: 12),
+        if (!any)
           Expanded(
-            child: Container(
-              height: 28,
-              margin: const EdgeInsets.symmetric(horizontal: 1.5),
-              decoration: BoxDecoration(
-                color: inkDeep,
-                border: Border.all(
-                    color: i == lit ? inkRed : inkGrey.withValues(alpha: 0.6),
-                    width: i == lit ? 2 : 1),
-              ),
-              alignment: Alignment.center,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(faceKind('${faces[i]['type']}').icon,
-                      size: IconSize.inline,
-                      color: i == lit ? inkPaper : inkGrey),
-                  if (faces[i]['value'] != null)
-                    Text(' ${faces[i]['value']}',
-                        style: TextStyle(
-                            fontSize: 10,
-                            height: 1,
-                            color: i == lit ? inkPaper : inkGrey)),
-                ]),
-              ),
-            ),
+            child: Text(tr(ref, 'dice_kept_none'),
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                    color: inkGrey)),
+          )
+        else ...[
+          for (final actor in kept) _keptDie(actor),
+          Expanded(
+            child: Text(
+                [
+                  for (final actor in kept)
+                    if (_currentFaces[actor.id] case final f?)
+                      '${f.faceName.isEmpty ? f.type : f.faceName} ${f.value}',
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose, fontSize: 12, color: inkPaper)),
           ),
+        ],
       ]),
     );
   }

@@ -3,11 +3,14 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
+import 'tower_clan_rank.dart' show towerClanRankOn, towerClanRanksFor;
 import 'tower_mastery.dart' show towerMasteryDieFor, towerMasteryOn;
 import 'tower_fresh.dart';
 import 'tower_early.dart';
 import 'tower_pace.dart';
 import 'dart:math';
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/fight_numbers.dart' show potionHealAmount;
 import '../../combat/fight_recap.dart' show FightRecap;
@@ -43,8 +46,19 @@ import 'tower_coin_sink.dart' show towerCoinSinkOn;
 import 'tower_presence.dart' show towerPresenceOn;
 import 'tower_rules4.dart';
 import 'tower_tables.dart';
+import 'tower_gentle_start.dart' show towerBlowCapOn;
+import 'tower_calm_first.dart' show towerCalmFirstOn;
+import '../../combat/armour_meter.dart' show armourMeterOn;
+import 'tower_basic_skills.dart' show basicSkillsOn;
+import '../../combat/foe_real_dice.dart' show foeRealDiceOn;
+import 'tower_descent.dart' show descentFloorOf, towerTopOf;
+import 'tower_skill_face.dart' show towerSkillFaceOn;
 
 /// Where a run stands.
+/// The mode a run plays: the Tower's climb, or the Green Descent's way down
+/// its map (tower_descent.dart).
+enum TowerMode { tower, descent }
+
 enum TowerStatus {
   /// The next fight is floor [TowerRun.floor].
   climbing,
@@ -123,6 +137,10 @@ class TowerRun {
     this.tableKey,
     this.tableRerolls = 0,
     this.tableBanished = false,
+    this.leftAtTable = false,
+    this.mode = TowerMode.tower,
+    this.path = const [],
+    this.descentRules = 0,
     this.rareCards = false,
     this.fuseCards = false,
     this.fillerCut = false,
@@ -137,15 +155,26 @@ class TowerRun {
     this.earlyDie = false,
     this.oneStatCard = false,
     this.shortWardens = false,
+    this.blowCap = false,
+    this.skillFace = false,
+    this.calmFirst = false,
+    this.armourMeter = false,
+    this.basicSkills = false,
+    this.foeRealDice = false,
+    this.skillPlaced = const [],
     this.earlyEmbers = false,
     this.cheapMerchant = false,
     this.freshBargains = false,
     this.freshDoors = false,
     this.mastery = false,
     this.masteryDie = '',
+    this.clanRank = false,
+    this.clanRanks = const {},
     this.bargainDeals = const {},
+    this.descentStops = const {},
     this.bargainTaken = const {},
     this.coinSink = false,
+    this.refusalCoins = false,
     this.stallExtra = const {},
     this.smithed = const {},
     this.smithAt = const {},
@@ -351,6 +380,17 @@ class TowerRun {
       tableKey: json['tableKey']?.toString(),
       tableRerolls: (json['tableRerolls'] as num?)?.toInt() ?? 0,
       tableBanished: json['tableBanished'] == true,
+      // #1423: absent in a run saved before, not left at a table.
+      leftAtTable: json['leftAtTable'] == true,
+      // The Green Descent (tower_descent.dart): absent, a Tower climb.
+      mode: json['mode'] == TowerMode.descent.name
+          ? TowerMode.descent
+          : TowerMode.tower,
+      path: [
+        if (json['path'] case final List<dynamic> path)
+          for (final id in path) id.toString(),
+      ],
+      descentRules: (json['descentRules'] as num?)?.toInt() ?? 0,
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
@@ -382,6 +422,17 @@ class TowerRun {
       earlyDie: json['earlyDie'] == true,
       oneStatCard: json['oneStatCard'] == true,
       shortWardens: json['shortWardens'] == true,
+      blowCap: json['blowCap'] == true,
+      skillFace: json['skillFace'] == true,
+      calmFirst: json['calmFirst'] == true,
+      armourMeter: json['armourMeter'] == true,
+      basicSkills: json['basicSkills'] == true,
+      // The foes' own dice (foe_real_dice.dart): absent, off.
+      foeRealDice: json['foeRealDice'] == true,
+      skillPlaced: [
+        for (final p in (json['skillPlaced'] as List?) ?? const [])
+          p.toString(),
+      ],
       // Heat and coins earlier (tower_early.dart): absent before, off.
       earlyEmbers: json['earlyEmbers'] == true,
       cheapMerchant: json['cheapMerchant'] == true,
@@ -390,9 +441,20 @@ class TowerRun {
       freshDoors: json['freshDoors'] == true,
       mastery: json['mastery'] == true,
       masteryDie: json['masteryDie'] as String? ?? '',
+      clanRank: json['clanRank'] == true,
+      clanRanks: {
+        for (final MapEntry(:key, :value)
+            in ((json['clanRanks'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
       bargainDeals: {
         for (final MapEntry(:key, :value)
             in ((json['bargainDeals'] as Map?) ?? const {}).entries)
+          if (int.tryParse(key.toString()) case final f?) f: value.toString(),
+      },
+      descentStops: {
+        for (final MapEntry(:key, :value)
+            in ((json['descentStops'] as Map?) ?? const {}).entries)
           if (int.tryParse(key.toString()) case final f?) f: value.toString(),
       },
       bargainTaken: {
@@ -400,6 +462,7 @@ class TowerRun {
           if (f is num) f.toInt(),
       },
       coinSink: json['coinSink'] == true,
+      refusalCoins: json['refusalCoins'] == true,
       stallExtra: {
         for (final MapEntry(:key, :value)
             in ((json['stallExtra'] as Map?) ?? const {}).entries)
@@ -711,6 +774,25 @@ class TowerRun {
   final int tableRerolls;
   final bool tableBanished;
 
+  /// The run was left (towerAbandon) standing at a table, its floor won and
+  /// its card not taken (#1423): that floor counts as cleared.
+  final bool leftAtTable;
+
+  /// The mode the run plays (the Green Descent, tower_descent.dart): the
+  /// Tower's climb, or a descent through its map.
+  final TowerMode mode;
+
+  /// A descent's way so far: the node ids taken, the way in first
+  /// (descent_map.dart). Empty on a Tower climb.
+  final List<String> path;
+
+  /// The map rules a descent was laid out under (descentMapOf), so a saved
+  /// descent replays the map it began on. 0 on a Tower climb.
+  final int descentRules;
+
+  /// Whether the run is a descent.
+  bool get isDescent => mode == TowerMode.descent;
+
   /// Rules 10 (tower_rare_cards.dart): the climb deals the rare rule cards
   /// (towerRareCardsOn), the fuse card (towerFuseCardOn) and plays the
   /// filler cut (towerFillerCutOn), as each switch stood when it began on
@@ -781,6 +863,37 @@ class TowerRun {
   final bool oneStatCard;
   final bool shortWardens;
 
+  /// The blow cap (tower_gentle_start.dart), as the climb began: one foe
+  /// blow on floors 1 to 10 takes at most a share of max health. Saved
+  /// with it.
+  final bool blowCap;
+
+  /// A new skill on a face the player chooses (tower_skill_face.dart): the
+  /// trial, as the climb began, and each choice made, in order
+  /// (TowerSkillPlacement's `die|face|skill|replaced`). Saved with it.
+  final bool skillFace;
+  final List<String> skillPlaced;
+
+  /// The climb's first fight a plain one and its ambushes straight into
+  /// their fight (tower_calm_first.dart): the trial, as the climb began.
+  /// Saved with it.
+  final bool calmFirst;
+
+  /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
+  /// climb began, so a climb never changes its rules halfway. A climb saved
+  /// before has none (the flat cut, as then). Saved with it.
+  final bool armourMeter;
+
+  /// The basic faces as skills (tower_basic_skills.dart): each Attack,
+  /// Defend, Heal and Mana face worth its number plus its basic skill's
+  /// rank, and rank-up cards may raise them. The switch, as the climb
+  /// began; a climb saved before has none. Saved with it.
+  final bool basicSkills;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart, a trial):
+  /// set as the climb begins, saved only when on.
+  final bool foeRealDice;
+
   /// Heat and coins earlier (tower_early.dart), each trial as the climb
   /// began: Embers opened by the floor-10 boss, the early merchants at half
   /// price. Saved with it.
@@ -798,6 +911,12 @@ class TowerRun {
   final bool mastery;
   final String masteryDie;
 
+  /// Clan rank (tower_clan_rank.dart): its rewards played, as the climb
+  /// began, and each clan's rank then (1 to 5; a clan at none is absent),
+  /// kept for the climb. Saved with it.
+  final bool clanRank;
+  final Map<String, int> clanRanks;
+
   /// Fresher Bargains: each Bargain's character, by its store's floor,
   /// drawn as the store opened ('broker', 'ember', ...; absent: the
   /// Tally-Clerk), and once taken what it did (`smith:<die>:<weak>:<best>`,
@@ -805,12 +924,22 @@ class TowerRun {
   /// was taken (the Tally-Clerk's and the Cup-Factor's cuts stay in
   /// [bargains]).
   final Map<int, String> bargainDeals;
+
+  /// A Green Descent's stops (Descent PR 5, descent_stops.dart): by depth,
+  /// what its event, rest or shop node gave (`<stop>:<choice>[:pass|fail]`,
+  /// as descentStopOf reads it back). Empty on a Tower climb.
+  final Map<int, String> descentStops;
   final Set<int> bargainTaken;
 
   /// Whether this climb plays the coin sink (tower_coin_sink.dart's
   /// towerCoinSinkOn as it began): a stall's 2nd and 3rd boon, and the late
   /// stores' Smith a face. Saved with it.
   final bool coinSink;
+
+  /// Whether a table refused pays [towerCoinsPerRefusal] coins at once
+  /// rather than a mark at the end (v2.10.220): true for a climb begun since;
+  /// a climb saved before keeps its marks for refusals. Saved with it.
+  final bool refusalCoins;
 
   /// The 2nd and 3rd boons bought at a stall, by the store's floor, in the
   /// order taken (towerHeroOf replays them after [stallBoons]' first).
@@ -858,23 +987,26 @@ class TowerRun {
       status == TowerStatus.won ||
       status == TowerStatus.abandoned;
 
-  /// Floors won.
+  /// Floors won: at a table, or left at one ([leftAtTable]), the floor
+  /// just won counts.
   int get floorsCleared => switch (status) {
-        TowerStatus.won => towerTop,
+        TowerStatus.won => towerTopOf(this),
         TowerStatus.choosing => floor,
+        TowerStatus.abandoned when leftAtTable => floor,
         _ => floor - 1,
       };
 
   /// The highest floor reached (fought, won or lost; a floor fallen from
   /// counts).
   int get floorReached =>
-      status == TowerStatus.won ? towerTop : max(floor, crest);
+      status == TowerStatus.won ? towerTopOf(this) : max(floor, crest);
 
   /// The marks the run has earned so far (§7), paid by the height cleared,
   /// before the stores (floor events PR 4), raised for its [heat]
   /// (towerHeatMarksOf).
   int get marksEarned =>
-      towerMarksOf(heightCleared, refused.length, heat: heat, rules: rules);
+      towerMarksOf(heightCleared, refusalCoins ? 0 : refused.length,
+          heat: heat, rules: rules);
 
   /// The marks the run banks when it ends: those it earned, less those it
   /// spent in the stores ([marksSpent]). Also what a store may still take.
@@ -937,6 +1069,10 @@ class TowerRun {
     String? tableKey,
     int? tableRerolls,
     bool? tableBanished,
+    bool? leftAtTable,
+    TowerMode? mode,
+    List<String>? path,
+    int? descentRules,
     List<String>? doors,
     List<String>? doorOffer,
     bool clearDoorOffer = false,
@@ -952,15 +1088,26 @@ class TowerRun {
     bool? earlyDie,
     bool? oneStatCard,
     bool? shortWardens,
+    bool? blowCap,
+    bool? skillFace,
+    bool? calmFirst,
+    bool? armourMeter,
+    bool? basicSkills,
+    bool? foeRealDice,
+    List<String>? skillPlaced,
     bool? earlyEmbers,
     bool? cheapMerchant,
     bool? freshBargains,
     bool? freshDoors,
     bool? mastery,
     String? masteryDie,
+    bool? clanRank,
+    Map<String, int>? clanRanks,
     Map<int, String>? bargainDeals,
+    Map<int, String>? descentStops,
     Set<int>? bargainTaken,
     bool? coinSink,
+    bool? refusalCoins,
     Map<int, List<TowerReward>>? stallExtra,
     Map<String, int>? smithed,
     Set<int>? smithAt,
@@ -1024,6 +1171,10 @@ class TowerRun {
         tableKey: tableKey ?? this.tableKey,
         tableRerolls: tableRerolls ?? this.tableRerolls,
         tableBanished: tableBanished ?? this.tableBanished,
+        leftAtTable: leftAtTable ?? this.leftAtTable,
+        mode: mode ?? this.mode,
+        path: path ?? this.path,
+        descentRules: descentRules ?? this.descentRules,
         rareCards: rareCards,
         fuseCards: fuseCards,
         fillerCut: fillerCut,
@@ -1038,15 +1189,26 @@ class TowerRun {
         earlyDie: earlyDie ?? this.earlyDie,
         oneStatCard: oneStatCard ?? this.oneStatCard,
         shortWardens: shortWardens ?? this.shortWardens,
+        blowCap: blowCap ?? this.blowCap,
+        skillFace: skillFace ?? this.skillFace,
+        calmFirst: calmFirst ?? this.calmFirst,
+        armourMeter: armourMeter ?? this.armourMeter,
+        basicSkills: basicSkills ?? this.basicSkills,
+        foeRealDice: foeRealDice ?? this.foeRealDice,
+        skillPlaced: skillPlaced ?? this.skillPlaced,
         earlyEmbers: earlyEmbers ?? this.earlyEmbers,
         cheapMerchant: cheapMerchant ?? this.cheapMerchant,
         freshBargains: freshBargains ?? this.freshBargains,
         freshDoors: freshDoors ?? this.freshDoors,
         mastery: mastery ?? this.mastery,
         masteryDie: masteryDie ?? this.masteryDie,
+        clanRank: clanRank ?? this.clanRank,
+        clanRanks: clanRanks ?? this.clanRanks,
         bargainDeals: bargainDeals ?? this.bargainDeals,
+        descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
         coinSink: coinSink ?? this.coinSink,
+        refusalCoins: refusalCoins ?? this.refusalCoins,
         stallExtra: stallExtra ?? this.stallExtra,
         smithed: smithed ?? this.smithed,
         smithAt: smithAt ?? this.smithAt,
@@ -1161,6 +1323,12 @@ class TowerRun {
         if (tableKey != null) 'tableKey': tableKey,
         if (tableRerolls != 0) 'tableRerolls': tableRerolls,
         if (tableBanished) 'tableBanished': true,
+        if (leftAtTable) 'leftAtTable': true,
+        if (isDescent) ...{
+          'mode': mode.name,
+          'path': path,
+          'descentRules': descentRules,
+        },
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (fillerCut) 'fillerCut': true,
@@ -1175,20 +1343,38 @@ class TowerRun {
         if (earlyDie) 'earlyDie': true,
         if (oneStatCard) 'oneStatCard': true,
         if (shortWardens) 'shortWardens': true,
+        if (blowCap) 'blowCap': true,
+        if (skillFace) 'skillFace': true,
+        if (calmFirst) 'calmFirst': true,
+        if (armourMeter) 'armourMeter': true,
+        if (basicSkills) 'basicSkills': true,
+        if (foeRealDice) 'foeRealDice': true,
+        if (skillPlaced.isNotEmpty) 'skillPlaced': skillPlaced,
         if (earlyEmbers) 'earlyEmbers': true,
         if (cheapMerchant) 'cheapMerchant': true,
         if (freshBargains) 'freshBargains': true,
         if (freshDoors) 'freshDoors': true,
         if (mastery) 'mastery': true,
         if (masteryDie.isNotEmpty) 'masteryDie': masteryDie,
+        if (clanRank) 'clanRank': true,
+        if (clanRanks.isNotEmpty)
+          'clanRanks': {
+            for (final k in clanRanks.keys.toList()..sort()) k: clanRanks[k],
+          },
         if (bargainDeals.isNotEmpty)
           'bargainDeals': {
             for (final f in bargainDeals.keys.toList()..sort())
               '$f': bargainDeals[f],
           },
+        if (descentStops.isNotEmpty)
+          'descentStops': {
+            for (final f in descentStops.keys.toList()..sort())
+              '$f': descentStops[f],
+          },
         if (bargainTaken.isNotEmpty)
           'bargainTaken': (bargainTaken.toList()..sort()),
         if (coinSink) 'coinSink': true,
+        if (refusalCoins) 'refusalCoins': true,
         if (stallExtra.isNotEmpty)
           'stallExtra': {
             for (final MapEntry(:key, :value) in stallExtra.entries)
@@ -1304,6 +1490,7 @@ TowerRun towerStart({
   String friend = '',
   int rules = towerRulesLive,
   int masteryPoints = 0,
+  Map<String, int> favour = const {},
   required TowerData data,
 }) {
   // À la carte (towerCarteRules): a new climb's, on its rules or later.
@@ -1325,6 +1512,7 @@ TowerRun towerStart({
     unlocksOwned: unlocksOwned,
     bag: true,
     rules: rules,
+    armour: armourMeterOn,
   );
   // The die in play: the calling's own; the start's dice wait in
   // the bag.
@@ -1376,6 +1564,12 @@ TowerRun towerStart({
     earlyDie: towerEarlyDieOn,
     oneStatCard: towerOneStatCardOn,
     shortWardens: towerShortWardensOn,
+    blowCap: towerBlowCapOn,
+    skillFace: towerSkillFaceOn,
+    calmFirst: towerCalmFirstOn,
+    armourMeter: armourMeterOn,
+    basicSkills: basicSkillsOn,
+    foeRealDice: foeRealDiceOn,
     earlyEmbers: towerEarlyEmbersOn,
     cheapMerchant: towerCheapMerchantOn,
     freshBargains: towerFreshBargainsOn,
@@ -1383,7 +1577,10 @@ TowerRun towerStart({
     mastery: towerMasteryOn,
     masteryDie:
         towerMasteryDieFor(professionId, masteryPoints, on: towerMasteryOn),
+    clanRank: towerClanRankOn,
+    clanRanks: towerClanRanksFor(favour, on: towerClanRankOn),
     coinSink: towerCoinSinkOn,
+    refusalCoins: true,
     startGear: towerRoundTwoOf(rules) && worn.contains(towerPerkOldFriend)
         ? towerOldFriendGearFor(
             seed,
@@ -1406,14 +1603,17 @@ TowerRun towerStart({
 /// too. The app's fight (tower_fight_launcher.dart, TowerFloor.modifiersFor)
 /// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
+  // A descent fights its node (tower_descent.dart).
+  if (run.isDescent) return descentFloorOf(run, data);
   final floor = towerFloorsFor(
     run.seed,
     data.enemies,
     events: run.events,
     heat: run.heat,
     rules: run.rules,
+    armour: run.armourMeter,
   )[run.floor - 1];
-  return towerRareFloorOf(
+  final built = towerRareFloorOf(
     run,
     towerCallingBandFloorOf(
         run,
@@ -1429,6 +1629,8 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
           ),
         )),
   );
+  // The calm first fight (tower_calm_first.dart): a plain fight.
+  return run.calmFirst && run.floor == 1 ? built.calmed() : built;
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,
@@ -1448,7 +1650,7 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
 ///
 /// A floor met again (floor events PR 1: at or below TowerRun.crest) pays
 /// nothing: no level (the height counts it already), no spoils, no card,
-/// no healing. The last event's result is cleared (a rival's floor sets
+/// no healing, and asks nothing: the climb goes on to the next floor. The last event's result is cleared (a rival's floor sets
 /// its own).
 TowerRun towerAfterFight(
   TowerRun run,
@@ -1493,7 +1695,7 @@ TowerRun towerAfterFight(
   final antidotes = antidotesLeft == null
       ? run.antidotes
       : min(run.antidotes, max(0, antidotesLeft));
-  if (run.floor >= towerTop) {
+  if (run.floor >= towerTopOf(run)) {
     return run.copyWith(
       status: TowerStatus.won,
       health: max(1, healthLeft),
@@ -1509,12 +1711,18 @@ TowerRun towerAfterFight(
   );
   if (towerIsRevisit(run)) {
     final hero = towerHeroOf(leveled, data);
-    return leveled.copyWith(
-      potions: potions,
-      antidotes: antidotes,
-      offer: const [],
-      health: healthLeft.clamp(1, hero.maxHealth),
-    );
+    // Nothing to choose (the Player's playtest of 4 December: an empty
+    // "Choose one reward" screen): the climb goes on to the next floor at
+    // once, as taking nothing from the empty table did.
+    return towerPick(
+        leveled.copyWith(
+          potions: potions,
+          antidotes: antidotes,
+          offer: const [],
+          health: healthLeft.clamp(1, hero.maxHealth),
+        ),
+        data,
+        null);
   }
   final before = maxHealthBefore ?? towerHeroOf(run, data).maxHealth;
   // Rules 2 (tower_levelup_loot.dart): the floor's XP, then its loot table
@@ -1756,6 +1964,8 @@ TowerRun towerPick(
           floor: run.floor + 1,
           refused:
               run.offer.isEmpty ? run.refused : {...run.refused, run.floor},
+          coins: run.coins + towerRefusalCoinsOf(run),
+          coinsEarned: run.coinsEarned + towerRefusalCoinsOf(run),
           offer: const [],
           clearShortcut: true,
           clearParley: true,
@@ -1787,9 +1997,35 @@ TowerRun towerPick(
   );
 }
 
+/// The first rule set a climb may still be played under: a climb saved
+/// under rules 1 and still going is closed as it loads (towerRetireOldRules,
+/// the user's answer 3a of 5 December 2026). New climbs start at
+/// towerRulesLive.
+const int towerRulesPlayable = 2;
+
+/// Whether a climb begun under rules 1 is closed as it loads (the app:
+/// always). The test suite keeps it off (test/flutter_test_config.dart):
+/// its fixtures still start climbs on rules 1 until each owner moves them
+/// (the list in PR #1419); test/tower_old_rules_test.dart turns it on.
+@visibleForTesting
+bool towerRetireOldRulesOn = true;
+
+/// [run] as it loads: a climb begun under rules 1 and still going ends here,
+/// as a retreat (towerAbandon: its record, marks and mastery kept); null
+/// when [run] plays on as it is.
+TowerRun? towerRetireOldRules(TowerRun run) =>
+    !towerRetireOldRulesOn || run.isOver || run.rules >= towerRulesPlayable
+        ? null
+        : towerAbandon(run);
+
 /// [run] left by the player: over, its marks earned.
-TowerRun towerAbandon(TowerRun run) =>
-    run.isOver ? run : run.copyWith(status: TowerStatus.abandoned);
+/// Left at a table, the floor just won stays cleared ([TowerRun.leftAtTable],
+/// #1423).
+TowerRun towerAbandon(TowerRun run) => run.isOver
+    ? run
+    : run.copyWith(
+        status: TowerStatus.abandoned,
+        leftAtTable: run.status == TowerStatus.choosing ? true : null);
 
 /// The run's leading clan (v2.6.0, the ink accent's colour, UX's): the
 /// sworn clan once sworn; before, the clan with the highest run standing if
@@ -1821,3 +2057,9 @@ const int _towerLeadingClanMinStanding = 4;
 /// [towerEarlyFloors]): its fight is the forced ambush, the foes striking
 /// first. The floor screen's "Ambush: foes strike first" tag reads it.
 bool towerAmbushFloor(TowerRun run) => towerEarlyFloorOf(run.rules, run.floor);
+
+/// The coins refusing [run]'s table pays at once: [towerCoinsPerRefusal] on
+/// a climb that pays refusals in coins (TowerRun.refusalCoins) with a table
+/// to refuse; none otherwise (a climb saved before earns its mark instead).
+int towerRefusalCoinsOf(TowerRun run) =>
+    run.refusalCoins && run.offer.isNotEmpty ? towerCoinsPerRefusal : 0;

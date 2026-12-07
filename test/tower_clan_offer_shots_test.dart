@@ -26,8 +26,11 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   final data = towerDataFromAssets();
   final start = towerStart(
       seed: 5,
@@ -72,6 +75,11 @@ void main() {
       data,
       won: true,
       healthLeft: start.health);
+
+  // These tables are rules 1's (its clan pace and its table screen); the
+  // save loads as it was, not retired (towerRetireOldRules, v2.10.179). It
+  // goes with rules 1's branches.
+  setUp(() => towerRetireOldRulesOn = false);
 
   testWidgets('the clans\' offer and the oath, English and French',
       (tester) async {

@@ -31,7 +31,7 @@ void main() {
   });
   tearDown(() {
     towerPouchOverride = null;
-    towerCoinSinkOverride = null;
+    towerCoinSinkOverride = false;
   });
 
   final data = towerDataFromAssets();
@@ -47,7 +47,7 @@ void main() {
                 professionId: 'warrior',
                 events: towerEventsLive,
                 data: data,
-                rules: 1,
+                rules: 2,
                 startUnlocks: unlocks,
                 unlocksOwned: unlocks.length)
             .copyWith(coinSink: true);
@@ -56,12 +56,24 @@ void main() {
             status: TowerStatus.climbing,
             offer: const [],
             health: towerHeroOf(base.copyWith(floor: floor), data).maxHealth);
-        final landed = towerPick(
-            towerAfterFight(on, data, won: true, healthLeft: on.health),
-            data,
-            null);
+        // Rules 2: the loot table and the Level Ups come first, then the
+        // landing (no card taken: the hero keeps the one die).
+        var landed =
+            towerAfterFight(on, data, won: true, healthLeft: on.health);
+        for (var g = 0;
+            g < 40 &&
+                landed.status == TowerStatus.choosing &&
+                towerStoreKindOf(landed) == null;
+            g++) {
+          final next = towerPick(landed, data, null);
+          if (identical(next, landed)) break;
+          landed = next;
+        }
+        // Without extra dice the hero has the one die (no die step).
         if (towerStoreKindOf(landed) == TowerEventKind.merchant &&
-            towerSmithOffered(landed)) {
+            towerSmithOffered(landed) &&
+            (unlocks.isNotEmpty ||
+                towerSmithDiceOf(towerHeroOf(landed, data)).length == 1)) {
           return landed;
         }
       }
@@ -79,6 +91,7 @@ void main() {
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 20);
+    await dismissPopins(tester);
     final c = ProviderScope.containerOf(
         tester.element(find.byType(TowerFloorScreen)));
     expect(find.byKey(const Key('tower_store_menu')), findsOneWidget);
@@ -158,6 +171,7 @@ void main() {
     await tester.pumpWidget(
         const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 20);
+    await dismissPopins(tester);
     await tester.ensureVisible(find.byKey(const Key('tower_good_smith')));
     await tester.tap(find.byKey(const Key('tower_good_smith')));
     await settleRounds(tester, rounds: 8, realMs: 20);

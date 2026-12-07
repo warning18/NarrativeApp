@@ -27,3 +27,15 @@ String heroWalkOf(BuildContext context) {
     return 'ronin';
   }
 }
+
+/// The hero's people and calling ('' and '' before the hero is made), for the
+/// strips of widgets/hero_anim.dart.
+({String race, String calling}) heroIdsOf(BuildContext context) {
+  try {
+    final session = ProviderScope.containerOf(context, listen: false)
+        .read(playerSessionProvider);
+    return (race: session.raceId, calling: session.professionId);
+  } catch (_) {
+    return (race: '', calling: '');
+  }
+}

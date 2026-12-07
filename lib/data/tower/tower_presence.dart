@@ -15,7 +15,8 @@ import 'tower_tables.dart' show TowerFloorKind;
 
 /// Presence for new climbs: off until the user has tried it (the Settings
 /// row, towerPresenceProvider, turns it on for the player's climbs).
-const bool towerPresenceLive = false;
+const bool towerPresenceLive =
+    true; // A rule of the game since v2.10.201 (the user's call).
 
 /// Tests and the simulator only: in place of [towerPresenceLive]; null, as
 /// it says.

@@ -22,8 +22,11 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   final data = towerDataFromAssets();
 
   TowerRun start(int seed,
@@ -104,8 +107,10 @@ void main() {
     }
     expect(
         seen,
-        containsAll(
-            TowerLandingStep.values.toSet()..remove(TowerLandingStep.pedlar)));
+        containsAll(TowerLandingStep.values.toSet()
+          ..remove(TowerLandingStep.pedlar)
+          // A trial's step (tower_skill_face_test), off here.
+          ..remove(TowerLandingStep.placeSkill)));
   });
 
   test('a fight begun, a table or the end: no landing step', () {

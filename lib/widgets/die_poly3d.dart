@@ -34,22 +34,29 @@ double dieSolidScale(DieShape shape) => switch (shape) {
 
 /// How a solid rests: tipped and turned a little from the front facet square
 /// to the viewer, and rolled about the line of sight. The d8 and the d12 sit
-/// well with the shared tip and turn; the d4 is turned further, so two of
-/// its faces show (square on it reads as a flat triangle), and the d10 is
-/// rolled so its apex points up: it stands, its front kite the largest face.
-({double tip, double turn, double roll}) dieRestPoseOf(DieShape shape) =>
+/// well with the shared tip and turn, and the d10 is rolled so its apex
+/// points up: it stands, its front kite the largest face.
+///
+/// The d4 rests as a real one does (v2.10.166): on a face, an apex up, the
+/// landed face leaning back the 19.47 degrees a tetrahedron's side faces lean
+/// (its [tilt]) with its corner up, then turned a little about the upright so
+/// the next face shows beside it. Before, it was tipped over an edge.
+({double tip, double turn, double roll, double tilt}) dieRestPoseOf(
+        DieShape shape) =>
     switch (shape) {
       DieShape.d4 => (
-          tip: dieRestTipX + 0.3,
-          turn: dieRestTurnY + 0.55,
-          roll: 0.0
+          tip: dieRestTipX,
+          turn: -0.8,
+          roll: -math.pi / 2,
+          tilt: math.acos(1 / 3) - math.pi / 2
         ),
       DieShape.d10 => (
           tip: dieRestTipX,
           turn: dieRestTurnY,
-          roll: -math.pi / 2
+          roll: -math.pi / 2,
+          tilt: 0.0
         ),
-      _ => (tip: dieRestTipX, turn: dieRestTurnY, roll: 0.0),
+      _ => (tip: dieRestTipX, turn: dieRestTurnY, roll: 0.0, tilt: 0.0),
     };
 
 /// The least side, in logical pixels, a facet's glyph box may have to be
@@ -116,6 +123,7 @@ class PolyDie3D extends StatelessWidget {
       ..rotateZ(own != null ? own.z : spin * 0.35)
       ..rotateX(rest.tip)
       ..rotateY(rest.turn)
+      ..rotateX(rest.tilt)
       ..rotateZ(rest.roll)
       ..multiply(_rest(solid));
     final m = model.storage;
@@ -256,9 +264,24 @@ class _Facet extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          // A plate shows through the facet's shape; its edge is the kind.
+          if (skin.plate != null)
+            ClipPath(
+              clipper: _FacetClip(points),
+              child: Image.asset(skin.plate!,
+                  key: const Key('die_facet_plate'),
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, __, ___) => ColoredBox(color: fill)),
+            ),
           CustomPaint(
-              painter: _FacetPainter(points, fill, skin.edge,
-                  muted ? 1 - light * 0.7 : 1 - light, front)),
+              painter: _FacetPainter(
+                  points,
+                  skin.plate != null ? Colors.transparent : fill,
+                  skin.plate != null ? face.color : skin.edge,
+                  muted ? 1 - light * 0.7 : 1 - light,
+                  front)),
           if (glyphBox > 0)
             Center(
               // Solid (v2.2.2): a glyph is never faded, the lamp darkens the
@@ -273,6 +296,18 @@ class _Facet extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FacetClip extends CustomClipper<Path> {
+  _FacetClip(this.points);
+
+  final List<Offset> points;
+
+  @override
+  Path getClip(Size size) => Path()..addPolygon(points, true);
+
+  @override
+  bool shouldReclip(_FacetClip old) => old.points != points;
 }
 
 class _FacetPainter extends CustomPainter {

@@ -31,8 +31,10 @@ extension _FightRounds on _FightScreenState {
       );
 
   /// Milliseconds between one party member's effect and the next, so a
-  /// round of dice reads as a sequence rather than one flash.
-  static const int _fxStagger = 160;
+  /// round of dice reads as a sequence rather than one flash. The Tower plays
+  /// each action alone (v2.10.184: the effect flies figure to figure, the
+  /// number pops, a beat), about 3 times shorter under FAST.
+  int get _fxStagger => _hpLag ? _foeTime(playerActMs).inMilliseconds : 160;
 
   /// Rolls a die for every acting party member at once — one face per
   /// member, shown side by side — instead of each combatant taking a
@@ -45,9 +47,17 @@ extension _FightRounds on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) async {
-    if (_over || _rolling || _settlingRound || _rollCount >= _rollCap) return;
-    // A roll while the foes' dice are in the air lands them at once.
-    if (_foePhase) _closeFoePhase();
+    if (_over ||
+        _rolling ||
+        _settlingRound ||
+        _foeTurn ||
+        _foePhase ||
+        _landing ||
+        _rollCount >= _rollCap) {
+      // No hand starts while the foes throw or strike (a tap on their tray
+      // still lands their dice, fight_foe_dice.dart).
+      return;
+    }
     final acting = _actingParty;
     // The locks kept through this roll are frozen for the round.
     _dieLocks.rolled();
@@ -98,6 +108,7 @@ extension _FightRounds on _FightScreenState {
     final forced = rollNumber >= _rollCap;
     _update(() {
       _rolling = false;
+      _landing = true;
       _rollingTo = const {};
       _rollCount = rollNumber;
       _currentFaces
@@ -123,6 +134,7 @@ extension _FightRounds on _FightScreenState {
       if (!mounted) return;
     }
     _update(() {
+      _landing = false;
       _awaitingDecision = !forced;
       _autoAssignTargets();
     });
@@ -234,6 +246,10 @@ extension _FightRounds on _FightScreenState {
     for (final enemy in _enemies) {
       enemy.elementsHitThisRound = {};
     }
+    // Every health bar as it stood before this round's actions: held there
+    // until the last number has popped (the Tower).
+    final hpBefore = _hpSnapshot();
+    final hpSteps = <({int atMs, Map<String, int> shown})>[];
     // Only a Defend face played this round arms the guard signs.
     _signGuardArmed = false;
 
@@ -280,7 +296,8 @@ extension _FightRounds on _FightScreenState {
       final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
           (actor.isPlayer && _core.piercing);
-      final fxDelay = fxIndex++ * _fxStagger;
+      final fxDelay = fxIndex++ * _fxStagger +
+          (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);
       var dealt = 0;
       var drainedFx = 0;
       // Momentum: the built-up hits cash in as a guaranteed critical on
@@ -316,6 +333,10 @@ extension _FightRounds on _FightScreenState {
       if (result.isCritical) lastCritActorId = actor.id;
       // Any member's Mana face feeds the one shared pool.
       if (result.manaGained > 0) manaGained += result.manaGained;
+      // The armour meter: a share of a Mana face's mana wards its roller.
+      if (_armourMeterOn && result.manaGained > 0) {
+        _addArmourMeter(actor, armourMeterFromMana(result.manaGained));
+      }
       // A mend sign turns the player's healing past full into block (worked
       // out before the heal lands).
       final signShield = actor.isPlayer && face.type == 'Heal'
@@ -331,8 +352,12 @@ extension _FightRounds on _FightScreenState {
       }
       healed.currentHealth =
           min(healed.maxHealth, healed.currentHealth + healing);
+      // The armour meter: a share of each heal raises it too.
+      if (_armourMeterOn) {
+        _addArmourMeter(healed, armourMeterFromHeal(healing));
+      }
       if (healed != actor) {
-        _fx(VfxStyle.heal, _memberCardKey(healed.id),
+        _fx(VfxStyle.heal, _memberAimKey(healed.id),
             delayMs: fxDelay, text: '+$healing', textKind: VfxTextKind.heal);
         newEntries.add(_LogEntry(
             trFor(lang, 'heal_target_log')
@@ -369,6 +394,13 @@ extension _FightRounds on _FightScreenState {
         if (candidate != null && _canParryEnemy(candidate)) {
           parryEnemy = candidate;
         }
+      }
+      // With the armour meter, the Glacial Ward and a Defend face dealt as
+      // the ranger's Verdict count double into it.
+      if (_armourMeterOn &&
+          (face.linkedSkillID == glacialWardSkillId ||
+              (actor.isPlayer && _core.verdict && face.type == 'Defend'))) {
+        block *= 2;
       }
       actor.block = (parryEnemy != null ? 0 : block) +
           (_spellBlock[actor.id] ?? 0) +
@@ -589,12 +621,28 @@ extension _FightRounds on _FightScreenState {
           _rollSignStatuses(_signs.strikeStatuses, target, newEntries, lang);
         }
       }
+      // The Lantern Vanguard's heavy blow raises the armour meter.
+      if (_armourMeterOn &&
+          actor.isPlayer &&
+          _core.heavy &&
+          _core.has(Spec.lanternVanguard) &&
+          result.damageDealt > 0) {
+        _addArmourMeter(
+            actor, (result.damageDealt * vanguardMeterShare).floor());
+      }
       // Pain: the strike hurt its roller too.
       if (face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0) {
         final cost = painCost(
             maxHealth: actor.maxHealth, currentHealth: actor.currentHealth);
         if (cost > 0) {
-          actor.currentHealth -= cost;
+          // The Berserker with the armour meter pays from the meter first.
+          if (_armourMeterOn && actor.isPlayer && _core.has(Spec.berserker)) {
+            final paid = painFromMeter(cost, actor.armourMeter);
+            actor.armourMeter = paid.meter;
+            actor.currentHealth -= paid.life;
+          } else {
+            actor.currentHealth -= cost;
+          }
           // The Berserker's life paid feeds Fury (specialisations.dart);
           // the Tar-Hands bleed it into the foe.
           if (actor.isPlayer && _core.has(Spec.berserker)) {
@@ -605,7 +653,7 @@ extension _FightRounds on _FightScreenState {
               target.currentHealth = max(0, target.currentHealth - cost);
             }
           }
-          _fx(VfxStyle.drain, _memberCardKey(actor.id),
+          _fx(VfxStyle.drain, _memberAimKey(actor.id),
               delayMs: fxDelay + 250,
               text: '-$cost',
               textKind: VfxTextKind.hurt);
@@ -631,6 +679,16 @@ extension _FightRounds on _FightScreenState {
         drained: drainedFx,
         delayMs: fxDelay,
       );
+      // This action's own bars drop after its number (the Tower).
+      if (_hpLag) {
+        hpSteps.add((
+          atMs: (fxIndex - 1) * playerActMs +
+              playerActGlowMs +
+              playerFlightMs +
+              playerNumberMs,
+          shown: _hpSnapshot(),
+        ));
+      }
     }
 
     // A Growth face grows each time it's used; an Echo repeats the face
@@ -688,6 +746,10 @@ extension _FightRounds on _FightScreenState {
     _noteFightLength(newEntries, lang);
     _noteSkittishFlights(newEntries, lang);
 
+    if (_hpLag) {
+      _holdHpSteps(hpBefore, hpSteps,
+          (fxIndex - 1) * playerActMs + playerActMs - playerBeatMs);
+    }
     _update(() {
       _awaitingDecision = false;
       _rollCount = 0;
@@ -711,7 +773,9 @@ extension _FightRounds on _FightScreenState {
         milliseconds: _quick
             ? 60
             : _effectsOn
-                ? max(400, (fxIndex - 1) * _fxStagger + 450)
+                ? (_hpLag
+                    ? fxIndex * _fxStagger
+                    : max(400, (fxIndex - 1) * _fxStagger + 450))
                 : 400));
     if (!mounted) return;
     _settlingRound = false;
@@ -721,7 +785,7 @@ extension _FightRounds on _FightScreenState {
       return;
     }
 
-    _takeEnemyTurn(skills, items);
+    unawaited(_takeEnemyTurn(skills, items));
   }
 
   /// A Skittish enemy that's been hurt enough runs for it -- out of the
@@ -773,6 +837,20 @@ extension _FightRounds on _FightScreenState {
     if (writ) _silenced = true;
     _bestHitThisRound = 0;
     _signGuardArmed = false;
+    // The fight styles with the armour meter (combat/armour_meter.dart):
+    // the Briar Guard regains some, the Long Vigil adds some above half
+    // health.
+    if (_armourMeterOn) {
+      final hero = _party.where((m) => m.isPlayer && !m.isKnockedOut);
+      for (final m in hero) {
+        if (_core.has(Spec.briarGuard)) {
+          m.armourMeter = briarMeterRegained(m.armourMeter, m.armourOpening);
+        }
+        if (_core.has(Spec.longVigil) && m.currentHealth * 2 > m.maxHealth) {
+          _addArmourMeter(m, longVigilMeterPerRound);
+        }
+      }
+    }
     // An enemy that fell in their turn (poison, thorns, a guard sign)
     // feeds a kill-heal sign now.
     _feedSignKills(newEntries, lang);
@@ -802,7 +880,7 @@ extension _FightRounds on _FightScreenState {
       if (member.isKnockedOut) continue;
       final poison = poisonDamageFor(member.statusEffects);
       if (poison > 0) {
-        _fx(VfxStyle.poison, _memberCardKey(member.id),
+        _fx(VfxStyle.poison, _memberAimKey(member.id),
             text: '-$poison', textKind: VfxTextKind.hurt);
         member.currentHealth = max(0, member.currentHealth - poison);
         _events.tick(FightStatusTickEvent(
@@ -835,7 +913,7 @@ extension _FightRounds on _FightScreenState {
         }
       }
       if (!member.isKnockedOut && isStunned(member.statusEffects)) {
-        _fx(VfxStyle.stun, _memberCardKey(member.id), delayMs: 200);
+        _fx(VfxStyle.stun, _memberAimKey(member.id), delayMs: 200);
         newEntries.add(_LogEntry(
           '${member.displayName} ${trFor(lang, 'stunned_skip_turn_suffix')}',
           _LogKind.info,
@@ -933,7 +1011,7 @@ extension _FightRounds on _FightScreenState {
     }
 
     if (!canAct) {
-      _takeEnemyTurn(skills, items);
+      unawaited(_takeEnemyTurn(skills, items));
     }
   }
 
@@ -1050,7 +1128,7 @@ extension _FightRounds on _FightScreenState {
     final target = standing.first;
     final dealt = min(_sellswordStrike, target.currentHealth);
     target.currentHealth -= dealt;
-    _fx(VfxStyle.slash, _enemyCardKey(target.key),
+    _fx(VfxStyle.slash, _enemyAimKey(target.key),
         text: '-$dealt', textKind: VfxTextKind.hurt);
     entries.add(_LogEntry(
       trFor(lang, 'sellsword_strikes')

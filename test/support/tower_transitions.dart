@@ -690,6 +690,11 @@ Future<TransitionLog> playTransitions(
     if (k == 'pouch') {
       await tap(find.byKey(const Key('tower_pouch_0')), 'tower_pouch_0',
           choice: true, note: 'which pouch');
+      if (find.byKey(const Key('tower_pantheon_open')).evaluate().isNotEmpty) {
+        await tap(
+            find.byKey(const Key('tower_pantheon_open')), 'tower_pantheon_open',
+            choice: true, note: 'open the clan');
+      }
       continue;
     }
     if (k == 'door') {

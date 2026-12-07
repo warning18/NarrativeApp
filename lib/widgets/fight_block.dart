@@ -207,6 +207,9 @@ class FightBlock extends StatelessWidget {
           // marks go under the plate.
           final twoLines =
               !_nameFitsBeside(box.maxWidth, ranked: ranked, marks: 0);
+          // A name of three lines (a pack's "Armoured Frenzied Harbour Rat")
+          // is set at 8 px to fit the plate, not squeezed down to about 6.
+          final tall = twoLines && _linesOfName(box.maxWidth, ranked) > 2;
           final onPlate = !twoLines &&
               (marks.isEmpty ||
                   _nameFitsBeside(box.maxWidth,
@@ -245,7 +248,7 @@ class FightBlock extends StatelessWidget {
                                     maxLines: 3,
                                     style: TextStyle(
                                         fontFamily: InkFonts.display,
-                                        fontSize: 11,
+                                        fontSize: tall ? 8 : 11,
                                         height: 1.02,
                                         color: plateInk),
                                   ),
@@ -472,6 +475,20 @@ class FightBlock extends StatelessWidget {
   /// Whether the name stays at a readable size (at least 85 % of its 13 sp,
   /// on one line) on a plate [width] wide with its emblem or number, [marks]
   /// marks and its rank beside it.
+  /// How many lines the name takes at the two-line plate's size (11 px).
+  int _linesOfName(double width, bool ranked) {
+    final painter = TextPainter(
+      text: TextSpan(
+          text: name,
+          style: const TextStyle(
+              fontFamily: InkFonts.display, fontSize: 11, height: 1.02)),
+      maxLines: 3,
+      textDirection: TextDirection.ltr,
+    )..layout(
+        maxWidth: (width - 6 - 8 - 16 - (ranked ? 16 : 0)).clamp(20, 1000));
+    return painter.computeLineMetrics().length;
+  }
+
   bool _nameFitsBeside(double width,
       {required bool ranked, required int marks}) {
     final painter = TextPainter(

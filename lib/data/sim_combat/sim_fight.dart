@@ -41,7 +41,10 @@ class _SimFight {
     this.presence = 0,
     this.ashWellOpeningMana = 0,
     this.healthMultiplier = 1.0,
+    this.blowCapShare,
+    this.foeRealDice = false,
     this.anomaly,
+    this.armourMeter = false,
   });
 
   // simulateSimFight's arguments ([c] the character, [s] its signs).
@@ -84,6 +87,31 @@ class _SimFight {
   /// The first foe's health factor (the fight screen's
   /// EncounterModifiers.healthMultiplier: the Tower's shorter Wardens).
   final double healthMultiplier;
+
+  /// One foe blow's most on the hero, a share of its max health (the fight
+  /// screen's EncounterModifiers.towerBlowCap: tower_gentle_start.dart);
+  /// null, none.
+  final double? blowCapShare;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart, the trial):
+  /// the Tower's fight, as the fight screen's EncounterModifiers.
+  final bool foeRealDice;
+
+  /// Armour as a fight meter (armour_meter.dart), as the fight screen plays
+  /// it: the hero's [meter] filled as the fight opens, raised by each
+  /// turn's block, drained by the blows; each ally its own.
+  final bool armourMeter;
+  int meter = 0;
+
+  /// What [meter] opened the fight with (the Briar Guard's regain stops
+  /// there).
+  int meterOpening = 0;
+
+  /// [meter] raised by [amount] armour, never past the cap.
+  void addMeter(int amount) {
+    if (amount <= 0) return;
+    meter = max(meter, min(armourMeterCap(c.maxHealth), meter + amount));
+  }
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
@@ -405,9 +433,17 @@ class _SimFight {
   void mend(int i, int heal) {
     if (i == 0) {
       c.currentHealth = min(c.maxHealth, c.currentHealth + heal);
+      // The armour meter: a share of each heal raises it too.
+      if (armourMeter) addMeter(armourMeterFromHeal(heal));
     } else {
       final a = allies[i - 1];
       a.currentHealth = min(a.maxHealth, a.currentHealth + heal);
+      if (armourMeter) {
+        a.meter = max(
+            a.meter,
+            min(armourMeterCap(a.maxHealth),
+                a.meter + armourMeterFromHeal(heal)));
+      }
     }
   }
 

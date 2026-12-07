@@ -15,7 +15,8 @@ import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
 import '../sim_policy.dart' show simSkillAssignments;
 import '../training.dart';
-import 'tower_coin_sink.dart' show towerApplySmithing;
+import 'tower_basic_skills.dart' show towerApplyBasicSkills;
+import 'tower_die_upgrades.dart';
 import 'tower_clans.dart' show TowerClanTables, towerGiftHealthOf;
 import 'tower_floors.dart' show TowerStream, towerRandom;
 import 'tower_levelup_loot.dart';
@@ -30,6 +31,7 @@ import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerFlaskOf;
 import 'tower_run.dart';
 import 'tower_tables.dart';
+import 'tower_skill_face.dart' show towerApplySkillPlacements;
 
 /// The game's tables the Tower reads, by their file name in
 /// assets/gamedata/ (races, professions, game_config, dice, skills, items,
@@ -48,6 +50,7 @@ class TowerData {
     this.clans = const TowerClanTables(),
     this.factions = const {},
     this.merges = const {},
+    this.skillTrees = const {},
   })  : dice = towerMasteryDiceTable(towerDiceTable(dice)),
         enemies = towerEnemyTable(enemies),
         spellSpecs = parseSpells(spells);
@@ -72,6 +75,7 @@ class TowerData {
         ),
         factions: tables['factions'] ?? const {},
         merges: tables['skill_merges'] ?? const {},
+        skillTrees: tables['skill_trees'] ?? const {},
       );
 
   /// The tables [TowerData.fromTables] reads.
@@ -124,6 +128,10 @@ class TowerData {
   /// (tower_rare_cards.dart). Empty, no fuse card is dealt.
   final Map<String, dynamic> merges;
 
+  /// The skill trees (skill_trees.json), raw: the clans' matrix reads the
+  /// branches they sponsor (tower_clans_open.dart).
+  final Map<String, dynamic> skillTrees;
+
   /// The clans' records parsed (the bot's fights: the standings of the
   /// clans not sworn start where the story's do), built once.
   late final ClanData clanData = ClanData.fromTables(factions: factions);
@@ -143,7 +151,10 @@ class TowerData {
 /// rolled (simDieValue, a run saved before).
 SimCharacter towerFreshHero(String raceId, String professionId,
     Iterable<String> unlockIds, TowerData data,
-    {int unlocksOwned = 0, bool bag = false, int rules = 1}) {
+    {int unlocksOwned = 0,
+    bool bag = false,
+    int rules = 1,
+    bool armour = false}) {
   final hero = SimCharacter.create(
     raceId: raceId,
     race: data.races[raceId] as Map<String, dynamic>? ?? const {},
@@ -172,7 +183,8 @@ SimCharacter towerFreshHero(String raceId, String professionId,
   if (unlocksOwned > 0) {
     hero.maxHealth = (hero.maxHealth *
             (1 +
-                towerHealthPerUnlockFor(raceId, professionId, rules: rules) *
+                towerHealthPerUnlockFor(raceId, professionId,
+                        rules: rules, armour: armour) *
                     unlocksOwned))
         .round();
     hero.currentHealth = hero.maxHealth;
@@ -443,7 +455,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     }
   } else {
     hero = towerFreshHero(run.raceId, run.professionId, run.startUnlocks, data,
-        unlocksOwned: run.unlocksOwned, bag: bag, rules: run.rules);
+        unlocksOwned: run.unlocksOwned,
+        bag: bag,
+        rules: run.rules,
+        armour: run.armourMeter);
     // A clan sworn at the start: its oath on floor 0 (towerStart).
     if (run.taken[0] case final oath?) {
       towerApplyReward(hero, oath, data, bag: bag);
@@ -531,6 +546,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The die the player chose (the floors' heroes are kept on the calling's
   // own, so a new choice rebuilds nothing).
   if (run.dieChoice case final die?) towerRollDie(hero, die, data);
+  // A new skill on a face the player chose (tower_skill_face.dart): the
+  // lost skills gone, the die in play's faces as set.
+  if (run.skillFace) towerApplySkillPlacements(run, hero, data.skills);
   // Rules 11 (towerR11GiftHealth): each gift of a weak branch taken, its
   // share of max health, after the levels and before the bargains' cuts.
   if (run.rules >= towerCallingRules) {
@@ -557,7 +575,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     hero.maxHealth = max(1, hero.maxHealth - cut);
   }
   // Fresher Bargains (tower_bargains.dart): the Croupier's Luck, the
-  // Courtier's max health, the Smith's faces.
+  // Courtier's max health (the Smith's faces are a die upgrade, below).
   towerApplyFreshBargains(run, hero);
   // Rules 10's Grudge (tower_rare_cards.dart): a point to the damage stat a
   // setback and a bargain taken, outside the nudges' caps.
@@ -568,8 +586,14 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // The flask, filled every floor (towerFlaskOf: rules 4's perks too), and
   // the bag the spoils filled.
   hero.potions = towerFlaskOf(run) + run.potions;
-  // The coin sink's hones (tower_coin_sink.dart), on the hero returned only.
-  towerApplySmithing(run, hero);
+  // The faces the climb changed, as Story's die upgrades (the Deaf Smith's
+  // Bargain, the coin sink's hones; tower_die_upgrades.dart), on the hero
+  // returned only.
+  towerApplyDieUpgrades(hero, towerDieUpgradesOf(run, data));
+  // The basic faces as skills (tower_basic_skills.dart): each worth its
+  // skill's rank, after the smith's work (a recast face counts as its new
+  // kind).
+  if (run.basicSkills) towerApplyBasicSkills(hero, data.skills);
   return hero;
 }
 
@@ -600,6 +624,8 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       diceFaces: hero.diceFaces,
       diceSkillAssignments: hero.diceSkillAssignments,
       skillTiers: hero.skillTiers,
+      skillFace: run.skillFace,
+      basicSkills: run.basicSkills,
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {

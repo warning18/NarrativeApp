@@ -17,9 +17,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -30,8 +33,13 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   TestWidgetsFlutterBinding.ensureInitialized();
   final data = towerDataFromAssets();
 
@@ -44,7 +52,7 @@ void main() {
           perks: perks,
           events: towerEventsLive,
           data: data,
-          rules: 1);
+          rules: 2);
 
   /// [run] on [floor] at full health, the floor fought and won: its table.
   TowerRun table(TowerRun run, int floor) {
@@ -55,6 +63,11 @@ void main() {
         health: towerHeroOf(run.copyWith(floor: floor), data).maxHealth);
     return towerAfterFight(on, data, won: true, healthLeft: on.health);
   }
+
+  /// [run] with nothing taken from its table. On rules 2 a floor won deals
+  /// its loot table first (gear, potions, a purse), then its Level Up tables
+  /// (lib/data/tower/tower_levelup_loot.dart, towerDealTable).
+  TowerRun pass(TowerRun run) => towerPick(run, data, null);
 
   test(
       'a floor pays 1, 2 or 3 by band, an Elite as much again, a warden '
@@ -95,16 +108,39 @@ void main() {
     var tables = 0;
     var banished = 0;
     for (final floor in [5, 10, 13, 15, 20, 23]) {
+      // Rules 2: the floor's loot table first. It holds no card a banish
+      // takes, and it rerolls at the table's first price.
       run = table(run, floor).copyWith(coins: 100);
       expect(run.status, TowerStatus.choosing, reason: 'floor $floor');
+      expect(run.table, TowerTableKind.loot, reason: 'floor $floor');
+      expect(run.offer, isNotEmpty, reason: 'floor $floor loot');
+      for (var i = 0; i < run.offer.length; i++) {
+        expect(towerCanBanish(run, i), isFalse,
+            reason: 'floor $floor: the loot card ${run.offer[i].kind.name} '
+                'can be banished');
+      }
+      expect(towerRerollPriceOf(run), 3, reason: 'floor $floor loot');
+      // Then its Level Up table (skills, dice, spells): the one the rerolls
+      // and the banish are bought on.
+      run = pass(run).copyWith(coins: 100);
+      expect(run.status, TowerStatus.choosing, reason: 'floor $floor');
+      expect(run.floor, floor);
+      expect(run.table, TowerTableKind.levelUp, reason: 'floor $floor');
       tables++;
       final marks = run.marks;
       // Rerolls: 3, 5, 7, 9.
       for (final price in [3, 5, 7, 9]) {
         final before = run.coins;
+        final shown = [for (final c in run.offer) '${c.kind.name}:${c.id}'];
+        expect(towerRerollPriceOf(run), price, reason: 'floor $floor reroll');
         run = towerReroll(run, data);
         paid.add(before - run.coins);
         expect(before - run.coins, price, reason: 'floor $floor reroll');
+        // Paid for: the table is the Level Up's still, drawn again.
+        expect(run.table, TowerTableKind.levelUp);
+        expect(
+            [for (final c in run.offer) '${c.kind.name}:${c.id}'], isNot(shown),
+            reason: 'floor $floor: a reroll paid for the same cards');
       }
       // A banish: 4, once a table, five in all.
       final index = [
@@ -123,8 +159,20 @@ void main() {
         expect(before - run.coins, 4, reason: 'floor $floor banish');
         expect(run.banishedIds, contains(id));
         banished++;
-        // One a table.
-        expect(towerCanBanish(run, 0), isFalse, reason: 'a second banish');
+        expect(run.offer.any((c) => c.id == id), isFalse,
+            reason: 'floor $floor: the banished card is still on the table');
+        // One a table: no card left on it can be banished.
+        expect(
+            run.offer.any((c) => const {
+                  TowerRewardKind.skill,
+                  TowerRewardKind.die,
+                  TowerRewardKind.spell
+                }.contains(c.kind)),
+            isTrue,
+            reason: 'floor $floor: nothing left to try a second banish on');
+        for (var i = 0; i < run.offer.length; i++) {
+          expect(towerCanBanish(run, i), isFalse, reason: 'a second banish');
+        }
       } else if (index.isNotEmpty) {
         expect(towerCanBanish(run, index.first), isFalse,
             reason: 'a sixth banish on floor $floor');
@@ -139,8 +187,16 @@ void main() {
   });
 
   test('the stall: the salve 4, the bundle 5, a boon 15; 2, 3, 8 sworn', () {
-    TowerRun landingOf(TowerRun run, int floor) =>
-        towerPick(table(run, floor), data, null).copyWith(coins: 30);
+    // The landing above [floor]: its tables passed (rules 2: the loot
+    // table, then each Level Up table), nothing taken from any.
+    TowerRun landingOf(TowerRun run, int floor) {
+      var at = table(run, floor);
+      for (var i = 0; i < 12 && at.status == TowerStatus.choosing; i++) {
+        at = pass(at);
+      }
+      return at.copyWith(coins: 30);
+    }
+
     TowerRun? plain, sworn;
     for (var seed = 1; seed < 600 && sworn == null; seed++) {
       for (final floor in [5, 10, 15, 20, 25]) {
@@ -155,11 +211,13 @@ void main() {
       }
     }
     expect(sworn, isNotNull, reason: 'no merchant of a clan one can swear to');
-    final full = towerEventOf(plain!, data)!;
+    expect(plain!.rules, 2);
+    expect(sworn!.rules, 2);
+    final full = towerEventOf(plain, data)!;
     expect([for (final s in full.stock!) s.price], [4, 5]);
     expect(full.boon!.price, 15);
     expect(full.discount, isFalse);
-    final half = towerEventOf(sworn!, data)!;
+    final half = towerEventOf(sworn, data)!;
     expect(half.discount, isTrue);
     expect([for (final s in half.stock!) s.price], [2, 3]);
     expect(half.boon!.price, 8);
@@ -209,21 +267,29 @@ void main() {
 
   test('coins are earned in a climb and lost at its end; no coin is marks', () {
     final coinsOf = <TowerRun>[];
-    for (final heat in [0, 3]) {
-      for (var seed = 1; seed <= 150; seed++) {
-        coinsOf.add(playTowerRun(
-            seed: seed,
-            data: data,
-            progress: towerAllUnlocked,
-            events: towerEventsLive,
-            heat: heat,
-            rules: 1));
+    // The rules the test was written on, and the live ones (every coin
+    // source in play: the purses, the gamble, the doors, the Bargains).
+    for (final rules in [2, towerRulesLive]) {
+      for (final heat in [0, 3]) {
+        for (var seed = 1; seed <= (rules == 2 ? 150 : 60); seed++) {
+          coinsOf.add(playTowerRun(
+              seed: seed,
+              data: data,
+              progress: towerAllUnlocked,
+              events: towerEventsLive,
+              heat: heat,
+              rules: rules));
+        }
       }
     }
+    // What each source paid at most, read from the climb's own record.
+    final paidBy = <String, int>{};
     for (final run in coinsOf) {
-      // The most the floors cleared can pay: a shortcut can make any floor
-      // an Elite, so each pays its table's Elite figure.
-      var ceiling = 0;
+      final by = <String, int>{};
+      void add(String source, int coins) =>
+          by[source] = (by[source] ?? 0) + coins;
+      // The floors cleared: a shortcut can make any floor an Elite, so each
+      // pays its table's Elite figure.
       for (var f = 1; f <= run.floorsCleared && f < towerTop; f++) {
         final band = f <= 10 ? 1 : (f <= 20 ? 2 : 3);
         final base = const {5, 15, 25}.contains(f)
@@ -231,22 +297,59 @@ void main() {
             : const {10, 20}.contains(f)
                 ? 5
                 : 1;
-        ceiling += band * (base + 1);
+        add('floors', band * (base + 1));
       }
       // Fresher doors and Bargains (v2.10.151): a Cache door and a
-      // Cup-Factor's coins pay too.
-      ceiling +=
-          run.doors.where((d) => d == 'cache').length * towerCacheCoins.last;
+      // Cup-Factor's coins.
+      add('cache doors',
+          run.doors.where((d) => d == 'cache').length * towerCacheCoins.last);
       for (final f in run.bargainTaken) {
         if (run.bargainDeals[f]?.startsWith('broker') ?? false) {
-          ceiling += towerBrokerCoins[towerBandOf(f)];
+          add('broker', towerBrokerCoins[towerBandOf(f)]);
         }
       }
+      // The floor's extras (towerFloorCoinsOf): the Elite door's coins, and
+      // with Hexborn a coin for a hexed floor (every floor, at most).
+      add('elite doors',
+          run.doors.where((d) => d == 'elite').length * towerDoorEliteCoins);
+      if (towerHoldsRare(run, towerRareHexborn)) {
+        add('hexborn', run.floorsCleared);
+      }
+      // A table refused pays at once where the climb plays that rule.
+      if (run.refusalCoins) {
+        add('refusals', run.refused.length * towerCoinsPerRefusal);
+      }
+      // The loot taken: a purse card's amount (a Twin gamble's second card
+      // too), a Hoard gamble's coins (tower_rules4.dart: 4, and 2 a band),
+      // and with Overflow a coin for each potion a bundle brought.
+      final overflow = towerHoldsRare(run, towerRareOverflow);
+      for (final entry in run.loot.entries) {
+        for (final card in [entry.value, ...?run.gambles[entry.key]]) {
+          switch (card.kind) {
+            case TowerRewardKind.purse:
+              add('purses', card.amount);
+            case TowerRewardKind.gamble when card.id == 'hoard':
+              add('hoards', 4 + 2 * towerLootBandOf(entry.key));
+            case TowerRewardKind.bundle when overflow:
+              add('overflow', towerBundleOf(card.id).potions);
+            default:
+              break;
+          }
+        }
+      }
+      for (final e in by.entries) {
+        paidBy[e.key] = (paidBy[e.key] ?? 0) + e.value;
+      }
+      final ceiling = by.values.fold<int>(0, (a, b) => a + b);
       expect(run.coins, greaterThanOrEqualTo(0), reason: 'seed ${run.seed}');
       expect(run.coinsEarned, inInclusiveRange(0, ceiling),
-          reason: 'seed ${run.seed}: more coins than its floors pay');
+          reason: 'seed ${run.seed} (rules ${run.rules}, Heat ${run.heat}): '
+              'more coins than its sources pay: $by');
       expect(run.coins, lessThanOrEqualTo(run.coinsEarned),
           reason: 'seed ${run.seed}: coins from nowhere');
+      // What follows is held on the rules it was written for (the live
+      // rules' marks and records have their own guards).
+      if (run.rules != 2) continue;
       // The marks are the floors', the Heat's and the stores', never the coins'.
       expect(run.marksEarned,
           towerMarksOf(run.heightCleared, run.refused.length, heat: run.heat),
@@ -260,20 +363,39 @@ void main() {
               run.marks +
               towerFirstWinBonusOf(run, towerAllUnlocked.heatWon),
           reason: 'seed ${run.seed}');
-      expect(jsonEncode(after.toJson()), isNot(contains('coin')));
+      // The record keeps the climb's rule, never a coin: the coin sink's
+      // flag (a rule since v2.10.201, tower_coin_sink.dart; a bool in the
+      // last climb's replay) is the one place the word is written.
+      expect(run.coinSink, isTrue, reason: 'seed ${run.seed}');
+      final saved = jsonEncode(after.toJson());
+      expect('"coinSink"'.allMatches(saved), hasLength(1),
+          reason: 'seed ${run.seed}');
+      expect(saved.replaceFirst('"coinSink":true', ''), isNot(contains('coin')),
+          reason: 'seed ${run.seed}');
       final next = towerStart(
           seed: run.seed + 1,
           raceId: 'human',
           professionId: 'warrior',
           events: towerEventsLive,
           data: data,
-          rules: 1);
+          rules: 2);
       expect(next.coins, 0);
     }
-    // About 50 a climb with every unlock, 80 in a won one (the changelog).
-    final mean = coinsOf.map((r) => r.coinsEarned).reduce((a, b) => a + b) /
-        coinsOf.length;
-    final wins = coinsOf.where((r) => r.status == TowerStatus.won).toList();
+    // The ceiling counts every source a climb can earn from, and the climbs
+    // really used them (else a source could be mis-read and never show).
+    debugPrint('coin ceilings by source: $paidBy');
+    // (The bot takes no Cache door and refuses no table in these climbs:
+    // those two are counted for a climb that does.)
+    for (final source in ['floors', 'purses', 'broker', 'hoards']) {
+      expect(paidBy[source] ?? 0, greaterThan(0),
+          reason: 'no climb earned from the $source: $paidBy');
+    }
+    // About 50 a climb with every unlock, 80 in a won one (the changelog),
+    // on the rules those figures were written for.
+    final onTwo = coinsOf.where((r) => r.rules == 2).toList();
+    final mean =
+        onTwo.map((r) => r.coinsEarned).reduce((a, b) => a + b) / onTwo.length;
+    final wins = onTwo.where((r) => r.status == TowerStatus.won).toList();
     final wonMean =
         wins.map((r) => r.coinsEarned).reduce((a, b) => a + b) / wins.length;
     expect(mean, inInclusiveRange(25, 70), reason: 'a climb earns $mean coins');

@@ -65,7 +65,7 @@
         "effects": [
           {
             "note": "The Dominion splits: the Order turns on the Inquisition.",
-            "note_fr": "Le Dominion se divise : l’Ordre se retourne contre l’Inquisition."
+            "note_fr": "Le Domaine se divise : l’Ordre se retourne contre l’Inquisition."
           },
           {
             "faction": "vigil",
@@ -169,7 +169,7 @@
         "effects": [
           {
             "note": "Hesk Morrow takes the Throne: the Dominion at the end is a crusade.",
-            "note_fr": "Hesk Morrow prend le Trône : à la fin, le Dominion est une croisade."
+            "note_fr": "Hesk Morrow prend le Trône : à la fin, le Domaine est une croisade."
           },
           {
             "subclan": "order",
@@ -187,7 +187,7 @@
         "effects": [
           {
             "note": "Regent Oriel takes the Throne: the Dominion at the end is an inquisition.",
-            "note_fr": "Le Régent Oriel prend le Trône : à la fin, le Dominion est une inquisition."
+            "note_fr": "Le Régent Oriel prend le Trône : à la fin, le Domaine est une inquisition."
           },
           {
             "subclan": "inquisition",
@@ -205,7 +205,7 @@
         "effects": [
           {
             "note": "Maud Tallis takes the Throne: the Dominion at the end is a church.",
-            "note_fr": "Maud Tallis prend le Trône : à la fin, le Dominion est une Église."
+            "note_fr": "Maud Tallis prend le Trône : à la fin, le Domaine est une Église."
           },
           {
             "subclan": "wickwardens",
@@ -273,7 +273,7 @@
         "stage": "Choice",
         "chapter": 6,
         "text": "A restored Charter arms the Dominion; a burned one arms whoever the Compact chooses.",
-        "text_fr": "Une Charte restaurée arme le Dominion ; une Charte brûlée arme qui le Pacte choisira."
+        "text_fr": "Une Charte restaurée arme le Domaine ; une Charte brûlée arme qui le Pacte choisira."
       }
     ],
     "outcomes": [
@@ -283,7 +283,7 @@
         "effects": [
           {
             "note": "The Compact splits, and the restored Charter arms the Dominion.",
-            "note_fr": "Le Pacte se divise, et la Charte restaurée arme le Dominion."
+            "note_fr": "Le Pacte se divise, et la Charte restaurée arme le Domaine."
           },
           {
             "faction": "dominion",

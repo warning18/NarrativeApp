@@ -30,11 +30,14 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 Future<void> _settle(WidgetTester tester, [int n = 10]) =>
     settleRounds(tester, rounds: n, realMs: 40);
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   // Not about the pouches (on since v2.10.84): pinned off so the test keeps
   // what it checks; ux_tower_pouch_screen_test covers the pouch step.
   setUp(() => towerPouchOverride = false);
@@ -108,6 +111,7 @@ void main() {
             child: const MaterialApp(
                 debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
     await _settle(tester, 30);
+    await dismissPopins(tester);
     return ProviderScope.containerOf(
         tester.element(find.byType(TowerFloorScreen)));
   }
@@ -165,6 +169,7 @@ void main() {
     expect(next.checkPending, isTrue);
     await c.read(towerProvider.notifier).setRun(next);
     await _settle(tester, 12);
+    await dismissPopins(tester);
     expect(find.byKey(const Key('tower_event_modal')), findsOneWidget);
     expect(find.byKey(const Key('tower_event_face')), findsOneWidget);
     await shot(tester, 'modal-setback-face');

@@ -94,13 +94,15 @@ extension _FightQueries on _FightScreenState {
   /// [telegraphTierFor] off the party's best Perception, one step worse
   /// under a Dark battlefield, and nothing at all during an Ambush's
   /// opening round.
-  TelegraphTier _effectiveTierFor(_EnemyMember enemy) {
+  /// [read] is Perception added to the party's own (the Tower's foe dice
+  /// on the early floors, EncounterModifiers.foeDiceRead); 0 elsewhere.
+  TelegraphTier _effectiveTierFor(_EnemyMember enemy, {int read = 0}) {
     if (_condition == BattlefieldCondition.ambush && _roundsStarted <= 1) {
       return TelegraphTier.none;
     }
     // Fog, dust and snow take from the party's read (v1.208).
     final tier = telegraphTierFor(
-        _bestPartyPerception() - _groundPerceptionPenalty, enemy.guile);
+        _bestPartyPerception() + read - _groundPerceptionPenalty, enemy.guile);
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 
@@ -265,6 +267,49 @@ extension _FightQueries on _FightScreenState {
         boss: isBossEnemy(enemy.enemyId, enemy.data));
   }
 
+  /// Whether this fight plays armour as a meter (combat/armour_meter.dart):
+  /// a Tower fight its climb's switch, any other fight the switch as it is.
+  bool get _armourMeterOn =>
+      widget.modifiers.tower ? widget.modifiers.armourMeter : armourMeterOn;
+
+  /// [member]'s meter raised by [amount] armour, never past the cap.
+  void _addArmourMeter(_PartyMember member, int amount) {
+    member.armourMeter =
+        armourMeterGained(member.armourMeter, amount, member.maxHealth);
+  }
+
+  /// [member]'s meter once the dice on the table have played, as
+  /// [_confirmRoll] fills it: a share of each heal that lands on [member]
+  /// ([armourMeterFromHeal], whoever rolled it, [_healTargetFor]) and of
+  /// [member]'s own Mana face ([armourMeterFromMana]), up to the cap. The
+  /// block is added after, in the foes' turn ([armourMeterRaised]).
+  int _meterAfterPlannedFaces(
+      _PartyMember member, Map<String, _FacePreview> previews) {
+    var gain = 0;
+    for (final entry in previews.entries) {
+      final preview = entry.value;
+      final actor = _memberById(entry.key);
+      if (actor == null) continue;
+      if (entry.key == member.id && preview.result.manaGained > 0) {
+        gain += armourMeterFromMana(preview.result.manaGained);
+      }
+      if (preview.healing > 0) {
+        final healed = _roleOf(preview.result) == FaceRole.heal
+            ? _healTargetFor(actor)
+            : actor;
+        if (healed.id == member.id) {
+          gain += armourMeterFromHeal(preview.healing);
+        }
+      }
+    }
+    return armourMeterGained(member.armourMeter, gain, member.maxHealth);
+  }
+
+  /// [member]'s armour with no element's resist: what fills the meter as
+  /// the fight opens (_mitigationFor less the resist).
+  int _armourOf(_PartyMember member, Map<String, dynamic> items) =>
+      _mitigationFor(member, '', items);
+
   /// How much of a hit of [element] [target]'s armor soaks: base armor,
   /// gear (with its stat scaling, alignment bonus and set/unique effects),
   /// an armed Iron Skin charm and the gear's resist to the element. Block
@@ -294,8 +339,14 @@ extension _FightQueries on _FightScreenState {
   /// its target, less the target's armor, resist and block -- the block
   /// already up, or the one the dice on the table would raise. Null when
   /// nothing is telegraphed.
-  ({int raw, int net})? _expectedHit(_EnemyMember enemy,
-      Map<String, dynamic> skills, Map<String, dynamic> items) {
+  /// The foes' first turn of an ambush (they strike before the party).
+  bool get _isAmbushRound =>
+      _condition == BattlefieldCondition.ambush && _roundsStarted <= 1;
+
+  ({int raw, int net, int absorbed, int meter})? _expectedHit(
+      _EnemyMember enemy,
+      Map<String, dynamic> skills,
+      Map<String, dynamic> items) {
     final pending = enemy.pendingMove;
     if (pending == null) return null;
     final target = _memberById(pending.targetId);
@@ -316,9 +367,27 @@ extension _FightQueries on _FightScreenState {
     if (planned != null) {
       block = max(block, planned.block + (_spellBlock[target.id] ?? 0));
     }
+    if (_armourMeterOn) {
+      // The meter (armour_meter.dart): the element's resist cuts the blow,
+      // the meter as it will stand in the foes' turn (this turn's block in
+      // it) soaks the rest. [absorbed] is what the meter takes.
+      final resist = _elementalResist(
+              pending.move.element, target.equippedItemIds, items) +
+          armourMeterFlatCut(_armourOf(target, items));
+      final meter = armourMeterRaised(
+          _meterAfterPlannedFaces(target, previews), block, target.maxHealth);
+      final cut = max(0, raw - resist);
+      final soak = armourMeterSoak(cut, meter);
+      return (
+        raw: raw,
+        net: soak.damage,
+        absorbed: cut - soak.damage,
+        meter: meter
+      );
+    }
     final net = max(
         0, raw - block - _mitigationFor(target, pending.move.element, items));
-    return (raw: raw, net: net);
+    return (raw: raw, net: net, absorbed: min(raw, block), meter: 0);
   }
 
   /// The acting members whose face as played this round (see

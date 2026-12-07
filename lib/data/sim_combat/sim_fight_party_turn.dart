@@ -53,6 +53,14 @@ extension _SimFightPartyTurn on _SimFight {
       }
     }
 
+    // The fight styles with the armour meter (armour_meter.dart): the
+    // Briar Guard regains some, the Long Vigil adds some above half health.
+    if (armourMeter && !c.isKnockedOut) {
+      if (has(Spec.briarGuard)) meter = briarMeterRegained(meter, meterOpening);
+      if (has(Spec.longVigil) && c.currentHealth * 2 > c.maxHealth) {
+        addMeter(longVigilMeterPerRound);
+      }
+    }
     if (c.currentHealth < 0.4 * c.maxHealth && c.potions > 0) {
       c.potions--;
       potionsUsed++;
@@ -89,14 +97,23 @@ extension _SimFightPartyTurn on _SimFight {
             _hasReactiveMoves(e.data)) {
           continue;
         }
-        e.planned = resolveEnemyMove(
-          enemy: {...e.data, 'damage': e.damage},
-          skills: skills,
-          enemyCurrentHealth: e.health,
-          enemyMaxHealth: e.maxHealth,
-          random: random,
-          elementsHitThisRound: <String>{},
-        );
+        e.planned = foeRealDice
+            ? rollFoeDie(
+                enemyId: e.id,
+                enemy: {...e.data, 'damage': e.damage},
+                skills: skills,
+                enemyCurrentHealth: e.health,
+                enemyMaxHealth: e.maxHealth,
+                random: random,
+              ).move
+            : resolveEnemyMove(
+                enemy: {...e.data, 'damage': e.damage},
+                skills: skills,
+                enemyCurrentHealth: e.health,
+                enemyMaxHealth: e.maxHealth,
+                random: random,
+                elementsHitThisRound: <String>{},
+              );
       }
     }
     block = _castSpellIfWorth(
@@ -323,6 +340,9 @@ extension _SimFightPartyTurn on _SimFight {
               perceptionCritBonus(c.professionId, c.perception) +
               ledgerChain,
           forceCritical: sure,
+          // With the armour meter, a skill that strikes from armour (Bastion
+          // Slam) reads the meter as it stands.
+          armor: armourMeter ? meter : 0,
         );
     var result = rollFace(sure: sureCrit);
     // The cores on the face (profession_cores.dart), and their
@@ -363,6 +383,10 @@ extension _SimFightPartyTurn on _SimFight {
         );
         fury = 0;
         heavy = true;
+        // The Lantern Vanguard's heavy blow raises the armour meter.
+        if (armourMeter && has(Spec.lanternVanguard)) {
+          addMeter((result.damageDealt * vanguardMeterShare).floor());
+        }
       } else {
         fury++;
       }
@@ -417,7 +441,14 @@ extension _SimFightPartyTurn on _SimFight {
         maxHealth: c.maxHealth,
         currentHealth: c.currentHealth,
       );
-      c.currentHealth -= cost;
+      // The Berserker with the armour meter pays from the meter first.
+      if (armourMeter && has(Spec.berserker)) {
+        final paid = painFromMeter(cost, meter);
+        meter = paid.meter;
+        c.currentHealth -= paid.life;
+      } else {
+        c.currentHealth -= cost;
+      }
       // The Berserker's life paid feeds Fury (and, Tar-Hands, bleeds the
       // enemy).
       if (has(Spec.berserker) && cost > 0 && core == ProfessionCore.fury) {
@@ -613,7 +644,12 @@ extension _SimFightPartyTurn on _SimFight {
         parried = true;
       }
     }
-    if (!parried) block += result.blockAmount;
+    // With the armour meter, the Glacial Ward and a Defend face dealt as
+    // the ranger's Verdict count double into it.
+    final doubled = armourMeter &&
+        (face.linkedSkillID == glacialWardSkillId ||
+            (verdict && face.type == 'Defend'));
+    if (!parried) block += result.blockAmount * (doubled ? 2 : 1);
     // The Last Watch: a Defend face feeds the fire.
     if (face.type == 'Defend' &&
         has(Spec.longVigil) &&
@@ -628,6 +664,8 @@ extension _SimFightPartyTurn on _SimFight {
       c.currentHealth = min(c.maxHealth, c.currentHealth + s.guardHeal);
     }
     if (result.manaGained > 0) {
+      // The armour meter: a share of a Mana face's mana wards the hero.
+      if (armourMeter) addMeter(armourMeterFromMana(result.manaGained));
       final before = c.mana;
       final overflow = c.mana + result.manaGained - c.maxMana;
       c.mana = min(c.maxMana, c.mana + result.manaGained);

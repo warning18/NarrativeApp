@@ -372,6 +372,42 @@ extension _FightBoardView on _FightScreenState {
       enemy.affixes.length +
       (enemy.currentPhase == null ? 0 : 1);
 
+  /// The Tower's foe bar says the blow your die will land in a number at its
+  /// end (the bar's pale part is the same blow).
+  Widget _foeBarWithBlow(Widget bar, int blow, {int guard = 0}) {
+    if (!TowerPanelStyle.of(context)) return bar;
+    final row = blow <= 0
+        ? bar
+        : Row(key: const Key('foe_blow_preview'), children: [
+            Expanded(child: bar),
+            const SizedBox(width: 4),
+            Text('-$blow',
+                style: const TextStyle(
+                    fontFamily: InkFonts.display,
+                    fontSize: 12,
+                    color: inkPaper,
+                    shadows: [Shadow(color: inkBlack, blurRadius: 2)])),
+          ]);
+    // The guard it has up, under the bar (nothing at 0).
+    if (guard <= 0) return row;
+    return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: InkArmourChip(
+                  key: const Key('foe_guard_chip'),
+                  value: guard,
+                  tip: tr(ref, 'armour_guard_tip')),
+            ),
+          ),
+        ]);
+  }
+
   Widget _buildEnemySlot(
       _EnemyMember enemy, Map<String, _FacePreview> previews) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -486,10 +522,15 @@ extension _FightBoardView on _FightScreenState {
           armor: enemy.isAlive && enemy.guard > 0 ? enemy.guard : null,
           bar: Tooltip(
             message: boss ? '' : tr(ref, 'execute_tick_tip'),
-            child: _buildHpBar(enemy.currentHealth, enemy.maxHealth,
-                pending: enemy.isAlive ? pending : 0,
-                executeLine: enemy.isAlive && !boss,
-                foe: true),
+            child: _foeBarWithBlow(
+                _buildHpBar(enemy.currentHealth, enemy.maxHealth,
+                    holdId: 'e:${enemy.key}',
+                    pending: enemy.isAlive ? pending : 0,
+                    statuses: enemy.statusEffects,
+                    executeLine: enemy.isAlive && !boss,
+                    foe: true),
+                enemy.isAlive ? pending : 0,
+                guard: enemy.isAlive ? enemy.guard : 0),
           ),
           chips: icons,
           // The foe's die, a small icon under the bar for the round (version
@@ -502,6 +543,8 @@ extension _FightBoardView on _FightScreenState {
                     key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
                     child: FoeDieChip(
                       view: dieView,
+                      acting: _foeActing == enemy.key,
+                      done: _foeActed.contains(enemy.key),
                       onTap: () => showFoeDieDetail(context, ref,
                           view: dieView,
                           foeName: enemy.displayName,
@@ -613,6 +656,12 @@ extension _FightBoardView on _FightScreenState {
                     : canLock
                         ? 'dice_pick_hint'
                         : 'confirm_hint';
+    // The Tower says how to aim and keep a die on the first round of a fight
+    // only; the kept strip and the long press say the rest.
+    final hushed = TowerPanelStyle.of(context) &&
+        _roundsStarted > 1 &&
+        (hintKey == 'dice_pick_hint' || hintKey == 'dice_picked_hint');
+    final hintText = hushed ? '' : tr(ref, hintKey);
     return Column(
       children: [
         Expanded(
@@ -679,6 +728,14 @@ extension _FightBoardView on _FightScreenState {
                                 ],
                                 foes: [for (final e in _enemies) e.enemyId],
                                 height: fightFigureHeight(size.width),
+                                // The effects land on the figures (the Story
+                                // board's too), the cards their fallback.
+                                allyKeys: [
+                                  for (final m in _party) _figureKey(m.id),
+                                ],
+                                foeKeys: [
+                                  for (final e in _enemies) _figureKey(e.key),
+                                ],
                               ),
                             ),
                           ),
@@ -716,8 +773,8 @@ extension _FightBoardView on _FightScreenState {
                                   hideName: TowerPanelStyle.of(context) &&
                                       size.height <
                                           tileH +
-                                              _hintHeight(tr(ref, hintKey),
-                                                  size.width - 16) +
+                                              _hintHeight(
+                                                  hintText, size.width - 16) +
                                               16,
                                   // A thrown die turns by the plan's own
                                   // angles (the throw's time is the roll);
@@ -741,11 +798,8 @@ extension _FightBoardView on _FightScreenState {
                           Positioned(
                             left: 8,
                             right: 8,
-                            bottom: max(
-                                40.0,
-                                10 +
-                                    _hintHeight(
-                                        tr(ref, hintKey), size.width - 16)),
+                            bottom: max(40.0,
+                                10 + _hintHeight(hintText, size.width - 16)),
                             child: IgnorePointer(
                               child: Row(
                                 mainAxisAlignment:
@@ -764,7 +818,7 @@ extension _FightBoardView on _FightScreenState {
                           bottom: 6,
                           child: IgnorePointer(
                             child: Text(
-                              tr(ref, hintKey),
+                              hintText,
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -789,15 +843,14 @@ extension _FightBoardView on _FightScreenState {
           ),
         ),
         if (TowerPanelStyle.of(context) && acting.isNotEmpty)
-          KeyedSubtree(
-              key: _faceStripKey, child: _buildTowerFaceStrip(acting.first)),
+          KeyedSubtree(key: _faceStripKey, child: _buildTowerKeptStrip(acting)),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
           _buildComboChips(plan),
         const SizedBox(height: 6),
-        // The Tower's ink folds "Kept" away: a kept die wears its ring on the
-        // board, the room goes to the pictures above.
+        // The Tower's ink has its own kept strip (above), in place of the
+        // old row of faces.
         if (!TowerPanelStyle.of(context))
           _buildKeptRow(acting, canLock, colorScheme),
       ],

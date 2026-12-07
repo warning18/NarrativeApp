@@ -17,6 +17,8 @@ import '../../widgets/fit_words_text.dart';
 
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'tower_card_art.dart' show towerCardSealBlank;
+import 'tower_halo.dart';
+import 'tower_tattoo_back.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 
@@ -164,6 +166,8 @@ class TowerStyledCard extends StatelessWidget {
     this.statsMore = 0,
     this.kindIcon,
     this.noteIcon,
+    this.faces,
+    this.art,
   });
 
   final TowerCardStyle style;
@@ -178,6 +182,9 @@ class TowerStyledCard extends StatelessWidget {
   /// The piece's own icon, beside the kind line.
   final Widget? kindIcon;
 
+  /// A die's faces as a row of discs, under its size (the die card).
+  final Widget? faces;
+
   /// The worn piece's small icon, beside the note ("vs your Oakwood Staff").
   final Widget? noteIcon;
 
@@ -187,6 +194,9 @@ class TowerStyledCard extends StatelessWidget {
 
   /// Art's vignette (96 x 64) across the top.
   final String vignette;
+
+  /// Instead of the vignette: the thing the card gives (a gear card's item).
+  final Widget? art;
 
   /// The glyph in the corner badge (the badge stays when colour is lost).
   final Widget badge;
@@ -231,10 +241,12 @@ class TowerStyledCard extends StatelessWidget {
       Expanded(
         flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset(vignette,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: inkDark)),
+          art ??
+              Image.asset(vignette,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) =>
+                      const ColoredBox(color: inkDark)),
           Positioned(
             left: 5,
             top: 5,
@@ -290,22 +302,33 @@ class TowerStyledCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 2),
-            Expanded(
-              child: stats.isNotEmpty
-                  ? _StatRows(stats, statsMore, look.ink)
-                  // The words shrink, then give lines up with an ellipsis, to
-                  // stay inside their box: at French 320 with the text
-                  // setting at 1.3x they ran under the standing line below.
-                  : FitWordsText(text,
-                      textAlign: TextAlign.center,
-                      fitHeight: true,
-                      intrinsicSafe: true,
-                      minScale: 0.7,
-                      maxLines:
-                          note == null ? (small ? 7 : 5) : (_longNote ? 4 : 3),
-                      style: _prose(
-                          small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
-            ),
+            if (faces != null) ...[
+              Text(text,
+                  textAlign: TextAlign.center, style: _display(15, look.ink)),
+              const SizedBox(height: 4),
+              Expanded(
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: faces),
+                ),
+              ),
+            ] else
+              Expanded(
+                child: stats.isNotEmpty
+                    ? _StatRows(stats, statsMore, look.ink)
+                    // The words shrink, then give lines up with an ellipsis, to
+                    // stay inside their box: at French 320 with the text
+                    // setting at 1.3x they ran under the standing line below.
+                    : FitWordsText(text,
+                        textAlign: TextAlign.center,
+                        fitHeight: true,
+                        intrinsicSafe: true,
+                        minScale: 0.7,
+                        maxLines: note == null
+                            ? (small ? 7 : 5)
+                            : (_longNote ? 4 : 3),
+                        style: _prose(
+                            small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
+              ),
             if (note != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
@@ -495,7 +518,17 @@ class TowerCardBack extends StatelessWidget {
     this.name,
     this.height = towerStyledCardHeight,
     this.emblem,
+    this.tier = 0,
+    this.halo = true,
   });
+
+  /// The rarity of what is behind it (a pouch's chest tier): a smoky halo
+  /// round the back ([TowerHalo]); none for the common.
+  final int tier;
+
+  /// Whether the back draws its own halo (a row of backs draws theirs under
+  /// the whole row, so no back's smoke falls on its neighbour).
+  final bool halo;
 
   final Color? band;
   final String? name;
@@ -508,7 +541,14 @@ class TowerCardBack extends StatelessWidget {
   final Widget? emblem;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: towerTattooBack,
+        builder: (context, tattoo, _) => halo
+            ? TowerHalo(index: tier, radius: 10, child: _card(tattoo))
+            : _card(tattoo),
+      );
+
+  Widget _card(bool tattoo) => SizedBox(
         width: towerStyledCardWidth,
         height: height,
         child: DecoratedBox(
@@ -521,27 +561,39 @@ class TowerCardBack extends StatelessWidget {
             child: Stack(fit: StackFit.expand, children: [
               Padding(
                 padding: const EdgeInsets.all(7),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      border: Border.all(
-                          color: inkPaper.withValues(alpha: 0.9), width: 1)),
-                  child: ClipRect(
-                    child: CustomPaint(
-                        painter:
-                            _DiamondsPainter(rings: _diamondRings(height - 14)),
-                        size: Size(108, height - 14)),
-                  ),
-                ),
+                child: tattoo
+                    ? ClipRect(
+                        child: TowerTattooBack(size: Size(108, height - 14)))
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                            border: Border.all(
+                                color: inkPaper.withValues(alpha: 0.9),
+                                width: 1)),
+                        child: ClipRect(
+                          child: CustomPaint(
+                              painter: _DiamondsPainter(
+                                  rings: _diamondRings(height - 14)),
+                              size: Size(108, height - 14)),
+                        ),
+                      ),
               ),
               Center(
-                child: emblem ??
-                    Image.asset(towerCardSealBlank,
-                        width: 56,
-                        height: 56,
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none),
+                // On the tattoo the picture is smaller, so the band shows
+                // down its sides.
+                child: (emblem == null || !tattoo)
+                    ? emblem
+                    : Transform.scale(scale: 0.74, child: emblem),
               ),
-              if (band != null)
+              if (emblem == null)
+                Center(
+                  child: emblem ??
+                      Image.asset(towerCardSealBlank,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.none),
+                ),
+              if (band != null && !tattoo)
                 Positioned(
                     top: 0,
                     left: 0,

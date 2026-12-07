@@ -13,20 +13,13 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
-    show
-        towerAutoFirstRollProvider,
-        towerCheapMerchantProvider,
-        towerCoinSinkProvider,
-        towerEarlyDieProvider,
-        towerEarlyEmbersProvider,
-        towerFreshBargainsProvider,
-        towerFreshDoorsProvider,
-        towerMageManaProvider,
-        towerMasteryProvider,
-        towerOneStatCardProvider,
-        towerPresenceProvider,
-        towerRiskyGambleProvider,
-        towerShortWardensProvider;
+    show towerAutoFirstRollProvider, towerFoeRealDiceProvider;
+import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
+import '../../data/tower/tower_clans_open.dart'
+    show towerStartPoolFor, towerUnlockOffered;
+import '../../data/tower/tower_tables.dart' show towerUnlockOf;
+import '../../data/tower/tower_clan_rank.dart'
+    show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_mastery.dart'
     show towerMasteryDieFor, towerMasteryOn;
 import '../../data/tower/tower_coins.dart';
@@ -49,6 +42,7 @@ import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
 import 'tower_fight_launcher.dart';
+import '../../data/tower/tower_skill_face.dart' show towerPlaceSkill;
 
 /// The tables the Tower's engine reads (races, professions, game config,
 /// dice, skills, items, enemies, spells), as the engine's rules see them
@@ -91,7 +85,8 @@ class TowerState {
       {this.progress = const TowerProgress(),
       this.run,
       this.fightLeft,
-      this.leftMidway = false});
+      this.leftMidway = false,
+      this.oldRules = false});
 
   final TowerProgress progress;
   final TowerRun? run;
@@ -107,6 +102,10 @@ class TowerState {
   /// Whether [fightLeft] was left mid-way (lost by leaving), not ended by
   /// its fight: the end screen then says why.
   final bool leftMidway;
+
+  /// Whether [fightLeft] is a climb begun under the Tower's first rules,
+  /// closed as it loaded (towerRetireOldRules): the end screen says why.
+  final bool oldRules;
 }
 
 /// Loads the Tower's save and changes it: a run started, a card picked,
@@ -121,21 +120,37 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? earlyDie,
       bool Function()? oneStatCard,
       bool Function()? shortWardens,
+      bool Function()? blowCap,
+      bool Function()? skillFace,
+      bool Function()? calmFirst,
+      bool Function()? foeRealDice,
       bool Function()? earlyEmbers,
       bool Function()? cheapMerchant,
       bool Function()? freshBargains,
       bool Function()? freshDoors,
-      bool Function()? mastery})
-      : _autoFirstRoll = autoFirstRoll,
+      bool Function()? mastery,
+      bool Function()? clanRank,
+      bool Function()? clansOpen,
+      bool Function()? callingsOpen,
+      Future<void> Function()? flagsLoaded})
+      : _flagsLoaded = flagsLoaded,
+        _autoFirstRoll = autoFirstRoll,
         _mageMana = mageMana,
         _earlyDie = earlyDie,
         _oneStatCard = oneStatCard,
         _shortWardens = shortWardens,
+        _blowCap = blowCap,
+        _skillFace = skillFace,
+        _calmFirst = calmFirst,
+        _foeRealDice = foeRealDice,
+        _clansOpen = clansOpen,
+        _callingsOpen = callingsOpen,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
         _freshBargains = freshBargains,
         _freshDoors = freshDoors,
         _mastery = mastery,
+        _clanRank = clanRank,
         _coinSink = coinSink,
         _riskyGamble = riskyGamble,
         _presence = presence,
@@ -163,6 +178,23 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   final bool Function()? _earlyDie;
   final bool Function()? _oneStatCard;
   final bool Function()? _shortWardens;
+  final bool Function()? _blowCap;
+  final bool Function()? _skillFace;
+
+  /// The calm first fight and straight ambushes (tower_calm_first.dart),
+  /// read as a climb begins.
+  final bool Function()? _calmFirst;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart), read as a
+  /// climb begins.
+  final bool Function()? _foeRealDice;
+
+  /// The Tower's clans from the hero (tower_clans_open.dart), read as a
+  /// climb begins and as the shop sells.
+  final bool Function()? _clansOpen;
+
+  /// Every calling open (tower_clans_open.dart), read as the shop sells.
+  final bool Function()? _callingsOpen;
 
   /// The player's Heat-and-coins-earlier trials (tower_early.dart), read as
   /// a climb begins.
@@ -173,13 +205,30 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// as a climb begins.
   final bool Function()? _freshBargains;
   final bool Function()? _freshDoors;
+
+  /// Completes once every trial switch above has its saved value (each is a
+  /// PersistedFlagNotifier that loads it a moment after it is first read):
+  /// awaited before a climb reads them, so a switch turned on yesterday is
+  /// played today without Settings being opened first.
+  final Future<void> Function()? _flagsLoaded;
   final bool Function()? _mastery;
+  final bool Function()? _clanRank;
 
   TowerSave? _save;
 
   Future<void> _load() async {
     final save = _save = await TowerSave.open();
     final run = save.loadRun();
+    // A climb begun under the first rules and still going: ended as a
+    // retreat, its record kept, the end screen saying why.
+    if (run != null) {
+      if (towerRetireOldRules(run) case final retired?) {
+        final progress = await save.endRun(retired);
+        state = AsyncValue.data(
+            TowerState(progress: progress, fightLeft: retired, oldRules: true));
+        return;
+      }
+    }
     // A fight begun and never finished counts as lost: the run ends there.
     // A run saved already over (its fight's result saved as the fight
     // ended, [fightOver], and the app closed before its end screen): it
@@ -236,6 +285,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     int heat = 0,
     Set<TowerHeatRule>? carte,
     String? friend,
+    String? sworn,
+    bool descent = false,
   }) =>
       _starting ??= _start(
         data: data,
@@ -245,6 +296,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         heat: heat,
         carte: carte,
         friend: friend,
+        sworn: sworn,
+        descent: descent,
       ).whenComplete(() => _starting = null);
 
   Future<TowerRun>? _starting;
@@ -259,7 +312,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// (TowerProgress.wornPerks, [wear]); [friend] is Old friend's clan (one
   /// of the pool; null, the one the seed points to). [carte] picks Heat
   /// à la carte's rules instead (tower_heat_carte.dart; fixed for the whole
-  /// climb), when open and valid; else [heat] is played.
+  /// climb), when open and valid; else [heat] is played. [sworn] starts it
+  /// sworn to that clan when clan rank 4 opens it (tower_clan_rank.dart,
+  /// towerClanStartOathsOf); ignored otherwise.
   Future<TowerRun> _start({
     required TowerData data,
     required String raceId,
@@ -268,18 +323,35 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     int heat = 0,
     Set<TowerHeatRule>? carte,
     String? friend,
+    String? sworn,
+    bool descent = false,
   }) async {
     final save = await _opened();
+    await _flagsLoaded?.call();
     final progress = _now.progress;
-    final started = towerStart(
-      seed: seed ?? Random().nextInt(1 << 31),
+    // Clan rank (tower_clan_rank.dart): the ranks the climb keeps, and the
+    // oath it may start with.
+    final clanRank = _clanRank?.call() ?? towerClanRankOn;
+    final clanRanks = towerClanRanksFor(progress.favour, on: clanRank);
+    // The clans that may offer their oath on the way up (v1.855): the
+    // record's, or with the clans open the hero's (tower_clans_open.dart).
+    final pool = towerStartPoolFor(progress, raceId, professionId, data,
+        on: _clansOpen?.call());
+    final oath = sworn != null &&
+            towerClanStartOathsOf(clanRanks, pool: pool).contains(sworn)
+        ? sworn
+        : '';
+    final runSeed = seed ?? Random().nextInt(1 << 31);
+    var started = towerStart(
+      clanId: oath,
+      seed: runSeed,
       raceId: raceId,
       professionId: professionId,
-      // The clans that may offer their oath on the way up (v1.855).
-      clanPool: progress.clans,
+      clanPool: pool,
       startUnlocks: progress.startUnlocks,
       unlocksOwned: progress.unlocksOwned,
-      events: towerEventsLive,
+      // A descent has its own nodes in place of the floors' events.
+      events: descent ? 0 : towerEventsLive,
       // The Level Up and loot rules (Core's rules 2).
       rules: towerRulesLive,
       heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
@@ -291,7 +363,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       perks: progress.wornPerks,
       friend: friend ?? '',
       data: data,
-    ).copyWith(
+    );
+    // The Green Descent (tower_descent.dart descentStart): the same start,
+    // its map's way in as the first node.
+    if (descent) {
+      started = started.copyWith(
+          mode: TowerMode.descent,
+          path: [descentMapOf(runSeed, rules: descentRulesLive).entry.id],
+          descentRules: descentRulesLive);
+    }
+    started = started.copyWith(
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
         riskyGamble: _riskyGamble?.call(),
         presence: _presence?.call(),
@@ -300,6 +381,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         earlyDie: _earlyDie?.call(),
         oneStatCard: _oneStatCard?.call(),
         shortWardens: _shortWardens?.call(),
+        blowCap: _blowCap?.call(),
+        skillFace: _skillFace?.call(),
+        calmFirst: _calmFirst?.call(),
+        foeRealDice: _foeRealDice?.call(),
         earlyEmbers: _earlyEmbers?.call(),
         cheapMerchant: _cheapMerchant?.call(),
         freshBargains: _freshBargains?.call(),
@@ -308,6 +393,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // calling's points, when the trial is on.
     final mastery = _mastery?.call() ?? towerMasteryOn;
     final run = started.copyWith(
+        clanRank: clanRank,
+        clanRanks: clanRanks,
         mastery: mastery,
         masteryDie: towerMasteryDieFor(
             professionId, progress.masteryOf(professionId),
@@ -366,15 +453,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     if (!identical(chosen, run)) await setRun(chosen);
   }
 
-  /// The die [dieId] of the bag seen, no longer new (towerMarkDieSeen),
-  /// saved at once.
-  Future<void> markDieSeen(String dieId) async {
-    final run = _now.run;
-    if (run == null) return;
-    final seen = towerMarkDieSeen(run, dieId);
-    if (!identical(seen, run)) await setRun(seen);
-  }
-
   /// The last event's result made by a move of this session (setRun), its
   /// d20 not yet shown: the only one that tumbles. A result read from the
   /// save (Continue climb) was rolled and shown already: it is set down.
@@ -397,7 +475,17 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   }
 
   /// The unlock [id] bought, if its marks and its need are there.
-  Future<void> buy(String id) => _setProgress(_now.progress.buy(id));
+  Future<void> buy(String id) {
+    // With the clans open no clan is bought, with the callings open no
+    // calling (tower_clans_open.dart).
+    final unlock = towerUnlockOf(id);
+    if (unlock != null &&
+        !towerUnlockOffered(unlock,
+            on: _clansOpen?.call(), callings: _callingsOpen?.call())) {
+      return Future.value();
+    }
+    return _setProgress(_now.progress.buy(id));
+  }
 
   /// The record changed to [progress] (saved), nothing when it is the same.
   Future<void> _setProgress(TowerProgress progress) async {
@@ -482,6 +570,13 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// saved, so a resume doesn't ask again.
   Future<void> declinePedlar() => _moveRun(towerDeclinePedlar);
 
+  /// A new skill on a face (tower_skill_face.dart, TowerLandingStep
+  /// .placeSkill): the waiting skill set on face [faceIndex] of the die in
+  /// play (one of towerSkillFacesOf, not a locked one), the skill there
+  /// lost. Saved.
+  Future<void> placeSkill(int faceIndex, {required TowerData data}) =>
+      _moveRun((run) => towerPlaceSkill(run, data, faceIndex));
+
   /// The landing's last step (TowerLandingStep.fight): the fight with die
   /// [dieId], picked with the Fight button. The die is chosen and saved
   /// (chooseDie) when it isn't the one in play; returns the run to fight
@@ -503,21 +598,17 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 }
 
 final towerProvider =
-    StateNotifierProvider<TowerController, AsyncValue<TowerState>>((ref) =>
-        TowerController(
+    StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
+        (ref) => TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
-            riskyGamble: () => ref.read(towerRiskyGambleProvider),
-            presence: () => ref.read(towerPresenceProvider),
-            coinSink: () => ref.read(towerCoinSinkProvider),
-            mageMana: () => ref.read(towerMageManaProvider),
-            earlyDie: () => ref.read(towerEarlyDieProvider),
-            oneStatCard: () => ref.read(towerOneStatCardProvider),
-            shortWardens: () => ref.read(towerShortWardensProvider),
-            earlyEmbers: () => ref.read(towerEarlyEmbersProvider),
-            cheapMerchant: () => ref.read(towerCheapMerchantProvider),
-            freshBargains: () => ref.read(towerFreshBargainsProvider),
-            freshDoors: () => ref.read(towerFreshDoorsProvider),
-            mastery: () => ref.read(towerMasteryProvider)));
+            foeRealDice: () => ref.read(towerFoeRealDiceProvider),
+            flagsLoaded: () => Future.wait([
+                  for (final flag in [
+                    towerAutoFirstRollProvider,
+                    towerFoeRealDiceProvider,
+                  ])
+                    ref.read(flag.notifier).loaded,
+                ])));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's

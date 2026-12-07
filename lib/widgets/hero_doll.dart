@@ -15,6 +15,7 @@ import '../screens/tower/ink/ink_figure.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import '../theme/icon_sizes.dart';
 import 'fight_sprites.dart';
+import 'pixel_glyph.dart';
 
 /// The eight directions, in the ring's order from the figure facing us.
 const List<String> heroDollDirections = [
@@ -105,6 +106,8 @@ class HeroDollStage extends ConsumerStatefulWidget {
     required this.onStep,
     required this.emblem,
     this.badge,
+    this.accent = false,
+    this.accentLabel,
   });
 
   /// What is shown (a people's or a calling's id): the figure changes with it.
@@ -116,6 +119,11 @@ class HeroDollStage extends ConsumerStatefulWidget {
 
   /// The people's emblem, for the silhouette.
   final Widget emblem;
+
+  /// Rank 4's look (calling mastery): a gold gleam behind the figure, and the
+  /// label of the look (a padlock with what it needs while it is shut).
+  final bool accent;
+  final String? accentLabel;
 
   /// A badge in a corner ("Mage" with a star: a dwarf or an orc keeps their figure).
   final String? badge;
@@ -216,6 +224,26 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
             child: const SizedBox.expand(),
           ),
         ),
+        // Rank 4's look: a gold gleam behind the figure.
+        if (widget.accent)
+          IgnorePointer(
+            child: Container(
+              key: const Key('rp_doll_accent'),
+              width: 190,
+              height: 190,
+              decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    Color(0x55C9A24B),
+                    Color(0x22C9A24B),
+                    Color(0x00C9A24B),
+                  ], stops: [
+                    0.0,
+                    0.55,
+                    1.0
+                  ])),
+            ),
+          ),
         // ...except on a figure that turns: a drag on it turns it.
         AnimatedSwitcher(
           duration: cut ? Duration.zero : const Duration(milliseconds: 200),
@@ -250,10 +278,33 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
                 key: const Key('rp_doll_turn_hint'),
                 style: const TextStyle(color: inkGrey, fontSize: 11)),
           ),
+        if (widget.accentLabel != null)
+          Positioned(
+            right: 54,
+            bottom: 40,
+            child: Container(
+              key: const Key('rp_doll_accent_label'),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                  color: inkBlack.withValues(alpha: 0.85),
+                  border: Border.all(color: widget.accent ? inkGold : inkIron)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (!widget.accent) ...[
+                  const PixelGlyph(PixelGlyphs.lock, size: IconSize.s16),
+                  const SizedBox(width: 4),
+                ],
+                Text(widget.accentLabel!,
+                    style: TextStyle(
+                        color: widget.accent ? inkGold : inkGrey,
+                        fontSize: 11)),
+              ]),
+            ),
+          ),
         if (widget.badge != null)
           Positioned(
             right: 52,
-            top: 6,
+            // Under the hint line, which runs along the top of the stage.
+            top: _showHint && turns ? 24 : 6,
             child: Container(
               key: const Key('rp_doll_badge'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

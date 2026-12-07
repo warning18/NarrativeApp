@@ -23,7 +23,7 @@ extension _FightSignRounds on _FightScreenState {
       final heal = min(_signs.guardHeal, actor.maxHealth - actor.currentHealth);
       if (heal > 0) {
         actor.currentHealth += heal;
-        _fx(VfxStyle.heal, _memberCardKey(actor.id),
+        _fx(VfxStyle.heal, _memberAimKey(actor.id),
             delayMs: 300, text: '+$heal', textKind: VfxTextKind.heal);
         entries.add(_LogEntry(
             trFor(lang, 'sign_log_guard_heal').replaceAll('{n}', '$heal'),
@@ -42,7 +42,7 @@ extension _FightSignRounds on _FightScreenState {
       for (final member in others) {
         member.currentHealth =
             min(member.maxHealth, member.currentHealth + share);
-        _fx(VfxStyle.heal, _memberCardKey(member.id),
+        _fx(VfxStyle.heal, _memberAimKey(member.id),
             delayMs: 300, text: '+$share', textKind: VfxTextKind.heal);
       }
       entries.add(_LogEntry(
@@ -65,7 +65,7 @@ extension _FightSignRounds on _FightScreenState {
       if (!enemy.isAlive || !chance.rolls(_random)) continue;
       enemy.statusEffects = applyStatusEffect(
           enemy.statusEffects, _signs.playerInflicted(chance.status));
-      _fx(styleForStatus(chance.status.type), _enemyCardKey(enemy.key),
+      _fx(styleForStatus(chance.status.type), _enemyAimKey(enemy.key),
           delayMs: 350);
       entries.add(_LogEntry(
         trFor(lang, 'sign_log_status')
@@ -91,8 +91,8 @@ extension _FightSignRounds on _FightScreenState {
     if (retaliation > 0) {
       final dealt = min(retaliation, enemy.currentHealth);
       enemy.currentHealth -= dealt;
-      _fx(VfxStyle.impact, _enemyCardKey(enemy.key),
-          source: _memberCardKey('player'),
+      _fx(VfxStyle.impact, _enemyAimKey(enemy.key),
+          source: _memberAimKey('player'),
           delayMs: delay + 350,
           text: '-$dealt',
           textKind: VfxTextKind.damage);
@@ -127,7 +127,7 @@ extension _FightSignRounds on _FightScreenState {
           : min(_signs.killHeal, player.maxHealth - player.currentHealth);
       if (heal <= 0) continue;
       player.currentHealth += heal;
-      _fx(VfxStyle.heal, _memberCardKey(player.id),
+      _fx(VfxStyle.heal, _memberAimKey(player.id),
           delayMs: 300, text: '+$heal', textKind: VfxTextKind.heal);
       entries.add(_LogEntry(
           trFor(lang, 'sign_log_kill_heal').replaceAll('{n}', '$heal'),

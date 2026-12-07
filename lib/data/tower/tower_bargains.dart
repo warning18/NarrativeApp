@@ -5,6 +5,7 @@
 import 'dart:math';
 
 import '../sim_combat.dart' show SimCharacter;
+import 'tower_clan_rank.dart' show towerClanBargainCostOf;
 import 'tower_coin_sink.dart' show towerSmithDiceOf, towerSmithTypes;
 import 'tower_floors.dart' show TowerStream, towerRandom;
 import 'tower_fresh.dart';
@@ -80,6 +81,16 @@ TowerRun towerDrawBargain(TowerRun run, TowerData data, int floor,
 /// costs [hero] now: the numbers its texts' {n} read (a cost of 0 or a
 /// gain of 0 has no figure).
 ({int cost, int gain}) towerBargainNumbersOf(
+    TowerBargainDeal deal, int floor, SimCharacter hero,
+    {TowerRun? run}) {
+  final n = _bargainNumbersOf(deal, floor, hero);
+  // Clan rank 3 with the character's clan: its cost one step lower.
+  return run == null
+      ? n
+      : (cost: towerClanBargainCostOf(run, deal, n.cost), gain: n.gain);
+}
+
+({int cost, int gain}) _bargainNumbersOf(
     TowerBargainDeal deal, int floor, SimCharacter hero) {
   final band = towerBandOf(floor);
   return switch (deal) {
@@ -116,7 +127,7 @@ TowerRun towerTakeFreshBargain(
     {SimCharacter? hero}) {
   if (!accept) return run.copyWith(bargains: {...run.bargains, floor: 0});
   final built = hero ?? towerHeroOf(run, data);
-  final n = towerBargainNumbersOf(deal, floor, built);
+  final n = towerBargainNumbersOf(deal, floor, built, run: run);
   final taken = {...run.bargainTaken, floor};
   switch (deal) {
     case TowerBargainDeal.tally:
@@ -149,7 +160,8 @@ TowerRun towerTakeFreshBargain(
           bargainTaken: taken,
           bargainDeals: {
             ...run.bargainDeals,
-            floor: 'smith:${faces.die}:${faces.weak}:${faces.best}',
+            // The loss kept (clan rank 3 may lower it).
+            floor: 'smith:${faces.die}:${faces.weak}:${faces.best}:${n.cost}',
           });
     case TowerBargainDeal.courtier:
       return run.copyWith(
@@ -166,8 +178,8 @@ bool towerBargainCutGivesStat(TowerRun run, int floor) =>
     towerBargainDealAt(run, floor) != TowerBargainDeal.broker;
 
 /// What the fresh Bargains taken give [hero] for the rest of the climb (in
-/// towerHeroOf): the Croupier's Luck, the Courtier's max health, the
-/// Smith's faces.
+/// towerHeroOf): the Croupier's Luck, the Courtier's max health. The
+/// Smith's faces are a die upgrade (towerDieUpgradesOf).
 void towerApplyFreshBargains(TowerRun run, SimCharacter hero) {
   for (final floor in run.bargainTaken) {
     final record = run.bargainDeals[floor] ?? '';
@@ -178,23 +190,7 @@ void towerApplyFreshBargains(TowerRun run, SimCharacter hero) {
       case TowerBargainDeal.courtier:
         hero.maxHealth += int.tryParse(parts.length > 1 ? parts[1] : '') ?? 0;
       case TowerBargainDeal.smith:
-        if (parts.length < 4) continue;
-        final die = parts[1];
-        final weak = int.tryParse(parts[2]);
-        final best = int.tryParse(parts[3]);
-        final faces = hero.ownedDice[die];
-        if (faces == null || weak == null || best == null) continue;
-        int value(int i) => (faces[i]['value'] as num?)?.toInt() ?? 0;
-        final changed = [
-          for (var i = 0; i < faces.length; i++)
-            i == weak && i < faces.length
-                ? {...faces[i], 'value': max(0, value(i) - towerSmithDealLoss)}
-                : i == best
-                    ? {...faces[i], 'value': value(i) + towerSmithDealGain}
-                    : faces[i],
-        ];
-        hero.ownedDice[die] = changed;
-        if (hero.diceId == die) hero.diceFaces = changed;
+      // The Smith's faces: towerDieUpgradesOf (tower_die_upgrades.dart).
       case TowerBargainDeal.tally:
       case TowerBargainDeal.broker:
       case TowerBargainDeal.ember:

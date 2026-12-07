@@ -101,48 +101,125 @@ extension _FightCards on _FightScreenState {
   /// armor, resist and block, from the enemies the party reads in full (see
   /// [telegraphTierFor]); each blow is figured on its own, as on its
   /// enemy's intent box. Zero when none is read or none is aimed here.
-  int _incomingOn(_PartyMember member, Map<String, dynamic> items) {
-    if (member.isKnockedOut) return 0;
+  ({int net, int absorbed, int meter, int meterAfter}) _incomingBreakdown(
+      _PartyMember member, Map<String, dynamic> items) {
+    if (member.isKnockedOut) {
+      return (
+        net: 0,
+        absorbed: 0,
+        meter: member.armourMeter,
+        meterAfter: member.armourMeter
+      );
+    }
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
-    var sum = 0;
+    var sum = 0, soaked = 0;
+    // The armour meter drains blow after blow (armour_meter.dart): the
+    // meter as the foes' turn finds it (this turn's block in it), then each
+    // read blow takes what it can.
+    final metered = _armourMeterOn;
+    var meter = member.armourMeter, meterAfter = meter;
+    var first = true;
     for (final enemy in _enemies) {
       final pending = enemy.pendingMove;
+      // Only the blow that lands this round, as far as the party reads it
+      // (the foe's die read, early floors' dice read included: where its die
+      // says "Strike 4" the bar says -4, and nothing where the die shows
+      // nothing): not a wind-up being charged, a blow already landed, nor a
+      // stunned foe's.
       if (!enemy.isAlive ||
           enemy.staggered ||
+          enemy.pendingSpent ||
           pending == null ||
           pending.targetId != member.id ||
-          _effectiveTierFor(enemy) != TelegraphTier.full) {
+          !(pending.release || pending.move.intent == EnemyIntent.attack) ||
+          isStunned(enemy.statusEffects) ||
+          _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+              TelegraphTier.full) {
         continue;
       }
-      sum += _expectedHit(enemy, skills, items)?.net ?? 0;
+      final hit = _expectedHit(enemy, skills, items);
+      if (hit == null) continue;
+      if (metered) {
+        if (first) {
+          meter = hit.meter;
+          meterAfter = hit.meter;
+          first = false;
+        }
+        final cut = hit.net + hit.absorbed;
+        final soak = armourMeterSoak(cut, meterAfter);
+        sum += soak.damage;
+        soaked += meterAfter - soak.meter;
+        meterAfter = soak.meter;
+      } else {
+        sum += hit.net;
+        soaked += hit.absorbed;
+      }
     }
-    return sum;
+    return (net: sum, absorbed: soaked, meter: meter, meterAfter: meterAfter);
   }
 
   /// A member's health bar; the blow the party can read is drawn on it as
   /// the part it would take off, with "−N" at its end and the sentence on a
   /// long press.
   Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items) {
-    final incoming = _incomingOn(member, items);
-    final bar =
-        _buildHpBar(member.currentHealth, member.maxHealth, pending: incoming);
-    if (incoming <= 0) return bar;
+    final breakdown = _incomingBreakdown(member, items);
+    final incoming = breakdown.net;
+    final metered = _armourMeterOn;
+    final bar = _buildHpBar(member.currentHealth, member.maxHealth,
+        pending: incoming,
+        // The meter's soak shows on the chip (its number), not on the bar.
+        absorbed: metered ? 0 : breakdown.absorbed,
+        statuses: member.statusEffects,
+        holdId: 'm:${member.id}');
+    // The Tower's armour chip under the bar: the meter and what the read
+    // blows will drain of it, or the flat armour with the meter off.
+    final chip = TowerPanelStyle.of(context) && !member.isKnockedOut
+        ? Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: InkArmourChip(
+                key: Key('armour_chip_${member.id}'),
+                value: metered
+                    ? member.armourMeter
+                    : _mitigationFor(member, 'None', items),
+                after: metered ? breakdown.meterAfter : null,
+                tip: tr(ref, metered ? 'armour_meter_tip' : 'armour_flat_tip'),
+              ),
+            ),
+          )
+        : null;
+    if (incoming <= 0) {
+      return chip == null
+          ? bar
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [bar, chip]);
+    }
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: tr(ref, 'incoming_tip')
           .replaceAll('{name}', member.displayName)
           .replaceAll('{n}', '$incoming'),
-      child: Row(
-        key: Key('incoming_${member.id}'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: bar),
-          const SizedBox(width: 4),
-          Text('−$incoming',
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.error)),
+          Row(
+            key: Key('incoming_${member.id}'),
+            children: [
+              Expanded(child: bar),
+              const SizedBox(width: 4),
+              Text('-$incoming',
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.error)),
+            ],
+          ),
+          if (chip != null) chip,
         ],
       ),
     );
@@ -155,8 +232,13 @@ extension _FightCards on _FightScreenState {
   Widget _buildHpBar(int current, int maxValue,
       {double height = 14,
       int pending = 0,
+      int absorbed = 0,
+      List<StatusEffect> statuses = const [],
       bool executeLine = false,
-      bool foe = false}) {
+      bool foe = false,
+      String? holdId}) {
+    // A blow's number reads before the bar moves (fight_foe_dice.dart).
+    if (holdId != null) current = _shownHp(holdId, current);
     // The Tower's ink: a taller bar with the numbers inside it (v2.10.43).
     final thin = TowerPanelStyle.of(context);
     if (thin) height = 15;
@@ -166,6 +248,23 @@ extension _FightCards on _FightScreenState {
     final afterRatio = maxValue <= 0 ? 0.0 : (after / maxValue).clamp(0.0, 1.0);
     // A foe's bar reads red and orange, so it never passes for an ally's green.
     final inked = TowerPanelStyle.of(context);
+    // The Tower's bar is the main readout (v2.10.222): its own widget.
+    if (thin) {
+      return InkHpBar(
+        current: current,
+        max: maxValue,
+        pending: pending,
+        absorbed: absorbed,
+        poisonTick: statuses
+            .where((e) => e.type == StatusEffectType.poison)
+            .fold<int>(0, (sum, e) => sum + e.magnitude),
+        poisoned: statuses.any((e) => e.type == StatusEffectType.poison),
+        stunned: statuses.any((e) => e.type == StatusEffectType.stun),
+        weakened: statuses.any((e) => e.type == StatusEffectType.weaken),
+        height: height,
+        executeShare: executeLine ? executeShare : null,
+      );
+    }
     final barColor = inked
         // The Tower's ink: a foe red, a friend slate grey, red when low.
         ? (foe || ratio <= 0.25 || thin ? inkRed : inkSlate)

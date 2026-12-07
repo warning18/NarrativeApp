@@ -22,8 +22,11 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
   // covers the six characters).
   setUpAll(() => towerFreshBargainsOverride = false);
@@ -129,6 +132,7 @@ void main() {
       child: const MaterialApp(home: TowerFloorScreen()),
     ));
     await settle(tester);
+    await dismissPopins(tester);
     return container;
   }
 

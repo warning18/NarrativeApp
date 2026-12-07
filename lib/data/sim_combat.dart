@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'ability_check.dart' show checkBonusFor;
 
+import '../combat/armour_meter.dart';
 import '../combat/combat_engine.dart';
 import '../combat/dice_faces.dart';
 import '../combat/dice_tamper.dart';
@@ -15,6 +16,7 @@ import '../combat/foe_kind.dart';
 import '../combat/enemy_response.dart';
 import '../combat/fight_goal.dart';
 import '../combat/fight_recap.dart';
+import '../combat/foe_real_dice.dart' show rollFoeDie;
 import '../combat/fight_length.dart';
 import '../combat/profession_cores.dart';
 import '../combat/spec_variants.dart';
@@ -1192,6 +1194,9 @@ SimFightOutcome simulateSimFight({
   int presence = 0,
   int ashWellOpeningMana = 0,
   double healthMultiplier = 1.0,
+  double? blowCapShare,
+  bool foeRealDice = false,
+  bool armourMeter = false,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1231,6 +1236,9 @@ SimFightOutcome simulateSimFight({
     presence: presence,
     ashWellOpeningMana: ashWellOpeningMana,
     healthMultiplier: healthMultiplier,
+    blowCapShare: blowCapShare,
+    foeRealDice: foeRealDice,
+    armourMeter: armourMeter,
   ).._setup();
   return fight.run();
 }

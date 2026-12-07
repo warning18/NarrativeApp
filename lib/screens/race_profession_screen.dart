@@ -31,7 +31,12 @@ import '../widgets/fight_sprites.dart' show heroSpriteFor, roninSprite;
 import '../widgets/ink_sheet.dart';
 import '../widgets/ink_loading.dart';
 import '../theme/icon_sizes.dart';
+import '../data/tower/tower_mastery.dart'
+    show towerMasteryOn, towerMasteryRankOf;
 import 'tower/tower_look.dart' show TowerPanelStyle;
+import 'tower/tower_calling_tiles.dart';
+import 'tower/tower_mastery_view.dart';
+import 'tower/tower_providers.dart' show towerProvider;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
   const RaceProfessionScreen({super.key, this.locks = const {}, this.onChosen});
@@ -265,6 +270,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           _listAll = false;
           _dollIdx.clear();
         });
+    int masteryPoints(String calling) =>
+        ref.watch(towerProvider).value?.progress.masteryOf(calling) ?? 0;
+    // Calling mastery as the player set it in Settings (on by default).
+    final masteryOn = towerMasteryOn;
     List<Widget> dollChildren() {
       final people = _step == 0 ? shown : (_selectedRaceId ?? '');
       final calling = _step == 0 ? _selectedProfessionId : shown;
@@ -306,13 +315,44 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               size: 48),
           // The badge only for a figure with no turntable of its own.
           badge: keeps ? book.nameOfChoice(folder, shown) : null,
+          // Rank 4's look (calling mastery, the switch on): the weapon accent.
+          accent: _step == 1 &&
+              masteryOn &&
+              towerMasteryRankOf(masteryPoints(shown)) >= 4,
+          accentLabel: _step == 1 && masteryOn
+              ? towerMasteryAccentText(ref, masteryPoints(shown))
+              : null,
         ),
         Text(note,
             key: const Key('rp_doll_note'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
         const SizedBox(height: 8),
+        // The people's five callings together, each drawn as that people:
+        // a tap picks one and the figure above follows.
+        if (_step == 1 && _selectedRaceId != null) ...[
+          TowerCallingTiles(
+            people: _selectedRaceId!,
+            peopleName:
+                book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!),
+            callings: ids,
+            nameOf: (c) => book.nameOfChoice(ChoiceBook.folderProfessions, c),
+            shown: shown,
+            locks: widget.locks,
+            onTap: (c) => setState(() => _dollIdx[_step] = ids.indexOf(c)),
+          ),
+          const SizedBox(height: 8),
+        ],
         card(shown),
+        if (_step == 1 && _selectedRaceId != null)
+          TowerHeroClans(people: _selectedRaceId!, calling: shown),
+        // The calling's mastery: its rank strip, and (the switch on) the
+        // sidegrade die it opens at rank 2.
+        if (_step == 1) ...[
+          TowerMasteryStrip(calling: shown, points: masteryPoints(shown)),
+          if (masteryOn)
+            TowerMasteryDieRow(calling: shown, points: masteryPoints(shown)),
+        ],
         if (chosenHere)
           OpenChoice(book: book, folder: folder, id: shown, showClans: false),
       ];
@@ -366,7 +406,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (both)
+                // The Tower's doll shows the pick only while it is the one on
+                // the stage: browsing another, the summary would be stale.
+                if (both && (!_tower || chosenHere))
                   SummaryCard(
                       book: book,
                       raceId: _selectedRaceId!,

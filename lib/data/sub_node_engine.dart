@@ -411,6 +411,8 @@ class SubNodeEngine {
         // An alignment hunter only ever arrives through
         // alignment_events.dart, never as an ordinary random draw.
         .where((e) => !isHunterEnemy(e.value as Map<String, dynamic>?))
+        // The Green Descent's own foes are met only on a descent.
+        .where((e) => !isDescentOnlyEnemy(e.value))
         // A story boss or a zone's own boss (soloOnlyEnemyIds) is met where
         // the story or the zone puts it, never as a random draw -- the Void
         // Sovereign does not wander into an expedition's third event.

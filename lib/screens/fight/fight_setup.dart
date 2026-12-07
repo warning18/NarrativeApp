@@ -25,12 +25,17 @@ extension _FightSetup on _FightScreenState {
     // A lesson (the story's first fight) is never Elite, rolls no affixes
     // and no battlefield condition, and ignores the threat.
     final lesson = modifiers.tutorial;
-    _isElite = !lesson &&
-        entries.length == 1 &&
-        (modifiers.forceElite ||
-            (isRandomDrawEnemy(entries.first.key) &&
-                modifiers.forcedAffixes.isEmpty &&
-                _random.nextDouble() < _eliteChance));
+    // The Tower's calm first fight rolls as a lesson does: no Elite, no
+    // affix, no doctrine, no condition (its own lesson screens aside).
+    final plain = lesson || modifiers.calmOpening;
+    // The opening's rolls (fight_opening.dart), the bot's too.
+    _isElite = !plain &&
+        rollFightElite(
+            enemies: entries,
+            forceElite: modifiers.forceElite,
+            forcedAffixes: modifiers.forcedAffixes.isNotEmpty,
+            chance: _eliteChance,
+            random: _random);
     final session = ref.read(playerSessionProvider);
     _threat =
         modifiers.isTest || modifiers.isZoneBoss || lesson || modifiers.tower
@@ -40,7 +45,7 @@ extension _FightSetup on _FightScreenState {
     // On the feature ladder no condition is rolled before the ambush at
     // 1140 (feature_unlocks.dart); a forced one stands.
     _condition = modifiers.forcedCondition ??
-        (lesson || !session.featureOpen(GameFeature.conditions)
+        (plain || !session.featureOpen(GameFeature.conditions)
             ? null
             : rollBattlefieldCondition(
                 enemyCount: entries.length, random: _random, light: _light));
@@ -53,31 +58,15 @@ extension _FightSetup on _FightScreenState {
 
     // The doctrine the enemies fight under (v1.212), unless one of them is
     // a boss or a unique; its affix taste shapes the affix roll below.
-    final factions = [
-      for (final e in entries) e.value['faction']?.toString() ?? '',
-    ];
-    _doctrine = lesson || modifiers.isTest
-        ? null
-        : doctrineForFight(factions: factions, isBoss: [
-            for (final e in entries) isBossEnemy(e.key, e.value),
-          ]);
-    final affixes = lesson
-        ? [for (final _ in entries) <EnemyAffix>[]]
-        : rollEncounterAffixes(
-            enemyIds: [for (final e in entries) e.key],
-            isElite: _isElite,
-            random: _random,
-            tastes: [
-              for (final faction in factions)
-                if (_doctrine != null && faction == _doctrine!.factionId)
-                  _doctrine!.affixes
-                else
-                  const <EnemyAffix>[],
-            ],
-          );
-    if (modifiers.forcedAffixes.isNotEmpty) {
-      affixes[0] = modifiers.forcedAffixes;
-    }
+    final opening = rollFightAffixes(
+        enemies: entries,
+        elite: _isElite,
+        random: _random,
+        forcedAffixes: modifiers.forcedAffixes,
+        lesson: plain,
+        noDoctrine: modifiers.isTest);
+    _doctrine = opening.doctrine;
+    final affixes = opening.affixes;
     _events.foesRolled(FightFoesRolledEvent(elite: _isElite, affixes: [
       for (final a in affixes) [for (final x in a) x.name],
     ]));
@@ -581,9 +570,11 @@ extension _FightSetup on _FightScreenState {
   List<Map<String, dynamic>> _resonating(
       List<Map<String, dynamic>> faces, String? dieId, PlayerSession session) {
     final dice = ref.read(gameDbProvider(diceSchema)).value ?? const {};
-    _dieResonance = resonanceOf(dice[dieId ?? ''] as Map<String, dynamic>?,
-        politics: session.politics, data: ref.read(clanDataProvider));
-    return _dieResonance == Resonance.lit ? resonantFaces(faces) : faces;
+    final rolled = resonatingFaces(
+        faces, dice[dieId ?? ''] as Map<String, dynamic>?,
+        politics: session.politics, clans: ref.read(clanDataProvider));
+    _dieResonance = rolled.resonance;
+    return rolled.faces;
   }
 
   void _startFight(Map<String, dynamic> skills, Map<String, dynamic> items) {
@@ -607,6 +598,17 @@ extension _FightSetup on _FightScreenState {
       _preRollMoveFor(enemy, skills);
     }
     _applyArmedCharms(items);
+    // Armour as a fight meter (combat/armour_meter.dart): each one's armour
+    // (gear, people, an armed Iron Skin; not the resists) fills it now.
+    if (_armourMeterOn) {
+      for (final member in _party) {
+        final opening =
+            armourMeterOpening(_armourOf(member, items), member.maxHealth);
+        member
+          ..armourMeter = opening
+          ..armourOpening = opening;
+      }
+    }
     final signLines = _openSignsForFight(lang);
     // Luck nudges (v1.182): the party's luckiest member sets how many.
     _nudgesLeft = nudgesForLuck(
@@ -671,7 +673,15 @@ extension _FightSetup on _FightScreenState {
       // The enemies strike before the party's first roll; the party round
       // that follows is the opening one, so nothing reads off them yet.
       _roundsStarted = 0;
-      _takeEnemyTurn(skills, items);
+      if (widget.modifiers.foeDice) {
+        // The Tower's foes throw their dice first, as they do at every
+        // round's start (fight_foe_dice.dart), then they strike.
+        _foeTurn = true;
+        _openFoePhase();
+        _afterFoePhase(() => unawaited(_takeEnemyTurn(skills, items)));
+      } else {
+        unawaited(_takeEnemyTurn(skills, items));
+      }
       return;
     }
     // The party's first round starts here, and the sellsword with it.

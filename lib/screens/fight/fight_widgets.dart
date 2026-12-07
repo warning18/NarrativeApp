@@ -59,6 +59,10 @@ IconData _faceTypeIcon(String type) => faceKind(type).icon;
 // boss's new phase. Mid-tones, legible on the dark page and the parchment
 // one. Die faces take their colour from [FaceKind].
 const Color _attackColor = Color(0xFFD9692A);
+
+/// A face's type icon and value on a die plate: cream with a dark edge.
+const Color _platedGlyphColor = diePlateGlyphColor;
+const List<Shadow> _platedGlyphShadows = diePlateGlyphShadows;
 const Color _defendColor = Palette.stone57a;
 const Color _healColor = Color(0xFF5FA64C);
 const Color _skillColor = Color(0xFF9270DA);

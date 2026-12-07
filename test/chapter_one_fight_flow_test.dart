@@ -1,7 +1,8 @@
 // Chapter 1's first fight on screen (v1.196): the enemy lands the first
 // blow, the lucky die rolls loose and strikes back before the party's
 // first roll; and a fight with a story branch for its loss is a scene,
-// never a death, even with permadeath on (a plain one still is).
+// never a death, even with permadeath on (a plain one still is), and its
+// death screen names the foe that struck last (#1402).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -97,20 +98,43 @@ void main() {
       'damage': 999,
       'skillMoves': const <Map<String, dynamic>>[],
     };
+    // A first foe that never hurts: the death screen names the one that
+    // struck last (#1402), not the first.
+    final harmless = {
+      ..._enemy('den_bouncer'),
+      'damage': 0,
+      'skillMoves': const <Map<String, dynamic>>[],
+    };
+    final looter = {
+      ..._enemy('den_looter'),
+      'damage': 999,
+      'skillMoves': const <Map<String, dynamic>>[],
+    };
     Future<Future<bool?>> loseAnAmbush({required bool storyBranch}) async {
       await character(health: 1);
       final result = navigator.push(MaterialPageRoute<bool>(
-          builder: (_) => FightScreen(
-                enemyId: 'den_bouncer',
-                enemy: killer,
-                // Three blows, so not all three are dodged.
-                additionalEnemyIds: const ['den_bouncer', 'den_bouncer'],
-                additionalEnemies: {'den_bouncer': killer},
-                modifiers: EncounterModifiers(
-                  lossContinues: storyBranch,
-                  forcedCondition: BattlefieldCondition.ambush,
-                ),
-              )));
+          builder: (_) => storyBranch
+              ? FightScreen(
+                  enemyId: 'den_bouncer',
+                  enemy: killer,
+                  // Three blows, so not all three are dodged.
+                  additionalEnemyIds: const ['den_bouncer', 'den_bouncer'],
+                  additionalEnemies: {'den_bouncer': killer},
+                  modifiers: EncounterModifiers(
+                    lossContinues: storyBranch,
+                    forcedCondition: BattlefieldCondition.ambush,
+                  ),
+                )
+              : FightScreen(
+                  enemyId: 'den_bouncer',
+                  enemy: harmless,
+                  additionalEnemyIds: const ['den_looter', 'den_looter'],
+                  additionalEnemies: {'den_looter': looter},
+                  modifiers: EncounterModifiers(
+                    lossContinues: storyBranch,
+                    forcedCondition: BattlefieldCondition.ambush,
+                  ),
+                )));
       await settleApp(tester);
       // Three foes push the setup's button below the fold.
       await tester.ensureVisible(find.text('Enter Battle'));
@@ -134,5 +158,8 @@ void main() {
     await loseAnAmbush(storyBranch: false);
     await settleApp(tester);
     expect(find.byType(DeathScreen), findsOneWidget);
+    final death = tester.widget<DeathScreen>(find.byType(DeathScreen));
+    expect(death.killerName, contains('Looter'));
+    expect(death.killerName, isNot(contains('Bouncer')));
   });
 }

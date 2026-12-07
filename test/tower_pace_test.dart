@@ -4,10 +4,7 @@
 // Level Up hand, shorter Wardens.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_gear_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
@@ -18,13 +15,15 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_defaults.dart';
 
 void main() {
+  // The rules as v2.10.161 played them (support/tower_defaults.dart).
+  towerPlayV161Defaults();
+  tearDownAll(towerPlayLiveDefaults);
+
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {String profession = 'warrior'}) => towerStart(
@@ -66,7 +65,16 @@ void main() {
     return hands;
   }
 
-  test('off by default; each saved with the climb as it begins', () {
+  test('on since v2.10.162; each saved with the climb as it begins', () {
+    // On for a new climb (the user's "all recommended"); this file plays
+    // v2.10.161's defaults (support/tower_defaults.dart), so each is off
+    // here unless a test turns it on.
+    expect([
+      towerMageManaLive,
+      towerEarlyDieLive,
+      towerOneStatCardLive,
+      towerShortWardensLive
+    ], everyElement(isTrue));
     expect([
       towerMageManaOn,
       towerEarlyDieOn,
@@ -80,12 +88,8 @@ void main() {
     towerEarlyDieOverride = true;
     towerOneStatCardOverride = true;
     towerShortWardensOverride = true;
-    addTearDown(() {
-      towerMageManaOverride = null;
-      towerEarlyDieOverride = null;
-      towerOneStatCardOverride = null;
-      towerShortWardensOverride = null;
-    });
+    // Back to v2.10.161's defaults, as the file plays them.
+    addTearDown(towerPlayV161Defaults);
     final on = start(3);
     final read = TowerRun.fromJson(
         jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>);
@@ -144,30 +148,5 @@ void main() {
       }
     }
     expect(offered, greaterThan(0));
-  });
-
-  testWidgets('the four Settings rows turn their switches on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    for (final (key, provider) in [
-      ('tower_mage_mana_setting', towerMageManaProvider),
-      ('tower_early_die_setting', towerEarlyDieProvider),
-      ('tower_one_stat_card_setting', towerOneStatCardProvider),
-      ('tower_short_wardens_setting', towerShortWardensProvider),
-    ]) {
-      final row = find.byKey(Key(key));
-      await tester.scrollUntilVisible(row, 200,
-          scrollable: find.byType(Scrollable).first);
-      expect(container.read(provider), isFalse);
-      await tester.tap(row);
-      await tester.pump();
-      expect(container.read(provider), isTrue, reason: key);
-    }
   });
 }

@@ -114,6 +114,15 @@ extension _SimFightEnemyTurn on _SimFight {
     // A Pack Leader standing as the turn opens drives the rest harder.
     final leaderStanding =
         ens.any((e) => e.isAlive && e.has(EnemyAffix.packLeader));
+    // Armour as a fight meter (armour_meter.dart): the block raised in the
+    // party's turn goes into each one's meter as the enemies move; the
+    // blows below drain the meter, not the block.
+    if (armourMeter) {
+      meter = armourMeterRaised(meter, block, c.maxHealth);
+      for (final a in allies) {
+        a.meter = armourMeterRaised(a.meter, a.block, a.maxHealth);
+      }
+    }
     // --- enemy turn ---
     if (on('squad')) {
       for (var i = 0; i < ens.length; i++) {
@@ -168,14 +177,24 @@ extension _SimFightEnemyTurn on _SimFight {
       e.charged = null;
       final move = held ??
           plannedMove ??
-          resolveEnemyMove(
-            enemy: {...e.data, 'damage': e.damage},
-            skills: skills,
-            enemyCurrentHealth: e.health,
-            enemyMaxHealth: e.maxHealth,
-            random: random,
-            elementsHitThisRound: e.elementsHit,
-          );
+          (foeRealDice
+              ? rollFoeDie(
+                  enemyId: e.id,
+                  enemy: {...e.data, 'damage': e.damage},
+                  skills: skills,
+                  enemyCurrentHealth: e.health,
+                  enemyMaxHealth: e.maxHealth,
+                  random: random,
+                  elementsHitThisRound: e.elementsHit,
+                ).move
+              : resolveEnemyMove(
+                  enemy: {...e.data, 'damage': e.damage},
+                  skills: skills,
+                  enemyCurrentHealth: e.health,
+                  enemyMaxHealth: e.maxHealth,
+                  random: random,
+                  elementsHitThisRound: e.elementsHit,
+                ));
       final baseMax = (e.data['maxHealth'] as num?)?.toInt() ?? e.maxHealth;
       if (held == null && move.intent != EnemyIntent.attack) {
         switch (move.intent) {
@@ -328,7 +347,16 @@ extension _SimFightEnemyTurn on _SimFight {
         final dodged = random.nextDouble() * 100 <
             dodgeChanceFor(a.dexterity,
                 perception: a.perception, professionId: a.professionId);
-        final taken = dodged ? 0 : max(0, moveDamage - a.block - a.armor);
+        var taken = dodged
+            ? 0
+            : armourMeter
+                ? max(0, moveDamage - armourMeterFlatCut(a.armor))
+                : max(0, moveDamage - a.block - a.armor);
+        if (armourMeter && taken > 0) {
+          final soak = armourMeterSoak(taken, a.meter);
+          taken = soak.damage;
+          a.meter = soak.meter;
+        }
         a.block = 0;
         a.currentHealth = max(0, a.currentHealth - taken);
         final inflicted = move.inflictedStatus ??
@@ -349,15 +377,38 @@ extension _SimFightEnemyTurn on _SimFight {
           !has(Spec.briarGuard);
       var taken = dodged
           ? 0
-          : max(
-              0,
-              moveDamage -
-                  parry -
-                  block -
-                  c.armor(items, itemSets: itemSets) -
-                  s.armor -
-                  c.elementalResist(items, move.element),
-            );
+          : armourMeter
+              // The meter (armour_meter.dart): after the parry and the
+              // element's resist, before the Perception half-block.
+              ? max(
+                  0,
+                  moveDamage -
+                      parry -
+                      armourMeterFlatCut(
+                          c.armor(items, itemSets: itemSets) + s.armor) -
+                      c.elementalResist(items, move.element),
+                )
+              : max(
+                  0,
+                  moveDamage -
+                      parry -
+                      block -
+                      c.armor(items, itemSets: itemSets) -
+                      s.armor -
+                      c.elementalResist(items, move.element),
+                );
+      if (armourMeter && taken > 0) {
+        // The Standfast: no blow drains more than half the meter.
+        final soak = has(Spec.standfast)
+            ? standfastSoak(taken, meter)
+            : armourMeterSoak(taken, meter);
+        // Fury: a blow the meter stops whole adds 1.
+        if (soak.damage == 0 && core == ProfessionCore.fury && fury < furyMax) {
+          fury++;
+        }
+        taken = soak.damage;
+        meter = soak.meter;
+      }
       // A warrior's Perception blocks half a blow now and then.
       final blockChance =
           blockChanceWith(c.professionId, c.perception, gear.blockChance);
@@ -365,6 +416,10 @@ extension _SimFightEnemyTurn on _SimFight {
           blockChance > 0 &&
           random.nextDouble() * 100 < blockChance) {
         taken = blockedBlow(taken);
+      }
+      // The Tower's blow cap (tower_gentle_start.dart), as the fight screen.
+      if (blowCapShare case final share?) {
+        taken = min(taken, max(1, (c.maxHealth * share).round()));
       }
       if (taken >= c.currentHealth &&
           c.currentHealth > 0 &&

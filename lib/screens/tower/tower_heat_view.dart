@@ -242,9 +242,12 @@ class TowerHeatRecord extends ConsumerWidget {
 /// The chip under a floor's number: the level's flame and name, in its colour
 /// line; it opens the curse list.
 class TowerHeatChip extends ConsumerWidget {
-  const TowerHeatChip({super.key, required this.heat});
+  const TowerHeatChip({super.key, required this.heat, this.fever = false});
 
   final int heat;
+
+  /// A Green Descent's run: the chip says Fever, not the Heat's name.
+  final bool fever;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -268,7 +271,9 @@ class TowerHeatChip extends ConsumerWidget {
               const PixelGlyph(PixelGlyphs.towerHeat, size: IconSize.s24),
               const SizedBox(width: 4),
               Text(
-                towerHeatName(ref, heat),
+                fever
+                    ? '${tr(ref, 'descent_fever')} $heat'
+                    : towerHeatName(ref, heat),
                 style: theme.textTheme.labelLarge?.copyWith(color: inkPaper),
               ),
             ],
@@ -386,7 +391,7 @@ class TowerHeatEndLines extends ConsumerWidget {
     final style = Theme.of(context)
         .textTheme
         .bodyMedium
-        ?.copyWith(color: inkOnPaper, fontWeight: FontWeight.w700);
+        ?.copyWith(color: inkPaper, fontWeight: FontWeight.w700);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -12,14 +12,20 @@
 
 import 'tower_coin_sink.dart';
 import 'tower_coins.dart' show towerStallBoonId;
+import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_doors.dart' show towerDoorPending;
 import 'tower_events.dart';
 import 'tower_hero.dart' show TowerData;
 import 'tower_rules4.dart' show towerCanBuyPotion;
 import 'tower_run.dart';
+import 'tower_skill_face.dart' show towerPendingSkillOf;
 
 /// The step a landing is at (towerLandingStepOf).
 enum TowerLandingStep {
+  /// A new skill waiting for its face (tower_skill_face.dart, the trial
+  /// on): placed before anything else, wherever the climb stands.
+  placeSkill,
+
   /// The fork's doors (towerDoorPending).
   doors,
 
@@ -43,6 +49,17 @@ enum TowerLandingStep {
 /// The step [run]'s landing is at, or null when it is not on a landing (a
 /// table to choose, a check to roll, a fight begun, the climb over).
 TowerLandingStep? towerLandingStepOf(TowerRun run, TowerData data) {
+  // An ambush taken straight into its fight (tower_calm_first.dart): the
+  // fight at once, only its die and gear to pick; a new skill's face and
+  // the pedlar wait for the landing after it.
+  if (towerStraightAmbush(run) &&
+      run.status == TowerStatus.climbing &&
+      !towerDoorPending(run)) {
+    return TowerLandingStep.fight;
+  }
+  if (towerPendingSkillOf(run, data) != null) {
+    return TowerLandingStep.placeSkill;
+  }
   if (run.status != TowerStatus.climbing || run.fightBegun) {
     return run.status == TowerStatus.climbing ? TowerLandingStep.fight : null;
   }

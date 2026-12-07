@@ -4,10 +4,7 @@
 // favour is counted alongside (no effect yet).
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/dice_faces.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
@@ -18,10 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
-import 'package:narrative_data_app/screens/settings_screen.dart';
 
-import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
@@ -35,10 +29,11 @@ void main() {
 
   tearDown(() => towerMasteryOverride = null);
 
-  test('off by default; the points of a climb', () {
-    expect(towerMasteryOn, isFalse);
+  test('on since v2.10.162; the points of a climb', () {
+    expect(towerMasteryOn, isTrue);
     final run = start('warrior');
-    expect(run.mastery, isFalse);
+    expect(run.mastery, isTrue);
+    // No points yet: no die.
     expect(run.masteryDie, isEmpty);
     // Going on: nothing yet.
     expect(towerMasteryPointsOf(run), 0);
@@ -156,8 +151,8 @@ void main() {
         contains('warrior_mastery_die'));
     // Under rank 2: none.
     expect(start('warrior', points: 30).masteryDie, isEmpty);
-    // A plain climb's save writes neither field.
-    towerMasteryOverride = null;
+    // A climb without the trial writes neither field.
+    towerMasteryOverride = false;
     final plain = start('warrior').toJson();
     expect(plain.containsKey('mastery') || plain.containsKey('masteryDie'),
         isFalse);
@@ -210,23 +205,5 @@ void main() {
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
-  });
-
-  testWidgets('the Settings row turns the trial on', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
-    await tester.pump();
-    final row = find.byKey(const Key('tower_mastery_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerMasteryProvider), isFalse);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerMasteryProvider), isTrue);
   });
 }

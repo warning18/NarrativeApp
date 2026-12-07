@@ -9,6 +9,9 @@ import 'die_3d.dart';
 import 'die_skins.dart';
 import 'poly_die.dart';
 
+/// Radians of turn for each pixel a finger drags the die.
+const double _dragTurn = 0.012;
+
 class RollingDie extends StatefulWidget {
   const RollingDie({
     super.key,
@@ -19,6 +22,7 @@ class RollingDie extends StatefulWidget {
     this.clan,
     this.dieId,
     this.still = false,
+    this.glyphOf,
   });
 
   /// How many faces the die has (its shape).
@@ -37,6 +41,10 @@ class RollingDie extends StatefulWidget {
   /// Reduced motion: no roll.
   final bool still;
 
+  /// The glyph on face [i] (0-based) in place of its number (the Tower: the
+  /// face's value and kind, or a star for a skill).
+  final Widget Function(int i)? glyphOf;
+
   @override
   State<RollingDie> createState() => _RollingDieState();
 }
@@ -46,10 +54,17 @@ class _RollingDieState extends State<RollingDie>
   late final AnimationController _roll = AnimationController(
       vsync: this, duration: dieRollDuration(widget.faceCount), value: 1);
 
+  /// The turn a drag gave the die (about the screen's x and y), kept until
+  /// another face is picked: the die rolls to that face afresh.
+  double _pitch = 0, _yaw = 0;
+  bool _turned = false;
+
   @override
   void didUpdateWidget(RollingDie old) {
     super.didUpdateWidget(old);
     if (old.face == widget.face && old.faceCount == widget.faceCount) return;
+    _turned = false;
+    _pitch = _yaw = 0;
     _roll.duration = dieRollDuration(widget.faceCount);
     if (widget.still) {
       _roll.value = 1;
@@ -75,13 +90,16 @@ class _RollingDieState extends State<RollingDie>
       for (var i = 0; i < n; i++)
         DieCubeFace(
           color: color,
-          glyph: Text('${(widget.face + i) % n + 1}',
-              style: TextStyle(
-                  fontSize: widget.size * 0.3,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                  color: Colors.white,
-                  shadows: const [Shadow(blurRadius: 3, color: Colors.black)])),
+          glyph: widget.glyphOf?.call((widget.face + i) % n) ??
+              Text('${(widget.face + i) % n + 1}',
+                  style: TextStyle(
+                      fontSize: widget.size * 0.3,
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                      color: Colors.white,
+                      shadows: const [
+                        Shadow(blurRadius: 3, color: Colors.black)
+                      ])),
         ),
     ];
   }
@@ -101,6 +119,16 @@ class _RollingDieState extends State<RollingDie>
       onTap: () {
         if (_roll.isAnimating) _roll.value = 1;
       },
+      // A drag turns the die, to read every face (the loadout and the
+      // Tower's dice tab): it stays as it is turned until a face is picked.
+      onPanUpdate: (d) {
+        if (_roll.isAnimating) _roll.value = 1;
+        setState(() {
+          _turned = true;
+          _yaw += d.delta.dx * _dragTurn;
+          _pitch += d.delta.dy * _dragTurn;
+        });
+      },
       child: SizedBox(
         width: size,
         height: size,
@@ -115,6 +143,7 @@ class _RollingDieState extends State<RollingDie>
             skin: widget.skin,
             artId: widget.dieId,
             roll: _roll,
+            tumbleAt: _turned ? (_) => (x: _pitch, y: -_yaw, z: 0.0) : null,
             rolling: _roll.isAnimating,
             still: widget.still,
           ),

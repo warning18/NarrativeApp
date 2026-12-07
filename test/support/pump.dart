@@ -4,6 +4,7 @@
 // It was written out in 39 files.
 import 'dart:ui' show Size;
 
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 
 final _settled = Expando<bool>();
@@ -32,6 +33,27 @@ Future<void> settleRounds(WidgetTester tester,
         .runAsync(() => Future<void>.delayed(Duration(milliseconds: realMs)));
     await tester.pump(Duration(milliseconds: frameMs));
   }
+}
+
+/// Taps the Tower's pop-ins away when they are up (the ambush banner, the
+/// sudden-event card): the floor's choice or fight waits behind them.
+Future<void> dismissPopins(WidgetTester tester) async {
+  for (final k in ['tower_ambush_banner', 'tower_event_intro']) {
+    final f = find.byKey(Key(k));
+    if (f.evaluate().isEmpty) continue;
+    await tester.tap(f.first);
+    await settleRounds(tester, rounds: 12, realMs: 20);
+  }
+}
+
+/// The pantheon's second step (the clan choice of a Level Up): a tap on a
+/// banner only zooms and shows the clan's info; Open opens its pouch. Taps
+/// Open when the info is up, and does nothing on a plain pouch step.
+Future<void> openClan(WidgetTester tester) async {
+  final open = find.byKey(const Key('tower_pantheon_open'));
+  if (open.evaluate().isEmpty) return;
+  await tester.tap(open);
+  await settleRounds(tester, rounds: 12, realMs: 20);
 }
 
 /// A phone-sized window for the test at [pixelRatio] (1 unless a picture is

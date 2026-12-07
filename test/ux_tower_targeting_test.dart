@@ -98,11 +98,17 @@ void main() {
         await tester.tap(enter);
         await settle(14);
       }
+      // The foes' throw (and, in an ambush, their blows) comes first: Roll is
+      // off until it is over (v2.10.191), so it is tapped as soon as it works.
       final roll = find.text(trFor(lang, 'roll_dice_button'));
-      if (roll.evaluate().isNotEmpty) {
-        await tester.tap(roll.first);
-        await settle(40);
+      final rolled = find.text(trFor(lang, 'confirm_roll_button'));
+      for (var i = 0; i < 60 && rolled.evaluate().isEmpty; i++) {
+        if (roll.evaluate().isNotEmpty) {
+          await tester.tap(roll.first, warnIfMissed: false);
+        }
+        await settle(6);
       }
+      await settle(4);
     }
 
     // No text on screen is a raw string key ("fight_odds_dodge") or carries
@@ -147,14 +153,16 @@ void main() {
     await settleRounds(tester, rounds: 12, realMs: 40);
     expect(find.byKey(const Key('figure_aimed_foe_0')), findsOneWidget,
         reason: 'the picked die aims at the foe\'s figure');
-    // The foe's bar shows the blow as a plain grey end and plain numbers (the
-    // user's rollback of 3 Dec: no stripes, no tag box, no "»" text).
+    // The foe's bar says the blow (the user's OK of 6 Dec, "just show what
+    // will happen on the health bar"): its pale end, "34 » 29 / 34" inside
+    // and "-5" at its end; no tag box and no arrow.
     expect(find.byKey(const Key('tower_bar_ghost')), findsNothing);
     expect(find.byKey(const Key('tower_bar_ghost_tag')), findsNothing);
-    expect(find.textContaining('»'), findsNothing);
-    expect(find.textContaining(RegExp(r'^\d+ / \d+$')), findsWidgets,
-        reason: 'the bar reads "current / max"');
-    expect(find.byKey(const Key('fight_aim_line')), findsOneWidget);
+    expect(find.textContaining('»'), findsWidgets,
+        reason: 'the bar reads "current » after / max"');
+    expect(find.byKey(const Key('foe_blow_preview')), findsOneWidget);
+    expect(find.byKey(const Key('fight_aim_line')), findsNothing,
+        reason: 'no arrows in the Tower');
     noRawKeys('one foe');
     await shot('targeting-one-412');
     expect(tester.takeException(), isNull);
@@ -166,9 +174,9 @@ void main() {
     await settleRounds(tester, rounds: 12, realMs: 40);
     final first = find.byKey(const Key('figure_aimed_foe_0'));
     expect(first, findsOneWidget);
-    expect(find.byKey(const Key('tower_threat_enemy_0')), findsOneWidget,
-        reason: 'an arrow from the foe to the hero it will strike');
-    expect(find.byKey(const Key('tower_threat_enemy_1')), findsOneWidget);
+    expect(find.byKey(const Key('tower_threat_enemy_0')), findsNothing,
+        reason: 'no arrow from the foe to the hero it will strike');
+    expect(find.byKey(const Key('tower_threat_enemy_1')), findsNothing);
     expect(find.byKey(const Key('figure_hit_0')), findsOneWidget,
         reason: 'the hero under the blow is tinted');
     await shot('targeting-pack-412');

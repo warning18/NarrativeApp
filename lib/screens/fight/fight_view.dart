@@ -66,13 +66,15 @@ extension _FightView on _FightScreenState {
             children: [
               // What this fight's goal, doctrine and situation mean, the
               // first time this save meets each (fight_tips.dart).
-              FightTipsCard(
-                shown: fightTipIdsFor(
-                    goal: _goal.kind,
-                    doctrineFactionId: _doctrine?.factionId,
-                    condition: condition),
-                holdRounds: _goal.rounds,
-              ),
+              // (Not in the Tower: its fights are many, its tips the story's.)
+              if (!widget.modifiers.tower)
+                FightTipsCard(
+                  shown: fightTipIdsFor(
+                      goal: _goal.kind,
+                      doctrineFactionId: _doctrine?.factionId,
+                      condition: condition),
+                  holdRounds: _goal.rounds,
+                ),
               // The chapter's goals this fight can still settle (v2.5.0).
               if (!widget.modifiers.tower && !widget.modifiers.isTest)
                 ChapterGoalSetupLine(
@@ -303,7 +305,10 @@ extension _FightView on _FightScreenState {
                     subtitle: Text('$faceCount ${tr(ref, 'faces_label')}'),
                   ),
                 ),
-              if (session.ownedDiceIds.length > 1) ...[
+              // The story's loadout chips: the Tower's dice are its own (a
+              // swap here would fight with no skills placed).
+              if (session.ownedDiceIds.length > 1 &&
+                  !widget.modifiers.tower) ...[
                 const SizedBox(height: 8),
                 _buildLoadoutPicker(dice, skills, session),
               ],
@@ -579,16 +584,47 @@ extension _FightView on _FightScreenState {
                         key: const Key('foe_dice_tray'),
                         behavior: HitTestBehavior.opaque,
                         onTap: _closeFoePhase,
-                        child: FoeDieTray(views: _foeDiceViews, trayKeys: {
-                          for (final v in _foeDiceViews)
-                            v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                v.enemyKey, GlobalKey.new),
-                        }),
+                        // The foes' dice are thrown across the board (the
+                        // player's own throw, v2.10.184); Reduce Motion keeps
+                        // the quiet tray.
+                        child: _still
+                            ? FoeDieTray(
+                                views: _foeDiceViews,
+                                ambush: _isAmbushRound,
+                                tumble: Duration.zero,
+                                trayKeys: {
+                                    for (final v in _foeDiceViews)
+                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                          v.enemyKey, GlobalKey.new),
+                                  })
+                            : FoeDieThrow(
+                                views: _foeDiceViews,
+                                ambush: _isAmbushRound,
+                                seed: _roundsStarted,
+                                lead: _foeTime(foeThrowBannerMs),
+                                tumble: _foeTime(foeThrowTumbleMs),
+                                trayKeys: {
+                                    for (final v in _foeDiceViews)
+                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                          v.enemyKey, GlobalKey.new),
+                                  }),
                       ),
                     ),
                   ),
-                if (TowerPanelStyle.of(context)) ..._buildTowerThreatLines(),
-                Positioned.fill(child: _buildAimLine(plan)),
+                // A tap on the board while the foes take their turns ends the
+                // beat in progress (the Tower's tap-skip rule).
+                if (_foeActing != null)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      key: const Key('foe_turn_skip'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _skipFoeBeat,
+                    ),
+                  ),
+                // No arrows in the Tower: the bars say what will happen (the
+                // blow your die lands on the foe's bar, the blow read on yours).
+                if (!TowerPanelStyle.of(context))
+                  Positioned.fill(child: _buildAimLine(plan)),
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
                 if (widget.modifiers.towerFastRounds) ..._buildFastOverlay(),
@@ -646,9 +682,27 @@ extension _FightView on _FightScreenState {
                 ),
               ),
               _buildAnomalyToast(),
+              if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
             ],
           ),
         ));
+  }
+
+  /// The Tower's death moment over the lost fight (tower_death_moment.dart):
+  /// the blood, "You died", one line about this death, Continue.
+  List<Widget> _buildTowerDeathMoment() {
+    final key = widget.towerDeathLine?.call();
+    if (key == null) return const [];
+    return [
+      Positioned.fill(
+        child: TowerDeathMoment(
+          title: tr(ref, towerDeathTitleKey),
+          line: tr(ref, key),
+          continueLabel: tr(ref, 'defeat_continue_button'),
+          onContinue: _leaveFight,
+        ),
+      ),
+    ];
   }
 
   // --- Top strip -----------------------------------------------------------
@@ -874,7 +928,7 @@ extension _FightView on _FightScreenState {
       // The die's own skin, a gold ring when kept, and what the landed face
       // adds to the burst: its rule words, its element, a surge, a curse.
       skin: TowerPanelStyle.of(context)
-          ? inkDieSkin
+          ? inkDieSkin.withPlate(diePlateOf(actor.equippedDiceId))
           : dieSkinOf(actor.equippedDiceId),
       shape: dieShapeOf(actor.dieFaces.length),
       artId: actor.equippedDiceId,
@@ -908,20 +962,32 @@ extension _FightView on _FightScreenState {
             width: cube + 12,
             height: cube + 12,
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                Center(child: inner),
+                // A picked die stands in a soft light pool.
                 if (_dieLocks.selected == actor.id && !locked)
-                  Positioned.fill(
+                  Positioned(
+                    left: 6,
+                    right: 6,
+                    bottom: -3,
+                    height: 12,
                     child: IgnorePointer(
                       child: DecoratedBox(
                         key: Key('die_picked_${actor.id}'),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Palette.goldDark, width: 3),
+                          borderRadius: BorderRadius.circular(40),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.white.withValues(alpha: 0.6),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
+                Center(child: inner),
                 if (locked)
                   Positioned(
                     top: 2,
@@ -1250,7 +1316,8 @@ extension _FightView on _FightScreenState {
           final inkTint =
               _faceKindOf(face) == FaceKind.attack ? inkRed : inkGrey;
           return DieCubeFace(
-              glyph: _cubeGlyph(face),
+              glyph: _cubeGlyph(face,
+                  plated: diePlateOf(actor.equippedDiceId) != null),
               color: TowerPanelStyle.of(context)
                   ? inkTint
                   : _faceKindOf(face).color);
@@ -1261,8 +1328,12 @@ extension _FightView on _FightScreenState {
   /// A side of the cube: a skill face holds the skill's own icon, large, on
   /// a pale plaque ringed in what the skill does so the pixel art reads on
   /// the dark stone (v1.214); any other face, its type icon over its value.
-  Widget _cubeGlyph(DiceFaceResult face) {
-    if (face.type != 'Skill') return _buildFaceGlyph(face, size: 30);
+  Widget _cubeGlyph(DiceFaceResult face, {bool plated = false}) {
+    // On a plate (v2.10.186) the type icon and value are cream with a dark
+    // edge so they read on any texture; the kind is the tile's border.
+    if (face.type != 'Skill') {
+      return _buildFaceGlyph(face, size: 30, plated: plated);
+    }
     final color = TowerPanelStyle.of(context)
         ? (_faceKindOf(face) == FaceKind.attack ? inkRed : inkGrey)
         : _faceKindOf(face).color;
@@ -1282,17 +1353,21 @@ extension _FightView on _FightScreenState {
 
   /// A rolled face as a glyph: its type icon over its value (a Skill face
   /// shows the skill's own pixel icon instead).
-  Widget _buildFaceGlyph(DiceFaceResult face, {double size = 28}) {
+  Widget _buildFaceGlyph(DiceFaceResult face,
+      {double size = 28, bool plated = false}) {
     if (face.type == 'Skill') {
       return SkillPixelIcon(_effectiveSkillId(face), size: size);
     }
-    final color = _faceKindOf(face).color;
+    final color = plated ? _platedGlyphColor : _faceKindOf(face).color;
+    final shadows = plated ? _platedGlyphShadows : null;
     final showValue = face.value > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(_faceTypeIcon(face.type),
-            size: showValue ? size * 0.62 : size, color: color),
+            size: showValue ? size * 0.62 : size,
+            color: color,
+            shadows: shadows),
         if (showValue)
           Text(
             '${face.value}',
@@ -1301,6 +1376,7 @@ extension _FightView on _FightScreenState {
               fontWeight: FontWeight.bold,
               color: color,
               height: 1,
+              shadows: shadows,
             ),
           ),
       ],

@@ -32,6 +32,12 @@ class TowerProgress {
     this.carteBest = const {},
     this.carteWon = const {},
     this.embersOpen = false,
+    this.clansRefunded = false,
+    this.callingsRefunded = false,
+    this.bestDepth = 0,
+    this.descentRuns = 0,
+    this.descentWins = 0,
+    this.descentHeatWon = -1,
   });
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
@@ -77,6 +83,8 @@ class TowerProgress {
         // Early Embers (tower_early.dart): a save from before it opens Embers
         // when it has beaten the floor-10 boss (its best floor above it; the
         // user's decision of 4 December 2026).
+        clansRefunded: json['clansRefunded'] == true,
+        callingsRefunded: json['callingsRefunded'] == true,
         embersOpen: json['embersOpen'] == true ||
             ((json['bestFloor'] as num?)?.toInt() ?? 0) > towerEarlyEmbersFloor,
         marks: (json['marks'] as num?)?.toInt() ?? 0,
@@ -86,6 +94,12 @@ class TowerProgress {
         bestFloor: (json['bestFloor'] as num?)?.toInt() ?? 0,
         runs: (json['runs'] as num?)?.toInt() ?? 0,
         wins: (json['wins'] as num?)?.toInt() ?? 0,
+        // The Green Descent (tower_descent.dart): absent, none yet.
+        bestDepth: (json['bestDepth'] as num?)?.toInt() ?? 0,
+        descentRuns: (json['descentRuns'] as num?)?.toInt() ?? 0,
+        descentWins: (json['descentWins'] as num?)?.toInt() ?? 0,
+        descentHeatWon: ((json['descentHeatWon'] as num?)?.toInt() ?? -1)
+            .clamp(-1, towerHeatMax),
         // A save from before Heat (v2.9.0): its wins were all at heat 0, so
         // one with a win opens Heat 1 at once.
         heatWon: ((json['heatWon'] as num?)?.toInt() ??
@@ -124,10 +138,22 @@ class TowerProgress {
   /// The unlocks bought (their ids, tower_tables.dart's towerUnlocks).
   final Set<String> unlocked;
 
-  /// The highest floor any run reached.
+  /// The highest floor any Tower climb reached.
   final int bestFloor;
+
+  /// Every run ended and won, in both modes (the Tower's and the Green
+  /// Descent's: tower_descent.dart).
   final int runs;
   final int wins;
+
+  /// The Green Descent's own record: the deepest depth reached, its runs
+  /// and wins (counted in [runs] and [wins] too), and the highest Heat a
+  /// descent won (its first-win bonus is its own: [firstWinBonusOf]). The
+  /// Heat a descent wins opens the next in both modes ([heatWon]).
+  final int bestDepth;
+  final int descentRuns;
+  final int descentWins;
+  final int descentHeatWon;
 
   /// The highest Heat whose top was won (v2.9.0, TowerRun.heat): -1, none
   /// yet; 0, the plain climb's.
@@ -141,6 +167,49 @@ class TowerProgress {
   /// Embers (Heat 1) opened by a climb that beat the floor-10 boss with
   /// Early Embers on (tower_early.dart), before any win at the top.
   final bool embersOpen;
+
+  /// The clans bought with marks were paid back, once, when the clans came
+  /// from the hero for good (tower_clans_open.dart, v2.10.201: the user's
+  /// "give the marks back once"). See [withClansRefunded].
+  final bool clansRefunded;
+
+  /// The marks the clans bought with marks are worth: the refund
+  /// [withClansRefunded] pays, 0 once paid or with none bought.
+  int get clansRefund => clansRefunded
+      ? 0
+      : towerUnlocks
+          .where(
+              (u) => u.kind == TowerUnlockKind.clan && unlocked.contains(u.id))
+          .fold<int>(0, (n, u) => n + u.cost);
+
+  /// This record with the clans' marks given back once ([clansRefund]):
+  /// the clans stay owned (they no longer gate anything), the flag set.
+  TowerProgress withClansRefunded() => clansRefunded
+      ? this
+      : copyWith(marks: marks + clansRefund, clansRefunded: true);
+
+  /// The callings bought with marks were paid back, once, when every
+  /// calling opened for good (tower_clans_open.dart, v2.10.236: the user's
+  /// "refund the marks players paid for those unlocks"). See
+  /// [withCallingsRefunded].
+  final bool callingsRefunded;
+
+  /// The marks the callings bought with marks are worth (the cleric's 15,
+  /// the ranger's 25): the refund [withCallingsRefunded] pays, 0 once paid
+  /// or with none bought.
+  int get callingsRefund => callingsRefunded
+      ? 0
+      : towerUnlocks
+          .where((u) =>
+              u.kind == TowerUnlockKind.profession && unlocked.contains(u.id))
+          .fold<int>(0, (n, u) => n + u.cost);
+
+  /// This record with the callings' marks given back once
+  /// ([callingsRefund]): the callings stay owned (every calling is open
+  /// anyway), the flag set.
+  TowerProgress withCallingsRefunded() => callingsRefunded
+      ? this
+      : copyWith(marks: marks + callingsRefund, callingsRefunded: true);
 
   /// The highest Heat won with each calling (R6): calling (profession) id
   /// to Heat. A calling with no win is absent. [heatWon] stays the record
@@ -321,8 +390,9 @@ class TowerProgress {
 
   /// The first-win bonus ended [run] would add to this record
   /// (towerFirstWinBonusOf: +30 the first win, +20 the first at each Heat).
-  int firstWinBonusOf(TowerRun run) =>
-      run.isOver ? towerFirstWinBonusOf(run, heatWon) : 0;
+  int firstWinBonusOf(TowerRun run) => run.isOver
+      ? towerFirstWinBonusOf(run, run.isDescent ? descentHeatWon : heatWon)
+      : 0;
 
   /// This record with ended [run]'s marks banked and counted, with its
   /// first-win bonus ([firstWinBonusOf]). Its coins are not: they end
@@ -331,19 +401,34 @@ class TowerProgress {
       ? this
       : copyWith(
           marks: marks + run.marks + firstWinBonusOf(run),
-          bestFloor:
-              run.floorReached > bestFloor ? run.floorReached : bestFloor,
+          bestFloor: !run.isDescent && run.floorReached > bestFloor
+              ? run.floorReached
+              : bestFloor,
           runs: runs + 1,
+          bestDepth: run.isDescent && run.floorReached > bestDepth
+              ? run.floorReached
+              : bestDepth,
+          descentRuns: descentRuns + (run.isDescent ? 1 : 0),
+          descentWins: descentWins +
+              (run.isDescent && run.status == TowerStatus.won ? 1 : 0),
+          descentHeatWon: run.isDescent &&
+                  !run.carte &&
+                  run.status == TowerStatus.won &&
+                  run.heat > descentHeatWon
+              ? run.heat
+              : descentHeatWon,
           // Early Embers: the floor-10 boss beaten opens Heat 1.
           embersOpen: embersOpen ||
               (run.earlyEmbers &&
+                  !run.isDescent &&
                   !run.carte &&
                   run.floorReached > towerEarlyEmbersFloor),
           carteBest: run.carte &&
+                  !run.isDescent &&
                   run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)
               ? {...carteBest, towerCarteKey(run.heat): run.floorReached}
               : carteBest,
-          carteWon: run.carte && run.status == TowerStatus.won
+          carteWon: run.carte && !run.isDescent && run.status == TowerStatus.won
               ? {...carteWon, towerCarteKey(run.heat)}
               : carteWon,
           wins: wins + (run.status == TowerStatus.won ? 1 : 0),
@@ -419,11 +504,23 @@ class TowerProgress {
     Map<String, int>? carteBest,
     Set<String>? carteWon,
     bool? embersOpen,
+    bool? clansRefunded,
+    bool? callingsRefunded,
+    int? bestDepth,
+    int? descentRuns,
+    int? descentWins,
+    int? descentHeatWon,
   }) =>
       TowerProgress(
         carteBest: carteBest ?? this.carteBest,
         carteWon: carteWon ?? this.carteWon,
         embersOpen: embersOpen ?? this.embersOpen,
+        clansRefunded: clansRefunded ?? this.clansRefunded,
+        callingsRefunded: callingsRefunded ?? this.callingsRefunded,
+        bestDepth: bestDepth ?? this.bestDepth,
+        descentRuns: descentRuns ?? this.descentRuns,
+        descentWins: descentWins ?? this.descentWins,
+        descentHeatWon: descentHeatWon ?? this.descentHeatWon,
         marks: marks ?? this.marks,
         unlocked: unlocked ?? this.unlocked,
         bestFloor: bestFloor ?? this.bestFloor,
@@ -446,6 +543,10 @@ class TowerProgress {
         'bestFloor': bestFloor,
         'runs': runs,
         'wins': wins,
+        if (bestDepth != 0) 'bestDepth': bestDepth,
+        if (descentRuns != 0) 'descentRuns': descentRuns,
+        if (descentWins != 0) 'descentWins': descentWins,
+        if (descentHeatWon >= 0) 'descentHeatWon': descentHeatWon,
         if (heatWon >= 0) 'heatWon': heatWon,
         // Written whenever a Heat was won, even empty, so that loading never
         // takes it for a save from before the record per calling.
@@ -473,6 +574,8 @@ class TowerProgress {
           },
         if (carteWon.isNotEmpty) 'carteWon': (carteWon.toList()..sort()),
         if (embersOpen) 'embersOpen': true,
+        if (clansRefunded) 'clansRefunded': true,
+        if (callingsRefunded) 'callingsRefunded': true,
       };
 }
 

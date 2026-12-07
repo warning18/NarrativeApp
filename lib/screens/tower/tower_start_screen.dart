@@ -2,11 +2,16 @@
 // the-tower-designs.md, direction A): the marks and the best floor, a run
 // to continue, and the pick of a people, a calling and a clan for a new
 // one (the ones not bought yet lie locked), then Climb.
+import '../../data/tower/descent_map.dart' show descentDepths;
+import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
+import '../../data/tower/tower_descent.dart' show descentOn;
 import '../../widgets/fit_title.dart';
 import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_clan_rank.dart'
+    show towerClanRanksFor, towerClanStartOathsOf;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
@@ -17,6 +22,8 @@ import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_marks_text.dart';
 import 'tower_backdrop.dart';
+import 'tower_clan_rank_view.dart'
+    show showTowerSwornSheet, towerClanRankSwitchOn;
 import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
 import 'tower_heat_step.dart';
@@ -24,6 +31,7 @@ import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_marks_shop.dart' show TowerDoorPerks;
 import 'tower_look.dart';
 import 'tower_marks_screen.dart';
+import 'tower_descent_try.dart';
 import 'tower_providers.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
@@ -45,6 +53,9 @@ class _TowerStartBody extends ConsumerStatefulWidget {
 
 class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
   bool _starting = false;
+
+  /// The run to begin is a Green Descent (descent_start), not the climb.
+  bool _descent = false;
 
   /// The Heat chosen on the Heat step (0: the plain climb, or none open).
   int _heat = 0;
@@ -68,7 +79,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
 
   /// The main game's Race & Profession screen picks the hero; the run starts
   /// when it hands the pick back, and takes its place.
-  Future<void> _create() async {
+  Future<void> _create({bool descent = false}) async {
+    _descent = descent;
     // A climb saved: asked first. Yes ends it (towerAbandon), its marks
     // banked, before the new one begins; never overwritten unseen.
     final saved = ref.read(towerProvider).value?.run;
@@ -95,7 +107,16 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
       if (heat == null || !mounted) return;
       _heat = heat;
     }
-    final locks = _locks(progress?.professions ?? towerStartProfessions);
+    // Every calling open (a rule since v2.10.236): no padlock at all.
+    final allCallings = {
+      ...towerStartProfessions,
+      for (final u in towerUnlocks)
+        if (u.kind == TowerUnlockKind.profession) u.value,
+    };
+    final callingsOpen = towerCallingsOpenOn;
+    final locks = _locks(callingsOpen
+        ? allCallings
+        : (progress?.professions ?? towerStartProfessions));
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => TowerNight(
         child: RaceProfessionScreen(
@@ -108,11 +129,28 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
 
   Future<void> _begin(String race, String profession) async {
     if (_starting) return;
+    // Clan rank (a trial): a clan of rank 4 may take the oath before the
+    // climb; a dismissed sheet stays on the hero choice.
+    final progress = ref.read(towerProvider).value?.progress;
+    var sworn = '';
+    if (towerClanRankSwitchOn(ref) && progress != null) {
+      final oaths = towerClanStartOathsOf(towerClanRanksFor(progress.favour),
+          pool: progress.clans);
+      if (oaths.isNotEmpty) {
+        final pick = await showTowerSwornSheet(context, oaths);
+        if (pick == null || !mounted) return;
+        sworn = pick;
+      }
+    }
     setState(() => _starting = true);
     final data = await ref.read(towerDataProvider.future);
-    await ref
-        .read(towerProvider.notifier)
-        .start(data: data, raceId: race, professionId: profession, heat: _heat);
+    await ref.read(towerProvider.notifier).start(
+        data: data,
+        raceId: race,
+        professionId: profession,
+        heat: _heat,
+        sworn: sworn.isEmpty ? null : sworn,
+        descent: _descent);
     if (!mounted) return;
     setState(() => _starting = false);
     await Navigator.of(context).pushReplacement(
@@ -130,12 +168,16 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
     if (state.fightLeft case final lost? when !_fightLeftShown) {
       _fightLeftShown = true;
       final midway = state.leftMidway;
+      final oldRules = state.oldRules;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(towerProvider.notifier).fightLeftSeen();
         Navigator.of(context).pushReplacement(MaterialPageRoute(
             builder: (_) => TowerEndScreen(
-                run: lost, progress: progress, fightLeft: midway)));
+                run: lost,
+                progress: progress,
+                fightLeft: midway,
+                oldRules: oldRules)));
       });
     }
     return Scaffold(
@@ -179,6 +221,12 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
               const SizedBox(height: 12),
               // The one decision: the card that goes on (or begins) a climb.
               _climbCard(run, progress, theme),
+              // The Green Descent beside the climb (the setting "Try the
+              // Green Descent", or once the game opens it).
+              if (ref.watch(descentTryProvider) || descentOn) ...[
+                const SizedBox(height: 10),
+                _descentCard(theme),
+              ],
               const SizedBox(height: 6),
               Text(
                   [
@@ -249,8 +297,11 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
                         child: Text(
                             run == null || run.isOver
                                 ? tr(ref, 'tower_start_new_card')
-                                : _fill(tr(ref, 'tower_floor_of'),
-                                    {'n': run.floor}),
+                                : run.isDescent
+                                    ? _fill(tr(ref, 'descent_depth_short'),
+                                        {'n': run.floor, 'max': descentDepths})
+                                    : _fill(tr(ref, 'tower_floor_of'),
+                                        {'n': run.floor}),
                             style: theme.textTheme.titleMedium?.copyWith(
                                 fontFamily: InkFonts.display, color: inkPaper)),
                       ),
@@ -273,6 +324,66 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
                     ]),
                   ),
                 ),
+              ),
+            ]),
+          );
+        },
+      );
+
+  /// The Green Descent as a second card under the climb's: its name, one line
+  /// on what it is, and the button that begins it (tower_descent).
+  Widget _descentCard(ThemeData theme) => LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth;
+          const h = 108.0;
+          return InkSlantPanel(
+            key: const Key('tower_descent_card'),
+            size: Size(w, h),
+            points: [
+              const Offset(8, 4),
+              Offset(w - 8, 10),
+              Offset(w - 8, h - 4),
+              const Offset(8, h - 8),
+            ],
+            child: Stack(fit: StackFit.expand, children: [
+              ColoredBox(color: inkBlack.withValues(alpha: 0.9)),
+              Positioned(
+                left: 20,
+                top: 12,
+                right: 20,
+                bottom: 12,
+                child: Row(children: [
+                  Expanded(
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(tr(ref, 'descent_title'),
+                                maxLines: 1,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                    fontFamily: InkFonts.display,
+                                    color: inkPaper)),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                              _fill(tr(ref, 'descent_start_line'),
+                                  {'max': descentDepths}),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: inkGrey)),
+                        ]),
+                  ),
+                  const SizedBox(width: 10),
+                  InkButton(
+                    buttonKey: const Key('tower_descent'),
+                    label: tr(ref, 'descent_start'),
+                    onPressed: _starting ? null : () => _create(descent: true),
+                  ),
+                ]),
               ),
             ]),
           );

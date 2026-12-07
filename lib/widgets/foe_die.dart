@@ -5,6 +5,8 @@
 // foe (FoeDieView strips the rest): none and target a face-down "?", category
 // the move's icon, full its name and number. This file only draws; the
 // views, the odds and the tiers are Core's (combat/foe_die.dart).
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,7 @@ import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import 'ink_confirm.dart';
+import 'foe_die_throw.dart' show FoeAmbushTag;
 
 /// The foes' colour on their dice and icons (violet: the hero's die is red).
 const Color foeDieColor = Color(0xFF6B46C1);
@@ -161,10 +164,19 @@ class _SlashPainter extends CustomPainter {
 /// shrunk), with the move's name at full. A wind-up waiting to be released is
 /// a big red plate that cannot be missed. A tap opens [onTap]'s pop-in.
 class FoeDieChip extends ConsumerWidget {
-  const FoeDieChip({super.key, required this.view, this.onTap});
+  const FoeDieChip(
+      {super.key,
+      required this.view,
+      this.onTap,
+      this.acting = false,
+      this.done = false});
 
   final FoeDieView view;
   final VoidCallback? onTap;
+
+  /// The foe whose blow is being played (a gold ring), and a foe whose blow
+  /// has landed this turn (dimmed): the foes' turn, one by one.
+  final bool acting, done;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -228,9 +240,19 @@ class FoeDieChip extends ConsumerWidget {
       key: Key('foe_die_chip_${view.enemyKey}'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.only(right: 4, bottom: 3),
-        child: body,
+      child: Opacity(
+        opacity: done ? 0.45 : 1,
+        child: Container(
+          key: acting ? Key('foe_die_acting_${view.enemyKey}') : null,
+          margin: const EdgeInsets.only(right: 4, bottom: 3),
+          padding: const EdgeInsets.all(2),
+          decoration: acting
+              ? BoxDecoration(
+                  border: Border.all(color: inkGold, width: 2),
+                  borderRadius: BorderRadius.circular(6))
+              : null,
+          child: body,
+        ),
       ),
     );
   }
@@ -239,7 +261,23 @@ class FoeDieChip extends ConsumerWidget {
 /// The foes' phase in the tray: "Foe's turn" over the dice, all thrown
 /// together, each landed on its face.
 class FoeDieTray extends ConsumerWidget {
-  const FoeDieTray({super.key, required this.views, this.trayKeys = const {}});
+  const FoeDieTray(
+      {super.key,
+      required this.views,
+      this.trayKeys = const {},
+      this.lead = Duration.zero,
+      this.ambush = false,
+      this.tumble = const Duration(milliseconds: 150)});
+
+  /// How long the dice tumble before they show their faces (the dice speed
+  /// divides it); reduced motion fades them in at rest instead.
+  final Duration tumble;
+
+  /// The banner alone first: the dice wait this long, then are thrown.
+  final Duration lead;
+
+  /// An ambush: the foes strike first, and the banner says so.
+  final bool ambush;
 
   final List<FoeDieView> views;
 
@@ -249,6 +287,7 @@ class FoeDieTray extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final still = MediaQuery.of(context).disableAnimations;
     final throwing = [
       for (final v in views)
         if (!v.locked && !v.gone) v
@@ -270,6 +309,10 @@ class FoeDieTray extends ConsumerWidget {
                   style: theme.textTheme.titleMedium
                       ?.copyWith(color: inkPaper, fontWeight: FontWeight.w800)),
             ),
+            if (ambush) ...[
+              const SizedBox(height: 6),
+              const FoeAmbushTag(),
+            ],
             const SizedBox(height: 12),
             Wrap(
                 spacing: 14,
@@ -280,28 +323,68 @@ class FoeDieTray extends ConsumerWidget {
                     Column(mainAxisSize: MainAxisSize.min, children: [
                       TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: 1),
-                        duration: MediaQuery.of(context).disableAnimations
-                            ? Duration.zero
-                            : const Duration(milliseconds: 150),
-                        curve: Curves.easeOutBack,
-                        builder: (_, t, child) => Transform.translate(
-                            offset: Offset(0, -24 * (1 - t)),
-                            child:
-                                Opacity(opacity: t.clamp(0, 1), child: child)),
-                        child: FoeDieGlyph(
-                            key: trayKeys[v.enemyKey],
-                            face: v.live ? null : foeLandedFaceOf(v),
-                            size: 56),
+                        duration: still
+                            ? const Duration(milliseconds: 120)
+                            : lead + tumble,
+                        curve: still || lead == Duration.zero
+                            ? (still ? Curves.linear : Curves.easeOut)
+                            : Interval(
+                                lead.inMicroseconds /
+                                    (lead + tumble).inMicroseconds,
+                                1,
+                                curve: Curves.easeOut),
+                        builder: (_, t, __) {
+                          // Face down while it tumbles, up once it lands.
+                          final glyph = FoeDieGlyph(
+                              key: trayKeys[v.enemyKey],
+                              face: v.live || t < 1 ? null : foeLandedFaceOf(v),
+                              size: 56);
+                          if (still) {
+                            return Opacity(
+                                opacity: t.clamp(0, 1), child: glyph);
+                          }
+                          // Thrown from the edge, turning over and bouncing
+                          // across the tray, then at rest.
+                          final k = 1 - t;
+                          return Transform.translate(
+                              offset: Offset(
+                                  (v.enemyKey.hashCode.isEven ? 1 : -1) *
+                                      40 *
+                                      k *
+                                      math.sin(t * math.pi * 3),
+                                  -36 * k * math.sin(t * math.pi * 4).abs()),
+                              child: Transform.rotate(
+                                  angle: k * math.pi * 5, child: glyph));
+                        },
                       ),
                       if (v.tier == TelegraphTier.full && !v.live)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(foeFaceLabel(ref, foeLandedFaceOf(v)),
-                              style: theme.textTheme.labelMedium
-                                  ?.copyWith(color: inkPaper)),
+                        // Read when it lands, not before.
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: 1),
+                          duration: still
+                              ? const Duration(milliseconds: 120)
+                              : tumble,
+                          builder: (_, t, __) => Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Opacity(
+                              opacity: t < 1 ? 0 : 1,
+                              child: Text(foeFaceLabel(ref, foeLandedFaceOf(v)),
+                                  style: theme.textTheme.labelMedium
+                                      ?.copyWith(color: inkPaper)),
+                            ),
+                          ),
                         ),
                     ]),
                 ]),
+            // Dice the party cannot read at all: what lets it.
+            if (throwing.any((v) => v.tier == TelegraphTier.none && !v.live))
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(tr(ref, 'tower_perception_dice_hint'),
+                    key: const Key('foe_perception_hint'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: inkGrey, fontStyle: FontStyle.italic)),
+              ),
           ]),
         ),
       ),
@@ -401,6 +484,16 @@ Future<void> showFoeDieDetail(
               Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGrey)),
       const SizedBox(height: 4),
       facesRow,
+      if (view.tier == TelegraphTier.none && !view.live)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(tr(ref, 'tower_perception_dice_hint'),
+              key: Key('foe_die_perception_hint_${view.enemyKey}'),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: inkGold, fontStyle: FontStyle.italic)),
+        ),
     ]),
   );
 }
