@@ -3,6 +3,7 @@
 // slanted panel (the slant belongs to the picture only), a skewed black
 // nameplate on every figure. The plates are the recoloured ones; the figures
 // are the sprites in ink.
+import '../../../utils/pixel_icons/game_pixel_icons.dart' show EnemyPixelIcon;
 import '../../../widgets/hero_anim.dart';
 import 'package:flutter/material.dart';
 
@@ -124,9 +125,15 @@ class InkFoeBand extends StatelessWidget {
                         enemyFightSprite(foes[i].id);
                     return KeyedSubtree(
                       key: i == 0 ? Key('tower_foe_${foes[i].id}') : null,
-                      child: set == null
-                          ? const SizedBox(height: 84)
-                          : InkFigure(set, size: 84),
+                      child: set != null
+                          ? InkFigure(set, size: 84)
+                          // A foe of the Green Descent has no fight sprite:
+                          // Art's drawing of it, at 3x, stands in its place.
+                          : foes[i].id.startsWith('descent_')
+                              ? SizedBox(
+                                  height: 96,
+                                  child: EnemyPixelIcon(foes[i].id, size: 96))
+                              : const SizedBox(height: 84),
                     );
                   }),
                 ),

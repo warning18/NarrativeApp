@@ -48,6 +48,15 @@ String? towerEventPlate(String background) => switch (background) {
       _ => null,
     };
 
+/// The Green Descent's plate of [depth] (Art's six, 180 x 320): the Overgrown
+/// Hall, the Root-choked Stair, the Flooded Nave, the Titan's Hand, the Glow
+/// Cistern and the Gardener's chamber, four depths each.
+String descentPlate(int depth) {
+  const names = ['hall', 'rootstair', 'nave', 'hand', 'cistern', 'gardener'];
+  final i = ((depth - 1) ~/ 4).clamp(0, names.length - 1);
+  return 'assets/visuals/descent/descent_${names[i]}.png';
+}
+
 /// The end of a run: the picture of a won run, of a lost one.
 String towerEndPlate({required bool won}) =>
     'assets/visuals/tower_ink/tower_${won ? 'win' : 'lose'}.png';
@@ -61,9 +70,16 @@ const double _towerCrownVeil = 0.7;
 
 class TowerBackdrop extends StatelessWidget {
   const TowerBackdrop(
-      {super.key, required this.floor, required this.child, this.asset});
+      {super.key,
+      required this.floor,
+      required this.child,
+      this.asset,
+      this.descent = false});
 
   final int floor;
+
+  /// A Green Descent's depth: its own plates instead of the Tower's.
+  final bool descent;
 
   /// A picture to wear in place of the floor's (the end of a run).
   final String? asset;
@@ -77,8 +93,10 @@ class TowerBackdrop extends StatelessWidget {
       children: [
         Image.asset(
           asset ??
-              towerFloorPlate(floor) ??
-              towerBackdropAsset(towerBandOf(floor)),
+              (descent
+                  ? descentPlate(floor)
+                  : towerFloorPlate(floor) ??
+                      towerBackdropAsset(towerBandOf(floor))),
           key: const Key('tower_backdrop'),
           fit: BoxFit.cover,
           filterQuality: FilterQuality.none,

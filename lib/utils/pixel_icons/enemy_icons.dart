@@ -24,22 +24,17 @@ class EnemyIcons {
     // v1.413's Brother Clement (Lysa's arc), the porcelain mask, until UX
     // draws him.
     'brother_clement': 'masked_penitent',
-    // The Green Descent's foes (v2.10.190), the nearest of their kind until
-    // UX wires Art's drawings.
-    'descent_howler_pack': 'harbor_rat',
+    // The Green Descent's foes without a drawing of their own yet (v2.10.190):
+    // the nearest of their kind. Art's seven (the howlers, the jaguar, the
+    // strangler fig, the moss warden, the stone sentinel, the waking finger and
+    // the Gardener) have theirs since v2.10.243.
     'descent_leafcutters': 'harbor_rat',
-    'descent_jaguar': 'plague_hound',
     'descent_caiman': 'plague_hound',
-    'descent_strangler_fig': 'kraken_arm',
     'descent_thorn_liana': 'kraken_arm',
-    'descent_moss_warden': 'iron_golem',
-    'descent_stone_sentinel': 'strand_colossus',
     'descent_lantern_husk': 'iron_golem',
-    'descent_waking_finger': 'frost_kept_giant',
     'descent_bone_keeper': 'bone_warden',
     'descent_relic_hunters': 'inquisition_auxiliary',
     'descent_crow_expedition': 'smuggler_captain',
-    'descent_gardener': 'horn_taker',
   };
 
   static const List<String> allIds = [
