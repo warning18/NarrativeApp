@@ -63,7 +63,22 @@
 // weather painter that lays ink on one of the test's screens at least (over
 // the screen or behind it), or the test fails with NOTHING DRAWN.
 //
-// QA_WEATHER_TRACE=1 prints every case, =2 its controls too.
+// The state a case starts from (support/weather_clock.dart): the pieces 24 s
+// under their sky, set again at every change of sky and after every step
+// back to a screen, so a case's numbers are the same when its test runs
+// alone, with the file or in another order. Before, the clock began at 24 s
+// less the real seconds the app took to open (InkWeatherStore.restore) and
+// ran on from sky to sky: the snow, whose field is drawn by that clock, gave
+// 1239 px alone and 1187 with the file on the door fork. In a fight the
+// clock is set once, as the fight opens. Two lines still move from one
+// process to the next, whatever the order: the Marks shop's snow and the
+// wash of the fight's snow before the roll, because an InkPanel with no
+// key, title or seedText is seeded from `padding.hashCode` (ink_kit.dart),
+// which Dart does not keep from run to run; its stains and its drift's id
+// change with it. UX's to pin (a seedText); no verdict hangs on it.
+//
+// QA_WEATHER_TRACE=1 prints every case, =2 its controls too; each line ends
+// with the pieces' clock.
 //
 // Not judged here: the season's leaves and the Heat's embers (not weather;
 // the leaves already fall behind the panels), and the tint a wet piece takes
@@ -98,10 +113,15 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_guard_runs.dart';
+import 'support/weather_clock.dart';
 import 'support/weather_layers.dart';
 import 'support/weather_wash.dart';
 
 const _phone = Size(360, 780);
+
+/// The seconds the pieces have been under their sky when a case begins (caps
+/// built, the rain's wet through).
+const double _underSky = 24;
 
 final _controlsToo = Platform.environment['QA_WEATHER_TRACE'] == '2';
 final _trace = _controlsToo || Platform.environment['QA_WEATHER_TRACE'] == '1';
@@ -326,7 +346,7 @@ class _Rig {
       ...prefs,
     });
     InkWeatherStore.reset();
-    InkWeatherStore.save('tower', 24);
+    InkWeatherStore.save('tower', _underSky);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(RepaintBoundary(
         key: boundary,
@@ -387,15 +407,32 @@ class _Rig {
 
   /// Puts [sky] on the Tower's screens (null: each floor's own) and lets the
   /// sky before it ease out (1.5 s); a storm is let build up (5 s).
+  ///
+  /// The pieces' clock starts again with it, at [_underSky]: every case
+  /// begins with the pieces that long under their sky, whatever ran before
+  /// (support/weather_clock.dart). Not in a fight: the frame of reduce
+  /// motion that starts the clock again moves the fight on (its dice are
+  /// thrown without it). There the clock is set once, as the fight opens
+  /// (the store written at that instant), and runs on from sky to sky, the
+  /// same way every time.
   Future<void> wear(TowerSky? sky) async {
-    towerSkyOverride = sky;
-    for (final type in const [TowerNight, FightScreen]) {
-      for (final e in find.byType(type).evaluate()) {
-        e.markNeedsBuild();
+    void change() {
+      towerSkyOverride = sky;
+      for (final type in const [TowerNight, FightScreen]) {
+        for (final e in find.byType(type).evaluate()) {
+          e.markNeedsBuild();
+        }
       }
     }
-    // The new sky is built on this frame; the old one is gone 1.5 s later.
-    await tester.pump();
+
+    // The new sky is built on this frame (the clock's second); the old one
+    // is gone 1.5 s later.
+    if (find.byType(FightScreen).evaluate().isEmpty) {
+      await restartWeatherClock(tester, _underSky, change: change);
+    } else {
+      change();
+      await tester.pump();
+    }
     for (var i = 0; i < ((sky?.storm ?? false) ? 14 : 4); i++) {
       await tester.pump(const Duration(milliseconds: 400));
     }
@@ -410,7 +447,11 @@ class _Rig {
       await wear(sky.value);
       if (reach != null && !s.mustShow.every(has)) {
         await reach();
-        await tester.pump(const Duration(milliseconds: 400));
+        // The steps back took real time: the clock again, as after wear.
+        await restartWeatherClock(tester, _underSky);
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 400));
+        }
       }
       await judge(s, sky.key);
     }
@@ -444,7 +485,8 @@ class _Rig {
       // ignore: avoid_print
       print('${c.clean ? 'clean' : 'FAULT'} ${c.overLine} | ${c.washLine} '
           '[painters ${c.painters.isEmpty ? 'none' : c.painters.join('+')}, '
-          'ink ${c.screenInk} px]');
+          'ink ${c.screenInk} px, the pieces\' clock at '
+          '${weatherClockSeconds()?.toStringAsFixed(1) ?? 'none'} s]');
       if (_controlsToo) {
         // ignore: avoid_print
         print('      controls: ${c.controls.join(', ')}');
@@ -565,9 +607,11 @@ void main() {
     await r.boot(guardFogLanding());
     // No floor here: the Tower's own snow, whatever the run's sky.
     const snow = 'snow';
+    await restartWeatherClock(tester, _underSky);
     await tester.pump(const Duration(milliseconds: 1600));
     await r.judge(const _Screen('door', ['tower_continue']), snow);
     expect(await r.tap('tower_marks_button', rounds: 10), isTrue);
+    await restartWeatherClock(tester, _underSky);
     await tester.pump(const Duration(milliseconds: 800));
     await r.judge(const _Screen('marks shop', ['tower_marks_tab_0']), snow);
     r.verdict(skies: const [snow]);
@@ -661,6 +705,7 @@ void main() {
         await r.settle(1);
       }
       // It fades in over 120 ms, from the frame after it is built.
+      await restartWeatherClock(tester, _underSky);
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 250));
       await r.judge(
@@ -705,7 +750,11 @@ void main() {
             'combat_dice_speed': 'quad',
           });
       expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      // The fight's scope reads the store as it mounts, less the real
+      // seconds since it was written: written here, none has gone by.
+      InkWeatherStore.save('tower', _underSky);
       expect(await r.tap('tower_fight', rounds: 12), isTrue);
+      InkWeatherStore.save('tower', _underSky);
       await tester.tap(find.text('Enter Battle'), warnIfMissed: false);
       await r.settle(20);
       // The foes' dice land and the board is the player's.
