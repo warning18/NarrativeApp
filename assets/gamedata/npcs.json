@@ -10,7 +10,7 @@
     "chapter": 1,
     "kind": "inquisitor",
     "description": "The Inquisitor-General of the Lantern Dominion, the Regent’s hunting hand: tall, in dark robes and a white mask, dark-haired, with red sashes at the waist and a small lantern hooded in black at his collar. He walked out of the ruin of your house in Alster holding your sister off the ground by one wrist, and he knew exactly who you were.",
-    "description_fr": "L’Inquisiteur général du Dominion de la Lanterne, la main de chasse du Régent : grand, en robe sombre et masque blanc, les cheveux noirs, des ceintures rouges à la taille et une petite lanterne voilée de noir au col. Il sortit des ruines de votre maison, à Alster, en tenant votre sœur au-dessus du sol par un poignet, et il savait exactement qui vous étiez.",
+    "description_fr": "L’Inquisiteur général du Domaine de la Lanterne, la main de chasse du Régent : grand, en robe sombre et masque blanc, les cheveux noirs, des ceintures rouges à la taille et une petite lanterne voilée de noir au col. Il sortit des ruines de votre maison, à Alster, en tenant votre sœur au-dessus du sol par un poignet, et il savait exactement qui vous étiez.",
     "want": "Wants the tear for a door and your blood for its key.",
     "want_fr": "Veut la déchirure pour en faire une porte, et votre sang pour en faire la clef.",
     "metNodes": [
@@ -111,7 +111,7 @@
     "chapter": 3,
     "kind": "noble",
     "description": "The Regent who has spoken in the Lantern-Bearer’s place since the Voice failed: slight, courteous, bare-faced, in the Dominion’s tide-blue and gold, the Hooded Lantern on a chain in his hand. His Inquisitor-General does his hunting; he keeps the Lantern Hall.",
-    "description_fr": "Le Régent qui parle à la place du Porte-Lanterne depuis que la Voix a failli : menu, courtois, le visage nu, vêtu du bleu marée et de l’or du Dominion, la Lanterne encapuchonnée au bout d’une chaîne à la main. Son Inquisiteur général fait sa chasse ; lui garde la Salle de la Lanterne.",
+    "description_fr": "Le Régent qui parle à la place du Porte-Lanterne depuis que la Voix a failli : menu, courtois, le visage nu, vêtu du bleu marée et de l’or du Domaine, la Lanterne encapuchonnée au bout d’une chaîne à la main. Son Inquisiteur général fait sa chasse ; lui garde la Salle de la Lanterne.",
     "want": "Wants the tear for a door and your blood for its key, and the Throne for whoever holds the door.",
     "want_fr": "Veut la déchirure pour en faire une porte, et votre sang pour en faire la clef, et le Trône pour qui tient la porte.",
     "metNodes": [
@@ -141,7 +141,7 @@
         "andFlags": [],
         "unlessFlags": [],
         "line": "The Houses gave him the Lantern Throne and the Dominion became an inquisition; he shut Candlehold’s gates against you.",
-        "line_fr": "Les Maisons lui donnèrent le Trône de la Lanterne et le Dominion devint une inquisition ; il ferma les portes de Candlehold devant vous."
+        "line_fr": "Les Maisons lui donnèrent le Trône de la Lanterne et le Domaine devint une inquisition ; il ferma les portes de Candlehold devant vous."
       },
       {
         "flag": "rival_spared",
@@ -405,7 +405,7 @@
           }
         },
         "line": "The Dominion has your name on its lists; he no longer bothers to be polite, and his man stands closer.",
-        "line_fr": "Le Dominion a votre nom sur ses listes ; il ne prend plus la peine d’être poli, et son homme se tient plus près."
+        "line_fr": "Le Domaine a votre nom sur ses listes ; il ne prend plus la peine d’être poli, et son homme se tient plus près."
       },
       {
         "flag": "",
@@ -417,7 +417,7 @@
           }
         },
         "line": "The Dominion counts you a friend; he salutes you on Tern Row and keeps his tolls out of your sight.",
-        "line_fr": "Le Dominion vous tient en amitié ; il vous salue sur la Rangée des sternes et garde ses péages hors de votre vue."
+        "line_fr": "Le Domaine vous tient en amitié ; il vous salue sur la Rangée des sternes et garde ses péages hors de votre vue."
       }
     ],
     "dialogueLines": [
@@ -524,7 +524,7 @@
     "chapter": 3,
     "kind": "elder",
     "description": "The Eldest of the Wickwardens, who keep the Dominion’s lamps lit. Her envoy came to the Ashen Quarter’s gate with oil for your wounds and asked for nothing at all, which you distrusted most.",
-    "description_fr": "L’Aînée des Garde-Mèches, qui gardent allumées les lampes du Dominion. Son émissaire vint à la porte du Quartier des Cendres avec de l’huile pour vos plaies et ne demanda rien du tout, ce dont vous vous êtes le plus méfié.",
+    "description_fr": "L’Aînée des Garde-Mèches, qui gardent allumées les lampes du Domaine. Son émissaire vint à la porte du Quartier des Cendres avec de l’huile pour vos plaies et ne demanda rien du tout, ce dont vous vous êtes le plus méfié.",
     "want": "Wants the dying stopped, and has nothing to stop it with but lamps.",
     "want_fr": "Veut qu’on cesse de mourir, et n’a pour l’empêcher que des lampes.",
     "metNodes": [
@@ -568,7 +568,7 @@
         "andFlags": [],
         "unlessFlags": [],
         "line": "The Houses gave her the Lantern Throne and the Dominion became a church again; she kept it against you because she did not know you.",
-        "line_fr": "Les Maisons lui donnèrent le Trône de la Lanterne et le Dominion redevint une Église ; elle le garda contre vous parce qu’elle ne vous connaissait pas."
+        "line_fr": "Les Maisons lui donnèrent le Trône de la Lanterne et le Domaine redevint une Église ; elle le garda contre vous parce qu’elle ne vous connaissait pas."
       },
       {
         "flag": "rival_spared",
@@ -598,7 +598,7 @@
           }
         },
         "line": "The Dominion counts you sworn; she sends oil to your camp without being asked, and still asks for nothing.",
-        "line_fr": "Le Dominion vous compte parmi les siens ; elle envoie de l’huile à votre campement sans qu’on le lui demande, et ne demande toujours rien."
+        "line_fr": "Le Domaine vous compte parmi les siens ; elle envoie de l’huile à votre campement sans qu’on le lui demande, et ne demande toujours rien."
       },
       {
         "flag": "",
@@ -620,7 +620,7 @@
     ],
     "dialogueLines_fr": [
       "« Une lampe n’arrête pas une peste. Elle permet à la garde-malade de voir le visage dont elle ferme les yeux. »",
-      "« Le Dominion brûle bien des choses. Les Garde-Mèches demandent seulement qu’il épargne la lumière. »",
+      "« Le Domaine brûle bien des choses. Les Garde-Mèches demandent seulement qu’il épargne la lumière. »",
       "« Je suis assez vieille pour avoir allumé la Première Lanterne avec ma mère. J’aimerais l’allumer une dernière fois avant d’oublier comment on fait. »"
     ],
     "clan": "dominion",
@@ -669,7 +669,7 @@
         "andFlags": [],
         "unlessFlags": [],
         "line": "The Houses gave him the Lantern Throne and the Dominion became a crusade again; he held the Lantern Hall with the Order’s knights against you.",
-        "line_fr": "Les Maisons lui donnèrent le Trône de la Lanterne et le Dominion redevint une croisade ; il tint la Salle de la Lanterne avec les chevaliers de l’Ordre contre vous."
+        "line_fr": "Les Maisons lui donnèrent le Trône de la Lanterne et le Domaine redevint une croisade ; il tint la Salle de la Lanterne avec les chevaliers de l’Ordre contre vous."
       },
       {
         "flag": "rival_spared",
@@ -826,7 +826,7 @@
           }
         },
         "line": "The Dominion counts you a friend; he speaks of the Black Hold the way a clerk speaks of an error in the carrying, and keeps the mask on.",
-        "line_fr": "Le Dominion vous tient en amitié ; il parle de la Geôle Noire comme un clerc parle d’une erreur de report, et garde le masque."
+        "line_fr": "Le Domaine vous tient en amitié ; il parle de la Geôle Noire comme un clerc parle d’une erreur de report, et garde le masque."
       },
       {
         "flag": "",
@@ -838,7 +838,7 @@
           }
         },
         "line": "The Dominion has your name again; the chair in the Black Hold is kept ready, and the questions about the cloth are the same.",
-        "line_fr": "Le Dominion a de nouveau votre nom ; la chaise de la Geôle Noire est tenue prête, et les questions sur l’étoffe sont les mêmes."
+        "line_fr": "Le Domaine a de nouveau votre nom ; la chaise de la Geôle Noire est tenue prête, et les questions sur l’étoffe sont les mêmes."
       }
     ],
     "dialogueLines": [
@@ -2089,7 +2089,7 @@
     "chapter": 5,
     "kind": "penitent",
     "description": "A Candlebearer widow who lights a candle for each person the tear has taken from the Reliquary Quarter and keeps their count cut into a stone out past the frost. The count is the only record of the taken that the Dominion did not write, and she can no longer walk to it herself.",
-    "description_fr": "Une veuve des Porte-Chandelles qui allume une chandelle pour chaque personne que la déchirure a prise au Quartier des Reliquaires et garde leur compte gravé dans une pierre, au-delà du givre. Ce compte est le seul registre des disparus que le Dominion n’a pas écrit, et elle ne peut plus marcher jusqu’à lui elle-même.",
+    "description_fr": "Une veuve des Porte-Chandelles qui allume une chandelle pour chaque personne que la déchirure a prise au Quartier des Reliquaires et garde leur compte gravé dans une pierre, au-delà du givre. Ce compte est le seul registre des disparus que le Domaine n’a pas écrit, et elle ne peut plus marcher jusqu’à lui elle-même.",
     "want": "The count carried back from the tally stone and given to someone who will keep it.",
     "want_fr": "Que le compte soit rapporté de la pierre des noms et confié à qui le gardera.",
     "metNodes": [
@@ -2112,7 +2112,7 @@
         "andFlags": [],
         "unlessFlags": [],
         "line": "You sealed the count in the Reliquary with the Dominion’s other holy things; Orsabet knows it is safe there, and that no one will read it.",
-        "line_fr": "Vous avez scellé le compte dans le Reliquaire avec les autres objets sacrés du Dominion ; Orsabet sait qu’il y est en sûreté, et que personne ne le lira."
+        "line_fr": "Vous avez scellé le compte dans le Reliquaire avec les autres objets sacrés du Domaine ; Orsabet sait qu’il y est en sûreté, et que personne ne le lira."
       },
       {
         "flag": "count_read",
@@ -2157,7 +2157,7 @@
     "dialogueLines_fr": [
       "« Une chandelle pour chacun d’eux. Je connais le nombre. Je ne suis pas sûre que quelqu’un d’autre le connaisse. »",
       "« La pierre est au-delà du givre. J’ai taillé chaque nom moi-même. Mes mains sont trop vieilles pour y retourner les lire. »",
-      "« Le Dominion tient son propre compte. Le nôtre est seulement le vrai. »"
+      "« Le Domaine tient son propre compte. Le nôtre est seulement le vrai. »"
     ],
     "clan": "vigil",
     "rank": 6,
@@ -2387,7 +2387,7 @@
     "chapter": 2,
     "kind": "keeper",
     "description": "The Keyholders’ hand under the rusty pier, who has never given a name and never asked for one. Everything on the shelves came off a boat the Dominion never logged.",
-    "description_fr": "La main des Porte-Clefs sous la jetée rouillée, qui n’a jamais donné de nom et n’en a jamais demandé. Tout ce qui garnit les rayons est sorti d’un bateau que le Dominion n’a jamais enregistré.",
+    "description_fr": "La main des Porte-Clefs sous la jetée rouillée, qui n’a jamais donné de nom et n’en a jamais demandé. Tout ce qui garnit les rayons est sorti d’un bateau que le Domaine n’a jamais enregistré.",
     "want": "To move the Keyholders’ cargo without a single question asked.",
     "want_fr": "Écouler la cargaison des Porte-Clefs sans qu’une seule question soit posée.",
     "metNodes": [],
@@ -2730,7 +2730,7 @@
     "chapter": 3,
     "kind": "keeper",
     "description": "A magister of the Cantors of the Flame who runs the camp’s academy on the Choir’s licence: every staff warded, every sale tithed to the Lantern. The Dominion’s file on you sets the rate; the Choir’s friendship waives the tithe.",
-    "description_fr": "Un magister des Chantres de la Flamme qui dirige l’académie du camp sous licence du Chœur : chaque bâton protégé, chaque vente soumise à la dîme de la Lanterne. Le dossier du Dominion sur vous fixe le tarif ; l’amitié du Chœur lève la dîme.",
+    "description_fr": "Un magister des Chantres de la Flamme qui dirige l’académie du camp sous licence du Chœur : chaque bâton protégé, chaque vente soumise à la dîme de la Lanterne. Le dossier du Domaine sur vous fixe le tarif ; l’amitié du Chœur lève la dîme.",
     "want": "To keep the Choir’s wardings on every staff and the Lantern’s tithe on every sale.",
     "want_fr": "Garder les protections du Chœur sur chaque bâton et la dîme de la Lanterne sur chaque vente.",
     "metNodes": [],
@@ -2760,7 +2760,7 @@
           }
         },
         "line": "The Dominion’s file on you is thick; the magister sells to you at the Lantern’s rate, and tithes it twice.",
-        "line_fr": "Le dossier du Dominion sur vous est épais ; le magister vous vend au tarif de la Lanterne, et y prélève la dîme deux fois."
+        "line_fr": "Le dossier du Domaine sur vous est épais ; le magister vous vend au tarif de la Lanterne, et y prélève la dîme deux fois."
       }
     ],
     "dialogueLines": [],
@@ -2937,7 +2937,7 @@
           }
         },
         "line": "The Dominion counts you a friend; the Admiralty counts your prices lower than anyone’s.",
-        "line_fr": "Le Dominion vous tient en amitié ; l’Amirauté compte vos prix plus bas que ceux de quiconque."
+        "line_fr": "Le Domaine vous tient en amitié ; l’Amirauté compte vos prix plus bas que ceux de quiconque."
       },
       {
         "flag": "",
@@ -3133,13 +3133,13 @@
     "npcName": "The courier in black crape",
     "npcName_fr": "Le courrier au crêpe noir",
     "role": "Dominion courier at the Landward Gate",
-    "role_fr": "Courrier du Dominion à la Porte de la terre",
+    "role_fr": "Courrier du Domaine à la Porte de la terre",
     "faction": "dominion",
     "placeId": "saltmouth_landward_gate",
     "chapter": 2,
     "kind": "soldier",
     "description": "A Dominion courier two places ahead of you in the queue at Saltmouth’s landward gate, his lantern hooded in black crape, with a crier beside him telling the queue what the crape meant. Nobody in the queue looked up; they had prayers of their own.",
-    "description_fr": "Un courrier du Dominion, deux places devant vous dans la file à la porte de la terre de Bouche-de-Sel, sa lanterne voilée de crêpe noir, et un crieur à ses côtés pour expliquer à la file ce que signifiait ce crêpe. Personne ne leva les yeux ; chacun avait ses propres prières.",
+    "description_fr": "Un courrier du Domaine, deux places devant vous dans la file à la porte de la terre de Bouche-de-Sel, sa lanterne voilée de crêpe noir, et un crieur à ses côtés pour expliquer à la file ce que signifiait ce crêpe. Personne ne leva les yeux ; chacun avait ses propres prières.",
     "want": "Wants the faithful told that the Lantern-Bearer is failing, and asked to pray.",
     "want_fr": "Veut que l’on dise aux fidèles que le Porte-Lanterne décline, et qu’on les prie de prier.",
     "metNodes": [
@@ -3307,7 +3307,7 @@
     "chapter": 2,
     "kind": "elder",
     "description": "The one voice of the Lantern Dominion, who has not been seen in Candlehold for a year. The lamps are lit in their name, the crape is worn for them, and the Houses are already counting the days.",
-    "description_fr": "L’unique voix du Dominion de la Lanterne, qu’on n’a pas vue à Candlehold depuis un an. On allume les lampes en son nom, on porte le crêpe pour elle, et les Maisons comptent déjà les jours.",
+    "description_fr": "L’unique voix du Domaine de la Lanterne, qu’on n’a pas vue à Candlehold depuis un an. On allume les lampes en son nom, on porte le crêpe pour elle, et les Maisons comptent déjà les jours.",
     "want": "Wants the flame passed on to a name that will keep it, before the voice fails.",
     "want_fr": "Veut que la flamme passe à un nom qui la gardera, avant que la voix ne s’éteigne.",
     "metNodes": [],

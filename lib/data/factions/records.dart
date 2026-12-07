@@ -248,7 +248,7 @@ class Faction {
   /// words that agree with it ("est tombée", "tiennent").
   final String genderFr;
 
-  /// "au Dominion de la Lanterne": the French name after "à"; '' when the
+  /// "au Domaine de la Lanterne": the French name after "à"; '' when the
   /// data has none.
   final String nameToFr;
 

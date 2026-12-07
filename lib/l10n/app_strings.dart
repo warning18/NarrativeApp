@@ -3830,7 +3830,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'You climb with no banner. The Dominion leaves no lamp unlit.',
     AppLanguage.fr:
-        'Vous montez sans bannière. Le Dominion ne laisse aucune lampe éteinte.',
+        'Vous montez sans bannière. Le Domaine ne laisse aucune lampe éteinte.',
   },
   'tower_oath_late_vigil': {
     AppLanguage.en:
@@ -3877,12 +3877,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_standing_toast_dominion': {
     AppLanguage.en: 'The Dominion thinks more of you.',
-    AppLanguage.fr: 'Le Dominion vous estime davantage.',
+    AppLanguage.fr: 'Le Domaine vous estime davantage.',
   },
   'tower_unlock_banner_dominion': {
     AppLanguage.en: 'A door opens: the Dominion thinks you worthy of its oath.',
     AppLanguage.fr:
-        'Une porte s’ouvre\u00a0: le Dominion vous juge digne de son serment.',
+        'Une porte s’ouvre\u00a0: le Domaine vous juge digne de son serment.',
   },
   'tower_oath_line_dominion': {
     AppLanguage.en: 'Lamps lit, books closed: it will keep you.',
@@ -9862,7 +9862,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // (user decisions of 6 December 2026; Narrative; docs/proposals/tower-clan-names.md).
   'tower_clan_full_dominion': {
     AppLanguage.en: 'Lantern Dominion',
-    AppLanguage.fr: 'Dominion',
+    AppLanguage.fr: 'Domaine de la Lanterne',
   },
   'tower_clan_full_vigil': {
     AppLanguage.en: 'Grey Vigil',
@@ -14938,7 +14938,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'Every third round (the 3rd, the 6th…) the Writ silences your skill faces: count on plain Attack and Defend then. The Dominion’s soldiers are often Armoured and shrug off a little of each Attack hit; skills cut through.',
     AppLanguage.fr:
-        'Tous les trois tours (le 3e, le 6e…), l’Édit fait taire vos faces de compétence\u00a0: comptez alors sur l’Attaque et la Défense simples. Les soldats du Dominion sont souvent Cuirassés et encaissent un peu de chaque coup d’Attaque\u00a0; les compétences passent.',
+        'Tous les trois tours (le 3e, le 6e…), l’Édit fait taire vos faces de compétence\u00a0: comptez alors sur l’Attaque et la Défense simples. Les soldats du Domaine sont souvent Cuirassés et encaissent un peu de chaque coup d’Attaque\u00a0; les compétences passent.',
   },
   'tip_fight_doctrine_crows': {
     AppLanguage.en:
@@ -18162,7 +18162,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'A muted line under a choice that moves the clans, such as “Vigil +5 · Dominion −5”. Hidden consequences stay hidden.',
     AppLanguage.fr:
-        'Une ligne discrète sous un choix qui fait bouger les clans, comme «\u00a0Veille +5 · Dominion −5\u00a0». Les conséquences cachées restent cachées.',
+        'Une ligne discrète sous un choix qui fait bouger les clans, comme «\u00a0Veille +5 · Domaine −5\u00a0». Les conséquences cachées restent cachées.',
   },
   'standing_cause_event': {
     AppLanguage.en: 'News from the coast',

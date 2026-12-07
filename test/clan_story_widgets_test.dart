@@ -262,7 +262,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('[Veille +5 · Dominion −5]'), findsOneWidget);
+    expect(find.text('[Veille +5 · Domaine −5]'), findsOneWidget);
     expect(find.text('<>'), findsOneWidget);
     await tester.runAsync(() => container
         .read(politicsHintsEnabledProvider.notifier)

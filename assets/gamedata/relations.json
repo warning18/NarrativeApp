@@ -56,7 +56,7 @@
       "b": "compact",
       "step": 4,
       "reason": "The broken Charter: the Row forged for the Dominion for two hundred years, then broke its hammers.",
-      "reason_fr": "La Charte brisée : la Rue a forgé pour le Dominion pendant deux cents ans, puis a brisé ses marteaux."
+      "reason_fr": "La Charte brisée : la Rue a forgé pour le Domaine pendant deux cents ans, puis a brisé ses marteaux."
     },
     {
       "a": "dominion",
@@ -77,7 +77,7 @@
       "b": "penitents",
       "step": 2,
       "reason": "Heretics and deserters, to the Dominion; to the Penitents, a debt to undo.",
-      "reason_fr": "Des hérétiques et des déserteurs, pour le Dominion ; pour les Pénitents, une dette à défaire."
+      "reason_fr": "Des hérétiques et des déserteurs, pour le Domaine ; pour les Pénitents, une dette à défaire."
     },
     {
       "a": "vigil",
@@ -157,7 +157,7 @@
       "name": "The Long Night",
       "name_fr": "La Longue Nuit",
       "text": "A Wickwarden keeps the First Lantern lit on a sea-cliff. Candlehold grows around it, and the Dominion begins.",
-      "text_fr": "Un Garde-Mèches maintient la Première Lanterne allumée au sommet d’une falaise. Candlehold grandit autour d’elle, et ainsi commence le Dominion."
+      "text_fr": "Un Garde-Mèches maintient la Première Lanterne allumée au sommet d’une falaise. Candlehold grandit autour d’elle, et ainsi commence le Domaine."
     },
     {
       "year": "212 BT",
@@ -165,7 +165,7 @@
       "name": "The Charter of Anvils",
       "name_fr": "La Charte des Enclumes",
       "text": "Cinder Row swears its forges to the Dominion, and keeps its own law in return.",
-      "text_fr": "La Rue des Braises lie ses forges au Dominion par serment, et garde en échange sa propre loi."
+      "text_fr": "La Rue des Braises lie ses forges au Domaine par serment, et garde en échange sa propre loi."
     },
     {
       "year": "90 BT",
@@ -173,7 +173,7 @@
       "name": "The Green Tithe",
       "name_fr": "La Dîme verte",
       "text": "The Dominion leaves the Changeling Fen alone for a tithe of fever-bark. The fen families swear nothing.",
-      "text_fr": "Le Dominion laisse le Marais des Changelins en paix contre une dîme d’écorce à fièvre. Les familles du marais ne jurent rien."
+      "text_fr": "Le Domaine laisse le Marais des Changelins en paix contre une dîme d’écorce à fièvre. Les familles du marais ne jurent rien."
     },
     {
       "year": "Year 0",
@@ -205,7 +205,7 @@
       "name": "The Edict of the Marked",
       "name_fr": "L’Édit des Marqués",
       "text": "The Inquisition declares the voidkin tear-marked. The Vigil takes them in, and the Dominion never forgives it.",
-      "text_fr": "L’Inquisition déclare les enfants du Néant marqués de la déchirure. La Veille les recueille, et le Dominion ne le lui pardonne jamais."
+      "text_fr": "L’Inquisition déclare les enfants du Néant marqués de la déchirure. La Veille les recueille, et le Domaine ne le lui pardonne jamais."
     },
     {
       "year": "6 AT",

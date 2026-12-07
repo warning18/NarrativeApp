@@ -99,7 +99,7 @@ void main() {
     final foe = {..._enemy('harbor_rat'), 'faction': 'dominion'}
       ..remove('group');
     await openFight(tester, AppLanguage.fr, foe);
-    expect(find.byTooltip('Le Dominion de la Lanterne'), findsOneWidget);
+    expect(find.byTooltip('Le Domaine de la Lanterne'), findsOneWidget);
   });
 
   test('every look that is not a clan\'s has its English and French name', () {
