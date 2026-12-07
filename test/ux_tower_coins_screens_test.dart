@@ -152,11 +152,12 @@ void main() {
     expect(find.byKey(const Key('tower_trim_ash')), findsOneWidget);
   });
 
-  testWidgets('the door: perk slots appear with an owned perk', (t) async {
-    await _open(t, const TowerStartScreen(),
+  testWidgets('the Marks screen: the door perk slots appear with an owned perk',
+      (t) async {
+    await _open(t, const TowerMarksScreen(),
         prefs: {towerMarksPrefsKey: _prog(const TowerProgress())});
     expect(find.byKey(const Key('tower_door_slot_0')), findsNothing);
-    await _open(t, const TowerStartScreen(),
+    await _open(t, const TowerMarksScreen(),
         prefs: {towerMarksPrefsKey: _prog(_full)});
     expect(find.byKey(const Key('tower_door_slot_0')), findsOneWidget);
     expect(find.byKey(const Key('tower_door_slot_1')), findsNothing);
