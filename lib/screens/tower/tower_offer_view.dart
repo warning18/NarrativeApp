@@ -375,6 +375,7 @@ Widget _styledCardFor(
     name: t.name,
     text: text,
     vignette: vignette,
+    art: reward.kind == TowerRewardKind.gear ? _towerGearArt(reward.id) : null,
     badge: badge,
     stats: gearNumbers?.stats ?? const [],
     statsMore: gearNumbers?.more ?? 0,
@@ -1512,3 +1513,13 @@ String towerBundleLine(
         .replaceAll('{antidotes}', parts[1]),
   };
 }
+
+/// A gear card's picture: the item it gives, its own icon drawn at 2x on the
+/// vignettes' cream (the user, 7 December 2026), where the generic plate was.
+Widget _towerGearArt(String itemId) => ColoredBox(
+      key: Key('tower_gear_art_$itemId'),
+      color: const Color(0xFFE7E1CD),
+      child: Center(
+        child: ItemPixelIcon(itemId, null, size: 64),
+      ),
+    );

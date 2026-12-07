@@ -22,6 +22,14 @@ isn't reconstructable from git history alone.
   route's brick wall, the map's node signs and the drip and spore weather are
   not changed yet. Test: `ux_descent_art_test`.
 
+## [2.10.242+1324]
+
+### Changed
+- The cards of an opened Gear pouch show the item they give (the user's ask):
+  the weapon, the armour piece or the boots, drawn at 2x on the vignettes'
+  cream, where the generic gear picture was. Every item already has its own
+  icon (134 of 134), nothing to draw. Test: `ux_tower_gear_art_test`.
+
 ## [2.10.241+1323]
 
 ### Changed
@@ -132,7 +140,7 @@ isn't reconstructable from git history alone.
   fields, the Tower's clan names and the map notes. English, keys and ids are
   unchanged. Text only (Narrative).
 
-## [2.10.240+1322]
+## [2.10.230+1312]
 
 ### Added
 - Pop-ins for the Tower's ambush and its sudden events (the user's pick: A for
