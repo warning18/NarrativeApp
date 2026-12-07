@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.238+1320]
+
+### Changed
+- The door step's cards carry Art's painted strips (the user approved them): a
+  168 × 32 ink strip per door kind (event, market, rest, elite, shrine, cache)
+  drawn at 2x across the top of each card, cropped evenly on a narrow phone, the
+  little sign a stamp in its corner, the text under it at full width. Tests:
+  `ux_tower_door_strips_test`; `ux_tower_door_open_test` scrolls the Take button
+  into view, and QA's sky guard's snow floor is 170 (QA: half of the 349 px of
+  open air the door fork now leaves, the weather still shows).
+
 ## [2.10.232+1314]
 
 ### Fixed
