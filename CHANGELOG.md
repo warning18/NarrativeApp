@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.247+1329]
+
+### Changed
+- A die picked in the fight tray no longer wears a yellow square: a soft light shadow sits under it.
+
 ## [2.10.245+1327]
 
 ### Fixed
