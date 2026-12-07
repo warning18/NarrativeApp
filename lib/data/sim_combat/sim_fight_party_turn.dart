@@ -664,6 +664,8 @@ extension _SimFightPartyTurn on _SimFight {
       c.currentHealth = min(c.maxHealth, c.currentHealth + s.guardHeal);
     }
     if (result.manaGained > 0) {
+      // The armour meter: a share of a Mana face's mana wards the hero.
+      if (armourMeter) addMeter(armourMeterFromMana(result.manaGained));
       final before = c.mana;
       final overflow = c.mana + result.manaGained - c.maxMana;
       c.mana = min(c.maxMana, c.mana + result.manaGained);

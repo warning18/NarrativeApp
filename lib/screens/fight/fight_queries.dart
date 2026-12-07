@@ -343,8 +343,9 @@ extension _FightQueries on _FightScreenState {
       // The meter (armour_meter.dart): the element's resist cuts the blow,
       // the meter as it will stand in the foes' turn (this turn's block in
       // it) soaks the rest. [absorbed] is what the meter takes.
-      final resist =
-          _elementalResist(pending.move.element, target.equippedItemIds, items);
+      final resist = _elementalResist(
+              pending.move.element, target.equippedItemIds, items) +
+          armourMeterFlatCut(_armourOf(target, items));
       final meter =
           armourMeterRaised(target.armourMeter, block, target.maxHealth);
       final cut = max(0, raw - resist);

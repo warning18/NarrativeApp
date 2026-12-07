@@ -94,7 +94,13 @@ class TowerFloor {
     this.rules = 1,
     this.foeScale = 1.0,
     this.calm = false,
+    this.armour = false,
   });
+
+  /// The armour meter of the run it is in (TowerRun.armourMeter): with it on,
+  /// the foes read the meter's retune (towerArmourPeacefulFoeScale,
+  /// towerArmourProfessionScale).
+  final bool armour;
 
   /// The climb's calm first fight (tower_calm_first.dart): no ambush, no
   /// Elite, no affix, no condition or weather anomaly.
@@ -112,6 +118,7 @@ class TowerFloor {
         rules: rules,
         foeScale: foeScale,
         calm: true,
+        armour: armour,
       );
 
   /// 1..[towerTop].
@@ -164,8 +171,11 @@ class TowerFloor {
   double extraFor(String professionId) =>
       extra *
       towerProfessionScaleOf(professionId,
-          events: events, peak: kind != TowerFloorKind.fight, rules: rules) *
-      towerRulesScaleOf(rules, professionId, floor: floor) *
+          events: events,
+          peak: kind != TowerFloorKind.fight,
+          rules: rules,
+          armour: armour) *
+      towerRulesScaleOf(rules, professionId, floor: floor, armour: armour) *
       foeScale;
 
   /// This floor with its foes [scale] times stronger (on top of [foeScale]).
@@ -183,6 +193,7 @@ class TowerFloor {
         rules: rules,
         foeScale: foeScale * scale,
         calm: calm,
+        armour: armour,
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
@@ -196,7 +207,10 @@ class TowerFloor {
   /// its first floors too (K3, towerR7EarlyRaceDamageOf).
   double damageFor(String raceId, String professionId, int unlocksOwned) {
     final early = towerEarlyDamageFor(rules, floor,
-        raceId: raceId, professionId: professionId, unlocksOwned: unlocksOwned);
+        raceId: raceId,
+        professionId: professionId,
+        unlocksOwned: unlocksOwned,
+        armour: armour);
     return rules >= towerKnobRules
         ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
         : early;
@@ -293,14 +307,15 @@ int _healthOf(String id, Map<String, dynamic> enemies) =>
 /// foes and affixes are unmodifiable, so no caller can change what the
 /// next one reads.
 List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
-    {int events = 0, int heat = 0, int rules = 1}) {
+    {int events = 0, int heat = 0, int rules = 1, bool armour = false}) {
   for (var i = 0; i < _floorsBuilt.length; i++) {
     final kept = _floorsBuilt[i];
     if (identical(kept.enemies, enemies) &&
         kept.seed == seed &&
         kept.events == events &&
         kept.heat == heat &&
-        kept.rules == rules) {
+        kept.rules == rules &&
+        kept.armour == armour) {
       if (i > 0) _floorsBuilt.insert(0, _floorsBuilt.removeAt(i));
       return kept.floors;
     }
@@ -310,7 +325,8 @@ List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
     final recent = {
       for (final f in floors.reversed.take(towerNoRepeatFloors)) ...f.enemyIds,
     };
-    floors.add(_floorOf(seed, floor, enemies, recent, events, heat, rules));
+    floors.add(
+        _floorOf(seed, floor, enemies, recent, events, heat, rules, armour));
   }
   final built = List<TowerFloor>.unmodifiable(floors);
   _floorsBuilt.insert(0, (
@@ -319,6 +335,7 @@ List<TowerFloor> towerFloorsFor(int seed, Map<String, dynamic> enemies,
     events: events,
     heat: heat,
     rules: rules,
+    armour: armour,
     floors: built,
   ));
   if (_floorsBuilt.length > _floorsKept) _floorsBuilt.removeLast();
@@ -335,6 +352,7 @@ final List<
       int events,
       int heat,
       int rules,
+      bool armour,
       List<TowerFloor> floors,
     })> _floorsBuilt = [];
 
@@ -348,7 +366,7 @@ const int _floorsKept = 6;
 void towerForgetFloors() => _floorsBuilt.clear();
 
 TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
-    Set<String> recent, int events, int heat, int rules) {
+    Set<String> recent, int events, int heat, int rules, bool armour) {
   final budget = towerBudgetOf(floor);
   final climb = towerClimbScale(floor) *
       (events >= towerPeacefulEvents
@@ -390,6 +408,7 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
+          armour: armour,
           enemyIds: List<String>.unmodifiable([towerBosses[floor]]),
           affixes: more > 0 ? List.unmodifiable(affixes(false)) : const []);
     case TowerFloorKind.warden:
@@ -402,6 +421,7 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
+          armour: armour,
           enemyIds: List.unmodifiable([pool[random.nextInt(pool.length)]]),
           affixes: List.unmodifiable(affixes(false)));
     case TowerFloorKind.fight:
@@ -437,6 +457,7 @@ TowerFloor _floorOf(int seed, int floor, Map<String, dynamic> enemies,
           events: events,
           heat: heat,
           rules: rules,
+          armour: armour,
           enemyIds: List.unmodifiable(ids),
           affixes: List.unmodifiable(affixes(pack)),
           elite: elite);

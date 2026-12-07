@@ -30,6 +30,8 @@ import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
 import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
     show basicSkillsOverride;
+import 'package:narrative_data_app/combat/armour_meter.dart'
+    show armourMeterOverride, armourMeterTuning;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -130,6 +132,24 @@ void main() {
   // (tower_basic_skills.dart), rank-ups raising them.
   if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'on') {
     basicSkillsOverride = true;
+  }
+  // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
+  // with its fight styles.
+  if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {
+    armourMeterOverride = true;
+  }
+  // TOWER_SWEEP_ARMOUR_TUNE=fill,block,cap,flat,heal: the meter's numbers.
+  final tune = sweepEnv('TOWER_SWEEP_ARMOUR_TUNE', '');
+  if (tune.isNotEmpty) {
+    final t = tune.split(',');
+    armourMeterTuning = (
+      fill: int.parse(t[0]),
+      block: int.parse(t[1]),
+      cap: double.parse(t[2]),
+      flat: double.parse(t[3]),
+      heal: double.parse(t[4]),
+      mana: t.length > 5 ? double.parse(t[5]) : 0,
+    );
   }
   // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
   // playTowerRun(descent:), tower_descent.dart).

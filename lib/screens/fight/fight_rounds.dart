@@ -333,6 +333,10 @@ extension _FightRounds on _FightScreenState {
       if (result.isCritical) lastCritActorId = actor.id;
       // Any member's Mana face feeds the one shared pool.
       if (result.manaGained > 0) manaGained += result.manaGained;
+      // The armour meter: a share of a Mana face's mana wards its roller.
+      if (_armourMeterOn && result.manaGained > 0) {
+        _addArmourMeter(actor, armourMeterFromMana(result.manaGained));
+      }
       // A mend sign turns the player's healing past full into block (worked
       // out before the heal lands).
       final signShield = actor.isPlayer && face.type == 'Heal'
@@ -348,6 +352,10 @@ extension _FightRounds on _FightScreenState {
       }
       healed.currentHealth =
           min(healed.maxHealth, healed.currentHealth + healing);
+      // The armour meter: a share of each heal raises it too.
+      if (_armourMeterOn) {
+        _addArmourMeter(healed, armourMeterFromHeal(healing));
+      }
       if (healed != actor) {
         _fx(VfxStyle.heal, _memberAimKey(healed.id),
             delayMs: fxDelay, text: '+$healing', textKind: VfxTextKind.heal);

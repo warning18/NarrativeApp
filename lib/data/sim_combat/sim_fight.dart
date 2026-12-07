@@ -433,9 +433,17 @@ class _SimFight {
   void mend(int i, int heal) {
     if (i == 0) {
       c.currentHealth = min(c.maxHealth, c.currentHealth + heal);
+      // The armour meter: a share of each heal raises it too.
+      if (armourMeter) addMeter(armourMeterFromHeal(heal));
     } else {
       final a = allies[i - 1];
       a.currentHealth = min(a.maxHealth, a.currentHealth + heal);
+      if (armourMeter) {
+        a.meter = max(
+            a.meter,
+            min(armourMeterCap(a.maxHealth),
+                a.meter + armourMeterFromHeal(heal)));
+      }
     }
   }
 
