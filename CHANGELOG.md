@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.254+1336]
+
+### Changed
+- Core's discovery locks, on screen: the Marks shop button (and the marks count) appear on the entry page after the first climb has ended, with one line, once; the Green Descent card after the first win; the start-screen oath pick and the floor's Oaths panel wait for the first win or the climb's floor 10 (Core's rules, `towerFeatureUnlocked`, `towerOathsOpenIn`). Everything shows in the tests (the screens' `towerDiscoveryOn` is off there). Settings' "Show every part of the Tower" does not override Core's locks: they change what the player can do.
+
 ## [2.10.252+1334]
 
 ### Changed
