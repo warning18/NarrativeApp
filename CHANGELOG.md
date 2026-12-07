@@ -126,7 +126,7 @@ isn't reconstructable from git history alone.
   fields, the Tower's clan names and the map notes. English, keys and ids are
   unchanged. Text only (Narrative).
 
-## [2.10.240+1322]
+## [2.10.230+1312]
 
 ### Added
 - Pop-ins for the Tower's ambush and its sudden events (the user's pick: A for
