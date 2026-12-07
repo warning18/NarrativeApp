@@ -8,9 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 void main() {
-  test('rules 15 is live and the newest', () {
-    expect(towerRulesLive, 16);
-    expect(towerRulesMax, 16);
+  test('rules 15 was live; 17 is now the newest', () {
+    expect(towerRulesLive, 17);
+    expect(towerRulesMax, 17);
     expect(towerHeatRules15, 15);
   });
 
