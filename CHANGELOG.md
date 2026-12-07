@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.241+1323]
+
+### Changed
+- The door cards wear Art's worn-edge frame (the user's pick): a nine-slice
+  frame with 6 px corners drawn at 2x, the plain one for a door not held and
+  the Tower red for the held door; the painted strip and the sign stand inside
+  it. Test: the door tests and QA's three layer tests pass with it.
+
 ## [2.10.239+1321]
 
 ### Changed
