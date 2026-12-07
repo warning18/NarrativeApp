@@ -8,7 +8,7 @@ import '../../screens/tower/ink/ink_palette.dart' show inkDark;
 
 /// The towns drawn in the flat style, by their city plan's id. The others
 /// keep the earlier drawing until their own PR.
-const Set<String> cityChartFlatTowns = {'saltmouth'};
+const Set<String> cityChartFlatTowns = {'saltmouth', 'alster'};
 
 /// The ink of every outline.
 const Color cityChartInk = Color(0xFF0A0807);

@@ -1,6 +1,6 @@
 // The flat style of the city plans (lib/widgets/city_chart/city_chart_flat.dart):
-// Saltmouth wears it, the other towns keep the earlier drawing until their
-// own PR; it paints in the three looks, zoomed out and in; and its colours
+// Saltmouth and Alster wear it, the other towns keep the earlier drawing
+// until their own PR; it paints in the three looks, zoomed out and in; and its colours
 // come from the shared palette.
 import 'dart:convert';
 import 'dart:io';
@@ -25,11 +25,11 @@ void main() {
       CityChart.fromRecord(CityPlanRecord.fromJson(id, raw[id] as Map),
           districtNames: const {}, name: id);
 
-  test('Saltmouth is drawn flat; the other towns are not yet', () {
-    expect(cityChartFlatTowns, {'saltmouth'});
+  test('Saltmouth and Alster are drawn flat; the other towns are not yet', () {
+    expect(cityChartFlatTowns, {'saltmouth', 'alster'});
     for (final id in raw.keys) {
       if (raw[id] is! Map) continue;
-      expect(chartOf(id).flat, id == 'saltmouth', reason: id);
+      expect(chartOf(id).flat, cityChartFlatTowns.contains(id), reason: id);
     }
   });
 
