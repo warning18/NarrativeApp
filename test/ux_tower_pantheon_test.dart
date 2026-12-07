@@ -80,6 +80,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(opened, isEmpty);
+    await tester.tap(find.byKey(const Key('tower_pantheon_prev')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(const Key('tower_pantheon_info')), findsOneWidget);
+    expect(opened, isEmpty);
     // Back: the whole temple again, still nothing opened.
     await tester.tap(find.byKey(const Key('tower_pantheon_back')));
     await tester.pump();
