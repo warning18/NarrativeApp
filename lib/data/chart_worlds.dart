@@ -709,7 +709,7 @@ final ChartGeography chartWorldB = ChartGeography(
     ChartFeature(ChartFeatureKind.site, Offset(166, 56), 'Ashen Landing',
         'Le Débarcadère des Cendres',
         noteEn: 'Dominion · A Light for the Harbour',
-        noteFr: 'Dominion',
+        noteFr: 'Domaine',
         atSea: false),
     ChartFeature(ChartFeatureKind.site, Offset(164, 66),
         'Cinder Row & the Scaffold Yards', 'La Rangée des Cendres',
