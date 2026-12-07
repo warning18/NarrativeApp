@@ -962,20 +962,32 @@ extension _FightView on _FightScreenState {
             width: cube + 12,
             height: cube + 12,
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                Center(child: inner),
+                // A picked die stands in a soft light pool.
                 if (_dieLocks.selected == actor.id && !locked)
-                  Positioned.fill(
+                  Positioned(
+                    left: 6,
+                    right: 6,
+                    bottom: -3,
+                    height: 12,
                     child: IgnorePointer(
                       child: DecoratedBox(
                         key: Key('die_picked_${actor.id}'),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Palette.goldDark, width: 3),
+                          borderRadius: BorderRadius.circular(40),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.white.withValues(alpha: 0.6),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
+                Center(child: inner),
                 if (locked)
                   Positioned(
                     top: 2,
