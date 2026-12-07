@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.245+1327]
+
+### Fixed
+- With the armour meter on (the Settings trial), the hero's bar read the foes' blow before Confirm with only the planned block in the meter. Confirm also fills it from heals (three quarters of each) and from a Mana face (one and a half its mana), so the bar could say -2 and the round take 0. The read now counts the dice on the table exactly as Confirm does.
+
 ## [2.10.244+1326]
 
 ### Changed
