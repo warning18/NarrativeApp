@@ -71,7 +71,11 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     // One source per slot: a face that holds a learned skill is drawn as that
     // skill (its icon and name), the strip and the die say the same; ATK/DEF
     // only for a face that is really a basic one.
+    // Read from the die itself, not from the offer: a slot the step does not
+    // offer (a fixed or blank face of a special die) holds its skill too.
     String? heldSkill(int i) {
+      final set = hero.diceSkillAssignments['$i'];
+      if (set != null && set.isNotEmpty) return set;
       final o = offered[i];
       return o != null && o.kind == TowerSkillFaceKind.skill ? o.skillId : null;
     }
