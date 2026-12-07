@@ -20,13 +20,15 @@ const Offset towerEntryDoorway = Offset(90, 196);
 
 /// How long the door takes to open (nine frames at 9 fps), and the zoom.
 const Duration towerEntryOpening = Duration(milliseconds: 1000);
-const Duration towerEntryZoom = Duration(milliseconds: 1500);
+const Duration towerEntryZoom = Duration(milliseconds: 1600);
 
 /// The camera's scale (1 = the picture as it fills the room) at [t] (0..1)
 /// of the zoom: eased, then held to quarter steps so the pixels grow whole.
 double towerEntryZoomScale(double t) {
-  final eased = Curves.easeIn.transform(t.clamp(0.0, 1.0));
-  final raw = 1 + 11 * eased * eased;
+  // Even to the eye (each step multiplies the size by the same): the arch
+  // grows past the screen's edges, then only the dark doorway and its inner
+  // jambs, then the black.
+  final raw = math.pow(10, t.clamp(0.0, 1.0)).toDouble();
   return (raw * 4).round() / 4;
 }
 
