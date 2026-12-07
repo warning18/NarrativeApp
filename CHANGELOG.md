@@ -8,6 +8,22 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.252+1334]
+
+### Changed
+- The Tower is discovered as the climb goes on (the user's "build as shown"): on a
+  first climb the floor shows the fight and the climb; the Stats tab and the
+  weather's numbers arrive with the first reward, Gear and Dice with the first
+  loot, the purse with the first coin, each with one line, once. On the fight
+  board the FAST pill and the hero's odds plates come with the third fight and
+  the kept-dice strip with the first die kept. What a player has met stays open
+  for the next climbs; a player with Tower data already finds everything open.
+  Settings: "Show every part of the Tower" opens all. Core's locks (oaths, the
+  Marks shop, Heat and the Green Descent) will use the same switch when its
+  query lands. Tests: discovery is off in tests (`towerDiscoveryOn`,
+  `test/flutter_test_config.dart`) and played in `ux_tower_discovery_test` and
+  `ux_tower_discovery_fight_test`.
+
 ## [2.10.249+1331]
 
 ### Changed

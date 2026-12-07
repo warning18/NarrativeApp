@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
 import 'dart:math';
 
 import 'package:flutter/material.dart';

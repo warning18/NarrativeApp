@@ -423,6 +423,8 @@ extension _TowerPanels on _FightScreenState {
           tip: tr(ref, 'fight_odds_${key}_tip')
               .replaceAll('{n}', '${value.round()}'),
         );
+    // The odds plates arrive with the third fight (the discovery).
+    if (!towerShows(ref, 'odds')) return const SizedBox.shrink();
     return Row(mainAxisSize: MainAxisSize.min, children: [
       pip('dodge', odds.dodge),
       const SizedBox(width: 3),
@@ -543,6 +545,15 @@ extension _TowerPanels on _FightScreenState {
         if (_lockedActorIds.contains(a.id)) a,
     ];
     final any = kept.isNotEmpty;
+    // The strip appears with the first die kept (the discovery).
+    if (any) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(towerDiscoveryProvider.notifier).reach('kept', tell: false);
+        }
+      });
+    }
+    if (!towerShows(ref, 'kept')) return const SizedBox.shrink();
     const label = TextStyle(
         fontFamily: InkFonts.display,
         fontSize: 11,

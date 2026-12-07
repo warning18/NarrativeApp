@@ -35,6 +35,10 @@ const List<String> towerDiscoveryIds = [
   'dice',
   'gold',
   'weather',
+  // Reached quietly (no line): the board shows them when they matter.
+  'kept',
+  'fast',
+  'odds',
 ];
 
 const String _prefsKey = 'tower_discovery_v1';
@@ -110,10 +114,11 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
   }
 
   /// The climb reached [id]: it opens for good, and its line is told once.
-  void reach(String id) {
+  void reach(String id, {bool tell = true}) {
     if (state.unlocked.contains(id)) return;
     state = state.copyWith(
-        unlocked: {...state.unlocked, id}, pending: [...state.pending, id]);
+        unlocked: {...state.unlocked, id},
+        pending: tell ? [...state.pending, id] : state.pending);
     unawaited(_save());
   }
 
@@ -201,6 +206,10 @@ class _WatchState extends ConsumerState<TowerDiscoveryWatch> {
         if (widget.floor >= 2) {
           d.reach('stats');
           d.reach('weather');
+        }
+        if (widget.floor >= 3) {
+          d.reach('fast', tell: false);
+          d.reach('odds', tell: false);
         }
         if (widget.coins > 0) d.reach('gold');
       });

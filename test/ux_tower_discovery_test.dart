@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/screens/settings_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 
@@ -104,6 +105,24 @@ void main() {
     expect(key('tower_bookmark_gear'), findsOneWidget);
     expect(key('tower_coin_chip'), findsOneWidget);
     expect(c.read(towerDiscoveryProvider).pending, isEmpty);
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+
+    // The Settings switch turns "Show everything" on.
+    SharedPreferences.setMockInitialValues({});
+    usePhone(tester, const Size(412, 860));
+    final cs = ProviderContainer();
+    addTearDown(cs.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: cs, child: const MaterialApp(home: SettingsScreen())));
+    await tester.pump();
+    final row = key('tower_show_all_switch');
+    await tester.scrollUntilVisible(row, 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(cs.read(towerDiscoveryProvider).showAll, isFalse);
+    await tester.tap(row);
+    await tester.pump();
+    expect(cs.read(towerDiscoveryProvider).showAll, isTrue);
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
   });
