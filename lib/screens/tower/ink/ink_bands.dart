@@ -3,6 +3,9 @@
 // slanted panel (the slant belongs to the picture only), a skewed black
 // nameplate on every figure. The plates are the recoloured ones; the figures
 // are the sprites in ink.
+import 'dart:async';
+
+import '../../../utils/pixel_icons/game_pixel_icons.dart' show EnemyPixelIcon;
 import '../../../widgets/hero_anim.dart';
 import 'package:flutter/material.dart';
 
@@ -124,9 +127,19 @@ class InkFoeBand extends StatelessWidget {
                         enemyFightSprite(foes[i].id);
                     return KeyedSubtree(
                       key: i == 0 ? Key('tower_foe_${foes[i].id}') : null,
-                      child: set == null
-                          ? const SizedBox(height: 84)
-                          : InkFigure(set, size: 84),
+                      child: set != null
+                          ? InkFigure(set, size: 84)
+                          // A foe of the Green Descent has no fight sprite:
+                          // Art's drawing of it, at 3x, stands in its place.
+                          : foes[i].id == 'descent_gardener'
+                              // The Gardener breathes (Art's four frames).
+                              ? const DescentGardenerFigure()
+                              : foes[i].id.startsWith('descent_')
+                                  ? SizedBox(
+                                      height: 96,
+                                      child:
+                                          EnemyPixelIcon(foes[i].id, size: 96))
+                                  : const SizedBox(height: 84),
                     );
                   }),
                 ),
@@ -255,5 +268,63 @@ class InkHeroBand extends StatelessWidget {
             ),
           ),
         ]),
+      );
+}
+
+/// The Gardener's figure in his fight band (Art's idle, four 48 px frames at
+/// 2x): he breathes while motion is on, and stands still on frame 0 when the
+/// phone asks for no animation.
+class DescentGardenerFigure extends StatefulWidget {
+  const DescentGardenerFigure({super.key});
+
+  @override
+  State<DescentGardenerFigure> createState() => _DescentGardenerFigureState();
+}
+
+class _DescentGardenerFigureState extends State<DescentGardenerFigure> {
+  static const _frames = 4;
+  static const _size = 96.0;
+  Timer? _timer;
+  int _frame = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    if (MediaQuery.of(context).disableAnimations) {
+      _frame = 0;
+    } else {
+      _timer = Timer.periodic(const Duration(milliseconds: 260), (_) {
+        if (mounted) setState(() => _frame = (_frame + 1) % _frames);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        key: Key('descent_gardener_figure_$_frame'),
+        width: _size,
+        height: _size,
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment(-1 + 2 * _frame / (_frames - 1), 0),
+            widthFactor: 1 / _frames,
+            child: Image.asset(
+              'assets/visuals/descent/gardener_idle_east.png',
+              width: _size * _frames,
+              height: _size,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) =>
+                  const SizedBox(width: _size, height: _size),
+            ),
+          ),
+        ),
       );
 }

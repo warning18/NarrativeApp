@@ -78,6 +78,14 @@ int armourMeterFromMana(int mana) => (max(0, mana) * _manaShare).floor();
 /// What [armour] still cuts from every foe blow with the meter.
 int armourMeterFlatCut(int armour) => (max(0, armour) * _flatShare).floor();
 
+/// The meter [meter] with [gain] added (heals, a Mana face), up to the cap
+/// of [maxHealth]; never lowered (a meter past the cap is kept). The fight
+/// screen's Confirm and its preview of the foes' blows both add this way,
+/// so the bar's read before Confirm is the round's.
+int armourMeterGained(int meter, int gain, int maxHealth) => gain <= 0
+    ? meter
+    : max(meter, min(armourMeterCap(maxHealth), meter + gain));
+
 /// What a heal of [healed] adds to the meter.
 int armourMeterFromHeal(int healed) => (max(0, healed) * _healShare).floor();
 
