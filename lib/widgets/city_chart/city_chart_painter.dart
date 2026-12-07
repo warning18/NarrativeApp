@@ -649,8 +649,28 @@ class CityChartPainter extends CustomPainter {
         _dashed(canvas, d.blocks, s(pale, ink));
         continue;
       }
-      canvas.drawPath(d.blocks, f(land));
+      // Not found yet: the town's own dark block, not open land, so the
+      // town keeps its shape.
+      canvas.drawPath(d.blocks, f(block));
       _dashed(canvas, d.blocks, s(pale, ink));
+    }
+    // A river is seen from afar: it runs on through what is not found yet.
+    if (chart.districts.any((d) => !shown(d.id))) {
+      canvas.save();
+      final unknown = Path();
+      for (final d in chart.districts) {
+        if (!shown(d.id)) unknown.addPath(d.blocks, Offset.zero);
+      }
+      canvas.clipPath(unknown, doAntiAlias: aa);
+      for (final r in chart.waterways) {
+        canvas.drawPath(r.path, l(_ink, r.width + 2 * ink));
+      }
+      for (final r in chart.waterways) {
+        canvas.drawPath(r.path, l(water, r.width));
+      }
+      canvas.drawPath(chart.water, f(water));
+      canvas.drawPath(chart.water, s(_ink, ink));
+      canvas.restore();
     }
     // Who holds a district: an outline in the holder's colour.
     for (final d in chart.districts) {
