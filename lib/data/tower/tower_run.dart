@@ -1512,6 +1512,7 @@ TowerRun towerStart({
     unlocksOwned: unlocksOwned,
     bag: true,
     rules: rules,
+    armour: armourMeterOn,
   );
   // The die in play: the calling's own; the start's dice wait in
   // the bag.
@@ -1610,6 +1611,7 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
     events: run.events,
     heat: run.heat,
     rules: run.rules,
+    armour: run.armourMeter,
   )[run.floor - 1];
   final built = towerRareFloorOf(
     run,

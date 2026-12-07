@@ -274,9 +274,35 @@ extension _FightQueries on _FightScreenState {
 
   /// [member]'s meter raised by [amount] armour, never past the cap.
   void _addArmourMeter(_PartyMember member, int amount) {
-    if (amount <= 0) return;
-    member.armourMeter = max(member.armourMeter,
-        min(armourMeterCap(member.maxHealth), member.armourMeter + amount));
+    member.armourMeter =
+        armourMeterGained(member.armourMeter, amount, member.maxHealth);
+  }
+
+  /// [member]'s meter once the dice on the table have played, as
+  /// [_confirmRoll] fills it: a share of each heal that lands on [member]
+  /// ([armourMeterFromHeal], whoever rolled it, [_healTargetFor]) and of
+  /// [member]'s own Mana face ([armourMeterFromMana]), up to the cap. The
+  /// block is added after, in the foes' turn ([armourMeterRaised]).
+  int _meterAfterPlannedFaces(
+      _PartyMember member, Map<String, _FacePreview> previews) {
+    var gain = 0;
+    for (final entry in previews.entries) {
+      final preview = entry.value;
+      final actor = _memberById(entry.key);
+      if (actor == null) continue;
+      if (entry.key == member.id && preview.result.manaGained > 0) {
+        gain += armourMeterFromMana(preview.result.manaGained);
+      }
+      if (preview.healing > 0) {
+        final healed = _roleOf(preview.result) == FaceRole.heal
+            ? _healTargetFor(actor)
+            : actor;
+        if (healed.id == member.id) {
+          gain += armourMeterFromHeal(preview.healing);
+        }
+      }
+    }
+    return armourMeterGained(member.armourMeter, gain, member.maxHealth);
   }
 
   /// [member]'s armour with no element's resist: what fills the meter as
@@ -317,8 +343,10 @@ extension _FightQueries on _FightScreenState {
   bool get _isAmbushRound =>
       _condition == BattlefieldCondition.ambush && _roundsStarted <= 1;
 
-  ({int raw, int net, int absorbed})? _expectedHit(_EnemyMember enemy,
-      Map<String, dynamic> skills, Map<String, dynamic> items) {
+  ({int raw, int net, int absorbed, int meter})? _expectedHit(
+      _EnemyMember enemy,
+      Map<String, dynamic> skills,
+      Map<String, dynamic> items) {
     final pending = enemy.pendingMove;
     if (pending == null) return null;
     final target = _memberById(pending.targetId);
@@ -343,17 +371,23 @@ extension _FightQueries on _FightScreenState {
       // The meter (armour_meter.dart): the element's resist cuts the blow,
       // the meter as it will stand in the foes' turn (this turn's block in
       // it) soaks the rest. [absorbed] is what the meter takes.
-      final resist =
-          _elementalResist(pending.move.element, target.equippedItemIds, items);
-      final meter =
-          armourMeterRaised(target.armourMeter, block, target.maxHealth);
+      final resist = _elementalResist(
+              pending.move.element, target.equippedItemIds, items) +
+          armourMeterFlatCut(_armourOf(target, items));
+      final meter = armourMeterRaised(
+          _meterAfterPlannedFaces(target, previews), block, target.maxHealth);
       final cut = max(0, raw - resist);
       final soak = armourMeterSoak(cut, meter);
-      return (raw: raw, net: soak.damage, absorbed: cut - soak.damage);
+      return (
+        raw: raw,
+        net: soak.damage,
+        absorbed: cut - soak.damage,
+        meter: meter
+      );
     }
     final net = max(
         0, raw - block - _mitigationFor(target, pending.move.element, items));
-    return (raw: raw, net: net, absorbed: min(raw, block));
+    return (raw: raw, net: net, absorbed: min(raw, block), meter: 0);
   }
 
   /// The acting members whose face as played this round (see

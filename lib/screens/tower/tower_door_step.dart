@@ -14,7 +14,6 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
-import '../../widgets/ink_panel.dart';
 import 'ink/ink_kit.dart' show InkButton;
 import 'ink/ink_fight_marks.dart' show InkAbilityMark;
 import 'ink/ink_palette.dart';
@@ -23,6 +22,56 @@ import 'tower_door_signs.dart';
 import 'tower_floor_header.dart';
 import 'tower_motion.dart';
 import 'tower_offer_view.dart' show towerClanName;
+
+/// A door's painted strip (Art's, 168 x 32 art pixels drawn at 2x), across the
+/// top of its card with the 16 px sign as a stamp in the calm top-left corner.
+/// The card is narrower than the strip on a small phone: the strip is cropped
+/// evenly on both sides (Art left 36 art pixels of calm paper at each end).
+class TowerDoorStrip extends StatelessWidget {
+  const TowerDoorStrip(this.kind, {super.key});
+
+  final TowerDoorKind kind;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        key: Key('tower_door_strip_${kind.name}'),
+        height: 64,
+        width: double.infinity,
+        child: Stack(children: [
+          Positioned.fill(
+            child: ClipRect(
+              child: OverflowBox(
+                minWidth: 336,
+                maxWidth: 336,
+                minHeight: 64,
+                maxHeight: 64,
+                child: Image.asset(
+                  'assets/visuals/tower_ink/door_strip_${kind.name}.png',
+                  width: 336,
+                  height: 64,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.none,
+                  isAntiAlias: false,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, __, ___) =>
+                      const SizedBox(width: 336, height: 64),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 6,
+            top: 6,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                  color: inkBlack, border: Border.all(color: inkSlate)),
+              child: TowerDoorIcon(kind),
+            ),
+          ),
+        ]),
+      );
+}
 
 /// A door's sign in a small black box (the card's left side).
 class TowerDoorSign extends StatelessWidget {
@@ -226,6 +275,38 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
   }
 }
 
+/// A door card's worn-edge frame (Art's, 48 x 32 art pixels in nine slices,
+/// 6 px corners, drawn at 2x): the plain one, and the Tower red for the held
+/// door. The strip stands inside it.
+class _DoorFrame extends StatelessWidget {
+  const _DoorFrame(
+      {required this.child, required this.lit, required this.onTap});
+
+  final Widget child;
+  final bool lit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = DecoratedBox(
+      decoration: BoxDecoration(
+        color: inkBlack,
+        image: DecorationImage(
+          image: AssetImage(lit
+              ? 'assets/visuals/tower_ink/door_frame_lit_red.png'
+              : 'assets/visuals/tower_ink/door_frame_normal.png'),
+          centerSlice: const Rect.fromLTRB(6, 6, 42, 26),
+          scale: 0.5,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.none,
+        ),
+      ),
+      child: Padding(padding: const EdgeInsets.all(14), child: child),
+    );
+    return InkSeasonBehind(child: InkWell(onTap: onTap, child: frame));
+  }
+}
+
 class _DoorCard extends ConsumerWidget {
   const _DoorCard(
       {super.key,
@@ -244,78 +325,76 @@ class _DoorCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return InkPanel(
+    return _DoorFrame(
       lit: lit,
       onTap: onTap,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TowerDoorSign(door.kind),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
-                  style: theme.textTheme.labelSmall
-                      ?.copyWith(color: inkSand, letterSpacing: 1)),
-              Text(towerDoorName(ref, door),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                      fontFamily: InkFonts.display, color: inkPaper)),
-              const SizedBox(height: 2),
-              Text(towerDoorLine(ref, door),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              if (fills != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(fills!,
-                      key: Key('tower_door_fills_${door.id}'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: inkPaper, fontWeight: FontWeight.w700)),
-                ),
-              if (door.fallTo != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(
-                      tr(ref, 'tower_door_fail')
-                          .replaceAll('{n}', '${door.fallTo}'),
-                      key: Key('tower_door_fail_${door.id}'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: inkRed, fontWeight: FontWeight.w700)),
-                ),
-                Text(
-                    tr(ref, 'tower_door_setback')
-                        .replaceAll('{n}', '${door.setbacksLeft ?? 0}'),
-                    key: Key('tower_door_setback_${door.id}'),
-                    style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
-              ],
-              if (towerDoorFigures(ref, door).isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text.rich(
-                    TextSpan(children: [
-                      TextSpan(
-                          text: towerDoorFigures(ref, door),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                              color: inkPaper, fontWeight: FontWeight.w700)),
-                      // A door that is a roll shows the stat it is made with.
-                      if (door.ability != null && door.chance != null) ...[
-                        const TextSpan(text: '  '),
-                        WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: InkAbilityMark(
-                                key: Key('tower_door_ability_${door.id}'),
-                                small: true,
-                                label: tr(ref, abilityAbbrevKey(door.ability!)),
-                                tip: tr(ref, 'stat_mark_tip').replaceAll(
-                                    '{ability}',
-                                    tr(ref, '${door.ability}_label')))),
-                      ],
-                    ]),
-                    key: Key('tower_door_figures_${door.id}'),
-                  ),
-                ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        TowerDoorStrip(door.kind),
+        const SizedBox(height: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
+                style: theme.textTheme.labelSmall
+                    ?.copyWith(color: inkSand, letterSpacing: 1)),
+            Text(towerDoorName(ref, door),
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+            const SizedBox(height: 2),
+            Text(towerDoorLine(ref, door),
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            if (fills != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(fills!,
+                    key: Key('tower_door_fills_${door.id}'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: inkPaper, fontWeight: FontWeight.w700)),
+              ),
+            if (door.fallTo != null) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                    tr(ref, 'tower_door_fail')
+                        .replaceAll('{n}', '${door.fallTo}'),
+                    key: Key('tower_door_fail_${door.id}'),
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: inkRed, fontWeight: FontWeight.w700)),
+              ),
+              Text(
+                  tr(ref, 'tower_door_setback')
+                      .replaceAll('{n}', '${door.setbacksLeft ?? 0}'),
+                  key: Key('tower_door_setback_${door.id}'),
+                  style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
             ],
-          ),
+            if (towerDoorFigures(ref, door).isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: towerDoorFigures(ref, door),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                            color: inkPaper, fontWeight: FontWeight.w700)),
+                    // A door that is a roll shows the stat it is made with.
+                    if (door.ability != null && door.chance != null) ...[
+                      const TextSpan(text: '  '),
+                      WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: InkAbilityMark(
+                              key: Key('tower_door_ability_${door.id}'),
+                              small: true,
+                              label: tr(ref, abilityAbbrevKey(door.ability!)),
+                              tip: tr(ref, 'stat_mark_tip').replaceAll(
+                                  '{ability}',
+                                  tr(ref, '${door.ability}_label')))),
+                    ],
+                  ]),
+                  key: Key('tower_door_figures_${door.id}'),
+                ),
+              ),
+          ],
         ),
       ]),
     );

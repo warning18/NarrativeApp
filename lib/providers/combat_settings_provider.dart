@@ -74,10 +74,6 @@ final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
 /// (TowerRun.foeRealDice).
 final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', false);
 
-/// Every calling open in the Tower from the first climb
-/// (tower_clans_open.dart): a trial, off.
-final towerCallingsOpenProvider = _flag('tower_callings_open', false);
-
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
 /// Neutral one (see alignment_events.dart). Defaults to on.

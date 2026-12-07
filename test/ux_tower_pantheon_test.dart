@@ -54,7 +54,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
   }
 
-  testWidgets('three clans: a tap lifts one, the pouch opens after the zoom',
+  testWidgets('three clans: a tap zooms on one, Open opens it, Back does not',
       (tester) async {
     final opened = <int>[];
     await boot(tester, [clan('dominion'), clan('crows'), clan('penitents')],
@@ -64,22 +64,53 @@ void main() {
       expect(find.byKey(Key('tower_pouch_$i')), findsOneWidget);
     }
     expect(find.byKey(const Key('tower_pantheon_title')), findsOneWidget);
+    // Alone, the temple shows no info.
+    expect(find.byKey(const Key('tower_pantheon_info')), findsNothing);
     await tester.tap(find.byKey(const Key('tower_pouch_1')));
     await tester.pump(const Duration(milliseconds: 100));
-    // The camera is coming in: nothing opened yet; a second tap is ignored.
+    // The camera is coming in: nothing opened; a second banner's tap is ignored.
     expect(opened, isEmpty);
     await tester.tap(find.byKey(const Key('tower_pouch_2')),
         warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 800));
-    expect(opened, [1]);
+    expect(find.byKey(const Key('tower_pantheon_info')), findsOneWidget);
+    expect(opened, isEmpty, reason: 'a tap alone commits nothing');
+    // The arrows slide to the next banner; still nothing opened.
+    await tester.tap(find.byKey(const Key('tower_pantheon_next')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(opened, isEmpty);
+    await tester.tap(find.byKey(const Key('tower_pantheon_prev')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(const Key('tower_pantheon_info')), findsOneWidget);
+    expect(opened, isEmpty);
+    // Back: the whole temple again, still nothing opened.
+    await tester.tap(find.byKey(const Key('tower_pantheon_back')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.byKey(const Key('tower_pantheon_info')), findsNothing);
+    expect(opened, isEmpty);
+    // Zoom again and open: the clan the camera is on (the first, 0).
+    await tester.tap(find.byKey(const Key('tower_pouch_0')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.tap(find.byKey(const Key('tower_pantheon_open')));
+    await tester.pump();
+    expect(opened, [0]);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Reduce Motion: the pouch opens at once', (tester) async {
+  testWidgets('Reduce Motion: the info shows at once, Open opens',
+      (tester) async {
     final opened = <int>[];
     await boot(tester, [clan('dominion'), clan('crows')], opened.add,
         reduce: true);
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
+    await tester.pump();
+    expect(opened, isEmpty);
+    expect(find.byKey(const Key('tower_pantheon_info')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tower_pantheon_open')));
     await tester.pump();
     expect(opened, [0]);
     await tester.pumpWidget(const SizedBox());

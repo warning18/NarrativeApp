@@ -46,6 +46,16 @@ Future<void> dismissPopins(WidgetTester tester) async {
   }
 }
 
+/// The pantheon's second step (the clan choice of a Level Up): a tap on a
+/// banner only zooms and shows the clan's info; Open opens its pouch. Taps
+/// Open when the info is up, and does nothing on a plain pouch step.
+Future<void> openClan(WidgetTester tester) async {
+  final open = find.byKey(const Key('tower_pantheon_open'));
+  if (open.evaluate().isEmpty) return;
+  await tester.tap(open);
+  await settleRounds(tester, rounds: 12, realMs: 20);
+}
+
 /// A phone-sized window for the test at [pixelRatio] (1 unless a picture is
 /// wanted sharper), put back after it (the three lines every layout test
 /// began with).

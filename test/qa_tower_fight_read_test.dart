@@ -52,6 +52,18 @@
 //    witness is the hero's sheet and each foe's, read each time the board is
 //    the player's; a foe's stun is its die's "zz", the hero's the turn it
 //    costs.
+// 5. With Core's armour meter on (combat/armour_meter.dart, off by default;
+//    turned on here as the player's "try" setting does, armourMeterOverride
+//    and `armour_meter_try`), "-N" is the health that gets past the armour's
+//    flat cut and the meter's soak, blow after blow (the second blow meets
+//    the meter the first left): no number, never "-0", when the meter takes
+//    it all. The armour chip under the bar (`armour_chip_<id>`,
+//    InkArmourChip) is the meter and what the read blows will leave of it.
+//    Each blow is checked against armourMeterFlatCut and armourMeterSoak and
+//    against the hero's health and the chip before and after it.
+//    With the player's dice down, a die whose heal (or mana) fills the
+//    meter is in the bar's number before Confirm, as a Defend die's block is
+//    (v2.10.245): the preview says what Confirm will do.
 // No frame of a fight may raise an error (the foes' throw at a full read did
 // on every frame until v2.10.225).
 //
@@ -71,6 +83,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/combat/armour_meter.dart';
 import 'package:narrative_data_app/combat/combat_engine.dart'
     show EnemyIntent, MoveCategory, TelegraphTier;
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart'
@@ -80,10 +93,12 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_armour_chip.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_fight_marks.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_hp_bar.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_palette.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/widgets/fight_block.dart';
 import 'package:narrative_data_app/widgets/fight_board.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
@@ -174,6 +189,10 @@ class _Read {
   final eyes = <String, TelegraphTier>{};
   final arrows = <String>[];
 
+  /// The hero's armour chip under the bar (`armour_chip_<id>`): the meter,
+  /// and what the read blows will leave of it.
+  InkArmourChip? armour;
+
   /// The player's die: its face's words, picked (gold frame), kept (the
   /// kept row).
   var die = <String>[];
@@ -199,7 +218,9 @@ class _Read {
       for (final e in chips.entries)
         '${eyes[e.key]?.name[0] ?? '-'}/${chip(e.value)}'
     ].join(', ')} | die ${die.join(' ')}${picked ? ' picked' : ''}'
-        '${kept ? ' kept' : ''}${arrows.isEmpty ? '' : ' ARROWS $arrows'}';
+        '${kept ? ' kept' : ''}'
+        '${armour == null ? '' : ' | armour ${armour!.value}${armour!.after == null || armour!.after == armour!.value ? '' : ' » ${armour!.after}'}'}'
+        '${arrows.isEmpty ? '' : ' ARROWS $arrows'}';
   }
 }
 
@@ -250,6 +271,8 @@ _Read _read(WidgetTester tester, FoesLook look) {
       if (bar != null) out.bars[key.substring(key.indexOf('slot_') + 5)] = bar;
     } else if (key.startsWith('tower_eye_') && w is InkEyeMark) {
       out.eyes[key.substring('tower_eye_'.length)] = w.tier;
+    } else if (key == 'armour_chip_$_hero' && w is InkArmourChip) {
+      out.armour = w;
     } else if (key == 'die_picked_$_hero') {
       out.picked = true;
     } else if (key == 'kept_die_$_hero') {
@@ -372,8 +395,12 @@ Map<String, Object> _prefs({
   List<String>? moves,
   String? technique,
   String speed = 'normal',
+  int armour = 0,
+  bool meter = false,
 }) =>
     {
+      // The player's "try the armour meter" setting (tower_armour_try.dart).
+      if (meter) 'armour_meter_try': true,
       'combat_dice_speed': speed,
       'gamedb_enemies': jsonEncode({
         for (final e in _table('enemies').entries)
@@ -397,12 +424,13 @@ Map<String, Object> _prefs({
               ],
           },
       }),
-      if (perception != 0)
+      if (perception != 0 || armour != 0)
         'gamedb_races': jsonEncode({
           for (final e in _table('races').entries)
             e.key: {
               ...(e.value as Map<String, dynamic>),
               'bonusPerception': perception,
+              if (armour != 0) 'bonusBaseArmor': armour,
             },
         }),
       if (technique != null)
@@ -441,10 +469,14 @@ Future<_Watch> _open(WidgetTester tester, String name,
 void main() {
   // What a test loaded stays in these caches as futures of its own zone: the
   // next test's floor screen would wait on them for ever.
+  // The climbs of rules 1 to 4 are begun with the armour meter off, whatever
+  // the game's default is by then (rule 5 turns it on for its own).
   setUp(() {
     rootBundle.clear();
     InkSprites.reset();
+    armourMeterOverride = false;
   });
+  tearDown(() => armourMeterOverride = null);
 
   group('1. no arrow in a Tower fight', () {
     testWidgets(
@@ -1148,6 +1180,277 @@ void main() {
               '${_story(w, 0, w.log.length)}');
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
+
+  group('5. with the armour meter on, the bar says what gets past it', () {
+    // Core's armour meter (combat/armour_meter.dart), off by default: the
+    // player's "try" setting turns it on (armourMeterOverride), and a climb
+    // begun then keeps it (TowerRun.armourMeter). A ranger of 3 armour (the
+    // people's base): the meter opens at 6 and 2 of every blow is cut flat.
+    // The hero's first die is Resolve: its heal adds 3 to the meter as the
+    // hand is played.
+    setUp(() => armourMeterOverride = true);
+    tearDown(() => armourMeterOverride = null);
+
+    testWidgets(
+        'two blows of 6, each soaked whole: no number on the bar (never '
+        '"-0"), the chip says what the meter will be left with',
+        (tester) async {
+      final m = await _meterRound(tester, 'Meter on, blows of 6', damage: 3);
+      m.judge();
+      expect([m.blows[0].lost, m.blows[1].lost], [0, 0],
+          reason: '${m.name}: a blow got through. ${m.told}');
+      expect(m.blows[1].meterAfter, greaterThan(0));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    testWidgets(
+        'two blows of 8: the first is soaked whole, the second meets the '
+        'meter the first left and empties it; "-N" is the health that gets '
+        'through', (tester) async {
+      final m = await _meterRound(tester, 'Meter on, blows of 8', damage: 4);
+      m.judge();
+      final first = m.blows[0], second = m.blows[1];
+      expect([
+        first.lost,
+        first.meterAfter > 0,
+        second.meterBefore,
+        second.meterAfter,
+        second.lost > 0,
+        second.lost < second.cut
+      ], [
+        0,
+        true,
+        first.meterAfter,
+        0,
+        true,
+        true
+      ],
+          reason: '${m.name}: the first blow soaked whole, the second '
+              'emptying the meter the first left (part soaked, the rest '
+              'lost). ${m.told}');
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    testWidgets(
+        'the dice on the table: a die whose heal fills the meter is in the '
+        'bar\'s number before Confirm, as a Defend die\'s block is',
+        (tester) async {
+      final m = await _meterRound(tester, 'Meter on, the hand', damage: 3);
+      expect(m.meterAsPlayed, greaterThan(m.meterAtDecision),
+          reason: '${m.name}: the hand ("${m.face}") did not raise the '
+              'meter: the case would check nothing. ${m.told}');
+      final w = m.w;
+      // Judged while Reroll and Confirm are up. In the beat before them
+      // (the dice just landed, about 450 ms) the bar still shows the figure
+      // without the hand; reported to Core, not held here.
+      var judged = 0;
+      for (var i = m.diceDown; i < m.confirmed; i++) {
+        final r = w.log[i];
+        if (!r.look.decision) continue;
+        judged++;
+        expect(r.hero!.figure ?? 0, m.round.loss,
+            reason: '${m.name}: at step $i (${_phaseOf(r.look)}), the hero\'s '
+                'die "${m.face}" on the table, the bar says '
+                '${r.hero!.figure == null ? 'no loss' : '"-${r.hero!.figure}"'} '
+                'and the chip ${r.armour!.value} » ${r.armour!.after}; '
+                'confirming that hand raises the meter from '
+                '${m.meterAtDecision} to ${m.meterAsPlayed} and the foes\' '
+                'blows then take ${m.round.loss}. ${m.told}');
+      }
+      expect(judged, greaterThanOrEqualTo(3),
+          reason: '${m.name}: the decision was seen for $judged steps only');
+      w.judge();
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+}
+
+/// One blow of a round played with the armour meter on.
+typedef _Blow = ({
+  String foe,
+  int die,
+  int cut,
+  int meterBefore,
+  int meterAfter,
+  int lost
+});
+
+/// One round with the armour meter on: two strikers read in full.
+class _MeterRound {
+  _MeterRound(this.w, this.round, this.armour, this.diceDown, this.confirmed,
+      this.face);
+  final _Watch w;
+  final _Round round;
+
+  /// The hero's armour (the plate's own number).
+  final int armour;
+
+  /// The first step with the player's dice down, and the step of Confirm.
+  final int diceDown, confirmed;
+
+  /// The hero's die's words.
+  final String face;
+  String get name => w.name;
+
+  int get meterAtDecision => w.log[confirmed - 1].armour!.value;
+  int get meterAsPlayed => w.log[round.firstActing - 1].armour!.value;
+
+  /// Each foe's blow as the screen showed it: its die, the armour's flat
+  /// cut off it, the meter (the chip) and the hero's health before and
+  /// after.
+  late final List<_Blow> blows = [
+    for (final foe in [_foeA, _foeB])
+      () {
+        final from = w.log.indexWhere((r) => r.acting(foe), round.firstActing);
+        var to = from;
+        while (
+            to < round.to && (w.log[to].acting(foe) || !w.log[to].anyActing)) {
+          to++;
+        }
+        final die = foeLandedFaceOf(w.log[from].chips[foe]!.view)!.damage!;
+        return (
+          foe: foe,
+          die: die,
+          cut: max(0, die - armourMeterFlatCut(armour)),
+          meterBefore: w.log[from - 1].armour!.value,
+          meterAfter: w.log[to - 1].armour!.value,
+          lost: w.log[from - 1].hero!.hp - w.log[to - 1].hero!.hp,
+        );
+      }()
+  ];
+
+  /// The round in numbers.
+  String get told => 'Armour $armour (flat cut '
+      '${armourMeterFlatCut(armour)}), the hero\'s die "$face", the meter '
+      '$meterAtDecision at the decision and $meterAsPlayed as the foes '
+      'begin. ${[
+        for (final b in blows)
+          '${b.foe}: die -${b.die}, after the flat cut ${b.cut}, meter '
+              '${b.meterBefore} -> ${b.meterAfter}, health lost ${b.lost}'
+      ].join('; ')}. ${_story(w, round.from, round.to)}';
+
+  /// What the engine's own rule gives for the foes' dice against a meter of
+  /// [meter]: the health lost and the meter left.
+  ({int lost, int meter}) rule(int meter) {
+    var lost = 0;
+    for (final b in blows) {
+      final soak = armourMeterSoak(b.cut, meter);
+      lost += soak.damage;
+      meter = soak.meter;
+    }
+    return (lost: lost, meter: meter);
+  }
+
+  /// The verdict of every case but the dice on the table.
+  void judge() {
+    final maxHealth = w.log.first.hero!.bar.max;
+    expect(w.log.first.armour, isNotNull,
+        reason: '$name: the hero\'s armour chip is not under the bar');
+    expect([
+      w.log.first.armour!.value,
+      w.log.first.eyes.values.toSet()
+    ], [
+      armourMeterOpening(armour, maxHealth),
+      {TelegraphTier.full}
+    ],
+        reason: '$name: the meter as the fight opens (for $armour armour '
+            'and $maxHealth health) and the party\'s read. $told');
+    // Each blow against the engine's own rule and the screen: the die's
+    // number less the flat cut, then the meter's soak.
+    var meter = meterAsPlayed;
+    for (final b in blows) {
+      final soak = armourMeterSoak(b.cut, meter);
+      expect([b.meterBefore, b.meterAfter, b.lost],
+          [meter, soak.meter, soak.damage],
+          reason: '$name: ${b.foe}\'s blow does not follow armourMeterSoak '
+              '(meter $meter -> ${soak.meter}, ${soak.damage} lost). $told');
+      meter = soak.meter;
+    }
+    expect(round.loss, blows.fold<int>(0, (sum, b) => sum + b.lost),
+        reason: '$name: $told');
+    void says(int i, int lost, int left, String why) {
+      final r = w.log[i];
+      final hero = r.hero!;
+      expect([
+        hero.figure ?? 0,
+        hero.bar.pending,
+        hero.pale,
+        r.armour!.value,
+        r.armour!.after ?? r.armour!.value
+      ], [
+        lost,
+        lost,
+        lost > 0,
+        r.armour!.value,
+        left
+      ],
+          reason: '$name: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
+              'says ${hero.figure == null ? 'no loss' : '"-${hero.figure}"'} '
+              '(pale end ${hero.bar.pending}) and the chip '
+              '${r.armour!.value} » ${r.armour!.after}; $why: $lost lost, '
+              'the meter left at $left. $told');
+      expect(hero.figures.contains(0), isFalse,
+          reason: '$name: at step $i the bar says "-0"');
+    }
+
+    // Until the player's dice are down: the foes' dice against the meter
+    // as it stands (the chip), by the engine's rule.
+    for (var i = round.from; i < diceDown; i++) {
+      final by = rule(w.log[i].armour!.value);
+      says(i, by.lost, by.meter,
+          'the dice against a meter of ${w.log[i].armour!.value}');
+    }
+    // From the hand played until the first foe acts: what the foes' turn
+    // then takes.
+    final played = w.log.indexWhere(
+        (r) => r.armour!.value == meterAsPlayed && !r.look.hand, confirmed);
+    expect(played < round.firstActing, isTrue);
+    for (var i = played; i < round.firstActing; i++) {
+      says(i, round.loss, blows.last.meterAfter, 'the foes\' turn takes');
+    }
+    // As the blows land, the bar never says more than is still to come.
+    for (var i = round.firstActing; i < round.to; i++) {
+      final hero = w.log[i].hero!;
+      final left = hero.hp - w.log[round.to - 1].hero!.hp;
+      expect((hero.figure ?? 0) == left || hero.figure == null, isTrue,
+          reason: '$name: at step $i (${_phaseOf(w.log[i].look)}) the hero '
+              'is at ${hero.hp}, $left more is to come this round and the '
+              'bar says "-${hero.figure}". $told');
+    }
+    if (_printTrace) debugPrint('$name: $told');
+    w.judge();
+  }
+}
+
+/// Opens the plain floor with the meter on (a ranger of 3 armour reading
+/// the foes in full, their blow set by [damage]) and plays one round.
+Future<_MeterRound> _meterRound(WidgetTester tester, String name,
+    {required int damage}) async {
+  final w = await _open(tester, name,
+      profession: 'ranger',
+      prefs: _prefs(
+          perception: 12,
+          armour: 3,
+          damage: damage,
+          moves: const ['heavy_attack'],
+          speed: 'quad',
+          meter: true));
+  await w.fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
+  await tester.tap(w.fight.rollButton.first);
+  await w.fight.stepUntil((l) => l.faced && !l.inAir, 'the dice down');
+  final diceDown = w.log.length;
+  await w.fight.stepUntil((l) => l.decision, 'Reroll and Confirm');
+  for (var i = 0; i < 4; i++) {
+    await w.fight.step();
+  }
+  final die = w.now.die;
+  final confirmed = w.log.length;
+  await w.confirm();
+  await w.foesTurn();
+  final armour = tester
+      .widget<FightBlock>(find.descendant(
+          of: find.byKey(const Key('party_slot_$_hero')),
+          matching: find.byType(FightBlock)))
+      .armor!;
+  return _MeterRound(w, _Round.first(w), armour, diceDown, confirmed,
+      die.skip(die.indexOf('You') + 1).join(' '));
 }
 
 /// What a fight's sheets say of the statuses (the witness), beside what the

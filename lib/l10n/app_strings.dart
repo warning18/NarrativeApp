@@ -2742,6 +2742,31 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Montre la Descente verte à côté de l’ascension dans la Tour, avant son ouverture à tous. Votre ascension n’est pas touchée.',
   },
+  'armour_meter_setting_title': {
+    AppLanguage.en: 'Try the armour meter',
+    AppLanguage.fr: 'Essayer la jauge d’armure',
+  },
+  'armour_meter_setting_desc': {
+    AppLanguage.en:
+        'Armour becomes a meter that every blow drains first, then your health. Tower and story fights. A climb already under way keeps its rules.',
+    AppLanguage.fr:
+        'L’armure devient une jauge que chaque coup vide d’abord, puis votre santé. Combats de la Tour et de l’histoire. Une ascension en cours garde ses règles.',
+  },
+  'armour_meter_tip': {
+    AppLanguage.en:
+        'Your armour meter: every blow drains it first. The number after the arrow is what is left once the blows read this round have landed.',
+    AppLanguage.fr:
+        'Votre jauge d’armure\u00a0: chaque coup la vide d’abord. Le nombre après la flèche est ce qu’il en restera une fois les coups lus ce tour portés.',
+  },
+  'armour_flat_tip': {
+    AppLanguage.en: 'Your armour: it cuts every blow by this much.',
+    AppLanguage.fr: 'Votre armure\u00a0: elle réduit chaque coup d’autant.',
+  },
+  'armour_guard_tip': {
+    AppLanguage.en: 'The guard it has up: it soaks your next blows first.',
+    AppLanguage.fr:
+        'La garde qu’il a levée\u00a0: elle absorbe vos prochains coups d’abord.',
+  },
   'descent_start_line': {
     AppLanguage.en:
         'No stairs: a map of {max} depths, and a way down chosen at each fork.',
@@ -3779,6 +3804,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_pantheon_title': {
     AppLanguage.en: 'Choose a clan',
     AppLanguage.fr: 'Choisissez un clan',
+  },
+  'tower_pouch_open': {
+    AppLanguage.en: 'Open',
+    AppLanguage.fr: 'Ouvrir',
   },
   'tower_pouch_opened': {
     AppLanguage.en: '{name} pouch opened',
@@ -9285,16 +9314,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Every clan is open: a climb meets the clans behind your people and your calling, as in the story, and none is bought with marks. Applies from the next climb.',
     AppLanguage.fr:
         'Tous les clans sont ouverts\u00a0: une ascension rencontre les clans qui soutiennent votre peuple et votre vocation, comme dans l’histoire, et aucun ne s’achète avec des marques. S’applique dès la prochaine ascension.',
-  },
-  'tower_callings_open_setting_title': {
-    AppLanguage.en: 'Tower: every calling open (trial)',
-    AppLanguage.fr: 'Tour\u00a0: toutes les vocations ouvertes (essai)',
-  },
-  'tower_callings_open_setting_desc': {
-    AppLanguage.en:
-        'All five callings are open from the first climb, for every people; none is bought with marks. Applies from the next climb.',
-    AppLanguage.fr:
-        'Les cinq vocations sont ouvertes dès la première ascension, pour tous les peuples\u00a0; aucune ne s’achète avec des marques. S’applique dès la prochaine ascension.',
   },
   'tower_skill_face_setting_desc': {
     AppLanguage.en:

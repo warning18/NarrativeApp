@@ -148,6 +148,7 @@ import '../theme/icon_sizes.dart';
 import '../widgets/hero_sprite.dart' show heroWalkOf;
 import '../widgets/pixel_glyph.dart';
 import '../feedback/feedback_ui.dart' show FeedbackSlot;
+import 'tower/ink/ink_armour_chip.dart';
 import 'tower/ink/ink_hp_bar.dart';
 import 'tower/ink/ink_palette.dart'
     show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate;

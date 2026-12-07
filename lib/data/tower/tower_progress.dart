@@ -33,6 +33,7 @@ class TowerProgress {
     this.carteWon = const {},
     this.embersOpen = false,
     this.clansRefunded = false,
+    this.callingsRefunded = false,
     this.bestDepth = 0,
     this.descentRuns = 0,
     this.descentWins = 0,
@@ -83,6 +84,7 @@ class TowerProgress {
         // when it has beaten the floor-10 boss (its best floor above it; the
         // user's decision of 4 December 2026).
         clansRefunded: json['clansRefunded'] == true,
+        callingsRefunded: json['callingsRefunded'] == true,
         embersOpen: json['embersOpen'] == true ||
             ((json['bestFloor'] as num?)?.toInt() ?? 0) > towerEarlyEmbersFloor,
         marks: (json['marks'] as num?)?.toInt() ?? 0,
@@ -185,6 +187,29 @@ class TowerProgress {
   TowerProgress withClansRefunded() => clansRefunded
       ? this
       : copyWith(marks: marks + clansRefund, clansRefunded: true);
+
+  /// The callings bought with marks were paid back, once, when every
+  /// calling opened for good (tower_clans_open.dart, v2.10.236: the user's
+  /// "refund the marks players paid for those unlocks"). See
+  /// [withCallingsRefunded].
+  final bool callingsRefunded;
+
+  /// The marks the callings bought with marks are worth (the cleric's 15,
+  /// the ranger's 25): the refund [withCallingsRefunded] pays, 0 once paid
+  /// or with none bought.
+  int get callingsRefund => callingsRefunded
+      ? 0
+      : towerUnlocks
+          .where((u) =>
+              u.kind == TowerUnlockKind.profession && unlocked.contains(u.id))
+          .fold<int>(0, (n, u) => n + u.cost);
+
+  /// This record with the callings' marks given back once
+  /// ([callingsRefund]): the callings stay owned (every calling is open
+  /// anyway), the flag set.
+  TowerProgress withCallingsRefunded() => callingsRefunded
+      ? this
+      : copyWith(marks: marks + callingsRefund, callingsRefunded: true);
 
   /// The highest Heat won with each calling (R6): calling (profession) id
   /// to Heat. A calling with no win is absent. [heatWon] stays the record
@@ -480,6 +505,7 @@ class TowerProgress {
     Set<String>? carteWon,
     bool? embersOpen,
     bool? clansRefunded,
+    bool? callingsRefunded,
     int? bestDepth,
     int? descentRuns,
     int? descentWins,
@@ -490,6 +516,7 @@ class TowerProgress {
         carteWon: carteWon ?? this.carteWon,
         embersOpen: embersOpen ?? this.embersOpen,
         clansRefunded: clansRefunded ?? this.clansRefunded,
+        callingsRefunded: callingsRefunded ?? this.callingsRefunded,
         bestDepth: bestDepth ?? this.bestDepth,
         descentRuns: descentRuns ?? this.descentRuns,
         descentWins: descentWins ?? this.descentWins,
@@ -548,6 +575,7 @@ class TowerProgress {
         if (carteWon.isNotEmpty) 'carteWon': (carteWon.toList()..sort()),
         if (embersOpen) 'embersOpen': true,
         if (clansRefunded) 'clansRefunded': true,
+        if (callingsRefunded) 'callingsRefunded': true,
       };
 }
 

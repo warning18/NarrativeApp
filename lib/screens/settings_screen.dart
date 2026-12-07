@@ -25,6 +25,7 @@ import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
+import 'tower/tower_armour_try.dart';
 import 'tower/tower_descent_try.dart';
 import 'tower/tower_motion.dart';
 
@@ -466,14 +467,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ref.read(descentTryProvider.notifier).setEnabled(value),
             ),
             SwitchListTile(
-              key: const Key('tower_callings_open_setting'),
+              key: const Key('armour_meter_setting'),
               contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_callings_open_setting_title')),
-              subtitle: Text(tr(ref, 'tower_callings_open_setting_desc')),
-              value: ref.watch(towerCallingsOpenProvider),
-              onChanged: (value) => ref
-                  .read(towerCallingsOpenProvider.notifier)
-                  .setEnabled(value),
+              title: Text(tr(ref, 'armour_meter_setting_title')),
+              subtitle: Text(tr(ref, 'armour_meter_setting_desc')),
+              value: ref.watch(armourTryProvider),
+              onChanged: (value) =>
+                  ref.read(armourTryProvider.notifier).setEnabled(value),
             ),
             const SizedBox(height: 8),
             SwitchListTile(

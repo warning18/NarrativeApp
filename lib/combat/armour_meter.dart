@@ -19,6 +19,8 @@
 
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 /// Off until the user has tried it in Settings.
 const bool armourMeterLive = false;
 
@@ -33,31 +35,82 @@ bool get armourMeterOn => armourMeterOverride ?? armourMeterLive;
 
 /// The opening fill: armour times this (S in the note). A late fight
 /// lasts about 6 rounds, about 6 to 10 blows; 8 armour stops up to 8 on
-/// each today, a meter of 32 about as much over the fight.
-const int armourMeterFillScale = 4;
+/// each today, a meter of 32 about as much over the fight. v2.10.239 (the
+/// unified armour, one rule for every calling): 2 (was 4), with the flat
+/// cut, the heals' and the mana's shares below.
+const int armourMeterFillScale = 2;
+
+/// The share of the armour that still cuts every foe blow, on top of the
+/// meter (the user's unified rule, PR 3): .78 since v2.10.239 (was 0, the
+/// meter alone).
+const double armourMeterFlatShare = .78;
+
+/// The share of each heal that also goes into the meter (PR 3): .75 since
+/// v2.10.239 (was 0, none).
+const double armourMeterHealShare = .75;
+
+/// The share of each Mana face's mana that also goes into the meter (a
+/// ward; PR 3): 1.5 since v2.10.239 (was 0, none).
+const double armourMeterManaShare = 1.5;
+
+/// The sweep's tuning (qa_tower_sweep_test's TOWER_SWEEP_ARMOUR_TUNE), in
+/// place of the constants.
+@visibleForTesting
+({
+  int fill,
+  int block,
+  double cap,
+  double flat,
+  double heal,
+  double mana
+})? armourMeterTuning;
+
+int get _fill => armourMeterTuning?.fill ?? armourMeterFillScale;
+int get _blockScale => armourMeterTuning?.block ?? armourMeterBlockScale;
+double get _capShare => armourMeterTuning?.cap ?? armourMeterCapShare;
+double get _flatShare => armourMeterTuning?.flat ?? armourMeterFlatShare;
+double get _healShare => armourMeterTuning?.heal ?? armourMeterHealShare;
+double get _manaShare => armourMeterTuning?.mana ?? armourMeterManaShare;
+
+/// What a Mana face's [mana] adds to the meter.
+int armourMeterFromMana(int mana) => (max(0, mana) * _manaShare).floor();
+
+/// What [armour] still cuts from every foe blow with the meter.
+int armourMeterFlatCut(int armour) => (max(0, armour) * _flatShare).floor();
+
+/// The meter [meter] with [gain] added (heals, a Mana face), up to the cap
+/// of [maxHealth]; never lowered (a meter past the cap is kept). The fight
+/// screen's Confirm and its preview of the foes' blows both add this way,
+/// so the bar's read before Confirm is the round's.
+int armourMeterGained(int meter, int gain, int maxHealth) => gain <= 0
+    ? meter
+    : max(meter, min(armourMeterCap(maxHealth), meter + gain));
+
+/// What a heal of [healed] adds to the meter.
+int armourMeterFromHeal(int healed) => (max(0, healed) * _healShare).floor();
 
 /// The block of the hero's turn times this into the meter (D in the
-/// note): a Defend face of 2 raises it by 6.
-const int armourMeterBlockScale = 3;
+/// note): a Defend face of 2 raises it by 2 (1 since v2.10.239, was 3:
+/// the flat cut takes the rest).
+const int armourMeterBlockScale = 1;
 
 /// The meter's most, a share of max health.
 const double armourMeterCapShare = .5;
 
 /// The meter's most for a hero of [maxHealth].
-int armourMeterCap(int maxHealth) =>
-    max(0, (maxHealth * armourMeterCapShare).round());
+int armourMeterCap(int maxHealth) => max(0, (maxHealth * _capShare).round());
 
 /// The meter as a fight opens for a hero of [armour] (gear, people, Iron
 /// Skin) and [maxHealth].
 int armourMeterOpening(int armour, int maxHealth) =>
-    min(armourMeterCap(maxHealth), max(0, armour) * armourMeterFillScale);
+    min(armourMeterCap(maxHealth), max(0, armour) * _fill);
 
 /// The meter [meter] raised by a turn's [block], for a hero of [maxHealth]:
 /// never past the cap, and never lowered by it.
 int armourMeterRaised(int meter, int block, int maxHealth) {
   if (block <= 0) return meter;
-  return max(meter,
-      min(armourMeterCap(maxHealth), meter + block * armourMeterBlockScale));
+  return max(
+      meter, min(armourMeterCap(maxHealth), meter + block * _blockScale));
 }
 
 /// A blow of [damage] met by the meter [meter]: what gets through, and the

@@ -151,7 +151,10 @@ class TowerData {
 /// rolled (simDieValue, a run saved before).
 SimCharacter towerFreshHero(String raceId, String professionId,
     Iterable<String> unlockIds, TowerData data,
-    {int unlocksOwned = 0, bool bag = false, int rules = 1}) {
+    {int unlocksOwned = 0,
+    bool bag = false,
+    int rules = 1,
+    bool armour = false}) {
   final hero = SimCharacter.create(
     raceId: raceId,
     race: data.races[raceId] as Map<String, dynamic>? ?? const {},
@@ -180,7 +183,8 @@ SimCharacter towerFreshHero(String raceId, String professionId,
   if (unlocksOwned > 0) {
     hero.maxHealth = (hero.maxHealth *
             (1 +
-                towerHealthPerUnlockFor(raceId, professionId, rules: rules) *
+                towerHealthPerUnlockFor(raceId, professionId,
+                        rules: rules, armour: armour) *
                     unlocksOwned))
         .round();
     hero.currentHealth = hero.maxHealth;
@@ -451,7 +455,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     }
   } else {
     hero = towerFreshHero(run.raceId, run.professionId, run.startUnlocks, data,
-        unlocksOwned: run.unlocksOwned, bag: bag, rules: run.rules);
+        unlocksOwned: run.unlocksOwned,
+        bag: bag,
+        rules: run.rules,
+        armour: run.armourMeter);
     // A clan sworn at the start: its oath on floor 0 (towerStart).
     if (run.taken[0] case final oath?) {
       towerApplyReward(hero, oath, data, bag: bag);

@@ -16,6 +16,10 @@ abstract final class Palette {
   static const Color tideLight = Color(0xFF226565);
   static const Color healLight = Color(0xFF3D7A2C);
   static const Color seamLight = Color(0xFFCFC4AE);
+
+  /// The pale shell of the shared pixel palette (the flat city plans' land
+  /// on Parchment, a ship's side).
+  static const Color shell = Color(0xFFE8E0C8);
   static const Color ashLight = Color(0xFF6B6356);
   static const Color ashDark = Color(0xFFA8A194);
   static const Color bloodDark = Color(0xFFD9544D);

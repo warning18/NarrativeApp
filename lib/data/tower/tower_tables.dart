@@ -276,9 +276,17 @@ const Map<String, double> _towerRetuneProfessionPeakScale = {
 /// it won the top 3.10% (the rogue 2.17, the warrior 1.60), now 1.77%, so
 /// the climbs with no unlocks stay under the 2% cap (2.29% → 1.85%); with
 /// every unlock it stays at 22.07% (4,000 seeds a calling, Heat 0).
+///
+/// v2.10.238 (every calling open for good, the user's "keep 2%"): the
+/// cleric 1.00 (was .95) and the ranger 1.03 (was 1.00), with their health
+/// an unlock 1.32 and 1.24 ([towerSurvivalProfessionHealthPerUnlock]). With
+/// no unlocks all five callings now climb; the cleric won the top 3.60%
+/// and the ranger 2.70%, the five 2.38%, now 1.98%, 1.65% and 1.83%; with
+/// every unlock the cleric 21.38% and the ranger 23.25% (4,000 seeds a
+/// calling, Heat 0).
 const Map<String, double> towerRetuneSurvivalProfessionScale = {
-  'cleric': .95,
-  'ranger': 1.00,
+  'cleric': 1.00,
+  'ranger': 1.03,
   'rogue': .93,
   'mage': 1.00,
   'warrior': 1.04,
@@ -362,14 +370,16 @@ const List<double> towerSurvivalScale = [
 /// On rules 7 ([towerKnobRules]): [towerR7SurvivalScale]'s floors (K1) and,
 /// on floor [towerR7BossFloor], the calling's [towerR7BossScale] (K2). On
 /// rules 11 ([towerCallingRules]): the calling's [towerR11ProfessionScale].
-double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
+double towerRulesScaleOf(int rules, String professionId,
+    {int floor = 0, bool armour = false}) {
   if (rules < 2) return 1.0;
   if (rules < towerSurvivalRules) {
     return towerLootFoeScale * (towerLootProfessionScale[professionId] ?? 1.0);
   }
   if (rules >= towerKnobRules) {
     return _survivalScaleOf(
-            rules, professionId, floor, towerR7SurvivalScale[floor]) *
+            rules, professionId, floor, towerR7SurvivalScale[floor],
+            armour: armour) *
         (floor == towerR7BossFloor
             ? towerR7BossScale[professionId] ?? 1.0
             : 1.0) *
@@ -378,14 +388,15 @@ double towerRulesScaleOf(int rules, String professionId, {int floor = 0}) {
             ? towerR11ProfessionScale[professionId] ?? 1.0
             : 1.0);
   }
-  return _survivalScaleOf(rules, professionId, floor, null);
+  return _survivalScaleOf(rules, professionId, floor, null, armour: armour);
 }
 
-double _survivalScaleOf(
-    int rules, String professionId, int floor, double? knob) {
+double _survivalScaleOf(int rules, String professionId, int floor, double? knob,
+    {bool armour = false}) {
   final retune = rules >= towerRetuneRules;
   return towerLootFoeScale *
-      ((retune
+      ((retune && armour ? towerArmourProfessionScale[professionId] : null) ??
+          (retune
               ? towerRetuneSurvivalProfessionScale
               : towerSurvivalProfessionScale)[professionId] ??
           1.0) *
@@ -451,10 +462,12 @@ bool towerEarlyFloorOf(int rules, int floor) =>
 double towerEarlyDamageFor(int rules, int floor,
     {required String raceId,
     required String professionId,
-    required int unlocksOwned}) {
+    required int unlocksOwned,
+    bool armour = false}) {
   if (!towerEarlyFloorOf(rules, floor) || unlocksOwned <= 0) return 1.0;
   final health = 1 +
-      towerHealthPerUnlockFor(raceId, professionId, rules: rules) *
+      towerHealthPerUnlockFor(raceId, professionId,
+              rules: rules, armour: armour) *
           unlocksOwned;
   return pow(health, towerEarlyUnlockDamage).toDouble();
 }
@@ -479,7 +492,10 @@ const int _towerRoundTwoUpperFloor = 11;
 /// [towerRetuneSurvivalProfessionScale], paid back to the unlocked).
 const double towerSurvivalHealthPerUnlockScale = 5.33;
 const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
-  'cleric': .90,
+  // v2.10.238: the cleric 1.32 (was .90), the ranger 1.24 (was 1.0, the
+  // default), paying back their foes' rise to the unlocked.
+  'cleric': 1.32,
+  'ranger': 1.24,
   'rogue': .75,
   'mage': 1.45,
   'warrior': .85,
@@ -489,13 +505,16 @@ const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
 /// unlock owned on rules [rules] (rules 1 and 2: [towerHealthPerUnlockOf];
 /// rules 6: the people's [_towerRetunePeopleHealthPerUnlock]).
 double towerHealthPerUnlockFor(String raceId, String professionId,
-        {required int rules}) =>
+        {required int rules, bool armour = false}) =>
     (rules >= towerRetuneRules
         ? _towerRetunePeopleHealthPerUnlock[raceId] ?? towerHealthPerUnlock
         : towerHealthPerUnlockOf(raceId)) *
     (rules >= towerSurvivalRules
-        ? towerSurvivalHealthPerUnlockScale *
-            (towerSurvivalProfessionHealthPerUnlock[professionId] ?? 1.0)
+        ? (armour
+            ? towerArmourHealthPerUnlockScale *
+                (towerArmourProfessionHealthPerUnlock[professionId] ?? 1.0)
+            : towerSurvivalHealthPerUnlockScale *
+                (towerSurvivalProfessionHealthPerUnlock[professionId] ?? 1.0))
         : 1.0);
 
 /// The share of max health back after a floor won on rules 3 (rules 1 and
@@ -523,7 +542,10 @@ double towerRecoveryShareFor(int heat, {required int rules, int floor = 0}) =>
 /// ([towerPeacefulEvents] or more). On rules [rules] 6 and up the peak
 /// scale is [_towerRetuneProfessionPeakScale].
 double towerProfessionScaleOf(String professionId,
-        {int events = 0, bool peak = false, int rules = 1}) =>
+        {int events = 0,
+        bool peak = false,
+        int rules = 1,
+        bool armour = false}) =>
     ((peak
             ? (rules >= towerRetuneRules
                 ? _towerRetuneProfessionPeakScale
@@ -532,7 +554,7 @@ double towerProfessionScaleOf(String professionId,
         towerProfessionScale[professionId] ??
         1.0) *
     (events >= towerPeacefulEvents
-        ? towerPeacefulFoeScale
+        ? (armour ? towerArmourPeacefulFoeScale : towerPeacefulFoeScale)
         : events >= 1
             ? towerEventsFoeScale
             : towerFoeScale);
@@ -581,6 +603,29 @@ const int towerPeacefulEvents = 2;
 /// had taken the top to 16.0% and 31.2% (seeds 1 to 2000); at 1.23, 11.3%
 /// and 23.75%, about the v2.4.0 curve.
 const double towerPeacefulFoeScale = 1.23;
+
+/// The armour meter's retune (v2.10.239, the unified armour: one rule for
+/// every calling, armour_meter.dart): a climb with the meter on
+/// (TowerRun.armourMeter) reads these in place of [towerPeacefulFoeScale],
+/// [towerSurvivalHealthPerUnlockScale], [towerSurvivalProfessionHealthPerUnlock]
+/// and, for the callings listed, [towerRetuneSurvivalProfessionScale]; a
+/// climb with it off is as before. With them, 4,000 seeds a calling, Heat 0:
+/// no unlocks 1.74% (was 1.83% off), every unlock the cleric 22.02%, the
+/// mage 22.10%, the ranger 23.15%, the rogue 23.40%, the warrior 23.80%
+/// (off: 21.38, 22.07, 23.25, 23.00, 25.68).
+const double towerArmourPeacefulFoeScale = 1.25;
+const double towerArmourHealthPerUnlockScale = 5.9;
+const Map<String, double> towerArmourProfessionHealthPerUnlock = {
+  'cleric': 1.50,
+  'ranger': 1.36,
+  'rogue': .98,
+  'mage': 1.45,
+  'warrior': .87,
+};
+const Map<String, double> towerArmourProfessionScale = {
+  'ranger': 1.06,
+  'rogue': .96,
+};
 
 /// The floors' extras that differ in a run with the floor events on
 /// (floor -> extra, in place of its [towerBudgets] one): the floor-20 boss

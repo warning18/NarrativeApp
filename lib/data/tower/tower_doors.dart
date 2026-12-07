@@ -580,7 +580,10 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
   final floor = run.floor;
   TowerFloor tough() =>
       towerShortcutFloor(towerFloorsFor(run.seed, data.enemies,
-          events: run.events, heat: run.heat, rules: run.rules)[floor - 1]);
+          events: run.events,
+          heat: run.heat,
+          rules: run.rules,
+          armour: run.armourMeter)[floor - 1]);
   TowerDoorOption option(String id) {
     final kind = towerDoorKindOf(id);
     switch (id) {
