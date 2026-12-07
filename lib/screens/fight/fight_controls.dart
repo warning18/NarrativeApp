@@ -218,7 +218,10 @@ extension _FightControls on _FightScreenState {
                 icon: Icons.local_drink,
                 count: session.potionCount,
                 tooltip: tr(ref, 'potion_button_prefix'),
-                enabled: session.potionCount > 0 && !_rolling && !_fastRunning,
+                enabled: session.potionCount > 0 &&
+                    !_rolling &&
+                    !_fastRunning &&
+                    !_foesBusy,
                 onTap: _usePotion,
               ),
               if (session.inventoryItemIds.contains(fireballScrollId)) ...[
@@ -230,7 +233,7 @@ extension _FightControls on _FightScreenState {
                       .length,
                   tooltip:
                       fireballScroll.nameFor(ref.watch(appLanguageProvider)),
-                  enabled: !_rolling && !_over && !_fastRunning,
+                  enabled: !_rolling && !_over && !_fastRunning && !_foesBusy,
                   onTap: () => _castSpell(fireballScroll, skills, items,
                       scrollItemId: fireballScrollId),
                 ),
@@ -241,8 +244,10 @@ extension _FightControls on _FightScreenState {
                   icon: Icons.healing,
                   count: session.antidoteCount,
                   tooltip: tr(ref, 'antidote_button_prefix'),
-                  enabled:
-                      session.antidoteCount > 0 && !_rolling && !_fastRunning,
+                  enabled: session.antidoteCount > 0 &&
+                      !_rolling &&
+                      !_fastRunning &&
+                      !_foesBusy,
                   onTap: _useAntidote,
                 ),
               ],
@@ -265,7 +270,10 @@ extension _FightControls on _FightScreenState {
                 const SizedBox(width: 6),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: (_rolling || _fastRunning || !_allTargetsPicked)
+                    onPressed: (_rolling ||
+                            _foesBusy ||
+                            _fastRunning ||
+                            !_allTargetsPicked)
                         ? null
                         : () => _confirmRoll(skills, items),
                     icon: const Icon(Icons.check, size: IconSize.s16),
@@ -444,7 +452,8 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final lang = ref.watch(appLanguageProvider);
-    final enabled = _mana >= _spellCost(spell) && !_rolling && !_over;
+    final enabled =
+        _mana >= _spellCost(spell) && !_rolling && !_over && !_foesBusy;
     final color = spellEffectColor(spell.effect);
     return Padding(
       padding: const EdgeInsets.only(right: 6),

@@ -78,6 +78,7 @@ class EncounterModifiers {
     this.foeDice = false,
     this.foeDiceRead = 0,
     this.foeRealDice = false,
+    this.armourMeter = false,
     this.towerBlowCap,
     this.towerFastRounds = false,
     this.towerPresence = 0,
@@ -220,6 +221,11 @@ class EncounterModifiers {
   /// trial): each foe's move is its die's roll.
   final bool foeRealDice;
 
+  /// Armour as a fight meter (armour_meter.dart) in a Tower fight: the
+  /// climb's switch (TowerRun.armourMeter). A story fight reads
+  /// armourMeterOn as it opens instead.
+  final bool armourMeter;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -313,6 +319,7 @@ class EncounterModifiers {
         foeDice: foeDice,
         foeDiceRead: foeDiceRead,
         foeRealDice: foeRealDice,
+        armourMeter: armourMeter,
         towerBlowCap: towerBlowCap,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,

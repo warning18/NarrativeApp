@@ -271,12 +271,16 @@ const Map<String, double> _towerRetuneProfessionPeakScale = {
 
 /// Rules 6 (N3): [towerSurvivalProfessionScale] in place of rules 3 to
 /// 5's: the ranger 1.00 (was .96; strong on the ordinary floors, weak at
-/// the bosses).
+/// the bosses). v2.10.221: the mage 1.00 (was .96), with its health an
+/// unlock 1.45 ([towerSurvivalProfessionHealthPerUnlock]): with no unlocks
+/// it won the top 3.10% (the rogue 2.17, the warrior 1.60), now 1.77%, so
+/// the climbs with no unlocks stay under the 2% cap (2.29% → 1.85%); with
+/// every unlock it stays at 22.07% (4,000 seeds a calling, Heat 0).
 const Map<String, double> towerRetuneSurvivalProfessionScale = {
   'cleric': .95,
   'ranger': 1.00,
   'rogue': .93,
-  'mage': .96,
+  'mage': 1.00,
   'warrior': 1.04,
 };
 
@@ -470,12 +474,14 @@ const int _towerRoundTwoUpperFloor = 11;
 /// The max health an unlock gives on rules 3: [towerHealthPerUnlockOf]
 /// this many times (the marks' unlocks make the top reachable: about 10%
 /// with all of them, under 0.5% with none), and the calling's share of it
-/// ([towerSurvivalProfessionHealthPerUnlock]).
+/// ([towerSurvivalProfessionHealthPerUnlock]; the mage 1.45 since
+/// v2.10.221, was 1.15: its foes 1.00 in
+/// [towerRetuneSurvivalProfessionScale], paid back to the unlocked).
 const double towerSurvivalHealthPerUnlockScale = 5.33;
 const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
   'cleric': .90,
   'rogue': .75,
-  'mage': 1.15,
+  'mage': 1.45,
   'warrior': .85,
 };
 
@@ -1242,6 +1248,11 @@ const int towerMarksPerWarden = 2;
 const int towerMarksPerBoss = 5;
 const int towerMarksForTop = 15;
 const int towerMarksPerRefusal = 1;
+
+/// The coins a card table refused pays at once (v2.10.220, the user's call:
+/// refusing earns coins during the climb, not a mark at its end); a small
+/// purse's worth, so taking a card stays the better choice.
+const int towerCoinsPerRefusal = 2;
 
 /// The six main clans a run may be sworn to.
 const List<String> towerClans = [

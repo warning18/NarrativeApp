@@ -9,8 +9,10 @@
 // falls and Return must work. The climb is on rules 2 (a rules-1 climb is
 // retired on load since v2.10.179): between two fights the Tower's own table
 // deals the loot, the Level Up cards and the oaths (tower_card_N, Take or
-// Not now, Confirm), a piece of gear taken asks to be put on, and a second
-// die turns the Fight button into one for each die.
+// Not now, Confirm), a piece of gear taken asks to be put on, a new skill
+// asks for its face (a rule since v2.10.200, tower_skill_face.dart: "Place
+// it here" on the face the screen has in hand), and a second die turns the
+// Fight button into one for each die.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -27,14 +29,11 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
-import 'support/tower_old_rules.dart';
 
 /// The seed of every fight's dice (env QA_BOSS_SEED to try others).
 final fightSeed = int.tryParse(Platform.environment['QA_BOSS_SEED'] ?? '') ?? 7;
 
 void main() {
-  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
-  towerPinRulesOff();
   testWidgets('a Tower warden won through the real launcher lets you leave',
       (tester) async {
     mockTts();
@@ -98,6 +97,7 @@ void main() {
 
     var floor = 0;
     var wardenWon = false;
+    var skillsPlaced = 0;
     for (var step = 0; step < 300 && !wardenWon; step++) {
       // The Fight button: one for each die once the hero owns two
       // ("Fight with <die>", tower_fight_<id>); the die in play comes first.
@@ -212,6 +212,17 @@ void main() {
         await tapKey('tower_gear_replace_yes');
         continue;
       }
+      // A skill card taken waits for its face: the one in hand is confirmed,
+      // and the step must close.
+      if (has('tower_place_confirm')) {
+        await tapKey('tower_place_confirm');
+        await settle(10);
+        expect(has('tower_place_confirm'), isFalse,
+            reason: 'floor $floor: the new skill is still waiting for its '
+                'face after "Place it here"');
+        skillsPlaced++;
+        continue;
+      }
       if (has('tower_take') || has('tower_refuse')) {
         // None is in hand until a card is tapped.
         if (has('tower_take') && has('tower_card_0')) {
@@ -228,5 +239,9 @@ void main() {
       ].where((k) => k.contains('tower_')).join(' ')}');
     }
     expect(wardenWon, isTrue, reason: 'floor 5 was never won');
+    // The climb played the rules: every skill card it took (the first on
+    // floor 1's Level Up) was set on a face on the way.
+    expect(skillsPlaced, greaterThan(0),
+        reason: 'no skill was set on a face in five floors');
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

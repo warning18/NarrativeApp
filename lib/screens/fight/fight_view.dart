@@ -590,6 +590,7 @@ extension _FightView on _FightScreenState {
                         child: _still
                             ? FoeDieTray(
                                 views: _foeDiceViews,
+                                ambush: _isAmbushRound,
                                 tumble: Duration.zero,
                                 trayKeys: {
                                     for (final v in _foeDiceViews)
@@ -598,6 +599,7 @@ extension _FightView on _FightScreenState {
                                   })
                             : FoeDieThrow(
                                 views: _foeDiceViews,
+                                ambush: _isAmbushRound,
                                 seed: _roundsStarted,
                                 lead: _foeTime(foeThrowBannerMs),
                                 tumble: _foeTime(foeThrowTumbleMs),
@@ -619,8 +621,10 @@ extension _FightView on _FightScreenState {
                       onTap: _skipFoeBeat,
                     ),
                   ),
-                if (TowerPanelStyle.of(context)) ..._buildTowerThreatLines(),
-                Positioned.fill(child: _buildAimLine(plan)),
+                // No arrows in the Tower: the bars say what will happen (the
+                // blow your die lands on the foe's bar, the blow read on yours).
+                if (!TowerPanelStyle.of(context))
+                  Positioned.fill(child: _buildAimLine(plan)),
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
                 if (widget.modifiers.towerFastRounds) ..._buildFastOverlay(),

@@ -40,6 +40,16 @@ extension _SimFightSetup on _SimFight {
     healsGiven = 0;
     healedBy = {};
     packBroken = false;
+    // Armour as a fight meter (armour_meter.dart): filled from the armour
+    // each wears as the fight opens; the elemental resists stay a cut.
+    meter = armourMeter
+        ? armourMeterOpening(
+            c.armor(items, itemSets: itemSets) + s.armor, c.maxHealth)
+        : 0;
+    meterOpening = meter;
+    for (final a in allies) {
+      a.meter = armourMeter ? armourMeterOpening(a.armor, a.maxHealth) : 0;
+    }
 
     // The hero's core (profession_cores.dart): Fury built up, the
     // Watchfire's fire, the Trail's deck; the Ash Well starts empty.

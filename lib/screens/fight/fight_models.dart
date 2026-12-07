@@ -244,6 +244,15 @@ class _PartyMember {
   int currentHealth;
   int block = 0;
 
+  /// Armour as a fight meter (combat/armour_meter.dart), when the fight
+  /// plays it (_armourMeterOn): filled as the fight opens, raised by the
+  /// block of each turn, drained by the foes' blows, gone at its end.
+  int armourMeter = 0;
+
+  /// What [armourMeter] was filled with as the fight opened (the chip's
+  /// full mark).
+  int armourOpening = 0;
+
   /// The status this member's shield lays on the enemy that strikes it
   /// (Glacial Ward, Thornwall), for the round the shield stands.
   StatusEffect? reflect;
@@ -421,6 +430,10 @@ class _EnemyMember {
   /// [hasReactiveMoves] enemy (never pre-rolled) or before the first
   /// pre-roll has run.
   _PendingEnemyMove? pendingMove;
+
+  /// The blow of [pendingMove] has landed this round (the party's bar stops
+  /// announcing it); cleared with the next pre-roll.
+  bool pendingSpent = false;
 
   /// The move after [pendingMove], pre-rolled too while the party sees an
   /// intent one round further (Open Eyes, see signs.dart's

@@ -8,6 +8,263 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.230+1312]
+
+### Added
+- Pop-ins for the Tower's ambush and its sudden events (the user's pick: A for
+  the ambush, B for the events). An ambush floor opens with a banner that
+  slams across the top (« Ambush! The foes strike first. », about 1.6 s, a tap
+  closes it) and then the fight starts with the foes first; it stands in for
+  the arrival pop-in on that floor. A sudden event (a shortcut, a parley, a
+  bargain, a setback's check) first flips in a card with its own picture and
+  its name (« Sudden event », it waits for a tap) and the tap opens its choice.
+  The words are Narrative's (`tower_popin_*`: a teaser line per kind under the
+  event's own name). The card has rounded corners (the user: « make the card rounder »),
+  its picture a little too. Reduce Motion or the Tower's motion Off: no slam,
+  no flip. Tests: `ux_tower_popins_test`.
+
+## [2.10.229+1311]
+
+### Changed
+- The code-drawn lines are gone from the skill effects (the user: « remove the
+  lines code generated triggered on almost every skill »): the white slash
+  strokes that crossed the foe's panel on every blow (two more on a strong
+  one) and the rays of the poison fist's punch are removed from the Tower's
+  panel effects; the frame flash, the bar's chunk, the floating number, the
+  crit flash, the embers and the poison's drips stay. Test:
+  `ux_skill_no_lines_test`.
+
+## [2.10.228+1310]
+
+### Fixed
+- The hero's bar no longer announces a lost turn's blow (QA's guard #1487): a
+  stunned foe's turn, a staggered one's or one held back ends without its
+  blow, and the blow's « -N » came back on the bar until the next throw
+  (« -8 » jumped to « -11 »). The turn's blow is now spent as the turn ends.
+  Guard: `qa_tower_fight_read_test` (QA).
+
+## [2.10.227+1309]
+
+### Added
+- The fight styles with the armour meter (still **switched off** with it):
+  - **Fury** (every warrior): a blow the meter stops whole adds 1 Fury.
+  - **Briar Guard:** 2 armour back at the start of each of its turns, up to
+    the meter it opened with.
+  - **Standfast:** no single blow drains more than half the meter.
+  - **Berserker:** a Pain strike's cost comes off the meter first, then
+    life.
+  - **Lantern Vanguard:** the heavy blow adds a quarter of its damage to
+    the meter.
+  - **Long Vigil** (cleric): 1 armour each round while above half health.
+  - **Glacial Ward** (mage): its block counts double into the meter.
+  - **The ranger's Verdict:** a Defend face dealt as the Verdict counts
+    double.
+  - **Bastion Slam** (damage from armour) reads the meter as it stands.
+  Both the fight screen and the simulators play them.
+
+## [2.10.226+1308]
+
+### Added
+- Armour as a fight meter, **switched off** (`armourMeterLive`), for the
+  user to try in Settings (UX's row follows). The user's model
+  (docs/proposals/armour-pool.md):
+  - as each fight opens, the meter fills from the hero's armour (people,
+    gear, an armed Iron Skin) × 4;
+  - the block of each turn (a Defend face, a guard skill, a block spell)
+    adds × 3;
+  - every foe blow drains it first, after a parry and before the
+    Perception half-block;
+  - it carries from round to round, up to half the max health, and is gone
+    when the fight ends.
+  Elemental resists stay a cut on each blow. Companions have their own.
+  Both the fight screen and the simulators play it. A Tower climb keeps the
+  switch as it began (`TowerRun.armourMeter`); a story fight reads it as it
+  opens. With the switch off, nothing changes.
+
+## [2.10.225+1307]
+
+### Fixed
+- The Tower fight's bars read only what lands this round (QA's #1483): the
+  hero's « -N » no longer counts a wind-up being charged (« -11 » shown, 3
+  taken), a blow that has already landed (it stayed until the next throw), nor
+  a stunned foe's; and it follows the foe die's read, the early floors' dice
+  read included (where the die says « Strike 4 » the bar says -4, nothing where
+  the die shows nothing).
+- A stun shows on a poisoned bar too: ice-blue rails along it (the green fill
+  is poison's).
+- The foes' throw at a full die read no longer raises a layout error on every
+  frame (an OverflowBox with no height).
+- One minus sign on both bars (the ASCII « - »). Tests: `ux_tower_hp_bar_test`.
+
+## [2.10.224+1306]
+
+### Changed
+- The Tower fight keeps the stored die where the row of six faces was (the
+  user: « the die stored instead of the faces »): a « Kept 0/1 » strip, « No
+  die kept » or the die kept with the face it holds (double tap puts it back
+  while it can be, long press on it shows its faces). The hint on how to aim
+  and keep a die shows on the first round of a fight only. Test:
+  `ux_tower_kept_strip_test`.
+
+## [2.10.223+1305]
+
+### Changed
+- The rival fight puts the player on the left and the rival on the right (the
+  user's ask): each figure stands as drawn, facing the other, and the plates,
+  the bars, the foe's die chip and the odds follow their panels. Test:
+  `ux_tower_panel_layouts_test`.
+
+## [2.10.222+1304]
+
+### Changed
+- The Tower fight's health bar is the readout (the user: « show what will
+  happen on the enemy die or health bar », no arrows): both arrows are gone
+  (the red foe-to-hero line and the aim line). Your picked die's blow shows
+  on the foe's bar (the pale end, « 34 » 29 / 34 » inside, « -5 » at its end);
+  the blow read on you shows on yours with the red tint on the hero it will
+  hit; what your guard soaks is a light striped part; poison turns the fill
+  green and its next tick is the hatched green end; a stun makes it ice blue,
+  a weakening lays grey stripes on it; a quarter of health or less has a white
+  frame. Only the three statuses the game has (poison, stun, weaken).
+- An ambush says « Ambush! » under the foes' banner on their first turn.
+  Tests: `ux_tower_hp_bar_test`, `ux_tower_targeting_test`.
+
+## [2.10.221+1303]
+
+### Changed
+- Tower balance: climbs with no unlocks back under the 2% cap (the user's
+  call, #1471). Two of the mage's numbers change: its foes 1.00 (was .96)
+  and its health per unlock owned 1.45 (was 1.15). On 4,000 seeds a
+  calling, the top with no unlocks goes 2.29% → 1.85% (the mage 3.10% →
+  1.77%), and every calling with all unlocks is unchanged (the mage
+  22.07%). QA's live pin re-pinned (qa_tower_live_pin_test).
+
+## [2.10.220+1302]
+
+### Changed
+- Clan names (the user's choice): where a clan is the subject the Tower says
+  its full two-word name with a one-line motto, in English and French: the
+  oath heading (« Swear to Lantern Dominion? » and « One flame, one law »),
+  the Clans page rows and the sworn-start sheet. The short name stays in
+  tight lines (greetings, toasts, pouch labels). The strings are Narrative's
+  (`tower_clan_full_*`, `tower_clan_motto_*`).
+- The Tower's die names in French come from `dice_names_fr.dart` directly, so
+  the oath never shows an English name while the table loads.
+
+## [2.10.219+1301]
+
+### Fixed
+- Tower fights: nothing of the player's acts while the foes' phase is on (the
+  user: "I can send a spell while the enemy die is rolling"). Spells, potions,
+  antidotes, the fireball scroll, Confirm, and a die dropped or tapped on a
+  figure now wait from the foes' throw to their last blow, and while the
+  player's own hand is being played out, as the roll already did (a target
+  asked before the foes' turn and answered during it casts nothing).
+- The place-your-skill step no longer overflows on a small phone with large
+  text (320 px, French, 1.3x: it scrolled out of reach by 113 px, issue
+  #1470): the die takes what the rest leaves and the step scrolls. Test:
+  `ux_tower_place_skill_test`.
+- The notes button: a second tap closes the note sheet instead of opening a
+  second one (the user's note).
+- Dust floors: a thicker, clearly visible dust drift (200 sand motes of 2 to 6
+  px, some streaked, in place of 40 grey specks); the floor tag reads « Dusty
+  air » (Narrative), not a storm. QA's guard `qa_tower_sky_draws_test` holds.
+
+## [2.10.216+1298]
+
+### Added
+- Tower (still off, `basicSkillsLive`): the basic faces as skills. Four
+  skills, `basic_strike`, `basic_guard`, `basic_mend` and `basic_focus`,
+  one for each numbered face (Attack, Defend, Heal, Mana; skills.json's
+  `basicFace`). Each rank adds one to every face of its kind, on every die
+  the hero holds (ranks 0 to 3). Rank-up cards may raise them, after the
+  die's own skills. No pool draws them. A climb keeps the switch as it
+  began (`TowerRun.basicSkills`, saved); a climb saved before has no ranks.
+- `towerFaceSkillOf(face, skills, tiers)`: a face's basic skill and its
+  number with the rank, for the die's display.
+
+## [2.10.215+1297]
+
+### Fixed
+- Tower seasons: the leaves and petals now pass behind every card, button and
+  text, never over them (the Manager's rule, QA's season guard
+  `qa_tower_season_layer_test`). The fall is drawn inside the backdrop, over the
+  floor's picture and under the screen's pieces; no leaf or petal rests on a
+  piece any more (a resting one on a button reached over the control above
+  it), and the winter's frost is painted behind each piece's body. The reward
+  leaves and the fog are unchanged. Tests: `ux_tower_settle_test`,
+  `ux_season_behind_test`.
+
+## [2.10.214+1296]
+
+### Changed
+- The Green Descent (still off): its curve, so the bot wins about as often
+  as in the Tower (22.2% with every unlock at Heat 0; 0.4% before).
+  - The guardians (the gate wardens, the Bone Keeper, the Waking Finger,
+    the Gardener) fight as tuned, like the Tower's own bosses: never
+    promoted to Elite, never given an affix, on the boss curve
+    (`guardianEnemyIds`). The rolls made the depth-12 Bone Keeper a wall
+    (82% of the bot's descents ended there).
+  - Every depth's foes at 1.15 (`descentFoeScale`).
+
+### Fixed
+- The Green Descent: a depth switches branch once (the lost path, the rope
+  bridge). Two such nodes side by side sent the hero back and forth.
+
+### Added
+- `towerDieAssignmentsOf(run, data, dieId)`: the skills on any owned die's
+  faces, for the dice slot.
+
+## [2.10.213+1295]
+
+### Changed
+- Tower: refusing a card table pays 2 coins at once, during the climb,
+  instead of an Ash Mark at its end (the user's call). The button reads
+  "Not now (+2 coins)". A climb saved before keeps its marks for the tables
+  it refuses (`TowerRun.refusalCoins`, set on every new climb).
+## [2.10.212+1294]
+
+### Changed
+- Tower cards: the tag says the card's type only (a clan's skill says "Skill",
+  its upgrade "Upgrade"); the clan stays on the banner and the standing line
+  (the user: "show the card type instead of Gift · Dominion").
+- Tower pouches: a pouch wears no rarity halo (on the backs, in the pantheon's
+  row); the rarity is what is inside, shown on the cards when they open. The
+  "{clan} pouch opened" line above the cards is gone ("we just did it").
+- The Dice tab: the skill a face casts shows on its disc and on the die's
+  centre, as the fight rolls it (the pick that holds, a numbered face with a
+  skill placed on it too, a skill face's own skill), in place of the same gold
+  star on every skill face; the rank-up die reads the same. Tests:
+  `ux_die_disc_skill_test`.
+
+## [2.10.211+1293]
+
+### Added
+- Foes breathe (the user: "can you add idle to the monsters too?"): the foes'
+  one standing frame gets an idle made in code, no new art. The head and
+  shoulders rise one art pixel for half of each breath while the feet stay
+  planted, the pixel opened is filled with the row below; each foe in a pack
+  breathes a little later than the last. Still under Reduce Motion, with the
+  hero-idle setting off. (A hand-made PixelLab idle can replace the frames
+  later.) Test: `ux_foe_breath_test`.
+
+## [2.10.210+1292]
+
+### Added
+- The Green Descent's entry (behind the Settings switch "Try the Green
+  Descent", until the game opens it): the Tower's door gets a second card,
+  "The Green Descent", beside the climb. A run goes down Maps' map: between two
+  nodes the depth's view shows a card for each way down ("Go down"), the whole
+  map opens from the strip; a stop (a rest, a trader, a treasure, one of the
+  ten events) is a scene with its choices, what the choice gave, and "Go on
+  down"; a trader, camp or pool opens the Tower's merchant on the landing
+  below. On a node the title is "The Green Descent", the header says "Depth n
+  of 24" (the Tower's band and floor name are gone), the Heat chip says
+  "Fever", the rail is the map's strip, and the end screen says the depth.
+  Tests: `ux_descent_entry_test`.
+- Not done yet: the fell mark for a collapsing floor (needs Core's fall
+  event); the merchant still speaks in the Tower's words.
+
 ## [2.10.209+1291]
 
 - **The Green Descent: its map, ready for the run (not reachable yet).** The map view of v2.10.188 gets its pass before the run screen is built on it. The four stretches of the descent (depths 1 to 6, 7 to 12, 13 to 18, 19 to 24) are bracketed down the left of the whole map and of the strip, the one stood in lit, as the Tower's rail brackets its bands. The hero's own head stands on the place the party is at. The view reads a descent as Core saves it (its map from the seed, its path), so the run screen can show it as it is. Still nothing opens it in the game: that is the run screen's step, next.

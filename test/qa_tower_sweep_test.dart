@@ -28,11 +28,15 @@ import 'package:narrative_data_app/combat/foe_real_dice.dart'
 
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
+import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
+    show basicSkillsOverride;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentDepthScale;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
@@ -122,10 +126,25 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
     towerSkillFaceOverride = true;
   }
+  // TOWER_SWEEP_BASIC=on: the basic faces as skills
+  // (tower_basic_skills.dart), rank-ups raising them.
+  if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'on') {
+    basicSkillsOverride = true;
+  }
   // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
   // playTowerRun(descent:), tower_descent.dart).
   if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
     towerBotDescentOverride = true;
+  }
+  // TOWER_SWEEP_DSCALE=12:0.8,6:0.9: the descent's strength by depth
+  // (tower_descent.dart's descentDepthScale), for the curve's tries.
+  final dscale = sweepEnv('TOWER_SWEEP_DSCALE', '');
+  if (dscale.isNotEmpty) {
+    descentDepthScale = {
+      for (final pair in dscale.split(','))
+        if (pair.split(':') case [final d, final f])
+          int.parse(d): double.parse(f),
+    };
   }
   // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
   // (foe_real_dice.dart).

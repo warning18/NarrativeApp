@@ -469,3 +469,20 @@ void towerApplySkillPlacements(
     skills,
   );
 }
+
+/// The skills on the faces of [run]'s owned die [dieId], by face index, as
+/// that die would roll them: the placements made on it (a new skill on a
+/// chosen face) and its open faces filled as the game fills them. For the
+/// die in play, what the fight plays now; for another die, what it plays
+/// once in play. Empty when the hero does not own [dieId]. (UX's dice
+/// slot, the user's note of 6 December 2026.)
+Map<String, String> towerDieAssignmentsOf(
+    TowerRun run, TowerData data, String dieId) {
+  final hero = towerHeroOf(run, data);
+  if (!hero.ownedDice.containsKey(dieId)) return const {};
+  if (hero.diceId == dieId) return Map.unmodifiable(hero.diceSkillAssignments);
+  final rolled = towerHeroOf(run.copyWith(dieChoice: dieId), data);
+  return rolled.diceId == dieId
+      ? Map.unmodifiable(rolled.diceSkillAssignments)
+      : const {};
+}

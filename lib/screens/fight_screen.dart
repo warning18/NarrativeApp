@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../combat/armour_meter.dart';
 import '../combat/foe_die.dart';
 import '../combat/foe_real_dice.dart';
 import '../combat/battlefield_condition.dart';
@@ -147,7 +148,9 @@ import '../theme/icon_sizes.dart';
 import '../widgets/hero_sprite.dart' show heroWalkOf;
 import '../widgets/pixel_glyph.dart';
 import '../feedback/feedback_ui.dart' show FeedbackSlot;
-import 'tower/ink/ink_palette.dart' show inkGold, inkGrey, inkRed, inkSlate;
+import 'tower/ink/ink_hp_bar.dart';
+import 'tower/ink/ink_palette.dart'
+    show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
@@ -733,6 +736,13 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   /// The icons are in flight from the tray: they appear when it lands.
   bool _foeFlying = false;
+
+  /// Whether the foes' phase is on (their dice thrown, flying, or a foe
+  /// acting) or the player's own hand is being played out: nothing of the
+  /// player's acts until it ends, as no roll does
+  /// (the user's note: no spell while a foe die is rolling).
+  bool get _foesBusy =>
+      _foePhase || _foeTurn || _foeFlying || _foeActing != null;
 
   /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
   /// foes that have acted, and the beat a tap skips.

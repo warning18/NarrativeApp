@@ -35,7 +35,9 @@
 // The cases are searched for with the engine (no widgets): setbacks of
 // several abilities, each loot pouch kind, floor 4 behind the Test door
 // through a real won fight, and two controls where the event is the next
-// floor's (a shortcut and a parley, offered on arrival).
+// floor's (a shortcut and a parley, offered on arrival). The climbs play the
+// rules of v2.10.200 as the game does: no event on the calm first floor, no
+// shortcut or parley on the ambush floors 2 and 3.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -62,7 +64,6 @@ import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
-import 'support/tower_old_rules.dart';
 
 /// One case: a climb of [seed] on the live rules and events, standing on
 /// [floor], which opens pouch [pouch] of its loot.
@@ -98,8 +99,6 @@ const _plain = {
 };
 
 void main() {
-  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
-  towerPinRulesOff();
   // Each case starts the app again: without these the second one never gets
   // its sprites, nor a Fight button.
   setUp(() {
@@ -108,6 +107,7 @@ void main() {
   });
 
   final data = towerDataFromAssets();
+  const test_ = TowerEventKind.test;
 
   /// The climb of [c] standing on its floor before the fight (its Test door
   /// taken), on the live rules and events.
@@ -181,7 +181,10 @@ void main() {
     }
     if (towerDoorPending(end) || end.store != null) return null;
     final view = towerEventOf(end, data);
-    return view != null && view.accepted == null ? view.kind : null;
+    // (A setback is its own floor's, held above: the next floor's is no case.)
+    return view != null && view.accepted == null && view.kind != test_
+        ? view.kind
+        : null;
   }
 
   /// The first seed whose climb plays [floor] as wanted.
@@ -197,22 +200,26 @@ void main() {
         '$floor, the ${pouch.name} pouch, then the ${event.name} event');
   }
 
-  const test_ = TowerEventKind.test;
   final cases = [
     // The screenshot: floor 4 behind the Test door, a test of strength, the
     // Gear pouch, after a fight won on the real screens.
     seedFor(
         'floor 4 by the Test door, a real fight', 4, TowerPouchKind.gear, test_,
         door: true, fight: true),
-    // The seed's own setbacks, resumed on the pouches: strength (floor 1),
-    // dexterity (floor 2), wisdom (floor 6), one loot pouch kind each.
-    seedFor('a setback on floor 1', 1, TowerPouchKind.gear, test_),
+    // The seed's own setbacks, resumed on the pouches: dexterity (floor 2),
+    // wisdom (floors 6 and 9), one loot pouch kind each. (Floor 1 held the
+    // Gear pouch's case until v2.10.201: the climb's first fight is a calm
+    // one since, with no event, tower_calm_first.dart; floor 9 took it.)
+    seedFor('a setback on floor 9', 9, TowerPouchKind.gear, test_),
     seedFor('a setback on floor 2', 2, TowerPouchKind.supplies, test_),
     seedFor('a setback on floor 6', 6, TowerPouchKind.purse, test_),
     // The next floor's event, offered on arrival: never before the pick.
-    seedFor('a shortcut on the next floor', 1, TowerPouchKind.gear,
+    // From floor 5: floors 2 and 3 are ambushes taken straight into their
+    // fight, which hold no shortcut and no parley (tower_calm_first.dart),
+    // and floor 4 is a fork's landing.
+    seedFor('a shortcut on the next floor', 5, TowerPouchKind.gear,
         TowerEventKind.shortcut),
-    seedFor('a parley on the next floor', 1, TowerPouchKind.supplies,
+    seedFor('a parley on the next floor', 5, TowerPouchKind.supplies,
         TowerEventKind.parley),
   ];
 
@@ -229,6 +236,25 @@ void main() {
         }.length,
         greaterThanOrEqualTo(2),
         reason: 'the setbacks check more than one ability');
+    // The rules of v2.10.201 as the game plays them (tower_calm_first.dart):
+    // the first floor holds no setback, and no climb is offered a shortcut
+    // or a parley on arriving at floors 2 and 3, whatever the pouch.
+    for (var seed = 1; seed <= 400; seed++) {
+      for (final pouch in const [
+        TowerPouchKind.gear,
+        TowerPouchKind.supplies,
+        TowerPouchKind.purse,
+      ]) {
+        for (var floor = 1; floor <= 2; floor++) {
+          final due = dueOf(_Case('calm', seed, floor, pouch, event: test_));
+          expect(
+              due,
+              isNot(anyOf(TowerEventKind.shortcut, TowerEventKind.parley,
+                  floor == 1 ? test_ : TowerEventKind.shortcut)),
+              reason: 'seed $seed, floor $floor, the ${pouch.name} pouch');
+        }
+      }
+    }
   });
 
   for (final c in cases) {
@@ -490,6 +516,11 @@ void main() {
         if (choosing(saved())) continue;
         if (has('tower_arrival_ok')) {
           await tester.tap(byKey('tower_arrival_ok'));
+          continue;
+        }
+        if (has('tower_event_intro')) {
+          // The sudden-event card comes first; a tap opens the choice.
+          await tester.tap(byKey('tower_event_intro'));
           continue;
         }
         for (final e in find.byType(TowerEventCard).evaluate()) {

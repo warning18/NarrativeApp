@@ -129,6 +129,16 @@ void main() {
           expect(panels[0].height, panels[1].height);
           expect(panels[0].height, greaterThan(total * 0.45));
           expect(panels[0].width + panels[1].width, lessThan(w));
+          // The player on the left, the rival on the right (the user's ask).
+          final left = tester.getCenter(find.byType(InkSlantPanel).first).dx;
+          final rightX = tester.getCenter(find.byType(InkSlantPanel).last).dx;
+          expect(left, lessThan(rightX));
+          expect(
+              find.descendant(
+                  of: find.byType(InkSlantPanel).first,
+                  matching: find.text('You')),
+              findsOneWidget,
+              reason: 'the player stands on the left in the rival layout');
       }
       if (shots == null) return;
       Directory(shots).createSync(recursive: true);

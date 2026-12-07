@@ -17,6 +17,7 @@ extension _FightEnemyTurn on _FightScreenState {
   /// exactly as every enemy did before telegraphing existed, and shows no
   /// telegraph.
   void _preRollMoveFor(_EnemyMember enemy, Map<String, dynamic> skills) {
+    enemy.pendingSpent = false;
     if (!enemy.isAlive) {
       enemy.pendingMove = null;
       return;
@@ -372,6 +373,15 @@ extension _FightEnemyTurn on _FightScreenState {
           rotated.skip(crampedMaxActingEnemies).map((e) => e.key).toSet();
     }
 
+    // Armour as a fight meter (combat/armour_meter.dart): the block raised
+    // in the party's turn goes into each one's meter; the blows below drain
+    // the meter, not the block.
+    if (_armourMeterOn) {
+      for (final member in _party) {
+        member.armourMeter = armourMeterRaised(
+            member.armourMeter, member.block, member.maxHealth);
+      }
+    }
     _squadHealersMend(lang);
     var enemyFx = 0;
     var guardAnnounced = false;
@@ -451,6 +461,8 @@ extension _FightEnemyTurn on _FightScreenState {
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
           enemy.chargedBlow = null;
           enemy.staggered = false;
+          // The lost turn's blow does not come back on the hero's bar.
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -464,6 +476,7 @@ extension _FightEnemyTurn on _FightScreenState {
           ));
           enemy.staggered = false;
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -475,6 +488,7 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.info,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -532,10 +546,16 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.playerBlock,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }
-      final mitigation = _mitigationFor(target, move.element, items);
+      // With the armour meter, only the element's resist cuts the blow; the
+      // meter soaks below (combat/armour_meter.dart).
+      final meterOn = _armourMeterOn;
+      final mitigation = meterOn
+          ? _elementalResist(move.element, target.equippedItemIds, items)
+          : _mitigationFor(target, move.element, items);
       // A dodge evades the hit outright -- no damage, no status effect --
       // rather than just softening it further on top of block/armor/resist.
       // The Briar Guard can't dodge (specialisations.dart).
@@ -553,8 +573,18 @@ extension _FightEnemyTurn on _FightScreenState {
           : damageAfterParry(
               blow: moveDamage,
               parry: parry,
-              block: target.block,
+              block: meterOn ? 0 : target.block,
               mitigation: mitigation);
+      var meterStoppedWhole = false;
+      if (meterOn && damageTaken > 0) {
+        // The Standfast: no blow drains more than half the meter.
+        final soak = target.isPlayer && _core.has(Spec.standfast)
+            ? standfastSoak(damageTaken, target.armourMeter)
+            : armourMeterSoak(damageTaken, target.armourMeter);
+        meterStoppedWhole = soak.damage == 0;
+        damageTaken = soak.damage;
+        target.armourMeter = soak.meter;
+      }
       // A warrior's Perception blocks a blow now and then: half of it
       // (stat_rules.dart); signs, titles and Iron Hide lend anyone a block.
       final blockChance = blockChanceWith(
@@ -632,6 +662,7 @@ extension _FightEnemyTurn on _FightScreenState {
             'm:${target.id}', target.currentHealth, foeFlightMs + foeNumberMs);
       }
       _update(() {
+        enemy.pendingSpent = true;
         target.currentHealth = max(0, target.currentHealth - damageTaken);
         target.block = 0;
         target.reflect = null;
@@ -652,8 +683,9 @@ extension _FightEnemyTurn on _FightScreenState {
         }
         _lastDamageTaken = damageTaken;
         _lastDamagedMemberId = target.id;
-        // A blow that got through feeds the warrior's Fury.
-        if (damageTaken > 0 &&
+        // A blow that got through feeds the warrior's Fury; with the
+        // armour meter, so does a blow the meter stopped whole.
+        if ((damageTaken > 0 || meterStoppedWhole) &&
             target.isPlayer &&
             _core.core == ProfessionCore.fury) {
           _addFury(_log, lang);

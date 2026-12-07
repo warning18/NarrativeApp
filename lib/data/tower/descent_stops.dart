@@ -214,7 +214,9 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
     case (DescentEvent.lostPath, 0):
     case (DescentEvent.bridge, 1):
       // Another branch of the same depth: that node is played instead.
-      return _switchBranch(run, node);
+      // Once a depth: a second switch there (the branch reached holds one
+      // too) moves on, so two such nodes never send the hero back and forth.
+      return _switchBranch(run, node, data, r);
     case (DescentEvent.lostPath, _):
       return _moveOn(r.copyWith(health: hurt(0.05)), data);
     case (DescentEvent.collapse, 0):
@@ -337,24 +339,31 @@ TowerRun _drop(TowerRun run, TowerData data) {
 }
 
 /// [run] on another branch of [node]'s depth (the lost path's going on,
-/// the bridge refused): a sibling reached from the same node above, seeded;
-/// [run] moved on when there is none.
-TowerRun _switchBranch(TowerRun run, DescentNode node) {
-  if (run.path.length < 2) return run;
-  final map = descentMapOfRun(run);
-  final others = [
-    for (final n in map.nextOf(run.path[run.path.length - 2]))
-      if (n.id != node.id) n,
-  ];
-  if (others.isEmpty) {
-    return run.copyWith(descentStops: {
-      ...run.descentStops,
-      run.floor: '${descentEventId(DescentEvent.lostPath)}:1',
-    });
-  }
+/// the bridge refused): a sibling reached from the same node above, seeded,
+/// marked under the depth's negative key ([descentSwitchedAt]) so the depth
+/// switches once. [recorded] (the stop's choice kept) moved on, with no
+/// cost, when the depth has switched already or has no other branch.
+TowerRun _switchBranch(
+    TowerRun run, DescentNode node, TowerData data, TowerRun recorded) {
+  final others = run.path.length < 2 || descentSwitchedAt(run, run.floor)
+      ? const <DescentNode>[]
+      : [
+          for (final n
+              in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
+            if (n.id != node.id) n,
+        ];
+  if (others.isEmpty) return _moveOn(recorded, data);
   final pick = _stopRandom(run, node).nextInt(others.length);
-  return run.copyWith(path: [...run.path]..last = others[pick].id);
+  return run.copyWith(
+    path: [...run.path]..last = others[pick].id,
+    descentStops: {...run.descentStops, -run.floor: 'switched'},
+  );
 }
+
+/// Whether [run] has switched branch on [depth] already (one switch a
+/// depth, kept under the depth's negative key in TowerRun.descentStops).
+bool descentSwitchedAt(TowerRun run, int depth) =>
+    run.descentStops.containsKey(-depth);
 
 /// The bot's choice at [run]'s stop: a rest heals when hurt, else trains;
 /// an event's choice by a fixed liking, careful when hurt.
