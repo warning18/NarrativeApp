@@ -777,6 +777,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                       data: data,
                                                       event: event,
                                                       busy: _busy,
+                                                      eventIntroSeen:
+                                                          _eventIntroSeen,
+                                                      onEventIntro: (key) =>
+                                                          setState(() =>
+                                                              _eventIntroSeen =
+                                                                  key),
                                                       onFight: () =>
                                                           _fight(run, data),
                                                       onFace: () =>

@@ -637,8 +637,13 @@ void main() {
     expect(run, isNotNull, reason: 'no floor with a test waiting was found');
     await r.boot(run!);
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    await r.underEverySky(const _Screen('event card', ['tower_event_test'],
-        cards: {'tower_event_test'}));
+    // The setback's sudden-event card comes first; a tap opens the check.
+    expect(await r.tap('tower_event_intro', rounds: 12), isTrue);
+    // A snow sky rebuilds the floor, and the card comes back first.
+    await r.underEverySky(
+        const _Screen('event card', ['tower_event_test'],
+            cards: {'tower_event_test'}),
+        reach: () => r.tap('tower_event_intro', rounds: 12));
     r.verdict();
   });
 
