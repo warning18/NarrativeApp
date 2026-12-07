@@ -632,6 +632,7 @@ void main() {
     Future<void> toCards() async {
       await toPouches();
       if (!r.has('tower_card_0')) await r.tap('tower_pouch_0');
+      if (r.has('tower_pantheon_open')) await r.tap('tower_pantheon_open');
     }
 
     Future<void> toPicked() async {

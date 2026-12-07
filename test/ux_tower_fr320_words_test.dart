@@ -222,6 +222,8 @@ void main() {
     await shot(tester, 'fr320-levelup-pouches');
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await settle(tester);
+    await openClan(tester);
+    await settle(tester);
     check('level up opened');
     await shot(tester, 'fr320-levelup-opened');
     // A card swiped up: the confirm step (Change / Confirm).
