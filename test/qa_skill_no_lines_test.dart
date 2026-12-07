@@ -1,7 +1,9 @@
 // QA guard for the user's request of 6 December 2026: "remove the lines code
-// generated triggered on almost every skill". Done by UX in v2.10.229
-// (#1490): the slash strokes of a blow and the rays of the poison fist are
-// gone from the Tower's panel effects (fight_panel_fx.dart).
+// generated triggered on almost every skill", made precise by the user the
+// same day: "The only ones I wanted to remove from now are the lines on the
+// attack, like slashes during combat." Done by UX in v2.10.229 (#1490): the
+// slash strokes of a blow and the rays of the poison fist are gone from the
+// Tower's panel effects (fight_panel_fx.dart).
 //
 // UX's own test (ux_skill_no_lines_test.dart) reads the source of that one
 // file for three words (`drawLine(`, `_line(`, `void slash(`). This guard
@@ -11,10 +13,18 @@
 // A fight draws a skill's effect on two layers, both watched here:
 // - the Tower's panel effects (PanelFxLayer, painter `_FxPainter`): a blow,
 //   a Fire hit, the poison fist, a poison tick, the lingering drips. The
-//   fight picks one from its own hit events (fight_effects.dart, _onFxHit);
+//   fight picks one from its own hit events (fight_effects.dart, _onFxHit).
+//   No line at all may be drawn there;
 // - the effect layer of every fight, story and Tower (CombatVfxLayer,
 //   painter `_VfxPainter`): Art's pixel strips, the floating number and, for
-//   a clan card, its accent (vfx_fx.dart, _accent).
+//   a clan card, its accent. The attack itself (the style: Art's strip) may
+//   draw no line. A CLAN CARD'S ACCENT STAYS, BY THE USER'S DECISION: the
+//   sparks and ring of a fusion, the chevrons of an ascension, the sigil's
+//   rings of a sub-clan's skill, the rune fragments of a secret (vfx_fx.dart,
+//   `_Fx._accent`) are lines drawn by code and are allowed. They are told
+//   apart by where the call is made: a canvas call whose stack passes
+//   through `_Fx._accent` is the accent's and is never judged; every other
+//   call is the attack's.
 //
 // What counts as a generated line: drawLine, drawPoints as lines or as a
 // polygon, and any stroke that is not a plain rectangle (a stroked path, arc,
@@ -24,15 +34,17 @@
 //   1 px border of a poisoned panel (they stay: v2.10.229's changelog);
 // - filled rectangles: the bar's chunk, the embers, the drips, the bar's
 //   2 px underline, the crit flash, the vignette, a mighty blow's flash;
-// - images (Art's strips), text (the numbers), and the canvas moves.
+// - images (Art's strips), text (the numbers), and the canvas moves;
+// - anything a clan card's accent draws.
 // A call this guard does not know fails it, so a new way to draw cannot
 // slip by. A filled rectangle is never judged by its shape (the bar's
 // underline stays), so a line faked with one is not seen here.
 //
-// The vector effects drawn by code (vfx_blocks.dart, vfx_tiers.dart) are
-// switched off since v2.10.192 (`vfxVectorFallback`); the guard checks they
-// stay off and never judges what they draw. QA_SKILL_LINES_INFO=1 runs one
-// case alone that lists which skills would draw a line with the switch on.
+// The vector effects drawn by code (vfx_blocks.dart, vfx_tiers.dart: the
+// slash, the claw marks, the thrust...) are switched off since v2.10.192
+// (`vfxVectorFallback`); the guard checks they stay off and never judges
+// what they draw. QA_SKILL_LINES_INFO=1 runs one case alone that lists which
+// skills would draw a line with the switch on.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -203,8 +215,18 @@ _Rec _paint(CustomPainter painter, Size size) {
   return rec;
 }
 
-/// Where in lib/ the first call of kind [wanted] is made as [painter] paints
-/// (the function and its file and line, then its callers).
+/// Where in lib/ a canvas call was made, from its stack: the function and
+/// its file and line, then its callers.
+String _framesOf(StackTrace stack) {
+  final frames = RegExp(r'#\d+\s+(.+?) \(package:narrative_data_app/'
+          r'(\S+?\.dart):(\d+)')
+      .allMatches('$stack')
+      .take(3)
+      .map((m) => '${m[1]} (lib/${m[2]}:${m[3]})');
+  return frames.isEmpty ? 'outside lib/' : frames.join(' < ');
+}
+
+/// Where in lib/ the first call of kind [wanted] is made as [painter] paints.
 String _whereOf(CustomPainter painter, Size size, _Draw wanted) {
   final rec = TestRecordingCanvas();
   painter.paint(rec, size);
@@ -213,14 +235,60 @@ String _whereOf(CustomPainter painter, Size size, _Draw wanted) {
     if (_classOf(_nameOf(i.memberName), i.positionalArguments) != wanted) {
       continue;
     }
-    final frames = RegExp(r'#\d+\s+(.+?) \(package:narrative_data_app/'
-            r'(\S+?\.dart):(\d+)')
-        .allMatches('${r.stack}')
-        .take(3)
-        .map((m) => '${m[1]} (lib/${m[2]}:${m[3]})');
-    return frames.isEmpty ? 'outside lib/' : frames.join(' < ');
+    return _framesOf(r.stack);
   }
   return 'not drawn a second time';
+}
+
+/// What the effect layer of every fight (`_VfxPainter`) draws at one
+/// instant, the clan card's accent set apart from the attack: a call made
+/// under `_Fx._accent` (its stack says so) is the accent's.
+class _LayerLook {
+  int images = 0, texts = 0, drawn = 0;
+
+  /// The lines and shapes of the accent (allowed), and its lines alone.
+  int accent = 0, accentLines = 0;
+
+  /// The first generated line that is not the accent's: the call, and where.
+  String? line, lineAt;
+
+  /// The first call the guard has no rule for.
+  String? strange, strangeAt;
+}
+
+final _accentFrame = RegExp(r'\b_Fx\._accent\b');
+
+_LayerLook _lookAtLayer(CustomPainter painter, Size size) {
+  final look = _LayerLook();
+  final rec = TestRecordingCanvas();
+  painter.paint(rec, size);
+  for (final r in rec.invocations) {
+    final name = _nameOf(r.invocation.memberName);
+    final args = r.invocation.positionalArguments;
+    final d = _classOf(name, args);
+    if (d == _Draw.move) continue;
+    look.drawn++;
+    switch (d) {
+      case _Draw.image:
+        look.images++;
+      case _Draw.text:
+        look.texts++;
+      case _Draw.line || _Draw.shape:
+        if (_accentFrame.hasMatch('${r.stack}')) {
+          look.accent++;
+          if (d == _Draw.line) look.accentLines++;
+        } else if (d == _Draw.line && look.line == null) {
+          look.line = _callOf(name, args);
+          look.lineAt = _framesOf(r.stack);
+        }
+      case _Draw.unknown:
+        look.strange ??= _callOf(name, args);
+        look.strangeAt ??= _framesOf(r.stack);
+      case _Draw.frame || _Draw.fill || _Draw.move:
+        break;
+    }
+  }
+  return look;
 }
 
 /// The painters of a fight's effect layer of type [layer] now on screen.
@@ -426,18 +494,20 @@ _Burst _burstOfSpell(String id) {
 class _Played {
   _Played(this.burst);
   final _Burst burst;
-  int images = 0, texts = 0, frames = 0;
+  int images = 0, texts = 0;
 
-  /// It drew a generated line at some instant.
+  /// What its clan card's accent drew (lines and shapes), and its lines.
+  int accent = 0, accentLines = 0;
+
+  /// The attack itself (not the accent) drew a generated line.
   bool lined = false;
 }
 
-/// What a run of bursts drew: the generated lines, and everything the
-/// switched-off vector effects draw (a line or a filled shape).
+/// What a run of bursts drew: the generated lines of the attacks (a clan
+/// card's accent is not judged).
 class _LayerRun {
   final played = <_Played>[];
   final lines = _Findings();
-  final vector = _Findings();
   final unknown = _Findings();
 }
 
@@ -484,24 +554,20 @@ Future<_LayerRun> _playBursts(WidgetTester tester, List<_Burst> bursts) async {
     await tester.pump();
     // Its life, and a mighty blow's pause.
     final who = '${b.who} [${b.fx}]';
-    var shaped = false, strange = false;
+    var strange = false;
     for (var ms = 0; ms <= b.lifeMs + 200; ms += step) {
-      final rec = _paint(painter, size);
-      p.images += rec.of(_Draw.image);
-      p.texts += rec.of(_Draw.text);
-      if (rec.drawn > 0) p.frames++;
-      if (!p.lined && rec.of(_Draw.line) > 0) {
+      final look = _lookAtLayer(painter, size);
+      p.images += look.images;
+      p.texts += look.texts;
+      p.accent += look.accent;
+      p.accentLines += look.accentLines;
+      if (!p.lined && look.line != null) {
         p.lined = true;
-        run.lines.take(rec, _Draw.line, who, painter, size);
-        run.vector.take(rec, _Draw.line, who, painter, size);
+        run.lines.add(who, painter, look.line!, look.lineAt!);
       }
-      if (!shaped && rec.of(_Draw.shape) > 0) {
-        shaped = true;
-        run.vector.take(rec, _Draw.shape, who, painter, size);
-      }
-      if (!strange && rec.of(_Draw.unknown) > 0) {
+      if (!strange && look.strange != null) {
         strange = true;
-        run.unknown.take(rec, _Draw.unknown, who, painter, size);
+        run.unknown.add(who, painter, look.strange!, look.strangeAt!);
       }
       await tester.pump(const Duration(milliseconds: step));
     }
@@ -525,8 +591,33 @@ Future<_LayerRun> _everySkill(WidgetTester tester) async {
   return _everySkillRun ??= await _playBursts(tester, [
     for (final id in _skills.keys) ..._burstsOfSkill(id),
     for (final id in _spells.keys) _burstOfSpell(id),
+    ..._plainAttacks,
   ]);
 }
+
+/// A plain Attack face with each weapon in hand and with none, a plain hit
+/// and a critical, and a foe's plain attack (fight_effects.dart).
+List<_Burst> get _plainAttacks => [
+      for (final weapon in <WeaponFamily?>[null, ...WeaponFamily.values])
+        for (final critical in const [false, true])
+          _Burst(
+              'a plain Attack face (${weapon?.name ?? 'no weapon row'})'
+              '${critical ? ', a critical' : ''}',
+              styleForFace('Attack', null, weapon: weapon),
+              text: critical ? '-30' : '-8',
+              textKind: critical ? VfxTextKind.crit : VfxTextKind.damage,
+              power: vfxPowerFor(
+                  rarity: 'common',
+                  amount: critical ? 30 : 8,
+                  targetMaxHealth: 100,
+                  critical: critical)),
+      _Burst('a foe\'s plain attack', styleForEnemyMove('', _skills),
+          onHero: true,
+          element: 'Enemy',
+          text: '-6',
+          textKind: VfxTextKind.hurt,
+          power: vfxPowerFor(amount: 6, targetMaxHealth: 60)),
+    ];
 
 /// The effect really played: every burst drew its strip, and its number when
 /// it has one.
@@ -604,27 +695,39 @@ class _FightWatch {
   final plays = <String>[];
   int stripLooks = 0, numberLooks = 0, dripLooks = 0, looks = 0;
 
+  /// The looks at which a clan card's accent was drawn (allowed).
+  int accentLooks = 0;
+
   void look(String moment) {
     looks++;
     for (final layer in const [PanelFxLayer, CombatVfxLayer]) {
       for (final (painter, size) in _paintersOf(layer)) {
-        final rec = _paint(painter, size);
         if (layer == CombatVfxLayer) {
-          if (rec.of(_Draw.image) > 0) stripLooks++;
-          if (rec.of(_Draw.text) > 0) numberLooks++;
-        } else {
-          // The drips alone: the same painter with every play over (the
-          // plays run on a real clock, the fight on the test's).
-          panelFx.frozenMs = double.maxFinite;
-          final drips = _paint(painter, size);
-          if (drips.drawn > 0) dripLooks++;
-          lines.take(drips, _Draw.line, '$moment: the drips, look $looks',
-              painter, size);
-          panelFx.frozenMs = null;
+          // The attack is judged; a clan card's accent is counted only.
+          final seen = _lookAtLayer(painter, size);
+          if (seen.images > 0) stripLooks++;
+          if (seen.texts > 0) numberLooks++;
+          if (seen.accent > 0) accentLooks++;
+          if (seen.line != null) {
+            lines.add(
+                '$moment, look $looks', painter, seen.line!, seen.lineAt!);
+          }
+          if (seen.strange != null) {
+            unknown.add(moment, painter, seen.strange!, seen.strangeAt!);
+          }
+          continue;
         }
+        final rec = _paint(painter, size);
+        // The drips alone: the same painter with every play over (the
+        // plays run on a real clock, the fight on the test's).
+        panelFx.frozenMs = double.maxFinite;
+        final drips = _paint(painter, size);
+        if (drips.drawn > 0) dripLooks++;
+        lines.take(drips, _Draw.line, '$moment: the drips, look $looks',
+            painter, size);
+        panelFx.frozenMs = null;
         lines.take(rec, _Draw.line, '$moment, look $looks', painter, size);
         unknown.take(rec, _Draw.unknown, moment, painter, size);
-        if (layer != PanelFxLayer) continue;
         // Each play in flight, from end to end, on the fight's own painter.
         for (final p in List.of(panelFx.active)) {
           if (_swept.contains(p)) continue;
@@ -954,31 +1057,53 @@ void main() {
   group('the effect layer of every fight, story and Tower (CombatVfxLayer)',
       () {
     testWidgets(
-        'every skill and every spell: no generated line at any instant of '
-        'its effect', (tester) async {
-      final run = await _everySkill(tester);
-      _expectSeen(run);
-      // Every accent a clan card can carry was played.
-      final accents = {for (final p in run.played) p.burst.accent};
-      expect(accents, VfxAccent.values.toSet(),
-          reason: 'an accent is on no skill: it was not played');
-      expect(run.lines.isEmpty, isTrue,
-          reason: 'a skill\'s effect draws a generated line on the fight\'s '
-              'effect layer, story and Tower alike (the user, 6 December '
-              '2026: "remove the lines code generated triggered on almost '
-              'every skill"):\n${run.lines}');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
-
-    testWidgets(
-        'every skill and every spell: with the vector effects off, nothing '
-        'but Art\'s strips, the number and a flash is drawn', (tester) async {
+        'every skill, every spell and every plain attack: the attack draws '
+        'no generated line at any instant (a clan card\'s accent is not '
+        'judged)', (tester) async {
       final run = await _everySkill(tester);
       _expectSeen(run);
       expect(vfxVectorFallback, isFalse);
-      expect(run.vector.isEmpty, isTrue,
-          reason: 'with vfxVectorFallback off (v2.10.192: "remove the '
-              'effects generated by code"), a skill still plays a vector '
-              'effect drawn by code:\n${run.vector}');
+      expect(run.lines.isEmpty, isTrue,
+          reason: 'an attack draws a generated line on the fight\'s effect '
+              'layer, story and Tower alike (the user, 6 December 2026: "The '
+              'only ones I wanted to remove from now are the lines on the '
+              'attack, like slashes during combat"):\n${run.lines}');
+    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
+
+    // Allowed by design. The user, 6 December 2026: "The only ones I wanted
+    // to remove from now are the lines on the attack, like slashes during
+    // combat." The clan cards' accents (the sparks and ring of a fusion, the
+    // chevrons of an ascension, the sigil's rings of a sub-clan's skill, the
+    // rune fragments of a secret) are lines and shapes drawn by code and
+    // STAY: do not remove them to make a line guard pass.
+    testWidgets(
+        'the clan cards keep their accent: each of the four still draws its '
+        'own lines over the strip, for every skill that carries it',
+        (tester) async {
+      final run = await _everySkill(tester);
+      _expectSeen(run);
+      final faces = [
+        for (final p in run.played)
+          if (p.burst.who.endsWith('(the hero\'s face)')) p
+      ];
+      for (final accent in VfxAccent.values) {
+        final cards = faces.where((p) => p.burst.accent == accent).toList();
+        if (accent == VfxAccent.none) {
+          expect(cards.where((p) => p.accent > 0), isEmpty,
+              reason: 'a skill that is no clan card draws an accent');
+          continue;
+        }
+        expect(cards, hasLength(10),
+            reason: 'the ${accent.name} accent is no longer on ten skills '
+                '(${cards.length}): count them again');
+        expect([
+          for (final p in cards)
+            if (p.accentLines == 0) p.burst.who
+        ], isEmpty,
+            reason: 'the ${accent.name} accent of these clan cards no longer '
+                'draws its lines: the user asked for the attack\'s slashes '
+                'to go, not for the accents');
+      }
     }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
 
     testWidgets(
@@ -998,9 +1123,9 @@ void main() {
                   power: vfxPowerOfTier(tier)),
       ]);
       _expectSeen(run);
-      expect(run.vector.isEmpty, isTrue,
-          reason: 'a style plays a vector effect drawn by code with '
-              'vfxVectorFallback off:\n${run.vector}');
+      expect(run.lines.isEmpty, isTrue,
+          reason: 'a style draws a generated line with vfxVectorFallback '
+              'off:\n${run.lines}');
     }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
 
     testWidgets(
@@ -1021,7 +1146,8 @@ void main() {
 
     testWidgets(
         'a real story fight, a clan card (a secret technique) rolled and '
-        'played: no generated line', (tester) async {
+        'played: its accent is drawn, and the attack draws no generated line',
+        (tester) async {
       await _loadStrips(tester);
       const id = 'mage_tear_sight';
       expect(vfxAccentOf(_skill(id)), VfxAccent.secret,
@@ -1031,9 +1157,13 @@ void main() {
       expect(watch.stripLooks, greaterThan(0),
           reason: 'the story fight\'s effect layer drew no strip in the 4 s '
               'after Confirm: the guard would check nothing');
+      // The accent stays (the user's decision): it is seen, not judged.
+      expect(watch.accentLooks, greaterThan(0),
+          reason: 'the secret technique\'s accent was not drawn in the '
+              'story fight');
       expect(watch.lines.isEmpty, isTrue,
-          reason: 'a generated line is drawn by the effect layer of a real '
-              'story fight when a clan card is played:\n${watch.lines}');
+          reason: 'the attack of a clan card draws a generated line in a '
+              'real story fight (its accent set apart):\n${watch.lines}');
     }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
   });
 
