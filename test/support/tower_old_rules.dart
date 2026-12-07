@@ -3,6 +3,7 @@
 // [towerPinRulesOff] at the top of its main until it moves to them; every
 // other test plays them as the game does.
 
+import 'package:narrative_data_app/combat/armour_meter.dart';
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
@@ -13,7 +14,8 @@ import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 
 /// Plays the rules of v2.10.200 off for the rest of this test file: the
 /// skill face, the riskier gamble, Presence, the coin sink, the calm first
-/// fight, the clans from the hero and clan rank.
+/// fight, the clans from the hero and clan rank; the armour meter (live
+/// since v2.10.24x) too.
 void towerPinRulesOff() {
   towerSkillFaceOverride = false;
   towerRiskyGambleOverride = false;
@@ -23,4 +25,5 @@ void towerPinRulesOff() {
   towerClansOpenOverride = false;
   towerClanRankOverride = false;
   towerCallingsOpenOverride = false;
+  armourMeterOverride = false;
 }

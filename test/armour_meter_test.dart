@@ -15,11 +15,11 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() => armourMeterOverride = null);
 
-  test('off until the user tries it', () {
-    expect(armourMeterLive, isFalse);
-    expect(armourMeterOn, isFalse);
-    armourMeterOverride = true;
+  test('on since the user tried it; a test can still turn it off', () {
+    expect(armourMeterLive, isTrue);
     expect(armourMeterOn, isTrue);
+    armourMeterOverride = false;
+    expect(armourMeterOn, isFalse);
   });
 
   test('the opening fill: armour × the scale, up to half the max health', () {
@@ -49,6 +49,7 @@ void main() {
   test('a climb keeps the switch as it began, saved with it', () {
     TowerRun begin() => towerStart(
         seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+    armourMeterOverride = false;
     final off = begin();
     expect(off.armourMeter, isFalse);
     expect(off.toJson().containsKey('armourMeter'), isFalse);
@@ -72,7 +73,7 @@ void main() {
   test('the bot climbs with the meter and the climbs play differently', () {
     var differ = 0;
     for (var seed = 1; seed <= 12; seed++) {
-      armourMeterOverride = null;
+      armourMeterOverride = false;
       final off = playTowerRun(seed: seed, data: data);
       armourMeterOverride = true;
       final on = playTowerRun(seed: seed, data: data);

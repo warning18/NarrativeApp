@@ -22,7 +22,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 /// Off until the user has tried it in Settings.
-const bool armourMeterLive = false;
+const bool armourMeterLive = true;
 
 /// Tests, and the player's "try the armour meter" setting (Settings, set
 /// as tower_descent_try.dart sets descentOverride): true to play it, null
