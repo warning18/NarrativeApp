@@ -8,6 +8,34 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.242+1324]
+
+### Changed
+- The cards of an opened Gear pouch show the item they give (the user's ask):
+  the weapon, the armour piece or the boots, drawn at 2x on the vignettes'
+  cream, where the generic gear picture was. Every item already has its own
+  icon (134 of 134), nothing to draw. Test: `ux_tower_gear_art_test`.
+
+## [2.10.241+1323]
+
+### Changed
+- The door cards wear Art's worn-edge frame (the user's pick): a nine-slice
+  frame with 6 px corners drawn at 2x, the plain one for a door not held and
+  the Tower red for the held door; the painted strip and the sign stand inside
+  it. Test: the door tests and QA's three layer tests pass with it.
+
+## [2.10.240+1322]
+
+### Added
+- The armour chip under the health bars of the Tower fight (the user: « just
+  a shield icon and aside a number »): your armour meter, with what the
+  blows read this round will drain of it as a short preview (« 24 » 12 »; the
+  rest of a blow is the pale part of the health bar), or your flat armour with
+  the meter off; a foe's chip is the guard it has up and is hidden at 0.
+- Settings: « Try the armour meter » turns Core's armour meter on for this
+  phone (`armourMeterOverride`) before the game flips it; a climb under way
+  keeps its own switch. Tests: `ux_armour_chip_test`.
+
 ## [2.10.239+1321]
 
 ### Changed

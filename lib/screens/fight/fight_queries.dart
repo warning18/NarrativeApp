@@ -317,8 +317,10 @@ extension _FightQueries on _FightScreenState {
   bool get _isAmbushRound =>
       _condition == BattlefieldCondition.ambush && _roundsStarted <= 1;
 
-  ({int raw, int net, int absorbed})? _expectedHit(_EnemyMember enemy,
-      Map<String, dynamic> skills, Map<String, dynamic> items) {
+  ({int raw, int net, int absorbed, int meter})? _expectedHit(
+      _EnemyMember enemy,
+      Map<String, dynamic> skills,
+      Map<String, dynamic> items) {
     final pending = enemy.pendingMove;
     if (pending == null) return null;
     final target = _memberById(pending.targetId);
@@ -350,11 +352,16 @@ extension _FightQueries on _FightScreenState {
           armourMeterRaised(target.armourMeter, block, target.maxHealth);
       final cut = max(0, raw - resist);
       final soak = armourMeterSoak(cut, meter);
-      return (raw: raw, net: soak.damage, absorbed: cut - soak.damage);
+      return (
+        raw: raw,
+        net: soak.damage,
+        absorbed: cut - soak.damage,
+        meter: meter
+      );
     }
     final net = max(
         0, raw - block - _mitigationFor(target, pending.move.element, items));
-    return (raw: raw, net: net, absorbed: min(raw, block));
+    return (raw: raw, net: net, absorbed: min(raw, block), meter: 0);
   }
 
   /// The acting members whose face as played this round (see
