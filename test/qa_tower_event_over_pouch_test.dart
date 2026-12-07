@@ -110,12 +110,15 @@ void main() {
   const test_ = TowerEventKind.test;
 
   /// The climb of [c] standing on its floor before the fight (its Test door
-  /// taken), on the live rules and events.
+  /// taken), on rules 16 (a pouch after every floor: rules 17 deal the loot
+  /// every third floor only, and the setbacks and oaths seldom meet it) and
+  /// the live events.
   TowerRun before(_Case c) {
     var run = towerStart(
       seed: c.seed,
       raceId: 'human',
       professionId: 'warrior',
+      rules: 16,
       data: data,
       clanPool: towerAllUnlocked.clans,
     ).copyWith(floor: c.floor);

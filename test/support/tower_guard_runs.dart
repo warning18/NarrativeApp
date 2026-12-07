@@ -76,9 +76,11 @@ TowerRun? _played(TowerRun run) {
 }
 
 /// The first landing where a setback's test waits, its card on the floor.
+/// The floors go up to 29: on rules 17 only every third floor deals a loot
+/// table, and the early ones with a test have none to pick from.
 TowerRun? guardTestLanding() {
   for (var seed = 1; seed < 150; seed++) {
-    for (var floor = 1; floor < 10; floor++) {
+    for (var floor = 1; floor < 30; floor++) {
       final run = _played(guardWon(guardClimb(seed), floor));
       if (run != null && run.checkPending) return run;
     }

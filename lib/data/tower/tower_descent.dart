@@ -21,6 +21,8 @@
 // Event, rest, shop and treasure nodes fight too until PR 5 gives them
 // their own screens.
 
+import 'dart:math' show min;
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'descent_map.dart';
@@ -49,6 +51,12 @@ int towerTopOf(TowerRun run) => run.isDescent ? descentDepths : towerTop;
 DescentMap descentMapOfRun(TowerRun run) =>
     descentMapOf(run.seed, rules: run.descentRules);
 
+/// The newest rules a descent plays: 16. Rules 17 (towerLootEveryRules: the
+/// loot every 3 floors, the foes retuned for it) is the climb's; the
+/// Descent's curve (Descent PR 6) was tuned on 16 and keeps its nodes'
+/// loot.
+const int towerDescentRules = towerLootEveryRules - 1;
+
 /// A new descent: the Tower's start ([towerStart], so the same hero,
 /// unlocks, perks, Heat and trials), its map's way in as the first node.
 /// No floor events and so no doors: the map's nodes take their place.
@@ -69,6 +77,9 @@ TowerRun descentStart({
   int mapRules = descentRulesLive,
   required TowerData data,
 }) {
+  // The Descent was tuned on rules 16: rules 17's loot every 3 floors and
+  // its retune are the climb's (towerDescentRules).
+  rules = min(rules, towerDescentRules);
   final run = towerStart(
     seed: seed,
     raceId: raceId,

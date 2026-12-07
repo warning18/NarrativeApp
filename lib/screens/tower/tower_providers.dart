@@ -16,6 +16,7 @@ import '../../providers/combat_settings_provider.dart'
     show towerAutoFirstRollProvider, towerFoeRealDiceProvider;
 import '../../data/tower/tower_discovery.dart' show towerOathsLateFor;
 import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
+import '../../data/tower/tower_descent.dart' show towerDescentRules;
 import '../../data/tower/tower_clans_open.dart'
     show towerStartPoolFor, towerUnlockOffered;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
@@ -354,7 +355,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       // A descent has its own nodes in place of the floors' events.
       events: descent ? 0 : towerEventsLive,
       // The Level Up and loot rules (Core's rules 2).
-      rules: towerRulesLive,
+      rules: descent ? towerDescentRules : towerRulesLive,
       heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
         final picked? when progress.isHeatOpen(picked) => picked,
         _ => progress.isHeatOpen(heat) && !towerIsCarte(heat)
