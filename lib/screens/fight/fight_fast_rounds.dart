@@ -142,6 +142,7 @@ extension _FightFastRounds on _FightScreenState {
     final on = ref.watch(towerFastRoundsProvider);
     // Hidden (not greyed) while the hero is at half health or under.
     final pill = _started &&
+        towerShows(ref, 'fast') &&
         !_over &&
         _fastStop != TowerFastStop.danger &&
         _fastStopNow() == null;

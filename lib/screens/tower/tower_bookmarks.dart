@@ -40,6 +40,7 @@ import '../../widgets/rolling_die.dart';
 import '../../widgets/die_skins.dart';
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart' show towerChangesProvider, towerProvider;
+import 'tower_discovery.dart';
 import 'tower_motion.dart';
 import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
 import '../../data/tower/tower_change.dart' show TowerChange;
@@ -101,6 +102,9 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     final motion = TowerMotion.read(context, ref);
     if (motion.off || change.gained.isEmpty) return;
     final tabs = {for (final r in change.gained) towerTabOf(r.kind)};
+    for (final t in tabs) {
+      ref.read(towerDiscoveryProvider.notifier).reach(t.name);
+    }
     _hot
       ..clear()
       ..addAll(tabs);
@@ -220,12 +224,15 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     return Material(
       type: MaterialType.transparency,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        tab(TowerBookmark.stats, 'assets/visuals/ink/bm_stats.png',
-            'tower_bm_stats'),
-        tab(TowerBookmark.gear, 'assets/visuals/ink/bm_gear.png',
-            'tower_bm_gear'),
-        tab(TowerBookmark.dice, 'assets/visuals/ink/bm_dice.png',
-            'tower_bm_dice'),
+        if (towerShows(ref, 'stats'))
+          tab(TowerBookmark.stats, 'assets/visuals/ink/bm_stats.png',
+              'tower_bm_stats'),
+        if (towerShows(ref, 'gear'))
+          tab(TowerBookmark.gear, 'assets/visuals/ink/bm_gear.png',
+              'tower_bm_gear'),
+        if (towerShows(ref, 'dice'))
+          tab(TowerBookmark.dice, 'assets/visuals/ink/bm_dice.png',
+              'tower_bm_dice'),
       ]),
     );
   }
