@@ -53,3 +53,5 @@ On the face picked for the new skill, the wheel shows generic labels (I ATK, I D
 - 19 (floor 4, pouch step): "Present the cards as choosing from a hand." Owner: UX, picture first.
 - 20 (floor 8, door step, fork 1): "Improve the panels choices with PixelLab." Owner: Art (cost first) then UX wires.
 - 21 (floor 11, merchant event, before the fight): "Shouldn't the merchant have its own screen? I think we built it already." TowerMerchantRoom / TowerStoreMenu exist on main. Owner: UX to check why the room did not show.
+
+Answers (7 Dec): 18 is the pouch plates (Gear / Supplies / Purse names off, kept for screen readers); 19 is the tight fan; 20 is the door strip on top of each card, 4 new + 2 reused (Art, 168×32); 21 is the merchant card opening straight into the room. UX-2 builds 18 + 19 as v2.10.239 and 21 as v2.10.240, picture first.
