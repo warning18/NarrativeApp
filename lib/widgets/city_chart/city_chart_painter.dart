@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 
 import '../../data/map_charts.dart';
+import '../../data/world_map.dart' show MapLook;
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../journey_banner_pin.dart' show PinBanner, paintBannerPin;
 import '../../data/journey_rules.dart' show DayPhase;
@@ -536,7 +537,7 @@ class CityChartPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     // The look's flat tones, all from the shared palette.
     final light = palette.land.computeLuminance() > 0.4;
-    final shroud = palette.mark == const Color(0xFFB98CF0);
+    final shroud = palette.mark == ChartPalette.of(MapLook.shroud).mark;
     final Color land,
         sea,
         ground,
@@ -548,10 +549,10 @@ class CityChartPainter extends CustomPainter {
         stone,
         pale;
     if (light) {
-      land = const Color(0xFFE8E0C8);
+      land = Palette.shell;
       sea = const Color(0xFFB79C6E);
       ground = const Color(0xFFFAF2DA);
-      block = const Color(0xFFCFC4AE);
+      block = Palette.seamLight;
       roof = const Color(0xFFD6B480);
       street = const Color(0xFFFAF2DA);
       water = const Color(0xFF6896C7);
@@ -560,7 +561,7 @@ class CityChartPainter extends CustomPainter {
       pale = const Color(0xFF7B705A);
     } else if (shroud) {
       land = const Color(0xFF18121C);
-      sea = const Color(0xFF000000);
+      sea = Palette.black;
       ground = const Color(0xFF3B3743);
       block = const Color(0xFF28282E);
       roof = const Color(0xFF4E4B47);
@@ -683,7 +684,7 @@ class CityChartPainter extends CustomPainter {
       canvas.translate(c.dx, c.dy);
       _pixelMark(canvas, CityChartFlat.lock, const {
         '1': _ink,
-        '2': Color(0xFFCFC4AE),
+        '2': Palette.seamLight,
         '3': Color(0xFFC4A34A),
       });
       canvas.restore();
