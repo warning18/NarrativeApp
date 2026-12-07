@@ -12,3 +12,9 @@ Picture: `docs/art/boards/door-panels-proposal.png` (today on the left; right: a
 - **By code, 0 gens:** the card frame (the worn-edge 9-slice `panel_normal`; `panel_lit` for the held door, with the red `lit` state), the elite warning tint, the strip crop of the two existing vignettes.
 - **Other options:** (B) 32×32 painted medallions (6 gens, about 9 with retries) in place of the 40 px sign tile only, smaller and safer for the text; (C) both a strip and a medallion (12 gens).
 - **Recommendation:** the strip, 4 new gens, with the two reused; the text stays readable because the picture sits at the left.
+
+## Done (7 Dec 2026): the strips
+The Manager's go (up to 6 gens); the user picked the strip, 4 new and 2 reused. **6 gens used** (4 first pass, 2 retries for shrine and cache; `art/pixellab-doors/gen_strips.py`, seeds 1201 and 1211).
+- Files `art/pixellab-doors/handoff_strips/door_strip_{event,market,rest,elite,shrine,cache}.png`, **192×64** (= 96×32 art at ×2, drawn at ×1; finer than a real 96×32, as with the event vignettes). Five colours of the ink set (E7E1CD, C9C2A6, 090A14, 28283A, A53030). Sheet old vs new: `docs/art/boards/door-strips-old-new.png`.
+- event: a door ajar with a red sliver of light and a red '?' (PixelLab, first try). rest: a campfire with a red flame on black logs (first try). shrine: a small altar with a red flame under a black banner (first try; the bigger retry was less clear). cache: a black chest with a red clasp (the retry, bigger and bolder). market: the merchant vignette cropped. elite: the parley guard reframed to head and shoulders (the first crop cut off the head).
+- Honest notes: the shrine and the rest subjects are small in the strip; the cache retry is the only larger one. All have a lot of cream around them, which is the paper of the style.
