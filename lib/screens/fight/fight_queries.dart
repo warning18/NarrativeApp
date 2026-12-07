@@ -274,9 +274,35 @@ extension _FightQueries on _FightScreenState {
 
   /// [member]'s meter raised by [amount] armour, never past the cap.
   void _addArmourMeter(_PartyMember member, int amount) {
-    if (amount <= 0) return;
-    member.armourMeter = max(member.armourMeter,
-        min(armourMeterCap(member.maxHealth), member.armourMeter + amount));
+    member.armourMeter =
+        armourMeterGained(member.armourMeter, amount, member.maxHealth);
+  }
+
+  /// [member]'s meter once the dice on the table have played, as
+  /// [_confirmRoll] fills it: a share of each heal that lands on [member]
+  /// ([armourMeterFromHeal], whoever rolled it, [_healTargetFor]) and of
+  /// [member]'s own Mana face ([armourMeterFromMana]), up to the cap. The
+  /// block is added after, in the foes' turn ([armourMeterRaised]).
+  int _meterAfterPlannedFaces(
+      _PartyMember member, Map<String, _FacePreview> previews) {
+    var gain = 0;
+    for (final entry in previews.entries) {
+      final preview = entry.value;
+      final actor = _memberById(entry.key);
+      if (actor == null) continue;
+      if (entry.key == member.id && preview.result.manaGained > 0) {
+        gain += armourMeterFromMana(preview.result.manaGained);
+      }
+      if (preview.healing > 0) {
+        final healed = _roleOf(preview.result) == FaceRole.heal
+            ? _healTargetFor(actor)
+            : actor;
+        if (healed.id == member.id) {
+          gain += armourMeterFromHeal(preview.healing);
+        }
+      }
+    }
+    return armourMeterGained(member.armourMeter, gain, member.maxHealth);
   }
 
   /// [member]'s armour with no element's resist: what fills the meter as
@@ -348,8 +374,8 @@ extension _FightQueries on _FightScreenState {
       final resist = _elementalResist(
               pending.move.element, target.equippedItemIds, items) +
           armourMeterFlatCut(_armourOf(target, items));
-      final meter =
-          armourMeterRaised(target.armourMeter, block, target.maxHealth);
+      final meter = armourMeterRaised(
+          _meterAfterPlannedFaces(target, previews), block, target.maxHealth);
       final cut = max(0, raw - resist);
       final soak = armourMeterSoak(cut, meter);
       return (
