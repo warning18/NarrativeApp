@@ -13,6 +13,15 @@ isn't reconstructable from git history alone.
 ### Changed
 - A die picked in the fight tray no longer wears a yellow square: a soft light shadow sits under it.
 
+## [2.10.246+1328]
+
+### Fixed
+- A paper panel with no key, title or seed text (the Marks shop's header, QA's
+  #1519) is seeded from its padding's own numbers, not from `padding.hashCode`,
+  which Dart does not keep from one run to the next: its stains and its snow
+  drift were different at each start of the app, and are now the same. Test:
+  `ux_ink_panel_seed_test`.
+
 ## [2.10.245+1327]
 
 ### Fixed
