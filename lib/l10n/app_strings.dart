@@ -1495,6 +1495,45 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The Tower's floor events (floor events PR 1): the setback's test, the
   // rival, how an event ended, a floor met again. Narrative words them.
+  // The pop-ins of the ambush and the sudden events (UX, 6 December 2026: A for
+  // the ambush, B for the events). Words by Narrative (the ambush header is
+  // `tower_check_ambush`); `tower_popin_tap` is UX's.
+  'tower_popin_ambush_line': {
+    AppLanguage.en: 'The foes strike first.',
+    AppLanguage.fr: 'Les adversaires frappent d’abord.',
+  },
+  'tower_popin_sudden_head': {
+    AppLanguage.en: 'Sudden event',
+    AppLanguage.fr: 'Événement soudain',
+  },
+  'tower_popin_tap': {
+    AppLanguage.en: 'Tap to continue',
+    AppLanguage.fr: 'Touchez pour continuer',
+  },
+  'tower_popin_tease_test': {
+    AppLanguage.en: 'The stair sets you a test.',
+    AppLanguage.fr: 'L’escalier vous met à l’épreuve.',
+  },
+  'tower_popin_tease_rival': {
+    AppLanguage.en: 'Win fast, and skip ahead.',
+    AppLanguage.fr: 'Gagnez vite et sautez des étages.',
+  },
+  'tower_popin_tease_shortcut': {
+    AppLanguage.en: 'A shortcut: a tougher guard holds it.',
+    AppLanguage.fr: 'Un raccourci\u00a0: un garde plus coriace.',
+  },
+  'tower_popin_tease_parley': {
+    AppLanguage.en: 'A guardian wants a word, not a blow.',
+    AppLanguage.fr: 'Un gardien veut des mots, pas des coups.',
+  },
+  'tower_popin_tease_merchant': {
+    AppLanguage.en: 'A lamp, a table, wares for coin.',
+    AppLanguage.fr: 'Une lampe, une table, des marchandises.',
+  },
+  'tower_popin_tease_bargain': {
+    AppLanguage.en: 'Someone names a price, and a prize.',
+    AppLanguage.fr: 'Quelqu’un annonce un prix et un gain.',
+  },
   'tower_event_setback': {
     AppLanguage.en: 'Setback',
     AppLanguage.fr: 'Revers',

@@ -4,6 +4,7 @@
 // It was written out in 39 files.
 import 'dart:ui' show Size;
 
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 
 final _settled = Expando<bool>();
@@ -31,6 +32,17 @@ Future<void> settleRounds(WidgetTester tester,
     await tester
         .runAsync(() => Future<void>.delayed(Duration(milliseconds: realMs)));
     await tester.pump(Duration(milliseconds: frameMs));
+  }
+}
+
+/// Taps the Tower's pop-ins away when they are up (the ambush banner, the
+/// sudden-event card): the floor's choice or fight waits behind them.
+Future<void> dismissPopins(WidgetTester tester) async {
+  for (final k in ['tower_ambush_banner', 'tower_event_intro']) {
+    final f = find.byKey(Key(k));
+    if (f.evaluate().isEmpty) continue;
+    await tester.tap(f.first);
+    await settleRounds(tester, rounds: 12, realMs: 20);
   }
 }
 
