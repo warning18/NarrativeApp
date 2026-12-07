@@ -36,7 +36,7 @@ void main() {
   TowerRun loot() {
     final start = towerStart(
         seed: 5, raceId: 'human', professionId: 'warrior', data: data);
-    return towerAfterFight(start.copyWith(floor: 3), data,
+    return towerAfterFight(start.copyWith(floor: 4), data,
         won: true, healthLeft: start.health);
   }
 

@@ -128,7 +128,11 @@ const _floor20Pouches = (min: 0.14, max: 0.24);
 // with the floor events off, floor 20 on the guard seeds 0.086, over the
 // band's edge. Re-centred, as wide as before (it was 0.02 to 0.08).
 const _floor20 = (min: 0.05, max: 0.11);
-const _topNonePouches = (min: 0.02, max: 0.04);
+// v2.10.250 (rules 17, the loot every 3 floors, the user's "fewer,
+// richer"): the top with none 0.014 on the guard seeds (1.72% on 1,000 seeds
+// a calling, under the 2% cap); floor 20 0.190 and the top with all 0.202
+// stay in their bands. Re-centred, as wide as before (it was 0.02 to 0.04).
+const _topNonePouches = (min: 0.005, max: 0.025);
 const _topNone = (min: 0.0, max: 0.02);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
@@ -213,6 +217,7 @@ final _data = towerDataFromAssets();
 
 List<TowerRun> _play(int first, int count, TowerProgress progress,
         {int? events,
+        int? rules,
         int heat = 0,
         List<String> perks = const [],
         TowerBotCoins coins = TowerBotCoins.full}) =>
@@ -226,7 +231,7 @@ List<TowerRun> _play(int first, int count, TowerProgress progress,
             heat: heat,
             perks: perks,
             coins: coins,
-            rules: _rules),
+            rules: rules ?? _rules),
     ];
 
 int _median(List<int> values) {
@@ -392,8 +397,13 @@ void main() {
     towerFuseCardOverride = false;
     towerFillerCutOverride = false;
     try {
-      balance(_play(1, _guardSeeds, const TowerProgress(), events: 0),
-          _play(1, _guardSeeds, towerAllUnlocked, events: 0));
+      // v2.10.250: a climb with the floor events off is one saved before
+      // them, so on rules 16 or older: rules 17's loot every 3 floors and
+      // its retune (tuned with the events) never meet it.
+      const rules = towerLootEveryRules - 1;
+      balance(
+          _play(1, _guardSeeds, const TowerProgress(), events: 0, rules: rules),
+          _play(1, _guardSeeds, towerAllUnlocked, events: 0, rules: rules));
     } finally {
       towerPouchOverride = pouch;
       towerRareCardsOverride = null;
