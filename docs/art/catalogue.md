@@ -144,3 +144,6 @@ Rocky border (all versions, v1 to v5): **not used (user, 6 Dec 2026, after an in
 ## Tower event vignettes in the original ink style (Dec 2026)
 8 of 12 gens: six 192×128 vignettes (pixflux, the originals' five colours forced), seeds 1101 and 1111 (setback and shortcut retried); setback's arrow and parley's ghost shadow fixed by code. `art/pixellab-events/handoff/`; `docs/art/event-vignettes.md`; sheet `docs/art/boards/event-vignettes-old-new.png`.
 Event vignettes pick (6 Dec 2026): parley, merchant and bargain used; setback, rival and shortcut not used (the user keeps the originals). Closed at 8 of 12 gens. `docs/art/event-vignettes.md`.
+
+## Door-step panels (Dec 2026): a proposal only, no generation
+`docs/art/door-panels-proposal.md`, board `docs/art/boards/door-panels-proposal.png`.
