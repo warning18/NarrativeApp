@@ -546,14 +546,12 @@ void main() {
       expect(shown, c.event.name,
           reason: '$c: the ${c.event.name} event never showed after the '
               'final choice. On screen: ${keys().join(' ')}');
-      // An event met on arrival (a shortcut, a parley) flips its pop-in card
-      // in first (v2.10.230). A setback's check opens without one on main;
-      // whether it should have one is asked of the Manager, not held here.
-      if (c.event != TowerEventKind.test) {
-        expect(intro, isTrue,
-            reason: '$c: the ${c.event.name} event opened without its '
-                'pop-in card');
-      }
+      // Every sudden event flips its pop-in card in first: a shortcut, a
+      // parley (v2.10.230) and a setback too (v2.10.232, the user's « Revers »
+      // card).
+      expect(intro, isTrue,
+          reason: '$c: the ${c.event.name} event opened without its pop-in '
+              'card');
 
       // The pick was applied, and the climb stands where the engine says.
       final end = played(won(start), c.pouch)!;

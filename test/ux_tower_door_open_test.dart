@@ -123,6 +123,8 @@ void main() {
       expect(find.textContaining('15 /'), findsWidgets);
       await tester.tap(find.byKey(const Key('tower_door_1')));
       await settle(6);
+      // The strips make the cards taller: bring the button into view.
+      await tester.ensureVisible(find.byKey(const Key('tower_door_take')));
       await tester.tap(find.byKey(const Key('tower_door_take')));
       await tester.pump(); // the first frame of the move
       await tester.pump(const Duration(milliseconds: 100));
