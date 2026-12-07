@@ -510,7 +510,7 @@
     "ruler": "dominion",
     "band": "friend",
     "text": "A Dominion post across the road, and a sergeant who knows the badge on your coat. He reads the Writ out of habit, and stops halfway.",
-    "text_fr": "Un poste du Dominion en travers de la route, et un sergent qui reconnaît l’insigne sur votre manteau. Il lit le Mandat par habitude, et s’arrête à mi-chemin.",
+    "text_fr": "Un poste du Domaine en travers de la route, et un sergent qui reconnaît l’insigne sur votre manteau. Il lit le Mandat par habitude, et s’arrête à mi-chemin.",
     "choices": [
       {
         "id": "thanks",
@@ -541,7 +541,7 @@
     "ruler": "dominion",
     "band": "neutral",
     "text": "A Dominion post across the road. A clerk reads the Writ aloud, and asks for the Lantern’s tithe: a coin a head, or a look in your packs.",
-    "text_fr": "Un poste du Dominion en travers de la route. Un clerc lit le Mandat à voix haute et réclame la dîme de la Lanterne : une pièce par tête, ou un regard dans vos sacs.",
+    "text_fr": "Un poste du Domaine en travers de la route. Un clerc lit le Mandat à voix haute et réclame la dîme de la Lanterne : une pièce par tête, ou un regard dans vos sacs.",
     "choices": [
       {
         "id": "pay",
@@ -598,7 +598,7 @@
     "ruler": "dominion",
     "band": "hostile",
     "text": "A Dominion post across the road, and the sergeant has your description on a slate. He does not read you the Writ. He reads you your name.",
-    "text_fr": "Un poste du Dominion en travers de la route, et le sergent a votre signalement sur une ardoise. Il ne vous lit pas le Mandat. Il vous lit votre nom.",
+    "text_fr": "Un poste du Domaine en travers de la route, et le sergent a votre signalement sur une ardoise. Il ne vous lit pas le Mandat. Il vous lit votre nom.",
     "choices": [
       {
         "id": "pay",

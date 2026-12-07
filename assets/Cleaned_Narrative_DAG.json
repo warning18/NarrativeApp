@@ -2939,7 +2939,7 @@
   "2005": {
     "id": "2005",
     "description": "The queue at the landward gate moved at the speed of the Inquisition’s patience: not at all, then all at once. Two places ahead, a Dominion courier waited, his lantern hooded in black crape. His crier told the queue what the crape meant: **the Lantern-Bearer was failing, and the faithful were asked to pray**.\n\nNobody looked up. They had prayers of their own to be getting on with.\n\nSaltmouth belonged to someone, and the gate said whom. The Inquisition’s masks on the wall. The Crows’ tally-boys down the queue. The Compact’s marks on the carts. I began, without meaning to, to keep a tally of who held what.\n\nThe gate offered two ways into Saltmouth. Neither advertised itself as the wiser.",
-    "description_fr": "La file à la porte de la terre avançait à la vitesse de la patience de l’Inquisition : pas du tout, puis d’un coup. Deux places devant, un courrier du Dominion attendait, sa lanterne voilée de crêpe noir. Son crieur expliquait à la file ce que signifiait ce crêpe : **le Porte-Lanterne déclinait, et l’on priait les fidèles de prier**.\n\nPersonne ne leva les yeux. Chacun avait ses propres prières en cours.\n\nBouche-de-Sel appartenait à quelqu’un, et la porte le disait. Les masques de l’Inquisition sur le mur. Les gamins à tablettes des Corneilles le long de la file. Les marques du Pacte sur les charrettes. Je me mis, sans le vouloir, à tenir le compte de qui tenait quoi.\n\nLa porte offrait deux façons d’entrer dans Bouche-de-Sel. Aucune ne se disait la plus sage.",
+    "description_fr": "La file à la porte de la terre avançait à la vitesse de la patience de l’Inquisition : pas du tout, puis d’un coup. Deux places devant, un courrier du Domaine attendait, sa lanterne voilée de crêpe noir. Son crieur expliquait à la file ce que signifiait ce crêpe : **le Porte-Lanterne déclinait, et l’on priait les fidèles de prier**.\n\nPersonne ne leva les yeux. Chacun avait ses propres prières en cours.\n\nBouche-de-Sel appartenait à quelqu’un, et la porte le disait. Les masques de l’Inquisition sur le mur. Les gamins à tablettes des Corneilles le long de la file. Les marques du Pacte sur les charrettes. Je me mis, sans le vouloir, à tenir le compte de qui tenait quoi.\n\nLa porte offrait deux façons d’entrer dans Bouche-de-Sel. Aucune ne se disait la plus sage.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "neutral",
@@ -3545,7 +3545,7 @@
       {
         "flag": "void_banner_bearer",
         "en": "The crier at the gate had let something slip between prayers: “The Dominion’s masons measured the scaffolds twice and the harbour once. Ask them who signs the second count.”",
-        "fr": "Le crieur de la porte avait laissé échapper quelque chose entre deux prières : « Les maçons du Dominion ont mesuré les échafaudages deux fois et le port une seule. Demandez-leur qui signe le second compte. »",
+        "fr": "Le crieur de la porte avait laissé échapper quelque chose entre deux prières : « Les maçons du Domaine ont mesuré les échafaudages deux fois et le port une seule. Demandez-leur qui signe le second compte. »",
         "unlessFlags": [
           "hub_2015_dominion_blades"
         ],
@@ -8588,7 +8588,7 @@
         "text_fr": "Témoigner devant le Tribunal, pour un enfant du Néant",
         "next_id": "6010_clan_dominion_2",
         "lockedText": "The Dominion did not know me well enough yet.",
-        "lockedText_fr": "Le Dominion ne me connaissait pas encore assez.",
+        "lockedText_fr": "Le Domaine ne me connaissait pas encore assez.",
         "hideIfFlags": [
           "clan_dominion_step_2"
         ],
@@ -8815,7 +8815,7 @@
   "6010_house_reliquary": {
     "id": "6010_house_reliquary",
     "description": "A fisher from the Quarter’s harbour had brought something up in her net that she did not want and could not sell: **a finger-bone in a silver sleeve**, stamped with the Reliquary’s skull-lantern and a number, from a box that had gone into the sea with the White Fleet.\n\nThe tear’s stall would pay well and say nothing. The Reliquary would pay nothing and say a great deal, mostly about where I had found it. She gave it to me because I looked like someone who would know what to do with it, a look I have never managed to lose.\n\nThe Black Reliquary keeps every holy thing the Dominion has touched and every piece of the Shroud it has gathered, and it keeps count. It knew this one was missing. It had been missing for a year.",
-    "description_fr": "Une pêcheuse du port du Quartier avait remonté dans son filet une chose dont elle ne voulait pas et qu’elle ne pouvait pas vendre : **un os de doigt dans un fourreau d’argent**, frappé de la lanterne au crâne du Reliquaire et d’un numéro, venu d’une caisse partie au fond avec la Flotte Blanche.\n\nL’étal de la déchirure le paierait bien, sans rien dire. Le Reliquaire ne paierait rien et dirait beaucoup, surtout sur l’endroit où je l’avais trouvé. Elle me le donna parce que j’avais l’air de quelqu’un qui saurait quoi en faire, un air dont je n’ai jamais su me défaire.\n\nLe Reliquaire Noir garde toutes les choses saintes que le Dominion a jamais touchées, et chaque pièce du Linceul qu’il a rassemblée, et il tient ses comptes. Il savait que celle-ci lui manquait. Elle manquait depuis un an.",
+    "description_fr": "Une pêcheuse du port du Quartier avait remonté dans son filet une chose dont elle ne voulait pas et qu’elle ne pouvait pas vendre : **un os de doigt dans un fourreau d’argent**, frappé de la lanterne au crâne du Reliquaire et d’un numéro, venu d’une caisse partie au fond avec la Flotte Blanche.\n\nL’étal de la déchirure le paierait bien, sans rien dire. Le Reliquaire ne paierait rien et dirait beaucoup, surtout sur l’endroit où je l’avais trouvé. Elle me le donna parce que j’avais l’air de quelqu’un qui saurait quoi en faire, un air dont je n’ai jamais su me défaire.\n\nLe Reliquaire Noir garde toutes les choses saintes que le Domaine a jamais touchées, et chaque pièce du Linceul qu’il a rassemblée, et il tient ses comptes. Il savait que celle-ci lui manquait. Elle manquait depuis un an.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "grim",
@@ -8955,7 +8955,7 @@
   "6010_clan_dominion_2": {
     "id": "6010_clan_dominion_2",
     "description": "The Tribunal had lost its Spire but not its habits. It sat now in a reliquary chapel in the Quarter, three judges in violet above a voidkin prisoner in chains. It wanted a witness to say what he was, because the Dominion hangs no one without one, the eldest judge said; a witness is what makes a hanging a verdict.\n\nThey had sent for me by name: the Houses counted me among their friends now, and this was what friends were for. The prisoner was charged with letting something through on the Reliquary road. He said he had been fighting it when they took him. The frost on his knuckles agreed.\n\n**The truth would free him, and cost me with the Houses**, who had brought a rope and would have to carry it home. A lie would hang him, and the Houses would remember who had saved them the walk.",
-    "description_fr": "Le Tribunal avait perdu sa Flèche, mais pas ses habitudes. Il siégeait désormais dans une chapelle-reliquaire du Quartier, trois juges en violet au-dessus d’un enfant du Néant enchaîné. Il voulait un témoin pour dire ce qu’était l’accusé, car le Dominion ne pend personne sans témoin, expliqua le plus âgé des juges ; c’est le témoin qui fait d’une pendaison un verdict.\n\nOn m’avait fait mander par mon nom : les Maisons me comptaient désormais parmi leurs soutiens, et c’était à cela que servaient les soutiens. L’accusation : avoir laissé passer quelque chose sur la route du Reliquaire. Il disait qu’il le combattait quand on l’avait pris. Le givre sur ses phalanges était d’accord.\n\n**La vérité le libérerait, et me coûterait auprès des Maisons**, qui avaient apporté une corde et devraient la remporter. Un mensonge le pendrait, et les Maisons se souviendraient de qui leur avait épargné le déplacement.",
+    "description_fr": "Le Tribunal avait perdu sa Flèche, mais pas ses habitudes. Il siégeait désormais dans une chapelle-reliquaire du Quartier, trois juges en violet au-dessus d’un enfant du Néant enchaîné. Il voulait un témoin pour dire ce qu’était l’accusé, car le Domaine ne pend personne sans témoin, expliqua le plus âgé des juges ; c’est le témoin qui fait d’une pendaison un verdict.\n\nOn m’avait fait mander par mon nom : les Maisons me comptaient désormais parmi leurs soutiens, et c’était à cela que servaient les soutiens. L’accusation : avoir laissé passer quelque chose sur la route du Reliquaire. Il disait qu’il le combattait quand on l’avait pris. Le givre sur ses phalanges était d’accord.\n\n**La vérité le libérerait, et me coûterait auprès des Maisons**, qui avaient apporté une corde et devraient la remporter. Un mensonge le pendrait, et les Maisons se souviendraient de qui leur avait épargné le déplacement.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "grim",
@@ -9510,7 +9510,7 @@
       {
         "flag": "lysa_sworn_for",
         "en": "Lysa ran the camp’s infirmary and did not speak of the Lantern. The Dominion’s couriers always asked after her, and she never answered.",
-        "fr": "Lysa tenait l’infirmerie du camp et ne parlait pas de la Lanterne. Les courriers du Dominion demandaient toujours de ses nouvelles, et elle ne répondait jamais.",
+        "fr": "Lysa tenait l’infirmerie du camp et ne parlait pas de la Lanterne. Les courriers du Domaine demandaient toujours de ses nouvelles, et elle ne répondait jamais.",
         "priority": 1
       },
       {
@@ -12314,7 +12314,7 @@
   "3100_house_cantors": {
     "id": "3100_house_cantors",
     "description": "The cantor had walked down from Ashen Landing with a bell-lantern on a pole and the seven hours of the Flame in his head. He meant to sing them in Cinder Row, where nobody had sung since the Row broke its hammers. He was very young and not in the least a fool.\n\nHe knew what the Row thought of the Dominion’s choirs, and what the grey candles in its dead forges thought of anything that carried a light.\n\n“The Cantors sing the hours wherever the Flame has been forgotten,” he said. “This street is next.” He asked me to **walk beside him and not to draw unless I had to**, since a sword makes a poor accompaniment.",
-    "description_fr": "Le chantre était descendu du Débarcadère des Cendres avec une lanterne à clochette au bout d’une perche et les sept heures de la Flamme dans la tête. Il comptait les chanter dans la Rue des Braises, où personne n’avait chanté depuis que la Rue avait brisé ses marteaux. Il était très jeune et pas sot le moins du monde.\n\nIl savait ce que la Rue pensait des chœurs du Dominion, et ce que les chandelles grises de ses forges mortes pensaient de tout ce qui portait une lumière.\n\n« Les Chantres chantent les heures partout où la Flamme a été oubliée, dit-il. Cette rue est la suivante. » Il me demanda de **marcher à ses côtés et de ne dégainer qu’en cas de besoin**, une épée faisant un piètre accompagnement.",
+    "description_fr": "Le chantre était descendu du Débarcadère des Cendres avec une lanterne à clochette au bout d’une perche et les sept heures de la Flamme dans la tête. Il comptait les chanter dans la Rue des Braises, où personne n’avait chanté depuis que la Rue avait brisé ses marteaux. Il était très jeune et pas sot le moins du monde.\n\nIl savait ce que la Rue pensait des chœurs du Domaine, et ce que les chandelles grises de ses forges mortes pensaient de tout ce qui portait une lumière.\n\n« Les Chantres chantent les heures partout où la Flamme a été oubliée, dit-il. Cette rue est la suivante. » Il me demanda de **marcher à ses côtés et de ne dégainer qu’en cas de besoin**, une épée faisant un piètre accompagnement.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "neutral",
@@ -12877,7 +12877,7 @@
   "3200_clan_penitents_1": {
     "id": "3200_clan_penitents_1",
     "description": "The Penitents stitch onto their banner, in brown thread, the name of everyone the Spire hanged. Four hundred were hanged. The cloth holds a little over three hundred names, because the Spire wrote down crimes, not people.\n\nThe Penitent who had climbed to Akagiri was looking for one of the missing. In the year of the Four Hundred the Spire had hanged a horned man and written him down as a beast, so no list had him. His family still lived on the terraces and had never once said his name to a human.\n\nShe could not ask them. She had worn the Dominion’s white on the day it happened.\n\n“They might tell you,” she said. “You are nobody’s. **Bring me his name**, and it goes on the cloth.”",
-    "description_fr": "Les Pénitents brodent sur leur bannière, en fil brun, le nom de chaque personne que la Flèche a pendue. Quatre cents furent pendues. L’étoffe porte un peu plus de trois cents noms, parce que la Flèche notait des crimes, pas des gens.\n\nLa Pénitente montée jusqu’à Akagiri cherchait l’un des noms manquants. L’année des Quatre Cents, la Flèche avait pendu un homme à cornes et l’avait inscrit comme une bête, si bien qu’aucune liste ne le connaissait. Sa famille vivait toujours sur les terrasses et n’avait jamais prononcé son nom devant un humain.\n\nElle ne pouvait pas le leur demander. Elle avait porté le blanc du Dominion le jour où c’était arrivé.\n\n« Ils vous le diront peut-être, dit-elle. Vous n’appartenez à personne. **Rapportez-moi son nom**, et il ira sur l’étoffe. »",
+    "description_fr": "Les Pénitents brodent sur leur bannière, en fil brun, le nom de chaque personne que la Flèche a pendue. Quatre cents furent pendues. L’étoffe porte un peu plus de trois cents noms, parce que la Flèche notait des crimes, pas des gens.\n\nLa Pénitente montée jusqu’à Akagiri cherchait l’un des noms manquants. L’année des Quatre Cents, la Flèche avait pendu un homme à cornes et l’avait inscrit comme une bête, si bien qu’aucune liste ne le connaissait. Sa famille vivait toujours sur les terrasses et n’avait jamais prononcé son nom devant un humain.\n\nElle ne pouvait pas le leur demander. Elle avait porté le blanc du Domaine le jour où c’était arrivé.\n\n« Ils vous le diront peut-être, dit-elle. Vous n’appartenez à personne. **Rapportez-moi son nom**, et il ira sur l’étoffe. »",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "grim",
@@ -13181,7 +13181,7 @@
         "text_fr": "Porter la flamme d’une Garde-Mèche dans le brouillard",
         "next_id": "5100_clan_dominion_1",
         "lockedText": "No House of the Dominion would vouch for me yet.",
-        "lockedText_fr": "Aucune Maison du Dominion ne se portait encore garante de moi.",
+        "lockedText_fr": "Aucune Maison du Domaine ne se portait encore garante de moi.",
         "hideIfFlags": [
           "clan_dominion_step_1"
         ],
@@ -13961,7 +13961,7 @@
   "5200_house_barkbleeders": {
     "id": "5200_house_barkbleeders",
     "description": "On the fen side of the hill, where the grey comes up to the green and stops as if at a fence, grow three fever trees: the bark the Mire’s cures are made from, and half its poisons. A Barkbleeder was tapping the oldest, and making a poor job of it.\n\nHer knife hand was bandaged; boiled fever-bark sap kills, and does not care whose hands boil it. She showed me how it is done. A cut no longer than a finger, along the grain, a quill in the cut, and **never more than a cup from any tree in a season**.\n\nMore than a cup and the tree bleeds out, and the Mire remembers who killed it.\n\n“The Dominion took it by the cartload, in the years of the Green Tithe,” she said. “That is why there are three trees here and not three hundred.”",
-    "description_fr": "Du côté du marais, là où le gris monte jusqu’au vert et s’arrête net comme devant une clôture, poussent trois arbres à fièvre : l’écorce dont le Marais tire ses remèdes, et la moitié de ses poisons. Une Saigne-Écorce saignait le plus vieux, et s’y prenait mal.\n\nSa main au couteau était bandée ; la sève d’écorce à fièvre, réduite, tue, et se moque des mains qui la font réduire. Elle me montra comment faire. Une entaille pas plus longue qu’un doigt, dans le fil, une plume dans l’entaille, et **jamais plus d’une coupe par arbre et par saison**.\n\nPlus d’une coupe, et l’arbre se vide et meurt, et le Marais se souvient de qui l’a tué.\n\n« Le Dominion en prenait des charretées, au temps de la Dîme Verte, dit-elle. Voilà pourquoi il y a ici trois arbres, et non trois cents. »",
+    "description_fr": "Du côté du marais, là où le gris monte jusqu’au vert et s’arrête net comme devant une clôture, poussent trois arbres à fièvre : l’écorce dont le Marais tire ses remèdes, et la moitié de ses poisons. Une Saigne-Écorce saignait le plus vieux, et s’y prenait mal.\n\nSa main au couteau était bandée ; la sève d’écorce à fièvre, réduite, tue, et se moque des mains qui la font réduire. Elle me montra comment faire. Une entaille pas plus longue qu’un doigt, dans le fil, une plume dans l’entaille, et **jamais plus d’une coupe par arbre et par saison**.\n\nPlus d’une coupe, et l’arbre se vide et meurt, et le Marais se souvient de qui l’a tué.\n\n« Le Domaine en prenait des charretées, au temps de la Dîme Verte, dit-elle. Voilà pourquoi il y a ici trois arbres, et non trois cents. »",
     "context_taxonomy": {
       "ui_theme": "catacombs",
       "mood": "neutral",
@@ -15698,7 +15698,7 @@
         "text_fr": "Répondre au Conclave des Maisons sur la falaise",
         "next_id": "7100_clan_dominion_3",
         "lockedText": "The Dominion did not trust me that far yet.",
-        "lockedText_fr": "Le Dominion ne me faisait pas encore assez confiance.",
+        "lockedText_fr": "Le Domaine ne me faisait pas encore assez confiance.",
         "hideIfFlags": [
           "clan_dominion_step_3"
         ],
@@ -15885,7 +15885,7 @@
       {
         "flag": "count_to_vigil",
         "en": "A Candlebearer read names off a Dominion absence notice, one candle each. The Vigil had copied Orsabet’s count to every ossuary; none was absent now.",
-        "fr": "Une Porte-Chandelle lisait des noms au dos d’un avis d’absence du Dominion, une chandelle chacun. La Veille avait recopié le compte d’Orsabet dans chaque ossuaire : plus personne n’y était absent."
+        "fr": "Une Porte-Chandelle lisait des noms au dos d’un avis d’absence du Domaine, une chandelle chacun. La Veille avait recopié le compte d’Orsabet dans chaque ossuaire : plus personne n’y était absent."
       },
       {
         "flag": "count_sealed",
@@ -15959,7 +15959,7 @@
   "7100_clan_dominion_3": {
     "id": "7100_clan_dominion_3",
     "description": "The Lantern-Bearer was dead and the Throne empty, and the Houses of the Dominion name an heir nowhere but by the First Lantern’s light. So the Wickwardens had carried a flame of it across the sea in a closed lamp and set it on the cliff above the Anchorage. Every House with anyone left on this coast had climbed the path to sit around it.\n\nEight Houses, eight stools. The Inquisition’s was empty, or filled by a man who would not give his name, which comes to the same thing. They had been counting votes for a year, and a great many of the coast’s had ended in my hands: carried, cast or kept.\n\nThe oldest Wickwarden on the cliff set the closed lamp at my feet. **If I opened it, the Houses would name me the Lantern-Bearer to come**. If I left it closed, they would stand with whatever I raised instead, and say so before the flame.",
-    "description_fr": "Le Porte-Lanterne était mort et le Trône vide, et les Maisons du Dominion ne nomment d’héritier nulle part ailleurs qu’à la lumière de la Première Lanterne. Les Garde-Mèches en avaient donc rapporté une flamme par la mer, dans une lampe close, et l’avaient posée sur la falaise au-dessus du Mouillage. Chaque Maison qui avait encore quelqu’un sur cette côte avait gravi le sentier pour s’asseoir autour.\n\nHuit Maisons, huit tabourets. Celui de l’Inquisition était vide, ou occupé par un homme qui refusa de donner son nom, ce qui revient au même. Les Maisons comptaient les voix depuis un an, et un bon nombre de celles de la côte avaient fini entre mes mains : portées, données ou gardées.\n\nLa doyenne des Garde-Mèches posa la lampe close à mes pieds. **Si je l’ouvrais, les Maisons me nommeraient Porte-Lanterne à venir**. Si je la laissais close, elles se tiendraient aux côtés de ce que je lèverais à la place, et le diraient devant la flamme.",
+    "description_fr": "Le Porte-Lanterne était mort et le Trône vide, et les Maisons du Domaine ne nomment d’héritier nulle part ailleurs qu’à la lumière de la Première Lanterne. Les Garde-Mèches en avaient donc rapporté une flamme par la mer, dans une lampe close, et l’avaient posée sur la falaise au-dessus du Mouillage. Chaque Maison qui avait encore quelqu’un sur cette côte avait gravi le sentier pour s’asseoir autour.\n\nHuit Maisons, huit tabourets. Celui de l’Inquisition était vide, ou occupé par un homme qui refusa de donner son nom, ce qui revient au même. Les Maisons comptaient les voix depuis un an, et un bon nombre de celles de la côte avaient fini entre mes mains : portées, données ou gardées.\n\nLa doyenne des Garde-Mèches posa la lampe close à mes pieds. **Si je l’ouvrais, les Maisons me nommeraient Porte-Lanterne à venir**. Si je la laissais close, elles se tiendraient aux côtés de ce que je lèverais à la place, et le diraient devant la flamme.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -16109,7 +16109,7 @@
   "7100_clan_penitents_3": {
     "id": "7100_clan_penitents_3",
     "description": "The Penitents were going down to the Hollow Shore to pray at the tear, every one of them who could walk, behind the cloth of names. Between the Anchorage and the shore, on the only road, the Crusade’s last company had put up a barricade of hull-planks and declared it the edge of the Dominion.\n\nThe Penitents do not fight. The Spire-Fallen walk at the front, broken swords on their backs, and whoever walks before them walks with no weapon drawn. **They had asked me to walk in front**. The company’s captain had forty crossbows and his orders, and the look of a man who would very much like a reason not to use either.",
-    "description_fr": "Les Pénitents descendaient vers la Rive Creuse pour prier devant la déchirure, tous ceux qui pouvaient marcher, derrière l’étoffe des noms. Entre le Mouillage et la rive, sur la seule route, la dernière compagnie de la Croisade avait dressé une barricade de bordages et l’avait déclarée frontière du Dominion.\n\nLes Pénitents ne se battent pas. Les Déchus de la Flèche marchent en tête, leurs épées brisées dans le dos, et quiconque marche devant eux marche sans arme au clair. **Ils m’avaient demandé de marcher devant**. Le capitaine de la compagnie avait quarante arbalètes et ses ordres, et la mine d’un homme qui aimerait beaucoup qu’on lui donne une raison de ne se servir ni des unes ni des autres.",
+    "description_fr": "Les Pénitents descendaient vers la Rive Creuse pour prier devant la déchirure, tous ceux qui pouvaient marcher, derrière l’étoffe des noms. Entre le Mouillage et la rive, sur la seule route, la dernière compagnie de la Croisade avait dressé une barricade de bordages et l’avait déclarée frontière du Domaine.\n\nLes Pénitents ne se battent pas. Les Déchus de la Flèche marchent en tête, leurs épées brisées dans le dos, et quiconque marche devant eux marche sans arme au clair. **Ils m’avaient demandé de marcher devant**. Le capitaine de la compagnie avait quarante arbalètes et ses ordres, et la mine d’un homme qui aimerait beaucoup qu’on lui donne une raison de ne se servir ni des unes ni des autres.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -17167,7 +17167,7 @@
   "7200_relic": {
     "id": "7200_relic",
     "description": "The Admiralty’s chaplain was waiting on the sand with a boat’s crew and a block and tackle. He had understood before I did what lay in the hold, and that there were two honest answers.\n\n**The relic could come up**. The Reliquary would pay, the Dominion would be grateful, and the one thing the Inquisition had hidden under forty ships would at last be on dry land and in daylight, which was not the same as safe.\n\nOr it could be sunk where the water was deepest, with the Admiral and the cradle and the order that had never been written down, so that no one would carry anything through again. The chaplain did not ask me which. He had stopped asking people what they wanted. He held out the rope.",
-    "description_fr": "L’aumônier de l’Amirauté m’attendait sur le sable avec l’équipage d’une chaloupe et un palan. Il avait compris avant moi ce qui reposait dans la cale, et qu’il y avait deux réponses honnêtes.\n\n**La relique pouvait remonter**. Le Reliquaire la paierait, le Dominion serait reconnaissant, et la seule chose que l’Inquisition avait cachée sous quarante navires serait enfin à terre et au grand jour, ce qui n’est pas la même chose qu’à l’abri.\n\nOu bien on la coulerait là où l’eau était la plus profonde, avec l’Amiral, le berceau et l’ordre jamais mis par écrit, pour que plus personne ne porte rien au travers. L’aumônier ne me demanda pas laquelle. Il avait cessé de demander aux gens ce qu’ils voulaient. Il me tendit la corde.",
+    "description_fr": "L’aumônier de l’Amirauté m’attendait sur le sable avec l’équipage d’une chaloupe et un palan. Il avait compris avant moi ce qui reposait dans la cale, et qu’il y avait deux réponses honnêtes.\n\n**La relique pouvait remonter**. Le Reliquaire la paierait, le Domaine serait reconnaissant, et la seule chose que l’Inquisition avait cachée sous quarante navires serait enfin à terre et au grand jour, ce qui n’est pas la même chose qu’à l’abri.\n\nOu bien on la coulerait là où l’eau était la plus profonde, avec l’Amiral, le berceau et l’ordre jamais mis par écrit, pour que plus personne ne porte rien au travers. L’aumônier ne me demanda pas laquelle. Il avait cessé de demander aux gens ce qu’ils voulaient. Il me tendit la corde.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17308,7 +17308,7 @@
   "7200_fourth_piece": {
     "id": "7200_fourth_piece",
     "description": "The Fourth Piece lay on the Eel’s deck on a folded sail, reliquary-grey and humming. The Thieves stood round it, hammers wrapped in cloth, because even a breaking should be quiet. Past the point a white cutter’s lamp had burned since dusk. The Piece was the one thing in the world I could use against the Inquisition, and the one thing the Inquisition most wished me to use.\n\nIf it were broken, I could never use it, and neither could they. If I gave it to the cutter, the Dominion would be grateful, and the Penitents would learn what I was. The woman in grey did not ask. She had stopped asking at the Cloister. **She held out the hammer**.",
-    "description_fr": "La Quatrième Pièce reposait sur le pont de l’Eel, sur une voile pliée, grise comme un reliquaire et bourdonnante. Les Voleurs l’entouraient, marteaux enveloppés de tissu, car même un bris doit être silencieux. Au-delà de la pointe, le fanal d’un cotre blanc brûlait depuis le crépuscule. La Pièce était la seule chose au monde dont je pouvais me servir contre l’Inquisition, et celle dont l’Inquisition voulait le plus que je me serve.\n\nBrisée, je ne pourrais plus jamais m’en servir, ni eux. Donnée au cotre, le Dominion m’en saurait gré, et les Pénitents apprendraient ce que j’étais. La femme en gris ne demanda rien. Elle avait cessé de demander au Cloître. **Elle me tendit le marteau**.",
+    "description_fr": "La Quatrième Pièce reposait sur le pont de l’Eel, sur une voile pliée, grise comme un reliquaire et bourdonnante. Les Voleurs l’entouraient, marteaux enveloppés de tissu, car même un bris doit être silencieux. Au-delà de la pointe, le fanal d’un cotre blanc brûlait depuis le crépuscule. La Pièce était la seule chose au monde dont je pouvais me servir contre l’Inquisition, et celle dont l’Inquisition voulait le plus que je me serve.\n\nBrisée, je ne pourrais plus jamais m’en servir, ni eux. Donnée au cotre, le Domaine m’en saurait gré, et les Pénitents apprendraient ce que j’étais. La femme en gris ne demanda rien. Elle avait cessé de demander au Cloître. **Elle me tendit le marteau**.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17564,7 +17564,7 @@
   "7200_courts_children": {
     "id": "7200_courts_children",
     "description": "They sent an envoy in a heron’s mask to Greyhithe, in a boat with no oars. It came in on the tide and stopped exactly where the water ended, as if told how far to go. The Courts asked, in the old formal way, for a thing they had never asked a stranger: to hide their children aboard the Eel.\n\nNot many, thirty or so, from the Reedholm shallows, before the Inquisition’s cutters and the Vigil’s rope and the Dominion’s mercy arrived at the same conclusion. The Eel had carried worse. She had carried me. The envoy did not say what the Courts would give. She said what they would not do, **which was ask a second time**.",
-    "description_fr": "Ils envoyèrent à Grisegrève un émissaire au masque de héron, dans une barque sans avirons. Elle vint avec la marée et s’arrêta exactement là où finissait l’eau, comme si on lui avait dit jusqu’où aller. Les Cours demandèrent, à l’ancienne et en forme, une chose qu’elles n’avaient jamais demandée à un étranger : cacher leurs enfants à bord de l’Eel.\n\nPas beaucoup, une trentaine, des hauts-fonds de Reedholm, avant que les cotres de l’Inquisition, la corde de la Veille et la clémence du Dominion n’en viennent à la même conclusion. L’Eel avait porté pire. Elle m’avait porté. L’émissaire ne dit pas ce que les Cours donneraient. Elle dit ce qu’elles ne feraient pas, **c’est-à-dire demander une seconde fois**.",
+    "description_fr": "Ils envoyèrent à Grisegrève un émissaire au masque de héron, dans une barque sans avirons. Elle vint avec la marée et s’arrêta exactement là où finissait l’eau, comme si on lui avait dit jusqu’où aller. Les Cours demandèrent, à l’ancienne et en forme, une chose qu’elles n’avaient jamais demandée à un étranger : cacher leurs enfants à bord de l’Eel.\n\nPas beaucoup, une trentaine, des hauts-fonds de Reedholm, avant que les cotres de l’Inquisition, la corde de la Veille et la clémence du Domaine n’en viennent à la même conclusion. L’Eel avait porté pire. Elle m’avait porté. L’émissaire ne dit pas ce que les Cours donneraient. Elle dit ce qu’elles ne feraient pas, **c’est-à-dire demander une seconde fois**.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17641,7 +17641,7 @@
   "7200_returned": {
     "id": "7200_returned",
     "description": "The children were on the Eel, thirty of them, packed into the hold like salvage and as quiet, and the shore had found out. The Vigil’s rope lay on the sand. The Dominion’s cutter stood off the point under a legate’s flag. The Courts’ heron stood in the surf, hands empty.\n\nThe smallest child, the girl from Fisherman’s Row, if it was the same girl, stood on the Eel’s rail and looked at the tear across the water, and at me, and **said my name. She was no longer seven**. She had a way of growing when I was not looking.\n\nA child can lead you through the tear, if one is still free. I looked at the thirty and thought of the roll, at the legate’s flag and thought of the price. I had one boat, one hand on the tiller, and a question that had never once been about the children.",
-    "description_fr": "Les enfants étaient sur l’Eel, une trentaine, tassés dans la cale comme du butin de naufrage et aussi silencieux, et la rive l’avait appris. La corde de la Veille gisait sur le sable. Le cotre du Dominion se tenait au large de la pointe sous le pavillon d’un légat. Le héron des Cours se tenait dans le ressac, les mains vides.\n\nLa plus petite des enfants, la fillette de l’Allée des Pêcheurs, si c’était bien la même, se tenait sur le bastingage de l’Eel. Elle regardait la déchirure de l’autre côté de l’eau, puis moi, et **dit mon nom. Elle n’avait plus sept ans**. Elle avait une façon de grandir quand je ne regardais pas.\n\nUn enfant peut vous guider à travers la déchirure, s’il en reste un de libre. Je regardai la trentaine et pensai au rôle, le pavillon du légat et pensai au prix. J’avais un bateau, une main sur la barre, et une question qui n’avait jamais été, pas une fois, au sujet des enfants.",
+    "description_fr": "Les enfants étaient sur l’Eel, une trentaine, tassés dans la cale comme du butin de naufrage et aussi silencieux, et la rive l’avait appris. La corde de la Veille gisait sur le sable. Le cotre du Domaine se tenait au large de la pointe sous le pavillon d’un légat. Le héron des Cours se tenait dans le ressac, les mains vides.\n\nLa plus petite des enfants, la fillette de l’Allée des Pêcheurs, si c’était bien la même, se tenait sur le bastingage de l’Eel. Elle regardait la déchirure de l’autre côté de l’eau, puis moi, et **dit mon nom. Elle n’avait plus sept ans**. Elle avait une façon de grandir quand je ne regardais pas.\n\nUn enfant peut vous guider à travers la déchirure, s’il en reste un de libre. Je regardai la trentaine et pensai au rôle, le pavillon du légat et pensai au prix. J’avais un bateau, une main sur la barre, et une question qui n’avait jamais été, pas une fois, au sujet des enfants.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17974,7 +17974,7 @@
       {
         "flag": "claim_dominion",
         "en": "My claim was the Dominion’s own: to sit the Lantern Throne as its next Lantern-Bearer. Half the Houses had decided whether to kneel or fight.",
-        "fr": "Ma prétention était celle du Dominion lui-même : m’asseoir sur le Trône de la Lanterne en Porte-Lanterne. La moitié des Maisons avait déjà choisi : s’agenouiller ou se battre.",
+        "fr": "Ma prétention était celle du Domaine lui-même : m’asseoir sur le Trône de la Lanterne en Porte-Lanterne. La moitié des Maisons avait déjà choisi : s’agenouiller ou se battre.",
         "priority": 3
       },
       {
@@ -18022,7 +18022,7 @@
       {
         "flag": "dominion_split",
         "en": "The Reliquary’s roll had split the Dominion: half the Houses wanted the Throne filled before anyone asked about the tear, half wanted a culprit.",
-        "fr": "Le rouleau du Reliquaire avait fendu le Dominion : la moitié des Maisons voulait le Trône occupé avant qu’on l’interroge sur la déchirure, l’autre voulait quelqu’un à accuser.",
+        "fr": "Le rouleau du Reliquaire avait fendu le Domaine : la moitié des Maisons voulait le Trône occupé avant qu’on l’interroge sur la déchirure, l’autre voulait quelqu’un à accuser.",
         "priority": 3
       },
       {
@@ -19120,7 +19120,7 @@
   "7002_orders": {
     "id": "7002_orders",
     "description": "The Admiral’s last page was in my coat: the only thing on this coast that could break the Dominion in two. The Order had buried a third of its knights fighting a tear the Reliquary had made, and did not know it. Shown this page, the Grand Master’s knights would turn on the Inquisition before the ink dried.\n\n**Or I could sell it back**. The Inquisition had a legate off this shore and very deep pockets; a writ under its seal would open every port from here to Candlehold. I sat on the grey sand, the page on my knee, and tried to decide what I owed a fleet that had sailed to burn my city.",
-    "description_fr": "La dernière page de l’Amiral était dans mon manteau : la seule chose sur cette côte capable de briser le Dominion en deux. L’Ordre avait enterré un tiers de ses chevaliers à combattre une déchirure que le Reliquaire avait faite, et il l’ignorait. Qu’on la montre aux chevaliers du Grand Maître, et ils se retourneraient contre l’Inquisition avant que l’encre ne sèche.\n\n**Ou bien je pouvais la revendre**. L’Inquisition avait un légat au large de ce rivage et les poches profondes ; un mandat sous son sceau ouvrirait tous les ports d’ici à Candlehold. Je m’assis sur le sable gris, la page sur le genou, et tâchai de décider ce que je devais à une flotte venue brûler ma ville.",
+    "description_fr": "La dernière page de l’Amiral était dans mon manteau : la seule chose sur cette côte capable de briser le Domaine en deux. L’Ordre avait enterré un tiers de ses chevaliers à combattre une déchirure que le Reliquaire avait faite, et il l’ignorait. Qu’on la montre aux chevaliers du Grand Maître, et ils se retourneraient contre l’Inquisition avant que l’encre ne sèche.\n\n**Ou bien je pouvais la revendre**. L’Inquisition avait un légat au large de ce rivage et les poches profondes ; un mandat sous son sceau ouvrirait tous les ports d’ici à Candlehold. Je m’assis sur le sable gris, la page sur le genou, et tâchai de décider ce que je devais à une flotte venue brûler ma ville.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "tense",
@@ -19896,7 +19896,7 @@
   "7002_throne": {
     "id": "7002_throne",
     "description": "I laid the three of them out on the sand in my head, like cards I already knew. The Regent, whose Inquisitor-General had wanted the tear for a door and my blood for its key. The Grand Master, who wanted it shut with a sword and had lost a third of his Order trying.\n\nThe Eldest Wickwarden, who wanted the dying stopped and had only lamps to stop it. The Lantern-Bearer was dead and the Houses counted votes like coins; the Admiralty’s was in my hand, and the chaplain said it would tip the count.\n\n**Whoever I chose would be waiting on the far side of all this**, the whole Dominion behind them, to meet me.",
-    "description_fr": "J’étalai les trois sur le sable, dans ma tête, comme des cartes qu’on connaît déjà. Le Régent, dont l’Inquisiteur général voulait la déchirure pour en faire une porte, et mon sang pour en faire la clef. Le Grand Maître, qui voulait la refermer à l’épée et avait perdu un tiers de son Ordre à essayer.\n\nL’Aînée des Garde-Mèches, qui voulait qu’on cesse de mourir et n’avait que des lampes pour l’empêcher. Le Porte-Lanterne était mort et les Maisons comptaient leurs voix comme des pièces ; celle de l’Amirauté était dans ma main, et l’aumônier m’avait dit qu’elle ferait pencher le compte.\n\n**Qui que je choisisse m’attendrait de l’autre côté de tout cela**, tout le Dominion derrière soi, pour m’accueillir.",
+    "description_fr": "J’étalai les trois sur le sable, dans ma tête, comme des cartes qu’on connaît déjà. Le Régent, dont l’Inquisiteur général voulait la déchirure pour en faire une porte, et mon sang pour en faire la clef. Le Grand Maître, qui voulait la refermer à l’épée et avait perdu un tiers de son Ordre à essayer.\n\nL’Aînée des Garde-Mèches, qui voulait qu’on cesse de mourir et n’avait que des lampes pour l’empêcher. Le Porte-Lanterne était mort et les Maisons comptaient leurs voix comme des pièces ; celle de l’Amirauté était dans ma main, et l’aumônier m’avait dit qu’elle ferait pencher le compte.\n\n**Qui que je choisisse m’attendrait de l’autre côté de tout cela**, tout le Domaine derrière soi, pour m’accueillir.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "tense",
@@ -20074,7 +20074,7 @@
   "7500": {
     "id": "7500",
     "description": "Candlehold stood on its cliff as it had for six hundred years, a city grown up around one lamp. White walls climbed from the harbour in steps, the eight Houses’ tongues on every tower, and at the top the First Lantern burned over a Throne nobody had sat in since the bells.\n\nThe harbour chain was up. The gates were shut. Along the walls the Houses’ colours hung side by side and did not touch. Under each, someone watched the Eel come in and counted what she carried. The Dominion has a word for people who come to its capital without a banner: pilgrim.\n\nI had not come on a pilgrimage. **A Throne is taken in someone’s name**, and the city would open, if it opened at all, to a name.",
-    "description_fr": "Candlehold se dressait sur sa falaise comme depuis six cents ans, une ville poussée autour d’une seule lampe. Des murs blancs montaient du port par degrés, les flammes des huit Maisons sur chaque tour, et tout en haut la Première Lanterne brûlait au-dessus d’un Trône où personne ne s’était assis depuis les cloches.\n\nLa chaîne du port était levée. Les portes étaient closes. Le long des murs, les couleurs des Maisons pendaient côte à côte sans se toucher. Sous chacune, quelqu’un regardait l’Eel entrer et comptait ce qu’il portait. Le Dominion a un mot pour qui vient à sa capitale sans bannière : pèlerin.\n\nJe ne venais pas en pèlerinage. **Un Trône se prend au nom de quelqu’un**, et la ville ne s’ouvrirait, si elle s’ouvrait, qu’à un nom.",
+    "description_fr": "Candlehold se dressait sur sa falaise comme depuis six cents ans, une ville poussée autour d’une seule lampe. Des murs blancs montaient du port par degrés, les flammes des huit Maisons sur chaque tour, et tout en haut la Première Lanterne brûlait au-dessus d’un Trône où personne ne s’était assis depuis les cloches.\n\nLa chaîne du port était levée. Les portes étaient closes. Le long des murs, les couleurs des Maisons pendaient côte à côte sans se toucher. Sous chacune, quelqu’un regardait l’Eel entrer et comptait ce qu’il portait. Le Domaine a un mot pour qui vient à sa capitale sans bannière : pèlerin.\n\nJe ne venais pas en pèlerinage. **Un Trône se prend au nom de quelqu’un**, et la ville ne s’ouvrirait, si elle s’ouvrait, qu’à un nom.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -20144,7 +20144,7 @@
       },
       {
         "text": "Claim the Throne as the Dominion’s own heir",
-        "text_fr": "Réclamer le Trône en héritage du Dominion",
+        "text_fr": "Réclamer le Trône en héritage du Domaine",
         "next_id": "7510_dominion",
         "flagsToAdd": [
           "claim_dominion",
@@ -20183,7 +20183,7 @@
       },
       {
         "text": "Claim the Throne for the Dominion itself",
-        "text_fr": "Réclamer le Trône pour le Dominion lui-même",
+        "text_fr": "Réclamer le Trône pour le Domaine lui-même",
         "next_id": "7510_dominion",
         "flagsToAdd": [
           "claim_dominion",
@@ -20311,7 +20311,7 @@
       {
         "flag": "claim_dominion",
         "en": "On the walls, the Houses’ people saw the Dominion’s own gonfalon on a smuggler’s boat and did not know whether they were meant to cheer.",
-        "fr": "Sur les murs, les gens des Maisons virent le gonfanon du Dominion lui-même sur un bateau de contrebandier, et ne surent pas s’ils étaient censés acclamer.",
+        "fr": "Sur les murs, les gens des Maisons virent le gonfanon du Domaine lui-même sur un bateau de contrebandier, et ne surent pas s’ils étaient censés acclamer.",
         "priority": 3
       },
       {
@@ -20456,14 +20456,14 @@
       "name_fr": "Candlehold",
       "landingPortId": "port_candlehold",
       "blurb": "The Dominion’s capital on the First Lantern’s cliff, and the Lantern Throne at the top of it.",
-      "blurb_fr": "La capitale du Dominion sur la falaise de la Première Lanterne, et le Trône de la Lanterne tout en haut."
+      "blurb_fr": "La capitale du Domaine sur la falaise de la Première Lanterne, et le Trône de la Lanterne tout en haut."
     },
     "callback_cap": 8
   },
   "7510_dominion": {
     "id": "7510_dominion",
     "description": "I came up Candlehold’s harbour steps under the Dominion’s own gonfalon, tide-blue and gold, eight tongues for the eight Houses and room left on the staff for a ninth. On the First Lantern’s cliff the Houses sat in Conclave, as for every Lantern-Bearer for six hundred years, to name the next.\n\nSome had already said my name. The one who held the Lantern Hall had not, and would not, and had shut its doors on the rest of the Dominion to say so. **A claimant of the Dominion does not storm the Dominion’s capital**. I was told so several times on the way up, by people who were not sure.",
-    "description_fr": "Je montai les marches du port de Candlehold sous le gonfanon du Dominion lui-même, bleu marée et or, huit flammes pour les huit Maisons et assez de place sur la hampe pour une neuvième. Sur la falaise de la Première Lanterne, les Maisons s’étaient réunies en Conclave, comme pour chaque Porte-Lanterne depuis six cents ans, afin de nommer le suivant.\n\nCertaines avaient déjà prononcé mon nom. Qui tenait la Salle de la Lanterne ne l’avait pas fait, ne le ferait pas, et en avait fermé les portes au reste du Dominion pour le dire. **On ne prend pas d’assaut la capitale du Dominion quand on y prétend au nom du Dominion**. On me le répéta plusieurs fois en montant, des gens qui n’en étaient pas sûrs.",
+    "description_fr": "Je montai les marches du port de Candlehold sous le gonfanon du Domaine lui-même, bleu marée et or, huit flammes pour les huit Maisons et assez de place sur la hampe pour une neuvième. Sur la falaise de la Première Lanterne, les Maisons s’étaient réunies en Conclave, comme pour chaque Porte-Lanterne depuis six cents ans, afin de nommer le suivant.\n\nCertaines avaient déjà prononcé mon nom. Qui tenait la Salle de la Lanterne ne l’avait pas fait, ne le ferait pas, et en avait fermé les portes au reste du Domaine pour le dire. **On ne prend pas d’assaut la capitale du Domaine quand on y prétend au nom du Domaine**. On me le répéta plusieurs fois en montant, des gens qui n’en étaient pas sûrs.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "tense",
@@ -21576,7 +21576,7 @@
   "7520_vane": {
     "id": "7520_vane",
     "description": "Cassian Oriel waited for me in the Lantern Hall under the First Lantern, the Hooded Lantern on its chain in his hand and the Throne empty at his back, as if he were keeping it warm for someone more deserving. He was a slight, courteous man in the Dominion’s tide-blue and gold, and he had spoken in the dead Voice’s place so long that he had stopped hearing the difference.\n\nAurel Vane stood a step behind him, the hooded lantern at his collar. **The Regent knew what I was**, and had wanted my blood for his rite since long before he knew my name.\n\n“You have brought it all this way,” he said, meaning the Shroud, meaning me. “The Lantern thanks you. It will take it from here.” Behind him the Inquisition’s last faithful were lighting the Hall’s hangings one by one, so that whoever won would have to win in fire.",
-    "description_fr": "Cassian Oriel m’attendait dans la Salle de la Lanterne, sous la Première Lanterne, la Lanterne encapuchonnée au bout de sa chaîne dans la main et le Trône vide dans son dos, comme s’il le gardait au chaud pour quelqu’un de plus méritant. C’était un homme menu et courtois, vêtu du bleu marée et de l’or du Dominion, qui parlait à la place de la Voix défunte depuis si longtemps qu’il n’entendait plus la différence.\n\nAurel Vane se tenait un pas derrière lui, la lanterne voilée au col. **Le Régent savait ce que j’étais**, et voulait mon sang pour son rite bien avant de connaître mon nom.\n\n« Vous l’avez apporté jusqu’ici, dit-il, et il voulait dire le Linceul, et il voulait dire moi. La Lanterne vous remercie. Elle s’en charge, à présent. » Derrière lui, les derniers fidèles de l’Inquisition allumaient une à une les tentures de la Salle, pour que qui gagnerait doive gagner dans le feu.",
+    "description_fr": "Cassian Oriel m’attendait dans la Salle de la Lanterne, sous la Première Lanterne, la Lanterne encapuchonnée au bout de sa chaîne dans la main et le Trône vide dans son dos, comme s’il le gardait au chaud pour quelqu’un de plus méritant. C’était un homme menu et courtois, vêtu du bleu marée et de l’or du Domaine, qui parlait à la place de la Voix défunte depuis si longtemps qu’il n’entendait plus la différence.\n\nAurel Vane se tenait un pas derrière lui, la lanterne voilée au col. **Le Régent savait ce que j’étais**, et voulait mon sang pour son rite bien avant de connaître mon nom.\n\n« Vous l’avez apporté jusqu’ici, dit-il, et il voulait dire le Linceul, et il voulait dire moi. La Lanterne vous remercie. Elle s’en charge, à présent. » Derrière lui, les derniers fidèles de l’Inquisition allumaient une à une les tentures de la Salle, pour que qui gagnerait doive gagner dans le feu.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "action",
@@ -22463,7 +22463,7 @@
   "7590_dominion": {
     "id": "7590_dominion",
     "description": "[CHAPTER 7 END] They hung the First Lantern back on its iron and lit it. The Houses came down from the galleries one by one, in the order they had climbed the cliff six hundred years ago, the Wickwardens first, and laid their tongues of the gonfalon at my feet.\n\nNobody put a crown on my head. **The Dominion has never crowned anyone; it hands them a lamp, and watches to see whether they let it go out**. The words were said over me in a language older than the city: Lantern-Bearer of the Undying Lantern. The clans’ envoys stood at the back of the Hall and did not say them.",
-    "description_fr": "[FIN DU CHAPITRE 7] On remit la Première Lanterne à son fer et on l’alluma. Les Maisons descendirent des tribunes une à une, dans l’ordre où elles avaient gravi la falaise six cents ans plus tôt, les Garde-Mèches en tête, et déposèrent à mes pieds leurs flammes du gonfanon.\n\nPersonne ne me posa de couronne sur la tête. **Le Dominion n’a jamais couronné personne ; il tend une lampe, et regarde si on la laisse s’éteindre**. Les mots furent dits sur moi dans une langue plus vieille que la ville : Porte-Lanterne de la Lanterne qui ne meurt pas. Les envoyés des clans, au fond de la Salle, ne les dirent pas.",
+    "description_fr": "[FIN DU CHAPITRE 7] On remit la Première Lanterne à son fer et on l’alluma. Les Maisons descendirent des tribunes une à une, dans l’ordre où elles avaient gravi la falaise six cents ans plus tôt, les Garde-Mèches en tête, et déposèrent à mes pieds leurs flammes du gonfanon.\n\nPersonne ne me posa de couronne sur la tête. **Le Domaine n’a jamais couronné personne ; il tend une lampe, et regarde si on la laisse s’éteindre**. Les mots furent dits sur moi dans une langue plus vieille que la ville : Porte-Lanterne de la Lanterne qui ne meurt pas. Les envoyés des clans, au fond de la Salle, ne les dirent pas.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "solemn",
@@ -22639,7 +22639,7 @@
   "7590_vigil": {
     "id": "7590_vigil",
     "description": "[CHAPTER 7 END] **The Vigil does not crown anyone**. It does not know how. In the end an old orc of the Last Watch took the grey war-cloth down from its spear, unwashed, torn at the foot, holed by whatever had come through, and hung it over the back of the Lantern Throne. The voidkin who had climbed the cliff hoods back stood round it and stared at the Houses in the galleries without blinking.\n\n“**We do not look away**,” the orc said, to me, to the Hall, to the Dominion that had called every one of them tear-marked.\n\nThen she sat down on the Throne’s step, because her knees were bad, and waited for me to sit above her.",
-    "description_fr": "[FIN DU CHAPITRE 7] **La Veille ne couronne personne**. Elle ne sait pas comment.\n\nÀ la fin, une vieille orque de la Dernière Veille décrocha de sa lance la toile de guerre grise, jamais lavée, déchirée au pied, trouée par ce qui était passé au travers, et la tendit sur le dossier du Trône de la Lanterne. Les Enfants du Néant, qui avaient gravi la falaise capuchon rejeté, se rangèrent autour et fixèrent les Maisons dans les tribunes sans ciller.\n\n« **Nous ne détournons pas les yeux** », dit l’orque, à moi, à la Salle, au Dominion qui les avait tous dits marqués de la déchirure.\n\nPuis elle s’assit sur la marche du Trône, parce qu’elle avait mal aux genoux, et attendit que je m’asseye au-dessus d’elle.",
+    "description_fr": "[FIN DU CHAPITRE 7] **La Veille ne couronne personne**. Elle ne sait pas comment.\n\nÀ la fin, une vieille orque de la Dernière Veille décrocha de sa lance la toile de guerre grise, jamais lavée, déchirée au pied, trouée par ce qui était passé au travers, et la tendit sur le dossier du Trône de la Lanterne. Les Enfants du Néant, qui avaient gravi la falaise capuchon rejeté, se rangèrent autour et fixèrent les Maisons dans les tribunes sans ciller.\n\n« **Nous ne détournons pas les yeux** », dit l’orque, à moi, à la Salle, au Domaine qui les avait tous dits marqués de la déchirure.\n\nPuis elle s’assit sur la marche du Trône, parce qu’elle avait mal aux genoux, et attendit que je m’asseye au-dessus d’elle.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "solemn",
@@ -23582,7 +23582,7 @@
       },
       {
         "text": "Make the Dominion kneel to the hand it cut",
-        "text_fr": "Faire s’agenouiller le Dominion devant la main coupée",
+        "text_fr": "Faire s’agenouiller le Domaine devant la main coupée",
         "next_id": "7800",
         "alignmentMod": -1,
         "flagsToAdd": [
@@ -23756,7 +23756,7 @@
       {
         "flag": "throne_winner_dominion",
         "en": "The Dominion’s ships came first, as always: tide-blue hulls, the gonfalon at every masthead, the Lantern-Bearer’s lamp at the flagship’s stern.",
-        "fr": "Les navires du Dominion arrivèrent les premiers, comme toujours : des coques bleu marée, le gonfanon à chaque tête de mât, la lampe du Porte-Lanterne à la poupe du vaisseau amiral.",
+        "fr": "Les navires du Domaine arrivèrent les premiers, comme toujours : des coques bleu marée, le gonfanon à chaque tête de mât, la lampe du Porte-Lanterne à la poupe du vaisseau amiral.",
         "priority": 5
       },
       {
@@ -23798,13 +23798,13 @@
       {
         "flag": "clans_knelt",
         "en": "The clans’ contingents anchored behind the Dominion’s, because the clans had knelt at Candlehold, and kept their own colours furled.",
-        "fr": "Les contingents des clans mouillèrent derrière ceux du Dominion, parce que les clans s’étaient agenouillés à Candlehold, et gardèrent leurs couleurs roulées.",
+        "fr": "Les contingents des clans mouillèrent derrière ceux du Domaine, parce que les clans s’étaient agenouillés à Candlehold, et gardèrent leurs couleurs roulées.",
         "priority": 4
       },
       {
         "flag": "pledged_dominion",
         "en": "Houses of the Dominion had pledged to my cause, and their ships came into the cove under the gonfalon, to stand under mine.",
-        "fr": "Des Maisons du Dominion avaient juré pour ma cause, et leurs navires entrèrent dans la crique sous le gonfanon, pour se ranger sous le mien.",
+        "fr": "Des Maisons du Domaine avaient juré pour ma cause, et leurs navires entrèrent dans la crique sous le gonfanon, pour se ranger sous le mien.",
         "unlessFlags": [
           "throne_winner_dominion"
         ],
@@ -23858,7 +23858,7 @@
       {
         "flag": "host_dominion",
         "en": "Dominion ships rode at anchor under the gonfalon, sent by Houses that would rather be on this side of the tear when it closed.",
-        "fr": "Des navires du Dominion mouillaient sous le gonfanon, envoyés par des Maisons qui préféraient être de ce côté-ci de la déchirure quand elle se fermerait.",
+        "fr": "Des navires du Domaine mouillaient sous le gonfanon, envoyés par des Maisons qui préféraient être de ce côté-ci de la déchirure quand elle se fermerait.",
         "unlessFlags": [
           "throne_winner_dominion",
           "pledged_dominion"
@@ -24099,7 +24099,7 @@
       {
         "flag": "rival_slain",
         "en": "The claimant I had beaten at Candlehold was buried under the cliff with the Dominion’s rites. I had not gone.",
-        "fr": "La personne vaincue à Candlehold avait été enterrée sous la falaise selon les rites du Dominion. Je n’avais pas assisté à l’enterrement.",
+        "fr": "La personne vaincue à Candlehold avait été enterrée sous la falaise selon les rites du Domaine. Je n’avais pas assisté à l’enterrement.",
         "priority": 3
       },
       {
@@ -24397,7 +24397,7 @@
       },
       {
         "text": "Give the van to the Dominion’s knights",
-        "text_fr": "Confier l’avant-garde aux chevaliers du Dominion",
+        "text_fr": "Confier l’avant-garde aux chevaliers du Domaine",
         "next_id": "7800",
         "flagsToAdd": [
           "hub_7800_council",
@@ -24567,7 +24567,7 @@
       {
         "flag": "van_dominion",
         "en": "The Dominion’s knights had the van, lanterns hung from their swords, and for once nobody on this coast minded.",
-        "fr": "Les chevaliers du Dominion tenaient l’avant-garde, la lanterne pendue à l’épée, et pour une fois personne sur cette côte n’y trouva à redire."
+        "fr": "Les chevaliers du Domaine tenaient l’avant-garde, la lanterne pendue à l’épée, et pour une fois personne sur cette côte n’y trouva à redire."
       },
       {
         "flag": "van_giants",
@@ -25172,7 +25172,7 @@
   "6010_orsabet": {
     "id": "6010_orsabet",
     "description": "Orsabet Vell lit a candle for every person the tear had taken from the Reliquary Quarter: **four hundred and eleven**, by her count. She kept the count cut into a stone past the frost line, where the Dominion’s clerks would not go, because the Dominion recorded the taken as absent and absent people do not need candles.\n\nHer legs had stopped carrying her that far. “Someone should have the count who will keep it,” she said. “Bring it back to me, and I will decide who.”",
-    "description_fr": "Orsabet Vell allumait une chandelle pour chaque personne que la déchirure avait prise au Quartier des Reliquaires, **quatre cent onze** selon son propre compte. Elle gardait le compte gravé dans une pierre au-delà de la ligne de givre, là où les clercs du Dominion n’allaient pas, parce que le Dominion inscrivait les disparus comme absents, et que les absents n’ont pas besoin de chandelles.\n\nSes jambes ne la portaient plus jusque-là.\n\n« Quelqu’un devrait avoir le compte, quelqu’un qui le gardera, dit-elle. Rapportez-le-moi, et je déciderai qui. »",
+    "description_fr": "Orsabet Vell allumait une chandelle pour chaque personne que la déchirure avait prise au Quartier des Reliquaires, **quatre cent onze** selon son propre compte. Elle gardait le compte gravé dans une pierre au-delà de la ligne de givre, là où les clercs du Domaine n’allaient pas, parce que le Domaine inscrivait les disparus comme absents, et que les absents n’ont pas besoin de chandelles.\n\nSes jambes ne la portaient plus jusque-là.\n\n« Quelqu’un devrait avoir le compte, quelqu’un qui le gardera, dit-elle. Rapportez-le-moi, et je déciderai qui. »",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "mournful",
@@ -25195,7 +25195,7 @@
   "6010_candle_walk": {
     "id": "6010_candle_walk",
     "description": "Past the frost line the Quarter stopped being a quarter: cobbles rimed white in summer, shadows lying toward the light. The tally stone stood somewhere in it, with no path; **the frost had a pattern, Orsabet had said, if you did not look at it directly**.\n\nI kept my eyes on the stone and the frost at the edge of them. The pattern let me through the way a crowd lets a stranger through, without agreeing to. The marks were small and close. I copied every one of them onto the back of a Dominion absence notice, which seemed the right paper for it.",
-    "description_fr": "Passé la ligne de givre, le Quartier cessait d’être un quartier : pavés blancs en plein été, ombres couchées vers la lumière. La pierre des noms se dressait quelque part là-dedans, sans chemin ; **le givre avait un motif, avait dit Orsabet, à condition de ne pas le regarder en face**.\n\nJe gardai les yeux sur la pierre, le givre au bord du regard. Le motif me laissa passer comme une foule laisse passer un inconnu, sans y consentir. Les entailles étaient petites et serrées. Je les recopiai toutes au dos d’un avis d’absence du Dominion, qui me parut le papier qu’il fallait.",
+    "description_fr": "Passé la ligne de givre, le Quartier cessait d’être un quartier : pavés blancs en plein été, ombres couchées vers la lumière. La pierre des noms se dressait quelque part là-dedans, sans chemin ; **le givre avait un motif, avait dit Orsabet, à condition de ne pas le regarder en face**.\n\nJe gardai les yeux sur la pierre, le givre au bord du regard. Le motif me laissa passer comme une foule laisse passer un inconnu, sans y consentir. Les entailles étaient petites et serrées. Je les recopiai toutes au dos d’un avis d’absence du Domaine, qui me parut le papier qu’il fallait.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "neutral",
@@ -26799,7 +26799,7 @@
   "7400_herald_later": {
     "id": "7400_herald_later",
     "description": "The letter was three lines in a Grand Master’s square hand, each a door held half open, a hand on the latch. The Order would stand aside on the Hall stair if the claim I carried was the Dominion’s own. **The Order would stand against me if it was not**.\n\nThe herald was to leave under escort and be told nothing of the Eel’s guns, whatever I answered. I took that as proof Morrow already knew how many there were.",
-    "description_fr": "La lettre tenait en trois lignes, de l’écriture carrée d’un Grand Maître, chacune une porte entrouverte, la main sur le loquet. L’Ordre s’effacerait sur l’escalier de la Salle si la prétention que je portais était celle du Dominion lui-même. **L’Ordre se dresserait contre moi si elle ne l’était pas**.\n\nLe héraut devait partir sous escorte sans rien apprendre des canons de l’Eel, quelle que fût ma réponse. J’y vis la preuve que Morrow en savait déjà le nombre.",
+    "description_fr": "La lettre tenait en trois lignes, de l’écriture carrée d’un Grand Maître, chacune une porte entrouverte, la main sur le loquet. L’Ordre s’effacerait sur l’escalier de la Salle si la prétention que je portais était celle du Domaine lui-même. **L’Ordre se dresserait contre moi si elle ne l’était pas**.\n\nLe héraut devait partir sous escorte sans rien apprendre des canons de l’Eel, quelle que fût ma réponse. J’y vis la preuve que Morrow en savait déjà le nombre.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "neutral",
@@ -27253,7 +27253,7 @@
   "6010_lysa_ledger": {
     "id": "6010_lysa_ledger",
     "description": "I asked her where the fever-bark had come from, and she did not lie. A Dominion courier had come through the ward with a purse and a polite question, and **she had given him a copy of one page of the ledger**, only the road, for a season’s medicine for forty people.\n\nShe said it flatly, ready to be told she was wrong.\n\n“**I would do it again**,” she said. “I wanted you to hear it from me.”",
-    "description_fr": "Je lui demandai d’où venait l’écorce-fièvre, et elle ne mentit pas. Un courrier du Dominion était passé dans la salle avec une bourse et une question polie, et **elle lui avait donné une copie d’une seule page du registre**, le chemin seulement, contre la médecine d’une saison pour quarante personnes.\n\nElle le dit d’une voix plate, prête à s’entendre dire qu’elle avait eu tort.\n\n« **Je le referais**, dit-elle. Je voulais que vous l’appreniez par moi. »",
+    "description_fr": "Je lui demandai d’où venait l’écorce-fièvre, et elle ne mentit pas. Un courrier du Domaine était passé dans la salle avec une bourse et une question polie, et **elle lui avait donné une copie d’une seule page du registre**, le chemin seulement, contre la médecine d’une saison pour quarante personnes.\n\nElle le dit d’une voix plate, prête à s’entendre dire qu’elle avait eu tort.\n\n« **Je le referais**, dit-elle. Je voulais que vous l’appreniez par moi. »",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "tense",
@@ -27985,7 +27985,7 @@
   "7200_will_courier": {
     "id": "7200_will_courier",
     "description": "The courier came down the shingle at dusk with a lantern hooded in black crape. The Dominion was still in mourning for a Bearer it had not yet buried.\n\nHe had a letter from each of the three. Oriel offered a writ, Morrow a company of knights, Tallis a lamp. All three had written within a day, in the same polite words. Did I know of a will?\n\nSomeone in Candlehold had talked. **The Houses knew a page existed, and not whose name was on it**. That alone had kept the fleet in harbour, and it would not keep it there a week.",
-    "description_fr": "Le courrier descendit les galets à la tombée du jour avec une lanterne voilée de crêpe noir. Le Dominion portait encore le deuil d’un Porteur qu’il n’avait pas encore enterré.\n\nIl avait une lettre de chacun des trois. Oriel offrait un décret, Morrow une compagnie de chevaliers, Tallis une lampe. Tous trois avaient écrit à un jour d’intervalle, dans les mêmes termes polis. Connaissiez-vous un testament ?\n\nQuelqu’un à Candlehold avait parlé. **Les Maisons savaient qu’une page existait, et non le nom qu’elle portait**. Cela seul avait retenu la flotte au port, et cela ne la retiendrait pas une semaine.",
+    "description_fr": "Le courrier descendit les galets à la tombée du jour avec une lanterne voilée de crêpe noir. Le Domaine portait encore le deuil d’un Porteur qu’il n’avait pas encore enterré.\n\nIl avait une lettre de chacun des trois. Oriel offrait un décret, Morrow une compagnie de chevaliers, Tallis une lampe. Tous trois avaient écrit à un jour d’intervalle, dans les mêmes termes polis. Connaissiez-vous un testament ?\n\nQuelqu’un à Candlehold avait parlé. **Les Maisons savaient qu’une page existait, et non le nom qu’elle portait**. Cela seul avait retenu la flotte au port, et cela ne la retiendrait pas une semaine.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -29159,7 +29159,7 @@
     "campErrandText": "Hear what the oni will want",
     "campErrandText_fr": "Entendre ce que voudront les oni",
     "description": "The oni came to the sail-loft with their masks off, which in an oni is either a gift or a threat and which, in this one's case, was both. He set a bell's clapper on the barrel, a hand across, bronze gone green. Nothing else.\n\n“Candlehold's great bells are cast from ours,” he said. “The Dominion bought our temple bells for scrap in the year of the Long Night, and has rung them for its own dead ever since. You heard them the night the Bearer died. **They rang a day and a night, and every stroke was an oni's name**.”\n\n“We do not want the bells melted. We want them rung for us once. Our way: cup for cup. We have counted every stroke the Dominion owes.”",
-    "description_fr": "Les oni vinrent à la voilerie le masque ôté, ce qui chez un oni est soit un don soit une menace et qui, dans le cas de celui-ci, était les deux. Il posa sur le tonneau un battant de cloche, large d’une main, le bronze verdi. Rien d’autre.\n\n« Les grandes cloches de Candlehold sont fondues dans les nôtres, dit-il. Le Dominion a racheté les cloches de nos temples à la ferraille l’année de la Longue Nuit, et les sonne pour ses morts depuis. Vous les avez entendues la nuit où le Porteur est mort. **Elles ont sonné un jour et une nuit, et chaque coup était un nom d’oni**. »\n\n« Nous ne voulons pas qu’on les fonde. Nous voulons qu’on les sonne pour nous, une fois. À notre manière : coupe pour coupe. Nous avons compté chaque coup que le Dominion nous doit. »",
+    "description_fr": "Les oni vinrent à la voilerie le masque ôté, ce qui chez un oni est soit un don soit une menace et qui, dans le cas de celui-ci, était les deux. Il posa sur le tonneau un battant de cloche, large d’une main, le bronze verdi. Rien d’autre.\n\n« Les grandes cloches de Candlehold sont fondues dans les nôtres, dit-il. Le Domaine a racheté les cloches de nos temples à la ferraille l’année de la Longue Nuit, et les sonne pour ses morts depuis. Vous les avez entendues la nuit où le Porteur est mort. **Elles ont sonné un jour et une nuit, et chaque coup était un nom d’oni**. »\n\n« Nous ne voulons pas qu’on les fonde. Nous voulons qu’on les sonne pour nous, une fois. À notre manière : coupe pour coupe. Nous avons compté chaque coup que le Domaine nous doit. »",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -29188,7 +29188,7 @@
       },
       {
         "text": "Say the Dominion will answer to them itself",
-        "text_fr": "Dire que le Dominion leur répondra lui-même",
+        "text_fr": "Dire que le Domaine leur répondra lui-même",
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
