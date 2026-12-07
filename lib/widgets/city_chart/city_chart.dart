@@ -7,6 +7,7 @@
 // The record is plain JSON (see docs/proposals/city-chart.md for its shape).
 // Until the game's own per-city records land, Saltmouth's comes from a stub
 // generated offline (assets/visuals/city/saltmouth_stub.json).
+import 'city_chart_flat.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
@@ -256,6 +257,7 @@ class CityWayInput {
 
 class CityChart {
   CityChart._({
+    this.cityId = '',
     required this.name,
     required this.width,
     required this.height,
@@ -282,6 +284,12 @@ class CityChart {
     this.islands,
     this.here,
   });
+
+  /// The town's city plan id (empty for a stub).
+  final String cityId;
+
+  /// Drawn in the flat style (see city_chart_flat.dart).
+  bool get flat => cityChartFlatTowns.contains(cityId);
 
   final String name;
   final double width;
@@ -513,6 +521,7 @@ class CityChart {
     }
 
     return CityChart._(
+      cityId: record.cityId,
       name: name,
       width: CityPlanRecord.bounds.width,
       height: CityPlanRecord.bounds.height,
