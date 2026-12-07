@@ -7,6 +7,8 @@ import 'dart:async';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart'
     show towerRetireOldRulesOn;
+import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
+    show towerEntryPlays;
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
@@ -23,5 +25,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // A Tower climb on rules 1 loads as it was saved: many fixtures start one
   // (test/tower_old_rules_test.dart turns the app's retirement on).
   towerRetireOldRulesOn = false;
+  // The Tower's entry (door, zoom) takes 2.85 s: off, Enter goes straight on
+  // (test/ux_tower_entry_test.dart plays it).
+  towerEntryPlays = false;
   await testMain();
 }
