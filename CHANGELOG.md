@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.233+1315]
+
+### Fixed
+- "Place your new skill": the wheel, the die and the red strip now say the same
+  thing (the user: « the face on the die wheel is different from the one
+  embedded »). A face that holds a learned skill is drawn on the wheel as that
+  skill, its icon and its name (« Precision Thrust », « Improvised Strike »),
+  and the die in the middle shows the same mark; before, the wheel showed the
+  face's raw data, a bare « I ATK » or a generic « SKL », while the strip said
+  « Precision Thrust is lost ». ATK and DEF stay for faces that are really
+  basic ones. Test: `ux_tower_place_faces_test`.
+
 ## [2.10.232+1314]
 
 ### Fixed
