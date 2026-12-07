@@ -4,6 +4,8 @@
 // (placeholders until Art's set).
 import 'dart:ui';
 
+import '../../screens/tower/ink/ink_palette.dart' show inkDark;
+
 /// The towns drawn in the flat style, by their city plan's id. The others
 /// keep the earlier drawing until their own PR.
 const Set<String> cityChartFlatTowns = {'saltmouth'};
@@ -11,13 +13,13 @@ const Set<String> cityChartFlatTowns = {'saltmouth'};
 /// The ink of every outline.
 const Color cityChartInk = Color(0xFF0A0807);
 
-/// Night's sea. The shared palette has no deep sea tone: this indigo stands
-/// in until UX names one.
-const Color cityChartNightSea = Color(0xFF2C2044);
+/// Night's sea: the ink palette's dark blue-green (UX's choice; an indigo
+/// sat too close to the night sky's violet for sea and land to part).
+const Color cityChartNightSea = inkDark;
 
-/// How much of the holder's colour goes into a held district's block tone
-/// (UX may name a tint per clan instead).
-const double cityChartHolderTint = 0.40;
+/// The outline round a held district, in its holder's colour, in screen
+/// pixels (UX's choice: no tint on the blocks, an outline instead).
+const double cityChartHolderOutline = 2;
 
 class CityChartFlat {
   /// The shared palette (art/pixellab-icons/shared_palette.json).

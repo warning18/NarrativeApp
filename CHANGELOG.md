@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.237+1319]
 
-- **Saltmouth's plan in the new map style.** The first town of the maps' art pass (the user's pick: smooth shapes, flat colours, one ink line). Saltmouth's Town view and its full plan are redrawn: land, sea, the town's ground, streets, water, bridges, houses, the story's buildings, the wall and its towers each in one flat colour of the game's shared palette, closed by the same ink line as the rest of the game, in the Night, Parchment and Shroud looks. The party's mark, a shut district's padlock and an unknown district's "?" are 24 px pixel marks. Lanterns, stalls, boats, trees, the hour's wash, the holders' crests, the story pins and the names are kept. The other towns keep the earlier drawing until their own update. No rule or number changes.
+- **Saltmouth's plan in the new map style.** The first town of the maps' art pass (the user's pick: smooth shapes, flat colours, one ink line). Saltmouth's Town view and its full plan are redrawn: land, sea, the town's ground, streets, water, bridges, houses, the story's buildings, the wall and its towers each in one flat colour of the game's shared palette, closed by the same ink line as the rest of the game, in the Night, Parchment and Shroud looks. A district a clan holds is ringed by an outline in that clan's colour, in place of the earlier tint. The party's mark, a shut district's padlock and an unknown district's "?" are 24 px pixel marks. Lanterns, stalls, boats, trees, the hour's wash, the holders' crests, the story pins and the names are kept. The other towns keep the earlier drawing until their own update. No rule or number changes.
 
 ## [2.10.231+1313]
 

@@ -30,11 +30,13 @@ The medians are level within the run-to-run spread of this machine (about a
 millisecond); the worst frames differ both ways. Nothing here says the new
 drawing is slower or faster. A device run is still owed.
 
-## Two tones waiting on UX
+## UX's two answers (in this PR)
 
-- Night's sea is `2C2044` (`cityChartNightSea`): the shared palette has no
-  deep sea tone.
-- A held district's blocks take 40 % of the holder's colour
-  (`cityChartHolderTint`): not a palette colour.
+`saltmouth-night-412-en-ux.jpg`: the Night view with both, the Town view and
+the plan zoomed in. The two sheets above were taken before these answers.
 
-Both are single constants, so UX's answer is a two-line change.
+- **Night's sea** is the ink palette's `inkDark` (`202E37`), not an indigo:
+  the indigo sat too close to the night sky's violet.
+- **A held district** has no tint: its blocks keep their own tone and an
+  outline 2 px wide in the holder's colour runs round it, in all three
+  looks (`cityChartHolderOutline`).

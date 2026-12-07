@@ -594,11 +594,9 @@ class CityChartPainter extends CustomPainter {
     for (final d in chart.districts) {
       if (!shown(d.id)) continue;
       final shut = locked.contains(d.id);
-      final ruler = shut ? null : rulers[d.id];
-      final tone = shut
-          ? block
-          : _mix(block, ruler?.fill ?? d.colour,
-              ruler == null ? 0.22 : cityChartHolderTint);
+      // A district's blocks take a little of its own colour, held or not:
+      // the holder shows as an outline, further down.
+      final tone = shut ? block : _mix(block, d.colour, 0.22);
       canvas.drawPath(d.blocks, f(tone));
     }
     canvas.drawPath(chart.avenues, f(street));
@@ -653,6 +651,16 @@ class CityChartPainter extends CustomPainter {
       }
       canvas.drawPath(d.blocks, f(land));
       _dashed(canvas, d.blocks, s(pale, ink));
+    }
+    // Who holds a district: an outline in the holder's colour.
+    for (final d in chart.districts) {
+      if (!shown(d.id) || locked.contains(d.id)) continue;
+      final ruler = rulers[d.id];
+      if (ruler == null) continue;
+      canvas.drawPath(
+          d.blocks,
+          s(ruler.fill, cityChartHolderOutline / scale)
+            ..strokeJoin = StrokeJoin.round);
     }
     canvas.drawPath(chart.wall, s(_ink, 3 * ink));
     canvas.drawPath(chart.wall, s(stone, ink));
