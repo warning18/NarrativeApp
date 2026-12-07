@@ -46,3 +46,10 @@ Screenshot: `docs/feedback/2026-12-06-fight-kept-die.jpg`
 
 Screenshot: `docs/feedback/2026-12-07-place-skill-face-mismatch.jpg`.
 On the face picked for the new skill, the wheel shows generic labels (I ATK, I DEF, SKL) while the strip under it names a real skill ("Precision Thrust is lost", "Improvised Strike is lost"). The strip's "before" icon is the same diamond as the new skill, not the face being replaced. The wheel, the die in the middle and the strip must show the same face for the same slot. Owner: UX (Core if the face data is wrong). QA guard asked.
+
+## 18–21. In-app notes, 6–7 Dec (build 2.10.233+1315, seed 56087136, rogue elf, Heat 0)
+
+- 18 (floor 4, pouch step, parley): "Remove the name on the card." Which card to confirm with a picture (pouch card or sudden-event card). Owner: UX.
+- 19 (floor 4, pouch step): "Present the cards as choosing from a hand." Owner: UX, picture first.
+- 20 (floor 8, door step, fork 1): "Improve the panels choices with PixelLab." Owner: Art (cost first) then UX wires.
+- 21 (floor 11, merchant event, before the fight): "Shouldn't the merchant have its own screen? I think we built it already." TowerMerchantRoom / TowerStoreMenu exist on main. Owner: UX to check why the room did not show.
