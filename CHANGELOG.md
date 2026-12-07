@@ -8,6 +8,22 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.249+1331]
+
+### Changed
+- The Tower's entry is a door (the user's note 24): Art's still of the tower door,
+  one question ("Would you like to enter?") and one Enter button on the wall
+  above it, a Continue button (and the floor) in the snow below when a climb is
+  saved. Enter opens the door (nine frames), the camera zooms in whole pixel steps
+  onto the black doorway, then the hero's choice. Motion Short, Off and Reduce
+  Motion go straight on. The tagline, the three zone cards and the notes are gone
+  from the page; the Ash Marks count and button are in the top bar; the best
+  floor / climbs / won line and the owned door perks are at the top of the Marks
+  screen. The Green Descent card stays under the page while its setting is on.
+  Art's ten frames are in `assets/visuals/tower_entry/`. Tests: the entry is off
+  in tests (`towerEntryPlays`, `test/flutter_test_config.dart`) and played in
+  `ux_tower_entry_test`.
+
 ## [2.10.248+1330]
 
 ### Changed

@@ -22,6 +22,11 @@ const Offset towerEntryDoorway = Offset(90, 196);
 const Duration towerEntryOpening = Duration(milliseconds: 1000);
 const Duration towerEntryZoom = Duration(milliseconds: 1600);
 
+/// Whether Enter plays the door and the zoom (on Full motion): the tests turn
+/// it off so a tap on Enter goes straight on, as before (test/ux_tower_entry_test.dart
+/// plays it).
+bool towerEntryPlays = true;
+
 /// The camera's scale (1 = the picture as it fills the room) at [t] (0..1)
 /// of the zoom: eased, then held to quarter steps so the pixels grow whole.
 double towerEntryZoomScale(double t) {

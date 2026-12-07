@@ -69,7 +69,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
 
   /// Plays the entry before the hero is chosen (Full motion only).
   Future<void> _playEntry() async {
-    if (!TowerMotion.read(context, ref).full) return;
+    if (!towerEntryPlays || !TowerMotion.read(context, ref).full) return;
     await _entry.forward(from: 0);
   }
 
