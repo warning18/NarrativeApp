@@ -8,6 +8,31 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.248+1330]
+
+### Changed
+- The clan choice (the pantheon, the user's note 23): the temple stands alone, no
+  name, standing or stats below it. A tap on a banner zooms the camera onto it
+  and shows the clan's card (name, motto, what it stands for, your standing and
+  the stats its card can give) with Back and Open; the arrows slide from banner
+  to banner. Only Open opens the pouch; a tap alone commits nothing. Reduce
+  Motion shows the card at once. Tests that tapped a banner to open the cards
+  now also tap Open (`openClan` in `test/support/pump.dart`).
+
+## [2.10.247+1329]
+
+### Changed
+- A die picked in the fight tray no longer wears a yellow square: a soft light shadow sits under it.
+
+## [2.10.246+1328]
+
+### Fixed
+- A paper panel with no key, title or seed text (the Marks shop's header, QA's
+  #1519) is seeded from its padding's own numbers, not from `padding.hashCode`,
+  which Dart does not keep from one run to the next: its stains and its snow
+  drift were different at each start of the app, and are now the same. Test:
+  `ux_ink_panel_seed_test`.
+
 ## [2.10.245+1327]
 
 ### Fixed

@@ -530,6 +530,12 @@ Future<TowerPlay> playTower(
       note('POUCH STEP ${seen()}');
       await tapKey('tower_pouch_0');
       await settle(10);
+      // The pantheon (clans) zooms and asks: Open.
+      if (has('tower_pantheon_open')) {
+        await shot('pantheon-zoom');
+        await tapKey('tower_pantheon_open');
+        await settle(10);
+      }
       await shot('pouch-opened');
       note('POUCH OPENED ${seen()}');
       continue;
