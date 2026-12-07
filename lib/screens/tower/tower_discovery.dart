@@ -18,6 +18,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../data/tower/tower_discovery.dart' as core;
+import '../../data/tower/tower_progress.dart' show TowerProgress;
+import '../../data/tower/tower_run.dart' show TowerRun;
 import '../../data/tower/tower_save.dart'
     show towerMarksPrefsKey, towerRunPrefsKey;
 import '../../l10n/app_strings.dart';
@@ -28,12 +31,20 @@ import 'ink/ink_palette.dart';
 /// before); test/ux_tower_discovery_test.dart plays it.
 bool towerDiscoveryOn = true;
 
+/// Whether Core's lock on [feature] is open for [progress] (and [run], the
+/// climb under way, for the oaths): everything with the screens' discovery
+/// off (the tests).
+bool towerLockOpen(core.TowerFeature feature, TowerProgress progress,
+        {TowerRun? run}) =>
+    !towerDiscoveryOn || core.towerFeatureUnlocked(feature, progress, run: run);
+
 /// The features that arrive, in the order the climb reaches them.
 const List<String> towerDiscoveryIds = [
   'stats',
   'gear',
   'dice',
   'gold',
+  'marks',
   'weather',
   // Reached quietly (no line): the board shows them when they matter.
   'kept',

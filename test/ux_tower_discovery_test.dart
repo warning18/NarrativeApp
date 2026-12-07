@@ -3,15 +3,20 @@
 // weather's numbers arrive when the climb reaches them, each with one line,
 // once; Gear and Dice come with the first loot; "Show everything" opens all;
 // a player who already has Tower data finds everything open.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/settings_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -123,6 +128,43 @@ void main() {
     await tester.tap(row);
     await tester.pump();
     expect(cs.read(towerDiscoveryProvider).showAll, isTrue);
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+
+    // The oaths panel waits for floor 10 on a climb begun with them held back.
+    await boot(tester, first.copyWith(oathsLate: true), fresh);
+    expect(find.text('Unsworn'), findsNothing);
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await boot(tester, first, fresh);
+    expect(find.text('Unsworn'), findsOneWidget);
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+
+    // Core's locks on the entry page: a new player has no Marks button; after
+    // the first climb the Marks shop opens, with a line, once.
+    Future<void> entry(TowerProgress p) async {
+      SharedPreferences.setMockInitialValues({
+        'tutorial_enabled': false,
+        'tower_discovery_v1': '{"unlocked":[]}',
+        towerMarksPrefsKey: jsonEncode(p.toJson()),
+      });
+      usePhone(tester, const Size(384, 832));
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(
+          container: c, child: const MaterialApp(home: TowerStartScreen())));
+      await settleRounds(tester, rounds: 24, realMs: 30);
+    }
+
+    await entry(const TowerProgress());
+    expect(key('tower_marks_button'), findsNothing);
+    expect(key('tower_climb'), findsOneWidget);
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await entry(const TowerProgress(runs: 1, bestFloor: 6));
+    expect(key('tower_marks_button'), findsOneWidget);
+    expect(key('tower_reveal_marks'), findsOneWidget);
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
   });
