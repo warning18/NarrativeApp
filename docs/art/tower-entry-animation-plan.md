@@ -32,3 +32,5 @@ The user: "Stand in front of the tower door. The door open you enter zoom in the
 - Preview: `docs/art/boards/entry-door-open.gif` (the still held, the door opening at about 9 fps, the open door held; ×2) and the contact sheet `docs/art/boards/entry-frames.png`.
 - Code (UX-2): the snow (the still has a few baked flakes), the zoom into the black doorway (frame 8, then scale up into the dark), the character choice, and the question and the button over the middle and the bottom (the snowy ground is the calm area; the door itself is in the middle of the picture).
 Honest notes: the hero is a small silhouette in the still and is not animated (he stays at the door foot); the frames after the swing (6 to 8) are almost the same, the dark just deepens; the question and button over the door hide it unless UX places the question over the wall above the door or over the snow.
+
+Final (7 Dec 2026): the user keeps the entry art as is; handed to UX-2 (door box about x 54..126, y 130..250; safe zones above, y 20..120, and below, y 280..320). No more generations; 5 of 20 gens used, 15 unspent.
