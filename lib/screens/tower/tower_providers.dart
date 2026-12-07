@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
     show towerAutoFirstRollProvider, towerFoeRealDiceProvider;
+import '../../data/tower/tower_discovery.dart' show towerOathsLateFor;
 import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
 import '../../data/tower/tower_descent.dart' show towerDescentRules;
 import '../../data/tower/tower_clans_open.dart'
@@ -363,6 +364,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       },
       perks: progress.wornPerks,
       friend: friend ?? '',
+      // The discovery (tower_discovery.dart): a new player's oaths wait for
+      // floor 10's boss.
+      oathsLate: !descent && towerOathsLateFor(progress),
       data: data,
     );
     // The Green Descent (tower_descent.dart descentStart): the same start,
