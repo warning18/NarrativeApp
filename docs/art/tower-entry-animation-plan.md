@@ -23,3 +23,12 @@ Three plates 180×320 art px (drawn ×2.29 on a 412 wide phone, as the Tower pla
 - **Option C, 4 plates (add a threshold looking in at the hall, brighter):** 4 gens, about 6 with retries; adds a richer step inside but the hall is already band 1.
 - Everything else (push-in, dissolve, bloom, snow, fade, the question and button): code, 0 gens (UX-2).
 - Before any call I need the user's go and a cap (suggested: 6).
+
+## Done (7 Dec 2026), after the user's go (up to 20 gens): 5 used
+The user: "Stand in front of the tower door. The door open you enter zoom in the dark then the character choice appear."
+- **The still** (1 gen, `art/pixellab-entry/gen.py`, seed 1301, first try): the hero seen from behind at the foot of the tower's closed arched double door, at night in the snow, red banners, snow on the ground; 180×320, the Tower's 17 ink colours forced. `art/pixellab-entry/handoff/entry_still_180x320.png`. It is also the entry page's background; the door is in the middle of the picture (y about 130 to 250), the snowy ground below it is calm (y 270 to 320).
+- **The door opening** (2 gens): `animate_image` on the door crop (96×144, cut from the still at x 42, y 118), 8 frames, first frame the closed door, **last frame the open doorway drawn by code (black darkness, the leaves edge-on)** so PixelLab interpolates the swing and the frames match the still. Pasted back into the still: 9 full frames `entry_door_00.png` to `entry_door_08.png` (180×320, snapped to the 17 colours), frame 8 = the open black doorway. `art/pixellab-entry/handoff/`.
+- Wasted: 2 gens on img2img from the still (strength 150 and 200): the door stayed shut and the layout changed, so they are not used.
+- Preview: `docs/art/boards/entry-door-open.gif` (the still held, the door opening at about 9 fps, the open door held; ×2) and the contact sheet `docs/art/boards/entry-frames.png`.
+- Code (UX-2): the snow (the still has a few baked flakes), the zoom into the black doorway (frame 8, then scale up into the dark), the character choice, and the question and the button over the middle and the bottom (the snowy ground is the calm area; the door itself is in the middle of the picture).
+Honest notes: the hero is a small silhouette in the still and is not animated (he stays at the door foot); the frames after the swing (6 to 8) are almost the same, the dark just deepens; the question and button over the door hide it unless UX places the question over the wall above the door or over the snow.
