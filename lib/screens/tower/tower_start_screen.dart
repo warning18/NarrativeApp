@@ -5,8 +5,6 @@
 import '../../data/tower/descent_map.dart' show descentDepths;
 import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
 import '../../data/tower/tower_descent.dart' show descentOn;
-import '../../providers/combat_settings_provider.dart'
-    show towerCallingsOpenProvider;
 import '../../widgets/fit_title.dart';
 import '../../widgets/ink_confirm.dart';
 import 'package:flutter/material.dart';
@@ -109,14 +107,13 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
       if (heat == null || !mounted) return;
       _heat = heat;
     }
-    // Every calling open (Core's trial, off): no padlock at all.
+    // Every calling open (a rule since v2.10.236): no padlock at all.
     final allCallings = {
       ...towerStartProfessions,
       for (final u in towerUnlocks)
         if (u.kind == TowerUnlockKind.profession) u.value,
     };
-    final callingsOpen =
-        ref.read(towerCallingsOpenProvider) || towerCallingsOpenOn;
+    final callingsOpen = towerCallingsOpenOn;
     final locks = _locks(callingsOpen
         ? allCallings
         : (progress?.professions ?? towerStartProfessions));

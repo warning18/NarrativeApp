@@ -276,9 +276,17 @@ const Map<String, double> _towerRetuneProfessionPeakScale = {
 /// it won the top 3.10% (the rogue 2.17, the warrior 1.60), now 1.77%, so
 /// the climbs with no unlocks stay under the 2% cap (2.29% → 1.85%); with
 /// every unlock it stays at 22.07% (4,000 seeds a calling, Heat 0).
+///
+/// v2.10.238 (every calling open for good, the user's "keep 2%"): the
+/// cleric 1.00 (was .95) and the ranger 1.03 (was 1.00), with their health
+/// an unlock 1.32 and 1.24 ([towerSurvivalProfessionHealthPerUnlock]). With
+/// no unlocks all five callings now climb; the cleric won the top 3.60%
+/// and the ranger 2.70%, the five 2.38%, now 1.98%, 1.65% and 1.83%; with
+/// every unlock the cleric 21.38% and the ranger 23.25% (4,000 seeds a
+/// calling, Heat 0).
 const Map<String, double> towerRetuneSurvivalProfessionScale = {
-  'cleric': .95,
-  'ranger': 1.00,
+  'cleric': 1.00,
+  'ranger': 1.03,
   'rogue': .93,
   'mage': 1.00,
   'warrior': 1.04,
@@ -479,7 +487,10 @@ const int _towerRoundTwoUpperFloor = 11;
 /// [towerRetuneSurvivalProfessionScale], paid back to the unlocked).
 const double towerSurvivalHealthPerUnlockScale = 5.33;
 const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
-  'cleric': .90,
+  // v2.10.238: the cleric 1.32 (was .90), the ranger 1.24 (was 1.0, the
+  // default), paying back their foes' rise to the unlocked.
+  'cleric': 1.32,
+  'ranger': 1.24,
   'rogue': .75,
   'mage': 1.45,
   'warrior': .85,

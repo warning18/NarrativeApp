@@ -113,11 +113,14 @@ void main() {
               ? (p == 'mage' ? .80 : (p == 'rogue' ? .90 : 1.0))
               : 1.0;
           final wall = floor == 4 ? 2.4 / 3.0 : 1.0;
-          final ranger = p == 'ranger' ? 1.00 / .96 : 1.0;
+          // v2.10.238: the ranger 1.03 and the cleric 1.00 (were 1.00 and
+          // .95) on the calling pass.
+          final ranger = p == 'ranger' ? 1.03 / .96 : 1.0;
+          final cleric = p == 'cleric' ? 1.00 / .95 : 1.0;
           // v2.10.221: the mage 1.00 (was .96) on the calling pass.
           final mage = p == 'mage' ? 1.00 / .96 : 1.0;
           expect(towerRulesScaleOf(6, p, floor: floor),
-              closeTo(five * early * wall * ranger * mage, 1e-12),
+              closeTo(five * early * wall * ranger * cleric * mage, 1e-12),
               reason: '$p floor $floor');
         }
       }
@@ -164,13 +167,17 @@ void main() {
           closeTo(1.08 * towerFoeScale, 1e-12));
     });
 
-    test('the ranger 1.00 on the calling pass (was .96)', () {
-      expect(towerRetuneSurvivalProfessionScale['ranger'], 1.00);
+    test('the ranger 1.03 on the calling pass (was .96, then 1.00)', () {
+      // v2.10.238 (every calling open, the 2% cap): the ranger 1.03, the
+      // cleric 1.00 (was .95).
+      expect(towerRetuneSurvivalProfessionScale['ranger'], 1.03);
       expect(towerSurvivalProfessionScale['ranger'], .96);
+      expect(towerRetuneSurvivalProfessionScale['cleric'], 1.00);
+      expect(towerSurvivalProfessionScale['cleric'], .95);
       // v2.10.221: the mage 1.00 (was .96), the no-unlocks cap.
       expect(towerRetuneSurvivalProfessionScale['mage'], 1.00);
       expect(towerSurvivalProfessionScale['mage'], .96);
-      for (final p in ['cleric', 'rogue', 'warrior']) {
+      for (final p in ['rogue', 'warrior']) {
         expect(towerRetuneSurvivalProfessionScale[p],
             towerSurvivalProfessionScale[p]);
       }
