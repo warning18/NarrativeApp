@@ -40,3 +40,11 @@ const Color inkIron = Color(0xFF454E53);
 
 /// The stat-pick card's stock (rules 4): its own family, verdigris.
 const Color inkVerdigris = Color(0xFF2E6F68);
+
+/// The health bar's states (v2.10.222): poison's green, its next tick's deep
+/// green, a stun's ice blue, a weakening's grey stripes, a guard's light blue.
+const Color inkPoison = Color(0xFF4F9A3A);
+const Color inkPoisonDeep = Color(0xFF2D5E22);
+const Color inkIce = Color(0xFF6FB6D6);
+const Color inkWeak = Color(0xFF6F7478);
+const Color inkGuardLight = Color(0xFFBFD3E0);

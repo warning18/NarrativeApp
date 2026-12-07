@@ -23,10 +23,20 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/foe_real_dice.dart'
+    show foeRealDiceOverride;
+
+import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
+import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
+    show basicSkillsOverride;
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentDepthScale;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
@@ -111,6 +121,49 @@ void main() {
     towerBlowCapOverride = false;
     towerMasteryOverride = false;
   }
+  // TOWER_SWEEP_SKILLFACE=on: a new skill on a chosen face
+  // (tower_skill_face.dart), the bot's face for each.
+  if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
+    towerSkillFaceOverride = true;
+  }
+  // TOWER_SWEEP_BASIC=on: the basic faces as skills
+  // (tower_basic_skills.dart), rank-ups raising them.
+  if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'on') {
+    basicSkillsOverride = true;
+  }
+  // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
+  // playTowerRun(descent:), tower_descent.dart).
+  if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
+    towerBotDescentOverride = true;
+  }
+  // TOWER_SWEEP_DSCALE=12:0.8,6:0.9: the descent's strength by depth
+  // (tower_descent.dart's descentDepthScale), for the curve's tries.
+  final dscale = sweepEnv('TOWER_SWEEP_DSCALE', '');
+  if (dscale.isNotEmpty) {
+    descentDepthScale = {
+      for (final pair in dscale.split(','))
+        if (pair.split(':') case [final d, final f])
+          int.parse(d): double.parse(f),
+    };
+  }
+  // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
+  // (foe_real_dice.dart).
+  if (sweepEnv('TOWER_SWEEP_FOEDICE', 'live') == 'on') {
+    foeRealDiceOverride = true;
+  }
+  // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
+  // (tower_calm_first.dart).
+  if (sweepEnv('TOWER_SWEEP_CALMFIRST', 'live') == 'on') {
+    towerCalmFirstOverride = true;
+  }
+  // TOWER_SWEEP_CLANSOPEN=on: the clans from the hero (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CLANSOPEN', 'live') == 'on') {
+    towerClansOpenOverride = true;
+  }
+  // TOWER_SWEEP_CALLINGSOPEN=on: every calling open (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CALLINGSOPEN', 'live') == 'on') {
+    towerCallingsOpenOverride = true;
+  }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
   // calling at rank 5 (its sidegrade die in the bag, the bot rolling the
@@ -121,7 +174,10 @@ void main() {
   // clan at rank 5, each climb starting sworn to one of its open clans
   // (rank 4; the seed's).
   final clanMax = sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'max';
-  if (clanMax) towerClanRankOverride = true;
+  // TOWER_SWEEP_CLANRANK=on: clan rank on, as a fresh player has it.
+  if (clanMax || sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'on') {
+    towerClanRankOverride = true;
+  }
   if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
   if (fresh.contains('doors')) towerFreshDoorsOverride = true;
   // ... or off (the trials as v2.10.150 had them: nobargains, nodoors).
@@ -172,7 +228,10 @@ void main() {
                 : mastered;
             final pool = progress.clans.toList()..sort();
             final sworn = clanMax ? pool[seed % pool.length] : null;
-            final callings = progress.professions.toList()..sort();
+            // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).
+            final callings =
+                towerOpenCallingsFor(progress, data.professions.keys).toList()
+                  ..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
             if (only.isNotEmpty) {

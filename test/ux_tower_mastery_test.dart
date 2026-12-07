@@ -117,12 +117,13 @@ void main() {
       {bool? masteryOn}) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
-    // Calling mastery is on by default since v2.10.162; [masteryOn] saves
-    // the switch as the player left it.
-    SharedPreferences.setMockInitialValues({
-      'tutorial_enabled': false,
-      if (masteryOn != null) 'tower_mastery': masteryOn,
-    });
+    // Calling mastery is a rule of the game since v2.10.197; [masteryOn]
+    // false plays it off (towerMasteryOverride).
+    if (masteryOn != null) {
+      towerMasteryOverride = masteryOn;
+      addTearDown(() => towerMasteryOverride = null);
+    }
+    SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 1000));
     final b = GlobalKey();
     final container = ProviderContainer();
@@ -170,7 +171,7 @@ void main() {
     await shot(tester, b, 'mastery_choice_rank4_360');
   });
 
-  testWidgets('the switch off: the strip only, no die row', (tester) async {
+  testWidgets('mastery off: the strip only, no die row', (tester) async {
     await openChoice(tester, 100, masteryOn: false);
     expect(find.byKey(const Key('tower_mastery_strip_mage')), findsOneWidget);
     expect(find.byKey(const Key('tower_mastery_die_mage')), findsNothing);

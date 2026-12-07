@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../combat/armour_meter.dart';
 import '../combat/foe_die.dart';
+import '../combat/foe_real_dice.dart';
 import '../combat/battlefield_condition.dart';
 import '../combat/field_anomaly.dart';
 import '../combat/hero_combat_odds.dart';
@@ -32,6 +34,7 @@ import '../widgets/fight_block.dart';
 import '../widgets/fight_effect_icons.dart';
 import '../widgets/fight_figures.dart';
 import '../widgets/foe_die.dart';
+import '../widgets/foe_die_throw.dart';
 import '../widgets/head_avatar.dart';
 import '../widgets/fight_pick_card.dart';
 import '../data/weather_effects.dart';
@@ -43,6 +46,7 @@ import '../combat/face_element.dart';
 import '../combat/dice_faces.dart';
 import '../combat/dice_tamper.dart';
 import '../combat/clan_dice.dart';
+import '../combat/fight_opening.dart';
 import '../combat/die_locks.dart';
 import '../combat/party_pick.dart';
 import '../providers/fight_pick_provider.dart';
@@ -144,7 +148,9 @@ import '../theme/icon_sizes.dart';
 import '../widgets/hero_sprite.dart' show heroWalkOf;
 import '../widgets/pixel_glyph.dart';
 import '../feedback/feedback_ui.dart' show FeedbackSlot;
-import 'tower/ink/ink_palette.dart' show inkGold, inkGrey, inkRed, inkSlate;
+import 'tower/ink/ink_hp_bar.dart';
+import 'tower/ink/ink_palette.dart'
+    show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
@@ -152,6 +158,8 @@ import 'tower/ink/ink_fight_marks.dart';
 import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
 import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;
 import 'tower/tower_backdrop.dart' show towerFightScene;
+import 'tower/tower_death_moment.dart' show TowerDeathMoment;
+import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
     show InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
@@ -260,7 +268,13 @@ class FightScreen extends ConsumerStatefulWidget {
     this.onFoeDice,
     this.onFinished,
     this.rival = false,
+    this.towerDeathLine,
   });
+
+  /// The Tower's death moment (tower_death_moment.dart): the key of the one
+  /// line about this death, once the loss is known (set by onFinished); null
+  /// until then and in every other fight, which keeps its own defeat screen.
+  final String? Function()? towerDeathLine;
 
   /// Told whether the fight was won as soon as it is over and settled,
   /// before its victory or defeat screen closes: the Tower saves its result
@@ -451,6 +465,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (see [_confirmRoll]): no die is rolled while the round settles.
   bool _settlingRound = false;
 
+  /// The foes' turn is on (from their throw in an ambush, or from the first
+  /// blow of a round, to the last blow and its bar): nothing of the player's
+  /// hand starts, whatever the button, the auto roll or the fast rounds say.
+  bool _foeTurn = false;
+
+  /// The dice have landed and rest for a beat before Reroll and Confirm
+  /// appear: a tap on Roll there would silently spend a reroll.
+  bool _landing = false;
+
   /// The Stack the aim line is drawn in and measured against.
   final GlobalKey _battleSpaceKey = GlobalKey();
 
@@ -521,6 +544,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Party rounds begun so far -- the spoils chest's "swift fight" bonus
   /// reads this, and an Ambush hides every telegraph while it's still 1.
   int _roundsStarted = 0;
+
+  /// The foe whose blow last hurt the hero: the death screen's killer.
+  String _lastStruckBy = '';
 
   /// The fight-length rules' tallies (see fight_length.dart).
   final _FightLength _length = _FightLength();
@@ -711,11 +737,23 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The icons are in flight from the tray: they appear when it lands.
   bool _foeFlying = false;
 
+  /// Whether the foes' phase is on (their dice thrown, flying, or a foe
+  /// acting) or the player's own hand is being played out: nothing of the
+  /// player's acts until it ends, as no roll does
+  /// (the user's note: no spell while a foe die is rolling).
+  bool get _foesBusy =>
+      _foePhase || _foeTurn || _foeFlying || _foeActing != null;
+
   /// The foes' turn, paced (fight_foe_dice.dart): the foe acting now, the
   /// foes that have acted, and the beat a tap skips.
   String? _foeActing;
   final Set<String> _foeActed = {};
   Completer<void>? _foeBeatSkip;
+
+  /// A health bar held at its old value while a blow's effect plays (the
+  /// number reads before the bar moves: fight_foe_dice.dart, _holdHp).
+  final Map<String, int> _hpHold = {};
+  final Map<String, Timer> _hpTimers = {};
   Timer? _foeBeatTimer;
 
   /// The Tower's fast rounds (fight_fast_rounds.dart): whether their loop
@@ -812,6 +850,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
     _foeBeatTimer?.cancel();
+    for (final t in _hpTimers.values) {
+      t.cancel();
+    }
     _skipFoeBeat();
     _anomalyToastTimer?.cancel();
     _anomalyToast.dispose();

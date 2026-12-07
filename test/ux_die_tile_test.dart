@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_tile.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 
 void main() {
   final dice = jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())
@@ -25,7 +24,6 @@ void main() {
           textDirection: TextDirection.ltr,
           child: Center(child: DieTile(dieId: e.key, faces: faces, size: 48))));
       expect(find.byType(Die3D), findsOneWidget, reason: e.key);
-      expect(find.byType(PolyDie), findsNothing, reason: e.key);
       expect(find.byType(PolyDie3D), faces == 6 ? findsNothing : findsOneWidget,
           reason: '${e.key} d$faces');
       expect(tester.takeException(), isNull, reason: e.key);
@@ -50,7 +48,6 @@ void main() {
         textDirection: TextDirection.ltr,
         child: Center(child: DieTile(dieId: 'flame_die', faces: 8, size: 26))));
     expect(find.byType(PolyDie3D), findsOneWidget);
-    expect(find.byType(PolyDie), findsNothing);
   });
 
   test('the d4 rests apex up and turned, the d10 stands', () {

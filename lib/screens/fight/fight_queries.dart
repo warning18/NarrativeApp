@@ -267,6 +267,23 @@ extension _FightQueries on _FightScreenState {
         boss: isBossEnemy(enemy.enemyId, enemy.data));
   }
 
+  /// Whether this fight plays armour as a meter (combat/armour_meter.dart):
+  /// a Tower fight its climb's switch, any other fight the switch as it is.
+  bool get _armourMeterOn =>
+      widget.modifiers.tower ? widget.modifiers.armourMeter : armourMeterOn;
+
+  /// [member]'s meter raised by [amount] armour, never past the cap.
+  void _addArmourMeter(_PartyMember member, int amount) {
+    if (amount <= 0) return;
+    member.armourMeter = max(member.armourMeter,
+        min(armourMeterCap(member.maxHealth), member.armourMeter + amount));
+  }
+
+  /// [member]'s armour with no element's resist: what fills the meter as
+  /// the fight opens (_mitigationFor less the resist).
+  int _armourOf(_PartyMember member, Map<String, dynamic> items) =>
+      _mitigationFor(member, '', items);
+
   /// How much of a hit of [element] [target]'s armor soaks: base armor,
   /// gear (with its stat scaling, alignment bonus and set/unique effects),
   /// an armed Iron Skin charm and the gear's resist to the element. Block
@@ -296,7 +313,11 @@ extension _FightQueries on _FightScreenState {
   /// its target, less the target's armor, resist and block -- the block
   /// already up, or the one the dice on the table would raise. Null when
   /// nothing is telegraphed.
-  ({int raw, int net})? _expectedHit(_EnemyMember enemy,
+  /// The foes' first turn of an ambush (they strike before the party).
+  bool get _isAmbushRound =>
+      _condition == BattlefieldCondition.ambush && _roundsStarted <= 1;
+
+  ({int raw, int net, int absorbed})? _expectedHit(_EnemyMember enemy,
       Map<String, dynamic> skills, Map<String, dynamic> items) {
     final pending = enemy.pendingMove;
     if (pending == null) return null;
@@ -318,9 +339,21 @@ extension _FightQueries on _FightScreenState {
     if (planned != null) {
       block = max(block, planned.block + (_spellBlock[target.id] ?? 0));
     }
+    if (_armourMeterOn) {
+      // The meter (armour_meter.dart): the element's resist cuts the blow,
+      // the meter as it will stand in the foes' turn (this turn's block in
+      // it) soaks the rest. [absorbed] is what the meter takes.
+      final resist =
+          _elementalResist(pending.move.element, target.equippedItemIds, items);
+      final meter =
+          armourMeterRaised(target.armourMeter, block, target.maxHealth);
+      final cut = max(0, raw - resist);
+      final soak = armourMeterSoak(cut, meter);
+      return (raw: raw, net: soak.damage, absorbed: cut - soak.damage);
+    }
     final net = max(
         0, raw - block - _mitigationFor(target, pending.move.element, items));
-    return (raw: raw, net: net);
+    return (raw: raw, net: net, absorbed: min(raw, block));
   }
 
   /// The acting members whose face as played this round (see

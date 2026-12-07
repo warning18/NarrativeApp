@@ -20,6 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
+import 'support/tower_old_rules.dart';
 
 /// A rules-2 climb mid-way, as v2.10.27 saved it: the bot's seed 21 with
 /// every unlock (an orc mage), on floor 7, its floors 1 to 6 paid in Tower
@@ -42,6 +43,8 @@ const _rules2Save =
     '"5":{"kind":"purse","amount":2},"6":{"kind":"gear","id":"sword_t3"}}}';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   // The rules as v2.10.161 played them (support/tower_defaults.dart).
   towerPlayV161Defaults();
   tearDownAll(towerPlayLiveDefaults);

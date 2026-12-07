@@ -8,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../l10n/app_locale.dart';
+import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
 
 const Map<String, String> _kindAbbr = {
@@ -34,6 +36,12 @@ String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
   return '${face['faceName'] ?? face['type']} ${face['value']}';
 }
 
+/// A skill face's mark: the icon of the skill set on it, else the gold star.
+Widget _skillMark(String? skillId, double size, Color star) =>
+    skillId != null && skillId.isNotEmpty
+        ? SkillPixelIcon(skillId, size: size * 1.4)
+        : Icon(Icons.auto_awesome, size: size, color: star);
+
 /// One face as a disc of [side] px.
 class TowerFaceDisc extends StatelessWidget {
   const TowerFaceDisc(
@@ -41,16 +49,23 @@ class TowerFaceDisc extends StatelessWidget {
       required this.face,
       required this.side,
       this.selected = false,
+      this.skillId,
       this.onTap});
 
   final Map<String, dynamic> face;
   final double side;
   final bool selected;
+
+  /// The skill set on a skill face of the die in play (diceSkillAssignments):
+  /// its own icon stands in place of the gold star.
+  final String? skillId;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final skill = face['type'] == 'Skill';
+    // A face that casts a skill (its own, or the one placed on it) is a skill
+    // disc, whatever its number.
+    final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -65,7 +80,7 @@ class TowerFaceDisc extends StatelessWidget {
         alignment: Alignment.center,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           skill
-              ? Icon(Icons.auto_awesome, size: side * 0.34, color: inkGold)
+              ? _skillMark(skillId, side * 0.34, inkGold)
               : Text('${face['value']}',
                   style: TextStyle(
                       fontFamily: InkFonts.display,
@@ -110,8 +125,27 @@ class TowerFaceRow extends ConsumerWidget {
           message: towerFaceTip(f, lang, assigned: assigned['$i']),
           triggerMode: TooltipTriggerMode.tap,
           showDuration: const Duration(seconds: 2),
-          child: TowerFaceDisc(face: f, side: side),
+          child: TowerFaceDisc(face: f, side: side, skillId: assigned['$i']),
         ),
     ]);
   }
+}
+
+/// A face as it is drawn on the die's own faces (the Dice tab, the place-your-
+/// skill step): a skill face a gold star, the others their value and kind.
+Widget towerDieGlyph(Map<String, dynamic> f, {String? skillId}) {
+  if (f['type'] == 'Skill' || (skillId?.isNotEmpty ?? false)) {
+    return _skillMark(skillId, IconSize.s32, const Color(0xFFFFE08A));
+  }
+  return Column(mainAxisSize: MainAxisSize.min, children: [
+    Text('${f['value']}',
+        style: const TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            height: 1,
+            color: Colors.white)),
+    Text(_kindAbbr['${f['type']}'] ?? '',
+        style: const TextStyle(
+            fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
+  ]);
 }

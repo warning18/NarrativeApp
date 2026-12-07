@@ -5,6 +5,12 @@
 // refused and nothing is spent; a worn perk is put off and on by a tap; a trim
 // is bought, shown, hidden by a second tap; the Ash trim is not for sale. Each
 // step is read back from the saved record, not from the screen.
+//
+// The record is one saved before v2.10.201, its clans bought with marks: the
+// clans come from the hero since (tower_clans_open.dart), so opening the shop
+// pays those marks back once, into the save (TowerProgress.clansRefund,
+// tower_save.dart's loadProgress). The shop's sums start from the purse after
+// that refund.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -33,11 +39,16 @@ void main() {
       'the marks shop buys, refuses, wears and shows on the real screen',
       (tester) async {
     mockTts();
+    // The clans' marks, paid back as the record loads: the save holds the
+    // rest of the 100 the shop is played with.
+    final refund = towerAllUnlocked.clansRefund;
+    expect(refund, inInclusiveRange(1, 100),
+        reason: 'every unlock holds clans bought with marks');
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
       'tutorial_enabled': false,
       towerMarksPrefsKey: jsonEncode(towerAllUnlocked
-          .copyWith(marks: 100, bestFloor: 12, runs: 5, wins: 1)
+          .copyWith(marks: 100 - refund, bestFloor: 12, runs: 5, wins: 1)
           .toJson()),
     });
     // Tall, so that every shop row is on the screen (the layout is not under test).
@@ -63,13 +74,19 @@ void main() {
     await settle();
     expect((await _saved()).treeFull, isTrue,
         reason: 'the tree must be full for the shop to open');
+    // The refund: paid once, saved at once, the clans still owned.
+    var p = await _saved();
+    expect(p.clansRefunded, isTrue, reason: 'the clans\' marks are paid back');
+    expect(p.marks, 100, reason: 'the save\'s marks and the clans\' $refund');
+    expect(p.clansRefund, 0, reason: 'paid once');
+    expect(p.unlocked, towerAllUnlocked.unlocked);
     final purse = towerPerkOf(towerPerkPurse)!;
     final fourth = towerPerkOf(towerPerkFourthCard)!;
 
     // The perks tab: buy the purse perk (40) with 100 marks.
     await tap('tower_marks_tab_1');
     await tap('tower_perk_$towerPerkPurse');
-    var p = await _saved();
+    p = await _saved();
     expect(p.marks, 100 - purse.cost, reason: 'the purse perk costs its price');
     expect(p.perks, contains(towerPerkPurse));
     expect(p.worn, [towerPerkPurse], reason: 'a perk bought is worn at once');
@@ -108,5 +125,7 @@ void main() {
     p = await _saved();
     expect(p.trims, isNot(contains('ash')));
     expect(p.marks, 100 - purse.cost - 10);
+    // No second refund on the way: every sum above started from 100.
+    expect(p.clansRefunded, isTrue);
   });
 }

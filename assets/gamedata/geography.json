@@ -15,7 +15,7 @@
     "name": "The Alster Marches",
     "name_fr": "Les Marches d’Alster",
     "blurb": "A river city and the hill country around it, made to kneel to the Crusade in a single evening. The Dominion holds them now, street by chalked street.",
-    "blurb_fr": "Une ville fluviale et ses collines, que la Croisade a mises à genoux en une seule soirée. Le Dominion les tient désormais, rue après rue marquée à la craie.",
+    "blurb_fr": "Une ville fluviale et ses collines, que la Croisade a mises à genoux en une seule soirée. Le Domaine les tient désormais, rue après rue marquée à la craie.",
     "landmark": ""
   },
   "alster_vale": {
@@ -408,7 +408,7 @@
     "name": "The Ashen Coast",
     "name_fr": "La Côte de Cendre",
     "blurb": "Ash flats and shingle under the Spire of Judgment, the Inquisition’s mother-house, with the red hills behind. The Dominion rules it through the Spire, and after the Spire, through its ashes.",
-    "blurb_fr": "Des plaines de cendre et des galets sous la Flèche du Jugement, maison mère de l’Inquisition, avec les collines rouges derrière. Le Dominion la gouverne par la Flèche, puis par ses cendres.",
+    "blurb_fr": "Des plaines de cendre et des galets sous la Flèche du Jugement, maison mère de l’Inquisition, avec les collines rouges derrière. Le Domaine la gouverne par la Flèche, puis par ses cendres.",
     "landmark": ""
   },
   "the_cove": {
@@ -1002,7 +1002,7 @@
     "name": "The Black Reliquary",
     "name_fr": "Le Reliquaire Noir",
     "blurb": "The city that keeps every holy thing the Dominion has ever touched, and keeps count. The tear opened in its heart, and its frost went out along every road.",
-    "blurb_fr": "La ville qui garde toutes les choses saintes que le Dominion a jamais touchées, et qui tient les comptes. La déchirure s’est ouverte en son cœur, et son givre est parti par toutes les routes.",
+    "blurb_fr": "La ville qui garde toutes les choses saintes que le Domaine a jamais touchées, et qui tient les comptes. La déchirure s’est ouverte en son cœur, et son givre est parti par toutes les routes.",
     "landmark": "reliquary",
     "water": "river"
   },
@@ -1476,7 +1476,7 @@
     "name": "The Lantern Isles",
     "name_fr": "Les Îles de la Lanterne",
     "blurb": "The Dominion’s home across the sea, cliffs and harbours under the First Lantern. Whoever sits its Throne holds the Dominion, and the Dominion holds the coast.",
-    "blurb_fr": "Le berceau du Dominion, de l’autre côté de la mer : des falaises et des ports sous la Première Lanterne. Qui siège sur son Trône tient le Dominion, et le Dominion tient la côte.",
+    "blurb_fr": "Le berceau du Domaine, de l’autre côté de la mer : des falaises et des ports sous la Première Lanterne. Qui siège sur son Trône tient le Domaine, et le Domaine tient la côte.",
     "landmark": ""
   },
   "throne_demesne": {
@@ -1508,7 +1508,7 @@
     "name": "Candlehold",
     "name_fr": "Candlehold",
     "blurb": "The Dominion’s capital, a city grown up around one lamp: white walls climbing from the harbour in steps, and at the top the First Lantern over the Throne.",
-    "blurb_fr": "La capitale du Dominion, une ville poussée autour d’une seule lampe : des murs blancs qui montent du port par degrés, et tout en haut la Première Lanterne au-dessus du Trône.",
+    "blurb_fr": "La capitale du Domaine, une ville poussée autour d’une seule lampe : des murs blancs qui montent du port par degrés, et tout en haut la Première Lanterne au-dessus du Trône.",
     "landmark": "candlehold",
     "water": "shore"
   },

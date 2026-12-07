@@ -72,10 +72,13 @@ class EncounterModifiers {
     this.forcedGoal,
     this.forcedSquad,
     this.tower = false,
+    this.calmOpening = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
     this.foeDice = false,
     this.foeDiceRead = 0,
+    this.foeRealDice = false,
+    this.armourMeter = false,
     this.towerBlowCap,
     this.towerFastRounds = false,
     this.towerPresence = 0,
@@ -188,6 +191,10 @@ class EncounterModifiers {
   /// the story's next scene; the Tower takes the result.
   final bool tower;
 
+  /// A plain opening (the Tower's calm first fight, tower_calm_first.dart):
+  /// no Elite, no affix and no doctrine rolled, no battlefield condition.
+  final bool calmOpening;
+
   /// A second die the player rolls once as the party's first round opens,
   /// before their own (the Tower's rules-10 Spare die,
   /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
@@ -209,6 +216,15 @@ class EncounterModifiers {
   /// Tower's early floors, tower_gentle_start.dart): only the dice's picture
   /// reads it, not the telegraph badges. 0 elsewhere.
   final int foeDiceRead;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart, the Tower's
+  /// trial): each foe's move is its die's roll.
+  final bool foeRealDice;
+
+  /// Armour as a fight meter (armour_meter.dart) in a Tower fight: the
+  /// climb's switch (TowerRun.armourMeter). A story fight reads
+  /// armourMeterOn as it opens instead.
+  final bool armourMeter;
 
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
@@ -290,6 +306,7 @@ class EncounterModifiers {
         forcedStage: forcedStage ?? this.forcedStage,
         placeId: placeId ?? this.placeId,
         forceElite: forceElite,
+        calmOpening: calmOpening,
         keepWounds: keepWounds,
         tutorial: tutorial,
         luckyDieReveal: luckyDieReveal,
@@ -301,6 +318,8 @@ class EncounterModifiers {
         autoFirstRoll: autoFirstRoll,
         foeDice: foeDice,
         foeDiceRead: foeDiceRead,
+        foeRealDice: foeRealDice,
+        armourMeter: armourMeter,
         towerBlowCap: towerBlowCap,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,

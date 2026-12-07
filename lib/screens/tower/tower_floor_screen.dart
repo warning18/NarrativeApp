@@ -11,9 +11,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/enemy_affix.dart';
+import '../../data/tower/descent_map.dart' show DescentNode, descentDepths;
+import '../../data/tower/descent_stops.dart'
+    show descentChooseStop, descentStopOf, descentStopResultOf;
+import '../../data/tower/tower_descent.dart'
+    show descentNeedsRoute, descentStep;
+import 'tower_descent_stop.dart';
+import '../../widgets/descent_map_view.dart'
+    show DescentDepthView, DescentMapScreen, DescentMiniMap, DescentProgress;
 import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
 import '../../data/tower/tower_dice.dart';
-import '../../data/tower/tower_floor_effects.dart' show towerFloorEffectsOf;
+import '../../data/tower/tower_floor_effects.dart'
+    show TowerFloorEffectKind, towerFloorEffectsOf;
 import '../../data/tower/tower_windup_preview.dart' show towerFoeWindUpOf;
 import '../../data/tower/tower_doors.dart'
     show
@@ -29,6 +38,7 @@ import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
+import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -45,7 +55,9 @@ import 'tower_face_disc.dart';
 import 'tower_backdrop.dart';
 import 'tower_event_card.dart';
 import 'tower_sheet_over_snow.dart';
+import 'tower_check_roll.dart';
 import 'tower_gear_replace.dart';
+import 'tower_place_skill.dart';
 import 'tower_coin_view.dart';
 import 'tower_store_menu.dart';
 import '../../data/sim_combat.dart' show SimCharacter;
@@ -69,6 +81,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/combat_settings_provider.dart'
     show towerFastRoundsProvider;
 import 'tower_arrival.dart';
+import 'tower_popins.dart';
 import 'tower_dice_read.dart';
 import 'tower_motion.dart';
 import 'tower_health_band.dart';
@@ -84,6 +97,17 @@ import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 const _checkModalKey = Key('tower_check_modal');
+
+/// The title bar: the Tower, or the Green Descent on a descent.
+String _towerTitleOf(WidgetRef ref, TowerRun run) =>
+    tr(ref, run.isDescent ? 'descent_title' : 'tower_name');
+
+/// "Floor 7 of 30", or a descent's "Depth 7 of 24".
+String _floorTitleOf(WidgetRef ref, TowerRun run) => run.isDescent
+    ? tr(ref, 'descent_depth_short')
+        .replaceAll('{n}', '${run.floor}')
+        .replaceAll('{max}', '$descentDepths')
+    : tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}');
 
 /// The Tower's floor, in the Tower's night theme (its body below).
 class TowerFloorScreen extends StatelessWidget {
@@ -114,6 +138,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The card picked on a table, waiting for Confirm (its index in the offer):
   /// the choice only counts then, and Change goes back to the cards.
   int? _pending;
+
+  /// A Green Descent's stop just played: the result's key, shown with
+  /// "Continue" before the run goes on (tower_descent_stop.dart).
+  ({String stem, int depth, int options, String result})? _stopShown;
 
   /// Whether the held card of the run (TowerRun.held) was looked for as
   /// the screen opened.
@@ -156,6 +184,43 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             firstWinBonus: firstWin)));
   }
 
+  /// The check being played (Face it was tapped, the result saved): its d20
+  /// pop-in is over the floor until it goes on by itself (tower_check_roll.dart),
+  /// and whether the fight follows it.
+  TowerEventResult? _checkRolling;
+  bool _checkAmbush = false;
+
+  /// Face it: the check is rolled and saved (towerResolveCheck), then its d20
+  /// plays in a pop-in and goes on with no tap, back to the floor or, when
+  /// the fight is the landing's next step, through the ambush alert into it.
+  Future<void> _faceCheck(TowerData data) async {
+    if (_checkRolling != null) return;
+    await ref.read(towerProvider.notifier).resolveCheck(data: data);
+    if (!mounted) return;
+    final run = ref.read(towerProvider).value?.run;
+    if (run == null || run.isOver) return;
+    final result = towerEventOf(run, data)?.result;
+    if (result == null || result.kind != TowerEventKind.test) return;
+    if (result.roll == null) return;
+    // The pop-in plays the die: the floor's line sets it down at once.
+    ref.read(towerProvider.notifier).markEventShown();
+    setState(() {
+      _checkRolling = result;
+      _checkAmbush = towerCheckAmbushOf(run, data);
+    });
+  }
+
+  void _checkDone(TowerData data) {
+    final ambush = _checkAmbush;
+    setState(() => _checkRolling = null);
+    if (!ambush) return;
+    final run = ref.read(towerProvider).value?.run;
+    if (run == null || run.isOver) return;
+    // The arrival pop-in is not for a floor entered by an ambush.
+    _arrivalSeen = '${run.seed}:${run.floor}';
+    _fight(run, data);
+  }
+
   /// The floor whose pedlar pop-in was put up this visit (once a landing).
   int? _pedlarFloor;
 
@@ -168,6 +233,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   bool _arrivalLoaded = false;
   bool _arrivalFast = false;
   String? _arrivalUp;
+
+  /// The ambush's banner up now (`seed:floor`), in place of the arrival
+  /// pop-in on an ambush floor (A of the user's pick of 6 December); and the
+  /// sudden event whose card (B) has been tapped (it opens the choice).
+  String? _ambushUp;
+  String? _eventIntroSeen;
 
   @override
   void initState() {
@@ -189,11 +260,18 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   void _maybeArrival(TowerRun run, TowerData data) {
     if (!_arrivalLoaded || _arrivalUp != null) return;
     if (towerLandingStepOf(run, data) == null) return;
+    if (_checkRolling != null) return;
     if (_arrivalFast || ref.read(towerFastRoundsProvider)) return;
     final key = '${run.seed}:${run.floor}';
     if (_arrivalSeen == key) return;
     _arrivalSeen = key;
-    _arrivalUp = key;
+    // An ambush floor opens with the banner, then the fight (Tower only).
+    if (towerFloorEffectsOf(run, data)
+        .any((e) => e.kind == TowerFloorEffectKind.ambush)) {
+      _ambushUp = key;
+    } else {
+      _arrivalUp = key;
+    }
     SharedPreferences.getInstance()
         .then((p) => p.setString(_arrivalPrefsKey, key))
         .catchError((_) => false);
@@ -379,6 +457,91 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The rail's fork marks of a door climb (rules 12): a mark for each fork
   /// from floor 1, open while its door step is up, closed to the door taken
   /// afterwards.
+  /// A descent waiting for its next node: the depth's view of the map, one
+  /// card for each way down (Maps' DescentDepthView). A way taken is saved as
+  /// the run's path and the node's fight follows, as a floor's does.
+  Widget _descentRoute(TowerRun run) {
+    final progress = DescentProgress.ofRun(run);
+    return Scaffold(
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'descent_title')),
+          actions: const [FeedbackSlot()]),
+      body: TowerBackdrop(
+        floor: run.floor,
+        child: SafeArea(
+          child: DescentDepthView(
+            key: const Key('tower_descent_route'),
+            progress: progress,
+            onGo: (node) => _descentGo(run, node),
+            onOpenMap: () => _openDescentMap(context, run),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A stop of the descent (a rest, a trader, a treasure, an event): the
+  /// choice is Core's (descentChooseStop); the screen says what it gave.
+  Widget _descentStop(TowerRun run, TowerData data) {
+    final shown = _stopShown;
+    final view = descentStopOf(run);
+    final stem = shown?.stem ?? descentStopStem(view!);
+    Future<void> choose(int option) async {
+      final language = ref.read(appLanguageProvider);
+      final next = descentChooseStop(run, data, option);
+      if (identical(next, run)) return;
+      await ref.read(towerProvider.notifier).setRun(next);
+      final done = descentStopResultOf(next, run.floor);
+      final key =
+          descentStopResultKey(language, stem, option, passed: done?.passed);
+      if (key != null && mounted) {
+        setState(() => _stopShown = (
+              stem: stem,
+              depth: run.floor,
+              options: view!.options,
+              result: key
+            ));
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'descent_title')),
+          actions: const [FeedbackSlot()]),
+      body: TowerBackdrop(
+        floor: run.floor,
+        child: SafeArea(
+          child: DescentStopScreen(
+            stem: stem,
+            depth: shown?.depth ?? run.floor,
+            options: shown?.options ?? view!.options,
+            resultKey: shown?.result,
+            onChoose: choose,
+            onContinue: () => setState(() => _stopShown = null),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The way picked on the map: saved as the run's path; the node's fight
+  /// follows as a floor's does.
+  void _descentGo(TowerRun run, DescentNode node) =>
+      ref.read(towerProvider.notifier).setRun(descentStep(run, node.id));
+
+  /// The whole map, read-only while the party stands on its node (no way to
+  /// pick), with "Go down" while it waits for one.
+  void _openDescentMap(BuildContext context, TowerRun run) {
+    final progress = DescentProgress.ofRun(run);
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => TowerNight(
+            child: DescentMapScreen(
+                progress: progress,
+                onGo: descentNeedsRoute(run)
+                    ? (node) => _descentGo(run, node)
+                    : null))));
+  }
+
   List<TowerForkMark> _forkMarks(TowerRun run) {
     if (!run.doorsOn) return const [];
     final pending = towerDoorPendingFork(run);
@@ -424,6 +587,36 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         });
       }
     }
+    // A descent's stop: its scene and choices, then what the choice gave.
+    if (_stopShown != null || descentStopOf(run) != null) {
+      return _descentStop(run, data);
+    }
+    // A descent between two nodes: the map's way down comes first.
+    if (descentNeedsRoute(run)) return _descentRoute(run);
+    // A new skill waits for its face (the trial, tower_skill_face.dart): the
+    // step comes before anything else on the landing.
+    if (towerLandingStepOf(run, data) == TowerLandingStep.placeSkill) {
+      return Scaffold(
+        appBar: AppBar(
+          title: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(_towerTitleOf(ref, run))),
+          actions: const [FeedbackSlot()],
+        ),
+        body: TowerBackdrop(
+          floor: run.floor,
+          child: SafeArea(
+            child: TowerPlaceSkill(
+              run: run,
+              data: data,
+              onPlace: (face) =>
+                  ref.read(towerProvider.notifier).placeSkill(face, data: data),
+            ),
+          ),
+        ),
+      );
+    }
     final choosing = run.status == TowerStatus.choosing;
     _maybePedlar(run, data);
     _maybeArrival(run, data);
@@ -466,7 +659,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         title: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(tr(ref, 'tower_name'))),
+            child: Text(_towerTitleOf(ref, run))),
         actions: [
           IconButton(
             key: const Key('tower_leave'),
@@ -510,22 +703,32 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                     alignment: Alignment.centerLeft,
                                     minWidth: 0,
                                     maxWidth: towerLadderWidth + 12,
-                                    child: Padding(
-                                      padding:
-                                          const EdgeInsets.fromLTRB(8, 4, 4, 8),
-                                      child: TowerLadder(
-                                          key: _ladder,
-                                          floor: headFloor,
-                                          jump: jump,
-                                          forks: _forkMarks(run),
-                                          skipped: run.skippedFloors,
-                                          best: ref
-                                                  .watch(towerProvider)
-                                                  .value
-                                                  ?.progress
-                                                  .bestFloor ??
-                                              0),
-                                    ),
+                                    child: run.isDescent
+                                        ? Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                8, 4, 4, 8),
+                                            child: DescentMiniMap(
+                                                progress:
+                                                    DescentProgress.ofRun(run),
+                                                width: towerLadderWidth,
+                                                onOpen: () => _openDescentMap(
+                                                    context, run)))
+                                        : Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                8, 4, 4, 8),
+                                            child: TowerLadder(
+                                                key: _ladder,
+                                                floor: headFloor,
+                                                jump: jump,
+                                                forks: _forkMarks(run),
+                                                skipped: run.skippedFloors,
+                                                best: ref
+                                                        .watch(towerProvider)
+                                                        .value
+                                                        ?.progress
+                                                        .bestFloor ??
+                                                    0),
+                                          ),
                                   ),
                                 ),
                               ),
@@ -576,11 +779,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                       busy: _busy,
                                                       onFight: () =>
                                                           _fight(run, data),
-                                                      onFace: () => ref
-                                                          .read(towerProvider
-                                                              .notifier)
-                                                          .resolveCheck(
-                                                              data: data),
+                                                      onFace: () =>
+                                                          _faceCheck(data),
                                                     )
                                                   : choosing &&
                                                           run.pendingGear !=
@@ -784,6 +984,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                       data: data,
                                                                                       event: event,
                                                                                       busy: _busy,
+                                                                                      eventIntroSeen: _eventIntroSeen,
+                                                                                      onEventIntro: (key) => setState(() => _eventIntroSeen = key),
                                                                                       onFight: () => _fight(run, data),
                                                                                       onFightWith: (id) => _fightWith(id, data),
                                                                                       onParley: (talk) => _parley(run, data, talk),
@@ -811,6 +1013,20 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               onClose: () => setState(() => _arrivalUp = null),
             ),
           ),
+        // The ambush's banner: over the floor; when it closes the fight
+        // starts with the foes first (when nothing else is left to choose).
+        if (_ambushUp == '${run.seed}:${run.floor}')
+          Positioned.fill(
+            child: TowerAmbushBanner(
+              key: ValueKey('tower_ambush_$_ambushUp'),
+              onClose: () {
+                setState(() => _ambushUp = null);
+                if (towerLandingStepOf(run, data) == TowerLandingStep.fight) {
+                  _fight(run, data);
+                }
+              },
+            ),
+          ),
         // The bookmarks sit over the whole floor (the weather too).
         Positioned(
           top: 0,
@@ -832,6 +1048,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 which: _bookmark!,
                 onClose: () => setState(() => _bookmark = null)),
           ),
+        // The check's d20 in its own pop-in, then straight on.
+        if (_checkRolling != null)
+          Positioned.fill(
+            child: TowerCheckRoll(
+              key: ValueKey('tower_check_${run.seed}_${run.floor}'),
+              result: _checkRolling!,
+              ambush: _checkAmbush,
+              onDone: () => _checkDone(data),
+            ),
+          ),
       ]),
     );
   }
@@ -844,6 +1070,8 @@ class _FloorIntro extends ConsumerWidget {
     required this.data,
     required this.busy,
     required this.onFight,
+    this.eventIntroSeen,
+    this.onEventIntro,
     this.onFightWith,
     this.onShortcut,
     this.onParley,
@@ -856,6 +1084,11 @@ class _FloorIntro extends ConsumerWidget {
 
   /// The setback's check waiting (the event modal): Face it rolls it.
   final VoidCallback? onFace;
+
+  /// The sudden event whose card has been tapped (`seed:floor:kind`), and
+  /// the tap: the card (B) comes before the event's modal.
+  final String? eventIntroSeen;
+  final void Function(String key)? onEventIntro;
 
   final TowerRun run;
   final TowerData data;
@@ -959,13 +1192,15 @@ class _FloorIntro extends ConsumerWidget {
             // (on a narrow phone they wrap instead of running under them).
             TowerTabsClear(
               lines: [
+                // A descent has no band of the Tower: its depth stands alone.
+                if (!run.isDescent)
+                  (
+                    tr(ref, 'tower_band_$band').toUpperCase(),
+                    theme.textTheme.labelMedium
+                        ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+                  ),
                 (
-                  tr(ref, 'tower_band_$band').toUpperCase(),
-                  theme.textTheme.labelMedium
-                      ?.copyWith(letterSpacing: 1.2, color: inkGrey)
-                ),
-                (
-                  tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}'),
+                  _floorTitleOf(ref, run),
                   theme.textTheme.headlineMedium
                       ?.copyWith(fontWeight: FontWeight.w800)
                 ),
@@ -984,14 +1219,13 @@ class _FloorIntro extends ConsumerWidget {
                 return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
-                          maxLines: shrink ? 1 : null,
-                          style: theme.textTheme.labelMedium
-                              ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+                      if (!run.isDescent)
+                        fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
+                            maxLines: shrink ? 1 : null,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                                letterSpacing: 1.2, color: inkGrey))),
                       // The floor's number, large and paper white (v1.1005).
-                      fit(Text(
-                          tr(ref, 'tower_floor_of')
-                              .replaceAll('{n}', '${run.floor}'),
+                      fit(Text(_floorTitleOf(ref, run),
                           key: const Key('tower_floor_label'),
                           maxLines: shrink ? 1 : null,
                           style: theme.textTheme.headlineMedium?.copyWith(
@@ -1005,15 +1239,18 @@ class _FloorIntro extends ConsumerWidget {
             ),
             Wrap(spacing: 8, children: [
               TowerCoinChip(coins: run.coins),
-              if (run.heat > 0) TowerHeatChip(heat: run.heat),
+              if (run.heat > 0)
+                TowerHeatChip(heat: run.heat, fever: run.isDescent),
             ]),
-            Text(tr(ref, 'tower_floor_${run.floor}'),
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+            if (!run.isDescent)
+              Text(tr(ref, 'tower_floor_${run.floor}'),
+                  style: theme.textTheme.bodyLarge
+                      ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
             if (event case final e?) ...[
               const SizedBox(height: 10),
               if (e.result case final r? when r.to == run.floor)
                 TowerEventResultLine(r,
+                    deal: e.deal,
                     rolls: ref.read(towerProvider.notifier).eventIsNew(r),
                     onShown: ref.read(towerProvider.notifier).markEventShown),
               if (e.revisit) ...[
@@ -1139,6 +1376,8 @@ class _FloorIntro extends ConsumerWidget {
               InkHeroBand(
                 plate: towerBackdropAsset(band),
                 sprite: heroSpriteFor(run.raceId, run.professionId),
+                raceId: run.raceId,
+                professionId: run.professionId,
                 health: hp,
                 healthText: '${run.health} / ${hero.maxHealth}',
                 healthKey: const Key('tower_health'),
@@ -1197,6 +1436,22 @@ class _FloorIntro extends ConsumerWidget {
           ],
         ));
     if (modalCard == null) return scroll;
+    // A sudden event first shows its card (B); a tap opens the choice.
+    final shown = event;
+    final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
+    if (shown != null &&
+        shown.kind != null &&
+        onEventIntro != null &&
+        eventIntroSeen != introKey) {
+      return Stack(fit: StackFit.expand, children: [
+        IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+        TowerEventIntro(
+          key: ValueKey('popin:$introKey'),
+          kind: shown.kind!,
+          onTap: () => onEventIntro!(introKey),
+        ),
+      ]);
+    }
     final note = Theme.of(context).textTheme.bodySmall?.copyWith(
         color: onFace != null ? inkRed : inkGrey, fontWeight: FontWeight.w700);
     final noteText = tr(
@@ -1292,7 +1547,7 @@ class _FloorSkeleton extends ConsumerWidget {
         title: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(tr(ref, 'tower_name'))),
+            child: Text(_towerTitleOf(ref, run))),
         actions: const [FeedbackSlot()],
       ),
       body: TowerBackdrop(
@@ -1360,9 +1615,10 @@ class TowerSkeletonHeader extends ConsumerWidget {
                 towerTagBehind(InkTag(tr(ref, 'weather_${kind.name}')))
               ]),
             ),
-          Text(tr(ref, 'tower_floor_${run.floor}'),
-              style: theme.textTheme.bodyLarge
-                  ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+          if (!run.isDescent)
+            Text(tr(ref, 'tower_floor_${run.floor}'),
+                style: theme.textTheme.bodyLarge
+                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
         ],
       ),
     );

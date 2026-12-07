@@ -10,6 +10,7 @@ import '../../combat/field_anomaly.dart' show FightStage;
 import '../../data/tower/tower_fast_rounds.dart' show towerFastRoundsOffered;
 import '../../data/tower/tower_events.dart'
     show TowerEventKind, towerEventKindOf;
+import '../../data/tower/tower_death_line.dart' show towerDeathLineKeyOf;
 import '../../data/tower/tower_floors.dart' show TowerFloor;
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_presence.dart' show towerPresenceFor;
@@ -46,6 +47,7 @@ FightScreen towerFightScreen(
   void Function(int round)? onRound,
   void Function(bool won)? onFinished,
   TowerData? data,
+  String? Function()? deathLine,
 }) {
   final spare = data == null ? null : towerOpeningDieOf(run, data);
   return FightScreen(
@@ -66,6 +68,8 @@ FightScreen towerFightScreen(
         shortWardens: run.shortWardens,
         blowCap: towerBlowCapOf(floor.floor, on: run.blowCap),
         foeDiceRead: towerFoeDiceReadOf(floor.floor),
+        foeRealDice: run.foeRealDice,
+        armourMeter: run.armourMeter,
         fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
         presence: data == null || !run.presence
             ? 0
@@ -73,6 +77,7 @@ FightScreen towerFightScreen(
     rival: towerFightIsRival(run),
     onRound: onRound,
     onFinished: onFinished,
+    towerDeathLine: deathLine,
   );
 }
 
@@ -108,6 +113,8 @@ Future<TowerFightResult?> towerFightFor(
     if (!context.mounted) return null;
   }
   ref.read(combatActiveProvider.notifier).state = true;
+  // The death moment's line, known once the fight's loss is saved.
+  String? deathKey;
   final won = await Navigator.of(context).push<bool>(MaterialPageRoute(
     builder: (_) {
       final screen = fight.wrap(towerFightScreen(
@@ -123,9 +130,15 @@ Future<TowerFightResult?> towerFightFor(
         // Over: the run as the fight left it, saved before its last screen
         // closes (an app closed there keeps the win, or the killer). The
         // floor screen sets the same run when the fight pops.
-        onFinished: (won) => ref.read(towerProvider.notifier).fightOver(
-            fight.after(run,
-                won: won, rounds: fight.rounds > 0 ? fight.rounds : null)),
+        onFinished: (won) {
+          final over = fight.after(run,
+              won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
+          if (!won && over.killer != null) {
+            deathKey = towerDeathLineKeyOf(over.killer!, run.seed);
+          }
+          ref.read(towerProvider.notifier).fightOver(over);
+        },
+        deathLine: () => deathKey,
       ));
       // The Tower's fights wear the Tower: a warden's or a boss's floor its
       // own picture, the others their band's, the hall's stone under the dice

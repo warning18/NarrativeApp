@@ -26,8 +26,11 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
   // The rules as v2.10.161 played them (support/tower_defaults.dart).
   towerPlayV161Defaults();
   tearDownAll(towerPlayLiveDefaults);
@@ -321,7 +324,9 @@ void main() {
           expect(next.crest, floor);
           expect(next.setbacks, 1);
           expect(next.heightCleared, floor);
-          expect(next.marks, towerMarksOf(floor, next.refused.length));
+          // A refusal pays coins on a climb begun since v2.10.220, no mark.
+          expect(next.marks,
+              towerMarksOf(floor, next.refusalCoins ? 0 : next.refused.length));
           // None left: no test is offered again this run.
           for (var f = floor + 1; f < towerTop; f++) {
             expect(towerEventKindOf(next.copyWith(floor: f)),
@@ -416,7 +421,9 @@ void main() {
         expect(mid.lastEvent!.to, floor + 2);
         expect(mid.spoils, isNot(contains(floor + 1)));
         expect(mid.taken, isNot(contains(floor + 1)));
-        expect(mid.marks, towerMarksOf(floor + 1, mid.refused.length));
+        // A refusal pays coins on a climb begun since v2.10.220, no mark.
+        expect(mid.marks,
+            towerMarksOf(floor + 1, mid.refusalCoins ? 0 : mid.refused.length));
         // The skipped floor's level-ups: its picks wait, its health added.
         final earned = (towerLevelAfter(floor + 1) - 1) * levelStatPicks;
         expect(towerPendingPicks(mid), earned - mid.statPicks.length);

@@ -281,7 +281,9 @@ extension _FightDiceRules on _FightScreenState {
               perceptionCritBonus(actor.professionId, actor.perception) +
               (actor.isPlayer ? _core.ledgerChain : 0)
           : 0,
-      armor: actor.armor,
+      // With the armour meter, a skill that strikes from armour (Bastion
+      // Slam) reads the meter as it stands.
+      armor: _armourMeterOn ? actor.armourMeter : actor.armor,
     );
     if (!played.hasKeyword(FaceKeyword.pain) || result.damageDealt <= 0) {
       return result;
@@ -403,7 +405,7 @@ extension _FightDiceRules on _FightScreenState {
       for (final member in _party) {
         if (member.isKnockedOut) continue;
         member.block = max(member.block, wall);
-        _fx(VfxStyle.shield, _memberCardKey(member.id), delayMs: 250);
+        _fx(VfxStyle.shield, _memberAimKey(member.id), delayMs: 250);
       }
     }
     return combos.contains(PartyCombo.wellspring) ? wellspringMana : 0;
@@ -419,7 +421,7 @@ extension _FightDiceRules on _FightScreenState {
       if (member.id == healed.id || member.isKnockedOut) continue;
       member.currentHealth =
           min(member.maxHealth, member.currentHealth + share);
-      _fx(VfxStyle.heal, _memberCardKey(member.id),
+      _fx(VfxStyle.heal, _memberAimKey(member.id),
           delayMs: 300, text: '+$share', textKind: VfxTextKind.heal);
     }
     entries.add(_LogEntry(
@@ -447,7 +449,7 @@ extension _FightDiceRules on _FightScreenState {
       final after = extras.cleansed(member.statusEffects);
       if (after.length == member.statusEffects.length) continue;
       member.statusEffects = after;
-      _fx(VfxStyle.radiance, _memberCardKey(member.id), delayMs: 300);
+      _fx(VfxStyle.radiance, _memberAimKey(member.id), delayMs: 300);
       entries.add(_LogEntry(
         trFor(lang, 'skill_cleansed').replaceAll('{name}', member.displayName),
         _LogKind.playerHeal,
@@ -460,7 +462,7 @@ extension _FightDiceRules on _FightScreenState {
         member.currentHealth = min(member.maxHealth, before + healing);
         final gained = member.currentHealth - before;
         if (gained <= 0) continue;
-        _fx(VfxStyle.heal, _memberCardKey(member.id),
+        _fx(VfxStyle.heal, _memberAimKey(member.id),
             delayMs: 300, text: '+$gained', textKind: VfxTextKind.heal);
         entries.add(_LogEntry(
           trFor(lang, 'skill_party_mended')
@@ -522,7 +524,7 @@ extension _FightDiceRules on _FightScreenState {
             element: element);
       }
       _bestHitThisRound = max(_bestHitThisRound, landed);
-      _fx(VfxStyle.whirl, _enemyCardKey(other.key),
+      _fx(VfxStyle.whirl, _enemyAimKey(other.key),
           delayMs: 200, text: '-$landed', textKind: VfxTextKind.damage);
       entries.add(_LogEntry(
         trFor(lang, logKey)
@@ -554,7 +556,7 @@ extension _FightDiceRules on _FightScreenState {
         final landed = _landHitOnEnemy(enemy, amount, 'None', entries, lang);
         enemy.currentHealth = max(0, enemy.currentHealth - landed);
         _bestHitThisRound = max(_bestHitThisRound, landed);
-        _fx(style ?? VfxStyle.heavySlash, _enemyCardKey(enemy.key),
+        _fx(style ?? VfxStyle.heavySlash, _enemyAimKey(enemy.key),
             delayMs: 350, text: '-$landed', textKind: VfxTextKind.damage);
       }
 
@@ -562,7 +564,7 @@ extension _FightDiceRules on _FightScreenState {
         if (member.isKnockedOut || amount <= 0) return;
         member.currentHealth =
             min(member.maxHealth, member.currentHealth + amount);
-        _fx(VfxStyle.heal, _memberCardKey(member.id),
+        _fx(VfxStyle.heal, _memberAimKey(member.id),
             delayMs: 350, text: '+$amount', textKind: VfxTextKind.heal);
       }
 
@@ -617,7 +619,7 @@ extension _FightDiceRules on _FightScreenState {
           for (final member in _party) {
             if (member.isKnockedOut) continue;
             member.block += power ~/ 2;
-            _fx(VfxStyle.stoneShield, _memberCardKey(member.id),
+            _fx(VfxStyle.stoneShield, _memberAimKey(member.id),
                 delayMs: 350,
                 text: '+${power ~/ 2}',
                 textKind: VfxTextKind.block);
@@ -652,7 +654,7 @@ extension _FightDiceRules on _FightScreenState {
   /// dice_tamper.dart), aimed at [targetId] for a Curse.
   void _applyTamper(_EnemyMember enemy, EnemyMoveResult move, String targetId,
       AppLanguage lang, int delay) {
-    final key = _enemyCardKey(enemy.key);
+    final key = _enemyAimKey(enemy.key);
     _fx(VfxStyle.voidRift, key, delayMs: delay);
     switch (move.tamper) {
       case DiceTamper.hex:
@@ -686,7 +688,7 @@ extension _FightDiceRules on _FightScreenState {
                 '${move.message} ${trFor(lang, 'sign_log_ember')}',
                 _LogKind.playerHeal,
               )));
-          _fx(VfxStyle.holyFire, _memberCardKey(victim.id),
+          _fx(VfxStyle.holyFire, _memberAimKey(victim.id),
               delayMs: delay + 200);
           return;
         }
@@ -704,7 +706,7 @@ extension _FightDiceRules on _FightScreenState {
             _LogKind.enemyDamage,
           ));
         });
-        _fx(VfxStyle.weaken, _memberCardKey(victim.id), delayMs: delay + 200);
+        _fx(VfxStyle.weaken, _memberAimKey(victim.id), delayMs: delay + 200);
       case DiceTamper.mirror:
       case null:
         _update(() => _log.add(_LogEntry(move.message, _LogKind.info)));
@@ -730,7 +732,7 @@ extension _FightDiceRules on _FightScreenState {
     final before = victimId == null ? null : _currentFaces[victimId];
     if (victim == null || before == null || victim.dieFaces.isEmpty) return;
     final again = _landedFace(victim, rollDie(victim.dieFaces, _random));
-    _fx(VfxStyle.voidRift, _memberCardKey(victim.id), delayMs: 100);
+    _fx(VfxStyle.voidRift, _memberAimKey(victim.id), delayMs: 100);
     _update(() {
       _currentFaces[victim.id] = again;
       // Rolled again, the die is kept only if it lands Steady now.
@@ -758,7 +760,7 @@ extension _FightDiceRules on _FightScreenState {
     if (opposite == null) return;
     final flipped = _landedFace(actor, faceFromJson(faces[opposite], opposite));
     final lang = ref.read(appLanguageProvider);
-    _fx(VfxStyle.crit, _memberCardKey(actor.id));
+    _fx(VfxStyle.crit, _memberAimKey(actor.id));
     _update(() {
       _nudgesLeft--;
       _currentFaces[actor.id] = flipped;

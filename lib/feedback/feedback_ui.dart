@@ -165,23 +165,35 @@ class FeedbackButton extends ConsumerWidget {
         ),
       );
 
+  /// Whether the note sheet is open: a second tap on the button closes it.
+  static bool _sheetOpen = false;
+
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final key = ref.read(feedbackNavigatorKeyProvider);
     final navigator = key.currentState;
     final nav = key.currentContext;
     if (navigator == null || nav == null) return;
+    if (_sheetOpen) {
+      navigator.maybePop();
+      return;
+    }
     final routes = ref.read(feedbackRoutesProvider);
     // What the app shows is read now, before the sheet covers it.
     final page = routes.topPage;
     final overlay = routes.overlayOpen;
     final probe =
         captureFeedback(ref, nav, comment: '', page: page, overlay: overlay);
-    await showModalBottomSheet<void>(
-      context: nav,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => FeedbackSheet(probe: probe),
-    );
+    _sheetOpen = true;
+    try {
+      await showModalBottomSheet<void>(
+        context: nav,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => FeedbackSheet(probe: probe),
+      );
+    } finally {
+      _sheetOpen = false;
+    }
   }
 }
 

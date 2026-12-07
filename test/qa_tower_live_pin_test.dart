@@ -19,8 +19,15 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
+import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
+import 'package:narrative_data_app/data/tower/tower_coin_sink.dart';
+import 'package:narrative_data_app/data/tower/tower_presence.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 
@@ -173,8 +180,60 @@ void main() {
   // 3 / 56 / 5519 and 99 / 313 / 10855 became the pins below. On 7,500 and
   // 12,500 climbs (Heat 0, every calling): wins 0.85 -> 2.24% and
   // 20.62 -> 23.46%; deaths by floor 10 57.6 -> 27.5% and 9.8 -> 5.6%.
-  const none = (top: 5, floor20: 98, floorSum: 7112);
-  const all = (top: 108, floor20: 349, floorSum: 11440);
+  // v2.10.200 to v2.10.204, the seven trials made rules (the user's "all
+  // yellow become integrated in the game": a new skill on a face the player
+  // chooses, the riskier gamble, Presence, the coin sink, the calm first
+  // fight, the clans from the hero, clan rank; then the mage's rank-ups and
+  // Channel kept with the skill face, v2.10.204). This pin played them off
+  // until now (test/support/tower_old_rules.dart): 5 / 98 / 7112 and
+  // 108 / 349 / 11440 became the pins below, on the same 500 seeds. On
+  // 2,000 seeds (1 to 2000, Heat 0, the same seeds both ways): wins
+  // 2.2 -> 2.6% without unlocks and 24.0 -> 23.9% with all of them, floor 20
+  // 19.9 -> 20.8% and 68.9 -> 69.2%, the mean floor 14.33 -> 14.25 and
+  // 22.99 -> 22.83. The 500-seed top without unlocks (5 -> 15 climbs) is
+  // mostly these seeds: 44 -> 52 climbs on the 2,000.
+  // v2.10.221 (Core, the user's 2% cap kept, #1471): the mage's foes 1.00
+  // (was .96) and its health an unlock 1.45 (was 1.15). On 4,000 seeds a
+  // calling the top with no unlocks 2.29 -> 1.85% (the mage 3.10 -> 1.77%),
+  // with every unlock unchanged (the mage 22.07%). Here: the top 15 -> 12
+  // climbs without unlocks, 117 -> 113 with all.
+  const none = (top: 12, floor20: 95, floorSum: 6977);
+  const all = (top: 113, floor20: 350, floorSum: 11414);
+
+  // The pins above are the game's only while the bot plays what a new climb
+  // plays: the seven rules on, with no test switch set.
+  test('the live Tower plays the rules of v2.10.200', () {
+    expect(towerSkillFaceOverride, isNull);
+    expect(towerRiskyGambleOverride, isNull);
+    expect(towerPresenceOverride, isNull);
+    expect(towerCoinSinkOverride, isNull);
+    expect(towerCalmFirstOverride, isNull);
+    expect(towerClansOpenOverride, isNull);
+    expect(towerClanRankOverride, isNull);
+    expect([
+      towerSkillFaceOn,
+      towerRiskyGambleOn,
+      towerPresenceOn,
+      towerCoinSinkOn,
+      towerCalmFirstOn,
+      towerClansOpenOn,
+      towerClanRankOn,
+    ], everyElement(isTrue),
+        reason: 'a rule of v2.10.200 is off for new climbs');
+    final run = playTowerRun(
+        seed: 1,
+        data: towerDataFromAssets(),
+        events: towerEventsLive,
+        rules: towerRulesLive);
+    expect([
+      run.skillFace,
+      run.riskyGamble,
+      run.presence,
+      run.coinSink,
+      run.calmFirst
+    ], everyElement(isTrue),
+        reason: 'the bot\'s climb does not play a rule of v2.10.200');
+  });
 
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());

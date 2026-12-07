@@ -9,7 +9,6 @@ import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 
 List<DieCubeFace> _faces(int n) => [
       for (var i = 0; i < n; i++)
@@ -45,7 +44,6 @@ void main() {
     await tester.pumpWidget(_die(rolling: false));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(PolyDie3D), findsOneWidget);
-    expect(find.byType(PolyDie), findsNothing);
   });
 
   testWidgets('the dice mounted after a slow roll are still solids, cheaper',
@@ -60,7 +58,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_die(rolling: false));
     expect(find.byType(PolyDie3D), findsOneWidget);
-    expect(find.byType(PolyDie), findsNothing, reason: 'never a flat die');
     expect(glyphs, findsNothing, reason: 'no plaques on a slow phone');
   });
 

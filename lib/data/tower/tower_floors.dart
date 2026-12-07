@@ -10,7 +10,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/battlefield_condition.dart';
-import '../../combat/combat_engine.dart' show isBossEnemy;
+import '../../combat/combat_engine.dart' show isBossEnemy, isDescentOnlyEnemy;
 import '../../combat/encounter.dart';
 import '../../combat/enemy_affix.dart';
 import 'tower_tables.dart';
@@ -56,6 +56,15 @@ enum TowerStream {
   /// The coin sink's 2nd and 3rd stall boons (tower_coin_sink.dart):
   /// towerRandom(seed, floor x 4 + n, stallBoon).
   stallBoon,
+
+  /// The Green Descent's map (descent_map.dart): towerRandom(seed, depth,
+  /// descentMap) lays out a depth's lanes, edges and node kinds. Appended
+  /// last, so every other stream keeps its draws.
+  descentMap,
+
+  /// The Green Descent's stops (descent_stops.dart): towerRandom(seed,
+  /// depth x 8 + lane, descentStop) draws a node's event and its checks.
+  descentStop,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -84,7 +93,26 @@ class TowerFloor {
     this.heat = 0,
     this.rules = 1,
     this.foeScale = 1.0,
+    this.calm = false,
   });
+
+  /// The climb's calm first fight (tower_calm_first.dart): no ambush, no
+  /// Elite, no affix, no condition or weather anomaly.
+  final bool calm;
+
+  /// This floor as the calm first fight: its foes as drawn, plain.
+  TowerFloor calmed() => TowerFloor(
+        floor: floor,
+        kind: kind,
+        chapter: chapter,
+        extra: extra,
+        enemyIds: enemyIds,
+        events: events,
+        heat: heat,
+        rules: rules,
+        foeScale: foeScale,
+        calm: true,
+      );
 
   /// 1..[towerTop].
   final int floor;
@@ -154,11 +182,12 @@ class TowerFloor {
         heat: heat,
         rules: rules,
         foeScale: foeScale * scale,
+        calm: calm,
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
   /// towerEarlyFloorOf): the app's ambush, forced.
-  bool get ambush => towerEarlyFloorOf(rules, floor);
+  bool get ambush => !calm && towerEarlyFloorOf(rules, floor);
 
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
@@ -194,7 +223,9 @@ class TowerFloor {
           int mageMana = 0,
           bool shortWardens = false,
           double? blowCap,
-          int foeDiceRead = 0}) =>
+          int foeDiceRead = 0,
+          bool foeRealDice = false,
+          bool armourMeter = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -203,6 +234,8 @@ class TowerFloor {
         forcedCondition: ambush ? BattlefieldCondition.ambush : null,
         forcedAffixes: affixes,
         forceElite: elite,
+        // The calm first fight: no Elite or affix rolled, no condition.
+        calmOpening: calm,
         keepWounds: true,
         lossContinues: true,
         tower: true,
@@ -211,6 +244,9 @@ class TowerFloor {
         autoFirstRoll: autoFirstRoll,
         // The foes' dice (foe_die.dart): a picture of their rolls.
         foeDice: foeDiceOn,
+        foeRealDice: foeRealDice,
+        // Armour as a fight meter (the climb's switch, armour_meter.dart).
+        armourMeter: armourMeter,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,
@@ -235,6 +271,7 @@ List<String> towerPoolOf(int chapter, Map<String, dynamic> enemies) => [
             ((value['minChapter'] as num?)?.toInt() ?? 1) <= chapter &&
             !isBossEnemy(key, value) &&
             value['hunterOnly'] != true &&
+            !isDescentOnlyEnemy(value) &&
             !key.endsWith('_turned') &&
             !towerExcludedEnemies.contains(key))
           key,

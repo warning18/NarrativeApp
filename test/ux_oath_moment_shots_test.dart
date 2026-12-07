@@ -65,7 +65,7 @@ Widget _buttons(String clan) =>
           child: const Text('Swear')),
       TextButton(
           onPressed: () {},
-          child: Text('Not now (+1 mark)',
+          child: Text('Not now (+2 coins)',
               style: _p(14, inkGold, w: FontWeight.w700))),
     ]);
 

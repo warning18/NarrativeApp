@@ -4,6 +4,8 @@
 
 import '../../providers/player_session_provider.dart';
 import '../factions.dart' show PoliticsState;
+import '../sim_combat.dart' show SimCharacter;
+import 'tower_die_upgrades.dart';
 import 'tower_hero.dart';
 import 'tower_run.dart';
 
@@ -15,8 +17,9 @@ const double _towerClanStanding = 22;
 /// dice (the one in play and its skills on its faces), skills, spells,
 /// worn and carried gear, the potions it carries into a fight, and its
 /// clan at Friend. Nothing of the story: no gold, quests, allies or flags.
-PlayerSession towerSessionOf(TowerRun run, TowerData data) {
-  final hero = towerHeroOf(run, data);
+PlayerSession towerSessionOf(TowerRun run, TowerData data,
+    {SimCharacter? hero}) {
+  hero ??= towerHeroOf(run, data);
   return PlayerSession(
     level: hero.level,
     currentXP: 0,
@@ -61,6 +64,9 @@ PlayerSession towerSessionOf(TowerRun run, TowerData data) {
     trainingTaken: {...hero.trainingTaken},
     // The skills ranked up (v2.4.0): the fight plays them at their tier.
     skillTiers: {...hero.skillTiers},
+    // The faces the climb changed (the Deaf Smith, the coin sink), as the
+    // story's die upgrades: the fight works them in (smithedFaces).
+    diceUpgrades: towerDieUpgradesOf(run, data),
     statPickOffer: towerStatPickOffer(run, data),
     politics: towerPoliticsOf(run),
   );

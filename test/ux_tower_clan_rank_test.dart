@@ -28,7 +28,7 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final key = GlobalKey();
   final data = towerDataFromAssets();
-  tearDown(() => towerClanRankOverride = null);
+  tearDown(() => towerClanRankOverride = false);
 
   Future<void> show(WidgetTester tester, Widget home,
       {Map<String, Object> prefs = const {}}) async {
@@ -83,8 +83,11 @@ void main() {
     // Rank names are Narrative's: 112 favour is rank 4, "Kin"; 165 rank 5.
     expect(find.text('4 · Kin'), findsOneWidget);
     expect(find.text('5 · Honoured Guest'), findsOneWidget);
-    expect(find.text('Dominion'), findsOneWidget,
-        reason: 'the display name, capitalised');
+    expect(find.text('Lantern Dominion'), findsOneWidget,
+        reason: 'the full two-word name');
+    expect(find.byKey(const Key('tower_clan_motto_dominion')), findsOneWidget);
+    expect(find.text('One flame, one law'), findsOneWidget,
+        reason: 'the motto under the name');
     await shot(tester, 'clans_tab_360');
   });
 

@@ -17,6 +17,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
+import 'package:narrative_data_app/screens/fight/fight_tips.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -90,6 +91,8 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('fight_setup_mana_note')), findsOneWidget);
     expect(find.text('Enter Battle'), findsOneWidget);
+    // The story's tips and loadout chips stay out of the Tower (#1402).
+    expect(find.byType(FightTipsCard), findsNothing);
     navigator().pop();
     await settleApp(tester);
 
@@ -98,5 +101,6 @@ void main() {
     expect(find.byKey(const Key('fight_setup_rules')), findsNothing);
     expect(find.byKey(const Key('fight_doctrine_banner')), findsOneWidget);
     expect(find.byKey(const Key('fight_setup_mana')), findsNothing);
+    expect(find.byType(FightTipsCard), findsOneWidget);
   });
 }

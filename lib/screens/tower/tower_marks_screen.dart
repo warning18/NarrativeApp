@@ -1,6 +1,10 @@
 // The Tower's marks and unlocks (v1.847): the marks in hand, then the ten
 // unlocks by kind with their cost, "Buy" when affordable, "Owned" when held
 // (docs/proposals/the-tower-designs.md, screen 7).
+import '../../data/tower/tower_clans_open.dart'
+    show towerClansOpenOn, towerUnlockOffered;
+import '../../providers/combat_settings_provider.dart'
+    show towerCallingsOpenProvider;
 import '../../widgets/fit_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,8 +105,11 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
             if (_tab == 0)
               for (final (labelKey, kinds) in _groups) ...[
                 InkLabel(tr(ref, labelKey)),
-                for (final u
-                    in towerUnlocks.where((u) => kinds.contains(u.kind)))
+                for (final u in towerUnlocks.where((u) =>
+                    kinds.contains(u.kind) &&
+                    towerUnlockOffered(u,
+                        on: towerClansOpenOn,
+                        callings: ref.watch(towerCallingsOpenProvider))))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Opacity(

@@ -13,6 +13,7 @@ import '../../providers/palette_provider.dart';
 import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_images.dart';
+import 'ink/ink_mist.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_seasons.dart';
 import 'ink/ink_storm.dart';
@@ -130,6 +131,9 @@ class TowerNight extends ConsumerWidget {
                         : 1.0),
             child: Stack(fit: StackFit.passthrough, children: [
               TowerPanelStyle(child: child),
+              // The fog's wisp over the whole screen, edge to edge, panels
+              // and all: very light, soft, no blocks (ink_mist.dart).
+              const Positioned.fill(child: InkMist(wisp: true)),
               // The floor's weather over the pieces, easing between floors,
               // drifting and building (tower_sky_overlay.dart).
               Positioned.fill(
@@ -138,8 +142,6 @@ class TowerNight extends ConsumerWidget {
                       seed: runSeed,
                       floor: floorNow,
                       drift: drift)),
-              if (seasonOnFloor != null && seasonOnFloor != TowerSeason.winter)
-                Positioned.fill(child: InkSeasonLayer(season: seasonOnFloor)),
               if (embers > 0)
                 Positioned.fill(child: InkEmberLayer(count: embers)),
             ])),
@@ -164,6 +166,12 @@ const InkColors _towerInkColors = InkColors(
   ash: inkGrey,
 );
 
+/// A button the season's leaves and petals go behind, never over its label
+/// ("?ake" for Take): its box hides what falls there (InkSeasonBehind).
+Widget _behindSeason(
+        BuildContext context, Set<WidgetState> states, Widget? child) =>
+    InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
+
 ThemeData _inkButtons(ThemeData t) {
   const square = RoundedRectangleBorder();
   return t.copyWith(
@@ -172,6 +180,9 @@ ThemeData _inkButtons(ThemeData t) {
         if (e is! InkColors) e,
       _towerInkColors,
     ],
+    textButtonTheme: TextButtonThemeData(
+        style: (t.textButtonTheme.style ?? const ButtonStyle())
+            .copyWith(backgroundBuilder: _behindSeason)),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: inkRed,
@@ -179,6 +190,7 @@ ThemeData _inkButtons(ThemeData t) {
         disabledBackgroundColor: inkSlate,
         disabledForegroundColor: inkGrey,
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -189,6 +201,7 @@ ThemeData _inkButtons(ThemeData t) {
         disabledForegroundColor: inkGrey,
         elevation: 0,
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -197,6 +210,7 @@ ThemeData _inkButtons(ThemeData t) {
         foregroundColor: inkPaper,
         side: const BorderSide(color: inkPaper),
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
   );

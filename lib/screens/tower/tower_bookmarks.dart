@@ -8,7 +8,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../combat/dice_faces.dart'
+    show faceSkillId, limitedFaceAssignments, skillDisplayName;
 import '../../data/sim_combat.dart';
 import '../../data/tower/tower_session.dart' show towerSessionOf;
 import '../../models/ally_state.dart'
@@ -35,6 +36,8 @@ import '../skills/die_slot_ring.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
+import '../../widgets/rolling_die.dart';
+import '../../widgets/die_skins.dart';
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart' show towerChangesProvider, towerProvider;
 import 'tower_motion.dart';
@@ -618,10 +621,19 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         : (ids.contains(inPlay) ? inPlay : ids.first);
     final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
+    // The skills of the faces of the die in play show on its discs, as the
+    // fight rolls them (the picks that hold, a skill face's own skill).
+    final kept = id == inPlay
+        ? limitedFaceAssignments(faces, hero.diceSkillAssignments,
+            widget.data.skills.cast<String, dynamic>())
+        : const <String, String>{};
+    String? placed(int i) =>
+        id == inPlay ? faceSkillId(faces[i], kept['$i']) : null;
     Widget disc(int i, double side) => TowerFaceDisc(
         key: Key('tower_die_face_$i'),
         face: faces[i],
         side: side,
+        skillId: placed(i),
         selected: _face == i,
         onTap: () => setState(() => _face = i));
 
@@ -663,8 +675,13 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         child: DieSlotRing(
           count: faces.length,
           slot: (i, side, compact) => disc(i, side),
-          center:
-              DieTile(dieId: id, faces: faces.length, size: 96, cutPaper: true),
+          center: RollingDie(
+              faceCount: faces.length,
+              face: _face ?? 0,
+              size: 112,
+              skin: dieSkinOf(id),
+              dieId: id,
+              glyphOf: (i) => towerDieGlyph(faces[i], skillId: placed(i))),
         ),
       ),
       Container(

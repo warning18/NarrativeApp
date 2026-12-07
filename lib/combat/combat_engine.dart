@@ -713,11 +713,24 @@ const Set<String> zoneBossEnemyIds = {
   'glass_shepherd',
 };
 
+/// The Green Descent's guardians (tower_descent.dart's descentGuardians):
+/// fought as tuned, as the Tower's own bosses are, never promoted to Elite
+/// and never given an affix (Descent PR 6: the rolls made its depth-12 keeper
+/// a wall, 82% of the bot's climbs ending there), without a story trophy.
+const Set<String> guardianEnemyIds = {
+  'descent_moss_warden',
+  'descent_stone_sentinel',
+  'descent_bone_keeper',
+  'descent_waking_finger',
+  'descent_gardener',
+};
+
 /// Whether [enemyId] may be drawn at random (a detour, an expedition's
 /// events, a pack) or promoted to Elite: not a boss, a story duel, a
-/// story-only enemy or a zone's boss.
+/// story-only enemy, a zone's boss or a Descent guardian.
 bool isRandomDrawEnemy(String enemyId) =>
     !soloOnlyEnemyIds.contains(enemyId) &&
+    !guardianEnemyIds.contains(enemyId) &&
     !storyOnlyEnemyIds.contains(enemyId) &&
     !zoneBossEnemyIds.contains(enemyId);
 
@@ -835,6 +848,46 @@ Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
     'healAmount': (healAmount * (1 + 0.25 * tier)).round(),
     'damageMultiplier': multiplier + 0.1 * tier,
   };
+}
+
+/// What a skill's main number measures ([skillPowerAt]).
+enum SkillPowerKind { damage, heal, mana, block }
+
+/// A skill's main number at a tier, as its face resolves it: what the
+/// rank-up card shows before and after ("Damage 6 → 8", the user's card of
+/// 5 December 2026), read through the same rules as the fight.
+class SkillPower {
+  const SkillPower(this.kind, this.value);
+  final SkillPowerKind kind;
+  final int value;
+}
+
+/// [skill]'s main number at [tier] ([applySkillTier]): its damage when it
+/// strikes (the hero's [baseDamage] plus its damageMod, times its
+/// multiplier, once per blow, as resolveFace), else its heal, else the mana
+/// it gives, else the block it raises. Null for a skill with none of those.
+/// The Wisdom and alignment bonuses, crits and a channeled face are left
+/// out: the card compares the tiers, not one roll.
+SkillPower? skillPowerAt(Map<String, dynamic> skill, int tier,
+    {int baseDamage = 0}) {
+  final s = applySkillTier(skill, tier);
+  final damageMod = (s['damageMod'] as num?)?.toInt() ?? 0;
+  final multiplier = (s['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+  final extras = SkillExtras.fromRecord(s);
+  // The kind is the skill's own (its base record): a tier raises a heal's
+  // multiplier too, and that does not make it a strike.
+  final strikes = ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
+      ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0) > 1.0;
+  if (strikes) {
+    return SkillPower(SkillPowerKind.damage,
+        ((baseDamage + damageMod) * multiplier * extras.strikes).round());
+  }
+  final heal = (s['healAmount'] as num?)?.toInt() ?? 0;
+  if (heal > 0) return SkillPower(SkillPowerKind.heal, heal);
+  final mana = (s['manaGain'] as num?)?.toInt() ?? 0;
+  if (mana > 0) return SkillPower(SkillPowerKind.mana, mana);
+  if (extras.block > 0) return SkillPower(SkillPowerKind.block, extras.block);
+  return null;
 }
 
 int scaledMaxHealth(int base, int playerLevel) {
@@ -985,8 +1038,17 @@ DifficultyCurve difficultyCurveFor({
 
 /// Whether [enemy] is a boss for the difficulty floor's purposes: it has
 /// phases, or it is one of the individually tuned solo-only uniques.
+/// Whether [enemy] is one of the Green Descent's own foes (enemies.json's
+/// `descentOnly`, tower_descent.dart): met only on a descent, never as a
+/// story draw, a champion or a Tower floor's.
+bool isDescentOnlyEnemy(Object? enemy) =>
+    enemy is Map && enemy['descentOnly'] == true;
+
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;
+  // The Green Descent's guardians: bosses on the boss curve, as the
+  // Tower's own (Descent PR 6).
+  if (guardianEnemyIds.contains(enemyId)) return true;
   final phases = enemy['phases'];
   return phases is List && phases.isNotEmpty;
 }

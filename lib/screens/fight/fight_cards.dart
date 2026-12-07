@@ -101,32 +101,48 @@ extension _FightCards on _FightScreenState {
   /// armor, resist and block, from the enemies the party reads in full (see
   /// [telegraphTierFor]); each blow is figured on its own, as on its
   /// enemy's intent box. Zero when none is read or none is aimed here.
-  int _incomingOn(_PartyMember member, Map<String, dynamic> items) {
-    if (member.isKnockedOut) return 0;
+  ({int net, int absorbed}) _incomingBreakdown(
+      _PartyMember member, Map<String, dynamic> items) {
+    if (member.isKnockedOut) return (net: 0, absorbed: 0);
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
-    var sum = 0;
+    var sum = 0, soaked = 0;
     for (final enemy in _enemies) {
       final pending = enemy.pendingMove;
+      // Only the blow that lands this round, as far as the party reads it
+      // (the foe's die read, early floors' dice read included: where its die
+      // says "Strike 4" the bar says -4, and nothing where the die shows
+      // nothing): not a wind-up being charged, a blow already landed, nor a
+      // stunned foe's.
       if (!enemy.isAlive ||
           enemy.staggered ||
+          enemy.pendingSpent ||
           pending == null ||
           pending.targetId != member.id ||
-          _effectiveTierFor(enemy) != TelegraphTier.full) {
+          !(pending.release || pending.move.intent == EnemyIntent.attack) ||
+          isStunned(enemy.statusEffects) ||
+          _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+              TelegraphTier.full) {
         continue;
       }
-      sum += _expectedHit(enemy, skills, items)?.net ?? 0;
+      final hit = _expectedHit(enemy, skills, items);
+      sum += hit?.net ?? 0;
+      soaked += hit?.absorbed ?? 0;
     }
-    return sum;
+    return (net: sum, absorbed: soaked);
   }
 
   /// A member's health bar; the blow the party can read is drawn on it as
   /// the part it would take off, with "−N" at its end and the sentence on a
   /// long press.
   Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items) {
-    final incoming = _incomingOn(member, items);
-    final bar =
-        _buildHpBar(member.currentHealth, member.maxHealth, pending: incoming);
+    final breakdown = _incomingBreakdown(member, items);
+    final incoming = breakdown.net;
+    final bar = _buildHpBar(member.currentHealth, member.maxHealth,
+        pending: incoming,
+        absorbed: breakdown.absorbed,
+        statuses: member.statusEffects,
+        holdId: 'm:${member.id}');
     if (incoming <= 0) return bar;
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
@@ -138,7 +154,7 @@ extension _FightCards on _FightScreenState {
         children: [
           Expanded(child: bar),
           const SizedBox(width: 4),
-          Text('−$incoming',
+          Text('-$incoming',
               style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -155,8 +171,13 @@ extension _FightCards on _FightScreenState {
   Widget _buildHpBar(int current, int maxValue,
       {double height = 14,
       int pending = 0,
+      int absorbed = 0,
+      List<StatusEffect> statuses = const [],
       bool executeLine = false,
-      bool foe = false}) {
+      bool foe = false,
+      String? holdId}) {
+    // A blow's number reads before the bar moves (fight_foe_dice.dart).
+    if (holdId != null) current = _shownHp(holdId, current);
     // The Tower's ink: a taller bar with the numbers inside it (v2.10.43).
     final thin = TowerPanelStyle.of(context);
     if (thin) height = 15;
@@ -166,6 +187,23 @@ extension _FightCards on _FightScreenState {
     final afterRatio = maxValue <= 0 ? 0.0 : (after / maxValue).clamp(0.0, 1.0);
     // A foe's bar reads red and orange, so it never passes for an ally's green.
     final inked = TowerPanelStyle.of(context);
+    // The Tower's bar is the main readout (v2.10.222): its own widget.
+    if (thin) {
+      return InkHpBar(
+        current: current,
+        max: maxValue,
+        pending: pending,
+        absorbed: absorbed,
+        poisonTick: statuses
+            .where((e) => e.type == StatusEffectType.poison)
+            .fold<int>(0, (sum, e) => sum + e.magnitude),
+        poisoned: statuses.any((e) => e.type == StatusEffectType.poison),
+        stunned: statuses.any((e) => e.type == StatusEffectType.stun),
+        weakened: statuses.any((e) => e.type == StatusEffectType.weaken),
+        height: height,
+        executeShare: executeLine ? executeShare : null,
+      );
+    }
     final barColor = inked
         // The Tower's ink: a foe red, a friend slate grey, red when low.
         ? (foe || ratio <= 0.25 || thin ? inkRed : inkSlate)

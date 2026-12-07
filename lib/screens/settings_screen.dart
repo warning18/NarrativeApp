@@ -25,6 +25,7 @@ import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
+import 'tower/tower_descent_try.dart';
 import 'tower/tower_motion.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -447,133 +448,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .setEnabled(value),
             ),
             SwitchListTile(
-              key: const Key('tower_risky_gamble_setting'),
+              key: const Key('tower_foe_real_dice_setting'),
               contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_risky_gamble_setting_title')),
-              subtitle: Text(tr(ref, 'tower_risky_gamble_setting_desc')),
-              value: ref.watch(towerRiskyGambleProvider),
+              title: Text(tr(ref, 'tower_foe_real_dice_setting_title')),
+              subtitle: Text(tr(ref, 'tower_foe_real_dice_setting_desc')),
+              value: ref.watch(towerFoeRealDiceProvider),
               onChanged: (value) =>
-                  ref.read(towerRiskyGambleProvider.notifier).setEnabled(value),
+                  ref.read(towerFoeRealDiceProvider.notifier).setEnabled(value),
             ),
             SwitchListTile(
-              key: const Key('tower_presence_setting'),
+              key: const Key('descent_try_setting'),
               contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_presence_setting_title')),
-              subtitle: Text(tr(ref, 'tower_presence_setting_desc')),
-              value: ref.watch(towerPresenceProvider),
+              title: Text(tr(ref, 'descent_try_setting_title')),
+              subtitle: Text(tr(ref, 'descent_try_setting_desc')),
+              value: ref.watch(descentTryProvider),
               onChanged: (value) =>
-                  ref.read(towerPresenceProvider.notifier).setEnabled(value),
+                  ref.read(descentTryProvider.notifier).setEnabled(value),
             ),
             SwitchListTile(
-              key: const Key('tower_coin_sink_setting'),
+              key: const Key('tower_callings_open_setting'),
               contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_coin_sink_setting_title')),
-              subtitle: Text(tr(ref, 'tower_coin_sink_setting_desc')),
-              value: ref.watch(towerCoinSinkProvider),
-              onChanged: (value) =>
-                  ref.read(towerCoinSinkProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_mage_mana_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_mage_mana_setting_title')),
-              subtitle: Text(tr(ref, 'tower_mage_mana_setting_desc')),
-              value: ref.watch(towerMageManaProvider),
-              onChanged: (value) =>
-                  ref.read(towerMageManaProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_early_die_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_early_die_setting_title')),
-              subtitle: Text(tr(ref, 'tower_early_die_setting_desc')),
-              value: ref.watch(towerEarlyDieProvider),
-              onChanged: (value) =>
-                  ref.read(towerEarlyDieProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_one_stat_card_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_one_stat_card_setting_title')),
-              subtitle: Text(tr(ref, 'tower_one_stat_card_setting_desc')),
-              value: ref.watch(towerOneStatCardProvider),
-              onChanged: (value) =>
-                  ref.read(towerOneStatCardProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_short_wardens_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_short_wardens_setting_title')),
-              subtitle: Text(tr(ref, 'tower_short_wardens_setting_desc')),
-              value: ref.watch(towerShortWardensProvider),
+              title: Text(tr(ref, 'tower_callings_open_setting_title')),
+              subtitle: Text(tr(ref, 'tower_callings_open_setting_desc')),
+              value: ref.watch(towerCallingsOpenProvider),
               onChanged: (value) => ref
-                  .read(towerShortWardensProvider.notifier)
+                  .read(towerCallingsOpenProvider.notifier)
                   .setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_blow_cap_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_blow_cap_setting_title')),
-              subtitle: Text(tr(ref, 'tower_blow_cap_setting_desc')),
-              value: ref.watch(towerBlowCapProvider),
-              onChanged: (value) =>
-                  ref.read(towerBlowCapProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_early_embers_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_early_embers_setting_title')),
-              subtitle: Text(tr(ref, 'tower_early_embers_setting_desc')),
-              value: ref.watch(towerEarlyEmbersProvider),
-              onChanged: (value) =>
-                  ref.read(towerEarlyEmbersProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_cheap_merchant_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_cheap_merchant_setting_title')),
-              subtitle: Text(tr(ref, 'tower_cheap_merchant_setting_desc')),
-              value: ref.watch(towerCheapMerchantProvider),
-              onChanged: (value) => ref
-                  .read(towerCheapMerchantProvider.notifier)
-                  .setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_fresh_bargains_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_fresh_bargains_setting_title')),
-              subtitle: Text(tr(ref, 'tower_fresh_bargains_setting_desc')),
-              value: ref.watch(towerFreshBargainsProvider),
-              onChanged: (value) => ref
-                  .read(towerFreshBargainsProvider.notifier)
-                  .setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_fresh_doors_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_fresh_doors_setting_title')),
-              subtitle: Text(tr(ref, 'tower_fresh_doors_setting_desc')),
-              value: ref.watch(towerFreshDoorsProvider),
-              onChanged: (value) =>
-                  ref.read(towerFreshDoorsProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_mastery_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_mastery_setting_title')),
-              subtitle: Text(tr(ref, 'tower_mastery_setting_desc')),
-              value: ref.watch(towerMasteryProvider),
-              onChanged: (value) =>
-                  ref.read(towerMasteryProvider.notifier).setEnabled(value),
-            ),
-            SwitchListTile(
-              key: const Key('tower_clan_rank_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_clan_rank_setting_title')),
-              subtitle: Text(tr(ref, 'tower_clan_rank_setting_desc')),
-              value: ref.watch(towerClanRankProvider),
-              onChanged: (value) =>
-                  ref.read(towerClanRankProvider.notifier).setEnabled(value),
             ),
             const SizedBox(height: 8),
             SwitchListTile(
