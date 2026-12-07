@@ -57,8 +57,9 @@
 //    sky changes (its air and what it lays on the pieces: caps of snow,
 //    sand and ash, the rain's drips) is at least [_seenFloor]: half of the
 //    least that the skies nobody doubts give on main at their weakest fall
-//    (the landing: rain 0.5 2.65%, snow 1.0 1.58%, a rain storm 3.35%; a
-//    door fork 0.26, 0.60 and 0.98%; the reward cards 0.21, 0.64 and 0.95%).
+//    (v2.10.245; the landing: rain 0.5 2.65%, snow 1.0 1.38%, a rain storm
+//    3.38%; a door fork 0.17, 0.28 and 0.80%; the reward cards 0.22, 0.61
+//    and 0.95%).
 // 4. A clear sky paints nothing: no weather painter, not one pixel changed
 //    (which is also the measure's own noise: zero). An overcast one (cloud)
 //    is not a sky of the Tower: the table never deals it, no design under
@@ -66,9 +67,34 @@
 //    (InkWeatherClock.active). It paints nothing either, and the day the
 //    table deals it this guard asks for its look.
 //
-// The pieces have been under the sky for two minutes (InkWeatherStore), as
-// in a climb: their caps are full, so the numbers do not move with the order
-// of the cases.
+// The state every case starts from, whatever ran before it (the numbers of
+// a case are the same, to the pixel, when its test runs alone, with the
+// whole file, or with the tests in another order; each test judges its
+// first case again at its end and asks for the same line):
+//
+// - The screen mounted anew. A frame under a sky of the other tree (snow's
+//   scope wraps its child in a Stack: to or from snow, everything under
+//   WeatherScope is mounted again) starts the screen, its pieces, the sky's
+//   overlay and every moving layer from nothing. Without it the overlay's
+//   own clock (tower_sky_overlay.dart, _now: seconds since it was mounted)
+//   ran on from case to case, and the drift's strength (towerFallDrift,
+//   55 to 100%) was the order's.
+// - The pieces 120 s under the case's own sky ([_underSky]: every cap full,
+//   the rain's wet through), then 6 s on screen (a storm builds up in 5).
+//   The scope's clock is started again from InkWeatherStore, set to 120 s,
+//   by a frame of reduce motion; a change of sky alone carries the clock on
+//   (ink_weather.dart, WeatherScope._start, keepSeconds), so each case had
+//   6 s more than the one before, and the snow's field as many.
+// - The clear picture taken the same way (mounted anew, 120 s, 6 s), with
+//   the season's leaves when the sky keeps them and without when it takes
+//   them off (a storm, ash, snow: towerSeasonFits), so what is counted is
+//   the sky's own and not the leaves that went.
+// - The seasons' sprites decoded before the app starts, in real time.
+//   InkSeasonSprites (ink_seasons.dart, _cache) keeps each load's future
+//   for good; one begun inside a test's own clock is never done once that
+//   test ends, so a later test in the same file drew no leaves at all, and
+//   a test run alone drew them: the same case gave 0.11% with the file and
+//   1.20% alone.
 //
 // QA_SKY_TRACE=1 prints every case; QA_SKY_SHOTS=<dir> saves the pictures of
 // the user's case and of every sky on the landing.
@@ -121,6 +147,9 @@ const int _userFloor = 11;
 /// weather guard's own (support/weather_wash.dart).
 const int _changed = 24;
 
+/// The seconds the pieces have been under the sky when a case begins.
+const double _underSky = 120;
+
 /// The least opacity of a layer that counts as painted.
 const double _leastAlpha = 0.05;
 
@@ -136,27 +165,28 @@ const double _dustDriftFloor = 0.005;
 
 /// Rule B3. The least share of the pixels outside the controls a sky that
 /// draws must change: half of the least that rain (0.5), snow (1.0) and a
-/// rain storm give on main (v2.10.209), per screen.
+/// rain storm give on main (v2.10.245), per screen, from the state the
+/// header tells.
 const Map<String, double> _seenFloor = {
-  'landing': 0.0079, // snow 1.58%; dust gives 2.13%, ash 1.38%
-  'door fork':
-      0.0005, // ash 0.10% with the door strips (v2.10.238), half; rain, dust more
-  'reward cards': 0.0010, // rain 0.21%; dust gives 0.48%, ash 0.32%
+  'landing': 0.0069, // snow 1.38%; ash gives 1.33%, dust 2.97%
+  'door fork': 0.0008, // rain 0.17%; ash gives 0.10%, snow 0.28%
+  'reward cards': 0.0011, // rain 0.22%; ash gives 0.32%, snow 0.61%
 };
 
 /// Rule B2. The least pixels of its own ink, outside the controls, on which
-/// a sky's air must change the picture, at any instant: half of what each
-/// gives on main (v2.10.209) on the screen where it gives least (the door
-/// fork, but the ash), so no sky gets fainter. The dust's is what main
-/// gives today; rule A asks more of it on the floor screen.
+/// a sky's air must change the picture, at any instant, so no sky gets
+/// fainter: half of what it gives on main on the screen where it gives
+/// least (the door fork, for every sky), or the floor it had when that is
+/// higher and still holds. Beside each, the least it gives on main
+/// (v2.10.245) on the landing, the door fork and the reward cards.
 const Map<String, int> _airFloors = {
-  'rain': 150, // 303
-  'storm': 700, // 1439
-  'fog': 15000, // 31560
-  'dust': 38, // 76
-  'sandstorm': 1000, // 2113
-  'ash': 80, // 160
-  'snow': 170, // 349 (the door fork with its strips, v2.10.238)
+  'rain': 150, // 503, 206, 359
+  'storm': 700, // 2464, 948, 1733
+  'fog': 15000, // 42430, 16756, 41227
+  'dust': 450, // 2051, 902, 1539 (UX's 200 motes, v2.10.219)
+  'sandstorm': 1000, // 3604, 1545, 2180
+  'ash': 80, // 325, 121, 188
+  'snow': 170, // 3619, 327, 1158
 };
 
 // ---------------------------------------------------------------------------
@@ -323,8 +353,8 @@ class _Rig {
     return true;
   }
 
-  /// The real app with [run] saved, at the Tower's door; the pieces' weather
-  /// as after two minutes on the Tower's screens (every cap full).
+  /// The real app with [run] saved, at the Tower's door ([wear] sets what
+  /// the pieces have been through, case by case).
   Future<void> boot(TowerRun run) async {
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
@@ -332,7 +362,7 @@ class _Rig {
       'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     InkWeatherStore.reset();
-    InkWeatherStore.save('tower', 120);
+    InkWeatherStore.save('tower', _underSky);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(RepaintBoundary(
         key: boundary,
@@ -376,22 +406,41 @@ class _Rig {
     }
   }
 
-  /// Puts [sky] (null: the floor's own) and [season] (null: the floor's own)
-  /// on the Tower's screens, from the same instant every time: an overcast
-  /// frame first (no layer, another clock), so every layer that moves, the
-  /// season's leaves among them, starts again from zero; then 6 s, in which
-  /// the sky before eases out (1.5 s) and a storm builds up (5 s).
-  Future<void> wear(TowerSky? sky, {TowerSeason? season}) async {
+  /// Puts [sky] (null: the floor's own) and [season] (null: the floor's own;
+  /// [leaves] false: no season at all) on the Tower's screens, from the same
+  /// state every time, whatever was worn before (see the header):
+  ///
+  /// - one frame under another sky, of the other tree (snow's scope wraps
+  ///   its child in a Stack, WeatherScope.build: to or from snow everything
+  ///   under the scope is mounted anew), so the screen, its pieces, the sky's
+  ///   overlay and every layer that moves start again from nothing;
+  /// - that frame under reduce motion, and the store set to [_underSky]: the
+  ///   scope's clock, which a change of sky alone carries on
+  ///   (WeatherScope._start, keepSeconds), starts again from the store when
+  ///   reduce motion goes;
+  /// - [reach] brings the screen back from its first step;
+  /// - then 6 s, in which a storm builds up (5 s).
+  Future<void> wear(TowerSky? sky,
+      {TowerSeason? season,
+      bool leaves = true,
+      Future<void> Function()? reach}) async {
+    final snow =
+        (sky ?? towerSkyFor(_userSeed, _userFloor)).kind == WeatherKind.snow;
     towerSeasonOverride = season;
-    towerSkyOverride = const TowerSky(WeatherKind.cloud, fall: 0.123);
+    towerSeasonsLive = leaves;
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    towerSkyOverride =
+        TowerSky(snow ? WeatherKind.cloud : WeatherKind.snow, fall: 0.123);
     _rebuild();
     await tester.pump();
+    InkWeatherStore.reset();
+    InkWeatherStore.save('tower', _underSky);
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
     towerSkyOverride = sky;
     _rebuild();
     await tester.pump();
-    // A season's sprites, the first time, come from the bundle in real time.
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    if (reach != null) await reach();
     for (var i = 0; i < 15; i++) {
       await tester.pump(const Duration(milliseconds: 400));
     }
@@ -424,15 +473,22 @@ class _Rig {
       {String? name,
       TowerSeason? season,
       Future<void> Function()? reach,
-      String? shot}) async {
-    final key = '$screen/${season?.name}';
+      String? shot,
+      bool record = true}) async {
+    final worn = sky ?? towerSkyFor(_userSeed, _userFloor);
+    // A storm, ash and snow take the season's leaves off (towerSeasonFits):
+    // their clear picture has none either, so what is counted is the sky's
+    // own, not the leaves that went.
+    final leaves = towerSeasonFits(worn);
+    final key = '$screen/${season?.name}/${leaves ? 'leaves' : 'bare'}';
     Future<bool> put(TowerSky? s) async {
-      await wear(s, season: season);
-      if (reach != null && !mustShow.every(has)) {
-        await reach();
-        await wear(s, season: season);
-      }
+      await wear(s, season: season, leaves: leaves, reach: reach);
       return mustShow.every(has);
+    }
+
+    if (record) {
+      first ??= () => judge(screen, mustShow, sky,
+          name: name, season: season, reach: reach, record: false);
     }
 
     if (!clear.containsKey(key)) {
@@ -445,7 +501,6 @@ class _Rig {
       clear[key] = [for (final (p, _, _, _) in first) p];
       if (shot != null) await save('${shot}_clear', first.first.$1);
     }
-    final worn = sky ?? towerSkyFor(_userSeed, _userFloor);
     final c = _Case(screen, worn, name ?? _name(worn), season);
     if (!await put(sky)) {
       blind.add('${c.screen} / ${c.name}: the screen is not there '
@@ -496,10 +551,30 @@ class _Rig {
               (x, y) => mask[y * w + x] == 1)));
       if (shot != null && i == 0) await save('${shot}_${c.name}', pic);
     }
+    if (!record) return c;
+    _firstCase ??= c;
     cases.add(c);
     // ignore: avoid_print
     if (_trace) print(c.line);
     return c;
+  }
+
+  /// The first case of this rig, to be judged again ([sameAgain]).
+  Future<_Case?> Function()? first;
+  _Case? _firstCase;
+
+  /// The guard's own check: the first case, judged again after all the
+  /// others, gives the same numbers to the pixel (no case leaves anything
+  /// to the next).
+  Future<void> sameAgain() async {
+    final again = await first!();
+    final was = _firstCase!;
+    first = null;
+    _firstCase = null;
+    expect(again?.line, was.line,
+        reason: 'the first case, judged again at the end of the test, does '
+            'not give the same numbers: a case leaves something to the next '
+            '(see the header: the state every case starts from)');
   }
 
   Future<void> save(String name, Uint8List rgba) async {
@@ -600,7 +675,17 @@ Future<_Rig> _rig(WidgetTester tester) async {
   usePhone(tester, _phone);
   addTearDown(() => towerSkyOverride = null);
   addTearDown(() => towerSeasonOverride = null);
+  addTearDown(() => towerSeasonsLive = true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   addTearDown(InkWeatherStore.reset);
+  // The seasons' sprites, decoded here in real time: InkSeasonSprites keeps
+  // each load's future for good, and a load begun inside a test's own clock
+  // that the test ends before is never done, in that test or the next.
+  await tester.runAsync(() async {
+    for (final season in TowerSeason.values) {
+      await InkSeasonLayer.preload(season);
+    }
+  });
   return _Rig(tester);
 }
 
@@ -673,6 +758,7 @@ void main() {
     expect(find.byKey(const Key('tower_season_summer')), findsOneWidget,
         reason: 'the summer\'s leaves are not on the floor screen');
     // The layer is there and seen (rule B), then: is it enough (rule A).
+    await r.sameAgain();
     r.verdict();
     r.dustVerdict();
   });
@@ -696,6 +782,7 @@ void main() {
       }
     }
     expect(r.cases.length, TowerSeason.values.length * sands.length);
+    await r.sameAgain();
     r.verdict();
     r.dustVerdict();
   });
@@ -708,6 +795,7 @@ void main() {
     for (final sky in _skies.values) {
       await r.judge('landing', const ['tower_fight'], sky, shot: 'landing');
     }
+    await r.sameAgain();
     r.verdict();
     expect(r.cases.length, _skies.length);
   });
@@ -724,6 +812,7 @@ void main() {
       await r.judge('door fork',
           const ['tower_door_0', 'tower_door_1', 'tower_door_2'], sky);
     }
+    await r.sameAgain();
 
     await r.boot(_won(_climb(3), 4));
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
@@ -738,6 +827,7 @@ void main() {
           const ['tower_card_0', 'tower_card_1', 'tower_take'], sky,
           reach: toCards);
     }
+    await r.sameAgain();
     r.verdict();
     expect(r.cases.length, 2 * _skies.length);
   });
