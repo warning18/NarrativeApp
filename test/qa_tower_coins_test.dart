@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
@@ -306,6 +307,13 @@ void main() {
         if (run.bargainDeals[f]?.startsWith('broker') ?? false) {
           add('broker', towerBrokerCoins[towerBandOf(f)]);
         }
+      }
+      // The floor's extras (towerFloorCoinsOf): the Elite door's coins, and
+      // with Hexborn a coin for a hexed floor (every floor, at most).
+      add('elite doors',
+          run.doors.where((d) => d == 'elite').length * towerDoorEliteCoins);
+      if (towerHoldsRare(run, towerRareHexborn)) {
+        add('hexborn', run.floorsCleared);
       }
       // A table refused pays at once where the climb plays that rule.
       if (run.refusalCoins) {
