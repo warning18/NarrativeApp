@@ -29,6 +29,14 @@ isn't reconstructable from git history alone.
     the ranger 23.25% (21.85% and 23.82% before), the others unchanged.
 - QA's live pin and two of QA's balance bands with the floor events off
   are re-pinned, with the reason.
+## [2.10.237+1319]
+
+### Changed
+- The merchant opens behind its sudden-event card, like the other events (the
+  user: « card, then the room, every time »): the card shows first (picture,
+  name, teaser) and a tap opens the Stair-Chandler's room and its goods. Tests:
+  `ux_tower_merchant_card_test`; `ux_tower_store_menu_test` taps the card away.
+
 ## [2.10.236+1318]
 
 ### Changed

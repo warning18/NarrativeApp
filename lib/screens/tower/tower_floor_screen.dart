@@ -1441,7 +1441,22 @@ class _FloorIntro extends ConsumerWidget {
                 ),
           ],
         ));
-    if (modalCard == null) return scroll;
+    // The merchant's room is not a sheet, but it too opens behind the card
+    // (the user, 7 December 2026: card, then the room, every time).
+    if (modalCard == null) {
+      final key = '${run.seed}:${run.floor}:merchant';
+      if (storeAlone && onEventIntro != null && eventIntroSeen != key) {
+        return Stack(fit: StackFit.expand, children: [
+          IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+          TowerEventIntro(
+            key: ValueKey('popin:$key'),
+            kind: TowerEventKind.merchant,
+            onTap: () => onEventIntro!(key),
+          ),
+        ]);
+      }
+      return scroll;
+    }
     // A sudden event first shows its card (B); a tap opens the choice.
     final shown = event;
     final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
