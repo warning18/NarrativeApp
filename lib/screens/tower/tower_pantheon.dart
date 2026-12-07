@@ -20,6 +20,8 @@ import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/pixel_banner.dart' show clanBannerId;
+import '../../providers/clans_provider.dart';
+import 'ink/ink_kit.dart' show InkButton;
 import 'ink/ink_palette.dart';
 import 'tower_pouch_step.dart'
     show towerPouchHint, towerPouchLabel, towerPouchTint;
@@ -74,8 +76,17 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
       vsync: this, duration: const Duration(milliseconds: 6000));
   late final AnimationController _zoom = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 650));
+
+  /// The camera going from one banner to the next (0 at [_from], 1 at
+  /// [_chosen]).
+  late final AnimationController _slide = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 380), value: 1);
   final Map<String, ui.Image> _images = {};
+
+  /// The banner the camera is on, -1 for the whole temple; [_from] is the
+  /// one it came from when it slid to the next.
   int _chosen = -1;
+  int _from = -1;
 
   @override
   void initState() {
@@ -114,30 +125,59 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
   void dispose() {
     _sway.dispose();
     _zoom.dispose();
+    _slide.dispose();
     for (final i in _images.values) {
       i.dispose();
     }
     super.dispose();
   }
 
+  /// A tap on a banner: the camera comes in on it and its clan's info shows,
+  /// with Open and Back; nothing is opened yet.
   void _tap(int i) {
     if (_chosen >= 0) return;
-    if (MediaQuery.of(context).disableAnimations) {
-      setState(() => _chosen = i);
-      widget.onOpen(i);
-      return;
-    }
-    setState(() => _chosen = i);
-    _zoom.forward().whenComplete(() {
-      if (mounted) widget.onOpen(i);
+    setState(() {
+      _chosen = i;
+      _from = i;
     });
+    if (MediaQuery.of(context).disableAnimations) {
+      _zoom.value = 1;
+    } else {
+      _zoom.forward();
+    }
+  }
+
+  /// The next (or previous) banner: the camera slides to it.
+  void _go(int d) {
+    final n = widget.pouches.length;
+    if (n < 2 || _chosen < 0) return;
+    setState(() {
+      _from = _chosen;
+      _chosen = (_chosen + d + n) % n;
+    });
+    if (MediaQuery.of(context).disableAnimations) {
+      _slide.value = 1;
+    } else {
+      _slide.forward(from: 0);
+    }
+  }
+
+  /// Back to the whole temple.
+  void _back() {
+    if (MediaQuery.of(context).disableAnimations) {
+      _zoom.value = 0;
+      setState(() => _chosen = -1);
+    } else {
+      _zoom.reverse().whenComplete(() {
+        if (mounted) setState(() => _chosen = -1);
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     ref.watch(appLanguageProvider);
     final pouches = widget.pouches;
-    final theme = Theme.of(context);
     return LayoutBuilder(builder: (context, box) {
       final w = box.maxWidth, h = box.maxHeight;
       // One scale for the picture: the temple (about 150 source pixels wide,
@@ -155,10 +195,8 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
       final bannerSrcW = bayed ? towerPantheonBannerWidth : 14.0;
       final bannerW = bannerSrcW * s;
       final bannerH = 96 * s;
-      final plateW = (31 * s - 4).clamp(60.0, 124.0);
-      final scheme = theme.colorScheme;
 
-      Widget stackOf(double fade) {
+      Widget stackOf() {
         final kids = <Widget>[
           Positioned(
               left: ox,
@@ -190,9 +228,9 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
           final tint = towerPouchTint(ref, p);
           final label = towerPouchLabel(ref, p);
           kids.add(Positioned(
-            left: cx - math.max(bannerW, plateW) / 2,
+            left: cx - bannerW / 2,
             top: sy(121) - (on ? 5 * s / 3 : 0),
-            width: math.max(bannerW, plateW),
+            width: bannerW,
             child: GestureDetector(
               key: Key('tower_pouch_$i'),
               behavior: HitTestBehavior.opaque,
@@ -235,58 +273,6 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
               ),
             ),
           ));
-          // The plate and the words, on the steps, fading as the camera
-          // comes in.
-          kids.add(Positioned(
-            left: cx - plateW / 2,
-            top: sy(264),
-            width: plateW,
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: (dim ? 0.4 : 1) * fade,
-                child: Column(children: [
-                  Container(
-                    width: plateW,
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    decoration: BoxDecoration(
-                        color: inkPaper,
-                        border: Border(
-                            top: BorderSide(
-                                color: on ? inkRedDeep : tint, width: 4))),
-                    alignment: Alignment.center,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(label,
-                          maxLines: 1,
-                          style: const TextStyle(
-                              fontFamily: InkFonts.display,
-                              fontSize: 12,
-                              color: inkOnPaper)),
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  SizedBox(
-                    width: plateW,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                          towerPouchHint(ref, p, widget.professionId,
-                              widget.preferredStat),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontFamily: InkFonts.prose,
-                              fontSize: 11.5,
-                              height: 1.25,
-                              color: scheme.onSurface,
-                              shadows: const [
-                                Shadow(color: inkBlack, blurRadius: 3)
-                              ])),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-          ));
         }
         return SizedBox(width: w, height: h, child: Stack(children: kids));
       }
@@ -296,12 +282,14 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
         child: ColoredBox(
           color: inkDeep,
           child: AnimatedBuilder(
-            animation: _zoom,
+            animation: Listenable.merge([_zoom, _slide]),
             builder: (context, _) {
               final t = Curves.easeInOut.transform(_zoom.value);
-              Widget stack = stackOf(1 - t);
+              Widget stack = stackOf();
               if (_chosen >= 0 && t > 0) {
-                final cx = sx(centres[_chosen]);
+                final sl = Curves.easeInOut.transform(_slide.value);
+                final cx = sx(centres[_from]) +
+                    (sx(centres[_chosen]) - sx(centres[_from])) * sl;
                 final zoom = 1 + 1.2 * t;
                 final move =
                     Matrix4.translationValues(w / 2 * t, h * 0.36 * t, 0)
@@ -335,12 +323,95 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                     ),
                   ),
                 ),
+                if (_chosen >= 0 && _zoom.value > 0.98)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 12,
+                    child: _info(context, _chosen),
+                  ),
               ]);
             },
           ),
         ),
       );
     });
+  }
+
+  /// The zoomed clan's card: name, motto, what it stands for, the standing and
+  /// the stats its card can give, then Back, the arrows and Open.
+  Widget _info(BuildContext context, int i) {
+    final p = widget.pouches[i];
+    final language = ref.watch(appLanguageProvider);
+    final faction = ref.watch(factionsProvider)[p.id];
+    final motto = faction?.mottoFor(language).trim() ?? '';
+    final stands = faction?.standsForIn(language).trim() ?? '';
+    final many = widget.pouches.length > 1;
+    TextStyle prose(Color c, {bool italic = false}) => TextStyle(
+        fontFamily: InkFonts.prose,
+        fontSize: 13,
+        height: 1.25,
+        fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+        color: c);
+    return Container(
+      key: const Key('tower_pantheon_info'),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      decoration: BoxDecoration(
+          color: inkPaper,
+          border: Border(
+              top: BorderSide(color: towerPouchTint(ref, p), width: 4),
+              left: const BorderSide(color: inkBlack, width: 2),
+              right: const BorderSide(color: inkBlack, width: 2),
+              bottom: const BorderSide(color: inkBlack, width: 2))),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(towerPouchLabel(ref, p),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: InkFonts.display, fontSize: 18, color: inkOnPaper)),
+        if (motto.isNotEmpty)
+          Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(motto,
+                  textAlign: TextAlign.center,
+                  style: prose(inkOnPaper, italic: true))),
+        if (stands.isNotEmpty)
+          Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(stands,
+                  textAlign: TextAlign.center, style: prose(inkOnPaper))),
+        Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Text(
+                towerPouchHint(
+                    ref, p, widget.professionId, widget.preferredStat),
+                textAlign: TextAlign.center,
+                style: prose(inkOnPaper))),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+              child: InkButton(
+                  buttonKey: const Key('tower_pantheon_back'),
+                  label: tr(ref, 'back'),
+                  onPressed: _back)),
+          if (many)
+            IconButton(
+                key: const Key('tower_pantheon_prev'),
+                onPressed: () => _go(-1),
+                icon: const Icon(Icons.chevron_left, color: inkOnPaper)),
+          if (many)
+            IconButton(
+                key: const Key('tower_pantheon_next'),
+                onPressed: () => _go(1),
+                icon: const Icon(Icons.chevron_right, color: inkOnPaper)),
+          Expanded(
+              child: InkButton(
+                  buttonKey: const Key('tower_pantheon_open'),
+                  label: tr(ref, 'tower_pouch_open'),
+                  primary: true,
+                  onPressed: () => widget.onOpen(i))),
+        ]),
+      ]),
+    );
   }
 }
 

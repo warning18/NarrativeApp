@@ -102,6 +102,8 @@ void main() {
         }
         await tester.tap(find.byKey(const Key('tower_pouch_0')));
         await settle();
+        await openClan(tester);
+        await settle();
         expect(find.byKey(const Key('tower_pouch_opened')), findsOneWidget,
             reason: id);
         for (var i = 0; i < 4; i++) {

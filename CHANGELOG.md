@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.248+1330]
+
+### Changed
+- The clan choice (the pantheon, the user's note 23): the temple stands alone, no
+  name, standing or stats below it. A tap on a banner zooms the camera onto it
+  and shows the clan's card (name, motto, what it stands for, your standing and
+  the stats its card can give) with Back and Open; the arrows slide from banner
+  to banner. Only Open opens the pouch; a tap alone commits nothing. Reduce
+  Motion shows the card at once. Tests that tapped a banner to open the cards
+  now also tap Open (`openClan` in `test/support/pump.dart`).
+
 ## [2.10.247+1329]
 
 ### Changed
