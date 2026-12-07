@@ -8,6 +8,28 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.238+1320]
+
+### Changed
+- Tower: **every calling open for good** (the user's call): all five
+  callings from the first climb, for every people. The trial's Settings
+  row is gone.
+- The marks a player paid for callings come back once, as the record
+  loads: the cleric's 15 and the ranger's 25 (`TowerProgress.
+  callingsRefunded`), like the clans' refund of v2.10.201.
+- The 2% cap kept (the user's "keep 2%"): with every calling open, the
+  cleric and the ranger also climb with no unlocks.
+  - Their foes are a little stronger: the cleric 1.00 (was .95), the
+    ranger 1.03 (was 1.00).
+  - Their health per unlock is paid back: the cleric 1.32 (was .90), the
+    ranger 1.24 (was 1.0).
+  - Results, on 4,000 seeds a calling: with no unlocks the five win 1.83%
+    (2.38% with the callings open alone; the cleric 3.60% → 1.98%, the
+    ranger 2.70% → 1.65%). With every unlock the cleric wins 21.38% and
+    the ranger 23.25% (21.85% and 23.82% before), the others unchanged.
+- QA's live pin and two of QA's balance bands with the floor events off
+  are re-pinned, with the reason.
+
 ## [2.10.233+1315]
 
 ### Fixed
