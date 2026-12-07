@@ -20,6 +20,7 @@ import 'package:narrative_data_app/widgets/merge_skills_dialog.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
 import 'support/fonts.dart';
+import 'support/pump.dart';
 
 Map<String, dynamic> _data(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -59,9 +60,7 @@ Future<ProviderContainer> _open(WidgetTester tester,
         unlockedSkillIds: const ['fireball', 'shadow_step', 'cleric_smite'],
         builtHouseIds: const [skillwrightHouseId],
       )));
-  tester.view.physicalSize = const Size(390 * 2, 844 * 2);
-  tester.view.devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
+  usePhone(tester, const Size(390 * 2, 844 * 2), pixelRatio: 2);
   final merges = _data('skill_merges');
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,

@@ -445,7 +445,7 @@ final DbSchema factionsSchema = DbSchema(
       key: 'nameTo_fr',
       label: 'French name after "à"',
       type: FieldType.text,
-      help: '"au Dominion de la Lanterne", "aux Corneilles de Sel".',
+      help: '"au Domaine de la Lanterne", "aux Corneilles de Sel".',
     ),
     FieldSchema(
       key: 'claims',

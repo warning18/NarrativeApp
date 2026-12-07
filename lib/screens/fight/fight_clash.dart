@@ -67,7 +67,7 @@ extension _FightClash on _FightScreenState {
     if (parry <= 0 || dodged) return;
     if (parryStopsBlow(blow, parry)) {
       final counter = parryCounter(parry);
-      _fx(VfxStyle.impact, _enemyCardKey(enemy.key),
+      _fx(VfxStyle.impact, _enemyAimKey(enemy.key),
           text: '-$counter', textKind: VfxTextKind.damage);
       _update(() {
         enemy.currentHealth = max(0, enemy.currentHealth - counter);
@@ -114,7 +114,7 @@ extension _FightClash on _FightScreenState {
       _lastDamagedEnemyKey = target.key;
       _lastEnemyDamageTaken = bonus;
     }
-    _fx(VfxStyle.impact, _enemyCardKey(target.key),
+    _fx(VfxStyle.impact, _enemyAimKey(target.key),
         text: bonus > 0 ? '$name -$bonus' : name, textKind: VfxTextKind.damage);
     entries.add(_LogEntry(
         bonus > 0

@@ -32,3 +32,7 @@ The sewer ones are 60 x 60 side views: `lib/widgets/fight_sprites.dart` keeps a 
 | `watchman` | Male - Peasant, helmet and a staff (#31) | `inquisition_legate` |
 | `hooded_merc` | Male - Peasant, heavy hooded mercenary (#32) | `purifier_vell`, `champion_mire`, `hollow_court_zealot` |
 | `spear_merc` | Male - Peasant, mercenary with a spear (#33) | `brine_jack` |
+
+## The Tower's own figures (v2.10.51, Art's hand-off `art/pixellab-boss-rotations/handoff`)
+
+West frames, PNG8, one file per sprite: `smuggler_captain`, `kroll_the_branded`, `hollow_court_inquisitor`, `knell_keeper`, `horn_taker`, `strand_colossus`, `glass_shepherd`, `void_manifestation`, `inquisition_penitent`, `void_wisp`, `inquisition_legate`, `dock_overseer`, `hollow_court_zealot` and `purifier_vell` (48 x 48); `white_admiral`, `tear_spawn`, `cultist_acolyte` and `claimant_morrow` (60 x 60, drawn at 0.8 to 0.85 in `_enemyFrames`). Each is worn by the enemy of the same id. `brine_jack`, `slum_thug` and `champion_mire` keep their Male-Peasant stand-ins (Art made no figure for them).

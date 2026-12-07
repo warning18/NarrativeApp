@@ -3,19 +3,19 @@
     "id": "dominion",
     "kind": "clan",
     "name": "The Lantern Dominion",
-    "name_fr": "Le Dominion de la Lanterne",
+    "name_fr": "Le Domaine de la Lanterne",
     "nameOf": "of the Lantern Dominion",
-    "nameOf_fr": "du Dominion de la Lanterne",
-    "nameTo_fr": "au Dominion de la Lanterne",
+    "nameOf_fr": "du Domaine de la Lanterne",
+    "nameTo_fr": "au Domaine de la Lanterne",
     "gender_fr": "m",
     "short": "Dominion",
-    "short_fr": "Dominion",
+    "short_fr": "Domaine",
     "motto": "One flame, one law.",
     "motto_fr": "Une flamme, une loi.",
     "stands_for": "Law, order, one flame over all",
     "stands_for_fr": "La loi, l’ordre, une seule flamme sur tous",
     "intro": "The Lantern Dominion rules half the world from the Lantern Throne. On this coast, a stranger with a ship is a smuggler until proven otherwise.",
-    "intro_fr": "Le Dominion de la Lanterne règne sur la moitié du monde depuis le Trône de la Lanterne. Sur cette côte, un navire venu d’ailleurs transporte de la contrebande jusqu’à preuve du contraire.",
+    "intro_fr": "Le Domaine de la Lanterne règne sur la moitié du monde depuis le Trône de la Lanterne. Sur cette côte, un navire venu d’ailleurs transporte de la contrebande jusqu’à preuve du contraire.",
     "greetings": [
       "Kneel to the flame, not to me. Then we can talk.",
       "The Eight Houses have noted your ship. Let us see what else they should note.",
@@ -28,7 +28,7 @@
       "La lumière soigne ou brûle. À vous de choisir ce que vous en ferez.",
       "Une flamme, une loi, et pour une fois, la loi a quelque chose pour vous."
     ],
-    "color": "#2F62B5",
+    "color": "#2F6FE0",
     "icon": "church",
     "lean": 0,
     "riskStat": "charisma",
@@ -89,7 +89,7 @@
       "name": "The Lantern’s Writ",
       "name_fr": "Le Mandat de la Lanterne",
       "text": "Dominion ports and cutters let the Eel pass, guards stand aside, and a Writ face on your die cancels one enemy’s attack each fight.",
-      "text_fr": "Les ports et les cotres du Dominion laissent passer l’Eel, les gardes s’écartent, et une face Mandat sur votre dé annule l’attaque d’un ennemi à chaque combat.",
+      "text_fr": "Les ports et les cotres du Domaine laissent passer l’Eel, les gardes s’écartent, et une face Mandat sur votre dé annule l’attaque d’un ennemi à chaque combat.",
       "effects": [
         {
           "kind": "writFace",
@@ -119,9 +119,9 @@
       "line_fr": "L’Ordre de la Flamme vigilante serre les boucliers autour de vous, et le Mandat de la Lanterne détourne le premier coup."
     },
     "brokenNews": "The Dominion’s List of Oaths is torn.",
-    "brokenNews_fr": "Le registre des serments du Dominion est déchiré.",
+    "brokenNews_fr": "Le registre des serments du Domaine est déchiré.",
     "ruling": "The Dominion is a theocracy under a single voice. The Lantern-Bearer speaks the will of the First Lantern, and nothing is law until it is spoken; the Order, the Inquisition, the Tribunal, the Admiralty and the Wickwardens each rule a flame beneath it and answer for it. A Lantern-Bearer is not elected: the flame is passed to the name given in the last breath of the one before, and taken away only by death, or by the Houses’ vote at the Lantern Throne when the voice fails. A member owes the oath, the tithe, and their name on the List.",
-    "ruling_fr": "Le Dominion est une théocratie sous une seule voix. Le Porte-Lanterne dit la volonté de la Première Lanterne, et rien n’est loi tant qu’il ne l’a pas prononcé ; l’Ordre, l’Inquisition, le Tribunal, l’Amirauté et les Garde-Mèches gouvernent chacun une flamme sous lui et lui en répondent. Un Porte-Lanterne ne s’élit pas : la flamme passe au nom donné dans le dernier souffle du précédent, et ne se retire que par la mort, ou par le vote des Maisons au Trône de la Lanterne quand la voix s’éteint. Un membre doit le serment, la dîme, et son nom inscrit sur le Registre.",
+    "ruling_fr": "Le Domaine est une théocratie sous une seule voix. Le Porte-Lanterne dit la volonté de la Première Lanterne, et rien n’est loi tant qu’il ne l’a pas prononcé ; l’Ordre, l’Inquisition, le Tribunal, l’Amirauté et les Garde-Mèches gouvernent chacun une flamme sous lui et lui en répondent. Un Porte-Lanterne ne s’élit pas : la flamme passe au nom donné dans le dernier souffle du précédent, et ne se retire que par la mort, ou par le vote des Maisons au Trône de la Lanterne quand la voix s’éteint. Un membre doit le serment, la dîme, et son nom inscrit sur le Registre.",
     "templeName": "The Lantern Hall's shrine",
     "templeName_fr": "Le sanctuaire de la Salle de la Lanterne",
     "blessingName": "The First Lantern's ward",
@@ -162,7 +162,7 @@
       "Nouvelle lune dans quatre nuits. Une paire d’yeux de plus ne serait pas de trop.",
       "Le compte des morts était juste, la nuit dernière. Faisons en sorte qu’il le reste."
     ],
-    "color": "#8A8F98",
+    "color": "#E8C21A",
     "icon": "visibility",
     "lean": 1,
     "riskStat": "perception",
@@ -282,7 +282,7 @@
       "Aucune forge ne s’allume sans le charbon des Charbonnières, et aucune ne s’allume pour n’importe qui.",
       "Nous avons bâti des gibets, autrefois. Demandez-nous mieux."
     ],
-    "color": "#B86B3C",
+    "color": "#E8782A",
     "icon": "hardware",
     "lean": 0,
     "riskStat": "strength",
@@ -409,7 +409,7 @@
       "De l’écorce à fièvre, au juste prix. Ou pour une juste raison.",
       "Asseyez-vous. Le héron a déjà décidé s’il vous fait confiance."
     ],
-    "color": "#3F8F5A",
+    "color": "#3FB06A",
     "icon": "eco",
     "lean": 0,
     "riskStat": "wisdom",
@@ -538,7 +538,7 @@
       "Le Coffre a encore déménagé. Heureusement pour vous, nous aussi.",
       "Payez maintenant, ou payez plus tard, intérêts compris. Nous préférons plus tard."
     ],
-    "color": "#B0303F",
+    "color": "#E0479E",
     "icon": "anchor",
     "lean": -1,
     "riskStat": "luck",
@@ -668,7 +668,7 @@
       "Encore un nom ce soir. Nous aiderez-vous à le porter ?",
       "Ce que nous avons fait sur la Flèche, nous le défaisons un village à la fois."
     ],
-    "color": "#CBB68E",
+    "color": "#9B5DE5",
     "icon": "whatshot",
     "lean": 1,
     "riskStat": "wisdom",
@@ -1200,7 +1200,7 @@
     "stands_for": "Old blood, the sealed word, your own hand",
     "stands_for_fr": "Le vieux sang, la parole scellée, votre propre main",
     "intro": "No clan offers this; your own hand does. The Open Hand drew with the old blood and held the Seal whole on this coast for centuries, until the Dominion burned them and struck their name from every record.",
-    "intro_fr": "Aucun clan ne vous offre ceci : c’est votre propre main. La Main Ouverte traçait avec le sang ancien et a tenu le Sceau entier sur cette côte pendant des siècles, jusqu’à ce que le Dominion la brûle et raye son nom de tous les registres.",
+    "intro_fr": "Aucun clan ne vous offre ceci : c’est votre propre main. La Main Ouverte traçait avec le sang ancien et a tenu le Sceau entier sur cette côte pendant des siècles, jusqu’à ce que le Domaine la brûle et raye son nom de tous les registres.",
     "greetings": [
       "What is drawn, holds.",
       "The grey is warm under your fingers. Draw while it is.",

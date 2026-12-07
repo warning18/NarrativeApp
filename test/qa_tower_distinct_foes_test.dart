@@ -10,24 +10,23 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   testWidgets('a Tower floor with the same foe twice starts its fight',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final data = towerDataFromAssets();
     const seed = 2;
     const floorNo = 6;
@@ -38,7 +37,12 @@ void main() {
         reason: 'seed $seed floor $floorNo no longer repeats a foe: $foes');
 
     final run = towerStart(
-            seed: seed, raceId: 'human', professionId: 'warrior', data: data)
+            seed: seed,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data,
+            events: 0,
+            rules: 2)
         .copyWith(floor: floorNo);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -49,18 +53,11 @@ void main() {
             as Map<String, dynamic>;
     expect(enemies.keys, containsAll(foes.toSet()));
 
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
+    usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
 
-    Future<void> settle([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 6]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     Future<void> tapKey(String key) async {
       final f = find.byKey(Key(key));

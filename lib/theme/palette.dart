@@ -16,6 +16,10 @@ abstract final class Palette {
   static const Color tideLight = Color(0xFF226565);
   static const Color healLight = Color(0xFF3D7A2C);
   static const Color seamLight = Color(0xFFCFC4AE);
+
+  /// The pale shell of the shared pixel palette (the flat city plans' land
+  /// on Parchment, a ship's side).
+  static const Color shell = Color(0xFFE8E0C8);
   static const Color ashLight = Color(0xFF6B6356);
   static const Color ashDark = Color(0xFFA8A194);
   static const Color bloodDark = Color(0xFFD9544D);
@@ -27,6 +31,16 @@ abstract final class Palette {
   /// outline and the light text of the card and block pieces.
   static const Color apolloOutline = Color(0xFF090A14);
   static const Color apolloCream = Color(0xFFEBEDE9);
+
+  /// The dark ink of a mark cut on paper (the cut-paper dice) and of the VFX
+  /// gallery's panels.
+  static const Color paperInk = Color(0xFF1B1A22);
+
+  /// The night veil, the deep blue of dice pips and the ember of cracks,
+  /// drawn by the fight backdrop, the field effects and the dice.
+  static const Color veilNight = Color(0xFF05060F);
+  static const Color deepBlue = Color(0xFF0B1220);
+  static const Color crackEmber = Color(0xFFE08A3C);
   static const Color healDark = Color(0xFF7DBE6A);
   static const Color seamDark = Color(0xFF3B3743);
   static const Color tideDark = Color(0xFF4FB0B0);

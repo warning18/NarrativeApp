@@ -4,8 +4,10 @@
 // and its ways their pins. Districts the party has not found lie under fog.
 // No separate hub: the whole city is the zoomed-out view, and "Whole city"
 // is the way back to it.
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -84,6 +86,7 @@ class CityChartView extends StatefulWidget {
     this.locked = const {},
     this.holds = const {},
     this.controls = true,
+    this.controlsAtFoot = false,
     this.cards = true,
     this.numbers = const {},
     this.banners = const {},
@@ -141,6 +144,10 @@ class CityChartView extends StatefulWidget {
   /// The "Whole city" chip and the zoom buttons, and the card at the foot:
   /// off when a host has its own.
   final bool controls;
+
+  /// The zoom buttons at the foot on the right, where the Journey's map
+  /// has them, in place of the top (the city plan page).
+  final bool controlsAtFoot;
   final bool cards;
 
   final CityChart chart;
@@ -174,8 +181,32 @@ class _CityChartViewState extends State<CityChartView>
     with TickerProviderStateMixin {
   late final AnimationController _move = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 420));
-  late final AnimationController _breath =
-      AnimationController(vsync: this, duration: const Duration(seconds: 2));
+
+  /// The party's ring breathing: 0 to 1 over two seconds, again and again,
+  /// in [breathSteps] steps. A clock of its own, 20 beats a second, not a
+  /// ticker: a ticker asks for a frame at every refresh of the screen for
+  /// as long as it runs, and the ring is the only thing moving on a town
+  /// left alone. The eye does not tell the two apart on so slow a move.
+  final ValueNotifier<double> _breath = ValueNotifier<double>(0);
+  Timer? _breathClock;
+  int _breathStep = 0;
+
+  /// How many times a second the ring is redrawn, and its steps in a breath.
+  static const int breathsPerSecond = 20;
+  static const int breathSteps = 2 * breathsPerSecond;
+
+  void _breathe(bool on) {
+    if (!on) {
+      _breathClock?.cancel();
+      _breathClock = null;
+      return;
+    }
+    _breathClock ??= Timer.periodic(
+        const Duration(milliseconds: 1000 ~/ breathsPerSecond), (_) {
+      _breathStep = (_breathStep + 1) % breathSteps;
+      _breath.value = _breathStep / breathSteps;
+    });
+  }
 
   // The view: canvas = _offset + plan point * _scale.
   double _scale = 1;
@@ -235,17 +266,16 @@ class _CityChartViewState extends State<CityChartView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_animate) {
-      if (!_breath.isAnimating) _breath.repeat();
-    } else {
-      _breath.stop();
-    }
+    // Not under another page either (a ticker is muted there by itself;
+    // this clock has to be told).
+    _breathe(_animate && TickerMode.valuesOf(context).enabled);
   }
 
   @override
   void dispose() {
     widget.camera?.removeListener(_onCamera);
     _move.dispose();
+    _breathe(false);
     _breath.dispose();
     _redrawn.dispose();
     super.dispose();
@@ -463,7 +493,7 @@ class _CityChartViewState extends State<CityChartView>
 
   CityChartPainter _painter(
           {double pulse = 0,
-          Animation<double>? beat,
+          ValueListenable<double>? beat,
           CityChartLayer layer = CityChartLayer.all}) =>
       CityChartPainter(
         layer: layer,
@@ -741,7 +771,8 @@ class _CityChartViewState extends State<CityChartView>
         if (widget.controls)
           Positioned(
             right: 12,
-            top: 12,
+            top: widget.controlsAtFoot ? null : 12,
+            bottom: widget.controlsAtFoot ? 12 : null,
             child: Column(children: [
               _round(
                 key: const Key('city_chart_zoom_in'),
@@ -764,7 +795,8 @@ class _CityChartViewState extends State<CityChartView>
             (_pickedWay != null || _pickedFog != null || focus != null))
           Positioned(
             left: 12,
-            right: 12,
+            // Clear of the buttons when they sit at the foot.
+            right: widget.controls && widget.controlsAtFoot ? 68 : 12,
             bottom: 12,
             child: _card(palette, text, focus),
           ),
@@ -854,7 +886,8 @@ class _CityChartViewState extends State<CityChartView>
           customBorder: const PixelChipBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            // 44 px high: a thumb's size.
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: IconSize.s16, color: palette.place),
               const SizedBox(width: 6),

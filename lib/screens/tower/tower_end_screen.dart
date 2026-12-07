@@ -1,23 +1,51 @@
 // The end of a run of the Tower (v1.847, the-tower-designs.md screen 6):
 // where it ended, the marks it earned and the total, and the way on (the
 // marks, another climb, the menu).
+import '../../widgets/fit_title.dart';
 import 'package:flutter/material.dart';
+
+import '../../data/tower/descent_map.dart' show descentDepths;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_progress.dart';
+import '../../data/tower/tower_recap.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
-import '../../theme/stitched_ink.dart';
 import 'tower_backdrop.dart';
+import 'tower_end_style.dart';
+import 'tower_end_tally.dart';
+import 'tower_heat_view.dart';
 import 'tower_look.dart';
+import 'tower_coin_view.dart' show TowerMarksIcon;
+import 'tower_floor_screen.dart';
+import 'tower_providers.dart';
+import 'tower_recap_view.dart';
 import 'tower_marks_screen.dart';
+import 'tower_marks_text.dart';
+import 'tower_clan_rank_view.dart' show TowerClanEndCard;
+import 'tower_mastery_view.dart';
 import 'tower_start_screen.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 /// The end of a run, in the Tower's night theme (its body below).
 class TowerEndScreen extends StatelessWidget {
-  const TowerEndScreen({super.key, required this.run, required this.progress});
+  const TowerEndScreen(
+      {super.key,
+      required this.run,
+      required this.progress,
+      this.fightLeft = false,
+      this.oldRules = false,
+      this.heatBefore = -1,
+      this.firstWinBonus = 0});
+
+  /// The first-win bonus this run banked (firstWinBonusOf, before end()).
+  final int firstWinBonus;
+
+  /// The record's highest Heat won before this run (a level opens when the
+  /// run won above it).
+  final int heatBefore;
 
   /// The run that ended (dead, won or left).
   final TowerRun run;
@@ -25,22 +53,68 @@ class TowerEndScreen extends StatelessWidget {
   /// The Tower's record with this run's marks banked.
   final TowerProgress progress;
 
+  /// The run was lost by leaving its fight (the app closed mid-fight,
+  /// TowerRun.fightBegun): a line says so.
+  final bool fightLeft;
+
+  /// The run was begun under the Tower's first rules and closed as it
+  /// loaded (towerRetireOldRules): a line says so.
+  final bool oldRules;
+
   @override
   Widget build(BuildContext context) => TowerNight(
-      floor: run.floor, child: _TowerEndBody(run: run, progress: progress));
+      floor: run.floor,
+      child: _TowerEndBody(
+          run: run,
+          progress: progress,
+          fightLeft: fightLeft,
+          oldRules: oldRules,
+          heatBefore: heatBefore,
+          firstWinBonus: firstWinBonus));
 }
 
 class _TowerEndBody extends ConsumerWidget {
-  const _TowerEndBody({required this.run, required this.progress});
+  const _TowerEndBody(
+      {required this.run,
+      required this.progress,
+      this.fightLeft = false,
+      this.oldRules = false,
+      this.heatBefore = -1,
+      this.firstWinBonus = 0});
+
+  final int heatBefore;
+  final int firstWinBonus;
 
   final TowerRun run;
   final TowerProgress progress;
+  final bool fightLeft;
+  final bool oldRules;
+
+  /// A new climb with the hero and the Heat that just ended, started at once.
+  Future<void> _climbSame(BuildContext context, WidgetRef ref) async {
+    final data = await ref.read(towerDataProvider.future);
+    // A second tap while the first climb is begun: the first one opens.
+    if (ref.read(towerProvider.notifier).starting) return;
+    await ref.read(towerProvider.notifier).start(
+        data: data,
+        raceId: run.raceId,
+        professionId: run.professionId,
+        heat: run.heat);
+    if (!context.mounted) return;
+    await Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const TowerFloorScreen()));
+  }
+
+  /// The recap's hint in the reader's language: nothing while Narrative's
+  /// line for it is not in the strings (tr then answers the key itself).
+  String _recapHint(WidgetRef ref) {
+    final id = towerRecapHintOf(run.killer!, run);
+    final text = tr(ref, id);
+    return text == id ? '' : text;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final paper =
-        theme.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper);
     final won = run.status == TowerStatus.won;
     final line = switch (run.status) {
       TowerStatus.won => tr(ref, 'tower_victory'),
@@ -49,10 +123,13 @@ class _TowerEndBody extends ConsumerWidget {
     }
         .replaceAll('{n}', '${run.floorReached}');
 
+    final paper = towerEndText(context);
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Text(tr(ref, 'tower_name')),
+        title:
+            FitTitle(tr(ref, run.isDescent ? 'descent_title' : 'tower_name')),
+        actions: const [FeedbackSlot()],
       ),
       body: TowerBackdrop(
         floor: run.floorReached,
@@ -60,75 +137,137 @@ class _TowerEndBody extends ConsumerWidget {
             ? null
             : towerEndPlate(won: won),
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              // Where it ended and what it earned, on paper (Art's wide frame).
-              InkPaperPanel(
-                padding: const EdgeInsets.fromLTRB(46, 20, 22, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        tr(ref, 'tower_floor_of')
-                            .replaceAll('{n}', '${run.floorReached}'),
-                        key: const Key('tower_end_floor'),
-                        style: paper.headlineSmall?.copyWith(
-                            fontFamily: InkFonts.display,
-                            color: won ? inkOnPaper : inkRed)),
-                    const SizedBox(height: 8),
-                    Text(line,
-                        key: const Key('tower_end_line'),
-                        style: paper.bodyLarge
-                            ?.copyWith(fontStyle: FontStyle.italic)),
-                  ],
+          // The way on (the buttons) is always built below the cards.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Where it ended: a band across the top (the user's pick, V2:
+                // blood for a death), then the cards as dark slabs.
+                TowerEndBand(
+                  title: run.isDescent
+                      ? tr(ref, 'descent_depth_short')
+                          .replaceAll('{n}', '${run.floorReached}')
+                          .replaceAll('{max}', '$descentDepths')
+                      : tr(ref, 'tower_floor_of')
+                          .replaceAll('{n}', '${run.floorReached}'),
+                  titleKey: const Key('tower_end_floor'),
+                  line: line,
+                  lineKey: const Key('tower_end_line'),
+                  colors: towerEndBandColors(
+                      won: won, left: run.status == TowerStatus.abandoned),
+                  // A climb begun under the first rules, closed as it loaded
+                  // (towerRetireOldRules): why it ended.
+                  extra: oldRules
+                      ? Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(tr(ref, 'tower_old_climb_ended'),
+                              key: const Key('tower_end_old_rules'),
+                              style: paper.bodyLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700)))
+                      : fightLeft
+                          ? Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Text(tr(ref, 'tower_fight_left'),
+                                  key: const Key('tower_end_fight_left'),
+                                  style: paper.bodyLarge
+                                      ?.copyWith(fontWeight: FontWeight.w700)))
+                          : null,
                 ),
-              ),
-              const SizedBox(height: 14),
-              InkPaperPanel(
-                title: tr(ref, 'tower_marks_name'),
-                padding: const EdgeInsets.fromLTRB(46, 22, 22, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        tr(ref, 'tower_earned')
-                            .replaceAll('{n}', '${run.marks}'),
-                        key: const Key('tower_end_earned'),
-                        style: paper.titleMedium?.copyWith(color: inkRed)),
-                    const SizedBox(height: 4),
-                    Text(
-                        '${progress.marks} ${tr(ref, 'tower_marks_name')} · '
-                        '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
-                        style: paper.bodySmall),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (run.status == TowerStatus.dead &&
+                            run.killer != null) ...[
+                          TowerRecapPanel(
+                              killer: run.killer!, hint: _recapHint(ref)),
+                          const SizedBox(height: 14),
+                        ],
+                        TowerEndSlab(
+                          title: tr(ref, 'tower_marks_name'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                color: inkRedDeep,
+                                padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
+                                child: Text(towerEarnedText(ref, run.marks),
+                                    key: const Key('tower_end_earned'),
+                                    style: paper.titleMedium
+                                        ?.copyWith(color: inkPaper)),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(children: [
+                                const TowerMarksIcon(),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                    child: Text(
+                                        '${towerMarksCountText(ref, progress.marks)} · '
+                                        '${tr(ref, 'tower_best').replaceAll('{n}', '${progress.bestFloor}')}',
+                                        style: paper.bodySmall)),
+                              ]),
+                              const SizedBox(height: 4),
+                              TowerHeatEndLines(
+                                  heat: run.heat,
+                                  won: won,
+                                  openedNew: won && run.heat > heatBefore),
+                              const SizedBox(height: 8),
+                              TowerEndTally(
+                                  run: run,
+                                  after: progress,
+                                  firstWinBonus: firstWinBonus),
+                            ],
+                          ),
+                        ),
+                        // The calling's mastery: the points of this climb, its rank.
+                        if (run.professionId.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          TowerMasteryEndCard(run: run, progress: progress),
+                        ],
+                        // Clan rank (a trial): the favour each clan earned.
+                        if (run.clanRank) ...[
+                          const SizedBox(height: 14),
+                          TowerClanEndCard(run: run, progress: progress),
+                        ],
+                        const SizedBox(height: 16),
+                        // One tap: the same hero and the same Heat go up again.
+                        InkButton(
+                          buttonKey: const Key('tower_end_again_same'),
+                          primary: true,
+                          height: 46,
+                          label: tr(ref, 'tower_climb_same'),
+                          onPressed: () => _climbSame(context, ref),
+                        ),
+                        const SizedBox(height: 8),
+                        InkButton(
+                          buttonKey: const Key('tower_end_again'),
+                          label: tr(ref, 'tower_climb_again'),
+                          onPressed: () => Navigator.of(context)
+                              .pushReplacement(MaterialPageRoute(
+                                  builder: (_) => const TowerStartScreen())),
+                        ),
+                        const SizedBox(height: 8),
+                        InkButton(
+                          buttonKey: const Key('tower_end_marks'),
+                          label: tr(ref, 'tower_marks_button'),
+                          onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                  builder: (_) => const TowerMarksScreen())),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          key: const Key('tower_end_back'),
+                          onPressed: () =>
+                              Navigator.of(context).popUntil((r) => r.isFirst),
+                          child: Text(tr(ref, 'tower_back')),
+                        ),
+                      ]),
                 ),
-              ),
-              const SizedBox(height: 16),
-              InkButton(
-                buttonKey: const Key('tower_end_again'),
-                primary: true,
-                height: 46,
-                label: tr(ref, 'tower_climb_again'),
-                onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                        builder: (_) => const TowerStartScreen())),
-              ),
-              const SizedBox(height: 8),
-              InkButton(
-                buttonKey: const Key('tower_end_marks'),
-                label: tr(ref, 'tower_marks_button'),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => const TowerMarksScreen())),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                key: const Key('tower_end_back'),
-                onPressed: () =>
-                    Navigator.of(context).popUntil((r) => r.isFirst),
-                child: Text(tr(ref, 'tower_back')),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

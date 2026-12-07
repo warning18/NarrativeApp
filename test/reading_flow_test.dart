@@ -13,6 +13,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/story_scene_band.dart';
 
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Future<void> _until(WidgetTester tester, Finder found) async {
   for (var i = 0; i < 40 && found.evaluate().isEmpty; i++) {
@@ -28,9 +29,7 @@ void main() {
   testWidgets('after a choice the text starts at the top of the card',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     usePhone(tester, const Size(412, 880));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);

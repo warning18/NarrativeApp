@@ -128,7 +128,7 @@ final List<Landmark> worldMapLandmarks = [
     blurbEn:
         'The Dominion’s river city, where the story starts: the card tables of the Blind Beggar, Weaver’s Alley and the Stone Bridge, the family house where the Inquisitor-General waits, the Black Hold and the sewers under its Corpse Chute. The painted ships of the High Quay are the only way out.',
     blurbFr:
-        'La ville fluviale du Dominion, où tout commence\u00a0: les tables de cartes du Mendiant Aveugle, la Ruelle du Tisserand et le Pont de Pierre, la maison de famille où attend l’Inquisiteur général, la Geôle Noire et les égouts sous sa Goulotte aux Cadavres. Les navires peints du Haut Quai sont la seule issue.',
+        'La ville fluviale du Domaine, où tout commence\u00a0: les tables de cartes du Mendiant Aveugle, la Ruelle du Tisserand et le Pont de Pierre, la maison de famille où attend l’Inquisiteur général, la Geôle Noire et les égouts sous sa Goulotte aux Cadavres. Les navires peints du Haut Quai sont la seule issue.',
     scenes: [
       // The Lower Town: the Blind Beggar, Weaver's Alley, the family house.
       '0', '100_dice', '100', '105', '106', '110', '115', '120', '125',
@@ -265,6 +265,7 @@ final List<Landmark> worldMapLandmarks = [
       '7400_chain', '7400_chain_later',
       '7800', '7800_council', '7800_lines', '7800_nkem_later', //
       'loyal_kelda',
+      'loyal_vica',
       'loyal_sable',
       'loyal_maren',
       'loyal_liora',
@@ -679,11 +680,14 @@ final List<Landmark> worldMapLandmarks = [
     blurbEn:
         'The Dominion’s capital across the sea, a city grown around one lamp on the First Lantern’s cliff. Raise a banner at its gate, find a way in under it, face whoever holds the Lantern Hall, and be crowned on the Lantern Throne.',
     blurbFr:
-        'La capitale du Dominion de l’autre côté de la mer, une ville poussée autour d’une seule lampe sur la falaise de la Première Lanterne. Levez une bannière à sa porte, trouvez un chemin sous elle, affrontez qui tient la Salle de la Lanterne, et recevez la couronne sur le Trône de la Lanterne.',
+        'La capitale du Domaine de l’autre côté de la mer, une ville poussée autour d’une seule lampe sur la falaise de la Première Lanterne. Levez une bannière à sa porte, trouvez un chemin sous elle, affrontez qui tient la Salle de la Lanterne, et recevez la couronne sur le Trône de la Lanterne.',
     scenes: [
       '7500', '7510_dominion', '7510_vigil', '7510_compact', '7510_mire', //
       '7510_crows', '7510_penitents', '7510_open_hand', '7510_seen',
-      '7515_rest',
+      '7515_rest', '7516_eve', '7517_stair', //
+      'beat2_kelda', 'beat2_sable', 'beat2_maren', 'beat2_liora', //
+      'beat2_vess', 'beat2_grosh', 'beat2_tobin', 'beat2_malrik', //
+      'beat2_vica',
       '7520_vane', '7520_morrow', '7520_tallis', '7590_dominion', //
       '7590_vigil', '7590_compact', '7590_mire', '7590_crows',
       '7590_penitents', '7590_open_hand',

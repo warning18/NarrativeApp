@@ -25,6 +25,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) => Map<String, dynamic>.from(
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
@@ -35,9 +36,7 @@ void main() {
 
   Future<void> openFight(
       WidgetTester tester, AppLanguage lang, Map<String, dynamic> foe) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(390, 844));
     await tester.pumpWidget(ProviderScope(
@@ -100,7 +99,7 @@ void main() {
     final foe = {..._enemy('harbor_rat'), 'faction': 'dominion'}
       ..remove('group');
     await openFight(tester, AppLanguage.fr, foe);
-    expect(find.byTooltip('Le Dominion de la Lanterne'), findsOneWidget);
+    expect(find.byTooltip('Le Domaine de la Lanterne'), findsOneWidget);
   });
 
   test('every look that is not a clan\'s has its English and French name', () {

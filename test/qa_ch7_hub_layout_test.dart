@@ -23,18 +23,11 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
+import 'support/overflow.dart';
 
 List<String> _collectOverflows(WidgetTester tester) {
-  final seen = <String>[];
-  final previous = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().contains('overflowed')) {
-      seen.add(details.exceptionAsString().split('\n').first);
-    } else {
-      previous?.call(details);
-    }
-  };
-  addTearDown(() => FlutterError.onError = previous);
+  final seen = captureOverflows();
   return seen;
 }
 
@@ -61,14 +54,10 @@ void main() {
       final label = '${size.width.toInt()} px ${french ? 'French' : 'English'}';
       testWidgets('the cove camp story page fits, $label', (tester) async {
         final overflows = _collectOverflows(tester);
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(
-                const MethodChannel('flutter_tts'), (call) async => 1);
+        mockTts();
         SharedPreferences.setMockInitialValues(
             {if (french) 'app_language': 'fr'});
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        usePhone(tester, size);
         tester.platformDispatcher.accessibilityFeaturesTestValue =
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(

@@ -3,10 +3,13 @@
 // faces west and the hero east, as drawn; nothing is redrawn.
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 
 import '../../../widgets/fight_sprites.dart';
+import 'ink_palette.dart';
 import 'ink_sprites.dart';
+import 'ink_storm.dart';
 
 class InkFigure extends StatefulWidget {
   const InkFigure(this.set, {super.key, this.size = 56});
@@ -55,16 +58,20 @@ class _InkFigureState extends State<InkFigure> {
         child: _image == null
             ? null
             : CustomPaint(
-                painter: _InkFigurePainter(
-                    _image!, widget.set.frameWidth, widget.set.frameHeight)),
+                painter: _InkFigurePainter(_image!, widget.set.frameWidth,
+                    widget.set.frameHeight, towerFlash)),
       );
 }
 
 class _InkFigurePainter extends CustomPainter {
-  _InkFigurePainter(this.image, this.w, this.h);
+  _InkFigurePainter(this.image, this.w, this.h, this.flash)
+      : super(repaint: flash);
 
   final ui.Image image;
   final int w, h;
+
+  /// Lightning (ink_storm.dart): while it is high the figure is a silhouette.
+  final ValueListenable<double> flash;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
@@ -74,7 +81,10 @@ class _InkFigurePainter extends CustomPainter {
       Offset.zero & size,
       Paint()
         ..filterQuality = FilterQuality.none
-        ..isAntiAlias = false);
+        ..isAntiAlias = false
+        ..colorFilter = flash.value > 0.25
+            ? const ColorFilter.mode(inkBlack, BlendMode.srcATop)
+            : null);
 
   @override
   bool shouldRepaint(_InkFigurePainter old) => old.image != image;

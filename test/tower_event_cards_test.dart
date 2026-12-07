@@ -11,13 +11,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -154,6 +154,10 @@ void main() {
 
   testWidgets('a shortcut is offered before the fight and chosen once',
       (tester) async {
+    // The card reads the preferences when it is pumped: the mock first, as
+    // the file's other tests do (it was set only further down, which made
+    // shard 3 fail now and then).
+    SharedPreferences.setMockInitialValues({});
     final (seed, floor) = floorWith(TowerEventKind.shortcut);
     final view = towerEventOf(run(seed, floor), data)!;
     // The card alone: the odds are Core's, the buttons only when asked for.
@@ -182,15 +186,10 @@ void main() {
         container: container,
         child: const MaterialApp(home: TowerFloorScreen()),
       ));
-      Future<void> settle() async {
-        for (var i = 0; i < 30; i++) {
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 20)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-      }
+      Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
       await settle();
+      await dismissPopins(tester);
       // The choice comes first: no fight button until it is made.
       expect(find.byKey(const Key('tower_event_shortcut')), findsOneWidget);
       expect(find.byKey(const Key('tower_fight')), findsNothing);

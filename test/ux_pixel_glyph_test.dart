@@ -39,7 +39,7 @@ void main() {
   });
 
   test(
-      'every glyph file that exists is a 16x16 (the small lock 8x8) palette PNG',
+      'every glyph file that exists is a 16x16 (the small lock 8x8, Art\'s Tower glyphs 24 or 32) palette PNG',
       () {
     for (final g in PixelGlyphs.values) {
       final f = File(g.asset);
@@ -47,7 +47,15 @@ void main() {
       final b = f.readAsBytesSync();
       final w = (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19];
       final h = (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23];
-      final side = g == PixelGlyphs.lock8 ? 8 : 16;
+      // Art's Tower glyphs are drawn at their own size: 24 (the boon star
+      // also at 32), named by it.
+      final side = g == PixelGlyphs.lock8
+          ? 8
+          : g.file.endsWith('32')
+              ? 32
+              : g.file.endsWith('24')
+                  ? 24
+                  : 16;
       expect([w, h], [side, side], reason: g.file);
       expect(b[25], 3, reason: '${g.file} must be PNG8');
     }

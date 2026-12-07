@@ -2,7 +2,6 @@
 // slots (v1.635), which rolls to the face the player taps; the odds are told
 // in Edit Mode only.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,10 +9,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/rolling_die.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -21,9 +20,7 @@ void main() {
   testWidgets(
       'the loadout shows the die in the ring, which rolls to a tapped face, '
       'and the odds only in Edit Mode', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1600));
     final container = ProviderContainer();
@@ -76,7 +73,6 @@ void main() {
             .first)
         .roll!
         .value;
-    expect(find.byType(PolyDie), findsNothing);
     expect(tester.widget<RollingDie>(find.byType(RollingDie)).face, 1);
     expect(progress(), lessThan(1));
     await tester.tap(find.byKey(const ValueKey('rolling_die')));

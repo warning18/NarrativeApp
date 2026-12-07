@@ -218,7 +218,10 @@ extension _FightControls on _FightScreenState {
                 icon: Icons.local_drink,
                 count: session.potionCount,
                 tooltip: tr(ref, 'potion_button_prefix'),
-                enabled: session.potionCount > 0 && !_rolling,
+                enabled: session.potionCount > 0 &&
+                    !_rolling &&
+                    !_fastRunning &&
+                    !_foesBusy,
                 onTap: _usePotion,
               ),
               if (session.inventoryItemIds.contains(fireballScrollId)) ...[
@@ -230,7 +233,7 @@ extension _FightControls on _FightScreenState {
                       .length,
                   tooltip:
                       fireballScroll.nameFor(ref.watch(appLanguageProvider)),
-                  enabled: !_rolling && !_over,
+                  enabled: !_rolling && !_over && !_fastRunning && !_foesBusy,
                   onTap: () => _castSpell(fireballScroll, skills, items,
                       scrollItemId: fireballScrollId),
                 ),
@@ -241,7 +244,10 @@ extension _FightControls on _FightScreenState {
                   icon: Icons.healing,
                   count: session.antidoteCount,
                   tooltip: tr(ref, 'antidote_button_prefix'),
-                  enabled: session.antidoteCount > 0 && !_rolling,
+                  enabled: session.antidoteCount > 0 &&
+                      !_rolling &&
+                      !_fastRunning &&
+                      !_foesBusy,
                   onTap: _useAntidote,
                 ),
               ],
@@ -249,7 +255,12 @@ extension _FightControls on _FightScreenState {
               if (_awaitingDecision) ...[
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: (_rolling || rollsLeft <= 0 || allLocked)
+                    onPressed: (_rolling ||
+                            _foePhase ||
+                            _foeTurn ||
+                            _fastRunning ||
+                            rollsLeft <= 0 ||
+                            allLocked)
                         ? null
                         : () => _rollDice(dice, skills, items),
                     icon: const Icon(Icons.refresh, size: IconSize.s16),
@@ -259,7 +270,10 @@ extension _FightControls on _FightScreenState {
                 const SizedBox(width: 6),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: (_rolling || !_allTargetsPicked)
+                    onPressed: (_rolling ||
+                            _foesBusy ||
+                            _fastRunning ||
+                            !_allTargetsPicked)
                         ? null
                         : () => _confirmRoll(skills, items),
                     icon: const Icon(Icons.check, size: IconSize.s16),
@@ -269,14 +283,24 @@ extension _FightControls on _FightScreenState {
               ] else
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: (!anyDieAvailable || _rolling || _settlingRound)
+                    onPressed: (!anyDieAvailable ||
+                            _rolling ||
+                            _settlingRound ||
+                            _landing ||
+                            _foePhase ||
+                            _foeTurn ||
+                            _fastRunning)
                         ? null
                         : () => _rollDice(dice, skills, items),
                     icon: const Icon(Icons.casino, size: IconSize.s16),
+                    // The Tower's automatic first roll: the round rolls
+                    // itself (a tap still rolls at once).
                     label: _oneLine(
-                      acting.length > 1
-                          ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
-                          : tr(ref, 'roll_dice_button'),
+                      widget.modifiers.autoFirstRoll || _fastRunning
+                          ? tr(ref, 'fight_auto_rolling')
+                          : acting.length > 1
+                              ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
+                              : tr(ref, 'roll_dice_button'),
                     ),
                   ),
                 ),
@@ -428,7 +452,8 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final lang = ref.watch(appLanguageProvider);
-    final enabled = _mana >= _spellCost(spell) && !_rolling && !_over;
+    final enabled =
+        _mana >= _spellCost(spell) && !_rolling && !_over && !_foesBusy;
     final color = spellEffectColor(spell.effect);
     return Padding(
       padding: const EdgeInsets.only(right: 6),

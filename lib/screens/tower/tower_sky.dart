@@ -1,0 +1,39 @@
+// The Tower's sky (v2.10.53, UX-2): the weather the interface wears on a
+// floor. Core's data has none (the Tower's fights run in a clear sky), so this
+// is a look only: it changes no rule and no number. Deterministic from the
+// run's seed and the floor, so a floor reads the same on every visit.
+//
+// The Lower Stairs (floors 1 to 10) are damp: rain, fog or nothing. The Middle
+// Halls (11 to 20) are dry and burnt: dust, ash or fog. The Crown (21 to 30)
+// keeps the Tower's old snow, with some ash and clear nights. A rain floor that
+// is a Warden or Boss floor (every 5th, in the first band) is a storm; the
+// Middle Halls' floors 15 and 20 are a sandstorm.
+//
+// The table itself is Core's since rules 13 (lib/data/tower/tower_weather.dart,
+// towerSkyFor: the fight reads it there), the same skies byte for byte.
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import '../../data/tower/tower_weather.dart' show TowerSky, towerSkyFor;
+
+export '../../data/tower/tower_weather.dart' show TowerSky;
+
+/// Tests and pictures only: the sky of every floor.
+@visibleForTesting
+TowerSky? towerSkyOverride;
+
+/// The sky of floor [floor] of the run with [seed].
+TowerSky towerSkyOf(int seed, int floor) =>
+    towerSkyOverride ?? towerSkyFor(seed, floor);
+
+/// Whether a sky with no storm also shows a light fall over the whole screen
+/// (a drizzle, ash flakes, dust motes) beside the pieces' own caps and wet.
+bool towerDriftOn = true;
+
+/// The sparks of a run's Heat: none on the plain climb, a few on Embers,
+/// more on Smoke, the most on Flame.
+int towerEmberCount(int heat) => switch (heat) {
+      <= 0 => 0,
+      1 => 6,
+      2 => 14,
+      _ => 26,
+    };

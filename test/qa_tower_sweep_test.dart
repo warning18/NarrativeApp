@@ -1,0 +1,381 @@
+// QA: a sweep of Tower climbs on the bot, for bugs and for numbers (docs/qa/
+// tower-sweep-*.md). Inert without TOWER_SWEEP_OUT=<file.jsonl>: it then plays
+// seeds x heats x policies x unlocks on the live ruleset (rules towerRulesLive,
+// events towerEventsLive) and writes one JSON line a climb: its end, where it
+// died and to what, the offers it was dealt and what it took, the events it
+// met, and every problem found on the way (an exception, a stuck climb, an
+// impossible number, a table with a repeated gift, a pending gear or check
+// left unresolved, a run that does not read back the same after a save).
+//
+// TOWER_SWEEP_FIRST (1), TOWER_SWEEP_COUNT (100), TOWER_SWEEP_HEATS (0,1,2,3),
+// TOWER_SWEEP_POLICIES (greedy,random,first,last,refuse), TOWER_SWEEP_UNLOCKS
+// (none,all), TOWER_SWEEP_RESUME (8: every seed divisible by it is also saved
+// and read back at each choice).
+//
+// The policies vary what is taken at a table: `greedy` is the bot's own
+// (balance), `random` picks a card (one time in ten, none), `first` and `last`
+// take the first or the last card, `refuse` takes none where it may, and `die`,
+// `spell` and `gamble` take that kind of card whenever one is dealt (the
+// bot's own choice otherwise), to see what a card the bot never takes is
+// worth.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:narrative_data_app/combat/foe_real_dice.dart'
+    show foeRealDiceOverride;
+
+import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
+import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
+    show basicSkillsOverride;
+import 'package:narrative_data_app/combat/armour_meter.dart'
+    show armourMeterOverride, armourMeterTuning;
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
+import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
+import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
+import 'package:narrative_data_app/data/tower/tower_mastery.dart';
+import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentDepthScale;
+import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_doors.dart';
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
+    show towerCoinSinkOverride;
+import 'package:narrative_data_app/data/tower/tower_early.dart';
+import 'package:narrative_data_app/data/tower/tower_pace.dart';
+import 'package:narrative_data_app/data/tower/tower_presence.dart'
+    show towerPresenceOverride;
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rules4.dart'
+    show towerRiskyGambleOverride;
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/data/tower/tower_weather.dart';
+
+import 'support/tower_sweep.dart';
+import 'support/tower_data.dart';
+
+void main() {
+  final out = Platform.environment['TOWER_SWEEP_OUT'];
+  final career = Platform.environment['TOWER_CAREER_OUT'];
+  if ((out == null || out.isEmpty) && (career == null || career.isEmpty)) {
+    test('the Tower sweep runs only with TOWER_SWEEP_OUT', () {});
+    return;
+  }
+  // TOWER_SWEEP_POUCH: live (the app's switches), on (clan pouches and the
+  // loot's), clans (the clans' only), off (rules 6's tables).
+  switch (sweepEnv('TOWER_SWEEP_POUCH', 'live')) {
+    case 'on':
+      towerPouchOverride = true;
+      towerLootPouchOverride = true;
+    case 'clans':
+      towerPouchOverride = true;
+      towerLootPouchOverride = false;
+    case 'off':
+      towerPouchOverride = false;
+  }
+  // TOWER_SWEEP_GEAR=off: the loot table without its Gear pouch; TOWER_SWEEP_
+  // FORCE=<gear|supplies|purse|gamble|clan id|never_gear>: that pouch is
+  // opened whenever it is dealt.
+  if (sweepEnv('TOWER_SWEEP_GEAR', 'live') == 'off') {
+    towerGearPouchOverride = false;
+  }
+  sweepPouchChoice = sweepPouchForce(sweepEnv('TOWER_SWEEP_FORCE', ''));
+  // TOWER_SWEEP_WEATHER=on: rules 13 with its switch forced on (the floors'
+  // sky plays in the fights); live (default): the app's rules.
+  final weather = sweepEnv('TOWER_SWEEP_WEATHER', 'live') == 'on';
+  if (weather) towerWeatherOverride = true;
+  // TOWER_SWEEP_DOORS=on: rules 12 with the doors forced on (with WEATHER=on
+  // too: rules 13, both).
+  // TOWER_SWEEP_COINSINK=on: the coin sink (towerCoinSinkOn).
+  if (sweepEnv('TOWER_SWEEP_COINSINK', 'live') == 'on') {
+    towerCoinSinkOverride = true;
+  }
+  // TOWER_SWEEP_PACE=mana,die,stat,wardens (any of them): the builds-and-pace
+  // trials (tower_pace.dart), each forced on.
+  final pace = sweepEnv('TOWER_SWEEP_PACE', '').split(',');
+  if (pace.contains('mana')) towerMageManaOverride = true;
+  if (pace.contains('die')) towerEarlyDieOverride = true;
+  if (pace.contains('stat')) towerOneStatCardOverride = true;
+  if (pace.contains('wardens')) towerShortWardensOverride = true;
+  // TOWER_SWEEP_EARLY=embers,merchant: Heat and coins earlier
+  // (tower_early.dart), each forced on.
+  final early = sweepEnv('TOWER_SWEEP_EARLY', '').split(',');
+  if (early.contains('embers')) towerEarlyEmbersOverride = true;
+  if (early.contains('merchant')) towerCheapMerchantOverride = true;
+  // TOWER_SWEEP_FRESH=bargains,doors: fresher doors and Bargains
+  // (tower_fresh.dart), each forced on.
+  // TOWER_SWEEP_DEFAULTS=v161: the climb as v2.10.161 played it, before the
+  // user's "all recommended" (v2.10.162): the six new-player trials, the
+  // blow cap and calling mastery forced off.
+  if (sweepEnv('TOWER_SWEEP_DEFAULTS', 'live') == 'v161') {
+    towerMageManaOverride = false;
+    towerEarlyDieOverride = false;
+    towerOneStatCardOverride = false;
+    towerShortWardensOverride = false;
+    towerEarlyEmbersOverride = false;
+    towerCheapMerchantOverride = false;
+    towerBlowCapOverride = false;
+    towerMasteryOverride = false;
+  }
+  // TOWER_SWEEP_SKILLFACE=on: a new skill on a chosen face
+  // (tower_skill_face.dart), the bot's face for each.
+  if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'on') {
+    towerSkillFaceOverride = true;
+  }
+  // TOWER_SWEEP_BASIC=on: the basic faces as skills
+  // (tower_basic_skills.dart), rank-ups raising them.
+  if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'on') {
+    basicSkillsOverride = true;
+  }
+  // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
+  // with its fight styles.
+  if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {
+    armourMeterOverride = true;
+  }
+  // TOWER_SWEEP_ARMOUR_TUNE=fill,block,cap,flat,heal: the meter's numbers.
+  final tune = sweepEnv('TOWER_SWEEP_ARMOUR_TUNE', '');
+  if (tune.isNotEmpty) {
+    final t = tune.split(',');
+    armourMeterTuning = (
+      fill: int.parse(t[0]),
+      block: int.parse(t[1]),
+      cap: double.parse(t[2]),
+      flat: double.parse(t[3]),
+      heal: double.parse(t[4]),
+      mana: t.length > 5 ? double.parse(t[5]) : 0,
+    );
+  }
+  // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
+  // playTowerRun(descent:), tower_descent.dart).
+  if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
+    towerBotDescentOverride = true;
+  }
+  // TOWER_SWEEP_DSCALE=12:0.8,6:0.9: the descent's strength by depth
+  // (tower_descent.dart's descentDepthScale), for the curve's tries.
+  final dscale = sweepEnv('TOWER_SWEEP_DSCALE', '');
+  if (dscale.isNotEmpty) {
+    descentDepthScale = {
+      for (final pair in dscale.split(','))
+        if (pair.split(':') case [final d, final f])
+          int.parse(d): double.parse(f),
+    };
+  }
+  // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
+  // (foe_real_dice.dart).
+  if (sweepEnv('TOWER_SWEEP_FOEDICE', 'live') == 'on') {
+    foeRealDiceOverride = true;
+  }
+  // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
+  // (tower_calm_first.dart).
+  if (sweepEnv('TOWER_SWEEP_CALMFIRST', 'live') == 'on') {
+    towerCalmFirstOverride = true;
+  }
+  // TOWER_SWEEP_CLANSOPEN=on: the clans from the hero (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CLANSOPEN', 'live') == 'on') {
+    towerClansOpenOverride = true;
+  }
+  // TOWER_SWEEP_CALLINGSOPEN=on: every calling open (tower_clans_open.dart).
+  if (sweepEnv('TOWER_SWEEP_CALLINGSOPEN', 'live') == 'on') {
+    towerCallingsOpenOverride = true;
+  }
+  final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
+  // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
+  // calling at rank 5 (its sidegrade die in the bag, the bot rolling the
+  // die it values most).
+  final masteryMax = sweepEnv('TOWER_SWEEP_MASTERY', 'none') == 'max';
+  if (masteryMax) towerMasteryOverride = true;
+  // TOWER_SWEEP_CLANRANK=max: clan rank on (tower_clan_rank.dart), every
+  // clan at rank 5, each climb starting sworn to one of its open clans
+  // (rank 4; the seed's).
+  final clanMax = sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'max';
+  // TOWER_SWEEP_CLANRANK=on: clan rank on, as a fresh player has it.
+  if (clanMax || sweepEnv('TOWER_SWEEP_CLANRANK', 'none') == 'on') {
+    towerClanRankOverride = true;
+  }
+  if (fresh.contains('bargains')) towerFreshBargainsOverride = true;
+  if (fresh.contains('doors')) towerFreshDoorsOverride = true;
+  // ... or off (the trials as v2.10.150 had them: nobargains, nodoors).
+  if (fresh.contains('nobargains')) towerFreshBargainsOverride = false;
+  if (fresh.contains('nodoors')) towerFreshDoorsOverride = false;
+  // TOWER_SWEEP_PRESENCE=on: Presence (towerPresenceOn).
+  if (sweepEnv('TOWER_SWEEP_PRESENCE', 'live') == 'on') {
+    towerPresenceOverride = true;
+  }
+  // TOWER_SWEEP_GAMBLE=risky: the riskier gamble (towerRiskyGambleOn).
+  if (sweepEnv('TOWER_SWEEP_GAMBLE', 'live') == 'risky') {
+    towerRiskyGambleOverride = true;
+  }
+  final doors = sweepEnv('TOWER_SWEEP_DOORS', 'live') == 'on';
+  if (doors) towerDoorsOverride = true;
+  final data = towerDataFromAssets();
+  if (career != null && career.isNotEmpty) _careers(career, data);
+  if (out == null || out.isEmpty) return;
+  final first = int.parse(sweepEnv('TOWER_SWEEP_FIRST', '1'));
+  final count = int.parse(sweepEnv('TOWER_SWEEP_COUNT', '100'));
+  final heats =
+      sweepEnv('TOWER_SWEEP_HEATS', '0,1,2,3').split(',').map(int.parse);
+  final policies = sweepEnv('TOWER_SWEEP_POLICIES',
+          'greedy,random,first,last,refuse,die,spell,gamble')
+      .split(',');
+  final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
+  final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
+  final resumeEvery = int.parse(sweepEnv('TOWER_SWEEP_RESUME', '8'));
+  test('the Tower sweep', () {
+    final sink = File(out)..createSync(recursive: true);
+    final lines = StringBuffer();
+    var runs = 0;
+    for (var seed = first; seed < first + count; seed++) {
+      for (final heat in heats) {
+        for (final policy in policies) {
+          for (final unlocks in unlocksSet) {
+            final base =
+                unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+            final mastered = masteryMax
+                ? base.copyWith(mastery: {
+                    for (final c in base.professions) c: towerMasteryRanks.last,
+                  })
+                : base;
+            final progress = clanMax
+                ? mastered.copyWith(favour: {
+                    for (final c in towerClans) c: towerClanRanks.last,
+                  })
+                : mastered;
+            final pool = progress.clans.toList()..sort();
+            final sworn = clanMax ? pool[seed % pool.length] : null;
+            // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).
+            final callings =
+                towerOpenCallingsFor(progress, data.professions.keys).toList()
+                  ..sort();
+            // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
+            final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
+            if (only.isNotEmpty) {
+              callings.retainWhere(only.split(',').contains);
+            }
+            // TOWER_SWEEP_CROSS=1: every calling plays every seed (the same
+            // seeds, so the callings are compared on equal ground); else one
+            // calling a seed (seed % callings), a cheaper sweep whose
+            // per-calling cells are each a different slice of the seeds.
+            for (final calling
+                in cross ? callings : [callings[seed % callings.length]]) {
+              lines.writeln(jsonEncode(sweepClimb(
+                  seed,
+                  heat,
+                  policy,
+                  unlocks,
+                  progress,
+                  calling,
+                  data,
+                  resumeEvery > 0 && seed % resumeEvery == 0,
+                  clanId: sworn,
+                  rules: weather
+                      ? towerWeatherRules
+                      : doors
+                          ? towerDoorRules
+                          : null)));
+              runs++;
+            }
+          }
+        }
+      }
+      if (lines.length > 1 << 20) {
+        sink.writeAsStringSync(lines.toString(), mode: FileMode.append);
+        lines.clear();
+      }
+    }
+    sink.writeAsStringSync(lines.toString(), mode: FileMode.append);
+    // ignore: avoid_print
+    print('SWEEP $runs climbs');
+  }, timeout: const Timeout(Duration(minutes: 55)));
+}
+
+void _careers(String out, TowerData data) {
+  final players = int.parse(sweepEnv('TOWER_CAREERS', '60'));
+  final maxClimbs = int.parse(sweepEnv('TOWER_CAREER_CLIMBS', '150'));
+  test('the Tower careers', () {
+    final rows = <Map<String, dynamic>>[];
+    for (final climbHeat in [false, true]) {
+      for (var p = 1; p <= players; p++) {
+        var progress = const TowerProgress();
+        var spent = 0;
+        int? firstUnlock, treeFull, shop, firstWin;
+        final paid = <int>[];
+        for (var c = 1; c <= maxClimbs && shop == null; c++) {
+          final heat = climbHeat ? progress.heatOpen : 0;
+          final run = playTowerRun(
+              seed: p * 1000 + c,
+              data: data,
+              progress: progress,
+              events: towerEventsLive,
+              rules: towerRulesLive,
+              heat: heat);
+          final before = progress.marks;
+          progress = progress.afterRun(run);
+          paid.add(progress.marks - before);
+          if (run.status == TowerStatus.won) firstWin ??= c;
+          // Buy: unlocks (cheapest first), then perks, then trims.
+          bool bought;
+          do {
+            bought = false;
+            final options = [
+              for (final u in towerUnlocks)
+                if (progress.canBuy(u.id)) u
+            ]..sort((a, b) => a.cost.compareTo(b.cost));
+            if (options.isNotEmpty) {
+              progress = progress.buy(options.first.id);
+              spent += options.first.cost;
+              bought = true;
+            } else if (progress.treeFull) {
+              for (final perk in towerPerks) {
+                if (progress.canBuyPerk(perk.id)) {
+                  progress = progress.buyPerk(perk.id);
+                  spent += perk.cost;
+                  bought = true;
+                  break;
+                }
+              }
+              if (!bought) {
+                for (final trim in towerTrims) {
+                  if (progress.canBuyTrim(trim.id)) {
+                    progress = progress.buyTrim(trim.id);
+                    spent += trim.cost;
+                    bought = true;
+                    break;
+                  }
+                }
+              }
+            }
+          } while (bought);
+          if (progress.unlocked.isNotEmpty) firstUnlock ??= c;
+          if (progress.treeFull) treeFull ??= c;
+          if (progress.treeFull &&
+              progress.perks.length == towerPerks.length &&
+              progress.trims.length == towerTrims.length) {
+            shop = c;
+          }
+        }
+        rows.add({
+          'player': p,
+          'climbHeat': climbHeat,
+          'firstUnlock': firstUnlock,
+          'treeFull': treeFull,
+          'shop': shop,
+          'firstWin': firstWin,
+          'spent': spent,
+          'avgMarks':
+              paid.isEmpty ? 0 : paid.reduce((a, b) => a + b) / paid.length,
+          'heatWon': progress.heatWon,
+          'climbs': paid.length,
+        });
+      }
+    }
+    File(out)
+      ..createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode(rows));
+  }, timeout: const Timeout(Duration(minutes: 55)));
+}

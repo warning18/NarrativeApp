@@ -1,5 +1,6 @@
 import 'dart:math' show max, min;
 
+import '../data/tower/tower_mastery.dart' show towerMasteryDice;
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../l10n/dice_names_fr.dart';
@@ -21,6 +22,7 @@ const List<String> _skillIdPrefixes = [
   'warrior_',
   'mage_',
   'rogue_',
+  'basic_',
   'cleric_',
   'ranger_',
 ];
@@ -348,6 +350,12 @@ List<String> dieSignatureSkillIds(Map<String, dynamic>? die) {
 const Map<String, String> _diceNamesEn = {'starter_die': 'Lucky Die'};
 
 String dieDisplayName(String diceId, {AppLanguage language = AppLanguage.en}) {
+  // The Tower's calling mastery dice (not in dice.json): their own names.
+  for (final die in towerMasteryDice.values) {
+    if (die.id == diceId) {
+      return trFor(language, die.nameKey);
+    }
+  }
   if (language == AppLanguage.fr) {
     final french = diceNamesFr[diceId];
     if (french != null) return french;

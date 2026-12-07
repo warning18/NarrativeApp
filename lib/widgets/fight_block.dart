@@ -38,6 +38,18 @@ class FightMark {
 /// How a fighter ranks: an Elite's frame goes gold, a boss's too, with its mark.
 enum FightRank { normal, elite, boss }
 
+/// Lets the plates under it wrap a long name on two lines (a rival's half-width
+/// panels) instead of shrinking it.
+class FightNameWrap extends InheritedWidget {
+  const FightNameWrap({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FightNameWrap>() != null;
+
+  @override
+  bool updateShouldNotify(FightNameWrap old) => false;
+}
+
 class FightBlock extends StatelessWidget {
   const FightBlock({
     super.key,
@@ -57,6 +69,7 @@ class FightBlock extends StatelessWidget {
     this.fill,
     this.borderColor,
     this.borderWidth,
+    this.dieIcon,
   });
 
   /// The nameplate's text, its colour, and the turn number before the name.
@@ -80,6 +93,10 @@ class FightBlock extends StatelessWidget {
   final Widget head;
   final Widget bar;
   final List<Widget> chips;
+
+  /// A foe's die as a small icon under its bar on the Tower's plate: the
+  /// round's move, as far as the party reads it (the card leaves it out).
+  final Widget? dieIcon;
   final Widget? intent;
 
   /// The gems on the head's corner; null hides one (an enemy with no guard).
@@ -190,6 +207,9 @@ class FightBlock extends StatelessWidget {
           // marks go under the plate.
           final twoLines =
               !_nameFitsBeside(box.maxWidth, ranked: ranked, marks: 0);
+          // A name of three lines (a pack's "Armoured Frenzied Harbour Rat")
+          // is set at 8 px to fit the plate, not squeezed down to about 6.
+          final tall = twoLines && _linesOfName(box.maxWidth, ranked) > 2;
           final onPlate = !twoLines &&
               (marks.isEmpty ||
                   _nameFitsBeside(box.maxWidth,
@@ -228,7 +248,7 @@ class FightBlock extends StatelessWidget {
                                     maxLines: 3,
                                     style: TextStyle(
                                         fontFamily: InkFonts.display,
-                                        fontSize: 11,
+                                        fontSize: tall ? 8 : 11,
                                         height: 1.02,
                                         color: plateInk),
                                   ),
@@ -357,6 +377,9 @@ class FightBlock extends StatelessWidget {
   Widget _inkPlate(BuildContext context, {required Color frame}) {
     final ranked = rank != FightRank.normal;
     final g = group;
+    // Half-width panels: the name wraps and the marks go on a line of their
+    // own, so the whole name reads.
+    final wrap = FightNameWrap.of(context);
     return Container(
       key: Key('fight_block_${name}_${g?.id ?? 'ally'}'),
       child: Transform(
@@ -389,20 +412,31 @@ class FightBlock extends StatelessWidget {
                     const SizedBox(width: 3),
                   ],
                   Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(name,
-                          maxLines: 1,
-                          style: const TextStyle(
-                              fontFamily: InkFonts.display,
-                              fontSize: 13,
-                              height: 1,
-                              color: inkPaper)),
-                    ),
+                    child: wrap
+                        ? Text(name,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontFamily: InkFonts.display,
+                                fontSize: 12,
+                                height: 1.05,
+                                color: inkPaper))
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(name,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                    fontFamily: InkFonts.display,
+                                    fontSize: 13,
+                                    height: 1,
+                                    color: inkPaper)),
+                          ),
                   ),
-                  for (final m in marks) _markChip(context, m, inkPaper),
-                  if (ranked) _rankMark(inkPaper, iconOnly: true),
+                  if (!wrap) ...[
+                    for (final m in marks) _markChip(context, m, inkPaper),
+                    if (ranked) _rankMark(inkPaper, iconOnly: true),
+                  ],
                   // The numbers, the status marks and the intent are one tap
                   // away (the fighter's sheet): the plate says so.
                   if (armor != null ||
@@ -414,8 +448,22 @@ class FightBlock extends StatelessWidget {
                         child: Icon(Icons.info_outline,
                             size: IconSize.inline, color: inkGrey)),
                 ]),
+                if (wrap && (marks.isNotEmpty || ranked))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(children: [
+                      for (final m in marks) _markChip(context, m, inkPaper),
+                      if (ranked) _rankMark(inkPaper, iconOnly: true),
+                    ]),
+                  ),
                 const SizedBox(height: 4),
                 bar,
+                if (dieIcon != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child:
+                        Align(alignment: Alignment.centerLeft, child: dieIcon),
+                  ),
               ],
             ),
           ),
@@ -427,6 +475,20 @@ class FightBlock extends StatelessWidget {
   /// Whether the name stays at a readable size (at least 85 % of its 13 sp,
   /// on one line) on a plate [width] wide with its emblem or number, [marks]
   /// marks and its rank beside it.
+  /// How many lines the name takes at the two-line plate's size (11 px).
+  int _linesOfName(double width, bool ranked) {
+    final painter = TextPainter(
+      text: TextSpan(
+          text: name,
+          style: const TextStyle(
+              fontFamily: InkFonts.display, fontSize: 11, height: 1.02)),
+      maxLines: 3,
+      textDirection: TextDirection.ltr,
+    )..layout(
+        maxWidth: (width - 6 - 8 - 16 - (ranked ? 16 : 0)).clamp(20, 1000));
+    return painter.computeLineMetrics().length;
+  }
+
   bool _nameFitsBeside(double width,
       {required bool ranked, required int marks}) {
     final painter = TextPainter(

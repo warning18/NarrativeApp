@@ -55,26 +55,6 @@ const Map<String, String> dieArtNotes = {
 /// Whether die [id] has art to draw (the plain first die has none).
 bool dieHasArt(String? id) => id != null && dieArtNotes.containsKey(id);
 
-/// The halo behind the legendary die: twelve rays of its own light.
-void paintDieHalo(Canvas canvas, Size size, String? id) {
-  if (id != 'tearglass_die') return;
-  final c = size.center(Offset.zero);
-  final r = size.shortestSide / 2;
-  final p = Paint()..color = Palette.teal53.withValues(alpha: 0.2);
-  for (var i = 0; i < 12; i++) {
-    final a = i * math.pi / 6;
-    canvas.drawPath(
-        Path()
-          ..moveTo(c.dx, c.dy)
-          ..lineTo(c.dx + math.cos(a - 0.1) * r * 1.25,
-              c.dy + math.sin(a - 0.1) * r * 1.25)
-          ..lineTo(c.dx + math.cos(a + 0.1) * r * 1.25,
-              c.dy + math.sin(a + 0.1) * r * 1.25)
-          ..close(),
-        p);
-  }
-}
-
 /// The art of die [id], drawn over its shape and skin in the unit disc whose
 /// centre is the middle of [size].
 void paintDieArt(
@@ -403,8 +383,7 @@ void paintDieArt(
             ..quadraticBezierTo(0, 0.4, -0.3, 0.1),
           stroke(skin.edge, 1.4));
       canvas.drawCircle(const Offset(0, 0.1), 0.1, fill(skin.edge));
-      canvas.drawCircle(
-          const Offset(0, 0.1), 0.045, fill(const Color(0xFF0B1220)));
+      canvas.drawCircle(const Offset(0, 0.1), 0.045, fill(Palette.deepBlue));
     case 'ossuary_die': // a skull
       canvas.drawCircle(const Offset(0.4, 0.0), 0.2, fill(bone));
       canvas.drawRect(const Rect.fromLTWH(0.3, 0.12, 0.2, 0.14), fill(bone));

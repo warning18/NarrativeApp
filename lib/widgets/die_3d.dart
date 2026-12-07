@@ -17,6 +17,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import 'dice_throw.dart' show DieAngles;
 import 'package:flutter/scheduler.dart';
 
 import '../screens/tower/ink/ink_palette.dart' show inkPaper, inkRed;
@@ -140,6 +142,7 @@ class Die3D extends StatefulWidget {
     this.shape = DieShape.d6,
     this.artId,
     this.facets,
+    this.tumbleAt,
   }) : assert(faces.length == 6);
 
   /// The six sides, the front one (the face that lands) first.
@@ -153,6 +156,11 @@ class Die3D extends StatefulWidget {
 
   /// The roll's progress, 0 to 1 (the die is at rest at 1); null at rest.
   final Animation<double>? roll;
+
+  /// The die's own turn at a roll progress, in angles about x, y and z (the
+  /// board's throw plans it: DiceThrowPlan.angles); it replaces the built-in
+  /// tumble and its hop, [roll] being the throw's own time.
+  final DieAngles? Function(double u)? tumbleAt;
 
   /// Whether the die is in the air: it tumbles by [roll]. When it stops,
   /// a landed [fx] bursts.
@@ -346,7 +354,11 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
                                   BlendMode.srcATop)
                               : const ColorFilter.mode(
                                   Colors.transparent, BlendMode.dst),
-                          child: PixelStrips.ready(_pixelNames(fx))
+                          // The Tower's ink draws the rings and sparks only: the
+                          // pixel strips' filled flash, flattened to one colour,
+                          // was a solid disc over the die.
+                          child: PixelStrips.ready(_pixelNames(fx)) &&
+                                  !TowerPanelStyle.of(context)
                               // The landing in pixel art.
                               ? CustomPaint(
                                   key: const ValueKey('die_burst'),
@@ -371,6 +383,7 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
                                     element: widget.element,
                                     surge: widget.surge,
                                     cursed: widget.cursed,
+                                    outline: TowerPanelStyle.of(context),
                                   ),
                                 )),
                 ),
@@ -386,15 +399,17 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
     final size = widget.size;
     final e = Curves.easeOutCubic.transform(t.clamp(0.0, 1.0));
     final spin = (1 - e) * _tumbleTurns * 2 * math.pi;
+    // The board's own throw: its angles, no built-in tumble or hop.
+    final own = widget.tumbleAt?.call(t);
     // The tumble decays to nothing, leaving the rest tilt.
     final model = Matrix4.identity()
-      ..rotateX(spin * 0.9)
-      ..rotateY(spin * 1.3)
-      ..rotateZ(spin * 0.35)
+      ..rotateX(own != null ? own.x : spin * 0.9)
+      ..rotateY(own != null ? own.y : spin * 1.3)
+      ..rotateZ(own != null ? own.z : spin * 0.35)
       ..rotateX(dieRestTipX)
       ..rotateY(dieRestTurnY);
     // A hop that dies away as it settles, with the shadow shrinking under it.
-    final hop = widget.rolling && widget.roll != null
+    final hop = own == null && widget.rolling && widget.roll != null
         ? size *
             0.7 *
             math.pow(math.sin(math.pi * math.min(1, t * 1.6)), 2) *
@@ -435,6 +450,7 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
                   // without them (and turns a little less).
                   showGlyphs: !_cheap && size >= _dieSolidMinSize,
                   turns: _cheap ? 1.2 : null,
+                  angles: own,
                   unrolled: _unrolled,
                   landed: widget.fx != null && !widget.dim && t >= 1,
                 )
@@ -496,6 +512,8 @@ class DieFaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plate = skin.plate;
+    if (plate != null) return _plateTile(plate);
     final base = Color.alphaBlend(
         face.color.withValues(alpha: skinned ? 0.24 : 0.34), skin.base);
     return SizedBox(
@@ -532,6 +550,46 @@ class DieFaceTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The die's plate for the stone: Art's picture with its cream frame, the
+  /// face's kind as a 2 px border outside it (no tint over the picture), the
+  /// glyph on top and the lamp's shade over all.
+  Widget _plateTile(String plate) {
+    final radius = BorderRadius.circular(size * 0.06);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: radius,
+            child: Image.asset(plate,
+                key: const Key('die_face_plate'),
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.none,
+                gaplessPlayback: true,
+                errorBuilder: (_, __, ___) => ColoredBox(color: skin.base)),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                  color: ring ?? face.color, width: ring == null ? 2 : 2.6),
+            ),
+          ),
+          Center(child: FittedBox(fit: BoxFit.scaleDown, child: face.glyph)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              color:
+                  Colors.black.withValues(alpha: (1 - placement.light) * 0.62),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -653,8 +711,11 @@ class DieBurstPainter extends CustomPainter {
     this.element = 'None',
     this.surge = false,
     this.cursed = false,
+    this.outline = false,
   });
 
+  /// Rings and sparks only: the flashes are drawn as outlines, never filled.
+  final bool outline;
   final DieFx fx;
   final double t;
   final bool big;
@@ -679,6 +740,11 @@ class DieBurstPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     final fill = Paint();
+    if (outline) {
+      fill
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2;
+    }
     switch (fx) {
       case DieFx.strike:
         // A flash, a shock ring and sparks thrown out.

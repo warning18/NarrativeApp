@@ -23,9 +23,19 @@ extension _SimFightPartyTurn on _SimFight {
     acted = false;
     // Only a Defend face played this round arms the guard signs.
     guardArmed = false;
+    // The anomaly's ticks, as the round opens (the fight screen's
+    // _groundRoundStart); none without one.
+    groundTicks();
     // --- party round start: poison, stun ---
     final poison = poisonDamageFor(c.statusEffects);
-    if (poison > 0) c.currentHealth = max(0, c.currentHealth - poison);
+    if (poison > 0) {
+      recap?.hit(
+          foe: -1,
+          skill: 'poison',
+          damage: min(poison, c.currentHealth),
+          round: rounds);
+      c.currentHealth = max(0, c.currentHealth - poison);
+    }
     if (c.isKnockedOut) return finish(false);
     stunned = isStunned(c.statusEffects);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
@@ -43,6 +53,14 @@ extension _SimFightPartyTurn on _SimFight {
       }
     }
 
+    // The fight styles with the armour meter (armour_meter.dart): the
+    // Briar Guard regains some, the Long Vigil adds some above half health.
+    if (armourMeter && !c.isKnockedOut) {
+      if (has(Spec.briarGuard)) meter = briarMeterRegained(meter, meterOpening);
+      if (has(Spec.longVigil) && c.currentHealth * 2 > c.maxHealth) {
+        addMeter(longVigilMeterPerRound);
+      }
+    }
     if (c.currentHealth < 0.4 * c.maxHealth && c.potions > 0) {
       c.potions--;
       potionsUsed++;
@@ -79,14 +97,23 @@ extension _SimFightPartyTurn on _SimFight {
             _hasReactiveMoves(e.data)) {
           continue;
         }
-        e.planned = resolveEnemyMove(
-          enemy: {...e.data, 'damage': e.damage},
-          skills: skills,
-          enemyCurrentHealth: e.health,
-          enemyMaxHealth: e.maxHealth,
-          random: random,
-          elementsHitThisRound: <String>{},
-        );
+        e.planned = foeRealDice
+            ? rollFoeDie(
+                enemyId: e.id,
+                enemy: {...e.data, 'damage': e.damage},
+                skills: skills,
+                enemyCurrentHealth: e.health,
+                enemyMaxHealth: e.maxHealth,
+                random: random,
+              ).move
+            : resolveEnemyMove(
+                enemy: {...e.data, 'damage': e.damage},
+                skills: skills,
+                enemyCurrentHealth: e.health,
+                enemyMaxHealth: e.maxHealth,
+                random: random,
+                elementsHitThisRound: <String>{},
+              );
       }
     }
     block = _castSpellIfWorth(
@@ -115,12 +142,19 @@ extension _SimFightPartyTurn on _SimFight {
                 beacon: has(Spec.beacon),
               )
           : null,
-      partyBlow: ctx == null
+      // The sky and the anomaly first (the fight screen's _groundDamage),
+      // then the ground's rule.
+      partyBlow: ctx == null && weather == null && anomaly == null
           ? null
-          : (raw, element) => ctx.blow(raw, rounds,
-              byParty: true,
-              element: element,
-              bossFight: bossFlags.any((b) => b)),
+          : (raw, element) {
+              final grounded = ground(raw, element, byParty: true);
+              return ctx == null
+                  ? grounded
+                  : ctx.blow(grounded, rounds,
+                      byParty: true,
+                      element: element,
+                      bossFight: bossFlags.any((b) => b));
+            },
       ashWell: core == ProfessionCore.ashWell,
       fullWellMultiplier: has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
       fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
@@ -142,6 +176,20 @@ extension _SimFightPartyTurn on _SimFight {
     feedKills();
     if (allDead()) return finish(true);
     return null;
+  }
+
+  /// The spare die ([spareFaces]): rolled once, no reroll, its face played
+  /// as the hero's die's would be, the hero's own die back after it.
+  void _spareDieTurn() {
+    final faces = c.diceFaces;
+    final placed = c.diceSkillAssignments;
+    c.diceFaces = spareFaces;
+    c.diceSkillAssignments = spareAssignments;
+    spareTurn = true;
+    _heroTurn();
+    spareTurn = false;
+    c.diceFaces = faces;
+    c.diceSkillAssignments = placed;
   }
 
   /// The hero's die: rolled, shaped by the signs, cores and
@@ -172,7 +220,7 @@ extension _SimFightPartyTurn on _SimFight {
             mean;
     do {
       rolls++;
-      if (trail != null) {
+      if (trail != null && !spareTurn) {
         final index = trail.draw();
         face = faceFromJson(c.diceFaces[index], index);
         verdict = trail.drewVerdict;
@@ -192,12 +240,15 @@ extension _SimFightPartyTurn on _SimFight {
       // The Second Broadside: once a fight, a face that would not strike
       // goes back, and the Trail draws again.
       redraw = trail != null &&
+          !spareTurn &&
           has(Spec.secondBroadside) &&
           !broadsideUsed &&
           !blank(face) &&
           !faceStrikes(face.type);
       if (redraw) broadsideUsed = true;
-    } while ((blank(face) || redraw || weak(face)) && rolls < _maxRolls);
+    } while (!spareTurn &&
+        (blank(face) || redraw || weak(face)) &&
+        rolls < _maxRolls);
     face = applyFaceAssignment(
       face,
       c.diceFaces[face.faceIndex],
@@ -252,7 +303,11 @@ extension _SimFightPartyTurn on _SimFight {
         face.linkedSkillID.isEmpty ? 'heavy_attack' : face.linkedSkillID;
     var element =
         faceHitElement(face.type, face.element, availableSkills[skillId]);
-    var damageBase = c.casterDamage(items, element, itemSets: itemSets);
+    // The sky and the anomaly dampen or feed the element (the fight
+    // screen's _totalDamageFor); unchanged without them.
+    var damageBase = ground(
+        c.casterDamage(items, element, itemSets: itemSets), element,
+        byParty: true);
     if (attack || face.type == 'Skill') {
       damageBase = s.strikeBase(
         damageBase,
@@ -285,6 +340,9 @@ extension _SimFightPartyTurn on _SimFight {
               perceptionCritBonus(c.professionId, c.perception) +
               ledgerChain,
           forceCritical: sure,
+          // With the armour meter, a skill that strikes from armour (Bastion
+          // Slam) reads the meter as it stands.
+          armor: armourMeter ? meter : 0,
         );
     var result = rollFace(sure: sureCrit);
     // The cores on the face (profession_cores.dart), and their
@@ -325,6 +383,10 @@ extension _SimFightPartyTurn on _SimFight {
         );
         fury = 0;
         heavy = true;
+        // The Lantern Vanguard's heavy blow raises the armour meter.
+        if (armourMeter && has(Spec.lanternVanguard)) {
+          addMeter((result.damageDealt * vanguardMeterShare).floor());
+        }
       } else {
         fury++;
       }
@@ -379,7 +441,14 @@ extension _SimFightPartyTurn on _SimFight {
         maxHealth: c.maxHealth,
         currentHealth: c.currentHealth,
       );
-      c.currentHealth -= cost;
+      // The Berserker with the armour meter pays from the meter first.
+      if (armourMeter && has(Spec.berserker)) {
+        final paid = painFromMeter(cost, meter);
+        meter = paid.meter;
+        c.currentHealth -= paid.life;
+      } else {
+        c.currentHealth -= cost;
+      }
       // The Berserker's life paid feeds Fury (and, Tar-Hands, bleeds the
       // enemy).
       if (has(Spec.berserker) && cost > 0 && core == ProfessionCore.fury) {
@@ -575,7 +644,12 @@ extension _SimFightPartyTurn on _SimFight {
         parried = true;
       }
     }
-    if (!parried) block += result.blockAmount;
+    // With the armour meter, the Glacial Ward and a Defend face dealt as
+    // the ranger's Verdict count double into it.
+    final doubled = armourMeter &&
+        (face.linkedSkillID == glacialWardSkillId ||
+            (verdict && face.type == 'Defend'));
+    if (!parried) block += result.blockAmount * (doubled ? 2 : 1);
     // The Last Watch: a Defend face feeds the fire.
     if (face.type == 'Defend' &&
         has(Spec.longVigil) &&
@@ -590,6 +664,8 @@ extension _SimFightPartyTurn on _SimFight {
       c.currentHealth = min(c.maxHealth, c.currentHealth + s.guardHeal);
     }
     if (result.manaGained > 0) {
+      // The armour meter: a share of a Mana face's mana wards the hero.
+      if (armourMeter) addMeter(armourMeterFromMana(result.manaGained));
       final before = c.mana;
       final overflow = c.mana + result.manaGained - c.maxMana;
       c.mana = min(c.maxMana, c.mana + result.manaGained);

@@ -15,6 +15,7 @@ import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
+import 'support/pump.dart';
 
 ShipState _ship({int hull = 100, int maxHull = 100, int finsTorn = 0}) =>
     ShipState(
@@ -35,9 +36,7 @@ ShipState _ship({int hull = 100, int maxHull = 100, int finsTorn = 0}) =>
 void main() {
   testWidgets('the beast\'s body, and what it is about to do', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
     Widget panel({int finsTorn = 0}) => ProviderScope(
           child: MaterialApp(
             home: Scaffold(

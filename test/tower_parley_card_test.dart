@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -19,6 +18,7 @@ import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -76,16 +76,12 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 100));
     }
+    await dismissPopins(tester);
     return container;
   }
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 20; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) =>
+      settleRounds(tester, rounds: 20, realMs: 20);
 
   testWidgets('the parley card shows Core\'s odds, and the choice comes first',
       (tester) async {

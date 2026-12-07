@@ -372,6 +372,42 @@ extension _FightBoardView on _FightScreenState {
       enemy.affixes.length +
       (enemy.currentPhase == null ? 0 : 1);
 
+  /// The Tower's foe bar says the blow your die will land in a number at its
+  /// end (the bar's pale part is the same blow).
+  Widget _foeBarWithBlow(Widget bar, int blow, {int guard = 0}) {
+    if (!TowerPanelStyle.of(context)) return bar;
+    final row = blow <= 0
+        ? bar
+        : Row(key: const Key('foe_blow_preview'), children: [
+            Expanded(child: bar),
+            const SizedBox(width: 4),
+            Text('-$blow',
+                style: const TextStyle(
+                    fontFamily: InkFonts.display,
+                    fontSize: 12,
+                    color: inkPaper,
+                    shadows: [Shadow(color: inkBlack, blurRadius: 2)])),
+          ]);
+    // The guard it has up, under the bar (nothing at 0).
+    if (guard <= 0) return row;
+    return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: InkArmourChip(
+                  key: const Key('foe_guard_chip'),
+                  value: guard,
+                  tip: tr(ref, 'armour_guard_tip')),
+            ),
+          ),
+        ]);
+  }
+
   Widget _buildEnemySlot(
       _EnemyMember enemy, Map<String, _FacePreview> previews) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -398,6 +434,12 @@ extension _FightBoardView on _FightScreenState {
     final who = enemy.displayName;
     final extras = _enemyExtraCount(enemy);
     _fxGroup = [];
+    final dieView = widget.modifiers.foeDice && enemy.isAlive
+        ? _foeDiceViews
+            .where((v) => v.enemyKey == enemy.key)
+            .cast<FoeDieView?>()
+            .firstOrNull
+        : null;
     final icons = <Widget>[
       // Its role in a squad (healer, guard, striker) and what it is set on
       // stay readable: they decide who to hit first.
@@ -424,7 +466,10 @@ extension _FightBoardView on _FightScreenState {
       if (enemy.isAlive &&
           !enemy.yielded &&
           !_enemies.any((e) => isBossEnemy(e.enemyId, e.data)) &&
-          wavers(health: enemy.currentHealth, maxHealth: enemy.maxHealth))
+          wavers(
+              health: enemy.currentHealth,
+              maxHealth: enemy.maxHealth,
+              presence: widget.modifiers.towerPresence))
         _effectIcon(FightEffect.flee, tr(ref, 'effect_flee_label'),
             who: who, body: tr(ref, 'wavering_tip')),
       if (enemy.isAlive && enemy.rallyStacks > 0)
@@ -477,12 +522,36 @@ extension _FightBoardView on _FightScreenState {
           armor: enemy.isAlive && enemy.guard > 0 ? enemy.guard : null,
           bar: Tooltip(
             message: boss ? '' : tr(ref, 'execute_tick_tip'),
-            child: _buildHpBar(enemy.currentHealth, enemy.maxHealth,
-                pending: enemy.isAlive ? pending : 0,
-                executeLine: enemy.isAlive && !boss,
-                foe: true),
+            child: _foeBarWithBlow(
+                _buildHpBar(enemy.currentHealth, enemy.maxHealth,
+                    holdId: 'e:${enemy.key}',
+                    pending: enemy.isAlive ? pending : 0,
+                    statuses: enemy.statusEffects,
+                    executeLine: enemy.isAlive && !boss,
+                    foe: true),
+                enemy.isAlive ? pending : 0,
+                guard: enemy.isAlive ? enemy.guard : 0),
           ),
           chips: icons,
+          // The foe's die, a small icon under the bar for the round (version
+          // B): a tap opens what the party reads of its move.
+          dieIcon: dieView == null
+              ? null
+              : Opacity(
+                  opacity: _foePhase || _foeFlying ? 0 : 1,
+                  child: KeyedSubtree(
+                    key: _foeChipKeys.putIfAbsent(enemy.key, GlobalKey.new),
+                    child: FoeDieChip(
+                      view: dieView,
+                      acting: _foeActing == enemy.key,
+                      done: _foeActed.contains(enemy.key),
+                      onTap: () => showFoeDieDetail(context, ref,
+                          view: dieView,
+                          foeName: enemy.displayName,
+                          targetName: (id) => _memberById(id)?.displayName),
+                    ),
+                  ),
+                ),
           intent: enemy.isAlive ? _buildIntentBox(enemy, compact: true) : null,
         ),
       ),
@@ -506,17 +575,36 @@ extension _FightBoardView on _FightScreenState {
             : _seats;
     final rng = Random(_rollCount * 131 + _roundsStarted * 17 + index * 7);
     final base = seats[index % seats.length];
+    // The die stands at the top of its tile, so a seat higher than half a
+    // tile puts it above the board: on a short board (105 dp at 320 x 568,
+    // French, 1.3x text) it was cut by 12 dp (#1141).
+    final y = (base.dy + (rng.nextDouble() - 0.5) * 0.1) * board.height;
     return Offset(
       (base.dx + (rng.nextDouble() - 0.5) * 0.08) * board.width,
-      (base.dy + (rng.nextDouble() - 0.5) * 0.1) * board.height,
+      max(y, min(_dieCube - 4, board.height * 0.6)),
     );
+  }
+
+  /// How tall the hint under the dice is, laid out as it is drawn (at most
+  /// two lines, the board's width less its margins, the text setting's size).
+  double _hintHeight(String text, double width) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: Theme.of(context).textTheme.labelSmall),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 2,
+    )..layout(maxWidth: width);
+    final h = painter.height;
+    painter.dispose();
+    return h;
   }
 
   /// The plan of the throw under way, made once per roll from the seats the
   /// board gives the dice and kept until the next.
   DiceThrowPlan _throwPlanFor(
       List<_PartyMember> acting, List<_PartyMember> onBoard, Size size) {
-    final key = '$_rollCount|$_roundsStarted|${size.width.round()}x'
+    final reduced = MediaQuery.of(context).disableAnimations;
+    final key = '$reduced|$_rollCount|$_roundsStarted|${size.width.round()}x'
         '${size.height.round()}|${[for (final a in onBoard) a.id].join(',')}';
     if (_throwPlan != null && _throwKey == key) return _throwPlan!;
     final seats = [
@@ -531,7 +619,10 @@ extension _FightBoardView on _FightScreenState {
     ];
     _throwKey = key;
     return _throwPlan = DiceThrowPlan.build(
-        seats: seats, board: size, seed: _rollCount * 131 + _roundsStarted);
+        seats: seats,
+        board: size,
+        seed: _rollCount * 131 + _roundsStarted,
+        reduced: reduced);
   }
 
   Widget _buildDiceBoard(
@@ -550,15 +641,27 @@ extension _FightBoardView on _FightScreenState {
     ];
     final hintKey = acting.isEmpty
         ? 'nobody_can_act_label'
-        : _currentFaces.isEmpty
-            ? 'roll_hint'
-            : _dieLocks.selected != null && canLock
-                ? (_weakFoeForPickedDie() != null
-                    ? 'dice_weak_hint'
-                    : 'dice_picked_hint')
-                : canLock
-                    ? 'dice_pick_hint'
-                    : 'confirm_hint';
+        // The Tower's fast rounds: the rounds play themselves.
+        : _fastRunning
+            ? 'fight_fast_hint'
+            : _currentFaces.isEmpty
+                // The Tower's automatic first roll: the dice roll themselves.
+                ? (widget.modifiers.autoFirstRoll
+                    ? 'fight_auto_roll_hint'
+                    : 'roll_hint')
+                : _dieLocks.selected != null && canLock
+                    ? (_weakFoeForPickedDie() != null
+                        ? 'dice_weak_hint'
+                        : 'dice_picked_hint')
+                    : canLock
+                        ? 'dice_pick_hint'
+                        : 'confirm_hint';
+    // The Tower says how to aim and keep a die on the first round of a fight
+    // only; the kept strip and the long press say the rest.
+    final hushed = TowerPanelStyle.of(context) &&
+        _roundsStarted > 1 &&
+        (hintKey == 'dice_pick_hint' || hintKey == 'dice_picked_hint');
+    final hintText = hushed ? '' : tr(ref, hintKey);
     return Column(
       children: [
         Expanded(
@@ -580,19 +683,14 @@ extension _FightBoardView on _FightScreenState {
                     // The throw (v2.2): bounces, a slide, a turn, the dice
                     // pushing each other aside; on the cheap profile and
                     // with reduced motion, the plain flight above.
-                    final throwPlan = _rolling &&
-                            !disable &&
-                            !dieCheapSolids &&
-                            onBoard.isNotEmpty
-                        ? _throwPlanFor(acting, onBoard, size)
-                        : null;
+                    final throwPlan =
+                        _rolling && !dieCheapSolids && onBoard.isNotEmpty
+                            ? _throwPlanFor(acting, onBoard, size)
+                            : null;
                     final u = _rollController.value;
                     // At rest, the next throw is planned after the frame, so
                     // the roll's first frame does not pay for it.
-                    if (!_rolling &&
-                        !disable &&
-                        !dieCheapSolids &&
-                        onBoard.isNotEmpty) {
+                    if (!_rolling && !dieCheapSolids && onBoard.isNotEmpty) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (mounted && !_rolling) {
                           _throwPlanFor(acting, onBoard, size);
@@ -606,10 +704,13 @@ extension _FightBoardView on _FightScreenState {
                         Positioned.fill(
                           child: GestureDetector(
                             behavior: HitTestBehavior.translucent,
-                            onTap: _dieLocks.selected == null
-                                ? null
-                                : () =>
-                                    _update(() => _dieLocks.selected = null),
+                            // While the dice tumble a tap lands them at once.
+                            onTap: _rolling
+                                ? _landDiceNow
+                                : _dieLocks.selected == null
+                                    ? null
+                                    : () => _update(
+                                        () => _dieLocks.selected = null),
                           ),
                         ),
                         // The fighters stand along the top edge of the
@@ -627,31 +728,26 @@ extension _FightBoardView on _FightScreenState {
                                 ],
                                 foes: [for (final e in _enemies) e.enemyId],
                                 height: fightFigureHeight(size.width),
+                                // The effects land on the figures (the Story
+                                // board's too), the cards their fallback.
+                                allyKeys: [
+                                  for (final m in _party) _figureKey(m.id),
+                                ],
+                                foeKeys: [
+                                  for (final e in _enemies) _figureKey(e.key),
+                                ],
                               ),
                             ),
                           ),
+                        // The floor under the throw: each die's shadow and the
+                        // dust of its contacts.
                         if (throwPlan != null)
-                          for (var k = 0; k < onBoard.length; k++)
-                            Positioned(
-                              left: throwPlan.position(k, u).dx -
-                                  throwPlan.radiusOf(k),
-                              top: throwPlan.position(k, u).dy +
-                                  throwPlan.radiusOf(k) * 0.55,
-                              width: 2 * throwPlan.radiusOf(k),
-                              height: throwPlan.radiusOf(k) * 0.5,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.black.withValues(
-                                        alpha: 0.4 *
-                                            (1 -
-                                                throwPlan.lift(k, u) /
-                                                    (diceThrowMaxLift * 2))),
-                                  ),
-                                ),
-                              ),
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                  painter: DiceGroundPainter(throwPlan, u)),
                             ),
+                          ),
                         for (final actor in onBoard)
                           () {
                             final i = acting.indexOf(actor);
@@ -674,18 +770,36 @@ extension _FightBoardView on _FightScreenState {
                               child: _buildDieTile(actor, dice, skills, items,
                                   canLock, plan.previews[actor.id],
                                   cube: square,
+                                  hideName: TowerPanelStyle.of(context) &&
+                                      size.height <
+                                          tileH +
+                                              _hintHeight(
+                                                  hintText, size.width - 16) +
+                                              16,
+                                  // A thrown die turns by the plan's own
+                                  // angles (the throw's time is the roll);
+                                  // a reduced one keeps its short settle.
                                   roll: throwPlan == null
                                       ? null
-                                      : _rollController.drive(CurveTween(
-                                          curve: throwPlan.turnCurve(k)))),
+                                      : throwPlan.reduced
+                                          ? _rollController.drive(CurveTween(
+                                              curve: throwPlan.turnCurve(k)))
+                                          : _rollController,
+                                  tumbleAt:
+                                      throwPlan == null || throwPlan.reduced
+                                          ? null
+                                          : (u) => throwPlan.angles(k, u)),
                             );
                           }(),
-                        // The Tower's ink: the dice's tags on the plate.
+                        // The Tower's ink: the dice's tags on the plate, over
+                        // the hint (whatever its height: French and a big text
+                        // setting wrap it to two lines).
                         if (TowerPanelStyle.of(context) && onBoard.isNotEmpty)
                           Positioned(
                             left: 8,
                             right: 8,
-                            bottom: 40,
+                            bottom: max(40.0,
+                                10 + _hintHeight(hintText, size.width - 16)),
                             child: IgnorePointer(
                               child: Row(
                                 mainAxisAlignment:
@@ -704,7 +818,7 @@ extension _FightBoardView on _FightScreenState {
                           bottom: 6,
                           child: IgnorePointer(
                             child: Text(
-                              tr(ref, hintKey),
+                              hintText,
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -729,14 +843,14 @@ extension _FightBoardView on _FightScreenState {
           ),
         ),
         if (TowerPanelStyle.of(context) && acting.isNotEmpty)
-          _buildTowerFaceStrip(acting.first),
+          KeyedSubtree(key: _faceStripKey, child: _buildTowerKeptStrip(acting)),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
           _buildComboChips(plan),
         const SizedBox(height: 6),
-        // The Tower's ink folds "Kept" away: a kept die wears its ring on the
-        // board, the room goes to the pictures above.
+        // The Tower's ink has its own kept strip (above), in place of the
+        // old row of faces.
         if (!TowerPanelStyle.of(context))
           _buildKeptRow(acting, canLock, colorScheme),
       ],
@@ -908,15 +1022,24 @@ extension _FightBoardView on _FightScreenState {
               ? '⛨$block'
               : '';
     }
+    // The Tower's ink aims at the figure (its brackets), not the nameplate.
+    final figure = TowerPanelStyle.of(context) && !_shortPhone
+        ? _towerAimedFigure()
+        : null;
     return FightAimLine(
       from: _dieKey(id),
-      to: to,
+      to: figure == null
+          ? to
+          : _figureKey(figure.foe
+              ? _enemies[figure.index].key
+              : _party[figure.index].id),
       space: _battleSpaceKey,
       // The Tower's ink: red for a blow, paper for the rest.
       color: TowerPanelStyle.of(context)
           ? (target != null ? inkRed : inkPaper)
           : color,
-      label: label,
+      // The Tower's ink says the blow's size on the foe's bar (its ghost).
+      label: TowerPanelStyle.of(context) && target != null ? '' : label,
     );
   }
 

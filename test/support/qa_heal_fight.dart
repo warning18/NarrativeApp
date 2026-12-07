@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import '../skill_fight_harness.dart'
     show gamedata, pumpUntil, settle, shows, tapWhenEnabled;
 import 'pump.dart';
+import '../support/mocks.dart';
 
 /// One heal the log reports.
 class Heal {
@@ -52,9 +52,7 @@ Future<List<Heal>> playHeals(
   int potions = 5,
   Map<String, dynamic> enemyPatch = const {},
 }) async {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'), (call) async => 1);
+  mockTts();
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({

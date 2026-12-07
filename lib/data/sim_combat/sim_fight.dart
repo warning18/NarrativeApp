@@ -32,6 +32,19 @@ class _SimFight {
     this.affixes = const [],
     this.elite = false,
     this.rerollWeakFaces = false,
+    this.ambush = false,
+    this.damageMultiplier = 1.0,
+    this.spareFaces = const [],
+    this.spareAssignments = const {},
+    this.recap,
+    this.weather,
+    this.presence = 0,
+    this.ashWellOpeningMana = 0,
+    this.healthMultiplier = 1.0,
+    this.blowCapShare,
+    this.foeRealDice = false,
+    this.anomaly,
+    this.armourMeter = false,
   });
 
   // simulateSimFight's arguments ([c] the character, [s] its signs).
@@ -62,6 +75,117 @@ class _SimFight {
   final List<List<EnemyAffix>> affixes;
   final bool elite;
   final bool rerollWeakFaces;
+
+  /// The hero's Presence (fight_length.dart's waverShareOf): the foes
+  /// waver sooner. 0, as before.
+  final int presence;
+
+  /// The mana a Mage's Ash Well opens with, at most its max (0: none, the
+  /// core's rule; the Tower's Mage mana trial, tower_pace.dart).
+  final int ashWellOpeningMana;
+
+  /// The first foe's health factor (the fight screen's
+  /// EncounterModifiers.healthMultiplier: the Tower's shorter Wardens).
+  final double healthMultiplier;
+
+  /// One foe blow's most on the hero, a share of its max health (the fight
+  /// screen's EncounterModifiers.towerBlowCap: tower_gentle_start.dart);
+  /// null, none.
+  final double? blowCapShare;
+
+  /// The foes' own dice decide their turns (foe_real_dice.dart, the trial):
+  /// the Tower's fight, as the fight screen's EncounterModifiers.
+  final bool foeRealDice;
+
+  /// Armour as a fight meter (armour_meter.dart), as the fight screen plays
+  /// it: the hero's [meter] filled as the fight opens, raised by each
+  /// turn's block, drained by the blows; each ally its own.
+  final bool armourMeter;
+  int meter = 0;
+
+  /// What [meter] opened the fight with (the Briar Guard's regain stops
+  /// there).
+  int meterOpening = 0;
+
+  /// [meter] raised by [amount] armour, never past the cap.
+  void addMeter(int amount) {
+    if (amount <= 0) return;
+    meter = max(meter, min(armourMeterCap(c.maxHealth), meter + amount));
+  }
+
+  /// The fight opens with the enemies' turn, before the party's first
+  /// roll (the fight screen's BattlefieldCondition.ambush, see
+  /// [simulateSimFight]).
+  final bool ambush;
+
+  /// A damage-only multiplier on every enemy, after the curve (the fight
+  /// screen's EncounterModifiers.damageMultiplier).
+  final double damageMultiplier;
+
+  /// The spare die rolled once in the first round, before the hero's own
+  /// (see [simulateSimFight]); none when empty. [spareTurn] is set while it
+  /// is played.
+  final List<Map<String, dynamic>> spareFaces;
+  final Map<String, String> spareAssignments;
+  bool spareTurn = false;
+
+  /// Records the blows the hero takes (the Tower's death recap,
+  /// fight_recap.dart); null, nothing recorded. It reads nothing back.
+  final FightRecapRecorder? recap;
+
+  /// The sky and the field anomaly the fight is set under (see
+  /// [simulateSimFight]); null, none.
+  final WeatherEffects? weather;
+  final FieldAnomalyPlan? anomaly;
+
+  /// [amount] of [element] after the sky and the anomaly (when it is upon
+  /// the fight), struck by the party or by an enemy: the fight screen's
+  /// _groundDamage.
+  int ground(int amount, String element, {required bool byParty}) {
+    final skied = weather?.damage(amount, element) ?? amount;
+    final plan = anomaly;
+    if (plan == null) return skied;
+    return plan.damage(skied, element, byParty: byParty, round: rounds);
+  }
+
+  /// The anomaly's ticks as a party round opens (the fight screen's
+  /// _applyTicks): the hero, and every living enemy or one of them; wounds
+  /// never finish anyone.
+  void groundTicks() {
+    final plan = anomaly;
+    if (plan == null) return;
+    for (final hit in plan.ticksAt(rounds)) {
+      if (hit.onParty) {
+        if (c.isKnockedOut) continue;
+        final amount = hit.amountFor(c.maxHealth);
+        if (!hit.mend) {
+          recap?.hit(
+              foe: -1,
+              skill: 'ground',
+              damage:
+                  c.currentHealth - healthAfterHurt(c.currentHealth, amount),
+              round: rounds);
+        }
+        c.currentHealth = hit.mend
+            ? min(c.maxHealth, c.currentHealth + amount)
+            : healthAfterHurt(c.currentHealth, amount);
+        continue;
+      }
+      final living = [
+        for (final e in ens)
+          if (e.isAlive) e,
+      ];
+      if (living.isEmpty) continue;
+      final targets =
+          hit.one ? [living[random.nextInt(living.length)]] : living;
+      for (final e in targets) {
+        final amount = hit.amountFor(e.maxHealth);
+        e.health = hit.mend
+            ? min(e.maxHealth, e.health + amount)
+            : healthAfterHurt(e.health, amount);
+      }
+    }
+  }
 
   // What the fight keeps from round to round, set in _setup (where each
   // is explained), in the order it sets them.
@@ -121,6 +245,9 @@ class _SimFight {
   late final Map<String, int> casts;
   late int manaGained;
   late int potionsUsed;
+
+  /// The foes that fled on morale (they wavered and broke) this fight.
+  late int fled;
   late int rounds;
   late final Set<_SimEnemy> fed;
 
@@ -306,9 +433,17 @@ class _SimFight {
   void mend(int i, int heal) {
     if (i == 0) {
       c.currentHealth = min(c.maxHealth, c.currentHealth + heal);
+      // The armour meter: a share of each heal raises it too.
+      if (armourMeter) addMeter(armourMeterFromHeal(heal));
     } else {
       final a = allies[i - 1];
       a.currentHealth = min(a.maxHealth, a.currentHealth + heal);
+      if (armourMeter) {
+        a.meter = max(
+            a.meter,
+            min(armourMeterCap(a.maxHealth),
+                a.meter + armourMeterFromHeal(heal)));
+      }
     }
   }
 
@@ -319,10 +454,21 @@ class _SimFight {
 /// rounds run out.
 extension _SimFightRun on _SimFight {
   SimFightOutcome run() {
+    // An ambush: the enemies' turn before round 1, as the fight screen
+    // plays it (fight_setup.dart: round 0, the enemies' turn, then the
+    // party's first round). Nothing is played yet: no block, no guard.
+    if (ambush) {
+      final struck = _enemyTurn();
+      if (struck != null) return struck;
+    }
     while (rounds < maxRounds) {
       rounds++;
       final opened = _openRound();
       if (opened != null) return opened;
+      if (rounds == 1 && !stunned && spareFaces.isNotEmpty) {
+        _spareDieTurn();
+        if (allDead()) return finish(true);
+      }
       if (!stunned && c.diceFaces.isNotEmpty) _heroTurn();
       _companionsTurn();
       final answered = _answerPartyTurn();

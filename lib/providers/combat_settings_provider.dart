@@ -46,10 +46,33 @@ StateNotifierProvider<PersistedFlagNotifier, bool> _flag(
 /// in combat, or a mighty blow lands. Defaults to on.
 final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 
+/// Whether the hero breathes (and walks in) where they stand, from Art's
+/// strips (widgets/hero_anim.dart); off, the still figure stays. On by default.
+final heroIdleAnimProvider = _flag('hero_idle_anim', true);
+
 /// Whether the post-fight spoils chest opens itself with every slot
 /// already revealed, instead of waiting for the player's tap. Defaults to
 /// off (the tap is the point).
 final chestAutoOpenProvider = _flag('combat_chest_auto_open', false);
+
+/// Whether a Tower fight's rounds open with the dice already rolled, so the
+/// first tap is Confirm or Reroll (the F8 note's A,
+/// docs/proposals/tower-fight-taps.md). Defaults to off. A climb takes it
+/// as it begins (TowerRun.autoFirstRoll): changing it mid-climb waits for
+/// the next one.
+final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
+
+/// Whether the Tower's fast rounds play an easy floor's fight by themselves
+/// (the F8 note's C, tower_fast_rounds.dart): the fight's FAST pill is this
+/// switch, kept from one fight to the next. Defaults to off. Only floors
+/// that offer them (no warden or boss, Heat 3 or less) and a hero above half
+/// health play fast.
+final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
+
+/// The foes' own dice decide their turns (foe_real_dice.dart, the user's
+/// Option B): a trial, off; a climb takes it as it begins
+/// (TowerRun.foeRealDice).
+final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', false);
 
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
@@ -123,9 +146,11 @@ enum DiceSpeed {
   final int factor;
 }
 
-/// The throw of the dice, before the faces read (it was 650 ms before
-/// v1.679).
-const Duration diceThrowBase = Duration(milliseconds: 1400);
+/// The throw of the dice, before the faces read: they are flung, bounce, roll
+/// over their edges at least a full turn and settle, at a pace the eye can
+/// follow (v2.10.19; 880 ms for the drop of v2.10.16, 650 ms before v1.679 and
+/// 1.4 s until v2.10.15).
+const Duration diceThrowBase = Duration(milliseconds: 1700);
 
 /// How long the dice rest on the board with their faces up before they can
 /// be tapped.

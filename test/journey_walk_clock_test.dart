@@ -4,7 +4,6 @@
 // party's walk can be neither cut short by reading the scene nor left
 // hanging when its map goes (v1.186 left Go a spinner for good).
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +19,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/tutorial/guide_tour.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 Finder _step(int i) => find.byKey(ValueKey('journey_step_$i'));
 
@@ -45,9 +45,7 @@ void main() {
   testWidgets(
       'one clock for a timed scene, room for the map, and a walk that '
       'always ends', (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 640));
 
@@ -76,6 +74,8 @@ void main() {
           // Saltmouth's two locked districts open, so no way at its hub is
           // greyed (v1.616): this test is about the walk, not the locks.
           'completedQuestIds': ['q_ch2_terns_toll', 'q_ch2_informants_tip'],
+          // The chapters' chests are given: this test is about the walk.
+          'chapterChestsGiven': [4, 5, 6, 7, 8],
         })));
     await tester.runAsync(
         () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));

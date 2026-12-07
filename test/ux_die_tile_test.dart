@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_tile.dart';
-import 'package:narrative_data_app/widgets/poly_die.dart';
 
 void main() {
   final dice = jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())
@@ -25,7 +24,6 @@ void main() {
           textDirection: TextDirection.ltr,
           child: Center(child: DieTile(dieId: e.key, faces: faces, size: 48))));
       expect(find.byType(Die3D), findsOneWidget, reason: e.key);
-      expect(find.byType(PolyDie), findsNothing, reason: e.key);
       expect(find.byType(PolyDie3D), faces == 6 ? findsNothing : findsOneWidget,
           reason: '${e.key} d$faces');
       expect(tester.takeException(), isNull, reason: e.key);
@@ -50,15 +48,14 @@ void main() {
         textDirection: TextDirection.ltr,
         child: Center(child: DieTile(dieId: 'flame_die', faces: 8, size: 26))));
     expect(find.byType(PolyDie3D), findsOneWidget);
-    expect(find.byType(PolyDie), findsNothing);
   });
 
-  test('the d4 and the d10 rest turned, so two faces show and the d10 stands',
-      () {
+  test('the d4 rests apex up and turned, the d10 stands', () {
     final d4 = dieRestPoseOf(DieShape.d4);
     final d8 = dieRestPoseOf(DieShape.d8);
-    expect(d4.tip, greaterThan(d8.tip));
-    expect(d4.turn, greaterThan(d8.turn));
+    // Turned further than the d8, so two faces show; apex up (rolled).
+    expect(d4.turn.abs(), greaterThan(d8.turn.abs()));
+    expect(d4.roll, isNot(0));
     expect(dieRestPoseOf(DieShape.d10).roll, isNot(0));
     expect(d8.roll, 0);
     expect(dieRestPoseOf(DieShape.d12).roll, 0);

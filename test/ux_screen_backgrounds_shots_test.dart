@@ -25,6 +25,7 @@ import 'package:narrative_data_app/widgets/screen_pictures.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -32,9 +33,7 @@ void main() {
 
   testWidgets('life choices, character choice, expedition', skip: shots == null,
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -44,13 +43,7 @@ void main() {
         jsonDecode(File('assets/gamedata/zones.json').readAsStringSync())
             as Map<String, dynamic>;
 
-    Future<void> settle() async {
-      for (var i = 0; i < 20; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle() => settleRounds(tester, rounds: 20, realMs: 30);
 
     for (final (lang, width, dark, name) in [
       (AppLanguage.fr, 360.0, false, 'fr360-light'),

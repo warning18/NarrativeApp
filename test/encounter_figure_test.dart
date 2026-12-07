@@ -14,6 +14,7 @@ import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/encounter_figure.dart';
 import 'package:narrative_data_app/widgets/side_view/side_sprite.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+import 'support/pump.dart';
 
 void main() {
   test('the events that put a figure on the road, and the art it wears', () {
@@ -73,9 +74,7 @@ void main() {
       await FightSpriteImages.load(set, bundle: rootBundle);
     });
     final out = Platform.environment['UX_SHOTS'];
-    tester.view.physicalSize = const Size(780, 420);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(780, 420));
     final key = GlobalKey();
     final walk = EncounterWalk(sprite: set);
     await tester.pumpWidget(MaterialApp(

@@ -40,6 +40,16 @@ extension _SimFightSetup on _SimFight {
     healsGiven = 0;
     healedBy = {};
     packBroken = false;
+    // Armour as a fight meter (armour_meter.dart): filled from the armour
+    // each wears as the fight opens; the elemental resists stay a cut.
+    meter = armourMeter
+        ? armourMeterOpening(
+            c.armor(items, itemSets: itemSets) + s.armor, c.maxHealth)
+        : 0;
+    meterOpening = meter;
+    for (final a in allies) {
+      a.meter = armourMeter ? armourMeterOpening(a.armor, a.maxHealth) : 0;
+    }
 
     // The hero's core (profession_cores.dart): Fury built up, the
     // Watchfire's fire, the Trail's deck; the Ash Well starts empty.
@@ -51,7 +61,9 @@ extension _SimFightSetup on _SimFight {
     trail = core == ProfessionCore.trail && c.diceFaces.isNotEmpty
         ? TrailDeck(c.diceFaces.length, random)
         : null;
-    if (core == ProfessionCore.ashWell) c.mana = 0;
+    if (core == ProfessionCore.ashWell) {
+      c.mana = min(ashWellOpeningMana, c.maxMana);
+    }
     // The specialisations on the core (specialisations.dart), and what they
     // keep over the fight: the Ledger Knife's chain.
     // A clan grown cold quiets them (specsByStanding): those it halves play
@@ -147,6 +159,7 @@ extension _SimFightSetup on _SimFight {
                     c.level,
                   ) *
                   curveFor(entry).damage *
+                  damageMultiplier *
                   packMultiplier)
               .round();
           // The Elite's and the pack leader's stats, as the fight screen's
@@ -160,6 +173,10 @@ extension _SimFightSetup on _SimFight {
           }
           if (affixed.contains(EnemyAffix.packLeader)) {
             health = (health * packLeaderHealthMultiplier).round();
+          }
+          // The fight screen's healthMultiplier: its first foe.
+          if (i == 0 && healthMultiplier != 1.0) {
+            health = max(1, (health * healthMultiplier).round());
           }
           switch (roles[i]) {
             case SquadRole.healer:
@@ -207,11 +224,14 @@ extension _SimFightSetup on _SimFight {
         if (((entry.value as Map<String, dynamic>)['isUnlocked'] as bool? ??
                 false) ||
             c.unlockedSkillIds.contains(entry.key))
-          entry.key: entry.value,
+          // A skill ranked up (the Tower's rank-up cards) plays at its tier.
+          entry.key: applySkillTier(entry.value as Map<String, dynamic>,
+              c.skillTiers[entry.key] ?? 0),
     };
     casts = <String, int>{};
     manaGained = 0;
     potionsUsed = 0;
+    fled = 0;
     rounds = 0;
 
     // A kill-heal sign feeds once on each enemy's fall.

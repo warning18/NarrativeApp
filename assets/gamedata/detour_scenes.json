@@ -1708,7 +1708,7 @@
             "text_fr": "Lui souhaiter bonne chance et partir",
             "outcome": {
               "note": "He nods without looking up. There are children in Saltmouth who have learned not to expect much.",
-              "note_fr": "Il hoche la tête sans lever les yeux. Il y a des enfants à Saltmouth qui ont appris à ne pas attendre grand-chose."
+              "note_fr": "Il hoche la tête sans lever les yeux. Il y a des enfants à Bouche-de-Sel qui ont appris à ne pas attendre grand-chose."
             }
           }
         ]
@@ -2538,7 +2538,7 @@
         "id": "crew",
         "type": "event",
         "text": "A crew rakes the salt-pans in a long line, shirts tied over their faces. The ganger waves you over without stopping the rake and says the Ledger counts every sack twice, once for the Dominion and once for itself.",
-        "text_fr": "Une équipe ratisse les salines en longue file, chemises nouées sur le visage. Le chef de bande vous fait signe sans cesser de ratisser et dit que le Registre compte chaque sac deux fois, une pour le Dominion et une pour lui-même.",
+        "text_fr": "Une équipe ratisse les salines en longue file, chemises nouées sur le visage. Le chef de bande vous fait signe sans cesser de ratisser et dit que le Registre compte chaque sac deux fois, une pour le Domaine et une pour lui-même.",
         "place": "The salt-pans",
         "place_fr": "Les salines",
         "choices": [
@@ -2571,7 +2571,7 @@
         "id": "sack",
         "type": "discovery",
         "text": "At the pan’s end the ganger sets a sack on a plank, not marked for the Dominion or the Ledger: dry grey salt from the bottom of the pan, coarse as gravel and clean as a bone.",
-        "text_fr": "Au bout du bassin, le chef de bande pose un sac sur une planche, marqué ni pour le Dominion ni pour le Registre : du sel gris et sec du fond du bassin, gros comme du gravier et propre comme un os.",
+        "text_fr": "Au bout du bassin, le chef de bande pose un sac sur une planche, marqué ni pour le Domaine ni pour le Registre : du sel gris et sec du fond du bassin, gros comme du gravier et propre comme un os.",
         "place": "The pan's end",
         "place_fr": "Le bout du bassin",
         "material": "material_slag_glass",
@@ -3358,7 +3358,7 @@
         "id": "lanterns",
         "type": "event",
         "text": "Along the pilgrims’ road to the Reliquary a lantern burns in a skull every fifty paces, each in a niche cut in the frost. The Black Reliquary’s lantern has always burned a skull. The pilgrims call it a courtesy to the dead; the Dominion calls it a reminder.",
-        "text_fr": "Le long de la route des pèlerins vers le Reliquaire brûle tous les cinquante pas une lanterne dans un crâne, chacune dans une niche taillée dans le givre. La lanterne du Reliquaire Noir a toujours brûlé un crâne. Les pèlerins y voient une courtoisie envers les morts ; le Dominion, un rappel.",
+        "text_fr": "Le long de la route des pèlerins vers le Reliquaire brûle tous les cinquante pas une lanterne dans un crâne, chacune dans une niche taillée dans le givre. La lanterne du Reliquaire Noir a toujours brûlé un crâne. Les pèlerins y voient une courtoisie envers les morts ; le Domaine, un rappel.",
         "place": "The pilgrims' road",
         "place_fr": "La route des pèlerins",
         "choices": [

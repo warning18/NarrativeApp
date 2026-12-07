@@ -15,15 +15,35 @@
 // each of the two cases; TOWER_OUT is where the batch's JSON goes.
 // TOWER_EVENTS (default 1) is the floor events' version the bot plays
 // (floor events PR 2: the curve is set with them on; 0, as before them).
+// TOWER_HEAT (default 0) is the Heat the batch's runs climb at (v2.9.0,
+// docs/simulation/tower-heat.md); the guards always climb at 0.
+// TOWER_PERKS (default none: a perk id, v2.10.0,
+// docs/simulation/tower-coins.md) is the perk the batch's runs wear (one
+// slot: of a comma list only the first known id is worn), and
+// TOWER_BOT_COINS (default full; stall) how the bot spends its coins; the
+// guards wear none and spend in full.
+// TOWER_RULES (default towerRulesLive, 3: rules 2 with the survival curve,
+// docs/simulation/tower-difficulty-survival.md; 2, Tower XP, the Level Up
+// card table and the loot table; 1, the stat picks and the spoils chest,
+// Core's rules PR, docs/simulation/tower-levelup-loot.md) is the rules the
+// batch and the guards play (the bands are set for the live rules).
+// TOWER_POUCH, TOWER_LOOT_POUCH and TOWER_GEAR_POUCH (1 on, 0 off; unset,
+// as the app: tower_pouch.dart's switches) force rules 7's pouches, the
+// loot's pouches and the Gear pouch, for the batch and the guards.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_coins.dart';
+import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'support/tower_data.dart';
 
 /// What the design asks of a naive bot (tower-mechanics.md §11): the median
 /// floor it reaches, how many reach floor 20, how many win floor 30.
@@ -63,10 +83,97 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 // 13.6%; every unlock: the top 38.5% to 28.7%. On the 500 guard seeds:
 // median 17, floor 20 43.2%, the top 13.2%, and 30.8% with every unlock.
 // The bands sit around those, as wide as before.
-const _medianFloor = (min: 14, max: 20);
-const _floor20 = (min: 0.33, max: 0.53);
-const _topNone = (min: 0.07, max: 0.20);
-const _topAll = (min: 0.23, max: 0.37);
+// Re-banded for rules 3, the survival curve (docs/simulation/
+// tower-difficulty-survival.md, the user's call: a struggle from floor 1,
+// really hard to finish on a first try; Core's PR, for new climbs only).
+// On 2,000 seeds: no unlocks, median 20 to 8, floor 20 50.1% to 4.2%, the
+// top 13.9% to 0.1%; every unlock: the top 22.7% to 10.5%. On the 500
+// guard seeds: median 8, floor 20 4.4%, the top 0.0%, and 10.2% with every
+// unlock (events off: 8, 2.6%, 0.4%, 8.4%). The bands were 14 to 20, 0.33
+// to 0.53 and 0.07 to 0.20 (rules 2).
+// The clan pouches on (towerPouchLive, v2.10.82, the user's call after
+// QA's rules 9 sweep, docs/qa/tower-pouch-2.10.81.md, which gave a new
+// player's reach of floor 20 as 3.8% off and 12.0% on): on 2,000 seeds,
+// no unlocks, median 10, floor 20 11.5%, the top 0.65%; every unlock, the
+// top 14.85%. On the 500 guard seeds: median 10, floor 20 12.8%, the top
+// 0.6%, and 16.2% with every unlock. Floor 20's band re-centred for a
+// climb with the pouches, as wide as before; a climb without them (begun
+// before, saved so) keeps 0.02 to 0.08. The median and the top with none
+// hold both.
+// v2.10.162, a gentler start (the user's "all recommended" of 4 December
+// 2026: the new-player trials on, a blow cap on floors 1 to 10, mastery on):
+// on the 500 guard seeds, no unlocks, the median floor 10 -> 14, floor 20
+// 12.8% -> 19.6%, the top 1.0%; every unlock, the top 21.6%. The median's
+// band and floor 20's (with the pouches) moved up with it, as wide as before
+// or wider; the top with none to 2%. With the floor events off: median 11.
+// v2.10.200 to v2.10.204, the seven trials made rules (the user's "all
+// yellow become integrated in the game": a new skill on a face, the riskier
+// gamble, Presence, the coin sink, the calm first fight, the clans from the
+// hero, clan rank; the mage's rank-ups kept with the skill face, v2.10.204).
+// The guards played them off until now (test/support/tower_old_rules.dart).
+// On the 500 guard seeds, off -> on: no unlocks, the median floor 14 -> 13,
+// floor 20 19.6% -> 20.4%, the top 1.0% -> 3.0%; every unlock, the top
+// 21.6% -> 23.4% (the bands below). With the floor events off: median 11
+// both, floor 20 7.8% -> 7.0%, the top 0.0% -> 0.2% and 7.6% -> 6.8%. On
+// 2,000 seeds (the same both ways): the top 2.2% -> 2.6% and 24.0% -> 23.9%,
+// floor 20 19.9% -> 20.8% and 68.9% -> 69.2%: the guard seeds' 2 points of
+// top are mostly theirs. The median's band and floor 20's hold the new
+// numbers; the top with none got its own band for a climb with the pouches,
+// re-centred, as wide as before (it was 0.0 to 0.02 for both; a climb
+// without them keeps that).
+const _medianFloor = (min: 8, max: 16);
+const _floor20Pouches = (min: 0.14, max: 0.24);
+// v2.10.238, every calling open for good (the cleric and the ranger climb
+// with no unlocks; their foes and health an unlock retuned for the 2% cap):
+// with the floor events off, floor 20 on the guard seeds 0.086, over the
+// band's edge. Re-centred, as wide as before (it was 0.02 to 0.08).
+const _floor20 = (min: 0.05, max: 0.11);
+const _topNonePouches = (min: 0.02, max: 0.04);
+const _topNone = (min: 0.0, max: 0.02);
+// Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
+// tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
+// rank-up, boons on floors 13, 23 and 28; Core's PR, the user's call).
+// On 2,000 seeds: no unlocks, the top 14.5% to 12.9%, median 19 to 17,
+// floor 20 48.2% to 42.3%; every unlock: the top 26.8% to 25.4%. On the
+// 500 guard seeds: median 17, floor 20 41.6%, the top 11.4%, and 25.4% with
+// every unlock. Every unlock's band re-centred, as wide as before (it was
+// 0.23 to 0.37); the others still hold the new numbers.
+// Re-banded for the clans' offers (docs/simulation/tower-clan-offers.md:
+// up to three clans' skill gifts on the oath's floors, the oath at
+// standing 6, one a run; Core's PR, the user's calls; no Tower number
+// moved). On 2,000 seeds: no unlocks, the top 11.95% to 16.0%, median 17
+// to 19, floor 20 42.3% to 48.0%; every unlock: the top 23.65% to 31.15%.
+// On the 500 guard seeds: median 19, floor 20 47.0%, the top 14.0%, and
+// 32.2% with every unlock (33.4% with the floor events off). Every
+// unlock's band re-centred, as wide as before (it was 0.18 to 0.32); the
+// others still hold the new numbers. With the user's payback B (the
+// Tower's foes 1.17 to 1.23, towerPeacefulFoeScale): on 2,000 seeds the
+// top 11.3% and 23.8%, median 17, floor 20 42.6%; on the guard seeds
+// median 17, floor 20 41.4%, the top 9.8% and 25.0%. Every unlock's band
+// back to 0.18 to 0.32 (it was 0.26 to 0.40 as first built).
+// Rules 3 (above): every unlock's top 10.2% on the guard seeds (8.4% with
+// the floor events off); the band was 0.18 to 0.32.
+// Rules 5 (docs/simulation/tower-early-floors.md: floors 1 to 3 harder,
+// Core's PR, the user's call), no re-band: on the 500 guard seeds median 8,
+// floor 20 3.0%, the top 0.0%, and 8.0% with every unlock (events off: 8,
+// 3.0%, 0.0%, 7.2%); rules 4 had median 8, floor 20 3.8%, the top 0.2%
+// and 8.6%.
+// The clan pouches on (v2.10.82, the user's call, docs/qa/
+// tower-pouch-2.10.81.md: about +3.5 points of top with every unlock, the
+// approved design): every unlock's top 14.85% on 2,000 seeds, 16.2% on the
+// guard seeds. The band re-centred for a climb with the pouches, as wide
+// as before; a climb without them keeps 0.06 to 0.15.
+// doors on: +1.5 points of top (the user's decision), guard seeds read 0.202
+// (0.206 with weather); docs/qa/l3-2.10.101.md
+// The rules of v2.10.200 (above): every unlock's top 21.6% -> 23.4% on the
+// guard seeds, over the band's edge. Re-centred for a climb with the
+// pouches, as wide as before (it was 0.12 to 0.22).
+const _topAllPouches = (min: 0.18, max: 0.28);
+// v2.10.238, every calling open for good (the cleric's and the ranger's
+// foes and health an unlock retuned for the 2% cap): with the floor events
+// off, every unlock's top on the guard seeds 0.054, under the band's edge.
+// Re-centred, as wide as before (it was 0.06 to 0.15).
+const _topAll = (min: 0.05, max: 0.14);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
 /// the foes' scale and the floors' extras of floor events PR 2 are set for
@@ -74,20 +181,52 @@ const _topAll = (min: 0.23, max: 0.37);
 final _events =
     int.tryParse(Platform.environment['TOWER_EVENTS'] ?? '') ?? towerEventsLive;
 
+/// The Heat the batch plays (TOWER_HEAT; the guards play 0).
+final _heat = int.tryParse(Platform.environment['TOWER_HEAT'] ?? '') ?? 0;
+
+/// The perk the batch wears (TOWER_PERKS, one slot: towerWornPerks keeps
+/// the first known id) and the bot's coin policy (TOWER_BOT_COINS; the
+/// guards wear none and spend in full).
+final _perks = towerWornPerks([
+  for (final p in (Platform.environment['TOWER_PERKS'] ?? '').split(','))
+    if (p.trim().isNotEmpty) p.trim(),
+]);
+final _coins = TowerBotCoins.values
+    .byName(Platform.environment['TOWER_BOT_COINS'] ?? TowerBotCoins.full.name);
+
+/// The rules the batch and the guards play (TOWER_RULES).
+final _rules =
+    int.tryParse(Platform.environment['TOWER_RULES'] ?? '') ?? towerRulesLive;
+
+/// A pouch switch forced by [name] (1 on, 0 off), or null (unset: as the
+/// app).
+bool? _pouchSwitch(String name) => switch (Platform.environment[name]) {
+      '1' => true,
+      '0' => false,
+      _ => null,
+    };
+
 /// The first seeds of the in-suite batch (the full batch is TOWER_SEEDS).
 const _guardSeeds = 500;
 
 final _data = towerDataFromAssets();
 
 List<TowerRun> _play(int first, int count, TowerProgress progress,
-        {int? events}) =>
+        {int? events,
+        int heat = 0,
+        List<String> perks = const [],
+        TowerBotCoins coins = TowerBotCoins.full}) =>
     [
       for (var seed = first; seed < first + count; seed++)
         playTowerRun(
             seed: seed,
             data: _data,
             progress: progress,
-            events: events ?? _events),
+            events: events ?? _events,
+            heat: heat,
+            perks: perks,
+            coins: coins,
+            rules: _rules),
     ];
 
 int _median(List<int> values) {
@@ -115,9 +254,25 @@ Map<String, dynamic> _json(TowerRun run) => {
       'taken': {
         for (final e in run.taken.entries) '${e.key}': e.value.kind.name,
       },
+      'coinsEarned': run.coinsEarned,
+      'coinsLeft': run.coins,
+      'rerolls': run.rerolls.values.fold<int>(0, (n, r) => n + r),
+      'stallBoons': run.stallBoons.length,
+      'bought': [for (final ids in run.bought.values) ...ids],
+      'perks': run.perks,
+      'rules': run.rules,
+      'levelUps':
+          run.rules >= 2 ? towerLevelUpsTaken(run) : run.statPicks.length,
+      'loot': {
+        for (final kind in {for (final c in run.loot.values) c.kind.name})
+          kind: run.loot.values.where((c) => c.kind.name == kind).length,
+      },
     };
 
 void main() {
+  towerPouchOverride = _pouchSwitch('TOWER_POUCH');
+  towerLootPouchOverride = _pouchSwitch('TOWER_LOOT_POUCH');
+  towerGearPouchOverride = _pouchSwitch('TOWER_GEAR_POUCH');
   final none = _play(1, _guardSeeds, const TowerProgress());
   final all = _play(1, _guardSeeds, towerAllUnlocked);
 
@@ -130,8 +285,10 @@ void main() {
         int.tryParse(Platform.environment['TOWER_SEEDS'] ?? '') ?? 500;
     final first = int.tryParse(Platform.environment['TOWER_FIRST'] ?? '') ?? 1;
     final cases = {
-      'none': _play(first, count, const TowerProgress()),
-      'all': _play(first, count, towerAllUnlocked),
+      'none': _play(first, count, const TowerProgress(),
+          heat: _heat, perks: _perks, coins: _coins),
+      'all': _play(first, count, towerAllUnlocked,
+          heat: _heat, perks: _perks, coins: _coins),
     };
     File(out)
       ..createSync(recursive: true)
@@ -140,6 +297,10 @@ void main() {
         'count': count,
         'top': towerTop,
         'events': _events,
+        'heat': _heat,
+        'perks': _perks,
+        'coins': _coins.name,
+        'rules': _rules,
         'cases': {
           for (final e in cases.entries)
             e.key: [for (final r in e.value) _json(r)],
@@ -161,21 +322,33 @@ void main() {
     }
   });
 
+  // Rules 3 (the survival curve): with no unlocks the top is rare (2 wins
+  // in 2,000 seeds, none in the 500 guard seeds), so the top is read with
+  // every unlock, and a climb with none must still reach floor 20 (it was
+  // "the top is reachable with no unlock" on rules 1 and 2).
   test(
-      'the top is reachable: some run wins floor $towerTop, and no unlock '
-      'is needed', () {
-    expect(none.where((r) => r.status == TowerStatus.won), isNotEmpty,
-        reason: 'no run of $_guardSeeds seeds, with no unlocks, wins the top');
-    expect(all.where((r) => r.status == TowerStatus.won), isNotEmpty);
-    // Every floor is fought by someone: the climb has no wall.
-    final reached = {for (final r in none) r.floorReached};
+      'the top is reachable with every unlock; with none, floor 20 is '
+      'reached', () {
+    expect(all.where((r) => r.status == TowerStatus.won), isNotEmpty,
+        reason: 'no run of $_guardSeeds seeds, with every unlock, wins the '
+            'top');
+    expect(none.where((r) => r.floorReached >= 20), isNotEmpty,
+        reason: 'no run of $_guardSeeds seeds, with no unlocks, reaches '
+            'floor 20');
+    // Every floor is fought by someone with every unlock: the climb has no
+    // wall.
+    final reached = {for (final r in all) r.floorReached};
     for (var floor = 1; floor <= towerTop; floor++) {
       expect(reached.any((f) => f >= floor), isTrue,
           reason: 'floor $floor is never reached');
     }
   });
 
+  /// [none] and [all] played with the pouches as [towerPouchOn] says now.
   void balance(List<TowerRun> none, List<TowerRun> all) {
+    final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
+    final topAll = towerPouchOn ? _topAllPouches : _topAll;
+    final topNone = towerPouchOn ? _topNonePouches : _topNone;
     String line(String name, List<TowerRun> runs) => '$name: median floor '
         '${_median([for (final r in runs) r.floorReached])}, floor 20 '
         '${(100 * _share(runs, (r) => r.floorReached >= 20)).toStringAsFixed(1)}'
@@ -186,13 +359,13 @@ void main() {
     expect(median, inInclusiveRange(_medianFloor.min, _medianFloor.max),
         reason: reason);
     expect(_share(none, (r) => r.floorReached >= 20),
-        inInclusiveRange(_floor20.min, _floor20.max),
+        inInclusiveRange(floor20.min, floor20.max),
         reason: reason);
     expect(_share(none, (r) => r.status == TowerStatus.won),
-        inInclusiveRange(_topNone.min, _topNone.max),
+        inInclusiveRange(topNone.min, topNone.max),
         reason: reason);
     expect(_share(all, (r) => r.status == TowerStatus.won),
-        inInclusiveRange(_topAll.min, _topAll.max),
+        inInclusiveRange(topAll.min, topAll.max),
         reason: reason);
     // The unlocks help, they do not rule: all of them never lowers the top.
     expect(_share(all, (r) => r.status == TowerStatus.won),
@@ -206,9 +379,26 @@ void main() {
 
   // Today's climb, the floor events off (towerEventsLive 0, floor events
   // PR 2): its own foes' scale, held by the same bands on the same seeds.
+  // A climb with the events off began before them, so before the clan
+  // pouches too (v2.10.82, saved with the climb): played with them off,
+  // unless TOWER_POUCH forces them; and before rules 10's rare cards, fuse
+  // card and filler cut (switched on for new climbs, saved with the climb):
+  // played with them off.
   test('the balance holds with the floor events off', () {
     if (_events == 0) return;
-    balance(_play(1, _guardSeeds, const TowerProgress(), events: 0),
-        _play(1, _guardSeeds, towerAllUnlocked, events: 0));
+    final pouch = towerPouchOverride;
+    towerPouchOverride = pouch ?? false;
+    towerRareCardsOverride = false;
+    towerFuseCardOverride = false;
+    towerFillerCutOverride = false;
+    try {
+      balance(_play(1, _guardSeeds, const TowerProgress(), events: 0),
+          _play(1, _guardSeeds, towerAllUnlocked, events: 0));
+    } finally {
+      towerPouchOverride = pouch;
+      towerRareCardsOverride = null;
+      towerFuseCardOverride = null;
+      towerFillerCutOverride = null;
+    }
   });
 }

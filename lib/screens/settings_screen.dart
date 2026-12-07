@@ -19,11 +19,15 @@ import '../providers/tutorial_provider.dart';
 import '../providers/update_checker.dart';
 import '../providers/voice_settings_provider.dart';
 import '../widgets/elevenlabs_voice_settings.dart';
+import '../feedback/feedback_notes.dart' show feedbackEnabledProvider;
 import '../widgets/slow_frames_settings.dart';
 import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
+import 'tower/tower_armour_try.dart';
+import 'tower/tower_descent_try.dart';
+import 'tower/tower_motion.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -344,6 +348,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   .read(combatEffectsEnabledProvider.notifier)
                   .setEnabled(value),
             ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_motion_setting_title')),
+              subtitle: Text(tr(ref, 'tower_motion_setting_desc')),
+            ),
+            SegmentedButton<TowerMotionMode>(
+              key: const Key('tower_motion_setting'),
+              segments: [
+                for (final value in TowerMotionMode.values)
+                  ButtonSegment(
+                      value: value,
+                      label: Text(tr(ref, 'tower_motion_${value.name}'))),
+              ],
+              selected: {ref.watch(towerMotionProvider)},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) =>
+                  ref.read(towerMotionProvider.notifier).set(picked.first),
+            ),
+            const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'permadeath_setting_title')),
@@ -413,6 +436,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               showSelectedIcon: false,
               onSelectionChanged: (picked) =>
                   ref.read(diceSpeedProvider.notifier).set(picked.first),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('tower_auto_roll_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_auto_roll_setting_title')),
+              subtitle: Text(tr(ref, 'tower_auto_roll_setting_desc')),
+              value: ref.watch(towerAutoFirstRollProvider),
+              onChanged: (value) => ref
+                  .read(towerAutoFirstRollProvider.notifier)
+                  .setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('tower_foe_real_dice_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_foe_real_dice_setting_title')),
+              subtitle: Text(tr(ref, 'tower_foe_real_dice_setting_desc')),
+              value: ref.watch(towerFoeRealDiceProvider),
+              onChanged: (value) =>
+                  ref.read(towerFoeRealDiceProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('descent_try_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'descent_try_setting_title')),
+              subtitle: Text(tr(ref, 'descent_try_setting_desc')),
+              value: ref.watch(descentTryProvider),
+              onChanged: (value) =>
+                  ref.read(descentTryProvider.notifier).setEnabled(value),
+            ),
+            SwitchListTile(
+              key: const Key('armour_meter_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'armour_meter_setting_title')),
+              subtitle: Text(tr(ref, 'armour_meter_setting_desc')),
+              value: ref.watch(armourTryProvider),
+              onChanged: (value) =>
+                  ref.read(armourTryProvider.notifier).setEnabled(value),
             ),
             const SizedBox(height: 8),
             SwitchListTile(
@@ -516,6 +577,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             const SizedBox(height: 24),
+            SwitchListTile(
+              key: const Key('feedback_setting'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'feedback_setting_title')),
+              subtitle: Text(tr(ref, 'feedback_setting_desc')),
+              value: ref.watch(feedbackEnabledProvider),
+              onChanged: (value) =>
+                  ref.read(feedbackEnabledProvider.notifier).setEnabled(value),
+            ),
             const SlowFramesSettings(),
             if (isEditMode) ...[
               const SizedBox(height: 24),

@@ -18,6 +18,7 @@ import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/station_die.dart';
+import 'support/pump.dart';
 
 StationFace _face(FaceKind kind, int value, [int index = 0]) => StationFace(
       DiceFaceResult(
@@ -272,9 +273,7 @@ void main() {
   testWidgets('on the Eel, a hand with a die has it at their station',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(420, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 2000));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         localizedDbProvider(diceSchema)

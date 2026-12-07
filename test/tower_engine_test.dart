@@ -22,6 +22,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/providers/save_game_provider.dart';
+import 'support/tower_data.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -89,10 +90,12 @@ void main() {
   group('a run', () {
     test('the same seed plays the same run, and every run ends', () {
       for (final seed in seeds) {
-        final run = playTowerRun(seed: seed, data: data);
+        final run = playTowerRun(seed: seed, data: data, events: 0, rules: 1);
         expect(run.isOver, isTrue, reason: '$seed');
         expect(run.status, anyOf(TowerStatus.won, TowerStatus.dead));
-        expect(jsonEncode(playTowerRun(seed: seed, data: data).toJson()),
+        expect(
+            jsonEncode(playTowerRun(seed: seed, data: data, events: 0, rules: 1)
+                .toJson()),
             jsonEncode(run.toJson()),
             reason: '$seed');
       }
@@ -100,7 +103,7 @@ void main() {
 
     test('a loss ends the run and earns its marks', () {
       final run = seeds
-          .map((s) => playTowerRun(seed: s, data: data))
+          .map((s) => playTowerRun(seed: s, data: data, events: 0, rules: 1))
           .firstWhere((r) => r.status == TowerStatus.dead && r.floor > 1);
       expect(run.floorsCleared, run.floor - 1);
       expect(run.marks, towerMarksOf(run.floorsCleared, run.refused.length));
@@ -129,7 +132,9 @@ void main() {
           raceId: 'human',
           professionId: 'warrior',
           clanId: 'dominion',
-          data: data);
+          data: data,
+          events: 0,
+          rules: 1);
       run = towerAfterFight(run, data, won: true, healthLeft: run.health);
       expect(run.status, TowerStatus.choosing);
       // The story's chest: its gear and potions only, never its gold.
@@ -158,19 +163,32 @@ void main() {
       expect(run.floor, 5);
       expect(run.offer.map((r) => r.kind).toSet(),
           {TowerRewardKind.skill, TowerRewardKind.die, TowerRewardKind.spell});
-      // Picking takes the card to the next floor; refusing earns a mark.
+      // Picking takes the card to the next floor; refusing earns coins at
+      // once (v2.10.220), no mark.
       final picked = towerPick(run, data, 0);
       expect(picked.floor, 6);
       expect(picked.status, TowerStatus.climbing);
       expect(picked.taken[5], run.offer.first);
       final refused = towerPick(run, data, null);
       expect(refused.refused, contains(5));
-      expect(refused.marks, run.marks + towerMarksPerRefusal);
+      expect(refused.marks, run.marks);
+      expect(refused.coins, run.coins + towerCoinsPerRefusal);
+      // A climb saved before v2.10.220 keeps its mark for a refusal.
+      final old = towerPick(run.copyWith(refusalCoins: false), data, null);
+      expect(old.marks, run.marks + towerMarksPerRefusal);
+      expect(old.coins, run.coins);
+      final back = TowerRun.fromJson(refused.toJson());
+      expect(back.refusalCoins, isTrue);
     });
 
     test('the bag keeps the spoils\' potions past the flask', () {
       var run = towerStart(
-          seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+          seed: 3,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+          events: 0,
+          rules: 1);
       run = run.copyWith(potions: 2);
       final flask = towerHeroOf(run, data).potions - 2;
       // A fight that drank the flask and one more: the bag holds one.
@@ -191,7 +209,12 @@ void main() {
       // the moves must come out as they do when they build it themselves.
       for (var seed = 1; seed <= 6; seed++) {
         var run = towerStart(
-            seed: seed, raceId: 'human', professionId: 'mage', data: data);
+            seed: seed,
+            raceId: 'human',
+            professionId: 'mage',
+            data: data,
+            events: 0,
+            rules: 1);
         for (var floor = 1; floor <= 6 && !run.isOver; floor++) {
           final before = towerHeroOf(run, data).maxHealth;
           final a = towerAfterFight(run, data,
@@ -225,7 +248,9 @@ void main() {
                 seed: seed,
                 raceId: 'human',
                 professionId: 'warrior',
-                data: data)
+                data: data,
+                events: 0,
+                rules: 1)
             .copyWith(potions: towerBagCap);
         final full = towerAfterFight(run, data,
             won: true, healthLeft: 1, potionsLeft: towerBagCap + 1);
@@ -263,7 +288,9 @@ void main() {
           raceId: 'elf',
           professionId: 'mage',
           clanId: 'mire',
-          data: data));
+          data: data,
+          events: 0,
+          rules: 1));
       expect(run.status, TowerStatus.abandoned);
       expect(run.isOver, isTrue);
       expect(run.marks, 0);
@@ -272,14 +299,16 @@ void main() {
 
   group('the save', () {
     test('a run round-trips, mid-choice, with the same hero', () {
-      var run = playTowerRun(seed: 4, data: data);
+      var run = playTowerRun(seed: 4, data: data, events: 0, rules: 1);
       // Replay to a floor with cards on the table.
       run = towerStart(
           seed: 4,
           raceId: run.raceId,
           professionId: run.professionId,
           clanId: run.mainClanId,
-          data: data);
+          data: data,
+          events: 0,
+          rules: 1);
       run = towerAfterFight(run, data, won: true, healthLeft: run.health - 3);
       run = towerPick(run, data, 1);
       run = towerAfterFight(run, data, won: true, healthLeft: run.health - 2);
@@ -305,10 +334,12 @@ void main() {
           raceId: 'dwarf',
           professionId: 'rogue',
           clanId: 'penitents',
-          data: data);
+          data: data,
+          events: 0,
+          rules: 1);
       await save.saveRun(run);
       expect(jsonEncode(save.loadRun()!.toJson()), jsonEncode(run.toJson()));
-      final dead = playTowerRun(seed: 2, data: data);
+      final dead = playTowerRun(seed: 2, data: data, events: 0, rules: 1);
       final progress = await save.endRun(dead);
       expect(progress.marks, dead.marks);
       expect(save.loadRun(), isNull);
@@ -350,7 +381,9 @@ void main() {
           professionId: 'warrior',
           clanId: 'crows',
           startUnlocks: towerAllUnlocked.startUnlocks,
-          data: data);
+          data: data,
+          events: 0,
+          rules: 1);
       final hero = towerHeroOf(run, data);
       expect(hero.ownedDice.keys,
           containsAll(['flame_die', 'tide_die', 'tearglass_die']));
@@ -361,7 +394,8 @@ void main() {
 
   test('the bot climbs: some seed passes floor 10, runs are quick', () {
     final watch = Stopwatch()..start();
-    final runs = playTowerBatch(List.generate(40, (i) => i + 1), data);
+    final runs = playTowerBatch(List.generate(40, (i) => i + 1), data,
+        events: 0, rules: 1);
     final perRun = watch.elapsedMilliseconds / runs.length;
     final floors = runs.map((r) => r.floorReached).toList()..sort();
     expect(floors.last, greaterThan(10), reason: '$floors');
@@ -401,6 +435,50 @@ void main() {
       }
     }
     expect(towerPeoplePoints, {'human': 2, 'voidkin': 3});
+  });
+
+  // The race trim (docs/simulation/tower-race-trim.md): with the unlocks,
+  // the dwarf takes half of their extra health and the elf a third; the
+  // others take it all, and with no unlock every people starts as before.
+  test('the dwarf and the elf take less of the unlocks\' health', () {
+    expect(towerPeopleHealthPerUnlock, {'dwarf': .015, 'elf': .01});
+    expect(towerHealthPerUnlockOf('dwarf'), .015);
+    expect(towerHealthPerUnlockOf('elf'), .01);
+    for (final race in ['human', 'orc', 'voidkin']) {
+      expect(towerHealthPerUnlockOf(race), towerHealthPerUnlock);
+    }
+    final all = towerUnlocks.length;
+    for (final race in data.races.keys) {
+      for (final profession in ['warrior', 'mage', 'rogue']) {
+        final bare = towerFreshHero(race, profession, const [], data);
+        // No unlock owned: the same hero as before the trim.
+        expect(
+            towerFreshHero(race, profession, const [], data, unlocksOwned: 0)
+                .maxHealth,
+            bare.maxHealth);
+        for (final owned in [1, 5, all]) {
+          final hero = towerFreshHero(race, profession, const [], data,
+              unlocksOwned: owned);
+          expect(
+              hero.maxHealth,
+              (bare.maxHealth * (1 + towerHealthPerUnlockOf(race) * owned))
+                  .round(),
+              reason: '$race $profession $owned');
+          expect(hero.currentHealth, hero.maxHealth);
+        }
+      }
+    }
+    // Every unlock: the dwarf ×1.15, the elf ×1.10, the others ×1.30.
+    final dwarf = towerFreshHero('dwarf', 'warrior', const [], data);
+    expect(
+        towerFreshHero('dwarf', 'warrior', const [], data, unlocksOwned: all)
+            .maxHealth,
+        (dwarf.maxHealth * 1.15).round());
+    final orc = towerFreshHero('orc', 'warrior', const [], data);
+    expect(
+        towerFreshHero('orc', 'warrior', const [], data, unlocksOwned: all)
+            .maxHealth,
+        (orc.maxHealth * 1.3).round());
   });
 
   // The story's retuned foes (v1.926, enemies.json) keep their old stats in

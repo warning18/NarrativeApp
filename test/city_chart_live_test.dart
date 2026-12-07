@@ -15,15 +15,14 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/city_chart_screen.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'package:narrative_data_app/models/story_node.dart';
+import 'support/pump.dart';
 
 void main() {
   testWidgets(
       'the hub of the wharf opens on the city; a way goes back as its '
       'choice; walking moves the party', (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {
@@ -110,9 +109,7 @@ void main() {
   testWidgets('a district found can be walked to for free; one in fog cannot',
       (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
-    tester.view.physicalSize = const Size(390, 760);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 760));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(() async {

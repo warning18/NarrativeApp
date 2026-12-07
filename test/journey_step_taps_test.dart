@@ -7,7 +7,6 @@
 // chart (N11): the pins of the busy wharf's kind are in city_chart_pins_test.
 // The alley's card (scene 270) is below.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +16,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 Finder _step(int i) => find.byKey(ValueKey('journey_step_$i'));
 
@@ -60,9 +60,7 @@ List<int> _everyPair(int n) {
 void main() {
   testWidgets('a tap on a step\'s mark picks that step, never a neighbour',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 640));
 

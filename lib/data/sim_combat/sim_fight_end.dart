@@ -40,8 +40,14 @@ extension _SimFightEnd on _SimFight {
     }
     // The rising ground takes from both sides (context_rules.dart).
     if (ctx != null) {
+      final before = c.currentHealth;
       c.currentHealth =
           afterTick(c.currentHealth, ctx.tick(c.maxHealth, rounds));
+      recap?.hit(
+          foe: -1,
+          skill: 'ground',
+          damage: before - c.currentHealth,
+          round: rounds);
       for (final e in ens) {
         if (e.isAlive) {
           e.health = afterTick(e.health, ctx.tick(e.maxHealth, rounds));
@@ -58,8 +64,14 @@ extension _SimFightEnd on _SimFight {
         }
       }
     } else if (reinforcement == Reinforcement.foes) {
+      final before = c.currentHealth;
       c.currentHealth = afterTick(
           c.currentHealth, foeStrike(c.maxHealth, rounds, bossFight: anyBoss));
+      recap?.hit(
+          foe: -1,
+          skill: 'reinforcement',
+          damage: before - c.currentHealth,
+          round: rounds);
     }
     // The dead crumble (foe_kind.dart).
     if (on('kinds')) {
@@ -133,9 +145,11 @@ extension _SimFightEnd on _SimFight {
       spellsCast: casts,
       manaGained: manaGained,
       potionsUsed: potionsUsed,
+      fled: fled,
       phasesEntered: phasesEntered,
       goldStolen: s.crowsGold(crowsHits) + specGold,
       healedBy: Map.unmodifiable(healedBy),
+      recap: recap?.build(),
     );
   }
 }

@@ -7,12 +7,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
@@ -24,13 +23,19 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'fight_qa694_harness.dart';
 import 'skill_fight_harness.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
+  // Not about the clan pouches (on since v2.10.82): pinned off so the
+  // screens walked here meet no pouch step (ux_tower_pouch_screen_test
+  // holds that step).
+  setUp(() => towerPouchOverride = false);
+  tearDown(() => towerPouchOverride = null);
+
   testWidgets('a Tower warden won lets the hero out of the fight',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(600, 1600));
     await tester.pumpWidget(ProviderScope(

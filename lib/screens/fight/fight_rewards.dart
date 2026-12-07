@@ -30,6 +30,9 @@ extension _FightRewards on _FightScreenState {
     });
     try {
       await _settleFight(won: won);
+      widget.onFinished?.call(won);
+      // The Tower's death moment reads what onFinished just learned.
+      if (mounted && !won && widget.towerDeathLine != null) _update(() {});
     } catch (error, stack) {
       // A reward that failed to pay (a save that threw) never strands the
       // party on a fight already over: the error is reported and the way
@@ -279,6 +282,49 @@ extension _FightRewards on _FightScreenState {
             defeated.where((e) => _isElite || e.affixes.isNotEmpty).length,
       ),
     );
+    // The chapter's goals (chapter_goals.dart, v2.5.0): a fight won may
+    // meet some; each makes the chapter's chest a tier better.
+    if (!widget.modifiers.isTest && !widget.modifiers.tower) {
+      final goals = chapterGoalTable[_chapter] ?? const <ChapterGoal>[];
+      if (goals.isNotEmpty) {
+        final freshGoals = await notifier.noteChapterGoals(
+            _chapter,
+            goals,
+            ChapterFightFacts(
+              won: true,
+              rounds: max(1, _roundsStarted),
+              healthLeft: player.currentHealth,
+              maxHealth: player.maxHealth,
+              enemyIds: [for (final e in defeated) e.enemyId],
+              firstTry: defeated.every(
+                  (e) => (session.bossDefeatCounts[e.enemyId] ?? 0) == 0),
+              weaknessHits: _weaknessHits,
+              potionUsed: _potionUsed,
+            ));
+        // A goal met: a toast over the way out (the tick, the goal, how many).
+        if (freshGoals.isNotEmpty && mounted) {
+          final n = notifier.chapterGoalsMetIn(_chapter).length;
+          final lang0 = ref.read(appLanguageProvider);
+          for (final id in freshGoals) {
+            final goal = goals.firstWhere((g) => g.id == id);
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+              key: Key('chapter_goal_toast_$id'),
+              duration: const Duration(seconds: 4),
+              content: Row(children: [
+                const GoalTick(met: true, fresh: true),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(trFor(lang0, 'chapter_goal_toast')
+                      .replaceAll(
+                          '{goal}', chapterGoalLine(lang0, _chapter, goal))
+                      .replaceAll('{n}', '$n')),
+                ),
+              ]),
+            ));
+          }
+        }
+      }
+    }
     final anyAllyRevived = await _settleAllies(notifier, leveledUp);
     final newlyUnlockedAchievement =
         anyAllyRevived && await notifier.unlockAchievement('ally_revival');
@@ -832,7 +878,13 @@ extension _FightRewards on _FightScreenState {
             skillsLost: result.skillsLost,
             signsLost: result.signsLost,
             nodesVisited: nodesVisited,
-            killerName: _enemies.isEmpty ? '' : _enemies.first.displayName,
+            // The foe that struck the hero last (#1402), the first foe when
+            // none did (a death from a status alone).
+            killerName: _lastStruckBy.isNotEmpty
+                ? _lastStruckBy
+                : _enemies.isEmpty
+                    ? ''
+                    : _enemies.first.displayName,
             narrationSeed: _random.nextInt(1 << 20),
           ),
         ),

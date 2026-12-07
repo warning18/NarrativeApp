@@ -3,6 +3,101 @@ part of '../fight_screen.dart';
 /// The on-screen effects: screen shake, and the effects played for
 /// faces, enemy moves and spells.
 extension _FightEffects on _FightScreenState {
+  // ---- The Tower's panel effects (fight_panel_fx.dart) ----
+
+  /// Listens to the fight's hits and poison ticks.
+  void _panelFxStart() {
+    panelFx.clear();
+    final events = ref.read(fightEventsProvider);
+    _fxHitSub = events.hits.listen(_onFxHit);
+    _fxTickSub = events.ticks.listen(_onFxTick);
+  }
+
+  void _panelFxStop() {
+    _fxHitSub?.cancel();
+    _fxTickSub?.cancel();
+    panelFx.clear();
+  }
+
+  /// Plays a hit on the panel it landed on: Fire for a Fire skill or spell, the
+  /// poison fist for a poisoning skill, else the plain blow; strong on a crit
+  /// or a strong or mighty hit.
+  void _onFxHit(FightHitEvent e) {
+    if (!mounted || !_effectsOn || !TowerPanelStyle.of(context)) return;
+    if (e.dodged) return;
+    final onFoe = e.target.isFoe;
+    var skill = PanelFxSkill.basic;
+    if (onFoe) {
+      final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+      final data =
+          e.skillId == null || e.skillId!.isEmpty ? null : skills?[e.skillId];
+      final poisons = data is Map &&
+          (data['inflictsStatus'] == 'Poison' || data['vfx'] == 'poison');
+      if (e.element == 'Fire') {
+        skill = PanelFxSkill.fire;
+      } else if (poisons) {
+        skill = PanelFxSkill.poison;
+      }
+    }
+    panelFx.play(
+      skill: skill,
+      onFoe: onFoe,
+      index: e.target.index,
+      count: onFoe ? _enemies.length : _party.length,
+      strong: e.crit || e.tier == VfxTier.strong || e.tier == VfxTier.mighty,
+      crit: e.crit,
+      text: e.amount > 0 ? '-${e.amount}' : '',
+    );
+  }
+
+  /// Pulses the bar of a poisoned fighter when its poison ticks.
+  void _onFxTick(FightStatusTickEvent e) {
+    if (!mounted || !_effectsOn || !TowerPanelStyle.of(context)) return;
+    panelFx.play(
+      skill: PanelFxSkill.poison,
+      kind: PanelFxKind.tick,
+      onFoe: e.target.isFoe,
+      index: e.target.index,
+      count: e.target.isFoe ? _enemies.length : _party.length,
+      text: e.amount > 0 ? '-${e.amount}' : '',
+    );
+  }
+
+  /// What the effect layer draws on: the fighters' cards and who is poisoned.
+  PanelFxTargets get _panelFxTargets => PanelFxTargets(
+        cardOf: (foe, i) => foe
+            ? (i < _enemies.length
+                ? globalRectOf(_enemyCardKey(_enemies[i].key))
+                : null)
+            : (i < _party.length
+                ? globalRectOf(_memberCardKey(_party[i].id))
+                : null),
+        poisoned: (foe, i) => foe
+            ? i < _enemies.length &&
+                _enemies[i].isAlive &&
+                _enemies[i]
+                    .statusEffects
+                    .any((s) => s.type == StatusEffectType.poison)
+            : i < _party.length &&
+                _party[i]
+                    .statusEffects
+                    .any((s) => s.type == StatusEffectType.poison),
+      );
+
+  /// Where an effect on [key]'s foe lands: its figure, the Tower's panel and
+  /// the Story board's alike, else its card (a panel too narrow to draw the
+  /// figure keeps the card as the target).
+  GlobalKey _enemyAimKey(String key) {
+    final figure = _figureKey(key);
+    return figure.currentContext != null ? figure : _enemyCardKey(key);
+  }
+
+  /// The same for a party member: their figure, else their card.
+  GlobalKey _memberAimKey(String id) {
+    final figure = _figureKey(id);
+    return figure.currentContext != null ? figure : _memberCardKey(id);
+  }
+
   bool get _effectsOn => ref.read(combatEffectsEnabledProvider) && !_quick;
 
   void _triggerShake() {
@@ -66,7 +161,7 @@ extension _FightEffects on _FightScreenState {
     required int delayMs,
   }) {
     if (!_effectsOn) return;
-    final actorKey = _memberCardKey(actor.id);
+    final actorKey = _memberAimKey(actor.id);
     final skill = face.type == 'Skill'
         ? skills[_effectiveSkillId(face)] as Map<String, dynamic>?
         : null;
@@ -86,10 +181,15 @@ extension _FightEffects on _FightScreenState {
           critical: critical,
         );
     if (target != null) {
-      final targetKey = _enemyCardKey(target.key);
+      final targetKey = _enemyAimKey(target.key);
       // The hero steps in with its blow (see fight_figure.dart).
       if (actor.isPlayer) {
-        _vfx.cue(actorKey, PortraitCue.lunge, delayMs: delayMs);
+        // The caster glows first (the Tower's paced turn: 0.3 s before the
+        // effect leaves).
+        _vfx.cue(_memberCardKey(actor.id), PortraitCue.lunge,
+            delayMs: _hpLag
+                ? max(0, delayMs - _foeTime(playerActGlowMs).inMilliseconds)
+                : delayMs);
       }
       if (dealt > 0) {
         final power =
@@ -217,10 +317,10 @@ extension _FightEffects on _FightScreenState {
     required int delayMs,
   }) {
     if (!_effectsOn) return;
-    final targetKey = _memberCardKey(target.id);
+    final targetKey = _memberAimKey(target.id);
     final lang = ref.read(appLanguageProvider);
     // The enemy lunges at whom it strikes, as the blow sets off.
-    final from = globalRectOf(_enemyCardKey(enemy.key));
+    final from = globalRectOf(_enemyAimKey(enemy.key));
     final to = globalRectOf(targetKey);
     _vfx.cue(_enemyCardKey(enemy.key), PortraitCue.lunge,
         delayMs: delayMs,
@@ -241,7 +341,7 @@ extension _FightEffects on _FightScreenState {
     _vfx.play(
       style: style,
       target: targetKey,
-      source: _enemyCardKey(enemy.key),
+      source: _enemyAimKey(enemy.key),
       element: skillId.isEmpty ? 'Enemy' : element,
       delayMs: delayMs,
       text: damage > 0 ? '-$damage' : null,

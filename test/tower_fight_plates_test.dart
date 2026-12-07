@@ -10,11 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   setUp(() {
@@ -22,11 +24,10 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('the plates carry no health numbers; the hero sheet does',
+  testWidgets(
+      'the plate bars carry the health numbers; the hero sheet does too',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final run = towerStart(
         seed: 5,
         raceId: 'human',
@@ -36,18 +37,11 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
 
-    Future<void> settle([int n = 8]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 8]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     Future<void> tapKey(String k) async {
       final f = find.byKey(Key(k));
@@ -67,8 +61,8 @@ void main() {
     await tester.tap(enter);
     await settle(14);
 
-    // The plates: names and bars, no "29 / 29".
-    expect(find.textContaining(RegExp(r'^\d+ / \d+$')), findsNothing);
+    // The plates: names and bars with "29 / 29" inside them (v2.10.43).
+    expect(find.textContaining(RegExp(r'^\d+ / \d+$')), findsWidgets);
     final plate = find.byWidgetPredicate((w) =>
         w.key is ValueKey<String> &&
         (w.key! as ValueKey<String>).value.startsWith('party_slot_'));

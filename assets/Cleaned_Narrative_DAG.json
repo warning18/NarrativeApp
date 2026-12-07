@@ -2939,7 +2939,7 @@
   "2005": {
     "id": "2005",
     "description": "The queue at the landward gate moved at the speed of the Inquisition’s patience: not at all, then all at once. Two places ahead, a Dominion courier waited, his lantern hooded in black crape. His crier told the queue what the crape meant: **the Lantern-Bearer was failing, and the faithful were asked to pray**.\n\nNobody looked up. They had prayers of their own to be getting on with.\n\nSaltmouth belonged to someone, and the gate said whom. The Inquisition’s masks on the wall. The Crows’ tally-boys down the queue. The Compact’s marks on the carts. I began, without meaning to, to keep a tally of who held what.\n\nThe gate offered two ways into Saltmouth. Neither advertised itself as the wiser.",
-    "description_fr": "La file à la porte de la terre avançait à la vitesse de la patience de l’Inquisition : pas du tout, puis d’un coup. Deux places devant, un courrier du Dominion attendait, sa lanterne voilée de crêpe noir. Son crieur expliquait à la file ce que signifiait ce crêpe : **le Porte-Lanterne déclinait, et l’on priait les fidèles de prier**.\n\nPersonne ne leva les yeux. Chacun avait ses propres prières en cours.\n\nBouche-de-Sel appartenait à quelqu’un, et la porte le disait. Les masques de l’Inquisition sur le mur. Les gamins à tablettes des Corneilles le long de la file. Les marques du Pacte sur les charrettes. Je me mis, sans le vouloir, à tenir le compte de qui tenait quoi.\n\nLa porte offrait deux façons d’entrer dans Bouche-de-Sel. Aucune ne se disait la plus sage.",
+    "description_fr": "La file à la porte de la terre avançait à la vitesse de la patience de l’Inquisition : pas du tout, puis d’un coup. Deux places devant, un courrier du Domaine attendait, sa lanterne voilée de crêpe noir. Son crieur expliquait à la file ce que signifiait ce crêpe : **le Porte-Lanterne déclinait, et l’on priait les fidèles de prier**.\n\nPersonne ne leva les yeux. Chacun avait ses propres prières en cours.\n\nBouche-de-Sel appartenait à quelqu’un, et la porte le disait. Les masques de l’Inquisition sur le mur. Les gamins à tablettes des Corneilles le long de la file. Les marques du Pacte sur les charrettes. Je me mis, sans le vouloir, à tenir le compte de qui tenait quoi.\n\nLa porte offrait deux façons d’entrer dans Bouche-de-Sel. Aucune ne se disait la plus sage.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "neutral",
@@ -2984,11 +2984,17 @@
         "flag": "hold_sealed",
         "en": "The caravan master found his grain wagon full of rats and his grain eaten, and knew exactly whom to thank. He did not say so. He did not need to.",
         "fr": "Le chef de caravane trouva son chariot plein de rats et son grain dévoré, et sut exactement qui remercier. Il ne le dit pas. Il n’en avait pas besoin."
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "The courier in crape, low: “If you meet a lantern-bearer who coughs, ask whose seal he carries. Do not ask loudly.”",
+        "fr": "Le courrier au crêpe, à voix basse : « Si vous croisez un porteur de lanterne qui tousse, demandez quel sceau il porte. Pas à voix haute. »",
+        "priority": -1
       }
     ],
     "facing": "crape_courier",
     "prompt": "How do you get into Saltmouth?",
-    "prompt_fr": "Comment entrez-vous dans Saltmouth ?"
+    "prompt_fr": "Comment entrez-vous dans Bouche-de-Sel ?"
   },
   "2010": {
     "id": "2010",
@@ -3032,7 +3038,18 @@
     ],
     "facing": "vane_quartermaster",
     "prompt": "What do you do in the market?",
-    "prompt_fr": "Que faites-vous au marché ?"
+    "prompt_fr": "Que faites-vous au marché ?",
+    "flag_callbacks": [
+      {
+        "flag": "void_banner_bearer",
+        "en": "The caravan master had said it on the way down, shouldering his pack: “Ask on the wharf who sells lamp-oil by the cask and burns none. Someone here is paying to keep a lantern shuttered.”",
+        "fr": "Le chef de caravane l’avait dit en descendant, en rajustant son paquetage : « Demandez sur le quai qui vend l’huile de lampe au tonneau et n’en brûle pas. Quelqu’un, ici, paie pour qu’une lanterne reste voilée. »",
+        "unlessFlags": [
+          "hub_2015_informant"
+        ],
+        "priority": -1
+      }
+    ]
   },
   "2011": {
     "id": "2011",
@@ -3524,6 +3541,51 @@
         "flag": "crow_no_ones",
         "en": "I had told the Crows I was no one’s. They had written it down, in pencil.",
         "fr": "J’avais dit aux Corneilles que je n’étais à personne. Elles l’avaient noté, au crayon."
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "The crier at the gate had let something slip between prayers: “The Dominion’s masons measured the scaffolds twice and the harbour once. Ask them who signs the second count.”",
+        "fr": "Le crieur de la porte avait laissé échapper quelque chose entre deux prières : « Les maçons du Domaine ont mesuré les échafaudages deux fois et le port une seule. Demandez-leur qui signe le second compte. »",
+        "unlessFlags": [
+          "hub_2015_dominion_blades"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "Vane had said it over his ledger, to nobody: “Two books for one cargo. Saltmouth keeps only one honestly. Guess which.”",
+        "fr": "Vane l’avait dit penché sur son registre, à personne : « Deux livres pour une seule cargaison. Bouche-de-Sel n’en tient qu’un honnêtement. Devinez lequel. »",
+        "unlessFlags": [
+          "hub_2015_route_sold"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "A Crows’ tally-boy at the gate had muttered it into his slate: “There’s a child on Tern Row talking in a voice that isn’t hers. Don’t answer it in kind.”",
+        "fr": "Un gamin des Corneilles, à la porte, l’avait marmonné dans son ardoise : « Il y a une enfant, dans la Rangée des sternes, qui parle d’une voix qui n’est pas la sienne. Ne répondez pas sur le même ton. »",
+        "unlessFlags": [
+          "hub_2015_child_tongue"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "One of Vane’s porters had said it low: “A man came off a ship the Admiralty swears never sailed. He sleeps behind the net-loft, and he won’t sleep long.”",
+        "fr": "Un des porteurs de Vane l’avait dit à voix basse : « Un homme est descendu d’un navire que l’Amirauté jure n’avoir jamais appareillé. Il dort derrière la resserre aux filets, et il ne dormira pas longtemps. »",
+        "unlessFlags": [
+          "hub_2015_survivor"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "The caravan master had grumbled it on the road in: “My wagons carry cloth and salt. Lately they carry bundles I never packed, heavier going in than coming out.”",
+        "fr": "Le chef de caravane l’avait grommelé en chemin : « Mes chariots portent du tissu et du sel. Depuis peu ils portent des ballots que je n’ai pas faits, plus lourds à l’aller qu’au retour. »",
+        "unlessFlags": [
+          "hub_2015_bundle"
+        ],
+        "priority": -1
       }
     ],
     "hub_progress": {
@@ -5284,6 +5346,24 @@
         "flag": "hub_3005_grosh",
         "en": "The sergeant knew Grosh’s name, and spat when she said it, which in the Last Watch is a kind of fondness.",
         "fr": "La sergente connaissait le nom de Grosh, et cracha en le prononçant, ce qui, à la Dernière Veille, est une forme de tendresse."
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "Their sergeant, not turning from the rubble: “The watch changes at the new moon, and for one hour nobody looks at the Sigil. Someone ought to count it.”",
+        "fr": "Leur sergente, sans se détourner des gravats : « La relève se fait à la nouvelle lune, et pendant une heure personne ne regarde le Sceau. Quelqu’un devrait la compter. »",
+        "unlessFlags": [
+          "hub_3100_new_moon"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "Their sergeant, tracing a name with her thumb: “Some were not taken. They were counted out. Someone kept that count, and it is not on this wall.”",
+        "fr": "Leur sergente, qui suit un nom du pouce : « Certains n’ont pas été emportés. On les a rayés du compte. Quelqu’un a tenu ce compte, et il n’est pas sur ce mur. »",
+        "unlessFlags": [
+          "intrigue_taken_names_stage_1"
+        ],
+        "priority": -1
       }
     ],
     "prompt": "How do you hold the night?",
@@ -6455,6 +6535,31 @@
         "flag": "siege_burned_them",
         "en": "The smoke from their pyre had hung over the water all morning, where the next ship would see it. That had been the point.",
         "fr": "La fumée de leur bûcher avait plané sur l’eau toute la matinée, là où le prochain navire la verrait. C’était tout l’intérêt."
+      },
+      {
+        "flag": "intrigue_unwatched_hour_stage_1",
+        "en": "The count at the Reliquary is short by one, and somebody there knows which.",
+        "fr": "Le compte du Reliquaire est court d’un, et quelqu’un, là-bas, sait lequel.",
+        "unlessFlags": [
+          "intrigue_unwatched_hour_stage_2",
+          "intrigue_unwatched_hour_stage_3",
+          "intrigue_unwatched_hour_stage_4",
+          "intrigue_unwatched_hour_stage_5",
+          "intrigue_unwatched_hour_stage_6"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "void_banner_bearer",
+        "en": "The courier in crape had left word at the camp: “A dying man’s will is the one honest paper in this country, and the one nobody has read. The scribe at Rimewell has it.”",
+        "fr": "Le courrier au crêpe avait laissé un mot au camp : « Le testament d’un mourant est le seul papier honnête de ce pays, et le seul que personne n’ait lu. Le scribe de Rimewell l’a. »",
+        "unlessFlags": [
+          "hub_6100_will_scribe"
+        ],
+        "andFlags": [
+          "hub_3005_envoys"
+        ],
+        "priority": -1
       }
     ],
     "settlement": {
@@ -7322,6 +7427,32 @@
         "unlessFlags": [
           "sailed_alone"
         ]
+      },
+      {
+        "flag": "intrigue_hooded_lantern_stage_1",
+        "en": "The caravan master’s riddle about the lamp-oil is still open. The shuttered lantern has a master, and he has not left Saltmouth.",
+        "fr": "L’énigme du chef de caravane sur l’huile de lampe reste ouverte. La lanterne voilée a un maître, et il n’a pas quitté Bouche-de-Sel.",
+        "unlessFlags": [
+          "intrigue_hooded_lantern_stage_2",
+          "intrigue_hooded_lantern_stage_3",
+          "intrigue_hooded_lantern_stage_4",
+          "intrigue_hooded_lantern_stage_5",
+          "intrigue_hooded_lantern_stage_6"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "intrigue_dying_lantern_bearer_stage_1",
+        "en": "The envoys at the Ashen Quarter gate still wait on an answer. Someone should give them one.",
+        "fr": "Les envoyés de la porte du Quartier cendré attendent toujours une réponse. Il faudrait bien leur en donner une.",
+        "unlessFlags": [
+          "intrigue_dying_lantern_bearer_stage_2",
+          "intrigue_dying_lantern_bearer_stage_3",
+          "intrigue_dying_lantern_bearer_stage_4",
+          "intrigue_dying_lantern_bearer_stage_5",
+          "intrigue_dying_lantern_bearer_stage_6"
+        ],
+        "priority": -1
       }
     ],
     "settlement": {
@@ -8457,7 +8588,7 @@
         "text_fr": "Témoigner devant le Tribunal, pour un enfant du Néant",
         "next_id": "6010_clan_dominion_2",
         "lockedText": "The Dominion did not know me well enough yet.",
-        "lockedText_fr": "Le Dominion ne me connaissait pas encore assez.",
+        "lockedText_fr": "Le Domaine ne me connaissait pas encore assez.",
         "hideIfFlags": [
           "clan_dominion_step_2"
         ],
@@ -8684,7 +8815,7 @@
   "6010_house_reliquary": {
     "id": "6010_house_reliquary",
     "description": "A fisher from the Quarter’s harbour had brought something up in her net that she did not want and could not sell: **a finger-bone in a silver sleeve**, stamped with the Reliquary’s skull-lantern and a number, from a box that had gone into the sea with the White Fleet.\n\nThe tear’s stall would pay well and say nothing. The Reliquary would pay nothing and say a great deal, mostly about where I had found it. She gave it to me because I looked like someone who would know what to do with it, a look I have never managed to lose.\n\nThe Black Reliquary keeps every holy thing the Dominion has touched and every piece of the Shroud it has gathered, and it keeps count. It knew this one was missing. It had been missing for a year.",
-    "description_fr": "Une pêcheuse du port du Quartier avait remonté dans son filet une chose dont elle ne voulait pas et qu’elle ne pouvait pas vendre : **un os de doigt dans un fourreau d’argent**, frappé de la lanterne au crâne du Reliquaire et d’un numéro, venu d’une caisse partie au fond avec la Flotte Blanche.\n\nL’étal de la déchirure le paierait bien, sans rien dire. Le Reliquaire ne paierait rien et dirait beaucoup, surtout sur l’endroit où je l’avais trouvé. Elle me le donna parce que j’avais l’air de quelqu’un qui saurait quoi en faire, un air dont je n’ai jamais su me défaire.\n\nLe Reliquaire Noir garde toutes les choses saintes que le Dominion a jamais touchées, et chaque pièce du Linceul qu’il a rassemblée, et il tient ses comptes. Il savait que celle-ci lui manquait. Elle manquait depuis un an.",
+    "description_fr": "Une pêcheuse du port du Quartier avait remonté dans son filet une chose dont elle ne voulait pas et qu’elle ne pouvait pas vendre : **un os de doigt dans un fourreau d’argent**, frappé de la lanterne au crâne du Reliquaire et d’un numéro, venu d’une caisse partie au fond avec la Flotte Blanche.\n\nL’étal de la déchirure le paierait bien, sans rien dire. Le Reliquaire ne paierait rien et dirait beaucoup, surtout sur l’endroit où je l’avais trouvé. Elle me le donna parce que j’avais l’air de quelqu’un qui saurait quoi en faire, un air dont je n’ai jamais su me défaire.\n\nLe Reliquaire Noir garde toutes les choses saintes que le Domaine a jamais touchées, et chaque pièce du Linceul qu’il a rassemblée, et il tient ses comptes. Il savait que celle-ci lui manquait. Elle manquait depuis un an.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "grim",
@@ -8824,7 +8955,7 @@
   "6010_clan_dominion_2": {
     "id": "6010_clan_dominion_2",
     "description": "The Tribunal had lost its Spire but not its habits. It sat now in a reliquary chapel in the Quarter, three judges in violet above a voidkin prisoner in chains. It wanted a witness to say what he was, because the Dominion hangs no one without one, the eldest judge said; a witness is what makes a hanging a verdict.\n\nThey had sent for me by name: the Houses counted me among their friends now, and this was what friends were for. The prisoner was charged with letting something through on the Reliquary road. He said he had been fighting it when they took him. The frost on his knuckles agreed.\n\n**The truth would free him, and cost me with the Houses**, who had brought a rope and would have to carry it home. A lie would hang him, and the Houses would remember who had saved them the walk.",
-    "description_fr": "Le Tribunal avait perdu sa Flèche, mais pas ses habitudes. Il siégeait désormais dans une chapelle-reliquaire du Quartier, trois juges en violet au-dessus d’un enfant du Néant enchaîné. Il voulait un témoin pour dire ce qu’était l’accusé, car le Dominion ne pend personne sans témoin, expliqua le plus âgé des juges ; c’est le témoin qui fait d’une pendaison un verdict.\n\nOn m’avait fait mander par mon nom : les Maisons me comptaient désormais parmi leurs soutiens, et c’était à cela que servaient les soutiens. L’accusation : avoir laissé passer quelque chose sur la route du Reliquaire. Il disait qu’il le combattait quand on l’avait pris. Le givre sur ses phalanges était d’accord.\n\n**La vérité le libérerait, et me coûterait auprès des Maisons**, qui avaient apporté une corde et devraient la remporter. Un mensonge le pendrait, et les Maisons se souviendraient de qui leur avait épargné le déplacement.",
+    "description_fr": "Le Tribunal avait perdu sa Flèche, mais pas ses habitudes. Il siégeait désormais dans une chapelle-reliquaire du Quartier, trois juges en violet au-dessus d’un enfant du Néant enchaîné. Il voulait un témoin pour dire ce qu’était l’accusé, car le Domaine ne pend personne sans témoin, expliqua le plus âgé des juges ; c’est le témoin qui fait d’une pendaison un verdict.\n\nOn m’avait fait mander par mon nom : les Maisons me comptaient désormais parmi leurs soutiens, et c’était à cela que servaient les soutiens. L’accusation : avoir laissé passer quelque chose sur la route du Reliquaire. Il disait qu’il le combattait quand on l’avait pris. Le givre sur ses phalanges était d’accord.\n\n**La vérité le libérerait, et me coûterait auprès des Maisons**, qui avaient apporté une corde et devraient la remporter. Un mensonge le pendrait, et les Maisons se souviendraient de qui leur avait épargné le déplacement.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "grim",
@@ -9379,7 +9510,7 @@
       {
         "flag": "lysa_sworn_for",
         "en": "Lysa ran the camp’s infirmary and did not speak of the Lantern. The Dominion’s couriers always asked after her, and she never answered.",
-        "fr": "Lysa tenait l’infirmerie du camp et ne parlait pas de la Lanterne. Les courriers du Dominion demandaient toujours de ses nouvelles, et elle ne répondait jamais.",
+        "fr": "Lysa tenait l’infirmerie du camp et ne parlait pas de la Lanterne. Les courriers du Domaine demandaient toujours de ses nouvelles, et elle ne répondait jamais.",
         "priority": 1
       },
       {
@@ -9411,6 +9542,19 @@
         "en": "Lysa never asked what became of the copies. She knew.",
         "fr": "Lysa ne demanda jamais ce que les copies étaient devenues. Elle le savait.",
         "priority": 1
+      },
+      {
+        "flag": "intrigue_lanternbearers_will_stage_1",
+        "en": "The will’s seal is still unbroken. The scribe at Rimewell only needs a reason to hand it over.",
+        "fr": "Le sceau du testament est toujours intact. Le scribe de Rimewell n’attend qu’une raison de le remettre.",
+        "unlessFlags": [
+          "intrigue_lanternbearers_will_stage_2",
+          "intrigue_lanternbearers_will_stage_3",
+          "intrigue_lanternbearers_will_stage_4",
+          "intrigue_lanternbearers_will_stage_5",
+          "intrigue_lanternbearers_will_stage_6"
+        ],
+        "priority": -1
       }
     ],
     "settlement": {
@@ -11347,6 +11491,71 @@
         "flag": "oni_horns_returned",
         "en": "Two oni walked down from Akagiri with a keg of red-rice spirit and a bell for the camp. They stayed until the keg was empty, which was not long.",
         "fr": "Deux oni étaient descendus d’Akagiri avec un tonnelet d’alcool de riz rouge et une cloche pour le camp. Ils restèrent jusqu’au fond du tonnelet, ce qui ne fut pas long."
+      },
+      {
+        "flag": "intrigue_broken_charter_stage_1",
+        "en": "The Tribunal’s gold is still counted twice somewhere in the Ashen Quarter. The hall clerks know where.",
+        "fr": "L’or du Tribunal est toujours compté deux fois quelque part dans le Quartier cendré. Les greffiers de la salle savent où.",
+        "unlessFlags": [
+          "intrigue_broken_charter_stage_2",
+          "intrigue_broken_charter_stage_3",
+          "intrigue_broken_charter_stage_4",
+          "intrigue_broken_charter_stage_5",
+          "intrigue_broken_charter_stage_6"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "intrigue_double_ledger_stage_1",
+        "en": "The black thread in the Ashen Quarter ledgers is still there for whoever pulls it.",
+        "fr": "Le fil noir des registres du Quartier cendré est toujours là pour qui le tire.",
+        "unlessFlags": [
+          "intrigue_double_ledger_stage_2",
+          "intrigue_double_ledger_stage_3",
+          "intrigue_double_ledger_stage_4",
+          "intrigue_double_ledger_stage_5",
+          "intrigue_double_ledger_stage_6"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "intrigue_the_returned_stage_1",
+        "en": "The Spire’s takings do not match its mourners. The child on Tern Row was only the first sign.",
+        "fr": "Les recettes de la Flèche ne correspondent pas à ses pleureurs. L’enfant de la Rangée des sternes n’était que le premier signe.",
+        "unlessFlags": [
+          "intrigue_the_returned_stage_2",
+          "intrigue_the_returned_stage_3",
+          "intrigue_the_returned_stage_4",
+          "intrigue_the_returned_stage_5",
+          "intrigue_the_returned_stage_6"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "intrigue_admiraltys_silence_stage_1",
+        "en": "The page missing from the Admiralty logbook is still missing. The survivor’s story names the gap.",
+        "fr": "La page qui manque au livre de bord de l’Amirauté manque toujours. Le récit du rescapé nomme le trou.",
+        "unlessFlags": [
+          "intrigue_admiraltys_silence_stage_2",
+          "intrigue_admiraltys_silence_stage_3",
+          "intrigue_admiraltys_silence_stage_4",
+          "intrigue_admiraltys_silence_stage_5",
+          "intrigue_admiraltys_silence_stage_6"
+        ],
+        "priority": -1
+      },
+      {
+        "flag": "intrigue_relic_road_stage_1",
+        "en": "Somebody is breaking shrines to keep a road open. The broken one at the Ashen Quarter is the clearest.",
+        "fr": "Quelqu’un brise des sanctuaires pour garder une route ouverte. Celui du Quartier cendré, brisé, est le plus clair.",
+        "unlessFlags": [
+          "intrigue_relic_road_stage_2",
+          "intrigue_relic_road_stage_3",
+          "intrigue_relic_road_stage_4",
+          "intrigue_relic_road_stage_5",
+          "intrigue_relic_road_stage_6"
+        ],
+        "priority": -1
       }
     ],
     "settlement": {
@@ -12105,7 +12314,7 @@
   "3100_house_cantors": {
     "id": "3100_house_cantors",
     "description": "The cantor had walked down from Ashen Landing with a bell-lantern on a pole and the seven hours of the Flame in his head. He meant to sing them in Cinder Row, where nobody had sung since the Row broke its hammers. He was very young and not in the least a fool.\n\nHe knew what the Row thought of the Dominion’s choirs, and what the grey candles in its dead forges thought of anything that carried a light.\n\n“The Cantors sing the hours wherever the Flame has been forgotten,” he said. “This street is next.” He asked me to **walk beside him and not to draw unless I had to**, since a sword makes a poor accompaniment.",
-    "description_fr": "Le chantre était descendu du Débarcadère des Cendres avec une lanterne à clochette au bout d’une perche et les sept heures de la Flamme dans la tête. Il comptait les chanter dans la Rue des Braises, où personne n’avait chanté depuis que la Rue avait brisé ses marteaux. Il était très jeune et pas sot le moins du monde.\n\nIl savait ce que la Rue pensait des chœurs du Dominion, et ce que les chandelles grises de ses forges mortes pensaient de tout ce qui portait une lumière.\n\n« Les Chantres chantent les heures partout où la Flamme a été oubliée, dit-il. Cette rue est la suivante. » Il me demanda de **marcher à ses côtés et de ne dégainer qu’en cas de besoin**, une épée faisant un piètre accompagnement.",
+    "description_fr": "Le chantre était descendu du Débarcadère des Cendres avec une lanterne à clochette au bout d’une perche et les sept heures de la Flamme dans la tête. Il comptait les chanter dans la Rue des Braises, où personne n’avait chanté depuis que la Rue avait brisé ses marteaux. Il était très jeune et pas sot le moins du monde.\n\nIl savait ce que la Rue pensait des chœurs du Domaine, et ce que les chandelles grises de ses forges mortes pensaient de tout ce qui portait une lumière.\n\n« Les Chantres chantent les heures partout où la Flamme a été oubliée, dit-il. Cette rue est la suivante. » Il me demanda de **marcher à ses côtés et de ne dégainer qu’en cas de besoin**, une épée faisant un piètre accompagnement.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "neutral",
@@ -12668,7 +12877,7 @@
   "3200_clan_penitents_1": {
     "id": "3200_clan_penitents_1",
     "description": "The Penitents stitch onto their banner, in brown thread, the name of everyone the Spire hanged. Four hundred were hanged. The cloth holds a little over three hundred names, because the Spire wrote down crimes, not people.\n\nThe Penitent who had climbed to Akagiri was looking for one of the missing. In the year of the Four Hundred the Spire had hanged a horned man and written him down as a beast, so no list had him. His family still lived on the terraces and had never once said his name to a human.\n\nShe could not ask them. She had worn the Dominion’s white on the day it happened.\n\n“They might tell you,” she said. “You are nobody’s. **Bring me his name**, and it goes on the cloth.”",
-    "description_fr": "Les Pénitents brodent sur leur bannière, en fil brun, le nom de chaque personne que la Flèche a pendue. Quatre cents furent pendues. L’étoffe porte un peu plus de trois cents noms, parce que la Flèche notait des crimes, pas des gens.\n\nLa Pénitente montée jusqu’à Akagiri cherchait l’un des noms manquants. L’année des Quatre Cents, la Flèche avait pendu un homme à cornes et l’avait inscrit comme une bête, si bien qu’aucune liste ne le connaissait. Sa famille vivait toujours sur les terrasses et n’avait jamais prononcé son nom devant un humain.\n\nElle ne pouvait pas le leur demander. Elle avait porté le blanc du Dominion le jour où c’était arrivé.\n\n« Ils vous le diront peut-être, dit-elle. Vous n’appartenez à personne. **Rapportez-moi son nom**, et il ira sur l’étoffe. »",
+    "description_fr": "Les Pénitents brodent sur leur bannière, en fil brun, le nom de chaque personne que la Flèche a pendue. Quatre cents furent pendues. L’étoffe porte un peu plus de trois cents noms, parce que la Flèche notait des crimes, pas des gens.\n\nLa Pénitente montée jusqu’à Akagiri cherchait l’un des noms manquants. L’année des Quatre Cents, la Flèche avait pendu un homme à cornes et l’avait inscrit comme une bête, si bien qu’aucune liste ne le connaissait. Sa famille vivait toujours sur les terrasses et n’avait jamais prononcé son nom devant un humain.\n\nElle ne pouvait pas le leur demander. Elle avait porté le blanc du Domaine le jour où c’était arrivé.\n\n« Ils vous le diront peut-être, dit-elle. Vous n’appartenez à personne. **Rapportez-moi son nom**, et il ira sur l’étoffe. »",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "grim",
@@ -12972,7 +13181,7 @@
         "text_fr": "Porter la flamme d’une Garde-Mèche dans le brouillard",
         "next_id": "5100_clan_dominion_1",
         "lockedText": "No House of the Dominion would vouch for me yet.",
-        "lockedText_fr": "Aucune Maison du Dominion ne se portait encore garante de moi.",
+        "lockedText_fr": "Aucune Maison du Domaine ne se portait encore garante de moi.",
         "hideIfFlags": [
           "clan_dominion_step_1"
         ],
@@ -13752,7 +13961,7 @@
   "5200_house_barkbleeders": {
     "id": "5200_house_barkbleeders",
     "description": "On the fen side of the hill, where the grey comes up to the green and stops as if at a fence, grow three fever trees: the bark the Mire’s cures are made from, and half its poisons. A Barkbleeder was tapping the oldest, and making a poor job of it.\n\nHer knife hand was bandaged; boiled fever-bark sap kills, and does not care whose hands boil it. She showed me how it is done. A cut no longer than a finger, along the grain, a quill in the cut, and **never more than a cup from any tree in a season**.\n\nMore than a cup and the tree bleeds out, and the Mire remembers who killed it.\n\n“The Dominion took it by the cartload, in the years of the Green Tithe,” she said. “That is why there are three trees here and not three hundred.”",
-    "description_fr": "Du côté du marais, là où le gris monte jusqu’au vert et s’arrête net comme devant une clôture, poussent trois arbres à fièvre : l’écorce dont le Marais tire ses remèdes, et la moitié de ses poisons. Une Saigne-Écorce saignait le plus vieux, et s’y prenait mal.\n\nSa main au couteau était bandée ; la sève d’écorce à fièvre, réduite, tue, et se moque des mains qui la font réduire. Elle me montra comment faire. Une entaille pas plus longue qu’un doigt, dans le fil, une plume dans l’entaille, et **jamais plus d’une coupe par arbre et par saison**.\n\nPlus d’une coupe, et l’arbre se vide et meurt, et le Marais se souvient de qui l’a tué.\n\n« Le Dominion en prenait des charretées, au temps de la Dîme Verte, dit-elle. Voilà pourquoi il y a ici trois arbres, et non trois cents. »",
+    "description_fr": "Du côté du marais, là où le gris monte jusqu’au vert et s’arrête net comme devant une clôture, poussent trois arbres à fièvre : l’écorce dont le Marais tire ses remèdes, et la moitié de ses poisons. Une Saigne-Écorce saignait le plus vieux, et s’y prenait mal.\n\nSa main au couteau était bandée ; la sève d’écorce à fièvre, réduite, tue, et se moque des mains qui la font réduire. Elle me montra comment faire. Une entaille pas plus longue qu’un doigt, dans le fil, une plume dans l’entaille, et **jamais plus d’une coupe par arbre et par saison**.\n\nPlus d’une coupe, et l’arbre se vide et meurt, et le Marais se souvient de qui l’a tué.\n\n« Le Domaine en prenait des charretées, au temps de la Dîme Verte, dit-elle. Voilà pourquoi il y a ici trois arbres, et non trois cents. »",
     "context_taxonomy": {
       "ui_theme": "catacombs",
       "mood": "neutral",
@@ -15489,7 +15698,7 @@
         "text_fr": "Répondre au Conclave des Maisons sur la falaise",
         "next_id": "7100_clan_dominion_3",
         "lockedText": "The Dominion did not trust me that far yet.",
-        "lockedText_fr": "Le Dominion ne me faisait pas encore assez confiance.",
+        "lockedText_fr": "Le Domaine ne me faisait pas encore assez confiance.",
         "hideIfFlags": [
           "clan_dominion_step_3"
         ],
@@ -15676,7 +15885,7 @@
       {
         "flag": "count_to_vigil",
         "en": "A Candlebearer read names off a Dominion absence notice, one candle each. The Vigil had copied Orsabet’s count to every ossuary; none was absent now.",
-        "fr": "Une Porte-Chandelle lisait des noms au dos d’un avis d’absence du Dominion, une chandelle chacun. La Veille avait recopié le compte d’Orsabet dans chaque ossuaire : plus personne n’y était absent."
+        "fr": "Une Porte-Chandelle lisait des noms au dos d’un avis d’absence du Domaine, une chandelle chacun. La Veille avait recopié le compte d’Orsabet dans chaque ossuaire : plus personne n’y était absent."
       },
       {
         "flag": "count_sealed",
@@ -15750,7 +15959,7 @@
   "7100_clan_dominion_3": {
     "id": "7100_clan_dominion_3",
     "description": "The Lantern-Bearer was dead and the Throne empty, and the Houses of the Dominion name an heir nowhere but by the First Lantern’s light. So the Wickwardens had carried a flame of it across the sea in a closed lamp and set it on the cliff above the Anchorage. Every House with anyone left on this coast had climbed the path to sit around it.\n\nEight Houses, eight stools. The Inquisition’s was empty, or filled by a man who would not give his name, which comes to the same thing. They had been counting votes for a year, and a great many of the coast’s had ended in my hands: carried, cast or kept.\n\nThe oldest Wickwarden on the cliff set the closed lamp at my feet. **If I opened it, the Houses would name me the Lantern-Bearer to come**. If I left it closed, they would stand with whatever I raised instead, and say so before the flame.",
-    "description_fr": "Le Porte-Lanterne était mort et le Trône vide, et les Maisons du Dominion ne nomment d’héritier nulle part ailleurs qu’à la lumière de la Première Lanterne. Les Garde-Mèches en avaient donc rapporté une flamme par la mer, dans une lampe close, et l’avaient posée sur la falaise au-dessus du Mouillage. Chaque Maison qui avait encore quelqu’un sur cette côte avait gravi le sentier pour s’asseoir autour.\n\nHuit Maisons, huit tabourets. Celui de l’Inquisition était vide, ou occupé par un homme qui refusa de donner son nom, ce qui revient au même. Les Maisons comptaient les voix depuis un an, et un bon nombre de celles de la côte avaient fini entre mes mains : portées, données ou gardées.\n\nLa doyenne des Garde-Mèches posa la lampe close à mes pieds. **Si je l’ouvrais, les Maisons me nommeraient Porte-Lanterne à venir**. Si je la laissais close, elles se tiendraient aux côtés de ce que je lèverais à la place, et le diraient devant la flamme.",
+    "description_fr": "Le Porte-Lanterne était mort et le Trône vide, et les Maisons du Domaine ne nomment d’héritier nulle part ailleurs qu’à la lumière de la Première Lanterne. Les Garde-Mèches en avaient donc rapporté une flamme par la mer, dans une lampe close, et l’avaient posée sur la falaise au-dessus du Mouillage. Chaque Maison qui avait encore quelqu’un sur cette côte avait gravi le sentier pour s’asseoir autour.\n\nHuit Maisons, huit tabourets. Celui de l’Inquisition était vide, ou occupé par un homme qui refusa de donner son nom, ce qui revient au même. Les Maisons comptaient les voix depuis un an, et un bon nombre de celles de la côte avaient fini entre mes mains : portées, données ou gardées.\n\nLa doyenne des Garde-Mèches posa la lampe close à mes pieds. **Si je l’ouvrais, les Maisons me nommeraient Porte-Lanterne à venir**. Si je la laissais close, elles se tiendraient aux côtés de ce que je lèverais à la place, et le diraient devant la flamme.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -15900,7 +16109,7 @@
   "7100_clan_penitents_3": {
     "id": "7100_clan_penitents_3",
     "description": "The Penitents were going down to the Hollow Shore to pray at the tear, every one of them who could walk, behind the cloth of names. Between the Anchorage and the shore, on the only road, the Crusade’s last company had put up a barricade of hull-planks and declared it the edge of the Dominion.\n\nThe Penitents do not fight. The Spire-Fallen walk at the front, broken swords on their backs, and whoever walks before them walks with no weapon drawn. **They had asked me to walk in front**. The company’s captain had forty crossbows and his orders, and the look of a man who would very much like a reason not to use either.",
-    "description_fr": "Les Pénitents descendaient vers la Rive Creuse pour prier devant la déchirure, tous ceux qui pouvaient marcher, derrière l’étoffe des noms. Entre le Mouillage et la rive, sur la seule route, la dernière compagnie de la Croisade avait dressé une barricade de bordages et l’avait déclarée frontière du Dominion.\n\nLes Pénitents ne se battent pas. Les Déchus de la Flèche marchent en tête, leurs épées brisées dans le dos, et quiconque marche devant eux marche sans arme au clair. **Ils m’avaient demandé de marcher devant**. Le capitaine de la compagnie avait quarante arbalètes et ses ordres, et la mine d’un homme qui aimerait beaucoup qu’on lui donne une raison de ne se servir ni des unes ni des autres.",
+    "description_fr": "Les Pénitents descendaient vers la Rive Creuse pour prier devant la déchirure, tous ceux qui pouvaient marcher, derrière l’étoffe des noms. Entre le Mouillage et la rive, sur la seule route, la dernière compagnie de la Croisade avait dressé une barricade de bordages et l’avait déclarée frontière du Domaine.\n\nLes Pénitents ne se battent pas. Les Déchus de la Flèche marchent en tête, leurs épées brisées dans le dos, et quiconque marche devant eux marche sans arme au clair. **Ils m’avaient demandé de marcher devant**. Le capitaine de la compagnie avait quarante arbalètes et ses ordres, et la mine d’un homme qui aimerait beaucoup qu’on lui donne une raison de ne se servir ni des unes ni des autres.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -16958,7 +17167,7 @@
   "7200_relic": {
     "id": "7200_relic",
     "description": "The Admiralty’s chaplain was waiting on the sand with a boat’s crew and a block and tackle. He had understood before I did what lay in the hold, and that there were two honest answers.\n\n**The relic could come up**. The Reliquary would pay, the Dominion would be grateful, and the one thing the Inquisition had hidden under forty ships would at last be on dry land and in daylight, which was not the same as safe.\n\nOr it could be sunk where the water was deepest, with the Admiral and the cradle and the order that had never been written down, so that no one would carry anything through again. The chaplain did not ask me which. He had stopped asking people what they wanted. He held out the rope.",
-    "description_fr": "L’aumônier de l’Amirauté m’attendait sur le sable avec l’équipage d’une chaloupe et un palan. Il avait compris avant moi ce qui reposait dans la cale, et qu’il y avait deux réponses honnêtes.\n\n**La relique pouvait remonter**. Le Reliquaire la paierait, le Dominion serait reconnaissant, et la seule chose que l’Inquisition avait cachée sous quarante navires serait enfin à terre et au grand jour, ce qui n’est pas la même chose qu’à l’abri.\n\nOu bien on la coulerait là où l’eau était la plus profonde, avec l’Amiral, le berceau et l’ordre jamais mis par écrit, pour que plus personne ne porte rien au travers. L’aumônier ne me demanda pas laquelle. Il avait cessé de demander aux gens ce qu’ils voulaient. Il me tendit la corde.",
+    "description_fr": "L’aumônier de l’Amirauté m’attendait sur le sable avec l’équipage d’une chaloupe et un palan. Il avait compris avant moi ce qui reposait dans la cale, et qu’il y avait deux réponses honnêtes.\n\n**La relique pouvait remonter**. Le Reliquaire la paierait, le Domaine serait reconnaissant, et la seule chose que l’Inquisition avait cachée sous quarante navires serait enfin à terre et au grand jour, ce qui n’est pas la même chose qu’à l’abri.\n\nOu bien on la coulerait là où l’eau était la plus profonde, avec l’Amiral, le berceau et l’ordre jamais mis par écrit, pour que plus personne ne porte rien au travers. L’aumônier ne me demanda pas laquelle. Il avait cessé de demander aux gens ce qu’ils voulaient. Il me tendit la corde.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17099,7 +17308,7 @@
   "7200_fourth_piece": {
     "id": "7200_fourth_piece",
     "description": "The Fourth Piece lay on the Eel’s deck on a folded sail, reliquary-grey and humming. The Thieves stood round it, hammers wrapped in cloth, because even a breaking should be quiet. Past the point a white cutter’s lamp had burned since dusk. The Piece was the one thing in the world I could use against the Inquisition, and the one thing the Inquisition most wished me to use.\n\nIf it were broken, I could never use it, and neither could they. If I gave it to the cutter, the Dominion would be grateful, and the Penitents would learn what I was. The woman in grey did not ask. She had stopped asking at the Cloister. **She held out the hammer**.",
-    "description_fr": "La Quatrième Pièce reposait sur le pont de l’Eel, sur une voile pliée, grise comme un reliquaire et bourdonnante. Les Voleurs l’entouraient, marteaux enveloppés de tissu, car même un bris doit être silencieux. Au-delà de la pointe, le fanal d’un cotre blanc brûlait depuis le crépuscule. La Pièce était la seule chose au monde dont je pouvais me servir contre l’Inquisition, et celle dont l’Inquisition voulait le plus que je me serve.\n\nBrisée, je ne pourrais plus jamais m’en servir, ni eux. Donnée au cotre, le Dominion m’en saurait gré, et les Pénitents apprendraient ce que j’étais. La femme en gris ne demanda rien. Elle avait cessé de demander au Cloître. **Elle me tendit le marteau**.",
+    "description_fr": "La Quatrième Pièce reposait sur le pont de l’Eel, sur une voile pliée, grise comme un reliquaire et bourdonnante. Les Voleurs l’entouraient, marteaux enveloppés de tissu, car même un bris doit être silencieux. Au-delà de la pointe, le fanal d’un cotre blanc brûlait depuis le crépuscule. La Pièce était la seule chose au monde dont je pouvais me servir contre l’Inquisition, et celle dont l’Inquisition voulait le plus que je me serve.\n\nBrisée, je ne pourrais plus jamais m’en servir, ni eux. Donnée au cotre, le Domaine m’en saurait gré, et les Pénitents apprendraient ce que j’étais. La femme en gris ne demanda rien. Elle avait cessé de demander au Cloître. **Elle me tendit le marteau**.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17355,7 +17564,7 @@
   "7200_courts_children": {
     "id": "7200_courts_children",
     "description": "They sent an envoy in a heron’s mask to Greyhithe, in a boat with no oars. It came in on the tide and stopped exactly where the water ended, as if told how far to go. The Courts asked, in the old formal way, for a thing they had never asked a stranger: to hide their children aboard the Eel.\n\nNot many, thirty or so, from the Reedholm shallows, before the Inquisition’s cutters and the Vigil’s rope and the Dominion’s mercy arrived at the same conclusion. The Eel had carried worse. She had carried me. The envoy did not say what the Courts would give. She said what they would not do, **which was ask a second time**.",
-    "description_fr": "Ils envoyèrent à Grisegrève un émissaire au masque de héron, dans une barque sans avirons. Elle vint avec la marée et s’arrêta exactement là où finissait l’eau, comme si on lui avait dit jusqu’où aller. Les Cours demandèrent, à l’ancienne et en forme, une chose qu’elles n’avaient jamais demandée à un étranger : cacher leurs enfants à bord de l’Eel.\n\nPas beaucoup, une trentaine, des hauts-fonds de Reedholm, avant que les cotres de l’Inquisition, la corde de la Veille et la clémence du Dominion n’en viennent à la même conclusion. L’Eel avait porté pire. Elle m’avait porté. L’émissaire ne dit pas ce que les Cours donneraient. Elle dit ce qu’elles ne feraient pas, **c’est-à-dire demander une seconde fois**.",
+    "description_fr": "Ils envoyèrent à Grisegrève un émissaire au masque de héron, dans une barque sans avirons. Elle vint avec la marée et s’arrêta exactement là où finissait l’eau, comme si on lui avait dit jusqu’où aller. Les Cours demandèrent, à l’ancienne et en forme, une chose qu’elles n’avaient jamais demandée à un étranger : cacher leurs enfants à bord de l’Eel.\n\nPas beaucoup, une trentaine, des hauts-fonds de Reedholm, avant que les cotres de l’Inquisition, la corde de la Veille et la clémence du Domaine n’en viennent à la même conclusion. L’Eel avait porté pire. Elle m’avait porté. L’émissaire ne dit pas ce que les Cours donneraient. Elle dit ce qu’elles ne feraient pas, **c’est-à-dire demander une seconde fois**.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17432,7 +17641,7 @@
   "7200_returned": {
     "id": "7200_returned",
     "description": "The children were on the Eel, thirty of them, packed into the hold like salvage and as quiet, and the shore had found out. The Vigil’s rope lay on the sand. The Dominion’s cutter stood off the point under a legate’s flag. The Courts’ heron stood in the surf, hands empty.\n\nThe smallest child, the girl from Fisherman’s Row, if it was the same girl, stood on the Eel’s rail and looked at the tear across the water, and at me, and **said my name. She was no longer seven**. She had a way of growing when I was not looking.\n\nA child can lead you through the tear, if one is still free. I looked at the thirty and thought of the roll, at the legate’s flag and thought of the price. I had one boat, one hand on the tiller, and a question that had never once been about the children.",
-    "description_fr": "Les enfants étaient sur l’Eel, une trentaine, tassés dans la cale comme du butin de naufrage et aussi silencieux, et la rive l’avait appris. La corde de la Veille gisait sur le sable. Le cotre du Dominion se tenait au large de la pointe sous le pavillon d’un légat. Le héron des Cours se tenait dans le ressac, les mains vides.\n\nLa plus petite des enfants, la fillette de l’Allée des Pêcheurs, si c’était bien la même, se tenait sur le bastingage de l’Eel. Elle regardait la déchirure de l’autre côté de l’eau, puis moi, et **dit mon nom. Elle n’avait plus sept ans**. Elle avait une façon de grandir quand je ne regardais pas.\n\nUn enfant peut vous guider à travers la déchirure, s’il en reste un de libre. Je regardai la trentaine et pensai au rôle, le pavillon du légat et pensai au prix. J’avais un bateau, une main sur la barre, et une question qui n’avait jamais été, pas une fois, au sujet des enfants.",
+    "description_fr": "Les enfants étaient sur l’Eel, une trentaine, tassés dans la cale comme du butin de naufrage et aussi silencieux, et la rive l’avait appris. La corde de la Veille gisait sur le sable. Le cotre du Domaine se tenait au large de la pointe sous le pavillon d’un légat. Le héron des Cours se tenait dans le ressac, les mains vides.\n\nLa plus petite des enfants, la fillette de l’Allée des Pêcheurs, si c’était bien la même, se tenait sur le bastingage de l’Eel. Elle regardait la déchirure de l’autre côté de l’eau, puis moi, et **dit mon nom. Elle n’avait plus sept ans**. Elle avait une façon de grandir quand je ne regardais pas.\n\nUn enfant peut vous guider à travers la déchirure, s’il en reste un de libre. Je regardai la trentaine et pensai au rôle, le pavillon du légat et pensai au prix. J’avais un bateau, une main sur la barre, et une question qui n’avait jamais été, pas une fois, au sujet des enfants.",
     "context_taxonomy": {
       "ui_theme": "slums",
       "mood": "tense",
@@ -17765,7 +17974,7 @@
       {
         "flag": "claim_dominion",
         "en": "My claim was the Dominion’s own: to sit the Lantern Throne as its next Lantern-Bearer. Half the Houses had decided whether to kneel or fight.",
-        "fr": "Ma prétention était celle du Dominion lui-même : m’asseoir sur le Trône de la Lanterne en Porte-Lanterne. La moitié des Maisons avait déjà choisi : s’agenouiller ou se battre.",
+        "fr": "Ma prétention était celle du Domaine lui-même : m’asseoir sur le Trône de la Lanterne en Porte-Lanterne. La moitié des Maisons avait déjà choisi : s’agenouiller ou se battre.",
         "priority": 3
       },
       {
@@ -17813,7 +18022,7 @@
       {
         "flag": "dominion_split",
         "en": "The Reliquary’s roll had split the Dominion: half the Houses wanted the Throne filled before anyone asked about the tear, half wanted a culprit.",
-        "fr": "Le rouleau du Reliquaire avait fendu le Dominion : la moitié des Maisons voulait le Trône occupé avant qu’on l’interroge sur la déchirure, l’autre voulait quelqu’un à accuser.",
+        "fr": "Le rouleau du Reliquaire avait fendu le Domaine : la moitié des Maisons voulait le Trône occupé avant qu’on l’interroge sur la déchirure, l’autre voulait quelqu’un à accuser.",
         "priority": 3
       },
       {
@@ -18911,7 +19120,7 @@
   "7002_orders": {
     "id": "7002_orders",
     "description": "The Admiral’s last page was in my coat: the only thing on this coast that could break the Dominion in two. The Order had buried a third of its knights fighting a tear the Reliquary had made, and did not know it. Shown this page, the Grand Master’s knights would turn on the Inquisition before the ink dried.\n\n**Or I could sell it back**. The Inquisition had a legate off this shore and very deep pockets; a writ under its seal would open every port from here to Candlehold. I sat on the grey sand, the page on my knee, and tried to decide what I owed a fleet that had sailed to burn my city.",
-    "description_fr": "La dernière page de l’Amiral était dans mon manteau : la seule chose sur cette côte capable de briser le Dominion en deux. L’Ordre avait enterré un tiers de ses chevaliers à combattre une déchirure que le Reliquaire avait faite, et il l’ignorait. Qu’on la montre aux chevaliers du Grand Maître, et ils se retourneraient contre l’Inquisition avant que l’encre ne sèche.\n\n**Ou bien je pouvais la revendre**. L’Inquisition avait un légat au large de ce rivage et les poches profondes ; un mandat sous son sceau ouvrirait tous les ports d’ici à Candlehold. Je m’assis sur le sable gris, la page sur le genou, et tâchai de décider ce que je devais à une flotte venue brûler ma ville.",
+    "description_fr": "La dernière page de l’Amiral était dans mon manteau : la seule chose sur cette côte capable de briser le Domaine en deux. L’Ordre avait enterré un tiers de ses chevaliers à combattre une déchirure que le Reliquaire avait faite, et il l’ignorait. Qu’on la montre aux chevaliers du Grand Maître, et ils se retourneraient contre l’Inquisition avant que l’encre ne sèche.\n\n**Ou bien je pouvais la revendre**. L’Inquisition avait un légat au large de ce rivage et les poches profondes ; un mandat sous son sceau ouvrirait tous les ports d’ici à Candlehold. Je m’assis sur le sable gris, la page sur le genou, et tâchai de décider ce que je devais à une flotte venue brûler ma ville.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "tense",
@@ -19687,7 +19896,7 @@
   "7002_throne": {
     "id": "7002_throne",
     "description": "I laid the three of them out on the sand in my head, like cards I already knew. The Regent, whose Inquisitor-General had wanted the tear for a door and my blood for its key. The Grand Master, who wanted it shut with a sword and had lost a third of his Order trying.\n\nThe Eldest Wickwarden, who wanted the dying stopped and had only lamps to stop it. The Lantern-Bearer was dead and the Houses counted votes like coins; the Admiralty’s was in my hand, and the chaplain said it would tip the count.\n\n**Whoever I chose would be waiting on the far side of all this**, the whole Dominion behind them, to meet me.",
-    "description_fr": "J’étalai les trois sur le sable, dans ma tête, comme des cartes qu’on connaît déjà. Le Régent, dont l’Inquisiteur général voulait la déchirure pour en faire une porte, et mon sang pour en faire la clef. Le Grand Maître, qui voulait la refermer à l’épée et avait perdu un tiers de son Ordre à essayer.\n\nL’Aînée des Garde-Mèches, qui voulait qu’on cesse de mourir et n’avait que des lampes pour l’empêcher. Le Porte-Lanterne était mort et les Maisons comptaient leurs voix comme des pièces ; celle de l’Amirauté était dans ma main, et l’aumônier m’avait dit qu’elle ferait pencher le compte.\n\n**Qui que je choisisse m’attendrait de l’autre côté de tout cela**, tout le Dominion derrière soi, pour m’accueillir.",
+    "description_fr": "J’étalai les trois sur le sable, dans ma tête, comme des cartes qu’on connaît déjà. Le Régent, dont l’Inquisiteur général voulait la déchirure pour en faire une porte, et mon sang pour en faire la clef. Le Grand Maître, qui voulait la refermer à l’épée et avait perdu un tiers de son Ordre à essayer.\n\nL’Aînée des Garde-Mèches, qui voulait qu’on cesse de mourir et n’avait que des lampes pour l’empêcher. Le Porte-Lanterne était mort et les Maisons comptaient leurs voix comme des pièces ; celle de l’Amirauté était dans ma main, et l’aumônier m’avait dit qu’elle ferait pencher le compte.\n\n**Qui que je choisisse m’attendrait de l’autre côté de tout cela**, tout le Domaine derrière soi, pour m’accueillir.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "tense",
@@ -19865,7 +20074,7 @@
   "7500": {
     "id": "7500",
     "description": "Candlehold stood on its cliff as it had for six hundred years, a city grown up around one lamp. White walls climbed from the harbour in steps, the eight Houses’ tongues on every tower, and at the top the First Lantern burned over a Throne nobody had sat in since the bells.\n\nThe harbour chain was up. The gates were shut. Along the walls the Houses’ colours hung side by side and did not touch. Under each, someone watched the Eel come in and counted what she carried. The Dominion has a word for people who come to its capital without a banner: pilgrim.\n\nI had not come on a pilgrimage. **A Throne is taken in someone’s name**, and the city would open, if it opened at all, to a name.",
-    "description_fr": "Candlehold se dressait sur sa falaise comme depuis six cents ans, une ville poussée autour d’une seule lampe. Des murs blancs montaient du port par degrés, les flammes des huit Maisons sur chaque tour, et tout en haut la Première Lanterne brûlait au-dessus d’un Trône où personne ne s’était assis depuis les cloches.\n\nLa chaîne du port était levée. Les portes étaient closes. Le long des murs, les couleurs des Maisons pendaient côte à côte sans se toucher. Sous chacune, quelqu’un regardait l’Eel entrer et comptait ce qu’il portait. Le Dominion a un mot pour qui vient à sa capitale sans bannière : pèlerin.\n\nJe ne venais pas en pèlerinage. **Un Trône se prend au nom de quelqu’un**, et la ville ne s’ouvrirait, si elle s’ouvrait, qu’à un nom.",
+    "description_fr": "Candlehold se dressait sur sa falaise comme depuis six cents ans, une ville poussée autour d’une seule lampe. Des murs blancs montaient du port par degrés, les flammes des huit Maisons sur chaque tour, et tout en haut la Première Lanterne brûlait au-dessus d’un Trône où personne ne s’était assis depuis les cloches.\n\nLa chaîne du port était levée. Les portes étaient closes. Le long des murs, les couleurs des Maisons pendaient côte à côte sans se toucher. Sous chacune, quelqu’un regardait l’Eel entrer et comptait ce qu’il portait. Le Domaine a un mot pour qui vient à sa capitale sans bannière : pèlerin.\n\nJe ne venais pas en pèlerinage. **Un Trône se prend au nom de quelqu’un**, et la ville ne s’ouvrirait, si elle s’ouvrait, qu’à un nom.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -19935,7 +20144,7 @@
       },
       {
         "text": "Claim the Throne as the Dominion’s own heir",
-        "text_fr": "Réclamer le Trône en héritage du Dominion",
+        "text_fr": "Réclamer le Trône en héritage du Domaine",
         "next_id": "7510_dominion",
         "flagsToAdd": [
           "claim_dominion",
@@ -19974,7 +20183,7 @@
       },
       {
         "text": "Claim the Throne for the Dominion itself",
-        "text_fr": "Réclamer le Trône pour le Dominion lui-même",
+        "text_fr": "Réclamer le Trône pour le Domaine lui-même",
         "next_id": "7510_dominion",
         "flagsToAdd": [
           "claim_dominion",
@@ -20102,7 +20311,7 @@
       {
         "flag": "claim_dominion",
         "en": "On the walls, the Houses’ people saw the Dominion’s own gonfalon on a smuggler’s boat and did not know whether they were meant to cheer.",
-        "fr": "Sur les murs, les gens des Maisons virent le gonfanon du Dominion lui-même sur un bateau de contrebandier, et ne surent pas s’ils étaient censés acclamer.",
+        "fr": "Sur les murs, les gens des Maisons virent le gonfanon du Domaine lui-même sur un bateau de contrebandier, et ne surent pas s’ils étaient censés acclamer.",
         "priority": 3
       },
       {
@@ -20247,14 +20456,14 @@
       "name_fr": "Candlehold",
       "landingPortId": "port_candlehold",
       "blurb": "The Dominion’s capital on the First Lantern’s cliff, and the Lantern Throne at the top of it.",
-      "blurb_fr": "La capitale du Dominion sur la falaise de la Première Lanterne, et le Trône de la Lanterne tout en haut."
+      "blurb_fr": "La capitale du Domaine sur la falaise de la Première Lanterne, et le Trône de la Lanterne tout en haut."
     },
     "callback_cap": 8
   },
   "7510_dominion": {
     "id": "7510_dominion",
     "description": "I came up Candlehold’s harbour steps under the Dominion’s own gonfalon, tide-blue and gold, eight tongues for the eight Houses and room left on the staff for a ninth. On the First Lantern’s cliff the Houses sat in Conclave, as for every Lantern-Bearer for six hundred years, to name the next.\n\nSome had already said my name. The one who held the Lantern Hall had not, and would not, and had shut its doors on the rest of the Dominion to say so. **A claimant of the Dominion does not storm the Dominion’s capital**. I was told so several times on the way up, by people who were not sure.",
-    "description_fr": "Je montai les marches du port de Candlehold sous le gonfanon du Dominion lui-même, bleu marée et or, huit flammes pour les huit Maisons et assez de place sur la hampe pour une neuvième. Sur la falaise de la Première Lanterne, les Maisons s’étaient réunies en Conclave, comme pour chaque Porte-Lanterne depuis six cents ans, afin de nommer le suivant.\n\nCertaines avaient déjà prononcé mon nom. Qui tenait la Salle de la Lanterne ne l’avait pas fait, ne le ferait pas, et en avait fermé les portes au reste du Dominion pour le dire. **On ne prend pas d’assaut la capitale du Dominion quand on y prétend au nom du Dominion**. On me le répéta plusieurs fois en montant, des gens qui n’en étaient pas sûrs.",
+    "description_fr": "Je montai les marches du port de Candlehold sous le gonfanon du Domaine lui-même, bleu marée et or, huit flammes pour les huit Maisons et assez de place sur la hampe pour une neuvième. Sur la falaise de la Première Lanterne, les Maisons s’étaient réunies en Conclave, comme pour chaque Porte-Lanterne depuis six cents ans, afin de nommer le suivant.\n\nCertaines avaient déjà prononcé mon nom. Qui tenait la Salle de la Lanterne ne l’avait pas fait, ne le ferait pas, et en avait fermé les portes au reste du Domaine pour le dire. **On ne prend pas d’assaut la capitale du Domaine quand on y prétend au nom du Domaine**. On me le répéta plusieurs fois en montant, des gens qui n’en étaient pas sûrs.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "tense",
@@ -21367,7 +21576,7 @@
   "7520_vane": {
     "id": "7520_vane",
     "description": "Cassian Oriel waited for me in the Lantern Hall under the First Lantern, the Hooded Lantern on its chain in his hand and the Throne empty at his back, as if he were keeping it warm for someone more deserving. He was a slight, courteous man in the Dominion’s tide-blue and gold, and he had spoken in the dead Voice’s place so long that he had stopped hearing the difference.\n\nAurel Vane stood a step behind him, the hooded lantern at his collar. **The Regent knew what I was**, and had wanted my blood for his rite since long before he knew my name.\n\n“You have brought it all this way,” he said, meaning the Shroud, meaning me. “The Lantern thanks you. It will take it from here.” Behind him the Inquisition’s last faithful were lighting the Hall’s hangings one by one, so that whoever won would have to win in fire.",
-    "description_fr": "Cassian Oriel m’attendait dans la Salle de la Lanterne, sous la Première Lanterne, la Lanterne encapuchonnée au bout de sa chaîne dans la main et le Trône vide dans son dos, comme s’il le gardait au chaud pour quelqu’un de plus méritant. C’était un homme menu et courtois, vêtu du bleu marée et de l’or du Dominion, qui parlait à la place de la Voix défunte depuis si longtemps qu’il n’entendait plus la différence.\n\nAurel Vane se tenait un pas derrière lui, la lanterne voilée au col. **Le Régent savait ce que j’étais**, et voulait mon sang pour son rite bien avant de connaître mon nom.\n\n« Vous l’avez apporté jusqu’ici, dit-il, et il voulait dire le Linceul, et il voulait dire moi. La Lanterne vous remercie. Elle s’en charge, à présent. » Derrière lui, les derniers fidèles de l’Inquisition allumaient une à une les tentures de la Salle, pour que qui gagnerait doive gagner dans le feu.",
+    "description_fr": "Cassian Oriel m’attendait dans la Salle de la Lanterne, sous la Première Lanterne, la Lanterne encapuchonnée au bout de sa chaîne dans la main et le Trône vide dans son dos, comme s’il le gardait au chaud pour quelqu’un de plus méritant. C’était un homme menu et courtois, vêtu du bleu marée et de l’or du Domaine, qui parlait à la place de la Voix défunte depuis si longtemps qu’il n’entendait plus la différence.\n\nAurel Vane se tenait un pas derrière lui, la lanterne voilée au col. **Le Régent savait ce que j’étais**, et voulait mon sang pour son rite bien avant de connaître mon nom.\n\n« Vous l’avez apporté jusqu’ici, dit-il, et il voulait dire le Linceul, et il voulait dire moi. La Lanterne vous remercie. Elle s’en charge, à présent. » Derrière lui, les derniers fidèles de l’Inquisition allumaient une à une les tentures de la Salle, pour que qui gagnerait doive gagner dans le feu.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "action",
@@ -22254,7 +22463,7 @@
   "7590_dominion": {
     "id": "7590_dominion",
     "description": "[CHAPTER 7 END] They hung the First Lantern back on its iron and lit it. The Houses came down from the galleries one by one, in the order they had climbed the cliff six hundred years ago, the Wickwardens first, and laid their tongues of the gonfalon at my feet.\n\nNobody put a crown on my head. **The Dominion has never crowned anyone; it hands them a lamp, and watches to see whether they let it go out**. The words were said over me in a language older than the city: Lantern-Bearer of the Undying Lantern. The clans’ envoys stood at the back of the Hall and did not say them.",
-    "description_fr": "[FIN DU CHAPITRE 7] On remit la Première Lanterne à son fer et on l’alluma. Les Maisons descendirent des tribunes une à une, dans l’ordre où elles avaient gravi la falaise six cents ans plus tôt, les Garde-Mèches en tête, et déposèrent à mes pieds leurs flammes du gonfanon.\n\nPersonne ne me posa de couronne sur la tête. **Le Dominion n’a jamais couronné personne ; il tend une lampe, et regarde si on la laisse s’éteindre**. Les mots furent dits sur moi dans une langue plus vieille que la ville : Porte-Lanterne de la Lanterne qui ne meurt pas. Les envoyés des clans, au fond de la Salle, ne les dirent pas.",
+    "description_fr": "[FIN DU CHAPITRE 7] On remit la Première Lanterne à son fer et on l’alluma. Les Maisons descendirent des tribunes une à une, dans l’ordre où elles avaient gravi la falaise six cents ans plus tôt, les Garde-Mèches en tête, et déposèrent à mes pieds leurs flammes du gonfanon.\n\nPersonne ne me posa de couronne sur la tête. **Le Domaine n’a jamais couronné personne ; il tend une lampe, et regarde si on la laisse s’éteindre**. Les mots furent dits sur moi dans une langue plus vieille que la ville : Porte-Lanterne de la Lanterne qui ne meurt pas. Les envoyés des clans, au fond de la Salle, ne les dirent pas.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "solemn",
@@ -22430,7 +22639,7 @@
   "7590_vigil": {
     "id": "7590_vigil",
     "description": "[CHAPTER 7 END] **The Vigil does not crown anyone**. It does not know how. In the end an old orc of the Last Watch took the grey war-cloth down from its spear, unwashed, torn at the foot, holed by whatever had come through, and hung it over the back of the Lantern Throne. The voidkin who had climbed the cliff hoods back stood round it and stared at the Houses in the galleries without blinking.\n\n“**We do not look away**,” the orc said, to me, to the Hall, to the Dominion that had called every one of them tear-marked.\n\nThen she sat down on the Throne’s step, because her knees were bad, and waited for me to sit above her.",
-    "description_fr": "[FIN DU CHAPITRE 7] **La Veille ne couronne personne**. Elle ne sait pas comment.\n\nÀ la fin, une vieille orque de la Dernière Veille décrocha de sa lance la toile de guerre grise, jamais lavée, déchirée au pied, trouée par ce qui était passé au travers, et la tendit sur le dossier du Trône de la Lanterne. Les Enfants du Néant, qui avaient gravi la falaise capuchon rejeté, se rangèrent autour et fixèrent les Maisons dans les tribunes sans ciller.\n\n« **Nous ne détournons pas les yeux** », dit l’orque, à moi, à la Salle, au Dominion qui les avait tous dits marqués de la déchirure.\n\nPuis elle s’assit sur la marche du Trône, parce qu’elle avait mal aux genoux, et attendit que je m’asseye au-dessus d’elle.",
+    "description_fr": "[FIN DU CHAPITRE 7] **La Veille ne couronne personne**. Elle ne sait pas comment.\n\nÀ la fin, une vieille orque de la Dernière Veille décrocha de sa lance la toile de guerre grise, jamais lavée, déchirée au pied, trouée par ce qui était passé au travers, et la tendit sur le dossier du Trône de la Lanterne. Les Enfants du Néant, qui avaient gravi la falaise capuchon rejeté, se rangèrent autour et fixèrent les Maisons dans les tribunes sans ciller.\n\n« **Nous ne détournons pas les yeux** », dit l’orque, à moi, à la Salle, au Domaine qui les avait tous dits marqués de la déchirure.\n\nPuis elle s’assit sur la marche du Trône, parce qu’elle avait mal aux genoux, et attendit que je m’asseye au-dessus d’elle.",
     "context_taxonomy": {
       "ui_theme": "cathedral",
       "mood": "solemn",
@@ -23373,7 +23582,7 @@
       },
       {
         "text": "Make the Dominion kneel to the hand it cut",
-        "text_fr": "Faire s’agenouiller le Dominion devant la main coupée",
+        "text_fr": "Faire s’agenouiller le Domaine devant la main coupée",
         "next_id": "7800",
         "alignmentMod": -1,
         "flagsToAdd": [
@@ -23547,7 +23756,7 @@
       {
         "flag": "throne_winner_dominion",
         "en": "The Dominion’s ships came first, as always: tide-blue hulls, the gonfalon at every masthead, the Lantern-Bearer’s lamp at the flagship’s stern.",
-        "fr": "Les navires du Dominion arrivèrent les premiers, comme toujours : des coques bleu marée, le gonfanon à chaque tête de mât, la lampe du Porte-Lanterne à la poupe du vaisseau amiral.",
+        "fr": "Les navires du Domaine arrivèrent les premiers, comme toujours : des coques bleu marée, le gonfanon à chaque tête de mât, la lampe du Porte-Lanterne à la poupe du vaisseau amiral.",
         "priority": 5
       },
       {
@@ -23589,13 +23798,13 @@
       {
         "flag": "clans_knelt",
         "en": "The clans’ contingents anchored behind the Dominion’s, because the clans had knelt at Candlehold, and kept their own colours furled.",
-        "fr": "Les contingents des clans mouillèrent derrière ceux du Dominion, parce que les clans s’étaient agenouillés à Candlehold, et gardèrent leurs couleurs roulées.",
+        "fr": "Les contingents des clans mouillèrent derrière ceux du Domaine, parce que les clans s’étaient agenouillés à Candlehold, et gardèrent leurs couleurs roulées.",
         "priority": 4
       },
       {
         "flag": "pledged_dominion",
         "en": "Houses of the Dominion had pledged to my cause, and their ships came into the cove under the gonfalon, to stand under mine.",
-        "fr": "Des Maisons du Dominion avaient juré pour ma cause, et leurs navires entrèrent dans la crique sous le gonfanon, pour se ranger sous le mien.",
+        "fr": "Des Maisons du Domaine avaient juré pour ma cause, et leurs navires entrèrent dans la crique sous le gonfanon, pour se ranger sous le mien.",
         "unlessFlags": [
           "throne_winner_dominion"
         ],
@@ -23649,7 +23858,7 @@
       {
         "flag": "host_dominion",
         "en": "Dominion ships rode at anchor under the gonfalon, sent by Houses that would rather be on this side of the tear when it closed.",
-        "fr": "Des navires du Dominion mouillaient sous le gonfanon, envoyés par des Maisons qui préféraient être de ce côté-ci de la déchirure quand elle se fermerait.",
+        "fr": "Des navires du Domaine mouillaient sous le gonfanon, envoyés par des Maisons qui préféraient être de ce côté-ci de la déchirure quand elle se fermerait.",
         "unlessFlags": [
           "throne_winner_dominion",
           "pledged_dominion"
@@ -23890,7 +24099,7 @@
       {
         "flag": "rival_slain",
         "en": "The claimant I had beaten at Candlehold was buried under the cliff with the Dominion’s rites. I had not gone.",
-        "fr": "La personne vaincue à Candlehold avait été enterrée sous la falaise selon les rites du Dominion. Je n’avais pas assisté à l’enterrement.",
+        "fr": "La personne vaincue à Candlehold avait été enterrée sous la falaise selon les rites du Domaine. Je n’avais pas assisté à l’enterrement.",
         "priority": 3
       },
       {
@@ -24005,6 +24214,18 @@
         "flag": "malrik_book_shut",
         "en": "Malrik still kept his little black book, but he had stopped hiding the spine when I passed, and it stayed in his coat.",
         "fr": "Malrik gardait toujours son petit livre noir, mais il ne cachait plus le dos quand je passais, et il restait dans son manteau.",
+        "priority": 2
+      },
+      {
+        "flag": "vica_watch_kept",
+        "en": "Vica still lay at the edge of the camp’s light each night, facing the water, and I stopped asking what she was waiting for.",
+        "fr": "Vica restait chaque nuit au bord de la lumière du camp, face à l’eau, et je cessai de demander ce qu’elle attendait.",
+        "priority": 2
+      },
+      {
+        "flag": "vica_watch_left",
+        "en": "Vica slept in the camp after that, close to the fire, and kept one ear toward the water all the same.",
+        "fr": "Vica dormit désormais au camp, près du feu, et garda tout de même une oreille tournée vers l’eau.",
         "priority": 2
       }
     ],
@@ -24176,7 +24397,7 @@
       },
       {
         "text": "Give the van to the Dominion’s knights",
-        "text_fr": "Confier l’avant-garde aux chevaliers du Dominion",
+        "text_fr": "Confier l’avant-garde aux chevaliers du Domaine",
         "next_id": "7800",
         "flagsToAdd": [
           "hub_7800_council",
@@ -24346,7 +24567,7 @@
       {
         "flag": "van_dominion",
         "en": "The Dominion’s knights had the van, lanterns hung from their swords, and for once nobody on this coast minded.",
-        "fr": "Les chevaliers du Dominion tenaient l’avant-garde, la lanterne pendue à l’épée, et pour une fois personne sur cette côte n’y trouva à redire."
+        "fr": "Les chevaliers du Domaine tenaient l’avant-garde, la lanterne pendue à l’épée, et pour une fois personne sur cette côte n’y trouva à redire."
       },
       {
         "flag": "van_giants",
@@ -24951,7 +25172,7 @@
   "6010_orsabet": {
     "id": "6010_orsabet",
     "description": "Orsabet Vell lit a candle for every person the tear had taken from the Reliquary Quarter: **four hundred and eleven**, by her count. She kept the count cut into a stone past the frost line, where the Dominion’s clerks would not go, because the Dominion recorded the taken as absent and absent people do not need candles.\n\nHer legs had stopped carrying her that far. “Someone should have the count who will keep it,” she said. “Bring it back to me, and I will decide who.”",
-    "description_fr": "Orsabet Vell allumait une chandelle pour chaque personne que la déchirure avait prise au Quartier des Reliquaires, **quatre cent onze** selon son propre compte. Elle gardait le compte gravé dans une pierre au-delà de la ligne de givre, là où les clercs du Dominion n’allaient pas, parce que le Dominion inscrivait les disparus comme absents, et que les absents n’ont pas besoin de chandelles.\n\nSes jambes ne la portaient plus jusque-là.\n\n« Quelqu’un devrait avoir le compte, quelqu’un qui le gardera, dit-elle. Rapportez-le-moi, et je déciderai qui. »",
+    "description_fr": "Orsabet Vell allumait une chandelle pour chaque personne que la déchirure avait prise au Quartier des Reliquaires, **quatre cent onze** selon son propre compte. Elle gardait le compte gravé dans une pierre au-delà de la ligne de givre, là où les clercs du Domaine n’allaient pas, parce que le Domaine inscrivait les disparus comme absents, et que les absents n’ont pas besoin de chandelles.\n\nSes jambes ne la portaient plus jusque-là.\n\n« Quelqu’un devrait avoir le compte, quelqu’un qui le gardera, dit-elle. Rapportez-le-moi, et je déciderai qui. »",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "mournful",
@@ -24974,7 +25195,7 @@
   "6010_candle_walk": {
     "id": "6010_candle_walk",
     "description": "Past the frost line the Quarter stopped being a quarter: cobbles rimed white in summer, shadows lying toward the light. The tally stone stood somewhere in it, with no path; **the frost had a pattern, Orsabet had said, if you did not look at it directly**.\n\nI kept my eyes on the stone and the frost at the edge of them. The pattern let me through the way a crowd lets a stranger through, without agreeing to. The marks were small and close. I copied every one of them onto the back of a Dominion absence notice, which seemed the right paper for it.",
-    "description_fr": "Passé la ligne de givre, le Quartier cessait d’être un quartier : pavés blancs en plein été, ombres couchées vers la lumière. La pierre des noms se dressait quelque part là-dedans, sans chemin ; **le givre avait un motif, avait dit Orsabet, à condition de ne pas le regarder en face**.\n\nJe gardai les yeux sur la pierre, le givre au bord du regard. Le motif me laissa passer comme une foule laisse passer un inconnu, sans y consentir. Les entailles étaient petites et serrées. Je les recopiai toutes au dos d’un avis d’absence du Dominion, qui me parut le papier qu’il fallait.",
+    "description_fr": "Passé la ligne de givre, le Quartier cessait d’être un quartier : pavés blancs en plein été, ombres couchées vers la lumière. La pierre des noms se dressait quelque part là-dedans, sans chemin ; **le givre avait un motif, avait dit Orsabet, à condition de ne pas le regarder en face**.\n\nJe gardai les yeux sur la pierre, le givre au bord du regard. Le motif me laissa passer comme une foule laisse passer un inconnu, sans y consentir. Les entailles étaient petites et serrées. Je les recopiai toutes au dos d’un avis d’absence du Domaine, qui me parut le papier qu’il fallait.",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "neutral",
@@ -26578,7 +26799,7 @@
   "7400_herald_later": {
     "id": "7400_herald_later",
     "description": "The letter was three lines in a Grand Master’s square hand, each a door held half open, a hand on the latch. The Order would stand aside on the Hall stair if the claim I carried was the Dominion’s own. **The Order would stand against me if it was not**.\n\nThe herald was to leave under escort and be told nothing of the Eel’s guns, whatever I answered. I took that as proof Morrow already knew how many there were.",
-    "description_fr": "La lettre tenait en trois lignes, de l’écriture carrée d’un Grand Maître, chacune une porte entrouverte, la main sur le loquet. L’Ordre s’effacerait sur l’escalier de la Salle si la prétention que je portais était celle du Dominion lui-même. **L’Ordre se dresserait contre moi si elle ne l’était pas**.\n\nLe héraut devait partir sous escorte sans rien apprendre des canons de l’Eel, quelle que fût ma réponse. J’y vis la preuve que Morrow en savait déjà le nombre.",
+    "description_fr": "La lettre tenait en trois lignes, de l’écriture carrée d’un Grand Maître, chacune une porte entrouverte, la main sur le loquet. L’Ordre s’effacerait sur l’escalier de la Salle si la prétention que je portais était celle du Domaine lui-même. **L’Ordre se dresserait contre moi si elle ne l’était pas**.\n\nLe héraut devait partir sous escorte sans rien apprendre des canons de l’Eel, quelle que fût ma réponse. J’y vis la preuve que Morrow en savait déjà le nombre.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "neutral",
@@ -27032,7 +27253,7 @@
   "6010_lysa_ledger": {
     "id": "6010_lysa_ledger",
     "description": "I asked her where the fever-bark had come from, and she did not lie. A Dominion courier had come through the ward with a purse and a polite question, and **she had given him a copy of one page of the ledger**, only the road, for a season’s medicine for forty people.\n\nShe said it flatly, ready to be told she was wrong.\n\n“**I would do it again**,” she said. “I wanted you to hear it from me.”",
-    "description_fr": "Je lui demandai d’où venait l’écorce-fièvre, et elle ne mentit pas. Un courrier du Dominion était passé dans la salle avec une bourse et une question polie, et **elle lui avait donné une copie d’une seule page du registre**, le chemin seulement, contre la médecine d’une saison pour quarante personnes.\n\nElle le dit d’une voix plate, prête à s’entendre dire qu’elle avait eu tort.\n\n« **Je le referais**, dit-elle. Je voulais que vous l’appreniez par moi. »",
+    "description_fr": "Je lui demandai d’où venait l’écorce-fièvre, et elle ne mentit pas. Un courrier du Domaine était passé dans la salle avec une bourse et une question polie, et **elle lui avait donné une copie d’une seule page du registre**, le chemin seulement, contre la médecine d’une saison pour quarante personnes.\n\nElle le dit d’une voix plate, prête à s’entendre dire qu’elle avait eu tort.\n\n« **Je le referais**, dit-elle. Je voulais que vous l’appreniez par moi. »",
     "context_taxonomy": {
       "ui_theme": "epilogue",
       "mood": "tense",
@@ -27223,52 +27444,10 @@
     "automations": {},
     "choices": [
       {
-        "text": "Climb to the Lantern Hall at dawn",
-        "text_fr": "Monter à la Salle de la Lanterne à l’aube",
-        "next_id": "7520_vane",
-        "healAmount": 999,
-        "grantItemId": "potion_major",
-        "flagsToAdd": [
-          "rest_before_hall"
-        ],
-        "politicsIf": {
-          "anyFlags": [
-            "dominion_leader_vane",
-            "throne_vane"
-          ]
-        }
-      },
-      {
-        "text": "Climb to the Lantern Hall at dawn",
-        "text_fr": "Monter à la Salle de la Lanterne à l’aube",
-        "next_id": "7520_morrow",
-        "healAmount": 999,
-        "grantItemId": "potion_major",
-        "flagsToAdd": [
-          "rest_before_hall"
-        ],
-        "politicsIf": {
-          "anyFlags": [
-            "dominion_leader_morrow",
-            "throne_morrow"
-          ]
-        }
-      },
-      {
-        "text": "Climb to the Lantern Hall at dawn",
-        "text_fr": "Monter à la Salle de la Lanterne à l’aube",
-        "next_id": "7520_tallis",
-        "healAmount": 999,
-        "grantItemId": "potion_major",
-        "flagsToAdd": [
-          "rest_before_hall"
-        ],
-        "politicsIf": {
-          "anyFlags": [
-            "dominion_leader_tallis",
-            "throne_tallis"
-          ]
-        }
+        "text": "Sleep, and climb at dawn",
+        "text_fr": "Dormir, et monter à l’aube",
+        "next_id": "7516_eve",
+        "grantItemId": "potion_major"
       }
     ],
     "flag_callbacks": [
@@ -27293,6 +27472,359 @@
     "prompt_fr": "La Salle, maintenant ?",
     "revisit_description": "The harbour steps again, the cliff lit above me, every clan’s fire on its own terrace. The Hall could wait.",
     "revisit_description_fr": "Les marches du port de nouveau, la falaise éclairée au-dessus de moi, le feu de chaque clan sur sa terrasse. La Salle pouvait attendre."
+  },
+  "7516_eve": {
+    "id": "7516_eve",
+    "description": "Night came down the cliff terrace by terrace, until every clan’s fire had settled into the shape it would keep till morning. Below the landing someone was singing about a lantern, badly, and nobody told them to stop.\n\nI could not sleep, and I was not the only one. Those who had walked with me this far had drifted to the fire one by one, and none of us said why. Nobody wants to be alone on the last night before a Hall.",
+    "description_fr": "La nuit descendit la falaise terrasse par terrasse, jusqu’à ce que le feu de chaque clan ait pris la forme qu’il garderait jusqu’au matin. Sous le palier, quelqu’un chantait une chanson de lanterne, mal, et personne ne lui dit de se taire.\n\nJe ne pouvais pas dormir, et je n’étais pas le seul. Ceux qui avaient marché avec moi jusque-là avaient dérivé vers le feu un à un, sans que nul dise pourquoi. Personne ne veut être seul la dernière nuit avant une Salle.",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "automations": {},
+    "choices": [
+      {
+        "text": "Sit with Kelda and her shield-strap",
+        "text_fr": "S’asseoir avec Kelda et sa lanière",
+        "next_id": "beat2_kelda",
+        "showIfFlags": [
+          "kelda_loyal_done",
+          "ally_kelda"
+        ],
+        "hideIfFlags": [
+          "kelda_strap_taken",
+          "kelda_strap_refused"
+        ]
+      },
+      {
+        "text": "Hear what Sable found on her bedroll",
+        "text_fr": "Écouter ce que Sable a trouvé sur son couchage",
+        "next_id": "beat2_sable",
+        "showIfFlags": [
+          "sable_loyal_done",
+          "ally_sable"
+        ],
+        "hideIfFlags": [
+          "sable_price_paid",
+          "sable_price_alone"
+        ]
+      },
+      {
+        "text": "Sit with Maren and her new list",
+        "text_fr": "S’asseoir avec Maren et sa nouvelle liste",
+        "next_id": "beat2_maren",
+        "showIfFlags": [
+          "maren_loyal_done",
+          "ally_maren"
+        ],
+        "hideIfFlags": [
+          "maren_list_read",
+          "maren_list_kept"
+        ]
+      },
+      {
+        "text": "Hear Liora’s report from the ridge",
+        "text_fr": "Écouter le rapport de Liora, venu de la crête",
+        "next_id": "beat2_liora",
+        "showIfFlags": [
+          "liora_loyal_done",
+          "ally_liora"
+        ],
+        "hideIfFlags": [
+          "liora_ridge_climbed",
+          "liora_ridge_rested"
+        ]
+      },
+      {
+        "text": "Go to Vess, apart from the fire",
+        "text_fr": "Rejoindre Vess, à l’écart du feu",
+        "next_id": "beat2_vess",
+        "showIfFlags": [
+          "vess_loyal_done",
+          "ally_vess"
+        ],
+        "hideIfFlags": [
+          "vess_shore_asked",
+          "vess_camp_kept"
+        ]
+      },
+      {
+        "text": "Find out what Grosh is holding",
+        "text_fr": "Découvrir ce que Grosh tient",
+        "next_id": "beat2_grosh",
+        "showIfFlags": [
+          "grosh_loyal_done",
+          "ally_grosh"
+        ],
+        "hideIfFlags": [
+          "grosh_sent_home",
+          "grosh_stays"
+        ]
+      },
+      {
+        "text": "Sit with Tobin and his letter",
+        "text_fr": "S’asseoir avec Tobin et sa lettre",
+        "next_id": "beat2_tobin",
+        "showIfFlags": [
+          "tobin_loyal_done",
+          "ally_tobin"
+        ],
+        "hideIfFlags": [
+          "tobin_reply_read",
+          "tobin_reply_burned"
+        ]
+      },
+      {
+        "text": "Look at Malrik’s ledger again",
+        "text_fr": "Regarder de nouveau le registre de Malrik",
+        "next_id": "beat2_malrik",
+        "showIfFlags": [
+          "malrik_loyal_done",
+          "ally_malrik"
+        ],
+        "hideIfFlags": [
+          "malrik_paid_now",
+          "malrik_paid_dawn"
+        ]
+      },
+      {
+        "text": "Meet Vica on the shore path",
+        "text_fr": "Retrouver Vica sur le sentier de la grève",
+        "next_id": "beat2_vica",
+        "showIfFlags": [
+          "vica_loyal_done",
+          "ally_vica"
+        ],
+        "hideIfFlags": [
+          "vica_shore_taken",
+          "vica_camp_guarded"
+        ]
+      },
+      {
+        "text": "Sleep, and climb at dawn",
+        "text_fr": "Dormir, et monter à l’aube",
+        "next_id": "7517_stair",
+        "healAmount": 999,
+        "flagsToAdd": [
+          "rest_before_hall"
+        ]
+      }
+    ],
+    "flag_callbacks": [
+      {
+        "flag": "kelda_gate_held",
+        "en": "Kelda sat with her back to a wall and her shield across her knees, the gate-tags buried and her mind, for once, on the next gate.",
+        "fr": "Kelda était assise le dos au mur, son bouclier en travers des genoux, les plaques de la porte enterrées et l’esprit, pour une fois, sur la prochaine porte."
+      },
+      {
+        "flag": "kelda_gate_left",
+        "en": "Kelda sat apart with the cord of tags in her fist, as she had since the palisade, and did not offer to bury them.",
+        "fr": "Kelda était assise à l’écart, la cordelette de plaques dans le poing, comme depuis la palissade, et ne proposa pas de les enterrer."
+      },
+      {
+        "flag": "sable_marker_kept",
+        "en": "Sable flipped the old marker between her fingers and bet herself it would land right. It did.",
+        "fr": "Sable faisait sauter le vieux jeton entre ses doigts et se pariait à elle-même qu’il retomberait bien. Il retomba bien."
+      },
+      {
+        "flag": "sable_marker_torn",
+        "en": "Sable had nothing in her hands for once, and did not know what to do with them. She folded them, then undid them.",
+        "fr": "Pour une fois, Sable n’avait rien dans les mains, et ne savait qu’en faire. Elle les croisa, puis les défit."
+      },
+      {
+        "flag": "maren_names_read",
+        "en": "Maren said the Court’s names under her breath, as she had every night since she read them, and added one of ours.",
+        "fr": "Maren dit à mi-voix les noms de la Cour, comme chaque nuit depuis qu’elle les avait lus, et en ajouta un des nôtres."
+      },
+      {
+        "flag": "maren_roll_burned",
+        "en": "Maren had no list to say. She said nothing, and the silence was as full as the list would have been.",
+        "fr": "Maren n’avait plus de liste à dire. Elle ne dit rien, et le silence était aussi plein que la liste l’aurait été."
+      },
+      {
+        "flag": "liora_watch_shared",
+        "en": "Liora took the first watch and woke me for the second without being asked twice.",
+        "fr": "Liora prit le premier quart et me réveilla pour le second sans qu’on le lui demande deux fois."
+      },
+      {
+        "flag": "liora_watch_left",
+        "en": "Liora took every watch, and the dawn found her still at the rail, frost in her hair.",
+        "fr": "Liora prit tous les quarts, et l’aube la trouva encore au parapet, du givre dans les cheveux."
+      },
+      {
+        "flag": "vess_voice_answered",
+        "en": "Vess hummed something low to herself, a tune I had not heard, and the dark around the landing seemed to listen politely.",
+        "fr": "Vess fredonna quelque chose de grave pour elle-même, un air que je ne connaissais pas, et le noir autour du palier sembla écouter poliment."
+      },
+      {
+        "flag": "vess_voice_stilled",
+        "en": "Vess sat very quiet, one hand flat on the stone, listening to a silence she had made.",
+        "fr": "Vess restait très calme, une main à plat sur la pierre, à écouter un silence qu’elle avait fait."
+      },
+      {
+        "flag": "grosh_debt_paid",
+        "en": "Grosh sat whittling a spoon, a free orc with no paper on anything, a little lost and a little pleased.",
+        "fr": "Grosh taillait une cuillère, un orque libre sans papier sur rien, un peu perdu et un peu content."
+      },
+      {
+        "flag": "grosh_debt_kept",
+        "en": "Grosh counted coins by the fire and did not look up. The debt was his, and so was the counting.",
+        "fr": "Grosh comptait des pièces près du feu sans lever les yeux. La dette était à lui, et le compte aussi."
+      },
+      {
+        "flag": "tobin_letter_sent",
+        "en": "Tobin had sent his letter, and sat with the lightness of a man who has set something down.",
+        "fr": "Tobin avait envoyé sa lettre, et restait là avec la légèreté de qui a posé quelque chose."
+      },
+      {
+        "flag": "tobin_stays",
+        "en": "Tobin murmured the old office to himself, as he did when he had decided to stay.",
+        "fr": "Tobin murmurait l’ancien office pour lui-même, comme lorsqu’il avait décidé de rester."
+      },
+      {
+        "flag": "malrik_book_read",
+        "en": "Malrik was writing in the black book by the fire and, for once, let me see that he was.",
+        "fr": "Malrik écrivait dans le petit livre noir, près du feu, et pour une fois me laissa voir qu’il écrivait."
+      },
+      {
+        "flag": "malrik_book_shut",
+        "en": "Malrik kept the black book shut on his knee and his eyes on the fire, a clerk with nothing to enter.",
+        "fr": "Malrik gardait le petit livre noir fermé sur son genou et les yeux sur le feu, un clerc sans rien à inscrire."
+      }
+    ],
+    "callback_cap": 5,
+    "prompt": "The last night before the Hall.",
+    "prompt_fr": "La dernière nuit avant la Salle.",
+    "revisit_description": "The fires on the terraces, one by one gone to embers. It was the same night, and no kinder.",
+    "revisit_description_fr": "Les feux des terrasses, un à un tombés en braise. C’était la même nuit, et pas plus douce."
+  },
+  "7517_stair": {
+    "id": "7517_stair",
+    "description": "The Stair of Tongues climbed the cliff in eight flights, one for each House, and at dawn every landing was crowded. It had never held so many. Word had gone ahead of me, as it does: whoever the Throne would take, whoever was coming up.\n\nThey did not cheer. They watched, the way a harbour watches a ship it cannot tell is friend or creditor. I knew some of the faces.",
+    "description_fr": "L’Escalier des Langues montait la falaise en huit volées, une par Maison, et à l’aube chaque palier était bondé. Il n’avait jamais porté tant de monde. La nouvelle m’avait précédé, comme elle le fait : qui le Trône prendrait, qui montait.\n\nIls n’acclamèrent pas. Ils regardaient, comme un port regarde un navire dont il ne sait pas s’il est ami ou créancier. Je reconnaissais certains visages.",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_lantern_hall",
+    "automations": {},
+    "choices": [
+      {
+        "text": "Climb the last flight",
+        "text_fr": "Monter la dernière volée",
+        "next_id": "7520_vane",
+        "politicsIf": {
+          "anyFlags": [
+            "dominion_leader_vane",
+            "throne_vane"
+          ]
+        }
+      },
+      {
+        "text": "Climb the last flight",
+        "text_fr": "Monter la dernière volée",
+        "next_id": "7520_morrow",
+        "politicsIf": {
+          "anyFlags": [
+            "dominion_leader_morrow",
+            "throne_morrow"
+          ]
+        }
+      },
+      {
+        "text": "Climb the last flight",
+        "text_fr": "Monter la dernière volée",
+        "next_id": "7520_tallis",
+        "politicsIf": {
+          "anyFlags": [
+            "dominion_leader_tallis",
+            "throne_tallis"
+          ]
+        }
+      }
+    ],
+    "flag_callbacks": [
+      {
+        "flag": "refugees_aboard",
+        "en": "A woman on the third landing held up a child. I knew the child: one of a hundred on a boat built for twenty.",
+        "fr": "Sur le troisième palier, une femme leva un enfant. Je connaissais l’enfant : l’un des cent sur une barque faite pour vingt.",
+        "priority": 3
+      },
+      {
+        "flag": "refugees_left",
+        "en": "Someone on the stair called out the name of the wharf, once. Nobody had to say what for.",
+        "fr": "Quelqu’un, dans l’escalier, cria une fois le nom du quai. Nul n’eut besoin de dire pourquoi.",
+        "priority": 3
+      },
+      {
+        "flag": "tern_row_spared",
+        "en": "A lantern-maker from Tern Row lit one at the rail as I passed, and did not say why.",
+        "fr": "Une faiseuse de lanternes de la Rangée des sternes en alluma une au garde-corps à mon passage, et ne dit pas pourquoi.",
+        "priority": 2
+      },
+      {
+        "flag": "reckoning_wall_saved",
+        "en": "One of the Ashen Quarter’s wall-keepers stood on the fifth landing, a chalk-stub in her hand, and nodded once.",
+        "fr": "Une gardienne du mur des noms du Quartier des Cendres se tenait sur le cinquième palier, un bout de craie à la main, et hocha la tête une fois.",
+        "priority": 2
+      },
+      {
+        "flag": "court_woken",
+        "en": "One of the Court’s sleepers, awake and shaved and wrapped in a borrowed cloak, nodded as I went by.",
+        "fr": "L’un des dormeurs de la Cour, éveillé, rasé et enveloppé d’un manteau d’emprunt, hocha la tête à mon passage.",
+        "priority": 3
+      },
+      {
+        "flag": "court_never_woke",
+        "en": "The Court’s sleepers had never woken. I climbed past the places on the stair where their families stood.",
+        "fr": "Les dormeurs de la Cour ne s’étaient jamais éveillés. Je montai devant les marches où se tenaient leurs familles.",
+        "priority": 3
+      },
+      {
+        "flag": "pact_refused",
+        "en": "The legate’s white sail was a smudge at the harbour mouth, going the other way.",
+        "fr": "La voile blanche du légat n’était plus qu’une tache à l’entrée du port, qui partait dans l’autre sens.",
+        "priority": 2
+      },
+      {
+        "flag": "camp_given",
+        "en": "The cove’s fire-keeper stood at the rail with no camp left to keep, and saluted anyway.",
+        "fr": "La gardienne du feu de la crique se tenait au garde-corps, sans camp à garder, et salua quand même.",
+        "priority": 3
+      },
+      {
+        "flag": "flagship_burned",
+        "en": "Soot from the flagship still lay in the creases of my hands. Nobody on the stair mentioned it.",
+        "fr": "La suie du vaisseau amiral dormait encore dans les plis de mes mains. Personne, dans l’escalier, n’en parla.",
+        "priority": 1
+      },
+      {
+        "flag": "false_lamps_out",
+        "en": "A pilot from the wrecker coast stood at the rail with a lamp in his hand, and held it up for me.",
+        "fr": "Un pilote de la côte des naufrageurs se tenait au garde-corps, une lampe à la main, et la leva pour moi.",
+        "priority": 2
+      },
+      {
+        "flag": "greyhithe_names_read",
+        "en": "Greyhithe’s eldest was on the stair, leaning on a stranger, the page in her sleeve.",
+        "fr": "L’aînée de Greyhithe était dans l’escalier, appuyée sur un inconnu, la page dans sa manche.",
+        "priority": 3
+      },
+      {
+        "flag": "standard_cut_living",
+        "en": "On the step above the harbour, someone had set a white cloth folded square. I did not touch it.",
+        "fr": "Sur la marche au-dessus du port, quelqu’un avait posé un linge blanc plié en carré. Je n’y touchai pas.",
+        "priority": 1
+      }
+    ],
+    "callback_cap": 6,
+    "prompt": "Up the Stair of Tongues?",
+    "prompt_fr": "Monter l’Escalier des Langues ?",
+    "revisit_description": "The Stair of Tongues again, the flights crowded and the same eight Houses watching.",
+    "revisit_description_fr": "L’Escalier des Langues de nouveau, les volées pleines et les mêmes huit Maisons qui regardent."
   },
   "6100_will_scribe": {
     "id": "6100_will_scribe",
@@ -27453,7 +27985,7 @@
   "7200_will_courier": {
     "id": "7200_will_courier",
     "description": "The courier came down the shingle at dusk with a lantern hooded in black crape. The Dominion was still in mourning for a Bearer it had not yet buried.\n\nHe had a letter from each of the three. Oriel offered a writ, Morrow a company of knights, Tallis a lamp. All three had written within a day, in the same polite words. Did I know of a will?\n\nSomeone in Candlehold had talked. **The Houses knew a page existed, and not whose name was on it**. That alone had kept the fleet in harbour, and it would not keep it there a week.",
-    "description_fr": "Le courrier descendit les galets à la tombée du jour avec une lanterne voilée de crêpe noir. Le Dominion portait encore le deuil d’un Porteur qu’il n’avait pas encore enterré.\n\nIl avait une lettre de chacun des trois. Oriel offrait un décret, Morrow une compagnie de chevaliers, Tallis une lampe. Tous trois avaient écrit à un jour d’intervalle, dans les mêmes termes polis. Connaissiez-vous un testament ?\n\nQuelqu’un à Candlehold avait parlé. **Les Maisons savaient qu’une page existait, et non le nom qu’elle portait**. Cela seul avait retenu la flotte au port, et cela ne la retiendrait pas une semaine.",
+    "description_fr": "Le courrier descendit les galets à la tombée du jour avec une lanterne voilée de crêpe noir. Le Domaine portait encore le deuil d’un Porteur qu’il n’avait pas encore enterré.\n\nIl avait une lettre de chacun des trois. Oriel offrait un décret, Morrow une compagnie de chevaliers, Tallis une lampe. Tous trois avaient écrit à un jour d’intervalle, dans les mêmes termes polis. Connaissiez-vous un testament ?\n\nQuelqu’un à Candlehold avait parlé. **Les Maisons savaient qu’une page existait, et non le nom qu’elle portait**. Cela seul avait retenu la flotte au port, et cela ne la retiendrait pas une semaine.",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -27688,7 +28220,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "kelda_gate_held"
+          "kelda_gate_held",
+          "kelda_loyal_done"
         ],
         "approvalMods": {
           "kelda": 2
@@ -27700,7 +28233,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "kelda_gate_left"
+          "kelda_gate_left",
+          "kelda_loyal_done"
         ],
         "approvalMods": {
           "kelda": 1
@@ -27738,7 +28272,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "sable_marker_kept"
+          "sable_marker_kept",
+          "sable_loyal_done"
         ],
         "approvalMods": {
           "sable": 2
@@ -27750,7 +28285,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "sable_marker_torn"
+          "sable_marker_torn",
+          "sable_loyal_done"
         ],
         "approvalMods": {
           "sable": 1
@@ -27788,7 +28324,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "maren_names_read"
+          "maren_names_read",
+          "maren_loyal_done"
         ],
         "approvalMods": {
           "maren": 2
@@ -27800,7 +28337,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "maren_roll_burned"
+          "maren_roll_burned",
+          "maren_loyal_done"
         ],
         "approvalMods": {
           "maren": 1
@@ -27838,7 +28376,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "liora_watch_shared"
+          "liora_watch_shared",
+          "liora_loyal_done"
         ],
         "approvalMods": {
           "liora": 2
@@ -27850,7 +28389,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "liora_watch_left"
+          "liora_watch_left",
+          "liora_loyal_done"
         ],
         "approvalMods": {
           "liora": 1
@@ -27888,7 +28428,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "vess_voice_answered"
+          "vess_voice_answered",
+          "vess_loyal_done"
         ],
         "approvalMods": {
           "vess": 2
@@ -27900,7 +28441,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "vess_voice_stilled"
+          "vess_voice_stilled",
+          "vess_loyal_done"
         ],
         "approvalMods": {
           "vess": 1
@@ -27924,7 +28466,7 @@
     "campErrandText": "Share a cup with Grosh",
     "campErrandText_fr": "Partager une chope avec Grosh",
     "description": "Grosh had never asked for more than the coin we had agreed, and had never said what he did with it. That night he put a cup down in front of me and sat across the barrel as if it were a witness stand.\n\n“**Forty-one coins a month**,” he said. “That is what a hole in a mountain costs. Forty-one a month for six years, to a man in Highhearth who holds the paper on my mother’s hall.” He turned the cup. “I am eleven months short. Miss one more, and he sells the hall to a clan that burns halls.”\n\nHe did not ask. An orc will pay a debt with his hands before he asks for coin. “I wanted you to know what the coin is for,” he said. “That is all.”",
-    "description_fr": "Grosh n’avait jamais demandé plus que la somme convenue, ni dit ce qu’il en faisait. Ce soir-là, il posa une chope devant moi et s’assit de l’autre côté du tonneau comme à la barre d’un tribunal.\n\n« **Quarante et une pièces par mois**, dit-il. C’est ce que coûte un trou dans une montagne. Quarante et une par mois pendant six ans, à un homme de Hautefoyer qui détient le papier de la salle de ma mère. » Il fit tourner la chope. « Il me manque onze mois. Si j’en rate un de plus, il vend la salle à un clan qui brûle les salles. »\n\nIl ne demanda rien. Un orc paie une dette de ses mains avant de demander de l’or. « Je voulais que vous sachiez à quoi sert l’or, dit-il. C’est tout. »",
+    "description_fr": "Grosh n’avait jamais demandé plus que la somme convenue, ni dit ce qu’il en faisait. Ce soir-là, il posa une chope devant moi et s’assit de l’autre côté du tonneau comme à la barre d’un tribunal.\n\n« **Quarante et une pièces par mois**, dit-il. C’est ce que coûte un trou dans une montagne. Quarante et une par mois pendant six ans, à un homme de Haut-Âtre qui détient le papier de la salle de ma mère. » Il fit tourner la chope. « Il me manque onze mois. Si j’en rate un de plus, il vend la salle à un clan qui brûle les salles. »\n\nIl ne demanda rien. Un orc paie une dette de ses mains avant de demander de l’or. « Je voulais que vous sachiez à quoi sert l’or, dit-il. C’est tout. »",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "bitter",
@@ -27938,7 +28480,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "grosh_debt_paid"
+          "grosh_debt_paid",
+          "grosh_loyal_done"
         ],
         "approvalMods": {
           "grosh": 2
@@ -27952,7 +28495,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "grosh_debt_kept"
+          "grosh_debt_kept",
+          "grosh_loyal_done"
         ],
         "approvalMods": {
           "grosh": 1
@@ -27990,7 +28534,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "tobin_letter_sent"
+          "tobin_letter_sent",
+          "tobin_loyal_done"
         ],
         "approvalMods": {
           "tobin": 2
@@ -28002,7 +28547,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "tobin_stays"
+          "tobin_stays",
+          "tobin_loyal_done"
         ],
         "approvalMods": {
           "tobin": 1
@@ -28040,7 +28586,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "malrik_book_read"
+          "malrik_book_read",
+          "malrik_loyal_done"
         ],
         "approvalMods": {
           "malrik": 2
@@ -28052,7 +28599,8 @@
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
-          "malrik_book_shut"
+          "malrik_book_shut",
+          "malrik_loyal_done"
         ],
         "approvalMods": {
           "malrik": 1
@@ -28611,7 +29159,7 @@
     "campErrandText": "Hear what the oni will want",
     "campErrandText_fr": "Entendre ce que voudront les oni",
     "description": "The oni came to the sail-loft with their masks off, which in an oni is either a gift or a threat and which, in this one's case, was both. He set a bell's clapper on the barrel, a hand across, bronze gone green. Nothing else.\n\n“Candlehold's great bells are cast from ours,” he said. “The Dominion bought our temple bells for scrap in the year of the Long Night, and has rung them for its own dead ever since. You heard them the night the Bearer died. **They rang a day and a night, and every stroke was an oni's name**.”\n\n“We do not want the bells melted. We want them rung for us once. Our way: cup for cup. We have counted every stroke the Dominion owes.”",
-    "description_fr": "Les oni vinrent à la voilerie le masque ôté, ce qui chez un oni est soit un don soit une menace et qui, dans le cas de celui-ci, était les deux. Il posa sur le tonneau un battant de cloche, large d’une main, le bronze verdi. Rien d’autre.\n\n« Les grandes cloches de Candlehold sont fondues dans les nôtres, dit-il. Le Dominion a racheté les cloches de nos temples à la ferraille l’année de la Longue Nuit, et les sonne pour ses morts depuis. Vous les avez entendues la nuit où le Porteur est mort. **Elles ont sonné un jour et une nuit, et chaque coup était un nom d’oni**. »\n\n« Nous ne voulons pas qu’on les fonde. Nous voulons qu’on les sonne pour nous, une fois. À notre manière : coupe pour coupe. Nous avons compté chaque coup que le Dominion nous doit. »",
+    "description_fr": "Les oni vinrent à la voilerie le masque ôté, ce qui chez un oni est soit un don soit une menace et qui, dans le cas de celui-ci, était les deux. Il posa sur le tonneau un battant de cloche, large d’une main, le bronze verdi. Rien d’autre.\n\n« Les grandes cloches de Candlehold sont fondues dans les nôtres, dit-il. Le Domaine a racheté les cloches de nos temples à la ferraille l’année de la Longue Nuit, et les sonne pour ses morts depuis. Vous les avez entendues la nuit où le Porteur est mort. **Elles ont sonné un jour et une nuit, et chaque coup était un nom d’oni**. »\n\n« Nous ne voulons pas qu’on les fonde. Nous voulons qu’on les sonne pour nous, une fois. À notre manière : coupe pour coupe. Nous avons compté chaque coup que le Domaine nous doit. »",
     "context_taxonomy": {
       "ui_theme": "docks",
       "mood": "tense",
@@ -28640,7 +29188,7 @@
       },
       {
         "text": "Say the Dominion will answer to them itself",
-        "text_fr": "Dire que le Dominion leur répondra lui-même",
+        "text_fr": "Dire que le Domaine leur répondra lui-même",
         "next_id": "4999_camp",
         "returnToCamp": true,
         "flagsToAdd": [
@@ -29266,5 +29814,348 @@
     ],
     "prompt": "What do you do with the last boat?",
     "prompt_fr": "Que faites-vous du dernier bateau ?"
+  },
+  "beat2_kelda": {
+    "id": "beat2_kelda",
+    "description": "Kelda was oiling her shield-strap by the fire, and had not stopped when I came near. “If I fall on that shore,” she said, “this goes to Highhearth. To my brother. He will not want it. Give it to him anyway.” She did not look up. “Nobody else will carry it who knows what it held.”",
+    "description_fr": "Kelda huilait la lanière de son bouclier près du feu, et n’avait pas cessé quand je m’étais approché. « Si je tombe sur cette grève, dit-elle, ceci va à Haut-Âtre. À mon frère. Il n’en voudra pas. Donnez-le-lui quand même.  » Elle ne leva pas les yeux. « Personne d’autre ne le portera en sachant ce qu’il a tenu.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Take the strap",
+        "text_fr": "Prendre la lanière",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "kelda_strap_taken"
+        ]
+      },
+      {
+        "text": "Tell her she will carry it herself",
+        "text_fr": "Lui dire qu’elle le portera elle-même",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "kelda_strap_refused"
+        ]
+      }
+    ],
+    "prompt": "What do you tell Kelda?",
+    "prompt_fr": "Que dites-vous à Kelda ?",
+    "revisit_description": "The fire again. Kelda had said what she came to say.",
+    "revisit_description_fr": "Le feu de nouveau. Kelda avait dit ce qu’elle avait à dire."
+  },
+  "beat2_sable": {
+    "id": "beat2_sable",
+    "description": "A Crow’s runner had left a pennant-pin on Sable’s bedroll, and she held it at arm’s length, the way you hold a fish that has begun to speak. “They’ve priced me,” she said. “Not high. An insult, really.” The pin was a feather in iron. “I can answer it myself. Or you can answer it for me, and I’ll hate that, and be grateful.”",
+    "description_fr": "Un coureur des Corneilles avait laissé une épingle de fanion sur le couchage de Sable, et elle la tenait à bout de bras, comme on tient un poisson qui se met à parler. « Ils m’ont mise à prix, dit-elle. Pas cher. Une insulte, en fait.  » L’épingle était une plume de fer. « Je peux répondre moi-même. Ou vous répondez pour moi, et je détesterai ça, et je serai reconnaissante.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Answer it for her",
+        "text_fr": "Répondre à sa place",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "sable_price_paid"
+        ]
+      },
+      {
+        "text": "Let her answer it herself",
+        "text_fr": "La laisser répondre elle-même",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "sable_price_alone"
+        ]
+      }
+    ],
+    "prompt": "How is the Crows’ price answered?",
+    "prompt_fr": "Comment répond-on au prix des Corneilles ?",
+    "revisit_description": "The fire again. Sable had turned the pennant-pin over once more and put it away.",
+    "revisit_description_fr": "Le feu de nouveau. Sable avait retourné l’épingle de fanion une dernière fois, puis l’avait rangée."
+  },
+  "beat2_maren": {
+    "id": "beat2_maren",
+    "description": "Maren had a new list on her knee, a short one, in a hand that did not shake. “The names of those who went down to the shore and did not come back,” she said. “Not the Court’s. Ours. The crews, the camp.” She folded it small. “I would like to read it at the muster, before anyone speaks for the Throne. Or I will keep it, and say them to myself, which I already do.”",
+    "description_fr": "Maren avait une nouvelle liste sur le genou, courte, d’une main qui ne tremblait pas. « Les noms de ceux qui sont descendus sur la grève et ne sont pas revenus, dit-elle. Pas ceux de la Cour. Les nôtres. Les équipages, le camp.  » Elle la plia en petit. « J’aimerais la lire au rassemblement, avant que quiconque parle pour le Trône. Ou je la garde, et je les dis pour moi seule, ce que je fais déjà.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Ask her to read it at the muster",
+        "text_fr": "Lui demander de la lire au rassemblement",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "maren_list_read"
+        ]
+      },
+      {
+        "text": "Let her keep it",
+        "text_fr": "La laisser la garder",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "maren_list_kept"
+        ]
+      }
+    ],
+    "prompt": "What becomes of Maren’s list?",
+    "prompt_fr": "Que devient la liste de Maren ?",
+    "revisit_description": "The fire again, and Maren’s list folded small.",
+    "revisit_description_fr": "Le feu de nouveau, et la liste de Maren pliée en quatre."
+  },
+  "beat2_liora": {
+    "id": "beat2_liora",
+    "description": "Liora had come down off the ridge at dawn with frost on her hood and nothing to report. “That is what I am reporting,” she said. “The Hollow Shore does not move. It does not breathe. It watches the coast the way I watch it.” She turned her bow over in her hands. “Come up with me tonight. Or tell me to sleep, and I will, and I will not like it.”",
+    "description_fr": "Liora était redescendue de la crête à l’aube, du givre sur le capuchon et rien à signaler. « C’est cela que je signale, dit-elle. La Rive Creuse ne bouge pas. Elle ne respire pas. Elle regarde la côte comme je la regarde.  » Elle retournait son arc dans ses mains. « Montez avec moi cette nuit. Ou dites-moi de dormir, et je dormirai, et je n’aimerai pas ça.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Climb the ridge with her",
+        "text_fr": "Monter sur la crête avec elle",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "liora_ridge_climbed"
+        ]
+      },
+      {
+        "text": "Tell her to sleep",
+        "text_fr": "Lui dire de dormir",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "liora_ridge_rested"
+        ]
+      }
+    ],
+    "prompt": "What do you do about Liora’s ridge?",
+    "prompt_fr": "Que faites-vous de la crête de Liora ?",
+    "revisit_description": "The fire again. The ridge was dark, and Liora was not looking at it.",
+    "revisit_description_fr": "Le feu de nouveau. La crête était noire, et Liora ne la regardait pas."
+  },
+  "beat2_vess": {
+    "id": "beat2_vess",
+    "description": "Vess sat apart from the fire with her hands folded, as one does in a church. “It has gone quiet,” she said. “Since the crowning was planned. I think it is waiting for you to choose, the way a creditor waits.” She looked at me with something nearer to fear than I had seen in her. “If you take me to the shore it will speak again. I would rather you asked first.”",
+    "description_fr": "Vess était assise à l’écart du feu, les mains jointes, comme on l’est à l’église. « Il s’est tu, dit-elle. Depuis qu’on a prévu le couronnement. Je crois qu’il attend que vous choisissiez, comme un créancier attend.  » Elle me regarda avec quelque chose de plus proche de la peur que tout ce que j’avais vu en elle. « Si vous m’emmenez à la grève, il parlera de nouveau. Je préférerais que vous me le demandiez d’abord.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Ask her to come to the shore",
+        "text_fr": "Lui demander de venir à la grève",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "vess_shore_asked"
+        ]
+      },
+      {
+        "text": "Leave her at the camp",
+        "text_fr": "La laisser au camp",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "vess_camp_kept"
+        ]
+      }
+    ],
+    "prompt": "Where does Vess stand tomorrow?",
+    "prompt_fr": "Où Vess se tiendra-t-elle demain ?",
+    "revisit_description": "The fire again, and Vess apart from it, as before.",
+    "revisit_description_fr": "Le feu de nouveau, et Vess à l’écart, comme avant."
+  },
+  "beat2_grosh": {
+    "id": "beat2_grosh",
+    "description": "A letter had come up from Highhearth, and Grosh held it the way he held a sword he did not trust. “Old man who held the paper on my mother’s hall,” he said. “Dead. Heirs say the debt is gone.” He turned it over, as if there might be more on the back. “Grosh does not know what Grosh is for, if there is no debt. Tell Grosh.”",
+    "description_fr": "Une lettre était montée de Haut-Âtre, et Grosh la tenait comme une épée en laquelle il n’avait pas confiance. « Le vieux qui tenait le papier sur la salle de ma mère, dit-il. Mort. Les héritiers disent que la dette est partie.  » Il la retourna, comme s’il pouvait y avoir plus au dos. « Grosh ne sait pas à quoi Grosh sert, s’il n’y a plus de dette. Dites à Grosh.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Tell him to go home",
+        "text_fr": "Lui dire de rentrer chez lui",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "grosh_sent_home"
+        ]
+      },
+      {
+        "text": "Ask him to stay for the Throne",
+        "text_fr": "Lui demander de rester pour le Trône",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "grosh_stays"
+        ]
+      }
+    ],
+    "prompt": "What do you tell Grosh?",
+    "prompt_fr": "Que dites-vous à Grosh ?",
+    "revisit_description": "The fire again. Grosh held whatever it was a little closer.",
+    "revisit_description_fr": "Le feu de nouveau. Grosh serrait ce qu’il tenait un peu plus fort."
+  },
+  "beat2_tobin": {
+    "id": "beat2_tobin",
+    "description": "A reply had come from the Choir, in a clerk’s hand, sealed with a note Tobin would not touch. “They have forgiven me,” he said. “That is the worst part.” He held it out. “Read it, if you like. Or put it in the fire. I cannot do either, and I would be grateful to have it done for me.”",
+    "description_fr": "Une réponse était venue du Chœur, d’une main de clerc, scellée d’une note que Tobin refusait de toucher. « Ils m’ont pardonné, dit-il. C’est le pire.  » Il la tendit. « Lisez-la, si vous voulez. Ou jetez-la au feu. Je ne peux faire ni l’un ni l’autre, et je vous serais reconnaissant de le faire pour moi.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Read it aloud",
+        "text_fr": "La lire à voix haute",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "tobin_reply_read"
+        ]
+      },
+      {
+        "text": "Burn it unread",
+        "text_fr": "La brûler sans la lire",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "tobin_reply_burned"
+        ]
+      }
+    ],
+    "prompt": "What do you do with Tobin’s letter?",
+    "prompt_fr": "Que faites-vous de la lettre de Tobin ?",
+    "revisit_description": "The fire again, and Tobin’s letter in the ash or in his pocket.",
+    "revisit_description_fr": "Le feu de nouveau, et la lettre de Tobin dans les cendres ou dans sa poche."
+  },
+  "beat2_malrik": {
+    "id": "beat2_malrik",
+    "description": "Malrik set a ledger on the barrel and turned it so I could read it. “Your page,” he said. “Updated. One line added, one struck out.” He did not say which. “Wages, in advance, for the shore. I do not expect to be paid after.” He said it as a fact about the weather. “Pay me now, and I will know you do not mean to die. Pay me at dawn, and I will wonder.”",
+    "description_fr": "Malrik posa un registre sur le tonneau et le tourna pour que je puisse lire. « Votre page, dit-il. À jour. Une ligne ajoutée, une autre rayée.  » Il ne dit pas lesquelles. « Les gages, d’avance, pour la grève. Je ne compte pas être payé après.  » Il le dit comme on parle de la météo. « Payez-moi maintenant, et je saurai que vous ne comptez pas mourir. Payez-moi à l’aube, et je me poserai la question.  »",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Pay him now",
+        "text_fr": "Le payer maintenant",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "malrik_paid_now"
+        ]
+      },
+      {
+        "text": "Pay him at dawn",
+        "text_fr": "Le payer à l’aube",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "malrik_paid_dawn"
+        ]
+      }
+    ],
+    "prompt": "When is Malrik paid?",
+    "prompt_fr": "Quand Malrik est-il payé ?",
+    "revisit_description": "The fire again. Malrik’s ledger lay shut between us.",
+    "revisit_description_fr": "Le feu de nouveau. Le registre de Malrik restait fermé entre nous."
+  },
+  "beat2_vica": {
+    "id": "beat2_vica",
+    "description": "At dusk Vica stood in the shore path and would not let me by. Not growling: standing, the way a door stands. She had decided something, and she waited for me to ask what, and I understood she did not mean to answer in words. She looked at the boats, and at me.",
+    "description_fr": "Au crépuscule, Vica se tint dans le sentier de la grève et ne me laissa pas passer. Sans grogner  : debout, comme une porte est debout. Elle avait décidé quelque chose, et elle attendait que je demande quoi, et je compris qu’elle ne comptait pas répondre avec des mots. Elle regarda les barques, puis moi.",
+    "context_taxonomy": {
+      "ui_theme": "cathedral",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "candlehold_gates",
+    "choices": [
+      {
+        "text": "Take her to the shore",
+        "text_fr": "L’emmener à la grève",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "vica_shore_taken"
+        ]
+      },
+      {
+        "text": "Ask her to guard the camp",
+        "text_fr": "Lui demander de garder le camp",
+        "next_id": "7516_eve",
+        "flagsToAdd": [
+          "vica_camp_guarded"
+        ]
+      }
+    ],
+    "prompt": "What does Vica ask of you?",
+    "prompt_fr": "Que vous demande Vica ?",
+    "revisit_description": "The shore path again, and Vica a little way off.",
+    "revisit_description_fr": "Le sentier de la grève de nouveau, et Vica un peu plus loin."
+  },
+  "loyal_vica": {
+    "id": "loyal_vica",
+    "campErrand": true,
+    "showIfFlags": [
+      "devoted_vica",
+      "ally_vica"
+    ],
+    "hideIfFlags": [
+      "vica_watch_kept",
+      "vica_watch_left"
+    ],
+    "campErrandText": "Sit at the water with Vica",
+    "campErrandText_fr": "S’asseoir au bord de l’eau avec Vica",
+    "description": "Vica had been at the water’s edge since dusk, ears forward, facing the Hollow Shore. She did not look round when I came. She had smelled it for days: a wind from nowhere, cold, that carried no sound. She leaned back against my knee, once, so I would know she knew.",
+    "description_fr": "Vica était au bord de l’eau depuis le crépuscule, les oreilles en avant, face à la Rive Creuse. Elle ne se retourna pas quand j’arrivai. Elle le flairait depuis des jours  : un vent venu de nulle part, froid, qui ne portait aucun bruit. Elle s’appuya une fois contre mon genou, pour que je sache qu’elle savait.",
+    "context_taxonomy": {
+      "ui_theme": "docks",
+      "mood": "solemn",
+      "speaker": "Narrator"
+    },
+    "location": "cove_camp",
+    "choices": [
+      {
+        "text": "Keep the watch with her",
+        "text_fr": "Veiller avec elle",
+        "next_id": "4999_camp",
+        "returnToCamp": true,
+        "flagsToAdd": [
+          "vica_watch_kept",
+          "vica_loyal_done"
+        ]
+      },
+      {
+        "text": "Call her in",
+        "text_fr": "La rappeler au camp",
+        "next_id": "4999_camp",
+        "returnToCamp": true,
+        "flagsToAdd": [
+          "vica_watch_left",
+          "vica_loyal_done"
+        ]
+      }
+    ],
+    "prompt": "What do you do for Vica?",
+    "prompt_fr": "Que faites-vous pour Vica ?"
   }
 }

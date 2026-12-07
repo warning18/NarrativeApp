@@ -4,7 +4,6 @@
 // whole city with its districts as rows; the three tabs and the − / + move
 // between district, town and world.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +14,7 @@ import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'support/pump.dart';
 import 'support/open_game.dart';
+import 'support/mocks.dart';
 
 /// The way rows under the map (keyed by the step they take).
 final _rows = find.byWidgetPredicate((w) =>
@@ -24,9 +24,7 @@ final _rows = find.byWidgetPredicate((w) =>
 void main() {
   testWidgets('the district, the town and the world, as board 15 draws them',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
 

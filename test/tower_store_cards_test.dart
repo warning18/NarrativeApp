@@ -11,27 +11,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_fresh.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
+import 'support/tower_old_rules.dart';
 
 void main() {
+  // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
+  towerPinRulesOff();
+  // The Tally-Clerk's bargain, as before Fresher Bargains (tower_fresh_test
+  // covers the six characters).
+  setUpAll(() => towerFreshBargainsOverride = false);
+  tearDownAll(() => towerFreshBargainsOverride = null);
+
+  // Not about the clan pouches (on since v2.10.82): pinned off so the
+  // screens walked here meet no pouch step (ux_tower_pouch_screen_test
+  // holds that step).
+  setUp(() => towerPouchOverride = false);
+  tearDown(() => towerPouchOverride = null);
+
   final data = towerDataFromAssets();
   const v = towerPeacefulEvents;
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 30; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) =>
+      settleRounds(tester, rounds: 30, realMs: 20);
 
   TowerRun landing(int seed, int floor) {
     final start = towerStart(
@@ -80,7 +91,7 @@ void main() {
         TowerEventCard(view, onBuy: bought.add, onLeaveStore: () => left++)));
     await tester.pump();
     expect(find.byKey(const Key('tower_merchant')), findsOneWidget);
-    expect(find.text('Marks to spend: ${view.wallet}'), findsOneWidget);
+    expect(find.text('Coins to spend: ${view.wallet}'), findsOneWidget);
     for (final item in view.stock!) {
       expect(find.byKey(Key('tower_stall_${item.id}')), findsOneWidget);
       final buy = find.byKey(Key('tower_stall_buy_${item.id}'));
@@ -121,23 +132,30 @@ void main() {
       child: const MaterialApp(home: TowerFloorScreen()),
     ));
     await settle(tester);
+    await dismissPopins(tester);
     return container;
   }
 
-  testWidgets('the shop room: Buy spends marks, the fight waits for Leave',
+  testWidgets('the shop room: Buy spends coins, the fight waits for Leave',
       (tester) async {
     final run = storeOf(TowerEventKind.merchant);
-    final marks = run.marks;
+    final coins = run.coins;
     final container = await open(tester, run);
     expect(find.byKey(const Key('tower_merchant')), findsOneWidget);
     expect(find.byKey(const Key('tower_fight')), findsNothing);
-    final buy = find.byKey(const Key('tower_stall_buy_salve'));
-    expect(tester.widget<FilledButton>(buy).onPressed, isNotNull);
-    await tester.ensureVisible(buy);
-    await tester.tap(buy);
+    // The store is a menu of goods: no Buy button on a line; a tap opens the
+    // good's own pop-in, whose Buy buys.
+    expect(find.byKey(const Key('tower_store_menu')), findsOneWidget);
+    expect(find.byKey(const Key('tower_stall_buy_salve')), findsNothing);
+    final good = find.byKey(const Key('tower_good_salve'));
+    await tester.ensureVisible(good);
+    await tester.tap(good);
+    await settle(tester);
+    expect(find.byKey(const Key('tower_good_dialog_salve')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tower_good_buy')));
     await settle(tester);
     final after = container.read(towerProvider).value!.run!;
-    expect(after.marks, lessThan(marks));
+    expect(after.coins, lessThan(coins));
     expect(after.bought[after.store], contains('salve'));
     // Bought once; the stall is still open and the fight still waits.
     expect(find.byKey(const Key('tower_merchant')), findsOneWidget);

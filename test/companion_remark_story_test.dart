@@ -3,7 +3,6 @@
 // in a speech bubble over the scene, like the guide's in a tour, not in
 // the scene's text -- and the next choice retires them.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,14 +18,11 @@ import 'package:narrative_data_app/widgets/companion_remark_bubble.dart';
 import 'package:narrative_data_app/widgets/speech_bubble.dart';
 
 import 'player_session_provider_test.dart' show baseSession;
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
-Future<void> _settle(WidgetTester tester, {int rounds = 6}) async {
-  for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.pump(const Duration(milliseconds: 500));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int rounds = 6}) =>
+    settleRounds(tester, rounds: rounds, realMs: 200, frameMs: 500);
 
 Future<void> _closeDialogs(WidgetTester tester) async {
   final button = find.descendant(
@@ -42,9 +38,7 @@ void main() {
 
   testWidgets('a companion remarks on a kind choice in the next scene',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.devicePixelRatio = 1;

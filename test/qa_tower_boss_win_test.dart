@@ -5,29 +5,38 @@
 // "Victory! Return" stayed disabled, so no run could pass floor 5.
 //
 // Every foe has 1 health so the climb to floor 5 is quick: floors 1 to 4 are
-// played through the screens as a player does (fight, Level Up, spoils, the
-// oaths), then the warden of floor 5 falls and Return must work.
+// played through the screens as a player does, then the warden of floor 5
+// falls and Return must work. The climb is on rules 2 (a rules-1 climb is
+// retired on load since v2.10.179): between two fights the Tower's own table
+// deals the loot, the Level Up cards and the oaths (tower_card_N, Take or
+// Not now, Confirm), a piece of gear taken asks to be put on, a new skill
+// asks for its face (a rule since v2.10.200, tower_skill_face.dart: "Place
+// it here" on the face the screen has in hand), and a second die turns the
+// Fight button into one for each die.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
-import 'package:narrative_data_app/screens/level_up_screen.dart';
+import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
+
+/// The seed of every fight's dice (env QA_BOSS_SEED to try others).
+final fightSeed = int.tryParse(Platform.environment['QA_BOSS_SEED'] ?? '') ?? 7;
 
 void main() {
   testWidgets('a Tower warden won through the real launcher lets you leave',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     final foes =
         jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
             as Map<String, dynamic>;
@@ -37,7 +46,9 @@ void main() {
         seed: 5,
         raceId: 'human',
         professionId: 'warrior',
-        data: towerDataFromAssets());
+        data: towerDataFromAssets(),
+        events: 0,
+        rules: 2);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
@@ -47,18 +58,16 @@ void main() {
           e.key: {...(e.value as Map<String, dynamic>), 'maxHealth': 1},
       }),
     });
-    addTearDown(tester.view.reset);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(412, 860);
-    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    usePhone(tester, const Size(412, 860));
+    // The fights' dice are seeded: an unseeded fight let a foe's lucky hit
+    // beat the hero on floor 1 once on CI (a lost floor is not what this
+    // guard is about), and the same seed rolls the same dice on every runner.
+    await tester.pumpWidget(ProviderScope(overrides: [
+      fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+    ], child: const MyApp()));
 
-    Future<void> settle([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 40)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
+    Future<void> settle([int n = 6]) =>
+        settleRounds(tester, rounds: n, realMs: 40);
 
     bool has(String key) => find.byKey(Key(key)).evaluate().isNotEmpty;
     Future<void> tapKey(String key) async {
@@ -88,10 +97,24 @@ void main() {
 
     var floor = 0;
     var wardenWon = false;
+    var skillsPlaced = 0;
     for (var step = 0; step < 300 && !wardenWon; step++) {
-      if (has('tower_fight')) {
+      // The Fight button: one for each die once the hero owns two
+      // ("Fight with <die>", tower_fight_<id>); the die in play comes first.
+      final fight = find.byWidgetPredicate((w) => switch (w.key) {
+            ValueKey<String>(:final value) => value == 'tower_fight' ||
+                (value.startsWith('tower_fight_') &&
+                    !value.startsWith('tower_fight_faces_')),
+            _ => false,
+          });
+      if (fight.evaluate().isNotEmpty) {
         floor++;
-        await tapKey('tower_fight');
+        // The fifth fight is the warden's: no floor was skipped on the way.
+        expect(find.text('Floor $floor of 30'), findsOneWidget,
+            reason: 'fight $floor is not on floor $floor');
+        final key =
+            (fight.evaluate().first.widget.key! as ValueKey<String>).value;
+        await tapKey(key);
         await settle(10);
         final enter = find.text('Enter Battle');
         if (enter.evaluate().isNotEmpty) {
@@ -184,33 +207,41 @@ void main() {
         if (floor == 5) wardenWon = true;
         continue;
       }
-      if (find.byType(LevelUpScreen).evaluate().isNotEmpty) {
-        final take = find.text('Take this pick');
-        if (take.evaluate().isNotEmpty) {
-          final card = find.textContaining(RegExp(
-              r'^(Constitution|Strength|Dexterity|Intelligence|Wisdom|Perception|Luck|Charisma)$'));
-          if (card.evaluate().isNotEmpty) await tester.tap(card.first);
-          await settle();
-          await tester.ensureVisible(take);
-          await tester.pump(const Duration(milliseconds: 200));
-          await tester.tap(take);
-          await settle(10);
-        }
-        await tester.tap(find.byIcon(Icons.arrow_back).first);
-        await settle(10);
+      // Rules 2: a piece of gear taken off the loot table asks to be put on.
+      if (has('tower_gear_replace_yes')) {
+        await tapKey('tower_gear_replace_yes');
         continue;
       }
-      if (find.text('What the spoils change').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Take'));
+      // A skill card taken waits for its face: the one in hand is confirmed,
+      // and the step must close.
+      if (has('tower_place_confirm')) {
+        await tapKey('tower_place_confirm');
         await settle(10);
+        expect(has('tower_place_confirm'), isFalse,
+            reason: 'floor $floor: the new skill is still waiting for its '
+                'face after "Place it here"');
+        skillsPlaced++;
         continue;
       }
       if (has('tower_take') || has('tower_refuse')) {
+        // None is in hand until a card is tapped.
+        if (has('tower_take') && has('tower_card_0')) {
+          await tapKey('tower_card_0');
+        }
         await tapKey(has('tower_take') ? 'tower_take' : 'tower_refuse');
+        // The pick counts at Confirm.
+        if (has('tower_confirm')) await tapKey('tower_confirm');
         continue;
       }
-      fail('stuck on an unknown screen at step $step (floor $floor)');
+      fail('stuck on an unknown screen at step $step (floor $floor). Keys: ${[
+        for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
+          '${e.widget.key}'
+      ].where((k) => k.contains('tower_')).join(' ')}');
     }
     expect(wardenWon, isTrue, reason: 'floor 5 was never won');
+    // The climb played the rules: every skill card it took (the first on
+    // floor 1's Level Up) was set on a face on the way.
+    expect(skillsPlaced, greaterThan(0),
+        reason: 'no skill was set on a face in five floors');
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

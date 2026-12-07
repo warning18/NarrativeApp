@@ -20,11 +20,18 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/providers/tower_level_up_session.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+      events: 0,
+      rules: 1);
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
 
@@ -87,7 +94,7 @@ void main() {
 
   test('the bot takes its picks the story\'s way, and none is left waiting',
       () {
-    final run = playTowerRun(seed: 11, data: data);
+    final run = playTowerRun(seed: 11, data: data, events: 0, rules: 1);
     expect(towerPendingPicks(run), 0);
     expect(run.statPicks.length,
         greaterThanOrEqualTo(towerLevelAfter(run.floorsCleared - 1) - 1));
@@ -98,9 +105,7 @@ void main() {
     const story = '{"raceId":"elf","professionId":"mage","gold":321,'
         '"level":4,"maxHealth":40,"currentHealth":40}';
     SharedPreferences.setMockInitialValues({'player_session': story});
-    tester.view.physicalSize = const Size(420, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(420, 1600));
     final paths = trainingPathsFrom(jsonDecode(
             File('assets/gamedata/training_paths.json').readAsStringSync())
         as Map<String, dynamic>);

@@ -12,8 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
+import 'support/pump.dart';
 
 void main() {
+  // The vector effects are what these tests measure (the game plays Art's
+  // strips or nothing: vfxVectorFallback is off).
+  setUp(() => vfxVectorFallback = true);
+  tearDown(() => vfxVectorFallback = false);
+
   group('power', () {
     test('rarity sets the base, from common to legendary', () {
       final powers = [
@@ -221,9 +227,7 @@ void main() {
 
     testWidgets('a mighty blow covers more of the screen than a light one',
         (tester) async {
-      tester.view.physicalSize = const Size(400, 500);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      usePhone(tester, const Size(400, 500));
 
       /// How many pixels [style] paints at [tier], halfway through.
       Future<int> coverage(VfxStyle style, VfxTier tier) async {

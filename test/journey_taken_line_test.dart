@@ -3,7 +3,6 @@
 // a line under it saying the party is still here; a move says neither. At 320
 // px, in French.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +20,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'journey_stay_flow_test.dart' show takeCard;
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   test('only a step that stayed in the place says what was taken', () {
@@ -60,9 +60,7 @@ void main() {
 
   testWidgets('a same-place card says what was taken and that nothing moved',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 740));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));

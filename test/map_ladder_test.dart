@@ -3,7 +3,6 @@
 // and the world and the town are joined by a move: the ball closes in on the
 // place and the town grows out of it; going up, the ball pulls back out.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,12 +14,11 @@ import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'package:narrative_data_app/widgets/level_ladder.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
 
 void main() {
   Future<void> openInTheBeggar(WidgetTester tester, Size size) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, size);
     final container = await openGame(tester, overrides: [storedCityPlans]);
@@ -167,9 +165,7 @@ void main() {
 
   testWidgets('no Town rung on the World where the place has no town plan',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 915));
     final container = await openGame(tester, overrides: [storedCityPlans]);

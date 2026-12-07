@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'ability_check.dart' show checkBonusFor;
 
+import '../combat/armour_meter.dart';
 import '../combat/combat_engine.dart';
 import '../combat/dice_faces.dart';
 import '../combat/dice_tamper.dart';
@@ -9,10 +10,13 @@ import '../combat/doctrine.dart';
 import '../combat/enemy_affix.dart';
 import '../combat/context_rules.dart';
 import '../combat/element_reaction.dart';
+import '../combat/field_anomaly.dart' show FieldAnomalyPlan, healthAfterHurt;
 import '../combat/face_element.dart';
 import '../combat/foe_kind.dart';
 import '../combat/enemy_response.dart';
 import '../combat/fight_goal.dart';
+import '../combat/fight_recap.dart';
+import '../combat/foe_real_dice.dart' show rollFoeDie;
 import '../combat/fight_length.dart';
 import '../combat/profession_cores.dart';
 import '../combat/spec_variants.dart';
@@ -36,6 +40,7 @@ import 'sim_companions.dart';
 import 'sim_policy.dart';
 import 'sim_rolls.dart';
 import 'training.dart';
+import 'weather_effects.dart';
 
 part 'sim_combat/sim_enemy.dart';
 part 'sim_combat/sim_fight.dart';
@@ -228,6 +233,11 @@ class SimCharacter {
   /// `PlayerSession.diceSkillAssignments`). Emptied when the die changes.
   Map<String, String> diceSkillAssignments;
   final Set<String> unlockedSkillIds;
+
+  /// skill id -> its tier (combat_engine's applySkillTier), as the fights
+  /// play it: the Tower's rank-up cards (v2.4.0). The story's simulator
+  /// buys none.
+  final Map<String, int> skillTiers = {};
   final List<SpellSpec> knownSpells;
 
   int potions;
@@ -301,7 +311,8 @@ class SimCharacter {
           faces: faces,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       if (v > now) better.add((id: id, faces: faces, placed: placed, value: v));
@@ -345,7 +356,8 @@ class SimCharacter {
           faces: faces,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       if (!simDieHitsWeakness(faces, placed, skills, foes)) continue;
       matchOwned = true;
       final v = simDieValueAgainst(faces, placed, skills, foes,
@@ -375,7 +387,8 @@ class SimCharacter {
           faces: e.value,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       if (simDieHitsWeakness(e.value, placed, skills, foes)) return true;
     }
     return false;
@@ -793,7 +806,8 @@ class SimCharacter {
               faces: faces,
               current: const {},
               unlocked: unlockedSkillIds,
-              skills: skills),
+              skills: skills,
+              tiers: skillTiers),
           skills,
           damage: baseDamage,
           caster: caster,
@@ -930,7 +944,8 @@ class SimCharacter {
           faces: faces,
           current: const {},
           unlocked: unlockedSkillIds,
-          skills: skills);
+          skills: skills,
+          tiers: skillTiers);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       // Bought only when it would be rolled: worth more, and its trial
@@ -1055,7 +1070,8 @@ class SimCharacter {
         ..spellsCast.addAll(spellsCast)
         ..spellbooksBought.addAll(spellbooksBought)
         ..alignmentLabel = alignmentLabel
-        ..pickedPoints.addAll(pickedPoints);
+        ..pickedPoints.addAll(pickedPoints)
+        ..skillTiers.addAll(skillTiers);
 }
 
 /// The potion charges the competent player keeps before buying gear, and
@@ -1071,9 +1087,11 @@ class SimFightOutcome {
     required this.spellsCast,
     required this.manaGained,
     required this.potionsUsed,
+    this.fled = 0,
     this.phasesEntered = 0,
     this.goldStolen = 0,
     this.healedBy = const {},
+    this.recap,
   });
 
   final bool won;
@@ -1090,6 +1108,9 @@ class SimFightOutcome {
   final int manaGained;
   final int potionsUsed;
 
+  /// The foes that fled on morale this fight (fight_length.dart's wavers).
+  final int fled;
+
   int get totalCasts => spellsCast.values.fold(0, (a, b) => a + b);
 
   /// What the hero's heals healed this fight, by source (v1.874, for QA's
@@ -1100,6 +1121,10 @@ class SimFightOutcome {
   /// All of [healedBy], and the spells' share of it.
   int get healed => healedBy.values.fold(0, (a, b) => a + b);
   int get spellHealed => healedBy[HealSource.spell] ?? 0;
+
+  /// The blows the hero took (fight_recap.dart: the Tower's death recap),
+  /// when the fight was given a recorder; null otherwise.
+  final FightRecap? recap;
 }
 
 // The fight screen's own numbers (fight_numbers.dart).
@@ -1119,7 +1144,24 @@ const int _maxRolls = maxRollsPerTurn;
 /// extra). [affixes] holds each enemy's affixes, in [enemies] order (none by
 /// default); [elite] makes a lone enemy an Elite (the fight screen's
 /// `forceElite`); [rerollWeakFaces] has the hero reroll a weak face, not
-/// only an empty one. Their defaults play the fight as it always was.
+/// only an empty one. [ambush] opens the fight with the enemies' turn
+/// before the party's first roll (the fight screen's
+/// BattlefieldCondition.ambush; its hidden intents are not modelled: the
+/// hero here never reads them); [damageMultiplier] is the fight screen's
+/// `EncounterModifiers.damageMultiplier` (the enemies' damage only, after
+/// the curve). [spareFaces], when given, is a second die rolled once as
+/// the first round's die is played, its face played before it, with the
+/// skills [spareAssignments] places on it (the Tower's rules-10 Spare die,
+/// tower_rare_cards.dart). Their defaults play the fight as it always was.
+/// [recap], when given, records the blows the hero takes (the Tower's death
+/// recap, fight_recap.dart) into [SimFightOutcome.recap]; it draws nothing.
+/// [weather] and [anomaly], when given, are the sky and the field anomaly the
+/// fight is set under, as the fight screen plays them (fight_ground.dart's
+/// _groundDamage and _groundRoundStart): the sky's element factors on every
+/// hit, the hero's and the enemies' (its Perception penalty reads nothing
+/// here: the hero reads no telegraph), the anomaly's while it is active, and
+/// its ticks as each round opens (the Tower's rules 13, tower_weather.dart).
+/// None by default: the fight as it always was.
 SimFightOutcome simulateSimFight({
   required SimCharacter character,
   required List<MapEntry<String, Map<String, dynamic>>> enemies,
@@ -1142,7 +1184,26 @@ SimFightOutcome simulateSimFight({
   List<List<EnemyAffix>> affixes = const [],
   bool elite = false,
   bool rerollWeakFaces = false,
+  bool ambush = false,
+  double damageMultiplier = 1.0,
+  List<Map<String, dynamic>> spareFaces = const [],
+  Map<String, String> spareAssignments = const {},
+  FightRecapRecorder? recap,
+  WeatherEffects? weather,
+  FieldAnomalyPlan? anomaly,
+  int presence = 0,
+  int ashWellOpeningMana = 0,
+  double healthMultiplier = 1.0,
+  double? blowCapShare,
+  bool foeRealDice = false,
+  bool armourMeter = false,
 }) {
+  recap?.foesRolled(
+    elite: elite && enemies.length == 1,
+    affixes: [
+      for (final a in affixes) [for (final x in a) x.name],
+    ],
+  );
   final fight = _SimFight(
     c: character,
     enemies: enemies,
@@ -1165,6 +1226,19 @@ SimFightOutcome simulateSimFight({
     affixes: affixes,
     elite: elite,
     rerollWeakFaces: rerollWeakFaces,
+    ambush: ambush,
+    damageMultiplier: damageMultiplier,
+    spareFaces: spareFaces,
+    spareAssignments: spareAssignments,
+    recap: recap,
+    weather: weather,
+    anomaly: anomaly,
+    presence: presence,
+    ashWellOpeningMana: ashWellOpeningMana,
+    healthMultiplier: healthMultiplier,
+    blowCapShare: blowCapShare,
+    foeRealDice: foeRealDice,
+    armourMeter: armourMeter,
   ).._setup();
   return fight.run();
 }

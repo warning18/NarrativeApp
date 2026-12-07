@@ -4,9 +4,10 @@
 // slanted picture panel (a picture clipped to a slanted polygon with a black
 // gutter and a paper hairline), and the health bar. Slants only round
 // pictures: the text-heavy screens keep upright paper panels.
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../../../widgets/fit_words_text.dart';
 
 import '../../../theme/stitched_ink.dart';
 import 'ink_images.dart';
@@ -63,6 +64,12 @@ class _WideFramePainter extends CustomPainter {
   bool shouldRepaint(_WideFramePainter old) => old.scale != scale;
 }
 
+/// The text a keyless, titleless, seedless panel is seeded from: its padding's
+/// own numbers. Not `padding.hashCode`, which Dart does not keep from one run
+/// to the next (the panel looked different at each start, QA's #1519).
+String inkPanelSeedText(EdgeInsets padding) =>
+    '${padding.left},${padding.top},${padding.right},${padding.bottom}';
+
 /// A paper panel in Art's wide frame. Its text is ink on paper: [child] sees
 /// a theme whose text is dark. The frame's red splashes sit in two corners, so
 /// the default padding keeps the content clear of them. [title] rides on a
@@ -90,11 +97,14 @@ class InkPaperPanel extends StatelessWidget {
       textTheme:
           base.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper),
     );
-    final seed = inkSeedOf(key, title ?? seedText ?? '${padding.hashCode}');
+    final seed = inkSeedOf(key, title ?? seedText ?? inkPanelSeedText(padding));
     // The title tab sits outside the piece, so the cap lies behind it.
     return Stack(clipBehavior: Clip.none, children: [
       InkWeatherPiece(
           seed: seed,
+          // The frame's ragged border starts 4 to 6 dp inside the box: the
+          // drift rests on the painted top and stops short of its corners.
+          edgeInset: const EdgeInsets.fromLTRB(11, 5, 12, 0),
           child: InkWorn(
               seed: seed, tilt: false, chip: false, child: _body(dark, seed))),
       if (title != null)
@@ -164,7 +174,11 @@ class InkButton extends StatelessWidget {
     this.primary = false,
     this.onPaper = false,
     this.height = 40,
+    this.intrinsicSafe = false,
   });
+
+  /// True where the button sits in an intrinsic-size box (a dialog's actions).
+  final bool intrinsicSafe;
 
   /// The key of the [FilledButton] itself, which the screens and tests read
   /// as one (the wrapper carries none).
@@ -181,8 +195,15 @@ class InkButton extends StatelessWidget {
     final red = seed.red;
     final fill = primary ? red : (onPaper ? inkOnPaper : inkBlack);
     final line = primary ? red : (onPaper ? inkOnPaper : seed.paper);
-    return InkWeatherPiece(
-        seed: seed, child: InkWorn(seed: seed, child: _button(fill, line)));
+    // The piece is as wide as the button (left, as the button always sat), not
+    // the row it is in: the snow rests on the button, never on a rule of the
+    // screen's width.
+    return Align(
+        alignment: Alignment.centerLeft,
+        heightFactor: 1,
+        child: InkWeatherPiece(
+            seed: seed,
+            child: InkWorn(seed: seed, child: _button(fill, line))));
   }
 
   Widget _button(Color fill, Color line) {
@@ -193,6 +214,8 @@ class InkButton extends StatelessWidget {
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           minimumSize: Size(0, height),
+          // Side padding that leaves a long word its room in a half row.
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           backgroundColor: fill,
           disabledBackgroundColor: inkDark,
           foregroundColor: inkPaper,
@@ -205,7 +228,10 @@ class InkButton extends StatelessWidget {
         ),
         child: Transform(
             transform: Matrix4.skewX(inkSkew),
-            child: Text(label, textAlign: TextAlign.center)),
+            child: FitWordsText(label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                intrinsicSafe: intrinsicSafe)),
       ),
     );
   }
@@ -233,30 +259,53 @@ class InkBar extends StatelessWidget {
 /// A picture panel cut on a slant: [pts] are the polygon's corners in the
 /// panel's own box; [child] shows inside, a thick black border and a thin
 /// paper line round it.
+/// How the Tower fight's two fighter panels are laid out (the look of each
+/// panel is the same): [ordinary] the foe above and "You" under it, [elite] the
+/// foe's panel a fifth taller, [boss] one and a half times taller with "You"
+/// slim under it, [rival] two tall panels side by side with a slanted gutter.
+enum TowerPanelLayout { ordinary, elite, boss, rival }
+
+/// Forces a layout (pictures and tests); null lets the fight choose its own.
+final ValueNotifier<TowerPanelLayout?> towerPanelLayout = ValueNotifier(null);
+
 class InkSlantPanel extends StatelessWidget {
   const InkSlantPanel({
     super.key,
     required this.size,
     required this.points,
     required this.child,
+    this.knockOn,
+    this.knockWhen,
   });
 
   final Size size;
   final List<Offset> points;
   final Widget child;
 
+  /// A signal that knocks the panel's snow off (a blow landing on it).
+  final Listenable? knockOn;
+  final bool Function()? knockWhen;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size.width,
-        height: size.height,
-        child: Stack(children: [
-          ClipPath(
-              clipper: _PolyClipper(points),
-              child: SizedBox(
-                  width: size.width, height: size.height, child: child)),
-          IgnorePointer(
-              child: CustomPaint(size: size, painter: _PolyBorder(points))),
-        ]),
+  Widget build(BuildContext context) => InkWeatherPiece(
+        // The snow rests on the panel's own (slanted) top edge: its first two
+        // points.
+        seed: InkSeed.of('slant${points.first}${size.width.round()}'),
+        edge: (points[0], points[1]),
+        knockOn: knockOn,
+        knockWhen: knockWhen,
+        child: SizedBox(
+          width: size.width,
+          height: size.height,
+          child: Stack(children: [
+            ClipPath(
+                clipper: _PolyClipper(points),
+                child: SizedBox(
+                    width: size.width, height: size.height, child: child)),
+            IgnorePointer(
+                child: CustomPaint(size: size, painter: _PolyBorder(points))),
+          ]),
+        ),
       );
 }
 
@@ -321,43 +370,4 @@ class InkTag extends StatelessWidget {
                 .labelSmall
                 ?.copyWith(color: inkPaper, fontWeight: FontWeight.w700)),
       );
-}
-
-/// The ink splash behind the foe aimed at: a red burst and paper speed lines
-/// running to it. [x] is where the foe stands in the panel (0 to 1), [y] the
-/// height of its middle.
-class InkSplashPainter extends CustomPainter {
-  const InkSplashPainter(this.x, this.y);
-
-  final double x, y;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width * x, y.clamp(20, size.height - 10));
-    final burst = Path();
-    const spikes = 11;
-    for (var i = 0; i < spikes * 2; i++) {
-      final a = i * 3.14159265 / spikes;
-      final r = i.isEven ? 34.0 : 17.0;
-      final p = c + Offset(r * _cos(a), r * 0.8 * _sin(a));
-      i == 0 ? burst.moveTo(p.dx, p.dy) : burst.lineTo(p.dx, p.dy);
-    }
-    burst.close();
-    canvas.drawPath(burst, Paint()..color = inkRed.withValues(alpha: 0.9));
-    final line = Paint()
-      ..color = inkPaper.withValues(alpha: 0.55)
-      ..strokeWidth = 1.2;
-    for (var i = 0; i < 16; i++) {
-      final a = i * 6.2831853 / 16 + 0.2;
-      final from = c + Offset(60 * _cos(a), 48 * _sin(a));
-      final to = c + Offset(110 * _cos(a), 88 * _sin(a));
-      canvas.drawLine(from, to, line);
-    }
-  }
-
-  static double _cos(double a) => math.cos(a);
-  static double _sin(double a) => math.sin(a);
-
-  @override
-  bool shouldRepaint(InkSplashPainter old) => old.x != x || old.y != y;
 }

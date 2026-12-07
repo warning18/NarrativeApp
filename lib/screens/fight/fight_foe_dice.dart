@@ -1,0 +1,328 @@
+part of '../fight_screen.dart';
+
+/// The foes' dice (foe_die.dart, version B): with
+/// [EncounterModifiers.foeDice], each party round opens with the foes'
+/// phase. Every living foe throws its die, which lands on the move it
+/// already rolled for its turn (_preRollMoveFor), then the player's turn
+/// plays as before. Nothing is rolled here: the phase only shows the roll.
+/// Roll for me and the fast rounds wait for the phase to end
+/// ([_foePhaseDone]); a tap on Roll lands the foes' dice at once.
+/// The foes' throw (storyboard A): the tumble and the read, in ms at x1.
+/// A "Foes' turn" banner first (the tray alone, 0.4 s), then the tumble and
+/// the read.
+const int foeThrowBannerMs = 400;
+const int foeThrowTumbleMs = 950;
+const int foeThrowReadMs = 600;
+
+/// Each foe's turn, in ms at x1 (v2.10.184, the user's "build as drawn",
+/// about 1.95 s a foe): its die lit before its blow (0.35), the blow flying
+/// figure to figure (0.30) and the number popping at the figure (0.45), then
+/// the health bar dropping (0.40), then a beat before the next foe (0.45).
+const int foeActGlowMs = 350;
+const int foeFlightMs = 300;
+const int foeNumberMs = 450;
+const int foeBarMs = 400;
+const int foeActBlowMs = foeFlightMs + foeNumberMs + foeBarMs;
+const int foeActPauseMs = 450;
+
+/// Each of the player's actions, in ms at x1, alone (v2.10.184, about 1.9 s):
+/// the caster glows (0.30), the skill flies (0.35) and the number pops at the
+/// target (0.45), then that target's bar drops (0.40), then a beat (0.40).
+const int playerActGlowMs = 300;
+const int playerFlightMs = 350;
+const int playerNumberMs = 450;
+const int playerBarMs = 400;
+const int playerBeatMs = 400;
+const int playerActMs = playerActGlowMs +
+    playerFlightMs +
+    playerNumberMs +
+    playerBarMs +
+    playerBeatMs;
+
+/// How much shorter the FAST pill plays the same turn (about 3 times).
+const int foeFastDivisor = 3;
+
+/// One beat of the foes' turn of [ms] (at x1) as it plays: [foeFastDivisor]
+/// times shorter under FAST, divided by the Dice [speed] on top.
+Duration foeBeatTime(int ms, {required bool fast, required DiceSpeed speed}) =>
+    diceTimeFor(
+        Duration(milliseconds: fast ? ms ~/ foeFastDivisor : ms), speed);
+
+extension _FightFoePacing on _FightScreenState {
+  /// Whether the foes' turn is played foe by foe: the Tower's foe dice, not
+  /// under a quick resolve (the blows then land together). The FAST pill plays
+  /// it too, about 3 times shorter ([foeFastDivisor]).
+  bool get _foePaced => widget.modifiers.foeDice && !_quick;
+
+  /// [ms] (at x1) as this fight plays it: about 3 times shorter under FAST,
+  /// divided by the Dice speed on top.
+  Duration _foeTime(int ms) =>
+      foeBeatTime(ms, fast: _fastOn, speed: ref.read(diceSpeedProvider));
+
+  /// Whether a blow's health bar waits for its number (the Tower's effects
+  /// playing, not under a quick resolve or Reduce Motion).
+  bool get _hpLag => widget.modifiers.tower && _effectsOn && !_quick && !_still;
+
+  /// The health a bar shows for [id] (`m:` plus a member's id or `e:` plus a foe's key): held at what
+  /// it was while a blow's effect plays, so the number reads before the bar
+  /// moves.
+  int _shownHp(String id, int actual) => _hpHold[id] ?? actual;
+
+  /// The health of every fighter now, by bar id.
+  Map<String, int> _hpSnapshot() => {
+        for (final m in _party) 'm:${m.id}': m.currentHealth,
+        for (final e in _enemies) 'e:${e.key}': e.currentHealth,
+      };
+
+  /// The bars of a round of the player's actions: held at [before] (their
+  /// health as the round began) and moved to each action's own [steps] (the
+  /// health after it, at [atMs] x1 from now: after its number), then let go
+  /// at [endMs]. Timers the screen cancels when it goes.
+  void _holdHpSteps(Map<String, int> before,
+      List<({int atMs, Map<String, int> shown})> steps, int endMs) {
+    if (!_hpLag) return;
+    final now = _hpSnapshot();
+    final ids = [
+      for (final e in now.entries)
+        if (e.value != before[e.key]) e.key,
+    ];
+    if (ids.isEmpty) return;
+    for (final id in ids) {
+      _hpHold[id] = before[id]!;
+      _hpTimers[id]?.cancel();
+    }
+    for (final (k, step) in steps.indexed) {
+      _hpTimers['step#$k'] = Timer(_foeTime(step.atMs), () {
+        for (final id in ids) {
+          if (_hpHold.containsKey(id)) _hpHold[id] = step.shown[id] ?? now[id]!;
+        }
+        if (mounted) _update(() {});
+      });
+    }
+    _hpTimers['step#end'] = Timer(_foeTime(endMs), () {
+      for (final id in ids) {
+        _hpHold.remove(id);
+      }
+      if (mounted) _update(() {});
+    });
+  }
+
+  /// Holds [id]'s bar at [before] until [ms] (at x1) from now, and holds it
+  /// that long again if another blow comes first. The release is a timer the
+  /// screen cancels when it goes.
+  void _holdHp(String id, int before, int ms) {
+    if (!_hpLag) return;
+    _hpHold.putIfAbsent(id, () => before);
+    _hpTimers[id]?.cancel();
+    _hpTimers[id] = Timer(_foeTime(ms), () {
+      _hpHold.remove(id);
+      _hpTimers.remove(id);
+      if (mounted) _update(() {});
+    });
+  }
+
+  /// Waits [ms] (at x1; the Dice speed divides it), or until a tap skips it.
+  /// The wait is a timer the screen cancels when it goes ([_skipFoeBeat]):
+  /// no timer is left pending when the fight is left mid-turn.
+  Future<void> _foeBeat(int ms) {
+    final skip = _foeBeatSkip = Completer<void>();
+    _foeBeatTimer?.cancel();
+    _foeBeatTimer = Timer(_foeTime(ms), () {
+      if (!skip.isCompleted) skip.complete();
+    });
+    return skip.future.whenComplete(() {
+      if (identical(_foeBeatSkip, skip)) {
+        _foeBeatSkip = null;
+        _foeBeatTimer?.cancel();
+      }
+    });
+  }
+
+  /// A tap on the board: the step in progress ends.
+  void _skipFoeBeat() {
+    final skip = _foeBeatSkip;
+    if (skip != null && !skip.isCompleted) skip.complete();
+  }
+}
+
+extension _FightFoeDice on _FightScreenState {
+  /// Opens the round's foes' phase: each living foe's die built from its
+  /// moves (enemyDieFacesOf) and set on the move it rolled. A wind-up's
+  /// release is set without a throw; a foe rolled at its own turn (a
+  /// reactive foe) keeps its die face down. The phase lasts one throw, none
+  /// under a quick resolve, reduced motion or fast rounds.
+  void _openFoePhase() {
+    if (!widget.modifiers.foeDice || _over) return;
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+    final faces = <String, List<FoeDieFace>>{};
+    final landed = <String, int?>{};
+    final locked = <String>{};
+    for (final enemy in _enemies) {
+      if (!enemy.isAlive) continue;
+      final pending = enemy.pendingMove;
+      if (pending == null) {
+        // Rolled at its own turn: face down until then.
+        faces[enemy.key] = const [];
+        landed[enemy.key] = null;
+        continue;
+      }
+      final rolled = foeDieFaceOfMove(pending.move);
+      if (pending.release || skills == null) {
+        if (pending.release) locked.add(enemy.key);
+        faces[enemy.key] = [rolled];
+        landed[enemy.key] = 0;
+        continue;
+      }
+      var die = enemyDieFacesOf({...enemy.data, 'damage': enemy.damage}, skills,
+          healthPercent: enemy.maxHealth <= 0
+              ? 100
+              : enemy.currentHealth / enemy.maxHealth * 100,
+          elementsHit: enemy.elementsHitThisRound);
+      final seed = Object.hash(_roundsStarted, enemy.key);
+      var at = foeDieLandedFaceOf(die, pending.move.skillId, seed);
+      if (at == null || die[at] != rolled) {
+        // A move the odds didn't put on the die (a reaction), or one its
+        // numbers moved since: the face shows what was rolled.
+        at ??= die.isEmpty ? 0 : seed.abs() % die.length;
+        die = [...die];
+        if (die.isEmpty) {
+          die.add(rolled);
+        } else {
+          die[at] = rolled;
+        }
+      }
+      faces[enemy.key] = die;
+      landed[enemy.key] = at;
+    }
+    _foeDieFaces = faces;
+    _foeDieLanded = landed;
+    _foeDieLocked = locked;
+    final done = _foePhaseDone = Completer<void>();
+    final instant = _quick || _still || faces.isEmpty;
+    if (instant) {
+      _closeFoePhase();
+      return;
+    }
+    _update(() => _foePhase = true);
+    // The throw: the dice tumble together for 900 ms and are read for 350
+    // ms (storyboard A of the user's "slow the foes down, as a dice
+    // throw"); the flight to the icons (130 ms) follows in _closeFoePhase.
+    // The Dice speed divides it; a tap on the tray lands them at once.
+    _foePhaseTimer?.cancel();
+    _foePhaseTimer = Timer(
+        _foeTime(foeThrowBannerMs + foeThrowTumbleMs + foeThrowReadMs), () {
+      if (identical(_foePhaseDone, done)) _closeFoePhase();
+    });
+  }
+
+  /// The foes' dice landed: the player's turn (Roll, Roll for me, the fast
+  /// rounds) goes on.
+  void _closeFoePhase() {
+    _foePhaseTimer?.cancel();
+    final done = _foePhaseDone;
+    // The dice fly from the tray to their icons before the tray goes.
+    if (_foePhase && mounted) _flyFoeDice();
+    if (_foePhase && mounted) _update(() => _foePhase = false);
+    _foePhase = false;
+    if (done != null && !done.isCompleted) {
+      widget.onFoeDice?.call(_foeDiceViews);
+      done.complete();
+    }
+  }
+
+  /// Runs [then] once the foes' phase is over (at once when none is open).
+  void _afterFoePhase(void Function() then) {
+    final done = _foePhaseDone;
+    if (!_foePhase || done == null || done.isCompleted) {
+      then();
+      return;
+    }
+    done.future.then((_) {
+      if (mounted) then();
+    });
+  }
+
+  /// The round's foes' dice as the screen may show them, in the foes' turn
+  /// order: each read at the party's tier now (foeDieViewOf strips what the
+  /// eye doesn't read), with what the round changed since the throw (a
+  /// wind-up broken, a stun, a foe fallen).
+  List<FoeDieView> get _foeDiceViews => [
+        for (final enemy in _enemies)
+          if (_foeDieFaces[enemy.key] case final faces?)
+            foeDieViewOf(
+              enemyKey: enemy.key,
+              enemyId: enemy.enemyId,
+              // The Tower's early read (tower_gentle_start.dart): the dice
+              // only, not the telegraph badges.
+              tier:
+                  _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead),
+              faces: faces,
+              landed: _foeDieLanded[enemy.key],
+              targetId: enemy.pendingMove?.targetId,
+              locked: _foeDieLocked.contains(enemy.key),
+              live: faces.isEmpty,
+              next: enemy.nextMove == null
+                  ? null
+                  : foeDieFaceOfMove(enemy.nextMove!.move),
+              broken: _foeDieLocked.contains(enemy.key) &&
+                  enemy.isAlive &&
+                  enemy.chargedBlow == null,
+              stunned: enemy.statusEffects
+                  .any((e) => e.type == StatusEffectType.stun),
+              gone: !enemy.isAlive,
+            ),
+      ];
+}
+
+extension _FightFoeFlight on _FightScreenState {
+  /// The foes' dice fly from the tray up to their icons under the bars and
+  /// shrink into them (about 130 ms, the icons hidden until they land). Not
+  /// under reduced motion, a quick resolve or fast rounds: the icons are
+  /// simply there.
+  void _flyFoeDice() {
+    if (_still || _quick || _fastOn) return;
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+    final flights = <({Rect from, Rect to, FoeDieFaceView? face})>[];
+    for (final view in _foeDiceViews) {
+      if (view.locked || view.gone) continue;
+      final from = _globalRectOf(_foeTrayKeys[view.enemyKey]);
+      final to = _globalRectOf(_foeChipKeys[view.enemyKey]);
+      if (from == null || to == null) continue;
+      flights.add((from: from, to: to, face: foeLandedFaceOf(view)));
+    }
+    if (flights.isEmpty) return;
+    _foeFlying = true;
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 130),
+          curve: Curves.easeIn,
+          onEnd: () {
+            entry.remove();
+            if (mounted) _update(() => _foeFlying = false);
+          },
+          builder: (_, t, __) => Stack(children: [
+            for (final f in flights)
+              Positioned.fromRect(
+                rect: Rect.lerp(f.from, f.to, t)!,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: FittedBox(child: FoeDieGlyph(face: f.face, size: 56)),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+  }
+
+  Rect? _globalRectOf(GlobalKey? key) {
+    final box = key?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+}

@@ -5,6 +5,10 @@ part of '../fight_screen.dart';
 /// their chibi in it and their nameplates (FightBlock's ink plate) laid over
 /// the top. The cards are the usual slots with their taps and keys; only
 /// their place changed. Used instead of [_buildSlots] under the Tower.
+/// How one fighter panel is filled: [wide] today's (the plate beside the
+/// figure), [slim] the plate only, [stacked] the plate over a tall figure.
+enum _PanelMode { wide, slim, stacked }
+
 extension _TowerPanels on _FightScreenState {
   static const double _panelGap = 4;
 
@@ -22,212 +26,565 @@ extension _TowerPanels on _FightScreenState {
     // line; several stand under theirs.
     final foeLone = _enemies.length == 1;
     final partyLone = _party.length == 1;
-    final foeH = figures ? (foeLone ? 128.0 : (tall ? 184.0 : 128.0)) : 84.0;
+    // A tall phone's spare height goes to the two panels (the dice board keeps
+    // the rest): up to about 120 px more, a little more to the foe's.
+    final spare =
+        figures ? towerPanelSpare(MediaQuery.sizeOf(context).height) : 0.0;
+    final foeH = (figures ? (foeLone ? 128.0 : (tall ? 184.0 : 128.0)) : 84.0) +
+        spare * 0.55;
     final partyH =
-        figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0;
-    final figureH = tall ? 84.0 : 56.0;
-    // The foe the picked die is aimed at (its index in the row), if any.
-    final aimed = _towerAimedFoe();
+        (figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0) +
+            spare * 0.45;
+    final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
+    // The figure the picked die is aimed at (a foe it strikes, a hero it
+    // heals or guards) and the heroes a blow is on its way to.
+    final aimedFigure = _towerAimedFigure();
+    final hitAllies = _towerHitAllies(items);
+    // The layout of the two panels (null: today's, foe above and "You" under).
+    // The fight's own layout: a rival's two panels side by side (one foe), a
+    // boss's tall panel, an Elite's small step; a forced one wins (pictures,
+    // tests).
+    final layout = towerPanelLayout.value ??
+        (widget.rival && _enemies.length == 1
+            ? TowerPanelLayout.rival
+            : _enemies.any((e) => isBossEnemy(e.enemyId, e.data))
+                ? TowerPanelLayout.boss
+                : _isElite
+                    ? TowerPanelLayout.elite
+                    : TowerPanelLayout.ordinary);
+    final total = foeH + _panelGap + partyH;
     Widget panel(
       double height,
       bool foes,
-      List<Widget> cards,
-    ) =>
+      List<Widget> cards, {
+      _PanelMode mode = _PanelMode.wide,
+      double figScale = 1,
+      double figBottom = 22,
+      bool mirror = false,
+      double plateInset = 0,
+      bool insetAtGutterRight = false,
+      double plateRight = 0,
+      bool showPips = true,
+      Widget? overlay,
+      List<Offset> Function(double w, double h)? shape,
+    }) =>
         LayoutBuilder(builder: (context, box) {
           final w = box.maxWidth;
           // Slanted edges: the foes' panel rises to the right, the party's
           // falls, so the two read as one cut picture.
-          final pts = foes
-              ? [
-                  const Offset(6, 14),
-                  Offset(w - 6, 6),
-                  Offset(w - 6, height - 6),
-                  Offset(6, height - 6),
-                ]
-              : [
-                  const Offset(6, 6),
-                  Offset(w - 6, 6),
-                  Offset(w - 6, height - 6),
-                  Offset(6, height - 14),
-                ];
-          return InkSlantPanel(
-            size: Size(w, height),
-            points: pts,
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset(plate,
-                  fit: BoxFit.cover,
-                  alignment:
-                      foes ? const Alignment(0, 0.25) : Alignment.bottomCenter,
-                  filterQuality: FilterQuality.none,
-                  errorBuilder: (c, e, s) => const ColoredBox(color: inkDeep)),
-              if (figures && foes && aimed != null)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      key: const Key('tower_aim_splash'),
-                      painter: InkSplashPainter(
-                          (aimed + 0.5) / _enemies.length, height - 40),
+          final pts = shape?.call(w, height) ??
+              (foes
+                  ? [
+                      const Offset(6, 14),
+                      Offset(w - 6, 6),
+                      Offset(w - 6, height - 6),
+                      Offset(6, height - 6),
+                    ]
+                  : [
+                      const Offset(6, 6),
+                      Offset(w - 6, 6),
+                      Offset(w - 6, height - 6),
+                      Offset(6, height - 14),
+                    ]);
+          final wide = mode == _PanelMode.wide;
+          final stacked = mode == _PanelMode.stacked;
+          final showFigure = figures && mode != _PanelMode.slim;
+          Widget figure = FightFigures(
+            allies: foes ? const [] : [for (final m in _party) _headIdFor(m)],
+            foes: foes ? [for (final e in _enemies) e.enemyId] : const [],
+            height: figureH * figScale,
+            allyKeys: foes ? null : [for (final m in _party) _figureKey(m.id)],
+            foeKeys:
+                foes ? [for (final e in _enemies) _figureKey(e.key)] : null,
+            aimedAlly: aimedFigure != null && !aimedFigure.foe && !foes
+                ? aimedFigure.index
+                : null,
+            aimedFoe: aimedFigure != null && aimedFigure.foe && foes
+                ? aimedFigure.index
+                : null,
+            hitAllies: foes ? const {} : hitAllies,
+            onTap: aimedFigure == null ? null : _towerTapFigure,
+            dragging: _draggingDie != null,
+            heroFast: _fastRunning,
+            canDrop: _towerCanDrop,
+            onDrop: _towerDrop,
+          );
+          if (mirror) {
+            figure = Transform.flip(flipX: true, child: figure);
+          }
+          // The snow falls between the plate and the figures: the scope's
+          // overlay hands its flakes to the panels (SnowFlakesHandOff).
+          final snow = inkSnowFieldOf(context);
+          return SnowFlakesHandOff(
+            child: PanelFxShake(
+              foe: foes,
+              child: InkSlantPanel(
+                key: foes
+                    ? PanelFxKeys.of(context).foe
+                    : PanelFxKeys.of(context).party,
+                size: Size(w, height),
+                points: pts,
+                knockOn: panelFx,
+                knockWhen: () => panelFx.hitOn(foes),
+                child: Stack(fit: StackFit.expand, children: [
+                  Image.asset(plate,
+                      fit: BoxFit.cover,
+                      alignment: foes
+                          ? const Alignment(0, 0.25)
+                          : Alignment.bottomCenter,
+                      filterQuality: FilterQuality.none,
+                      errorBuilder: (c, e, s) =>
+                          const ColoredBox(color: inkDeep)),
+                  if (snow != null)
+                    Positioned.fill(
+                        child:
+                            SnowFlakesLayer(field: snow, salt: foes ? 1 : 2)),
+                  if (overlay != null) overlay,
+                  if (figures && foes)
+                    Positioned(
+                      right: 14,
+                      bottom: 14,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (final e in _enemies)
+                          if (e.isAlive)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: _towerEye(e),
+                            ),
+                      ]),
+                    ),
+                  if (figures && !foes && _party.isNotEmpty && showPips)
+                    Positioned(
+                      left: 96,
+                      // Off the slanted gutter when the player stands left.
+                      right: 14 + (insetAtGutterRight ? plateInset : 0),
+                      bottom: 14,
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: _towerOddsPips()),
+                    ),
+                  if (showFigure)
+                    Positioned(
+                      // A lone fighter: a box 176 wide holds its half (84) at the
+                      // panel's edge; several share the whole width.
+                      left: stacked || !(cards.length == 1 && foes) ? 8 : null,
+                      right:
+                          stacked || !(cards.length == 1 && !foes) ? 8 : null,
+                      width:
+                          cards.length == 1 && !stacked ? 176 * figScale : null,
+                      bottom: figBottom,
+                      child: IgnorePointer(
+                        ignoring: aimedFigure == null,
+                        child: stacked ? Center(child: figure) : figure,
+                      ),
+                    ),
+                  Positioned(
+                    // One fighter's plate leaves its picture room to stand
+                    // beside it (the hero left, a lone foe right), as in the
+                    // approved A.
+                    // [plateInset] keeps a plate off the slanted gutter: on the
+                    // party's side by default, on the left panel's right edge
+                    // and the right panel's left edge in the rival layout.
+                    left: 12 +
+                        (insetAtGutterRight
+                            ? (foes ? plateInset : 0)
+                            : (!foes ? plateInset : 0)) +
+                        (wide && !foes && figures && cards.length == 1
+                            ? 96
+                            : 0),
+                    right: 12 +
+                        plateRight +
+                        (insetAtGutterRight
+                            ? (!foes ? plateInset : 0)
+                            : (foes ? plateInset : 0)) +
+                        (wide && foes && figures && cards.length == 1 ? 96 : 0),
+                    top: foes ? 18 : 10,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < cards.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          Expanded(child: cards[i]),
+                        ],
+                      ],
                     ),
                   ),
-                ),
-              if (figures)
-                Positioned(
-                  // A lone fighter: a box 176 wide holds its half (84) at the
-                  // panel's edge; several share the whole width.
-                  left: cards.length == 1 && foes ? null : 8,
-                  right: cards.length == 1 && !foes ? null : 8,
-                  width: cards.length == 1 ? 176 : null,
-                  bottom: 22,
-                  child: IgnorePointer(
-                    child: FightFigures(
-                      allies: foes
-                          ? const []
-                          : [for (final m in _party) _headIdFor(m)],
-                      foes: foes
-                          ? [for (final e in _enemies) e.enemyId]
-                          : const [],
-                      height: figureH,
-                    ),
-                  ),
-                ),
+                ]),
+              ),
+            ),
+          );
+        });
+
+    final foeCards = [
+      for (final e in _enemies)
+        KeyedSubtree(
+          key: _enemyCardKey(e.key),
+          child: VfxRecoil(
+            controller: _vfx,
+            anchor: _enemyCardKey(e.key),
+            flash: false,
+            child: _buildEnemySlot(e, previews),
+          ),
+        ),
+    ];
+    final partyCards = [
+      for (final m in _party)
+        KeyedSubtree(
+          key: _memberCardKey(m.id),
+          child: VfxRecoil(
+            controller: _vfx,
+            anchor: _memberCardKey(m.id),
+            child: _buildPartySlot(m, items),
+          ),
+        ),
+    ];
+    switch (layout) {
+      case TowerPanelLayout.ordinary:
+        break;
+      case TowerPanelLayout.elite:
+        // A small step: the foe's panel a fifth taller.
+        final fh = foeH * 1.2;
+        return Column(children: [
+          SizedBox(
+              height: fh, child: panel(fh, true, foeCards, figScale: 1.15)),
+          const SizedBox(height: _panelGap),
+          SizedBox(
+              height: total - fh - _panelGap,
+              child: panel(total - fh - _panelGap, false, partyCards)),
+        ]);
+      case TowerPanelLayout.boss:
+        // The boss scene: the boss facing the viewer in its tall panel, the hero
+        // from behind in the strip under it, offset to the right so he never
+        // covers the boss, his head and shoulders over the seam.
+        final bossFrame = _enemies.length == 1
+            ? bossSouthAsset(_enemies.first.enemyId)
+            : null;
+        final heroFrame = heroNorthAsset(heroWalkOf(context));
+        if (bossFrame != null && heroFrame != null && figures) {
+          const stripH = 70.0;
+          final bh = total - stripH - _panelGap;
+          panelFx.loneFoeX = 0.5;
+          return SizedBox(
+            height: total,
+            child: Stack(clipBehavior: Clip.none, children: [
+              Column(children: [
+                SizedBox(
+                    height: bh,
+                    child: panel(bh, true, foeCards, mode: _PanelMode.slim)),
+                const SizedBox(height: _panelGap),
+                SizedBox(
+                    height: stripH,
+                    child: LayoutBuilder(
+                        builder: (context, box) =>
+                            panel(stripH, false, partyCards,
+                                mode: _PanelMode.slim,
+                                // The odds (Crit, Block...) are drawn over
+                                // the hero, below: he must not hide one.
+                                showPips: false,
+                                plateRight: box.maxWidth * 0.3))),
+              ]),
+              // The boss stands over its panel's header strip (name, health
+              // bar), to the right of the bar's numbers, so his head is seen
+              // (the user's "the boss should be over the health bar").
               Positioned(
-                // One fighter's plate leaves its picture room to stand beside
-                // it (the hero left, a lone foe right), as in the approved A.
-                left: 12 + (!foes && figures && cards.length == 1 ? 96 : 0),
-                right: 12 + (foes && figures && cards.length == 1 ? 96 : 0),
-                top: foes ? 18 : 10,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < cards.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 6),
-                      Expanded(child: cards[i]),
-                    ],
-                  ],
+                left: 0,
+                right: 0,
+                top: 0,
+                height: bh,
+                child: PanelFxShake(
+                  foe: true,
+                  child: Align(
+                    alignment: const Alignment(0.42, 1),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: BossSceneFigure(
+                          key: const Key('boss_scene_foe'),
+                          asset: bossFrame,
+                          height: bh - 34),
+                    ),
+                  ),
+                ),
+              ),
+              // The hero, over the seam (outside the panels' clip).
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 6,
+                child: PanelFxShake(
+                  foe: false,
+                  child: Align(
+                    alignment: const Alignment(0.62, 0),
+                    child: BossSceneFigure(
+                        key: const Key('boss_scene_hero'),
+                        asset: heroFrame,
+                        height: 92),
+                  ),
+                ),
+              ),
+              // The odds of the strip, over the hero.
+              Positioned(
+                left: 0,
+                right: 14,
+                bottom: 9,
+                child: LayoutBuilder(
+                  builder: (context, box) => Padding(
+                    padding: EdgeInsets.only(left: box.maxWidth * 0.3),
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: _towerOddsPips()),
+                  ),
                 ),
               ),
             ]),
           );
-        });
+        }
+        panelFx.loneFoeX = 0.74;
+        // The foe's panel one and a half times taller, "You" slim under it.
+        final fh = foeH * 1.5;
+        return Column(children: [
+          SizedBox(height: fh, child: panel(fh, true, foeCards, figScale: 1.5)),
+          const SizedBox(height: _panelGap),
+          SizedBox(
+              height: total - fh - _panelGap,
+              child: panel(total - fh - _panelGap, false, partyCards,
+                  mode: _PanelMode.slim)),
+        ]);
+      case TowerPanelLayout.rival:
+        // Two tall panels side by side, facing each other, a slanted gutter:
+        // the player on the left, the rival on the right (the user's ask, 6
+        // December). Each figure stands as drawn (the hero faces right, the
+        // foe left), so no mirroring.
+        const slant = 16.0;
+        List<Offset> left(double w, double h) => [
+              const Offset(6, 6),
+              Offset(w - 6, 6),
+              Offset(w - 6 - slant, h - 6),
+              Offset(6, h - 6),
+            ];
+        List<Offset> right(double w, double h) => [
+              const Offset(6 + slant, 6),
+              Offset(w - 6, 6),
+              Offset(w - 6, h - 6),
+              Offset(6, h - 6),
+            ];
+        return FightNameWrap(
+          child: SizedBox(
+            height: total,
+            child: Row(children: [
+              Expanded(
+                child: panel(total, false, partyCards,
+                    mode: _PanelMode.stacked,
+                    figScale: 2.3,
+                    figBottom: 12,
+                    plateInset: slant + 6,
+                    insetAtGutterRight: true,
+                    shape: left),
+              ),
+              Expanded(
+                child: panel(total, true, foeCards,
+                    mode: _PanelMode.stacked,
+                    figScale: 2.3,
+                    figBottom: 12,
+                    plateInset: slant + 6,
+                    insetAtGutterRight: true,
+                    shape: right),
+              ),
+            ]),
+          ),
+        );
+    }
 
     return Column(children: [
-      _buildClimbStrip(),
-      SizedBox(
-        height: foeH,
-        child: panel(foeH, true, [
-          for (final e in _enemies)
-            KeyedSubtree(
-              key: _enemyCardKey(e.key),
-              child: VfxRecoil(
-                controller: _vfx,
-                anchor: _enemyCardKey(e.key),
-                flash: false,
-                child: _buildEnemySlot(e, previews),
-              ),
-            ),
-        ]),
-      ),
+      SizedBox(height: foeH, child: panel(foeH, true, foeCards)),
       const SizedBox(height: _panelGap),
-      SizedBox(
-        height: partyH,
-        child: panel(partyH, false, [
-          for (final m in _party)
-            KeyedSubtree(
-              key: _memberCardKey(m.id),
-              child: VfxRecoil(
-                controller: _vfx,
-                anchor: _memberCardKey(m.id),
-                child: _buildPartySlot(m, items),
-              ),
-            ),
-        ]),
-      ),
+      SizedBox(height: partyH, child: panel(partyH, false, partyCards)),
     ]);
   }
 
-  /// The index of the foe the picked die is aimed at (more than one foe
-  /// standing, a die picked and not kept), else null.
-  int? _towerAimedFoe() {
-    final picked = _dieLocks.selected;
-    if (picked == null || _isDieLocked(picked) || _enemies.length < 2) {
+  /// The eye of a foe's telegraph tier (what the party reads of its blow).
+  Widget _towerEye(_EnemyMember foe) {
+    final tier = _effectiveTierFor(foe);
+    return InkEyeMark(tier,
+        key: Key('tower_eye_${foe.key}'),
+        tip: tr(ref, 'fight_eye_${tier.name}'));
+  }
+
+  /// The hero's odds as three small plates: dodge, crit, block (a calling with
+  /// no block shows two).
+  Widget _towerOddsPips() {
+    final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final odds = heroCombatOdds(hero);
+    Widget pip(String key, double value) => InkOddsPip(
+          key: Key('tower_odds_$key'),
+          label: tr(ref, 'fight_odds_$key'),
+          percent: value.round(),
+          tip: tr(ref, 'fight_odds_${key}_tip')
+              .replaceAll('{n}', '${value.round()}'),
+        );
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      pip('dodge', odds.dodge),
+      const SizedBox(width: 3),
+      pip('crit', odds.crit),
+      if (odds.block > 0) ...[
+        const SizedBox(width: 3),
+        pip('block', odds.block),
+      ],
+    ]);
+  }
+
+  /// The key of the figure of the fighter [id] (a party member's id, a foe's
+  /// key): where the aim line ends and where the targeting marks stand.
+  GlobalKey _figureKey(String id) =>
+      _cardKeys.putIfAbsent('figure:$id', GlobalKey.new);
+
+  /// The figure the picked die is aimed at: the foe it strikes, the hero it
+  /// heals, or (a guard, a ward) its own hero. Null with no die picked, or
+  /// while the dice fly.
+  ({bool foe, int index})? _towerAimedFigure() {
+    final id = _dieLocks.selected;
+    if (id == null || _rolling || !_awaitingDecision || _over) return null;
+    final actor = _memberById(id);
+    if (actor == null || _currentFaces[id] == null || _isDieLocked(id)) {
       return null;
     }
-    final target = _selectedTargets[picked];
-    if (target == null) return null;
-    final i = _enemies.indexWhere((e) => e.key == target);
-    return i < 0 ? null : i;
+    if (_strikerIds().contains(id)) {
+      final target = _strikeTargetFor(actor);
+      if (target != null) {
+        final i = _enemies.indexWhere((e) => e.key == target.key);
+        if (i >= 0) return (foe: true, index: i);
+      }
+    }
+    final heals = _healAimable(id);
+    final who = heals ? _healTargetFor(actor) : actor;
+    final i = _party.indexWhere((m) => m.id == who.id);
+    return i < 0 ? null : (foe: false, index: i);
   }
 
-  /// The 30 floors as a strip of ticks, those climbed in paper, this one in
-  /// red, the bosses' taller and outlined in red (the approved A's header).
-  Widget _buildClimbStrip() {
-    final floor = FightPlateOverride.maybeOf(context)?.floor ?? 1;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: SizedBox(
-        key: const Key('tower_climb_strip'),
-        height: 20,
-        child: Row(children: [
-          for (var i = 1; i <= 30; i++)
-            Expanded(
-              child: Container(
-                margin: EdgeInsets.fromLTRB(0.8, i % 10 == 0 ? 0 : 6, 0.8, 0),
-                decoration: BoxDecoration(
-                  color: i < floor
-                      ? inkGrey
-                      : i == floor
-                          ? inkRed
-                          : inkBlack,
-                  border: Border.all(
-                      color: i % 10 == 0
-                          ? inkRed
-                          : inkGrey.withValues(alpha: 0.6)),
-                ),
-              ),
-            ),
-        ]),
+  /// The blows the party reads at some tier: each living foe that will strike
+  /// a hero standing, with that hero and how much of the blow is read.
+  List<({_EnemyMember foe, _PartyMember hero, TelegraphTier tier})>
+      _towerThreats() {
+    if (_over || _rolling || !_awaitingDecision) return const [];
+    return [
+      for (final e in _enemies)
+        if (e.isAlive && !e.staggered && e.pendingMove != null)
+          if (_memberById(e.pendingMove!.targetId) case final hero?)
+            if (!hero.isKnockedOut &&
+                _effectiveTierFor(e) != TelegraphTier.none)
+              (foe: e, hero: hero, tier: _effectiveTierFor(e)),
+    ];
+  }
+
+  /// The heroes a blow the party reads is on its way to (tinted red).
+  Set<int> _towerHitAllies(Map<String, dynamic> items) => {
+        for (final t in _towerThreats())
+          if (_party.indexWhere((m) => m.id == t.hero.id) case final i
+              when i >= 0)
+            i,
+      };
+
+  /// Whether the die being dragged may be dropped on a figure: a striking die
+  /// on a living foe, a healing die on a hero.
+  bool _towerCanDrop(bool foe, int index) {
+    final id = _draggingDie;
+    final actor = id == null ? null : _memberById(id);
+    if (actor == null || _foesBusy) return false;
+    if (foe) {
+      return index < _enemies.length &&
+          _enemies[index].isAlive &&
+          _strikerIds().contains(id);
+    }
+    return index < _party.length && _healAimable(id);
+  }
+
+  /// A die dropped on a figure aims it there.
+  void _towerDrop(bool foe, int index, String dieId) =>
+      _towerAim(dieId, foe, index);
+
+  /// A tap on a figure with a die picked: the same as a tap on its card.
+  void _towerTapFigure(bool foe, int index) {
+    final id = _dieLocks.selected;
+    if (id != null) _towerAim(id, foe, index);
+  }
+
+  void _towerAim(String id, bool foe, int index) {
+    final picked = _memberById(id);
+    if (picked == null || _foesBusy) return;
+    _update(() {
+      _draggingDie = null;
+      if (foe) {
+        if (index >= _enemies.length) return;
+        final enemy = _enemies[index];
+        if (_enemies.length > 1 &&
+            enemy.isAlive &&
+            _strikerIds().contains(picked.id) &&
+            (picked.isPlayer || !_companionsAutoAim) &&
+            _selectedTargets.containsKey(picked.id)) {
+          _selectedTargets[picked.id] = enemy.key;
+          _selectedActorId = picked.id;
+          _autoAssignTargets();
+        }
+      } else if (index < _party.length && _healAimable(id)) {
+        _setHealTarget(id, _party[index].id);
+      }
+    });
+  }
+
+  /// The kept dice in one strip under the board, in the Tower's ink (the
+  /// user: "the die stored instead of the faces"): "Kept 0/1" and "No die
+  /// kept", or the die kept with the face it holds. A double tap puts it back
+  /// while it can be; a long press on it (or on the die on the board) opens
+  /// its faces ([_showFaceSheet]).
+  Widget _buildTowerKeptStrip(List<_PartyMember> acting) {
+    final kept = [
+      for (final a in acting)
+        if (_lockedActorIds.contains(a.id)) a,
+    ];
+    final any = kept.isNotEmpty;
+    const label = TextStyle(
+        fontFamily: InkFonts.display,
+        fontSize: 11,
+        height: 1.15,
+        color: inkPaper);
+    return Container(
+      key: const Key('tower_kept_strip'),
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+      constraints: const BoxConstraints(minHeight: 48),
+      decoration: BoxDecoration(
+        color: inkDark,
+        border: Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
       ),
-    );
-  }
-
-  /// The faces of the first acting die in one strip under the board, the one
-  /// rolled lit red (the approved A: the real dice with the face strip).
-  Widget _buildTowerFaceStrip(_PartyMember actor) {
-    final faces = actor.dieFaces;
-    if (faces.isEmpty) return const SizedBox.shrink();
-    final lit = _currentFaces[actor.id]?.faceIndex;
-    return Padding(
-      key: const Key('tower_face_strip'),
-      padding: const EdgeInsets.only(top: 6),
       child: Row(children: [
-        for (var i = 0; i < faces.length; i++)
+        Text('${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
+            style: label),
+        const SizedBox(width: 12),
+        if (!any)
           Expanded(
-            child: Container(
-              height: 28,
-              margin: const EdgeInsets.symmetric(horizontal: 1.5),
-              decoration: BoxDecoration(
-                color: inkDeep,
-                border: Border.all(
-                    color: i == lit ? inkRed : inkGrey.withValues(alpha: 0.6),
-                    width: i == lit ? 2 : 1),
-              ),
-              alignment: Alignment.center,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(faceKind('${faces[i]['type']}').icon,
-                      size: IconSize.inline,
-                      color: i == lit ? inkPaper : inkGrey),
-                  if (faces[i]['value'] != null)
-                    Text(' ${faces[i]['value']}',
-                        style: TextStyle(
-                            fontSize: 10,
-                            height: 1,
-                            color: i == lit ? inkPaper : inkGrey)),
-                ]),
-              ),
-            ),
+            child: Text(tr(ref, 'dice_kept_none'),
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                    color: inkGrey)),
+          )
+        else ...[
+          for (final actor in kept) _keptDie(actor),
+          Expanded(
+            child: Text(
+                [
+                  for (final actor in kept)
+                    if (_currentFaces[actor.id] case final f?)
+                      '${f.faceName.isEmpty ? f.type : f.faceName} ${f.value}',
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose, fontSize: 12, color: inkPaper)),
           ),
+        ],
       ]),
     );
   }
@@ -315,3 +672,9 @@ extension _TowerPanels on _FightScreenState {
     );
   }
 }
+
+/// How much taller the Tower fight's two panels stand on a screen
+/// [screenHeight] tall: nothing under 780 px, then 0.6 px for every px of
+/// height above, up to 120 px (a 980 px screen). The dice board keeps the rest.
+double towerPanelSpare(double screenHeight) =>
+    (screenHeight - 780).clamp(0.0, 200.0) * 0.6;

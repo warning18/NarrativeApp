@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/main.dart';
+import 'support/pump.dart';
 
 void main() {
   setUp(() {
@@ -37,9 +38,7 @@ void main() {
     }
 
     // A phone: the tabs are a bar at the bottom (a wide window has a rail).
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    usePhone(tester, const Size(390, 844));
     // The main menu's Shroud drifts for ever; still, it lets the test settle.
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);

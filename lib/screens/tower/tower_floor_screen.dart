@@ -3,18 +3,42 @@
 // and the way to fight it; once it is won, its cards (take one, or none).
 // A run is moved only through lib/data/tower/ and the controller; the fight
 // itself is played by the launcher (tower_providers.dart).
+import '../../widgets/fit_title.dart';
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/enemy_affix.dart';
+import '../../data/tower/descent_map.dart' show DescentNode, descentDepths;
+import '../../data/tower/descent_stops.dart'
+    show descentChooseStop, descentStopOf, descentStopResultOf;
+import '../../data/tower/tower_descent.dart'
+    show descentNeedsRoute, descentStep;
+import 'tower_descent_stop.dart';
+import '../../widgets/descent_map_view.dart'
+    show DescentDepthView, DescentMapScreen, DescentMiniMap, DescentProgress;
+import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
 import '../../data/tower/tower_dice.dart';
+import '../../data/tower/tower_floor_effects.dart'
+    show TowerFloorEffectKind, towerFloorEffectsOf;
+import '../../data/tower/tower_windup_preview.dart' show towerFoeWindUpOf;
+import '../../data/tower/tower_doors.dart'
+    show
+        towerDoorKindOf,
+        towerDoorOfferOf,
+        towerDoorPending,
+        towerDoorPendingFork,
+        towerDoorSkipped,
+        towerForkFloors;
 import '../../data/tower/tower_events.dart';
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_run.dart';
+import '../../data/tower/tower_gear_choice.dart' show towerGearChoiceOn;
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
+import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -25,19 +49,65 @@ import 'ink/ink_bands.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
+import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
+import 'tower_face_disc.dart';
 import 'tower_backdrop.dart';
-import 'tower_dice_panel.dart';
 import 'tower_event_card.dart';
+import 'tower_sheet_over_snow.dart';
+import 'tower_check_roll.dart';
+import 'tower_gear_replace.dart';
+import 'tower_place_skill.dart';
+import 'tower_coin_view.dart';
+import 'tower_store_menu.dart';
+import '../../data/sim_combat.dart' show SimCharacter;
+import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
+import '../../data/tower/tower_one_choice.dart'
+    show TowerLandingStep, towerLandingStepOf, towerStoreGoodsOf;
+import 'tower_heat_view.dart';
 import 'tower_look.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_weather_tag.dart';
 import 'tower_ladder.dart';
+import '../../data/tower/tower_rules4.dart' show towerHexedOf, towerPedlarPrice;
+import '../../theme/icon_sizes.dart';
+import 'tower_oath_moment.dart';
+import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
 import 'tower_providers.dart';
+import 'tower_bookmarks.dart';
+import 'tower_door_step.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../providers/combat_settings_provider.dart'
+    show towerFastRoundsProvider;
+import 'tower_arrival.dart';
+import 'tower_popins.dart';
+import 'tower_dice_read.dart';
+import 'tower_motion.dart';
+import 'tower_health_band.dart';
+import 'tower_floor_header.dart';
+import 'tower_sky.dart' show towerSkyOf;
+import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
 import '../../theme/frame_style.dart' show EnvParts;
 import '../../widgets/ink_panel.dart';
+import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_loading.dart';
+import '../../feedback/feedback_ui.dart' show FeedbackSlot;
+
+const _checkModalKey = Key('tower_check_modal');
+
+/// The title bar: the Tower, or the Green Descent on a descent.
+String _towerTitleOf(WidgetRef ref, TowerRun run) =>
+    tr(ref, run.isDescent ? 'descent_title' : 'tower_name');
+
+/// "Floor 7 of 30", or a descent's "Depth 7 of 24".
+String _floorTitleOf(WidgetRef ref, TowerRun run) => run.isDescent
+    ? tr(ref, 'descent_depth_short')
+        .replaceAll('{n}', '${run.floor}')
+        .replaceAll('{max}', '$descentDepths')
+    : tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}');
 
 /// The Tower's floor, in the Tower's night theme (its body below).
 class TowerFloorScreen extends StatelessWidget {
@@ -45,7 +115,7 @@ class TowerFloorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const TowerNight(child: _TowerFloorBody());
+      const TowerNight(sky: true, child: _TowerFloorBody());
 }
 
 class _TowerFloorBody extends ConsumerStatefulWidget {
@@ -65,6 +135,26 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The floor whose spoils sheet was taken: its boon or oath comes next.
   int _spoilsTaken = 0;
 
+  /// The card picked on a table, waiting for Confirm (its index in the offer):
+  /// the choice only counts then, and Change goes back to the cards.
+  int? _pending;
+
+  /// A Green Descent's stop just played: the result's key, shown with
+  /// "Continue" before the run goes on (tower_descent_stop.dart).
+  ({String stem, int depth, int options, String result})? _stopShown;
+
+  /// Whether the held card of the run (TowerRun.held) was looked for as
+  /// the screen opened.
+  bool _heldRestored = false;
+
+  /// The open bookmark's view (stats, gear, dice), or null.
+  TowerBookmark? _bookmark;
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
   /// The Level Up screen, the main game's own, under the run's hero: a pick
   /// is owed after a floor that gained a level (the engine holds the points,
   /// Core's v1.857). What is picked goes back to the run.
@@ -73,22 +163,164 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final session = TowerLevelUpSession(run, data);
     await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => TowerNight(
-            child: session
-                .wrap(const LevelUpScreen(doneLabelKey: 'tower_continue')))));
+            child: session.wrap(const LevelUpScreen(
+                doneLabelKey: 'tower_continue', tower: true)))));
     if (!mounted) return;
     await ref.read(towerProvider.notifier).setRun(session.run);
   }
 
   /// An ended run: its marks banked, its end screen in this one's place.
   Future<void> _finish(TowerRun over) async {
+    final before = ref.read(towerProvider).value?.progress;
+    final heatBefore = before?.heatWon ?? -1;
+    final firstWin = before?.firstWinBonusOf(over) ?? 0;
     final progress = await ref.read(towerProvider.notifier).end(over);
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => TowerEndScreen(run: over, progress: progress)));
+        builder: (_) => TowerEndScreen(
+            run: over,
+            progress: progress,
+            heatBefore: heatBefore,
+            firstWinBonus: firstWin)));
+  }
+
+  /// The check being played (Face it was tapped, the result saved): its d20
+  /// pop-in is over the floor until it goes on by itself (tower_check_roll.dart),
+  /// and whether the fight follows it.
+  TowerEventResult? _checkRolling;
+  bool _checkAmbush = false;
+
+  /// Face it: the check is rolled and saved (towerResolveCheck), then its d20
+  /// plays in a pop-in and goes on with no tap, back to the floor or, when
+  /// the fight is the landing's next step, through the ambush alert into it.
+  Future<void> _faceCheck(TowerData data) async {
+    if (_checkRolling != null) return;
+    await ref.read(towerProvider.notifier).resolveCheck(data: data);
+    if (!mounted) return;
+    final run = ref.read(towerProvider).value?.run;
+    if (run == null || run.isOver) return;
+    final result = towerEventOf(run, data)?.result;
+    if (result == null || result.kind != TowerEventKind.test) return;
+    if (result.roll == null) return;
+    // The pop-in plays the die: the floor's line sets it down at once.
+    ref.read(towerProvider.notifier).markEventShown();
+    setState(() {
+      _checkRolling = result;
+      _checkAmbush = towerCheckAmbushOf(run, data);
+    });
+  }
+
+  void _checkDone(TowerData data) {
+    final ambush = _checkAmbush;
+    setState(() => _checkRolling = null);
+    if (!ambush) return;
+    final run = ref.read(towerProvider).value?.run;
+    if (run == null || run.isOver) return;
+    // The arrival pop-in is not for a floor entered by an ambush.
+    _arrivalSeen = '${run.seed}:${run.floor}';
+    _fight(run, data);
+  }
+
+  /// The floor whose pedlar pop-in was put up this visit (once a landing).
+  int? _pedlarFloor;
+
+  /// The floor-arrival pop-in (v2.10.149), once a floor of a climb: the last
+  /// one shown (`seed:floor`, kept on the device so a resume of the same
+  /// landing does not show it again) and the one up now. Null until the
+  /// saved one is read.
+  static const _arrivalPrefsKey = 'tower_arrival_seen';
+  String? _arrivalSeen;
+  bool _arrivalLoaded = false;
+  bool _arrivalFast = false;
+  String? _arrivalUp;
+
+  /// The ambush's banner up now (`seed:floor`), in place of the arrival
+  /// pop-in on an ambush floor (A of the user's pick of 6 December); and the
+  /// sudden event whose card (B) has been tapped (it opens the choice).
+  String? _ambushUp;
+  String? _eventIntroSeen;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadArrival();
+  }
+
+  Future<void> _loadArrival() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _arrivalSeen = prefs.getString(_arrivalPrefsKey);
+      _arrivalFast = prefs.getBool('tower_fast_rounds') ?? false;
+    } catch (_) {}
+    if (mounted) setState(() => _arrivalLoaded = true);
+  }
+
+  /// Puts the pop-in up the first time [run]'s landing is reached. FAST
+  /// rounds skip it (the floors go by).
+  void _maybeArrival(TowerRun run, TowerData data) {
+    if (!_arrivalLoaded || _arrivalUp != null) return;
+    if (towerLandingStepOf(run, data) == null) return;
+    if (_checkRolling != null) return;
+    if (_arrivalFast || ref.read(towerFastRoundsProvider)) return;
+    final key = '${run.seed}:${run.floor}';
+    if (_arrivalSeen == key) return;
+    _arrivalSeen = key;
+    // An ambush floor opens with the banner, then the fight (Tower only).
+    if (towerFloorEffectsOf(run, data)
+        .any((e) => e.kind == TowerFloorEffectKind.ambush)) {
+      _ambushUp = key;
+    } else {
+      _arrivalUp = key;
+    }
+    SharedPreferences.getInstance()
+        .then((p) => p.setString(_arrivalPrefsKey, key))
+        .catchError((_) => false);
+  }
+
+  /// Purse's pedlar, the landing's step after the store and the event: one
+  /// line in a pop-in of its own ("Buy a potion for N coins?"), Yes buys,
+  /// Go on (or a tap outside) declines; asked once a landing.
+  void _maybePedlar(TowerRun run, TowerData data) {
+    if (_pedlarFloor == run.floor) return;
+    if (towerLandingStepOf(run, data) != TowerLandingStep.pedlar) return;
+    _pedlarFloor = run.floor;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final yes = await showInkChoice<bool>(
+        context,
+        dialogKey: const Key('tower_pedlar_dialog'),
+        title: tr(ref, 'tower_pedlar_title'),
+        body:
+            tr(ref, 'tower_pedlar_ask').replaceAll('{n}', '$towerPedlarPrice'),
+        back: tr(ref, 'tower_pedlar_no'),
+        backKey: const Key('tower_pedlar_no'),
+        choices: [
+          InkChoice(
+              value: true,
+              key: const Key('tower_buy_potion'),
+              label: tr(ref, 'tower_pedlar_yes')),
+        ],
+      );
+      if (!mounted) return;
+      final tower = ref.read(towerProvider.notifier);
+      await (yes ?? false ? tower.buyPotion() : tower.declinePedlar());
+    });
+  }
+
+  /// "Fight with {die}": the die picked and saved (one tap), then the fight.
+  Future<void> _fightWith(String dieId, TowerData data) async {
+    if (_busy) return;
+    final next =
+        await ref.read(towerProvider.notifier).fight(dieId, data: data);
+    if (next == null || !mounted) return;
+    await _fight(next, data);
   }
 
   Future<void> _fight(TowerRun run, TowerData data) async {
     if (_busy) return;
+    // The run as the floor stands, without the pre-battle mark (the
+    // launcher sets it again): what the fight's result is worked out from.
+    run = run.copyWith(fightOpen: false);
     setState(() => _busy = true);
     try {
       final result =
@@ -101,7 +333,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           healthLeft: result.healthLeft,
           potionsLeft: result.potionsLeft,
           antidotesLeft: result.antidotesLeft,
-          rounds: result.rounds);
+          rounds: result.rounds,
+          recap: result.recap);
+      // The fight's damage and the floor's recovery, for the move's change.
+      ref.read(towerProvider.notifier).noteFight(
+          before: run.health, left: result.healthLeft, after: next.health);
       if (next.isOver) {
         await _finish(next);
       } else {
@@ -117,9 +353,41 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     }
   }
 
-  Future<void> _pick(TowerRun run, TowerData data, int? index) async {
-    final next = towerPick(run, data, index);
+  /// Card [i] of [run]'s table held (taken, its Confirm or gear question
+  /// up), or none: saved with the run (TowerRun.held), so leaving and
+  /// coming back shows the same question.
+  void _hold(TowerRun run, int? i) {
+    setState(() => _pending = i);
+    final card = i == null || i >= run.offer.length ? null : run.offer[i];
+    if (card == run.held) return;
+    ref.read(towerProvider.notifier).setRun(card == null
+        ? run.copyWith(clearHeld: true)
+        : run.copyWith(held: card));
+  }
+
+  /// The card [run] holds (TowerRun.held) where it stands on the table, or
+  /// null: a table changed since finds it no more.
+  int? _heldOn(TowerRun run) {
+    final held = run.held;
+    if (held == null || run.status != TowerStatus.choosing) return null;
+    final i = run.offer.indexOf(held);
+    return i < 0 ? null : i;
+  }
+
+  Future<void> _pick(TowerRun run, TowerData data, int? index,
+      {String? stat}) async {
+    // The card is played: nothing is held any more.
+    run = run.copyWith(clearHeld: true);
+    final gamble = index != null &&
+        index < run.offer.length &&
+        run.offer[index].kind == TowerRewardKind.gamble;
+    final next = towerPick(run, data, index, stat: stat);
     await ref.read(towerProvider.notifier).setRun(next);
+    // A gamble card turns over: what it was.
+    final revealed = next.lastGamble;
+    if (gamble && revealed != null && mounted) {
+      await towerShowGambleReveal(context, ref, revealed);
+    }
     // A rival's skip lands two floors up and the skipped floor's level-ups
     // wait there: their pick opens on the landing floor.
     if (!next.isOver &&
@@ -129,6 +397,22 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       _resumed = true;
       await _levelUp(next, data);
     }
+  }
+
+  /// A gear card taken on the replace question: the card is picked (the piece
+  /// waits on the run), then worn or dropped as asked.
+  Future<void> _pickGear(TowerRun run, TowerData data, bool equip) async {
+    // A second tap on Replace or Keep while the first is applied: nothing.
+    final i = _pending;
+    if (i == null) return;
+    setState(() => _pending = null);
+    towerShowStandingToast(context, ref, run, data, run.offer[i]);
+    await _pick(run, data, i);
+    if (!mounted) return;
+    final now = ref.read(towerProvider).value?.run;
+    if (now?.pendingGear == null) return;
+    final tower = ref.read(towerProvider.notifier);
+    await (equip ? tower.equipGear(data: data) : tower.discardGear(data: data));
   }
 
   /// The parley's choice: talk (a pass lands on the next floor, its level's
@@ -170,16 +454,174 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     await _finish(towerAbandon(run));
   }
 
+  /// The rail's fork marks of a door climb (rules 12): a mark for each fork
+  /// from floor 1, open while its door step is up, closed to the door taken
+  /// afterwards.
+  /// A descent waiting for its next node: the depth's view of the map, one
+  /// card for each way down (Maps' DescentDepthView). A way taken is saved as
+  /// the run's path and the node's fight follows, as a floor's does.
+  Widget _descentRoute(TowerRun run) {
+    final progress = DescentProgress.ofRun(run);
+    return Scaffold(
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'descent_title')),
+          actions: const [FeedbackSlot()]),
+      body: TowerBackdrop(
+        floor: run.floor,
+        descent: true,
+        child: SafeArea(
+          child: DescentDepthView(
+            key: const Key('tower_descent_route'),
+            progress: progress,
+            onGo: (node) => _descentGo(run, node),
+            onOpenMap: () => _openDescentMap(context, run),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A stop of the descent (a rest, a trader, a treasure, an event): the
+  /// choice is Core's (descentChooseStop); the screen says what it gave.
+  Widget _descentStop(TowerRun run, TowerData data) {
+    final shown = _stopShown;
+    final view = descentStopOf(run);
+    final stem = shown?.stem ?? descentStopStem(view!);
+    Future<void> choose(int option) async {
+      final language = ref.read(appLanguageProvider);
+      final next = descentChooseStop(run, data, option);
+      if (identical(next, run)) return;
+      await ref.read(towerProvider.notifier).setRun(next);
+      final done = descentStopResultOf(next, run.floor);
+      final key =
+          descentStopResultKey(language, stem, option, passed: done?.passed);
+      if (key != null && mounted) {
+        setState(() => _stopShown = (
+              stem: stem,
+              depth: run.floor,
+              options: view!.options,
+              result: key
+            ));
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+          title: FitTitle(tr(ref, 'descent_title')),
+          actions: const [FeedbackSlot()]),
+      body: TowerBackdrop(
+        floor: run.floor,
+        descent: true,
+        child: SafeArea(
+          child: DescentStopScreen(
+            stem: stem,
+            depth: shown?.depth ?? run.floor,
+            options: shown?.options ?? view!.options,
+            resultKey: shown?.result,
+            onChoose: choose,
+            onContinue: () => setState(() => _stopShown = null),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The way picked on the map: saved as the run's path; the node's fight
+  /// follows as a floor's does.
+  void _descentGo(TowerRun run, DescentNode node) =>
+      ref.read(towerProvider.notifier).setRun(descentStep(run, node.id));
+
+  /// The whole map, read-only while the party stands on its node (no way to
+  /// pick), with "Go down" while it waits for one.
+  void _openDescentMap(BuildContext context, TowerRun run) {
+    final progress = DescentProgress.ofRun(run);
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => TowerNight(
+            child: DescentMapScreen(
+                progress: progress,
+                onGo: descentNeedsRoute(run)
+                    ? (node) => _descentGo(run, node)
+                    : null))));
+  }
+
+  List<TowerForkMark> _forkMarks(TowerRun run) {
+    if (!run.doorsOn) return const [];
+    final pending = towerDoorPendingFork(run);
+    return [
+      for (var k = 0; k < towerForkFloors.length; k++)
+        TowerForkMark(
+          after: towerForkFloors[k],
+          open: pending == k
+              ? [for (final id in towerDoorOfferOf(run)) towerDoorKindOf(id)]
+              : null,
+          taken: k < run.doors.length && run.doors[k] != towerDoorSkipped
+              ? towerDoorKindOf(run.doors[k])
+              : null,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final run = ref.watch(towerProvider).value?.run;
     final data = ref.watch(towerDataProvider).value;
+    if (run != null && data == null && !run.isOver) {
+      // The saved climb is known (the start screen showed it): its frame, its
+      // rail on the floor it stands on, and nothing to wait on but the data.
+      return _FloorSkeleton(run: run);
+    }
     if (run == null || data == null || run.isOver) {
       return Scaffold(
-          appBar: AppBar(title: Text(tr(ref, 'tower_name'))),
+          appBar: AppBar(
+              title: FitTitle(tr(ref, 'tower_name')),
+              actions: const [FeedbackSlot()]),
           body: const InkLoading());
     }
+    // A card held when the screen was left: its question again (once, as
+    // the screen opens; a Change since is the player's).
+    if (!_heldRestored) {
+      _heldRestored = true;
+      _pending ??= _heldOn(run);
+      // Left on the pre-battle screen: it opens again.
+      if (run.fightOpen && run.status == TowerStatus.climbing) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _fight(run, data);
+        });
+      }
+    }
+    // A descent's stop: its scene and choices, then what the choice gave.
+    if (_stopShown != null || descentStopOf(run) != null) {
+      return _descentStop(run, data);
+    }
+    // A descent between two nodes: the map's way down comes first.
+    if (descentNeedsRoute(run)) return _descentRoute(run);
+    // A new skill waits for its face (the trial, tower_skill_face.dart): the
+    // step comes before anything else on the landing.
+    if (towerLandingStepOf(run, data) == TowerLandingStep.placeSkill) {
+      return Scaffold(
+        appBar: AppBar(
+          title: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(_towerTitleOf(ref, run))),
+          actions: const [FeedbackSlot()],
+        ),
+        body: TowerBackdrop(
+          floor: run.floor,
+          child: SafeArea(
+            child: TowerPlaceSkill(
+              run: run,
+              data: data,
+              onPlace: (face) =>
+                  ref.read(towerProvider.notifier).placeSkill(face, data: data),
+            ),
+          ),
+        ),
+      );
+    }
     final choosing = run.status == TowerStatus.choosing;
+    _maybePedlar(run, data);
+    _maybeArrival(run, data);
     // The floor's event (off for a run that plays without them).
     final event = towerEventOf(run, data);
     // How the last event moved the run, for the rail: an arrow down a fall,
@@ -216,90 +658,446 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr(ref, 'tower_name')),
+        title: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(_towerTitleOf(ref, run))),
         actions: [
           IconButton(
             key: const Key('tower_leave'),
             tooltip: tr(ref, 'tower_leave'),
-            icon: const Icon(Icons.logout),
+            icon: const PixelGlyph(PixelGlyphs.towerLeave, size: IconSize.s24),
             onPressed: _busy ? null : () => _leave(run),
           ),
+          const FeedbackSlot(),
         ],
       ),
-      body: TowerBackdrop(
-        floor: run.floor,
-        // The picture of the event on offer (the parley's guardian), until it
-        // is chosen; the floor's own otherwise.
-        asset: event != null && event.accepted == null
-            ? towerEventPlate(event.background)
-            : null,
-        child: SafeArea(
-          child: Listener(
-            // A tap anywhere puts the head on its notch at once.
-            onPointerDown: (_) => _ladder.currentState?.skip(),
-            child: Row(
-              // Tight height: the floor's scroll view fills it and starts at
-              // the top (a Row would centre a short one).
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
-                  child:
-                      TowerLadder(key: _ladder, floor: headFloor, jump: jump),
-                ),
-                Expanded(
-                  child: choosing && _spoilsTaken != run.floor
-                      ? TowerSpoilsView(
-                          run: run,
-                          onTake: () => run.offer.isEmpty &&
-                                  event?.kind != TowerEventKind.test
-                              ? _pick(run, data, null)
-                              : setState(() => _spoilsTaken = run.floor),
-                        )
-                      : choosing
-                          ? TowerOfferView(
-                              run: run,
-                              data: data,
-                              event: event,
-                              onPick: (i) => _pick(run, data, i),
-                            )
-                          : _FloorIntro(
-                              run: run,
-                              data: data,
-                              event: event,
-                              busy: _busy,
-                              onFight: () => _fight(run, data),
-                              onParley: (talk) => _parley(run, data, talk),
-                              onBuy: (id) => _buy(run, data, id),
-                              onLeaveStore: () => _leaveStore(run),
-                              onBargain: (take) => _bargain(run, data, take),
-                              onShortcut: (take) => ref
-                                  .read(towerProvider.notifier)
-                                  .setRun(towerChooseShortcut(run, data, take)),
-                            ),
-                ),
-              ],
+      body: Stack(children: [
+        TowerBackdrop(
+          floor: run.floor,
+          descent: run.isDescent,
+          // The picture of the event on offer (the parley's guardian), until it
+          // is chosen; the floor's own otherwise.
+          asset: event != null && event.accepted == null
+              ? towerEventPlate(event.background)
+              : null,
+          child: SafeArea(
+            child: Listener(
+              // A tap anywhere puts the head on its notch at once.
+              onPointerDown: (_) => _ladder.currentState?.skip(),
+              child: Stack(children: [
+                Positioned.fill(
+                    // While a bookmark is open the floor's pieces are not built, so
+                    // the snow field's drifts (it draws over everything) leave with
+                    // them instead of lying over the panel.
+                    child: _bookmark != null
+                        ? const SizedBox.shrink()
+                        : Row(
+                            // Tight height: the floor's scroll view fills it and starts at
+                            // the top (a Row would centre a short one).
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // The rail keeps its place and its width on every screen of the
+                              // floor, the card choices included: nothing jumps when they open.
+                              SizedBox(
+                                width: towerLadderWidth + 12,
+                                child: ClipRect(
+                                  child: OverflowBox(
+                                    alignment: Alignment.centerLeft,
+                                    minWidth: 0,
+                                    maxWidth: towerLadderWidth + 12,
+                                    child: run.isDescent
+                                        ? Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                8, 4, 4, 8),
+                                            child: DescentMiniMap(
+                                                progress:
+                                                    DescentProgress.ofRun(run),
+                                                width: towerLadderWidth,
+                                                onOpen: () => _openDescentMap(
+                                                    context, run)))
+                                        : Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                8, 4, 4, 8),
+                                            child: TowerLadder(
+                                                key: _ladder,
+                                                floor: headFloor,
+                                                jump: jump,
+                                                forks: _forkMarks(run),
+                                                skipped: run.skippedFloors,
+                                                best: ref
+                                                        .watch(towerProvider)
+                                                        .value
+                                                        ?.progress
+                                                        .bestFloor ??
+                                                    0),
+                                          ),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                  child: Column(children: [
+                                // The hero's health, read-only, over the doors,
+                                // the pouches, the cards and the confirm (F2).
+                                if (towerDoorPending(run) ||
+                                    (choosing && !run.checkPending))
+                                  TowerHealthBand(run: run, data: data),
+                                Expanded(
+                                    // A setback's check waiting (the event modal): the
+                                    // floor under a dimmed sheet, one button to roll it.
+                                    // The oath is a Yes/No moment, never a card.
+                                    child: TowerStepFade(
+                                        // The intro's header stays under the fade.
+                                        animate:
+                                            !towerDoorPending(run) && !choosing,
+                                        underlay:
+                                            !towerDoorPending(run) && !choosing
+                                                ? TowerSkeletonHeader(run: run)
+                                                : null,
+                                        child: TowerStepSwitcher(
+                                          // The doors open into the step they led to.
+                                          stepKey: towerDoorPending(run)
+                                              ? 'doors_${run.floor}'
+                                              : 'step',
+                                          child: towerDoorPending(run)
+                                              // The fork's three doors come first, before
+                                              // the floor's fight (rules 12).
+                                              ? TowerDoorStep(
+                                                  run: run,
+                                                  data: data,
+                                                  onTake: (i) => ref
+                                                      .read(towerProvider
+                                                          .notifier)
+                                                      .takeDoor(i, data: data),
+                                                )
+                                              : choosing &&
+                                                      run.checkPending &&
+                                                      event?.kind ==
+                                                          TowerEventKind.test
+                                                  ? _FloorIntro(
+                                                      key: _checkModalKey,
+                                                      run: run,
+                                                      data: data,
+                                                      event: event,
+                                                      busy: _busy,
+                                                      eventIntroSeen:
+                                                          _eventIntroSeen,
+                                                      onEventIntro: (key) =>
+                                                          setState(() =>
+                                                              _eventIntroSeen =
+                                                                  key),
+                                                      onFight: () =>
+                                                          _fight(run, data),
+                                                      onFace: () =>
+                                                          _faceCheck(data),
+                                                    )
+                                                  : choosing &&
+                                                          run.pendingGear !=
+                                                              null
+                                                      // The loot's gear waits on the run (a saved
+                                                      // climb, a gamble's gilded piece): the replace
+                                                      // question, no way back.
+                                                      ? TowerGearReplace(
+                                                          key: ValueKey(
+                                                              'tower_gear_${run.floor}'),
+                                                          run: run,
+                                                          data: data,
+                                                          itemId: run
+                                                              .pendingGear!
+                                                              .itemId,
+                                                          onReplace: () => ref
+                                                              .read(
+                                                                  towerProvider
+                                                                      .notifier)
+                                                              .equipGear(
+                                                                  data: data),
+                                                          onKeep: () => ref
+                                                              .read(
+                                                                  towerProvider
+                                                                      .notifier)
+                                                              .discardGear(
+                                                                  data: data),
+                                                        )
+                                                      : choosing &&
+                                                              run.table ==
+                                                                  TowerTableKind
+                                                                      .oath
+                                                          ? TowerOathMoment(
+                                                              key: ValueKey(
+                                                                  'tower_oath_${run.floor}'),
+                                                              run: run,
+                                                              data: data,
+                                                              onPick: (i) {
+                                                                if (i != null) {
+                                                                  towerShowStandingToast(
+                                                                      context,
+                                                                      ref,
+                                                                      run,
+                                                                      data,
+                                                                      run.offer[
+                                                                          i]);
+                                                                }
+                                                                _pick(run, data,
+                                                                    i);
+                                                              },
+                                                            )
+                                                          : choosing &&
+                                                                  _pending !=
+                                                                      null &&
+                                                                  _pending! <
+                                                                      run.offer
+                                                                          .length &&
+                                                                  run
+                                                                          .offer[
+                                                                              _pending!]
+                                                                          .kind ==
+                                                                      TowerRewardKind
+                                                                          .statPick
+                                                              ? TowerStatChoice(
+                                                                  run: run,
+                                                                  data: data,
+                                                                  onChange: () =>
+                                                                      _hold(run,
+                                                                          null),
+                                                                  onConfirm:
+                                                                      (stat) {
+                                                                    final i =
+                                                                        _pending!;
+                                                                    setState(() =>
+                                                                        _pending =
+                                                                            null);
+                                                                    _pick(run,
+                                                                        data, i,
+                                                                        stat:
+                                                                            stat);
+                                                                  },
+                                                                )
+                                                              : choosing &&
+                                                                      _pending !=
+                                                                          null &&
+                                                                      _pending! <
+                                                                          run.offer
+                                                                              .length &&
+                                                                      towerGearChoiceOn &&
+                                                                      run.table ==
+                                                                          TowerTableKind
+                                                                              .loot &&
+                                                                      run.offer[_pending!].kind ==
+                                                                          TowerRewardKind
+                                                                              .gear
+                                                                  // A gear card: its one step is the
+                                                                  // replace question (Change goes back).
+                                                                  ? TowerGearReplace(
+                                                                      key: ValueKey(
+                                                                          'tower_gear_pick_${run.floor}'),
+                                                                      run: run,
+                                                                      data:
+                                                                          data,
+                                                                      itemId: run
+                                                                          .offer[
+                                                                              _pending!]
+                                                                          .id,
+                                                                      onChange: () =>
+                                                                          _hold(
+                                                                              run,
+                                                                              null),
+                                                                      onReplace: () => _pickGear(
+                                                                          run,
+                                                                          data,
+                                                                          true),
+                                                                      onKeep: () => _pickGear(
+                                                                          run,
+                                                                          data,
+                                                                          false),
+                                                                    )
+                                                                  : choosing &&
+                                                                          _pending !=
+                                                                              null &&
+                                                                          _pending! <
+                                                                              run
+                                                                                  .offer.length
+                                                                      ? TowerPickConfirm(
+                                                                          run:
+                                                                              run,
+                                                                          data:
+                                                                              data,
+                                                                          reward:
+                                                                              run.offer[_pending!],
+                                                                          loot: run.rules >= 2 &&
+                                                                              run.table == TowerTableKind.loot,
+                                                                          styled:
+                                                                              run.rules >= 2 && (run.table == TowerTableKind.loot || run.table == TowerTableKind.levelUp),
+                                                                          coinsGained: towerFloorCoinsOf(
+                                                                              run,
+                                                                              data),
+                                                                          onChange: () => _hold(
+                                                                              run,
+                                                                              null),
+                                                                          onConfirm:
+                                                                              () {
+                                                                            // A second tap while the first is applied: nothing.
+                                                                            final i =
+                                                                                _pending;
+                                                                            if (i ==
+                                                                                null) {
+                                                                              return;
+                                                                            }
+                                                                            setState(() =>
+                                                                                _pending = null);
+                                                                            towerShowStandingToast(
+                                                                                context,
+                                                                                ref,
+                                                                                run,
+                                                                                data,
+                                                                                run.offer[i]);
+                                                                            _pick(
+                                                                                run,
+                                                                                data,
+                                                                                i);
+                                                                          },
+                                                                        )
+                                                                      : choosing &&
+                                                                              run.rules < 2 &&
+                                                                              _spoilsTaken != run.floor
+                                                                          ? TowerSpoilsView(
+                                                                              run: run,
+                                                                              coinsGained: towerFloorCoinsOf(run, data),
+                                                                              onTake: () => run.offer.isEmpty && event?.kind != TowerEventKind.test ? _pick(run, data, null) : setState(() => _spoilsTaken = run.floor),
+                                                                            )
+                                                                          : choosing
+                                                                              ? TowerOfferView(
+                                                                                  // Rules 2 deals tables one after another on a
+                                                                                  // floor (loot, Level Ups): each its own view.
+                                                                                  key: run.rules >= 2
+                                                                                      ? ValueKey('tower_table_${run.floor}_'
+                                                                                          '${run.table?.name}_'
+                                                                                          '${run.levelUps[run.floor]?.length ?? 0}_'
+                                                                                          '${run.rerolls[run.floor] ?? 0}')
+                                                                                      : null,
+                                                                                  run: run,
+                                                                                  data: data,
+                                                                                  event: event,
+                                                                                  // A card picked waits for Confirm; leaving the
+                                                                                  // table (Not now) is final at once.
+                                                                                  onPick: (i) => i == null ? _pick(run, data, null) : _hold(run, i),
+                                                                                )
+                                                                              : run.stallOffer.isNotEmpty
+                                                                                  ? TowerOfferView(
+                                                                                      key: const Key('tower_stall_boon_table'),
+                                                                                      run: run.copyWith(offer: run.stallOffer),
+                                                                                      data: data,
+                                                                                      onPick: (i) => i == null ? _leaveStore(run) : ref.read(towerProvider.notifier).takeStallBoon(i),
+                                                                                    )
+                                                                                  : _FloorIntro(
+                                                                                      run: run,
+                                                                                      data: data,
+                                                                                      event: event,
+                                                                                      busy: _busy,
+                                                                                      eventIntroSeen: _eventIntroSeen,
+                                                                                      onEventIntro: (key) => setState(() => _eventIntroSeen = key),
+                                                                                      onFight: () => _fight(run, data),
+                                                                                      onFightWith: (id) => _fightWith(id, data),
+                                                                                      onParley: (talk) => _parley(run, data, talk),
+                                                                                      onBuy: (id) => _buy(run, data, id),
+                                                                                      onLeaveStore: () => _leaveStore(run),
+                                                                                      onBargain: (take) => _bargain(run, data, take),
+                                                                                      onShortcut: (take) => ref.read(towerProvider.notifier).setRun(towerChooseShortcut(run, data, take)),
+                                                                                    ),
+                                        ))),
+                              ])),
+                            ],
+                          )),
+              ]),
             ),
           ),
         ),
-      ),
+        // The floor-arrival pop-in: over the floor, before any sheet.
+        if (_arrivalUp == '${run.seed}:${run.floor}')
+          Positioned.fill(
+            child: TowerArrival(
+              key: ValueKey('tower_arrival_$_arrivalUp'),
+              floor: run.floor,
+              effects: towerFloorEffectsOf(run, data),
+              dicePerceptionHint: towerDiceUnreadable(run, data),
+              onClose: () => setState(() => _arrivalUp = null),
+            ),
+          ),
+        // The ambush's banner: over the floor; when it closes the fight
+        // starts with the foes first (when nothing else is left to choose).
+        if (_ambushUp == '${run.seed}:${run.floor}')
+          Positioned.fill(
+            child: TowerAmbushBanner(
+              key: ValueKey('tower_ambush_$_ambushUp'),
+              onClose: () {
+                setState(() => _ambushUp = null);
+                if (towerLandingStepOf(run, data) == TowerLandingStep.fight) {
+                  _fight(run, data);
+                }
+              },
+            ),
+          ),
+        // The bookmarks sit over the whole floor (the weather too).
+        Positioned(
+          top: 0,
+          right: 6,
+          child: TowerBookmarkTabs(
+              open: _bookmark,
+              onTap: (b) =>
+                  setState(() => _bookmark = _bookmark == b ? null : b)),
+        ),
+        if (_bookmark != null)
+          Positioned(
+            top: 82,
+            left: 8,
+            right: 8,
+            bottom: 8 + MediaQuery.paddingOf(context).bottom,
+            child: TowerBookmarkPanel(
+                run: run,
+                data: data,
+                which: _bookmark!,
+                onClose: () => setState(() => _bookmark = null)),
+          ),
+        // The check's d20 in its own pop-in, then straight on.
+        if (_checkRolling != null)
+          Positioned.fill(
+            child: TowerCheckRoll(
+              key: ValueKey('tower_check_${run.seed}_${run.floor}'),
+              result: _checkRolling!,
+              ambush: _checkAmbush,
+              onDone: () => _checkDone(data),
+            ),
+          ),
+      ]),
     );
   }
 }
 
 class _FloorIntro extends ConsumerWidget {
   const _FloorIntro({
+    super.key,
     required this.run,
     required this.data,
     required this.busy,
     required this.onFight,
+    this.eventIntroSeen,
+    this.onEventIntro,
+    this.onFightWith,
     this.onShortcut,
     this.onParley,
     this.onBuy,
     this.onLeaveStore,
     this.onBargain,
+    this.onFace,
     this.event,
   });
+
+  /// The setback's check waiting (the event modal): Face it rolls it.
+  final VoidCallback? onFace;
+
+  /// The sudden event whose card has been tapped (`seed:floor:kind`), and
+  /// the tap: the card (B) comes before the event's modal.
+  final String? eventIntroSeen;
+  final void Function(String key)? onEventIntro;
 
   final TowerRun run;
   final TowerData data;
@@ -308,6 +1106,9 @@ class _FloorIntro extends ConsumerWidget {
   final TowerEventView? event;
   final bool busy;
   final VoidCallback onFight;
+
+  /// "Fight with {die}": the die picked with the tap (two dice or more).
+  final void Function(String dieId)? onFightWith;
 
   /// The shortcut's choice (true: the stair); the fight waits for it.
   final void Function(bool take)? onShortcut;
@@ -320,6 +1121,27 @@ class _FloorIntro extends ConsumerWidget {
   final void Function(String id)? onBuy;
   final VoidCallback? onLeaveStore;
   final void Function(bool accept)? onBargain;
+
+  /// The open merchant's goods as a menu of one-line goods, each in its own
+  /// pop-in (v2.10.137); null when no merchant is open.
+  Widget? _storeMenu(WidgetRef ref, TowerRun run, SimCharacter hero) {
+    final goods = towerStoreGoodsOf(run, data);
+    if (goods.isEmpty) return null;
+    final tower = ref.read(towerProvider.notifier);
+    return TowerStoreMenu(
+      goods: goods,
+      wallet: run.coins,
+      onBuy: onBuy,
+      onBuyExtra: () => tower.setRun(towerBuyExtraBoon(run, data, hero: hero)),
+      smithDice: [
+        for (final (i, id) in towerSmithDiceOf(hero).indexed)
+          (index: i, name: towerDieName(ref, id)),
+      ],
+      smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+      onSmith: (die, face) =>
+          tower.setRun(towerSmith(run, data, die, face, hero: hero)),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -334,134 +1156,245 @@ class _FloorIntro extends ConsumerWidget {
             ? 2
             : 3;
     final danger = floor.kind != TowerFloorKind.fight;
+    final windUps = towerFoeWindUpOf(run, data);
+    final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
+    final storeAlone =
+        (event?.storeOpen ?? false) && event?.kind == TowerEventKind.merchant;
     final hp = hero.maxHealth <= 0
         ? 0.0
         : (run.health / hero.maxHealth).clamp(0.0, 1.0);
 
-    // A column in a scroll view, not a lazy list: every part is built, so the
-    // Fight button is on the tree however tall the bands and cards are.
-    return SingleChildScrollView(
+    // The event modal: a choice still open (a shortcut, a parley, a bargain) or
+    // a setback's check waiting is put on arrival in a sheet over the dimmed
+    // floor, which cannot be left without choosing; its card is the same one
+    // that would sit in the floor.
+    final open = event?.accepted == null;
+    final modalCard = switch (event) {
+      final e? when towerEventModalOn && onFace != null =>
+        TowerEventCard(e, bagFull: false, onFace: onFace),
+      final e?
+          when towerEventModalOn &&
+              open &&
+              e.kind == TowerEventKind.shortcut &&
+              onShortcut != null =>
+        TowerEventCard(e, onShortcut: onShortcut),
+      final e?
+          when towerEventModalOn &&
+              open &&
+              e.kind == TowerEventKind.parley &&
+              onParley != null =>
+        TowerEventCard(e, onParley: onParley, foeId: floor.enemyIds.first),
+      final e?
+          when towerEventModalOn &&
+              open &&
+              e.kind == TowerEventKind.bargain &&
+              onBargain != null =>
+        TowerEventCard(e, onBargain: onBargain),
+      _ => null,
+    };
+    final scroll = SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(tr(ref, 'tower_band_$band').toUpperCase(),
-                style: theme.textTheme.labelMedium
-                    ?.copyWith(letterSpacing: 1.2, color: inkGrey)),
-            // The floor's number, large and paper white (v1.1005).
-            Text(tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}'),
-                key: const Key('tower_floor_label'),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                    color: inkPaper,
-                    fontWeight: FontWeight.w800,
-                    shadows: const [Shadow(blurRadius: 8, color: inkBlack)])),
-            Text(tr(ref, 'tower_floor_${run.floor}'),
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+            // The band and the floor's number clear of the bookmark tabs
+            // (on a narrow phone they wrap instead of running under them).
+            TowerTabsClear(
+              lines: [
+                // A descent has no band of the Tower: its depth stands alone.
+                if (!run.isDescent)
+                  (
+                    tr(ref, 'tower_band_$band').toUpperCase(),
+                    theme.textTheme.labelMedium
+                        ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+                  ),
+                (
+                  _floorTitleOf(ref, run),
+                  theme.textTheme.headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.w800)
+                ),
+              ],
+              builder: (shrink) {
+                // The words keep the season's leaves behind them.
+                Widget fit(Widget text) => InkSeasonBehind(
+                    minWidth: 0,
+                    tight: true,
+                    child: shrink
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: text)
+                        : text);
+                return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!run.isDescent)
+                        fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
+                            maxLines: shrink ? 1 : null,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                                letterSpacing: 1.2, color: inkGrey))),
+                      // The floor's number, large and paper white (v1.1005).
+                      fit(Text(_floorTitleOf(ref, run),
+                          key: const Key('tower_floor_label'),
+                          maxLines: shrink ? 1 : null,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                              color: inkPaper,
+                              fontWeight: FontWeight.w800,
+                              shadows: const [
+                                Shadow(blurRadius: 8, color: inkBlack)
+                              ]))),
+                    ]);
+              },
+            ),
+            Wrap(spacing: 8, children: [
+              TowerCoinChip(coins: run.coins),
+              if (run.heat > 0)
+                TowerHeatChip(heat: run.heat, fever: run.isDescent),
+            ]),
+            if (!run.isDescent)
+              Text(tr(ref, 'tower_floor_${run.floor}'),
+                  style: theme.textTheme.bodyLarge
+                      ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
             if (event case final e?) ...[
               const SizedBox(height: 10),
               if (e.result case final r? when r.to == run.floor)
-                TowerEventResultLine(r),
+                TowerEventResultLine(r,
+                    deal: e.deal,
+                    rolls: ref.read(towerProvider.notifier).eventIsNew(r),
+                    onShown: ref.read(towerProvider.notifier).markEventShown),
               if (e.revisit) ...[
                 const SizedBox(height: 6),
                 const TowerRevisitLine(),
+              ],
+              // The setback ahead, as a line: the test and its odds, rolled when
+              // the climb goes on.
+              if (e.kind == TowerEventKind.test &&
+                  onFace == null &&
+                  e.ability != null) ...[
+                const SizedBox(height: 6),
+                TowerEventRecap(e),
               ],
               if (e.kind == TowerEventKind.rival) ...[
                 const SizedBox(height: 6),
                 TowerEventCard(e),
               ],
-              if (e.kind == TowerEventKind.shortcut) ...[
+              if (e.kind == TowerEventKind.shortcut && modalCard == null) ...[
                 const SizedBox(height: 6),
                 TowerEventCard(e, onShortcut: onShortcut),
               ],
-              if (e.kind == TowerEventKind.parley) ...[
+              if (e.kind == TowerEventKind.parley && modalCard == null) ...[
                 const SizedBox(height: 6),
                 TowerEventCard(e,
                     onParley: onParley, foeId: floor.enemyIds.first),
               ],
               if (e.kind == TowerEventKind.merchant ||
-                  e.kind == TowerEventKind.bargain) ...[
+                  (e.kind == TowerEventKind.bargain && modalCard == null)) ...[
                 const SizedBox(height: 6),
                 TowerEventCard(e,
                     onBuy: onBuy,
                     onLeaveStore: onLeaveStore,
-                    onBargain: onBargain),
+                    onBargain: onBargain,
+                    storeMenu: _storeMenu(ref, run, hero)),
               ],
             ],
-            if (danger) ...[
+            // The store is alone on its step (one choice a screen): the foes,
+            // the oaths and the hero wait behind it.
+            if (!storeAlone) ...[
+              if (danger) ...[
+                const SizedBox(height: 10),
+                Container(
+                  key: const Key('tower_danger_band'),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: const BoxDecoration(
+                    color: inkBlack,
+                    border: Border(
+                        left: BorderSide(color: inkRed, width: 4),
+                        top: BorderSide(color: inkRed),
+                        right: BorderSide(color: inkRed),
+                        bottom: BorderSide(color: inkRed)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          tr(
+                                  ref,
+                                  floor.kind == TowerFloorKind.boss
+                                      ? 'tower_floor_boss'
+                                      : 'tower_floor_warden')
+                              .replaceAll('{n}', '${run.floor}'),
+                          style: theme.textTheme.labelLarge
+                              ?.copyWith(color: inkRed, letterSpacing: 1)),
+                      if (floor.kind == TowerFloorKind.boss)
+                        Text(tr(ref, 'tower_boss_line_${run.floor}'),
+                            style: theme.textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+              ],
+              InkLabel(tr(ref, 'tower_oaths_label')),
+              _SwornRow(run: run),
+              InkLabel(tr(ref, 'tower_foes')),
+              InkFoeBand(
+                plate: run.isDescent
+                    ? descentPlate(run.floor)
+                    : towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
+                lit: danger,
+                foes: [
+                  for (var i = 0; i < floor.enemyIds.length; i++)
+                    InkBandFoe(floor.enemyIds[i],
+                        '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                        windUpLabel: windUps[i] == null
+                            ? null
+                            : tr(ref, 'tower_windup_plate')
+                                .replaceAll('{n}', '${windUps[i]}')),
+                ],
+              ),
+              TowerWeatherTags(run: run, data: data),
+              // The marks wrap under the picture: an Elite with an affix is too
+              // wide for a nameplate. A lone Elite wears its mark, a pack made an
+              // Elite pack (the shortcut's tougher fight) its own.
+              if (floor.affixes.isNotEmpty ||
+                  floor.elite ||
+                  floor.elitePack ||
+                  towerHexedOf(run) ||
+                  towerAmbushFloor(run))
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      // Rules 5's early floors: the forced ambush, foes first.
+                      if (towerAmbushFloor(run))
+                        towerTagBehind(
+                            InkTag(tr(ref, 'tower_ambush_tag'), red: true)),
+                      // The Hex of a gamble card: this floor's foes 15% stronger.
+                      if (towerHexedOf(run))
+                        towerTagBehind(
+                            InkTag(tr(ref, 'tower_hex_tag'), red: true)),
+                      for (final a in floor.affixes)
+                        towerTagBehind(
+                            InkTag(tr(ref, affixLabelKey(a)), red: true)),
+                      for (var i = 0; i < floor.enemyIds.length; i++)
+                        if ((i == 0 && floor.elite) || floor.elitePack)
+                          towerTagBehind(InkTag(tr(ref, 'tower_floor_elite'))),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 10),
-              Container(
-                key: const Key('tower_danger_band'),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: const BoxDecoration(
-                  color: inkBlack,
-                  border: Border(
-                      left: BorderSide(color: inkRed, width: 4),
-                      top: BorderSide(color: inkRed),
-                      right: BorderSide(color: inkRed),
-                      bottom: BorderSide(color: inkRed)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        tr(
-                                ref,
-                                floor.kind == TowerFloorKind.boss
-                                    ? 'tower_floor_boss'
-                                    : 'tower_floor_warden')
-                            .replaceAll('{n}', '${run.floor}'),
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: inkRed, letterSpacing: 1)),
-                    if (floor.kind == TowerFloorKind.boss)
-                      Text(tr(ref, 'tower_boss_line_${run.floor}'),
-                          style: theme.textTheme.bodyMedium),
-                  ],
-                ),
+              InkHeroBand(
+                plate: towerBackdropAsset(band),
+                sprite: heroSpriteFor(run.raceId, run.professionId),
+                raceId: run.raceId,
+                professionId: run.professionId,
+                health: hp,
+                healthText: '${run.health} / ${hero.maxHealth}',
+                healthKey: const Key('tower_health'),
+                title: tr(ref, 'tower_your_health'),
               ),
             ],
-            InkLabel(tr(ref, 'tower_oaths_label')),
-            _SwornRow(run: run),
-            InkLabel(tr(ref, 'tower_foes')),
-            InkFoeBand(
-              plate: towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
-              lit: danger,
-              foes: [
-                for (final id in floor.enemyIds)
-                  InkBandFoe(
-                      id, '${(enemies[id] as Map?)?['enemyName'] ?? id}'),
-              ],
-            ),
-            // The marks wrap under the picture: an Elite with an affix is too
-            // wide for a nameplate. A lone Elite wears its mark, a pack made an
-            // Elite pack (the shortcut's tougher fight) its own.
-            if (floor.affixes.isNotEmpty || floor.elite || floor.elitePack)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    for (final a in floor.affixes)
-                      InkTag(tr(ref, affixLabelKey(a)), red: true),
-                    for (var i = 0; i < floor.enemyIds.length; i++)
-                      if ((i == 0 && floor.elite) || floor.elitePack)
-                        InkTag(tr(ref, 'tower_floor_elite')),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 10),
-            InkHeroBand(
-              plate: towerBackdropAsset(band),
-              sprite: heroSpriteFor(run.raceId, run.professionId),
-              health: hp,
-              healthText: '${run.health} / ${hero.maxHealth}',
-              healthKey: const Key('tower_health'),
-              title: tr(ref, 'tower_your_health'),
-            ),
-            // The bag: shown once the hero owns more than its first die.
-            ..._dicePanel(ref),
             const SizedBox(height: 16),
             // A shortcut is chosen first: its card holds the two buttons.
             // A shortcut or a parley is chosen first, a bargain too, and an open
@@ -472,30 +1405,113 @@ class _FloorIntro extends ConsumerWidget {
                     event?.accepted != null) &&
                 !((event?.storeOpen ?? false) &&
                     event?.kind == TowerEventKind.merchant))
-              InkButton(
-                buttonKey: const Key('tower_fight'),
-                label: tr(ref, 'tower_fight'),
-                onPressed: busy ? null : onFight,
-                primary: true,
-              ),
+              if (dice.length >= 2)
+                // Two dice or more: the Fight button is the die choice, one
+                // tap fights with that die.
+                for (final d in dice)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InkButton(
+                            buttonKey: Key('tower_fight_${d.id}'),
+                            label: tr(ref, 'tower_fight_with')
+                                .replaceAll('{die}', towerDieName(ref, d.id)),
+                            onPressed: busy || onFightWith == null
+                                ? null
+                                : () => onFightWith!(d.id),
+                            primary: d.inPlay,
+                          ),
+                          // The die's faces under its button: the choice is
+                          // made on what the die does.
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+                            child: TowerFaceRow(
+                                key: Key('tower_fight_faces_${d.id}'),
+                                faces: d.faces,
+                                side: 24,
+                                assigned: d.inPlay
+                                    ? hero.diceSkillAssignments
+                                    : const {}),
+                          ),
+                        ]),
+                  )
+              else
+                InkButton(
+                  buttonKey: const Key('tower_fight'),
+                  label: tr(ref, 'tower_fight'),
+                  onPressed: busy ? null : onFight,
+                  primary: true,
+                ),
           ],
         ));
-  }
-}
-
-extension on _FloorIntro {
-  List<Widget> _dicePanel(WidgetRef ref) {
-    final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
-    if (dice.length < 2) return const [];
-    final tower = ref.read(towerProvider.notifier);
-    return [
-      InkLabel(tr(ref, 'tower_dice_title')),
-      TowerDicePanel(
-        dice: dice,
-        onChoose: (id) => tower.chooseDie(id, data: data),
-        onSeen: tower.markDieSeen,
+    // The merchant's room is not a sheet, but it too opens behind the card
+    // (the user, 7 December 2026: card, then the room, every time).
+    if (modalCard == null) {
+      final key = '${run.seed}:${run.floor}:merchant';
+      if (storeAlone && onEventIntro != null && eventIntroSeen != key) {
+        return Stack(fit: StackFit.expand, children: [
+          IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+          TowerEventIntro(
+            key: ValueKey('popin:$key'),
+            kind: TowerEventKind.merchant,
+            onTap: () => onEventIntro!(key),
+          ),
+        ]);
+      }
+      return scroll;
+    }
+    // A sudden event first shows its card (B); a tap opens the choice.
+    final shown = event;
+    final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
+    if (shown != null &&
+        shown.kind != null &&
+        onEventIntro != null &&
+        eventIntroSeen != introKey) {
+      return Stack(fit: StackFit.expand, children: [
+        IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+        TowerEventIntro(
+          key: ValueKey('popin:$introKey'),
+          kind: shown.kind!,
+          onTap: () => onEventIntro!(introKey),
+        ),
+      ]);
+    }
+    final note = Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: onFace != null ? inkRed : inkGrey, fontWeight: FontWeight.w700);
+    final noteText = tr(
+        ref,
+        onFace != null
+            ? 'tower_event_modal_forced'
+            : 'tower_event_modal_choose');
+    return TowerSheetOverSnow(
+      under: IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+      sheet: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 16, 12),
+        child: Center(
+          child: SingleChildScrollView(
+            child: Container(
+              key: const Key('tower_event_modal'),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                  color: inkBlack.withValues(alpha: 0.97),
+                  border: Border.all(color: inkPaper, width: 2),
+                  borderRadius: BorderRadius.circular(10)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(noteText, style: note),
+                  const SizedBox(height: 8),
+                  modalCard,
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
-    ];
+    );
   }
 }
 
@@ -541,4 +1557,154 @@ class _SwornRow extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// The floor's frame while the Tower's data loads (v2.10.120): the header and
+/// the rail on the saved floor, so the screen does not start on a loader.
+class _FloorSkeleton extends ConsumerWidget {
+  const _FloorSkeleton({required this.run});
+
+  final TowerRun run;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      appBar: AppBar(
+        title: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(_towerTitleOf(ref, run))),
+        actions: const [FeedbackSlot()],
+      ),
+      body: TowerBackdrop(
+        floor: run.floor,
+        child: SafeArea(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: towerLadderWidth + 12,
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.centerLeft,
+                    minWidth: 0,
+                    maxWidth: towerLadderWidth + 12,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
+                      child: TowerLadder(
+                          floor: run.floor,
+                          forks: const [],
+                          skipped: run.skippedFloors,
+                          best: ref
+                                  .watch(towerProvider)
+                                  .value
+                                  ?.progress
+                                  .bestFloor ??
+                              0),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(child: TowerSkeletonHeader(run: run)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The saved run's header, as the floor draws it: the band, "Floor N of 30",
+/// the coins, the weather and the floor's name, all from the run alone. It is
+/// the skeleton's body, and it stays under the content while that fades in, so
+/// the header never goes out.
+class TowerSkeletonHeader extends ConsumerWidget {
+  const TowerSkeletonHeader({super.key, required this.run});
+
+  final TowerRun run;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final kind = run.weather ? towerSkyOf(run.seed, run.floor).kind : null;
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TowerFloorHeader(run: run, floor: run.floor),
+          if (kind != null && kind != WeatherKind.clear)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Wrap(children: [
+                towerTagBehind(InkTag(tr(ref, 'weather_${kind.name}')))
+              ]),
+            ),
+          if (!run.isDescent)
+            Text(tr(ref, 'tower_floor_${run.floor}'),
+                style: theme.textTheme.bodyLarge
+                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A step's first appearance: it fades in once, on the floor's first build
+/// (the climb's entry); later steps are the floor's own business. Off or a
+/// built-in-place cut shows it at once.
+class TowerStepFade extends ConsumerStatefulWidget {
+  const TowerStepFade(
+      {super.key, required this.child, this.underlay, this.animate = true});
+
+  final Widget child;
+
+  /// What stays under the content while it fades in (the saved header).
+  final Widget? underlay;
+
+  /// Whether it fades at all (only the floor's intro does: the other steps
+  /// have their own header and appear at once).
+  final bool animate;
+
+  @override
+  ConsumerState<TowerStepFade> createState() => _TowerStepFadeState();
+}
+
+class _TowerStepFadeState extends ConsumerState<TowerStepFade>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+  bool _faded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c != null) return;
+    final motion = TowerMotion.read(context, ref);
+    final d = widget.animate ? motion.of(TowerMotion.step) : Duration.zero;
+    _faded = d == Duration.zero;
+    _c = AnimationController(
+        vsync: this, duration: d, value: d == Duration.zero ? 1 : 0)
+      ..forward().whenComplete(() {
+        // The header under the fade has done its work: it goes, so the text
+        // is never drawn twice.
+        if (mounted) setState(() => _faded = true);
+      });
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          if (widget.underlay != null && !_faded)
+            Positioned.fill(child: widget.underlay!),
+          FadeTransition(opacity: _c!, child: widget.child),
+        ],
+      );
 }

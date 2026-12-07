@@ -6,13 +6,15 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/clan_crisis.dart' show mainClanOf;
-import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/combat/face_smithing.dart' show smithedFaces;
+import 'package:narrative_data_app/data/tower/tower_bargains.dart';
+import 'package:narrative_data_app/data/tower/tower_fresh.dart'
+    show TowerBargainDeal;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
@@ -23,6 +25,8 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/pump.dart';
+import 'support/mocks.dart';
+import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -51,11 +55,33 @@ void main() {
     expect(s.flags, isEmpty);
   });
 
+  test('the played fight rolls the Deaf Smith\'s faces (#1398)', () {
+    const floor = 14;
+    final base = run().copyWith(
+        floor: floor + 1,
+        store: floor,
+        freshBargains: true,
+        bargainDeals: {floor: TowerBargainDeal.smith.name});
+    final faces = towerSmithDealFacesOf(towerHeroOf(base, data))!;
+    final took =
+        towerTakeFreshBargain(base, data, floor, TowerBargainDeal.smith, true);
+    final smithed = towerHeroOf(took, data).ownedDice[faces.die]!;
+    expect(smithed, isNot(data.facesOf(faces.die)));
+    // Nothing changed: no upgrade.
+    expect(TowerFightSession(base, data).start.diceUpgrades, isEmpty);
+    // The fight works the session's die upgrades into dice.json's faces
+    // (fight_setup.dart's smithed, as in the story): the hero's faces.
+    final session = TowerFightSession(took, data).start;
+    final fought =
+        smithedFaces(data.facesOf(faces.die), session.upgradesOfDie(faces.die));
+    expect([for (final f in fought) f['value']],
+        [for (final f in smithed) f['value']]);
+    expect(fought, smithed);
+  });
+
   testWidgets('a fight under it reads the Tower hero; the story save stays',
       (tester) async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (call) async => 1);
+    mockTts();
     const story = {
       'raceId': 'elf',
       'professionId': 'mage',

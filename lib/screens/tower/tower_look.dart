@@ -13,8 +13,13 @@ import '../../providers/palette_provider.dart';
 import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_images.dart';
+import 'ink/ink_mist.dart';
 import 'ink/ink_palette.dart';
+import 'ink/ink_seasons.dart';
+import 'ink/ink_storm.dart';
 import 'ink/ink_weather.dart';
+import 'tower_sky.dart';
+import 'tower_sky_overlay.dart';
 import 'tower_providers.dart';
 import '../../widgets/fight_sprites.dart';
 
@@ -46,10 +51,24 @@ FrameMaterial towerMaterialOf({required int floor, required bool climbed}) {
 /// end screen, where the run is already cleared).
 class TowerNight extends ConsumerWidget {
   const TowerNight(
-      {super.key, required this.child, this.floor, this.frames = true});
+      {super.key,
+      required this.child,
+      this.floor,
+      this.frames = true,
+      this.sky = false,
+      this.drift = true});
 
   final Widget child;
   final int? floor;
+
+  /// Whether the weather follows the floor (the floor and the fight): its
+  /// sky, with the storm and the Heat's embers (v2.10.53). The door, the marks
+  /// and the end screen have no floor and keep the Tower's snow.
+  final bool sky;
+
+  /// Whether a sky with no storm adds the light fall layer (the fight's
+  /// backdrop draws its own particles).
+  final bool drift;
 
   /// Whether the theme carries the wood, iron and silver frame pieces (the
   /// fight, in ink, has none).
@@ -65,6 +84,17 @@ class TowerNight extends ConsumerWidget {
     // The band's own decorations on the frame: the night rooms, the stone
     // stairs, the void.
     final floorNow = floor ?? state?.run?.floor ?? 1;
+    final runSeed = state?.run?.seed ?? 0;
+    final floorSky = sky ? towerSkyOf(runSeed, floorNow) : null;
+    final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
+    // The season of the floor (a light accent under its weather: none on a
+    // storm, ash or snow floor).
+    final seasonOnFloor = towerSeasonsLive &&
+            drift &&
+            floorSky != null &&
+            towerSeasonFits(floorSky)
+        ? seasonOfFloor(floorNow)
+        : null;
     final env = floorNow <= 10
         ? EnvDecor.towerNight
         : floorNow <= 20
@@ -87,16 +117,34 @@ class TowerNight extends ConsumerWidget {
                     compactScale: 2,
                     seed: floorNow)
                 : null)),
-        // Snow on the ink pieces, harder with the band: 0.4, 0.7, 1.0.
+        // Snow on the ink pieces, harder with the band: 0.4, 0.7, 1.0; on the
+        // floor and in the fight, the floor's own sky (tower_sky.dart).
         child: WeatherScope(
             id: 'tower',
-            kind: WeatherKind.snow,
-            fall: floorNow <= 10
-                ? 0.4
-                : floorNow <= 20
-                    ? 0.7
-                    : 1.0,
-            child: TowerPanelStyle(child: child)),
+            season: seasonOnFloor,
+            kind: floorSky?.kind ?? WeatherKind.snow,
+            fall: floorSky?.fall ??
+                (floorNow <= 10
+                    ? 0.4
+                    : floorNow <= 20
+                        ? 0.7
+                        : 1.0),
+            child: Stack(fit: StackFit.passthrough, children: [
+              TowerPanelStyle(child: child),
+              // The fog's wisp over the whole screen, edge to edge, panels
+              // and all: very light, soft, no blocks (ink_mist.dart).
+              const Positioned.fill(child: InkMist(wisp: true)),
+              // The floor's weather over the pieces, easing between floors,
+              // drifting and building (tower_sky_overlay.dart).
+              Positioned.fill(
+                  child: TowerSkyOverlay(
+                      sky: floorSky,
+                      seed: runSeed,
+                      floor: floorNow,
+                      drift: drift)),
+              if (embers > 0)
+                Positioned.fill(child: InkEmberLayer(count: embers)),
+            ])),
       ),
     );
   }
@@ -107,7 +155,7 @@ class TowerNight extends ConsumerWidget {
 /// The Tower's colours for everything that reads [InkColors] (the level up, the
 /// spoils sheet, the offers): paper for the main action and healing, red only
 /// for blood and danger, cold greys for the rest (v1.1010).
-const InkColors towerInkColors = InkColors(
+const InkColors _towerInkColors = InkColors(
   gold: inkPaper,
   blood: inkRed,
   ember: inkRed,
@@ -118,14 +166,23 @@ const InkColors towerInkColors = InkColors(
   ash: inkGrey,
 );
 
+/// A button the season's leaves and petals go behind, never over its label
+/// ("?ake" for Take): its box hides what falls there (InkSeasonBehind).
+Widget _behindSeason(
+        BuildContext context, Set<WidgetState> states, Widget? child) =>
+    InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
+
 ThemeData _inkButtons(ThemeData t) {
   const square = RoundedRectangleBorder();
   return t.copyWith(
     extensions: [
       for (final e in t.extensions.values)
         if (e is! InkColors) e,
-      towerInkColors,
+      _towerInkColors,
     ],
+    textButtonTheme: TextButtonThemeData(
+        style: (t.textButtonTheme.style ?? const ButtonStyle())
+            .copyWith(backgroundBuilder: _behindSeason)),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: inkRed,
@@ -133,6 +190,7 @@ ThemeData _inkButtons(ThemeData t) {
         disabledBackgroundColor: inkSlate,
         disabledForegroundColor: inkGrey,
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -143,6 +201,7 @@ ThemeData _inkButtons(ThemeData t) {
         disabledForegroundColor: inkGrey,
         elevation: 0,
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -151,6 +210,7 @@ ThemeData _inkButtons(ThemeData t) {
         foregroundColor: inkPaper,
         side: const BorderSide(color: inkPaper),
         shape: square,
+        backgroundBuilder: _behindSeason,
       ),
     ),
   );
