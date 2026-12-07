@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:narrative_data_app/combat/combat_engine.dart'
     show difficultyCurveFor, isBossEnemy;
+import 'package:narrative_data_app/combat/armour_meter.dart' show armourMeterOn;
 import 'package:narrative_data_app/data/sim_combat.dart' show SimCharacter;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
@@ -269,7 +270,10 @@ Map<String, dynamic> sweepClimb(
   // chapter and floor curve and the calling's scale; no Elite, affix or
   // refight scaling): the damage a won fight dealt, with the rounds.
   final floorList = towerFloorsFor(seed, data.enemies,
-      events: towerEventsLive, heat: heat, rules: rules ?? towerRulesLive);
+      events: towerEventsLive,
+      heat: heat,
+      rules: rules ?? towerRulesLive,
+      armour: armourMeterOn);
   int foeHp(int floor) {
     if (floor < 1 || floor > floorList.length) return 0;
     final fl = floorList[floor - 1];
@@ -341,6 +345,9 @@ Map<String, dynamic> sweepClimb(
   rec['race'] = run.raceId;
   rec['status'] = run.status.name;
   rec['floorReached'] = run.floorReached;
+  // The specialisations the hero held at the end (its clan's, sworn on the
+  // way): the armour meter's twists are a warrior's (Standfast, Vanguard...).
+  rec['specs'] = towerHeroOf(run, data).specIds.toList()..sort();
   rec['floorsCleared'] = run.floorsCleared;
   rec['marks'] = run.marks;
   rec['coinsEarned'] = run.coinsEarned;

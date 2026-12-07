@@ -554,7 +554,8 @@ extension _FightEnemyTurn on _FightScreenState {
       // meter soaks below (combat/armour_meter.dart).
       final meterOn = _armourMeterOn;
       final mitigation = meterOn
-          ? _elementalResist(move.element, target.equippedItemIds, items)
+          ? _elementalResist(move.element, target.equippedItemIds, items) +
+              armourMeterFlatCut(_armourOf(target, items))
           : _mitigationFor(target, move.element, items);
       // A dodge evades the hit outright -- no damage, no status effect --
       // rather than just softening it further on top of block/armor/resist.
