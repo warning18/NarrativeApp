@@ -22,6 +22,7 @@
 // one saved before the field) plays the stat picks, the spoils chest, the
 // boons and the clans' tables as before. Pure, as the rest of the Tower.
 
+import 'tower_discovery.dart' show towerOathsOpenIn;
 import 'dart:math';
 
 import '../../combat/loot_box.dart';
@@ -588,7 +589,7 @@ TowerRun towerDealTable(
       hero: towerHeroView(run, hero),
       clanPool: run.clanPool,
       standing: towerStandingOf(run, data),
-      oathOpen: run.clanIds.isEmpty,
+      oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
       floor: run.floor,
       heat: run.heat,
       oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,

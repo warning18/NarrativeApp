@@ -11,6 +11,7 @@
 //
 // Pure: the screens and the bot move a run through these functions.
 
+import 'tower_discovery.dart' show towerOathsOpenIn;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -317,7 +318,7 @@ List<TowerReward> towerRunOfferFor(
       hero: towerHeroView(run, hero),
       clanPool: boon ? const [] : run.clanPool,
       standing: towerStandingOf(run, data),
-      oathOpen: run.clanIds.isEmpty,
+      oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
       heat: run.heat,
       clans: data.clans,
       items: data.items,
@@ -348,7 +349,7 @@ List<TowerReward> towerRunOfferFor(
     hero: towerHeroView(run, hero),
     clanPool: run.clanPool,
     standing: towerStandingOf(run, data),
-    oathOpen: run.clanIds.isEmpty,
+    oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
     clansDue: clansDue,
     heat: run.heat,
     clans: data.clans,
