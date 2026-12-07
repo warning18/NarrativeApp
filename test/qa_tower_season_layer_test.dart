@@ -773,6 +773,8 @@ void main() {
     expect(run, isNotNull, reason: 'no floor with a test waiting was found');
     await r.boot(run!);
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
+    // The setback's sudden-event card comes first; a tap opens the check.
+    expect(await r.tap('tower_event_intro', rounds: 12), isTrue);
     await r.underEvery(
         const _Screen('event card', ['tower_event_test'],
             cards: {'tower_event_test'}),

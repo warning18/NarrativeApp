@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.232+1314]
+
+### Fixed
+- A setback now shows its sudden-event card first, like the other events (QA's
+  find: the check opened at once, with no card, while the card the user
+  approved shows « Revers » with its picture and teaser). A tap on the card
+  opens the check. Test: `ux_tower_setback_card_test`.
+
 ## [2.10.231+1313]
 
 ### Changed
