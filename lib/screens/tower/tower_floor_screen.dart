@@ -468,6 +468,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           actions: const [FeedbackSlot()]),
       body: TowerBackdrop(
         floor: run.floor,
+        descent: true,
         child: SafeArea(
           child: DescentDepthView(
             key: const Key('tower_descent_route'),
@@ -510,6 +511,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           actions: const [FeedbackSlot()]),
       body: TowerBackdrop(
         floor: run.floor,
+        descent: true,
         child: SafeArea(
           child: DescentStopScreen(
             stem: stem,
@@ -673,6 +675,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       body: Stack(children: [
         TowerBackdrop(
           floor: run.floor,
+          descent: run.isDescent,
           // The picture of the event on offer (the parley's guardian), until it
           // is chosen; the floor's own otherwise.
           asset: event != null && event.accepted == null
@@ -1334,7 +1337,9 @@ class _FloorIntro extends ConsumerWidget {
               _SwornRow(run: run),
               InkLabel(tr(ref, 'tower_foes')),
               InkFoeBand(
-                plate: towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
+                plate: run.isDescent
+                    ? descentPlate(run.floor)
+                    : towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
                 lit: danger,
                 foes: [
                   for (var i = 0; i < floor.enemyIds.length; i++)

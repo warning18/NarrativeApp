@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.244+1326]
+
+### Changed
+- Art's Green Descent set is in (the user's go): the six plates by depth
+  (Overgrown Hall 1-4, Root-choked Stair 5-8, Flooded Nave 9-12, Titan's Hand
+  13-18, Glow Cistern 19-23, the Gardener's chamber at 24: Core's reading) behind a node, a stop and the page
+  before a fight; the seven foes drawn (the howlers, the jaguar, the strangler
+  fig, the moss warden, the stone sentinel, the waking finger and the Gardener)
+  in place of the Tower icons they borrowed, standing in the foe band of a node
+  at 3x, where those foes showed no figure at all; and the Gardener, who
+  breathes (four frames; still when the phone asks for no animation). The
+  route's brick wall, the map's node signs and the drip and spore weather are
+  not changed yet. Test: `ux_descent_art_test`.
+
 ## [2.10.242+1324]
 
 ### Changed
