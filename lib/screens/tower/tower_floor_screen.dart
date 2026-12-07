@@ -49,6 +49,7 @@ import 'ink/ink_bands.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
+import '../../data/tower/tower_discovery.dart' as core;
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
@@ -1338,8 +1339,12 @@ class _FloorIntro extends ConsumerWidget {
                   ),
                 ),
               ],
-              InkLabel(tr(ref, 'tower_oaths_label')),
-              _SwornRow(run: run),
+              // The oaths open with the climb's floor 10 (the discovery, Core's
+              // rule: towerOathsOpenIn).
+              if (!towerDiscoveryOn || core.towerOathsOpenIn(run)) ...[
+                InkLabel(tr(ref, 'tower_oaths_label')),
+                _SwornRow(run: run),
+              ],
               InkLabel(tr(ref, 'tower_foes')),
               InkFoeBand(
                 plate: run.isDescent

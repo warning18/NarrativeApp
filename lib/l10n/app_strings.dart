@@ -3828,6 +3828,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Nouveau\u00a0: la météo. Son étiquette dit désormais ce qu’elle fait\u00a0; touchez-la pour lire.',
   },
+  'discover_marks': {
+    AppLanguage.en:
+        'New: the Marks shop. The Ash Marks you earn buy perks, looks and clans.',
+    AppLanguage.fr:
+        'Nouveau\u00a0: la boutique des Marques. Les Marques de cendre achètent des atouts, des looks et des clans.',
+  },
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
     AppLanguage.fr: 'Afficher toute la Tour',

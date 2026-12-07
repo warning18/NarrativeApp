@@ -26,6 +26,8 @@ import 'tower_floor_screen.dart';
 import 'tower_heat_step.dart';
 import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_look.dart';
+import '../../data/tower/tower_discovery.dart' show TowerFeature;
+import 'tower_discovery.dart';
 import 'tower_entry_door.dart';
 import 'tower_marks_screen.dart';
 import 'tower_motion.dart';
@@ -159,7 +161,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
     // climb; a dismissed sheet stays on the hero choice.
     final progress = ref.read(towerProvider).value?.progress;
     var sworn = '';
-    if (towerClanRankSwitchOn(ref) && progress != null) {
+    if (towerClanRankSwitchOn(ref) &&
+        progress != null &&
+        towerLockOpen(TowerFeature.oaths, progress)) {
       final oaths = towerClanStartOathsOf(towerClanRanksFor(progress.favour),
           pool: progress.clans);
       if (oaths.isNotEmpty) {
@@ -205,24 +209,34 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                 oldRules: oldRules)));
       });
     }
+    // The Marks shop opens after the first death or win: told once.
+    if (towerDiscoveryOn &&
+        towerLockOpen(TowerFeature.marksShop, progress) &&
+        ref.watch(towerDiscoveryProvider.select((d) => d.loaded))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('marks');
+      });
+    }
     return Scaffold(
       appBar: AppBar(title: FitTitle(tr(ref, 'tower_name')), actions: [
-        // The marks, in the bar: their count, and the shop they open.
-        Row(mainAxisSize: MainAxisSize.min, children: [
-          const TowerMarksIcon(),
-          const SizedBox(width: 4),
-          Text('${progress.marks}',
-              key: const Key('tower_marks_total'),
-              style: theme.textTheme.titleSmall?.copyWith(color: inkPaper)),
-          const SizedBox(width: 6),
-          InkButton(
-            buttonKey: const Key('tower_marks_button'),
-            label: tr(ref, 'tower_marks_button'),
-            height: 34,
-            onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TowerMarksScreen())),
-          ),
-        ]),
+        // The marks, in the bar: their count, and the shop they open (once
+        // the first climb is over).
+        if (towerLockOpen(TowerFeature.marksShop, progress))
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const TowerMarksIcon(),
+            const SizedBox(width: 4),
+            Text('${progress.marks}',
+                key: const Key('tower_marks_total'),
+                style: theme.textTheme.titleSmall?.copyWith(color: inkPaper)),
+            const SizedBox(width: 6),
+            InkButton(
+              buttonKey: const Key('tower_marks_button'),
+              label: tr(ref, 'tower_marks_button'),
+              height: 34,
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TowerMarksScreen())),
+            ),
+          ]),
         const SizedBox(width: 4),
         const FeedbackSlot(),
       ]),
@@ -250,6 +264,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
               return Opacity(
                 opacity: words,
                 child: Stack(children: [
+                  const Positioned(
+                      top: 8, left: 12, right: 12, child: TowerRevealLine()),
                   // The calm wall above the door: the question, then Enter.
                   band(
                       44,
@@ -311,7 +327,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                         ])),
                   // The Green Descent beside the climb (the setting "Try the
                   // Green Descent", or once the game opens it).
-                  if (ref.watch(descentTryProvider) || descentOn)
+                  if ((ref.watch(descentTryProvider) || descentOn) &&
+                      towerLockOpen(TowerFeature.descent, progress))
                     Positioned(
                         left: 12,
                         right: 12,
