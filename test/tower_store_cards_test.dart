@@ -132,6 +132,7 @@ void main() {
       child: const MaterialApp(home: TowerFloorScreen()),
     ));
     await settle(tester);
+    await dismissPopins(tester);
     return container;
   }
 

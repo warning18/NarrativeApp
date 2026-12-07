@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.233+1315]
+## [2.10.231+1313]
 
 ### Changed
 - The Lantern Dominion's French name is « Domaine de la Lanterne » (the user's
@@ -16,6 +16,21 @@ isn't reconstructable from git history alone.
   Lanterne », everywhere the French shows it: the story, the gamedata text
   fields, the Tower's clan names and the map notes. English, keys and ids are
   unchanged. Text only (Narrative).
+
+## [2.10.230+1312]
+
+### Added
+- Pop-ins for the Tower's ambush and its sudden events (the user's pick: A for
+  the ambush, B for the events). An ambush floor opens with a banner that
+  slams across the top (« Ambush! The foes strike first. », about 1.6 s, a tap
+  closes it) and then the fight starts with the foes first; it stands in for
+  the arrival pop-in on that floor. A sudden event (a shortcut, a parley, a
+  bargain, a setback's check) first flips in a card with its own picture and
+  its name (« Sudden event », it waits for a tap) and the tap opens its choice.
+  The words are Narrative's (`tower_popin_*`: a teaser line per kind under the
+  event's own name). The card has rounded corners (the user: « make the card rounder »),
+  its picture a little too. Reduce Motion or the Tower's motion Off: no slam,
+  no flip. Tests: `ux_tower_popins_test`.
 
 ## [2.10.229+1311]
 

@@ -88,6 +88,7 @@ void main() {
     Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
     await settle();
+    await dismissPopins(tester);
     // Offered: the foes shown are the floor's own, no chip on them yet.
     expect(find.text('Elite'), findsOneWidget); // the offer card's chip only
     await tester.tap(find.byKey(const Key('tower_shortcut_take')));
