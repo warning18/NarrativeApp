@@ -3798,7 +3798,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The pouch screen (rules 7, behind towerPouchLive).
   'tower_enter_question': {
     AppLanguage.en: 'Would you like to enter?',
-    AppLanguage.fr: 'Voulez-vous entrer ?',
+    AppLanguage.fr: 'Voulez-vous entrer\u00a0?',
   },
   'tower_enter': {
     AppLanguage.en: 'Enter',

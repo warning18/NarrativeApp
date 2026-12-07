@@ -28,7 +28,6 @@ import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_marks_screen.dart';
-import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -203,8 +202,8 @@ void main() {
       await settle();
       await whole('tower_trim_ash', 'the trims tab');
 
-      // The door's perk slot.
-      await open(const TowerStartScreen(),
+      // The door's perk slot (at the top of the Marks screen since v2.10.249).
+      await open(const TowerMarksScreen(),
           prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())});
       await whole('tower_door_slot_0', 'the door');
 
