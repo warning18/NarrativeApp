@@ -163,7 +163,7 @@ PoliticsState updateNemesis(
                 'wants it. The Dominion has hunted you since the night your '
                 'house fell.',
             fr: 'Votre famille gardait un pan du Linceul, et la Lanterne le '
-                'veut. Le Dominion vous traque depuis la nuit où votre '
+                'veut. Le Domaine vous traque depuis la nuit où votre '
                 'maison s’est effondrée.',
           )
         : null;
