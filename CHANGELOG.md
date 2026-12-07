@@ -29,6 +29,16 @@ isn't reconstructable from git history alone.
     the ranger 23.25% (21.85% and 23.82% before), the others unchanged.
 - QA's live pin and two of QA's balance bands with the floor events off
   are re-pinned, with the reason.
+## [2.10.236+1318]
+
+### Changed
+- The pouch step is a held hand (the user's answers): the pouch backs lean and
+  overlap like cards in a hand, the one under the finger lifts, and the three
+  hints stay level under them, left to right; it fits 320 px in French. The
+  names (Gear, Supplies, Purse, a clan's) are no longer drawn on the plates, the
+  hint says what is inside; they stay as the labels screen readers read. Test:
+  `ux_tower_pouch_hand_test`.
+
 ## [2.10.235+1317]
 
 ### Changed
