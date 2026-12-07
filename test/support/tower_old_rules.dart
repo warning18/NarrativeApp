@@ -22,4 +22,5 @@ void towerPinRulesOff() {
   towerCalmFirstOverride = false;
   towerClansOpenOverride = false;
   towerClanRankOverride = false;
+  towerCallingsOpenOverride = false;
 }

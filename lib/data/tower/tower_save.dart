@@ -9,7 +9,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'tower_clans_open.dart' show towerClansOpenOn;
+import 'tower_clans_open.dart' show towerCallingsOpenOn, towerClansOpenOn;
 import 'tower_progress.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
@@ -104,14 +104,14 @@ class TowerSave {
     try {
       final progress =
           TowerProgress.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      // The clans from the hero for good (v2.10.201): the marks paid for
-      // clans given back once, saved at once.
-      if (towerClansOpenOn && !progress.clansRefunded) {
-        final refunded = progress.withClansRefunded();
-        unawaited(saveProgress(refunded));
-        return refunded;
-      }
-      return progress;
+      // The clans from the hero for good (v2.10.201) and every calling
+      // open for good (v2.10.236): the marks paid for clans and callings
+      // given back once each, saved at once.
+      var refunded = progress;
+      if (towerClansOpenOn) refunded = refunded.withClansRefunded();
+      if (towerCallingsOpenOn) refunded = refunded.withCallingsRefunded();
+      if (!identical(refunded, progress)) unawaited(saveProgress(refunded));
+      return refunded;
     } catch (error, stack) {
       unawaited(prefs.setString(towerMarksUnreadablePrefsKey, raw));
       FlutterError.reportError(FlutterErrorDetails(

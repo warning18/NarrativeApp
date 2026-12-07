@@ -17,7 +17,6 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/providers/combat_settings_provider.dart';
 import 'package:narrative_data_app/screens/settings_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
@@ -31,7 +30,7 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() {
     towerClansOpenOverride = false;
-    towerCallingsOpenOverride = null;
+    towerCallingsOpenOverride = false;
   });
 
   test('off by default: the record\'s clans, the shop sells them', () {
@@ -118,11 +117,13 @@ void main() {
   });
 
   test('every calling open: off the record\'s three, on all five', () {
+    // A rule since v2.10.236 (the user's call); the suite pins it off.
+    expect(towerCallingsOpenLive, isTrue);
     expect(towerCallingsOpenOn, isFalse);
     const progress = TowerProgress();
     final all = data.professions.keys;
     expect(towerOpenCallingsFor(progress, all), towerStartProfessions);
-    towerCallingsOpenOverride = true;
+    towerCallingsOpenOverride = null;
     expect(towerOpenCallingsFor(progress, all),
         {'warrior', 'mage', 'rogue', 'cleric', 'ranger'});
     // The shop sells no calling; nothing left depends on one.
@@ -166,28 +167,18 @@ void main() {
     for (final key in [
       'tower_clans_open_setting_title',
       'tower_clans_open_setting_desc',
-      'tower_callings_open_setting_title',
-      'tower_callings_open_setting_desc',
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
   });
 
-  testWidgets('the callings\' Settings row turns its trial on', (tester) async {
+  testWidgets('the callings\' Settings row is gone (a rule since v2.10.236)',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 860));
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: SettingsScreen())));
+    await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: SettingsScreen())));
     await tester.pump();
-    final row = find.byKey(const Key('tower_callings_open_setting'));
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
-    expect(container.read(towerCallingsOpenProvider), isFalse);
-    await tester.tap(row);
-    await tester.pump();
-    expect(container.read(towerCallingsOpenProvider), isTrue);
+    expect(find.byKey(const Key('tower_callings_open_setting')), findsNothing);
   });
 }

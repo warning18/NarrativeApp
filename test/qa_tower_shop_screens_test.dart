@@ -39,9 +39,11 @@ void main() {
       'the marks shop buys, refuses, wears and shows on the real screen',
       (tester) async {
     mockTts();
-    // The clans' marks, paid back as the record loads: the save holds the
-    // rest of the 100 the shop is played with.
-    final refund = towerAllUnlocked.clansRefund;
+    // The clans' marks and (v2.10.238) the callings', paid back as the
+    // record loads: the save holds the rest of the 100 the shop is played
+    // with.
+    final refund =
+        towerAllUnlocked.clansRefund + towerAllUnlocked.callingsRefund;
     expect(refund, inInclusiveRange(1, 100),
         reason: 'every unlock holds clans bought with marks');
     SharedPreferences.setMockInitialValues({
@@ -77,7 +79,10 @@ void main() {
     // The refund: paid once, saved at once, the clans still owned.
     var p = await _saved();
     expect(p.clansRefunded, isTrue, reason: 'the clans\' marks are paid back');
-    expect(p.marks, 100, reason: 'the save\'s marks and the clans\' $refund');
+    expect(p.callingsRefunded, isTrue,
+        reason: 'the callings\' marks are paid back');
+    expect(p.marks, 100,
+        reason: 'the save\'s marks and the clans\' and callings\' $refund');
     expect(p.clansRefund, 0, reason: 'paid once');
     expect(p.unlocked, towerAllUnlocked.unlocked);
     final purse = towerPerkOf(towerPerkPurse)!;

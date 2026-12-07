@@ -13,10 +13,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
-    show
-        towerAutoFirstRollProvider,
-        towerCallingsOpenProvider,
-        towerFoeRealDiceProvider;
+    show towerAutoFirstRollProvider, towerFoeRealDiceProvider;
 import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
 import '../../data/tower/tower_clans_open.dart'
     show towerStartPoolFor, towerUnlockOffered;
@@ -605,12 +602,10 @@ final towerProvider =
         (ref) => TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
             foeRealDice: () => ref.read(towerFoeRealDiceProvider),
-            callingsOpen: () => ref.read(towerCallingsOpenProvider),
             flagsLoaded: () => Future.wait([
                   for (final flag in [
                     towerAutoFirstRollProvider,
                     towerFoeRealDiceProvider,
-                    towerCallingsOpenProvider,
                   ])
                     ref.read(flag.notifier).loaded,
                 ])));
