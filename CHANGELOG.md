@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.240+1322]
+
+### Added
+- The armour chip under the health bars of the Tower fight (the user: « just
+  a shield icon and aside a number »): your armour meter, with what the
+  blows read this round will drain of it as a short preview (« 24 » 12 »; the
+  rest of a blow is the pale part of the health bar), or your flat armour with
+  the meter off; a foe's chip is the guard it has up and is hidden at 0.
+- Settings: « Try the armour meter » turns Core's armour meter on for this
+  phone (`armourMeterOverride`) before the game flips it; a climb under way
+  keeps its own switch. Tests: `ux_armour_chip_test`.
+
 ## [2.10.239+1321]
 
 ### Changed
@@ -98,7 +110,7 @@ isn't reconstructable from git history alone.
   fields, the Tower's clan names and the map notes. English, keys and ids are
   unchanged. Text only (Narrative).
 
-## [2.10.230+1312]
+## [2.10.240+1322]
 
 ### Added
 - Pop-ins for the Tower's ambush and its sudden events (the user's pick: A for

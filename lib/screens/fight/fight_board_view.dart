@@ -374,18 +374,38 @@ extension _FightBoardView on _FightScreenState {
 
   /// The Tower's foe bar says the blow your die will land in a number at its
   /// end (the bar's pale part is the same blow).
-  Widget _foeBarWithBlow(Widget bar, int blow) {
-    if (!TowerPanelStyle.of(context) || blow <= 0) return bar;
-    return Row(key: const Key('foe_blow_preview'), children: [
-      Expanded(child: bar),
-      const SizedBox(width: 4),
-      Text('-$blow',
-          style: const TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: 12,
-              color: inkPaper,
-              shadows: [Shadow(color: inkBlack, blurRadius: 2)])),
-    ]);
+  Widget _foeBarWithBlow(Widget bar, int blow, {int guard = 0}) {
+    if (!TowerPanelStyle.of(context)) return bar;
+    final row = blow <= 0
+        ? bar
+        : Row(key: const Key('foe_blow_preview'), children: [
+            Expanded(child: bar),
+            const SizedBox(width: 4),
+            Text('-$blow',
+                style: const TextStyle(
+                    fontFamily: InkFonts.display,
+                    fontSize: 12,
+                    color: inkPaper,
+                    shadows: [Shadow(color: inkBlack, blurRadius: 2)])),
+          ]);
+    // The guard it has up, under the bar (nothing at 0).
+    if (guard <= 0) return row;
+    return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: InkArmourChip(
+                  key: const Key('foe_guard_chip'),
+                  value: guard,
+                  tip: tr(ref, 'armour_guard_tip')),
+            ),
+          ),
+        ]);
   }
 
   Widget _buildEnemySlot(
@@ -509,7 +529,8 @@ extension _FightBoardView on _FightScreenState {
                     statuses: enemy.statusEffects,
                     executeLine: enemy.isAlive && !boss,
                     foe: true),
-                enemy.isAlive ? pending : 0),
+                enemy.isAlive ? pending : 0,
+                guard: enemy.isAlive ? enemy.guard : 0),
           ),
           chips: icons,
           // The foe's die, a small icon under the bar for the round (version
