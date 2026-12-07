@@ -148,7 +148,8 @@ void main() {
   TowerRun loot() {
     final start = towerStart(
         seed: 5, raceId: 'human', professionId: 'warrior', data: data);
-    return towerAfterFight(start.copyWith(floor: 3), data,
+    // Floor 4: on rules 17 the loot table comes every 3 floors (1, 4, 7...).
+    return towerAfterFight(start.copyWith(floor: 4), data,
         won: true, healthLeft: start.health);
   }
 

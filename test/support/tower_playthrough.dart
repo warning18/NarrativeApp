@@ -20,6 +20,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/theme_mode_provider.dart';
@@ -85,6 +86,7 @@ Future<TowerPlay> playTower(
   int maxFloors = 8,
   int? seed,
   int? fightSeed,
+  int rules = towerRulesLive,
 }) async {
   String t(String key) => trFor(lang, key);
   mockTts();
@@ -101,6 +103,7 @@ Future<TowerPlay> playTower(
         seed: seed,
         raceId: race,
         professionId: calling,
+        rules: rules,
         data: towerDataFromAssets(),
       ).toJson()),
   };

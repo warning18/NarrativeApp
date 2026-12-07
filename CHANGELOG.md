@@ -24,6 +24,13 @@ isn't reconstructable from git history alone.
   `test/flutter_test_config.dart`) and played in `ux_tower_discovery_test` and
   `ux_tower_discovery_fight_test`.
 
+## [2.10.250+1332]
+
+### Changed
+- Tower: **fewer, richer loot** (the user's pick). On rules 17, now live, a climb's loot table (its pouches and cards) comes on floors 1, 4, 7 … 28 instead of every floor, each two chest tiers richer. Coins and health still come on every floor; the Level Up and the clans' offers keep their pace.
+- The foes are retuned with it (rules 17 only), so the climbs land near the old curve: every unlock 23.48% of tops (about 23 before), no unlocks 1.72% (1.83).
+- A climb begun before keeps its loot on every floor.
+
 ## [2.10.249+1331]
 
 ### Changed

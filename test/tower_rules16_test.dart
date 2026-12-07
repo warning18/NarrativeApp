@@ -23,9 +23,9 @@ void main() {
   const smokeAsh = {TowerHeatRule.smoke, TowerHeatRule.ash};
   final heat = towerCarteHeatOf(smokeAsh)!;
 
-  test('rules 16 is live and the newest', () {
-    expect(towerRulesLive, 16);
-    expect(towerRulesMax, 16);
+  test('rules 16 was live; 17 is now the newest', () {
+    expect(towerRulesLive, 17);
+    expect(towerRulesMax, 17);
     expect(towerCarteRules, 16);
   });
 
