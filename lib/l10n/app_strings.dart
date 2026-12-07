@@ -3838,6 +3838,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Sinon les onglets et pastilles de la Tour apparaissent quand la montée les atteint.',
   },
+  'tower_next_loot': {
+    AppLanguage.en: 'Next loot: floor {n}',
+    AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
+  },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pouch',
     AppLanguage.fr: 'Choisissez une sacoche',

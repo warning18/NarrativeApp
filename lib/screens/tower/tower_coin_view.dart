@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coins.dart';
+import '../../data/tower/tower_levelup_loot.dart' show towerNextLootFloor;
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import '../../widgets/ink_confirm.dart' show InkChoice, showInkChoice;
@@ -65,6 +66,35 @@ class TowerCoinChip extends ConsumerWidget {
                   ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper)),
         ]),
       );
+}
+
+/// "Next loot: floor 4" on the floors between the loot tables (the loot comes
+/// every three floors on the newer rules): nothing on a floor that deals it,
+/// after the last, in a descent, or on a climb that deals it every floor.
+class TowerNextLootChip extends ConsumerWidget {
+  const TowerNextLootChip({super.key, required this.run});
+
+  final TowerRun run;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final next = towerNextLootFloor(run);
+    if (next == null || next <= run.floor) return const SizedBox.shrink();
+    return Container(
+      key: const Key('tower_next_loot_chip'),
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(towerSeamRadius),
+          color: inkBlack,
+          border: Border.all(color: inkGold, width: 1.5)),
+      child: Text(tr(ref, 'tower_next_loot').replaceAll('{n}', '$next'),
+          style: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper)),
+    );
+  }
 }
 
 /// The table's Reroll button with its price (grey when the coins fall short),
