@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_clan_rank.dart'
     show towerClanRanksFor, towerClanStartOathsOf;
-import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../l10n/app_strings.dart';
@@ -20,7 +19,6 @@ import '../../theme/stitched_ink.dart';
 import '../race_profession_screen.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
-import 'tower_marks_text.dart';
 import 'tower_backdrop.dart';
 import 'tower_clan_rank_view.dart'
     show showTowerSwornSheet, towerClanRankSwitchOn;
@@ -28,7 +26,6 @@ import 'tower_end_screen.dart';
 import 'tower_floor_screen.dart';
 import 'tower_heat_step.dart';
 import 'tower_coin_view.dart' show TowerMarksIcon;
-import 'tower_marks_shop.dart' show TowerDoorPerks;
 import 'tower_look.dart';
 import 'tower_marks_screen.dart';
 import 'tower_descent_try.dart';
@@ -160,7 +157,6 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ink = InkColors.of(context);
     final state = ref.watch(towerProvider).value ?? const TowerState();
     final progress = state.progress;
     final run = state.run;
@@ -181,154 +177,95 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
       });
     }
     return Scaffold(
-      appBar: AppBar(
-          title: FitTitle(tr(ref, 'tower_name')),
-          actions: const [FeedbackSlot()]),
+      appBar: AppBar(title: FitTitle(tr(ref, 'tower_name')), actions: [
+        // The marks, in the bar: their count, and the shop they open.
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          const TowerMarksIcon(),
+          const SizedBox(width: 4),
+          Text('${progress.marks}',
+              key: const Key('tower_marks_total'),
+              style: theme.textTheme.titleSmall?.copyWith(color: inkPaper)),
+          const SizedBox(width: 6),
+          InkButton(
+            buttonKey: const Key('tower_marks_button'),
+            label: tr(ref, 'tower_marks_button'),
+            height: 34,
+            onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const TowerMarksScreen())),
+          ),
+        ]),
+        const SizedBox(width: 4),
+        const FeedbackSlot(),
+      ]),
       body: TowerBackdrop(
         floor: 1,
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            children: [
-              // The tagline, and the marks in the corner (a shop of its own,
-              // not a second choice on this screen).
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  child: Text(tr(ref, 'tower_tagline'),
-                      style: theme.textTheme.bodyLarge
-                          ?.copyWith(fontStyle: FontStyle.italic)),
-                ),
-                const SizedBox(width: 8),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    const TowerMarksIcon(),
-                    const SizedBox(width: 4),
-                    Text(towerMarksCountText(ref, progress.marks),
-                        key: const Key('tower_marks_total'),
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(color: inkPaper)),
-                  ]),
-                  const SizedBox(height: 4),
-                  InkButton(
-                    buttonKey: const Key('tower_marks_button'),
-                    label: tr(ref, 'tower_marks_button'),
-                    onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => const TowerMarksScreen())),
-                  ),
-                ]),
-              ]),
-              const SizedBox(height: 12),
-              // The one decision: the card that goes on (or begins) a climb.
-              _climbCard(run, progress, theme),
-              // The Green Descent beside the climb (the setting "Try the
-              // Green Descent", or once the game opens it).
-              if (ref.watch(descentTryProvider) || descentOn) ...[
-                const SizedBox(height: 10),
-                _descentCard(theme),
-              ],
-              const SizedBox(height: 6),
-              Text(
-                  [
-                    _fill(tr(ref, 'tower_best'), {'n': progress.bestFloor}),
-                    _fill(tr(ref, 'tower_runs_line'),
-                        {'r': progress.runs, 'w': progress.wins}),
-                  ].join(' · '),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              if (run != null && !run.isOver)
-                Align(
-                  alignment: Alignment.center,
-                  child: TextButton(
-                    key: const Key('tower_climb'),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                // One question, one button: a climb is entered, not browsed.
+                Text(tr(ref, 'tower_enter_question'),
+                    key: const Key('tower_enter_question'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                        fontFamily: InkFonts.display,
+                        color: inkPaper,
+                        shadows: const [
+                          Shadow(color: inkBlack, blurRadius: 6)
+                        ])),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: 190,
+                  child: InkButton(
+                    buttonKey: const Key('tower_climb'),
+                    primary: true,
+                    height: 48,
+                    minWidth: 190,
+                    label: tr(ref, 'tower_enter'),
                     onPressed: _starting ? null : _create,
-                    child: Text(tr(ref, 'tower_start_new_climb')),
                   ),
                 ),
-              if (progress.perks.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                const TowerDoorPerks(),
-              ],
-              const SizedBox(height: 8),
-              Text(tr(ref, 'tower_save_note'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              // The three bands of the tower, top to bottom (v1.900).
-              const SizedBox(height: 18),
-              for (final band in [3, 2, 1]) _bandPane(band, theme, ink),
-            ],
+                // A saved climb goes on from below.
+                if (run != null && !run.isOver) ...[
+                  const SizedBox(height: 36),
+                  SizedBox(
+                    width: 190,
+                    child: InkButton(
+                      buttonKey: const Key('tower_continue'),
+                      minWidth: 190,
+                      label: tr(ref, 'tower_continue'),
+                      onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => const TowerFloorScreen())),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                      run.isDescent
+                          ? _fill(tr(ref, 'descent_depth_short'),
+                              {'n': run.floor, 'max': descentDepths})
+                          : _fill(tr(ref, 'tower_floor_of'), {'n': run.floor}),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper,
+                          shadows: const [
+                            Shadow(color: inkBlack, blurRadius: 4)
+                          ])),
+                ],
+                // The Green Descent beside the climb (the setting "Try the
+                // Green Descent", or once the game opens it).
+                if (ref.watch(descentTryProvider) || descentOn) ...[
+                  const SizedBox(height: 30),
+                  _descentCard(theme),
+                ],
+              ]),
+            ),
           ),
         ),
       ),
     );
   }
-
-  /// The run to go on with: its band's plate in a slanted panel, the floor it
-  /// stands on, and the button that goes on (red).
-  Widget _climbCard(TowerRun? run, TowerProgress progress, ThemeData theme) =>
-      LayoutBuilder(
-        builder: (context, box) {
-          final w = box.maxWidth;
-          const h = 104.0;
-          return InkSlantPanel(
-            size: Size(w, h),
-            points: [
-              const Offset(8, 10),
-              Offset(w - 8, 2),
-              Offset(w - 8, h - 8),
-              const Offset(8, h - 8),
-            ],
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset(towerBackdropAsset(towerBandOf(run?.floor ?? 1)),
-                  fit: BoxFit.cover, filterQuality: FilterQuality.none),
-              Positioned(
-                left: 20,
-                top: 14,
-                right: 20,
-                bottom: 14,
-                child: ColoredBox(
-                  color: inkBlack.withValues(alpha: 0.82),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(children: [
-                      Expanded(
-                        child: Text(
-                            run == null || run.isOver
-                                ? tr(ref, 'tower_start_new_card')
-                                : run.isDescent
-                                    ? _fill(tr(ref, 'descent_depth_short'),
-                                        {'n': run.floor, 'max': descentDepths})
-                                    : _fill(tr(ref, 'tower_floor_of'),
-                                        {'n': run.floor}),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                                fontFamily: InkFonts.display, color: inkPaper)),
-                      ),
-                      if (run != null && !run.isOver)
-                        InkButton(
-                          buttonKey: const Key('tower_continue'),
-                          primary: true,
-                          label: tr(ref, 'tower_continue'),
-                          onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => const TowerFloorScreen())),
-                        )
-                      else
-                        InkButton(
-                          buttonKey: const Key('tower_climb'),
-                          primary: true,
-                          label: tr(ref, 'tower_climb'),
-                          onPressed: _starting ? null : _create,
-                        ),
-                    ]),
-                  ),
-                ),
-              ),
-            ]),
-          );
-        },
-      );
 
   /// The Green Descent as a second card under the climb's: its name, one line
   /// on what it is, and the button that begins it (tower_descent).
@@ -388,43 +325,5 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody> {
             ]),
           );
         },
-      );
-
-  /// One band of the tower as a slanted ink panel of its own picture: its name
-  /// and floors, as the run to go on is drawn.
-  Widget _bandPane(int band, ThemeData theme, InkColors ink) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: LayoutBuilder(builder: (context, box) {
-          final w = box.maxWidth;
-          const h = 76.0;
-          final up = band.isEven;
-          return InkSlantPanel(
-            size: Size(w, h),
-            points: [
-              Offset(8, up ? 10 : 4),
-              Offset(w - 8, up ? 4 : 10),
-              Offset(w - 8, h - 8),
-              const Offset(8, h - 6),
-            ],
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset(towerBackdropAsset(band),
-                  fit: BoxFit.cover, filterQuality: FilterQuality.none),
-              ColoredBox(color: inkBlack.withValues(alpha: 0.6)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                child: Row(children: [
-                  Expanded(
-                    child: Text(tr(ref, 'tower_band_$band'),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                            fontFamily: InkFonts.display, color: inkPaper)),
-                  ),
-                  Text('${(band - 1) * 10 + 1}\u2013${band * 10}',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                          fontFamily: InkFonts.display, color: inkPaper)),
-                ]),
-              ),
-            ]),
-          );
-        }),
       );
 }
