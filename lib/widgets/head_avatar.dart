@@ -79,7 +79,18 @@ const Set<String> _npcHeads = {
 
 /// Foes that have their own icon but no head yet: the head of the one they
 /// stood in for (Brine Jack's icon is Art's since v2.10.54).
-const Map<String, String> _headBorrowed = {'brine_jack': 'smuggler_captain'};
+const Map<String, String> _headBorrowed = {
+  'brine_jack': 'smuggler_captain',
+  // The Green Descent's seven drawn foes (Art's icons since v2.10.244) keep
+  // the head of the Tower foe they stood in for, until a head is cut for each.
+  'descent_howler_pack': 'harbor_rat',
+  'descent_jaguar': 'plague_hound',
+  'descent_strangler_fig': 'kraken_arm',
+  'descent_moss_warden': 'iron_golem',
+  'descent_stone_sentinel': 'strand_colossus',
+  'descent_waking_finger': 'frost_kept_giant',
+  'descent_gardener': 'horn_taker',
+};
 
 /// The head image of character [id] (hero, a companion, an enemy, an NPC),
 /// or null when none can exist (the asset may still be missing: the widget
