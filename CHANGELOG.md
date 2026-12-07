@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.239+1321]
+
+### Changed
+- **The armour meter, one rule for every calling** (still off: it is tried from Settings first, UX-2's switch in v2.10.240). Every calling fills the meter the same way: 2 a point of armour at the start, 1 a point of block, up to half its max health; every blow is cut by .78 × the armour; three quarters of each heal and 1.5 a mana go into the meter. The class twists stay (Standfast, Vanguard, Long Vigil, Briar, Glacial Ward).
+- **The Tower with the meter on** reads its own retune: peaceful foes 1.25 (was 1.23), health per unlock 5.9 (was 5.33) with each calling's share (cleric 1.50, ranger 1.36, rogue .98, mage 1.45, warrior .87), the ranger's foes 1.06 (was 1.03) and the rogue's .96 (was .93). A climb keeps the switch it began with. With the meter off nothing changes.
+- With the meter on (4,000 seeds a calling, Heat 0): no unlocks 1.74% of climbs win the top (1.83% off); every unlock, cleric 22.02%, mage 22.10%, ranger 23.15%, rogue 23.40%, warrior 23.80% (off: 21.38, 22.07, 23.25, 23.00, 25.68).
+
 ## [2.10.238+1320]
 
 ### Changed
@@ -29,6 +36,38 @@ isn't reconstructable from git history alone.
     the ranger 23.25% (21.85% and 23.82% before), the others unchanged.
 - QA's live pin and two of QA's balance bands with the floor events off
   are re-pinned, with the reason.
+## [2.10.237+1319]
+
+### Changed
+- The merchant opens behind its sudden-event card, like the other events (the
+  user: « card, then the room, every time »): the card shows first (picture,
+  name, teaser) and a tap opens the Stair-Chandler's room and its goods. Tests:
+  `ux_tower_merchant_card_test`; `ux_tower_store_menu_test` taps the card away.
+
+## [2.10.236+1318]
+
+### Changed
+- The pouch step is a held hand (the user's answers): the pouch backs lean and
+  overlap like cards in a hand, the one under the finger lifts, and the three
+  hints stay level under them, left to right; it fits 320 px in French. The
+  names (Gear, Supplies, Purse, a clan's) are no longer drawn on the plates, the
+  hint says what is inside; they stay as the labels screen readers read. Test:
+  `ux_tower_pouch_hand_test`.
+
+## [2.10.235+1317]
+
+### Changed
+- The door step's cards carry Art's painted strips (the user approved them): a
+  168 × 32 ink strip per door kind (event, market, rest, elite, shrine, cache)
+  drawn at 2x across the top of each card, cropped evenly on a narrow phone, the
+  little sign a stamp in its corner, the text under it at full width. Tests:
+  `ux_tower_door_strips_test`; `ux_tower_door_open_test` scrolls the Take button
+  into view, and QA's sky guard's snow floor is 170 (QA: half of the 349 px of
+  open air the door fork now leaves, the weather still shows).
+
+## [2.10.234+1316]
+
+- **Saltmouth's plan in the new map style.** The first town of the maps' art pass (the user's pick: smooth shapes, flat colours, one ink line). Saltmouth's Town view and its full plan are redrawn: land, sea, the town's ground, streets, water, bridges, houses, the story's buildings, the wall and its towers each in one flat colour of the game's shared palette, closed by the same ink line as the rest of the game, in the Night, Parchment and Shroud looks. A district a clan holds is ringed by an outline in that clan's colour, in place of the earlier tint. The party's mark, a shut district's padlock and an unknown district's "?" are 24 px pixel marks. Lanterns, stalls, boats, trees, the hour's wash, the holders' crests, the story pins and the names are kept. The other towns keep the earlier drawing until their own update. No rule or number changes.
 
 ## [2.10.233+1315]
 
