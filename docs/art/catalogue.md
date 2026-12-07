@@ -155,3 +155,6 @@ Door strips 168×32 (UX-2's banner size, Dec 2026): by code from the 192×64 str
 
 ## Tower entry still and door-opening frames (Dec 2026)
 5 of 20 gens: the still (pixflux 180×320, 17 ink colours, seed 1301), 2 failed img2img tries (strength 150, 200: not used), and `animate_image` 8 frames on a 96×144 door crop with the open last frame drawn by code (2 gens, seed 1321). `art/pixellab-entry/handoff/`; `docs/art/tower-entry-animation-plan.md`; boards `entry-frames.png`, `entry-door-open.gif`.
+
+## Tower loot chests (Dec 2026)
+7 of 12 gens: 3 closed chests (pixflux 64×48, the 17 ink colours, seed 1401), 3 open (seed 1421), 1 failed img2img. `art/pixellab-chests/handoff/`; `docs/art/loot-chests.md`; sheet `docs/art/boards/loot-chests.png`.
