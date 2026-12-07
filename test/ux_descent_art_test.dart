@@ -20,15 +20,20 @@ void main() {
     return (d.getUint32(16), d.getUint32(20));
   }
 
-  test('a plate for every four depths, each a 180 x 320 file', () {
+  test('a plate for each stretch of depths, each a 180 x 320 file', () {
+    // Core's reading: the gate at 6 in the stair, the Bone Keeper at 12 closing
+    // the nave, the Waking Finger at 18 in the hand, the Gardener at 24 only.
     const want = {
       1: 'hall',
       4: 'hall',
       5: 'rootstair',
+      6: 'rootstair',
       9: 'nave',
+      12: 'nave',
       13: 'hand',
-      17: 'cistern',
-      21: 'gardener',
+      18: 'hand',
+      19: 'cistern',
+      23: 'cistern',
       24: 'gardener',
     };
     want.forEach((depth, name) {

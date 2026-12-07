@@ -48,13 +48,24 @@ String? towerEventPlate(String background) => switch (background) {
       _ => null,
     };
 
-/// The Green Descent's plate of [depth] (Art's six, 180 x 320): the Overgrown
-/// Hall, the Root-choked Stair, the Flooded Nave, the Titan's Hand, the Glow
-/// Cistern and the Gardener's chamber, four depths each.
+/// The Green Descent's plate of [depth] (Art's six, 180 x 320), by what the
+/// depth holds (Core's reading of descent_map.dart): the Overgrown Hall 1-4, the
+/// Root-choked Stair 5-8 (the gate at 6), the Flooded Nave 9-12 (the Bone
+/// Keeper at 12), the Titan's Hand 13-18 (the Waking Finger at 18), the Glow
+/// Cistern 19-23, and the Gardener's chamber at 24 only.
 String descentPlate(int depth) {
-  const names = ['hall', 'rootstair', 'nave', 'hand', 'cistern', 'gardener'];
-  final i = ((depth - 1) ~/ 4).clamp(0, names.length - 1);
-  return 'assets/visuals/descent/descent_${names[i]}.png';
+  final name = depth >= 24
+      ? 'gardener'
+      : depth >= 19
+          ? 'cistern'
+          : depth >= 13
+              ? 'hand'
+              : depth >= 9
+                  ? 'nave'
+                  : depth >= 5
+                      ? 'rootstair'
+                      : 'hall';
+  return 'assets/visuals/descent/descent_$name.png';
 }
 
 /// The end of a run: the picture of a won run, of a lost one.
