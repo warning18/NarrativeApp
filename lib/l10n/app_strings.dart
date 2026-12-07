@@ -3807,26 +3807,26 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'discover_stats': {
     AppLanguage.en: 'New: Stats. Your health, armour and abilities are here.',
     AppLanguage.fr:
-        'Nouveau : Stats. Vos points de vie, votre armure et vos aptitudes sont ici.',
+        'Nouveau\u00a0: Stats. Vos points de vie, votre armure et vos aptitudes sont ici.',
   },
   'discover_gear': {
     AppLanguage.en: 'New: Gear. What you wear lives here.',
-    AppLanguage.fr: 'Nouveau : Équipement. Ce que vous portez est ici.',
+    AppLanguage.fr: 'Nouveau\u00a0: Équipement. Ce que vous portez est ici.',
   },
   'discover_dice': {
     AppLanguage.en: 'New: Dice. The dice you roll live here.',
-    AppLanguage.fr: 'Nouveau : Dés. Les dés que vous lancez sont ici.',
+    AppLanguage.fr: 'Nouveau\u00a0: Dés. Les dés que vous lancez sont ici.',
   },
   'discover_gold': {
     AppLanguage.en: 'New: coins. Spend them at stalls and with merchants.',
     AppLanguage.fr:
-        'Nouveau : les pièces. Dépensez-les aux étals et chez les marchands.',
+        'Nouveau\u00a0: les pièces. Dépensez-les aux étals et chez les marchands.',
   },
   'discover_weather': {
     AppLanguage.en:
         'New: the weather. Its tag now says what it does; tap it to read.',
     AppLanguage.fr:
-        'Nouveau : la météo. Son étiquette dit désormais ce qu’elle fait ; touchez-la pour lire.',
+        'Nouveau\u00a0: la météo. Son étiquette dit désormais ce qu’elle fait\u00a0; touchez-la pour lire.',
   },
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
