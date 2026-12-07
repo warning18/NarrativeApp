@@ -16,6 +16,21 @@ isn't reconstructable from git history alone.
   - the Marks shop opens after the first climb ends, by a death or a win;
   - Heat and the Green Descent appear after the first win.
 - The hero pick (people and calling) stays full from the first climb, and Reroll and Banish stay in the first fight. Read from the record already kept, so a save past these points counts as unlocked. Core's rules and query only; the screens follow in UX-2's PR (`towerFeatureUnlocked`).
+## [2.10.249+1331]
+
+### Changed
+- The Tower's entry is a door (the user's note 24): Art's still of the tower door,
+  one question ("Would you like to enter?") and one Enter button on the wall
+  above it, a Continue button (and the floor) in the snow below when a climb is
+  saved. Enter opens the door (nine frames), the camera zooms in whole pixel steps
+  onto the black doorway, then the hero's choice. Motion Short, Off and Reduce
+  Motion go straight on. The tagline, the three zone cards and the notes are gone
+  from the page; the Ash Marks count and button are in the top bar; the best
+  floor / climbs / won line and the owned door perks are at the top of the Marks
+  screen. The Green Descent card stays under the page while its setting is on.
+  Art's ten frames are in `assets/visuals/tower_entry/`. Tests: the entry is off
+  in tests (`towerEntryPlays`, `test/flutter_test_config.dart`) and played in
+  `ux_tower_entry_test`.
 
 ## [2.10.248+1330]
 

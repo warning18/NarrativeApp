@@ -88,6 +88,25 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                 ],
               ),
             ),
+            // The record, and the door's perks (they left the entry page).
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+              child: Text(
+                  [
+                    tr(ref, 'tower_best')
+                        .replaceAll('{n}', '${progress.bestFloor}'),
+                    tr(ref, 'tower_runs_line')
+                        .replaceAll('{r}', '${progress.runs}')
+                        .replaceAll('{w}', '${progress.wins}'),
+                  ].join(' \u00b7 '),
+                  key: const Key('tower_record_line'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
+            ),
+            if (progress.perks.isNotEmpty)
+              const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: TowerDoorPerks()),
             TowerMarksTabs(tab: _tab, onTab: (i) => setState(() => _tab = i)),
             if (_tab == 1) const TowerPerksTab(),
             if (_tab == 2) const TowerLooksTab(),
