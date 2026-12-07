@@ -68,12 +68,27 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final faces = hero.diceFaces;
     final name = skillDisplayName(skillId, language: lang);
 
+    // One source per slot: a face that holds a learned skill is drawn as that
+    // skill (its icon and name), the strip and the die say the same; ATK/DEF
+    // only for a face that is really a basic one.
+    String? heldSkill(int i) {
+      final o = offered[i];
+      return o != null && o.kind == TowerSkillFaceKind.skill ? o.skillId : null;
+    }
+
+    Widget faceDisc(int i, double side) {
+      final held = heldSkill(i);
+      return TowerFaceDisc(
+          face: faces[i],
+          side: side,
+          skillId: held,
+          label: held == null ? null : skillDisplayName(held, language: lang));
+    }
+
     Widget disc(int i, double side) {
-      final f = faces[i];
       final o = offered[i];
       if (o == null) {
-        return Opacity(
-            opacity: 0.35, child: TowerFaceDisc(face: f, side: side));
+        return Opacity(opacity: 0.35, child: faceDisc(i, side));
       }
       if (o.locked) {
         return Tooltip(
@@ -81,7 +96,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           message: tr(ref, 'tower_place_locked'),
           triggerMode: TooltipTriggerMode.tap,
           child: Stack(alignment: Alignment.center, children: [
-            Opacity(opacity: 0.4, child: TowerFaceDisc(face: f, side: side)),
+            Opacity(opacity: 0.4, child: faceDisc(i, side)),
             Icon(Icons.lock, size: side * 0.42, color: inkPaper),
           ]),
         );
@@ -102,7 +117,7 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                   alignment: Alignment.center,
                   child: SkillPixelIcon(skillId, size: side * 0.6),
                 )
-              : TowerFaceDisc(face: f, side: side),
+              : faceDisc(i, side),
           if (o.recommended)
             Positioned(
               left: -2,
@@ -214,7 +229,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                             dieId: hero.diceId,
                             glyphOf: (i) => i == sel
                                 ? SkillPixelIcon(skillId, size: IconSize.s32)
-                                : towerDieGlyph(faces[i])),
+                                : towerDieGlyph(faces[i],
+                                    skillId: heldSkill(i))),
                       ),
                     ),
                     Container(
