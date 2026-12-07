@@ -1,4 +1,4 @@
-# Saltmouth in the flat style (v2.10.237)
+# Saltmouth in the flat style (v2.10.234)
 
 The first town of the maps' art pass, as the user picked it: smooth shapes,
 flat colours, one ink line, pixel marks for the party, the padlock and the
