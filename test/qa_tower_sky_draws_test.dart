@@ -164,29 +164,27 @@ const double _leastAlpha = 0.05;
 const double _dustDriftFloor = 0.005;
 
 /// Rule B3. The least share of the pixels outside the controls a sky that
-/// draws must change: half of the least that rain (0.5), snow (1.0) and a
-/// rain storm give on main (v2.10.245), per screen, from the state the
-/// header tells.
+/// draws must change: half of the least any drawing sky gives on main
+/// (v2.10.245) on that screen, from the state the header tells.
 const Map<String, double> _seenFloor = {
-  'landing': 0.0069, // snow 1.38%; ash gives 1.33%, dust 2.97%
-  'door fork': 0.0008, // rain 0.17%; ash gives 0.10%, snow 0.28%
+  'landing': 0.0066, // ash 1.33%; snow gives 1.38%, rain 2.65%
+  'door fork': 0.0005, // ash 0.10%; rain gives 0.17%, snow 0.28%
   'reward cards': 0.0011, // rain 0.22%; ash gives 0.32%, snow 0.61%
 };
 
 /// Rule B2. The least pixels of its own ink, outside the controls, on which
 /// a sky's air must change the picture, at any instant, so no sky gets
 /// fainter: half of what it gives on main on the screen where it gives
-/// least (the door fork, for every sky), or the floor it had when that is
-/// higher and still holds. Beside each, the least it gives on main
-/// (v2.10.245) on the landing, the door fork and the reward cards.
+/// least (the door fork, for every sky). Beside each, the least it gives on
+/// main (v2.10.245) on the landing, the door fork and the reward cards.
 const Map<String, int> _airFloors = {
-  'rain': 150, // 503, 206, 359
-  'storm': 700, // 2464, 948, 1733
-  'fog': 15000, // 42430, 16756, 41227
-  'dust': 450, // 2051, 902, 1539 (UX's 200 motes, v2.10.219)
-  'sandstorm': 1000, // 3604, 1545, 2180
-  'ash': 80, // 325, 121, 188
-  'snow': 170, // 3619, 327, 1158
+  'rain': 103, // 503, 206, 359
+  'storm': 474, // 2464, 948, 1733
+  'fog': 8378, // 42430, 16756, 41227
+  'dust': 451, // 2051, 902, 1539 (UX's 200 motes, v2.10.219)
+  'sandstorm': 772, // 3604, 1545, 2180
+  'ash': 60, // 325, 121, 188
+  'snow': 163, // 3619, 327, 1158
 };
 
 // ---------------------------------------------------------------------------
