@@ -64,6 +64,12 @@ class _WideFramePainter extends CustomPainter {
   bool shouldRepaint(_WideFramePainter old) => old.scale != scale;
 }
 
+/// The text a keyless, titleless, seedless panel is seeded from: its padding's
+/// own numbers. Not `padding.hashCode`, which Dart does not keep from one run
+/// to the next (the panel looked different at each start, QA's #1519).
+String inkPanelSeedText(EdgeInsets padding) =>
+    '${padding.left},${padding.top},${padding.right},${padding.bottom}';
+
 /// A paper panel in Art's wide frame. Its text is ink on paper: [child] sees
 /// a theme whose text is dark. The frame's red splashes sit in two corners, so
 /// the default padding keeps the content clear of them. [title] rides on a
@@ -91,7 +97,7 @@ class InkPaperPanel extends StatelessWidget {
       textTheme:
           base.textTheme.apply(bodyColor: inkOnPaper, displayColor: inkOnPaper),
     );
-    final seed = inkSeedOf(key, title ?? seedText ?? '${padding.hashCode}');
+    final seed = inkSeedOf(key, title ?? seedText ?? inkPanelSeedText(padding));
     // The title tab sits outside the piece, so the cap lies behind it.
     return Stack(clipBehavior: Clip.none, children: [
       InkWeatherPiece(
