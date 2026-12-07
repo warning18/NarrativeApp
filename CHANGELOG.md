@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.237+1319]
+
+### Changed
+- The merchant opens behind its sudden-event card, like the other events (the
+  user: « card, then the room, every time »): the card shows first (picture,
+  name, teaser) and a tap opens the Stair-Chandler's room and its goods. Tests:
+  `ux_tower_merchant_card_test`; `ux_tower_store_menu_test` taps the card away.
+
 ## [2.10.233+1315]
 
 ### Fixed
