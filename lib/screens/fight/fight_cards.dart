@@ -101,12 +101,25 @@ extension _FightCards on _FightScreenState {
   /// armor, resist and block, from the enemies the party reads in full (see
   /// [telegraphTierFor]); each blow is figured on its own, as on its
   /// enemy's intent box. Zero when none is read or none is aimed here.
-  ({int net, int absorbed}) _incomingBreakdown(
+  ({int net, int absorbed, int meter, int meterAfter}) _incomingBreakdown(
       _PartyMember member, Map<String, dynamic> items) {
-    if (member.isKnockedOut) return (net: 0, absorbed: 0);
+    if (member.isKnockedOut) {
+      return (
+        net: 0,
+        absorbed: 0,
+        meter: member.armourMeter,
+        meterAfter: member.armourMeter
+      );
+    }
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
     var sum = 0, soaked = 0;
+    // The armour meter drains blow after blow (armour_meter.dart): the
+    // meter as the foes' turn finds it (this turn's block in it), then each
+    // read blow takes what it can.
+    final metered = _armourMeterOn;
+    var meter = member.armourMeter, meterAfter = meter;
+    var first = true;
     for (final enemy in _enemies) {
       final pending = enemy.pendingMove;
       // Only the blow that lands this round, as far as the party reads it
@@ -126,10 +139,24 @@ extension _FightCards on _FightScreenState {
         continue;
       }
       final hit = _expectedHit(enemy, skills, items);
-      sum += hit?.net ?? 0;
-      soaked += hit?.absorbed ?? 0;
+      if (hit == null) continue;
+      if (metered) {
+        if (first) {
+          meter = hit.meter;
+          meterAfter = hit.meter;
+          first = false;
+        }
+        final cut = hit.net + hit.absorbed;
+        final soak = armourMeterSoak(cut, meterAfter);
+        sum += soak.damage;
+        soaked += meterAfter - soak.meter;
+        meterAfter = soak.meter;
+      } else {
+        sum += hit.net;
+        soaked += hit.absorbed;
+      }
     }
-    return (net: sum, absorbed: soaked);
+    return (net: sum, absorbed: soaked, meter: meter, meterAfter: meterAfter);
   }
 
   /// A member's health bar; the blow the party can read is drawn on it as
@@ -138,27 +165,61 @@ extension _FightCards on _FightScreenState {
   Widget _buildPartyHp(_PartyMember member, Map<String, dynamic> items) {
     final breakdown = _incomingBreakdown(member, items);
     final incoming = breakdown.net;
+    final metered = _armourMeterOn;
     final bar = _buildHpBar(member.currentHealth, member.maxHealth,
         pending: incoming,
-        absorbed: breakdown.absorbed,
+        // The meter's soak shows on the chip (its number), not on the bar.
+        absorbed: metered ? 0 : breakdown.absorbed,
         statuses: member.statusEffects,
         holdId: 'm:${member.id}');
-    if (incoming <= 0) return bar;
+    // The Tower's armour chip under the bar: the meter and what the read
+    // blows will drain of it, or the flat armour with the meter off.
+    final chip = TowerPanelStyle.of(context) && !member.isKnockedOut
+        ? Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: InkArmourChip(
+                key: Key('armour_chip_${member.id}'),
+                value: metered
+                    ? member.armourMeter
+                    : _mitigationFor(member, 'None', items),
+                after: metered ? breakdown.meterAfter : null,
+                tip: tr(ref, metered ? 'armour_meter_tip' : 'armour_flat_tip'),
+              ),
+            ),
+          )
+        : null;
+    if (incoming <= 0) {
+      return chip == null
+          ? bar
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [bar, chip]);
+    }
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: tr(ref, 'incoming_tip')
           .replaceAll('{name}', member.displayName)
           .replaceAll('{n}', '$incoming'),
-      child: Row(
-        key: Key('incoming_${member.id}'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: bar),
-          const SizedBox(width: 4),
-          Text('-$incoming',
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.error)),
+          Row(
+            key: Key('incoming_${member.id}'),
+            children: [
+              Expanded(child: bar),
+              const SizedBox(width: 4),
+              Text('-$incoming',
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.error)),
+            ],
+          ),
+          if (chip != null) chip,
         ],
       ),
     );
