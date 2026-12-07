@@ -50,6 +50,7 @@ class TowerFaceDisc extends StatelessWidget {
       required this.side,
       this.selected = false,
       this.skillId,
+      this.label,
       this.onTap});
 
   final Map<String, dynamic> face;
@@ -59,6 +60,10 @@ class TowerFaceDisc extends StatelessWidget {
   /// The skill set on a skill face of the die in play (diceSkillAssignments):
   /// its own icon stands in place of the gold star.
   final String? skillId;
+
+  /// The words under the mark in place of the kind's abbreviation (a skill's
+  /// name on the place-your-skill wheel), shrunk to fit the disc.
+  final String? label;
   final VoidCallback? onTap;
 
   @override
@@ -87,13 +92,29 @@ class TowerFaceDisc extends StatelessWidget {
                       fontSize: side * 0.36,
                       height: 1.1,
                       color: inkPaper)),
-          Text(_kindAbbr['${face['type']}'] ?? '',
-              style: TextStyle(
-                  fontFamily: InkFonts.prose,
-                  fontSize: side * 0.17,
-                  height: 1.2,
-                  color: inkGrey,
-                  fontWeight: FontWeight.w700)),
+          if (label != null)
+            SizedBox(
+              width: side * 0.8,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label!,
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: side * 0.17,
+                        height: 1.2,
+                        color: inkPaper,
+                        fontWeight: FontWeight.w700)),
+              ),
+            )
+          else
+            Text(_kindAbbr['${face['type']}'] ?? '',
+                style: TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: side * 0.17,
+                    height: 1.2,
+                    color: inkGrey,
+                    fontWeight: FontWeight.w700)),
         ]),
       ),
     );

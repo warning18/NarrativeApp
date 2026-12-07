@@ -8,9 +8,29 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.237+1319]
+## [2.10.234+1316]
 
 - **Saltmouth's plan in the new map style.** The first town of the maps' art pass (the user's pick: smooth shapes, flat colours, one ink line). Saltmouth's Town view and its full plan are redrawn: land, sea, the town's ground, streets, water, bridges, houses, the story's buildings, the wall and its towers each in one flat colour of the game's shared palette, closed by the same ink line as the rest of the game, in the Night, Parchment and Shroud looks. A district a clan holds is ringed by an outline in that clan's colour, in place of the earlier tint. The party's mark, a shut district's padlock and an unknown district's "?" are 24 px pixel marks. Lanterns, stalls, boats, trees, the hour's wash, the holders' crests, the story pins and the names are kept. The other towns keep the earlier drawing until their own update. No rule or number changes.
+
+## [2.10.233+1315]
+
+### Fixed
+- "Place your new skill": the wheel, the die and the red strip now say the same
+  thing (the user: « the face on the die wheel is different from the one
+  embedded »). A face that holds a learned skill is drawn on the wheel as that
+  skill, its icon and its name (« Precision Thrust », « Improvised Strike »),
+  and the die in the middle shows the same mark; before, the wheel showed the
+  face's raw data, a bare « I ATK » or a generic « SKL », while the strip said
+  « Precision Thrust is lost ». ATK and DEF stay for faces that are really
+  basic ones. Test: `ux_tower_place_faces_test`.
+
+## [2.10.232+1314]
+
+### Fixed
+- A setback now shows its sudden-event card first, like the other events (QA's
+  find: the check opened at once, with no card, while the card the user
+  approved shows « Revers » with its picture and teaser). A tap on the card
+  opens the check. Test: `ux_tower_setback_card_test`.
 
 ## [2.10.231+1313]
 
