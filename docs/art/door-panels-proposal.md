@@ -24,3 +24,9 @@ UX-2 set the strip as a banner **on top of each door card**, 168×32 art px draw
 - Made **by code, 0 gens**, from the 192×64 strips: each is box-reduced to the Tower's ×2 grid (96×32), snapped to the five colours and centred on a 168×32 cream paper strip (36 px of calm paper each side, so the top-left corner stays clear for the stamp). All six subjects survive the 244 crop whole.
 - Files `art/pixellab-doors/handoff_strips_168/door_strip_{event,market,rest,elite,shrine,cache}.png`. Contact sheet `docs/art/boards/door-strips-168.png` (each strip at ×2 with the 244 crop beside it and the 16 px sign drawn as the stamp at the top left).
 - Honest notes: the reduction makes the pictures chunkier than the 192×64 versions (the Tower's ×2 look) and a few red specks remain in the market's grass; the elite guard stands slightly left of centre, inside the crop.
+
+## The card frame and its lit frame (7 Dec 2026): 0 gens
+UX-2 asked how much a frame and a lit frame for the door card would cost. They already exist: the worn-edge panel of Round 4 (`art/pixellab-pilots/round4/B_worn_edge/dark/panel_normal.png` and `panel_lit.png`, 48×32, a 9-slice with 6 px corners at art scale, its generations already spent). The lit version is gold; a red lit version in the Tower red (A53030, for the held door) is made by code from it. **Cost: 0 gens.**
+- Files `art/pixellab-doors/handoff_frames/door_card_frame_{normal,lit,lit_red}.png` (48×32, 9-slice, 6 px corners; draw the art at ×2). The strip sits inside the frame at the top (168×32 art px).
+- Sketch: `docs/art/boards/door-card-frames.png` (normal, held in the round4 gold, held in the Tower red; an event and an elite card with their strips).
+- Honest notes: the corner studs are square pixel blocks (grey when unheld, gold or red when lit); the red recolour keeps the worn texture; a different frame look would need PixelLab (about 2 gens for a new normal and lit pair).
