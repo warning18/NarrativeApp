@@ -130,6 +130,7 @@ void main() {
                     debugShowCheckedModeBanner: false,
                     home: TowerFloorScreen())))));
     await settleRounds(tester, rounds: 30, realMs: 40);
+    await dismissPopins(tester);
     return ProviderScope.containerOf(
         tester.element(find.byType(TowerFloorScreen)));
   }
