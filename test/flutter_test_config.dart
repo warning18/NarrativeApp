@@ -7,6 +7,8 @@ import 'dart:async';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart'
     show towerRetireOldRulesOn;
+import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
+    show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
     show towerEntryPlays;
 import 'package:narrative_data_app/screens/intro_screen.dart'
@@ -28,5 +30,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // The Tower's entry (door, zoom) takes 2.85 s: off, Enter goes straight on
   // (test/ux_tower_entry_test.dart plays it).
   towerEntryPlays = false;
+  // The Tower's tabs and chips arrive with the climb: off, all shown
+  // (test/ux_tower_discovery_test.dart plays it).
+  towerDiscoveryOn = false;
   await testMain();
 }

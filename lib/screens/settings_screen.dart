@@ -27,6 +27,7 @@ import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
 import 'tower/tower_armour_try.dart';
 import 'tower/tower_descent_try.dart';
+import 'tower/tower_discovery.dart';
 import 'tower/tower_motion.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -367,6 +368,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ref.read(towerMotionProvider.notifier).set(picked.first),
             ),
             const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('tower_show_all_switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'tower_show_all_title')),
+              subtitle: Text(tr(ref, 'tower_show_all_desc')),
+              value: ref.watch(towerDiscoveryProvider.select((s) => s.showAll)),
+              onChanged: (value) =>
+                  ref.read(towerDiscoveryProvider.notifier).setShowAll(value),
+            ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(tr(ref, 'permadeath_setting_title')),

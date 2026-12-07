@@ -3804,6 +3804,40 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Enter',
     AppLanguage.fr: 'Entrer',
   },
+  'discover_stats': {
+    AppLanguage.en: 'New: Stats. Your health, armour and abilities are here.',
+    AppLanguage.fr:
+        'Nouveau : Stats. Vos points de vie, votre armure et vos aptitudes sont ici.',
+  },
+  'discover_gear': {
+    AppLanguage.en: 'New: Gear. What you wear lives here.',
+    AppLanguage.fr: 'Nouveau : Équipement. Ce que vous portez est ici.',
+  },
+  'discover_dice': {
+    AppLanguage.en: 'New: Dice. The dice you roll live here.',
+    AppLanguage.fr: 'Nouveau : Dés. Les dés que vous lancez sont ici.',
+  },
+  'discover_gold': {
+    AppLanguage.en: 'New: coins. Spend them at stalls and with merchants.',
+    AppLanguage.fr:
+        'Nouveau : les pièces. Dépensez-les aux étals et chez les marchands.',
+  },
+  'discover_weather': {
+    AppLanguage.en:
+        'New: the weather. Its tag now says what it does; tap it to read.',
+    AppLanguage.fr:
+        'Nouveau : la météo. Son étiquette dit désormais ce qu’elle fait ; touchez-la pour lire.',
+  },
+  'tower_show_all_title': {
+    AppLanguage.en: 'Show every part of the Tower',
+    AppLanguage.fr: 'Afficher toute la Tour',
+  },
+  'tower_show_all_desc': {
+    AppLanguage.en:
+        'Otherwise the Tower’s tabs and chips appear as the climb reaches them.',
+    AppLanguage.fr:
+        'Sinon les onglets et pastilles de la Tour apparaissent quand la montée les atteint.',
+  },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pouch',
     AppLanguage.fr: 'Choisissez une sacoche',

@@ -14,6 +14,7 @@ import '../../data/tower/tower_weather.dart'
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import 'ink/ink_kit.dart';
+import 'tower_discovery.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 
 /// The tag line of [weather]: 'Rain · Fire −30% · Water +20%'.
@@ -50,7 +51,9 @@ class TowerWeatherTags extends ConsumerWidget {
             _Tapped(
               key: const Key('tower_weather_tag'),
               message: tr(ref, effectKey),
-              child: towerTagBehind(InkTag(towerWeatherLine(ref, weather))),
+              child: towerTagBehind(InkTag(towerShows(ref, 'weather')
+                  ? towerWeatherLine(ref, weather)
+                  : tr(ref, 'weather_${weather.sky.kind.name}'))),
             ),
           if (name != null)
             _Tapped(
