@@ -472,10 +472,14 @@ Future<_Watch> _open(WidgetTester tester, String name,
 void main() {
   // What a test loaded stays in these caches as futures of its own zone: the
   // next test's floor screen would wait on them for ever.
+  // The climbs of rules 1 to 4 are begun with the armour meter off, whatever
+  // the game's default is by then (rule 5 turns it on for its own).
   setUp(() {
     rootBundle.clear();
     InkSprites.reset();
+    armourMeterOverride = false;
   });
+  tearDown(() => armourMeterOverride = null);
 
   group('1. no arrow in a Tower fight', () {
     testWidgets(
