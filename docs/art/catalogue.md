@@ -148,3 +148,4 @@ Event vignettes pick (6 Dec 2026): parley, merchant and bargain used; setback, r
 ## Door-step panels (Dec 2026): a proposal only, no generation
 `docs/art/door-panels-proposal.md`, board `docs/art/boards/door-panels-proposal.png`.
 Door strips (Dec 2026): 6 gens, 192×64 pixflux (the five ink colours forced, seeds 1201, 1211), event, rest, shrine, cache; market and elite are crops of the merchant and parley vignettes. `art/pixellab-doors/handoff_strips/`, `docs/art/door-panels-proposal.md`.
+Door strips 168×32 (UX-2's banner size, Dec 2026): by code from the 192×64 strips, 0 gens (still 6 in all). `art/pixellab-doors/handoff_strips_168/`; sheet `docs/art/boards/door-strips-168.png`.
