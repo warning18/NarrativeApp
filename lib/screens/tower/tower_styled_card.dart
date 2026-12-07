@@ -167,6 +167,7 @@ class TowerStyledCard extends StatelessWidget {
     this.kindIcon,
     this.noteIcon,
     this.faces,
+    this.art,
   });
 
   final TowerCardStyle style;
@@ -193,6 +194,9 @@ class TowerStyledCard extends StatelessWidget {
 
   /// Art's vignette (96 x 64) across the top.
   final String vignette;
+
+  /// Instead of the vignette: the thing the card gives (a gear card's item).
+  final Widget? art;
 
   /// The glyph in the corner badge (the badge stays when colour is lost).
   final Widget badge;
@@ -237,10 +241,12 @@ class TowerStyledCard extends StatelessWidget {
       Expanded(
         flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset(vignette,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: inkDark)),
+          art ??
+              Image.asset(vignette,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) =>
+                      const ColoredBox(color: inkDark)),
           Positioned(
             left: 5,
             top: 5,
