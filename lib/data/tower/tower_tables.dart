@@ -1775,7 +1775,24 @@ const double towerHeatMarks = .25;
 /// (Ash's on the upper Tower), times Pyre's on the upper Tower; on rules
 /// [rules] 6 and up, rules 6's ([towerRetuneHeatFoeScale] ...); on rules 8
 /// Embers' is [towerR8HeatFoeScale].
-double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
+double towerHeatScaleOf(int heat, int floor, {int rules = 1}) =>
+    _towerHeatScaleOf(heat, floor, rules: rules) *
+    (rules >= towerLootEveryRules
+        ? (towerHeatHas(heat, _towerHeatEmbers)
+                ? towerLootEveryEmbersScale
+                : 1.0) *
+            (towerHeatHas(heat, _towerHeatSmoke)
+                ? towerLootEverySmokeScale
+                : 1.0)
+        : 1.0);
+
+/// Rules 17's own Embers and Smoke on every foe (their loot every 3 floors
+/// left Heat 1 and 2 too close to the plain climb: 0.36 and 0.29 floors,
+/// QA's heat ladder asks 0.4 a step).
+const double towerLootEveryEmbersScale = 1.03;
+const double towerLootEverySmokeScale = 1.03;
+
+double _towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
   final retune = rules >= towerRetuneRules;
   final nine = rules >= towerHeatRules9;
   final fifteen = rules >= towerHeatRules15;
