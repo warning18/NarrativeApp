@@ -41,3 +41,8 @@ Screenshot: `docs/feedback/2026-12-06-fight-kept-die.jpg`
 | # | Note | Owner |
 |---|---|---|
 | 16 | Circled: the hint line and the row of six faces under the die. "It is not the highlighted die to inherit but the die stored instead of the faces under." Answers note 14 ("like in story mode"): the faces row gives way to the kept (stored) die, as the story fight's "Kept" strip. | UX (picture first) |
+
+## 17. Place your new skill: the wheel and the "replaced" strip disagree (7 Dec)
+
+Screenshot: `docs/feedback/2026-12-07-place-skill-face-mismatch.jpg`.
+On the face picked for the new skill, the wheel shows generic labels (I ATK, I DEF, SKL) while the strip under it names a real skill ("Precision Thrust is lost", "Improvised Strike is lost"). The strip's "before" icon is the same diamond as the new skill, not the face being replaced. The wheel, the die in the middle and the strip must show the same face for the same slot. Owner: UX (Core if the face data is wrong). QA guard asked.
