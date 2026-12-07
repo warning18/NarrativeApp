@@ -30,3 +30,5 @@ UX-2 asked how much a frame and a lit frame for the door card would cost. They a
 - Files `art/pixellab-doors/handoff_frames/door_card_frame_{normal,lit,lit_red}.png` (48×32, 9-slice, 6 px corners; draw the art at ×2). The strip sits inside the frame at the top (168×32 art px).
 - Sketch: `docs/art/boards/door-card-frames.png` (normal, held in the round4 gold, held in the Tower red; an event and an elite card with their strips).
 - Honest notes: the corner studs are square pixel blocks (grey when unheld, gold or red when lit); the red recolour keeps the worn texture; a different frame look would need PixelLab (about 2 gens for a new normal and lit pair).
+
+Picked by the user (7 Dec 2026): the worn frame with the held door in the Tower red (`door_card_frame_normal` + `door_card_frame_lit_red`); files handed to UX-2 by the Manager (v2.10.241). `door_card_frame_lit` (gold) is not used. 0 gens.
