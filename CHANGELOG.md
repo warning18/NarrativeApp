@@ -18,6 +18,21 @@ isn't reconstructable from git history alone.
   hint says what is inside; they stay as the labels screen readers read. Test:
   `ux_tower_pouch_hand_test`.
 
+## [2.10.235+1317]
+
+### Changed
+- The door step's cards carry Art's painted strips (the user approved them): a
+  168 × 32 ink strip per door kind (event, market, rest, elite, shrine, cache)
+  drawn at 2x across the top of each card, cropped evenly on a narrow phone, the
+  little sign a stamp in its corner, the text under it at full width. Tests:
+  `ux_tower_door_strips_test`; `ux_tower_door_open_test` scrolls the Take button
+  into view, and QA's sky guard's snow floor is 170 (QA: half of the 349 px of
+  open air the door fork now leaves, the weather still shows).
+
+## [2.10.234+1316]
+
+- **Saltmouth's plan in the new map style.** The first town of the maps' art pass (the user's pick: smooth shapes, flat colours, one ink line). Saltmouth's Town view and its full plan are redrawn: land, sea, the town's ground, streets, water, bridges, houses, the story's buildings, the wall and its towers each in one flat colour of the game's shared palette, closed by the same ink line as the rest of the game, in the Night, Parchment and Shroud looks. A district a clan holds is ringed by an outline in that clan's colour, in place of the earlier tint. The party's mark, a shut district's padlock and an unknown district's "?" are 24 px pixel marks. Lanterns, stalls, boats, trees, the hour's wash, the holders' crests, the story pins and the names are kept. The other towns keep the earlier drawing until their own update. No rule or number changes.
+
 ## [2.10.233+1315]
 
 ### Fixed
