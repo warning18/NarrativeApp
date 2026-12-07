@@ -23,6 +23,9 @@ void main() {
       maxFloors: 3,
       seed: 5,
       fightSeed: 7,
+      // Rules 16: a pouch after each floor, which these screens are about
+      // (rules 17 deals the loot every third floor).
+      rules: 16,
     );
     expect(play.overflows, isEmpty);
     expect(play.stuck, isEmpty);

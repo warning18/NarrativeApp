@@ -158,6 +158,7 @@ class TowerRun {
     this.blowCap = false,
     this.skillFace = false,
     this.calmFirst = false,
+    this.oathsLate = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -425,6 +426,7 @@ class TowerRun {
       blowCap: json['blowCap'] == true,
       skillFace: json['skillFace'] == true,
       calmFirst: json['calmFirst'] == true,
+      oathsLate: json['oathsLate'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -879,6 +881,11 @@ class TowerRun {
   /// Saved with it.
   final bool calmFirst;
 
+  /// The clans' oaths held back until floor towerOathsOpenFloor is won (the
+  /// discovery, tower_discovery.dart: a player whose climbs have not gone
+  /// past it yet). A climb saved before it is false: as before.
+  final bool oathsLate;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1091,6 +1098,7 @@ class TowerRun {
     bool? blowCap,
     bool? skillFace,
     bool? calmFirst,
+    bool? oathsLate,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1192,6 +1200,7 @@ class TowerRun {
         blowCap: blowCap ?? this.blowCap,
         skillFace: skillFace ?? this.skillFace,
         calmFirst: calmFirst ?? this.calmFirst,
+        oathsLate: oathsLate ?? this.oathsLate,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1346,6 +1355,7 @@ class TowerRun {
         if (blowCap) 'blowCap': true,
         if (skillFace) 'skillFace': true,
         if (calmFirst) 'calmFirst': true,
+        if (oathsLate) 'oathsLate': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -1491,6 +1501,7 @@ TowerRun towerStart({
   int rules = towerRulesLive,
   int masteryPoints = 0,
   Map<String, int> favour = const {},
+  bool oathsLate = false,
   required TowerData data,
 }) {
   // À la carte (towerCarteRules): a new climb's, on its rules or later.
@@ -1526,7 +1537,8 @@ TowerRun towerStart({
     raceId: raceId,
     professionId: professionId,
     taken: {
-      if (clanId.isNotEmpty)
+      // No oath sworn at the start while the oaths are held back.
+      if (clanId.isNotEmpty && !oathsLate)
         0: TowerReward(TowerRewardKind.clanOath, id: clanId),
     },
     clanPool: pool,
@@ -1567,6 +1579,7 @@ TowerRun towerStart({
     blowCap: towerBlowCapOn,
     skillFace: towerSkillFaceOn,
     calmFirst: towerCalmFirstOn,
+    oathsLate: oathsLate,
     armourMeter: armourMeterOn,
     basicSkills: basicSkillsOn,
     foeRealDice: foeRealDiceOn,

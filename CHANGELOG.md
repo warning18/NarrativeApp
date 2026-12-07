@@ -24,6 +24,21 @@ isn't reconstructable from git history alone.
   `test/flutter_test_config.dart`) and played in `ux_tower_discovery_test` and
   `ux_tower_discovery_fight_test`.
 
+## [2.10.251+1333]
+
+### Added
+- Tower: **discovery locks** (the user's picks on UX-2's timeline). A new player meets the systems one at a time:
+  - the clans' oaths come after the first floor-10 boss is beaten (no oath sworn at the start or offered on the way up until then, in that climb too);
+  - the Marks shop opens after the first climb ends, by a death or a win;
+  - Heat and the Green Descent appear after the first win.
+- The hero pick (people and calling) stays full from the first climb, and Reroll and Banish stay in the first fight. Read from the record already kept, so a save past these points counts as unlocked. Core's rules and query only; the screens follow in UX-2's PR (`towerFeatureUnlocked`).
+## [2.10.250+1332]
+
+### Changed
+- Tower: **fewer, richer loot** (the user's pick). On rules 17, now live, a climb's loot table (its pouches and cards) comes on floors 1, 4, 7 … 28 instead of every floor, each two chest tiers richer. Coins and health still come on every floor; the Level Up and the clans' offers keep their pace.
+- The foes are retuned with it (rules 17 only), so the climbs land near the old curve: every unlock 23.48% of tops (about 23 before), no unlocks 1.72% (1.83).
+- A climb begun before keeps its loot on every floor.
+
 ## [2.10.249+1331]
 
 ### Changed
