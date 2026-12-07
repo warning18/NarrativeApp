@@ -48,6 +48,26 @@ String? towerEventPlate(String background) => switch (background) {
       _ => null,
     };
 
+/// The Green Descent's plate of [depth] (Art's six, 180 x 320), by what the
+/// depth holds (Core's reading of descent_map.dart): the Overgrown Hall 1-4, the
+/// Root-choked Stair 5-8 (the gate at 6), the Flooded Nave 9-12 (the Bone
+/// Keeper at 12), the Titan's Hand 13-18 (the Waking Finger at 18), the Glow
+/// Cistern 19-23, and the Gardener's chamber at 24 only.
+String descentPlate(int depth) {
+  final name = depth >= 24
+      ? 'gardener'
+      : depth >= 19
+          ? 'cistern'
+          : depth >= 13
+              ? 'hand'
+              : depth >= 9
+                  ? 'nave'
+                  : depth >= 5
+                      ? 'rootstair'
+                      : 'hall';
+  return 'assets/visuals/descent/descent_$name.png';
+}
+
 /// The end of a run: the picture of a won run, of a lost one.
 String towerEndPlate({required bool won}) =>
     'assets/visuals/tower_ink/tower_${won ? 'win' : 'lose'}.png';
@@ -61,9 +81,16 @@ const double _towerCrownVeil = 0.7;
 
 class TowerBackdrop extends StatelessWidget {
   const TowerBackdrop(
-      {super.key, required this.floor, required this.child, this.asset});
+      {super.key,
+      required this.floor,
+      required this.child,
+      this.asset,
+      this.descent = false});
 
   final int floor;
+
+  /// A Green Descent's depth: its own plates instead of the Tower's.
+  final bool descent;
 
   /// A picture to wear in place of the floor's (the end of a run).
   final String? asset;
@@ -77,8 +104,10 @@ class TowerBackdrop extends StatelessWidget {
       children: [
         Image.asset(
           asset ??
-              towerFloorPlate(floor) ??
-              towerBackdropAsset(towerBandOf(floor)),
+              (descent
+                  ? descentPlate(floor)
+                  : towerFloorPlate(floor) ??
+                      towerBackdropAsset(towerBandOf(floor))),
           key: const Key('tower_backdrop'),
           fit: BoxFit.cover,
           filterQuality: FilterQuality.none,

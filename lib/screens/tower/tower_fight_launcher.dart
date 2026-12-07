@@ -25,7 +25,7 @@ import '../../providers/tower_fight_session.dart';
 import '../fight_screen.dart';
 import '../../widgets/fight_plates.dart' show FightPlateOverride;
 import 'tower_backdrop.dart'
-    show towerBackdropAsset, towerBandOf, towerFloorPlate;
+    show descentPlate, towerBackdropAsset, towerBandOf, towerFloorPlate;
 import 'tower_look.dart' show TowerNight;
 import 'tower_providers.dart';
 import '../../data/tower/tower_gentle_start.dart';
@@ -150,8 +150,10 @@ Future<TowerFightResult?> towerFightFor(
         sky: true,
         drift: false,
         child: FightPlateOverride(
-            asset: towerFloorPlate(run.floor) ??
-                towerBackdropAsset(towerBandOf(run.floor)),
+            asset: run.isDescent
+                ? descentPlate(run.floor)
+                : towerFloorPlate(run.floor) ??
+                    towerBackdropAsset(towerBandOf(run.floor)),
             boardStage: FightStage.hall,
             floor: run.floor,
             child: screen),
