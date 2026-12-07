@@ -139,7 +139,8 @@ const double _dustDriftFloor = 0.005;
 /// rain storm give on main (v2.10.209), per screen.
 const Map<String, double> _seenFloor = {
   'landing': 0.0079, // snow 1.58%; dust gives 2.13%, ash 1.38%
-  'door fork': 0.0013, // rain 0.26%; dust gives 0.69%, ash 0.27%
+  'door fork':
+      0.0005, // ash 0.10% with the door strips (v2.10.238), half; rain, dust more
   'reward cards': 0.0010, // rain 0.21%; dust gives 0.48%, ash 0.32%
 };
 
@@ -155,7 +156,7 @@ const Map<String, int> _airFloors = {
   'dust': 38, // 76
   'sandstorm': 1000, // 2113
   'ash': 80, // 160
-  'snow': 450, // 935
+  'snow': 170, // 349 (the door fork with its strips, v2.10.238)
 };
 
 // ---------------------------------------------------------------------------

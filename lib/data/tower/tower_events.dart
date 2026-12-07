@@ -1155,6 +1155,7 @@ TowerFloor towerShortcutFloor(TowerFloor floor) => TowerFloor(
       heat: floor.heat,
       rules: floor.rules,
       foeScale: floor.foeScale,
+      armour: floor.armour,
     );
 
 /// [run] with its shortcut taken ([accept]) or declined: only before the
@@ -1304,7 +1305,9 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
       );
     case TowerEventKind.shortcut:
       final tough = towerShortcutFloor(towerFloorsFor(run.seed, data.enemies,
-          heat: run.heat, rules: run.rules)[floor - 1]);
+          heat: run.heat,
+          rules: run.rules,
+          armour: run.armourMeter)[floor - 1]);
       final landsOn = _shortcutLandsOn(run, floor, event!.fall);
       return TowerEventView(
         kind: TowerEventKind.shortcut,
@@ -1455,7 +1458,10 @@ TowerRun _land(TowerRun next, int from, int to, TowerData data) {
           : (skipped.toList()..sort()));
   if (next.rules >= 2) {
     final floors = towerFloorsFor(next.seed, data.enemies,
-        events: next.events, heat: next.heat, rules: next.rules);
+        events: next.events,
+        heat: next.heat,
+        rules: next.rules,
+        armour: next.armourMeter);
     landed = landed.copyWith(xp: {
       ...next.xp,
       for (var f = next.heightCleared + 1; f <= to - 1; f++)

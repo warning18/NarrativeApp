@@ -461,6 +461,8 @@ extension _FightEnemyTurn on _FightScreenState {
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
           enemy.chargedBlow = null;
           enemy.staggered = false;
+          // The lost turn's blow does not come back on the hero's bar.
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -474,6 +476,7 @@ extension _FightEnemyTurn on _FightScreenState {
           ));
           enemy.staggered = false;
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -485,6 +488,7 @@ extension _FightEnemyTurn on _FightScreenState {
             _LogKind.info,
           ));
           enemy.statusEffects = tickStatusEffects(enemy.statusEffects);
+          enemy.pendingSpent = true;
         });
         continue;
       }
@@ -550,7 +554,8 @@ extension _FightEnemyTurn on _FightScreenState {
       // meter soaks below (combat/armour_meter.dart).
       final meterOn = _armourMeterOn;
       final mitigation = meterOn
-          ? _elementalResist(move.element, target.equippedItemIds, items)
+          ? _elementalResist(move.element, target.equippedItemIds, items) +
+              armourMeterFlatCut(_armourOf(target, items))
           : _mitigationFor(target, move.element, items);
       // A dodge evades the hit outright -- no damage, no status effect --
       // rather than just softening it further on top of block/armor/resist.

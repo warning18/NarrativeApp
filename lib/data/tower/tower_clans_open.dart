@@ -9,7 +9,9 @@
 //
 // Its sibling (the user's request of 5 December 2026): every calling open
 // from the first climb, for every people (towerCallingsOpenOn); the
-// cleric's and the ranger's unlocks are then not sold. A trial, off.
+// cleric's and the ranger's unlocks are then not sold. A rule of the game
+// since v2.10.236 (the user's call of 7 December 2026); the marks paid for
+// them are given back once (TowerProgress.withCallingsRefunded).
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -24,7 +26,8 @@ const bool towerClansOpenLive =
 bool? towerClansOpenOverride;
 bool get towerClansOpenOn => towerClansOpenOverride ?? towerClansOpenLive;
 
-const bool towerCallingsOpenLive = false;
+const bool towerCallingsOpenLive =
+    true; // A rule of the game since v2.10.236 (the user's call).
 @visibleForTesting
 bool? towerCallingsOpenOverride;
 bool get towerCallingsOpenOn =>

@@ -1980,7 +1980,7 @@
     "rewardDiceID": "tally_die",
     "rewardAllyId": "",
     "questName_fr": "Le Compte des chandelles",
-    "npcDialogueText_fr": "« Quatre cent onze, gravés dans une pierre au-delà du givre, parce que le Dominion les inscrit comme absents et que les absents n’ont pas besoin de chandelles », dit Orsabet. « Mes jambes se sont arrêtées à la ligne de givre il y a un mois. Rapportez-moi le compte, et je choisirai qui le gardera. »",
+    "npcDialogueText_fr": "« Quatre cent onze, gravés dans une pierre au-delà du givre, parce que le Domaine les inscrit comme absents et que les absents n’ont pas besoin de chandelles », dit Orsabet. « Mes jambes se sont arrêtées à la ligne de givre il y a un mois. Rapportez-moi le compte, et je choisirai qui le gardera. »",
     "detourEligible": false,
     "turnInChoices": [
       {
@@ -2352,7 +2352,7 @@
     "turnInChoices": [
       {
         "choiceText": "Answer Morrow: the Dominion’s banner, or none",
-        "choiceText_fr": "Répondre à Morrow : la bannière du Dominion, ou aucune",
+        "choiceText_fr": "Répondre à Morrow : la bannière du Domaine, ou aucune",
         "rewardGold": 50,
         "alignmentChange": 0,
         "flag": "herald_answered_morrow",
@@ -2516,7 +2516,7 @@
         "alignmentChange": 0,
         "flag": "nemesis_broken_dominion",
         "resultText": "You take the page where your name was, and nobody at the Hall stops you. For the first time in forty years the list is short. The Dominion does not forgive you. It does, however, stop counting.",
-        "resultText_fr": "Vous emportez la page où figurait votre nom, et personne à la Salle ne vous arrête. Pour la première fois en quarante ans, le registre est incomplet. Le Dominion ne vous pardonne pas. Mais il cesse de compter.",
+        "resultText_fr": "Vous emportez la page où figurait votre nom, et personne à la Salle ne vous arrête. Pour la première fois en quarante ans, le registre est incomplet. Le Domaine ne vous pardonne pas. Mais il cesse de compter.",
         "politics": {
           "breakNemesis": "dominion"
         }

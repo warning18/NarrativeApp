@@ -475,16 +475,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) =>
                   ref.read(armourTryProvider.notifier).setEnabled(value),
             ),
-            SwitchListTile(
-              key: const Key('tower_callings_open_setting'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'tower_callings_open_setting_title')),
-              subtitle: Text(tr(ref, 'tower_callings_open_setting_desc')),
-              value: ref.watch(towerCallingsOpenProvider),
-              onChanged: (value) => ref
-                  .read(towerCallingsOpenProvider.notifier)
-                  .setEnabled(value),
-            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

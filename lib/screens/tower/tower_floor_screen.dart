@@ -21,7 +21,8 @@ import '../../widgets/descent_map_view.dart'
     show DescentDepthView, DescentMapScreen, DescentMiniMap, DescentProgress;
 import '../../data/tower/tower_levelup_loot.dart' show towerFloorCoinsOf;
 import '../../data/tower/tower_dice.dart';
-import '../../data/tower/tower_floor_effects.dart' show towerFloorEffectsOf;
+import '../../data/tower/tower_floor_effects.dart'
+    show TowerFloorEffectKind, towerFloorEffectsOf;
 import '../../data/tower/tower_windup_preview.dart' show towerFoeWindUpOf;
 import '../../data/tower/tower_doors.dart'
     show
@@ -80,6 +81,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/combat_settings_provider.dart'
     show towerFastRoundsProvider;
 import 'tower_arrival.dart';
+import 'tower_popins.dart';
 import 'tower_dice_read.dart';
 import 'tower_motion.dart';
 import 'tower_health_band.dart';
@@ -232,6 +234,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   bool _arrivalFast = false;
   String? _arrivalUp;
 
+  /// The ambush's banner up now (`seed:floor`), in place of the arrival
+  /// pop-in on an ambush floor (A of the user's pick of 6 December); and the
+  /// sudden event whose card (B) has been tapped (it opens the choice).
+  String? _ambushUp;
+  String? _eventIntroSeen;
+
   @override
   void initState() {
     super.initState();
@@ -257,7 +265,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final key = '${run.seed}:${run.floor}';
     if (_arrivalSeen == key) return;
     _arrivalSeen = key;
-    _arrivalUp = key;
+    // An ambush floor opens with the banner, then the fight (Tower only).
+    if (towerFloorEffectsOf(run, data)
+        .any((e) => e.kind == TowerFloorEffectKind.ambush)) {
+      _ambushUp = key;
+    } else {
+      _arrivalUp = key;
+    }
     SharedPreferences.getInstance()
         .then((p) => p.setString(_arrivalPrefsKey, key))
         .catchError((_) => false);
@@ -763,6 +777,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                       data: data,
                                                       event: event,
                                                       busy: _busy,
+                                                      eventIntroSeen:
+                                                          _eventIntroSeen,
+                                                      onEventIntro: (key) =>
+                                                          setState(() =>
+                                                              _eventIntroSeen =
+                                                                  key),
                                                       onFight: () =>
                                                           _fight(run, data),
                                                       onFace: () =>
@@ -970,6 +990,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                       data: data,
                                                                                       event: event,
                                                                                       busy: _busy,
+                                                                                      eventIntroSeen: _eventIntroSeen,
+                                                                                      onEventIntro: (key) => setState(() => _eventIntroSeen = key),
                                                                                       onFight: () => _fight(run, data),
                                                                                       onFightWith: (id) => _fightWith(id, data),
                                                                                       onParley: (talk) => _parley(run, data, talk),
@@ -995,6 +1017,20 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               effects: towerFloorEffectsOf(run, data),
               dicePerceptionHint: towerDiceUnreadable(run, data),
               onClose: () => setState(() => _arrivalUp = null),
+            ),
+          ),
+        // The ambush's banner: over the floor; when it closes the fight
+        // starts with the foes first (when nothing else is left to choose).
+        if (_ambushUp == '${run.seed}:${run.floor}')
+          Positioned.fill(
+            child: TowerAmbushBanner(
+              key: ValueKey('tower_ambush_$_ambushUp'),
+              onClose: () {
+                setState(() => _ambushUp = null);
+                if (towerLandingStepOf(run, data) == TowerLandingStep.fight) {
+                  _fight(run, data);
+                }
+              },
             ),
           ),
         // The bookmarks sit over the whole floor (the weather too).
@@ -1040,6 +1076,8 @@ class _FloorIntro extends ConsumerWidget {
     required this.data,
     required this.busy,
     required this.onFight,
+    this.eventIntroSeen,
+    this.onEventIntro,
     this.onFightWith,
     this.onShortcut,
     this.onParley,
@@ -1052,6 +1090,11 @@ class _FloorIntro extends ConsumerWidget {
 
   /// The setback's check waiting (the event modal): Face it rolls it.
   final VoidCallback? onFace;
+
+  /// The sudden event whose card has been tapped (`seed:floor:kind`), and
+  /// the tap: the card (B) comes before the event's modal.
+  final String? eventIntroSeen;
+  final void Function(String key)? onEventIntro;
 
   final TowerRun run;
   final TowerData data;
@@ -1398,7 +1441,38 @@ class _FloorIntro extends ConsumerWidget {
                 ),
           ],
         ));
-    if (modalCard == null) return scroll;
+    // The merchant's room is not a sheet, but it too opens behind the card
+    // (the user, 7 December 2026: card, then the room, every time).
+    if (modalCard == null) {
+      final key = '${run.seed}:${run.floor}:merchant';
+      if (storeAlone && onEventIntro != null && eventIntroSeen != key) {
+        return Stack(fit: StackFit.expand, children: [
+          IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+          TowerEventIntro(
+            key: ValueKey('popin:$key'),
+            kind: TowerEventKind.merchant,
+            onTap: () => onEventIntro!(key),
+          ),
+        ]);
+      }
+      return scroll;
+    }
+    // A sudden event first shows its card (B); a tap opens the choice.
+    final shown = event;
+    final introKey = '${run.seed}:${run.floor}:${shown?.kind?.name}';
+    if (shown != null &&
+        shown.kind != null &&
+        onEventIntro != null &&
+        eventIntroSeen != introKey) {
+      return Stack(fit: StackFit.expand, children: [
+        IgnorePointer(child: Opacity(opacity: 0.35, child: scroll)),
+        TowerEventIntro(
+          key: ValueKey('popin:$introKey'),
+          kind: shown.kind!,
+          onTap: () => onEventIntro!(introKey),
+        ),
+      ]);
+    }
     final note = Theme.of(context).textTheme.bodySmall?.copyWith(
         color: onFace != null ? inkRed : inkGrey, fontWeight: FontWeight.w700);
     final noteText = tr(

@@ -250,6 +250,7 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
     data.enemies,
     heat: run.heat,
     rules: run.rules,
+    armour: run.armourMeter,
   )[descentStandInFloor(node.depth) - 1];
   final foes = descentFoesOf(run.seed, node, data.enemies,
       packSize: standIn.enemyIds.length);
@@ -267,6 +268,7 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
           heat: standIn.heat,
           rules: standIn.rules,
           foeScale: standIn.foeScale * descentScaleOf(node.depth),
+          armour: standIn.armour,
         );
   final fought =
       node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;

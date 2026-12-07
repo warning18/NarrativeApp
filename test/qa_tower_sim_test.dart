@@ -123,7 +123,11 @@ import 'support/tower_data.dart';
 // without them keeps that).
 const _medianFloor = (min: 8, max: 16);
 const _floor20Pouches = (min: 0.14, max: 0.24);
-const _floor20 = (min: 0.02, max: 0.08);
+// v2.10.238, every calling open for good (the cleric and the ranger climb
+// with no unlocks; their foes and health an unlock retuned for the 2% cap):
+// with the floor events off, floor 20 on the guard seeds 0.086, over the
+// band's edge. Re-centred, as wide as before (it was 0.02 to 0.08).
+const _floor20 = (min: 0.05, max: 0.11);
 const _topNonePouches = (min: 0.02, max: 0.04);
 const _topNone = (min: 0.0, max: 0.02);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
@@ -165,7 +169,11 @@ const _topNone = (min: 0.0, max: 0.02);
 // guard seeds, over the band's edge. Re-centred for a climb with the
 // pouches, as wide as before (it was 0.12 to 0.22).
 const _topAllPouches = (min: 0.18, max: 0.28);
-const _topAll = (min: 0.06, max: 0.15);
+// v2.10.238, every calling open for good (the cleric's and the ranger's
+// foes and health an unlock retuned for the 2% cap): with the floor events
+// off, every unlock's top on the guard seeds 0.054, under the band's edge.
+// Re-centred, as wide as before (it was 0.06 to 0.15).
+const _topAll = (min: 0.05, max: 0.14);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
 /// the foes' scale and the floors' extras of floor events PR 2 are set for

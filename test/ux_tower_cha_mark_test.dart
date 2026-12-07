@@ -93,6 +93,7 @@ void main() {
               () => Future<void>.delayed(const Duration(milliseconds: 20)));
           await tester.pump(const Duration(milliseconds: 100));
         }
+        await dismissPopins(tester);
         final why = '${lang.name} $ability';
         final mark = find.byKey(const Key('tower_parley_ability_mark'));
         expect(mark, findsOneWidget, reason: why);

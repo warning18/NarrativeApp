@@ -350,7 +350,7 @@ extension _SimFightEnemyTurn on _SimFight {
         var taken = dodged
             ? 0
             : armourMeter
-                ? moveDamage
+                ? max(0, moveDamage - armourMeterFlatCut(a.armor))
                 : max(0, moveDamage - a.block - a.armor);
         if (armourMeter && taken > 0) {
           final soak = armourMeterSoak(taken, a.meter);
@@ -382,7 +382,11 @@ extension _SimFightEnemyTurn on _SimFight {
               // element's resist, before the Perception half-block.
               ? max(
                   0,
-                  moveDamage - parry - c.elementalResist(items, move.element),
+                  moveDamage -
+                      parry -
+                      armourMeterFlatCut(
+                          c.armor(items, itemSets: itemSets) + s.armor) -
+                      c.elementalResist(items, move.element),
                 )
               : max(
                   0,

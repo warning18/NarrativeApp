@@ -315,6 +315,10 @@ void main() {
               'tower_event_modal',
               'tower_event_test',
               'tower_event_face',
+              // The pop-ins of v2.10.230: the sudden-event card and the
+              // ambush banner wait for the final choice too.
+              'tower_event_intro',
+              'tower_ambush_banner',
             ])
               if (has(k)) k,
           ];
@@ -511,11 +515,21 @@ void main() {
 
       // The final choice is made: now the event must show.
       String? shown;
+      var intro = false;
       for (var i = 0; i < 80 && shown == null; i++) {
         await step('the last answer being saved');
         if (choosing(saved())) continue;
         if (has('tower_arrival_ok')) {
           await tester.tap(byKey('tower_arrival_ok'));
+          continue;
+        }
+        if (has('tower_event_intro')) {
+          // The sudden-event card comes first (v2.10.230), alone: the
+          // event's own card waits behind it until the tap.
+          expect(find.byType(TowerEventCard), findsNothing,
+              reason: '$c: the event shows under its pop-in card');
+          intro = true;
+          await tester.tap(byKey('tower_event_intro'));
           continue;
         }
         for (final e in find.byType(TowerEventCard).evaluate()) {
@@ -532,6 +546,12 @@ void main() {
       expect(shown, c.event.name,
           reason: '$c: the ${c.event.name} event never showed after the '
               'final choice. On screen: ${keys().join(' ')}');
+      // Every sudden event flips its pop-in card in first: a shortcut, a
+      // parley (v2.10.230) and a setback too (v2.10.232, the user's « Revers »
+      // card).
+      expect(intro, isTrue,
+          reason: '$c: the ${c.event.name} event opened without its pop-in '
+              'card');
 
       // The pick was applied, and the climb stands where the engine says.
       final end = played(won(start), c.pouch)!;

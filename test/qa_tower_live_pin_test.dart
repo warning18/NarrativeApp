@@ -197,8 +197,15 @@ void main() {
   // calling the top with no unlocks 2.29 -> 1.85% (the mage 3.10 -> 1.77%),
   // with every unlock unchanged (the mage 22.07%). Here: the top 15 -> 12
   // climbs without unlocks, 117 -> 113 with all.
-  const none = (top: 12, floor20: 95, floorSum: 6977);
-  const all = (top: 113, floor20: 350, floorSum: 11414);
+  // v2.10.238 (Core, the user's call: every calling open for good, the 2%
+  // cap kept): the cleric and the ranger now climb with no unlocks; their
+  // foes 1.00 and 1.03 (were .95 and 1.00), their health an unlock 1.32
+  // and 1.24. On 4,000 seeds a calling the top with no unlocks 1.83% for
+  // the five (2.38% before the fix), every unlock within 0.6 of #1476.
+  // Here: the top stays 12 without unlocks (floor 20 95 -> 117: the cleric
+  // and the ranger reach it), 113 -> 114 with all.
+  const none = (top: 12, floor20: 117, floorSum: 7131);
+  const all = (top: 114, floor20: 351, floorSum: 11471);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

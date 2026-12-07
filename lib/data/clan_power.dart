@@ -601,10 +601,10 @@ PoliticsState givePlace(
 
 String _name(Faction? f, AppLanguage language) => f?.nameFor(language) ?? '';
 
-/// "du Dominion de la Lanterne" (its `nameOf_fr`).
+/// "du Domaine de la Lanterne" (its `nameOf_fr`).
 String _of(Faction? f, AppLanguage language) => f?.nameOfFor(language) ?? '';
 
-/// "au Dominion de la Lanterne" (its `nameTo_fr`), else "à" and the name.
+/// "au Domaine de la Lanterne" (its `nameTo_fr`), else "à" and the name.
 String _to(Faction? f) {
   final to = f?.nameToFr ?? '';
   return to.isNotEmpty ? to : 'à ${_name(f, AppLanguage.fr)}';

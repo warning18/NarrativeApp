@@ -277,7 +277,10 @@ TowerRun playTowerRun({
           data: data,
         );
   final floors = towerFloorsFor(seed, data.enemies,
-      events: events, heat: run.heat, rules: run.rules);
+      events: events,
+      heat: run.heat,
+      rules: run.rules,
+      armour: run.armourMeter);
   // The start's dice (its unlocks', a clan sworn at the start) tried
   // against the calling's own.
   final start = towerHeroOf(run, data);
