@@ -353,7 +353,11 @@ extension _FightQueries on _FightScreenState {
     if (target == null || target.isKnockedOut) return null;
     final leaderStanding =
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
-    final previews = _awaitingDecision && !_rolling
+    // The dice on the table from the moment they land: the landing beat
+    // (_landing, before Reroll and Confirm come up) reads them as the foes'
+    // bars already do (_roundPlan), so the hero's bar and the meter chip
+    // don't show the read before the roll for that beat.
+    final previews = (_awaitingDecision || _landing) && !_rolling
         ? _previewRoll(skills, items, ref.read(appLanguageProvider))
         : const <String, _FacePreview>{};
     final raw = _incomingDamage(enemy, pending.move,
