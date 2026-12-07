@@ -3805,6 +3805,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Choose a clan',
     AppLanguage.fr: 'Choisissez un clan',
   },
+  'tower_pouch_open': {
+    AppLanguage.en: 'Open',
+    AppLanguage.fr: 'Ouvrir',
+  },
   'tower_pouch_opened': {
     AppLanguage.en: '{name} pouch opened',
     AppLanguage.fr: 'Sacoche {name} ouverte',
