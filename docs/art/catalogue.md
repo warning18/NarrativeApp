@@ -167,3 +167,6 @@ Voidkin and orc, third test: 4 gens, the orc (head on the dwarf's body by code, 
 Voidkin and orc, fourth test: 2 of 4 gens: orc (trimmed composite then PixelLab img2img, the original head pasted back by code) and voidkin (black skin, white eyes, redrawn by PixelLab). `docs/art/boards/hero-adult-test4.png`.
 Voidkin and orc, fifth test: 1 of 2 gens: orc bulkier by code (the original widened), voidkin simple clothes by PixelLab with white eyes by code. `docs/art/boards/hero-adult-test5.png`.
 Dwarf rogue review (0 gens): the east view, the idle east and the walk strips are faceless and without the dagger; plan: the west view mirrored for the east, the strips patched by code or redone (about 3 gens). `docs/art/dwarf-rogue-review.md`.
+
+## Voidkin adult set (all five callings, user approved)
+Warrior, mage, rogue, cleric, ranger. 48 px, 8 directions plus idle and walk east strips (west mirrored). Black skin, white eyes by code colour remap on the img2img dress of the warrior south. Cost: warrior as logged in hero-adult-test.md; four other callings 20 gens (8 dress, 4 characters, 8 animations). Staged in `art/handoff/voidkin-adult/` (brief inside), handed to UX-2. Board: `boards/hero-adult-voidkin-callings.png`.
