@@ -601,7 +601,9 @@ class DieFaceTile extends StatelessWidget {
   }
 
   /// The die's plate for the stone: Art's picture with its cream frame, the
-  /// face's kind as a 2 px border outside it (no tint over the picture), the
+  /// die's one edge colour as a 2 px border outside it on every face (v2.10.265:
+  /// it was the face kind's, so some read white and some red; the glyph says the
+  /// kind), no tint over the picture, the
   /// glyph on top and the lamp's shade over all.
   Widget _plateTile(String plate) {
     final radius = BorderRadius.circular(size * 0.06);
@@ -624,7 +626,7 @@ class DieFaceTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(
-                  color: ring ?? face.color, width: ring == null ? 2 : 2.6),
+                  color: ring ?? skin.edge, width: ring == null ? 2 : 2.6),
             ),
           ),
           Center(child: FittedBox(fit: BoxFit.scaleDown, child: face.glyph)),

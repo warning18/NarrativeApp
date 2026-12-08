@@ -25,10 +25,11 @@ void main() {
           reason: s.name);
     }
     // The bolt gathers 140 ms and crosses in 200; the fireball grows 200 ms
-    // and lobs 450.
-    expect(vfxDurationMs(VfxStyle.bolt) * vfxImpactAt(VfxStyle.bolt), 340);
-    expect(
-        vfxDurationMs(VfxStyle.fireball) * vfxImpactAt(VfxStyle.fireball), 650);
+    // and lobs 450, all at the skills' pace (vfxPace).
+    expect(vfxDurationMs(VfxStyle.bolt) * vfxImpactAt(VfxStyle.bolt),
+        closeTo(340 * vfxPace, 1));
+    expect(vfxDurationMs(VfxStyle.fireball) * vfxImpactAt(VfxStyle.fireball),
+        closeTo(650 * vfxPace, 1));
   });
 
   testWidgets('FAST scales a blow and its number; a light blow pushes',

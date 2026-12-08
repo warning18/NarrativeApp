@@ -51,6 +51,7 @@ import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
 import '../../data/tower/tower_discovery.dart' as core;
 import 'tower_bonfire.dart';
+import 'tower_foe_banner.dart';
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
@@ -319,11 +320,55 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     await _fight(next, data);
   }
 
+  /// Whether the bonfire is on the floor now, and whether the hero is leaving
+  /// it for the fight.
+  bool _bonfireShown = false;
+  bool _bonfireLeaving = false;
+
+  /// The next foe's banner by the bonfire (tower_foe_banner.dart): a tap
+  /// selects, the next one fights; a long-press reads it, Perception allowing.
+  Widget _foeBanner(TowerRun run, TowerData data) {
+    final floor = towerFloorOf(run, data);
+    final enemies =
+        ref.watch(localizedDbProvider(enemiesSchema)).value ?? const {};
+    final windUps = towerFoeWindUpOf(run, data);
+    return TowerFoeBanner(
+      key: ValueKey('foe_banner_${run.floor}'),
+      enabled: !_busy,
+      readable: !towerDiceUnreadable(run, data),
+      onEnter: () => _fight(run, data),
+      foes: [
+        for (var i = 0; i < floor.enemyIds.length; i++)
+          TowerFoeInfo(
+            floor.enemyIds[i],
+            '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+            words:
+                '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
+            windUp: i < windUps.length && windUps[i] != null
+                ? tr(ref, 'tower_windup_plate')
+                    .replaceAll('{n}', '${windUps[i]}')
+                : null,
+          ),
+      ],
+    );
+  }
+
   Future<void> _fight(TowerRun run, TowerData data) async {
     if (_busy) return;
     // The run as the floor stands, without the pre-battle mark (the
     // launcher sets it again): what the fight's result is worked out from.
     run = run.copyWith(fightOpen: false);
+    // By the bonfire the hero stands and walks off to the right first.
+    if (_bonfireShown &&
+        !(MediaQuery.maybeOf(context)?.disableAnimations ?? false)) {
+      setState(() {
+        _busy = true;
+        _bonfireLeaving = true;
+      });
+      await Future<void>.delayed(
+          const Duration(milliseconds: towerBonfireLeaveMs));
+      if (!mounted) return;
+    }
     setState(() => _busy = true);
     try {
       final result =
@@ -352,7 +397,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         }
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _bonfireLeaving = false;
+        });
+      }
     }
   }
 
@@ -630,6 +680,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // An ordinary floor with nothing else on it: the hero sits by a bonfire on
     // the plate (the foes' preview stays on any other floor).
     final bonfire = _bonfireNow(run, data, event);
+    _bonfireShown = bonfire;
     // How the last event moved the run, for the rail: an arrow down a fall,
     // up a skip, ending on this floor.
     final last = event?.result;
@@ -684,6 +735,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           descent: run.isDescent,
           stage: bonfire
               ? TowerBonfireStage(
+                  key: ValueKey('bonfire_${run.seed}_${run.floor}'),
+                  leaving: _bonfireLeaving,
                   band: towerBandOf(run.floor),
                   raceId: run.raceId,
                   professionId: run.professionId)
@@ -1023,6 +1076,19 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             ),
           ),
         ),
+        // The next foe's banner by the bonfire: above the floor's scroll so a tap
+        // reaches it.
+        if (bonfire)
+          Positioned.fill(
+            child: LayoutBuilder(builder: (context, box) {
+              final at = towerBannerPos(
+                  Size(box.maxWidth, box.maxHeight), towerBandOf(run.floor));
+              return Stack(children: [
+                Positioned(
+                    left: at.dx, top: at.dy, child: _foeBanner(run, data)),
+              ]);
+            }),
+          ),
         // The floor-arrival pop-in: over the floor, before any sheet.
         if (_arrivalUp == '${run.seed}:${run.floor}')
           Positioned.fill(
@@ -1089,12 +1155,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 }
 
 /// Whether the floor shows the bonfire now: an ordinary floor, the fight the
-/// next step, no event on it, no reward waiting.
-bool _bonfireNow(TowerRun run, TowerData data, dynamic event) =>
-    run.status != TowerStatus.choosing &&
-    event == null &&
-    towerLandingStepOf(run, data) == TowerLandingStep.fight &&
-    towerBonfireFloor(run, data);
+/// next step, no event on it, no reward waiting; and the quiet landing of a
+/// cleared ordinary floor that has nothing to choose (no cards, no stats, no
+/// check): the bonfire marks that rest too (the user, v2.10.264).
+bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
+  if (event != null || !towerBonfireFloor(run, data)) return false;
+  if (run.status != TowerStatus.choosing) {
+    return towerLandingStepOf(run, data) == TowerLandingStep.fight;
+  }
+  return run.offer.isEmpty && !run.checkPending && towerPendingPicks(run) == 0;
+}
 
 class _FloorIntro extends ConsumerWidget {
   const _FloorIntro({
