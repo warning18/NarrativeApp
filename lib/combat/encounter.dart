@@ -223,7 +223,7 @@ class EncounterModifiers {
 
   /// Armour as a fight meter (armour_meter.dart) in a Tower fight: the
   /// climb's switch (TowerRun.armourMeter). A story fight reads
-  /// armourMeterOn as it opens instead.
+  /// armourMeterStoryOn as it opens instead.
   final bool armourMeter;
 
   /// One foe blow's most on the player, a share of their max health (the

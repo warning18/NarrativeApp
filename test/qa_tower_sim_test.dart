@@ -127,7 +127,10 @@ const _floor20Pouches = (min: 0.14, max: 0.24);
 // with no unlocks; their foes and health an unlock retuned for the 2% cap):
 // with the floor events off, floor 20 on the guard seeds 0.086, over the
 // band's edge. Re-centred, as wide as before (it was 0.02 to 0.08).
-const _floor20 = (min: 0.05, max: 0.11);
+// v2.10.256, the armour meter live: with the floor events off, floor 20 on
+// the guard seeds 0.116, over the band's edge. Re-centred, as wide as before
+// (it was 0.05 to 0.11).
+const _floor20 = (min: 0.09, max: 0.15);
 // v2.10.250 (rules 17, the loot every 3 floors, the user's "fewer,
 // richer"): the top with none 0.014 on the guard seeds (1.72% on 1,000 seeds
 // a calling, under the 2% cap); floor 20 0.190 and the top with all 0.202

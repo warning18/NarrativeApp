@@ -15,11 +15,18 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() => armourMeterOverride = null);
 
-  test('off until the user tries it', () {
-    expect(armourMeterLive, isFalse);
-    expect(armourMeterOn, isFalse);
-    armourMeterOverride = true;
+  test('on in the Tower, off in the story; a test can still turn it off', () {
+    expect(armourMeterLive, isTrue);
     expect(armourMeterOn, isTrue);
+    // The user's choice A (v2.10.260): story fights keep the armour cut.
+    expect(armourMeterStoryLive, isFalse);
+    expect(armourMeterStoryOn, isFalse);
+    // The Settings row "Try the armour meter" tries it in the story too.
+    armourMeterOverride = true;
+    expect(armourMeterStoryOn, isTrue);
+    armourMeterOverride = false;
+    expect(armourMeterOn, isFalse);
+    expect(armourMeterStoryOn, isFalse);
   });
 
   test('the opening fill: armour × the scale, up to half the max health', () {
@@ -49,6 +56,7 @@ void main() {
   test('a climb keeps the switch as it began, saved with it', () {
     TowerRun begin() => towerStart(
         seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+    armourMeterOverride = false;
     final off = begin();
     expect(off.armourMeter, isFalse);
     expect(off.toJson().containsKey('armourMeter'), isFalse);
@@ -72,7 +80,7 @@ void main() {
   test('the bot climbs with the meter and the climbs play differently', () {
     var differ = 0;
     for (var seed = 1; seed <= 12; seed++) {
-      armourMeterOverride = null;
+      armourMeterOverride = false;
       final off = playTowerRun(seed: seed, data: data);
       armourMeterOverride = true;
       final on = playTowerRun(seed: seed, data: data);

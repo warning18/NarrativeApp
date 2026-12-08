@@ -635,14 +635,16 @@ const double towerPeacefulFoeScale = 1.23;
 /// no unlocks 1.74% (was 1.83% off), every unlock the cleric 22.02%, the
 /// mage 22.10%, the ranger 23.15%, the rogue 23.40%, the warrior 23.80%
 /// (off: 21.38, 22.07, 23.25, 23.00, 25.68).
+/// v2.10.24x: the warrior .93 (was .87): 23.80% sat at the edge of its band
+/// (25.68 ± 2); now 25.27%, and at Heat 3 11.50% (was 10.50).
 const double towerArmourPeacefulFoeScale = 1.25;
 const double towerArmourHealthPerUnlockScale = 5.9;
 const Map<String, double> towerArmourProfessionHealthPerUnlock = {
   'cleric': 1.50,
-  'ranger': 1.36,
+  'ranger': 1.50,
   'rogue': .98,
   'mage': 1.45,
-  'warrior': .87,
+  'warrior': .93,
 };
 const Map<String, double> towerArmourProfessionScale = {
   'ranger': 1.06,

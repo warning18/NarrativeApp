@@ -268,9 +268,10 @@ extension _FightQueries on _FightScreenState {
   }
 
   /// Whether this fight plays armour as a meter (combat/armour_meter.dart):
-  /// a Tower fight its climb's switch, any other fight the switch as it is.
-  bool get _armourMeterOn =>
-      widget.modifiers.tower ? widget.modifiers.armourMeter : armourMeterOn;
+  /// a Tower fight its climb's switch, any other fight the story's switch.
+  bool get _armourMeterOn => widget.modifiers.tower
+      ? widget.modifiers.armourMeter
+      : armourMeterStoryOn;
 
   /// [member]'s meter raised by [amount] armour, never past the cap.
   void _addArmourMeter(_PartyMember member, int amount) {
@@ -353,7 +354,11 @@ extension _FightQueries on _FightScreenState {
     if (target == null || target.isKnockedOut) return null;
     final leaderStanding =
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
-    final previews = _awaitingDecision && !_rolling
+    // The dice on the table from the moment they land: the landing beat
+    // (_landing, before Reroll and Confirm come up) reads them as the foes'
+    // bars already do (_roundPlan), so the hero's bar and the meter chip
+    // don't show the read before the roll for that beat.
+    final previews = (_awaitingDecision || _landing) && !_rolling
         ? _previewRoll(skills, items, ref.read(appLanguageProvider))
         : const <String, _FacePreview>{};
     final raw = _incomingDamage(enemy, pending.move,

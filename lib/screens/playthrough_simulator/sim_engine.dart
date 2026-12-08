@@ -610,7 +610,7 @@ _SimResult _simulate(
             final o = simulateSimFight(
               character: c,
               // Armour as a fight meter (armour_meter.dart): the switch.
-              armourMeter: armourMeterOn,
+              armourMeter: armourMeterStoryOn,
               enemies: trialFoes,
               chapter: trialChapter,
               skills: sim.skills,
@@ -1458,7 +1458,7 @@ _SimResult _simulate(
       final outcome = simulateSimFight(
         character: c,
         // Armour as a fight meter (armour_meter.dart): the switch.
-        armourMeter: armourMeterOn,
+        armourMeter: armourMeterStoryOn,
         enemies: entries,
         chapter: chapter,
         skills: sim.skills,

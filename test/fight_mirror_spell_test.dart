@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/armour_meter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
@@ -75,6 +76,10 @@ int _logged(RegExp pattern) {
 }
 
 void main() {
+  // Its numbers are the fight without the armour meter (live since
+  // v2.10.24x): the Mirror's blow, not the meter's soak.
+  setUp(() => armourMeterOverride = false);
+  tearDown(() => armourMeterOverride = null);
   testWidgets('a Mirror sends back a spell cast this round', (tester) async {
     mockTts();
     // A one-face die that neither hits nor guards: the spell is the

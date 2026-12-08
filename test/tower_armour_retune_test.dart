@@ -88,7 +88,7 @@ void main() {
 
   test('the unified rule: one fill, block, cap and shares for every calling',
       () {
-    expect(armourMeterLive, isFalse);
+    expect(armourMeterLive, isTrue);
     expect(armourMeterFillScale, 2);
     expect(armourMeterBlockScale, 1);
     expect(armourMeterCapShare, .5);
