@@ -18,7 +18,8 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_palette.dart';
 import 'tower_motion.dart';
 
-/// Whether the weather's row keeps the pop-in up until a tap (v2.10.269). The
+/// Whether the weather's row keeps the pop-in up until a tap and opens it with
+/// Art's vignette (v2.10.269; the taller panel scrolls on a small phone). The
 /// tests turn it off (test/flutter_test_config.dart), as they turn off the
 /// other new Tower looks: the floor's pop-in then closes by itself and the
 /// fight tests tap Fight under it; the tests about the weather's pop-in turn it
@@ -218,6 +219,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   /// The picture over the rows: the storm's if there is one, else the
   /// weather's (null without either).
   String? get _vignette {
+    if (!towerArrivalWeatherStays) return null;
     String? weather, storm;
     for (final e in widget.effects) {
       final v = towerArrivalVignetteOf(e);
