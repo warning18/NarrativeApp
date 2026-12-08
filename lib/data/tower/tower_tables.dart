@@ -129,10 +129,17 @@ const Map<String, double> towerProfessionPeakScale = {
 /// floors, [towerLootEveryTiers] chest tiers richer, the foes retuned. A
 /// climb begun on rules 16 keeps its loot on every floor. Live: a new climb
 /// plays rules 17 (16 is the switch back).
-const int towerRulesLive = 17;
+///
+/// 18, the weather in spells (towerWeatherSpellRules, tower_weather.dart,
+/// the user's "make weather an occurrence, like events"): clear is the usual
+/// sky, a spell of weather lasts 2 or 3 floors, each climb sees one or two
+/// kinds a band, and the storms of floors 5, 10, 15 and 20 come only inside
+/// a spell. A climb begun on rules 17 keeps its floor-by-floor sky. Live: a
+/// new climb plays rules 18 (17 is the switch back).
+const int towerRulesLive = 18;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 17;
+const int towerRulesMax = 18;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

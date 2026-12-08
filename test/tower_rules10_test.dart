@@ -63,7 +63,7 @@ void main() {
     towerRareCardsOverride = null;
     towerFuseCardOverride = null;
     towerFillerCutOverride = null;
-    expect(towerRulesMax, 17);
+    expect(towerRulesMax, 18);
     expect(towerRareRules, 10);
     expect(towerRulesLive, greaterThanOrEqualTo(towerRareRules));
     expect(towerRareCardsLive, isTrue);

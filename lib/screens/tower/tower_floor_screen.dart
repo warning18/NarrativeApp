@@ -1637,7 +1637,9 @@ class TowerSkeletonHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final kind = run.weather ? towerSkyOf(run.seed, run.floor).kind : null;
+    final kind = run.weather
+        ? towerSkyOf(run.seed, run.floor, rules: run.rules).kind
+        : null;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),

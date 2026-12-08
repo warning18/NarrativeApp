@@ -238,11 +238,14 @@ const TowerSky _clear = TowerSky(WeatherKind.clear);
 // ---------------------------------------------------------------------------
 // The runs.
 
+// On rules 17, the user's climb's (the floor-by-floor sky: rules 18 deals
+// the sky in spells, and the user's floor 11 is clear there).
 TowerRun _climb(int seed, {int events = towerEventsLive}) => towerStart(
     seed: seed,
     raceId: 'human',
     professionId: 'warrior',
     events: events,
+    rules: 17,
     data: _data);
 
 /// [base] having just won [floor], its hand still to be picked.
@@ -422,8 +425,8 @@ class _Rig {
       {TowerSeason? season,
       bool leaves = true,
       Future<void> Function()? reach}) async {
-    final snow =
-        (sky ?? towerSkyFor(_userSeed, _userFloor)).kind == WeatherKind.snow;
+    final snow = (sky ?? towerSkyFor(_userSeed, _userFloor, rules: 17)).kind ==
+        WeatherKind.snow;
     towerSeasonOverride = season;
     towerSeasonsLive = leaves;
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -473,7 +476,7 @@ class _Rig {
       Future<void> Function()? reach,
       String? shot,
       bool record = true}) async {
-    final worn = sky ?? towerSkyFor(_userSeed, _userFloor);
+    final worn = sky ?? towerSkyFor(_userSeed, _userFloor, rules: 17);
     // A storm, ash and snow take the season's leaves off (towerSeasonFits):
     // their clear picture has none either, so what is counted is the sky's
     // own, not the leaves that went.
@@ -714,6 +717,9 @@ void main() {
           'ash 0.75',
           'ash 1.00',
           'clear 0.50',
+          // v2.10.266 (rules 18, the weather in spells): the Middle Halls
+          // have clear floors too; clear draws nothing.
+          'clear 0.75',
           'clear 1.00',
           'dust 0.75',
           'fog 0.50',
@@ -731,7 +737,7 @@ void main() {
             'needs a look (UX), then a floor here');
     // The user's floor: plain dust at 0.75, in summer; a sandstorm is floors
     // 15 and 20's.
-    final sky = towerSkyFor(_userSeed, _userFloor);
+    final sky = towerSkyFor(_userSeed, _userFloor, rules: 17);
     expect(_name(sky), 'dust 0.75');
     expect(seasonOfFloor(_userFloor), TowerSeason.summer);
     expect(towerSeasonFits(sky), isTrue);
@@ -749,7 +755,8 @@ void main() {
     expect(towerSkyOverride, isNull);
     expect(towerSeasonOverride, isNull);
     final c = await r.judge('landing', const ['tower_fight'], null,
-        name: 'its own sky (${_name(towerSkyOf(run.seed, run.floor))})',
+        name: 'its own sky '
+            '(${_name(towerSkyOf(run.seed, run.floor, rules: run.rules))})',
         shot: 'user_case');
     expect(c, isNotNull);
     expect(towerSkyOverride, isNull);

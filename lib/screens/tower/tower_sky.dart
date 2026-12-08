@@ -13,6 +13,7 @@
 // towerSkyFor: the fight reads it there), the same skies byte for byte.
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../data/tower/tower_weather.dart' show TowerSky, towerSkyFor;
 
 export '../../data/tower/tower_weather.dart' show TowerSky;
@@ -21,9 +22,12 @@ export '../../data/tower/tower_weather.dart' show TowerSky;
 @visibleForTesting
 TowerSky? towerSkyOverride;
 
-/// The sky of floor [floor] of the run with [seed].
-TowerSky towerSkyOf(int seed, int floor) =>
-    towerSkyOverride ?? towerSkyFor(seed, floor);
+/// The sky of floor [floor] of the run with [seed], on the run's [rules]
+/// (TowerRun.rules: in spells from rules 18, floor by floor before; null,
+/// a new climb's).
+TowerSky towerSkyOf(int seed, int floor, {int? rules}) =>
+    towerSkyOverride ??
+    towerSkyFor(seed, floor, rules: rules ?? towerRulesLive);
 
 /// Whether a sky with no storm also shows a light fall over the whole screen
 /// (a drizzle, ash flakes, dust motes) beside the pieces' own caps and wet.

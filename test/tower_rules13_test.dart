@@ -84,8 +84,8 @@ void main() {
   test(
       'rules 13 built (14 live since the late walls); the switch is on, saved per climb',
       () {
-    expect(towerRulesLive, 17);
-    expect(towerRulesMax, 17);
+    expect(towerRulesLive, 18);
+    expect(towerRulesMax, 18);
     expect(towerWeatherRules, 13);
     expect(towerWeatherRulesLive, isTrue);
     towerWeatherOverride = null;
@@ -114,11 +114,13 @@ void main() {
     for (final seed in seeds) {
       for (var floor = 1; floor <= towerTop; floor++) {
         final (kind, storm, fall) = _skyBefore(seed, floor);
-        final sky = towerSkyFor(seed, floor);
+        // The floor-by-floor sky of rules 13 to 17 (rules 18 deals it in
+        // spells, tower_rules18_test.dart).
+        final sky = towerSkyFor(seed, floor, rules: 17);
         expect((sky.kind, sky.storm, sky.fall), (kind, storm, fall),
             reason: 'seed $seed floor $floor');
         // UX's look reads the same table.
-        final look = towerSkyOf(seed, floor);
+        final look = towerSkyOf(seed, floor, rules: 17);
         expect((look.kind, look.storm, look.fall), (kind, storm, fall));
         checked++;
       }
@@ -172,7 +174,7 @@ void main() {
         final run = base.copyWith(floor: at, status: TowerStatus.climbing);
         final floor = towerFloorOf(run, data);
         final weather = towerFightWeatherOf(run, floor)!;
-        final sky = towerSkyFor(seed, at);
+        final sky = towerSkyFor(seed, at, rules: run.rules);
         expect(weather.sky.kind, sky.kind);
         expect(towerFloorWeatherOf(run, data)!.sky.kind, sky.kind);
         final modifiers =

@@ -215,8 +215,12 @@ void main() {
   // 11652 -> 121 / 379 / 11902. On 1,000 seeds a calling (Heat 0) the top
   // with no unlocks 1.90% (meter off 1.72), with every unlock 22.3% (23.5);
   // the meter-on ranger's health an unlock 1.50 (was 1.36).
-  const none = (top: 6, floor20: 107, floorSum: 6925);
-  const all = (top: 121, floor20: 379, floorSum: 11902);
+  // v2.10.266 (rules 18, the weather in spells): no unlocks 6 / 107 / 6925
+  // -> 11 / 104 / 6827, every unlock 121 / 379 / 11902 -> 118 / 382 / 11864.
+  // On 1,000 seeds a calling, Heats 0 and 3: every cell within 0.4 of rules
+  // 17, every calling within 1.7.
+  const none = (top: 11, floor20: 104, floorSum: 6827);
+  const all = (top: 118, floor20: 382, floorSum: 11864);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
