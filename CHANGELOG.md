@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.258+1340]
+
+### Changed
+- The voidkin heroes are Art's adult set (the user's "Use them"): black skin, small white eyes, no horns, simpler clothes, for all five callings; 8 directions on the doll, idle (4 frames) and walk (6 frames). Files only, same names and layout; the idle strips' heads were locked to one picture with `tool/lock_hero_heads.py` and all 50 files are indexed PNGs.
+
 ## [2.10.256+1338]
 
 ### Changed
