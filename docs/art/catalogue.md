@@ -178,3 +178,6 @@ Warrior, mage, rogue, cleric, ranger. 48 px, 8 directions plus idle and walk eas
 Orc: Basic_Orc id f2222363-dac1-467b-a40e-6754f2b1b21a, animations idle (4) and walk (6) east added, west mirrored: 2 gens. Dwarf rogue: v3 character from the try-3 south (`raw11/s_2`), id 2e215846-2192-4816-87d3-3ffe290c76e3, 1 gen, idle and walk 2 gens. Files `art/pixellab-hero-adult/orc_warrior_basic/` and `dwarf_rogue_v3/` (hard alpha only), board `boards/orc-basic-and-dwarf-rogue-v3.png`, GIFs `boards/{orc_warrior_basic,dwarf_rogue_v3}-{idle,walk}_east.gif`. Total 5 gens. Not handed to UX.
 
 Update (8 Dec): the dwarf rogue v3 above is **not used (user, 8 Dec)**; the dwarf rogue stays as it is in the game. The orc warrior from basic_orc goes on.
+
+## Orc warrior (basic_orc): walk fixed by code, hand-off staged
+The PixelLab walk dropped the cloak and drew the sword in front; re-running the template returned the same (already complete, 0 gens). Walk rebuilt by code from the east view plus the walk's feet rows and a 1 px bob. GIF `boards/orc_warrior_basic-walk_east.gif`. Staged in `art/handoff/orc-warrior-basic/` (brief inside). Dwarf rogue v3: not used (user, 8 Dec).
