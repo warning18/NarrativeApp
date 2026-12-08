@@ -1,0 +1,274 @@
+// The Tower's three tabs in ink (v2.10.270, the user's pick of the ink-tabs
+// board; Art's pieces in assets/visuals/tower_ink/ink_*.png): a hanging tag for
+// each tab, a panel with a chipped-stone top edge and no box, round stone seals
+// for the Stats numbers, round slot tokens round a standing hero for the Gear,
+// and, in the Dice tab, the die floating in an alcove above a pedestal with a
+// row for every face (its value and its skill). Pixel pieces only; the words
+// and numbers are drawn here in code.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../l10n/app_locale.dart';
+import '../../l10n/app_strings.dart';
+import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
+import 'ink/ink_palette.dart';
+
+/// The folder of the tabs' pieces.
+const String towerInkTabFolder = 'assets/visuals/tower_ink/';
+
+Image _piece(String name,
+        {double? width, double? height, BoxFit fit = BoxFit.fill, Key? key}) =>
+    Image.asset('$towerInkTabFolder$name.png',
+        key: key,
+        width: width,
+        height: height,
+        fit: fit,
+        filterQuality: FilterQuality.none,
+        isAntiAlias: false,
+        errorBuilder: (_, __, ___) =>
+            SizedBox(width: width ?? 0, height: height ?? 0));
+
+TextStyle _display(double size, Color color) =>
+    TextStyle(fontFamily: InkFonts.display, fontSize: size, color: color);
+
+TextStyle _prose(double size, Color color, {FontWeight w = FontWeight.w400}) =>
+    TextStyle(
+        fontFamily: InkFonts.prose,
+        fontSize: size,
+        height: 1.2,
+        color: color,
+        fontWeight: w);
+
+/// The panel's top edge: Art's chipped stone, tiled across the width.
+class InkPanelEdge extends StatelessWidget {
+  const InkPanelEdge({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 16,
+        width: double.infinity,
+        child: Image.asset('${towerInkTabFolder}ink_panel_edge.png',
+            repeat: ImageRepeat.repeatX,
+            fit: BoxFit.fitHeight,
+            alignment: Alignment.topLeft,
+            filterQuality: FilterQuality.none,
+            isAntiAlias: false,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+      );
+}
+
+/// A hanging tag for a tab: the dark cloth, or the red one when it is open;
+/// [child] (the tab's picture and word) hangs on it.
+class InkTabTag extends StatelessWidget {
+  const InkTabTag({super.key, required this.open, required this.child});
+
+  final bool open;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 48,
+        height: 72,
+        child: Stack(children: [
+          Positioned.fill(
+              child: _piece(open ? 'ink_tab_active' : 'ink_tab_idle')),
+          Positioned.fill(
+              child: Padding(
+                  padding: const EdgeInsets.only(top: 10), child: child)),
+        ]),
+      );
+}
+
+/// A round stone seal with a number in it and a word under it (HP, Level,
+/// Armour, Damage); red for the health.
+class InkSeal extends StatelessWidget {
+  const InkSeal(
+      {super.key, required this.value, required this.label, this.red = false});
+
+  final String value;
+  final String label;
+  final bool red;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          width: 64,
+          height: 64,
+          child: Stack(alignment: Alignment.center, children: [
+            Positioned.fill(child: _piece(red ? 'ink_seal_red' : 'ink_seal')),
+            FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(value, style: _display(17, inkPaper)),
+                )),
+          ]),
+        ),
+        const SizedBox(height: 2),
+        Text(label,
+            style: _prose(10.5, red ? inkRed : inkGrey, w: FontWeight.w700)),
+      ]);
+}
+
+/// The ability radar's parchment: a round wash under the grid and the shape.
+class InkRadarPaper extends StatelessWidget {
+  const InkRadarPaper({super.key, required this.side});
+
+  final double side;
+
+  @override
+  Widget build(BuildContext context) =>
+      _piece('ink_radar_paper', width: side, height: side);
+}
+
+/// A round slot token of the Gear tab: empty with the silhouette of what it
+/// takes, or holding [child]; red-ringed when [active].
+class InkSlotToken extends StatelessWidget {
+  const InkSlotToken(
+      {super.key,
+      required this.silhouette,
+      required this.active,
+      this.child,
+      this.size = 72});
+
+  /// 'head', 'weapon', 'banner', 'body', 'legs' or 'feet'.
+  final String silhouette;
+  final bool active;
+  final Widget? child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned.fill(
+              child: _piece(active ? 'ink_slot_active' : 'ink_slot')),
+          if (child != null)
+            child!
+          else
+            _piece('ink_slot_$silhouette',
+                width: size * 0.5, height: size * 0.5),
+        ]),
+      );
+}
+
+/// The standing hero's plinth: a plain stone slab under the feet.
+class InkPlinth extends StatelessWidget {
+  const InkPlinth({super.key, this.width = 192});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) =>
+      _piece('ink_plinth', width: width, height: width * 20 / 64);
+}
+
+/// The die floating in its alcove above the round pedestal (Art's picture, the
+/// user's pick): [die] is drawn in the recess, over the pedestal.
+class InkAlcove extends StatelessWidget {
+  const InkAlcove({super.key, required this.die});
+
+  final Widget die;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 192,
+        height: 256,
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned.fill(child: _piece('ink_alcove')),
+          Positioned(
+              bottom: 22,
+              child: _piece('ink_alcove_pedestal', width: 112, height: 84)),
+          Positioned(top: 78, child: die),
+        ]),
+      );
+}
+
+/// One face of the die as a row of the list under the alcove: its number in a
+/// round badge (a skill face: the skill's icon), its kind and its skill's name.
+class InkFaceRow extends ConsumerWidget {
+  const InkFaceRow({
+    super.key,
+    required this.index,
+    required this.face,
+    required this.skillId,
+    required this.kindAbbr,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final int index;
+  final Map<String, dynamic> face;
+
+  /// The skill that casts from this face (its own, or the one placed on it),
+  /// or null for a numbered face.
+  final String? skillId;
+  final String kindAbbr;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLanguageProvider);
+    final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
+    final type = '${face['type']}'.toLowerCase();
+    final kindName = tr(ref, 'face_kind_$type');
+    final name = skill
+        ? (skillId != null && skillId!.isNotEmpty
+            ? skillDisplayName(skillId!, language: lang)
+            : '${face['faceName'] ?? face['type']}')
+        : (kindName == 'face_kind_$type' ? type : kindName);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: 40,
+        margin: const EdgeInsets.only(bottom: 2),
+        decoration: BoxDecoration(
+            image: DecorationImage(
+                image: const AssetImage('${towerInkTabFolder}ink_face_row.png'),
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+                // Darkened so the words read on the stone.
+                colorFilter: ColorFilter.mode(
+                    inkBlack.withValues(alpha: selected ? 0.45 : 0.68),
+                    BlendMode.srcATop)),
+            border: selected
+                ? const Border(left: BorderSide(color: inkRed, width: 3))
+                : null),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(children: [
+          SizedBox(
+              width: 18,
+              child: Text('${index + 1}',
+                  style: _prose(11, inkGrey, w: FontWeight.w700))),
+          SizedBox(
+            width: 32,
+            height: 32,
+            child: Stack(alignment: Alignment.center, children: [
+              Positioned.fill(child: _piece('ink_value_badge')),
+              skill
+                  ? (skillId != null && skillId!.isNotEmpty
+                      ? SkillPixelIcon(skillId!, size: 20)
+                      : const Icon(Icons.auto_awesome,
+                          size: 16, color: inkGold))
+                  : Text('${face['value']}', style: _display(15, inkPaper)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          Text(kindAbbr, style: _prose(11, inkGrey, w: FontWeight.w700)),
+          const SizedBox(width: 10),
+          Expanded(
+              child: Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _prose(13, skill ? inkGold : inkPaper))),
+        ]),
+      ),
+    );
+  }
+}

@@ -2305,6 +2305,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'PV {a} / {b}'
   },
   'tower_bm_level': {AppLanguage.en: 'Level {n}', AppLanguage.fr: 'Niveau {n}'},
+  'tower_bm_seal_hp': {AppLanguage.en: 'HP', AppLanguage.fr: 'PV'},
+  'tower_bm_seal_level': {AppLanguage.en: 'Level', AppLanguage.fr: 'Niveau'},
+  'tower_bm_seal_armour': {AppLanguage.en: 'Armour', AppLanguage.fr: 'Armure'},
+  'tower_bm_seal_damage': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
   'tower_bm_nudges': {
     AppLanguage.en: 'Level Up nudges: +{n} of +{cap} this climb',
     AppLanguage.fr:
