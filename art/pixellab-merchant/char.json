@@ -1,0 +1,1 @@
+{"raw": "id: 2f1dbb68-b5e5-4ad3-9e41-7e61d246ab14\nname: tower_merchant\nmode: v3 (2.0 generations, 8 directions)\nbody: humanoid\nsize: 48x48px\nview: side\nstyle: single color black outline, medium detail\nstatus: processing (~3-5 min)\n\nhint: get_character(character_id=\"2f1dbb68-b5e5-4ad3-9e41-7e61d246ab14\")\n"}
