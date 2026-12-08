@@ -7,3 +7,11 @@
 
 ## Full redo estimate (route B), all 10 callings
 Per calling: the character from text (v3, 8 directions) 2 gens + an east idle (template breathing-idle) 1 + a west-or-east walk (template walking; skeleton-v3 is refused for a text-made character) 1 = **4 gens**; 10 callings = **about 40 first pass, 55 with retries**; 5 orcs only or 5 voidkin only: about 20, 28 with retries. Each calling would be a new character (a different face within a people), unless the warrior is kept as a base and dressed by img2img (+1 gen per calling for the dress, better consistency). Head lock for idle faces is UX's, as before. Over 30 gens needs the user's OK.
+
+## Second test (8 Dec 2026): keep the current style (the user chose neither A nor B)
+The user: "for the orc make it a bit more beefy, and for the voidkin less a human but same style as now but no horns and smaller eyes (like the human version)." Test cap 4 gens, **4 used**, img2img (`create_image_pixflux`, hero palette forced, 48 px) from the current warrior figures: `art/pixellab-hero-adult/gen2.py`, raw `art/pixellab-hero-adult/raw2/`. Board `docs/art/boards/hero-adult-test2.png`.
+- **Orc, south (2 tries, seeds 1501 and 1511):** the first try only added a round belly (rejected); the second, with a stronger prompt at strength 110, is clearly beefier (broader shoulders, a wider chest, thicker arms, a heavier jaw, a smaller head against the body) in the same style and palette. **Good.**
+- **Orc, east (1 try, seed 1521): failed**: a bent figure turned away. Needs a retry.
+- **Voidkin, south (1 try, seed 1502, strength 130):** no horns, smaller dark eyes like the human's, pointed ears, long black hair, ashen grey-blue skin and a small violet mark on the forehead; same style, size and palette. **Good.** My reading of "less a human": ashen skin, pointed ears and the void mark as the non-human touches; the face itself keeps the human proportions you asked for.
+- **Voidkin, east:** not made (the cap).
+- Next (if approved): retry the orc east, make the voidkin east (about 2 to 3 gens). For all callings: per calling the south dress 1 + the 8-direction turn 1 + an east idle 1 + a walk 1 = 4 gens, 10 callings = about 40 first pass, 55 with retries (a warrior-only change: 2 figures x 4 = 8 gens, 11 with retries).

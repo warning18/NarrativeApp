@@ -162,3 +162,4 @@ Loot chests: **not used (user, 8 Dec 2026)**: no chests, the pouch and cards sta
 
 ## Voidkin and orc, less chibi: a test (Dec 2026)
 6 gens: route A (standard, heroic, 2 gens, not recommended) and route B (v3 text, adult prompt, 4 gens, recommended). `art/pixellab-hero-adult/`; `docs/art/hero-adult-test.md`; board `docs/art/boards/hero-adult-test.png`.
+Voidkin and orc, second test (keep the current style): 4 gens (img2img from the current warriors); orc beefier south good, orc east failed, voidkin no-horns south good, voidkin east not made. `docs/art/hero-adult-test.md`, board `docs/art/boards/hero-adult-test2.png`.
