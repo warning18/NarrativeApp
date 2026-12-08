@@ -72,7 +72,7 @@
   "tier": "rare"
  },
  "dwarf_forgeheart": {
-  "effect": "flame",
+  "effect": "fireball_burst",
   "element": "Fire",
   "target": "foe",
   "tier": "rare"
@@ -210,10 +210,11 @@
   "tier": "uncommon"
  },
  "cleric_smite": {
-  "effect": "holy_fire",
+  "effect": "radiance",
   "element": "Fire",
   "target": "foe",
-  "tier": "rare"
+  "tier": "rare",
+  "tint": "fire_warm"
  },
  "cleric_sanctuary": {
   "effect": "radiance",
@@ -318,7 +319,7 @@
   "tier": "uncommon"
  },
  "cauterize_wound": {
-  "effect": "flame",
+  "effect": "fireball_burst",
   "element": "Fire",
   "target": "foe",
   "tier": "rare"
@@ -366,7 +367,7 @@
   "tier": "rare"
  },
  "inner_fire": {
-  "effect": "flame",
+  "effect": "fireball_burst",
   "element": "Fire",
   "target": "foe",
   "tier": "rare"
@@ -390,10 +391,11 @@
   "tier": "common"
  },
  "zealous_conviction": {
-  "effect": "holy_fire",
+  "effect": "radiance",
   "element": "None",
   "target": "foe",
-  "tier": "rare"
+  "tier": "rare",
+  "tint": "fire_warm"
  },
  "ruthless_edge": {
   "effect": "slash",
@@ -444,7 +446,7 @@
   "tier": "uncommon"
  },
  "infernal_pact": {
-  "effect": "flame",
+  "effect": "fireball_burst",
   "element": "Fire",
   "target": "foe",
   "tier": "uncommon"
@@ -492,7 +494,7 @@
   "tier": "epic"
  },
  "mage_ember_aegis": {
-  "effect": "flame",
+  "effect": "fireball_burst",
   "element": "Fire",
   "target": "foe",
   "tier": "epic"
@@ -546,7 +548,7 @@
   "tier": "epic"
  },
  "mage_pyre_heart": {
-  "effect": "flame",
+  "effect": "fireball_burst",
   "element": "Fire",
   "target": "foe",
   "tier": "epic"
@@ -636,10 +638,11 @@
   "tier": "rare"
  },
  "cleric_scorched_hymn": {
-  "effect": "holy_fire",
+  "effect": "radiance",
   "element": "Fire",
   "target": "foe",
-  "tier": "rare"
+  "tier": "rare",
+  "tint": "fire_warm"
  },
  "ranger_moss_dirge": {
   "effect": "poison",
@@ -870,7 +873,7 @@
   "tier": "spell"
  },
  "spell_ember_wave": {
-  "effect": "flame",
+  "effect": "fireball_burst",
   "element": "Fire",
   "target": "foe",
   "tier": "spell"
@@ -894,10 +897,11 @@
   "tier": "spell"
  },
  "spell_smite_the_wicked": {
-  "effect": "holy_fire",
+  "effect": "radiance",
   "element": "Light",
   "target": "foe",
-  "tier": "spell"
+  "tier": "spell",
+  "tint": "fire_warm"
  },
  "spell_purge": {
   "effect": "splash",
