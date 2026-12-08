@@ -193,3 +193,6 @@ animate_image from each east doll, 64x64, 8 frames, same prompt. Staged in `art/
 
 ## Seated heroes, all 25 (Manager: seat all, cap 30)
 Same animate_image recipe (64x64, 8 frames, seed 4) from each east doll: 5 orc + 20 others = 25, + 1 retry (voidkin ranger, seed 9) = 26 gens. Staged in `art/handoff/hero-seated/` (brief inside), board `boards/seated-all-25.{png,gif}`.
+
+## Painted skill effects: step 1 plan and step 2 test (8 Dec)
+Plan `docs/art/skill-effects-plan.md` (143 hero skills + 17 spells, tiers, one-line concepts; 0 gens). Test of 3 effects on the fight stage, 9 gens: basic slash (crescent still, 2 tries, + 1 anim), fireball (still + anim 8 frames), titan's foot (2 stills + a first/last interpolation of 2 gens that morphed the foot into a stump, so not used: the foot is code motion over the still, with code dust). Board `boards/skillfx-test.png`, GIFs `boards/skillfx-test-{basic_strike,fireball,titan_foot}.gif`, raw in `art/pixellab-skillfx/raw/`. Nothing to UX.
