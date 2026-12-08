@@ -1,5 +1,5 @@
 // Armour as a fight meter (docs/proposals/armour-pool.md, the user's model
-// of 6 December 2026), behind [armourMeterOn], off until the user tries it.
+// of 6 December 2026), behind [armourMeterOn], on for everyone since v2.10.257.
 //
 // With it, a hero's armour is no longer cut from every foe blow:
 // - as each fight opens, the meter fills from the hero's armour (its
@@ -21,7 +21,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-/// Off until the user has tried it in Settings.
+/// On for everyone since v2.10.257 (the user's go).
 const bool armourMeterLive = true;
 
 /// Tests, and the player's "try the armour meter" setting (Settings, set

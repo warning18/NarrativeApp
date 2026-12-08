@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.257+1339]
+
+### Changed
+- Tower: **the armour meter is on for everyone** (the user's go). A fight opens with a meter filled from the hero's armour, blocks add to it, and foe blows drain it first instead of armour cutting every blow; the meter-on tables were re-measured on the current Tower rules (rules 17), and the ranger's health per unlock rises to 1.50 so the ranger's climb stays where it was without the meter. The Settings row "Try the armour meter" no longer changes anything.
+
 ## [2.10.256+1338]
 
 ### Changed
