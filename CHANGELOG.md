@@ -11,7 +11,7 @@ isn't reconstructable from git history alone.
 ## [2.10.262+1344]
 
 ### Changed
-- The calm floor (the user's idea): on an ordinary floor the hero waits by a bonfire in place of the foes' preview. His health is under the fire, then "Next: <foe>" (or "Next: 3 foes: ..." on a pack floor); the Ambush chip, the weather tag and Fight stay. An elite, a boss or a warden floor, and a descent, keep the foes' preview. The fire is drawn in code (three flame layers flickering every 150 ms, sparks, a warm glow) and the hero stands idle; Reduce Motion keeps both still. Art's painted fire and seated heroes come later. In tests the foes' preview stays (`towerBonfireOn` is off there) and `ux_tower_bonfire_test` plays the bonfire; `qa_tower_keys_test`'s list of unreferenced keys loses `tower_hero_figure`, now named.
+- The calm floor (the user's idea): on an ordinary floor the hero waits by a bonfire in place of the foes' preview, drawn straight on the floor's own background (no panel; the text sits in a dark halo). His health is under the fire, then "Next: <foe>" (or "Next: 3 foes: ..." on a pack floor); the Ambush chip, the weather tag and Fight stay. An elite, a boss or a warden floor, and a descent, keep the foes' preview. The fire is drawn in code (three flame layers flickering every 150 ms, sparks, a warm glow) and the hero stands idle; Reduce Motion keeps both still. Art's painted fire and seated heroes come later. In tests the foes' preview stays (`towerBonfireOn` is off there) and `ux_tower_bonfire_test` plays the bonfire; `qa_tower_keys_test`'s list of unreferenced keys loses `tower_hero_figure`, now named.
 
 ## [2.10.261+1343]
 

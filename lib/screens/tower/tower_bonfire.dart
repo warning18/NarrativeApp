@@ -31,10 +31,15 @@ String towerBonfireNext(WidgetRef ref, List<String> foes) => foes.length <= 1
         .replaceAll('{n}', '${foes.length}')
         .replaceAll('{names}', foes.join(', '));
 
+/// A dark halo behind text that sits straight on the background.
+const List<Shadow> _shade = [
+  Shadow(color: inkBlack, blurRadius: 3),
+  Shadow(color: inkBlack, blurRadius: 8),
+];
+
 class TowerBonfireScene extends ConsumerWidget {
   const TowerBonfireScene({
     super.key,
-    required this.plate,
     required this.sprite,
     required this.raceId,
     required this.professionId,
@@ -44,7 +49,6 @@ class TowerBonfireScene extends ConsumerWidget {
     required this.foes,
   });
 
-  final String plate;
   final FightSpriteSet sprite;
   final String raceId, professionId;
   final double health;
@@ -59,53 +63,44 @@ class TowerBonfireScene extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       key: const Key('tower_bonfire'),
       children: [
-        Container(
-          height: 176,
-          decoration: BoxDecoration(
-              color: inkBlack, border: Border.all(color: inkPaper, width: 2)),
-          child: ClipRect(
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset(plate,
-                  fit: BoxFit.cover, filterQuality: FilterQuality.none),
-              ColoredBox(color: inkBlack.withValues(alpha: 0.72)),
-              const Positioned(right: 36, bottom: 14, child: TowerFire()),
-              Positioned(
-                left: 28,
-                bottom: 10,
-                child: raceId.isEmpty
-                    ? InkFigure(sprite, size: 96)
-                    : HeroAnim(
-                        key: const Key('tower_hero_anim'),
-                        raceId: raceId,
-                        professionId: professionId,
-                        size: 96,
-                        ink: true,
-                        still: InkFigure(sprite, size: 96)),
-              ),
-            ]),
-          ),
+        // No panel: the fire and the hero stand on the floor's own background.
+        SizedBox(
+          height: 160,
+          child: Stack(clipBehavior: Clip.none, children: [
+            const Positioned(right: 36, bottom: 4, child: TowerFire()),
+            Positioned(
+              left: 28,
+              bottom: 0,
+              child: raceId.isEmpty
+                  ? InkFigure(sprite, size: 96)
+                  : HeroAnim(
+                      key: const Key('tower_hero_anim'),
+                      raceId: raceId,
+                      professionId: professionId,
+                      size: 96,
+                      ink: true,
+                      still: InkFigure(sprite, size: 96)),
+            ),
+          ]),
         ),
         const SizedBox(height: 8),
         Row(children: [
           Text(tr(ref, 'tower_your_health'),
-              style: theme.textTheme.labelSmall
-                  ?.copyWith(color: inkGrey, letterSpacing: 1)),
+              style: theme.textTheme.labelSmall?.copyWith(
+                  color: inkPaper, letterSpacing: 1, shadows: _shade)),
           const SizedBox(width: 8),
           Expanded(child: InkBar(value: health, height: 6)),
           const SizedBox(width: 8),
           Text(healthText,
               key: healthKey,
-              style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: inkPaper, shadows: _shade)),
         ]),
         const SizedBox(height: 6),
-        Container(
-          key: const Key('tower_bonfire_next'),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-              color: inkBlack, border: Border.all(color: inkGrey, width: 1.5)),
-          child: Text(towerBonfireNext(ref, foes),
-              style: theme.textTheme.bodyMedium?.copyWith(color: inkPaper)),
-        ),
+        Text(towerBonfireNext(ref, foes),
+            key: const Key('tower_bonfire_next'),
+            style: theme.textTheme.titleSmall
+                ?.copyWith(color: inkPaper, shadows: _shade)),
       ],
     );
   }

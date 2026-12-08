@@ -1375,7 +1375,6 @@ class _FloorIntro extends ConsumerWidget {
                 ),
               ] else ...[
                 TowerBonfireScene(
-                  plate: towerBackdropAsset(band),
                   sprite: heroSpriteFor(run.raceId, run.professionId),
                   raceId: run.raceId,
                   professionId: run.professionId,
