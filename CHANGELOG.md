@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.267+1349]
+
+### Changed
+- The heroes' idle moves the head (the user's note 2: "only the body is idle, add the full body plus head"): Art's head-animated idles for all 25 heroes (5 peoples x 5 callings; the head nods and tilts a little and comes back, the body breathes; the orc mage keeps its larger arm movement) replace the head-locked four-frame idle strips of `assets/visuals/heroes/anim/`. Nine 48 px frames, played ping-pong 0 to 8 and back to 1 at 130 ms a frame (`heroIdleFrameAt`, `heroIdleFrames` 9, `heroIdleFrameMs` 130), so there is no jump at the end; west is the east strip mirrored as before. Reduce Motion and the idle setting still show the still. `ux_hero_idle_head_test` replaces `ux_hero_idle_head_locked_test` (the head is meant to move now: nine frames, the head differs from frame to frame); `tool/lock_hero_heads.py` is no longer run on these strips.
+
 ## [2.10.265+1347]
 
 ### Changed

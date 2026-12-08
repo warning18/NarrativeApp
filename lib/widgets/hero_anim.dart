@@ -1,5 +1,5 @@
-// The hero alive (v2.10.173): Art's idle strip (four frames, about 180 ms
-// each) and walk strip (six frames, about 100 ms each) of the hero's people
+// The hero alive (v2.10.173): Art's idle strip (nine frames since v2.10.267,
+// about 130 ms each, with the head moving) and walk strip (six frames, about 100 ms each) of the hero's people
 // and calling, in assets/visuals/heroes/anim. The hero walks in once, then
 // stands and breathes. Nothing here changes a layout: the figure is drawn in
 // the same square as today's still (48 px cells, the feet on the last row),
@@ -23,9 +23,21 @@ import '../screens/tower/ink/ink_storm.dart' show towerFlash;
 /// hero's animation turn it back on.
 bool heroAnimOn = true;
 
-const int heroIdleFrames = 4;
+/// The idle strip: nine frames (v2.10.267, Art's head-animated idles: the
+/// head nods and tilts, the body breathes), played ping-pong 0 to 8 and back
+/// to 1 at about 130 ms a frame, so there is no jump at the end.
+const int heroIdleFrames = 9;
 const int heroWalkFrames = 6;
-const int heroIdleFrameMs = 180;
+const int heroIdleFrameMs = 130;
+
+/// The idle frame shown at [step] (one step each [heroIdleFrameMs]): 0, 1 ...
+/// 8, 7 ... 1, 0, 1 ...
+int heroIdleFrameAt(int step) {
+  const n = 2 * (heroIdleFrames - 1);
+  final i = step % n;
+  return i < heroIdleFrames ? i : n - i;
+}
+
 const int heroWalkFrameMs = 100;
 
 /// The folder of the strips.
@@ -159,7 +171,7 @@ class _HeroAnimState extends ConsumerState<HeroAnim>
           dx: -widget.walkFrom * (1 - k) * (1 - k));
     } else {
       _pose.value = _Pose(
-          frame: ((ms - start - walkMs) ~/ heroIdleFrameMs) % heroIdleFrames);
+          frame: heroIdleFrameAt((ms - start - walkMs) ~/ heroIdleFrameMs));
     }
   }
 
