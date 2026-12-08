@@ -210,8 +210,13 @@ void main() {
   // unlocks 12 / 117 / 7131 -> 7 / 95 / 6727, every unlock 114 / 351 /
   // 11471 -> 101 / 363 / 11652. On 1,000 seeds a calling (Heat 0) the top
   // with no unlocks 1.72% (was 1.83), with every unlock 23.48% (about 23).
-  const none = (top: 7, floor20: 95, floorSum: 6727);
-  const all = (top: 101, floor20: 363, floorSum: 11652);
+  // v2.10.256 (the armour meter live, the user's go): on these 500 seeds no
+  // unlocks 7 / 95 / 6727 -> 6 / 107 / 6925, every unlock 101 / 363 /
+  // 11652 -> 121 / 379 / 11902. On 1,000 seeds a calling (Heat 0) the top
+  // with no unlocks 1.90% (meter off 1.72), with every unlock 22.3% (23.5);
+  // the meter-on ranger's health an unlock 1.50 (was 1.36).
+  const none = (top: 6, floor20: 107, floorSum: 6925);
+  const all = (top: 121, floor20: 379, floorSum: 11902);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

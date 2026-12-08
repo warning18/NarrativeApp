@@ -641,7 +641,7 @@ const double towerArmourPeacefulFoeScale = 1.25;
 const double towerArmourHealthPerUnlockScale = 5.9;
 const Map<String, double> towerArmourProfessionHealthPerUnlock = {
   'cleric': 1.50,
-  'ranger': 1.36,
+  'ranger': 1.50,
   'rogue': .98,
   'mage': 1.45,
   'warrior': .93,
