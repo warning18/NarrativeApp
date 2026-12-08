@@ -989,7 +989,88 @@ extension _FightBoardView on _FightScreenState {
       _showFaceSheet(actor, face, dice, skills, items);
       return;
     }
+    // The first tap that picks a die, once ever: one line about its face.
+    if (_dieLocks.selected != actor.id && !ref.read(faceTipSeenProvider)) {
+      _showFaceTip(actor, face);
+    }
     _update(() => _tapDie(actor.id));
+  }
+
+  /// One short line about [face] (what it does, as the sheet says it), shown
+  /// while its die stays picked, the first time only.
+  void _showFaceTip(_PartyMember actor, DiceFaceResult face) {
+    final lang = ref.read(appLanguageProvider);
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final preview = _previewRoll(skills, items, lang)[actor.id];
+    String fill(String key, Map<String, String> args) {
+      var text = trFor(lang, key);
+      for (final e in args.entries) {
+        text = text.replaceAll('{${e.key}}', e.value);
+      }
+      return text;
+    }
+
+    // What it does, from its numbers: damage, healing, a block, a status.
+    final skill = face.type == 'Skill'
+        ? skills[_effectiveSkillId(face)] as Map<String, dynamic>?
+        : null;
+    final status = skill?['inflictsStatus']?.toString().toLowerCase() ?? '';
+    final turns = (skill?['statusDuration'] as num?)?.toInt() ?? 0;
+    final parts = <String>[
+      if ((preview?.damage ?? 0) > 0)
+        fill('face_tip_deals', {'n': '${preview!.damage}'}),
+      if ((preview?.healing ?? 0) > 0)
+        fill('face_tip_heals', {'n': '${preview!.healing}'}),
+      if ((preview?.block ?? 0) > 0)
+        fill('face_tip_blocks', {'n': '${preview!.block}'}),
+      if (const {'weaken', 'stun', 'poison'}.contains(status) && turns > 0)
+        fill('face_tip_status',
+            {'status': trFor(lang, 'face_kind_$status'), 'n': '$turns'}),
+    ];
+    var line = parts.isEmpty
+        ? preview?.result.message ?? ''
+        : '${skill?['name'] ?? face.faceName}: ${parts.join(', ')}.';
+    if (line.isEmpty) return;
+    // The first sentence, kept short.
+    final end = line.indexOf(RegExp(r'[.!]\s'));
+    if (end > 0) line = line.substring(0, end + 1);
+    if (line.length > 90) line = '${line.substring(0, 87)}…';
+    ref.read(faceTipSeenProvider.notifier).setEnabled(true);
+    _faceTip = line;
+    _faceTipDie = actor.id;
+  }
+
+  /// The face tip over the board, while its die is picked.
+  Widget _buildFaceTip() {
+    final tip = _faceTip;
+    if (tip == null ||
+        _dieLocks.selected != _faceTipDie ||
+        _rolling ||
+        !_awaitingDecision) {
+      return const SizedBox.shrink();
+    }
+    return IgnorePointer(
+      child: Align(
+        alignment: const Alignment(0, 0.4),
+        child: Container(
+          key: const Key('fight_face_tip'),
+          margin: const EdgeInsets.symmetric(horizontal: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+              color: Palette.black.withValues(alpha: 0.92),
+              border: Border.all(color: inkGold, width: 1.5),
+              borderRadius: BorderRadius.circular(6)),
+          child: Text(tip,
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: inkPaper)),
+        ),
+      ),
+    );
   }
 
   /// The aim line of the picked die: to the enemy it strikes, or (a heal, a

@@ -421,6 +421,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// roll is triggered. Cleared with the round.
   final DieLocks _dieLocks = DieLocks();
 
+  /// The first tap on a die of the player's life in the game shows one line
+  /// about its face ([faceTipSeenProvider]): the line, and the die it is for
+  /// (it shows while that die stays picked).
+  String? _faceTip;
+  String? _faceTipDie;
+
   /// Acting members whose current face is kept (locked) through the next
   /// reroll (see [_dieLocks]).
   Set<String> get _lockedActorIds => _dieLocks.locked;

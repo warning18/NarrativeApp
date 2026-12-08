@@ -625,6 +625,7 @@ extension _FightView on _FightScreenState {
                 // blow your die lands on the foe's bar, the blow read on yours).
                 if (!TowerPanelStyle.of(context))
                   Positioned.fill(child: _buildAimLine(plan)),
+                Positioned.fill(child: _buildFaceTip()),
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
                 if (widget.modifiers.towerFastRounds) ..._buildFastOverlay(),

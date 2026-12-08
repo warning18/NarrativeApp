@@ -2,7 +2,8 @@
 // reaching a floor, one row per effect it has on the fight (an ambush, an
 // Elite, a hex, an affix, the weather, a Heat curse, a Warden or a boss),
 // from Core's towerFloorEffectsOf. A plain floor gets only a short banner.
-// It asks nothing: a tap closes it, or it fades by itself after about 1.5 s.
+// It asks nothing: a tap closes it, or it fades by itself after about 1.5 s
+// (the weather's row stays until a tap, v2.10.269).
 // Taps pass through to the floor underneath; the floor is only dimmed.
 import 'dart:async';
 
@@ -24,6 +25,24 @@ const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 /// The picture of an effect's row (Art's 16 px icons, drawn 2x).
 String towerArrivalAsset(TowerFloorEffectKind kind) =>
     'assets/visuals/tower_arrival/arrival_${kind.name}.png';
+
+/// The vignette of the weather's row (Art's 192 x 128 pictures, v2.10.269), or
+/// null: the weather kinds with a picture (rain, fog, dust, ash, snow) and the
+/// certain storms (a thunderstorm, a sandstorm).
+String? towerArrivalVignetteOf(TowerFloorEffect e) {
+  if (e.kind == TowerFloorEffectKind.storm) {
+    return switch (e.args['name']) {
+      'anomaly_thunderstorm' => 'storm',
+      'anomaly_sandstorm' => 'sandstorm',
+      _ => null,
+    };
+  }
+  if (e.kind != TowerFloorEffectKind.weather) return null;
+  final kind = e.nameKey.replaceFirst('weather_', '');
+  return const {'rain', 'fog', 'dust', 'ash', 'snow'}.contains(kind)
+      ? kind
+      : null;
+}
 
 /// Where the pop-in's panel starts: under the floor's header and its Stats,
 /// Gear and Dice chips (the L3 of v2.10.152 found them over its first row).
@@ -64,6 +83,13 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   bool get _plain => widget.effects.isEmpty;
 
+  /// The weather is announced until the player taps it away (the user, 8 Dec:
+  /// "it must not close by itself"): no timer, and the tap is the pop-in's own,
+  /// it does not go on to the floor.
+  bool get _stays =>
+      !_plain &&
+      widget.effects.any((e) => e.kind == TowerFloorEffectKind.weather);
+
   @override
   void initState() {
     super.initState();
@@ -71,7 +97,10 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _shown = true);
     });
-    _timer = Timer(_plain ? towerArrivalBannerStay : towerArrivalStay, _close);
+    if (!_stays) {
+      _timer =
+          Timer(_plain ? towerArrivalBannerStay : towerArrivalStay, _close);
+    }
   }
 
   void _checkOverflow() {
@@ -130,7 +159,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
       behavior: HitTestBehavior.translucent,
       onPointerDown: _scrolls ? null : (_) => _close(),
       child: IgnorePointer(
-        ignoring: !_scrolls,
+        ignoring: !_scrolls && !_stays,
         child: AnimatedOpacity(
           key: const Key('tower_arrival'),
           opacity: _shown ? 1 : 0,
@@ -178,6 +207,22 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
                 color: inkGrey)),
       );
 
+  /// The picture over the rows: the storm's if there is one, else the
+  /// weather's (null without either).
+  String? get _vignette {
+    String? weather, storm;
+    for (final e in widget.effects) {
+      final v = towerArrivalVignetteOf(e);
+      if (v == null) continue;
+      if (e.kind == TowerFloorEffectKind.storm) {
+        storm ??= v;
+      } else {
+        weather ??= v;
+      }
+    }
+    return storm ?? weather;
+  }
+
   Widget _panel() => Container(
         key: const Key('tower_arrival_panel'),
         margin: const EdgeInsets.symmetric(horizontal: 22),
@@ -192,6 +237,18 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
               key: const Key('tower_arrival_scroll'),
               controller: _scroll,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (_vignette case final v?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Image.asset(
+                        'assets/visuals/tower_arrival/weather_$v.png',
+                        key: const Key('tower_arrival_vignette'),
+                        width: 192,
+                        height: 128,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  ),
                 for (final (i, e) in widget.effects.indexed)
                   Padding(
                     padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
@@ -227,6 +284,17 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
               ]),
             ),
           ),
+          if (_stays && !_scrolls)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(tr(ref, 'tower_arrival_tap'),
+                  key: const Key('tower_arrival_tap'),
+                  style: const TextStyle(
+                      fontFamily: InkFonts.prose,
+                      fontSize: 12.5,
+                      fontStyle: FontStyle.italic,
+                      color: inkSand)),
+            ),
           if (_scrolls)
             Padding(
               padding: const EdgeInsets.only(top: 10),
