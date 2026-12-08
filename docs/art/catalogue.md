@@ -159,3 +159,6 @@ Door strips 168×32 (UX-2's banner size, Dec 2026): by code from the 192×64 str
 ## Tower loot chests (Dec 2026)
 7 of 12 gens: 3 closed chests (pixflux 64×48, the 17 ink colours, seed 1401), 3 open (seed 1421), 1 failed img2img. `art/pixellab-chests/handoff/`; `docs/art/loot-chests.md`; sheet `docs/art/boards/loot-chests.png`.
 Loot chests: **not used (user, 8 Dec 2026)**: no chests, the pouch and cards stay; the files stay in `art/pixellab-chests/`; closed at 7 of 12 gens.
+
+## Voidkin and orc, less chibi: a test (Dec 2026)
+6 gens: route A (standard, heroic, 2 gens, not recommended) and route B (v3 text, adult prompt, 4 gens, recommended). `art/pixellab-hero-adult/`; `docs/art/hero-adult-test.md`; board `docs/art/boards/hero-adult-test.png`.

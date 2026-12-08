@@ -1,0 +1,36 @@
+{
+  "group_id": "b1cad703-9641-4827-9926-5008c37d6161",
+  "states": [
+    {
+      "character": {
+        "id": "08dda4d6-13ed-47e0-8d4f-eb6b2bd6e867",
+        "name": "Idle",
+        "prompt": "tall adult orc warrior with realistic adult proportions, a small head, very broad muscular shoulders, long legs, green skin, big tusks, heavy dark iron armour and a battle axe, grim dark fantasy pixel art hero",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-08T10:56:05.911617+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-08T10:57:46.312882"
+}
