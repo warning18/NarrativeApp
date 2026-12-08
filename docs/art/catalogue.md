@@ -184,3 +184,6 @@ The PixelLab walk dropped the cloak and drew the sword in front; re-running the 
 
 ## Bonfire for the Tower floor scene (Manager, 8 Dec)
 Still: pixflux 64x64 in the hero palette (the Tower's 17-colour ink set has no orange, so fire colours come from the hero palette), seed 5, 1 gen. Loop: animate_image 8 frames, 1 gen (`art/pixellab-bonfire/gen.py`). Files `art/pixellab-bonfire/final/bonfire_still.png`, `bonfire_loop.png` (8 frames, 512x64). Note: after frame 1 the flame is smaller than the still. GIFs `boards/bonfire-loop.gif`, `boards/bonfire-with-hero.gif`. 2 gens. Not handed to UX.
+
+## Seated hero test (orc warrior, Manager 8 Dec), 1 gen
+animate_image 64x64 frame, 8 frames, "sits down, legs crossed, facing right" from the orc warrior east (`art/pixellab-bonfire/raw/seat_0/`): the hero sits down in 4 frames and holds a seated pose in the last 4. Board `boards/seated-test-orc.{png,gif}`. Full set: 25 heroes (5 peoples x 5 callings), 1 gen each = 25 gens, idle by code (1 px bob).
