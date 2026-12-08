@@ -1,0 +1,55 @@
+{
+  "group_id": "df946bee-4896-4617-88de-a43cef2ec30d",
+  "states": [
+    {
+      "character": {
+        "id": "49d28a61-b843-48df-b7dd-382587ca6dc8",
+        "name": "Idle",
+        "prompt": "a voidkin mage with a solid black face and two small clear white eyes, pointed ears, long black hair, a long dark navy robe, holding a tall wooden staff with a violet glowing orb, pixel art hero",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-08T11:36:01.574797+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "idle_east": {
+            "east": [
+              "Idle/animations/idle_east/east/frame_000.png",
+              "Idle/animations/idle_east/east/frame_001.png",
+              "Idle/animations/idle_east/east/frame_002.png",
+              "Idle/animations/idle_east/east/frame_003.png"
+            ]
+          },
+          "walk_east": {
+            "east": [
+              "Idle/animations/walk_east/east/frame_000.png",
+              "Idle/animations/walk_east/east/frame_001.png",
+              "Idle/animations/walk_east/east/frame_002.png",
+              "Idle/animations/walk_east/east/frame_003.png",
+              "Idle/animations/walk_east/east/frame_004.png",
+              "Idle/animations/walk_east/east/frame_005.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-08T11:39:25.850751"
+}

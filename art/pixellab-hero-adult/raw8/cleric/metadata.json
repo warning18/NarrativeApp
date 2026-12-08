@@ -1,0 +1,55 @@
+{
+  "group_id": "7cea7c00-417a-4532-b34d-30f4b5dad288",
+  "states": [
+    {
+      "character": {
+        "id": "9077dbf1-48cb-4f7e-8709-d57dda297376",
+        "name": "Idle",
+        "prompt": "a voidkin cleric with a solid black face and two small clear white eyes, pointed ears, long black hair, a grey cloth tabard with a white cross and a short wooden mace, pixel art hero",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-08T11:36:03.411202+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "walk_east": {
+            "east": [
+              "Idle/animations/walk_east/east/frame_000.png",
+              "Idle/animations/walk_east/east/frame_001.png",
+              "Idle/animations/walk_east/east/frame_002.png",
+              "Idle/animations/walk_east/east/frame_003.png",
+              "Idle/animations/walk_east/east/frame_004.png",
+              "Idle/animations/walk_east/east/frame_005.png"
+            ]
+          },
+          "idle_east": {
+            "east": [
+              "Idle/animations/idle_east/east/frame_000.png",
+              "Idle/animations/idle_east/east/frame_001.png",
+              "Idle/animations/idle_east/east/frame_002.png",
+              "Idle/animations/idle_east/east/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-08T11:39:27.319220"
+}
