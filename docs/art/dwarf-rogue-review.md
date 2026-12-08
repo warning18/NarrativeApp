@@ -21,3 +21,6 @@ Not broken (style): the small red speckles on the cloak are on every dwarf figur
 
 ## Face fix try (2 gens, img2img from v2 SE and E at strength 200)
 User: keep v2's blade and body, make the face match the original (mask, eyes, beard). South already matches the original (same face), so the gap is south-east and east, where v2 shows bare skin. Both tries drifted (outfit recoloured, face still open): not usable. Board: `boards/dwarf-rogue-face-try.png`. Script `art/pixellab-hero-adult/dwarf_face.py`, raw in `raw9/`.
+
+## Dwarf rogue from the dwarf mage (user: "take the mage one and change the clothes"), 2 gens so far
+img2img from `art/pixellab-hero-doll/turntable/dwarf_mage/south.png` (`dwarf_dress.py`, raw in `raw11/`). Strength 120 keeps the hood and build but turns the beard grey-white and the face softer, no daggers; strength 150 drifts further (teal hood, ginger beard). Board `boards/dwarf-rogue-from-mage.png`. Stopped for the Manager.
