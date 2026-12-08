@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.269+1351]
+
+### Changed
+- Two notes of the user (8 December). **The weather pop-in stays until it is tapped** (`TowerArrival`, the floor-arrival pop-in): a floor whose weather is announced no longer closes by itself after 1.5 s; "Tap to close" under its rows, and the tap is the pop-in's own (it does not go on to the floor). **Art's weather vignettes** (192 x 128, 7 of them, `assets/visuals/tower_arrival/weather_*.png`) open it: rain, fog, dust, ash and snow for their weather, and the thunderstorm and the sandstorm of floors 5, 10, 15 and 20 (`towerArrivalVignetteOf`; the storm's wins when both are there; clear and cloud floors have none). **The first tap on a die of a fight shows one short line about its face**, once ever (`faceTipSeenProvider`): the skill's name and what it does from its numbers, e.g. "Backstab: Deals 12 damage, Weaken for 2 turns." (a plain face says its own line); it shows while the die stays picked. New strings `face_tip_*` and `tower_arrival_tap`, English and French. In tests the pop-in still closes by itself (`towerArrivalWeatherStays` is off in `flutter_test_config.dart`, the fight tests tap Fight under it); `ux_tower_arrival_test` turns it on (the weather stays, the vignette, the mapping), and `ux_fight_face_tip_test`.
 ## [2.10.268+1350]
 
 ### Changed

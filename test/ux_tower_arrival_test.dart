@@ -106,6 +106,81 @@ void main() {
     expect(find.byKey(const Key('tower_arrival')), findsNothing);
   });
 
+  // A floor whose weather is announced (v2.10.269): the pop-in stays until a
+  // tap, with Art's vignette over its rows.
+  TowerRun? weatherRun() {
+    for (var seed = 1; seed < 120; seed++) {
+      for (final floor in [3, 4, 6, 12, 13, 22]) {
+        final run = TowerRun.fromJson({
+          ...climb(seed).toJson(),
+          'rules': 13,
+          'weather': true,
+          'floor': floor,
+        });
+        if (towerFloorEffectsOf(run, data)
+            .any((e) => towerArrivalVignetteOf(e) != null)) {
+          return run;
+        }
+      }
+    }
+    return null;
+  }
+
+  test('the weather and the certain storms have a vignette', () {
+    const rain = TowerFloorEffect(
+        kind: TowerFloorEffectKind.weather,
+        nameKey: 'weather_rain',
+        lineKey: 'x',
+        red: false);
+    const cloud = TowerFloorEffect(
+        kind: TowerFloorEffectKind.weather,
+        nameKey: 'weather_cloud',
+        lineKey: 'x',
+        red: false);
+    const storm = TowerFloorEffect(
+        kind: TowerFloorEffectKind.storm,
+        nameKey: 'anomaly_thunderstorm',
+        lineKey: 'x',
+        red: true,
+        args: {'name': 'anomaly_thunderstorm'});
+    expect(towerArrivalVignetteOf(rain), 'rain');
+    expect(towerArrivalVignetteOf(cloud), isNull);
+    expect(towerArrivalVignetteOf(storm), 'storm');
+    for (final k in [
+      'rain',
+      'storm',
+      'fog',
+      'dust',
+      'sandstorm',
+      'ash',
+      'snow'
+    ]) {
+      expect(File('assets/visuals/tower_arrival/weather_$k.png').existsSync(),
+          isTrue,
+          reason: k);
+    }
+  });
+
+  testWidgets('the weather stays until a tap, with its vignette',
+      (tester) async {
+    towerArrivalWeatherStays = true;
+    addTearDown(() => towerArrivalWeatherStays = false);
+    final run = weatherRun();
+    expect(run, isNotNull, reason: 'a floor with weather in 120 seeds');
+    final framed = await open(tester, run!);
+    expect(find.byKey(const Key('tower_arrival')), findsOneWidget);
+    expect(find.byKey(const Key('tower_arrival_vignette')), findsOneWidget);
+    expect(find.byKey(const Key('tower_arrival_tap')), findsOneWidget);
+    await shot(tester, framed, 'arrival_weather_vignette');
+    await tester.pump(towerArrivalStay + const Duration(seconds: 5));
+    await settleRounds(tester, rounds: 4, realMs: 20);
+    expect(find.byKey(const Key('tower_arrival')), findsOneWidget,
+        reason: 'it does not close by itself');
+    await tester.tapAt(const Offset(180, 700));
+    await settleRounds(tester, rounds: 6, realMs: 20);
+    expect(find.byKey(const Key('tower_arrival')), findsNothing);
+  });
+
   testWidgets('a plain floor: only the banner', (tester) async {
     final framed = await open(tester, plain);
     expect(find.byKey(const Key('tower_arrival_banner')), findsOneWidget);

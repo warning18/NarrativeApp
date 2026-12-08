@@ -9,6 +9,8 @@ import 'package:narrative_data_app/data/tower/tower_descent.dart'
     show descentOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart'
     show towerRetireOldRulesOn;
+import 'package:narrative_data_app/screens/tower/tower_arrival.dart'
+    show towerArrivalWeatherStays;
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
     show towerBonfireOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
@@ -40,6 +42,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // An ordinary floor shows the foes' preview, not the bonfire (the tests read
   // the foes there; test/ux_tower_bonfire_test.dart plays the bonfire).
   towerBonfireOn = false;
+  // The weather's pop-in closes by itself in the tests (the fight tests tap
+  // Fight under it); the tests about it turn it on.
+  towerArrivalWeatherStays = false;
   // The Green Descent (live since v2.10.256) beside the climb: off, the
   // Tower's start shows the climb alone; the Descent's own tests turn it on
   // (test/ux_descent_entry_test.dart, test/tower_descent_test.dart).

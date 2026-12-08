@@ -414,6 +414,11 @@ void main() {
           await tester.tap(byKey('tower_arrival_ok'));
           await settle();
         }
+        // The weather's pop-in stays until a tap (v2.10.269).
+        if (has('tower_arrival_tap')) {
+          await tester.tap(byKey('tower_arrival'));
+          await settle();
+        }
         final fight = find.byWidgetPredicate((w) => switch (w.key) {
               ValueKey<String>(:final value) => value == 'tower_fight' ||
                   (value.startsWith('tower_fight_') &&

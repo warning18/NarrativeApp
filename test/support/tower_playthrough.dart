@@ -283,6 +283,13 @@ Future<TowerPlay> playTower(
       }
       // The Fight button waits while the last floor is still being put
       // away: give it real time, and say how long it took.
+      // The weather's pop-in stays until a tap (v2.10.269).
+      for (final k in const ['tower_arrival_tap', 'tower_arrival_ok']) {
+        if (find.byKey(Key(k)).evaluate().isNotEmpty) {
+          await tester.tap(find.byKey(Key(k)));
+          await settle(6);
+        }
+      }
       var waited = 0;
       while (waited < 40 &&
           !(tester.widget(find.byKey(const Key('tower_fight')).first)
@@ -588,6 +595,7 @@ Future<TowerPlay> playTower(
     var eventKey = '';
     for (final k in const [
       'tower_arrival_ok',
+      'tower_arrival_tap',
       'tower_check_tap',
       'tower_pedlar_no',
       'tower_parley_talk',

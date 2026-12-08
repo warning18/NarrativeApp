@@ -3838,6 +3838,26 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Next: {name}',
     AppLanguage.fr: 'Prochain\u00a0: {name}',
   },
+  'face_tip_deals': {
+    AppLanguage.en: 'Deals {n} damage',
+    AppLanguage.fr: 'Inflige {n} dégâts',
+  },
+  'face_tip_heals': {
+    AppLanguage.en: 'Heals {n}',
+    AppLanguage.fr: 'Soigne {n}',
+  },
+  'face_tip_blocks': {
+    AppLanguage.en: 'Blocks {n} damage',
+    AppLanguage.fr: 'Bloque {n} dégâts',
+  },
+  'face_tip_status': {
+    AppLanguage.en: '{status} for {n} turns',
+    AppLanguage.fr: '{status} pendant {n} tours',
+  },
+  'tower_arrival_tap': {
+    AppLanguage.en: 'Tap to close',
+    AppLanguage.fr: 'Touchez pour fermer',
+  },
   'tower_banner_again': {
     AppLanguage.en: 'Tap again to fight',
     AppLanguage.fr: 'Touchez encore pour combattre',
