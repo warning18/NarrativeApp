@@ -643,91 +643,98 @@ class _DiceViewState extends ConsumerState<_DiceView> {
       'Heal': 'HEAL',
       'Mana': 'MANA',
     };
-    return ListView(padding: const EdgeInsets.only(right: 8), children: [
-      // The dice the hero owns: a tag each, the one open underlined in red.
-      if (ids.length > 1)
-        SizedBox(
-          height: 66,
-          child: ListView(scrollDirection: Axis.horizontal, children: [
-            for (final d in ids)
-              GestureDetector(
-                key: Key('tower_die_$d'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() {
-                  _die = d;
-                  _face = null;
-                }),
-                child: Container(
-                  width: 64,
-                  margin: const EdgeInsets.only(right: 8),
-                  decoration: BoxDecoration(
-                      border: Border(
-                          bottom: BorderSide(
-                              color: d == id ? inkRed : Colors.transparent,
-                              width: 3))),
-                  alignment: Alignment.center,
-                  child: DieTile(
-                      dieId: d,
-                      faces: hero.ownedDice[d]!.length,
-                      size: 52,
-                      cutPaper: true,
-                      glowing: d == inPlay),
-                ),
+    // A column in a scroll (every row built, a die of twenty faces too).
+    return SingleChildScrollView(
+        padding: const EdgeInsets.only(right: 8),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // The dice the hero owns: a tag each, the one open underlined in red.
+          if (ids.length > 1)
+            SizedBox(
+              height: 66,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final d in ids)
+                  GestureDetector(
+                    key: Key('tower_die_$d'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() {
+                      _die = d;
+                      _face = null;
+                    }),
+                    child: Container(
+                      width: 64,
+                      margin: const EdgeInsets.only(right: 8),
+                      decoration: BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(
+                                  color: d == id ? inkRed : Colors.transparent,
+                                  width: 3))),
+                      alignment: Alignment.center,
+                      child: DieTile(
+                          dieId: d,
+                          faces: hero.ownedDice[d]!.length,
+                          size: 52,
+                          cutPaper: true,
+                          glowing: d == inPlay),
+                    ),
+                  ),
+              ]),
+            ),
+          // The die floats and turns in its alcove, above the pedestal.
+          Center(
+            child: InkAlcove(
+              die: RollingDie(
+                  faceCount: faces.length,
+                  face: _face ?? 0,
+                  size: 72,
+                  skin: dieSkinOf(id),
+                  dieId: id,
+                  glyphOf: (i) => towerDieGlyph(faces[i], skillId: placed(i))),
+            ),
+          ),
+          Center(
+              child:
+                  Text(towerDieName(ref, id), style: _display(17, inkPaper))),
+          Row(children: [
+            Expanded(
+              child: Text(
+                  [
+                    if (face != null) '${face['faceName'] ?? face['type']}',
+                    if (face != null && face['type'] != 'Skill')
+                      '${face['value']}',
+                    if (assigned != null)
+                      skillDisplayName(assigned, language: lang),
+                  ].join(' · '),
+                  style: _prose(12, inkGrey)),
+            ),
+            if (id == inPlay)
+              _chip(tr(ref, 'tower_bm_in_play'), color: inkRed)
+            else
+              FilledButton(
+                key: const Key('tower_die_play'),
+                style: FilledButton.styleFrom(
+                    backgroundColor: inkRed,
+                    foregroundColor: inkPaper,
+                    visualDensity: VisualDensity.compact),
+                onPressed: () => ref
+                    .read(towerProvider.notifier)
+                    .chooseDie(id, data: widget.data),
+                child: Text(tr(ref, 'tower_bm_play')),
               ),
           ]),
-        ),
-      // The die floats and turns in its alcove, above the pedestal.
-      Center(
-        child: InkAlcove(
-          die: RollingDie(
-              faceCount: faces.length,
-              face: _face ?? 0,
-              size: 72,
-              skin: dieSkinOf(id),
-              dieId: id,
-              glyphOf: (i) => towerDieGlyph(faces[i], skillId: placed(i))),
-        ),
-      ),
-      Center(child: Text(towerDieName(ref, id), style: _display(17, inkPaper))),
-      Row(children: [
-        Expanded(
-          child: Text(
-              [
-                if (face != null) '${face['faceName'] ?? face['type']}',
-                if (face != null && face['type'] != 'Skill') '${face['value']}',
-                if (assigned != null)
-                  skillDisplayName(assigned, language: lang),
-              ].join(' · '),
-              style: _prose(12, inkGrey)),
-        ),
-        if (id == inPlay)
-          _chip(tr(ref, 'tower_bm_in_play'), color: inkRed)
-        else
-          FilledButton(
-            key: const Key('tower_die_play'),
-            style: FilledButton.styleFrom(
-                backgroundColor: inkRed,
-                foregroundColor: inkPaper,
-                visualDensity: VisualDensity.compact),
-            onPressed: () => ref
-                .read(towerProvider.notifier)
-                .chooseDie(id, data: widget.data),
-            child: Text(tr(ref, 'tower_bm_play')),
-          ),
-      ]),
-      const SizedBox(height: 8),
-      // Every face: its number and its skill.
-      for (var i = 0; i < faces.length; i++)
-        KeyedSubtree(
-          key: Key('tower_die_face_$i'),
-          child: InkFaceRow(
-              index: i,
-              face: faces[i],
-              skillId: placed(i),
-              kindAbbr: abbr['${faces[i]['type']}'] ?? '',
-              selected: _face == i,
-              onTap: () => setState(() => _face = i)),
-        ),
-    ]);
+          const SizedBox(height: 8),
+          // Every face: its number and its skill.
+          for (var i = 0; i < faces.length; i++)
+            KeyedSubtree(
+              key: Key('tower_die_face_$i'),
+              child: InkFaceRow(
+                  index: i,
+                  face: faces[i],
+                  skillId: placed(i),
+                  kindAbbr: abbr['${faces[i]['type']}'] ?? '',
+                  selected: _face == i,
+                  onTap: () => setState(() => _face = i)),
+            ),
+        ]));
   }
 }
