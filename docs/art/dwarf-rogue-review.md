@@ -18,3 +18,6 @@ Not broken (style): the small red speckles on the cloak are on every dwarf figur
    - **Option A, 0 gens, by code (recommended first):** paste the new east view's head (face and mask) and the dagger into every strip frame, aligned frame by frame (the head moves by at most 1 px; the hand swings in the walk); I check each by eye. Risk: the walk's arm swing makes the dagger placement fiddly, and the result can look pasted.
    - **Option B, redo the strips, about 3 gens (4 with a retry):** a new east-facing animation on a character built from the fixed east (the 8 directions as imported directions 1 + an east idle 1 + an east walk 1); the west strip mirrored, so the west strip and view match.
 3. Total: east 0 gens, strips 0 gens (A) or about 3 to 4 gens (B). I do A first and only spend gens if the board shows it fails.
+
+## Face fix try (2 gens, img2img from v2 SE and E at strength 200)
+User: keep v2's blade and body, make the face match the original (mask, eyes, beard). South already matches the original (same face), so the gap is south-east and east, where v2 shows bare skin. Both tries drifted (outfit recoloured, face still open): not usable. Board: `boards/dwarf-rogue-face-try.png`. Script `art/pixellab-hero-adult/dwarf_face.py`, raw in `raw9/`.
