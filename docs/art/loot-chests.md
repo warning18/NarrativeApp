@@ -11,4 +11,4 @@ Files `art/pixellab-chests/handoff/chest_{gear,supplies,purse}_{closed,open}.png
 | purse | a small dark coffer with a rounded lid and pewter straps | a cream coin with a red centre |
 Honest notes: the Tower's set has no gold, so the trim is pewter and cream, and the glow of the open chests is a cream heap of coins with red specks; the open chests are separate drawings, not the same chest with the lid lifted (their size and angle differ a little), so swap, do not animate between them; the marks are small on the open ones.
 
-Picked by the user (8 Dec 2026): "Use them". Handed to UX-2 (the Manager's go). No more generations; 7 of 12 used, 5 unspent.
+**NOT USED (user, 8 Dec 2026): the user changed their mind after "Use them": no chests, the pouch and cards stay.** The files stay in `art/pixellab-chests/` and nothing is to be wired (UX-2 was told to disregard the first hand-off). No more generations; 7 of 12 used, 5 unspent.
