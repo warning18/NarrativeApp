@@ -181,3 +181,6 @@ Update (8 Dec): the dwarf rogue v3 above is **not used (user, 8 Dec)**; the dwar
 
 ## Orc warrior (basic_orc): walk fixed by code, hand-off staged
 The PixelLab walk dropped the cloak and drew the sword in front; re-running the template returned the same (already complete, 0 gens). Walk rebuilt by code from the east view plus the walk's feet rows and a 1 px bob. GIF `boards/orc_warrior_basic-walk_east.gif`. Staged in `art/handoff/orc-warrior-basic/` (brief inside). Dwarf rogue v3: not used (user, 8 Dec).
+
+## Bonfire for the Tower floor scene (Manager, 8 Dec)
+Still: pixflux 64x64 in the hero palette (the Tower's 17-colour ink set has no orange, so fire colours come from the hero palette), seed 5, 1 gen. Loop: animate_image 8 frames, 1 gen (`art/pixellab-bonfire/gen.py`). Files `art/pixellab-bonfire/final/bonfire_still.png`, `bonfire_loop.png` (8 frames, 512x64). Note: after frame 1 the flame is smaller than the still. GIFs `boards/bonfire-loop.gif`, `boards/bonfire-with-hero.gif`. 2 gens. Not handed to UX.
