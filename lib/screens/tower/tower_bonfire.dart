@@ -287,7 +287,7 @@ class _StagePainter extends CustomPainter {
         const Color(0xFFFF9A32).withValues(alpha: 0.34 * flicker));
     // Contact shadows under the fire and the hero.
     final shade = Paint()
-      ..color = const Color(0x99000000)
+      ..color = inkBlack.withValues(alpha: 0.6)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
     canvas.drawOval(
         Rect.fromCenter(center: Offset(fireX, groundY), width: 118, height: 12),
