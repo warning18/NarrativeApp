@@ -10,6 +10,7 @@ import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart'
     show towerFirstWinMarks;
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/tower/tower_discovery.dart';
 import 'package:narrative_data_app/data/tower/tower_gear_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -223,8 +224,19 @@ void main() {
         jsonEncode(const TowerProgress().toJson()), isNot(contains('descent')));
   });
 
-  test('the switch is off', () {
-    expect(descentLive, isFalse);
-    expect(descentOn, isFalse);
+  test('the switch is on (v2.10.256), behind the first win', () {
+    expect(descentLive, isTrue);
+    // The tests' config holds it off (flutter_test_config.dart); the game's:
+    final held = descentOverride;
+    descentOverride = null;
+    addTearDown(() => descentOverride = held);
+    expect(descentOn, isTrue);
+    // The start screen shows it only once the discovery opens it.
+    expect(towerFeatureUnlocked(TowerFeature.descent, const TowerProgress()),
+        isFalse);
+    expect(
+        towerFeatureUnlocked(
+            TowerFeature.descent, const TowerProgress(runs: 1, wins: 1)),
+        isTrue);
   });
 }
