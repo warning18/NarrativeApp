@@ -3838,6 +3838,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Next: {name}',
     AppLanguage.fr: 'Prochain\u00a0: {name}',
   },
+  'tower_banner_again': {
+    AppLanguage.en: 'Tap again to fight',
+    AppLanguage.fr: 'Touchez encore pour combattre',
+  },
+  'tower_banner_unread': {
+    AppLanguage.en: 'Your Perception cannot read it.',
+    AppLanguage.fr: 'Votre Perception ne peut pas le lire.',
+  },
   'tower_bonfire_next_many': {
     AppLanguage.en: 'Next: {n} foes: {names}',
     AppLanguage.fr: 'Prochains\u00a0: {n} ennemis\u00a0: {names}',

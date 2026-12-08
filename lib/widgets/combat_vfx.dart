@@ -50,7 +50,7 @@ class VfxBurst {
     required this.seed,
   })  : tier = vfxTierFor(power),
         durationMs = painted != null
-            ? (painted.plan.ms * timeScale).round()
+            ? (painted.plan.ms * vfxPace * timeScale).round()
             : (vfxDurationMs(style) *
                     vfxDurationFactor(vfxTierFor(power)) *
                     timeScale)
@@ -110,12 +110,13 @@ class VfxBurst {
       startAt! +
       Duration(
           milliseconds: painted != null
-              ? (painted!.plan.impactMs * timeScale).round()
+              ? (painted!.plan.impactMs * vfxPace * timeScale).round()
               : (vfxImpactAt(style) * durationMs).round());
 
   /// How long the burst stays on screen: its style, then its number.
   int get lifeMs =>
-      durationMs + (text == null ? 0 : (_textExtraMs * timeScale).round());
+      durationMs +
+      (text == null ? 0 : (_textExtraMs * vfxPace * timeScale).round());
 
   static const int _textExtraMs = 350;
 }
@@ -639,7 +640,8 @@ class _VfxPainter extends CustomPainter {
             palette: burst.palette,
             rect: target,
             sourceRect: source,
-            sinceBlowMs: elapsedMs - painted.plan.impactMs * burst.timeScale,
+            sinceBlowMs:
+                elapsedMs - painted.plan.impactMs * vfxPace * burst.timeScale,
             s: min(target.width, target.height).clamp(40.0, 110.0));
       } else if (reducedMotion && burst.hit && vfxHasMoves(burst.style)) {
         final at = vfxImpactAt(burst.style) * burst.durationMs;

@@ -133,8 +133,16 @@ const Set<VfxStyle> supportVfxStyles = {
 /// Styles the fight plays for itself, which the tiers leave as they are.
 const Set<VfxStyle> systemVfxStyles = _systemStyles;
 
-/// How long a style plays, in milliseconds.
-int vfxDurationMs(VfxStyle style) {
+/// How much slower the skills' animations play than they were drawn (the
+/// user, 8 Dec: "slow down the skills slightly"): every effect's length, the
+/// painted effects' and the hero's lunge. The one number to tune. FAST and the
+/// Dice speed (VfxBurst.timeScale) apply on top; Reduce Motion plays none.
+const double vfxPace = 1.22;
+
+/// How long a style plays, in milliseconds, at [vfxPace].
+int vfxDurationMs(VfxStyle style) => (_baseDurationMs(style) * vfxPace).round();
+
+int _baseDurationMs(VfxStyle style) {
   switch (style) {
     case VfxStyle.meteor:
     case VfxStyle.phase:

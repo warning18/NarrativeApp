@@ -45,6 +45,22 @@ const Map<int, Offset> towerBandGround = {
   3: Offset(0.5, 0.93),
 };
 
+/// Where the next foe's banner stands in a [box] the plate covers: to the right
+/// of the fire, its foot on the plate's floor (left, top).
+Offset towerBannerPos(Size box, int band) {
+  final ground = towerBandGround[band] ?? towerBandGround[1]!;
+  final w = box.width, h = box.height;
+  final s = w / 360 > h / 640 ? w / 360 : h / 640;
+  final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
+  final fireX = dx + (ground.dx + 0.13) * 360 * s;
+  return Offset(
+      (fireX + 62).clamp(0.0, w - 52), dy + ground.dy * 640 * s - 132);
+}
+
+/// How long the hero takes to stand and leave when the fight starts, before
+/// the fight opens (ms).
+const int towerBonfireLeaveMs = 1100;
+
 /// What is under the health: "Next: Name", or "Next: 3 foes: a, b, c".
 String towerBonfireNext(WidgetRef ref, List<String> foes) => foes.length <= 1
     ? tr(ref, 'tower_bonfire_next')
@@ -93,11 +109,6 @@ class TowerBonfireInfo extends ConsumerWidget {
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: inkPaper, shadows: _shade)),
         ]),
-        const SizedBox(height: 6),
-        Text(towerBonfireNext(ref, foes),
-            key: const Key('tower_bonfire_next'),
-            style: theme.textTheme.titleSmall
-                ?.copyWith(color: inkPaper, shadows: _shade)),
       ],
     );
   }
@@ -109,15 +120,19 @@ const double _k = 2;
 /// A sprite sheet of 64 px frames, and where its figure stands in a frame
 /// (the lowest row and the middle column of what is drawn), read once.
 class _Sheet {
-  _Sheet(this.image, this.baseRow, this.midCol);
+  _Sheet(this.image, this.baseRow, this.midCol, this.cell);
 
   final ui.Image image;
   final double baseRow, midCol;
+
+  /// The frame's side, in pixels: 64 for the fire and the seated hero, 48 for
+  /// the walk.
+  final int cell;
 }
 
 final Map<String, Future<_Sheet?>> _sheets = {};
 
-Future<_Sheet?> _loadSheet(String asset, int boxFrame) =>
+Future<_Sheet?> _loadSheet(String asset, int boxFrame, [int cell = _cell]) =>
     _sheets.putIfAbsent(asset, () async {
       try {
         final data = await rootBundle.load(asset);
@@ -125,10 +140,10 @@ Future<_Sheet?> _loadSheet(String asset, int boxFrame) =>
         final image = (await codec.getNextFrame()).image;
         final bytes =
             (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-        var minX = _cell, maxX = -1, maxY = -1;
-        for (var y = 0; y < _cell; y++) {
-          for (var x = 0; x < _cell; x++) {
-            final i = (y * image.width + boxFrame * _cell + x) * 4 + 3;
+        var minX = cell, maxX = -1, maxY = -1;
+        for (var y = 0; y < cell; y++) {
+          for (var x = 0; x < cell; x++) {
+            final i = (y * image.width + boxFrame * cell + x) * 4 + 3;
             if (bytes.getUint8(i) != 0) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
@@ -137,7 +152,7 @@ Future<_Sheet?> _loadSheet(String asset, int boxFrame) =>
           }
         }
         if (maxY < 0) return null;
-        return _Sheet(image, maxY + 1.0, (minX + maxX + 1) / 2);
+        return _Sheet(image, maxY + 1.0, (minX + maxX + 1) / 2, cell);
       } catch (_) {
         return null;
       }
@@ -151,10 +166,14 @@ class TowerBonfireStage extends StatefulWidget {
       {super.key,
       required this.band,
       required this.raceId,
-      required this.professionId});
+      required this.professionId,
+      this.leaving = false});
 
   final int band;
   final String raceId, professionId;
+
+  /// The fight is starting: the hero stands and walks off to the right.
+  final bool leaving;
 
   @override
   State<TowerBonfireStage> createState() => _TowerBonfireStageState();
@@ -164,8 +183,19 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1200));
-  late final DateTime _start = DateTime.now();
-  _Sheet? _fire, _hero;
+  DateTime _start = DateTime.now();
+  _Sheet? _fire, _hero, _walk;
+
+  /// When the hero began to leave (the fight starting), null before.
+  DateTime? _leaveAt;
+
+  /// The hero walks in from the left at [_walkSpeed] pixels a second, stands
+  /// again at [_standMs] a frame, and leaves right at [_exitSpeed]. The walk
+  /// frames are drawn a sixth larger: the seated sheet is drawn on a bigger
+  /// canvas.
+  static const double _walkSpeed = 120, _exitSpeed = 150;
+  static const int _standMs = 70;
+  static const double _walkK = _k * 46 / 40;
 
   /// The frame of the flame: 8 frames, 150 ms each.
   static const _fireFrames = 8;
@@ -182,6 +212,22 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
             'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
             _sitFrames - 1)
         .then((s) => mounted ? setState(() => _hero = s) : null);
+    _loadSheet(
+            'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png',
+            0,
+            48)
+        .then((s) => mounted ? setState(() => _walk = s) : null);
+  }
+
+  @override
+  void didUpdateWidget(TowerBonfireStage old) {
+    super.didUpdateWidget(old);
+    if (widget.leaving && !old.leaving) _leaveAt = DateTime.now();
+    // The fight was not fought (Back before the first roll): he comes in again.
+    if (!widget.leaving && old.leaving) {
+      _leaveAt = null;
+      _start = DateTime.now();
+    }
   }
 
   @override
@@ -210,37 +256,72 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
       final s = w / 360 > h / 640 ? w / 360 : h / 640;
       final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
       final gy = dy + ground.dy * 640 * s;
-      return IgnorePointer(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final ms =
-                still ? 0 : DateTime.now().difference(_start).inMilliseconds;
-            final fireFrame = still ? 0 : (ms ~/ 150) % _fireFrames;
-            final sat = still
-                ? _sitFrames - 1
-                : ((ms - 350) ~/ 110).clamp(0, _sitFrames - 1);
-            final bob = still || sat < _sitFrames - 1
-                ? 0.0
-                : [0.0, 0.0, -1.0, -1.0][((ms ~/ 500) % 4)];
-            return CustomPaint(
-              key: const Key('tower_bonfire'),
-              size: Size(w, h),
-              painter: _StagePainter(
-                fire: _fire,
-                hero: _hero,
-                fireX: dx + (ground.dx + 0.13) * 360 * s,
-                heroX: dx + (ground.dx - 0.17) * 360 * s,
-                groundY: gy,
-                fireFrame: fireFrame,
-                heroFrame: sat,
-                bob: bob,
-                flicker: still ? 1.0 : _flicker[fireFrame],
-              ),
-            );
-          },
-        ),
-      );
+      return Stack(children: [
+        Positioned.fill(
+            child: IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) {
+              final ms =
+                  still ? 0 : DateTime.now().difference(_start).inMilliseconds;
+              final fireFrame = still ? 0 : (ms ~/ 150) % _fireFrames;
+              // The hero: walking in from the left, sitting down, then standing
+              // and walking off to the right when the fight starts. Reduce
+              // Motion: seated at once, and he does not leave.
+              final heroHome = dx + (ground.dx - 0.17) * 360 * s;
+              const startX = -36.0;
+              final walkMs = (heroHome - startX) / _walkSpeed * 1000;
+              var heroX = heroHome;
+              var sheet = _hero;
+              var frame = _sitFrames - 1;
+              var bob = 0.0;
+              var walking = false;
+              final leaveMs = _leaveAt == null || still
+                  ? -1
+                  : DateTime.now().difference(_leaveAt!).inMilliseconds;
+              if (still) {
+                frame = _sitFrames - 1;
+              } else if (leaveMs >= 0) {
+                const standing = _standMs * _sitFrames;
+                if (leaveMs < standing) {
+                  frame = (_sitFrames - 1 - leaveMs ~/ _standMs)
+                      .clamp(0, _sitFrames - 1);
+                } else {
+                  walking = true;
+                  heroX = heroHome + (leaveMs - standing) / 1000 * _exitSpeed;
+                  frame = ((leaveMs - standing) ~/ 130) % 6;
+                }
+              } else if (ms < walkMs) {
+                walking = true;
+                heroX = startX + ms / 1000 * _walkSpeed;
+                frame = (ms ~/ 130) % 6;
+              } else {
+                frame = ((ms - walkMs - 150) ~/ 110).clamp(0, _sitFrames - 1);
+                if (frame == _sitFrames - 1) {
+                  bob = [0.0, 0.0, -1.0, -1.0][((ms ~/ 500) % 4)];
+                }
+              }
+              if (walking) sheet = _walk;
+              return CustomPaint(
+                key: const Key('tower_bonfire'),
+                size: Size(w, h),
+                painter: _StagePainter(
+                  fire: _fire,
+                  hero: sheet,
+                  heroScale: walking ? _walkK : _k,
+                  fireX: dx + (ground.dx + 0.13) * 360 * s,
+                  heroX: heroX,
+                  groundY: gy,
+                  fireFrame: fireFrame,
+                  heroFrame: frame,
+                  bob: bob,
+                  flicker: still ? 1.0 : _flicker[fireFrame],
+                ),
+              );
+            },
+          ),
+        )),
+      ]);
     });
   }
 }
@@ -251,6 +332,7 @@ class _StagePainter extends CustomPainter {
   _StagePainter({
     required this.fire,
     required this.hero,
+    required this.heroScale,
     required this.fireX,
     required this.heroX,
     required this.groundY,
@@ -261,7 +343,7 @@ class _StagePainter extends CustomPainter {
   });
 
   final _Sheet? fire, hero;
-  final double fireX, heroX, groundY, bob, flicker;
+  final double fireX, heroX, groundY, bob, flicker, heroScale;
   final int fireFrame, heroFrame;
 
   @override
@@ -295,11 +377,11 @@ class _StagePainter extends CustomPainter {
     canvas.drawOval(
         Rect.fromCenter(center: Offset(heroX, groundY), width: 78, height: 11),
         shade);
-    void draw(_Sheet sheet, int frame, double cx, double dy) {
-      final src = Rect.fromLTWH(
-          frame * _cell.toDouble(), 0, _cell.toDouble(), _cell.toDouble());
-      final dst = Rect.fromLTWH(cx - sheet.midCol * _k,
-          groundY - sheet.baseRow * _k + dy, _cell * _k, _cell * _k);
+    void draw(_Sheet sheet, int frame, double cx, double dy, double k) {
+      final c = sheet.cell.toDouble();
+      final src = Rect.fromLTWH(frame * c, 0, c, c);
+      final dst = Rect.fromLTWH(cx - sheet.midCol * k,
+          groundY - sheet.baseRow * k + dy, c * k, c * k);
       canvas.drawImageRect(
           sheet.image,
           src,
@@ -310,8 +392,8 @@ class _StagePainter extends CustomPainter {
     }
 
     final f = fire, hr = hero;
-    if (f != null) draw(f, fireFrame, fireX, 0);
-    if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5);
+    if (f != null) draw(f, fireFrame, fireX, 0, _k);
+    if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
   }
 
   @override
@@ -321,6 +403,7 @@ class _StagePainter extends CustomPainter {
       old.bob != bob ||
       old.fire != fire ||
       old.hero != hero ||
+      old.heroScale != heroScale ||
       old.groundY != groundY ||
       old.fireX != fireX ||
       old.heroX != heroX;
