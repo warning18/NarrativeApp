@@ -27,3 +27,6 @@ img2img from `art/pixellab-hero-doll/turntable/dwarf_mage/south.png` (`dwarf_dre
 
 ## Dwarf rogue from the dwarf mage, tries 3 and 4 (strength 95 and 105, prompt names the dark beard and the daggers; 4 gens total on this)
 Try 3 (seed 21, strength 95): brown hood, dark mask-beard, a dagger in each hand, mage's build and face shape: proposed. Try 4 (seed 22, strength 105): ginger beard, teal pointed hood, face drifted: not used. Board `boards/dwarf-rogue-from-mage-2.png`.
+
+## Decision (user, 8 Dec): the dwarf rogue stays as in the game today
+Everything generated for it (v2, face tries, try 3 and `dwarf_rogue_v3/` with its idle and walk) is **not used (user, 8 Dec)**. Nothing was handed to UX.
