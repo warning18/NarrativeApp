@@ -29,6 +29,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
+    show towerDiscoveryOn;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
@@ -123,10 +125,17 @@ void main() {
       (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
+    // Live since v2.10.257, behind the discovery's first win: a fresh
+    // record shows the climb alone.
     descentOverride = null;
-    await boot(tester, const TowerStartScreen(), AppLanguage.en, 412, {});
-    expect(find.byKey(const Key('tower_climb')), findsOneWidget);
-    expect(find.byKey(const Key('tower_descent_card')), findsNothing);
+    towerDiscoveryOn = true;
+    try {
+      await boot(tester, const TowerStartScreen(), AppLanguage.en, 412, {});
+      expect(find.byKey(const Key('tower_climb')), findsOneWidget);
+      expect(find.byKey(const Key('tower_descent_card')), findsNothing);
+    } finally {
+      towerDiscoveryOn = false;
+    }
 
     descentOverride = true;
     for (final (lang, w) in [
