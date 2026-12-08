@@ -49,3 +49,6 @@ Test 5's bulkier orc (the original widened by code) with the long hair down the 
 - Try 2: bulkier, but a different red armour and a smaller face; long hair.
 - Try 3 (from try 1, 'buzz cut, bare ears'): short cropped hair, but the face is slimmer and the ears big and pointed: it **drifts toward a goblin**, the bulk is modest.
 No try has both the original face and the short hair. Stopped here as asked (3 of the 8 gens); the turn, idle and walk are not started.
+
+## Orc warrior: original head, bulkier body, short hair (Manager brief, 1 gen)
+Composite A: original head (side hair trimmed, outline redrawn) on the bulkier body of redo try 0 (`orc_short_init.png`, code, 0 gens). One low-strength img2img to unify (`orc_unify.py`, seed 5, strength 230) drifted: purple trim, red eyes, so not used. Gens on the orc redraw: 4 of 8. Board `boards/orc-short-hair.png`.
