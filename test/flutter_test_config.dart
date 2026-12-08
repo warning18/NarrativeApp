@@ -9,6 +9,8 @@ import 'package:narrative_data_app/data/tower/tower_descent.dart'
     show descentOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart'
     show towerRetireOldRulesOn;
+import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
+    show towerBonfireOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
     show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
@@ -35,6 +37,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // The Tower's tabs and chips arrive with the climb: off, all shown
   // (test/ux_tower_discovery_test.dart plays it).
   towerDiscoveryOn = false;
+  // An ordinary floor shows the foes' preview, not the bonfire (the tests read
+  // the foes there; test/ux_tower_bonfire_test.dart plays the bonfire).
+  towerBonfireOn = false;
   // The Green Descent (live since v2.10.256) beside the climb: off, the
   // Tower's start shows the climb alone; the Descent's own tests turn it on
   // (test/ux_descent_entry_test.dart, test/tower_descent_test.dart).

@@ -50,6 +50,7 @@ import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
 import '../../data/tower/tower_discovery.dart' as core;
+import 'tower_bonfire.dart';
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
@@ -1162,6 +1163,14 @@ class _FloorIntro extends ConsumerWidget {
             ? 2
             : 3;
     final danger = floor.kind != TowerFloorKind.fight;
+    // An ordinary floor: the hero waits by a bonfire (the foes' preview stays
+    // on an elite, a boss or a warden, and in a descent).
+    final bonfire = towerBonfireOn &&
+        !danger &&
+        !floor.elite &&
+        !floor.elitePack &&
+        floor.affixes.isEmpty &&
+        !run.isDescent;
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
     final storeAlone =
@@ -1346,22 +1355,39 @@ class _FloorIntro extends ConsumerWidget {
                 InkLabel(tr(ref, 'tower_oaths_label')),
                 _SwornRow(run: run),
               ],
-              InkLabel(tr(ref, 'tower_foes')),
-              InkFoeBand(
-                plate: run.isDescent
-                    ? descentPlate(run.floor)
-                    : towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
-                lit: danger,
-                foes: [
-                  for (var i = 0; i < floor.enemyIds.length; i++)
-                    InkBandFoe(floor.enemyIds[i],
-                        '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
-                        windUpLabel: windUps[i] == null
-                            ? null
-                            : tr(ref, 'tower_windup_plate')
-                                .replaceAll('{n}', '${windUps[i]}')),
-                ],
-              ),
+              if (!bonfire) ...[
+                InkLabel(tr(ref, 'tower_foes')),
+                InkFoeBand(
+                  plate: run.isDescent
+                      ? descentPlate(run.floor)
+                      : towerFloorPlate(floor.floor) ??
+                          towerBackdropAsset(band),
+                  lit: danger,
+                  foes: [
+                    for (var i = 0; i < floor.enemyIds.length; i++)
+                      InkBandFoe(floor.enemyIds[i],
+                          '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                          windUpLabel: windUps[i] == null
+                              ? null
+                              : tr(ref, 'tower_windup_plate')
+                                  .replaceAll('{n}', '${windUps[i]}')),
+                  ],
+                ),
+              ] else ...[
+                TowerBonfireScene(
+                  plate: towerBackdropAsset(band),
+                  sprite: heroSpriteFor(run.raceId, run.professionId),
+                  raceId: run.raceId,
+                  professionId: run.professionId,
+                  health: hp,
+                  healthText: '${run.health} / ${hero.maxHealth}',
+                  healthKey: const Key('tower_health'),
+                  foes: [
+                    for (final id in floor.enemyIds)
+                      '${(enemies[id] as Map?)?['enemyName'] ?? id}',
+                  ],
+                ),
+              ],
               TowerWeatherTags(run: run, data: data),
               // The marks wrap under the picture: an Elite with an affix is too
               // wide for a nameplate. A lone Elite wears its mark, a pack made an
@@ -1394,17 +1420,19 @@ class _FloorIntro extends ConsumerWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: 10),
-              InkHeroBand(
-                plate: towerBackdropAsset(band),
-                sprite: heroSpriteFor(run.raceId, run.professionId),
-                raceId: run.raceId,
-                professionId: run.professionId,
-                health: hp,
-                healthText: '${run.health} / ${hero.maxHealth}',
-                healthKey: const Key('tower_health'),
-                title: tr(ref, 'tower_your_health'),
-              ),
+              if (!bonfire) ...[
+                const SizedBox(height: 10),
+                InkHeroBand(
+                  plate: towerBackdropAsset(band),
+                  sprite: heroSpriteFor(run.raceId, run.professionId),
+                  raceId: run.raceId,
+                  professionId: run.professionId,
+                  health: hp,
+                  healthText: '${run.health} / ${hero.maxHealth}',
+                  healthKey: const Key('tower_health'),
+                  title: tr(ref, 'tower_your_health'),
+                ),
+              ],
             ],
             const SizedBox(height: 16),
             // A shortcut is chosen first: its card holds the two buttons.
