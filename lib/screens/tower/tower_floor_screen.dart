@@ -627,6 +627,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     _maybeArrival(run, data);
     // The floor's event (off for a run that plays without them).
     final event = towerEventOf(run, data);
+    // An ordinary floor with nothing else on it: the hero sits by a bonfire on
+    // the plate (the foes' preview stays on any other floor).
+    final bonfire = _bonfireNow(run, data, event);
     // How the last event moved the run, for the rail: an arrow down a fall,
     // up a skip, ending on this floor.
     final last = event?.result;
@@ -679,6 +682,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         TowerBackdrop(
           floor: run.floor,
           descent: run.isDescent,
+          stage: bonfire
+              ? TowerBonfireStage(
+                  band: towerBandOf(run.floor),
+                  raceId: run.raceId,
+                  professionId: run.professionId)
+              : null,
           // The picture of the event on offer (the parley's guardian), until it
           // is chosen; the floor's own otherwise.
           asset: event != null && event.accepted == null
@@ -1079,6 +1088,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   }
 }
 
+/// Whether the floor shows the bonfire now: an ordinary floor, the fight the
+/// next step, no event on it, no reward waiting.
+bool _bonfireNow(TowerRun run, TowerData data, dynamic event) =>
+    run.status != TowerStatus.choosing &&
+    event == null &&
+    towerLandingStepOf(run, data) == TowerLandingStep.fight &&
+    towerBonfireFloor(run, data);
+
 class _FloorIntro extends ConsumerWidget {
   const _FloorIntro({
     super.key,
@@ -1163,14 +1180,7 @@ class _FloorIntro extends ConsumerWidget {
             ? 2
             : 3;
     final danger = floor.kind != TowerFloorKind.fight;
-    // An ordinary floor: the hero waits by a bonfire (the foes' preview stays
-    // on an elite, a boss or a warden, and in a descent).
-    final bonfire = towerBonfireOn &&
-        !danger &&
-        !floor.elite &&
-        !floor.elitePack &&
-        floor.affixes.isEmpty &&
-        !run.isDescent;
+    final bonfire = _bonfireNow(run, data, event);
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
     final storeAlone =
@@ -1374,10 +1384,7 @@ class _FloorIntro extends ConsumerWidget {
                   ],
                 ),
               ] else ...[
-                TowerBonfireScene(
-                  sprite: heroSpriteFor(run.raceId, run.professionId),
-                  raceId: run.raceId,
-                  professionId: run.professionId,
+                TowerBonfireInfo(
                   health: hp,
                   healthText: '${run.health} / ${hero.maxHealth}',
                   healthKey: const Key('tower_health'),

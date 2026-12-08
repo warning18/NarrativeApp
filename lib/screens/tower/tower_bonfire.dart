@@ -1,29 +1,51 @@
 // The calm floor (the user's idea, "show the user waiting next to a bonfire in
 // place of the fight preview"): on an ordinary floor the foes' plate and the
-// hero's plate give way to the hero standing by a bonfire, his health under
-// them and the name of the foe he will meet ("Next: Inquisition Warden", or
-// "Next: 3 foes: ..." on a pack floor). The ambush chip, the weather tag and
-// Fight stay. Elite and boss floors keep the foe preview. The fire is drawn in
-// code (a flicker of three flame layers at 150 ms, sparks, a warm glow); Art's
-// painted fire and seated heroes replace it later. Reduce Motion: the fire and
-// the hero stand still. Looks only.
-import 'dart:math' as math;
+// hero's plate give way to the hero sitting by Art's painted bonfire, drawn on
+// the floor's own background (the stage, in the backdrop layer, anchored to
+// where each plate's floor is), with a warm glow pool on the tiles, contact
+// shadows and a warm tint on the wall that flicker with the flame. The words
+// (health, "Next: <foe>", or "Next: 3 foes: ...") stand at the top with the
+// Ambush chip, the weather tag and Fight. Elite, warden and boss floors, and a
+// descent, keep the foe preview. The hero sits down once, then holds with a
+// 1 px bob; Reduce Motion: the fire and the seated hero stand still. Looks
+// only.
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_hero.dart' show TowerData;
+import '../../data/tower/tower_run.dart';
+import '../../data/tower/tower_tables.dart' show TowerFloorKind;
 import '../../l10n/app_strings.dart';
-import '../../widgets/hero_anim.dart';
-import 'ink/ink_figure.dart' show InkFigure;
 import 'ink/ink_kit.dart' show InkBar;
 import 'ink/ink_palette.dart';
-import '../../widgets/fight_sprites.dart' show FightSpriteSet;
 
 /// Whether an ordinary floor shows the bonfire. The tests turn it off (the
 /// foes' preview, as before); test/ux_tower_bonfire_test.dart plays it.
 bool towerBonfireOn = true;
 
-/// What is under the fire: "Next: Name", or "Next: 3 foes: a, b, c".
+/// Whether [run]'s floor is an ordinary one (no elite, warden or boss, no
+/// descent): the floor that gets the bonfire. A floor with a mark such as
+/// Armoured is still ordinary: its chip stays under the words.
+bool towerBonfireFloor(TowerRun run, TowerData data) {
+  if (!towerBonfireOn || run.isDescent) return false;
+  final floor = towerFloorOf(run, data);
+  return floor.kind == TowerFloorKind.fight && !floor.elite && !floor.elitePack;
+}
+
+/// Where each plate's floor is, in the plate's own units (a share of its
+/// 360 x 640 pixels): the x the scene is centred on and the y of the ground
+/// the fire and the hero stand on. Lower Stairs: the lit tiles; Middle Halls:
+/// the flagstones below the arch; the Crown: a wide step of the castle stair.
+const Map<int, Offset> towerBandGround = {
+  1: Offset(0.55, 0.94),
+  2: Offset(0.5, 0.94),
+  3: Offset(0.5, 0.93),
+};
+
+/// What is under the health: "Next: Name", or "Next: 3 foes: a, b, c".
 String towerBonfireNext(WidgetRef ref, List<String> foes) => foes.length <= 1
     ? tr(ref, 'tower_bonfire_next')
         .replaceAll('{name}', foes.isEmpty ? '?' : foes.first)
@@ -37,20 +59,16 @@ const List<Shadow> _shade = [
   Shadow(color: inkBlack, blurRadius: 8),
 ];
 
-class TowerBonfireScene extends ConsumerWidget {
-  const TowerBonfireScene({
+/// The words of the calm floor: health, then the next foe.
+class TowerBonfireInfo extends ConsumerWidget {
+  const TowerBonfireInfo({
     super.key,
-    required this.sprite,
-    required this.raceId,
-    required this.professionId,
     required this.health,
     required this.healthText,
     required this.healthKey,
     required this.foes,
   });
 
-  final FightSpriteSet sprite;
-  final String raceId, professionId;
   final double health;
   final String healthText;
   final Key healthKey;
@@ -61,29 +79,8 @@ class TowerBonfireScene extends ConsumerWidget {
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      key: const Key('tower_bonfire'),
+      key: const Key('tower_bonfire_info'),
       children: [
-        // No panel: the fire and the hero stand on the floor's own background.
-        SizedBox(
-          height: 160,
-          child: Stack(clipBehavior: Clip.none, children: [
-            const Positioned(right: 36, bottom: 4, child: TowerFire()),
-            Positioned(
-              left: 28,
-              bottom: 0,
-              child: raceId.isEmpty
-                  ? InkFigure(sprite, size: 96)
-                  : HeroAnim(
-                      key: const Key('tower_hero_anim'),
-                      raceId: raceId,
-                      professionId: professionId,
-                      size: 96,
-                      ink: true,
-                      still: InkFigure(sprite, size: 96)),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 8),
         Row(children: [
           Text(tr(ref, 'tower_your_health'),
               style: theme.textTheme.labelSmall?.copyWith(
@@ -106,19 +103,86 @@ class TowerBonfireScene extends ConsumerWidget {
   }
 }
 
-/// The fire: a warm glow, three layers of flame that flicker every 150 ms and a
-/// few sparks that rise; still under Reduce Motion.
-class TowerFire extends StatefulWidget {
-  const TowerFire({super.key});
+const int _cell = 64;
+const double _k = 2;
 
-  @override
-  State<TowerFire> createState() => _TowerFireState();
+/// A sprite sheet of 64 px frames, and where its figure stands in a frame
+/// (the lowest row and the middle column of what is drawn), read once.
+class _Sheet {
+  _Sheet(this.image, this.baseRow, this.midCol);
+
+  final ui.Image image;
+  final double baseRow, midCol;
 }
 
-class _TowerFireState extends State<TowerFire>
+final Map<String, Future<_Sheet?>> _sheets = {};
+
+Future<_Sheet?> _loadSheet(String asset, int boxFrame) =>
+    _sheets.putIfAbsent(asset, () async {
+      try {
+        final data = await rootBundle.load(asset);
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        final image = (await codec.getNextFrame()).image;
+        final bytes =
+            (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+        var minX = _cell, maxX = -1, maxY = -1;
+        for (var y = 0; y < _cell; y++) {
+          for (var x = 0; x < _cell; x++) {
+            final i = (y * image.width + boxFrame * _cell + x) * 4 + 3;
+            if (bytes.getUint8(i) != 0) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxY < 0) return null;
+        return _Sheet(image, maxY + 1.0, (minX + maxX + 1) / 2);
+      } catch (_) {
+        return null;
+      }
+    });
+
+/// The stage: the fire and the sitting hero on the plate's floor, with the
+/// glow pool, the contact shadows and the warm wall. It fills the backdrop
+/// (TowerBackdrop.stage) and uses the same cover transform as the plate.
+class TowerBonfireStage extends StatefulWidget {
+  const TowerBonfireStage(
+      {super.key,
+      required this.band,
+      required this.raceId,
+      required this.professionId});
+
+  final int band;
+  final String raceId, professionId;
+
+  @override
+  State<TowerBonfireStage> createState() => _TowerBonfireStageState();
+}
+
+class _TowerBonfireStageState extends State<TowerBonfireStage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 2));
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1200));
+  late final DateTime _start = DateTime.now();
+  _Sheet? _fire, _hero;
+
+  /// The frame of the flame: 8 frames, 150 ms each.
+  static const _fireFrames = 8;
+
+  /// The hero sits down over frames 0..8 (110 ms each) after a short pause.
+  static const _sitFrames = 9;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSheet('assets/visuals/tower_bonfire/bonfire_loop.png', 0)
+        .then((s) => mounted ? setState(() => _fire = s) : null);
+    _loadSheet(
+            'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
+            _sitFrames - 1)
+        .then((s) => mounted ? setState(() => _hero = s) : null);
+  }
 
   @override
   void didChangeDependencies() {
@@ -137,87 +201,127 @@ class _TowerFireState extends State<TowerFire>
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        key: const Key('tower_fire'),
-        width: 120,
-        height: 140,
+  Widget build(BuildContext context) {
+    final still = MediaQuery.of(context).disableAnimations;
+    final ground = towerBandGround[widget.band] ?? towerBandGround[1]!;
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth, h = box.maxHeight;
+      // The plate's cover transform (360 x 640, centred).
+      final s = w / 360 > h / 640 ? w / 360 : h / 640;
+      final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
+      final gy = dy + ground.dy * 640 * s;
+      return IgnorePointer(
         child: AnimatedBuilder(
           animation: _c,
-          builder: (context, _) => CustomPaint(
-              painter: _FirePainter(MediaQuery.of(context).disableAnimations
-                  ? 0
-                  : (_c.value * 2000 / 150).floor())),
+          builder: (context, _) {
+            final ms =
+                still ? 0 : DateTime.now().difference(_start).inMilliseconds;
+            final fireFrame = still ? 0 : (ms ~/ 150) % _fireFrames;
+            final sat = still
+                ? _sitFrames - 1
+                : ((ms - 350) ~/ 110).clamp(0, _sitFrames - 1);
+            final bob = still || sat < _sitFrames - 1
+                ? 0.0
+                : [0.0, 0.0, -1.0, -1.0][((ms ~/ 500) % 4)];
+            return CustomPaint(
+              key: const Key('tower_bonfire'),
+              size: Size(w, h),
+              painter: _StagePainter(
+                fire: _fire,
+                hero: _hero,
+                fireX: dx + (ground.dx + 0.13) * 360 * s,
+                heroX: dx + (ground.dx - 0.17) * 360 * s,
+                groundY: gy,
+                fireFrame: fireFrame,
+                heroFrame: sat,
+                bob: bob,
+                flicker: still ? 1.0 : _flicker[fireFrame],
+              ),
+            );
+          },
         ),
       );
+    });
+  }
 }
 
-class _FirePainter extends CustomPainter {
-  _FirePainter(this.step);
+const List<double> _flicker = [1.0, 0.85, 0.95, 0.8, 1.0, 0.9, 0.85, 0.95];
 
-  /// The flicker step (150 ms each).
-  final int step;
+class _StagePainter extends CustomPainter {
+  _StagePainter({
+    required this.fire,
+    required this.hero,
+    required this.fireX,
+    required this.heroX,
+    required this.groundY,
+    required this.fireFrame,
+    required this.heroFrame,
+    required this.bob,
+    required this.flicker,
+  });
 
-  static const _cell = 4.0;
+  final _Sheet? fire, hero;
+  final double fireX, heroX, groundY, bob, flicker;
+  final int fireFrame, heroFrame;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2, base = size.height - 10;
-    // The glow on the ground and the walls.
-    final glow = Paint()
-      ..shader = const RadialGradient(colors: [
-        Color(0x66FF9A32),
-        Color(0x00FF9A32),
-      ]).createShader(
-          Rect.fromCircle(center: Offset(cx, base - 30), radius: 90));
-    canvas.drawCircle(Offset(cx, base - 30), 90, glow);
-    final p = Paint()..isAntiAlias = false;
-    void cellAt(int gx, int gy, Color c) {
-      canvas.drawRect(
-          Rect.fromLTWH(cx + gx * _cell, base - gy * _cell, _cell, _cell),
-          p..color = c);
+    // The warm tint on the wall above the fire, and the glow pool on the tiles.
+    void blob(Offset c, double rx, double ry, Color color) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.scale(rx, ry);
+      canvas.drawCircle(
+          Offset.zero,
+          1,
+          Paint()
+            ..shader = RadialGradient(
+                    colors: [color, color.withValues(alpha: 0)])
+                .createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
+      canvas.restore();
     }
 
-    // Stones and logs.
-    for (var gx = -9; gx <= 9; gx++) {
-      if (gx.abs() > 6 && gx.abs() <= 9) cellAt(gx, 0, const Color(0xFF3A3F4A));
-    }
-    for (var gx = -6; gx <= 6; gx++) {
-      cellAt(gx, 1, const Color(0xFF5C3A20));
-      if (gx.abs() < 5) cellAt(gx, 2, const Color(0xFF7A4C28));
-    }
-    // The flame: three layers, each swaying a cell and growing a row or two
-    // from step to step.
-    final sway = [0, 1, 0, -1][step % 4];
-    final grow = [0, 2, 1, 3][(step ~/ 2) % 4];
-    void layer(Color c, int height, double width) {
-      for (var gy = 0; gy < height; gy++) {
-        final t = gy / height;
-        // A teardrop: wide at the foot, a tongue at the tip.
-        final half = (width *
-                math.pow(1 - t, 0.85) *
-                (0.55 + 0.45 * math.min(1.0, t * 4)))
-            .round()
-            .clamp(0, 9);
-        final shift = (sway * t * 2).round();
-        for (var gx = -half; gx <= half; gx++) {
-          cellAt(gx + shift, gy + 3, c);
-        }
-      }
+    blob(Offset(fireX, groundY - 150), 90, 80,
+        const Color(0xFFFF9A32).withValues(alpha: 0.12 * flicker));
+    blob(Offset((fireX + heroX) / 2, groundY - 8), 170, 38,
+        const Color(0xFFFF9A32).withValues(alpha: 0.34 * flicker));
+    // Contact shadows under the fire and the hero.
+    final shade = Paint()
+      ..color = const Color(0x99000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset(fireX, groundY), width: 118, height: 12),
+        shade);
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset(heroX, groundY), width: 78, height: 11),
+        shade);
+    void draw(_Sheet sheet, int frame, double cx, double dy) {
+      final src = Rect.fromLTWH(
+          frame * _cell.toDouble(), 0, _cell.toDouble(), _cell.toDouble());
+      final dst = Rect.fromLTWH(cx - sheet.midCol * _k,
+          groundY - sheet.baseRow * _k + dy, _cell * _k, _cell * _k);
+      canvas.drawImageRect(
+          sheet.image,
+          src,
+          dst,
+          Paint()
+            ..filterQuality = FilterQuality.none
+            ..isAntiAlias = false);
     }
 
-    layer(const Color(0xFFC83C14), 22 + grow, 8);
-    layer(const Color(0xFFFA8220), 16 + grow, 5.5);
-    layer(const Color(0xFFFFD75A), 9 + (grow ~/ 2), 3);
-    // Sparks.
-    for (var i = 0; i < 6; i++) {
-      final life = (step * 0.35 + i * 1.7) % 6;
-      final gx = ((i * 5 + step ~/ 3) % 13) - 6 + (life * 0.6).round();
-      final gy = 22 + (life * 4).round();
-      cellAt(
-          gx, gy, i.isEven ? const Color(0xFFFFC850) : const Color(0xFFFF8C28));
-    }
+    final f = fire, hr = hero;
+    if (f != null) draw(f, fireFrame, fireX, 0);
+    if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5);
   }
 
   @override
-  bool shouldRepaint(_FirePainter old) => old.step != step;
+  bool shouldRepaint(_StagePainter old) =>
+      old.fireFrame != fireFrame ||
+      old.heroFrame != heroFrame ||
+      old.bob != bob ||
+      old.fire != fire ||
+      old.hero != hero ||
+      old.groundY != groundY ||
+      old.fireX != fireX ||
+      old.heroX != heroX;
 }
