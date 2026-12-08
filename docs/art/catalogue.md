@@ -223,3 +223,5 @@ animate_image on a 64x64 padded frame (hero at x 8, y 12), 8 frames, gentler pro
 
 ## Tower Dice tab: stone alcove and 3 object options (Manager, user's notes), 4 gens
 pixflux in the Tower's 17-colour ink palette (`test/qa_tower_ink_palette_test.dart`; hard alpha, snapped): the alcove 96x128 (an arched niche in dark stone, transparent outside), and three objects 64x48: a round pedestal, a low altar with red wax runes, an iron brazier with an ember (not a bonfire). Files `art/pixellab-alcove/final/alcove.png`, `alcove_{pedestal,altar,brazier}.png`; board `boards/alcove-dice.png` (each object under a placeholder die). 4 gens, one try each. Not handed to UX.
+
+Head idle closed at 31 gens (user approved all 25). Specks on elf warrior, dwarf cleric, voidkin warrior and cleric, orc mage cleaned by code (0 gens; the orc mage arm kept). Staged in `art/handoff/head-idle/` with a BRIEF, handed to UX-2.
