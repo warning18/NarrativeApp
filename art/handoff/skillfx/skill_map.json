@@ -434,10 +434,11 @@
   "tier": "legendary"
  },
  "wrath_of_dawn": {
-  "effect": "first_lantern_flame",
+  "effect": "radiance",
   "element": "Fire",
   "target": "hero",
-  "tier": "legendary"
+  "tier": "legendary",
+  "tint": "fire_warm"
  },
  "celestial_ward": {
   "effect": "shield",
@@ -783,10 +784,11 @@
   "tier": "legendary"
  },
  "cleric_second_dawn": {
-  "effect": "first_lantern_flame",
+  "effect": "radiance",
   "element": "Light",
   "target": "hero",
-  "tier": "legendary"
+  "tier": "legendary",
+  "tint": "fire_warm"
  },
  "rogue_gale_cut": {
   "effect": "slash",

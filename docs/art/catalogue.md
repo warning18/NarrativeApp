@@ -209,3 +209,5 @@ Batch 1 redo of the weak three (Manager, user's note): roots (green living Garde
 wind, whirl, splash, mana, poison, claw, quake, volley: 8 stills + 1 retry (quake) + 8 anims = **17 gens**; total **101 of 130**. Board `boards/skillfx-b3.png`, GIFs `boards/skillfx-b3-<family>.gif`, strips `art/pixellab-skillfx/final/b2/fx_<family>.png`. Hand-off staged (HELD): `art/handoff/skillfx/` (BRIEF.md, `skill_map.json` for 160 skills and spells, `strips/`).
 
 Update (8 Dec, user: "Attack bonfire is weird, remove it"): the batch-2 `flame` and `holy_fire` families are **not used**; strips removed from the hand-off; flame skills map to `fireball_burst`, holy-fire skills to `radiance` with a warm fire tint. 0 gens.
+
+Update (8 Dec, user): `first_lantern_flame` is **not used (user, 8 Dec)**; cleric_second_dawn and wrath_of_dawn use `radiance` with the fire_warm tint. 0 gens; the set stays closed at 101.
