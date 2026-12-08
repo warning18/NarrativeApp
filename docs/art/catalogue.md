@@ -158,3 +158,4 @@ Door strips 168×32 (UX-2's banner size, Dec 2026): by code from the 192×64 str
 
 ## Tower loot chests (Dec 2026)
 7 of 12 gens: 3 closed chests (pixflux 64×48, the 17 ink colours, seed 1401), 3 open (seed 1421), 1 failed img2img. `art/pixellab-chests/handoff/`; `docs/art/loot-chests.md`; sheet `docs/art/boards/loot-chests.png`.
+Loot chests: the user chose "Use them" (8 Dec 2026); handed to UX-2; closed at 7 of 12 gens.
