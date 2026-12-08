@@ -97,6 +97,7 @@ import '../combat/skill_vfx.dart';
 import '../tutorial/guide_tour.dart';
 import '../tutorial/tutorial_topics.dart';
 import '../widgets/combat_vfx.dart';
+import '../widgets/painted_fx.dart';
 import '../widgets/die_3d.dart';
 import '../widgets/fight_markers.dart';
 import '../widgets/mercy_dialog.dart';
