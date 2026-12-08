@@ -28,8 +28,8 @@ void main() {
     // and lobs 450, all at the skills' pace (vfxPace).
     expect(vfxDurationMs(VfxStyle.bolt) * vfxImpactAt(VfxStyle.bolt),
         closeTo(340 * vfxPace, 1));
-    expect(
-        vfxDurationMs(VfxStyle.fireball) * vfxImpactAt(VfxStyle.fireball), 650);
+    expect(vfxDurationMs(VfxStyle.fireball) * vfxImpactAt(VfxStyle.fireball),
+        closeTo(650 * vfxPace, 1));
   });
 
   testWidgets('FAST scales a blow and its number; a light blow pushes',

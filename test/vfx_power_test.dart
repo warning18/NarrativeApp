@@ -216,7 +216,8 @@ void main() {
           i++;
         }
       }
-      for (var frame = 0; frame < 50; frame++) {
+      // The skills play at vfxPace (22% slower): a little longer to go quiet.
+      for (var frame = 0; frame < 70; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(tester.takeException(), isNull);

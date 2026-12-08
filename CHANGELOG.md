@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.265+1347]
+
+### Changed
+- The user's notes of 8 December. **The next foe is a banner by the bonfire** (`TowerFoeBanner`, thin and tall, as the user asked): a dark shadow of the foe's sprite on a pennant standing on the floor right of the fire, in place of the "Next: ..." line (a pack: its count under it). One tap selects it (the name, "Tap again to fight"), a second tap enters the fight; a long-press reads it when the hero's Perception can (`towerDiceUnreadable`: the foe's words and what it can do), else says so. It stands above the floor's scroll so a tap reaches it. **The hero walks in from the left, sits, and when the fight starts stands and walks off to the right** (the walk strips of `assets/visuals/heroes/anim/`, drawn a sixth larger to match the seated sheets; the fight opens `towerBonfireLeaveMs` = 1.1 s after the tap; he walks in again if the fight is not fought; Reduce Motion: seated at once, no wait). **The bonfire also marks the quiet landing** of a cleared ordinary floor with nothing to choose (no cards, no stats, no check): it was missing there. **One edge colour on every face of a die** (the die skin's own; the plate border took the face kind's colour, so some read white and some red). **New skill icons** for the basic strike (a steel sword) and the basic guard (a round wooden shield), Art's seed 2, 16 x 16, no frame (`assets/icons/skills/basic_strike.png`, `basic_guard.png`; they borrowed the Improvised Strike and Brace icons). **Skills play 22% slower** (`vfxPace` = 1.22 in `skill_vfx.dart`, the one number to tune): every effect, the painted ones, the hero's lunge and the numbers' stay; FAST and the Dice speed still apply on top, Reduce Motion is unchanged. At x1: the basic strike's slash 900 ms -> 1098 ms, the Fireball 1320 ms -> 1610 ms, the giant's foot 1300 ms -> 1586 ms (it lands at 464 ms, was 380). Tests: `ux_tower_foe_banner_test`; `ux_tower_bonfire_test` (the banner, not a line), `ux_die_plates_test` (one edge), `vfx_power_test`, `pixel_portrait_test` and `ux_attack_moves_test` follow the slower pace.
+
 ## [2.10.264+1346]
 
 ### Changed
