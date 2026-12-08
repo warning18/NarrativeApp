@@ -18,6 +18,13 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_palette.dart';
 import 'tower_motion.dart';
 
+/// Whether the weather's row keeps the pop-in up until a tap (v2.10.269). The
+/// tests turn it off (test/flutter_test_config.dart), as they turn off the
+/// other new Tower looks: the floor's pop-in then closes by itself and the
+/// fight tests tap Fight under it; the tests about the weather's pop-in turn it
+/// back on.
+bool towerArrivalWeatherStays = true;
+
 /// How long the pop-in stays, and the plain floor's banner.
 const Duration towerArrivalStay = Duration(milliseconds: 1500);
 const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
@@ -87,6 +94,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   /// "it must not close by itself"): no timer, and the tap is the pop-in's own,
   /// it does not go on to the floor.
   bool get _stays =>
+      towerArrivalWeatherStays &&
       !_plain &&
       widget.effects.any((e) => e.kind == TowerFloorEffectKind.weather);
 

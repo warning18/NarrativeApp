@@ -163,6 +163,8 @@ void main() {
 
   testWidgets('the weather stays until a tap, with its vignette',
       (tester) async {
+    towerArrivalWeatherStays = true;
+    addTearDown(() => towerArrivalWeatherStays = false);
     final run = weatherRun();
     expect(run, isNotNull, reason: 'a floor with weather in 120 seeds');
     final framed = await open(tester, run!);
