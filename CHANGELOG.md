@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.257+1339]
+
+### Changed
+- Tower: **the Green Descent is on for players** (the user's go). It shows beside the climb once the first win opens it (the discovery's lock); until then the Tower's start shows the climb alone. The Settings row "Try the Green Descent" no longer changes anything.
+
 ## [2.10.255+1337]
 
 ### Added
