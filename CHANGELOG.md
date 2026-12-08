@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.263+1345]
+
+### Changed
+- The attack animations (the user's pick "A" of the animation review: basic attack lunge, Arcane Bolt quick zap, Fireball lob, die toss), code only, squares and no lines. A blow of a slash, a bolt or a fireball (`vfxHasMoves`) now pushes its target away from the caster (12, 6 and 12 px) and back, shakes it (2, 1 and 3 px over its first frames), washes it cream for two frames, throws eight square sparks and pops its number to 1.45 times its size before it settles; this runs at every power, a light blow too (the slash and the bolt used to be still). The bolt gathers a spark in the caster's hand (140 ms), crosses with a six-square trail (200 ms), then a ring of ten squares opens (1.0 s in all, was 0.85); the fireball grows a flame in the hand (200 ms), lobs over in an arc (`PixelLayer.arc`, 450 ms), bursts, embers fall and a scorch glows under the target (1.3 s, was 0.85). The thrown die squashes flat at each touch of the floor (0.2, 0.1, 0.05; `DiceThrowPlan.squash`) and the landed face glows gold for 450 ms, over before the hero's own wind-up starts. FAST and the Dice speed scale every new timing (`VfxBurst.timeScale`, `Die3D.glowScale`). Reduce Motion: no push, shake, flight or spark; the blow flashes its target for 150 ms and its number appears; the die lands at once with a still gold ring. `ux_attack_moves_test`; `vfx_power_test` and `vfx_gallery_test` follow the new timings (a light slash now reports its push; the gallery's play-all gets 8 s).
+
 ## [2.10.262+1344]
 
 ### Changed

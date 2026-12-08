@@ -205,6 +205,9 @@ extension _FightEffects on _FightScreenState {
           textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
           power: power,
           accent: vfxAccentOf(skill),
+          // The same pace as the rest of the turn: FAST and the Dice speed
+          // shorten the blow's new moves with it.
+          timeScale: _foeTime(1000).inMilliseconds / 1000,
         );
         if (result.isCritical) {
           _vfx.play(

@@ -12,6 +12,7 @@ import 'pixel_vfx.dart';
 part 'combat_vfx/vfx_fx.dart';
 part 'combat_vfx/vfx_blocks.dart';
 part 'combat_vfx/vfx_tiers.dart';
+part 'combat_vfx/vfx_moves.dart';
 
 /// Whether the vector effects (every style drawn by code in vfx_blocks.dart,
 /// vfx_tiers.dart) play while a strip or its tint is not in yet. Off: a hit
@@ -43,11 +44,13 @@ class VfxBurst {
     this.power = 1.0,
     this.hit = true,
     this.accent = VfxAccent.none,
+    this.timeScale = 1,
     required this.seed,
   })  : tier = vfxTierFor(power),
-        durationMs =
-            (vfxDurationMs(style) * vfxDurationFactor(vfxTierFor(power)))
-                .round(),
+        durationMs = (vfxDurationMs(style) *
+                vfxDurationFactor(vfxTierFor(power)) *
+                timeScale)
+            .round(),
         particles = _makeParticles(seed);
 
   final VfxStyle style;
@@ -72,6 +75,11 @@ class VfxBurst {
 
   /// The clan card's own particles over the style (see [VfxAccent]).
   final VfxAccent accent;
+
+  /// How much shorter than at x1 the fight plays (the FAST pill, the Dice
+  /// speed): every timing of the effect, its number's too, is multiplied by
+  /// it.
+  final double timeScale;
   final VfxTier tier;
   final int seed;
   final int durationMs;
@@ -95,7 +103,8 @@ class VfxBurst {
       Duration(milliseconds: (vfxImpactAt(style) * durationMs).round());
 
   /// How long the burst stays on screen: its style, then its number.
-  int get lifeMs => durationMs + (text == null ? 0 : _textExtraMs);
+  int get lifeMs =>
+      durationMs + (text == null ? 0 : (_textExtraMs * timeScale).round());
 
   static const int _textExtraMs = 350;
 }
@@ -150,7 +159,17 @@ class VfxImpact {
     required this.tier,
     required this.hit,
     required this.palette,
+    this.dir = Offset.zero,
+    this.knock = 0,
+    this.shake = 0,
   });
+
+  /// A blow with moves (see [vfxHasMoves]): the way it pushes the target
+  /// (from the caster, a unit vector; none when unknown), how far, and how
+  /// hard it shakes it; all 0 for any other.
+  final Offset dir;
+  final double knock;
+  final double shake;
 
   final GlobalKey target;
   final VfxTier tier;
@@ -219,6 +238,7 @@ class CombatVfxController extends ChangeNotifier {
     double? power,
     bool? hit,
     VfxAccent accent = VfxAccent.none,
+    double timeScale = 1,
   }) {
     final palette = paletteFor(style, element);
     PixelVfxTints.request(style, palette);
@@ -236,6 +256,7 @@ class CombatVfxController extends ChangeNotifier {
       power: power ?? (big ? 1.35 : 1.0),
       hit: hit ?? _isBlow(style, textKind),
       accent: accent,
+      timeScale: timeScale,
       seed: _seed++ * 7919,
     ));
     notifyListeners();
@@ -333,6 +354,8 @@ class _VfxRecoilState extends State<VfxRecoil>
     if (!mounted || impact.target != widget.anchor) return;
     if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) return;
     _impact = impact;
+    // A blow with moves lasts a little longer: its push, then its settle.
+    _anim.duration = Duration(milliseconds: impact.knock > 0 ? 400 : 320);
     _anim.forward(from: 0);
   }
 
@@ -349,14 +372,29 @@ class _VfxRecoilState extends State<VfxRecoil>
         final fade = live ? 1 - t : 0.0;
         // A blow: a damped shove sideways. A heal or shield: a lift.
         final swing = sin(t * pi * 3) * fade * (mighty ? 8 : 4);
+        // A blow with moves (a slash, a bolt, a fireball): pushed away from
+        // the caster and back, shaken a few pixels over its first 4 frames,
+        // washed cream for 2 frames.
+        final moves = impact != null && live && impact.hit && impact.knock > 0;
+        final dir = impact?.dir ?? Offset.zero;
+        final away = dir == Offset.zero ? const Offset(1, 0) : dir;
+        final push =
+            t < 0.3 ? _easeOut(t / 0.3) : 1 - _easeInOut((t - 0.3) / 0.7);
+        final jolt = t < 0.3
+            ? (sin(t * pi * 24) > 0 ? 1.0 : -1.0) * (impact?.shake ?? 0)
+            : 0.0;
         final offset = !live
             ? Offset.zero
-            : impact.hit
-                ? Offset(swing, 0)
-                : Offset(0, -sin(t * pi) * 3);
+            : moves
+                ? away * impact.knock * push + Offset(jolt, 0)
+                : impact.hit
+                    ? Offset(swing, 0)
+                    : Offset(0, -sin(t * pi) * 3);
         final flash = live && widget.flash
-            ? Color(impact.palette.primary)
-                .withValues(alpha: (impact.hit ? 0.35 : 0.2) * fade * fade)
+            ? moves
+                ? Colors.white.withValues(alpha: t < 0.25 ? 0.4 : 0.0)
+                : Color(impact.palette.primary)
+                    .withValues(alpha: (impact.hit ? 0.35 : 0.2) * fade * fade)
             : Colors.transparent;
         return Transform.translate(
           offset: offset,
@@ -474,15 +512,24 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
       if (burst.hit && !systemVfxStyles.contains(burst.style)) {
         widget.controller._emitCue(VfxCue(burst.target, PortraitCue.hit));
       }
-      if (burst.tier.index < VfxTier.strong.index ||
-          systemVfxStyles.contains(burst.style)) {
+      final moves = burst.hit && vfxHasMoves(burst.style);
+      if (!moves &&
+          (burst.tier.index < VfxTier.strong.index ||
+              systemVfxStyles.contains(burst.style))) {
         continue;
       }
+      final knock = moves ? vfxKnockOf(burst.style) : (knock: 0.0, shake: 0.0);
+      final from = globalRectOf(burst.source ?? burst.target)?.center;
+      final to = globalRectOf(burst.target)?.center;
+      final away = from == null || to == null ? Offset.zero : to - from;
       widget.controller._reportImpact(VfxImpact(
         target: burst.target,
         tier: burst.tier,
         hit: burst.hit,
         palette: burst.palette,
+        dir: away.distance == 0 ? Offset.zero : away / away.distance,
+        knock: knock.knock,
+        shake: knock.shake,
       ));
       if (burst.tier == VfxTier.mighty &&
           burst.hit &&
@@ -562,6 +609,19 @@ class _VfxPainter extends CustomPainter {
           ? null
           : resolve(burst.source!, burst.sourceFallback);
       final t = elapsedMs / burst.durationMs;
+      // Reduce Motion: no flight, no push; the blow shows as a 150 ms flash on
+      // its target, then its number.
+      if (reducedMotion && burst.hit && vfxHasMoves(burst.style)) {
+        final at = vfxImpactAt(burst.style) * burst.durationMs;
+        final since = elapsedMs - at;
+        if (since >= 0 && since < 150) {
+          canvas.drawRect(
+              target,
+              Paint()
+                ..color =
+                    Colors.white.withValues(alpha: 0.35 * (1 - since / 150)));
+        }
+      }
       if (!reducedMotion && t <= 1) {
         _Fx(canvas, size, burst, target, source, t.clamp(0.0, 1.0), frame)
             .paint();
@@ -658,8 +718,11 @@ double _textSize(VfxBurst burst) {
 
 /// A strong or mighty number lands big and settles.
 double _textPop(VfxBurst burst, double t) {
-  if (burst.tier.index < VfxTier.strong.index || t >= 0.15) return 1;
-  final k = burst.tier == VfxTier.mighty ? 0.45 : 0.25;
+  final moves = burst.hit && vfxHasMoves(burst.style);
+  if ((burst.tier.index < VfxTier.strong.index && !moves) || t >= 0.15) {
+    return 1;
+  }
+  final k = burst.tier == VfxTier.mighty || moves ? 0.45 : 0.25;
   return 1 + k * (1 - t / 0.15);
 }
 

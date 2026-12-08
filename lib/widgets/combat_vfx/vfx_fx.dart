@@ -84,6 +84,7 @@ class _Fx {
           _screenFlash(0.05, 0.25, opacity: 0.1);
         }
       }
+      _moves();
       _accent();
       return;
     }
@@ -93,6 +94,7 @@ class _Fx {
       _style();
       _tierDetails();
     }
+    _moves();
     _accent();
   }
 

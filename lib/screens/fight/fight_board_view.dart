@@ -788,7 +788,11 @@ extension _FightBoardView on _FightScreenState {
                                   tumbleAt:
                                       throwPlan == null || throwPlan.reduced
                                           ? null
-                                          : (u) => throwPlan.angles(k, u)),
+                                          : (u) => throwPlan.angles(k, u),
+                                  squashAt:
+                                      throwPlan == null || throwPlan.reduced
+                                          ? null
+                                          : (u) => throwPlan.squash(k, u)),
                             );
                           }(),
                         // The Tower's ink: the dice's tags on the plate, over
