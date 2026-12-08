@@ -173,3 +173,6 @@ Warrior, mage, rogue, cleric, ranger. 48 px, 8 directions plus idle and walk eas
 
 ## Hero doll orc: basic_orc as is (user: "Use basic_orc as core orc character, no change")
 `Basic_Orc` (state #13 of the Hero group, id f2222363-dac1-467b-a40e-6754f2b1b21a, 48x48, 8 directions, no animation of its own): a bald green orc in a dark cloak with a sword on the back. Not the same as orc_starter (#4, dark hair, cream tunic). Exported at `art/pixellab-npc-export/13_hero_basic_orc/`. Board `boards/basic-orc-as-is.png`. 0 gens.
+
+## Orc warrior (basic_orc, unchanged) and dwarf rogue v3 (from dwarf mage try 3): 8 directions, idle, walk
+Orc: Basic_Orc id f2222363-dac1-467b-a40e-6754f2b1b21a, animations idle (4) and walk (6) east added, west mirrored: 2 gens. Dwarf rogue: v3 character from the try-3 south (`raw11/s_2`), id 2e215846-2192-4816-87d3-3ffe290c76e3, 1 gen, idle and walk 2 gens. Files `art/pixellab-hero-adult/orc_warrior_basic/` and `dwarf_rogue_v3/` (hard alpha only), board `boards/orc-basic-and-dwarf-rogue-v3.png`, GIFs `boards/{orc_warrior_basic,dwarf_rogue_v3}-{idle,walk}_east.gif`. Total 5 gens. Not handed to UX.
