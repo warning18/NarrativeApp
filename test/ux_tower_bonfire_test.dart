@@ -1,0 +1,57 @@
+// The calm floor (the user's idea, approved for ordinary floors only): the hero
+// waits by a bonfire in place of the foes' preview, his health under it and
+// "Next: <foe>"; the ambush chip, the weather tag and Fight stay. A boss or
+// warden floor keeps the foes' preview. Reduce Motion: the fire stands still.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
+
+import 'support/fonts.dart';
+import 'support/tower_screens_152.dart';
+
+void main() {
+  setUp(() => towerBonfireOn = true);
+  tearDown(() => towerBonfireOn = false);
+
+  // One test for every case (a second one in a file leaks the first's state).
+  testWidgets(
+      'a sitting hero by the bonfire on an ordinary floor, the foes on a boss floor',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    for (final (floor, bonfire) in [(2, true), (5, false)]) {
+      final run =
+          climb152(7, calling: 'mage', events: 0).copyWith(floor: floor);
+      final rig = Rig152(tester, '/tmp/ux_bonfire', AppLanguage.en);
+      rig.listen();
+      await rig.boot(runPrefs152(run),
+          size: const Size(384, 832), fightSeed: 7);
+      await rig.openTower();
+      await tester.tapAt(const Offset(5, 500));
+      await rig.settle(10);
+      expect(rig.has('tower_bonfire'), bonfire, reason: 'floor $floor');
+      expect(rig.has('tower_bonfire_info'), bonfire, reason: 'the words');
+      expect(rig.has('tower_hero_figure'), !bonfire, reason: 'the hero band');
+      expect(rig.has('tower_health'), isTrue, reason: 'health is always there');
+      expect(rig.has('tower_fight'), isTrue, reason: 'Fight stays');
+      expect(rig.has('tower_bonfire_next'), bonfire, reason: 'the next foe');
+      if (bonfire) {
+        expect(find.textContaining('Next: '), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 80)));
+    }
+
+    // Reduce Motion: the fire does not run (pumpAndSettle would never end).
+    await tester.pumpWidget(const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: MaterialApp(
+            home: Scaffold(
+                body: TowerBonfireStage(
+                    band: 1, raceId: 'human', professionId: 'mage')))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tower_bonfire')), findsOneWidget);
+  });
+}

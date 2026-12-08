@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.262+1344]
+
+### Changed
+- The calm floor (the user's idea, the user's pick "D"): on an ordinary floor the hero sits by Art's painted bonfire in place of the foes' preview, drawn on the floor's own background and anchored to where each plate's floor is (`towerBandGround`: the lit tiles of the Lower Stairs, the flagstones of the Middle Halls, a wide step of the Crown's stair), with a warm glow pool on the tiles, contact shadows and a warm tint on the wall that flicker with the flame. The hero is Art's seated figure for his people and calling (all 25): he sits down once, then holds with a 1 px bob; every sprite is anchored by its lowest visible pixel. Health, "Next: <foe>" (or "Next: 3 foes: ...") and the Ambush chip stand at the top with the weather tag and Fight. Elite, warden and boss floors, a descent, and a floor with an event keep the foe preview; a floor with a mark such as Armoured keeps its chip under the words. Reduce Motion: the fire and the seated hero stand still. In tests the foes' preview stays (`towerBonfireOn` is off there) and `ux_tower_bonfire_test` plays the bonfire; `qa_tower_keys_test`'s list of unreferenced keys loses `tower_hero_figure`, now named. 26 indexed PNGs in `assets/visuals/tower_bonfire/`.
+
 ## [2.10.261+1343]
 
 ### Changed

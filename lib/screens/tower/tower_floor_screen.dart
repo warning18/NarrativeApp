@@ -50,6 +50,7 @@ import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
 import '../../data/tower/tower_discovery.dart' as core;
+import 'tower_bonfire.dart';
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
@@ -626,6 +627,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     _maybeArrival(run, data);
     // The floor's event (off for a run that plays without them).
     final event = towerEventOf(run, data);
+    // An ordinary floor with nothing else on it: the hero sits by a bonfire on
+    // the plate (the foes' preview stays on any other floor).
+    final bonfire = _bonfireNow(run, data, event);
     // How the last event moved the run, for the rail: an arrow down a fall,
     // up a skip, ending on this floor.
     final last = event?.result;
@@ -678,6 +682,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         TowerBackdrop(
           floor: run.floor,
           descent: run.isDescent,
+          stage: bonfire
+              ? TowerBonfireStage(
+                  band: towerBandOf(run.floor),
+                  raceId: run.raceId,
+                  professionId: run.professionId)
+              : null,
           // The picture of the event on offer (the parley's guardian), until it
           // is chosen; the floor's own otherwise.
           asset: event != null && event.accepted == null
@@ -1078,6 +1088,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   }
 }
 
+/// Whether the floor shows the bonfire now: an ordinary floor, the fight the
+/// next step, no event on it, no reward waiting.
+bool _bonfireNow(TowerRun run, TowerData data, dynamic event) =>
+    run.status != TowerStatus.choosing &&
+    event == null &&
+    towerLandingStepOf(run, data) == TowerLandingStep.fight &&
+    towerBonfireFloor(run, data);
+
 class _FloorIntro extends ConsumerWidget {
   const _FloorIntro({
     super.key,
@@ -1162,6 +1180,7 @@ class _FloorIntro extends ConsumerWidget {
             ? 2
             : 3;
     final danger = floor.kind != TowerFloorKind.fight;
+    final bonfire = _bonfireNow(run, data, event);
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
     final storeAlone =
@@ -1346,22 +1365,35 @@ class _FloorIntro extends ConsumerWidget {
                 InkLabel(tr(ref, 'tower_oaths_label')),
                 _SwornRow(run: run),
               ],
-              InkLabel(tr(ref, 'tower_foes')),
-              InkFoeBand(
-                plate: run.isDescent
-                    ? descentPlate(run.floor)
-                    : towerFloorPlate(floor.floor) ?? towerBackdropAsset(band),
-                lit: danger,
-                foes: [
-                  for (var i = 0; i < floor.enemyIds.length; i++)
-                    InkBandFoe(floor.enemyIds[i],
-                        '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
-                        windUpLabel: windUps[i] == null
-                            ? null
-                            : tr(ref, 'tower_windup_plate')
-                                .replaceAll('{n}', '${windUps[i]}')),
-                ],
-              ),
+              if (!bonfire) ...[
+                InkLabel(tr(ref, 'tower_foes')),
+                InkFoeBand(
+                  plate: run.isDescent
+                      ? descentPlate(run.floor)
+                      : towerFloorPlate(floor.floor) ??
+                          towerBackdropAsset(band),
+                  lit: danger,
+                  foes: [
+                    for (var i = 0; i < floor.enemyIds.length; i++)
+                      InkBandFoe(floor.enemyIds[i],
+                          '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                          windUpLabel: windUps[i] == null
+                              ? null
+                              : tr(ref, 'tower_windup_plate')
+                                  .replaceAll('{n}', '${windUps[i]}')),
+                  ],
+                ),
+              ] else ...[
+                TowerBonfireInfo(
+                  health: hp,
+                  healthText: '${run.health} / ${hero.maxHealth}',
+                  healthKey: const Key('tower_health'),
+                  foes: [
+                    for (final id in floor.enemyIds)
+                      '${(enemies[id] as Map?)?['enemyName'] ?? id}',
+                  ],
+                ),
+              ],
               TowerWeatherTags(run: run, data: data),
               // The marks wrap under the picture: an Elite with an affix is too
               // wide for a nameplate. A lone Elite wears its mark, a pack made an
@@ -1394,17 +1426,19 @@ class _FloorIntro extends ConsumerWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: 10),
-              InkHeroBand(
-                plate: towerBackdropAsset(band),
-                sprite: heroSpriteFor(run.raceId, run.professionId),
-                raceId: run.raceId,
-                professionId: run.professionId,
-                health: hp,
-                healthText: '${run.health} / ${hero.maxHealth}',
-                healthKey: const Key('tower_health'),
-                title: tr(ref, 'tower_your_health'),
-              ),
+              if (!bonfire) ...[
+                const SizedBox(height: 10),
+                InkHeroBand(
+                  plate: towerBackdropAsset(band),
+                  sprite: heroSpriteFor(run.raceId, run.professionId),
+                  raceId: run.raceId,
+                  professionId: run.professionId,
+                  health: hp,
+                  healthText: '${run.health} / ${hero.maxHealth}',
+                  healthKey: const Key('tower_health'),
+                  title: tr(ref, 'tower_your_health'),
+                ),
+              ],
             ],
             const SizedBox(height: 16),
             // A shortcut is chosen first: its card holds the two buttons.
