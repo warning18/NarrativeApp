@@ -143,6 +143,8 @@ class Die3D extends StatefulWidget {
     this.artId,
     this.facets,
     this.tumbleAt,
+    this.squashAt,
+    this.glowScale = 1,
   }) : assert(faces.length == 6);
 
   /// The six sides, the front one (the face that lands) first.
@@ -161,6 +163,15 @@ class Die3D extends StatefulWidget {
   /// board's throw plans it: DiceThrowPlan.angles); it replaces the built-in
   /// tumble and its hop, [roll] being the throw's own time.
   final DieAngles? Function(double u)? tumbleAt;
+
+  /// How flat the cube is squashed at a roll progress (0 to about 0.2; the
+  /// board's throw plans it: DiceThrowPlan.squash): a short squash at each
+  /// touch of the floor.
+  final double Function(double u)? squashAt;
+
+  /// How much shorter the landing's gold glow plays (1 at x1; the FAST pill
+  /// and the Dice speed shrink it, as they do every other wait).
+  final double glowScale;
 
   /// Whether the die is in the air: it tumbles by [roll]. When it stops,
   /// a landed [fx] bursts.
@@ -213,9 +224,13 @@ class Die3D extends StatefulWidget {
   State<Die3D> createState() => _Die3DState();
 }
 
-class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
+class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
   late final AnimationController _burst = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 900));
+
+  /// The gold ring and glow of a landed face: [dieGlowMs] at x1, over before
+  /// the hero's own wind-up (the caster's glow) starts.
+  late final AnimationController _glow = AnimationController(vsync: this);
 
   /// Whether this solid is drawn cheaper because the phone was too slow
   /// before it was mounted; fixed for its whole life, so it looks the same
@@ -258,8 +273,14 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(Die3D old) {
     super.didUpdateWidget(old);
-    if (old.rolling && !widget.rolling && widget.fx != null && !widget.still) {
-      _burst.forward(from: 0);
+    if (old.rolling && !widget.rolling && widget.fx != null) {
+      if (!widget.still) _burst.forward(from: 0);
+      if (widget.fx != DieFx.fizzle) {
+        _glow.duration = Duration(
+            milliseconds:
+                (dieGlowMs * widget.glowScale).round().clamp(1, 9999));
+        _glow.forward(from: 0);
+      }
     }
   }
 
@@ -269,6 +290,7 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
       SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     }
     _burst.dispose();
+    _glow.dispose();
     super.dispose();
   }
 
@@ -321,6 +343,24 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
                   offset: Offset(shake, 0), child: child);
             },
             child: Opacity(opacity: widget.dim ? 0.55 : 1, child: cube),
+          ),
+          // The landed face's gold ring and glow: it opens, then fades (still
+          // ring, no growth, with Reduce Motion).
+          Positioned(
+            left: -size * 0.6,
+            top: -size * 0.6,
+            width: size * 2.2,
+            height: size * 2.2,
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _glow,
+                builder: (context, _) => !_glow.isAnimating
+                    ? const SizedBox.shrink()
+                    : CustomPaint(
+                        key: const ValueKey('die_gold_glow'),
+                        painter: _GoldGlowPainter(_glow.value, widget.still)),
+              ),
+            ),
           ),
           if (widget.held)
             Positioned(
@@ -409,6 +449,8 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
       ..rotateX(dieRestTipX)
       ..rotateY(dieRestTurnY);
     // A hop that dies away as it settles, with the shadow shrinking under it.
+    final squash =
+        own != null && widget.rolling ? (widget.squashAt?.call(t) ?? 0.0) : 0.0;
     final hop = own == null && widget.rolling && widget.roll != null
         ? size *
             0.7 *
@@ -435,34 +477,38 @@ class _Die3DState extends State<Die3D> with SingleTickerProviderStateMixin {
         ),
         Transform.translate(
           offset: Offset(0, -hop),
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              if (_solid)
-                PolyDie3D(
-                  shape: widget.shape,
-                  faces: widget.facets ?? widget.faces,
-                  skin: _skin,
-                  size: size,
-                  t: t,
-                  // The facets' glyphs need room, and a slow phone does
-                  // without them (and turns a little less).
-                  showGlyphs: !_cheap && size >= _dieSolidMinSize,
-                  turns: _cheap ? 1.2 : null,
-                  angles: own,
-                  unrolled: _unrolled,
-                  landed: widget.fx != null && !widget.dim && t >= 1,
-                )
-              else
-                for (final p in placed)
-                  if (p.visible)
-                    Transform(
-                      alignment: Alignment.center,
-                      transform: p.matrix,
-                      child: _face(widget.faces[p.slot], p),
-                    ),
-            ],
+          child: Transform(
+            alignment: Alignment.bottomCenter,
+            transform: Matrix4.diagonal3Values(1 + squash * 0.6, 1 - squash, 1),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                if (_solid)
+                  PolyDie3D(
+                    shape: widget.shape,
+                    faces: widget.facets ?? widget.faces,
+                    skin: _skin,
+                    size: size,
+                    t: t,
+                    // The facets' glyphs need room, and a slow phone does
+                    // without them (and turns a little less).
+                    showGlyphs: !_cheap && size >= _dieSolidMinSize,
+                    turns: _cheap ? 1.2 : null,
+                    angles: own,
+                    unrolled: _unrolled,
+                    landed: widget.fx != null && !widget.dim && t >= 1,
+                  )
+                else
+                  for (final p in placed)
+                    if (p.visible)
+                      Transform(
+                        alignment: Alignment.center,
+                        transform: p.matrix,
+                        child: _face(widget.faces[p.slot], p),
+                      ),
+              ],
+            ),
           ),
         ),
       ],
@@ -661,6 +707,50 @@ class CubeFacePlacement {
 }
 
 /// The gold ring and lock of a die kept through the reroll.
+/// How long a landed face's gold glow lasts at x1, in milliseconds: it is over
+/// before the caster's own glow (the hero's wind-up, 300 ms before its blow)
+/// starts.
+const int dieGlowMs = 450;
+
+/// The landed face's glow: a soft gold disc and a ring of square pixels that
+/// opens (a still ring with [still]) and fades. Squares only, no lines.
+class _GoldGlowPainter extends CustomPainter {
+  _GoldGlowPainter(this.t, this.still);
+
+  final double t;
+  final bool still;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final fade = (1 - t) * (1 - t);
+    final r = size.width * 0.5;
+    canvas.drawCircle(
+        c,
+        r * (0.55 + 0.25 * (still ? 0 : t)),
+        Paint()
+          ..shader = RadialGradient(colors: [
+            Palette.goldDark.withValues(alpha: 0.75 * fade),
+            Palette.goldDark.withValues(alpha: 0),
+          ]).createShader(Rect.fromCircle(center: c, radius: r)));
+    final ring = r * (still ? 0.62 : 0.4 + 0.3 * Curves.easeOut.transform(t));
+    final dot = Paint()
+      ..isAntiAlias = false
+      ..color = Palette.goldDark.withValues(alpha: fade);
+    for (var i = 0; i < 12; i++) {
+      final a = i * math.pi / 6;
+      final p = c + Offset(math.cos(a), math.sin(a)) * ring;
+      canvas.drawRect(
+          Rect.fromLTWH(
+              (p.dx / 2).floor() * 2 - 2, (p.dy / 2).floor() * 2 - 2, 4, 4),
+          dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GoldGlowPainter old) => old.t != t;
+}
+
 class _HeldRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
