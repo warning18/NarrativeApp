@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.255+1337]
+
+### Added
+- "Next loot: floor N": on the floors between the loot tables (the loot comes every three floors on the newer rules) a small chip beside the coins names the next one. Nothing on a floor that deals the loot, after the last, in a descent, or on a climb that deals it every floor. The pouches and the cards are unchanged (the user: "no chests").
+
 ## [2.10.254+1336]
 
 ### Changed
