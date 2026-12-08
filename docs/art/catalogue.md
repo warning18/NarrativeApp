@@ -190,3 +190,6 @@ animate_image 64x64 frame, 8 frames, "sits down, legs crossed, facing right" fro
 
 ## Seated orcs (user: "Go for orc"), 4 gens (warrior was the test): all 5 orc callings sit down well
 animate_image from each east doll, 64x64, 8 frames, same prompt. Staged in `art/handoff/orc-seated/` (brief inside), previews `boards/seated-orc-<calling>.gif`. Seated gens so far 5 (test + 4); 20 heroes remain (humans, elves, dwarves, voidkin).
+
+## Seated heroes, all 25 (Manager: seat all, cap 30)
+Same animate_image recipe (64x64, 8 frames, seed 4) from each east doll: 5 orc + 20 others = 25, + 1 retry (voidkin ranger, seed 9) = 26 gens. Staged in `art/handoff/hero-seated/` (brief inside), board `boards/seated-all-25.{png,gif}`.
