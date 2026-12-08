@@ -76,3 +76,86 @@ Balance 1251.5 before, 1227.5 after: **24 generations**.
 `art/pixellab-icons/harmonised/` (skills 157, items 132), one ink + 63-colour palette, same names and sizes. Sheets `docs/art/boards/icons-harmonised-*.png`. Not wired.
 ## Skill effects, rawer amendment (0 generations)
 Strips `art/pixellab-vfx/staged-rawer/` (flame, frost, lightning, heal, void_rift, shield), made by `rawer_gen.py` from the pilot strips: 24x24 grid x2, 5 colours + ink, no glow. Sheet `docs/art/boards/skill-effects-rawer.png`. Not wired.
+
+## Balance
+16 November 2026: the user confirmed the PixelLab allowance was reset. `get_balance`: 1958 generations left of 2000 (42 used since the reset: 30 for the card tiers, 12 for epic and legendary). Earlier figures in these docs (796.5 and so on) are from the previous period.
+
+
+## Tower pouch emblems (1 Dec 2026)
+Six clan pouches (dominion, vigil, compact, mire, crows, penitents), 96x64 cut paper, wide banner with the original clan emblem at 1/2 scale, dark cloth (red for Crows), clan-colour touches. Hand-off: `art/pixellab-cutpaper/tarot/pouch/handoff_clans/`. Prompts and seeds: `art/pixellab-cutpaper/tarot/pouch/gen.py` (seeds 81 to 88), tones and method: `docs/art/clan-tones.md`. 22 gens in all (clan 4, training 3, six clans 9, dominion and compact redo 4, mire and compact 2); training emblems not used. The rest is code: recolour, touches, wider banner, original emblems.
+
+## Tower death recap vignette "the fall" (1 Dec 2026)
+`art/pixellab-tower-set/handoff/events/event_fall.png`, 96x64 cut paper, five tones plus red: a fallen black helmet on cracked stone, a snapped sword, a torn red cloth scrap. Prompt and seeds: `art/pixellab-tower-set/fall/gen.py` (seed 91 first try, 92 stair, 93 helmet, kept). 3 gens in all (the first two, a murky heap and a stair too close to the setback picture, are kept as `fall_v1.png` and `fall_stair_v2.png`). Board: `docs/art/boards/tower-fall.png`. For the death recap on the lose screen.
+
+## Tower door icons, 16x16 (2 Dec 2026)
+`art/pixellab-doors/handoff16/door_<event|market|rest|elite>_16.png`, handed to UX. PixelLab `create_image_pixen`, 16x16 (the smallest it accepts), `no_background`, black outline, prompt "a simple icon, few colours, low detail, bold silhouette, thick near-black outline, flat colours, no text, centred, " + the object (a bold white question mark with a dot; a gold coin, a round disc with a darker rim; a small campfire, orange flame on two brown logs; a red skull with two dark eye holes); seed 141; Apollo snap, no resize. 4 gens. The earlier tries stay in the repo: the 24 px PixelLab set (`handoff/`, seeds 131 and 132, 5 gens) and the code-drawn set (`final/`, 0 gens). Doors total 9 gens. Rail box 16x16 at 1x; card sign at 2x (32 px). Board: `docs/art/boards/tower-doors-16.png`; note: `docs/art/tower-doors.md`.
+
+## Tower rule card pictures with PixelLab (2 Dec 2026), held
+Six 96x64 cut-paper pictures replacing the code-drawn ones: `art/pixellab-cutpaper/tarot/rare/final/` (`rare_overflow`, `rare_spare_die`, `rare_grudge`, `rare_hexborn`, `fuse`, `rare_rule`, same names as `assets/visuals/tower_cards/`). `create_image_pixflux` 96x64, lineless, flat, low detail, cut-paper prompt of the event vignettes (`art/pixellab-cutpaper/tarot/rare/gen.py`); seed 151 (overflow, hexborn, fuse, rule) and 152 (spare_die2, grudge2 retries); five tones plus red (`snap.py`). 8 gens (6 + 2 retries). Board: `docs/art/boards/tower-rare-cards.png`. Held for the user's pick.
+
+Update (2 Dec 2026): the user approved the set; hexborn was retried once (seed 153, 1 gen, "a plain round coin ... one thin black crack ... a big solid red five-pointed star"): bolder and cleaner, kept as `rare_hexborn.png` (the first try is `rare_hexborn_v1.png`). Total 9 gens (the Manager raised the cap by 1). Handed to UX: `art/pixellab-cutpaper/tarot/rare/final/`, six files, names as in `assets/visuals/tower_cards/`; they replace the code-drawn ones. Board: `docs/art/boards/tower-rare-cards-final.png`.
+
+## Hero idle and walk animations (5 Dec 2026)
+`art/pixellab-hero-anim/final/` (25 idles of 4 frames, 20 walks of 6 frames, 48x48, hero palette), GIFs in `final/gifs/`, board `docs/art/boards/hero-idle-walk-all.png`, brief `docs/art/handoff-ux-hero-anim.md`. PixelLab `animate_character`: idle = template `breathing-idle` east (1 gen each); walk = skeleton-v3 `walking` east (3 gens each, west by mirror). Scripts `art/pixellab-hero-anim/batch.py` and `post.py`. Cost: sample 4 (human warrior idle, elf warrior idle and two template walks) + skeleton-v3 test 3 + batch 80 (23 idles + 19 walks x 3) = 87 gens; the batch alone was 80 of its cap of 85.
+
+## Die face plates, sample (Dec 2026)
+flame, frost, void, liora: 48×48, pixflux, Apollo forced, lineless basic shading. Prompts in `art/pixellab-dice/gen.py` (seed 11; flame and void retry seed 23). 6 gens. For: die face background under the glyph (UX mock). Files `art/pixellab-dice/handoff/`.
+
+## Die face plates, full set by families (Dec 2026)
+12 base material textures by PixelLab (`art/pixellab-dice/gen_fam.py`; pixflux 48×48, Apollo forced, lineless basic shading, seed 81; glass, lacquer and fur retried with the "nothing round" prompts at seed 97): stone, iron, wood, bone, glass, bronze, wax, lacquer, fur, silver, mud, bamboo. **15 gens** (12 + 3 retries) of the cap 24. The fur retry failed (a framed pattern), so the hound's fur is drawn by code. Raw in `art/pixellab-dice/raw/fam_*`, jobs `jobs_fam.json`. Then by code (0 gens, `art/pixellab-dice/fam_mix.py`): per die a six-tone ramp (dark, mid, light), calm middle, detail toward the edges, the cream double-line ink frame, and a thin accent line for holy (gold), gambler and cinder (red), tempest (amber), headsman (red). 36 plates in `art/pixellab-dice/handoff_mix/<die_id>_face48_mix.png` (tally_die = starter_die), plus `bamboo_tex_face48_mix.png` (texture only, no die uses it). Board: `docs/art/boards/die-faces-full-set.png`.
+
+## Die face material frames (Dec 2026, 0 gens)
+5 px frames (stronger, Dec 2026) drawn by code (`art/pixellab-dice/frames.py`), one style per family, in each die's own ramp, lines and strips only (no studs): iron riveted strips (dashed line), wood grain rim, bone worn chipped rim, glass bevel (light top-left, dark bottom-right), bronze engraved dashes, wax smooth rim with short drips, lacquer thin sheen line, fur short strokes, silver bevel, mud with reed ticks, stone cut blocks with joints, bamboo stem with joints. Files `art/pixellab-dice/handoff_mix_framed/<die_id>_face48_mix_framed.png`; the cream-frame plates stay in `handoff_mix/`. Board `docs/art/boards/die-faces-frames.png` (cream and material, at 2× and 40 px). No PixelLab calls: its frames come back with round studs, and the 4 px frames read clearly enough by code. 9 gens of the cap 24 left unspent.
+
+## Die face plates darkened (Dec 2026, 0 gens)
+Centre luminance (mean of the central 16×16, rec. 601) below 0.37 for the pale dice (holy, apprentice, gambler, grosh, chorus, starter, tally, vigil, twinfang, frost, plus the bamboo texture): the mid and light ramp tones scaled down per die in `fam_mix.py` (`PALE`), frost's value lowered in `ink_mix.py`. Hound's fur middle calmed (stronger centre damping). All 36 plates are now between 0.11 and 0.37 at the centre. Files rebuilt in `handoff_mix/` and `handoff_mix_framed/`.
+Final (the user's pick: material frames, a bit stronger): frames are now **5 px** with higher contrast (lighter lights, darker darks, the same muted ramps), and the darkened centre is cropped to 38×38 (no resampling). Only `handoff_mix_framed/` ships. Accent lines (holy gold, gambler/cinder/headsman red, tempest amber) are the inner ring of the frame. Board `docs/art/boards/die-faces-frames.png` shows the final 36 plus bamboo. 0 gens.
+
+## The Green Descent, set 1 (Dec 2026)
+24 gens: 6 plates 180×320 (pixflux, 15 forced colours, seed 201), 4 node icons 16 px (pixen), 7 foe icons 32 px (pixflux, dark palette, seed 301; jaguar and waking_finger retried at seed 311), 2 weather sprites (pixen; drip retried; spore by code), node_descent by code. Details `docs/art/descent-set-1.md`; files `art/pixellab-descent/handoff/`.
+
+## The Green Descent: redo and the Gardener (Dec 2026)
+33 of 35 gens in total (set 1 = 24). Redo: Gardener plate (seed 221) plus code fill, jaguar and howler (seed 321), finger (seeds 321, 331, both rejected; the first pillar kept). Gardener figure: `create_character` v3 text, chibi, 48 px (2 gens), template breathing-idle east (1), template walking east (1). Details `docs/art/descent-set-1.md`; files `art/pixellab-descent/handoff/`.
+
+## Pantheon backgrounds for the Tower level-up clan choice (Dec 2026)
+3 gens (cap 8): `create_image_pixflux` 180×320 (shown ×2), Apollo palette forced, lineless basic shading, medium detail, seed 401, one try each. A frontal temple at dusk with two braziers; B ruined temple half-buried in ash with broken columns and skulls on the pediment; C temple inside a cavern hall lit by a shaft of light from above. All have four fluted columns, so three bays; the bays sit in the middle third. A tiny generator mark in the bottom-right corner was painted out by code. Raw `art/pixellab-pantheon/raw_png/`, palette-reduced `final/pantheon_{A,B,C}.png` (Apollo snap). Prompts in `art/pixellab-pantheon/gen.py`. Board `docs/art/boards/pantheon-3.png`.
+Chosen by the user: **pantheon C** (cavern hall with a shaft of light). Final file `art/pixellab-pantheon/final/pantheon_C.png` (180×320, Apollo snap, shown ×2). A and B stay on file. 5 of the 8 gens unspent; a variant of C with wider bays can be asked through the Manager.
+
+## Tattoo tiles for the clan pouch card backs (Dec 2026)
+8 of 12 gens: `create_image_pixen` 16 px (band, corner, cap, spine; unusable noise, drawn by code instead) and 28 px (yantra1, yantra2, seed 501; both retried at seed 511, yantra1 retry kept, cropped to 22). Prompts in `art/pixellab-tattoo/gen.py`; tiles by `tiles.py`; files `art/pixellab-tattoo/final/`; boards `docs/art/boards/tattoo-tiles.png`, `tattoo-mock-card.png`. Details `docs/art/tattoo-tiles.md`.
+
+## Doll-theatre flats (Dec 2026)
+11 of 12 gens: `create_image_pixflux`, transparent, Apollo forced, single colour black outline, seeds 601 (first pass), 611 (column_broken, plants_b, chain), 621 (plants_b). 6 PixelLab flats + the broken column by code. Prompts `art/pixellab-flats/gen.py`; files `art/pixellab-flats/final/`; details `docs/art/flats-theatre.md`.
+
+## Rocky screen border (Dec 2026)
+3 of 10 gens: three 64×64 stone textures (`create_image_pixflux`, Apollo forced, seed 701; `art/pixellab-border/gen.py`). Frame pieces built by code (`build.py`): 4 corners 40×40, 4 edges × 3 variants 64×28. Details `docs/art/border-rocky.md`; files `art/pixellab-border/final/`; boards `border-pieces.png`, `border-mock-screen.png`.
+Rocky border v2 and v3 (Dec 2026): 1 more gen (a PixelLab img2img frame from a code init, seed 801, rejected), 4 of 10 in all. v2 and v3 are built by code from crops of the real Tower stone; v3 is the 9-slice kit (4 corners 52×52, edges 96×32 and 32×96) in `art/pixellab-border/final/border3_*`.
+Rocky border v4 and v5 (Dec 2026): ancient-ruins versions, by code, 0 gens (still 4 of 10): `art/pixellab-border/final/border4_*` (edges 96×28, corners 52) and `border5_*` (thin: 96×20, corners 40). `docs/art/border-rocky.md`.
+Rocky border: **the user picked v5 (thin ruins) with the code corners** (6 Dec 2026). Final files `art/pixellab-border/handoff_v5/border5_*` (Apollo snap), brief `docs/art/handoff-ux-border.md`, picture `docs/art/boards/border-v5-full.png`. 4 of 10 gens used, 6 unspent, closed.
+
+## Tower Stats and Gear sheets mock art (Dec 2026)
+6 gens, first tries (cap 10): 4 chip icons 16 px (pixen), a radar medallion 96 px and a hero alcove 180×320 (pixflux, Apollo forced), seed 901. `art/pixellab-sheets/`; details `docs/art/sheets-stats-gear.md`; mocks `docs/art/boards/sheets-*.png`.
+
+## Tower pre-fight screen mock art (Dec 2026)
+6 gens (cap 10): 4 icons by `create_image_pixen` (doctrine 16 px, ground 16 px, mana 16 px, versus 28 px; seeds 1001 and 1011 for the retries; ground failed twice and is drawn by code). `art/pixellab-prefight/`; `docs/art/prefight-screen.md`; mock `docs/art/boards/prefight-mock.png`.
+
+Rocky border (all versions, v1 to v5): **not used (user, 6 Dec 2026, after an in-game try)**. Files kept under `art/pixellab-border/`. See `docs/art/border-rocky.md`.
+
+## Tower event vignettes in the original ink style (Dec 2026)
+8 of 12 gens: six 192×128 vignettes (pixflux, the originals' five colours forced), seeds 1101 and 1111 (setback and shortcut retried); setback's arrow and parley's ghost shadow fixed by code. `art/pixellab-events/handoff/`; `docs/art/event-vignettes.md`; sheet `docs/art/boards/event-vignettes-old-new.png`.
+Event vignettes pick (6 Dec 2026): parley, merchant and bargain used; setback, rival and shortcut not used (the user keeps the originals). Closed at 8 of 12 gens. `docs/art/event-vignettes.md`.
+
+## Door-step panels (Dec 2026): a proposal only, no generation
+`docs/art/door-panels-proposal.md`, board `docs/art/boards/door-panels-proposal.png`.
+Door strips (Dec 2026): 6 gens, 192×64 pixflux (the five ink colours forced, seeds 1201, 1211), event, rest, shrine, cache; market and elite are crops of the merchant and parley vignettes. `art/pixellab-doors/handoff_strips/`, `docs/art/door-panels-proposal.md`.
+Door strips 168×32 (UX-2's banner size, Dec 2026): by code from the 192×64 strips, 0 gens (still 6 in all). `art/pixellab-doors/handoff_strips_168/`; sheet `docs/art/boards/door-strips-168.png`.
+
+## Tower entry animation (Dec 2026): a plan only, no generation
+`docs/art/tower-entry-animation-plan.md`.
+
+## Tower entry still and door-opening frames (Dec 2026)
+5 of 20 gens: the still (pixflux 180×320, 17 ink colours, seed 1301), 2 failed img2img tries (strength 150, 200: not used), and `animate_image` 8 frames on a 96×144 door crop with the open last frame drawn by code (2 gens, seed 1321). `art/pixellab-entry/handoff/`; `docs/art/tower-entry-animation-plan.md`; boards `entry-frames.png`, `entry-door-open.gif`.
+
+## Tower loot chests (Dec 2026)
+7 of 12 gens: 3 closed chests (pixflux 64×48, the 17 ink colours, seed 1401), 3 open (seed 1421), 1 failed img2img. `art/pixellab-chests/handoff/`; `docs/art/loot-chests.md`; sheet `docs/art/boards/loot-chests.png`.
+Loot chests: the user chose "Use them" (8 Dec 2026); handed to UX-2; closed at 7 of 12 gens.
