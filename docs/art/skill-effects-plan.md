@@ -159,7 +159,7 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `ranger_rain_of_arrows` (ranger) | Wind | volley | arrows fall from the top of the screen in a dense slanting rain, hitting every foe |
 | `ranger_snared_shot` (ranger) | Wind | arrow | a cord-weighted arrow wraps the legs, the second arrow strikes the mark |
 | `ranger_windwalker` (ranger) | Wind | wind | the ranger rides a streak of wind across the stage and appears with a re-rolled glow |
-| `rogue_borrowed_face` (rogue) | Wind | smoke | Lysa's mask slides over the hero's face and the silhouette changes |
+| `rogue_borrowed_face` (rogue) | Wind | smoke | the Inquisition's white porcelain mask (blank, hairline cracks) slides over the hero's face and the silhouette changes under it (Lysa, frost-bound chapel) |
 | `rogue_borrowed_time` (rogue) | Wind | shadow | a pocket-watch rewinds in the air, the blow's wound reverses in sparks |
 | `rogue_deadeye_thrust` (rogue) | None | pierce | a thin line of light from hero to foe, a single exact point flare |
 | `rogue_marked_deck` (rogue) | None | pierce | playing cards fan out and one slides, face up, into the foe |

@@ -126,7 +126,7 @@ C={
 'ranger_rain_of_arrows':'arrows fall from the top of the screen in a dense slanting rain, hitting every foe',
 'ranger_snared_shot':'a cord-weighted arrow wraps the legs, the second arrow strikes the mark',
 'ranger_windwalker':'the ranger rides a streak of wind across the stage and appears with a re-rolled glow',
-'rogue_borrowed_face':'Lysa\'s mask slides over the hero\'s face and the silhouette changes',
+'rogue_borrowed_face':'the Inquisition\'s white porcelain mask (blank, hairline cracks) slides over the hero\'s face and the silhouette changes under it (Lysa, frost-bound chapel)',
 'rogue_borrowed_time':'a pocket-watch rewinds in the air, the blow\'s wound reverses in sparks',
 'rogue_deadeye_thrust':'a thin line of light from hero to foe, a single exact point flare',
 'rogue_marked_deck':'playing cards fan out and one slides, face up, into the foe',
