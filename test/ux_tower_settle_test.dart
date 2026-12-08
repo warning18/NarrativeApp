@@ -52,17 +52,20 @@ void main() {
     }
   });
 
-  test('floors 15 and 20 are a sandstorm, whatever the seed', () {
+  // The floor-by-floor sky (rules 13 to 17); from rules 18 the sandstorm
+  // comes only inside a dust spell (tower_rules18_test.dart).
+  test('floors 15 and 20 are a sandstorm, whatever the seed (rules 17)', () {
     for (var seed = 0; seed < 60; seed++) {
       for (final f in [15, 20]) {
-        final sky = towerSkyOf(seed, f);
+        final sky = towerSkyOf(seed, f, rules: 17);
         expect(sky.sandstorm, isTrue, reason: 'seed $seed floor $f');
         expect(sky.kind, WeatherKind.dust);
         expect(towerSeasonFits(sky), isFalse);
       }
       // The floors next to them are as before: no storm of any kind.
       for (final f in [11, 12, 13, 14, 16, 17, 18, 19]) {
-        expect(towerSkyOf(seed, f).storm, isFalse, reason: 'floor $f');
+        expect(towerSkyOf(seed, f, rules: 17).storm, isFalse,
+            reason: 'floor $f');
       }
     }
   });

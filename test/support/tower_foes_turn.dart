@@ -286,7 +286,10 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
           professionId: professionId,
           data: data,
           // No floor event between the floor's screen and its fight.
-          events: 0)
+          events: 0,
+          // The floors' sky these cases were written on (rules 18 deals the
+          // sky in spells; nothing else differs).
+          rules: 17)
       .copyWith(floor: floor);
   final run = prepare == null ? started : prepare(started);
   final plan = towerFloorOf(run, data);
