@@ -588,6 +588,7 @@ Future<TowerPlay> playTower(
     var eventKey = '';
     for (final k in const [
       'tower_arrival_ok',
+      'tower_arrival_tap',
       'tower_check_tap',
       'tower_pedlar_no',
       'tower_parley_talk',
