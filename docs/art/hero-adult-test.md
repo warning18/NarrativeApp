@@ -52,3 +52,6 @@ No try has both the original face and the short hair. Stopped here as asked (3 o
 
 ## Orc warrior: original head, bulkier body, short hair (Manager brief, 1 gen)
 Composite A: original head (side hair trimmed, outline redrawn) on the bulkier body of redo try 0 (`orc_short_init.png`, code, 0 gens). One low-strength img2img to unify (`orc_unify.py`, seed 5, strength 230) drifted: purple trim, red eyes, so not used. Gens on the orc redraw: 4 of 8. Board `boards/orc-short-hair.png`.
+
+## Orc warrior from orc_starter (Manager: the user said "take in hero character orc_starter"), 2 gens
+Base: `art/pixellab-npc-export/04_hero_orc_starter/native48/south.png` (dark short hair, dark green skin, stocky). img2img dress as the red and white warrior (`orc_starter_dress.py`, raw in `raw12/`). Try 1 (seed 11, strength 120) keeps face, tusks, hair and build with readable red and white armour: proposed. Try 2 (seed 12, strength 150) drifts to a thin ragged look: not used. Earlier orc tries A/B and code edits dropped. Orc redraw gens: 6 of 8 counting the earlier ones. Board `boards/orc-from-starter.png`.
