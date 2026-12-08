@@ -1254,6 +1254,7 @@ class _FloorIntro extends ConsumerWidget {
             ),
             Wrap(spacing: 8, children: [
               if (towerShows(ref, 'gold')) TowerCoinChip(coins: run.coins),
+              TowerNextLootChip(run: run),
               if (run.heat > 0)
                 TowerHeatChip(heat: run.heat, fever: run.isDescent),
             ]),
