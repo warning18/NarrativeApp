@@ -170,3 +170,6 @@ Dwarf rogue review (0 gens): the east view, the idle east and the walk strips ar
 
 ## Voidkin adult set (all five callings, user approved)
 Warrior, mage, rogue, cleric, ranger. 48 px, 8 directions plus idle and walk east strips (west mirrored). Black skin, white eyes by code colour remap on the img2img dress of the warrior south. Cost: warrior as logged in hero-adult-test.md; four other callings 20 gens (8 dress, 4 characters, 8 animations). Staged in `art/handoff/voidkin-adult/` (brief inside), handed to UX-2. Board: `boards/hero-adult-voidkin-callings.png`.
+
+## Hero doll orc: basic_orc as is (user: "Use basic_orc as core orc character, no change")
+`Basic_Orc` (state #13 of the Hero group, id f2222363-dac1-467b-a40e-6754f2b1b21a, 48x48, 8 directions, no animation of its own): a bald green orc in a dark cloak with a sword on the back. Not the same as orc_starter (#4, dark hair, cream tunic). Exported at `art/pixellab-npc-export/13_hero_basic_orc/`. Board `boards/basic-orc-as-is.png`. 0 gens.

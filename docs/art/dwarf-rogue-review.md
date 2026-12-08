@@ -24,3 +24,6 @@ User: keep v2's blade and body, make the face match the original (mask, eyes, be
 
 ## Dwarf rogue from the dwarf mage (user: "take the mage one and change the clothes"), 2 gens so far
 img2img from `art/pixellab-hero-doll/turntable/dwarf_mage/south.png` (`dwarf_dress.py`, raw in `raw11/`). Strength 120 keeps the hood and build but turns the beard grey-white and the face softer, no daggers; strength 150 drifts further (teal hood, ginger beard). Board `boards/dwarf-rogue-from-mage.png`. Stopped for the Manager.
+
+## Dwarf rogue from the dwarf mage, tries 3 and 4 (strength 95 and 105, prompt names the dark beard and the daggers; 4 gens total on this)
+Try 3 (seed 21, strength 95): brown hood, dark mask-beard, a dagger in each hand, mage's build and face shape: proposed. Try 4 (seed 22, strength 105): ginger beard, teal pointed hood, face drifted: not used. Board `boards/dwarf-rogue-from-mage-2.png`.
