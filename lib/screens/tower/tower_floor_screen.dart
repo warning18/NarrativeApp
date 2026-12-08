@@ -1089,12 +1089,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 }
 
 /// Whether the floor shows the bonfire now: an ordinary floor, the fight the
-/// next step, no event on it, no reward waiting.
-bool _bonfireNow(TowerRun run, TowerData data, dynamic event) =>
-    run.status != TowerStatus.choosing &&
-    event == null &&
-    towerLandingStepOf(run, data) == TowerLandingStep.fight &&
-    towerBonfireFloor(run, data);
+/// next step, no event on it, no reward waiting; and the quiet landing of a
+/// cleared ordinary floor that has nothing to choose (no cards, no stats, no
+/// check): the bonfire marks that rest too (the user, v2.10.264).
+bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
+  if (event != null || !towerBonfireFloor(run, data)) return false;
+  if (run.status != TowerStatus.choosing) {
+    return towerLandingStepOf(run, data) == TowerLandingStep.fight;
+  }
+  return run.offer.isEmpty && !run.checkPending && towerPendingPicks(run) == 0;
+}
 
 class _FloorIntro extends ConsumerWidget {
   const _FloorIntro({
