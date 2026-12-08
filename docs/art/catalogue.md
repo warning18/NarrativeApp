@@ -204,3 +204,6 @@ Batch 1 redo of the weak three (Manager, user's note): roots (green living Garde
 
 ## Painted skill effects, batch 2: style families at 64x64 (cap 130)
 15 families: still pixflux 64x64 (Apollo palette forced, lineless, 1 gen) + animate_image 8 frames (1 gen): heavy_slash, impact, pierce, bolt, flame, heal, radiance, holy_fire, shield, stone_shield, shout, shadow, smoke, drain. The `slash` family reuses the basic crescent from the test (two tries with a sword prompt gave swords). 15 stills + 2 retries (slash, heavy_slash) + 14 anims = **31 gens**; total **84 of 130**. Strips `art/pixellab-skillfx/final/b2/fx_<family>.png` (576x64, 9 frames, hard alpha), board `boards/skillfx-b2.png`, GIFs `boards/skillfx-b2-<family>.gif`. Re-tint by element in code. Nothing to UX.
+
+## Painted skill effects, batch 3: the last 8 families at 64x64
+wind, whirl, splash, mana, poison, claw, quake, volley: 8 stills + 1 retry (quake) + 8 anims = **17 gens**; total **101 of 130**. Board `boards/skillfx-b3.png`, GIFs `boards/skillfx-b3-<family>.gif`, strips `art/pixellab-skillfx/final/b2/fx_<family>.png`. Hand-off staged (HELD): `art/handoff/skillfx/` (BRIEF.md, `skill_map.json` for 160 skills and spells, `strips/`).

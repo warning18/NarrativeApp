@@ -22,6 +22,14 @@ P={
 'shadow':("pixel art a shadow dash: black and deep violet smoky streaks with two small white glints, a ghostly after-image trail, no character","the shadow streaking forward, smearing into smoke, then dissolving"),
 'smoke':("pixel art a thick cloud of grey and black smoke puffing up in rolling billows with a few sparks, no character","the smoke puffing up and billowing outward, then thinning away"),
 'drain':("pixel art a life-drain: dark red and black wisps of energy streaming in a spiral toward a centre point, small glowing motes, no character","the dark wisps spiralling inward into the centre, then a small flash and fade"),
+'wind':("pixel art swirling wind: pale white and green curved gust lines spiralling with a few small leaves, no character","the gusts spiralling and sweeping across, leaves whirling, then fading"),
+'whirl':("pixel art a spinning whirlwind of blades: a bright white and silver ring of curved slash lines swirling around an empty centre with motion streaks, no weapon, no character","the ring of slashes spinning fast around the centre, then fading to sparks"),
+'splash':("pixel art a splash of water: a blue and white wave crest bursting upward with flying droplets, no character","the wave crest bursting up and crashing down in droplets, then fading"),
+'mana':("pixel art mana gathering: blue and white sparkles and a thin ring drawn inward into a glowing blue orb, no character","the sparkles streaming inward into the orb, which pulses, then fades"),
+'poison':("pixel art a poison cloud: green and purple bubbling venom splash with drips and toxic bubbles, no character","the venom splashing out and bubbling, drips falling, then fading"),
+'claw':("pixel art three parallel claw slash marks in bright red and white, tapering, with sparks, no hand, no beast, no character","the three claw marks slashing across one after another, then fading"),
+'quake':("pixel art a big jagged crack splitting open across the ground, bright orange glow inside the crack, with chunks of grey rock flying up and a dust cloud, side view, no block, no tiles, no character","the crack splitting open fast with rocks flying up, then settling in dust"),
+'volley':("pixel art a fan of many arrows flying forward in a spread with pale silver streaks, no character","the arrows flying forward in a spread and landing")
 }
 mode=sys.argv[1];keys=sys.argv[2:] if len(sys.argv)>2 else list(P)
 os.makedirs('art/pixellab-skillfx/raw/b2',exist_ok=True)

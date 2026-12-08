@@ -1,0 +1,962 @@
+{
+ "fireball": {
+  "effect": "fireball_burst",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "second_wind": {
+  "effect": "heal",
+  "element": "None",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "void_blast": {
+  "effect": "void",
+  "element": "Void",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "shadow_step": {
+  "effect": "shadow",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "human_resolve": {
+  "effect": "heal",
+  "element": "None",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "human_quick_study": {
+  "effect": "pierce",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "human_diplomacy": {
+  "effect": "shout",
+  "element": "None",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "elf_arcane_focus": {
+  "effect": "wind",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "elf_moonlight_step": {
+  "effect": "shadow",
+  "element": "Water",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "elf_keen_eye": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "dwarf_stoneskin": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "dwarf_hammer_blow": {
+  "effect": "quake",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "dwarf_forgeheart": {
+  "effect": "flame",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "orc_berserk_rage": {
+  "effect": "heavy_slash",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "orc_savage_cleave": {
+  "effect": "heavy_slash",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "orc_bloodlust": {
+  "effect": "drain",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "voidkin_umbral_veil": {
+  "effect": "shield",
+  "element": "Void",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "voidkin_entropy_touch": {
+  "effect": "drain",
+  "element": "Void",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "voidkin_starless_gaze": {
+  "effect": "void",
+  "element": "Void",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "warrior_shield_bash": {
+  "effect": "impact",
+  "element": "None",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "warrior_whirlwind": {
+  "effect": "whirl",
+  "element": "None",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "warrior_iron_stance": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "warrior_execute": {
+  "effect": "blade",
+  "element": "None",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "warrior_rally_cry": {
+  "effect": "shout",
+  "element": "None",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "mage_arcane_missile": {
+  "effect": "bolt",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "mage_frost_nova": {
+  "effect": "frost",
+  "element": "Water",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "mage_mana_shield": {
+  "effect": "shield",
+  "element": "None",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "mage_meteor": {
+  "effect": "meteor",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "mage_teleport_strike": {
+  "effect": "shadow",
+  "element": "Void",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "rogue_backstab": {
+  "effect": "pierce",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "rogue_smoke_bomb": {
+  "effect": "smoke",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "rogue_poison_blade": {
+  "effect": "poison",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "rogue_shadow_clone": {
+  "effect": "shadow",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "rogue_quick_pockets": {
+  "effect": "heal",
+  "element": "None",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "cleric_holy_light": {
+  "effect": "radiance",
+  "element": "Water",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "cleric_smite": {
+  "effect": "holy_fire",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "cleric_sanctuary": {
+  "effect": "radiance",
+  "element": "None",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "cleric_revive_prayer": {
+  "effect": "heal",
+  "element": "None",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "cleric_purify": {
+  "effect": "splash",
+  "element": "Water",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "ranger_aimed_shot": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "ranger_beast_bond": {
+  "effect": "heal",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "ranger_camouflage": {
+  "effect": "pierce",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "ranger_multi_shot": {
+  "effect": "volley",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "ranger_trap_set": {
+  "effect": "claw",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "power_strike": {
+  "effect": "heavy_slash",
+  "element": "None",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "guard_break": {
+  "effect": "impact",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "adrenaline_surge": {
+  "effect": "lightning",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "iron_will": {
+  "effect": "shield",
+  "element": "None",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "quick_heal": {
+  "effect": "heal",
+  "element": "Water",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "focus_mind": {
+  "effect": "pierce",
+  "element": "None",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "rallying_shout": {
+  "effect": "shout",
+  "element": "None",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "lucky_strike": {
+  "effect": "slash",
+  "element": "None",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "bulwark_stance": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "cauterize_wound": {
+  "effect": "flame",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "battle_trance": {
+  "effect": "whirl",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "steady_aim": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "improvised_strike": {
+  "effect": "impact",
+  "element": "None",
+  "target": "foe",
+  "tier": "common"
+ },
+ "second_chance": {
+  "effect": "heal",
+  "element": "None",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "warcry": {
+  "effect": "shout",
+  "element": "Fire",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "mending_touch": {
+  "effect": "heal",
+  "element": "Water",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "precision_thrust": {
+  "effect": "pierce",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "inner_fire": {
+  "effect": "flame",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "stone_resolve": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "final_stand": {
+  "effect": "heavy_slash",
+  "element": "None",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "heavy_attack": {
+  "effect": "heavy_slash",
+  "element": "None",
+  "target": "foe",
+  "tier": "common"
+ },
+ "zealous_conviction": {
+  "effect": "holy_fire",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "ruthless_edge": {
+  "effect": "slash",
+  "element": "None",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "blazing_shadow": {
+  "effect": "fireball_burst",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "legendary"
+ },
+ "unbreakable_will": {
+  "effect": "shield",
+  "element": "None",
+  "target": "hero",
+  "tier": "legendary"
+ },
+ "bastion_of_stone": {
+  "effect": "giant_foot",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "legendary"
+ },
+ "arcane_convergence": {
+  "effect": "bolt",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "legendary"
+ },
+ "venomous_ambush": {
+  "effect": "poison",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "legendary"
+ },
+ "wrath_of_dawn": {
+  "effect": "first_lantern_flame",
+  "element": "Fire",
+  "target": "hero",
+  "tier": "legendary"
+ },
+ "celestial_ward": {
+  "effect": "shield",
+  "element": "Light",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "infernal_pact": {
+  "effect": "flame",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "mage_channel": {
+  "effect": "mana",
+  "element": "None",
+  "target": "hero",
+  "tier": "common"
+ },
+ "cleric_prayer": {
+  "effect": "mana",
+  "element": "Light",
+  "target": "hero",
+  "tier": "common"
+ },
+ "brace": {
+  "effect": "shield",
+  "element": "None",
+  "target": "hero",
+  "tier": "common"
+ },
+ "bind_wounds": {
+  "effect": "heal",
+  "element": "None",
+  "target": "hero",
+  "tier": "common"
+ },
+ "warrior_bastion_charge": {
+  "effect": "giant_foot",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "warrior_writ_banner": {
+  "effect": "shout",
+  "element": "Fire",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "mage_scalding_tempest": {
+  "effect": "splash",
+  "element": "Water",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "mage_ember_aegis": {
+  "effect": "flame",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "rogue_viper_kiss": {
+  "effect": "poison",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "rogue_borrowed_time": {
+  "effect": "shadow",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "cleric_sentinel_verdict": {
+  "effect": "sigil_strike",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "cleric_absolution": {
+  "effect": "hand",
+  "element": "Light",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "ranger_snared_shot": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "ranger_pack_ambush": {
+  "effect": "claw",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "warrior_unbroken_stance": {
+  "effect": "ruined_foot",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "warrior_reaping_whirl": {
+  "effect": "whirl",
+  "element": "None",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "mage_pyre_heart": {
+  "effect": "flame",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "mage_mending_tide": {
+  "effect": "splash",
+  "element": "Water",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "rogue_deadeye_thrust": {
+  "effect": "pierce",
+  "element": "None",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "rogue_second_skin": {
+  "effect": "heal",
+  "element": "Water",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "cleric_hallowed_sanctuary": {
+  "effect": "radiance",
+  "element": "None",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "cleric_unyielding_vigil": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "ranger_deadeye_volley": {
+  "effect": "volley",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "ranger_call_of_the_wilds": {
+  "effect": "roots",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "warrior_quarry_break": {
+  "effect": "impact",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "warrior_last_watch_stand": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "mage_emberwife_coal": {
+  "effect": "fireball_burst",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "mage_whispered_ledger": {
+  "effect": "void",
+  "element": "Void",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "rogue_tar_snare": {
+  "effect": "splash",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "rogue_heron_step": {
+  "effect": "wind",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "cleric_candle_vigil": {
+  "effect": "radiance",
+  "element": "Light",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "cleric_scorched_hymn": {
+  "effect": "holy_fire",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "ranger_moss_dirge": {
+  "effect": "poison",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "ranger_wayside_ward": {
+  "effect": "radiance",
+  "element": "Light",
+  "target": "hero",
+  "tier": "rare"
+ },
+ "warrior_matriarch_reckoning": {
+  "effect": "blade",
+  "element": "None",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "warrior_gate_oath": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "mage_tear_sight": {
+  "effect": "void",
+  "element": "Void",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "mage_ash_ledger": {
+  "effect": "meteor",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "rogue_marked_deck": {
+  "effect": "pierce",
+  "element": "None",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "rogue_borrowed_face": {
+  "effect": "smoke",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "cleric_absolved_penance": {
+  "effect": "hand",
+  "element": "Light",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "cleric_kept_lantern": {
+  "effect": "sigil_strike",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "ranger_followed_trail": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "ranger_horn_call": {
+  "effect": "shout",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "epic"
+ },
+ "mage_rime_lance": {
+  "effect": "frost",
+  "element": "Ice",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "mage_glacial_ward": {
+  "effect": "shield",
+  "element": "Ice",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "mage_chain_lightning": {
+  "effect": "lightning",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "mage_static_charge": {
+  "effect": "bolt",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "mage_thunderclap": {
+  "effect": "lightning",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "mage_stormcaller": {
+  "effect": "lightning",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "legendary"
+ },
+ "cleric_tidal_wash": {
+  "effect": "splash",
+  "element": "Water",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "cleric_undertow": {
+  "effect": "splash",
+  "element": "Water",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "cleric_dawn_lance": {
+  "effect": "pierce",
+  "element": "Light",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "cleric_lantern_ward": {
+  "effect": "radiance",
+  "element": "Light",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "cleric_winter_hush": {
+  "effect": "frost",
+  "element": "Ice",
+  "target": "foe",
+  "tier": "legendary"
+ },
+ "cleric_second_dawn": {
+  "effect": "first_lantern_flame",
+  "element": "Light",
+  "target": "hero",
+  "tier": "legendary"
+ },
+ "rogue_gale_cut": {
+  "effect": "slash",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "rogue_dust_devil": {
+  "effect": "smoke",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "ranger_rain_of_arrows": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "ranger_hawk_mark": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "ranger_windwalker": {
+  "effect": "wind",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "epic"
+ },
+ "warrior_rockfall": {
+  "effect": "quake",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "rare"
+ },
+ "warrior_bastion_slam": {
+  "effect": "impact",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "uncommon"
+ },
+ "warrior_thornwall": {
+  "effect": "stone_shield",
+  "element": "Earth",
+  "target": "hero",
+  "tier": "uncommon"
+ },
+ "basic_strike": {
+  "effect": "slash",
+  "element": "None",
+  "target": "foe",
+  "tier": "common"
+ },
+ "basic_guard": {
+  "effect": "shield",
+  "element": "None",
+  "target": "hero",
+  "tier": "common"
+ },
+ "basic_mend": {
+  "effect": "heal",
+  "element": "None",
+  "target": "hero",
+  "tier": "common"
+ },
+ "basic_focus": {
+  "effect": "mana",
+  "element": "None",
+  "target": "hero",
+  "tier": "common"
+ },
+ "spell_arcane_bolt": {
+  "effect": "bolt",
+  "element": "Electricity",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_frost_bind": {
+  "effect": "frost",
+  "element": "Ice",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_ember_wave": {
+  "effect": "flame",
+  "element": "Fire",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_mana_ward": {
+  "effect": "shield",
+  "element": "None",
+  "target": "hero",
+  "tier": "spell"
+ },
+ "spell_mending_light": {
+  "effect": "radiance",
+  "element": "Light",
+  "target": "hero",
+  "tier": "spell"
+ },
+ "spell_sanctified_ground": {
+  "effect": "heal",
+  "element": "Light",
+  "target": "hero",
+  "tier": "spell"
+ },
+ "spell_smite_the_wicked": {
+  "effect": "holy_fire",
+  "element": "Light",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_purge": {
+  "effect": "splash",
+  "element": "Water",
+  "target": "hero",
+  "tier": "spell"
+ },
+ "spell_venom_hex": {
+  "effect": "poison",
+  "element": "Void",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_hunters_mark": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_war_shout": {
+  "effect": "shout",
+  "element": "None",
+  "target": "hero",
+  "tier": "spell"
+ },
+ "spell_rally_the_line": {
+  "effect": "shout",
+  "element": "None",
+  "target": "hero",
+  "tier": "spell"
+ },
+ "spell_sundering_roar": {
+  "effect": "shout",
+  "element": "None",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_smoke_veil": {
+  "effect": "shield",
+  "element": "Wind",
+  "target": "hero",
+  "tier": "spell"
+ },
+ "spell_bleeding_cut": {
+  "effect": "poison",
+  "element": "None",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_arrow_volley": {
+  "effect": "arrows",
+  "element": "Wind",
+  "target": "foe",
+  "tier": "spell"
+ },
+ "spell_snare_shot": {
+  "effect": "arrows",
+  "element": "Earth",
+  "target": "foe",
+  "tier": "spell"
+ }
+}
