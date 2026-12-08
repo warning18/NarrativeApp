@@ -85,6 +85,7 @@ class TowerBackdrop extends StatelessWidget {
       required this.floor,
       required this.child,
       this.asset,
+      this.stage,
       this.descent = false});
 
   final int floor;
@@ -95,6 +96,10 @@ class TowerBackdrop extends StatelessWidget {
   /// A picture to wear in place of the floor's (the end of a run).
   final String? asset;
   final Widget child;
+
+  /// A scene drawn on the plate itself, under [child] (the bonfire): it fills
+  /// the same box as the picture and reads the same cover transform.
+  final Widget? stage;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +125,7 @@ class TowerBackdrop extends StatelessWidget {
                 towerBandOf(floor) == 3 ? _towerCrownVeil : _towerBackdropVeil,
           ),
         ),
+        if (stage != null) Positioned.fill(child: stage!),
         // The season's leaves and petals: over the picture, under every
         // control and text, never over them (the user's weather rule).
         if (inkWeatherClockOf(context)?.season case final season?

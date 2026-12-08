@@ -133,14 +133,20 @@ const Set<VfxStyle> supportVfxStyles = {
 /// Styles the fight plays for itself, which the tiers leave as they are.
 const Set<VfxStyle> systemVfxStyles = _systemStyles;
 
-/// How long a style plays, in milliseconds.
-int vfxDurationMs(VfxStyle style) {
+/// How much slower the skills' animations play than they were drawn (the
+/// user, 8 Dec: "slow down the skills slightly"): every effect's length, the
+/// painted effects' and the hero's lunge. The one number to tune. FAST and the
+/// Dice speed (VfxBurst.timeScale) apply on top; Reduce Motion plays none.
+const double vfxPace = 1.22;
+
+/// How long a style plays, in milliseconds, at [vfxPace].
+int vfxDurationMs(VfxStyle style) => (_baseDurationMs(style) * vfxPace).round();
+
+int _baseDurationMs(VfxStyle style) {
   switch (style) {
     case VfxStyle.meteor:
     case VfxStyle.phase:
       return 1000;
-    case VfxStyle.fireball:
-    case VfxStyle.bolt:
     case VfxStyle.arrow:
     case VfxStyle.drain:
     case VfxStyle.volley:
@@ -148,6 +154,12 @@ int vfxDurationMs(VfxStyle style) {
     case VfxStyle.radiance:
     case VfxStyle.voidRift:
       return 850;
+    case VfxStyle.bolt:
+      // A spark gathers (140 ms), the bolt crosses (200 ms), then the blow.
+      return 1000;
+    case VfxStyle.fireball:
+      // A flame grows (200 ms), the ball lobs over (450 ms), then the blow.
+      return 1300;
     case VfxStyle.pierce:
     case VfxStyle.miss:
     case VfxStyle.crit:
@@ -602,15 +614,26 @@ const Duration vfxHitStopCooldown = Duration(milliseconds: 500);
 /// More effects than this in flight at once thin their extra details.
 const int vfxCrowdedBursts = 4;
 
+/// The styles whose blow has the same moves (v2.10.263, the user's pick of
+/// the animation review): the target is knocked back and shaken, its number
+/// pops, and square sparks fly; the bolt gathers and crosses, the fireball
+/// grows and lobs over.
+bool vfxHasMoves(VfxStyle style) =>
+    style == VfxStyle.slash ||
+    style == VfxStyle.bolt ||
+    style == VfxStyle.fireball;
+
 /// When, in a style's own time (0 to 1), its blow lands: a projectile on
 /// arrival, a meteor as it falls, a beam as it reaches the ground,
 /// anything else almost at once. The strong tiers' flash and shockwave
 /// start here.
 double vfxImpactAt(VfxStyle style) {
   switch (style) {
-    case VfxStyle.arrow:
     case VfxStyle.bolt:
+      return 0.34;
     case VfxStyle.fireball:
+      return 0.5;
+    case VfxStyle.arrow:
     case VfxStyle.volley:
       return 0.45;
     case VfxStyle.meteor:

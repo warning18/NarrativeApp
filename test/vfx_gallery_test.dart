@@ -66,7 +66,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     await tester.tap(find.byKey(const Key('vfx_gallery_play_all')));
-    for (var i = 0; i < 100; i++) {
+    for (var i = 0; i < 160; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(tester.takeException(), isNull);

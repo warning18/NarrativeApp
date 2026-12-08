@@ -39,7 +39,7 @@ void main() {
         ring: ring,
       );
 
-  testWidgets('a plate stands in for the stone; the kind is its border',
+  testWidgets('a plate stands in for the stone; one edge colour is its border',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(body: Center(child: tile(dieSkinOf('flame_die'))))));
@@ -51,7 +51,8 @@ void main() {
         .where((d) => d.border != null)
         .single
         .border! as Border;
-    expect(border.top.color, const Color(0xFFB71C1C));
+    // v2.10.265: the die's own edge on every face, not the kind's colour.
+    expect(border.top.color, dieSkinOf('flame_die').edge);
     expect(border.top.width, 2);
     // A picked face wears the ring, a little thicker.
     await tester.pumpWidget(MaterialApp(

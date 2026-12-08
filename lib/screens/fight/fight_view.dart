@@ -898,6 +898,7 @@ extension _FightView on _FightScreenState {
     double cube = 46,
     Animation<double>? roll,
     DieAngles? Function(double u)? tumbleAt,
+    double Function(double u)? squashAt,
     bool hideName = false,
   }) {
     final accent = _accentFor(actor);
@@ -920,6 +921,8 @@ extension _FightView on _FightScreenState {
       size: cube,
       roll: roll ?? _rollController,
       tumbleAt: tumbleAt,
+      squashAt: squashAt,
+      glowScale: _foeTime(1000).inMilliseconds / 1000,
       rolling: spinning,
       fx: face == null ? null : dieFxOf(_faceKindOf(face)),
       big: face != null && (face.type == 'Skill' || face.value >= 8),

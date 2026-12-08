@@ -236,6 +236,22 @@ class DiceThrowPlan {
     );
   }
 
+  /// How flat die [i] is squashed at [u] (0 to 1 of the throw): a pulse of up
+  /// to 0.2, 0.1 and 0.05 at its first, second and third touch of the floor,
+  /// each over [_squashWindow] of the throw; 0 in the air and for a reduced
+  /// throw (it has no contacts).
+  double squash(int i, double u) {
+    var a = 0.0;
+    final hits = contacts[i];
+    for (var k = 0; k < hits.length; k++) {
+      final x = (u - hits[k]) / _squashWindow;
+      if (x > 0 && x < 1) a += math.sin(math.pi * x) * 0.2 / (1 << k);
+    }
+    return a;
+  }
+
+  static const double _squashWindow = 0.06;
+
   /// The throw of [seats], each die in its own way.
   static DiceThrowPlan _thrown(
     List<DiceThrowSeat> seats,

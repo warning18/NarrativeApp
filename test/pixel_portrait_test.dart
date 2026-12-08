@@ -71,7 +71,8 @@ void main() {
     expect(_has('portrait_still'), isTrue);
     await tester.pump(const Duration(milliseconds: 250));
     expect(_has('portrait_lunge'), isTrue);
-    await tester.pump(const Duration(milliseconds: 800));
+    // (the lunge plays at the skills' pace: 927 ms)
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(_has('portrait_still'), isTrue);
 
     // A cue for another card does nothing.

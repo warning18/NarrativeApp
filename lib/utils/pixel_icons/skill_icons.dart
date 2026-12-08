@@ -11,11 +11,10 @@ class SkillIcons {
   /// Skills drawn with another's icon until they have their own (the
   /// v1.182 dice-tampering moves).
   static const Map<String, String> _borrowed = {
-    // The basic faces as skills (Core, v2.10.216) until Art draws them.
+    // The basic faces as skills (Core, v2.10.216) until Art draws them (the
+    // strike and the guard have theirs since v2.10.265).
     'basic_focus': 'focus_mind',
-    'basic_guard': 'brace',
     'basic_mend': 'mending_touch',
-    'basic_strike': 'improvised_strike',
     'edict_of_silence': 'disorienting_pulse',
     'glass_reflection': 'mage_mana_shield',
     'hex_of_ill_luck': 'voidkin_entropy_touch',

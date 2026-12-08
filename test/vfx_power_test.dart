@@ -216,7 +216,8 @@ void main() {
           i++;
         }
       }
-      for (var frame = 0; frame < 50; frame++) {
+      // The skills play at vfxPace (22% slower): a little longer to go quiet.
+      for (var frame = 0; frame < 70; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(tester.takeException(), isNull);
@@ -349,7 +350,8 @@ void main() {
         return Offset(moved.x, moved.y);
       }
 
-      // A light slash lands without a word.
+      // A light slash lands with the slash's own moves (v2.10.263): reported
+      // with its push and its shake, the way the caster is facing.
       controller.play(
           style: VfxStyle.slash,
           target: foe,
@@ -359,7 +361,12 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
-      expect(impacts, isEmpty);
+      expect(impacts, hasLength(1));
+      expect(impacts.single.tier, VfxTier.light);
+      expect(impacts.single.knock, 12);
+      expect(impacts.single.shake, 2);
+      expect(impacts.single.dir.dx, greaterThan(0));
+      impacts.clear();
 
       // A mighty one: reported as it lands, and the foe's card is shoved.
       controller.play(

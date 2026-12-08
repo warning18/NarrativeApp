@@ -168,6 +168,15 @@ extension _FightEffects on _FightScreenState {
     final weapon = _weaponOf(actor);
     final style = styleForFace(face.type, skill, weapon: weapon?.$1);
     final support = isSupportSkill(skill);
+    // The skill's painted effect (v2.10.264, see painted_fx.dart): a plain
+    // strike plays the basic strike's. An enemy's skill has none.
+    final painted = paintedFxFor(face.type == 'Skill'
+        ? _effectiveSkillId(face)
+        : face.type == 'Attack'
+            ? 'basic_strike'
+            : null);
+    var paintedUsed = false;
+    final pace = _foeTime(1000).inMilliseconds / 1000;
     // A plain strike plays at the weight of the weapon in hand.
     final rarity =
         skill == null ? weapon?.$2 : skill['rarity']?.toString().toLowerCase();
@@ -205,7 +214,12 @@ extension _FightEffects on _FightScreenState {
           textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
           power: power,
           accent: vfxAccentOf(skill),
+          // The same pace as the rest of the turn: FAST and the Dice speed
+          // shorten the blow's new moves with it.
+          timeScale: pace,
+          painted: painted,
         );
+        paintedUsed = painted != null;
         if (result.isCritical) {
           _vfx.play(
               style: VfxStyle.crit, target: targetKey, delayMs: delayMs + 250);
@@ -248,7 +262,10 @@ extension _FightEffects on _FightScreenState {
         textKind: VfxTextKind.heal,
         power: powerFor(healing, actor.maxHealth),
         accent: vfxAccentOf(skill),
+        timeScale: pace,
+        painted: paintedUsed ? null : painted,
       );
+      paintedUsed = paintedUsed || painted != null;
     }
     if (block > 0) {
       _vfx.play(
@@ -258,7 +275,10 @@ extension _FightEffects on _FightScreenState {
         text: '+$block',
         textKind: VfxTextKind.block,
         power: powerFor(block, actor.maxHealth),
+        timeScale: pace,
+        painted: paintedUsed ? null : painted,
       );
+      paintedUsed = paintedUsed || painted != null;
     }
     if (result.manaGained > 0) {
       _vfx.play(
@@ -267,6 +287,25 @@ extension _FightEffects on _FightScreenState {
         delayMs: delayMs,
         text: '+${result.manaGained}',
         textKind: VfxTextKind.mana,
+        timeScale: pace,
+        painted: paintedUsed ? null : painted,
+      );
+      paintedUsed = paintedUsed || painted != null;
+    }
+    // A skill with no number of its own (a shout, a stance) still plays its
+    // painted effect: on the hero, or on the foe it was aimed at.
+    if (painted != null && !paintedUsed && face.type != 'Empty') {
+      _vfx.play(
+        style: style,
+        target: painted.onHero || target == null
+            ? actorKey
+            : _enemyAimKey(target.key),
+        source: actorKey,
+        element: element,
+        delayMs: delayMs,
+        hit: false,
+        timeScale: pace,
+        painted: painted,
       );
     }
     if (face.type == 'Empty') {

@@ -11,6 +11,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../combat/skill_vfx.dart' show vfxPace;
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../utils/pixel_icons/enemy_icons.dart';
@@ -24,7 +26,7 @@ enum PortraitCue { hit, lunge, death }
 /// How long each lasts, in milliseconds.
 int portraitCueMs(PortraitCue cue, {bool boss = false}) => switch (cue) {
       PortraitCue.hit => 520,
-      PortraitCue.lunge => 760,
+      PortraitCue.lunge => (760 * vfxPace).round(),
       PortraitCue.death => boss ? 1500 : 1100,
     };
 

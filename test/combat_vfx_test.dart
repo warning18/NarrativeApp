@@ -213,7 +213,8 @@ void main() {
         );
         i++;
       }
-      for (var frame = 0; frame < 40; frame++) {
+      // (the skills play at vfxPace, 22% slower than drawn)
+      for (var frame = 0; frame < 60; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(tester.takeException(), isNull);
@@ -301,7 +302,7 @@ void main() {
           textKind: VfxTextKind.damage);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      for (var frame = 0; frame < 30; frame++) {
+      for (var frame = 0; frame < 45; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(tester.binding.hasScheduledFrame, isFalse);
