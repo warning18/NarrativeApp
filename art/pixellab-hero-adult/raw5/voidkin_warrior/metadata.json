@@ -1,0 +1,55 @@
+{
+  "group_id": "1a264098-8701-476b-ad86-b7d622053bc3",
+  "states": [
+    {
+      "character": {
+        "id": "0044f990-5e1d-4065-87a9-06c572ad4db5",
+        "name": "Idle",
+        "prompt": "a voidkin warrior with a solid black face and two small clear white eyes, pointed ears, short black hair, a small violet mark on the forehead, no horns, plain dark brown leather tunic with a fur collar, a leather belt, plain trousers and boots, a short sword at the hip, pixel art hero",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-08T11:28:00.604292+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "walk_east": {
+            "east": [
+              "Idle/animations/walk_east/east/frame_000.png",
+              "Idle/animations/walk_east/east/frame_001.png",
+              "Idle/animations/walk_east/east/frame_002.png",
+              "Idle/animations/walk_east/east/frame_003.png",
+              "Idle/animations/walk_east/east/frame_004.png",
+              "Idle/animations/walk_east/east/frame_005.png"
+            ]
+          },
+          "idle_east": {
+            "east": [
+              "Idle/animations/idle_east/east/frame_000.png",
+              "Idle/animations/idle_east/east/frame_001.png",
+              "Idle/animations/idle_east/east/frame_002.png",
+              "Idle/animations/idle_east/east/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-08T11:30:18.852117"
+}
