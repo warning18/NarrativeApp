@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.259+1341]
+
+### Removed
+- The Settings row "Try the Green Descent": the Descent has been live since 2.10.256, so the switch and the code behind it (`tower_descent_try.dart`) are gone; the entry page shows the Descent card from the game's own switch and Core's lock.
+
 ## [2.10.258+1340]
 
 ### Changed
