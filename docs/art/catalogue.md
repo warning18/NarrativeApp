@@ -211,3 +211,9 @@ wind, whirl, splash, mana, poison, claw, quake, volley: 8 stills + 1 retry (quak
 Update (8 Dec, user: "Attack bonfire is weird, remove it"): the batch-2 `flame` and `holy_fire` families are **not used**; strips removed from the hand-off; flame skills map to `fireball_burst`, holy-fire skills to `radiance` with a warm fire tint. 0 gens.
 
 Update (8 Dec, user): `first_lantern_flame` is **not used (user, 8 Dec)**; cleric_second_dawn and wrath_of_dawn use `radiance` with the fire_warm tint. 0 gens; the set stays closed at 101.
+
+## N3b: new skill icons for the basic attack and the shield (Manager, user's notes on v2.10.264), 4 gens
+create_image_pixen 16x16, 2 seeds each (strike: a plain steel sword; guard: a round wooden shield with a steel rim), Apollo-snapped, hard alpha. Chosen: seed 1 of each (`art/pixellab-basicicons/final/basic_strike.png`, `basic_guard.png`, 16x16); the others stay in `raw/`. Board `boards/basic-icons-n3b.png` (today's improvised_strike and brace beside the new ones). They are object icons without a rarity frame; a diamond or shield frame can be added by code if UX wants it. Not handed to UX yet. Counted separately from the 101 of the skill-effects envelope.
+
+## N2: head-animated idle, test on the voidkin rogue, 1 gen
+animate_image on a 64x64 padded frame (hero at x 8, y 12), 8 frames, "idle: breathing, the head tilts and turns a little": `art/pixellab-headidle/raw/voidkin_rogue_0/f0-f8.png`. GIF beside the current idle: `boards/head-idle-test-voidkin-rogue.gif`, frames `boards/head-idle-test-frames.png`. Not handed to UX.
