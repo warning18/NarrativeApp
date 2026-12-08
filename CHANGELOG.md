@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.268+1350]
+
+### Changed
+- Tower: **the weather comes in spells** (the user's "make weather an occurrence, like events"; rules 18). Clear is the usual sky, about 60% of floors. A spell of one weather lasts 2 or 3 floors, then the sky clears for at least a floor. Each climb sees one or two weathers a band (rain and fog low; dust, ash and fog in the middle; snow and ash at the top), 2.4 on average over the climb, and each band stays clear in a quarter of climbs. The storms of floors 5 and 10 (rain) and the sandstorms of 15 and 20 (dust) are no longer forced: they come when a spell of that weather covers the floor, and a spell is likelier to start just before those floors. Win rates are unchanged (within 0.4 points overall). A climb begun before keeps its floor-by-floor sky.
+
 ## [2.10.267+1349]
 
 ### Changed

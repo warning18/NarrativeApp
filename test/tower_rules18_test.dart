@@ -5,7 +5,6 @@
 // floor sky.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
-import 'package:narrative_data_app/data/tower/tower_floors.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
