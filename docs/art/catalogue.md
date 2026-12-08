@@ -187,3 +187,6 @@ Still: pixflux 64x64 in the hero palette (the Tower's 17-colour ink set has no o
 
 ## Seated hero test (orc warrior, Manager 8 Dec), 1 gen
 animate_image 64x64 frame, 8 frames, "sits down, legs crossed, facing right" from the orc warrior east (`art/pixellab-bonfire/raw/seat_0/`): the hero sits down in 4 frames and holds a seated pose in the last 4. Board `boards/seated-test-orc.{png,gif}`. Full set: 25 heroes (5 peoples x 5 callings), 1 gen each = 25 gens, idle by code (1 px bob).
+
+## Seated orcs (user: "Go for orc"), 4 gens (warrior was the test): all 5 orc callings sit down well
+animate_image from each east doll, 64x64, 8 frames, same prompt. Staged in `art/handoff/orc-seated/` (brief inside), previews `boards/seated-orc-<calling>.gif`. Seated gens so far 5 (test + 4); 20 heroes remain (humans, elves, dwarves, voidkin).
