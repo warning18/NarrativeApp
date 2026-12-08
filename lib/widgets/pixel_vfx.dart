@@ -281,6 +281,14 @@ class PixelVfxTints {
     }
   }
 
+  /// Starts loading and recolouring [assets] in [palette] (the painted
+  /// skill effects, see painted_fx.dart).
+  static void requestAssets(Iterable<String> assets, VfxPalette palette) {
+    for (final asset in assets) {
+      of(asset, palette);
+    }
+  }
+
   /// Starts loading and recolouring what [style] plays in [palette].
   static void request(VfxStyle style, VfxPalette palette) {
     for (final asset in pixelAssetsFor(style)) {

@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../combat/skill_vfx.dart';
 import '../theme/stitched_ink.dart' show InkFonts;
+import 'painted_fx.dart';
 import 'pixel_portrait.dart';
 import 'pixel_vfx.dart';
 
@@ -45,12 +46,15 @@ class VfxBurst {
     this.hit = true,
     this.accent = VfxAccent.none,
     this.timeScale = 1,
+    this.painted,
     required this.seed,
   })  : tier = vfxTierFor(power),
-        durationMs = (vfxDurationMs(style) *
-                vfxDurationFactor(vfxTierFor(power)) *
-                timeScale)
-            .round(),
+        durationMs = painted != null
+            ? (painted.plan.ms * timeScale).round()
+            : (vfxDurationMs(style) *
+                    vfxDurationFactor(vfxTierFor(power)) *
+                    timeScale)
+                .round(),
         particles = _makeParticles(seed);
 
   final VfxStyle style;
@@ -80,6 +84,10 @@ class VfxBurst {
   /// speed): every timing of the effect, its number's too, is multiplied by
   /// it.
   final double timeScale;
+
+  /// The skill's painted effect (see painted_fx.dart), drawn in place of the
+  /// style's strips; null for an enemy's skill, a status, a heal of the fight.
+  final PaintedFx? painted;
   final VfxTier tier;
   final int seed;
   final int durationMs;
@@ -100,7 +108,10 @@ class VfxBurst {
   /// When, on the layer's clock, the blow lands (see [vfxImpactAt]).
   Duration get impactAt =>
       startAt! +
-      Duration(milliseconds: (vfxImpactAt(style) * durationMs).round());
+      Duration(
+          milliseconds: painted != null
+              ? (painted!.plan.impactMs * timeScale).round()
+              : (vfxImpactAt(style) * durationMs).round());
 
   /// How long the burst stays on screen: its style, then its number.
   int get lifeMs =>
@@ -239,9 +250,15 @@ class CombatVfxController extends ChangeNotifier {
     bool? hit,
     VfxAccent accent = VfxAccent.none,
     double timeScale = 1,
+    PaintedFx? painted,
   }) {
-    final palette = paletteFor(style, element);
-    PixelVfxTints.request(style, palette);
+    final palette =
+        painted != null ? paintedPalette(painted) : paletteFor(style, element);
+    if (painted != null) {
+      PixelVfxTints.requestAssets(paintedAssetsFor(painted), palette);
+    } else {
+      PixelVfxTints.request(style, palette);
+    }
     _queue.add(VfxBurst(
       style: style,
       palette: palette,
@@ -257,6 +274,7 @@ class CombatVfxController extends ChangeNotifier {
       hit: hit ?? _isBlow(style, textKind),
       accent: accent,
       timeScale: timeScale,
+      painted: painted,
       seed: _seed++ * 7919,
     ));
     notifyListeners();
@@ -513,7 +531,10 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
         widget.controller._emitCue(VfxCue(burst.target, PortraitCue.hit));
       }
       final moves = burst.hit && vfxHasMoves(burst.style);
+      // A showpiece that lands hard (the giant's foot) shakes the screen.
+      final hard = burst.hit && (burst.painted?.plan.hard ?? false);
       if (!moves &&
+          !hard &&
           (burst.tier.index < VfxTier.strong.index ||
               systemVfxStyles.contains(burst.style))) {
         continue;
@@ -524,14 +545,14 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
       final away = from == null || to == null ? Offset.zero : to - from;
       widget.controller._reportImpact(VfxImpact(
         target: burst.target,
-        tier: burst.tier,
+        tier: hard ? VfxTier.mighty : burst.tier,
         hit: burst.hit,
         palette: burst.palette,
         dir: away.distance == 0 ? Offset.zero : away / away.distance,
         knock: knock.knock,
         shake: knock.shake,
       ));
-      if (burst.tier == VfxTier.mighty &&
+      if ((burst.tier == VfxTier.mighty || hard) &&
           burst.hit &&
           !widget.reducedMotion &&
           _heldUntil == null &&
@@ -611,7 +632,16 @@ class _VfxPainter extends CustomPainter {
       final t = elapsedMs / burst.durationMs;
       // Reduce Motion: no flight, no push; the blow shows as a 150 ms flash on
       // its target, then its number.
-      if (reducedMotion && burst.hit && vfxHasMoves(burst.style)) {
+      final painted = burst.painted;
+      if (reducedMotion && painted != null) {
+        paintPaintedStill(canvas,
+            fx: painted,
+            palette: burst.palette,
+            rect: target,
+            sourceRect: source,
+            sinceBlowMs: elapsedMs - painted.plan.impactMs * burst.timeScale,
+            s: min(target.width, target.height).clamp(40.0, 110.0));
+      } else if (reducedMotion && burst.hit && vfxHasMoves(burst.style)) {
         final at = vfxImpactAt(burst.style) * burst.durationMs;
         final since = elapsedMs - at;
         if (since >= 0 && since < 150) {
