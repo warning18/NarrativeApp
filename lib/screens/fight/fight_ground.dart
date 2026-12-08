@@ -464,8 +464,8 @@ extension _FightGround on _FightScreenState {
   WeatherKind get _visualSky {
     final tower = FightPlateOverride.maybeOf(context);
     if (tower == null) return _sky.kind;
-    final seed = ref.read(towerProvider).value?.run?.seed ?? 0;
-    return towerSkyOf(seed, tower.floor).kind;
+    final run = ref.read(towerProvider).value?.run;
+    return towerSkyOf(run?.seed ?? 0, tower.floor, rules: run?.rules).kind;
   }
 
   /// The day's weather over the whole screen, cards and board included: it

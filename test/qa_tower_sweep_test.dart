@@ -212,6 +212,7 @@ void main() {
     towerRiskyGambleOverride = true;
   }
   final doors = sweepEnv('TOWER_SWEEP_DOORS', 'live') == 'on';
+  final sweepRules = int.tryParse(sweepEnv('TOWER_SWEEP_RULES', ''));
   if (doors) towerDoorsOverride = true;
   final data = towerDataFromAssets();
   if (career != null && career.isNotEmpty) _careers(career, data);
@@ -273,11 +274,14 @@ void main() {
                   data,
                   resumeEvery > 0 && seed % resumeEvery == 0,
                   clanId: sworn,
-                  rules: weather
-                      ? towerWeatherRules
-                      : doors
-                          ? towerDoorRules
-                          : null)));
+                  // TOWER_SWEEP_RULES=17: the climbs on those rules (a
+                  // rules change measured against the one before).
+                  rules: sweepRules ??
+                      (weather
+                          ? towerWeatherRules
+                          : doors
+                              ? towerDoorRules
+                              : null))));
               runs++;
             }
           }

@@ -34,7 +34,7 @@ void main() {
   /// A seed whose [floor] has the sky [kind] (a storm or not).
   int seedFor(WeatherKind kind, int floor, {bool storm = false}) {
     for (var seed = 1; seed < 500; seed++) {
-      final sky = towerSkyFor(seed, floor);
+      final sky = towerSkyFor(seed, floor, rules: towerWeatherRules);
       if (sky.kind == kind && sky.storm == storm) return seed;
     }
     throw StateError('no seed for $kind on floor $floor');

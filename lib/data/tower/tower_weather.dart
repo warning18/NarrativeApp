@@ -41,6 +41,7 @@ import '../weather_effects.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart' show TowerData;
 import 'tower_run.dart';
+import 'tower_tables.dart' show towerRulesLive;
 
 // ---------------------------------------------------------------------------
 // The sky.
@@ -61,8 +62,21 @@ class TowerSky {
   final double fall;
 }
 
-/// The sky of floor [floor] of the run with [seed] (TowerRun.seed).
-TowerSky towerSkyFor(int seed, int floor) {
+/// The first rules whose sky comes in spells (v2.10.266, the user's "make
+/// weather an occurrence, like events"): [towerSpellSkyFor]. A climb begun
+/// on rules 17 or before keeps the floor-by-floor sky ([towerFloorSkyFor]).
+const int towerWeatherSpellRules = 18;
+
+/// The sky of floor [floor] of the run with [seed] (TowerRun.seed) on
+/// [rules] (TowerRun.rules): in spells from [towerWeatherSpellRules], floor
+/// by floor before.
+TowerSky towerSkyFor(int seed, int floor, {int rules = towerRulesLive}) =>
+    rules >= towerWeatherSpellRules
+        ? towerSpellSkyFor(seed, floor)
+        : towerFloorSkyFor(seed, floor);
+
+/// The sky floor by floor (rules 13 to 17): each floor rolls its own.
+TowerSky towerFloorSkyFor(int seed, int floor) {
   final roll = Random(seed * 7919 + floor * 104729).nextDouble();
   final band = floor <= 10
       ? 0
@@ -98,6 +112,102 @@ TowerSky towerSkyFor(int seed, int floor) {
     return const TowerSky(WeatherKind.dust, storm: true, fall: 1.0);
   }
   return TowerSky(kind, storm: storm, fall: storm ? 1.0 : fall);
+}
+
+// The spells (rules 18). Clear is the Tower's usual sky; weather comes as an
+// occurrence, a spell of 2 or 3 floors of one kind, then at least one clear
+// floor. Each climb draws, band by band, whether the band stays clear
+// ([towerSpellBandClear]) and which one or two of its band's kinds it will
+// see ([towerSpellPalettes], [towerSpellTwoKinds]), so the variety is from
+// climb to climb, not inside one. The storms are no longer forced: a
+// Warden's or Boss's floor of the first two bands is likelier to fall in a
+// spell ([towerSpellStormStart] on the floor before it), and is a storm when
+// that spell is rain (floors 5 and 10) or dust (15 and 20, a sandstorm).
+// Measured over 20,000 seeds: about 60% of floors clear; a climb sees 2.4
+// kinds on average (1 kind 15%, 2 38%, 3 34%, 4 10%); each band stays clear
+// in a quarter of climbs; floors 5 and 10 a storm about 1 time in 5, floors
+// 15 and 20 a sandstorm about 1 in 7.
+
+/// Each band's kinds (the Lower Stairs damp, the Middle Halls dry and
+/// burnt, the Crown snow and ash), with their weights.
+const List<Map<WeatherKind, double>> towerSpellPalettes = [
+  {WeatherKind.rain: 0.55, WeatherKind.fog: 0.45},
+  {WeatherKind.dust: 0.40, WeatherKind.ash: 0.35, WeatherKind.fog: 0.25},
+  {WeatherKind.snow: 0.65, WeatherKind.ash: 0.35},
+];
+
+/// The chance a band stays clear for the whole climb.
+const double towerSpellBandClear = 0.25;
+
+/// The chance a band's spells draw on two of its kinds instead of one.
+const double towerSpellTwoKinds = 0.25;
+
+/// The chance a clear floor starts a spell.
+const double towerSpellStart = 0.45;
+
+/// The chance on the floor before a Warden's or Boss's floor of the first
+/// two bands (4, 9, 14, 19), so a spell covers it.
+const double towerSpellStormStart = 0.7;
+
+/// The sky of floor [floor] of the run with [seed] in spells: the same seed
+/// and floor give the same sky.
+TowerSky towerSpellSkyFor(int seed, int floor) {
+  final band = floor <= 10
+      ? 0
+      : floor <= 20
+          ? 1
+          : 2;
+  final kind = towerSpellBandOf(seed, band)[(floor - 1) % 10];
+  final fall = const [0.5, 0.75, 1.0][band];
+  if (kind == WeatherKind.clear) return TowerSky(kind, fall: fall);
+  final storm = band < 2 &&
+      floor % 5 == 0 &&
+      (kind == WeatherKind.rain || kind == WeatherKind.dust);
+  return TowerSky(kind, storm: storm, fall: storm ? 1.0 : fall);
+}
+
+/// The kinds of band [band]'s ten floors (0, the Lower Stairs, to 2, the
+/// Crown) in the run of [seed]; WeatherKind.clear for a clear floor.
+List<WeatherKind> towerSpellBandOf(int seed, int band) {
+  final random = Random(seed * 7919 + band * 104729 + 31337);
+  final floors = List.filled(10, WeatherKind.clear);
+  if (random.nextDouble() < towerSpellBandClear) return floors;
+  final palette = Map.of(towerSpellPalettes[band]);
+  WeatherKind pick() {
+    var roll = random.nextDouble() * palette.values.reduce((a, b) => a + b);
+    for (final e in palette.entries) {
+      roll -= e.value;
+      if (roll <= 0) return e.key;
+    }
+    return palette.keys.last;
+  }
+
+  final kinds = [pick()];
+  if (random.nextDouble() < towerSpellTwoKinds && palette.length > 1) {
+    palette.remove(kinds.first);
+    kinds.add(pick());
+  }
+  var at = 0;
+  while (at < floors.length - 1) {
+    final floor = band * 10 + at + 1;
+    final chance = band < 2 && (floor + 1) % 5 == 0
+        ? towerSpellStormStart
+        : towerSpellStart;
+    if (random.nextDouble() >= chance) {
+      at++;
+      continue;
+    }
+    final length = random.nextDouble() < 0.5 ? 2 : 3;
+    final kind =
+        kinds.length == 1 ? kinds.first : kinds[random.nextInt(kinds.length)];
+    final end = (at + length).clamp(0, floors.length);
+    for (var i = at; i < end; i++) {
+      floors[i] = kind;
+    }
+    // At least one clear floor after a spell.
+    at = end + 1;
+  }
+  return floors;
 }
 
 // ---------------------------------------------------------------------------
@@ -205,8 +315,8 @@ class TowerFightWeather {
 /// The weather of floor [floor] of the run of [seed]; [ambush], a floor whose
 /// foes strike first (TowerFloor.ambush): no anomaly there.
 TowerFightWeather towerFightWeatherFor(int seed, int floor,
-    {bool ambush = false}) {
-  final sky = towerSkyFor(seed, floor);
+    {bool ambush = false, int rules = towerRulesLive}) {
+  final sky = towerSkyFor(seed, floor, rules: rules);
   if (ambush) return TowerFightWeather(sky: sky);
   final random = towerRandom(seed, floor, TowerStream.weather);
   final storm = towerStormAnomalyOf(sky);
@@ -230,7 +340,7 @@ TowerFightWeather? towerFightWeatherOf(TowerRun run, TowerFloor floor) {
   if (!run.weather || run.rules < towerWeatherRules) return null;
   // The calm first fight: no anomaly, as an ambush's.
   return towerFightWeatherFor(run.seed, run.floor,
-      ambush: floor.ambush || floor.calm);
+      ambush: floor.ambush || floor.calm, rules: run.rules);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,

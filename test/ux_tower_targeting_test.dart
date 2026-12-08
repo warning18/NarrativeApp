@@ -57,8 +57,14 @@ void main() {
 
     Future<void> boot(int seed, int floor, Size size,
         {AppLanguage lang = AppLanguage.en}) async {
+      // On rules 17, the floor-by-floor sky this case was written on (rules
+      // 18 deals the sky in spells; nothing else differs).
       var run = towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: 17,
+          data: data);
       if (floor > 1) run = run.copyWith(floor: floor);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
