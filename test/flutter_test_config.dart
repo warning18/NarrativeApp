@@ -35,7 +35,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // The Tower's tabs and chips arrive with the climb: off, all shown
   // (test/ux_tower_discovery_test.dart plays it).
   towerDiscoveryOn = false;
-  // The Green Descent (live since v2.10.257) beside the climb: off, the
+  // The Green Descent (live since v2.10.256) beside the climb: off, the
   // Tower's start shows the climb alone; the Descent's own tests turn it on
   // (test/ux_descent_entry_test.dart, test/tower_descent_test.dart).
   descentOverride = false;

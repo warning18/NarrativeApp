@@ -224,7 +224,7 @@ void main() {
         jsonEncode(const TowerProgress().toJson()), isNot(contains('descent')));
   });
 
-  test('the switch is on (v2.10.257), behind the first win', () {
+  test('the switch is on (v2.10.256), behind the first win', () {
     expect(descentLive, isTrue);
     // The tests' config holds it off (flutter_test_config.dart); the game's:
     final held = descentOverride;

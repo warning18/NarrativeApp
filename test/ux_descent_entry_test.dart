@@ -125,7 +125,7 @@ void main() {
       (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
-    // Live since v2.10.257, behind the discovery's first win: a fresh
+    // Live since v2.10.256, behind the discovery's first win: a fresh
     // record shows the climb alone.
     descentOverride = null;
     towerDiscoveryOn = true;

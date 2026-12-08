@@ -1,7 +1,7 @@
 // The Green Descent's run (Descent PR 2, docs/proposals/descent-rules.md
 // §2–§3): a TowerRun in TowerMode.descent, its way down the map
 // (descent_map.dart) saved as the path it took. Behind [descentOn], on
-// since v2.10.257 (after the first win); a Tower climb plays and saves as
+// since v2.10.256 (after the first win); a Tower climb plays and saves as
 // before.
 //
 // A descent is the Tower's run with a map in place of the stairs:
@@ -34,7 +34,7 @@ import 'tower_hero.dart' show TowerData;
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
-/// Whether the Green Descent can be started: on since v2.10.257 (the
+/// Whether the Green Descent can be started: on since v2.10.256 (the
 /// user's go), behind the discovery's first win
 /// (tower_discovery.dart, TowerFeature.descent).
 const bool descentLive = true;
