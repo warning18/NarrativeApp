@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 ### Changed
 - Tower: **the armour meter is on in the Tower** (the user's go, choice A). A Tower fight opens with a meter filled from the hero's armour, blocks add to it, and foe blows drain it first instead of armour cutting every blow. The meter-on tables were re-measured on the current Tower rules (rules 17), and the ranger's health per unlock rises to 1.50 so its climb stays where it was without the meter. Story fights keep today's armour cut (their own switch, off, until the story is re-tuned for the meter); the Settings row "Try the armour meter" now tries it in story fights.
+## [2.10.259+1341]
+
+### Removed
+- The Settings row "Try the Green Descent": the Descent has been live since 2.10.256, so the switch and the code behind it (`tower_descent_try.dart`) are gone; the entry page shows the Descent card from the game's own switch and Core's lock.
 
 ## [2.10.258+1340]
 

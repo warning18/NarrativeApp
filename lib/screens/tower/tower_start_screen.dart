@@ -31,7 +31,6 @@ import 'tower_discovery.dart';
 import 'tower_entry_door.dart';
 import 'tower_marks_screen.dart';
 import 'tower_motion.dart';
-import 'tower_descent_try.dart';
 import 'tower_providers.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
@@ -327,7 +326,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                         ])),
                   // The Green Descent beside the climb (the setting "Try the
                   // Green Descent", or once the game opens it).
-                  if ((ref.watch(descentTryProvider) || descentOn) &&
+                  if (descentOn &&
                       towerLockOpen(TowerFeature.descent, progress))
                     Positioned(
                         left: 12,

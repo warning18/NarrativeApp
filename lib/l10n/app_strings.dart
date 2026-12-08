@@ -2732,16 +2732,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La Descente verte',
   },
   // The Green Descent's entry and its run screen (UX-2).
-  'descent_try_setting_title': {
-    AppLanguage.en: 'Try the Green Descent',
-    AppLanguage.fr: 'Essayer la Descente verte',
-  },
-  'descent_try_setting_desc': {
-    AppLanguage.en:
-        'Shows the Green Descent next to the climb in the Tower, before it opens for everyone. Your climb is not touched.',
-    AppLanguage.fr:
-        'Montre la Descente verte à côté de l’ascension dans la Tour, avant son ouverture à tous. Votre ascension n’est pas touchée.',
-  },
   'armour_meter_setting_title': {
     AppLanguage.en: 'Try the armour meter',
     AppLanguage.fr: 'Essayer la jauge d’armure',
