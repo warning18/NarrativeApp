@@ -241,3 +241,6 @@ Ink tabs redo (user, 8 Dec): the radar disc is now a parchment wash (a pixflux 1
 
 ## Weather pop-in vignettes, 7 pictures (Manager, user; cap 10 gens), 9 gens
 pixflux 192x128 with the event vignettes' recipe (`art/pixellab-weather/vignette_gen.py`, cut-paper prompt, five colours forced, seed 1201): rain, storm, fog, dust, sandstorm, ash, snow; retries for dust and sandstorm (seed 1202; kept the first dust and the second sandstorm). Board `boards/weather-vignettes.png`; staged `art/handoff/weather-vignettes/` with a BRIEF. 9 of 10 gens. (The existing `art/pixellab-weather/gen.py` and `jobs.json` are the earlier weather-particle work and are untouched.)
+
+## The Tower merchant shopkeeper, 2 poses (Manager, user picked layout C; cap 4 gens), 3 gens
+create_character v3 from text, chibi, 48 px, 8 directions (id 2f1dbb68-b5e5-4ad3-9e41-7e61d246ab14, 2 gens): a stout bearded man, wide-brimmed hat, backpack with blankets, purse. Standing = the east or south-east view; seated = animate_image 64x64 8 frames sit-down from the east view (1 gen). Hero palette, hard alpha. Board `boards/merchant.png`, `boards/merchant-seated.gif`; staged `art/handoff/merchant/` with a BRIEF (held until the board is seen). 3 of 4 gens.
