@@ -49,6 +49,8 @@ import 'ink/ink_bands.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/fight_sprites.dart';
+import '../../data/tower/tower_discovery.dart' as core;
+import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
 import 'tower_face_disc.dart';
@@ -1036,6 +1038,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               },
             ),
           ),
+        TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
         // The bookmarks sit over the whole floor (the weather too).
         Positioned(
           top: 0,
@@ -1045,6 +1048,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               onTap: (b) =>
                   setState(() => _bookmark = _bookmark == b ? null : b)),
         ),
+        if (_bookmark == null)
+          const Positioned(
+              top: 84, left: 12, right: 12, child: TowerRevealLine()),
         if (_bookmark != null)
           Positioned(
             top: 82,
@@ -1247,7 +1253,8 @@ class _FloorIntro extends ConsumerWidget {
               },
             ),
             Wrap(spacing: 8, children: [
-              TowerCoinChip(coins: run.coins),
+              if (towerShows(ref, 'gold')) TowerCoinChip(coins: run.coins),
+              TowerNextLootChip(run: run),
               if (run.heat > 0)
                 TowerHeatChip(heat: run.heat, fever: run.isDescent),
             ]),
@@ -1333,8 +1340,12 @@ class _FloorIntro extends ConsumerWidget {
                   ),
                 ),
               ],
-              InkLabel(tr(ref, 'tower_oaths_label')),
-              _SwornRow(run: run),
+              // The oaths open with the climb's floor 10 (the discovery, Core's
+              // rule: towerOathsOpenIn).
+              if (!towerDiscoveryOn || core.towerOathsOpenIn(run)) ...[
+                InkLabel(tr(ref, 'tower_oaths_label')),
+                _SwornRow(run: run),
+              ],
               InkLabel(tr(ref, 'tower_foes')),
               InkFoeBand(
                 plate: run.isDescent

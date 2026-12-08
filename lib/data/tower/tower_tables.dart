@@ -122,11 +122,17 @@ const Map<String, double> towerProfessionPeakScale = {
 ///
 /// 16, Heat à la carte (tower_heat_carte.dart): a new climb may pick 2 or
 /// 3 Heat rules instead of a ladder level (towerCarteRules); a climb begun
-/// before keeps its ladder. Live: a new climb plays rules 16.
-const int towerRulesLive = 16;
+/// before keeps its ladder.
+///
+/// 17, the loot every 3 floors (towerLootEveryRules, the user's "too
+/// much loot: fewer, richer"): one loot table every [towerLootEvery]
+/// floors, [towerLootEveryTiers] chest tiers richer, the foes retuned. A
+/// climb begun on rules 16 keeps its loot on every floor. Live: a new climb
+/// plays rules 17 (16 is the switch back).
+const int towerRulesLive = 17;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 16;
+const int towerRulesMax = 17;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -371,6 +377,18 @@ const List<double> towerSurvivalScale = [
 /// on floor [towerR7BossFloor], the calling's [towerR7BossScale] (K2). On
 /// rules 11 ([towerCallingRules]): the calling's [towerR11ProfessionScale].
 double towerRulesScaleOf(int rules, String professionId,
+        {int floor = 0, bool armour = false}) =>
+    _towerRulesScaleOf(rules, professionId, floor: floor, armour: armour) *
+    (rules >= towerLootEveryRules
+        ? (floor >= 1 && floor <= towerLootEveryEarlyFloors
+            ? towerLootEveryEarlyScale
+            : (towerLootEveryCallingScale[professionId] ?? 1.0) *
+                (floor <= towerLootEveryMidFloors
+                    ? towerLootEveryMidScale
+                    : towerLootEveryLateScale))
+        : 1.0);
+
+double _towerRulesScaleOf(int rules, String professionId,
     {int floor = 0, bool armour = false}) {
   if (rules < 2) return 1.0;
   if (rules < towerSurvivalRules) {
@@ -515,7 +533,8 @@ double towerHealthPerUnlockFor(String raceId, String professionId,
                 (towerArmourProfessionHealthPerUnlock[professionId] ?? 1.0)
             : towerSurvivalHealthPerUnlockScale *
                 (towerSurvivalProfessionHealthPerUnlock[professionId] ?? 1.0))
-        : 1.0);
+        : 1.0) *
+    (rules >= towerLootEveryRules ? towerLootEveryHealthPerUnlock : 1.0);
 
 /// The share of max health back after a floor won on rules 3 (rules 1 and
 /// 2: [towerRecoveryShare]): HP is the climb's resource. Heat 3 and up
@@ -554,7 +573,10 @@ double towerProfessionScaleOf(String professionId,
         towerProfessionScale[professionId] ??
         1.0) *
     (events >= towerPeacefulEvents
-        ? (armour ? towerArmourPeacefulFoeScale : towerPeacefulFoeScale)
+        ? (rules >= towerLootEveryRules
+                ? towerLootEveryFoeScale
+                : towerPeacefulFoeScale) *
+            (armour ? towerArmourPeacefulFoeScale / towerPeacefulFoeScale : 1.0)
         : events >= 1
             ? towerEventsFoeScale
             : towerFoeScale);
@@ -1755,7 +1777,24 @@ const double towerHeatMarks = .25;
 /// (Ash's on the upper Tower), times Pyre's on the upper Tower; on rules
 /// [rules] 6 and up, rules 6's ([towerRetuneHeatFoeScale] ...); on rules 8
 /// Embers' is [towerR8HeatFoeScale].
-double towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
+double towerHeatScaleOf(int heat, int floor, {int rules = 1}) =>
+    _towerHeatScaleOf(heat, floor, rules: rules) *
+    (rules >= towerLootEveryRules
+        ? (towerHeatHas(heat, _towerHeatEmbers)
+                ? towerLootEveryEmbersScale
+                : 1.0) *
+            (towerHeatHas(heat, _towerHeatSmoke)
+                ? towerLootEverySmokeScale
+                : 1.0)
+        : 1.0);
+
+/// Rules 17's own Embers and Smoke on every foe (their loot every 3 floors
+/// left Heat 1 and 2 too close to the plain climb: 0.36 and 0.29 floors,
+/// QA's heat ladder asks 0.4 a step).
+const double towerLootEveryEmbersScale = 1.03;
+const double towerLootEverySmokeScale = 1.03;
+
+double _towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
   final retune = rules >= towerRetuneRules;
   final nine = rules >= towerHeatRules9;
   final fifteen = rules >= towerHeatRules15;
@@ -1878,3 +1917,58 @@ List<TowerHeatLevel> towerHeatCursesOf(int heat) => [
       for (final level in towerHeatLevels)
         if (towerHeatHas(heat, level.heat)) level,
     ];
+
+/// The loot table every [towerLootEvery] floors (the user's "too many card
+/// rewards, make them each 3 floors", 7 December 2026): its pouches and
+/// cards come on floors 1, 4, 7...; the floors between pay their coins and
+/// health as before, and the Level Up and clan offers keep their own pace.
+const int towerLootEvery = 3;
+
+/// The first floor whose win deals the loot table (then every
+/// [towerLootEvery] floors).
+const int towerLootEveryFirst = 1;
+
+/// The chest tiers a loot table every [towerLootEvery] floors is raised by
+/// (fewer, richer: the user's pick B).
+const int towerLootEveryTiers = 2;
+
+/// With the loot every [towerLootEvery] floors: the foes of floors 1 to
+/// [towerLootEveryEarlyFloors] times [towerLootEveryEarlyScale] (the climb's
+/// first floors with less gear), and above them each calling's foes times
+/// its [towerLootEveryCallingScale].
+const int towerLootEveryEarlyFloors = 10;
+const double towerLootEveryEarlyScale = 0.88;
+
+/// Floors [towerLootEveryEarlyFloors] + 1 to [towerLootEveryMidFloors] times
+/// [towerLootEveryMidScale] (the climbs with no unlocks back near 1.8% of
+/// tops), the floors above times [towerLootEveryLateScale] (the climbs with
+/// every unlock kept near 23%).
+const int towerLootEveryMidFloors = 20;
+const double towerLootEveryMidScale = 0.88;
+const double towerLootEveryLateScale = 0.97;
+
+/// The health an unlock gives on [towerLootEveryRules], times this (the
+/// climbs with every unlock kept near 23% while the eased floors bring
+/// the climbs with none back).
+const double towerLootEveryHealthPerUnlock = 0.70;
+const Map<String, double> towerLootEveryCallingScale = {
+  'warrior': 1.05,
+  'mage': 0.94,
+  'ranger': 0.99,
+};
+
+/// The first rules of the loot every [towerLootEvery] floors.
+const int towerLootEveryRules = 17;
+
+/// Every foe of a climb on [towerLootEveryRules] playing the floors without
+/// a fight too ([towerPeacefulEvents]): in place of [towerPeacefulFoeScale]
+/// (1.23). With the floors' scales below and [towerLootEveryHealthPerUnlock]
+/// (1,000 seeds a calling, Heat 0, the greedy bot): every unlock 23.48%
+/// (the cleric 22.6, the mage 25.5, the ranger 21.2, the rogue 23.8, the
+/// warrior 24.3; rules 16: about 23), no unlocks 1.72% (rules 16: 1.83).
+const double towerLootEveryFoeScale = 1.12;
+
+/// Whether [floor]'s win deals the loot table on a climb of [rules].
+bool towerLootFloorOf(int rules, int floor) =>
+    rules < towerLootEveryRules ||
+    floor % towerLootEvery == towerLootEveryFirst % towerLootEvery;

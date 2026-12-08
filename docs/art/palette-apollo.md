@@ -11,3 +11,7 @@ Start every new skill icon or effect from these colours (nearest-colour remap wi
 | grey/ink | 090A14 10141F 151D28 202E37 394A50 577277 819796 A8B5B2 C7CFCC EBEDE9 |
 | core brights (kept for hot cores) | F2C14E FFF6E0 |
 Ink for outlines: 090A14. Void effects use the purples 402751 7A367B A23E8C C65197 (there is no true violet in the palette).
+
+
+## Clan tones (Tower pouch banners)
+One flat tone and one shadow tone per clan, tuned to sit with the cut-paper red: see `docs/art/clan-tones.md`.

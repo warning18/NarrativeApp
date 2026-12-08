@@ -1,7 +1,7 @@
 name: narrative_data_app
 description: "An interactive narrative reader with a story map and AI-assisted generation."
 publish_to: 'none'
-version: 2.10.248+1330
+version: 2.10.255+1337
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -131,6 +131,7 @@ flutter:
     - assets/visuals/tower_pouches/
     - assets/visuals/tower_tattoo/
     - assets/visuals/tower_pantheon/
+    - assets/visuals/tower_entry/
     - assets/visuals/ink/
     - assets/visuals/crossing/desert/
     - assets/visuals/life/

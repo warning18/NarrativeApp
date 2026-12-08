@@ -8,6 +8,63 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.255+1337]
+
+### Added
+- "Next loot: floor N": on the floors between the loot tables (the loot comes every three floors on the newer rules) a small chip beside the coins names the next one. Nothing on a floor that deals the loot, after the last, in a descent, or on a climb that deals it every floor. The pouches and the cards are unchanged (the user: "no chests").
+
+## [2.10.254+1336]
+
+### Changed
+- Core's discovery locks, on screen: the Marks shop button (and the marks count) appear on the entry page after the first climb has ended, with one line, once; the Green Descent card after the first win; the start-screen oath pick and the floor's Oaths panel wait for the first win or the climb's floor 10 (Core's rules, `towerFeatureUnlocked`, `towerOathsOpenIn`). Everything shows in the tests (the screens' `towerDiscoveryOn` is off there). Settings' "Show every part of the Tower" does not override Core's locks: they change what the player can do.
+
+## [2.10.252+1334]
+
+### Changed
+- The Tower is discovered as the climb goes on (the user's "build as shown"): on a
+  first climb the floor shows the fight and the climb; the Stats tab and the
+  weather's numbers arrive with the first reward, Gear and Dice with the first
+  loot, the purse with the first coin, each with one line, once. On the fight
+  board the FAST pill and the hero's odds plates come with the third fight and
+  the kept-dice strip with the first die kept. What a player has met stays open
+  for the next climbs; a player with Tower data already finds everything open.
+  Settings: "Show every part of the Tower" opens all. Core's locks (oaths, the
+  Marks shop, Heat and the Green Descent) will use the same switch when its
+  query lands. Tests: discovery is off in tests (`towerDiscoveryOn`,
+  `test/flutter_test_config.dart`) and played in `ux_tower_discovery_test` and
+  `ux_tower_discovery_fight_test`.
+
+## [2.10.251+1333]
+
+### Added
+- Tower: **discovery locks** (the user's picks on UX-2's timeline). A new player meets the systems one at a time:
+  - the clans' oaths come after the first floor-10 boss is beaten (no oath sworn at the start or offered on the way up until then, in that climb too);
+  - the Marks shop opens after the first climb ends, by a death or a win;
+  - Heat and the Green Descent appear after the first win.
+- The hero pick (people and calling) stays full from the first climb, and Reroll and Banish stay in the first fight. Read from the record already kept, so a save past these points counts as unlocked. Core's rules and query only; the screens follow in UX-2's PR (`towerFeatureUnlocked`).
+## [2.10.250+1332]
+
+### Changed
+- Tower: **fewer, richer loot** (the user's pick). On rules 17, now live, a climb's loot table (its pouches and cards) comes on floors 1, 4, 7 … 28 instead of every floor, each two chest tiers richer. Coins and health still come on every floor; the Level Up and the clans' offers keep their pace.
+- The foes are retuned with it (rules 17 only), so the climbs land near the old curve: every unlock 23.48% of tops (about 23 before), no unlocks 1.72% (1.83).
+- A climb begun before keeps its loot on every floor.
+
+## [2.10.249+1331]
+
+### Changed
+- The Tower's entry is a door (the user's note 24): Art's still of the tower door,
+  one question ("Would you like to enter?") and one Enter button on the wall
+  above it, a Continue button (and the floor) in the snow below when a climb is
+  saved. Enter opens the door (nine frames), the camera zooms in whole pixel steps
+  onto the black doorway, then the hero's choice. Motion Short, Off and Reduce
+  Motion go straight on. The tagline, the three zone cards and the notes are gone
+  from the page; the Ash Marks count and button are in the top bar; the best
+  floor / climbs / won line and the owned door perks are at the top of the Marks
+  screen. The Green Descent card stays under the page while its setting is on.
+  Art's ten frames are in `assets/visuals/tower_entry/`. Tests: the entry is off
+  in tests (`towerEntryPlays`, `test/flutter_test_config.dart`) and played in
+  `ux_tower_entry_test`.
+
 ## [2.10.248+1330]
 
 ### Changed

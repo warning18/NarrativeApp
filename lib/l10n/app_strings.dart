@@ -3796,6 +3796,58 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Estime : {from} à {to}',
   },
   // The pouch screen (rules 7, behind towerPouchLive).
+  'tower_enter_question': {
+    AppLanguage.en: 'Would you like to enter?',
+    AppLanguage.fr: 'Voulez-vous entrer\u00a0?',
+  },
+  'tower_enter': {
+    AppLanguage.en: 'Enter',
+    AppLanguage.fr: 'Entrer',
+  },
+  'discover_stats': {
+    AppLanguage.en: 'New: Stats. Your health, armour and abilities are here.',
+    AppLanguage.fr:
+        'Nouveau\u00a0: Stats. Vos points de vie, votre armure et vos aptitudes sont ici.',
+  },
+  'discover_gear': {
+    AppLanguage.en: 'New: Gear. What you wear lives here.',
+    AppLanguage.fr: 'Nouveau\u00a0: Équipement. Ce que vous portez est ici.',
+  },
+  'discover_dice': {
+    AppLanguage.en: 'New: Dice. The dice you roll live here.',
+    AppLanguage.fr: 'Nouveau\u00a0: Dés. Les dés que vous lancez sont ici.',
+  },
+  'discover_gold': {
+    AppLanguage.en: 'New: coins. Spend them at stalls and with merchants.',
+    AppLanguage.fr:
+        'Nouveau\u00a0: les pièces. Dépensez-les aux étals et chez les marchands.',
+  },
+  'discover_weather': {
+    AppLanguage.en:
+        'New: the weather. Its tag now says what it does; tap it to read.',
+    AppLanguage.fr:
+        'Nouveau\u00a0: la météo. Son étiquette dit désormais ce qu’elle fait\u00a0; touchez-la pour lire.',
+  },
+  'discover_marks': {
+    AppLanguage.en:
+        'New: the Marks shop. The Ash Marks you earn buy perks, looks and clans.',
+    AppLanguage.fr:
+        'Nouveau\u00a0: la boutique des Marques. Les Marques de cendre achètent des atouts, des looks et des clans.',
+  },
+  'tower_show_all_title': {
+    AppLanguage.en: 'Show every part of the Tower',
+    AppLanguage.fr: 'Afficher toute la Tour',
+  },
+  'tower_show_all_desc': {
+    AppLanguage.en:
+        'Otherwise the Tower’s tabs and chips appear as the climb reaches them.',
+    AppLanguage.fr:
+        'Sinon les onglets et pastilles de la Tour apparaissent quand la montée les atteint.',
+  },
+  'tower_next_loot': {
+    AppLanguage.en: 'Next loot: floor {n}',
+    AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
+  },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pouch',
     AppLanguage.fr: 'Choisissez une sacoche',

@@ -512,7 +512,8 @@ int towerLootTierBonusOf(TowerRun run) =>
             run.floor <= _towerKeenEyeLootFloors
         ? _towerKeenEyeLootTiers
         : 0) +
-    towerDoorTiersOf(run);
+    towerDoorTiersOf(run) +
+    (run.rules >= towerLootEveryRules ? towerLootEveryTiers : 0);
 
 /// The cards [run]'s loot table deals (Fourth card on rules 4, floors 1 to
 /// [_towerFourthCardLootFloors]: one more).

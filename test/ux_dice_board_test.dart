@@ -73,6 +73,27 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   return c;
 }
 
+/// Roll takes no tap while the foes' turn is on (the banner, a foe acting):
+/// wait, in real time, until its button is enabled (up to 10 s), then tap it;
+/// fail with a clear message when it never is. On a slow runner the foes'
+/// throw can still be running when the fight opens (QA's #1531).
+Future<void> _tapRoll(WidgetTester tester) async {
+  final roll = find.ancestor(
+      of: find.byIcon(Icons.casino),
+      matching: find.bySubtype<ButtonStyleButton>());
+  bool enabled() =>
+      roll.evaluate().isNotEmpty &&
+      tester.widget<ButtonStyleButton>(roll.first).onPressed != null;
+  for (var i = 0; i < 100 && !enabled(); i++) {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(enabled(), isTrue,
+      reason: 'Roll never became enabled (the foes\' turn did not end)');
+  await tester.tap(find.byIcon(Icons.casino));
+}
+
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
@@ -98,7 +119,7 @@ void main() {
       });
     }
 
-    await tester.tap(find.byIcon(Icons.casino));
+    await _tapRoll(tester);
     for (var i = 0; i < 40; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 30)));
@@ -149,7 +170,7 @@ void main() {
       });
     }
 
-    await tester.tap(find.byIcon(Icons.casino));
+    await _tapRoll(tester);
     for (var i = 0; i < 40; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 30)));

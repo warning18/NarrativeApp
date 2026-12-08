@@ -174,6 +174,7 @@ class InkButton extends StatelessWidget {
     this.primary = false,
     this.onPaper = false,
     this.height = 40,
+    this.minWidth = 0,
     this.intrinsicSafe = false,
   });
 
@@ -188,6 +189,9 @@ class InkButton extends StatelessWidget {
   final bool primary;
   final bool onPaper;
   final double height;
+
+  /// The button's least width (0: as wide as its word).
+  final double minWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +217,7 @@ class InkButton extends StatelessWidget {
         key: buttonKey,
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          minimumSize: Size(0, height),
+          minimumSize: Size(minWidth, height),
           // Side padding that leaves a long word its room in a half row.
           padding: const EdgeInsets.symmetric(horizontal: 12),
           backgroundColor: fill,

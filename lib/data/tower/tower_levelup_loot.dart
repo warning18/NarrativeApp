@@ -22,6 +22,7 @@
 // one saved before the field) plays the stat picks, the spoils chest, the
 // boons and the clans' tables as before. Pure, as the rest of the Tower.
 
+import 'tower_discovery.dart' show towerOathsOpenIn;
 import 'dart:math';
 
 import '../../combat/loot_box.dart';
@@ -548,6 +549,19 @@ TowerRun towerAfterFightRules2(TowerRun run, TowerRun leveled, TowerData data,
       TowerTableKind.loot);
 }
 
+/// The next floor whose win deals [run]'s loot table, from the floor being
+/// climbed (itself when it deals it): on rules 17 every
+/// [towerLootEvery] floors from [towerLootEveryFirst] (towerLootFloorOf),
+/// before it the floor itself. Null when none is left, and in a descent.
+/// What the screens' "next loot on floor N" reads.
+int? towerNextLootFloor(TowerRun run) {
+  if (run.isDescent) return null;
+  for (var floor = max(1, run.floor); floor < towerTop; floor++) {
+    if (towerLootFloorOf(run.rules, floor)) return floor;
+  }
+  return null;
+}
+
 /// [run] (choosing) with the next table of its floor on it, from [from]:
 /// the loot table (none on Pyre's empty floors), then, on rules 3
 /// ([towerOathOwnStepOf]), the oath's own step (Swear or Not now, the
@@ -575,7 +589,9 @@ TowerRun towerDealTable(
     return towerPouchesOf(step, data).isEmpty ? null : step;
   }
 
-  if (from == TowerTableKind.loot && !empty) {
+  if (from == TowerTableKind.loot &&
+      !empty &&
+      towerLootFloorOf(run.rules, run.floor)) {
     if (pouchStep(TowerTableKind.loot) case final step?) return step;
     final cards = towerRunLootFor(run, data, hero);
     if (cards.isNotEmpty) {
@@ -588,7 +604,7 @@ TowerRun towerDealTable(
       hero: towerHeroView(run, hero),
       clanPool: run.clanPool,
       standing: towerStandingOf(run, data),
-      oathOpen: run.clanIds.isEmpty,
+      oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
       floor: run.floor,
       heat: run.heat,
       oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,

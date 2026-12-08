@@ -204,8 +204,14 @@ void main() {
   // the five (2.38% before the fix), every unlock within 0.6 of #1476.
   // Here: the top stays 12 without unlocks (floor 20 95 -> 117: the cleric
   // and the ranger reach it), 113 -> 114 with all.
-  const none = (top: 12, floor20: 117, floorSum: 7131);
-  const all = (top: 114, floor20: 351, floorSum: 11471);
+  // v2.10.250 (rules 17, the user's "too much loot: fewer, richer"): one
+  // loot table every 3 floors, two chest tiers richer, the foes retuned
+  // (tower_tables.dart, towerLootEveryRules). On these 500 seeds: no
+  // unlocks 12 / 117 / 7131 -> 7 / 95 / 6727, every unlock 114 / 351 /
+  // 11471 -> 101 / 363 / 11652. On 1,000 seeds a calling (Heat 0) the top
+  // with no unlocks 1.72% (was 1.83), with every unlock 23.48% (about 23).
+  const none = (top: 7, floor20: 95, floorSum: 6727);
+  const all = (top: 101, floor20: 363, floorSum: 11652);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
