@@ -166,3 +166,4 @@ Voidkin and orc, second test (keep the current style): 4 gens (img2img from the 
 Voidkin and orc, third test: 4 gens, the orc (head on the dwarf's body by code, then 1 PixelLab img2img) and the voidkin (short hair by PixelLab, black skin by code). `docs/art/boards/hero-adult-test3.png`.
 Voidkin and orc, fourth test: 2 of 4 gens: orc (trimmed composite then PixelLab img2img, the original head pasted back by code) and voidkin (black skin, white eyes, redrawn by PixelLab). `docs/art/boards/hero-adult-test4.png`.
 Voidkin and orc, fifth test: 1 of 2 gens: orc bulkier by code (the original widened), voidkin simple clothes by PixelLab with white eyes by code. `docs/art/boards/hero-adult-test5.png`.
+Dwarf rogue review (0 gens): the east view, the idle east and the walk strips are faceless and without the dagger; plan: the west view mirrored for the east, the strips patched by code or redone (about 3 gens). `docs/art/dwarf-rogue-review.md`.
