@@ -1,0 +1,36 @@
+{
+  "group_id": "42e5a168-8832-4f36-9585-f367e951e9db",
+  "states": [
+    {
+      "character": {
+        "id": "00087294-285f-4eb9-80e8-e1a15ca97c85",
+        "name": "Idle",
+        "prompt": "adult voidkin warrior, tall lean body, small head, pale grey skin, curved black horns, long black hair, dark armour, a sword in one hand, dark fantasy",
+        "size": {
+          "width": 56,
+          "height": 56
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-08T10:55:01.456882+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-08T10:55:55.476743"
+}
