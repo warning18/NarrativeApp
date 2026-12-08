@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.261+1343]
+
+### Changed
+- The orc warrior is Art's new one (the user's pick): 8 doll directions, idle (4 frames) and walk (6 frames), same names and layout; the walk keeps the cloak and the sword on the back. The other orc callings and the dwarf rogue are unchanged. The idle strip's head was locked with `tool/lock_hero_heads.py` (this strip only) and the ten files are indexed PNGs.
+
 ## [2.10.260+1342]
 
 ### Changed
