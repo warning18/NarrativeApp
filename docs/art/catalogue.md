@@ -165,3 +165,4 @@ Loot chests: **not used (user, 8 Dec 2026)**: no chests, the pouch and cards sta
 Voidkin and orc, second test (keep the current style): 4 gens (img2img from the current warriors); orc beefier south good, orc east failed, voidkin no-horns south good, voidkin east not made. `docs/art/hero-adult-test.md`, board `docs/art/boards/hero-adult-test2.png`.
 Voidkin and orc, third test: 4 gens, the orc (head on the dwarf's body by code, then 1 PixelLab img2img) and the voidkin (short hair by PixelLab, black skin by code). `docs/art/boards/hero-adult-test3.png`.
 Voidkin and orc, fourth test: 2 of 4 gens: orc (trimmed composite then PixelLab img2img, the original head pasted back by code) and voidkin (black skin, white eyes, redrawn by PixelLab). `docs/art/boards/hero-adult-test4.png`.
+Voidkin and orc, fifth test: 1 of 2 gens: orc bulkier by code (the original widened), voidkin simple clothes by PixelLab with white eyes by code. `docs/art/boards/hero-adult-test5.png`.
