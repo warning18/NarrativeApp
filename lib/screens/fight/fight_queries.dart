@@ -268,9 +268,10 @@ extension _FightQueries on _FightScreenState {
   }
 
   /// Whether this fight plays armour as a meter (combat/armour_meter.dart):
-  /// a Tower fight its climb's switch, any other fight the switch as it is.
-  bool get _armourMeterOn =>
-      widget.modifiers.tower ? widget.modifiers.armourMeter : armourMeterOn;
+  /// a Tower fight its climb's switch, any other fight the story's switch.
+  bool get _armourMeterOn => widget.modifiers.tower
+      ? widget.modifiers.armourMeter
+      : armourMeterStoryOn;
 
   /// [member]'s meter raised by [amount] armour, never past the cap.
   void _addArmourMeter(_PartyMember member, int amount) {

@@ -15,11 +15,18 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() => armourMeterOverride = null);
 
-  test('on since the user tried it; a test can still turn it off', () {
+  test('on in the Tower, off in the story; a test can still turn it off', () {
     expect(armourMeterLive, isTrue);
     expect(armourMeterOn, isTrue);
+    // The user's choice A (v2.10.260): story fights keep the armour cut.
+    expect(armourMeterStoryLive, isFalse);
+    expect(armourMeterStoryOn, isFalse);
+    // The Settings row "Try the armour meter" tries it in the story too.
+    armourMeterOverride = true;
+    expect(armourMeterStoryOn, isTrue);
     armourMeterOverride = false;
     expect(armourMeterOn, isFalse);
+    expect(armourMeterStoryOn, isFalse);
   });
 
   test('the opening fill: armour × the scale, up to half the max health', () {

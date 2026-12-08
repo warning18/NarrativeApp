@@ -1,5 +1,6 @@
 // Armour as a fight meter (docs/proposals/armour-pool.md, the user's model
-// of 6 December 2026), behind [armourMeterOn], on for everyone since v2.10.257.
+// of 6 December 2026), behind [armourMeterOn] (the Tower, on since
+// v2.10.260) and [armourMeterStoryOn] (story fights, off).
 //
 // With it, a hero's armour is no longer cut from every foe blow:
 // - as each fight opens, the meter fills from the hero's armour (its
@@ -21,17 +22,28 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-/// On for everyone since v2.10.257 (the user's go).
+/// In the Tower: on for everyone since v2.10.260 (the user's go).
 const bool armourMeterLive = true;
 
-/// Tests, and the player's "try the armour meter" setting (Settings, set
-/// as tower_descent_try.dart sets descentOverride): true to play it, null
-/// to follow [armourMeterLive].
+/// In story fights: off (the user's choice of 8 December 2026). The meter's
+/// numbers were tuned on the Tower sweep; turned on in the story it made the
+/// bosses about 15 to 23 points kinder (boss_balance_test) and the clash
+/// rules no longer a net plus (clash_balance_test). On once the story is
+/// re-tuned for it.
+const bool armourMeterStoryLive = false;
+
+/// Tests, and the player's "Try the armour meter" setting
+/// (screens/tower/tower_armour_try.dart): true plays it in every fight,
+/// false in none, null follows [armourMeterLive] and [armourMeterStoryLive].
 bool? armourMeterOverride;
 
-/// Whether a fight opened now plays the meter (a Tower climb keeps the
+/// Whether a Tower climb begun now plays the meter (the climb keeps the
 /// switch as it began, TowerRun.armourMeter).
 bool get armourMeterOn => armourMeterOverride ?? armourMeterLive;
+
+/// Whether a story fight (or the playthrough simulator's) opened now plays
+/// the meter.
+bool get armourMeterStoryOn => armourMeterOverride ?? armourMeterStoryLive;
 
 /// The opening fill: armour times this (S in the note). A late fight
 /// lasts about 6 rounds, about 6 to 10 blows; 8 armour stops up to 8 on

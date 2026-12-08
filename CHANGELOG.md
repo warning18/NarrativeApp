@@ -8,10 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.257+1339]
+## [2.10.260+1342]
 
 ### Changed
-- Tower: **the armour meter is on for everyone** (the user's go). A fight opens with a meter filled from the hero's armour, blocks add to it, and foe blows drain it first instead of armour cutting every blow; the meter-on tables were re-measured on the current Tower rules (rules 17), and the ranger's health per unlock rises to 1.50 so the ranger's climb stays where it was without the meter. The Settings row "Try the armour meter" no longer changes anything.
+- Tower: **the armour meter is on in the Tower** (the user's go, choice A). A Tower fight opens with a meter filled from the hero's armour, blocks add to it, and foe blows drain it first instead of armour cutting every blow. The meter-on tables were re-measured on the current Tower rules (rules 17), and the ranger's health per unlock rises to 1.50 so its climb stays where it was without the meter. Story fights keep today's armour cut (their own switch, off, until the story is re-tuned for the meter); the Settings row "Try the armour meter" now tries it in story fights.
+
+## [2.10.258+1340]
+
+### Changed
+- The voidkin heroes are Art's adult set (the user's "Use them"): black skin, small white eyes, no horns, simpler clothes, for all five callings; 8 directions on the doll, idle (4 frames) and walk (6 frames). Files only, same names and layout; the idle strips' heads were locked to one picture with `tool/lock_hero_heads.py` and all 50 files are indexed PNGs.
 
 ## [2.10.256+1338]
 
