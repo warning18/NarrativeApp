@@ -42,8 +42,8 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 |---|---|---|---|
 | `bulwark_stance` (any) | Earth | stone_shield | a short wall of stone knuckles rises out of the floor in front of the hero |
 | `celestial_ward` (any) | Light | shield | a ring of pale fire turns round the hero, burning whatever it touches |
-| `dwarf_stoneskin` (any) | Earth | stone_shield | grey stone plates crawl over the dwarf's skin, hammered by unseen Compact smiths |
-| `elf_moonlight_step` (any) | Water | shadow | a silver after-image slides past the foe, leaving a moon-white streak |
+| `dwarf_stoneskin` (any) | Earth | stone_shield | a cut mark on the dwarf's skin glows first and grey stone plates grow out from it |
+| `elf_moonlight_step` (any) | Water | shadow | the painted sigil on the elf's skin flares and the after-image streaks past in that sigil's colour |
 | `focus_mind` (any) | None | pierce | concentric thin rings tighten on the foe's weak point |
 | `human_diplomacy` (any) | None | shout | a white flag-cloth snaps open over the hero, and the foe's own blow stalls mid-air |
 | `human_resolve` (any) | None | heal | an amber outline of the hero re-forms around them, un-hurt |
@@ -91,7 +91,7 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `guard_break` (any) | None | impact | the foe's shield-aura cracks like glass and falls in pieces |
 | `human_quick_study` (any) | None | pierce | a ghost page of notes flips; a sudden precise stroke |
 | `inner_fire` (any) | Fire | flame | a column of red-orange flame wells up out of the hero |
-| `orc_berserk_rage` (any) | Fire | heavy_slash | red war-paint streaks across the orc's face, a roar-shockwave pushes the screen edge |
+| `orc_berserk_rage` (any) | Fire | heavy_slash | the ash-ink under the orc's scars glows red through the skin, then the roar-shockwave pushes the screen edge |
 | `orc_savage_cleave` (any) | None | heavy_slash | a wide red crescent from a huge axe-swing |
 | `precision_thrust` (any) | None | pierce | a single white needle of light stabs through the gap |
 | `ruthless_edge` (any) | None | slash | a cold flat line cuts through, no flourish, the foe's shadow splits after |
@@ -103,7 +103,7 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `zealous_conviction` (any) | None | holy_fire | a pale sacred flame mantle wraps the hero, eyes blank white |
 | `cleric_candle_vigil` (cleric) | Light | radiance | a line of candles lights up one by one along the floor, the party warmed |
 | `cleric_dawn_lance` (cleric) | Light | pierce | a long spear of dawn-gold light thrown from the top-right, through the armour |
-| `cleric_sanctuary` (cleric) | None | radiance | a ring of low gold arches closes round the hero (an Open Hand chapel in miniature) |
+| `cleric_sanctuary` (cleric) | None | radiance | arches drawn in chalk or blood-ink close round the hero (the Open Hand draws what holds; never gold) |
 | `cleric_scorched_hymn` (cleric) | Fire | holy_fire | ash rises in the shape of notes, then ignites |
 | `cleric_smite` (cleric) | Fire | holy_fire | a hammer of white fire comes straight down on the foe |
 | `cleric_undertow` (cleric) | Water | splash | a Tide-Kin wave strikes and then drags the foe backwards |
@@ -119,10 +119,10 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `ranger_wayside_ward` (ranger) | Light | radiance | a chalk circle draws itself on the floor, glows pale |
 | `rogue_backstab` (rogue) | None | pierce | a thin silver dagger-line stabs from behind the foe, a blink of red |
 | `rogue_gale_cut` (rogue) | Wind | slash | two quick curved wind-slashes in an X |
-| `rogue_heron_step` (rogue) | Wind | wind | a pale heron silhouette (Heron's Wake) strides slowly across, the hero is suddenly everywhere |
+| `rogue_heron_step` (rogue) | Wind | wind | a pale heron silhouette with a lantern (the Heron's Wake guides) strides slowly across, the hero is suddenly everywhere |
 | `rogue_poison_blade` (rogue) | Earth | poison | a green drop crawls down the blade and drips with a hiss |
 | `rogue_tar_snare` (rogue) | Earth | splash | black Tar-Hands pitch spreads across the floor, hands of tar grab the foe |
-| `warrior_last_watch_stand` (warrior) | Earth | stone_shield | a spectral Grey Vigil line of pikes and lanterns rises round the hero |
+| `warrior_last_watch_stand` (warrior) | Earth | stone_shield | a line of Grey Vigil spears with an open eye painted on each shield and a hawk-pale lamp at the end of the line |
 | `warrior_quarry_break` (warrior) | Earth | impact | a Quarrymen's chisel-and-maul strikes, a seam of light runs through the foe's guard |
 | `warrior_rally_cry` (warrior) | None | shout | the same war-cry ring, in gold, banners rising on both sides |
 | `warrior_rockfall` (warrior) | Earth | quake | rocks and gravel fall from the top of the screen onto the foe |
@@ -135,20 +135,20 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `orc_bloodlust` (any) | Fire | drain | a red tide rises up from the floor and pulls into the orc's weapon |
 | `void_blast` (any) | Void | void_rift | a black sphere unfolds into a shockwave that sweeps the whole stage, stars blink out |
 | `voidkin_entropy_touch` (any) | Void | drain | a black hand-print spreads across the foe's chest and the flesh frays into ash |
-| `cleric_absolution` (cleric) | Light | radiance | a gold hand of the Open Hand reaches down and wipes the wound clean like a cloth |
-| `cleric_absolved_penance` (cleric) | Light | radiance | Maren's small white lantern floats over the hero and grows heavy, dimming the edges |
+| `cleric_absolution` (cleric) | Light | radiance | the guilt rises off the wound as grey ash into an emptied Penitent lantern (the Ashen Penitents burnt the flame out of theirs, as a confession) |
+| `cleric_absolved_penance` (cleric) | Light | radiance | Sister Maren's silhouette kneels at the hero's side, her old litany written in pale script across the floor, heavy as a weight |
 | `cleric_hallowed_sanctuary` (cleric) | None | radiance | a ghost chapel of arches and pews builds around the party, each prayer a point of light |
 | `cleric_kept_lantern` (cleric) | Fire | holy_fire | the Dominion lantern swings into the hero's hand and throws a gold blaze that answers the foe |
 | `cleric_revive_prayer` (cleric) | None | heal | a rain of gold light on a bowed figure that stands up whole |
 | `cleric_sentinel_verdict` (cleric) | Fire | holy_fire | an Inquisition gavel of fire comes down from above, the foe stamped with a red seal |
-| `cleric_unyielding_vigil` (cleric) | Earth | stone_shield | a tower of grey candles and stone, the hero standing at its foot unmoved |
+| `cleric_unyielding_vigil` (cleric) | Earth | stone_shield | a tower of grey candles and stone with the hero standing at its foot unmoved |
 | `mage_ash_ledger` (mage) | Fire | flame | the Ashen Ledger opens in the sky; columns of numbers fall as burning ash |
 | `mage_ember_aegis` (mage) | Fire | flame | a sphere of embers circles the hero, burning anything that touches |
 | `mage_mending_tide` (mage) | Water | splash | a warm wave from the left rolls through the party, tide-lines of water glass |
 | `mage_meteor` (mage) | Fire | meteor | a fragment of burning sky tears down from the top of the screen and craters the foe |
 | `mage_pyre_heart` (mage) | Fire | flame | the mage's ribcage glows like a furnace and flame flares out through the ribs |
 | `mage_scalding_tempest` (mage) | Water | splash | a frost-vs-fire storm: steam clouds, ice spikes and flames fighting on the stage |
-| `mage_tear_sight` (mage) | Void | void_rift | the Tear in the sky opens as an eye, a black beam looks back through the mage |
+| `mage_tear_sight` (mage) | Void | void_rift | a rent of black with no stars opens and the mage's own reflection looks back through it (shape and absence, no eye) |
 | `mage_thunderclap` (mage) | Electricity | lightning | a white lightning flash blanks the screen, a shockwave ring on the foe |
 | `ranger_call_of_the_wilds` (ranger) | Earth | shout | a wolf, a hawk and a stag in glowing outline come in at the ranger's sides |
 | `ranger_deadeye_volley` (ranger) | Wind | volley | seven arrows leave in a fan, each with its own silver streak |
@@ -166,14 +166,14 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `rogue_second_skin` (rogue) | Water | heal | a shadow skin sheaths the hero and the wound closes underneath |
 | `rogue_shadow_clone` (rogue) | Wind | shadow | three black decoys step out of the hero, the foe's eyes jump between them |
 | `rogue_viper_kiss` (rogue) | Earth | poison | a hooded green viper strikes from the dark, two fangs |
-| `warrior_bastion_charge` (warrior) | Earth | impact | the hero charges, a bow-wave of stone shards, wall explosions |
+| `warrior_bastion_charge` (warrior) | Earth | impact | the hero charges, a bow-wave of stone shards; a Highhearth giant's foot comes down with a cut sign on its sole |
 | `warrior_execute` (warrior) | None | heavy_slash | a huge blade drops in a sunset-red guillotine arc, the foe's shadow splits |
 | `warrior_gate_oath` (warrior) | Earth | stone_shield | a vast iron portcullis lowers at the hero's back and the bolts slam shut |
 | `warrior_matriarch_reckoning` (warrior) | None | heavy_slash | the brood-matriarch's silhouette flashes behind the hero, the blow carries her mark |
 | `warrior_reaping_whirl` (warrior) | None | whirl | a whirlwind with crimson edges mowing the whole stage |
-| `warrior_unbroken_stance` (warrior) | Earth | stone_shield | a bedrock slab slides up through the floor and locks around the hero's legs |
+| `warrior_unbroken_stance` (warrior) | Earth | stone_shield | a ruined stone foot of a Descent relic, moss on the toes, stands still above the hero: its shadow is the strike and a bedrock slab locks round the hero's legs |
 | `warrior_whirlwind` (warrior) | None | whirl | a bright circular blade-sweep, grey dust ring |
-| `warrior_writ_banner` (warrior) | Fire | shout | a great banner on a spear drops into the floor and the standard's cloth snaps in the wind |
+| `warrior_writ_banner` (warrior) | Fire | shout | a great banner on a spear drops into the floor, the Dominion's seal on its cloth, and the cloth snaps in the wind |
 
 ## Tier 4, legendary and merges (9)
 
@@ -185,7 +185,7 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `unbreakable_will` (any) | None | shield | a gold heartbeat expands like a sun until the hero stands in its middle, immovable |
 | `venomous_ambush` (any) | Earth | poison | the unseen blade, a tide of green poison runs along the cut, a hiss of spore-smoke |
 | `wrath_of_dawn` (any) | Fire | radiance | a column of dawn bursts over the whole stage, the foes' shadows burned out of the floor |
-| `cleric_second_dawn` (cleric) | Light | radiance | sunrise through the Tower ceiling: gold light floods the party and every chain falls away |
+| `cleric_second_dawn` (cleric) | Light | radiance | the First Lantern's flame rises over the whole party, warm light, every chain falls away |
 | `cleric_winter_hush` (cleric) | Ice | frost | snow falls over every foe, sound drops out, ice crystals stop them |
 | `mage_stormcaller` (mage) | Electricity | lightning | three huge lightning bolts walk across the stage, thunder clouds hang above |
 
@@ -211,10 +211,16 @@ User: "redraw the skills too, more realistic, effects are key, a titan's foot fr
 | `spell_arrow_volley` | ranger | Wind | 4 | arrows rise and fall onto every foe |
 | `spell_snare_shot` | ranger | Earth | 3 | an arrow trailing a weighted cord, wrapping the legs |
 
-## Four showpieces I would put first (my own suggestions, for Narrative to check)
-1. **Titan's foot** (an epic or legendary Earth skill, e.g. `bastion_of_stone` or `mage_meteor`): the shadow of a Highhearth giant's foot grows on the foe, then the foot stamps down from the top of the screen.
-2. **Clan sigil on the hero**: a Lantern Dominion lantern-seal or a Grey Vigil sigil is drawn in light on the hero's chest, then the strike (cleric_sentinel_verdict, cleric_kept_lantern).
-3. **A god's hand** (Open Hand): a gold hand reaching down (cleric_absolution, cleric_second_dawn).
-4. **Roots from the floor** in the Green Descent spirit: green-black roots burst up round the foe (ranger_call_of_the_wilds, warrior_unbroken_stance).
+## Four showpieces, corrected by Narrative's lore check (`docs/proposals/skill-effects-lore-check.md` on claude/narrative-effects-lore)
+1. **A giant's foot** (not a Titan: in the lore a Titan is a sleeping continent that never walks): a Highhearth giant's foot stamps from the top with a cut sign on its sole (`warrior_bastion_charge`), or, for `warrior_unbroken_stance`, a **ruined stone foot** that does not move, moss on the toes, its shadow the strike. Not `mage_meteor` (that stays sky).
+2. **A clan sigil drawn on the hero**, of the hero's own people (human banner, elf painted sigil, dwarf cut mark, orc ash-ink under scars; voidkin none), then the strike (`cleric_sentinel_verdict`, `cleric_kept_lantern`: Dominion gold and white).
+3. **The Choir's hand, or the Open Hand's hand drawn in old blood-ink on the air** (never gold: gold is the Dominion's): `cleric_absolution`, `cleric_second_dawn`. No gods in the game.
+4. **Roots from the floor**, the Gardener's roots (never a Titan): `ranger_call_of_the_wilds`.
+
+## Lore rules for the other effects (Narrative)
+1. Clan colours: Dominion gold and white; Vigil grey, open eyes and spears; Compact cinder-orange and iron; Mire green-brown, reeds, the heron; Crows salt-white and black pitch; Penitents ash-grey and dead lanterns; Open Hand blood-ink on air, never gold.
+2. Peoples carry their power on a support: human banner, elf painted sigil, dwarf cut mark, orc ash-ink under scars, voidkin none.
+3. No gods, no living Titans: use the Choir, the First Lantern, the Pit, giants, ruins.
+4. The Void and the Tear stay unexplained: shapes, light, absence, never a face, an eye that speaks or a throne.
 
 Nothing here is generated or handed to UX. Next: the test of 3 effects (basic, mid, top), see the cost note in the Manager message.
