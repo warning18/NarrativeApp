@@ -18,6 +18,7 @@ import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_panel.dart';
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
+import 'tower_blood_picker.dart';
 
 /// A die the smith can work on: its place in the hero's dice (towerSmithDiceOf)
 /// and its name.
@@ -106,6 +107,16 @@ class TowerStoreMenu extends ConsumerWidget {
           PixelIcon(ItemIcons.pathFor('potion_bundle'), size: IconSize.s32),
         TowerStoreGoodKind.smith =>
           const Icon(Icons.hardware, size: IconSize.s32, color: inkPaper),
+        TowerStoreGoodKind.rareCard =>
+          const PixelGlyph(PixelGlyphs.towerWareRare32, size: IconSize.s32),
+        TowerStoreGoodKind.sealedGear =>
+          const PixelGlyph(PixelGlyphs.towerWareSealed32, size: IconSize.s32),
+        TowerStoreGoodKind.weatherCharm =>
+          const PixelGlyph(PixelGlyphs.towerWareCharm32, size: IconSize.s32),
+        TowerStoreGoodKind.mapScrap =>
+          const PixelGlyph(PixelGlyphs.towerWareMap32, size: IconSize.s32),
+        TowerStoreGoodKind.bloodPrice =>
+          const PixelGlyph(PixelGlyphs.towerWareBlood32, size: IconSize.s32),
         _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
       };
 
@@ -113,7 +124,7 @@ class TowerStoreMenu extends ConsumerWidget {
       BuildContext context, WidgetRef ref, TowerStoreGood g) async {
     if (g.kind == TowerStoreGoodKind.smith) return _smith(context, ref, g);
     if (g.kind == TowerStoreGoodKind.bloodPrice) {
-      return _smith(context, ref, g, blood: true);
+      return _blood(context, ref, g);
     }
     final pick = await showInkChoice<bool>(
       context,
@@ -137,6 +148,18 @@ class TowerStoreMenu extends ConsumerWidget {
     } else {
       onBuy?.call(g.id);
     }
+  }
+
+  /// The blood price: one ink sheet for the die and the face (v2.10.273).
+  Future<void> _blood(
+      BuildContext context, WidgetRef ref, TowerStoreGood g) async {
+    if (smithDice.isEmpty || smithFaces == null) return;
+    final pick = await showTowerBloodPicker(context,
+        title: _name(ref, g),
+        price: _cost(ref, g),
+        dice: smithDice,
+        faces: smithFaces!);
+    if (pick != null) onBlood?.call(pick.die, pick.face);
   }
 
   Future<void> _smith(BuildContext context, WidgetRef ref, TowerStoreGood g,

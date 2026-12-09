@@ -38,7 +38,17 @@ enum PixelGlyphs {
   towerHistory('tower_history24', Icons.history, tinted: false),
   towerLeave('tower_leave24', Icons.logout, tinted: false),
   towerWarning('tower_warning24', Icons.warning_amber, tinted: false),
-  towerDiceFallback('tower_dice_fallback24', Icons.casino, tinted: false);
+  towerDiceFallback('tower_dice_fallback24', Icons.casino, tinted: false),
+
+  // The Hooded Stranger's wares (v2.10.273): 32 px pictures with their own
+  // colours; Material stand-ins until Art's files are in the bundle.
+  towerWareRare32('tower_ware_rare32', Icons.style_outlined, tinted: false),
+  towerWareSealed32('tower_ware_sealed32', Icons.inventory_2_outlined,
+      tinted: false),
+  towerWareCharm32('tower_ware_charm32', Icons.cloud_queue, tinted: false),
+  towerWareMap32('tower_ware_map32', Icons.map_outlined, tinted: false),
+  towerWareBlood32('tower_ware_blood32', Icons.water_drop_outlined,
+      tinted: false);
 
   const PixelGlyphs(this.file, this.fallback, {this.tinted = true});
 
