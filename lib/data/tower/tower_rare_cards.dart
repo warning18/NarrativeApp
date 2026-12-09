@@ -138,11 +138,17 @@ const double towerRareChance = .12;
 /// can fuse dealt the fuse card.
 const double towerFuseChance = .30;
 
-/// The rare rule card [run] took (its id), or null.
+/// The rare rule card [run] took (its id), or null: from a Level Up table,
+/// or bought from the Hooded Stranger (TowerRun.stallExtra, rules 19).
 String? towerRareTakenOf(TowerRun run) {
   for (final cards in run.levelUps.values) {
     for (final c in cards) {
       if (c != null && c.kind == TowerRewardKind.rare) return c.id;
+    }
+  }
+  for (final cards in run.stallExtra.values) {
+    for (final c in cards) {
+      if (c.kind == TowerRewardKind.rare) return c.id;
     }
   }
   return null;

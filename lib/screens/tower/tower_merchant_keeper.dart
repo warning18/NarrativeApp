@@ -1,18 +1,23 @@
 // Who keeps a Tower merchant's stall (v2.10.271, the user's two shopkeepers: a
-// bearded trader in a wide-brimmed hat, and a hooded, cloaked one). A look only:
-// the pick is a function of the climb's seed and the floor, so a merchant floor
-// keeps its keeper on a resume and the climb's merchants look varied. It changes
-// no rule and no stock; Core may take the pick over later (the hooded one will
-// sell other goods) by changing this one function or by feeding it.
-import 'dart:math' as math;
+// bearded trader in a wide-brimmed hat, and a hooded, cloaked one). Core's
+// pick since v2.10.272 (tower_stranger.dart, towerKeeperOf): on rules 19 the
+// hooded one is the Hooded Stranger, with his own wares, so his face always
+// matches his stock; a climb begun before keeps v2.10.271's look.
+import '../../data/tower/tower_events.dart' show towerKeeperOf;
+import '../../data/tower/tower_run.dart' show TowerRun;
+import '../../data/tower/tower_stranger.dart'
+    show TowerKeeper, towerKeeperLookOf;
 
-enum TowerKeeper { bearded, hooded }
+export '../../data/tower/tower_stranger.dart' show TowerKeeper;
 
-/// The keeper of the merchant on [floor] of the climb [seed].
-TowerKeeper towerMerchantKeeper(int seed, int floor) {
-  final h = math.Random(seed * 7919 + floor * 104729).nextInt(2);
-  return h == 0 ? TowerKeeper.bearded : TowerKeeper.hooded;
-}
+/// The keeper of the merchant open on [run]'s landing (Core's pick).
+TowerKeeper towerMerchantKeeperOf(TowerRun run) =>
+    towerKeeperOf(run, run.store ?? run.floor - 1);
+
+/// v2.10.271's look of the merchant on landing [floor] of the climb [seed]
+/// (a climb begun before rules 19).
+TowerKeeper towerMerchantKeeper(int seed, int floor) =>
+    towerKeeperLookOf(seed, floor);
 
 /// The keeper's sitting-down sheet (9 frames of 64 px, facing the fire).
 String towerKeeperSheet(TowerKeeper keeper) =>

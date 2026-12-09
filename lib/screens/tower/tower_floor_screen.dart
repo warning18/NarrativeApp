@@ -746,8 +746,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   raceId: run.raceId,
                   professionId: run.professionId,
                   keeperSheet: merchant
-                      ? towerKeeperSheet(
-                          towerMerchantKeeper(run.seed, run.floor))
+                      ? towerKeeperSheet(towerMerchantKeeperOf(run))
                       : null,
                   stall: merchant)
               : null,
@@ -1253,6 +1252,9 @@ class _FloorIntro extends ConsumerWidget {
       smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
       onSmith: (die, face) =>
           tower.setRun(towerSmith(run, data, die, face, hero: hero)),
+      // The Hooded Stranger's blood price (rules 19).
+      onBlood: (die, face) =>
+          tower.setRun(towerBloodHone(run, data, die, face, hero: hero)),
     );
   }
 
@@ -1761,7 +1763,9 @@ class TowerSkeletonHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final kind = run.weather
-        ? towerSkyOf(run.seed, run.floor, rules: run.rules).kind
+        ? towerSkyOf(run.seed, run.floor,
+                rules: run.rules, clearUntil: run.skyClearUntil)
+            .kind
         : null;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),

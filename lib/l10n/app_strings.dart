@@ -4833,6 +4833,89 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'cannot be recut',
     AppLanguage.fr: 'ne peut plus être retaillée',
   },
+  // The Hooded Stranger (rules 19, tower_stranger.dart): Narrative's words.
+  'tower_stranger_name': {
+    AppLanguage.en: 'The Hooded Stranger',
+    AppLanguage.fr: 'L’Inconnu encapuchonné',
+  },
+  'tower_stranger_body': {
+    AppLanguage.en:
+        'A cloak spread on the stone, and on it things from no stair you know. He does not look up.',
+    AppLanguage.fr:
+        'Une cape étalée sur la pierre, et dessus des choses d’aucun escalier que vous connaissiez. Il ne lève pas les yeux.',
+  },
+  'tower_stranger_greeting': {
+    AppLanguage.en: '“Look. Nothing here is lying.”',
+    AppLanguage.fr: '«\u00a0Regardez. Rien ici ne ment.\u00a0»',
+  },
+  'tower_ware_rare': {
+    AppLanguage.en: 'A rule, held back',
+    AppLanguage.fr: 'Une règle mise de côté',
+  },
+  'tower_ware_rare_desc': {
+    AppLanguage.en: 'A rare card, the kind the Tower keeps for itself.',
+    AppLanguage.fr: 'Une carte rare, de celles que la Tour garde pour elle.',
+  },
+  'tower_ware_sealed': {
+    AppLanguage.en: 'The sealed bundle',
+    AppLanguage.fr: 'Le ballot scellé',
+  },
+  'tower_ware_sealed_desc': {
+    AppLanguage.en:
+        'Gear tied in black thread. You will not see it until it is yours.',
+    AppLanguage.fr:
+        'Un équipement noué de fil noir. Vous ne le verrez qu’une fois à vous.',
+  },
+  'tower_ware_charm': {
+    AppLanguage.en: 'A charm for the air',
+    AppLanguage.fr: 'Un charme pour l’air',
+  },
+  'tower_ware_charm_desc': {
+    AppLanguage.en:
+        'Tied to the wrist, it asks the next sky for a favour. The sky listens, sometimes.',
+    AppLanguage.fr:
+        'Noué au poignet, il demande une faveur au prochain ciel. Le ciel écoute, parfois.',
+  },
+  'tower_ware_map': {
+    AppLanguage.en: 'A scrap of map',
+    AppLanguage.fr: 'Un bout de carte',
+  },
+  'tower_ware_map_desc': {
+    AppLanguage.en: 'The next {n} floors, drawn by someone who went.',
+    AppLanguage.fr:
+        'Les {n} prochains étages, dessinés par quelqu’un qui y est allé.',
+  },
+  'tower_ware_blood': {
+    AppLanguage.en: 'The blood price',
+    AppLanguage.fr: 'Le prix du sang',
+  },
+  'tower_ware_blood_desc': {
+    AppLanguage.en:
+        '{n}% of your health, and one face of your die is sharpened.',
+    AppLanguage.fr:
+        '{n}\u00a0% de votre santé, et une face de votre dé est affûtée.',
+  },
+  'tower_stranger_blood_line': {
+    AppLanguage.en:
+        'He names the price quietly: a little of what keeps you standing.',
+    AppLanguage.fr:
+        'Il annonce le prix à voix basse\u00a0: un peu de ce qui vous tient debout.',
+  },
+  'tower_stranger_bought': {
+    AppLanguage.en: 'He closes your hand over it. Neither of you speaks.',
+    AppLanguage.fr:
+        'Il referme votre main dessus. Ni l’un ni l’autre ne parle.',
+  },
+  'tower_stranger_leave': {
+    AppLanguage.en:
+        'He folds the cloak without a sound. When you look back, there is only stone.',
+    AppLanguage.fr:
+        'Il replie sa cape sans un bruit. Quand vous regardez derrière vous, il n’y a que la pierre.',
+  },
+  'tower_merchant_blood_price': {
+    AppLanguage.en: '{n} max health',
+    AppLanguage.fr: '{n} de santé max',
+  },
   'tower_merchant_poor': {
     AppLanguage.en: 'The stall wants more coin than you have.',
     AppLanguage.fr: 'L’étal en demande plus que vous n’avez.',

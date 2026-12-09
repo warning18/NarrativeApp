@@ -42,6 +42,7 @@ import 'tower_coin_sink.dart' show towerSmithPriceOf;
 import 'tower_presence.dart' show towerPresenceFor;
 import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
+import 'tower_stranger.dart';
 import 'tower_tables.dart';
 import 'tower_weather.dart' show towerFightWeatherOf;
 import 'tower_gentle_start.dart' show towerBlowCapOf;
@@ -636,6 +637,19 @@ TowerRun _botStore(
   }
   final entered = run;
   switch (towerStoreKindOf(run)) {
+    case TowerEventKind.merchant when towerStrangerAt(run, run.store!):
+      run = _botStranger(run, data, coins);
+      if (onEvent != null) {
+        final floor = run.store!;
+        onEvent(
+            run,
+            TowerStoreRecord(
+                floor: floor,
+                bought: List.unmodifiable(run.bought[floor] ?? const []),
+                coinsBefore: entered.coins,
+                coinsAfter: run.coins,
+                healed: 0));
+      }
     case TowerEventKind.merchant:
       final hero = towerHeroOf(run, data);
       if (hero.currentHealth < _towerBotSalveHealth * hero.maxHealth) {
@@ -730,6 +744,47 @@ TowerRun _botStore(
   }
   return towerLeaveStore(run);
 }
+
+/// The bot at the Hooded Stranger's stall (rules 19, tower_stranger.dart),
+/// with every coin to spend (TowerBotCoins.full; on the stall's base it buys
+/// nothing): the rare card, then the sealed gear, each when the coins are
+/// there; the blood price over [_towerBotBloodHealth] of its health, on
+/// the best Attack face of the die it rolls first; the weather charm while
+/// [_towerBotSinkReserve] coins are left after it. Never the map scrap (it
+/// shows, it changes no fight).
+TowerRun _botStranger(TowerRun run, TowerData data, TowerBotCoins coins) {
+  if (coins != TowerBotCoins.full) return run;
+  final floor = run.store!;
+  final wares = towerStrangerWaresOf(run.seed, floor);
+  for (final kind in const [
+    TowerStockKind.rareCard,
+    TowerStockKind.sealedGear,
+  ]) {
+    if (wares.contains(kind)) {
+      run = towerBuy(run, data, towerStrangerWareId(kind));
+    }
+  }
+  if (wares.contains(TowerStockKind.bloodPrice)) {
+    final hero = towerHeroOf(run, data);
+    if (hero.currentHealth >= _towerBotBloodHealth * hero.maxHealth) {
+      final faces = [
+        for (final f in towerSmithableFaces(run, data, 0, hero: hero))
+          if (f.type == 'Attack' && f.honesLeft > 0) f,
+      ]..sort((a, b) => b.value.compareTo(a.value));
+      if (faces.isNotEmpty) {
+        run = towerBloodHone(run, data, 0, faces.first.face, hero: hero);
+      }
+    }
+  }
+  if (wares.contains(TowerStockKind.weatherCharm) &&
+      run.coins >= towerStrangerCharmPrice + _towerBotSinkReserve) {
+    run = towerBuy(run, data, towerStrangerWareId(TowerStockKind.weatherCharm));
+  }
+  return run;
+}
+
+/// The health share over which the bot pays the Stranger's blood price.
+const double _towerBotBloodHealth = .60;
 
 /// [run] with the level-up picks it waits on taken as the bot takes them
 /// (the story's bot's shares). Each step's hero built once and handed on

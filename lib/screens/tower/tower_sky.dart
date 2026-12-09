@@ -13,6 +13,7 @@
 // towerSkyFor: the fight reads it there), the same skies byte for byte.
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../../data/climate.dart' show WeatherKind;
 import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../data/tower/tower_weather.dart' show TowerSky, towerSkyFor;
 
@@ -25,9 +26,13 @@ TowerSky? towerSkyOverride;
 /// The sky of floor [floor] of the run with [seed], on the run's [rules]
 /// (TowerRun.rules: in spells from rules 18, floor by floor before; null,
 /// a new climb's).
-TowerSky towerSkyOf(int seed, int floor, {int? rules}) =>
+/// [clearUntil]: the Hooded Stranger's weather charm (TowerRun.
+/// skyClearUntil, rules 19): the floors up to it are clear.
+TowerSky towerSkyOf(int seed, int floor, {int? rules, int clearUntil = 0}) =>
     towerSkyOverride ??
-    towerSkyFor(seed, floor, rules: rules ?? towerRulesLive);
+    (floor <= clearUntil
+        ? const TowerSky(WeatherKind.clear)
+        : towerSkyFor(seed, floor, rules: rules ?? towerRulesLive));
 
 /// Whether a sky with no storm also shows a light fall over the whole screen
 /// (a drizzle, ash flakes, dust motes) beside the pieces' own caps and wet.

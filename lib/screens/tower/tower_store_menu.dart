@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
 import '../../data/tower/tower_one_choice.dart';
+import '../../data/tower/tower_stranger.dart' show towerBloodShare;
 import '../../data/tower/tower_tables.dart' show towerSalveShare;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
@@ -39,6 +40,7 @@ class TowerStoreMenu extends ConsumerWidget {
     this.onSmith,
     this.smithDice = const [],
     this.smithFaces,
+    this.onBlood,
   });
 
   final List<TowerStoreGood> goods;
@@ -55,12 +57,20 @@ class TowerStoreMenu extends ConsumerWidget {
   final List<TowerSmithDie> smithDice;
   final List<TowerSmithFace> Function(int dieIndex)? smithFaces;
 
+  /// The Hooded Stranger's blood price (rules 19): face [face] of die
+  /// [dieIndex] honed, paid in max health (towerBloodHone); its die and
+  /// face picked as the smith's.
+  final void Function(int dieIndex, int face)? onBlood;
+
   String _name(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
         TowerStoreGoodKind.salve => tr(ref, 'tower_merchant_salve'),
         TowerStoreGoodKind.potions => tr(ref, 'tower_merchant_potions'),
         TowerStoreGoodKind.boon => tr(ref, 'tower_merchant_boon'),
         TowerStoreGoodKind.extraBoon => tr(ref, 'tower_merchant_extra_boon'),
         TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith'),
+        // The Hooded Stranger's wares (minimal rows, Core's hooks: UX-2
+        // draws them, Narrative words them).
+        _ => tr(ref, 'tower_ware_${g.id}'),
       };
 
   String _text(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
@@ -72,10 +82,22 @@ class TowerStoreMenu extends ConsumerWidget {
         TowerStoreGoodKind.extraBoon =>
           tr(ref, 'tower_merchant_boon_text'),
         TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith_text'),
+        TowerStoreGoodKind.rareCard =>
+          '${tr(ref, 'tower_rare_${g.cardId}_name')}'
+              ' · ${tr(ref, 'tower_ware_rare_desc')}',
+        TowerStoreGoodKind.bloodPrice => _fill(ref, 'tower_ware_blood_desc',
+            {'n': (towerBloodShare * 100).round()}),
+        _ => _fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount}),
       };
 
   String _price(WidgetRef ref, int n) => _fill(ref,
       n == 1 ? 'tower_merchant_price_one' : 'tower_merchant_price', {'n': n});
+
+  /// What [g] costs: its coins, or the Stranger's blood price in max health.
+  String _cost(WidgetRef ref, TowerStoreGood g) =>
+      g.kind == TowerStoreGoodKind.bloodPrice
+          ? _fill(ref, 'tower_merchant_blood_price', {'n': g.healthCost})
+          : _price(ref, g.price);
 
   Widget _picture(TowerStoreGood g) => switch (g.kind) {
         TowerStoreGoodKind.salve =>
@@ -90,10 +112,13 @@ class TowerStoreMenu extends ConsumerWidget {
   Future<void> _open(
       BuildContext context, WidgetRef ref, TowerStoreGood g) async {
     if (g.kind == TowerStoreGoodKind.smith) return _smith(context, ref, g);
+    if (g.kind == TowerStoreGoodKind.bloodPrice) {
+      return _smith(context, ref, g, blood: true);
+    }
     final pick = await showInkChoice<bool>(
       context,
       dialogKey: Key('tower_good_dialog_${g.id}'),
-      title: '${_name(ref, g)} · ${_price(ref, g.price)}',
+      title: '${_name(ref, g)} · ${_cost(ref, g)}',
       body: g.affordable
           ? _text(ref, g)
           : '${_text(ref, g)}\n\n${tr(ref, 'tower_merchant_poor')}',
@@ -114,8 +139,8 @@ class TowerStoreMenu extends ConsumerWidget {
     }
   }
 
-  Future<void> _smith(
-      BuildContext context, WidgetRef ref, TowerStoreGood g) async {
+  Future<void> _smith(BuildContext context, WidgetRef ref, TowerStoreGood g,
+      {bool blood = false}) async {
     if (smithDice.isEmpty || smithFaces == null) return;
     // One die goes straight to its faces.
     TowerSmithDie? die = smithDice.length == 1 ? smithDice.first : null;
@@ -123,7 +148,7 @@ class TowerStoreMenu extends ConsumerWidget {
       final index = await showInkChoice<int>(
         context,
         dialogKey: const Key('tower_smith_dice'),
-        title: '${_name(ref, g)} · ${_price(ref, g.price)}',
+        title: '${_name(ref, g)} · ${_cost(ref, g)}',
         body: tr(ref, 'tower_merchant_smith_die'),
         back: tr(ref, 'tower_merchant_back'),
         choices: [
@@ -158,7 +183,7 @@ class TowerStoreMenu extends ConsumerWidget {
       ],
     );
     if (face == null) return;
-    onSmith?.call(die.index, face);
+    (blood ? onBlood : onSmith)?.call(die.index, face);
   }
 
   @override
@@ -195,7 +220,7 @@ class TowerStoreMenu extends ConsumerWidget {
                                         g.kind == TowerStoreGoodKind.smith
                                             ? 'tower_merchant_smith_sold'
                                             : 'tower_merchant_bought')
-                                    : _price(ref, g.price),
+                                    : _cost(ref, g),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                     color: g.soldOut
                                         ? theme.colorScheme.onSurfaceVariant

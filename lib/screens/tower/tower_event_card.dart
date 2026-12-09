@@ -116,8 +116,12 @@ class TowerEventCard extends ConsumerWidget {
         if (!view.storeOpen) return const SizedBox.shrink();
         return TowerMerchantRoom(
           wallet: view.wallet ?? 0,
-          clanId: view.clanId,
-          lead: towerClanLead(ref, ranks, view.clanId, 'merchant'),
+          // The Hooded Stranger (rules 19) is no clan's: no half price, no
+          // clan's lead.
+          clanId: view.stranger ? null : view.clanId,
+          lead: view.stranger
+              ? null
+              : towerClanLead(ref, ranks, view.clanId, 'merchant'),
           discount: view.discount ?? false,
           stock: [
             for (final item in [
