@@ -15,9 +15,9 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test('rules 17 was live; 19 is now the newest', () {
-    expect(towerRulesLive, 19);
-    expect(towerRulesMax, 19);
+  test('rules 17 was live; 20 is now the newest', () {
+    expect(towerRulesLive, 20);
+    expect(towerRulesMax, 20);
     expect(towerLootEveryRules, 17);
   });
 
