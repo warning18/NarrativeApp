@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.280+1362]
+
+- The basic faces as skills, displayed (the user's go of 9 December, the picture of round-basic-faces): in a climb with basic skills the Dice tab names each numbered face by its skill (Strike, Guard, Mend, Focus; gold once ranked) and lists the four with their rank and what it adds ("rank 2 · +2 damage"); a face disc wears the skill's badge; the rank-up card of a basic skill says "Every Attack face on every die you hold: +1 damage" and lights every face of its kind; the fight's die chip names the skill. The rules are Core's and stay as they are; nothing shows while the climb plays without basic skills.
+
 ## [2.10.278+1360]
 
 - The pouch step is a fanned hand with a Take button (the user's pick): a tap lifts a pouch (level, a little bigger, the others lean away and dim) with its line under it, and Take opens it. Tapping another pouch moves the lift.
