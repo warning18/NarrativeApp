@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.279+1361]
+
+### Changed
+- Tower: **the basic faces are skills** (the user's "Turn on and build"). Each numbered face (Attack, Defend, Heal, Mana) plays its basic skill: Strike, Guard, Mend, Focus. A rank of that skill adds one to every face of its kind, on every die you hold, and rank-up cards may raise them like any skill on the die. On for new climbs; a climb begun before keeps its faces. The balance is unchanged (every cell of the sweep within 0.6 points).
+
 ## [2.10.278+1360]
 
 - The pouch step is a fanned hand with a Take button (the user's pick): a tap lifts a pouch (level, a little bigger, the others lean away and dim) with its line under it, and Take opens it. Tapping another pouch moves the lift.
