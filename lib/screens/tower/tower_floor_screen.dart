@@ -52,6 +52,7 @@ import '../../widgets/fight_sprites.dart';
 import '../../data/tower/tower_discovery.dart' as core;
 import 'tower_bonfire.dart';
 import 'tower_foe_banner.dart';
+import 'tower_map_scrap.dart' show showTowerMapScrap, towerHasMapScrap;
 import 'tower_merchant_keeper.dart';
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
@@ -484,8 +485,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   }
 
   /// The merchant's Buy; the stall stays open for the next one.
-  Future<void> _buy(TowerRun run, TowerData data, String id) =>
-      ref.read(towerProvider.notifier).setRun(towerBuy(run, data, id));
+  Future<void> _buy(TowerRun run, TowerData data, String id) async {
+    final next = towerBuy(run, data, id);
+    await ref.read(towerProvider.notifier).setRun(next);
+    // The Stranger's scrap of map reads at once (v2.10.273).
+    if (id == 'map' && mounted && towerHasMapScrap(next)) {
+      await showTowerMapScrap(context, next, data);
+    }
+  }
 
   /// The merchant's Leave: the store closes and the fight is next.
   Future<void> _leaveStore(TowerRun run) =>
@@ -746,8 +753,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   raceId: run.raceId,
                   professionId: run.professionId,
                   keeperSheet: merchant
-                      ? towerKeeperSheet(
-                          towerMerchantKeeper(run.seed, run.floor))
+                      ? towerKeeperSheet(towerMerchantKeeperOf(run))
                       : null,
                   stall: merchant)
               : null,
@@ -1253,6 +1259,9 @@ class _FloorIntro extends ConsumerWidget {
       smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
       onSmith: (die, face) =>
           tower.setRun(towerSmith(run, data, die, face, hero: hero)),
+      // The Hooded Stranger's blood price (rules 19).
+      onBlood: (die, face) =>
+          tower.setRun(towerBloodHone(run, data, die, face, hero: hero)),
     );
   }
 
@@ -1761,7 +1770,9 @@ class TowerSkeletonHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final kind = run.weather
-        ? towerSkyOf(run.seed, run.floor, rules: run.rules).kind
+        ? towerSkyOf(run.seed, run.floor,
+                rules: run.rules, clearUntil: run.skyClearUntil)
+            .kind
         : null;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),

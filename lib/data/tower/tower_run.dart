@@ -180,6 +180,9 @@ class TowerRun {
     this.smithed = const {},
     this.smithAt = const {},
     this.pedlarAsked = const {},
+    this.skyClearUntil = 0,
+    this.mapUntil = 0,
+    this.bloodCuts = const {},
     this.killer,
     this.held,
     this.fightOpen = false,
@@ -488,6 +491,15 @@ class TowerRun {
       pedlarAsked: {
         for (final f in (json['pedlarAsked'] as List?) ?? const [])
           if (f is num) f.toInt(),
+      },
+      // The Hooded Stranger's wares (rules 19, tower_stranger.dart): absent
+      // in a run saved before, none bought.
+      skyClearUntil: (json['skyClearUntil'] as num?)?.toInt() ?? 0,
+      mapUntil: (json['mapUntil'] as num?)?.toInt() ?? 0,
+      bloodCuts: {
+        for (final MapEntry(:key, :value)
+            in ((json['bloodCuts'] as Map?) ?? const {}).entries)
+          if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       // The death recap (tower_recap.dart): absent in a run saved before,
       // or not lost in a fight, none.
@@ -964,6 +976,18 @@ class TowerRun {
   /// declined. It steers the screens only; no rule reads it.
   final Set<int> pedlarAsked;
 
+  /// The Hooded Stranger's weather charm (rules 19, tower_stranger.dart):
+  /// the floors up to this one are clear (towerRunSkyOf); 0, none.
+  final int skyClearUntil;
+
+  /// The Hooded Stranger's map scrap: the floors up to this one are shown
+  /// ahead (towerMapScrapOf); 0, none.
+  final int mapUntil;
+
+  /// The Hooded Stranger's blood price: the stall's floor -> the max health
+  /// it cut (towerHeroOf replays it, after the levels, as a bargain's).
+  final Map<int, int> bloodCuts;
+
   /// The pouch step (rules 7's pouches): a loot or Level Up table is due,
   /// its pouches shown (towerPouchesOf), none opened, no card on the table.
   bool get atPouchStep =>
@@ -1120,6 +1144,9 @@ class TowerRun {
     Map<String, int>? smithed,
     Set<int>? smithAt,
     Set<int>? pedlarAsked,
+    int? skyClearUntil,
+    int? mapUntil,
+    Map<int, int>? bloodCuts,
   }) =>
       TowerRun(
         seed: seed,
@@ -1222,6 +1249,9 @@ class TowerRun {
         smithed: smithed ?? this.smithed,
         smithAt: smithAt ?? this.smithAt,
         pedlarAsked: pedlarAsked ?? this.pedlarAsked,
+        skyClearUntil: skyClearUntil ?? this.skyClearUntil,
+        mapUntil: mapUntil ?? this.mapUntil,
+        bloodCuts: bloodCuts ?? this.bloodCuts,
         killer: killer ?? this.killer,
         held: clearHeld ? null : held ?? this.held,
         fightOpen: fightOpen ?? this.fightOpen,
@@ -1394,6 +1424,13 @@ class TowerRun {
         if (smithAt.isNotEmpty) 'smithAt': (smithAt.toList()..sort()),
         if (pedlarAsked.isNotEmpty)
           'pedlarAsked': (pedlarAsked.toList()..sort()),
+        if (skyClearUntil != 0) 'skyClearUntil': skyClearUntil,
+        if (mapUntil != 0) 'mapUntil': mapUntil,
+        if (bloodCuts.isNotEmpty)
+          'bloodCuts': {
+            for (final MapEntry(:key, :value) in bloodCuts.entries)
+              '$key': value,
+          },
         if (killer != null) 'killer': killer!.toJson(),
         if (held != null) 'held': held!.toJson(),
         if (fightOpen) 'fightOpen': true,

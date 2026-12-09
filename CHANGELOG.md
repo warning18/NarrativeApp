@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.273+1355]
+
+- The Hooded Stranger's stall, drawn: each ware a row with its own picture (stand-ins until Art's icons), the blood price picked in one ink sheet (the dice as tags, the faces as ink rows saying what the hone makes of each, one red price button), the scrap of map read at once on purchase and from a chip under the coins (the next floors, their foes, events and doors), and blowing-sand streaks over the dust and sandstorm vignettes. The Dice tab's face rows are ink, a thin rule under a dark panel instead of cobbles, and an effect line can wrap to two lines.
+
+## [2.10.272+1354]
+
+### Added
+- Tower: **the Hooded Stranger** (the user's yes; rules 19). Half the merchants met by chance (on a landing or behind a Market door, never the fixed shops of floors 10, 19 and 20) are kept by the hooded figure, about one climb in two. He belongs to no clan (no half price) and sells no salve, potions or boon: each visit he lays out three of his five wares, once each. A rare rule card shown face up (12 coins); a sealed gear piece a chest tier above the floor's, unseen (8); a weather charm, the next 3 floors clear (6); a map scrap, the next 5 floors and their doors (3); the blood price, one die face honed for 5% of your max health, for the rest of the climb. The keeper's face now follows Core's pick, so the hooded figure always sells his own wares. A climb begun before keeps the trader at every stall.
+
 ## [2.10.271+1353]
 
 - Tower merchant by the bonfire: the keeper sits at the fire next to his stall, the goods board above. A bearded trader or a hooded one, picked per merchant floor from the climb's seed (`towerMerchantKeeper`), cosmetic only.

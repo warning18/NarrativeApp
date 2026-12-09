@@ -10,6 +10,7 @@ import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_map_scrap.dart' show TowerMapScrapChip;
 import 'tower_coin_view.dart' show TowerCoinChip, TowerNextLootChip;
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
@@ -90,6 +91,7 @@ class TowerFloorHeader extends ConsumerWidget {
         Wrap(spacing: 8, children: [
           if (towerShows(ref, 'gold')) TowerCoinChip(coins: run.coins),
           TowerNextLootChip(run: run),
+          TowerMapScrapChip(run: run),
           if (run.heat > 0) TowerHeatChip(heat: run.heat),
         ]),
       ],

@@ -219,8 +219,12 @@ void main() {
   // -> 11 / 104 / 6827, every unlock 121 / 379 / 11902 -> 118 / 382 / 11864.
   // On 1,000 seeds a calling, Heats 0 and 3: every cell within 0.4 of rules
   // 17, every calling within 1.7.
-  const none = (top: 11, floor20: 104, floorSum: 6827);
-  const all = (top: 118, floor20: 382, floorSum: 11864);
+  // v2.10.272 (rules 19, the Hooded Stranger): no unlocks 11 / 104 / 6827
+  // -> 13 / 97 / 6734, every unlock 118 / 382 / 11864 -> 123 / 377 / 11826.
+  // On 1,000 seeds a calling, Heats 0 and 3: every cell within 0.34 of
+  // rules 18 (the blood price at 5% of max health).
+  const none = (top: 13, floor20: 97, floorSum: 6734);
+  const all = (top: 123, floor20: 377, floorSum: 11826);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
