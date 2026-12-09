@@ -31,6 +31,10 @@ const double towerPouchBackHeight = 262;
 /// off, a tap opens the pouch at once, as the older tests expect.
 bool towerPouchTakeOn = true;
 
+/// Whether an opened pouch is torn apart first, with the zoom into the gap
+/// (v2.10.286); off, the table moves on at once, as the older tests expect.
+bool towerPouchTearOn = true;
+
 /// The hand: how far apart the backs stand (a share of their width) and how
 /// much each leans, in radians.
 const double _fanSpread = 0.72;
@@ -191,7 +195,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
 
   void _open(int index) {
     if (_taken >= 0) return;
-    if (TowerMotion.read(context, ref).full) {
+    if (towerPouchTearOn && TowerMotion.read(context, ref).full) {
       // The tear plays first and the zoom into its gap; the table then moves
       // on to the pouch's cards (the floor replaces this view when it does).
       _taken = index;

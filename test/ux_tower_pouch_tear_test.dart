@@ -12,7 +12,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn;
+    show towerPouchTakeOn, towerPouchTearOn;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -25,10 +25,12 @@ void main() {
   setUp(() {
     towerPouchOverride = true;
     towerPouchTakeOn = true;
+    towerPouchTearOn = true;
   });
   tearDown(() {
     towerPouchOverride = null;
     towerPouchTakeOn = false;
+    towerPouchTearOn = false;
   });
 
   testWidgets('a pouch taken tears apart, then the offer cards come',

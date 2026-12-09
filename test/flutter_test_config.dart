@@ -16,7 +16,7 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
 import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
     show towerMarketScreenOn;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn;
+    show towerPouchTakeOn, towerPouchTearOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
     show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
@@ -52,6 +52,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // A tap on a pouch opens it at once in the older tests (v2.10.280's Take
   // button is played by test/ux_tower_pouch_take_test.dart).
   towerPouchTakeOn = false;
+  // The tear before a pouch opens is played by test/ux_tower_pouch_tear_test.dart
+  // (v2.10.286); the older tests have the table move on at once.
+  towerPouchTearOn = false;
   // The weather's pop-in closes by itself in the tests (the fight tests tap
   // Fight under it); the tests about it turn it on.
   towerArrivalWeatherStays = false;
