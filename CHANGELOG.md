@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.281+1363]
+
+- The foes' own skills play painted effects (the user's pick: "reuse + paint the bosses"): Art's table maps the 23 foe-only skills to the closest painted effect of the heroes' (void, radiance, frost, shadow, fireball burst, heavy slash, poison, shout, claw, drain, quake), tinted by element, played on the hero a foe strikes. The five boss showpieces (archon eclipse, the Matriarch's brood call, radiant judgment, the Sovereign's unmaking, the Warden's bone storm) stay on their stand-in until their paintings come in a later PR.
+
 ## [2.10.278+1360]
 
 - The pouch step is a fanned hand with a Take button (the user's pick): a tap lifts a pouch (level, a little bigger, the others lean away and dim) with its line under it, and Take opens it. Tapping another pouch moves the lift.
