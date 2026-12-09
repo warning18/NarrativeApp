@@ -4852,6 +4852,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '“Look. Nothing here is lying.”',
     AppLanguage.fr: '«\u00a0Regardez. Rien ici ne ment.\u00a0»',
   },
+  // The Market's screen (v2.10.276, tower_market_screen.dart).
+  'tower_market_title': {
+    AppLanguage.en: 'The Market',
+    AppLanguage.fr: 'Le marché'
+  },
+  'tower_market_hint': {
+    AppLanguage.en: 'Tap a stall to open it',
+    AppLanguage.fr: 'Touchez un étal pour l’ouvrir',
+  },
+  'tower_market_trader': {AppLanguage.en: 'Trader', AppLanguage.fr: 'Marchand'},
+  'tower_market_smith': {AppLanguage.en: 'Smith', AppLanguage.fr: 'Forgeron'},
+  'tower_market_stranger': {
+    AppLanguage.en: 'The Stranger',
+    AppLanguage.fr: 'L’Étranger',
+  },
+  'tower_market_closed': {AppLanguage.en: 'Closed', AppLanguage.fr: 'Fermé'},
+  'tower_market_smith_later': {
+    AppLanguage.en: 'Closed until floor {n}',
+    AppLanguage.fr: 'Fermé jusqu’à l’étage {n}',
+  },
+  'tower_market_sold': {
+    AppLanguage.en: 'Sold out',
+    AppLanguage.fr: 'Tout vendu'
+  },
   'tower_ware_rare': {
     AppLanguage.en: 'A rule, held back',
     AppLanguage.fr: 'Une règle mise de côté',

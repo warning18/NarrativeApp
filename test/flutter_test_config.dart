@@ -13,6 +13,8 @@ import 'package:narrative_data_app/screens/tower/tower_arrival.dart'
     show towerArrivalWeatherStays;
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
     show towerBonfireOn;
+import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
+    show towerMarketScreenOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
     show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
@@ -42,6 +44,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // An ordinary floor shows the foes' preview, not the bonfire (the tests read
   // the foes there; test/ux_tower_bonfire_test.dart plays the bonfire).
   towerBonfireOn = false;
+  // The store's menu stays on the floor in the tests; the Market's room is
+  // played by test/ux_tower_market_test.dart (v2.10.276).
+  towerMarketScreenOn = false;
   // The weather's pop-in closes by itself in the tests (the fight tests tap
   // Fight under it); the tests about it turn it on.
   towerArrivalWeatherStays = false;

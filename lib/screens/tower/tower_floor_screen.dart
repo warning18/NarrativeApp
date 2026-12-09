@@ -53,6 +53,7 @@ import '../../data/tower/tower_discovery.dart' as core;
 import 'tower_bonfire.dart';
 import 'tower_foe_banner.dart';
 import 'tower_map_scrap.dart' show showTowerMapScrap, towerHasMapScrap;
+import 'tower_market_screen.dart';
 import 'tower_merchant_keeper.dart';
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
@@ -68,6 +69,7 @@ import 'tower_coin_view.dart';
 import 'tower_store_menu.dart';
 import '../../data/sim_combat.dart' show SimCharacter;
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
+import '../../data/tower/tower_market.dart' show towerMarketOf;
 import '../../data/tower/tower_one_choice.dart'
     show TowerLandingStep, towerLandingStepOf, towerStoreGoodsOf;
 import 'tower_heat_view.dart';
@@ -689,6 +691,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // the plate (the foes' preview stays on any other floor).
     final bonfire = _bonfireNow(run, data, event);
     _bonfireShown = bonfire;
+    // A Market (a fixed shop, a Market door): its own room of three stalls
+    // (v2.10.276, tower_market_screen.dart).
+    final market = towerMarketScreenOn ? towerMarketOf(run, data) : null;
+    if (market != null) {
+      return TowerMarketScreen(
+          run: run,
+          data: data,
+          market: market,
+          onLeave: () => _leaveStore(run));
+    }
     // A merchant's floor with its store open: the keeper sits by the bonfire
     // with his stall, on the floor's own picture (v2.10.271).
     final merchant = _merchantNow(run, event);
