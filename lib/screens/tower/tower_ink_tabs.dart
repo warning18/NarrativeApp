@@ -189,6 +189,8 @@ class InkAlcove extends StatelessWidget {
       );
 }
 
+bool faceRowStitched = false;
+
 /// One face of the die as a row of the list under the alcove: its number in a
 /// round badge (a skill face: the skill's icon), its kind and its skill's name.
 class InkFaceRow extends ConsumerWidget {
@@ -228,25 +230,29 @@ class InkFaceRow extends ConsumerWidget {
             ? skillDisplayName(skillId!, language: lang)
             : '${face['faceName'] ?? face['type']}')
         : (kindName == 'face_kind_$type' ? type : kindName);
+    final panel = inkDeep.withValues(alpha: selected ? 0.96 : 0.82);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: effect == null ? 40 : 52,
-        margin: const EdgeInsets.only(bottom: 2),
+        constraints: BoxConstraints(minHeight: effect == null ? 40 : 52),
+        margin: const EdgeInsets.only(bottom: 3),
+        // Ink, not stone (the user's word on the cobbled plates): a dark ink
+        // panel under a thin rule, a red thread down the left of the one open.
         decoration: BoxDecoration(
-            image: DecorationImage(
-                image: const AssetImage('${towerInkTabFolder}ink_face_row.png'),
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.none,
-                // Darkened so the words read on the stone.
-                colorFilter: ColorFilter.mode(
-                    inkBlack.withValues(alpha: selected ? 0.45 : 0.68),
-                    BlendMode.srcATop)),
-            border: selected
-                ? const Border(left: BorderSide(color: inkRed, width: 3))
-                : null),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+            color: panel,
+            border: faceRowStitched
+                ? null
+                : Border(
+                    left: BorderSide(
+                        color: selected ? inkRed : Colors.transparent,
+                        width: 3),
+                    bottom: BorderSide(
+                        color: inkSlate.withValues(alpha: 0.7), width: 1))),
+        foregroundDecoration: faceRowStitched
+            ? _DashedOutline(selected ? inkRed : inkSlate)
+            : null,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Row(children: [
           SizedBox(
               width: 18,
@@ -279,12 +285,48 @@ class InkFaceRow extends ConsumerWidget {
                     style: _prose(13, skill ? inkGold : inkPaper)),
                 if (effect != null && effect!.isNotEmpty)
                   Text(effect!,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: _prose(11, inkGrey)),
               ])),
         ]),
       ),
     );
+  }
+}
+
+/// A thin dashed outline, the stitched line of the ink style.
+class _DashedOutline extends Decoration {
+  const _DashedOutline(this.color);
+  final Color color;
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _DashedPainter(color);
+}
+
+class _DashedPainter extends BoxPainter {
+  _DashedPainter(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration cfg) {
+    final size = cfg.size;
+    if (size == null) return;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    final r = offset & size;
+    void dash(Offset a, Offset b) {
+      final len = (b - a).distance;
+      final dir = (b - a) / len;
+      for (var d = 0.0; d < len; d += 7) {
+        canvas.drawLine(
+            a + dir * d, a + dir * (d + 4 > len ? len : d + 4), paint);
+      }
+    }
+
+    dash(r.topLeft, r.topRight);
+    dash(r.bottomLeft, r.bottomRight);
+    dash(r.topLeft, r.bottomLeft);
+    dash(r.topRight, r.bottomRight);
   }
 }
