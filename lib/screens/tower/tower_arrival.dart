@@ -16,6 +16,7 @@ import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_palette.dart';
+import 'tower_sand_streaks.dart';
 import 'tower_motion.dart';
 
 /// Whether the weather's row keeps the pop-in up until a tap and opens it with
@@ -250,14 +251,22 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
                 if (_vignette case final v?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Image.asset(
-                        'assets/visuals/tower_arrival/weather_$v.png',
-                        key: const Key('tower_arrival_vignette'),
-                        width: 192,
-                        height: 128,
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                    child: SizedBox(
+                      width: 192,
+                      height: 128,
+                      child: TowerSandStreaks(
+                        vignette: v,
+                        child: Image.asset(
+                            'assets/visuals/tower_arrival/weather_$v.png',
+                            key: const Key('tower_arrival_vignette'),
+                            width: 192,
+                            height: 128,
+                            fit: BoxFit.fill,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox.shrink()),
+                      ),
+                    ),
                   ),
                 for (final (i, e) in widget.effects.indexed)
                   Padding(

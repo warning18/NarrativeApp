@@ -4885,6 +4885,37 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les {n} prochains étages, dessinés par quelqu’un qui y est allé.',
   },
+  'tower_scrap_reach': {
+    AppLanguage.en: 'The next {n} floors, as drawn',
+    AppLanguage.fr: 'Les {n} prochains étages, tels que dessinés',
+  },
+  'tower_scrap_fight': {AppLanguage.en: 'Fight', AppLanguage.fr: 'Combat'},
+  'tower_scrap_warden': {AppLanguage.en: 'Warden', AppLanguage.fr: 'Gardien'},
+  'tower_scrap_boss': {AppLanguage.en: 'Boss', AppLanguage.fr: 'Boss'},
+  'tower_scrap_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
+  'tower_scrap_doors': {AppLanguage.en: 'Doors', AppLanguage.fr: 'Portes'},
+  'tower_scrap_test': {AppLanguage.en: 'A test', AppLanguage.fr: 'Une épreuve'},
+  'tower_scrap_rival': {AppLanguage.en: 'A rival', AppLanguage.fr: 'Un rival'},
+  'tower_scrap_shortcut': {
+    AppLanguage.en: 'A shortcut',
+    AppLanguage.fr: 'Un raccourci',
+  },
+  'tower_scrap_parley': {
+    AppLanguage.en: 'A parley',
+    AppLanguage.fr: 'Un pourparler',
+  },
+  'tower_scrap_merchant': {
+    AppLanguage.en: 'A merchant',
+    AppLanguage.fr: 'Un marchand',
+  },
+  'tower_scrap_bargain': {
+    AppLanguage.en: 'A bargain',
+    AppLanguage.fr: 'Un marché',
+  },
+  'tower_scrap_chip': {
+    AppLanguage.en: 'Map scrap',
+    AppLanguage.fr: 'Bout de carte',
+  },
   'tower_ware_blood': {
     AppLanguage.en: 'The blood price',
     AppLanguage.fr: 'Le prix du sang',

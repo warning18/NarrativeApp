@@ -200,7 +200,12 @@ class InkFaceRow extends ConsumerWidget {
     required this.kindAbbr,
     required this.selected,
     required this.onTap,
+    this.effect,
   });
+
+  /// One line under the name (the die sheet of an offer: what the skill does);
+  /// null in the Dice tab, where the row stays one line high.
+  final String? effect;
 
   final int index;
   final Map<String, dynamic> face;
@@ -223,25 +228,23 @@ class InkFaceRow extends ConsumerWidget {
             ? skillDisplayName(skillId!, language: lang)
             : '${face['faceName'] ?? face['type']}')
         : (kindName == 'face_kind_$type' ? type : kindName);
+    final panel = inkDeep.withValues(alpha: selected ? 0.96 : 0.82);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: 40,
-        margin: const EdgeInsets.only(bottom: 2),
+        constraints: BoxConstraints(minHeight: effect == null ? 40 : 52),
+        margin: const EdgeInsets.only(bottom: 3),
+        // Ink, not stone (the user's word on the cobbled plates): a dark ink
+        // panel under a thin rule, a red thread down the left of the one open.
         decoration: BoxDecoration(
-            image: DecorationImage(
-                image: const AssetImage('${towerInkTabFolder}ink_face_row.png'),
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.none,
-                // Darkened so the words read on the stone.
-                colorFilter: ColorFilter.mode(
-                    inkBlack.withValues(alpha: selected ? 0.45 : 0.68),
-                    BlendMode.srcATop)),
-            border: selected
-                ? const Border(left: BorderSide(color: inkRed, width: 3))
-                : null),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+            color: panel,
+            border: Border(
+                left: BorderSide(
+                    color: selected ? inkRed : Colors.transparent, width: 3),
+                bottom: BorderSide(
+                    color: inkSlate.withValues(alpha: 0.7), width: 1))),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Row(children: [
           SizedBox(
               width: 18,
@@ -264,10 +267,20 @@ class InkFaceRow extends ConsumerWidget {
           Text(kindAbbr, style: _prose(11, inkGrey, w: FontWeight.w700)),
           const SizedBox(width: 10),
           Expanded(
-              child: Text(name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _prose(13, skill ? inkGold : inkPaper))),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _prose(13, skill ? inkGold : inkPaper)),
+                if (effect != null && effect!.isNotEmpty)
+                  Text(effect!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: _prose(11, inkGrey)),
+              ])),
         ]),
       ),
     );

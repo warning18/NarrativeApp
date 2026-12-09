@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.273+1355]
+
+- The Hooded Stranger's stall, drawn: each ware a row with its own picture (stand-ins until Art's icons), the blood price picked in one ink sheet (the dice as tags, the faces as ink rows saying what the hone makes of each, one red price button), the scrap of map read at once on purchase and from a chip under the coins (the next floors, their foes, events and doors), and blowing-sand streaks over the dust and sandstorm vignettes. The Dice tab's face rows are ink, a thin rule under a dark panel instead of cobbles, and an effect line can wrap to two lines.
+
 ## [2.10.272+1354]
 
 ### Added
