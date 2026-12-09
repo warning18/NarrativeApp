@@ -184,7 +184,7 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
               minWidth: 0,
               child: Padding(
                 key: _keys[b],
-                padding: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.only(left: 2),
                 child: InkTabTag(
                   open: isOpen,
                   child: Column(children: [
@@ -643,8 +643,9 @@ class _DiceViewState extends ConsumerState<_DiceView> {
       'Heal': 'HEAL',
       'Mana': 'MANA',
     };
-    // A column in a scroll (every row built, a die of twenty faces too).
-    return SingleChildScrollView(
+    // The die and its name stay; the rows of its faces scroll under them (a
+    // column in a scroll, so every row is built, a die of twenty faces too).
+    return Padding(
         padding: const EdgeInsets.only(right: 8),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -681,15 +682,22 @@ class _DiceViewState extends ConsumerState<_DiceView> {
               ]),
             ),
           // The die floats and turns in its alcove, above the pedestal.
-          Center(
-            child: InkAlcove(
-              die: RollingDie(
-                  faceCount: faces.length,
-                  face: _face ?? 0,
-                  size: 72,
-                  skin: dieSkinOf(id),
-                  dieId: id,
-                  glyphOf: (i) => towerDieGlyph(faces[i], skillId: placed(i))),
+          // (it scales down on a short screen)
+          Flexible(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: InkAlcove(
+                  die: RollingDie(
+                      faceCount: faces.length,
+                      face: _face ?? 0,
+                      size: 72,
+                      skin: dieSkinOf(id),
+                      dieId: id,
+                      glyphOf: (i) =>
+                          towerDieGlyph(faces[i], skillId: placed(i))),
+                ),
+              ),
             ),
           ),
           Center(
@@ -724,17 +732,23 @@ class _DiceViewState extends ConsumerState<_DiceView> {
           ]),
           const SizedBox(height: 8),
           // Every face: its number and its skill.
-          for (var i = 0; i < faces.length; i++)
-            KeyedSubtree(
-              key: Key('tower_die_face_$i'),
-              child: InkFaceRow(
-                  index: i,
-                  face: faces[i],
-                  skillId: placed(i),
-                  kindAbbr: abbr['${faces[i]['type']}'] ?? '',
-                  selected: _face == i,
-                  onTap: () => setState(() => _face = i)),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(children: [
+                for (var i = 0; i < faces.length; i++)
+                  KeyedSubtree(
+                    key: Key('tower_die_face_$i'),
+                    child: InkFaceRow(
+                        index: i,
+                        face: faces[i],
+                        skillId: placed(i),
+                        kindAbbr: abbr['${faces[i]['type']}'] ?? '',
+                        selected: _face == i,
+                        onTap: () => setState(() => _face = i)),
+                  ),
+              ]),
             ),
+          ),
         ]));
   }
 }

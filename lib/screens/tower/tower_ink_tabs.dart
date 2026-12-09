@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
+import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
@@ -253,9 +254,9 @@ class InkFaceRow extends ConsumerWidget {
               Positioned.fill(child: _piece('ink_value_badge')),
               skill
                   ? (skillId != null && skillId!.isNotEmpty
-                      ? SkillPixelIcon(skillId!, size: 20)
+                      ? SkillPixelIcon(skillId!, size: IconSize.s24)
                       : const Icon(Icons.auto_awesome,
-                          size: 16, color: inkGold))
+                          size: IconSize.s16, color: inkGold))
                   : Text('${face['value']}', style: _display(15, inkPaper)),
             ]),
           ),
