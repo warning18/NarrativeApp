@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.282+1364]
+
+- The next foe's banner shows on the bonfire scene only (the user's note 22: "Pantheon should not have the banner next fight"): no banner, fire or sitting hero over the pouch step (the pantheon's clans, the gear and the supplies), a gear piece waiting, or a stall's boons.
+- A double tap on a door of the three-door choice takes it at once (the user's note 23); one tap still selects it, as before.
+
 ## [2.10.278+1360]
 
 - The pouch step is a fanned hand with a Take button (the user's pick): a tap lifts a pouch (level, a little bigger, the others lean away and dim) with its line under it, and Take opens it. Tapping another pouch moves the lift.
