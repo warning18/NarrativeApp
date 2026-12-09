@@ -932,7 +932,12 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
 /// door's; never a fixed shop's, towerShopFloorsOf), the seed's draw
 /// (towerStrangerRoll). Never on a Green Descent.
 bool towerStrangerAt(TowerRun run, int floor) {
-  if (run.isDescent || !towerStrangerFloorFits(floor, run.rules)) {
+  if (run.isDescent ||
+      !towerStrangerFloorFits(floor, run.rules) ||
+      // The user's call of 9 December 2026 (v2.10.275): he sits by the
+      // bonfire only, never behind a Market door (the Market is its own
+      // screen, towerMarketOf).
+      towerIsMarketAt(run, floor)) {
     return false;
   }
   final store = _storeOf(run, floor);
@@ -940,6 +945,16 @@ bool towerStrangerAt(TowerRun run, int floor) {
       store.kind == TowerEventKind.merchant &&
       towerStrangerRoll(run.seed, floor);
 }
+
+/// Whether the store after [floor] of [run] is a Market (v2.10.275, the
+/// Market screen, tower_market.dart): a fixed shop's floor
+/// (towerShopFloorsOf), or a fork's landing on a door climb, whose store is
+/// the Market door's. A merchant met by chance on a landing is none (the
+/// bonfire's keeper). Never on a Green Descent.
+bool towerIsMarketAt(TowerRun run, int floor) =>
+    !run.isDescent &&
+    (towerShopFloorsOf(run.rules).contains(floor) ||
+        (run.doorsOn && towerForkQuiet(floor)));
 
 /// Who keeps the merchant's stall after [floor] of [run]: on rules 19 the
 /// hooded one exactly when he is the Stranger; before, the look of v2.10.271

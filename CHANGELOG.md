@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.275+1357]
+
+### Changed
+- Tower: **the Market is its own place** (the user's layout A). The store of a fixed shop (floors 10, 19 and 20) or of a Market door reads as a Market with three stalls in a row: the trader's (salve, potions, the boon and its extras), the smith's (one hone, from landing 21; closed before), and a closed stall for now. Core's `towerMarketOf` gives the screen its stalls; the goods and prices are unchanged. The Hooded Stranger sits by the bonfire only, at a merchant met by chance, never behind a Market door.
+
 ## [2.10.274+1356]
 
 - A long-press on a die card of the Tower's offer table opens the die's faces (the user's answer to the feedback note about die details): each face with its skill's icon, name and a one-line effect (up to two lines), in the ink rows of the Dice tab.

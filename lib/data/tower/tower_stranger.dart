@@ -4,9 +4,10 @@
 //
 // - Who keeps a stall: [towerKeeperOf]. The fixed shops (floors 10, 19 and
 //   20, towerShopFloorsOf) are always the bearded trader's, so the safe
-//   heal before each boss stays. A merchant met by chance on a landing or
-//   behind a Market door is the Stranger's [towerStrangerChance] of the
-//   time, about one climb in two. Before rules 19 the keeper is a look only
+//   heal before each boss stays. A merchant met by chance on a landing is
+//   the Stranger's [towerStrangerChance] of the time; since v2.10.275 never
+//   a Market door's (the Market is its own screen, tower_market.dart: he
+//   sits by the bonfire only). Before rules 19 the keeper is a look only
 //   (UX-2's pick of v2.10.271, [towerKeeperLookOf]), the stock the trader's.
 // - His stall: no clan (no sworn half price), no salve, no potions, no
 //   boon; three of his five wares ([towerStrangerWaresOf]), each once:
