@@ -223,8 +223,12 @@ void main() {
   // -> 13 / 97 / 6734, every unlock 118 / 382 / 11864 -> 123 / 377 / 11826.
   // On 1,000 seeds a calling, Heats 0 and 3: every cell within 0.34 of
   // rules 18 (the blood price at 5% of max health).
-  const none = (top: 13, floor20: 97, floorSum: 6734);
-  const all = (top: 123, floor20: 377, floorSum: 11826);
+  // v2.10.275 (the Stranger by the bonfire only, off the Market doors): no
+  // unlocks 13 / 97 / 6734 -> 13 / 102 / 6831, every unlock 123 / 377 /
+  // 11826 -> 117 / 383 / 11890; on 1,000 seeds a calling every cell within
+  // 0.9 of rules 18.
+  const none = (top: 13, floor20: 102, floorSum: 6831);
+  const all = (top: 117, floor20: 383, floorSum: 11890);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
