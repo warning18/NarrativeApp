@@ -60,3 +60,7 @@ Answers (7 Dec): 18 is the pouch plates (Gear / Supplies / Purse names off, kept
 
 - 22 (`docs/feedback/2026-12-09-pantheon-foe-banner.jpg`): on "Choose a clan" (the pantheon), the next foe's red banner from the bonfire shows at the bottom right. "Pantheon should not have the banner next fight." Owner: UX (bug); QA guard.
 - 23 (`docs/feedback/2026-12-09-doors-double-tap.jpg`): on the three-door choice, a double tap on a card should pick it at once. Owner: UX.
+
+## 24. Weather values in colour (9 Dec)
+
+Screenshot: `docs/feedback/2026-12-09-weather-values-colour.jpg`. On the floor's weather strip and the weather pop-in, show each effect value (Fire −30%, Water +20%, Lightning +20%) bold and coloured: green for a rise, red for a drop. Owner: UX-2, picture first.
