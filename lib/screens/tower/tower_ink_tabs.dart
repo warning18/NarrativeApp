@@ -189,8 +189,6 @@ class InkAlcove extends StatelessWidget {
       );
 }
 
-bool faceRowStitched = false;
-
 /// One face of the die as a row of the list under the alcove: its number in a
 /// round badge (a skill face: the skill's icon), its kind and its skill's name.
 class InkFaceRow extends ConsumerWidget {
@@ -241,17 +239,11 @@ class InkFaceRow extends ConsumerWidget {
         // panel under a thin rule, a red thread down the left of the one open.
         decoration: BoxDecoration(
             color: panel,
-            border: faceRowStitched
-                ? null
-                : Border(
-                    left: BorderSide(
-                        color: selected ? inkRed : Colors.transparent,
-                        width: 3),
-                    bottom: BorderSide(
-                        color: inkSlate.withValues(alpha: 0.7), width: 1))),
-        foregroundDecoration: faceRowStitched
-            ? _DashedOutline(selected ? inkRed : inkSlate)
-            : null,
+            border: Border(
+                left: BorderSide(
+                    color: selected ? inkRed : Colors.transparent, width: 3),
+                bottom: BorderSide(
+                    color: inkSlate.withValues(alpha: 0.7), width: 1))),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Row(children: [
           SizedBox(
@@ -292,41 +284,5 @@ class InkFaceRow extends ConsumerWidget {
         ]),
       ),
     );
-  }
-}
-
-/// A thin dashed outline, the stitched line of the ink style.
-class _DashedOutline extends Decoration {
-  const _DashedOutline(this.color);
-  final Color color;
-  @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
-      _DashedPainter(color);
-}
-
-class _DashedPainter extends BoxPainter {
-  _DashedPainter(this.color);
-  final Color color;
-  @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration cfg) {
-    final size = cfg.size;
-    if (size == null) return;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1;
-    final r = offset & size;
-    void dash(Offset a, Offset b) {
-      final len = (b - a).distance;
-      final dir = (b - a) / len;
-      for (var d = 0.0; d < len; d += 7) {
-        canvas.drawLine(
-            a + dir * d, a + dir * (d + 4 > len ? len : d + 4), paint);
-      }
-    }
-
-    dash(r.topLeft, r.topRight);
-    dash(r.bottomLeft, r.bottomRight);
-    dash(r.topLeft, r.bottomLeft);
-    dash(r.topRight, r.bottomRight);
   }
 }
