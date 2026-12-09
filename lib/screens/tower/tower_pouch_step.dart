@@ -24,10 +24,20 @@ import 'tower_motion.dart';
 /// taller, to use the room the faces leave under them.
 const double towerPouchBackHeight = 262;
 
+/// Whether a pouch is picked first (it lifts, its line and a Take button
+/// under it) and opened by Take (v2.10.280, the user's pick: the fanned hand);
+/// off, a tap opens the pouch at once, as the older tests expect.
+bool towerPouchTakeOn = true;
+
 /// The hand: how far apart the backs stand (a share of their width) and how
 /// much each leans, in radians.
 const double _fanSpread = 0.72;
 const double _fanTilt = 0.12;
+
+/// The left edge of pouch [i] in the hand.
+double _handLeft(
+        int i, BoxConstraints box, double width, double mid, double spread) =>
+    box.maxWidth / 2 - width / 2 + (i - mid) * spread;
 
 /// The words on a pouch: a clan's name, or the loot pouch's kind.
 String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
@@ -160,6 +170,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
     with SingleTickerProviderStateMixin {
   int _taken = -1;
   int _down = -1;
+
+  /// The pouch lifted from the hand, waiting for Take (-1: none).
+  int _picked = -1;
   late final AnimationController _exit =
       AnimationController(vsync: this, duration: TowerMotion.open);
 
@@ -203,7 +216,11 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       void down(int i) => setState(() => _down = i);
       void tap(int i) {
         setState(() => _down = -1);
-        _open(i);
+        if (towerPouchTakeOn) {
+          setState(() => _picked = i);
+        } else {
+          _open(i);
+        }
       }
 
       // One pouch's back, leaning from a pivot at its foot.
@@ -253,34 +270,100 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
 
           // A held hand: the backs overlap and lean, the one under the finger
           // lifts and is drawn last; the hints stand level under them.
+          final lift = towerPouchTakeOn && _picked >= 0;
+          final front = lift ? _picked : _down;
           final order = [
             for (var k = 0; k < pouches.length; k++)
-              if (k != _down) k,
-            if (_down >= 0) _down,
+              if (k != front) k,
+            if (front >= 0) front,
           ];
+          // The lifted pouch comes forward, a little bigger and level; the
+          // others lean away and dim.
+          const liftScale = 1.16;
+          // Room above the hand for the lifted pouch to grow into.
+          final pad = towerPouchTakeOn ? cardHeight * (liftScale - 1) : 0.0;
+          Widget place(int i) {
+            final base = _handLeft(i, box, width, mid, spread);
+            if (!lift) {
+              return Positioned(
+                left: base,
+                top: pad + (i == _down ? 0 : 10 + (i - mid).abs() * 5),
+                child: fade(i, back(i, mid)),
+              );
+            }
+            if (i == _picked) {
+              return Positioned(
+                left: base,
+                top: pad,
+                child: fade(
+                    i,
+                    Transform.scale(
+                      scale: liftScale,
+                      alignment: Alignment.bottomCenter,
+                      child: GestureDetector(
+                        key: Key('tower_pouch_$i'),
+                        behavior: HitTestBehavior.opaque,
+                        child: TowerPouchBack(pouch: pouches[i], width: width),
+                      ),
+                    )),
+              );
+            }
+            return Positioned(
+              left: base + (i - _picked).sign * spread * 0.22,
+              top: pad + 10 + (i - mid).abs() * 5 + cardHeight * 0.1,
+              child: fade(i, Opacity(opacity: 0.55, child: back(i, mid))),
+            );
+          }
+
           return SizedBox(
             width: box.maxWidth,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(
                 width: box.maxWidth,
-                height: cardHeight + 24,
+                height: cardHeight + pad + 24,
                 child: Stack(clipBehavior: Clip.none, children: [
-                  for (final i in order)
-                    Positioned(
-                      left: box.maxWidth / 2 - width / 2 + (i - mid) * spread,
-                      top: i == _down ? 0 : 10 + (i - mid).abs() * 5,
-                      child: fade(i, back(i, mid)),
-                    ),
+                  for (final i in order) place(i),
                 ]),
               ),
               const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < pouches.length; i++) fade(i, hint(i)),
-                ],
-              ),
+              if (!towerPouchTakeOn)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < pouches.length; i++) fade(i, hint(i)),
+                  ],
+                )
+              else ...[
+                SizedBox(
+                  height: 62,
+                  child: _picked < 0
+                      ? null
+                      : Center(
+                          child: FitWordsText(_hint(ref, pouches[_picked]),
+                              key: const Key('tower_pouch_line'),
+                              textAlign: TextAlign.center,
+                              maxLines: 4,
+                              scale: hintScale,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant)),
+                        ),
+                ),
+                FilledButton(
+                  key: const Key('tower_pouch_take'),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: inkRed,
+                      foregroundColor: inkPaper,
+                      minimumSize: const Size(160, 44)),
+                  onPressed: _picked < 0 ? null : () => _open(_picked),
+                  child: Text(tr(ref, 'tower_pouch_take')),
+                ),
+              ],
             ]),
           );
         },

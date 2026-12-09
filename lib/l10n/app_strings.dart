@@ -4876,6 +4876,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Sold out',
     AppLanguage.fr: 'Tout vendu'
   },
+  'tower_pouch_take': {AppLanguage.en: 'Take', AppLanguage.fr: 'Prendre'},
   'tower_ware_rare': {
     AppLanguage.en: 'A rule, held back',
     AppLanguage.fr: 'Une règle mise de côté',

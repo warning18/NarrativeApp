@@ -15,6 +15,8 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
     show towerBonfireOn;
 import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
     show towerMarketScreenOn;
+import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
+    show towerPouchTakeOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
     show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
@@ -47,6 +49,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // The store's menu stays on the floor in the tests; the Market's room is
   // played by test/ux_tower_market_test.dart (v2.10.276).
   towerMarketScreenOn = false;
+  // A tap on a pouch opens it at once in the older tests (v2.10.280's Take
+  // button is played by test/ux_tower_pouch_take_test.dart).
+  towerPouchTakeOn = false;
   // The weather's pop-in closes by itself in the tests (the fight tests tap
   // Fight under it); the tests about it turn it on.
   towerArrivalWeatherStays = false;
