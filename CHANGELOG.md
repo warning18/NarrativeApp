@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.282+1364]
+
+- The next foe's banner shows on the bonfire scene only (the user's note 22: "Pantheon should not have the banner next fight"): no banner, fire or sitting hero over the pouch step (the pantheon's clans, the gear and the supplies), a gear piece waiting, or a stall's boons.
+- A double tap on a door of the three-door choice takes it at once (the user's note 23); one tap still selects it, as before.
+
 ## [2.10.281+1363]
 
 - The foes' own skills play painted effects (the user's pick: "reuse + paint the bosses"): Art's table maps the 23 foe-only skills to the closest painted effect of the heroes' (void, radiance, frost, shadow, fireball burst, heavy slash, poison, shout, claw, drain, quake), tinted by element, played on the hero a foe strikes. The five boss showpieces (archon eclipse, the Matriarch's brood call, radiant judgment, the Sovereign's unmaking, the Warden's bone storm) stay on their stand-in until their paintings come in a later PR.
