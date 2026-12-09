@@ -55,3 +55,8 @@ On the face picked for the new skill, the wheel shows generic labels (I ATK, I D
 - 21 (floor 11, merchant event, before the fight): "Shouldn't the merchant have its own screen? I think we built it already." TowerMerchantRoom / TowerStoreMenu exist on main. Owner: UX to check why the room did not show.
 
 Answers (7 Dec): 18 is the pouch plates (Gear / Supplies / Purse names off, kept for screen readers); 19 is the tight fan; 20 is the door strip on top of each card, 4 new + 2 reused (Art, 168×32); 21 is the merchant card opening straight into the room. UX-2 builds 18 + 19 as v2.10.239 and 21 as v2.10.240, picture first.
+
+## 22–23. Phone notes, 9 Dec (floor 4)
+
+- 22 (`docs/feedback/2026-12-09-pantheon-foe-banner.jpg`): on "Choose a clan" (the pantheon), the next foe's red banner from the bonfire shows at the bottom right. "Pantheon should not have the banner next fight." Owner: UX (bug); QA guard.
+- 23 (`docs/feedback/2026-12-09-doors-double-tap.jpg`): on the three-door choice, a double tap on a card should pick it at once. Owner: UX.
