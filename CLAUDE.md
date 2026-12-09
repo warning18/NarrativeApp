@@ -141,6 +141,27 @@ a PR that touches it says so in its description. The manager reads each such
 change before merging it. A skill never lets a session merge, renumber a
 version or message another session: only the manager does.
 
+## Which model does the work
+
+Each session runs on the default model. To spend less, give the work that
+doesn't need judgement to a subagent on a lighter model (the Agent tool's
+`model`), and keep the decisions in your own session:
+
+- **haiku**: mechanical work. Run a test file or `flutter analyze` and report,
+  `dart format`, move or rename files, list where a name is used, take and
+  crop screenshots, palette-reduce or resize images, call PixelLab with a
+  prompt you have already written.
+- **sonnet**: routine work. Write or fix a widget test, wire an asset already
+  drawn into an existing widget, add strings next to existing ones, a lint
+  fix across several files, a first draft of a mock-up you then check.
+- **your own model**: rules and numbers, balance and the simulator,
+  story and dialogue, layout and look decisions, root-causing a failure,
+  reading another session's diff, and anything you will put in front of
+  the user.
+
+Check a subagent's result before you push it: you answer for it. Never name
+a stronger model than your own for a subagent.
+
 ## Requests that cross areas
 
 If you're asked for something that needs work outside your area, don't do
