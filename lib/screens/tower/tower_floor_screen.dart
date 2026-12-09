@@ -1200,7 +1200,15 @@ bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
   if (run.status != TowerStatus.choosing) {
     return towerLandingStepOf(run, data) == TowerLandingStep.fight;
   }
-  return run.offer.isEmpty && !run.checkPending && towerPendingPicks(run) == 0;
+  // Nothing to choose: not the pouches (the pantheon), not a gear piece
+  // waiting, not a stall's boons (the user's note 22: the banner shows on the
+  // bonfire scene only, never over another step).
+  return run.offer.isEmpty &&
+      !run.checkPending &&
+      towerPendingPicks(run) == 0 &&
+      !run.atPouchStep &&
+      run.pendingGear == null &&
+      run.stallOffer.isEmpty;
 }
 
 class _FloorIntro extends ConsumerWidget {
