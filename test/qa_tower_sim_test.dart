@@ -137,9 +137,9 @@ const _floor20 = (min: 0.09, max: 0.15);
 // stay in their bands. Re-centred, as wide as before (it was 0.02 to 0.04).
 // v2.10.272 (rules 19, the Hooded Stranger): 13 of these 500 seeds win
 // with no unlocks (2.6%; 11 before); over 5,000 climbs (1,000 seeds a
-// calling) the top with no unlocks is 1.84%, as on rules 18. The cap moves
-// to 3% for the guard seeds' noise, the floor stays.
-const _topNonePouches = (min: 0.005, max: 0.03);
+// calling) the top with no unlocks is 1.84%, as on rules 18. Re-centred, as
+// wide as before (it was 0.005 to 0.025).
+const _topNonePouches = (min: 0.01, max: 0.03);
 const _topNone = (min: 0.0, max: 0.02);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
