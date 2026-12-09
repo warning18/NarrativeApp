@@ -48,10 +48,6 @@ String? towerEventPlate(String background) => switch (background) {
       _ => null,
     };
 
-/// The market floor's plate (Art's, 180 x 320): the stair-well's landing with
-/// a wide empty paved floor, where the stalls and their keepers stand.
-const String towerMarketPlate = 'assets/visuals/tower_ink/tower_market.png';
-
 /// The Green Descent's plate of [depth] (Art's six, 180 x 320), by what the
 /// depth holds (Core's reading of descent_map.dart): the Overgrown Hall 1-4, the
 /// Root-choked Stair 5-8 (the gate at 6), the Flooded Nave 9-12 (the Bone

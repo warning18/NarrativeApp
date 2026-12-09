@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.287+1369]
 
-- Art's pictures wired in: the Hooded Stranger's five wares (a rule held back, the sealed bundle, the weather charm, the map scrap, the blood drop) and the market floor, a painted stair-well landing behind the stalls and their keepers.
+- Art's pictures wired in: the Hooded Stranger's five wares (a rule held back, the sealed bundle, the weather charm, the map scrap, the blood drop).
 
 ## [2.10.286+1368]
 
