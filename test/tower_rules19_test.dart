@@ -48,9 +48,9 @@ void main() {
     throw StateError('no Stranger lays out $kind');
   }
 
-  test('rules 19 is live and the newest', () {
-    expect(towerRulesLive, 19);
-    expect(towerRulesMax, 19);
+  test('rules 19 was live; 20 is now the newest', () {
+    expect(towerRulesLive, 20);
+    expect(towerRulesMax, 20);
     expect(towerStrangerRules, 19);
   });
 

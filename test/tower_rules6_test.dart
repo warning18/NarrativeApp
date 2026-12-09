@@ -40,8 +40,8 @@ void main() {
           data: data);
 
   test('a climb begun on rules 6 stays on rules 6 (rules 8 is live)', () {
-    expect(towerRulesLive, 19);
-    expect(towerRulesMax, 19);
+    expect(towerRulesLive, 20);
+    expect(towerRulesMax, 20);
     expect(towerRetuneRules, 6);
     expect(start(rules: 6).rules, 6);
     expect(start(rules: 99).rules, towerRulesMax);

@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.288+1370]
+
+### Changed
+- Tower: **one merchant at a Market, two at most** (the user's rule; rules 20). Every Market keeps the trader alone, except the floor-20 shop, where the trader and the smith sit together. The late Market doors (forks 22 and 27) no longer have the smith. The balance is unchanged (every cell of the sweep within 0.3 points). A climb begun before keeps its Markets.
+
 ## [2.10.287+1369]
 
 - Art's pictures wired in: the Hooded Stranger's five wares (a rule held back, the sealed bundle, the weather charm, the map scrap, the blood drop).

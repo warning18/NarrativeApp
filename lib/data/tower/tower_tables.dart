@@ -144,10 +144,16 @@ const Map<String, double> towerProfessionPeakScale = {
 /// price instead of the trader's goods. A climb begun on rules 18 keeps the
 /// trader at every stall. Live: a new climb plays rules 19 (18 is the switch
 /// back).
-const int towerRulesLive = 19;
+///
+/// 20, the Markets' keepers (towerMarketKeeperRules, tower_events.dart, the
+/// user's "1 merchant, max 2"): a Market keeps the trader alone, the trader
+/// and the smith only at the floor-20 shop. A climb begun on rules 19 keeps
+/// the smith at the late Market doors. Live: a new climb plays rules 20 (19
+/// is the switch back).
+const int towerRulesLive = 20;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 19;
+const int towerRulesMax = 20;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
