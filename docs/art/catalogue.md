@@ -256,3 +256,6 @@ pixflux 32x32, Apollo forced (`art/pixellab-ware/gen.py`): rare (rule card, gold
 
 ## Tower market floor plate (user's "go" 9 Dec; cap 4), 2 gens
 pixen 180x320 with the peaceful-plates recipe (`art/pixellab-market/gen.py`): the first try (seed 11) had a partial awning and a stair on the floor, the second (seed 12, empty floor band stressed) is the plate, snapped to Apollo. Staged `art/handoff/market-floor/` with a BRIEF; board `boards/market-floor.png`.
+
+## Foe family banners, stills (user: "keep classic shape, generate with pixel art and add animation"; option A, cap 36 gens)
+10 stills 64x96, pixflux, Apollo forced, hard alpha (`art/pixellab-banners/gen.py`; stills `art/pixellab-banners/stills/banner_<family>.png`): beast, undead, outlaw (flag), warden, cultist (flag), construct, giant, void, angel, demon. 10 first tries + 4 retries (warden, construct, giant, demon) = **14 gens**. Board `boards/foe-banner-stills.png`. Animations (8 frames, 2 gens each = 20) wait for the Manager to confirm the stills.
