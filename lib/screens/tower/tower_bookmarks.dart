@@ -33,6 +33,7 @@ import '../../widgets/item_stats.dart';
 import '../../widgets/level_up_art.dart'
     show LevelUpStatsArea, LevelUpSymbol, levelUpHeroAsset;
 import 'ink/ink_palette.dart';
+import 'tower_basic_marks.dart';
 import 'tower_ink_tabs.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
@@ -746,6 +747,17 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                         selected: _face == i,
                         onTap: () => setState(() => _face = i)),
                   ),
+                // The basic skills' ranks, one row each (v2.10.280).
+                if (ref.watch(towerBasicMarksProvider) case final marks
+                    when marks.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(tr(ref, 'tower_basic_section'),
+                      key: const Key('tower_basic_section'),
+                      style: _prose(12, inkGrey)),
+                  const SizedBox(height: 4),
+                  for (final e in marks.entries)
+                    InkBasicSkillRow(faceType: e.key, mark: e.value),
+                ],
               ]),
             ),
           ),
