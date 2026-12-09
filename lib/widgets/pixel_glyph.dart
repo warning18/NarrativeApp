@@ -41,7 +41,7 @@ enum PixelGlyphs {
   towerDiceFallback('tower_dice_fallback24', Icons.casino, tinted: false),
 
   // The Hooded Stranger's wares (v2.10.273): 32 px pictures with their own
-  // colours; Material stand-ins until Art's files are in the bundle.
+  // colours, Art's files (9 December).
   towerWareRare32('tower_ware_rare32', Icons.style_outlined, tinted: false),
   towerWareSealed32('tower_ware_sealed32', Icons.inventory_2_outlined,
       tinted: false),
