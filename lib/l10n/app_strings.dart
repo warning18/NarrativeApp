@@ -4858,8 +4858,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Le marché'
   },
   'tower_market_hint': {
-    AppLanguage.en: 'Tap a stall to open it',
-    AppLanguage.fr: 'Touchez un étal pour l’ouvrir',
+    AppLanguage.en: 'Tap a merchant to see his goods',
+    AppLanguage.fr: 'Touchez un marchand pour voir ses articles',
   },
   'tower_market_trader': {AppLanguage.en: 'Trader', AppLanguage.fr: 'Marchand'},
   'tower_market_smith': {AppLanguage.en: 'Smith', AppLanguage.fr: 'Forgeron'},
