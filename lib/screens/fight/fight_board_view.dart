@@ -262,7 +262,8 @@ extension _FightBoardView on _FightScreenState {
 
   // --- A party slot --------------------------------------------------------
 
-  Widget _buildPartySlot(_PartyMember member, Map<String, dynamic> items) {
+  Widget _buildPartySlot(_PartyMember member, Map<String, dynamic> items,
+      [Map<String, _FacePreview> previews = const {}]) {
     final colorScheme = Theme.of(context).colorScheme;
     final accent = _accentFor(member);
     final canSelect = _enemies.length > 1 &&
@@ -341,6 +342,13 @@ extension _FightBoardView on _FightScreenState {
         armor: armor,
         damage: damage,
         bar: _buildPartyHp(member, items),
+        // The Tower's ink: the chosen die as a chip under the bar, like the
+        // foe's (v2.10.279).
+        dieIcon: TowerPanelStyle.of(context) && member.equippedDiceId != null
+            ? _buildTowerDieChip(member,
+                ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+                preview: previews[member.id])
+            : null,
         chips: [
           ...icons,
           if (_canParry(member)) _buildParryChip(member),
@@ -795,27 +803,6 @@ extension _FightBoardView on _FightScreenState {
                                           : (u) => throwPlan.squash(k, u)),
                             );
                           }(),
-                        // The Tower's ink: the dice's tags on the plate, over
-                        // the hint (whatever its height: French and a big text
-                        // setting wrap it to two lines).
-                        if (TowerPanelStyle.of(context) && onBoard.isNotEmpty)
-                          Positioned(
-                            left: 8,
-                            right: 8,
-                            bottom: max(40.0,
-                                10 + _hintHeight(hintText, size.width - 16)),
-                            child: IgnorePointer(
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  for (final a in onBoard)
-                                    Flexible(
-                                        child: _buildTowerDieTag(a, skills)),
-                                ],
-                              ),
-                            ),
-                          ),
                         Positioned(
                           left: 8,
                           right: 8,

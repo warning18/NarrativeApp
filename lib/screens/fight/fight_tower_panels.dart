@@ -235,7 +235,7 @@ extension _TowerPanels on _FightScreenState {
           child: VfxRecoil(
             controller: _vfx,
             anchor: _memberCardKey(m.id),
-            child: _buildPartySlot(m, items),
+            child: _buildPartySlot(m, items, previews),
           ),
         ),
     ];
@@ -600,10 +600,14 @@ extension _TowerPanels on _FightScreenState {
     );
   }
 
-  /// A die's tag on the plate, "name · d6 · Fire": the die's name, its faces,
-  /// and the element of the face on the table when it has one (the approved
-  /// A's tags under the dice).
-  Widget _buildTowerDieTag(_PartyMember actor, Map<String, dynamic> skills) {
+  /// A fighter's die as a chip under its bar, like the foe's (v2.10.279, the
+  /// user's pick: the chosen die under the hero): a small violet square with
+  /// what the face on the table does (a blow, a guard, a heal; "?" before the
+  /// roll), then the die's name and its faces, "Lucky Die · d6", and the
+  /// element of the face when it has one. A long press opens the die's sheet,
+  /// as it does on the die.
+  Widget _buildTowerDieChip(_PartyMember actor, Map<String, dynamic> skills,
+      {_FacePreview? preview}) {
     final lang = ref.watch(appLanguageProvider);
     final face = _currentFaces[actor.id];
     final element = face == null ? 'None' : _elementFor(face, skills);
@@ -613,19 +617,67 @@ extension _TowerPanels on _FightScreenState {
       name,
       'd${actor.dieFaces.length}',
       if (element != 'None') elementLabel(element, lang),
-    ].join(' · ');
-    return Container(
-      key: Key('tower_die_tag_${actor.id}'),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      color: inkBlack.withValues(alpha: 0.88),
-      child: Text(text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-              fontFamily: InkFonts.system,
-              fontSize: 9,
-              height: 1.1,
-              color: inkPaper)),
+    ].join(' \u00b7 ');
+    final (IconData? icon, int value) = preview == null
+        ? (null, 0)
+        : preview.damage > 0
+            ? (Icons.bolt, preview.damage)
+            : preview.block > 0
+                ? (Icons.shield_outlined, preview.block)
+                : preview.healing > 0
+                    ? (Icons.add, preview.healing)
+                    : (null, 0);
+    return GestureDetector(
+      key: Key('tower_die_chip_${actor.id}'),
+      behavior: HitTestBehavior.opaque,
+      onLongPress: face == null
+          ? null
+          : () => _showFaceSheet(
+              actor,
+              face,
+              ref.read(localizedDbProvider(diceSchema)).value ?? const {},
+              ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+              ref.read(localizedDbProvider(itemsSchema)).value ?? const {}),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 4, bottom: 3),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            decoration: BoxDecoration(
+                color: inkViolet,
+                border: Border.all(color: inkPaper.withValues(alpha: 0.7)),
+                borderRadius: BorderRadius.circular(4)),
+            alignment: Alignment.center,
+            child: icon == null
+                ? const Text('?',
+                    style: TextStyle(
+                        fontFamily: InkFonts.display,
+                        fontSize: 13,
+                        color: inkPaper))
+                : Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(icon, size: IconSize.inline, color: inkPaper),
+                    Text('$value',
+                        style: const TextStyle(
+                            fontFamily: InkFonts.display,
+                            fontSize: 13,
+                            color: inkPaper)),
+                  ]),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(text,
+                key: Key('tower_die_tag_${actor.id}'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.system,
+                    fontSize: 10,
+                    height: 1.1,
+                    color: inkGrey)),
+          ),
+        ]),
+      ),
     );
   }
 
