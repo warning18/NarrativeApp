@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_basic_skills.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
-import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_face_disc.dart';
@@ -42,11 +41,11 @@ void main() {
     expect((plain.decoration! as BoxDecoration).border,
         isNot((ranked.decoration! as BoxDecoration).border));
     // A skill face has no badge.
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(const ProviderScope(
         child: MaterialApp(
             home: Scaffold(
                 body: TowerFaceDisc(
-                    face: const {'type': 'Skill', 'value': 0},
+                    face: {'type': 'Skill', 'value': 0},
                     side: 48,
                     basic: (skillId: 'basic_strike', rank: 1))))));
     expect(
