@@ -943,11 +943,14 @@ bool towerStrangerAt(TowerRun run, int floor) {
 
 /// Who keeps the merchant's stall after [floor] of [run]: on rules 19 the
 /// hooded one exactly when he is the Stranger; before, the look of v2.10.271
-/// (towerKeeperLookOf).
-TowerKeeper towerKeeperOf(TowerRun run, int floor) => run.rules >=
-        towerStrangerRules
-    ? (towerStrangerAt(run, floor) ? TowerKeeper.hooded : TowerKeeper.bearded)
-    : towerKeeperLookOf(run.seed, floor);
+/// (towerKeeperLookOf, keyed on the landing the stall stands on, [floor] +
+/// 1, as v2.10.271 keyed it).
+TowerKeeper towerKeeperOf(TowerRun run, int floor) {
+  if (run.rules < towerStrangerRules) {
+    return towerKeeperLookOf(run.seed, floor + 1);
+  }
+  return towerStrangerAt(run, floor) ? TowerKeeper.hooded : TowerKeeper.bearded;
+}
 
 /// The event the seed draws on [floor] of [run] (a floor event, else the
 /// peaceful draw's): what a map scrap shows (towerMapScrapOf).

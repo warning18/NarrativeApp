@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
 import '../../data/tower/tower_one_choice.dart';
+import '../../data/tower/tower_stranger.dart' show towerBloodShare;
 import '../../data/tower/tower_tables.dart' show towerSalveShare;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
@@ -69,7 +70,7 @@ class TowerStoreMenu extends ConsumerWidget {
         TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith'),
         // The Hooded Stranger's wares (minimal rows, Core's hooks: UX-2
         // draws them, Narrative words them).
-        _ => tr(ref, 'tower_merchant_${g.id}'),
+        _ => tr(ref, 'tower_ware_${g.id}'),
       };
 
   String _text(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
@@ -81,12 +82,12 @@ class TowerStoreMenu extends ConsumerWidget {
         TowerStoreGoodKind.extraBoon =>
           tr(ref, 'tower_merchant_boon_text'),
         TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith_text'),
-        TowerStoreGoodKind.rareCard => _fill(ref, 'tower_merchant_rare_text', {
-            'card': tr(ref, 'tower_rare_${g.cardId}_name'),
-          }),
-        TowerStoreGoodKind.bloodPrice =>
-          _fill(ref, 'tower_merchant_blood_text', {'n': g.healthCost}),
-        _ => _fill(ref, 'tower_merchant_${g.id}_text', {'n': g.amount}),
+        TowerStoreGoodKind.rareCard =>
+          '${tr(ref, 'tower_rare_${g.cardId}_name')}'
+              ' · ${tr(ref, 'tower_ware_rare_desc')}',
+        TowerStoreGoodKind.bloodPrice => _fill(ref, 'tower_ware_blood_desc',
+            {'n': (towerBloodShare * 100).round()}),
+        _ => _fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount}),
       };
 
   String _price(WidgetRef ref, int n) => _fill(ref,

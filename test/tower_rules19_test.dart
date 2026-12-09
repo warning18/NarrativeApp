@@ -68,7 +68,7 @@ void main() {
         }
         expect(towerStrangerAt(before, f), isFalse);
         // Before rules 19 the keeper is v2.10.271's look.
-        expect(towerKeeperOf(before, f), towerKeeperLookOf(seed, f));
+        expect(towerKeeperOf(before, f), towerKeeperLookOf(seed, f + 1));
         if (now.doorsOn && towerForkQuiet(f)) continue;
         if (towerFloorEventKindAt(now, f) != TowerEventKind.merchant) continue;
         chance++;

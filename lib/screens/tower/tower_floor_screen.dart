@@ -746,8 +746,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   raceId: run.raceId,
                   professionId: run.professionId,
                   keeperSheet: merchant
-                      ? towerKeeperSheet(
-                          towerMerchantKeeper(run.seed, run.floor))
+                      ? towerKeeperSheet(towerMerchantKeeperOf(run))
                       : null,
                   stall: merchant)
               : null,

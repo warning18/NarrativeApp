@@ -54,8 +54,11 @@ const int towerStrangerCharmPrice = 6;
 const int towerStrangerMapPrice = 3;
 
 /// The blood price: the share of the max health (as it stands) a hone
-/// costs, at least 1, cut for the rest of the climb.
-const double towerBloodShare = .10;
+/// costs, at least 1, cut for the rest of the climb. 5% (the proposal's 10%
+/// cost every unlock at Heat 0 1.3 points of top, the warrior and the rogue
+/// 2.4; the sweep without the blood price matched rules 18, so the price
+/// moved, not the Stranger's odds).
+const double towerBloodShare = .05;
 
 /// The floors a weather charm clears, and a map scrap shows, from the floor
 /// above the stall.
