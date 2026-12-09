@@ -10,7 +10,8 @@ import 'package:flutter/material.dart';
 const Color effectRiseColor = Color(0xFFA8CA58);
 const Color effectDropColor = Color(0xFFCF573C);
 
-final RegExp _signedPercent = RegExp(r'[+−\-–][\s  ]?\d+(?:[.,]\d+)?[\s  ]?%');
+final RegExp _signedPercent =
+    RegExp(r'[+−\-–][\s \u202f]?\d+(?:[.,]\d+)?[\s \u202f]?%');
 
 /// [text] as spans: each signed percentage bold, green for a rise (+) and red
 /// for a drop (−, the minus sign or a hyphen), the rest in [base].
