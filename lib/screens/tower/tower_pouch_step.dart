@@ -20,6 +20,7 @@ import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
 import 'tower_swipe_card.dart';
 import 'tower_motion.dart';
+import 'tower_pouch_tear.dart';
 
 /// A pouch back's height, in card units (a face is [towerStyledCardHeight]):
 /// taller, to use the room the faces leave under them.
@@ -180,7 +181,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
   DateTime _tappedAt = DateTime.fromMillisecondsSinceEpoch(0);
   static const Duration _doubleTap = Duration(milliseconds: 380);
   late final AnimationController _exit =
-      AnimationController(vsync: this, duration: TowerMotion.open);
+      AnimationController(vsync: this, duration: TowerMotion.tear);
 
   @override
   void dispose() {
@@ -189,11 +190,22 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
   }
 
   void _open(int index) {
+    if (_taken >= 0) return;
     if (TowerMotion.read(context, ref).full) {
+      // The tear plays first and the zoom into its gap; the table then moves
+      // on to the pouch's cards (the floor replaces this view when it does).
       _taken = index;
       _exit.forward();
+      _exit.addListener(_handOff);
+    } else {
+      widget.onOpen(index);
     }
-    widget.onOpen(index);
+  }
+
+  void _handOff() {
+    if (_exit.value < TowerMotion.tearHandOff) return;
+    _exit.removeListener(_handOff);
+    widget.onOpen(_taken);
   }
 
   String _hint(WidgetRef ref, TowerPouch p) =>
@@ -269,20 +281,38 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       return AnimatedBuilder(
         animation: _exit,
         builder: (context, _) {
-          final t = Curves.easeInOut.transform(_exit.value);
           final mid = (pouches.length - 1) / 2;
           final cardHeight =
               width * towerPouchBackHeight / towerStyledCardWidth;
+          // The linear value: the tear and the fall have their own curves.
+          final v = _exit.value;
           Widget fade(int i, Widget child) {
             if (_taken < 0) return child;
-            return i == _taken
-                ? Transform.scale(
-                    scale: 1 + 0.4 * t,
-                    child: Opacity(
-                        opacity: (1 - ((t - 0.4) / 0.6)).clamp(0.0, 1.0),
-                        child: child))
-                : Opacity(opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: child);
+            if (i == _taken) {
+              return KeyedSubtree(
+                  key: const Key('tower_pouch_tear'),
+                  child: TowerPouchTear(t: v, seed: i, child: child));
+            }
+            // The others fall away at the same time, leaning off.
+            final f = Curves.easeIn.transform((v / 0.7).clamp(0.0, 1.0));
+            return Opacity(
+                opacity: (1 - f).clamp(0.0, 1.0),
+                child: Transform.translate(
+                    offset: Offset((i - _taken).sign * width * 0.3 * f,
+                        cardHeight * 1.4 * f),
+                    child: Transform.rotate(
+                        angle: (i - _taken).sign * 0.3 * f, child: child)));
           }
+
+          // The zoom into the gap, then out through it to the offer's cards.
+          final zoom =
+              Curves.easeIn.transform(((v - 0.35) / 0.65).clamp(0.0, 1.0));
+          final tornCentre = _taken < 0
+              ? 0.0
+              : (_handLeft(_taken, box, width, mid, spread) + width / 2) /
+                      box.maxWidth *
+                      2 -
+                  1;
 
           // A held hand: the backs overlap and lean, the one under the finger
           // lifts and is drawn last; the hints stand level under them.
@@ -339,57 +369,84 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
             );
           }
 
-          return SizedBox(
-            width: box.maxWidth,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SizedBox(
-                width: box.maxWidth,
-                height: cardHeight + pad + 24,
-                child: Stack(clipBehavior: Clip.none, children: [
-                  for (final i in order) place(i),
-                ]),
+          // The gap fills with dark as the zoom reaches it: the cards of the
+          // offer come out of it.
+          final veil = _taken < 0 ? 0.0 : ((v - 0.45) / 0.37).clamp(0.0, 1.0);
+          return Stack(clipBehavior: Clip.none, children: [
+            Transform.scale(
+                scale: 1 + 2.6 * zoom,
+                alignment: Alignment(tornCentre, -0.4),
+                child: SizedBox(
+                  width: box.maxWidth,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    SizedBox(
+                      width: box.maxWidth,
+                      height: cardHeight + pad + 24,
+                      child: Stack(clipBehavior: Clip.none, children: [
+                        for (final i in order) place(i),
+                      ]),
+                    ),
+                    const SizedBox(height: 4),
+                    if (!towerPouchTakeOn)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < pouches.length; i++)
+                            fade(i, hint(i)),
+                        ],
+                      )
+                    else
+                      Opacity(
+                        // The line and Take leave as the card tears.
+                        opacity: _taken < 0 ? 1 : (1 - v * 3).clamp(0.0, 1.0),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          SizedBox(
+                            height: 62,
+                            child: _picked < 0
+                                ? null
+                                : Center(
+                                    child: FitWordsText(
+                                        _hint(ref, pouches[_picked]),
+                                        key: const Key('tower_pouch_line'),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 4,
+                                        scale: hintScale,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant)),
+                                  ),
+                          ),
+                          FilledButton(
+                            key: const Key('tower_pouch_take'),
+                            style: FilledButton.styleFrom(
+                                backgroundColor: inkRed,
+                                foregroundColor: inkPaper,
+                                minimumSize: const Size(160, 44)),
+                            onPressed:
+                                _picked < 0 ? null : () => _open(_picked),
+                            child: Text(tr(ref, 'tower_pouch_take')),
+                          ),
+                        ]),
+                      ),
+                  ]),
+                )),
+            if (veil > 0)
+              Positioned(
+                left: -box.maxWidth,
+                right: -box.maxWidth,
+                top: -1200,
+                bottom: -1200,
+                child: IgnorePointer(
+                    child: ColoredBox(
+                        color: Colors.black.withValues(alpha: veil))),
               ),
-              const SizedBox(height: 4),
-              if (!towerPouchTakeOn)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < pouches.length; i++) fade(i, hint(i)),
-                  ],
-                )
-              else ...[
-                SizedBox(
-                  height: 62,
-                  child: _picked < 0
-                      ? null
-                      : Center(
-                          child: FitWordsText(_hint(ref, pouches[_picked]),
-                              key: const Key('tower_pouch_line'),
-                              textAlign: TextAlign.center,
-                              maxLines: 4,
-                              scale: hintScale,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant)),
-                        ),
-                ),
-                FilledButton(
-                  key: const Key('tower_pouch_take'),
-                  style: FilledButton.styleFrom(
-                      backgroundColor: inkRed,
-                      foregroundColor: inkPaper,
-                      minimumSize: const Size(160, 44)),
-                  onPressed: _picked < 0 ? null : () => _open(_picked),
-                  child: Text(tr(ref, 'tower_pouch_take')),
-                ),
-              ],
-            ]),
-          );
+          ]);
         },
       );
     });
