@@ -396,37 +396,44 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                             fade(i, hint(i)),
                         ],
                       )
-                    else ...[
-                      SizedBox(
-                        height: 62,
-                        child: _picked < 0
-                            ? null
-                            : Center(
-                                child: FitWordsText(
-                                    _hint(ref, pouches[_picked]),
-                                    key: const Key('tower_pouch_line'),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 4,
-                                    scale: hintScale,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurfaceVariant)),
-                              ),
+                    else
+                      Opacity(
+                        // The line and Take leave as the card tears.
+                        opacity: _taken < 0 ? 1 : (1 - v * 3).clamp(0.0, 1.0),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          SizedBox(
+                            height: 62,
+                            child: _picked < 0
+                                ? null
+                                : Center(
+                                    child: FitWordsText(
+                                        _hint(ref, pouches[_picked]),
+                                        key: const Key('tower_pouch_line'),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 4,
+                                        scale: hintScale,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant)),
+                                  ),
+                          ),
+                          FilledButton(
+                            key: const Key('tower_pouch_take'),
+                            style: FilledButton.styleFrom(
+                                backgroundColor: inkRed,
+                                foregroundColor: inkPaper,
+                                minimumSize: const Size(160, 44)),
+                            onPressed:
+                                _picked < 0 ? null : () => _open(_picked),
+                            child: Text(tr(ref, 'tower_pouch_take')),
+                          ),
+                        ]),
                       ),
-                      FilledButton(
-                        key: const Key('tower_pouch_take'),
-                        style: FilledButton.styleFrom(
-                            backgroundColor: inkRed,
-                            foregroundColor: inkPaper,
-                            minimumSize: const Size(160, 44)),
-                        onPressed: _picked < 0 ? null : () => _open(_picked),
-                        child: Text(tr(ref, 'tower_pouch_take')),
-                      ),
-                    ],
                   ]),
                 )),
             if (veil > 0)
