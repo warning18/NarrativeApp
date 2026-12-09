@@ -7,8 +7,10 @@
 // restrictedProfessionID is "basic"), and a climb saved before has no ranks:
 // a missing tier reads as 0, so its faces keep their numbers.
 //
-// Off until the sweep tunes it (PR 2): the climb keeps the switch as it
-// began (TowerRun.basicSkills).
+// On for new climbs since v2.10.279 (the user's "Turn on and build"; the
+// sweep, off against on, 1,000 seeds a calling at Heats 0 and 3: every cell
+// within 0.6 of off, no retune). The climb keeps the switch as it began
+// (TowerRun.basicSkills).
 
 import 'dart:math';
 
@@ -17,7 +19,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../sim_combat.dart' show SimCharacter;
 
-const bool basicSkillsLive = false;
+const bool basicSkillsLive = true;
 @visibleForTesting
 bool? basicSkillsOverride;
 bool get basicSkillsOn => basicSkillsOverride ?? basicSkillsLive;
