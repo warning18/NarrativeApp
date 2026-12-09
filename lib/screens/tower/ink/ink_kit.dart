@@ -7,6 +7,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../widgets/effect_values.dart';
+
 import '../../../widgets/fit_words_text.dart';
 
 import '../../../theme/stitched_ink.dart';
@@ -368,7 +370,9 @@ class InkTag extends StatelessWidget {
           color: red ? inkRed : inkBlack,
           border: Border.all(color: red ? inkRed : inkPaper),
         ),
-        child: Text(text,
+        // A signed percentage (the weather's "Fire −30%") is bold and green or
+        // red (the user's note 24).
+        child: EffectValueText(text,
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
