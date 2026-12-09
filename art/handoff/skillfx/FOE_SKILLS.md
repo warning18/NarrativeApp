@@ -29,3 +29,6 @@ Same strips as the hero effects (`strips/`, `skill_map.json` for the hero side);
 | `zealot_martyrdom` | fireball_burst | Fire | a martyr: Fire tint, with radiance behind |
 
 Boss showpiece candidates (3 to 5 to paint, cap 10 gens): archon_eclipse, matriarch_brood_call (the Rat Matriarch), radiant_judgment (the Inquisition), sovereign_unmaking (the Sovereign), warden_bone_storm.
+
+## Painted (9 gens)
+`fx_eclipse.png` (archon_eclipse: a black disc, a gold corona flaring), `fx_brood.png` (matriarch_brood_call: a swarm of rats, 9 frames of 96x96, the rush-in motion by code over the painted still), `fx_bonestorm.png` (warden_bone_storm: a whirl of bones, the spin by code). The Sovereign's unmaking keeps `void` and the Inquisition's judgment `sigil_strike`.

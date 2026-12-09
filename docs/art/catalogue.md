@@ -259,3 +259,6 @@ pixen 180x320 with the peaceful-plates recipe (`art/pixellab-market/gen.py`): th
 
 ## Foe family banners, stills (user: "keep classic shape, generate with pixel art and add animation"; option A, cap 36 gens)
 10 stills 64x96, pixflux, Apollo forced, hard alpha (`art/pixellab-banners/gen.py`; stills `art/pixellab-banners/stills/banner_<family>.png`): beast, undead, outlaw (flag), warden, cultist (flag), construct, giant, void, angel, demon. 10 first tries + 4 retries (warden, construct, giant, demon) = **14 gens**. Board `boards/foe-banner-stills.png`. Animations (8 frames, 2 gens each = 20) wait for the Manager to confirm the stills.
+
+## Foe boss showpieces (user: "reuse + paint the bosses"; cap 10), 9 gens
+archon_eclipse (a black disc, gold corona flare), matriarch_brood_call (a swarm of rats), warden_bone_storm (a whirl of bones): pixflux 96x96 stills (3) + animate_image 8 frames at 2 gens each (6). The eclipse animates well; the rat swarm and the bone whirl barely moved in PixelLab, so their motion (rush-in with jitter; spin with a pulse) is done by code over the painted stills. The Sovereign and the Inquisition keep existing effects (void, sigil_strike). Strips in `art/handoff/skillfx/strips/` (fx_eclipse, fx_brood, fx_bonestorm); board `boards/skillfx-boss.png`, GIFs `boards/skillfx-boss-*.gif`. Foe skill map updated. 9 of 10 gens.

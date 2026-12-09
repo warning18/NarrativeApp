@@ -1,9 +1,9 @@
 {
  "archon_eclipse": {
-  "effect": "void",
+  "effect": "eclipse",
   "vfx_today": "void_rift",
   "element": "Void",
-  "note": "tint Void; a boss showpiece candidate: the eclipse (a black disc over a pale ring)"
+  "note": "painted boss showpiece (96x96); played on the hero"
  },
  "disorienting_pulse": {
   "effect": "void",
@@ -54,10 +54,10 @@
   "note": "tint Void; several shadow streaks (play the strip 3 times offset)"
  },
  "matriarch_brood_call": {
-  "effect": "poison",
+  "effect": "brood",
   "vfx_today": "poison",
   "element": "Earth",
-  "note": "tint Earth; swarm (play twice, offset); the Rat Matriarch; boss showpiece candidate: rats from the edges"
+  "note": "painted boss showpiece (96x96); played on the hero"
  },
  "molten_backlash": {
   "effect": "fireball_burst",
@@ -126,10 +126,10 @@
   "note": "a telegraph: the void strip held on frames 0-3"
  },
  "warden_bone_storm": {
-  "effect": "quake",
+  "effect": "bonestorm",
   "vfx_today": "quake",
   "element": "Earth",
-  "note": "tint Earth; bones: the impact strip in bone-white; boss showpiece candidate: a storm of bone"
+  "note": "painted boss showpiece (96x96); played on the hero"
  },
  "zealot_martyrdom": {
   "effect": "fireball_burst",
