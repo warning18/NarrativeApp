@@ -227,8 +227,12 @@ void main() {
   // unlocks 13 / 97 / 6734 -> 13 / 102 / 6831, every unlock 123 / 377 /
   // 11826 -> 117 / 383 / 11890; on 1,000 seeds a calling every cell within
   // 0.9 of rules 18.
-  const none = (top: 13, floor20: 102, floorSum: 6831);
-  const all = (top: 117, floor20: 383, floorSum: 11890);
+  // v2.10.279 (the basic faces as skills on, the user's "Turn on and
+  // build"): no unlocks 13 / 102 / 6831 -> 15 / 102 / 6842, every unlock
+  // 117 / 383 / 11890 -> 116 / 383 / 11887; on 1,000 seeds a calling, off
+  // against on, every cell within 0.6.
+  const none = (top: 15, floor20: 102, floorSum: 6842);
+  const all = (top: 116, floor20: 383, floorSum: 11887);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

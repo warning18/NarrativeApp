@@ -157,6 +157,7 @@ import 'tower/ink/ink_palette.dart'
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
+import 'tower/tower_basic_marks.dart' show towerBasicMarksProvider;
 import 'tower/ink/ink_fight_marks.dart';
 import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
 import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
 import '../../combat/dice_faces.dart' show faceSkillId, limitedFaceAssignments;
+import '../../data/tower/tower_basic_skills.dart' show basicSkillsOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
 import '../../gamedata/db_schema.dart';
@@ -22,6 +23,7 @@ import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import '../../widgets/die_3d.dart';
 import '../../widgets/die_skins.dart';
 import 'ink/ink_palette.dart';
+import 'tower_basic_marks.dart' show towerBasicUnitKey;
 
 /// The indexes of the faces of [faces] that hold [skillId]: a Skill face by
 /// the skill set on it ([assigned], by index) or else linked to it.
@@ -96,12 +98,32 @@ class TowerRankDie extends ConsumerWidget {
     if (faces.isEmpty) return const SizedBox.shrink();
     final skills =
         ref.watch(localizedDbProvider(skillsSchema)).value ?? const {};
-    final lit =
-        towerRankDieLitFaces(faces, hero.diceSkillAssignments, skillId).toSet();
+    // A basic skill lights every numbered face of its kind (v2.10.280).
+    final basicType = basicSkillsOf(data.skills.cast<String, dynamic>())
+        .entries
+        .where((e) => e.value == skillId)
+        .map((e) => e.key)
+        .firstOrNull;
+    final lit = basicType != null
+        ? {
+            for (final (i, f) in faces.indexed)
+              if (f['type'] == basicType) i,
+          }
+        : towerRankDieLitFaces(faces, hero.diceSkillAssignments, skillId)
+            .toSet();
     final skillRow = (data.skills[skillId] as Map?)?.cast<String, dynamic>();
-    final numbers = skillRow == null
-        ? const <({String key, String from, String to})>[]
-        : towerRankDieNumbers(skillRow, tier);
+    // A basic skill adds one to every face of its kind: one line, "+1 damage".
+    final numbers = basicType != null
+        ? [
+            (
+              key: 'tower_basic_rank_gain',
+              from: '',
+              to: tr(ref, towerBasicUnitKey(basicType))
+            )
+          ]
+        : skillRow == null
+            ? const <({String key, String from, String to})>[]
+            : towerRankDieNumbers(skillRow, tier);
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);
