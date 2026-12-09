@@ -15,6 +15,7 @@ import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
+import 'tower_basic_marks.dart';
 
 /// The folder of the tabs' pieces.
 const String towerInkTabFolder = 'assets/visuals/tower_ink/';
@@ -223,11 +224,19 @@ class InkFaceRow extends ConsumerWidget {
     final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
     final type = '${face['type']}'.toLowerCase();
     final kindName = tr(ref, 'face_kind_$type');
-    final name = skill
-        ? (skillId != null && skillId!.isNotEmpty
-            ? skillDisplayName(skillId!, language: lang)
-            : '${face['faceName'] ?? face['type']}')
-        : (kindName == 'face_kind_$type' ? type : kindName);
+    // A numbered face of a climb with basic skills plays its basic skill: the
+    // row names it (Strike, Guard...) and shows its mark (v2.10.280).
+    final basic = skill
+        ? null
+        : ref.watch(
+            towerBasicMarksProvider)[type == 'skill' ? '' : '${face['type']}'];
+    final name = basic != null
+        ? skillDisplayName(basic.skillId, language: lang)
+        : skill
+            ? (skillId != null && skillId!.isNotEmpty
+                ? skillDisplayName(skillId!, language: lang)
+                : '${face['faceName'] ?? face['type']}')
+            : (kindName == 'face_kind_$type' ? type : kindName);
     final panel = inkDeep.withValues(alpha: selected ? 0.96 : 0.82);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -274,7 +283,8 @@ class InkFaceRow extends ConsumerWidget {
                 Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _prose(13, skill ? inkGold : inkPaper)),
+                    style: _prose(13,
+                        skill || (basic?.rank ?? 0) > 0 ? inkGold : inkPaper)),
                 if (effect != null && effect!.isNotEmpty)
                   Text(effect!,
                       maxLines: 2,
@@ -283,6 +293,50 @@ class InkFaceRow extends ConsumerWidget {
               ])),
         ]),
       ),
+    );
+  }
+}
+
+/// A row of the basic skills' list under the die (v2.10.280, the picture of
+/// docs/ux-shots/round-basic-faces): the skill's icon and name, and on the right its
+/// rank and what the rank adds to every face of its kind ("rank 2 · +2
+/// damage"; "rank 0" before the first).
+class InkBasicSkillRow extends ConsumerWidget {
+  const InkBasicSkillRow(
+      {super.key, required this.faceType, required this.mark});
+
+  /// 'Attack', 'Defend', 'Heal' or 'Mana'.
+  final String faceType;
+  final TowerBasicMark mark;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLanguageProvider);
+    final rank = mark.rank;
+    return Container(
+      key: Key('tower_basic_row_${mark.skillId}'),
+      constraints: const BoxConstraints(minHeight: 44),
+      margin: const EdgeInsets.only(bottom: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+          color: inkDeep.withValues(alpha: 0.82),
+          border: Border(
+              bottom: BorderSide(color: inkSlate.withValues(alpha: 0.7)))),
+      child: Row(children: [
+        SkillPixelIcon(mark.skillId, size: IconSize.s32),
+        const SizedBox(width: 10),
+        Expanded(
+            child: Text(skillDisplayName(mark.skillId, language: lang),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _prose(14, inkPaper))),
+        Text(
+            rank <= 0
+                ? tr(ref, 'tower_basic_rank').replaceAll('{n}', '0')
+                : '${tr(ref, 'tower_basic_rank').replaceAll('{n}', '$rank')}'
+                    ' \u00b7 +$rank ${tr(ref, towerBasicUnitKey(faceType))}',
+            style: _prose(12, rank > 0 ? inkGold : inkGrey)),
+      ]),
     );
   }
 }
