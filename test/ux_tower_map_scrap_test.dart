@@ -31,8 +31,7 @@ void main() {
     for (var f = 4; f < 4 + towerMapFloors; f++) {
       expect(find.byKey(Key('tower_map_line_$f')), findsOneWidget);
     }
-    expect(
-        find.byKey(Key('tower_map_line_${4 + towerMapFloors}')), findsNothing);
+    expect(find.byKey(const Key('tower_map_line_9')), findsNothing);
   });
 
   test('sand streaks: the dust and the sandstorm only, the storm thicker', () {
