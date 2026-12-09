@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.283+1365]
+
+- The weather's effect values in colour and bold (the user's note 24: "Color and bold the positive and negative effect value"): in the floor's weather tag ("Rain · Fire −30% · Water +20%") and in the arrival pop-in's sentence, a rise is bold and green and a drop bold and red; the element names stay plain. One helper (`effect_values.dart`) so any text with a signed percentage reads the same way.
+
 ## [2.10.282+1364]
 
 - The next foe's banner shows on the bonfire scene only (the user's note 22: "Pantheon should not have the banner next fight"): no banner, fire or sitting hero over the pouch step (the pantheon's clans, the gear and the supplies), a gear piece waiting, or a stall's boons.
