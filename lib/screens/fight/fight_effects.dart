@@ -393,6 +393,9 @@ extension _FightEffects on _FightScreenState {
         targetMaxHealth: target.maxHealth,
         boss: isBossEnemy(enemy.enemyId, enemy.data),
       ),
+      // The foe's skill plays the closest painted effect (v2.10.281, Art's
+      // table of the foe-only skills); a move with none keeps its drawn one.
+      painted: paintedFxFor(skillId),
     );
     if (damage <= 0 || warded) {
       _vfx.play(

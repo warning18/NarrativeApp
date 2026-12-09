@@ -13,6 +13,19 @@ isn't reconstructable from git history alone.
 - The next foe's banner shows on the bonfire scene only (the user's note 22: "Pantheon should not have the banner next fight"): no banner, fire or sitting hero over the pouch step (the pantheon's clans, the gear and the supplies), a gear piece waiting, or a stall's boons.
 - A double tap on a door of the three-door choice takes it at once (the user's note 23); one tap still selects it, as before.
 
+## [2.10.281+1363]
+
+- The foes' own skills play painted effects (the user's pick: "reuse + paint the bosses"): Art's table maps the 23 foe-only skills to the closest painted effect of the heroes' (void, radiance, frost, shadow, fireball burst, heavy slash, poison, shout, claw, drain, quake), tinted by element, played on the hero a foe strikes. The five boss showpieces (archon eclipse, the Matriarch's brood call, radiant judgment, the Sovereign's unmaking, the Warden's bone storm) stay on their stand-in until their paintings come in a later PR.
+
+## [2.10.280+1362]
+
+- The basic faces as skills, displayed (the user's go of 9 December, the picture of round-basic-faces): in a climb with basic skills the Dice tab names each numbered face by its skill (Strike, Guard, Mend, Focus; gold once ranked) and lists the four with their rank and what it adds ("rank 2 · +2 damage"); a face disc wears the skill's badge; the rank-up card of a basic skill says "Every Attack face on every die you hold: +1 damage" and lights every face of its kind; the fight's die chip names the skill. The rules are Core's and stay as they are; nothing shows while the climb plays without basic skills.
+
+## [2.10.279+1361]
+
+### Changed
+- Tower: **the basic faces are skills** (the user's "Turn on and build"). Each numbered face (Attack, Defend, Heal, Mana) plays its basic skill: Strike, Guard, Mend, Focus. A rank of that skill adds one to every face of its kind, on every die you hold, and rank-up cards may raise them like any skill on the die. On for new climbs; a climb begun before keeps its faces. The balance is unchanged (every cell of the sweep within 0.6 points).
+
 ## [2.10.278+1360]
 
 - The pouch step is a fanned hand with a Take button (the user's pick): a tap lifts a pouch (level, a little bigger, the others lean away and dim) with its line under it, and Take opens it. Tapping another pouch moves the lift.
