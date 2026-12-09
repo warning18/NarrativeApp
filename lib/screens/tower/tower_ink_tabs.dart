@@ -200,7 +200,12 @@ class InkFaceRow extends ConsumerWidget {
     required this.kindAbbr,
     required this.selected,
     required this.onTap,
+    this.effect,
   });
+
+  /// One line under the name (the die sheet of an offer: what the skill does);
+  /// null in the Dice tab, where the row stays one line high.
+  final String? effect;
 
   final int index;
   final Map<String, dynamic> face;
@@ -227,7 +232,7 @@ class InkFaceRow extends ConsumerWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: 40,
+        height: effect == null ? 40 : 52,
         margin: const EdgeInsets.only(bottom: 2),
         decoration: BoxDecoration(
             image: DecorationImage(
@@ -264,10 +269,20 @@ class InkFaceRow extends ConsumerWidget {
           Text(kindAbbr, style: _prose(11, inkGrey, w: FontWeight.w700)),
           const SizedBox(width: 10),
           Expanded(
-              child: Text(name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _prose(13, skill ? inkGold : inkPaper))),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _prose(13, skill ? inkGold : inkPaper)),
+                if (effect != null && effect!.isNotEmpty)
+                  Text(effect!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _prose(11, inkGrey)),
+              ])),
         ]),
       ),
     );

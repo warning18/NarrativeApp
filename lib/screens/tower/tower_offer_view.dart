@@ -28,6 +28,7 @@ import '../../data/tower/tower_rules4.dart'
     show towerGambleHintOf, towerGambleIsGood, towerGambleOutcomeShown;
 import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
 import '../../data/tower/tower_run.dart';
+import 'tower_die_sheet.dart' show showTowerDieSheet;
 import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
@@ -564,12 +565,23 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   /// A card wrapped to be swiped up: it comes to the front as it lifts.
-  Widget _swipable(int i, Widget card) => TowerSwipeToChoose(
-        enabled: !_done,
-        onLift: () => setState(() => _held = i),
-        onChosen: () => _choose(i),
-        child: card,
-      );
+  Widget _swipable(int i, Widget card) {
+    final reward = widget.run.offer[i];
+    // A die's card reads in full on a long-press (its faces, v2.10.274).
+    return TowerSwipeToChoose(
+      enabled: !_done,
+      onLift: () => setState(() => _held = i),
+      onChosen: () => _choose(i),
+      child: reward.kind == TowerRewardKind.die
+          ? GestureDetector(
+              key: Key('tower_card_die_press_$i'),
+              behavior: HitTestBehavior.translucent,
+              onLongPress: () =>
+                  showTowerDieSheet(context, widget.data, reward.id),
+              child: card)
+          : card,
+    );
+  }
 
   /// Card [i] of the offer, as a tarot card or, narrow, a row.
   Widget _card(BuildContext context, int i, bool tarot, double room) {

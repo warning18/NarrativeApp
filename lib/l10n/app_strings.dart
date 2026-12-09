@@ -2328,6 +2328,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Dégâts {n}',
   },
   'tower_bm_in_play': {AppLanguage.en: 'In play', AppLanguage.fr: 'En jeu'},
+  'tower_die_sheet_faces': {
+    AppLanguage.en: '{n} faces',
+    AppLanguage.fr: '{n} faces',
+  },
   'tower_levelup_hint': {
     AppLanguage.en: 'Choose one card. A skill also raises a stat by 1.',
     AppLanguage.fr:
