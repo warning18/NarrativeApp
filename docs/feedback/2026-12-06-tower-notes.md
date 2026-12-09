@@ -64,3 +64,7 @@ Answers (7 Dec): 18 is the pouch plates (Gear / Supplies / Purse names off, kept
 ## 24. Weather values in colour (9 Dec)
 
 Screenshot: `docs/feedback/2026-12-09-weather-values-colour.jpg`. On the floor's weather strip and the weather pop-in, show each effect value (Fire −30%, Water +20%, Lightning +20%) bold and coloured: green for a rise, red for a drop. Owner: UX-2, picture first.
+
+## 25. Pouch hand: swipe up or double tap to open (9 Dec)
+
+Screenshot: `docs/feedback/2026-12-09-pouch-swipe-up.jpg`. In the fanned pouch hand after a floor, swiping a card up, or double tapping it, opens that pouch, like Take. Seen on the same screen: the "Next: Street Bandit / Tap again to fight" tip covers the Take button. Owner: UX-2.
