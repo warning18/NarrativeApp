@@ -265,3 +265,6 @@ archon_eclipse (a black disc, gold corona flare), matriarch_brood_call (a swarm 
 
 ## Pouch card tear, 6 frames (user's "go" 9 Dec; cap 6), 1 gen
 pixflux 32x256 painted a ragged vertical crack (`art/pixellab-pouchtear/gen.py`, seed 7: a dark jagged gap shape); the six 300x520 frames are assembled by code from UX-2's blank card (`art/pixellab-pouchtear/assemble.py`): the crack path from the painted tear, the cut with paper fibres and an edge shadow, the halves pulling apart, twisting and falling. Staged `art/handoff/pouch-tear/` with a BRIEF; board `boards/pouch-tear-frames.png`, `boards/pouch-tear.gif`.
+
+## Foe idle pilot: the plague hound (user's "go" 9 Dec; cap 4), 1 gen
+animate_image on the current `assets/visuals/fighters/plague_hound_idle_west.png` (60x60 padded to 64x64), 8 frames, a breathing idle with head dip and ear and tail twitch; Apollo-snapped, hard alpha, cropped back to 60x60. `art/handoff/hound-idle/` with a BRIEF; `boards/hound-idle.gif`, `hound-idle.png`. 1 of 4 gens.
