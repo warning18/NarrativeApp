@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.279+1361]
+## [2.10.277+1359]
 
 - The Tower fight's chosen die is a chip under the hero's bar, like the foe's (the user's pick): a violet square with what the face on the table does ("?" before the roll) and the die's name and size, "Lucky Die · d6". The tag under the dice is gone; a long press on the chip opens the face's sheet, as on the die.
 
