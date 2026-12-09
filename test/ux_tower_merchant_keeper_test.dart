@@ -2,7 +2,7 @@
 // or a hooded one, picked from the climb's seed and the floor (stable on a
 // resume, varied across a climb); the stage seats him by the bonfire with his
 // stall, in the hero's place, and falls back to the bearded one while the
-// hooded one's sheet is not in the game.
+// hooded one's sheet is missing.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -28,8 +28,7 @@ void main() {
   test('the bearded keeper has his sheet: nine 64 px frames', () {
     final file = File(towerKeeperSheet(TowerKeeper.bearded));
     expect(file.existsSync(), isTrue);
-    expect(towerKeeperSheet(TowerKeeper.hooded),
-        'assets/visuals/tower_bonfire/merchant_hooded_sit_east.png');
+    expect(File(towerKeeperSheet(TowerKeeper.hooded)).existsSync(), isTrue);
     expect(File('assets/visuals/tower_bonfire/merchant_stall.png').existsSync(),
         isTrue);
   });

@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.271+1353]
 
-- Tower merchant by the bonfire: the keeper sits at the fire next to his stall, the goods board above. A bearded trader or a hooded one, picked per merchant floor from the climb's seed (`towerMerchantKeeper`), cosmetic only; the hooded one shows the bearded one until his art lands.
+- Tower merchant by the bonfire: the keeper sits at the fire next to his stall, the goods board above. A bearded trader or a hooded one, picked per merchant floor from the climb's seed (`towerMerchantKeeper`), cosmetic only.
 
 ## [2.10.270+1352]
 
