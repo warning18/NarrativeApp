@@ -253,3 +253,6 @@ Foe skill effects (user: "reuse + paint the bosses"): the 23 foe-only skills map
 
 ## Hooded Stranger's ware pictures (UX-2 via Manager; the user's "go" 9 Dec), 6 gens of 8
 pixflux 32x32, Apollo forced (`art/pixellab-ware/gen.py`): rare (rule card, gold edge), sealed (wax-sealed bundle), charm (retry: first try a mushroom on a stick), map (red X), blood (drop on a coin). Staged `art/handoff/ware/` with a BRIEF; board `boards/ware-icons.png`.
+
+## Tower market floor plate (user's "go" 9 Dec; cap 4), 2 gens
+pixen 180x320 with the peaceful-plates recipe (`art/pixellab-market/gen.py`): the first try (seed 11) had a partial awning and a stair on the floor, the second (seed 12, empty floor band stressed) is the plate, snapped to Apollo. Staged `art/handoff/market-floor/` with a BRIEF; board `boards/market-floor.png`.

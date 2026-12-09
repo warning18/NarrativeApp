@@ -1,0 +1,3 @@
+# Tower market floor plate, hand-off to UX-2
+
+`tower_market_floor.png`: 180x320 (shown x2 like the other Tower plates), opaque, snapped to the Apollo palette. Inside the Tower's stone stair-well: a wide curved landing, hanging lanterns along the wall with a warm glow, a spiral stair rising on the right, and a wide empty paved floor across the bottom third (about y 215 to 320) where you place the 96x64 stall sprites and keepers. No stalls, goods or people painted in. Preview: `docs/art/boards/market-floor.png` (beside an existing Tower floor). Cost: 2 gens of the cap 4 (the first try had a partial awning and a stair on the floor).
