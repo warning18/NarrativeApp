@@ -613,7 +613,13 @@ extension _TowerPanels on _FightScreenState {
     final element = face == null ? 'None' : _elementFor(face, skills);
     final id = actor.equippedDiceId;
     final name = id == null ? '?' : dieDisplayName(id, language: lang);
+    // A numbered face of a climb with basic skills plays its basic skill: the
+    // chip names it first, the square ringed in gold once it has a rank
+    // (v2.10.280).
+    final basic =
+        face == null ? null : ref.watch(towerBasicMarksProvider)[face.type];
     final text = [
+      if (basic != null) skillDisplayName(basic.skillId, language: lang),
       name,
       'd${actor.dieFaces.length}',
       if (element != 'None') elementLabel(element, lang),
@@ -646,7 +652,10 @@ extension _TowerPanels on _FightScreenState {
             padding: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
                 color: inkViolet,
-                border: Border.all(color: inkPaper.withValues(alpha: 0.7)),
+                border: Border.all(
+                    color: (basic?.rank ?? 0) > 0
+                        ? inkGold
+                        : inkPaper.withValues(alpha: 0.7)),
                 borderRadius: BorderRadius.circular(4)),
             alignment: Alignment.center,
             child: icon == null

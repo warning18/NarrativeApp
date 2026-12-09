@@ -4877,6 +4877,46 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Tout vendu'
   },
   'tower_pouch_take': {AppLanguage.en: 'Take', AppLanguage.fr: 'Prendre'},
+  // The basic faces as skills (v2.10.280, tower_basic_marks.dart).
+  'tower_basic_rank_gain': {
+    AppLanguage.en: '+1 {to}',
+    AppLanguage.fr: '+1 {to}'
+  },
+  'tower_basic_section': {
+    AppLanguage.en: 'Basic skills',
+    AppLanguage.fr: 'Compétences de base',
+  },
+  'tower_basic_rank': {AppLanguage.en: 'rank {n}', AppLanguage.fr: 'rang {n}'},
+  'tower_basic_unit_attack': {
+    AppLanguage.en: 'damage',
+    AppLanguage.fr: 'dégâts'
+  },
+  'tower_basic_unit_defend': {
+    AppLanguage.en: 'block',
+    AppLanguage.fr: 'blocage'
+  },
+  'tower_basic_unit_heal': {AppLanguage.en: 'health', AppLanguage.fr: 'santé'},
+  'tower_basic_unit_mana': {AppLanguage.en: 'mana', AppLanguage.fr: 'mana'},
+  'tower_basic_rank_text_attack': {
+    AppLanguage.en: 'Every Attack face on every die you hold: +1 damage.',
+    AppLanguage.fr:
+        'Chaque face Attaque de chaque dé que vous portez\u00a0: +1 dégât.',
+  },
+  'tower_basic_rank_text_defend': {
+    AppLanguage.en: 'Every Defend face on every die you hold: +1 block.',
+    AppLanguage.fr:
+        'Chaque face Défense de chaque dé que vous portez\u00a0: +1 blocage.',
+  },
+  'tower_basic_rank_text_heal': {
+    AppLanguage.en: 'Every Heal face on every die you hold: +1 health.',
+    AppLanguage.fr:
+        'Chaque face Soin de chaque dé que vous portez\u00a0: +1 santé.',
+  },
+  'tower_basic_rank_text_mana': {
+    AppLanguage.en: 'Every Mana face on every die you hold: +1 mana.',
+    AppLanguage.fr:
+        'Chaque face Mana de chaque dé que vous portez\u00a0: +1 mana.',
+  },
   'tower_ware_rare': {
     AppLanguage.en: 'A rule, held back',
     AppLanguage.fr: 'Une règle mise de côté',

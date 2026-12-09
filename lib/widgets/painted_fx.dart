@@ -21,6 +21,7 @@ import '../combat/skill_vfx.dart';
 import 'pixel_vfx.dart';
 
 part 'painted_fx_map.dart';
+part 'painted_fx_foe_map.dart';
 
 /// One skill's painted effect: its [effect], the [element] that tints a
 /// family, whether it plays on the hero ([onHero], else on the foe) and
@@ -37,9 +38,10 @@ class PaintedFx {
   PaintedPlan get plan => paintedPlanOf(effect);
 }
 
-/// The painted effect of [skillId], or null (an enemy's skill, an unknown one).
+/// The painted effect of [skillId] (a hero's skill or spell, or a foe's own
+/// skill, v2.10.281), or null (an unknown one).
 PaintedFx? paintedFxFor(String? skillId) =>
-    skillId == null ? null : skillFxMap[skillId];
+    skillId == null ? null : (skillFxMap[skillId] ?? foeSkillFxMap[skillId]);
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {

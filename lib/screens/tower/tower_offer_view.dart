@@ -127,7 +127,9 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
           // on #1134).
           skillDisplayName(reward.id, language: lang),
           '${tr(ref, 'tower_rank_up_step').replaceAll('{from}', '${tier + 1}').replaceAll('{to}', '${tier + 2}')}\n'
-          '${tr(ref, 'tower_rank_up_text')}');
+          // A basic skill (Strike, Guard...) raises every face of its kind on
+          // every die the hero holds (v2.10.280).
+          '${row(skillsSchema, reward.id)['basicFace'] is String ? tr(ref, 'tower_basic_rank_text_${'${row(skillsSchema, reward.id)['basicFace']}'.toLowerCase()}') : tr(ref, 'tower_rank_up_text')}');
     case TowerRewardKind.clanOath:
       // A clan offers its oath (Core's rule, v1.855; the card is the styled one).
       return TowerCardText(
