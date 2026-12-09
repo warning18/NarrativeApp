@@ -262,3 +262,6 @@ pixen 180x320 with the peaceful-plates recipe (`art/pixellab-market/gen.py`): th
 
 ## Foe boss showpieces (user: "reuse + paint the bosses"; cap 10), 9 gens
 archon_eclipse (a black disc, gold corona flare), matriarch_brood_call (a swarm of rats), warden_bone_storm (a whirl of bones): pixflux 96x96 stills (3) + animate_image 8 frames at 2 gens each (6). The eclipse animates well; the rat swarm and the bone whirl barely moved in PixelLab, so their motion (rush-in with jitter; spin with a pulse) is done by code over the painted stills. The Sovereign and the Inquisition keep existing effects (void, sigil_strike). Strips in `art/handoff/skillfx/strips/` (fx_eclipse, fx_brood, fx_bonestorm); board `boards/skillfx-boss.png`, GIFs `boards/skillfx-boss-*.gif`. Foe skill map updated. 9 of 10 gens.
+
+## Pouch card tear, 6 frames (user's "go" 9 Dec; cap 6), 1 gen
+pixflux 32x256 painted a ragged vertical crack (`art/pixellab-pouchtear/gen.py`, seed 7: a dark jagged gap shape); the six 300x520 frames are assembled by code from UX-2's blank card (`art/pixellab-pouchtear/assemble.py`): the crack path from the painted tear, the cut with paper fibres and an edge shadow, the halves pulling apart, twisting and falling. Staged `art/handoff/pouch-tear/` with a BRIEF; board `boards/pouch-tear-frames.png`, `boards/pouch-tear.gif`.
