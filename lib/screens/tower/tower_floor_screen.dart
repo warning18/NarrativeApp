@@ -52,6 +52,7 @@ import '../../widgets/fight_sprites.dart';
 import '../../data/tower/tower_discovery.dart' as core;
 import 'tower_bonfire.dart';
 import 'tower_foe_banner.dart';
+import 'tower_merchant_keeper.dart';
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_end_screen.dart';
@@ -681,6 +682,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // the plate (the foes' preview stays on any other floor).
     final bonfire = _bonfireNow(run, data, event);
     _bonfireShown = bonfire;
+    // A merchant's floor with its store open: the keeper sits by the bonfire
+    // with his stall, on the floor's own picture (v2.10.271).
+    final merchant = _merchantNow(run, event);
     // How the last event moved the run, for the rail: an arrow down a fall,
     // up a skip, ending on this floor.
     final last = event?.result;
@@ -733,17 +737,23 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         TowerBackdrop(
           floor: run.floor,
           descent: run.isDescent,
-          stage: bonfire
+          stage: bonfire || merchant
               ? TowerBonfireStage(
-                  key: ValueKey('bonfire_${run.seed}_${run.floor}'),
+                  key: ValueKey(
+                      '${merchant ? 'merchant' : 'bonfire'}_${run.seed}_${run.floor}'),
                   leaving: _bonfireLeaving,
                   band: towerBandOf(run.floor),
                   raceId: run.raceId,
-                  professionId: run.professionId)
+                  professionId: run.professionId,
+                  keeperSheet: merchant
+                      ? towerKeeperSheet(
+                          towerMerchantKeeper(run.seed, run.floor))
+                      : null,
+                  stall: merchant)
               : null,
           // The picture of the event on offer (the parley's guardian), until it
           // is chosen; the floor's own otherwise.
-          asset: event != null && event.accepted == null
+          asset: event != null && event.accepted == null && !merchant
               ? towerEventPlate(event.background)
               : null,
           child: SafeArea(
@@ -1153,6 +1163,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     );
   }
 }
+
+/// Whether the floor is a merchant's with its store open, in the bonfire's look
+/// (the keeper by the fire with his stall, v2.10.271); off with the bonfire
+/// (towerBonfireOn), as in the tests.
+bool _merchantNow(TowerRun run, dynamic event) =>
+    towerBonfireOn &&
+    !run.isDescent &&
+    event?.kind == TowerEventKind.merchant &&
+    (event?.storeOpen ?? false);
 
 /// Whether the floor shows the bonfire now: an ordinary floor, the fight the
 /// next step, no event on it, no reward waiting; and the quiet landing of a
