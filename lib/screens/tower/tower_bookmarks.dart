@@ -32,8 +32,8 @@ import '../../widgets/fight_sprites.dart' show heroWalkName;
 import '../../widgets/item_stats.dart';
 import '../../widgets/level_up_art.dart'
     show LevelUpStatsArea, LevelUpSymbol, levelUpHeroAsset;
-import '../skills/die_slot_ring.dart';
 import 'ink/ink_palette.dart';
+import 'tower_ink_tabs.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
 import '../../widgets/rolling_die.dart';
@@ -157,7 +157,6 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     final open = widget.open;
     Widget tab(TowerBookmark b, String glyph, String key) {
       final isOpen = open == b;
-      final edge = isOpen ? inkPaper : inkGold;
       return GestureDetector(
         key: Key('tower_bookmark_${b.name}'),
         behavior: HitTestBehavior.opaque,
@@ -183,39 +182,23 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
           },
           child: InkSeasonBehind(
               minWidth: 0,
-              child: Container(
+              child: Padding(
                 key: _keys[b],
-                width: 44,
-                height: isOpen ? 78 : 56,
-                margin: const EdgeInsets.only(left: 6),
-                padding: const EdgeInsets.only(top: 6),
-                decoration: BoxDecoration(
-                  color: isOpen ? inkRed : inkBlack,
-                  border: Border(
-                    left: BorderSide(color: edge, width: 2),
-                    right: BorderSide(color: edge, width: 2),
-                    bottom: BorderSide(color: edge, width: 2),
-                  ),
-                  borderRadius:
-                      const BorderRadius.vertical(bottom: Radius.circular(6)),
-                  boxShadow: [
-                    BoxShadow(
-                        color: inkBlack.withValues(alpha: 0.7),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2)),
-                  ],
+                padding: const EdgeInsets.only(left: 2),
+                child: InkTabTag(
+                  open: isOpen,
+                  child: Column(children: [
+                    Image.asset(glyph,
+                        width: IconSize.s32,
+                        height: IconSize.s32,
+                        filterQuality: FilterQuality.none),
+                    const SizedBox(height: 2),
+                    Text(tr(ref, key).toUpperCase(),
+                        maxLines: 1,
+                        style: _prose(8, inkPaper, w: FontWeight.w700)
+                            .copyWith(letterSpacing: 0.4)),
+                  ]),
                 ),
-                child: Column(children: [
-                  Image.asset(glyph,
-                      width: IconSize.s32,
-                      height: IconSize.s32,
-                      filterQuality: FilterQuality.none),
-                  const SizedBox(height: 2),
-                  Text(tr(ref, key).toUpperCase(),
-                      maxLines: 1,
-                      style: _prose(8, inkPaper, w: FontWeight.w700)
-                          .copyWith(letterSpacing: 0.4)),
-                ]),
               )),
         ),
       );
@@ -330,34 +313,43 @@ class TowerBookmarkPanel extends ConsumerWidget {
     };
     return Material(
       type: MaterialType.transparency,
-      child: Container(
+      child: Column(
         key: Key('tower_bookmark_panel_${which.name}'),
-        decoration: BoxDecoration(
-            color: inkBlack,
-            border: Border.all(color: inkSlate),
-            borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.fromLTRB(12, 6, 4, 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Text(tr(ref, title), style: _display(20, inkPaper)),
-            const Spacer(),
-            IconButton(
-              key: const Key('tower_bookmark_close'),
-              icon: const Icon(Icons.close, size: IconSize.s16, color: inkGrey),
-              onPressed: onClose,
-            ),
-          ]),
+        children: [
+          const InkPanelEdge(),
           Expanded(
-            child: switch (which) {
-              TowerBookmark.stats =>
-                _StatsView(run: run, data: data, hero: hero),
-              TowerBookmark.gear => _GearView(run: run, data: data, hero: hero),
-              TowerBookmark.dice => _DiceView(data: data, hero: hero),
-            },
+            child: ColoredBox(
+              color: inkBlack,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 4, 8),
+                child: _panelBody(ref, hero, title),
+              ),
+            ),
           ),
-        ]),
+        ],
       ),
     );
+  }
+
+  Widget _panelBody(WidgetRef ref, SimCharacter hero, String title) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text(tr(ref, title), style: _display(20, inkPaper)),
+        const Spacer(),
+        IconButton(
+          key: const Key('tower_bookmark_close'),
+          icon: const Icon(Icons.close, size: IconSize.s16, color: inkGrey),
+          onPressed: onClose,
+        ),
+      ]),
+      Expanded(
+        child: switch (which) {
+          TowerBookmark.stats => _StatsView(run: run, data: data, hero: hero),
+          TowerBookmark.gear => _GearView(run: run, data: data, hero: hero),
+          TowerBookmark.dice => _DiceView(data: data, hero: hero),
+        },
+      ),
+    ]);
   }
 }
 
@@ -434,32 +426,41 @@ class _StatsView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(right: 8),
       children: [
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          _chip(
-              tr(ref, 'tower_bm_hp')
-                  .replaceAll('{a}', '${hero.currentHealth}')
-                  .replaceAll('{b}', '${hero.maxHealth}'),
-              color: inkRed,
-              lead: const Icon(Icons.favorite,
-                  size: IconSize.s16, color: inkRed)),
-          _chip(tr(ref, 'tower_bm_level').replaceAll('{n}', '${hero.level}')),
-          _chip(tr(ref, 'tower_bm_armour').replaceAll('{n}', '${stats.armour}'),
-              key: const Key('tower_bm_armour'),
-              lead: const Icon(Icons.shield_outlined,
-                  size: IconSize.s16, color: inkPaper)),
-          _chip(tr(ref, 'tower_bm_damage').replaceAll('{n}', '${stats.damage}'),
-              key: const Key('tower_bm_damage'),
-              lead:
-                  const Icon(Icons.bolt, size: IconSize.s16, color: inkPaper)),
-        ]),
-        const SizedBox(height: 4),
-        Center(
-          child: LevelUpStatsArea(
-              before: towerAbilitiesOf(hero),
-              after: null,
-              label: (k) => tr(ref, abilityAbbrevKey(k)),
-              dark: true),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child:
+              Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+            InkSeal(
+                key: const Key('tower_bm_hp'),
+                value: '${hero.currentHealth}/${hero.maxHealth}',
+                label: tr(ref, 'tower_bm_seal_hp'),
+                red: true),
+            InkSeal(
+                value: '${hero.level}', label: tr(ref, 'tower_bm_seal_level')),
+            InkSeal(
+                key: const Key('tower_bm_armour'),
+                value: '${stats.armour}',
+                label: tr(ref, 'tower_bm_seal_armour')),
+            InkSeal(
+                key: const Key('tower_bm_damage'),
+                value: '${stats.damage}',
+                label: tr(ref, 'tower_bm_seal_damage')),
+          ]),
         ),
+        const SizedBox(height: 4),
+        // The radar on Art's parchment wash, its grid and shape in dark ink.
+        LayoutBuilder(builder: (context, box) {
+          final side = math.min(box.maxWidth, 330.0);
+          return Stack(alignment: Alignment.topCenter, children: [
+            Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: InkRadarPaper(side: side)),
+            LevelUpStatsArea(
+                before: towerAbilitiesOf(hero),
+                after: null,
+                label: (k) => tr(ref, abilityAbbrevKey(k))),
+          ]);
+        }),
         if (run.rules >= 2) ...[
           Text(
               tr(ref, 'tower_bm_nudges')
@@ -520,19 +521,18 @@ class _GearViewState extends ConsumerState<_GearView> {
         child: SizedBox(
           width: 92,
           child: Column(children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                  color: inkDark,
-                  border: Border.all(
-                      color:
-                          isSel ? inkRed : (id == null ? inkSlate : inkPaper),
-                      width: isSel ? 2.5 : 1.5),
-                  borderRadius: BorderRadius.circular(8)),
-              alignment: Alignment.center,
+            InkSlotToken(
+              silhouette: switch (slot) {
+                'Head' => 'head',
+                'Weapon' => 'weapon',
+                'Banner' => 'banner',
+                'Top' => 'body',
+                'Bottom' => 'legs',
+                _ => 'feet',
+              },
+              active: isSel,
               child: id == null
-                  ? Text(tr(ref, 'tower_bm_empty'), style: _prose(10, inkGrey))
+                  ? null
                   : ItemPixelIcon(id, item?['itemType']?.toString(),
                       size: IconSize.s48),
             ),
@@ -569,6 +569,7 @@ class _GearViewState extends ConsumerState<_GearView> {
         SizedBox(
           height: 500,
           child: Stack(alignment: Alignment.center, children: [
+            const Positioned(top: 258, child: InkPlinth(width: 120)),
             Image.asset(levelUpHeroAsset(walk),
                 height: 300,
                 filterQuality: FilterQuality.none,
@@ -582,11 +583,8 @@ class _GearViewState extends ConsumerState<_GearView> {
           ]),
         ),
         if (chosen != null)
-          Container(
+          Padding(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-                border: Border.all(color: inkSlate),
-                borderRadius: BorderRadius.circular(8)),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${chosen['itemName']}', style: _display(15, inkPaper)),
@@ -636,100 +634,121 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         : const <String, String>{};
     String? placed(int i) =>
         id == inPlay ? faceSkillId(faces[i], kept['$i']) : null;
-    Widget disc(int i, double side) => TowerFaceDisc(
-        key: Key('tower_die_face_$i'),
-        face: faces[i],
-        side: side,
-        skillId: placed(i),
-        selected: _face == i,
-        onTap: () => setState(() => _face = i));
-
     final face = _face != null && _face! < faces.length ? faces[_face!] : null;
     final assigned = _face == null ? null : hero.diceSkillAssignments['$_face'];
-    return Column(children: [
-      SizedBox(
-        height: 78,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final d in ids)
-            GestureDetector(
-              key: Key('tower_die_$d'),
-              onTap: () => setState(() {
-                _die = d;
-                _face = null;
-              }),
-              child: Container(
-                width: 64,
-                margin: const EdgeInsets.only(right: 8),
-                decoration: BoxDecoration(
-                    color: inkDark,
-                    border: Border.all(
-                        color: d == id ? inkRed : inkSlate,
-                        width: d == id ? 2.5 : 1),
-                    borderRadius: BorderRadius.circular(8)),
-                alignment: Alignment.center,
-                child: DieTile(
-                    dieId: d,
-                    faces: hero.ownedDice[d]!.length,
-                    size: 52,
-                    cutPaper: true,
-                    glowing: d == inPlay),
+    const abbr = {
+      'Attack': 'ATK',
+      'Defend': 'DEF',
+      'Skill': 'SKL',
+      'Heal': 'HEAL',
+      'Mana': 'MANA',
+    };
+    // The die and its name stay; the rows of its faces scroll under them (a
+    // column in a scroll, so every row is built, a die of twenty faces too).
+    return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // The dice the hero owns: a tag each, the one open underlined in red.
+          if (ids.length > 1)
+            SizedBox(
+              height: 66,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final d in ids)
+                  GestureDetector(
+                    key: Key('tower_die_$d'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() {
+                      _die = d;
+                      _face = null;
+                    }),
+                    child: Container(
+                      width: 64,
+                      margin: const EdgeInsets.only(right: 8),
+                      decoration: BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(
+                                  color: d == id ? inkRed : Colors.transparent,
+                                  width: 3))),
+                      alignment: Alignment.center,
+                      child: DieTile(
+                          dieId: d,
+                          faces: hero.ownedDice[d]!.length,
+                          size: 52,
+                          cutPaper: true,
+                          glowing: d == inPlay),
+                    ),
+                  ),
+              ]),
+            ),
+          // The die floats and turns in its alcove, above the pedestal.
+          // (it scales down on a short screen)
+          Flexible(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: InkAlcove(
+                  die: RollingDie(
+                      faceCount: faces.length,
+                      face: _face ?? 0,
+                      size: 72,
+                      skin: dieSkinOf(id),
+                      dieId: id,
+                      glyphOf: (i) =>
+                          towerDieGlyph(faces[i], skillId: placed(i))),
+                ),
               ),
             ),
-        ]),
-      ),
-      const SizedBox(height: 6),
-      Expanded(
-        child: DieSlotRing(
-          count: faces.length,
-          slot: (i, side, compact) => disc(i, side),
-          center: RollingDie(
-              faceCount: faces.length,
-              face: _face ?? 0,
-              size: 112,
-              skin: dieSkinOf(id),
-              dieId: id,
-              glyphOf: (i) => towerDieGlyph(faces[i], skillId: placed(i))),
-        ),
-      ),
-      Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-            border: Border.all(color: inkSlate),
-            borderRadius: BorderRadius.circular(8)),
-        child: Row(children: [
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(towerDieName(ref, id), style: _display(15, inkPaper)),
-              if (face != null)
-                Text(
-                    [
-                      '${face['faceName'] ?? face['type']}',
-                      if (face['type'] != 'Skill') '${face['value']}',
-                      if (assigned != null)
-                        skillDisplayName(assigned, language: lang),
-                    ].join(' · '),
-                    style: _prose(12, inkGrey)),
-            ]),
           ),
-          if (id == inPlay)
-            _chip(tr(ref, 'tower_bm_in_play'), color: inkRed)
-          else
-            FilledButton(
-              key: const Key('tower_die_play'),
-              style: FilledButton.styleFrom(
-                  backgroundColor: inkRed,
-                  foregroundColor: inkPaper,
-                  visualDensity: VisualDensity.compact),
-              onPressed: () => ref
-                  .read(towerProvider.notifier)
-                  .chooseDie(id, data: widget.data),
-              child: Text(tr(ref, 'tower_bm_play')),
+          Center(
+              child:
+                  Text(towerDieName(ref, id), style: _display(17, inkPaper))),
+          Row(children: [
+            Expanded(
+              child: Text(
+                  [
+                    if (face != null) '${face['faceName'] ?? face['type']}',
+                    if (face != null && face['type'] != 'Skill')
+                      '${face['value']}',
+                    if (assigned != null)
+                      skillDisplayName(assigned, language: lang),
+                  ].join(' · '),
+                  style: _prose(12, inkGrey)),
             ),
-        ]),
-      ),
-    ]);
+            if (id == inPlay)
+              _chip(tr(ref, 'tower_bm_in_play'), color: inkRed)
+            else
+              FilledButton(
+                key: const Key('tower_die_play'),
+                style: FilledButton.styleFrom(
+                    backgroundColor: inkRed,
+                    foregroundColor: inkPaper,
+                    visualDensity: VisualDensity.compact),
+                onPressed: () => ref
+                    .read(towerProvider.notifier)
+                    .chooseDie(id, data: widget.data),
+                child: Text(tr(ref, 'tower_bm_play')),
+              ),
+          ]),
+          const SizedBox(height: 8),
+          // Every face: its number and its skill.
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(children: [
+                for (var i = 0; i < faces.length; i++)
+                  KeyedSubtree(
+                    key: Key('tower_die_face_$i'),
+                    child: InkFaceRow(
+                        index: i,
+                        face: faces[i],
+                        skillId: placed(i),
+                        kindAbbr: abbr['${faces[i]['type']}'] ?? '',
+                        selected: _face == i,
+                        onTap: () => setState(() => _face = i)),
+                  ),
+              ]),
+            ),
+          ),
+        ]));
   }
 }

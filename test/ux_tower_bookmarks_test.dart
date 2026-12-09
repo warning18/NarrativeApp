@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_ink_tabs.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
@@ -66,8 +67,14 @@ void main() {
         findsOneWidget);
 
     // Armour and Damage beside HP and level.
+    expect(find.byKey(const Key('tower_bm_hp')), findsOneWidget);
     expect(find.byKey(const Key('tower_bm_armour')), findsOneWidget);
     expect(find.byKey(const Key('tower_bm_damage')), findsOneWidget);
+    // The ink tab pieces (v2.10.270): the stone seals, the parchment under the
+    // radar, the chipped panel edge.
+    expect(find.byType(InkSeal), findsNWidgets(4));
+    expect(find.byType(InkRadarPaper), findsOneWidget);
+    expect(find.byType(InkPanelEdge), findsOneWidget);
 
     // Gear: the weapon worn, and a tile for every slot.
     await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
@@ -78,6 +85,8 @@ void main() {
       expect(find.byKey(Key('tower_gear_$s')), findsOneWidget);
     }
     expect(find.text('Iron Sword'), findsWidgets);
+    expect(find.byType(InkSlotToken), findsNWidgets(6));
+    expect(find.byType(InkPlinth), findsOneWidget);
 
     // Dice: the die in play and the one won; a tap turns to the other.
     await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
@@ -88,6 +97,9 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_die_flame_die')));
     await settle(4);
     expect(find.byKey(const Key('tower_die_face_0')), findsOneWidget);
+    // The die floats in its alcove, and every face has its row (v2.10.270).
+    expect(find.byType(InkAlcove), findsOneWidget);
+    expect(find.byType(InkFaceRow), findsWidgets, reason: "a row each face");
     // "Play this die": the die in play changes, the button gives way to "In play".
     expect(find.byKey(const Key('tower_die_play')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_die_play')));

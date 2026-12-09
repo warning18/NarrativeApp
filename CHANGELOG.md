@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.270+1352]
+
+### Changed
+- The three Tower tabs in ink (the user's pick of the ink-tabs board; Art's 17 pieces in `assets/visuals/tower_ink/ink_*.png`, with the alcove and the round pedestal). **The tabs** are hanging tags (dark, red when open). **The panels** have a chipped-stone top edge and no box. **Stats**: four round stone seals (HP in red, Level, Armour, Damage) instead of the boxed chips, and the radar on Art's parchment wash with its grid in dark ink. **Gear**: round slot tokens (the open slot ringed in red, a faint silhouette of what an empty slot takes) round the standing hero on a stone plinth; the chosen item is no longer in a box. **Dice**: the die floats and turns in its alcove above the pedestal, its name and "In play" / "Play this die" under it, then a row for every face (its number in a round badge or its skill's icon, its kind and its skill's name; a tap turns the die to that face); the discs round the die are gone. The Dice tab scrolls (a die of twenty faces). New strings `tower_bm_seal_*`. `ux_tower_bookmarks_test` names the new pieces; the keys the other tests use are kept.
+
 ## [2.10.269+1351]
 
 ### Changed
