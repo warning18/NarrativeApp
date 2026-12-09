@@ -178,6 +178,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
       ),
       body: TowerBackdrop(
         floor: run.floor,
+        asset: towerMarketPlate,
         child: SafeArea(
           child: Column(children: [
             Padding(
