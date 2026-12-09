@@ -4833,6 +4833,64 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'cannot be recut',
     AppLanguage.fr: 'ne peut plus être retaillée',
   },
+  // The Hooded Stranger (rules 19, tower_stranger.dart): placeholders,
+  // Narrative words them.
+  'tower_stranger_name': {
+    AppLanguage.en: 'The Hooded Stranger',
+    AppLanguage.fr: 'L’Étranger encapuchonné',
+  },
+  'tower_stranger_greeting': {
+    AppLanguage.en: 'Odd wares, for odd climbers.',
+    AppLanguage.fr: 'Des marchandises étranges, pour des grimpeurs étranges.',
+  },
+  'tower_merchant_rare': {
+    AppLanguage.en: 'A rare rule',
+    AppLanguage.fr: 'Une règle rare',
+  },
+  'tower_merchant_rare_text': {
+    AppLanguage.en: '{card}: a rare rule for the rest of the climb.',
+    AppLanguage.fr:
+        '{card}\u00a0: une règle rare pour le reste de l’ascension.',
+  },
+  'tower_merchant_sealed': {
+    AppLanguage.en: 'Sealed gear',
+    AppLanguage.fr: 'Équipement scellé',
+  },
+  'tower_merchant_sealed_text': {
+    AppLanguage.en:
+        'A piece of gear, a chest richer than this floor’s, unseen.',
+    AppLanguage.fr:
+        'Une pièce d’équipement, d’un coffre plus riche que cet étage, à l’aveugle.',
+  },
+  'tower_merchant_charm': {
+    AppLanguage.en: 'Weather charm',
+    AppLanguage.fr: 'Charme du temps',
+  },
+  'tower_merchant_charm_text': {
+    AppLanguage.en: 'The next {n} floors are clear.',
+    AppLanguage.fr: 'Les {n} prochains étages sont dégagés.',
+  },
+  'tower_merchant_map': {
+    AppLanguage.en: 'Map scrap',
+    AppLanguage.fr: 'Bout de carte',
+  },
+  'tower_merchant_map_text': {
+    AppLanguage.en: 'Shows the next {n} floors and their doors.',
+    AppLanguage.fr: 'Montre les {n} prochains étages et leurs portes.',
+  },
+  'tower_merchant_blood': {
+    AppLanguage.en: 'Blood price',
+    AppLanguage.fr: 'Prix du sang',
+  },
+  'tower_merchant_blood_text': {
+    AppLanguage.en: 'One face of a die honed a notch, for {n} max health.',
+    AppLanguage.fr:
+        'Une face d’un dé affûtée d’un cran, pour {n} de santé max.',
+  },
+  'tower_merchant_blood_price': {
+    AppLanguage.en: '{n} max health',
+    AppLanguage.fr: '{n} de santé max',
+  },
   'tower_merchant_poor': {
     AppLanguage.en: 'The stall wants more coin than you have.',
     AppLanguage.fr: 'L’étal en demande plus que vous n’avez.',

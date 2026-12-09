@@ -85,8 +85,11 @@ class TowerNight extends ConsumerWidget {
     // stairs, the void.
     final floorNow = floor ?? state?.run?.floor ?? 1;
     final runSeed = state?.run?.seed ?? 0;
-    final floorSky =
-        sky ? towerSkyOf(runSeed, floorNow, rules: state?.run?.rules) : null;
+    final floorSky = sky
+        ? towerSkyOf(runSeed, floorNow,
+            rules: state?.run?.rules,
+            clearUntil: state?.run?.skyClearUntil ?? 0)
+        : null;
     final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
     // The season of the floor (a light accent under its weather: none on a
     // storm, ash or snow floor).

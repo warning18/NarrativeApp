@@ -372,7 +372,8 @@ String _on(bool v) => v ? 'on' : 'off';
 /// The Tower's run and step, for a note.
 List<FeedbackLine> _towerLines(WidgetRef ref, TowerRun run) {
   final data = ref.read(towerDataProvider).value;
-  final sky = towerSkyOf(run.seed, run.floor, rules: run.rules);
+  final sky = towerSkyOf(run.seed, run.floor,
+      rules: run.rules, clearUntil: run.skyClearUntil);
   final health = data == null ? '${run.health}' : null;
   var healthText = health ?? '${run.health}';
   if (data != null) {

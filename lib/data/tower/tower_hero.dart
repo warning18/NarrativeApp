@@ -574,6 +574,11 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     }
     hero.maxHealth = max(1, hero.maxHealth - cut);
   }
+  // The Hooded Stranger's blood price (rules 19, tower_stranger.dart): its
+  // max health cut, as saved (its hone is TowerRun.smithed's).
+  for (final cut in run.bloodCuts.values) {
+    if (cut > 0) hero.maxHealth = max(1, hero.maxHealth - cut);
+  }
   // Fresher Bargains (tower_bargains.dart): the Croupier's Luck, the
   // Courtier's max health (the Smith's faces are a die upgrade, below).
   towerApplyFreshBargains(run, hero);

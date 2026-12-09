@@ -136,10 +136,18 @@ const Map<String, double> towerProfessionPeakScale = {
 /// kinds a band, and the storms of floors 5, 10, 15 and 20 come only inside
 /// a spell. A climb begun on rules 17 keeps its floor-by-floor sky. Live: a
 /// new climb plays rules 18 (17 is the switch back).
-const int towerRulesLive = 18;
+///
+/// 19, the Hooded Stranger (towerStrangerRules, tower_stranger.dart, the
+/// user's yes of 9 December 2026): a merchant met by chance (never a fixed
+/// shop's) is his half the time, about one climb in two; his stall sells a
+/// rare rule card, sealed gear, a weather charm, a map scrap and the blood
+/// price instead of the trader's goods. A climb begun on rules 18 keeps the
+/// trader at every stall. Live: a new climb plays rules 19 (18 is the switch
+/// back).
+const int towerRulesLive = 19;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 18;
+const int towerRulesMax = 19;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

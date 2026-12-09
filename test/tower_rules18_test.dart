@@ -15,9 +15,9 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() => towerWeatherOverride = null);
 
-  test('rules 18 is live and plays the spells; 17 keeps the floor-by-floor sky',
+  test('rules 18 plays the spells; 17 keeps the floor-by-floor sky',
       () {
-    expect(towerRulesLive, 18);
+    expect(towerRulesLive, 19);
     expect(towerWeatherSpellRules, 18);
     for (var seed = 1; seed <= 200; seed++) {
       for (var floor = 1; floor <= towerTop; floor++) {

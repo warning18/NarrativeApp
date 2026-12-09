@@ -184,6 +184,12 @@ List<TowerChoiceOutcome> towerChoiceOutcomesOf(TowerEventView view) {
                 TowerStockKind.salve => 'heal',
                 TowerStockKind.potions => 'potion',
                 TowerStockKind.boon => 'boon',
+                // The Hooded Stranger's wares (tower_stranger.dart).
+                TowerStockKind.rareCard => 'rare',
+                TowerStockKind.sealedGear => 'gear',
+                TowerStockKind.weatherCharm => 'charm',
+                TowerStockKind.mapScrap => 'map',
+                TowerStockKind.bloodPrice => 'blood',
               },
               amount: item.amount),
         ],

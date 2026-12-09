@@ -109,6 +109,17 @@ enum TowerStoreGoodKind {
   /// towerSmithFirstFloor, once a stall. Its die and face are chosen in
   /// their own pop-ins (towerSmithDiceOf, towerSmithableFaces).
   smith,
+
+  /// The Hooded Stranger's wares (rules 19, tower_stranger.dart): a rare
+  /// rule card (TowerStoreGood.cardId), sealed gear, a weather charm, a map
+  /// scrap, and the blood price (a hone paid in max health,
+  /// TowerStoreGood.healthCost: its die and face chosen as the smith's,
+  /// towerBloodHone).
+  rareCard,
+  sealedGear,
+  weatherCharm,
+  mapScrap,
+  bloodPrice,
 }
 
 /// One good of the store open on a landing: one line of the store's menu,
@@ -121,6 +132,8 @@ class TowerStoreGood {
     required this.amount,
     required this.soldOut,
     required this.affordable,
+    this.cardId,
+    this.healthCost = 0,
   });
 
   final TowerStoreGoodKind kind;
@@ -142,6 +155,12 @@ class TowerStoreGood {
   /// Can be bought now: not sold out, of use (room in the bag), within the
   /// coins.
   final bool affordable;
+
+  /// The Stranger's rare card: the card it is (tower_rare_cards.dart).
+  final String? cardId;
+
+  /// The Stranger's blood price: the max health it costs.
+  final int healthCost;
 }
 
 /// The goods of the merchant's store open on [run]'s landing, in the
@@ -157,14 +176,22 @@ List<TowerStoreGood> towerStoreGoodsOf(TowerRun run, TowerData data) {
   return [
     for (final stock in view.stock ?? const <TowerStockView>[])
       TowerStoreGood(
-        kind: stock.kind == TowerStockKind.salve
-            ? TowerStoreGoodKind.salve
-            : TowerStoreGoodKind.potions,
+        kind: switch (stock.kind) {
+          TowerStockKind.salve => TowerStoreGoodKind.salve,
+          TowerStockKind.rareCard => TowerStoreGoodKind.rareCard,
+          TowerStockKind.sealedGear => TowerStoreGoodKind.sealedGear,
+          TowerStockKind.weatherCharm => TowerStoreGoodKind.weatherCharm,
+          TowerStockKind.mapScrap => TowerStoreGoodKind.mapScrap,
+          TowerStockKind.bloodPrice => TowerStoreGoodKind.bloodPrice,
+          _ => TowerStoreGoodKind.potions,
+        },
         id: stock.id,
         price: stock.price,
         amount: stock.amount,
         soldOut: stock.bought,
         affordable: stock.affordable,
+        cardId: stock.cardId,
+        healthCost: stock.healthCost,
       ),
     if (view.boon case final boon?)
       TowerStoreGood(
