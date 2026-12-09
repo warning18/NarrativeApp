@@ -9,6 +9,7 @@
 // descent, keep the foe preview. The hero sits down once, then holds with a
 // 1 px bob; Reduce Motion: the fire and the seated hero stand still. Looks
 // only.
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -167,10 +168,18 @@ class TowerBonfireStage extends StatefulWidget {
       required this.band,
       required this.raceId,
       required this.professionId,
-      this.leaving = false});
+      this.leaving = false,
+      this.keeperSheet,
+      this.stall = false});
 
   final int band;
   final String raceId, professionId;
+
+  /// A merchant's floor (v2.10.271): the keeper sits by the fire in the hero's
+  /// place (this sheet, towerKeeperSheet) and the stall stands on the other
+  /// side of it; the hero does not walk in.
+  final String? keeperSheet;
+  final bool stall;
 
   /// The fight is starting: the hero stands and walks off to the right.
   final bool leaving;
@@ -185,6 +194,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
       vsync: this, duration: const Duration(milliseconds: 1200));
   DateTime _start = DateTime.now();
   _Sheet? _fire, _hero, _walk;
+  ui.Image? _stall;
 
   /// When the hero began to leave (the fight starting), null before.
   DateTime? _leaveAt;
@@ -209,14 +219,32 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     _loadSheet('assets/visuals/tower_bonfire/bonfire_loop.png', 0)
         .then((s) => mounted ? setState(() => _fire = s) : null);
     _loadSheet(
-            'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
+            widget.keeperSheet ??
+                'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
             _sitFrames - 1)
-        .then((s) => mounted ? setState(() => _hero = s) : null);
-    _loadSheet(
-            'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png',
-            0,
-            48)
-        .then((s) => mounted ? setState(() => _walk = s) : null);
+        .then((s) async {
+      if (s == null && widget.keeperSheet != null) {
+        s = await _loadSheet(
+            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
+            _sitFrames - 1);
+      }
+      if (mounted) setState(() => _hero = s);
+    });
+    if (widget.stall) {
+      rootBundle
+          .load('assets/visuals/tower_bonfire/merchant_stall.png')
+          .then((d) => ui.instantiateImageCodec(d.buffer.asUint8List()))
+          .then((c) => c.getNextFrame())
+          .then((f) => mounted ? setState(() => _stall = f.image) : null,
+              onError: (_) {});
+    }
+    if (widget.keeperSheet == null) {
+      _loadSheet(
+              'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png',
+              0,
+              48)
+          .then((s) => mounted ? setState(() => _walk = s) : null);
+    }
   }
 
   @override
@@ -270,7 +298,9 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               // Motion: seated at once, and he does not leave.
               final heroHome = dx + (ground.dx - 0.17) * 360 * s;
               const startX = -36.0;
-              final walkMs = (heroHome - startX) / _walkSpeed * 1000;
+              final walkMs = widget.keeperSheet != null
+                  ? 0.0
+                  : (heroHome - startX) / _walkSpeed * 1000;
               var heroX = heroHome;
               var sheet = _hero;
               var frame = _sitFrames - 1;
@@ -308,6 +338,9 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                 painter: _StagePainter(
                   fire: _fire,
                   hero: sheet,
+                  stall: _stall,
+                  stallRight:
+                      math.min(w - 2, dx + (ground.dx + 0.13) * 360 * s + 150),
                   heroScale: walking ? _walkK : _k,
                   fireX: dx + (ground.dx + 0.13) * 360 * s,
                   heroX: heroX,
@@ -332,6 +365,8 @@ class _StagePainter extends CustomPainter {
   _StagePainter({
     required this.fire,
     required this.hero,
+    required this.stall,
+    required this.stallRight,
     required this.heroScale,
     required this.fireX,
     required this.heroX,
@@ -343,7 +378,11 @@ class _StagePainter extends CustomPainter {
   });
 
   final _Sheet? fire, hero;
-  final double fireX, heroX, groundY, bob, flicker, heroScale;
+  final double fireX, heroX, groundY, bob, flicker, heroScale, stallRight;
+
+  /// The merchant's stall (null off a merchant's floor): its foot on the floor,
+  /// its right edge at [stallRight].
+  final ui.Image? stall;
   final int fireFrame, heroFrame;
 
   @override
@@ -391,6 +430,24 @@ class _StagePainter extends CustomPainter {
             ..isAntiAlias = false);
     }
 
+    final st = stall;
+    if (st != null) {
+      const k = 1.15;
+      final w = st.width * k, h = st.height * k;
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: Offset(stallRight - w / 2, groundY),
+              width: w * 0.9,
+              height: 12),
+          shade);
+      canvas.drawImageRect(
+          st,
+          Rect.fromLTWH(0, 0, st.width.toDouble(), st.height.toDouble()),
+          Rect.fromLTWH(stallRight - w, groundY - h + 3, w, h),
+          Paint()
+            ..filterQuality = FilterQuality.none
+            ..isAntiAlias = false);
+    }
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, 0, _k);
     if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
@@ -403,6 +460,7 @@ class _StagePainter extends CustomPainter {
       old.bob != bob ||
       old.fire != fire ||
       old.hero != hero ||
+      old.stall != stall ||
       old.heroScale != heroScale ||
       old.groundY != groundY ||
       old.fireX != fireX ||
