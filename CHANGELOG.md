@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.287+1369]
+
+- Art's pictures wired in: the Hooded Stranger's five wares (a rule held back, the sealed bundle, the weather charm, the map scrap, the blood drop) and the market floor, a painted stair-well landing behind the stalls and their keepers.
+
 ## [2.10.286+1368]
 
 - A pouch opened on Full is torn apart down its middle (the user: "make it like it is torn apart from the center (vertically) and zoom in to then transition to card proposition"): the card rips along a jagged line (Art's painted cut), its halves pull apart with a twist and fall, the other cards fall away, and the view zooms into the gap before the pouch's cards come out of the dark. About 0.9 s; Short, Off and Reduce Motion open at once as before.
