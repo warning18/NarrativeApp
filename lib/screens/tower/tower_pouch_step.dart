@@ -18,6 +18,7 @@ import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import 'ink/ink_palette.dart';
 import 'tower_offer_view.dart' show towerClanName, towerStandingLabel;
 import 'tower_styled_card.dart';
+import 'tower_swipe_card.dart';
 import 'tower_motion.dart';
 
 /// A pouch back's height, in card units (a face is [towerStyledCardHeight]):
@@ -173,6 +174,11 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
 
   /// The pouch lifted from the hand, waiting for Take (-1: none).
   int _picked = -1;
+
+  /// The last tap on a pouch, to read a double tap.
+  int _tapped = -1;
+  DateTime _tappedAt = DateTime.fromMillisecondsSinceEpoch(0);
+  static const Duration _doubleTap = Duration(milliseconds: 380);
   late final AnimationController _exit =
       AnimationController(vsync: this, duration: TowerMotion.open);
 
@@ -216,24 +222,34 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
       void down(int i) => setState(() => _down = i);
       void tap(int i) {
         setState(() => _down = -1);
-        if (towerPouchTakeOn) {
-          setState(() => _picked = i);
-        } else {
+        // A second tap on the same pouch within a beat opens it (the user's
+        // note 25, as the door's double tap of note 23).
+        final now = DateTime.now();
+        final again = _tapped == i && now.difference(_tappedAt) < _doubleTap;
+        _tapped = i;
+        _tappedAt = now;
+        if (!towerPouchTakeOn || again) {
           _open(i);
+        } else {
+          setState(() => _picked = i);
         }
       }
 
       // One pouch's back, leaning from a pivot at its foot.
-      Widget back(int i, double mid) => GestureDetector(
-            key: Key('tower_pouch_$i'),
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => down(i),
-            onTapCancel: () => setState(() => _down = -1),
-            onTap: () => tap(i),
-            child: Transform.rotate(
-              angle: (i - mid) * _fanTilt,
-              alignment: Alignment.bottomCenter,
-              child: TowerPouchBack(pouch: pouches[i], width: width),
+      Widget back(int i, double mid) => TowerSwipeToChoose(
+            // A swipe up takes it, as it does a card of a table (note 25).
+            onChosen: () => _open(i),
+            child: GestureDetector(
+              key: Key('tower_pouch_$i'),
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => down(i),
+              onTapCancel: () => setState(() => _down = -1),
+              onTap: () => tap(i),
+              child: Transform.rotate(
+                angle: (i - mid) * _fanTilt,
+                alignment: Alignment.bottomCenter,
+                child: TowerPouchBack(pouch: pouches[i], width: width),
+              ),
             ),
           );
       // The hint under its card (a tap on it opens the pouch too).
@@ -286,6 +302,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
             final base = _handLeft(i, box, width, mid, spread);
             if (!lift) {
               return Positioned(
+                key: ValueKey('pouch_slot_$i'),
                 left: base,
                 top: pad + (i == _down ? 0 : 10 + (i - mid).abs() * 5),
                 child: fade(i, back(i, mid)),
@@ -293,6 +310,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
             }
             if (i == _picked) {
               return Positioned(
+                key: ValueKey('pouch_slot_$i'),
                 left: base,
                 top: pad,
                 child: fade(
@@ -300,15 +318,21 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                     Transform.scale(
                       scale: liftScale,
                       alignment: Alignment.bottomCenter,
-                      child: GestureDetector(
-                        key: Key('tower_pouch_$i'),
-                        behavior: HitTestBehavior.opaque,
-                        child: TowerPouchBack(pouch: pouches[i], width: width),
+                      child: TowerSwipeToChoose(
+                        onChosen: () => _open(i),
+                        child: GestureDetector(
+                          key: Key('tower_pouch_$i'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => tap(i),
+                          child:
+                              TowerPouchBack(pouch: pouches[i], width: width),
+                        ),
                       ),
                     )),
               );
             }
             return Positioned(
+              key: ValueKey('pouch_slot_$i'),
               left: base + (i - _picked).sign * spread * 0.22,
               top: pad + 10 + (i - mid).abs() * 5 + cardHeight * 0.1,
               child: fade(i, Opacity(opacity: 0.55, child: back(i, mid))),

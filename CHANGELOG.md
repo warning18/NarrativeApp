@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.284+1366]
+
+- A pouch of the fanned hand opens by a swipe up or a double tap (the user's note 25: "Allow swipe to top or double click to open the voucher"), as well as by Take: the card flies up as a card of a table does, two taps within a beat on the same pouch open it. (The "Next: foe, tap again to fight" tip that covered Take was the foe banner over the pouch step, gone since v2.10.282.)
+
 ## [2.10.283+1365]
 
 - The weather's effect values in colour and bold (the user's note 24: "Color and bold the positive and negative effect value"): in the floor's weather tag ("Rain · Fire −30% · Water +20%") and in the arrival pop-in's sentence, a rise is bold and green and a drop bold and red; the element names stay plain. One helper (`effect_values.dart`) so any text with a signed percentage reads the same way.
