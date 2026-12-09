@@ -268,3 +268,5 @@ pixflux 32x256 painted a ragged vertical crack (`art/pixellab-pouchtear/gen.py`,
 
 ## Foe idle pilot: the plague hound (user's "go" 9 Dec; cap 4), 1 gen
 animate_image on the current `assets/visuals/fighters/plague_hound_idle_west.png` (60x60 padded to 64x64), 8 frames, a breathing idle with head dip and ear and tail twitch; Apollo-snapped, hard alpha, cropped back to 60x60. `art/handoff/hound-idle/` with a BRIEF; `boards/hound-idle.gif`, `hound-idle.png`. 1 of 4 gens.
+
+Hound idle fixed (UX-2: the Apollo snap shifted the colours browner than the grey plague_hound): the 9 frames re-snapped to the live sprite's own palette, frame 0 the live sprite, by code (0 gens): `art/handoff/hound-idle/plague_hound_idle_painted_west_fixed.png`; board `boards/hound-idle-fixed.png`, `.gif`. Still 1 of 4 gens.
