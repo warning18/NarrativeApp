@@ -250,3 +250,6 @@ Merchant redo (user: "darker and more mysterious, hooded or cloaked, no cowboy h
 Hooded trader finished (user: "Keep both"): v3 from the new south view as a reference (1.0 gen, id cf1e4acf-fcca-4cf5-86d7-48e2619b0c2c) + sit-down from the east view (1 gen). The merchant job total is 6 gens (first merchant 3 + hooded 3). Staged in `art/handoff/merchant-hooded/` with a BRIEF (the first merchant is in `art/handoff/merchant/`). Board `boards/merchant-hooded.png`, GIF `boards/merchant-hooded-seated.gif`.
 
 Foe skill effects (user: "reuse + paint the bosses"): the 23 foe-only skills mapped to the existing painted effects at 0 gens: `art/handoff/skillfx/foe_skill_map.json` and `FOE_SKILLS.md`. The boss showpieces (3 to 5, cap 10 gens) wait for the user's go.
+
+## Hooded Stranger's ware pictures (UX-2 via Manager; the user's "go" 9 Dec), 6 gens of 8
+pixflux 32x32, Apollo forced (`art/pixellab-ware/gen.py`): rare (rule card, gold edge), sealed (wax-sealed bundle), charm (retry: first try a mushroom on a stick), map (red X), blood (drop on a coin). Staged `art/handoff/ware/` with a BRIEF; board `boards/ware-icons.png`.
