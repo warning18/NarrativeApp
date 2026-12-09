@@ -1,0 +1,36 @@
+{
+  "group_id": "3ec500c1-efb5-4c6b-a1d9-0c821de1665c",
+  "states": [
+    {
+      "character": {
+        "id": "cf1e4acf-fcca-4cf5-86d7-48e2619b0c2c",
+        "name": "Idle",
+        "prompt": "a mysterious hooded trader in a long dark cloak with a big backpack, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-09T06:10:35.130164+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-09T06:12:21.496675"
+}
