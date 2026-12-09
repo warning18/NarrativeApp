@@ -8,6 +8,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../widgets/effect_values.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_floor_effects.dart';
@@ -289,7 +291,9 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
                                           fontFamily: InkFonts.display,
                                           fontSize: 17,
                                           color: e.red ? inkRed : inkPaper)),
-                                  Text(_words(e.lineKey, e.args),
+                                  // The values in it (a weather's "+20%") are bold, green
+                                  // for a rise and red for a drop (the user's note 24).
+                                  EffectValueText(_words(e.lineKey, e.args),
                                       style: const TextStyle(
                                           fontFamily: InkFonts.prose,
                                           fontSize: 13,
