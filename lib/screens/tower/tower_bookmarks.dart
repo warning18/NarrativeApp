@@ -336,32 +336,41 @@ class TowerBookmarkPanel extends ConsumerWidget {
   Widget _panelBody(WidgetRef ref, SimCharacter hero, String title) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        if (onSwitch == null)
-          Text(tr(ref, title), style: _display(20, inkPaper))
-        else
-          for (final b in const [
-            TowerBookmark.gear,
-            TowerBookmark.stats,
-            TowerBookmark.dice
-          ])
-            GestureDetector(
-              key: Key('tower_ribbon_${b.name}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onSwitch!(b),
-              child: Container(
-                margin: const EdgeInsets.only(right: 6),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                    color: b == which ? inkRed : Colors.transparent,
-                    border: Border.all(
-                        color: b == which ? inkGold : inkGrey, width: 1.2)),
-                child: Text(tr(ref, 'tower_bm_title_${b.name}'),
-                    style: _prose(12, b == which ? inkPaper : inkGrey,
-                        w: FontWeight.w700)),
-              ),
-            ),
-        const Spacer(),
+        Expanded(
+          child: onSwitch == null
+              ? Text(tr(ref, title), style: _display(20, inkPaper))
+              : Row(children: [
+                  for (final b in const [
+                    TowerBookmark.gear,
+                    TowerBookmark.stats,
+                    TowerBookmark.dice
+                  ])
+                    Flexible(
+                      child: GestureDetector(
+                        key: Key('tower_ribbon_${b.name}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSwitch!(b),
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: b == which ? inkRed : Colors.transparent,
+                              border: Border.all(
+                                  color: b == which ? inkGold : inkGrey,
+                                  width: 1.2)),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(tr(ref, 'tower_bm_title_${b.name}'),
+                                style: _prose(
+                                    12, b == which ? inkPaper : inkGrey,
+                                    w: FontWeight.w700)),
+                          ),
+                        ),
+                      ),
+                    ),
+                ]),
+        ),
         IconButton(
           key: const Key('tower_bookmark_close'),
           icon: const Icon(Icons.close, size: IconSize.s16, color: inkGrey),
@@ -371,7 +380,8 @@ class TowerBookmarkPanel extends ConsumerWidget {
       Expanded(
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
-          onHorizontalDragEnd: onSwitch == null
+          // Not on Dice: a drag there turns the die.
+          onHorizontalDragEnd: onSwitch == null || which == TowerBookmark.dice
               ? null
               : (d) {
                   const order = [
