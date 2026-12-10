@@ -72,3 +72,7 @@ Screenshot: `docs/feedback/2026-12-09-pouch-swipe-up.jpg`. In the fanned pouch h
 ## 26. Ambush skips the bonfire (10 Dec)
 
 Screenshot: `docs/feedback/2026-12-10-ambush-skips-bonfire.jpg` (floor 2, "Ambush: foes strike first"). The hero still sits at the bonfire with a Fight button. "When ambushed upon arriving on the floor you don't go through the bonfire." An ambush floor should go straight from the climb into the fight, with no bonfire stage. Owner: UX-2 (the floor flow), Core if the engine needs a change; QA guard.
+
+## 27. Pre-fight screen in pixel art (10 Dec)
+
+Screenshot: `docs/feedback/2026-12-10-prefight-pixelart.jpg` (ambush storyboard frame 3, floor 2). The ambush keeps the pre-fight screen. "Start to enhance this interface with pixel art": the chips, foe card, die card and Enter Battle button are plain app widgets over the stair plate. Owner: UX-2, picture first; Art for any painted pieces (cost first, the user's go in the Art session).
