@@ -134,8 +134,8 @@ List<Offset> towerMerchantSpots(Size box, int band, int count) {
   final y = dy + ground.dy * 640 * s + towerMerchantDrop;
   final fireX = w / 2;
   return switch (count) {
-    1 => [Offset(fireX + 96, y)],
-    _ => [Offset(fireX + 88, y), Offset(fireX + 158, y)],
+    1 => [Offset(fireX + 88, y)],
+    _ => [Offset(fireX + 80, y), Offset(fireX + 144, y)],
   };
 }
 
@@ -338,7 +338,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               final fireAt =
                   widget.centred ? w / 2 : dx + (ground.dx + 0.13) * 360 * s;
               final heroHome = widget.centred
-                  ? fireAt - 96
+                  ? fireAt - 88
                   : dx + (ground.dx - 0.17) * 360 * s;
               const startX = -36.0;
               final walkMs = widget.keeperSheet != null
