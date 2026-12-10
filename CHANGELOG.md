@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.299+1381]
+
+- Art's painted pieces for two screens (the user: "use PixelLab for the wood frame", the pre-fight pixel pass): the Tower's pre-fight screen wears her enamel Enter Battle button (pressed 2 px lower), her plaque frame for the doctrine and ground chips (tinted crimson and ember red) and her effect icons (the skull of the ambush is hers); the Market's stall is her wood: a striped awning with a scalloped hem, a parchment sign with the keeper's name, plank posts and a plank counter with a cap at each end. The code-drawn pieces stay as the fallback.
+
 ## [2.10.298+1380]
 
 - Six big showpiece skills, drawn by code over the strips the game already has (the user: "build all 6 showpieces"): the Meteor shower (streaks of fire cross the sky, small bursts beside the foe, then the big meteor lands with a crater ring and embers), the Shadow clones of Blazing Shadow (the mage turns to smoke, a trail runs to the foe, a dark clone hurls the fireball), the Scalding Tempest (a boiling wave sweeps across, the foe scalds, steam rises), the Great volley (two waves of arrows, then a giant arrow falls dead centre; each wave has its own small number, summing exactly to the damage dealt), the Tendril drain of Void Drain (a dark tendril from the foe to the hero, the hero glowing violet) and the Berserk cleave (the screen edge pulses red, the hero glows red, the heavy cut leaves a red afterimage). No number or rule changed.
