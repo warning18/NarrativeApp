@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.293+1375]
+
+- The Tower's pre-fight screen in pixel art (the user, note 27, option A): the effect chips are pixel plaques (Corruption in crimson, Ambush in ember red, no violet), the foe stands in a stone niche with its name on a plaque and its health and damage as badges, the equipped die shows its real art in a stone slot, and Enter Battle is a bevelled pixel button with crossed swords. Drawn by code for now; Art's 9-slice button, plaque and effect icons slot in from assets/visuals/ui/ when they land.
+
 ## [2.10.289+1371]
 
 - The Market is the bonfire stage (the user: "make the bonfire the center", "keep the merchant sitting next to the bonfire and tappable"): the fire in the middle, the hero seated on its left, the merchants (the trader, and the smith at the floor-20 shop) seated on its right facing it, each with a name tag and a ring; the old stall row and plate are gone.
