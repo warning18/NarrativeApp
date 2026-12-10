@@ -279,3 +279,6 @@ Foe banners, the 10 animated (user: the sign is the foe's shadow, UX overlays it
 
 ## Market shop wood frame (user: "Use PixelLab for the wood frame"; the user's "go" 10 Dec), 2 gens
 pixflux in the Apollo palette (`art/pixellab-shopwood/gen.py`): the awning strip (64x32) and a planks sheet (96x96: post, sign board, counter); cut and arranged by code into `art/handoff/shop-wood/` (awning 36x22 tile, sign 50x49 9-slice, post 14x24 tile, counter 24x14 tile from the post's wood turned sideways with nails drawn, corner caps). Board `boards/shop-wood-frame.png`, `shop-wood-pieces.png`. 2 of 4 gens.
+
+## Pre-fight option A pieces (UX-2's exact list; the user's "go" 10 Dec; with the wood frame cap 20), 11 gens
+pixflux button and plaque tries (a round disc and a filled square: not used), 9 pixen 32x32 icon paintings (white masks). Final: the button, pressed button and plaque are drawn by code to UX-2's exact spec; of the icons, skull, spark and cloud come from the PixelLab paintings (max-pooled to 16 px), the other six are code-drawn 16 px masks. `art/handoff/prefight/` with a BRIEF; boards `boards/prefight-pieces.png`, `prefight-icons.png`. Wood 2 + pre-fight 11 = 13 of 20.

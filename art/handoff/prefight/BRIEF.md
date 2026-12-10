@@ -1,0 +1,7 @@
+# Pre-fight option A pieces, hand-off to UX-2 (v2.10.293)
+
+All PNG, transparent, hard alpha, no text.
+- `fight_button.png`, `fight_button_pressed.png`: 48x48, 9-slice corners 10 px (slices at 10/38 both ways). Red enamel (body C41E24), light bevel on top and left (EE6A5A), dark on bottom and right (7A1015), a 2 px near-black outline (090A14). The pressed one has the highlight and shadow swapped and the body 2 px lower. Drawn by code to your exact spec (the PixelLab tries came out as a round disc, so they are not used).
+- `fight_plaque.png`: 32x32, 9-slice corners 8 px, a transparent centre, a thin pixel frame in neutral light grey (EBEDE9 / A8B5B2) with a stud at each corner and small notches on the edges: a neutral mask for you to tint (ember red for Ambush, crimson for Corruption, gold for the foe's name plate). By code (the PixelLab try filled the centre).
+- `fight_effect_icons.png`: 144x16, 9 icons of 16x16 side by side, white masks with a 1 px safe margin, in your order: doctrine (an ink drop), ambush (a skull), elite (a star and crown), hex (a sigil), affix (a spark), weather (a cloud), storm (a bolt), heat (a flame), terrain (a hill). The skull, the spark and the cloud come from PixelLab paintings (downscaled to masks); the other six are drawn by code at 16 px, because PixelLab's strokes broke up at that size.
+- Preview: `docs/art/boards/prefight-pieces.png` and `prefight-icons.png`. Cost: 11 PixelLab gens (button 1, plaque 1, icons 9), of which the skull, spark and cloud are used. With the wood frame: 13 of the cap 20.
