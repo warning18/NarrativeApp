@@ -24,14 +24,10 @@ import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
-import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/ability_radar.dart'
     show abilityAbbrevKey, abilityRadarOrder;
 import '../../widgets/die_tile.dart';
-import '../../widgets/fight_sprites.dart' show heroWalkName;
-import '../../widgets/item_stats.dart';
-import '../../widgets/level_up_art.dart'
-    show LevelUpStatsArea, LevelUpSymbol, levelUpHeroAsset;
+import '../../widgets/level_up_art.dart' show LevelUpStatsArea, LevelUpSymbol;
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
 import 'tower_ink_tabs.dart';
@@ -42,6 +38,7 @@ import '../../widgets/die_skins.dart';
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart' show towerChangesProvider, towerProvider;
 import 'tower_discovery.dart';
+import 'tower_inventory.dart';
 import 'tower_motion.dart';
 import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
 import '../../data/tower/tower_change.dart' show TowerChange;
@@ -297,7 +294,11 @@ class TowerBookmarkPanel extends ConsumerWidget {
     required this.data,
     required this.which,
     required this.onClose,
+    this.onSwitch,
   });
+
+  /// The ribbon's tabs (Gear | Stats | Dice) switch the panel in place.
+  final void Function(TowerBookmark)? onSwitch;
 
   final TowerRun run;
   final TowerData data;
@@ -335,7 +336,31 @@ class TowerBookmarkPanel extends ConsumerWidget {
   Widget _panelBody(WidgetRef ref, SimCharacter hero, String title) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text(tr(ref, title), style: _display(20, inkPaper)),
+        if (onSwitch == null)
+          Text(tr(ref, title), style: _display(20, inkPaper))
+        else
+          for (final b in const [
+            TowerBookmark.gear,
+            TowerBookmark.stats,
+            TowerBookmark.dice
+          ])
+            GestureDetector(
+              key: Key('tower_ribbon_${b.name}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onSwitch!(b),
+              child: Container(
+                margin: const EdgeInsets.only(right: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                    color: b == which ? inkRed : Colors.transparent,
+                    border: Border.all(
+                        color: b == which ? inkGold : inkGrey, width: 1.2)),
+                child: Text(tr(ref, 'tower_bm_title_${b.name}'),
+                    style: _prose(12, b == which ? inkPaper : inkGrey,
+                        w: FontWeight.w700)),
+              ),
+            ),
         const Spacer(),
         IconButton(
           key: const Key('tower_bookmark_close'),
@@ -344,11 +369,34 @@ class TowerBookmarkPanel extends ConsumerWidget {
         ),
       ]),
       Expanded(
-        child: switch (which) {
-          TowerBookmark.stats => _StatsView(run: run, data: data, hero: hero),
-          TowerBookmark.gear => _GearView(run: run, data: data, hero: hero),
-          TowerBookmark.dice => _DiceView(data: data, hero: hero),
-        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: onSwitch == null
+              ? null
+              : (d) {
+                  const order = [
+                    TowerBookmark.gear,
+                    TowerBookmark.stats,
+                    TowerBookmark.dice
+                  ];
+                  final v = d.primaryVelocity ?? 0;
+                  final i = order.indexOf(which) +
+                      (v < -200
+                          ? 1
+                          : v > 200
+                              ? -1
+                              : 0);
+                  if (i >= 0 && i < order.length && order[i] != which) {
+                    onSwitch!(order[i]);
+                  }
+                },
+          child: switch (which) {
+            TowerBookmark.stats => _StatsView(run: run, data: data, hero: hero),
+            TowerBookmark.gear =>
+              TowerInventoryView(run: run, data: data, hero: hero),
+            TowerBookmark.dice => _DiceView(data: data, hero: hero),
+          },
+        ),
       ),
     ]);
   }
@@ -480,123 +528,6 @@ class _StatsView extends ConsumerWidget {
                 ]),
           ]),
         ],
-      ],
-    );
-  }
-}
-
-// ------------------------------------------------------------------- gear
-const _slots = ['Head', 'Weapon', 'Banner', 'Top', 'Bottom', 'Foot'];
-
-class _GearView extends ConsumerStatefulWidget {
-  const _GearView({required this.run, required this.data, required this.hero});
-
-  final TowerRun run;
-  final TowerData data;
-  final SimCharacter hero;
-
-  @override
-  ConsumerState<_GearView> createState() => _GearViewState();
-}
-
-class _GearViewState extends ConsumerState<_GearView> {
-  String? _slot;
-
-  @override
-  Widget build(BuildContext context) {
-    final hero = widget.hero;
-    final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
-    Map<String, dynamic>? row(String? id) =>
-        id == null ? null : (items[id] as Map?)?.cast<String, dynamic>();
-    final selected = _slot ??
-        _slots.firstWhere((s) => hero.equippedBySlot[s] != null,
-            orElse: () => 'Weapon');
-    Widget tile(String slot) {
-      final id = hero.equippedBySlot[slot];
-      final item = row(id);
-      final isSel = slot == selected;
-      return GestureDetector(
-        key: Key('tower_gear_$slot'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _slot = slot),
-        child: SizedBox(
-          width: 92,
-          child: Column(children: [
-            InkSlotToken(
-              silhouette: switch (slot) {
-                'Head' => 'head',
-                'Weapon' => 'weapon',
-                'Banner' => 'banner',
-                'Top' => 'body',
-                'Bottom' => 'legs',
-                _ => 'feet',
-              },
-              active: isSel,
-              child: id == null
-                  ? null
-                  : ItemPixelIcon(id, item?['itemType']?.toString(),
-                      size: IconSize.s48),
-            ),
-            const SizedBox(height: 3),
-            Text(tr(ref, 'forge_slot_$slot').toUpperCase(),
-                style: _prose(9, inkGrey, w: FontWeight.w700)
-                    .copyWith(letterSpacing: 0.6)),
-            Text(item?['itemName']?.toString() ?? '',
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: _prose(10.5, inkPaper)),
-          ]),
-        ),
-      );
-    }
-
-    final walk = heroWalkName(hero.raceId, hero.professionId);
-    final chosen = row(hero.equippedBySlot[selected]);
-    return ListView(
-      padding: const EdgeInsets.only(right: 8),
-      children: [
-        // The bag: the potions and antidotes the spoils gave (a bundle taken
-        // flies to this tab, where they are shown).
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-              tr(ref, 'tower_bm_bag')
-                  .replaceAll('{p}', '${widget.run.potions}')
-                  .replaceAll('{a}', '${widget.run.antidotes}'),
-              key: const Key('tower_bag_line'),
-              style: _prose(12, inkPaper, w: FontWeight.w700)),
-        ),
-        SizedBox(
-          height: 500,
-          child: Stack(alignment: Alignment.center, children: [
-            const Positioned(top: 258, child: InkPlinth(width: 120)),
-            Image.asset(levelUpHeroAsset(walk),
-                height: 300,
-                filterQuality: FilterQuality.none,
-                isAntiAlias: false),
-            Positioned(top: 0, child: tile('Head')),
-            Positioned(left: 0, top: 110, child: tile('Weapon')),
-            Positioned(right: 0, top: 110, child: tile('Banner')),
-            Positioned(left: 0, top: 235, child: tile('Top')),
-            Positioned(right: 0, top: 235, child: tile('Bottom')),
-            Positioned(bottom: 0, child: tile('Foot')),
-          ]),
-        ),
-        if (chosen != null)
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${chosen['itemName']}', style: _display(15, inkPaper)),
-              const SizedBox(height: 4),
-              ItemStatChips(
-                  item: chosen,
-                  language: ref.watch(appLanguageProvider),
-                  compact: true,
-                  deltaVsEmpty: false),
-            ]),
-          ),
       ],
     );
   }

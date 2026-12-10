@@ -15152,6 +15152,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Bag: potions ×{p} · antidotes ×{a}',
     AppLanguage.fr: 'Sac\u00a0: potions ×{p} · antidotes ×{a}',
   },
+  'tower_inv_bag': {AppLanguage.en: 'Bag', AppLanguage.fr: 'Sac'},
+  'tower_inv_bag_aside': {
+    AppLanguage.en: 'Bag · set aside',
+    AppLanguage.fr: 'Sac · mis de côté',
+  },
+  'tower_inv_hint': {
+    AppLanguage.en: 'Double-tap your hero',
+    AppLanguage.fr: 'Touchez deux fois votre héros',
+  },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
   'tower_motion_off': {AppLanguage.en: 'Off', AppLanguage.fr: 'Aucun'},

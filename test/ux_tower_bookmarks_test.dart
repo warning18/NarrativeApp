@@ -86,7 +86,7 @@ void main() {
     }
     expect(find.text('Iron Sword'), findsWidgets);
     expect(find.byType(InkSlotToken), findsNWidgets(6));
-    expect(find.byType(InkPlinth), findsOneWidget);
+    expect(find.byKey(const Key('tower_inventory_niche')), findsOneWidget);
 
     // Dice: the die in play and the one won; a tap turns to the other.
     await tester.tap(find.byKey(const Key('tower_bookmark_dice')));

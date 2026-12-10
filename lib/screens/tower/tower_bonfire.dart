@@ -180,6 +180,19 @@ Future<_Sheet?> _loadSheet(String asset, int boxFrame, [int cell = _cell]) =>
       }
     });
 
+/// Where the seated hero sits on a stage of [size] (the floor screen lays its
+/// double-tap target there, over the floor's own pieces: the inventory,
+/// v2.10.293).
+Rect towerHeroSeatRect(Size size, int band, {bool centred = false}) {
+  final ground = towerBandGround[band] ?? towerBandGround[1]!;
+  final w = size.width, h = size.height;
+  final s = w / 360 > h / 640 ? w / 360 : h / 640;
+  final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
+  final gy = dy + ground.dy * 640 * s;
+  final x = centred ? w / 2 - 88 : dx + (ground.dx - 0.17) * 360 * s;
+  return Rect.fromLTWH(x - 32 * _k, gy - 60 * _k, 64 * _k, 64 * _k);
+}
+
 /// The stage: the fire and the sitting hero on the plate's floor, with the
 /// glow pool, the contact shadows and the warm wall. It fills the backdrop
 /// (TowerBackdrop.stage) and uses the same cover transform as the plate.

@@ -84,6 +84,7 @@ import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
 import 'tower_providers.dart';
 import 'tower_bookmarks.dart';
+import 'tower_inventory.dart';
 import 'tower_door_step.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/combat_settings_provider.dart'
@@ -1154,6 +1155,33 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         if (_bookmark == null)
           const Positioned(
               top: 84, left: 12, right: 12, child: TowerRevealLine()),
+        if (_bookmark == null && bonfire)
+          Positioned.fill(
+            child: LayoutBuilder(builder: (context, box) {
+              final seat = towerHeroSeatRect(
+                  Size(box.maxWidth, box.maxHeight), towerBandOf(run.floor));
+              return Stack(children: [
+                Positioned.fromRect(
+                  rect: seat,
+                  child: GestureDetector(
+                    key: const Key('tower_hero_tap'),
+                    behavior: HitTestBehavior.translucent,
+                    onDoubleTap: () {
+                      towerInventoryHintSpent();
+                      setState(() => _bookmark = TowerBookmark.gear);
+                    },
+                  ),
+                ),
+              ]);
+            }),
+          ),
+        if (_bookmark == null && bonfire)
+          Positioned(
+              bottom: 14 + MediaQuery.paddingOf(context).bottom,
+              left: 0,
+              right: 0,
+              child: Center(
+                  child: TowerInventoryHint(text: tr(ref, 'tower_inv_hint')))),
         if (_bookmark != null)
           Positioned(
             top: 82,
@@ -1164,6 +1192,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 run: run,
                 data: data,
                 which: _bookmark!,
+                onSwitch: (b) => setState(() => _bookmark = b),
                 onClose: () => setState(() => _bookmark = null)),
           ),
         // The check's d20 in its own pop-in, then straight on.
