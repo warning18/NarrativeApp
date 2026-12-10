@@ -41,12 +41,17 @@ const Map<String, PaintedFx> strokeFxMap = {
   'warrior_shield_bash': PaintedFx('stroke_impact', 'None'),
   'guard_break': PaintedFx('stroke_impact', 'None'),
   'improvised_strike': PaintedFx('stroke_impact', 'None'),
-  'warrior_quarry_break': PaintedFx('stroke_impact', 'None', hits: 2),
-  'warrior_bastion_slam': PaintedFx('stroke_impact', 'None'),
+  'warrior_quarry_break': PaintedFx('stroke_impact', 'Earth', hits: 2),
+  'warrior_bastion_slam': PaintedFx('stroke_impact', 'Earth'),
   'warrior_whirlwind': PaintedFx('stroke_whirl', 'None', hits: 3),
   'warrior_reaping_whirl': PaintedFx('stroke_whirl', 'None', hits: 3),
+  // The elemental sword strikes (v2.10.295): the same straight cuts in the
+  // element's ramp with its own mark.
+  'orc_berserk_rage': PaintedFx('stroke_heavy', 'Fire', hits: 3),
+  'cleric_dawn_lance': PaintedFx('stroke_lance', 'Light', hits: 2),
+  'ranger_camouflage': PaintedFx('stroke_lance', 'Earth'),
   // The rogue: small, thin and fast, one burst and one small number a hit.
-  'rogue_gale_cut': PaintedFx('stroke_flick', 'None', split: 3),
+  'rogue_gale_cut': PaintedFx('stroke_flick', 'Wind', split: 3),
   'ruthless_edge': PaintedFx('stroke_flick', 'None', split: 3),
   'battle_trance': PaintedFx('stroke_flick', 'None', split: 3),
   'precision_thrust': PaintedFx('stroke_stab', 'None', split: 4),
@@ -72,7 +77,8 @@ PaintedStroke _diag(int at, double w, {bool back = false, bool last = false}) {
 }
 
 /// The plan of the stroke effect [effect] (`stroke_` and its kind) with [hits] cuts.
-PaintedPlan strokePlanOf(String effect, int hits, [int step = 0]) {
+PaintedPlan strokePlanOf(String effect, int hits,
+    [int step = 0, String element = 'None']) {
   final kind = effect.substring('stroke_'.length);
   final n = hits.clamp(1, 3);
   final strokes = <PaintedStroke>[];
@@ -124,6 +130,16 @@ PaintedPlan strokePlanOf(String effect, int hits, [int step = 0]) {
       }
       hard = true;
       crack = true;
+    case 'lance':
+      // A long straight thrust from the hero's side, chained at x1.4 and up.
+      for (var i = 0; i < n; i++) {
+        final at = _windUpMs + i * _chainGapMs;
+        final y = const [0.0, -0.1, 0.08][i];
+        strokes.add(PaintedStroke(at, at + _cutMs, Offset(-1.0, y),
+            Offset(0.45, y), i == n - 1 ? 0.16 : 0.11,
+            edge: i == n - 1 ? Palette.strokeOrange : Palette.goldDark,
+            tail: i == n - 1 ? 0 : 90));
+      }
     case 'whirl':
       const lines = [
         (Offset(-0.7, 0.0), Offset(0.7, 0.0)),
@@ -139,8 +155,8 @@ PaintedPlan strokePlanOf(String effect, int hits, [int step = 0]) {
       }
       hard = true;
   }
-  if (kind == 'flick' || kind == 'stab') return _rogueHit(kind, step);
-  final end = strokes.last.to + 160;
+  if (kind == 'flick' || kind == 'stab') return _rogueHit(kind, step, element);
+  final end = strokes.last.to + (element == 'None' ? 160 : 460);
   final contact = strokes.last.from + (_cutMs ~/ 3);
   return PaintedPlan(
     end,
@@ -155,7 +171,8 @@ PaintedPlan strokePlanOf(String effect, int hits, [int step = 0]) {
         ),
     ],
     hard: hard,
-    strokes: strokes,
+    strokes: _recolor(strokes, element),
+    element: element,
     sparks: [
       for (var i = 0; i < strokes.length; i++)
         (strokes[i].from + _cutMs ~/ 3, i == strokes.length - 1 ? 4 : 2, 0.6),
@@ -206,10 +223,25 @@ void paintStrokes(
         ..close();
     }
 
-    canvas.drawPath(blade(w + px * 2), fill(st.edge, dim));
-    canvas.drawPath(blade(w), fill(st.core, dim));
+    if (plan.element == 'Water') {
+      // Water keeps its curl: a splash arc bulging upward, not a straight cut.
+      final ctrl = Offset.lerp(a, b, 0.5)! + Offset(0, -len * 0.5);
+      final arc = Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy);
+      Paint line(Color c, double wd) => fill(c, dim)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = wd
+        ..strokeCap = StrokeCap.butt;
+      canvas.drawPath(arc, line(st.edge, w + px * 2));
+      canvas.drawPath(arc, line(st.core, max(px, w * 0.5)));
+    } else {
+      canvas.drawPath(blade(w + px * 2), fill(st.edge, dim));
+      canvas.drawPath(blade(w), fill(st.core, dim));
+    }
   }
-  if (plan.crack) {
+  _paintSignature(canvas, plan, center, s, ms, px, snap, fill);
+  if (plan.crack || plan.element == 'Earth') {
     // The ground cracks under the last blow: three short pixel lines.
     final at = plan.impactMs.toDouble();
     final k = (ms - at) / 400;
@@ -257,7 +289,7 @@ void paintStrokes(
 /// fight plays one burst, with its own small number, for each hit of the
 /// skill, see [PaintedFx.split]); [step] is the hit's place in the chain, and
 /// moves its line a little so the hits do not stack.
-PaintedPlan _rogueHit(String kind, int step) {
+PaintedPlan _rogueHit(String kind, int step, String element) {
   const lift = [-0.12, 0.1, -0.04, 0.14, -0.1];
   final y = lift[step % lift.length];
   final PaintedStroke st;
@@ -271,11 +303,12 @@ PaintedPlan _rogueHit(String kind, int step) {
         edge: Palette.strokeOrange);
   }
   return PaintedPlan(
-    260,
+    element == 'None' ? 260 : 560,
     80,
     const [],
     flashes: const [(80, 120, 0.15)],
-    strokes: [st],
+    strokes: _recolor([st], element),
+    element: element,
     sparks: const [(80, 2, 0.35)],
   );
 }
@@ -289,4 +322,204 @@ List<int> splitDamage(int total, int hits) {
   return [
     for (var i = 0; i < n; i++) i == n - 1 ? total - part * (n - 1) : part
   ];
+}
+
+/// The strokes in [element]'s ramp (core and edge); the hot edges of a
+/// finisher take the ramp's darker mid. None keeps the Apollo golds.
+List<PaintedStroke> _recolor(List<PaintedStroke> strokes, String element) {
+  final ramp = _ramps[element];
+  if (ramp == null) return strokes;
+  Color c(int rgb) => Color(0xFF000000 | rgb);
+  return [
+    for (final st in strokes)
+      PaintedStroke(st.from, st.to, st.a, st.b, st.width,
+          core: c(ramp[0]),
+          edge: st.edge == Palette.pixelEmber || st.edge == Palette.strokeOrange
+              ? c(ramp[2])
+              : c(ramp[1]),
+          tail: st.tail),
+  ];
+}
+
+/// An element's own mark on the cut: Fire's trail and falling embers, Ice's
+/// shards, Electricity's jagged line and its jump to the ground, Earth's
+/// flying chips, Wind's after-image and gust, Water's drops, Light's cross
+/// flare, Void's ripple pulling inward. All squares and lines, no strip.
+void _paintSignature(
+    Canvas canvas,
+    PaintedPlan plan,
+    Offset center,
+    double s,
+    double ms,
+    double px,
+    double Function(double) snap,
+    Paint Function(Color, double) fill) {
+  final ramp = _ramps[plan.element];
+  if (ramp == null) return;
+  Color c(int i) => Color(0xFF000000 | ramp[i]);
+  final t = ms - plan.impactMs; // after the last contact
+  final ground = snap(center.dy + s * 0.55);
+  void dot(double x, double y, Color col, double a, [double size = 1]) {
+    canvas.drawRect(Rect.fromLTWH(snap(x), snap(y), px * size, px * size),
+        fill(col, a.clamp(0.0, 1.0)));
+  }
+
+  // Along each stroke while it is drawn.
+  for (final st in plan.strokes) {
+    if (ms < st.from || ms > st.to + 120) continue;
+    final grow = ((ms - st.from) / (_cutMs / 3)).clamp(0.0, 1.0);
+    final a = center + st.a * s;
+    final b = center + Offset.lerp(st.a, st.b, grow)! * s;
+    final seed = (ms / 40).floor();
+    switch (plan.element) {
+      case 'Fire':
+        for (var i = 0; i < 6; i++) {
+          final k = i / 5;
+          final p = Offset.lerp(a, b, k)!;
+          dot(p.dx + (i.isOdd ? px : -px) * 2, p.dy + px * (i % 3),
+              i.isEven ? c(2) : c(1), 0.9, 2);
+        }
+      case 'Electricity':
+        final pts = <Offset>[a];
+        for (var i = 1; i < 6; i++) {
+          final p = Offset.lerp(a, b, i / 5)!;
+          final j = ((seed * 7 + i * 13) % 7 - 3) * px * 1.8;
+          pts.add(Offset(p.dx + j, p.dy - j));
+        }
+        pts.add(b);
+        final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+        for (final p in pts.skip(1)) {
+          path.lineTo(p.dx, p.dy);
+        }
+        canvas.drawPath(
+            path,
+            fill(c(1), 1)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = px);
+      case 'Wind':
+        final off = Offset(-s * 0.08, s * 0.05);
+        canvas.drawLine(
+            a + off,
+            b + off,
+            fill(c(2), 0.7)
+              ..strokeWidth = px
+              ..style = PaintingStyle.stroke);
+    }
+  }
+  if (t < 0) return;
+  final contact = center;
+  switch (plan.element) {
+    case 'Fire':
+      // Embers fall from the contact.
+      for (var i = 0; i < 6; i++) {
+        final k = t / 520;
+        if (k > 1) break;
+        final x = contact.dx + (i - 2.5) * s * 0.07;
+        final y = contact.dy - s * 0.1 + k * s * (0.3 + 0.05 * i);
+        dot(x, y, i.isEven ? c(1) : c(2), 1 - k, 2);
+      }
+    case 'Ice':
+      final k = t / 380;
+      if (k <= 1) {
+        for (var i = 0; i < 5; i++) {
+          final ang = (i / 5) * 2 * pi + 0.4;
+          final r = s * (0.08 + 0.32 * k);
+          final o = contact + Offset(cos(ang) * r, sin(ang) * r);
+          final tip = o + Offset(cos(ang) * px * 3, sin(ang) * px * 3);
+          final side = Offset(-sin(ang), cos(ang)) * px;
+          final shard = Path()
+            ..moveTo(tip.dx, tip.dy)
+            ..lineTo(o.dx + side.dx, o.dy + side.dy)
+            ..lineTo(o.dx - side.dx, o.dy - side.dy)
+            ..close();
+          canvas.drawPath(shard, fill(i.isEven ? c(1) : c(0), 1 - k * 0.6));
+        }
+      }
+    case 'Electricity':
+      final k = t / 200;
+      if (k <= 1) {
+        final seed = (ms / 40).floor();
+        var p = contact;
+        final path = Path()..moveTo(p.dx, p.dy);
+        for (var i = 1; i <= 5; i++) {
+          final j = ((seed * 5 + i * 11) % 7 - 3) * px;
+          p = Offset(
+              contact.dx + j * 1.5, contact.dy + (ground - contact.dy) * i / 5);
+          path.lineTo(p.dx, p.dy);
+        }
+        canvas.drawPath(
+            path,
+            fill(c(0), 1 - k * 0.5)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = px);
+      }
+    case 'Earth':
+      final k = t / 500;
+      if (k <= 1) {
+        for (var i = 0; i < 6; i++) {
+          final vx = (i - 2.5) * s * 0.28;
+          final vy = -s * (0.35 + 0.07 * (i % 3));
+          final x = contact.dx + vx * k;
+          final y = contact.dy + vy * k + s * 0.9 * k * k;
+          dot(x, min(y, ground), i.isEven ? c(1) : c(2), 1 - k * 0.5, 3);
+        }
+      }
+    case 'Wind':
+      final k = t / 500;
+      if (k <= 1) {
+        for (var i = 0; i < 6; i++) {
+          dot(contact.dx - s * 0.2 + k * s * (0.5 + 0.12 * i),
+              ground - px * (i % 3), c(1), 1 - k, 2);
+        }
+      }
+    case 'Water':
+      final k = t / 420;
+      if (k <= 1) {
+        for (var i = 0; i < 6; i++) {
+          final vx = (i - 2.5) * s * 0.22;
+          final x = contact.dx + vx * k;
+          final y = contact.dy - s * 0.3 * k + s * 0.8 * k * k;
+          dot(x, min(y, ground), i.isEven ? c(0) : c(1), 1 - k * 0.5, 2);
+        }
+        if (k > 0.35) {
+          canvas.drawRect(
+              Rect.fromLTWH(snap(contact.dx - s * 0.3), ground, s * 0.6, px),
+              fill(c(2), 1 - k));
+        }
+      }
+    case 'Light':
+      final k = t / 220;
+      if (k <= 1) {
+        final r = s * 0.34 * (1 - k * 0.3);
+        canvas.drawRect(
+            Rect.fromLTWH(
+                snap(contact.dx - r), snap(contact.dy - px), r * 2, px * 2),
+            fill(c(0), 1 - k * 0.5));
+        canvas.drawRect(
+            Rect.fromLTWH(
+                snap(contact.dx - px), snap(contact.dy - r), px * 2, r * 2),
+            fill(c(0), 1 - k * 0.5));
+        canvas.drawRect(
+            Rect.fromLTWH(snap(contact.dx - r * 0.5), snap(contact.dy - px * 2),
+                r, px * 4),
+            fill(c(1), 1 - k));
+        canvas.drawRect(
+            Rect.fromLTWH(snap(contact.dx - px * 2), snap(contact.dy - r * 0.5),
+                px * 4, r),
+            fill(c(1), 1 - k));
+      }
+    case 'Void':
+      final k = t / 420;
+      if (k <= 1) {
+        for (var i = 0; i < 3; i++) {
+          final r = s * (0.7 - 0.55 * k + i * 0.09);
+          canvas.drawCircle(
+              contact,
+              max(px, r),
+              fill([c(1), c(0), c(2)][i], 1 - k * 0.5)
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = px);
+        }
+      }
+  }
 }
