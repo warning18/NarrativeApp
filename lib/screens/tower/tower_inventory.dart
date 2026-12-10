@@ -174,7 +174,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
             const SizedBox(width: 6),
             SizedBox(
               width: 150,
-              height: 210,
+              height: 236,
               child: Stack(alignment: Alignment.center, children: [
                 Positioned.fill(
                     child: Image.asset('${towerInkTabFolder}ink_alcove.png',
@@ -184,9 +184,9 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
                         isAntiAlias: false,
                         errorBuilder: (_, __, ___) => const SizedBox())),
                 Positioned(
-                    bottom: 30,
+                    bottom: 26,
                     child: Image.asset(levelUpHeroAsset(walk),
-                        height: 140,
+                        height: 210,
                         filterQuality: FilterQuality.none,
                         isAntiAlias: false)),
               ]),
