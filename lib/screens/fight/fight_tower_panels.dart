@@ -298,10 +298,16 @@ extension _TowerPanels on _FightScreenState {
                     alignment: const Alignment(0.42, 1),
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: BossSceneFigure(
-                          key: const Key('boss_scene_foe'),
-                          asset: bossFrame,
-                          height: bh - 34),
+                      child: FigureAnchorMark(
+                        figure: _enemies.isEmpty
+                            ? null
+                            : _figureKey(_enemies.first.key),
+                        ally: false,
+                        child: BossSceneFigure(
+                            key: const Key('boss_scene_foe'),
+                            asset: bossFrame,
+                            height: bh - 34),
+                      ),
                     ),
                   ),
                 ),
@@ -315,10 +321,19 @@ extension _TowerPanels on _FightScreenState {
                   foe: false,
                   child: Align(
                     alignment: const Alignment(0.62, 0),
-                    child: BossSceneFigure(
-                        key: const Key('boss_scene_hero'),
-                        asset: heroFrame,
-                        height: 92),
+                    child: FigureAnchorMark(
+                      figure: _party.isEmpty
+                          ? null
+                          : _figureKey(_party
+                              .firstWhere((m) => m.isPlayer,
+                                  orElse: () => _party[0])
+                              .id),
+                      ally: true,
+                      child: BossSceneFigure(
+                          key: const Key('boss_scene_hero'),
+                          asset: heroFrame,
+                          height: 92),
+                    ),
                   ),
                 ),
               ),

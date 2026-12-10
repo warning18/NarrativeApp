@@ -219,15 +219,20 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     });
   }
 
-  void _checkDone(TowerData data) {
+  Future<void> _checkDone(TowerData data) async {
     final ambush = _checkAmbush;
-    setState(() => _checkRolling = null);
-    if (!ambush) return;
     final run = ref.read(towerProvider).value?.run;
-    if (run == null || run.isOver) return;
+    if (!ambush || run == null || run.isOver) {
+      setState(() => _checkRolling = null);
+      return;
+    }
     // The arrival pop-in is not for a floor entered by an ambush.
     _arrivalSeen = '${run.seed}:${run.floor}';
-    _fight(run, data);
+    // The pop-in stays over the floor until the fight covers it: clearing it
+    // first showed the floor's old screen for a moment before the fight (the
+    // user, 10 December: "it showed the old screen then switched to ambush").
+    await _fight(run, data);
+    if (mounted) setState(() => _checkRolling = null);
   }
 
   /// The floor whose pedlar pop-in was put up this visit (once a landing).
@@ -1134,11 +1139,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           Positioned.fill(
             child: TowerAmbushBanner(
               key: ValueKey('tower_ambush_$_ambushUp'),
-              onClose: () {
-                setState(() => _ambushUp = null);
+              onClose: () async {
+                // The banner stays over the floor until the fight covers it
+                // (no frame of the old screen between the two).
                 if (towerLandingStepOf(run, data) == TowerLandingStep.fight) {
-                  _fight(run, data);
+                  await _fight(run, data);
                 }
+                if (mounted) setState(() => _ambushUp = null);
               },
             ),
           ),

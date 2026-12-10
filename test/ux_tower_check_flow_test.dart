@@ -185,6 +185,10 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_check_roll')));
     await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
     expect(find.byType(FightScreen), findsOneWidget);
+    // The pop-in stays under the fight: the floor's old screen is never
+    // shown between the two (the user, 10 December).
+    expect(find.byKey(const Key('tower_check_roll'), skipOffstage: false),
+        findsOneWidget);
   });
 
   testWidgets('a passed check that ends in the fight: a calm fade, no alert',

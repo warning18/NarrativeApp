@@ -21,6 +21,9 @@ const Map<String, PaintedFx> showFxMap = {
   'venomous_ambush': PaintedFx('show_serpent', 'Earth'),
   'ranger_call_of_the_wilds': PaintedFx('show_wolves', 'Earth'),
   'warrior_reaping_whirl': PaintedFx('show_scythe', 'None'),
+  // The shield bash (v2.10.303, the user: "a shield hitting the target"): the
+  // shield itself flies off the arm and slams into the foe.
+  'warrior_shield_bash': PaintedFx('show_bash', 'None'),
 };
 
 /// The plan of the showpiece [effect] for burst [step] of [of].
@@ -78,6 +81,9 @@ PaintedPlan showPlanOf(String effect, int step, int of, String element,
           : PaintedPlan(900, 420, const [],
               flashes: const [(420, 480, 0.3)],
               script: step.isEven ? 'volley_a' : 'volley_b');
+    case 'show_bash':
+      return const PaintedPlan(760, 230, [],
+          flashes: [(230, 300, 0.55)], hard: true, script: 'bash');
     case 'show_drain':
       return const PaintedPlan(1500, 600, [],
           flashes: [(600, 700, 0.3)], script: 'drain');
@@ -222,6 +228,89 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
     ..strokeWidth = w;
 
   switch (script) {
+    case 'bash':
+      // The shield leaves the arm, spinning edge-first, and slams flat into
+      // the foe: a ring of force, spokes of dust, then it drops away.
+      final fly = (ms / plan.impactMs).clamp(0.0, 1.0);
+      final ease = fly * fly;
+      final after = ms - plan.impactMs;
+      final target = c + Offset(hero.dx < c.dx ? -s * 0.12 : s * 0.12, 0);
+      final pos = Offset.lerp(hero + Offset(0, -s * 0.05), target, ease)!;
+      final drop = after > 200 ? (after - 200) / 300 : 0.0;
+      final alpha = after > 200 ? (1 - drop).clamp(0.0, 1.0) : 1.0;
+      if (alpha > 0) {
+        // Edge-on while it flies (it turns to face the foe as it lands), then
+        // flat and large; the heater shape is a path on the pixel grid.
+        final face = (0.25 + 0.75 * ease).clamp(0.0, 1.0);
+        final grow = 0.8 + 0.5 * ease;
+        final w = s * 0.62 * grow * face;
+        final h = s * 0.74 * grow;
+        final top = pos.dy - h / 2 + (after > 200 ? drop * s * 0.5 : 0);
+        final left = pos.dx - w / 2;
+        // A motion trail while it flies.
+        if (fly < 1) {
+          for (var i = 1; i <= 4; i++) {
+            final back = Offset.lerp(hero, target, max(0, ease - i * 0.07))!;
+            canvas.drawRect(
+                Rect.fromCenter(
+                    center: back, width: w * (1 - i * 0.12), height: h * 0.8),
+                fill(const Color(0xFFB8C4CC), 0.22 * (1 - i / 5)));
+          }
+        }
+        final body = Path()
+          ..moveTo(left, top)
+          ..lineTo(left + w, top)
+          ..lineTo(left + w, top + h * 0.55)
+          ..lineTo(left + w / 2, top + h)
+          ..lineTo(left, top + h * 0.55)
+          ..close();
+        canvas.drawPath(body, fill(const Color(0xFF6E7F8D), alpha));
+        final inner = Path()
+          ..moveTo(left + px * 2, top + px * 2)
+          ..lineTo(left + w - px * 2, top + px * 2)
+          ..lineTo(left + w - px * 2, top + h * 0.53)
+          ..lineTo(left + w / 2, top + h - px * 3)
+          ..lineTo(left + px * 2, top + h * 0.53)
+          ..close();
+        canvas.drawPath(inner, fill(const Color(0xFF9BB0BE), alpha));
+        // The light half, the boss and the cross on the face.
+        canvas.drawRect(
+            Rect.fromLTWH(left + px * 2, top + px * 2, w / 2 - px * 2, h * 0.5),
+            fill(const Color(0xFFC3D2DC), alpha * 0.55));
+        canvas.drawRect(
+            Rect.fromCenter(
+                center: Offset(left + w / 2, top + h * 0.38),
+                width: max(px * 2, w * 0.16),
+                height: h * 0.5),
+            fill(const Color(0xFFA53030), alpha));
+        canvas.drawRect(
+            Rect.fromCenter(
+                center: Offset(left + w / 2, top + h * 0.3),
+                width: w * 0.55,
+                height: max(px * 2, h * 0.12)),
+            fill(const Color(0xFFA53030), alpha));
+        canvas.drawCircle(Offset(left + w / 2, top + h * 0.38), px * 1.5,
+            fill(const Color(0xFFE8D58A), alpha));
+        canvas.drawPath(body, line(const Color(0xFF2B3640), px, alpha));
+      }
+      if (after >= 0 && after <= 420) {
+        final k = after / 420;
+        final r = s * (0.25 + 0.95 * k);
+        canvas.drawOval(
+            Rect.fromCenter(center: target, width: r * 2, height: r * 1.5),
+            line(
+                const Color(0xFFFFFFFF), px * 2 * (1 - k) + px, 0.9 * (1 - k)));
+        canvas.drawOval(
+            Rect.fromCenter(center: target, width: r * 1.4, height: r * 1.05),
+            line(const Color(0xFFE8D58A), px, 0.8 * (1 - k)));
+        for (var i = 0; i < 8; i++) {
+          final a = i * pi / 4 + 0.2;
+          final from = target + Offset(cos(a), sin(a) * 0.8) * (r * 0.6);
+          final to = target + Offset(cos(a), sin(a) * 0.8) * (r * 1.15);
+          canvas.drawLine(
+              from, to, line(const Color(0xFFFFFFFF), px, 0.9 * (1 - k)));
+        }
+      }
     case 'meteor':
       // Three streaks of fire cross the sky to the ground beside the foe.
       const lands = [Offset(-1.3, 0.55), Offset(1.3, 0.5), Offset(0.85, 0.55)];

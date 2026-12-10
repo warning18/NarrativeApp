@@ -103,4 +103,19 @@ void main() {
         greaterThan(hand.plan.layers.length));
     expect(hand.plan.strokes, isNotEmpty, reason: 'the one straight cut');
   });
+
+  test('the shield bash is a shield slamming into the foe', () {
+    final fx = paintedFxFor('warrior_shield_bash')!;
+    expect(fx.isShow, isTrue);
+    expect(fx.plan.script, 'bash');
+    expect(fx.plan.layers, isEmpty, reason: 'drawn by code');
+    for (final source in [null, const Rect.fromLTWH(10, 60, 60, 60)]) {
+      for (var ms = 0.0; ms <= fx.plan.ms; ms += 20) {
+        final rec = ui.PictureRecorder();
+        paintShow(Canvas(rec), fx.plan, const Size(400, 300),
+            const Rect.fromLTWH(200, 60, 90, 90), source, 90, ms);
+        rec.endRecording();
+      }
+    }
+  });
 }

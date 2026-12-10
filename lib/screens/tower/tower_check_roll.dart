@@ -104,6 +104,11 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
       } else {
         _alert.forward();
       }
+    } else if (widget.ambush) {
+      // A passed check that still ends in the fight: no fade, which would
+      // show the floor's old screen for a moment; the pop-in stays until the
+      // fight covers it (tower_floor_screen.dart's _checkDone).
+      _timer = Timer(const Duration(milliseconds: 150), _finish);
     } else {
       setState(() => _phase = _Phase.fading);
       _timer = Timer(
