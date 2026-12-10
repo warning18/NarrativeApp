@@ -10,11 +10,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_strings.dart';
 import 'ink/ink_palette.dart';
+import '../../widgets/hero_anim.dart' show heroAnimOn;
+import 'tower_banner_family.dart';
 import 'tower_bonfire.dart' show towerBonfireNext;
 
-/// The banner's size, in logical pixels: thin and tall.
-const double towerFoeBannerWidth = 46;
-const double towerFoeBannerHeight = 132;
+/// The banner's size, in logical pixels: Art's 64 x 96 cloth drawn 1.35 times
+/// (v2.10.290; the code cloth before it was 46 x 132).
+const double towerFoeBannerWidth = 86;
+const double towerFoeBannerHeight = 130;
+const double _bannerK = 1.35;
 
 /// What the long-press shows of one foe: its name, its words, and what it can
 /// do (null when it has nothing to say).
@@ -117,35 +121,50 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
         child: SizedBox(
           width: towerFoeBannerWidth,
           height: towerFoeBannerHeight,
-          child: CustomPaint(
-            painter: _BannerPainter(selected: _selected),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 18, 6, 0),
-              child: Column(children: [
-                SizedBox(
-                  width: 34,
-                  height: 34,
-                  child: ColorFiltered(
-                    colorFilter:
-                        const ColorFilter.mode(inkBlack, BlendMode.srcATop),
-                    child: Image.asset(
-                        'assets/icons/enemies/${foes.first.id}.png',
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) => const Center(
-                            child: Text('?',
-                                style:
-                                    TextStyle(color: inkBlack, fontSize: 22)))),
+          child: Stack(children: [
+            // Art's cloth, swaying in the draught by the fire.
+            Positioned.fill(
+                child: _BannerCloth(
+                    family: towerFoeBannerFamily(foes.first.id),
+                    selected: _selected)),
+            // The shadow of the coming foe on the plain middle of the cloth.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: _flag(foes.first.id) ? 18 : 40,
+              child: Padding(
+                padding: EdgeInsets.only(left: _flag(foes.first.id) ? 20 : 0),
+                child: Column(children: [
+                  SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: ColorFiltered(
+                      // Black on the cloth; the void's own is black too, so its
+                      // shadow is a pale grey that shows on it.
+                      colorFilter: ColorFilter.mode(
+                          towerFoeBannerFamily(foes.first.id) == 'void'
+                              ? const Color(0xFF8A8FA0)
+                              : inkBlack,
+                          BlendMode.srcATop),
+                      child: Image.asset(
+                          'assets/icons/enemies/${foes.first.id}.png',
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.none,
+                          errorBuilder: (_, __, ___) => const Center(
+                              child: Text('?',
+                                  style: TextStyle(
+                                      color: inkBlack, fontSize: 22)))),
+                    ),
                   ),
-                ),
-                if (foes.length > 1)
-                  Text('×${foes.length}',
-                      key: const Key('tower_foe_banner_count'),
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(color: inkPaper)),
-              ]),
+                  if (foes.length > 1)
+                    Text('×${foes.length}',
+                        key: const Key('tower_foe_banner_count'),
+                        style: theme.textTheme.labelMedium
+                            ?.copyWith(color: inkPaper)),
+                ]),
+              ),
             ),
-          ),
+          ]),
         ),
       ),
       if (_selected)
@@ -159,34 +178,80 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
   }
 }
 
-/// A pole with a crossbar and a thin cloth that ends in a point; the cloth's
-/// edge turns gold when selected.
-class _BannerPainter extends CustomPainter {
-  _BannerPainter({required this.selected});
+/// The banners that are a flag on a pole (outlaw, cultist): the shadow sits
+/// high on the cloth, to the pole's right.
+bool _flag(String foeId) {
+  final f = towerFoeBannerFamily(foeId);
+  return f == 'outlaw' || f == 'cultist';
+}
+
+/// One family's banner: Art's 9 frames of 64 x 96, a ping-pong 0..8..1 at
+/// 130 ms a frame (about 2 s); still where animations are off (Reduce Motion,
+/// the tests); a gold frame when selected.
+class _BannerCloth extends StatefulWidget {
+  const _BannerCloth({required this.family, required this.selected});
+  final String family;
   final bool selected;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final pole = Paint()..color = inkSlate;
-    canvas.drawRect(Rect.fromLTWH(w / 2 - 2, 0, 4, size.height), pole);
-    canvas.drawRect(Rect.fromLTWH(2, 6, w - 4, 4), pole);
-    final cloth = Path()
-      ..moveTo(5, 10)
-      ..lineTo(w - 5, 10)
-      ..lineTo(w - 5, size.height * 0.68)
-      ..lineTo(w / 2, size.height * 0.8)
-      ..lineTo(5, size.height * 0.68)
-      ..close();
-    canvas.drawPath(cloth, Paint()..color = inkRedDeep);
-    canvas.drawPath(
-        cloth,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = selected ? 2 : 1
-          ..color = selected ? inkGold : inkBlack);
+  State<_BannerCloth> createState() => _BannerClothState();
+}
+
+class _BannerClothState extends State<_BannerCloth>
+    with SingleTickerProviderStateMixin {
+  static const int _frames = 9;
+  static const Duration _loop = Duration(milliseconds: 130 * 16);
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: _loop);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!heroAnimOn || still) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
   }
 
   @override
-  bool shouldRepaint(_BannerPainter old) => old.selected != selected;
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  /// 0..8 and back to 1 over the 16 steps of the loop.
+  int get _frame {
+    if (!_c.isAnimating) return 0;
+    final step = (_c.value * 16).floor() % 16;
+    return step <= 8 ? step : 16 - step;
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => DecoratedBox(
+          decoration: BoxDecoration(
+              border: widget.selected
+                  ? Border.all(color: inkGold, width: 1.5)
+                  : null),
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minWidth: 0,
+              maxWidth: 64 * _bannerK * _frames,
+              child: Transform.translate(
+                offset: Offset(-64 * _bannerK * _frame, 0),
+                child: Image.asset(
+                    'assets/visuals/tower_banners/banner_${widget.family}.png',
+                    height: 96 * _bannerK,
+                    fit: BoxFit.fitHeight,
+                    filterQuality: FilterQuality.none,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              ),
+            ),
+          ),
+        ),
+      );
 }

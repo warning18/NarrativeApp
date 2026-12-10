@@ -8,9 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.293+1375]
+## [2.10.292+1374]
 
 - The Tower's pre-fight screen in pixel art (the user, note 27, option A): the effect chips are pixel plaques (Corruption in crimson, Ambush in ember red, no violet), the foe stands in a stone niche with its name on a plaque and its health and damage as badges, the equipped die shows its real art in a stone slot, and Enter Battle is a bevelled pixel button with crossed swords. Drawn by code for now; Art's 9-slice button, plaque and effect icons slot in from assets/visuals/ui/ when they land.
+
+## [2.10.291+1373]
+
+- An ambush floor no longer stops at the bonfire (the user, note 26): the climb lands on the foes' preview, the ambush banner slams, and the pre-fight screen follows on its own with the foes first, with no Fight tap. The early floors' forced ambush counts as one, and FAST rounds go straight into the fight.
+- The shadow of a void foe on its black banner is pale grey, so it can be read.
+
+## [2.10.290+1372]
+
+- The next foe's banner by the bonfire is Art's painted cloth, one of ten families (beast, undead, outlaw, warden, cultist, construct, giant, void, angel, demon; the family of each foe is generated from its kind and faction), swaying in the draught, with the foe's shadow on the middle of it as before; a tap still names the foe, a second enters the fight.
+- The boss effects are painted: the Archon's eclipse, the Rat Matriarch's brood and the Warden's bone storm; the Sovereign's unmaking plays the void strip and the Inquisition's judgment the sigil strike.
+- The plague hound idles with Art's painted loop (the user checks it in the game before any other foe gets one).
 
 ## [2.10.289+1371]
 

@@ -5,8 +5,7 @@
 part of 'painted_fx.dart';
 
 const Map<String, PaintedFx> foeSkillFxMap = {
-  'archon_eclipse':
-      PaintedFx('void', 'Void'), // boss showpiece: a painting to come
+  'archon_eclipse': PaintedFx('eclipse', 'Void'), // boss showpiece
   'disorienting_pulse': PaintedFx('void', 'Void'),
   'edict_of_silence': PaintedFx('radiance', 'Light'),
   'frigid_grip': PaintedFx('frost', 'Ice'),
@@ -15,22 +14,18 @@ const Map<String, PaintedFx> foeSkillFxMap = {
   'heavy_windup': PaintedFx('heavy_slash', 'None'),
   'hex_of_ill_luck': PaintedFx('void', 'Void'),
   'manifestation_many_faces': PaintedFx('shadow', 'Void'),
-  'matriarch_brood_call':
-      PaintedFx('poison', 'Earth'), // boss showpiece: a painting to come
+  'matriarch_brood_call': PaintedFx('brood', 'Earth'), // boss showpiece
   'molten_backlash': PaintedFx('fireball_burst', 'Fire'),
   'pack_howl': PaintedFx('shout', 'None'),
   'plague_bite': PaintedFx('claw', 'None'),
-  'radiant_judgment':
-      PaintedFx('radiance', 'Light'), // boss showpiece: a painting to come
+  'radiant_judgment': PaintedFx('sigil_strike', 'Light'), // boss showpiece
   'rallying_cry': PaintedFx('shout', 'None'),
   'rotting_mark': PaintedFx('drain', 'Void'),
   'shroud_reflection': PaintedFx('void', 'Void'),
-  'sovereign_unmaking':
-      PaintedFx('quake', 'Void'), // boss showpiece: a painting to come
+  'sovereign_unmaking': PaintedFx('void', 'Void'), // boss showpiece
   'stalker_ambush': PaintedFx('shadow', 'Wind'),
   'void_drain': PaintedFx('drain', 'Void'),
   'void_gathering': PaintedFx('void', 'Void'),
-  'warden_bone_storm':
-      PaintedFx('quake', 'Earth'), // boss showpiece: a painting to come
+  'warden_bone_storm': PaintedFx('bonestorm', 'Earth'), // boss showpiece
   'zealot_martyrdom': PaintedFx('fireball_burst', 'Fire'),
 };
