@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.300+1382]
+
+- The hero's buffs are auras, painted by Art (the user: "skills enhancing the player should be more like an aura from the ground or the top surrounding the player", "please generate it with pixel art"): mana is a blue ring lit on the floor with light rising round the hero, a heal a shower of light from above, a shield a see-through dome with a shield plate that breathes and grows with the block it gives, a stone stance slabs rising round the hero with a shell closing over them, radiance a shaft of light with a halo on the floor, a shout rings spreading on the ground with embers (fire for the war shouts, light for the rallies). Display only: the numbers are the ones the rules give.
+
 ## [2.10.299+1381]
 
 - Art's painted pieces for two screens (the user: "use PixelLab for the wood frame", the pre-fight pixel pass): the Tower's pre-fight screen wears her enamel Enter Battle button (pressed 2 px lower), her plaque frame for the doctrine and ground chips (tinted crimson and ember red) and her effect icons (the skull of the ambush is hers); the Market's stall is her wood: a striped awning with a scalloped hem, a parchment sign with the keeper's name, plank posts and a plank counter with a cap at each end. The code-drawn pieces stay as the fallback.
