@@ -4865,12 +4865,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en:
         'Coins first, friend. Salves, potions, and a boon if you dare.',
     AppLanguage.fr:
-        'Les pièces d’abord, l’ami. Baumes, potions, et une faveur si tu l’oses.',
+        'Les pièces d’abord, l’ami. Baumes, potions, et une faveur si vous l’osez.',
   },
   'tower_market_greet_smith': {
     AppLanguage.en: 'Bring me a die and a few coins, and I will recut a face.',
     AppLanguage.fr:
-        'Apporte-moi un dé et quelques pièces, et je retaillerai une face.',
+        'Apportez-moi un dé et quelques pièces, et je retaillerai une face.',
   },
   'tower_market_close': {AppLanguage.en: 'Leave', AppLanguage.fr: 'Partir'},
   'tower_market_trader': {AppLanguage.en: 'Trader', AppLanguage.fr: 'Marchand'},
