@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.304+1386]
+
+- Every fighter now answers to the same four anchors (centre, head, feet, weapon hand), whatever the art: a foe with no fight sprite (hollow reflection, drowned pilgrim, ghoul and more) stands on its nameplate card, so strokes, showpieces, auras, floats and hit flashes land on it instead of on an empty box beside it. The 320-wide rival that looked unanchored was a test artefact (a sprite cache shared between tests), not the game. Display only: no number or rule changed.
+
 ## [2.10.303+1385]
 
 - Effects now hit the figure, in every set-up (the user: "every attack is off target... set a target tag associated to the sprite"). Each fighter's drawn sprite registers named anchors (centre, head, feet, weapon hand) and every effect, stroke, showpiece, aura, float and hit flash asks for them instead of using the box round the figure, which sat off the sprite for the rival's and the boss's big figures (and the boss scene's figures had no key at all). The shield bash is now a shield flying off the hero and slamming into the foe, with a ring of force. An ambush no longer shows the floor's old screen for a moment before the fight: the check's pop-in and the ambush banner stay up until the fight covers them. Display only: no number or rule changed.

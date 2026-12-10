@@ -80,4 +80,29 @@ void main() {
     expect(FigureAnchors.has(foeA), isFalse);
     expect(FigureAnchors.pointOf(foeA, FigureAnchor.centre), isNull);
   });
+
+  testWidgets('a fighter with no sprite is anchored on its card',
+      (tester) async {
+    final figure = GlobalKey(), card = GlobalKey();
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SizedBox(key: card, width: 100, height: 60),
+        ),
+      ),
+    ));
+    expect(FigureAnchors.has(figure), isFalse);
+    FigureAnchors.setCard(figure, card);
+    expect(FigureAnchors.has(figure), isTrue);
+    expect(FigureAnchors.hasSprite(figure), isFalse);
+    final head = FigureAnchors.pointOf(figure, FigureAnchor.head)!;
+    final feet = FigureAnchors.pointOf(figure, FigureAnchor.feet)!;
+    expect(head.dy, lessThan(feet.dy));
+    expect(FigureAnchors.boxOf(figure), const Rect.fromLTWH(20, 20, 100, 60));
+    expect(globalRectOf(figure), const Rect.fromLTWH(20, 20, 100, 60));
+    expect(FigureAnchors.figures, contains(figure));
+  });
 }

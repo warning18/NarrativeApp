@@ -41,6 +41,16 @@ class FigureAnchors {
 
   static final Map<GlobalKey, BuildContext> _marks = {};
 
+  /// The card each fighter's figure falls back to when it has no sprite (a
+  /// foe with no fight art, a panel too narrow to draw it).
+  static final Map<GlobalKey, GlobalKey> _cards = {};
+
+  /// Says that [figure]'s fighter has [card] (its nameplate) to stand in for
+  /// a sprite it does not have: the anchors then sit on the card, so every
+  /// fighter answers to all four whatever the art.
+  static void setCard(GlobalKey figure, GlobalKey card) =>
+      _cards[figure] = card;
+
   /// Called by [FigureAnchorMark].
   static void register(GlobalKey figure, BuildContext mark) =>
       _marks[figure] = mark;
@@ -49,8 +59,21 @@ class FigureAnchors {
     if (_marks[figure] == mark) _marks.remove(figure);
   }
 
-  /// Every figure key now registered (the debug picture, the guards).
-  static Iterable<GlobalKey> get figures => List.of(_marks.keys);
+  /// Every fighter that now answers to anchors: those with a sprite and those
+  /// on their card (the debug picture, the guards).
+  static Iterable<GlobalKey> get figures =>
+      {..._marks.keys, ..._cards.keys}.where(has).toList();
+
+  /// Whether [figure] is on its sprite (false: on its card, or nowhere).
+  static bool hasSprite(GlobalKey figure) => _boxOf(figure) != null;
+
+  static Rect? _cardBox(GlobalKey figure) {
+    final card = _cards[figure];
+    final box = card?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+    return MatrixUtils.transformRect(
+        box.getTransformTo(null), Offset.zero & box.size);
+  }
 
   static RenderBox? _boxOf(GlobalKey figure) {
     final mark = _marks[figure];
@@ -59,14 +82,15 @@ class FigureAnchors {
     return box is RenderBox && box.attached && box.hasSize ? box : null;
   }
 
-  /// Whether [figure] wears a mark (a panel too narrow to draw the figure
-  /// has none, and its card is the target).
-  static bool has(GlobalKey figure) => _boxOf(figure) != null;
+  /// Whether [figure] answers to anchors: its sprite, else its card.
+  static bool has(GlobalKey figure) =>
+      _boxOf(figure) != null || _cardBox(figure) != null;
 
-  /// The drawn sprite's box in global coordinates, or null.
+  /// The drawn sprite's box in global coordinates (its card's when it has no
+  /// sprite), or null.
   static Rect? boxOf(GlobalKey figure) {
     final box = _boxOf(figure);
-    if (box == null) return null;
+    if (box == null) return _cardBox(figure);
     return MatrixUtils.transformRect(
         box.getTransformTo(null), Offset.zero & box.size);
   }
@@ -102,6 +126,7 @@ class FigureAnchors {
     final box = boxOf(figure);
     final centre = pointOf(figure, FigureAnchor.centre);
     if (box == null || centre == null) return null;
+    if (_boxOf(figure) == null) return box;
     return Rect.fromCenter(
         center: centre, width: box.width * 0.7, height: box.height * 0.85);
   }
