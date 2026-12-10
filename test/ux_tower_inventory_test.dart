@@ -67,6 +67,14 @@ void main() {
     await settle(4);
     expect(find.byKey(const Key('tower_inventory_compare')), findsOneWidget);
 
+    // A piece set aside, tapped: the bar reads it against the worn one.
+    final aside = find.byKey(const Key('tower_bag_sword_t1'));
+    if (aside.evaluate().isNotEmpty) {
+      await tester.tap(aside);
+      await settle(4);
+      expect(find.textContaining('vs your'), findsOneWidget);
+    }
+
     // The ribbon: Stats, then back.
     await tester.tap(find.byKey(const Key('tower_ribbon_stats')));
     await settle();
