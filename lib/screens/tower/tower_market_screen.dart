@@ -7,6 +7,8 @@
 // What a stall holds and sells is Core's (tower_market.dart); this is the
 // look. Off with [towerMarketScreenOn], as in most tests.
 import 'package:flutter/material.dart';
+
+import '../../widgets/pixel_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
@@ -140,72 +142,119 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
                   key: Key('tower_market_sheet_$i'),
                   color: Colors.transparent,
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const CustomPaint(
-                        size: Size.fromHeight(34), painter: _AwningPainter()),
-                    _Plank(
-                      height: 38,
-                      child: Text(_stallName(ref, keeper),
-                          key: const Key('tower_market_sign'),
-                          style: const TextStyle(
-                              fontFamily: InkFonts.display,
-                              fontSize: 20,
-                              color: _woodCream)),
-                    ),
-                    Flexible(
-                      child: Container(
-                        decoration: const BoxDecoration(
-                            color: _woodDark,
-                            border: Border.symmetric(
-                                vertical:
-                                    BorderSide(color: _woodMid, width: 7))),
-                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  key: const Key('tower_market_portrait'),
-                                  width: 76,
-                                  height: 76,
-                                  decoration: BoxDecoration(
-                                      color: const Color(0xFF1A1C26),
-                                      border: Border.all(
-                                          color: _woodLight, width: 2)),
-                                  child: Image.asset(_portrait(keeper),
-                                      fit: BoxFit.contain,
-                                      filterQuality: FilterQuality.none,
-                                      errorBuilder: (_, __, ___) =>
-                                          const SizedBox.shrink()),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(_greeting(ref, keeper),
-                                            key: const Key(
-                                                'tower_market_greeting'),
-                                            style: const TextStyle(
-                                                fontFamily: InkFonts.prose,
-                                                fontStyle: FontStyle.italic,
-                                                fontSize: 13,
-                                                color: _woodCream)),
-                                        TowerCoinChip(coins: run.coins),
-                                      ]),
-                                ),
-                              ]),
-                          const SizedBox(height: 8),
-                          Flexible(
-                              child: SingleChildScrollView(
-                                  child: _menu(ref, run, i))),
-                        ]),
+                    // Art's wood (v2.10.299): a striped awning, a parchment sign
+                    // with the keeper's name, plank posts and a plank counter.
+                    const PixelTile(
+                        asset: _shopAwning,
+                        scale: 2,
+                        fallback: _awning,
+                        child: SizedBox(height: 44, width: double.infinity)),
+                    Transform.translate(
+                      offset: const Offset(0, -6),
+                      child: PixelNine(
+                        asset: _shopSign,
+                        slice: 8,
+                        scale: 2,
+                        fallback: _signWood,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 30, vertical: 12),
+                        child: Text(_stallName(ref, keeper),
+                            key: const Key('tower_market_sign'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontFamily: InkFonts.display,
+                                fontSize: 20,
+                                color: _woodSignInk)),
                       ),
                     ),
-                    _Plank(
-                      height: 56,
-                      thick: true,
+                    Flexible(
+                      child: IntrinsicHeight(
+                        child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const PixelTile(
+                                  asset: _shopPost,
+                                  axis: Axis.vertical,
+                                  fallback: _postWood,
+                                  child: SizedBox(width: 28)),
+                              Expanded(
+                                child: Container(
+                                  color: _woodDark,
+                                  padding:
+                                      const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                                  child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                key: const Key(
+                                                    'tower_market_portrait'),
+                                                width: 76,
+                                                height: 76,
+                                                decoration: BoxDecoration(
+                                                    color:
+                                                        const Color(0xFF1A1C26),
+                                                    border: Border.all(
+                                                        color: _woodLight,
+                                                        width: 2)),
+                                                child: Image.asset(
+                                                    _portrait(keeper),
+                                                    fit: BoxFit.contain,
+                                                    filterQuality:
+                                                        FilterQuality.none,
+                                                    errorBuilder:
+                                                        (_, __, ___) =>
+                                                            const SizedBox
+                                                                .shrink()),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                          _greeting(
+                                                              ref, keeper),
+                                                          key: const Key(
+                                                              'tower_market_greeting'),
+                                                          style: const TextStyle(
+                                                              fontFamily:
+                                                                  InkFonts
+                                                                      .prose,
+                                                              fontStyle:
+                                                                  FontStyle
+                                                                      .italic,
+                                                              fontSize: 13,
+                                                              color:
+                                                                  _woodCream)),
+                                                      TowerCoinChip(
+                                                          coins: run.coins),
+                                                    ]),
+                                              ),
+                                            ]),
+                                        const SizedBox(height: 8),
+                                        Flexible(
+                                            child: SingleChildScrollView(
+                                                child: _menu(ref, run, i))),
+                                      ]),
+                                ),
+                              ),
+                              const PixelTile(
+                                  asset: _shopPost,
+                                  axis: Axis.vertical,
+                                  fallback: _postWood,
+                                  child: SizedBox(width: 28)),
+                            ]),
+                      ),
+                    ),
+                    Container(
+                      color: _woodDark,
+                      padding: const EdgeInsets.fromLTRB(40, 4, 40, 8),
                       child: OutlinedButton(
                         key: const Key('tower_market_close'),
                         style: OutlinedButton.styleFrom(
@@ -216,6 +265,17 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
                         child: Text(tr(ref, 'tower_market_close')),
                       ),
                     ),
+                    // The plank counter, a cap at each end.
+                    const Row(children: [
+                      _ShopCap(),
+                      Expanded(
+                        child: PixelTile(
+                            asset: _shopCounter,
+                            fallback: _counterWood,
+                            child: SizedBox(height: 28)),
+                      ),
+                      _ShopCap(),
+                    ]),
                   ]),
                 ),
               ),
@@ -407,28 +467,36 @@ const Color _woodLight = Color(0xFF8A5A33);
 const Color _woodCream = Color(0xFFEADFC2);
 const Color _clothRust = Color(0xFFA2452E);
 
-/// A plank of pixel wood: seams, grain and a nail at each end, with [child]
-/// centred on it.
-class _Plank extends StatelessWidget {
-  const _Plank({required this.height, required this.child, this.thick = false});
+/// The ink of the name on the parchment sign.
+const Color _woodSignInk = Color(0xFF3A2414);
 
-  final double height;
-  final Widget child;
-  final bool thick;
+/// Art's wood frame (art/handoff/shop-wood, in assets/visuals/ui/).
+const String _shopAwning = 'assets/visuals/ui/shop_awning.png';
+const String _shopSign = 'assets/visuals/ui/shop_sign.png';
+const String _shopPost = 'assets/visuals/ui/shop_post.png';
+const String _shopCounter = 'assets/visuals/ui/shop_counter.png';
+const String _shopCap = 'assets/visuals/ui/shop_corner_cap.png';
+
+CustomPainter _awning() => const _AwningPainter();
+CustomPainter _signWood() => const _WoodPainter();
+CustomPainter _postWood() => const _WoodPainter();
+CustomPainter _counterWood() => const _WoodPainter();
+
+/// A dark corner cap at the end of the counter (28 px: Art's 14 at x2).
+class _ShopCap extends StatelessWidget {
+  const _ShopCap();
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-        painter: _WoodPainter(thick: thick),
-        child: SizedBox(
-            height: height,
-            width: double.infinity,
-            child: Center(child: child)),
-      );
+  Widget build(BuildContext context) => const PixelTile(
+      asset: _shopCap,
+      fallback: _counterWood,
+      child: SizedBox(width: 28, height: 28));
 }
 
+/// A plank of pixel wood drawn by code (the fallback of Art's pieces): seams,
+/// grain and a nail at each end.
 class _WoodPainter extends CustomPainter {
-  const _WoodPainter({this.thick = false});
-  final bool thick;
+  const _WoodPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -472,7 +540,7 @@ class _WoodPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WoodPainter old) => old.thick != thick;
+  bool shouldRepaint(_WoodPainter old) => false;
 }
 
 /// A short striped cloth awning with a scalloped edge, over a wooden bar.
