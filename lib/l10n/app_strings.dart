@@ -4861,6 +4861,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Tap a merchant to see his goods',
     AppLanguage.fr: 'Touchez un marchand pour voir ses articles',
   },
+  'tower_market_greet_trader': {
+    AppLanguage.en:
+        'Coins first, friend. Salves, potions, and a boon if you dare.',
+    AppLanguage.fr:
+        'Les pièces d’abord, l’ami. Baumes, potions, et une faveur si tu l’oses.',
+  },
+  'tower_market_greet_smith': {
+    AppLanguage.en: 'Bring me a die and a few coins, and I will recut a face.',
+    AppLanguage.fr:
+        'Apporte-moi un dé et quelques pièces, et je retaillerai une face.',
+  },
+  'tower_market_close': {AppLanguage.en: 'Leave', AppLanguage.fr: 'Partir'},
   'tower_market_trader': {AppLanguage.en: 'Trader', AppLanguage.fr: 'Marchand'},
   'tower_market_smith': {AppLanguage.en: 'Smith', AppLanguage.fr: 'Forgeron'},
   'tower_market_stranger': {

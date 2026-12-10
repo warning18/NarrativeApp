@@ -25,6 +25,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_backdrop.dart';
 import 'tower_bonfire.dart';
+import 'tower_coin_view.dart' show TowerCoinChip;
 import 'tower_merchant_keeper.dart';
 import 'tower_floor_header.dart';
 import 'tower_offer_view.dart' show towerDieName;
@@ -107,34 +108,114 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
     );
   }
 
+  /// The merchant's shop as a pop-in over the stage (the user, 10 December:
+  /// "like in rpg games"): a framed window with his portrait, his name and a
+  /// greeting, the coins in hand, his goods as rows and a button to leave.
   Future<void> _openStall(int i) async {
     setState(() => _open = i);
-    await showModalBottomSheet<void>(
+    final keeper = widget.market.stalls[i].keeper;
+    await showDialog<void>(
       context: context,
-      backgroundColor: inkBlack,
-      isScrollControlled: true,
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-      builder: (_) => Consumer(builder: (context, ref, _) {
+      barrierColor: inkBlack.withValues(alpha: 0.6),
+      builder: (dialogContext) => Consumer(builder: (context, ref, _) {
         final run = ref.watch(towerProvider).value?.run ?? widget.run;
-        return SafeArea(
+        return Dialog(
           key: Key('tower_market_sheet_$i'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(_stallName(ref, widget.market.stalls[i].keeper),
-                  style: const TextStyle(
-                      fontFamily: InkFonts.display,
-                      fontSize: 18,
-                      color: inkPaper)),
-              Flexible(child: SingleChildScrollView(child: _menu(ref, run, i))),
-            ]),
+          backgroundColor: Colors.transparent,
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+                maxWidth: 420,
+                maxHeight: MediaQuery.sizeOf(context).height * 0.78),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                  color: inkBlack,
+                  border: Border.all(color: inkPaper, width: 2),
+                  borderRadius: BorderRadius.circular(6)),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: DecoratedBox(
+                  decoration:
+                      BoxDecoration(border: Border.all(color: inkSlate)),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              key: const Key('tower_market_portrait'),
+                              width: 76,
+                              height: 76,
+                              decoration: BoxDecoration(
+                                  color: const Color(0xFF1A1C26),
+                                  border:
+                                      Border.all(color: inkPaper, width: 1.5)),
+                              child: Image.asset(_portrait(keeper),
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.none,
+                                  errorBuilder: (_, __, ___) =>
+                                      const SizedBox.shrink()),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(_stallName(ref, keeper),
+                                        style: const TextStyle(
+                                            fontFamily: InkFonts.display,
+                                            fontSize: 20,
+                                            color: inkPaper)),
+                                    const SizedBox(height: 4),
+                                    Text(_greeting(ref, keeper),
+                                        key: const Key('tower_market_greeting'),
+                                        style: const TextStyle(
+                                            fontFamily: InkFonts.prose,
+                                            fontStyle: FontStyle.italic,
+                                            fontSize: 13,
+                                            color: inkSand)),
+                                    TowerCoinChip(coins: run.coins),
+                                  ]),
+                            ),
+                          ]),
+                      const Divider(color: inkSlate, height: 18),
+                      Flexible(
+                          child:
+                              SingleChildScrollView(child: _menu(ref, run, i))),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          key: const Key('tower_market_close'),
+                          style: OutlinedButton.styleFrom(
+                              foregroundColor: inkPaper,
+                              side: const BorderSide(color: inkPaper)),
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          child: Text(tr(ref, 'tower_market_close')),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
           ),
         );
       }),
     );
     if (mounted) setState(() => _open = null);
   }
+
+  String _portrait(TowerStallKeeper k) => k == TowerStallKeeper.smith
+      ? 'assets/visuals/tower/npc/smith.png'
+      : 'assets/visuals/tower/npc/chandler.png';
+
+  String _greeting(WidgetRef ref, TowerStallKeeper k) => switch (k) {
+        TowerStallKeeper.smith => tr(ref, 'tower_market_greet_smith'),
+        _ => tr(ref, 'tower_market_greet_trader'),
+      };
 
   String _stallName(WidgetRef ref, TowerStallKeeper k) => switch (k) {
         TowerStallKeeper.trader => tr(ref, 'tower_market_trader'),
