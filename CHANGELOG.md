@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.296+1378]
+
+- A rain of swords of light for the Wrath of Dawn (the user: "multiple swords of light falling"): the sky over the stage darkens a touch, tall gold-white swords hang point-down above each foe with a glint, fall one after another and stab at and beside it with a flash, a small cross flare and a ground crack; the last and biggest lands dead centre with a hit-stop, a nudge straight down and a white flash; the planted swords then rise as motes, and the dawn mends the cleric after the last one. Each sword that strikes shows its own small number, and the numbers add up exactly to the damage dealt. Drawn by code; no Core number changed.
+
 ## [2.10.295+1377]
 
 - The elemental sword strikes (the user: "add also some elemental sword strikes", "keep water arc"): the straight cuts of the strike skills take their element's colours and a mark of their own: Fire a flame trail along the blade and falling embers, Ice shards that burst at the contact, Electricity a jagged line that jumps to the ground, Earth rock chips and a ground crack, Wind a thin after-image and a gust of dust, Water the curling splash arc with its drops, Light a cross-shaped flare, Void a ripple that pulls inward. Applied to the strikes whose element is not None: the orc's berserk rage (Fire, three cuts ending on the vertical blow), the quarry break and the bastion slam (Earth), the rogue's gale cut (Wind, small hits), the cleric's dawn lance (Light, two lances) and the ranger's camouflage (Earth).

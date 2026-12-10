@@ -211,7 +211,7 @@ extension _FightEffects on _FightScreenState {
             ? const <int>[]
             : splitDamage(dealt, painted.split);
         if (parts.length > 1) {
-          final gap = (120 * pace).round();
+          final gap = (painted!.gap * pace).round();
           for (var i = 0; i < parts.length; i++) {
             final last = i == parts.length - 1;
             final amount = parts[i];
@@ -228,7 +228,7 @@ extension _FightEffects on _FightScreenState {
               power: last ? power : powerFor(amount, target.maxHealth),
               accent: vfxAccentOf(skill),
               timeScale: pace,
-              painted: painted!.forHit(i),
+              painted: painted.forHit(i, parts.length),
             );
           }
         } else {
@@ -286,7 +286,10 @@ extension _FightEffects on _FightScreenState {
         style: support ? style : VfxStyle.heal,
         target: actorKey,
         element: support ? element : 'None',
-        delayMs: delayMs + (dealt > 0 && !support ? 250 : 0),
+        delayMs: delayMs +
+            (dealt > 0 && !support
+                ? ((painted?.mendAfterMs ?? 250) * pace).round()
+                : 0),
         text: '+$healing',
         textKind: VfxTextKind.heal,
         power: powerFor(healing, actor.maxHealth),

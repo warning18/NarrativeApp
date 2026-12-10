@@ -27,6 +27,10 @@ void main() {
       final skill = skills[key] as Map?;
       expect(skill, isNotNull, reason: '$key is not a skill');
       final mult = (skill!['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+      if (value.effect == 'stroke_rain') {
+        expect(value.split, 5, reason: key);
+        continue;
+      }
       if (value.split > 1) {
         // The rogue's chain: 3 hits a plain skill, 4 at x1.4 and up, 5 at x1.7.
         expect(value.split, mult >= 1.7 ? 5 : (mult >= 1.4 ? 4 : 3),
@@ -98,9 +102,34 @@ void main() {
     }
   });
 
+  test('the rain of swords: five bursts, the last one big and hard', () {
+    final fx = strokeFxMap['wrath_of_dawn']!;
+    expect(fx.mendAfterMs, greaterThan(1000), reason: 'the mend waits');
+    for (final n in [5, 3]) {
+      for (var i = 0; i < n; i++) {
+        final plan = fx.forHit(i, n).plan;
+        final big = i == n - 1;
+        expect(plan.sword!.$2, big, reason: 'hit $i of $n');
+        expect(plan.hard, big);
+        expect(plan.nudgeDown, big);
+        expect(plan.dim, i == 0, reason: 'only the first darkens the sky');
+        // Every moment draws without error.
+        for (var ms = 0.0; ms <= plan.ms; ms += 25) {
+          final rec = ui.PictureRecorder();
+          paintSword(Canvas(rec), plan, const Offset(100, 100), 90, ms);
+          rec.endRecording();
+        }
+      }
+    }
+  });
+
   test('a stroke plan is straight cuts, in order, the last one landing', () {
     for (final fx in strokeFxMap.values) {
       final plan = fx.plan;
+      if (fx.effect == 'stroke_rain') {
+        expect(plan.sword, isNotNull);
+        continue;
+      }
       expect(plan.strokes.length, fx.split > 1 ? 1 : fx.hits.clamp(1, 3));
       expect(plan.layers, isEmpty, reason: 'no strip is drawn');
       var at = -1;
