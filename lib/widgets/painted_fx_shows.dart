@@ -298,8 +298,7 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
         final r = s * (0.25 + 0.95 * k);
         canvas.drawOval(
             Rect.fromCenter(center: target, width: r * 2, height: r * 1.5),
-            line(
-                const Color(0xFFFFFFFF), px * 2 * (1 - k) + px, 0.9 * (1 - k)));
+            line(Palette.white, px * 2 * (1 - k) + px, 0.9 * (1 - k)));
         canvas.drawOval(
             Rect.fromCenter(center: target, width: r * 1.4, height: r * 1.05),
             line(const Color(0xFFE8D58A), px, 0.8 * (1 - k)));
@@ -307,8 +306,7 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
           final a = i * pi / 4 + 0.2;
           final from = target + Offset(cos(a), sin(a) * 0.8) * (r * 0.6);
           final to = target + Offset(cos(a), sin(a) * 0.8) * (r * 1.15);
-          canvas.drawLine(
-              from, to, line(const Color(0xFFFFFFFF), px, 0.9 * (1 - k)));
+          canvas.drawLine(from, to, line(Palette.white, px, 0.9 * (1 - k)));
         }
       }
     case 'meteor':
