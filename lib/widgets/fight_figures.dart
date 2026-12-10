@@ -142,6 +142,11 @@ class _FightFiguresState extends State<FightFigures> {
                             child: FoeBreath(
                                 image: snap.data!,
                                 phase: index,
+                                painted:
+                                    paintedIdleSheetOf(use.idleAsset) == null
+                                        ? null
+                                        : InkSprites.of(
+                                            paintedIdleSheetOf(use.idleAsset)!),
                                 src: Rect.fromLTWH(0, 0, use.frameWidth + 2.0,
                                     use.frameHeight + 2.0),
                                 dst: (s) => Rect.fromLTWH(-k, -k,
@@ -155,6 +160,10 @@ class _FightFiguresState extends State<FightFigures> {
                         child: FoeBreath(
                             image: image,
                             phase: index,
+                            painted: paintedIdleSheetOf(use.idleAsset) == null
+                                ? null
+                                : loadPaintedIdle(
+                                    paintedIdleSheetOf(use.idleAsset)!),
                             src: Rect.fromLTWH(0, 0, use.frameWidth.toDouble(),
                                 use.frameHeight.toDouble()),
                             dst: (s) => Offset.zero & s));
