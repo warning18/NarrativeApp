@@ -139,7 +139,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
                   decoration:
                       BoxDecoration(border: Border.all(color: inkSlate)),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                    padding: const EdgeInsets.fromLTRB(12, 26, 12, 14),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
