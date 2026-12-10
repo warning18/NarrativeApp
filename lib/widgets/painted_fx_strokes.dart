@@ -50,6 +50,10 @@ const Map<String, PaintedFx> strokeFxMap = {
   'orc_berserk_rage': PaintedFx('stroke_heavy', 'Fire', hits: 3),
   'cleric_dawn_lance': PaintedFx('stroke_lance', 'Light', hits: 2),
   'ranger_camouflage': PaintedFx('stroke_lance', 'Earth'),
+  // The rain of swords of light (v2.10.296): five bursts, four swords and a
+  // big last one, each with its own small number.
+  'wrath_of_dawn':
+      PaintedFx('stroke_rain', 'Light', split: 5, gap: 80, mendAfterMs: 1050),
   // The rogue: small, thin and fast, one burst and one small number a hit.
   'rogue_gale_cut': PaintedFx('stroke_flick', 'Wind', split: 3),
   'ruthless_edge': PaintedFx('stroke_flick', 'None', split: 3),
@@ -78,7 +82,7 @@ PaintedStroke _diag(int at, double w, {bool back = false, bool last = false}) {
 
 /// The plan of the stroke effect [effect] (`stroke_` and its kind) with [hits] cuts.
 PaintedPlan strokePlanOf(String effect, int hits,
-    [int step = 0, String element = 'None']) {
+    [int step = 0, String element = 'None', int of = 1]) {
   final kind = effect.substring('stroke_'.length);
   final n = hits.clamp(1, 3);
   final strokes = <PaintedStroke>[];
@@ -156,6 +160,7 @@ PaintedPlan strokePlanOf(String effect, int hits,
       hard = true;
   }
   if (kind == 'flick' || kind == 'stab') return _rogueHit(kind, step, element);
+  if (kind == 'rain') return _rainSword(step, of, element);
   final end = strokes.last.to + (element == 'None' ? 160 : 460);
   final contact = strokes.last.from + (_cutMs ~/ 3);
   return PaintedPlan(
@@ -521,5 +526,119 @@ void _paintSignature(
                 ..strokeWidth = px);
         }
       }
+  }
+}
+
+/// The sword offsets of the rain, in units of the target's size: they land at
+/// and beside the foe; the last one of the chain is the big one, dead centre.
+const List<double> _rainX = [-0.5, 0.48, -0.2, 0.24];
+const int _swordHoverMs = 120;
+const int _swordFallMs = 140;
+
+PaintedPlan _rainSword(int step, int of, String element) {
+  final big = of > 1 && step == of - 1;
+  final dx = big ? 0.0 : _rainX[step % _rainX.length];
+  final land = big ? 340 : _swordHoverMs + _swordFallMs;
+  return PaintedPlan(
+    big ? 1250 : 1150,
+    land,
+    const [],
+    flashes: [(land, land + (big ? 110 : 60), big ? 0.9 : 0.35)],
+    hard: big,
+    crack: big,
+    nudgeDown: big,
+    element: element,
+    sword: (dx, big),
+    dim: step == 0,
+  );
+}
+
+/// Draws a falling sword of the rain: it hangs point-down with a glint, falls
+/// straight, stabs the ground with a flash, a cross flare and a crack, stays
+/// planted, then rises as motes.
+void paintSword(
+    Canvas canvas, PaintedPlan plan, Offset center, double s, double ms,
+    {double fade = 1}) {
+  final sw = plan.sword;
+  if (sw == null) return;
+  final (dx, big) = sw;
+  final ramp = _ramps['Light']!;
+  Color c(int i) => Color(0xFF000000 | ramp[i]);
+  final px = max(2.0, (s / 24).roundToDouble());
+  double snap(double v) => (v / px).round() * px;
+  Paint fill(Color col, double a) => Paint()
+    ..isAntiAlias = false
+    ..color = col.withValues(alpha: (a * fade).clamp(0.0, 1.0));
+  final x = snap(center.dx + dx * s);
+  final ground = snap(center.dy + s * 0.55);
+  final len = s * (big ? 1.45 : 0.9);
+  final wd = max(px * 2, s * (big ? 0.2 : 0.1));
+  final hover = (big ? 160 : _swordHoverMs).toDouble();
+  final land = plan.impactMs.toDouble();
+  final planted = land + 520;
+  final hoverTip = ground - len - s * (big ? 0.7 : 0.5);
+  void sword(double tip, double a) {
+    final top = tip - len;
+    Path blade(double w) => Path()
+      ..moveTo(x, tip)
+      ..lineTo(x - w / 2, top + len * 0.14)
+      ..lineTo(x + w / 2, top + len * 0.14)
+      ..close();
+    canvas.drawPath(blade(wd + px * 2), fill(c(2), a));
+    canvas.drawPath(blade(wd), fill(c(0), a));
+    canvas.drawRect(
+        Rect.fromLTRB(x - wd * 1.1, top + len * 0.1, x + wd * 1.1,
+            top + len * 0.1 + px * 2),
+        fill(c(1), a));
+    canvas.drawRect(
+        Rect.fromLTRB(x - px, top - px * 2, x + px, top + len * 0.1),
+        fill(c(2), a));
+    canvas.drawLine(Offset(x, top + len * 0.18), Offset(x, tip - px * 3),
+        fill(c(1), a)..strokeWidth = px);
+  }
+
+  if (ms < hover) {
+    final a = (ms / 70).clamp(0.0, 1.0);
+    sword(hoverTip, a);
+    // The glint on the tip.
+    final g = 1 - ((ms - 40).abs() / 60).clamp(0.0, 1.0);
+    if (g > 0) {
+      canvas.drawRect(Rect.fromLTWH(x - px * 3, hoverTip - px, px * 6, px * 2),
+          fill(c(0), g));
+      canvas.drawRect(Rect.fromLTWH(x - px, hoverTip - px * 3, px * 2, px * 6),
+          fill(c(0), g));
+    }
+  } else if (ms < land) {
+    final k = ((ms - hover) / (land - hover)).clamp(0.0, 1.0);
+    sword(ui.lerpDouble(hoverTip, ground, k * k)!, 1);
+  } else if (ms < planted) {
+    sword(ground + px, 1);
+    final k = (ms - land) / 200;
+    if (k >= 0 && k <= 1) {
+      // The cross flare where it strikes, and a crack either side.
+      final r = s * (big ? 0.45 : 0.22) * (1 - k * 0.3);
+      final cy = ground - px * 2;
+      canvas.drawRect(
+          Rect.fromLTWH(x - r, cy - px, r * 2, px * 2), fill(c(0), 1 - k));
+      canvas.drawRect(
+          Rect.fromLTWH(x - px, cy - r, px * 2, r * 2), fill(c(0), 1 - k));
+    }
+    for (final side in [-1, 1]) {
+      canvas.drawRect(
+          Rect.fromLTWH(
+              side < 0 ? x - s * 0.22 : x + px, ground + px, s * 0.2, px),
+          fill(c(3), 0.9));
+    }
+  } else {
+    // Faded up as motes.
+    final k = ((ms - planted) / 380).clamp(0.0, 1.0);
+    if (k < 1) {
+      for (var i = 0; i < 6; i++) {
+        final y = ground - len * (i / 6) - k * s * 0.5;
+        final off = ((i % 3) - 1) * px * 2;
+        canvas.drawRect(Rect.fromLTWH(snap(x + off), snap(y), px * 2, px * 2),
+            fill(i.isEven ? c(1) : c(0), 1 - k));
+      }
+    }
   }
 }

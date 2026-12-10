@@ -34,7 +34,15 @@ class PaintedFx {
       this.warm = false,
       this.hits = 1,
       this.split = 1,
-      this.step = 0});
+      this.step = 0,
+      this.gap = 120,
+      this.mendAfterMs = 250});
+
+  /// Ms between the small bursts of a [split] chain, and when the mend of a
+  /// skill that also heals plays after its blow (the rain of swords waits for
+  /// the last sword).
+  final int gap;
+  final int mendAfterMs;
 
   /// A rogue's chain: the fight plays this many small bursts, each with its own
   /// number (the numbers add up to the damage dealt); [step] is this burst's
@@ -43,7 +51,8 @@ class PaintedFx {
   final int step;
 
   /// This effect as the [i]th small hit of its [split].
-  PaintedFx forHit(int i) => PaintedFx(effect, element, step: i);
+  PaintedFx forHit(int i, [int of = 1]) =>
+      PaintedFx(effect, element, step: i, split: of);
 
   /// A code-drawn strike of [hits] chained strokes (see painted_fx_strokes.dart);
   /// [effect] is then `stroke_` and its kind.
@@ -55,7 +64,7 @@ class PaintedFx {
 
   /// The effect's plan.
   PaintedPlan get plan => isStroke
-      ? strokePlanOf(effect, hits, step, element)
+      ? strokePlanOf(effect, hits, step, element, split)
       : paintedPlanOf(effect);
 
   /// A straight-stroke strike, drawn by code.
@@ -154,7 +163,16 @@ class PaintedPlan {
       this.sparks = const [],
       this.crack = false,
       this.nudgeDown = false,
-      this.element = 'None'});
+      this.element = 'None',
+      this.sword,
+      this.dim = false});
+
+  /// A falling sword of the rain: its offset from the target's centre (in units
+  /// of its size) and whether it is the big one.
+  final (double, bool)? sword;
+
+  /// The sky darkens over the stage while this burst plays.
+  final bool dim;
 
   /// The element of a stroke effect: its ramp and its signature.
   final String element;
@@ -388,6 +406,13 @@ bool paintPainted(
         _blit(canvas, image, 0, foot, scale, _paint(alpha * fadeIn));
     }
   }
+  if (plan.dim) {
+    // The sky over the stage darkens a touch, and clears.
+    final k = sin(pi * t.clamp(0.0, 1.0));
+    canvas.drawRect(Rect.fromLTRB(0, 0, layer.width, at.bottom + s * 0.1),
+        Paint()..color = Color.fromRGBO(9, 10, 20, 0.38 * k));
+  }
+  paintSword(canvas, plan, at.center, s, t * plan.ms);
   paintStrokes(canvas, plan, at.center, s, t * plan.ms);
   for (final (from, to, k) in plan.flashes) {
     final lt = (t - ms(from)) / (ms(to) - ms(from));
@@ -421,6 +446,12 @@ void paintPaintedStill(
     final plan = fx.plan;
     if (sinceBlowMs < 0 || sinceBlowMs > 500) return;
     final at = fx.onHero && sourceRect != null ? sourceRect : rect;
+    if (plan.sword != null) {
+      // A sword planted in the ground, fading.
+      paintSword(canvas, plan, at.center, s, plan.impactMs + 60.0,
+          fade: 1 - sinceBlowMs / 500);
+      return;
+    }
     // The last stroke, still, fading.
     paintStrokes(canvas, plan, at.center, s, plan.strokes.last.to.toDouble(),
         fade: 1 - sinceBlowMs / 500);
