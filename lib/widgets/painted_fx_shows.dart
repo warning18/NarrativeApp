@@ -202,7 +202,7 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
       if (scald > 0) {
         canvas.drawRect(
             Rect.fromCenter(center: c, width: s * 0.8, height: s * 1.1),
-            fill(const Color(0xFFCF573C), 0.3 * scald));
+            fill(Palette.pixelEmber, 0.3 * scald));
       }
       for (var i = 0; i < 5; i++) {
         final kk = (ms - 800 - i * 90) / 800;
@@ -287,7 +287,7 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
       if (haze > 0) {
         canvas.drawRect(
             Rect.fromCenter(center: c, width: s * 0.8, height: s * 1.1),
-            fill(const Color(0xFF394A50), 0.4 * haze));
+            fill(Palette.pixelSlate, 0.4 * haze));
         canvas.drawOval(
             Rect.fromCenter(center: hero, width: s * 0.9, height: s * 1.2),
             fill(tone('Void', 1), 0.28 * haze));

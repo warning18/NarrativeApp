@@ -90,6 +90,7 @@ PaintedFx? paintedFxFor(String? skillId) => skillId == null
 const Set<String> paintedShowpieces = {
   'show_meteor',
   'show_shadow',
+  'show_tempest',
   'giant_foot',
   'ruined_foot',
   'sigil_strike',
