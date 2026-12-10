@@ -110,6 +110,7 @@ flutter:
     - assets/visuals/ship_cutaways/
     - assets/visuals/sea_beasts/
     - assets/visuals/pixel_fx/
+    - assets/visuals/ui/
     - assets/visuals/city/
     - assets/visuals/banners/
     - assets/visuals/cards/
