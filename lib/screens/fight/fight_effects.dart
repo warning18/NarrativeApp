@@ -126,13 +126,15 @@ extension _FightEffects on _FightScreenState {
   /// figure keeps the card as the target).
   GlobalKey _enemyAimKey(String key) {
     final figure = _figureKey(key);
-    return figure.currentContext != null ? figure : _enemyCardKey(key);
+    FigureAnchors.setCard(figure, _enemyCardKey(key));
+    return FigureAnchors.hasSprite(figure) ? figure : _enemyCardKey(key);
   }
 
   /// The same for a party member: their figure, else their card.
   GlobalKey _memberAimKey(String id) {
     final figure = _figureKey(id);
-    return figure.currentContext != null ? figure : _memberCardKey(id);
+    FigureAnchors.setCard(figure, _memberCardKey(id));
+    return FigureAnchors.hasSprite(figure) ? figure : _memberCardKey(id);
   }
 
   bool get _effectsOn => ref.read(combatEffectsEnabledProvider) && !_quick;

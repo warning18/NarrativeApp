@@ -19,7 +19,10 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
+import 'package:narrative_data_app/widgets/fight_figures.dart'
+    show foeHasFightFigure;
 import 'package:narrative_data_app/widgets/figure_anchors.dart';
 
 import 'support/bundle.dart';
@@ -29,6 +32,9 @@ import 'support/tower_screens_152.dart';
 void main() {
   freshBundlePerTest();
   setUp(() {
+    // The sprites' cache is per test (the 320 rival's foe stayed unloaded
+    // when an earlier test had filled it).
+    InkSprites.reset();
     towerBonfireOn = true;
     towerAmbushSkipsFire = true;
   });
@@ -52,7 +58,7 @@ void main() {
   }
 
   Future<void> check(WidgetTester tester, TowerRun run, double width,
-      {required int least}) async {
+      {required int least, required int sprites}) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/qa_anchors', AppLanguage.en);
     await rig.boot(runPrefs152(run, arrival: true), size: Size(width, 832));
@@ -79,15 +85,23 @@ void main() {
     await tester.tap(find.byKey(const Key('fight_enter_battle')));
     await tester.pump(const Duration(milliseconds: 200));
     // The sprites load off the main loop.
-    for (var i = 0; i < 80 && FigureAnchors.figures.length < least; i++) {
+    for (var i = 0;
+        i < 80 &&
+            FigureAnchors.figures.where(FigureAnchors.hasSprite).length <
+                sprites;
+        i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 150)));
       await tester.pump(const Duration(milliseconds: 100));
     }
     final screen = Offset.zero & Size(width, 832);
     final keys = FigureAnchors.figures.toList();
-    expect(keys.length, greaterThanOrEqualTo(least),
-        reason: 'figures wearing an anchor at $width: ${keys.length}');
+    // Every fighter answers to anchors: on its sprite, else on its card (a foe
+    // with no fight art, v2.10.304).
+    expect(keys.length, least,
+        reason: 'fighters wearing an anchor at $width: ${keys.length}');
+    expect(keys.where(FigureAnchors.hasSprite).length, sprites,
+        reason: 'fighters on a sprite at $width');
     final boxes = <Rect>[];
     for (final k in keys) {
       final box = FigureAnchors.boxOf(k);
@@ -131,9 +145,8 @@ void main() {
         'the rival fight, ambush, at ${width.toInt()}: hits land on '
         'the sprites', (tester) async {
       final run = climb152(708856306).copyWith(floor: 2);
-      // 384: the hero and the rival, a sprite each; 320: the foe's panel is
-      // too narrow to draw it, its card is the target.
-      await check(tester, run, width, least: width > 330 ? 2 : 1);
+      // The hero and the rival, a sprite each, at both widths.
+      await check(tester, run, width, least: 2, sprites: 2);
     });
 
     testWidgets(
@@ -141,9 +154,12 @@ void main() {
         'sprites', (tester) async {
       final run = threeFoes();
       expect(run, isNotNull, reason: 'no three-foe floor');
-      // Of three foes one is drawn as a sprite, the others are cards
-      // (the panel's own choice, so not every foe wears an anchor).
-      await check(tester, run!, width, least: width > 330 ? 2 : 1);
+      // The hero and every foe wear anchors; a foe with no fight art stands
+      // on its card (v2.10.304), the rest on their sprite.
+      final foes = towerFloorOf(run!, data152).enemyIds;
+      await check(tester, run, width,
+          least: 1 + foes.length,
+          sprites: 1 + foes.where(foeHasFightFigure).length);
     });
   }
 }

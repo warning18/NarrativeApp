@@ -216,6 +216,13 @@ extension _TowerPanels on _FightScreenState {
           );
         });
 
+    // A fighter with no sprite is anchored on its card (figure_anchors.dart).
+    for (final e in _enemies) {
+      FigureAnchors.setCard(_figureKey(e.key), _enemyCardKey(e.key));
+    }
+    for (final m in _party) {
+      FigureAnchors.setCard(_figureKey(m.id), _memberCardKey(m.id));
+    }
     final foeCards = [
       for (final e in _enemies)
         KeyedSubtree(
