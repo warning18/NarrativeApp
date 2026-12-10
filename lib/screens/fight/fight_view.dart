@@ -497,13 +497,21 @@ extension _FightView on _FightScreenState {
             // The foe's own fight sprite, the figure that stands on the floor
             // below, smaller (the user, note 27); its icon when it has none.
             Padding(
-              padding: const EdgeInsets.only(top: 30),
+              padding: const EdgeInsets.only(top: 18),
               child: foeHasFightFigure(enemy.enemyId)
                   ? SizedBox(
                       key: const Key('fight_setup_foe_figure'),
-                      height: 64,
-                      child: FightFigures(
-                          allies: const [], foes: [enemy.enemyId], height: 64))
+                      width: 80,
+                      height: 100,
+                      child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: FittedBox(
+                              fit: BoxFit.contain,
+                              alignment: Alignment.bottomCenter,
+                              child: FightFigures(
+                                  allies: const [],
+                                  foes: [enemy.enemyId],
+                                  height: 100))))
                   : Image.asset('assets/icons/enemies/${enemy.enemyId}.png',
                       width: 56,
                       height: 56,
