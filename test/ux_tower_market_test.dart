@@ -41,12 +41,22 @@ void main() {
     await rig.settle(30);
     expect(find.byKey(const Key('tower_market_sheet_0')), findsOneWidget);
     expect(find.byKey(const Key('tower_store_menu')), findsOneWidget);
+    // The shop is a wooden stall: a sign with his name, his portrait and a
+    // greeting, and a counter to leave by.
+    expect(find.byKey(const Key('tower_market_sign')), findsOneWidget);
+    expect(find.byKey(const Key('tower_market_portrait')), findsOneWidget);
+    expect(find.byKey(const Key('tower_market_greeting')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_good_salve')));
     await rig.settle(30);
     await tester.tap(find.byKey(const Key('tower_good_buy')));
     await rig.settle(30);
     expect(find.text('Sold out'), findsNothing);
     expect(find.byKey(const Key('tower_market_sheet_0')), findsOneWidget);
+    // Leave closes the shop; the Market stays.
+    await tester.tap(find.byKey(const Key('tower_market_close')));
+    await rig.settle(10);
+    expect(find.byKey(const Key('tower_market_sheet_0')), findsNothing);
+    expect(find.byKey(const Key('tower_market')), findsOneWidget);
     expect(rig.errors, isEmpty);
   });
 }
