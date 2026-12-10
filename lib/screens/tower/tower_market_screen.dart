@@ -9,8 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/tower/tower_coin_sink.dart'
-    show towerSmithDiceOf, towerSmithFirstFloor;
+import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_market.dart';
 import '../../data/tower/tower_run.dart';
@@ -25,6 +24,9 @@ import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_backdrop.dart';
+import 'tower_bonfire.dart';
+import 'tower_coin_view.dart' show TowerCoinChip;
+import 'tower_merchant_keeper.dart';
 import 'tower_floor_header.dart';
 import 'tower_offer_view.dart' show towerDieName;
 import 'tower_providers.dart';
@@ -33,24 +35,6 @@ import 'tower_store_menu.dart';
 /// Whether a Market is its own screen (the app); the tests keep the store's
 /// menu on the floor and turn this on to play the room.
 bool towerMarketScreenOn = true;
-
-const String _shops = 'assets/visuals/shops/';
-
-/// A stall's picture, by its keeper.
-String towerStallAsset(TowerStallKeeper keeper) => switch (keeper) {
-      TowerStallKeeper.trader => '${_shops}last_lantern.png',
-      TowerStallKeeper.smith => '${_shops}hammersmith_forge.png',
-      TowerStallKeeper.stranger => '${_shops}black_market_docks.png',
-      TowerStallKeeper.closed => '${_shops}blind_beggar_stall.png',
-    };
-
-/// The keeper standing by his stall (none for a closed one).
-String? towerStallKeeperAsset(TowerStallKeeper keeper) => switch (keeper) {
-      TowerStallKeeper.trader => 'assets/visuals/tower/npc/chandler.png',
-      TowerStallKeeper.smith => 'assets/visuals/tower/npc/smith.png',
-      TowerStallKeeper.stranger => null,
-      TowerStallKeeper.closed => null,
-    };
 
 class TowerMarketScreen extends ConsumerStatefulWidget {
   const TowerMarketScreen({
@@ -124,34 +108,133 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
     );
   }
 
+  /// The merchant's shop as a pop-in over the stage (the user, 10 December:
+  /// "like in rpg games", then "wood planks and looking like a merchant
+  /// stall"): an awning, a plank sign with his name, his portrait and greeting,
+  /// the coins in hand, his goods as rows, and a plank counter to leave by.
   Future<void> _openStall(int i) async {
     setState(() => _open = i);
-    await showModalBottomSheet<void>(
+    final keeper = widget.market.stalls[i].keeper;
+    // The goods rows wear the Tower's panels: the dialog's route carries the
+    // screen's themes over, as showDialog does.
+    final themes = InheritedTheme.capture(
+        from: context, to: Navigator.of(context, rootNavigator: true).context);
+    await showGeneralDialog<void>(
       context: context,
-      backgroundColor: inkBlack,
-      isScrollControlled: true,
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-      builder: (_) => Consumer(builder: (context, ref, _) {
+      barrierDismissible: true,
+      barrierLabel: 'close',
+      barrierColor: inkBlack.withValues(alpha: 0.6),
+      transitionDuration: const Duration(milliseconds: 120),
+      pageBuilder: (dialogContext, _, __) =>
+          themes.wrap(Consumer(builder: (context, ref, _) {
         final run = ref.watch(towerProvider).value?.run ?? widget.run;
         return SafeArea(
-          key: Key('tower_market_sheet_$i'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(_stallName(ref, widget.market.stalls[i].keeper),
-                  style: const TextStyle(
-                      fontFamily: InkFonts.display,
-                      fontSize: 18,
-                      color: inkPaper)),
-              Flexible(child: SingleChildScrollView(child: _menu(ref, run, i))),
-            ]),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                    maxWidth: 420,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.82),
+                child: Material(
+                  key: Key('tower_market_sheet_$i'),
+                  color: Colors.transparent,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const CustomPaint(
+                        size: Size.fromHeight(34), painter: _AwningPainter()),
+                    _Plank(
+                      height: 38,
+                      child: Text(_stallName(ref, keeper),
+                          key: const Key('tower_market_sign'),
+                          style: const TextStyle(
+                              fontFamily: InkFonts.display,
+                              fontSize: 20,
+                              color: _woodCream)),
+                    ),
+                    Flexible(
+                      child: Container(
+                        decoration: const BoxDecoration(
+                            color: _woodDark,
+                            border: Border.symmetric(
+                                vertical:
+                                    BorderSide(color: _woodMid, width: 7))),
+                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  key: const Key('tower_market_portrait'),
+                                  width: 76,
+                                  height: 76,
+                                  decoration: BoxDecoration(
+                                      color: const Color(0xFF1A1C26),
+                                      border: Border.all(
+                                          color: _woodLight, width: 2)),
+                                  child: Image.asset(_portrait(keeper),
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.none,
+                                      errorBuilder: (_, __, ___) =>
+                                          const SizedBox.shrink()),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(_greeting(ref, keeper),
+                                            key: const Key(
+                                                'tower_market_greeting'),
+                                            style: const TextStyle(
+                                                fontFamily: InkFonts.prose,
+                                                fontStyle: FontStyle.italic,
+                                                fontSize: 13,
+                                                color: _woodCream)),
+                                        TowerCoinChip(coins: run.coins),
+                                      ]),
+                                ),
+                              ]),
+                          const SizedBox(height: 8),
+                          Flexible(
+                              child: SingleChildScrollView(
+                                  child: _menu(ref, run, i))),
+                        ]),
+                      ),
+                    ),
+                    _Plank(
+                      height: 56,
+                      thick: true,
+                      child: OutlinedButton(
+                        key: const Key('tower_market_close'),
+                        style: OutlinedButton.styleFrom(
+                            foregroundColor: _woodCream,
+                            backgroundColor: _woodDark,
+                            side: const BorderSide(color: _woodCream)),
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        child: Text(tr(ref, 'tower_market_close')),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
           ),
         );
-      }),
+      })),
     );
     if (mounted) setState(() => _open = null);
   }
+
+  String _portrait(TowerStallKeeper k) => k == TowerStallKeeper.smith
+      ? 'assets/visuals/tower/npc/smith.png'
+      : 'assets/visuals/tower/npc/chandler.png';
+
+  String _greeting(WidgetRef ref, TowerStallKeeper k) => switch (k) {
+        TowerStallKeeper.smith => tr(ref, 'tower_market_greet_smith'),
+        _ => tr(ref, 'tower_market_greet_trader'),
+      };
 
   String _stallName(WidgetRef ref, TowerStallKeeper k) => switch (k) {
         TowerStallKeeper.trader => tr(ref, 'tower_market_trader'),
@@ -163,6 +246,14 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
   @override
   Widget build(BuildContext context) {
     final run = widget.run;
+    // The merchants who sell here sit in front of the fire; a closed stall is
+    // not drawn (the user, 9 December: the Market is the bonfire stage with its
+    // merchants beside the hero).
+    final sellers = [
+      for (final (i, s) in widget.market.stalls.indexed)
+        if (s.open) i,
+    ];
+    final band = towerBandOf(run.floor);
     return Scaffold(
       key: const Key('tower_market'),
       appBar: AppBar(
@@ -178,69 +269,34 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
       ),
       body: TowerBackdrop(
         floor: run.floor,
-        child: SafeArea(
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TowerFloorHeader(run: run, floor: run.floor)),
-            ),
-            Expanded(
-              child: LayoutBuilder(builder: (context, box) {
-                final w = box.maxWidth, h = box.maxHeight;
-                final scale = w >= 576 ? 2.0 : 1.0;
-                final slot = w / widget.market.stalls.length;
-                final foot = h - 78;
-                return Stack(clipBehavior: Clip.none, children: [
-                  Positioned(
-                    top: 6,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                        child: _Tag(tr(ref, 'tower_market_hint'),
-                            key: const Key('tower_market_hint'))),
-                  ),
-                  for (final (i, s) in widget.market.stalls.indexed)
-                    Positioned(
-                      left: slot * i + (slot - 96 * scale) / 2,
-                      top: foot - 64 * scale - 6,
-                      child: _Stall(
-                        key: Key('tower_stall_$i'),
-                        stall: s,
-                        scale: scale,
-                        selected: _open == i,
-                        name: _stallName(ref, s.keeper),
-                        note: s.keeper == TowerStallKeeper.smith && !s.open
-                            ? tr(ref, 'tower_market_smith_later')
-                                .replaceAll('{n}', '$towerSmithFirstFloor')
-                            : s.soldOut
-                                ? tr(ref, 'tower_market_sold')
-                                : null,
-                        onTap: s.open ? () => _openStall(i) : null,
-                      ),
-                    ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 4,
-                    child: AnimatedBuilder(
-                      animation: _walk,
-                      builder: (context, _) => _MarketHero(
-                          key: const Key('tower_market_hero'),
-                          raceId: run.raceId,
-                          professionId: run.professionId,
-                          t: _walk.value,
-                          width: w),
-                    ),
-                  ),
-                ]);
-              }),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-              child: SizedBox(
-                width: double.infinity,
+        stage: TowerBonfireStage(
+          key: ValueKey('market_${run.seed}_${run.floor}'),
+          band: band,
+          raceId: run.raceId,
+          professionId: run.professionId,
+          merchants: [
+            for (final i in sellers)
+              towerKeeperSheet(
+                  widget.market.stalls[i].keeper == TowerStallKeeper.trader
+                      ? TowerKeeper.bearded
+                      : TowerKeeper.hooded),
+          ],
+        ),
+        child: Stack(children: [
+          SafeArea(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: TowerFloorHeader(run: run, floor: run.floor),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _Tag(tr(ref, 'tower_market_hint'),
+                    key: const Key('tower_market_hint')),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: OutlinedButton(
                   key: const Key('tower_market_leave'),
                   style: OutlinedButton.styleFrom(
@@ -251,20 +307,43 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
                   child: Text(tr(ref, 'tower_merchant_leave')),
                 ),
               ),
-            ),
-          ]),
-        ),
+            ]),
+          ),
+          // A tap target, a ring and a name under each merchant.
+          Positioned.fill(
+            child: LayoutBuilder(builder: (context, box) {
+              final spots =
+                  towerMerchantSpots(box.biggest, band, sellers.length);
+              return Stack(clipBehavior: Clip.none, children: [
+                for (final (k, i) in sellers.indexed)
+                  Positioned(
+                    left: spots[k].dx - 46,
+                    top: spots[k].dy - 86,
+                    width: 92,
+                    child: _Merchant(
+                      key: Key('tower_stall_$i'),
+                      name: _stallName(ref, widget.market.stalls[i].keeper),
+                      selected: _open == i,
+                      note: widget.market.stalls[i].soldOut
+                          ? tr(ref, 'tower_market_sold')
+                          : null,
+                      onTap: () => _openStall(i),
+                    ),
+                  ),
+              ]);
+            }),
+          ),
+        ]),
       ),
     );
   }
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag(this.text, {super.key, this.selected = false, this.dim = false});
+  const _Tag(this.text, {super.key, this.selected = false});
 
   final String text;
   final bool selected;
-  final bool dim;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -273,83 +352,43 @@ class _Tag extends StatelessWidget {
             color: inkBlack,
             border: Border.all(color: selected ? inkRed : inkSlate)),
         child: Text(text,
-            style: TextStyle(
-                fontFamily: InkFonts.prose,
-                fontSize: 12,
-                color: dim ? inkGrey : inkPaper)),
+            style: const TextStyle(
+                fontFamily: InkFonts.prose, fontSize: 12, color: inkPaper)),
       );
 }
 
-/// One stall of the row: its picture with its keeper at the side, its name
-/// under it; a tap opens it (a closed one does nothing).
-class _Stall extends StatelessWidget {
-  const _Stall({
+/// One merchant by the fire: a thin ring round him (the tap hint), his name
+/// under it; a tap opens his goods.
+class _Merchant extends StatelessWidget {
+  const _Merchant({
     super.key,
-    required this.stall,
-    required this.scale,
-    required this.selected,
     required this.name,
+    required this.selected,
     required this.onTap,
     this.note,
   });
 
-  final TowerStallView stall;
-  final double scale;
-  final bool selected;
   final String name;
+  final bool selected;
   final String? note;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final open = stall.open;
-    Widget picture(String asset, double w, double h) {
-      final image = Image.asset(asset,
-          width: w,
-          height: h,
-          fit: BoxFit.fill,
-          filterQuality: FilterQuality.none,
-          errorBuilder: (_, __, ___) => SizedBox(width: w, height: h));
-      return open
-          ? image
-          : ColorFiltered(
-              colorFilter: const ColorFilter.matrix(<double>[
-                .45, 0, 0, 0, 0, //
-                0, .45, 0, 0, 0, //
-                0, 0, .45, 0, 0, //
-                0, 0, 0, 1, 0,
-              ]),
-              child: image);
-    }
-
-    final keeper = open ? towerStallKeeperAsset(stall.keeper) : null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SizedBox(
-        width: 96 * scale + 40 * scale,
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Stack(clipBehavior: Clip.none, children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                  border:
-                      selected ? Border.all(color: inkRed, width: 2) : null),
-              child: picture(
-                  towerStallAsset(stall.keeper), 96 * scale, 64 * scale),
-            ),
-            if (keeper != null)
-              Positioned(
-                  left: 70 * scale,
-                  bottom: -2,
-                  child: Image.asset(keeper,
-                      width: 64 * scale,
-                      height: 64 * scale,
-                      filterQuality: FilterQuality.none,
-                      errorBuilder: (_, __, ___) =>
-                          SizedBox(width: 64 * scale, height: 64 * scale))),
-          ]),
+          Container(
+            width: 70,
+            height: 82,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: selected ? inkRed : inkPaper.withValues(alpha: 0.55),
+                    width: selected ? 2 : 1.5)),
+          ),
           const SizedBox(height: 6),
-          _Tag(name, selected: selected, dim: !open),
+          _Tag(name, selected: selected),
           if (note != null) ...[
             const SizedBox(height: 2),
             Text(note!,
@@ -358,77 +397,107 @@ class _Stall extends StatelessWidget {
                     fontFamily: InkFonts.prose, fontSize: 10, color: inkGrey)),
           ],
         ]),
-      ),
-    );
-  }
+      );
 }
 
-/// The hero walking in from the left along the foot of the room (six walk
-/// frames of 48 px, where the race and calling have a walk sheet; else the
-/// first frame of the idle sheet, sliding), then standing. [t] runs 0 to 1.
-class _MarketHero extends StatefulWidget {
-  const _MarketHero({
-    super.key,
-    required this.raceId,
-    required this.professionId,
-    required this.t,
-    required this.width,
-  });
+// The stall's wood: warm browns, a cream cloth and a rust red (no violet).
+const Color _woodDark = Color(0xFF2A1A10);
+const Color _woodMid = Color(0xFF5A3921);
+const Color _woodLight = Color(0xFF8A5A33);
+const Color _woodCream = Color(0xFFEADFC2);
+const Color _clothRust = Color(0xFFA2452E);
 
-  final String raceId;
-  final String professionId;
-  final double t;
-  final double width;
+/// A plank of pixel wood: seams, grain and a nail at each end, with [child]
+/// centred on it.
+class _Plank extends StatelessWidget {
+  const _Plank({required this.height, required this.child, this.thick = false});
+
+  final double height;
+  final Widget child;
+  final bool thick;
 
   @override
-  State<_MarketHero> createState() => _MarketHeroState();
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _WoodPainter(thick: thick),
+        child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: Center(child: child)),
+      );
 }
 
-class _MarketHeroState extends State<_MarketHero> {
-  static const int _walkFrames = 6;
-
-  /// The races with a walk sheet (assets/visuals/heroes/anim): the humans
-  /// have an idle sheet only.
-  static const Set<String> _walkers = {'dwarf', 'elf', 'orc', 'voidkin'};
-
-  String get _walk =>
-      'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png';
-  String get _idle =>
-      'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_idle_east.png';
+class _WoodPainter extends CustomPainter {
+  const _WoodPainter({this.thick = false});
+  final bool thick;
 
   @override
-  Widget build(BuildContext context) {
-    final t = widget.t;
-    final standing = t >= 1;
-    final x =
-        -48 + (widget.width * .24 - 24 + 48) * Curves.easeOut.transform(t);
-    final walk = _walkers.contains(widget.raceId);
-    final frame = standing || !walk ? 0 : (t * 14).floor() % _walkFrames;
-    final sheet = walk && !standing ? _walk : (walk ? _walk : _idle);
-    return SizedBox(
-      height: 48,
-      child: Stack(clipBehavior: Clip.hardEdge, children: [
-        Positioned(
-          left: x,
-          width: 48,
-          height: 48,
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.topLeft,
-              minWidth: 0,
-              maxWidth: 48.0 * 9,
-              child: Transform.translate(
-                offset: Offset(-48.0 * frame, 0),
-                child: Image.asset(sheet,
-                    height: 48,
-                    fit: BoxFit.fitHeight,
-                    filterQuality: FilterQuality.none,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-              ),
-            ),
-          ),
-        ),
-      ]),
-    );
+  void paint(Canvas canvas, Size size) {
+    final base = Paint()..color = _woodMid;
+    canvas.drawRect(Offset.zero & size, base);
+    // Planks of 19 px with a dark seam between them, and a lighter top edge.
+    const plank = 19.0;
+    final seam = Paint()
+      ..color = const Color(0xFF2E1B10)
+      ..strokeWidth = 2;
+    final hi = Paint()..color = _woodLight;
+    final grain = Paint()..color = const Color(0xFF6D4627);
+    var seed = 7;
+    int next() => seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+
+    for (var y = 0.0; y < size.height; y += plank) {
+      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 2), hi);
+      if (y > 0) canvas.drawLine(Offset(0, y), Offset(size.width, y), seam);
+      for (var k = 0; k < size.width / 22; k++) {
+        final gx = (next() % size.width.floor()).toDouble();
+        final gy = y + 4 + (next() % 11);
+        canvas.drawRect(
+            Rect.fromLTWH(gx, gy, 6 + (next() % 10).toDouble(), 1), grain);
+      }
+    }
+    // The outer border, dark.
+    canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..color = const Color(0xFF2E1B10)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
+    // A nail near each end of the plank.
+    final nail = Paint()..color = const Color(0xFFC9BA98);
+    final shade = Paint()..color = const Color(0xFF1C1008);
+    for (final x in [7.0, size.width - 10]) {
+      final y = size.height / 2 - 1.5;
+      canvas.drawRect(Rect.fromLTWH(x, y + 1, 3, 3), shade);
+      canvas.drawRect(Rect.fromLTWH(x, y, 3, 3), nail);
+    }
   }
+
+  @override
+  bool shouldRepaint(_WoodPainter old) => old.thick != thick;
+}
+
+/// A short striped cloth awning with a scalloped edge, over a wooden bar.
+class _AwningPainter extends CustomPainter {
+  const _AwningPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stripe = 22.0;
+    final w = size.width;
+    final cloth = size.height - 8;
+    for (var x = 0.0, n = 0; x < w; x += stripe, n++) {
+      final c = Paint()..color = n.isEven ? _woodCream : _clothRust;
+      final sw = (x + stripe > w) ? w - x : stripe;
+      canvas.drawRect(Rect.fromLTWH(x, 0, sw, cloth), c);
+      // The scallop under each stripe.
+      canvas.drawArc(
+          Rect.fromLTWH(x, cloth - sw / 2, sw, sw), 0, 3.14159, true, c);
+    }
+    // The shade under the scallops and the wooden bar on top.
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, 4), Paint()..color = _woodMid);
+    canvas.drawRect(
+        Rect.fromLTWH(0, 4, w, 1.5), Paint()..color = const Color(0xFF2E1B10));
+  }
+
+  @override
+  bool shouldRepaint(_AwningPainter old) => false;
 }

@@ -12,6 +12,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,6 +120,25 @@ class TowerBonfireInfo extends ConsumerWidget {
 const int _cell = 64;
 const double _k = 2;
 
+/// Where the merchants of a Market sit, in a [box] the plate covers. The
+/// Market's fire is in the middle of the stage, the hero seated to its left, the
+/// merchants to its right, nearer the camera than the fire's foot by
+/// [towerMerchantDrop], facing it (the user, 9-10 December: the fire in the
+/// centre, the merchants sit by it, an even spacing). Returns the feet.
+const double towerMerchantDrop = 8;
+List<Offset> towerMerchantSpots(Size box, int band, int count) {
+  final ground = towerBandGround[band] ?? towerBandGround[1]!;
+  final w = box.width, h = box.height;
+  final s = w / 360 > h / 640 ? w / 360 : h / 640;
+  final dy = (h - 640 * s) / 2;
+  final y = dy + ground.dy * 640 * s + towerMerchantDrop;
+  final fireX = w / 2;
+  return switch (count) {
+    1 => [Offset(fireX + 88, y)],
+    _ => [Offset(fireX + 80, y), Offset(fireX + 144, y)],
+  };
+}
+
 /// A sprite sheet of 64 px frames, and where its figure stands in a frame
 /// (the lowest row and the middle column of what is drawn), read once.
 class _Sheet {
@@ -170,7 +191,8 @@ class TowerBonfireStage extends StatefulWidget {
       required this.professionId,
       this.leaving = false,
       this.keeperSheet,
-      this.stall = false});
+      this.stall = false,
+      this.merchants = const []});
 
   final int band;
   final String raceId, professionId;
@@ -180,6 +202,13 @@ class TowerBonfireStage extends StatefulWidget {
   /// side of it; the hero does not walk in.
   final String? keeperSheet;
   final bool stall;
+
+  /// A Market's merchants (their sitting sheets, towerKeeperSheet): they sit in
+  /// front of the fire (towerMerchantSpots), the hero in his seat.
+  final List<String> merchants;
+
+  /// A Market's stage keeps the fire in the middle (towerMerchantSpots).
+  bool get centred => merchants.isNotEmpty;
 
   /// The fight is starting: the hero stands and walks off to the right.
   final bool leaving;
@@ -195,6 +224,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   DateTime _start = DateTime.now();
   _Sheet? _fire, _hero, _walk;
   ui.Image? _stall;
+  final List<_Sheet?> _merchants = [];
 
   /// When the hero began to leave (the fight starting), null before.
   DateTime? _leaveAt;
@@ -237,6 +267,14 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
           .then((c) => c.getNextFrame())
           .then((f) => mounted ? setState(() => _stall = f.image) : null,
               onError: (_) {});
+    }
+    for (final (i, path) in widget.merchants.indexed) {
+      _merchants.add(null);
+      _loadSheet(path, _sitFrames - 1).then((sh) {
+        if (mounted && i < _merchants.length) {
+          setState(() => _merchants[i] = sh);
+        }
+      });
     }
     if (widget.keeperSheet == null) {
       _loadSheet(
@@ -296,7 +334,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               // The hero: walking in from the left, sitting down, then standing
               // and walking off to the right when the fight starts. Reduce
               // Motion: seated at once, and he does not leave.
-              final heroHome = dx + (ground.dx - 0.17) * 360 * s;
+              final fireAt =
+                  widget.centred ? w / 2 : dx + (ground.dx + 0.13) * 360 * s;
+              final heroHome = widget.centred
+                  ? fireAt - 88
+                  : dx + (ground.dx - 0.17) * 360 * s;
               const startX = -36.0;
               final walkMs = widget.keeperSheet != null
                   ? 0.0
@@ -339,10 +381,15 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   fire: _fire,
                   hero: sheet,
                   stall: _stall,
+                  merchants: _merchants,
+                  merchantSpots: widget.merchants.isEmpty
+                      ? const []
+                      : towerMerchantSpots(
+                          Size(w, h), widget.band, widget.merchants.length),
                   stallRight:
                       math.min(w - 2, dx + (ground.dx + 0.13) * 360 * s + 150),
                   heroScale: walking ? _walkK : _k,
-                  fireX: dx + (ground.dx + 0.13) * 360 * s,
+                  fireX: fireAt,
                   heroX: heroX,
                   groundY: gy,
                   fireFrame: fireFrame,
@@ -366,6 +413,8 @@ class _StagePainter extends CustomPainter {
     required this.fire,
     required this.hero,
     required this.stall,
+    required this.merchants,
+    required this.merchantSpots,
     required this.stallRight,
     required this.heroScale,
     required this.fireX,
@@ -378,6 +427,10 @@ class _StagePainter extends CustomPainter {
   });
 
   final _Sheet? fire, hero;
+
+  /// The merchants' sheets and where each sits (towerMerchantSpots).
+  final List<_Sheet?> merchants;
+  final List<Offset> merchantSpots;
   final double fireX, heroX, groundY, bob, flicker, heroScale, stallRight;
 
   /// The merchant's stall (null off a merchant's floor): its foot on the floor,
@@ -451,6 +504,22 @@ class _StagePainter extends CustomPainter {
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, 0, _k);
     if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
+    // The merchants sit in front of the fire, over its base.
+    for (var i = 0; i < merchants.length && i < merchantSpots.length; i++) {
+      final m = merchants[i];
+      if (m == null) continue;
+      final at = merchantSpots[i];
+      canvas.drawOval(
+          Rect.fromCenter(center: Offset(at.dx, at.dy), width: 70, height: 11),
+          shade);
+      // Facing the fire (the sheets face east; they sit to its right).
+      canvas.save();
+      canvas.translate(at.dx, 0);
+      canvas.scale(-1, 1);
+      canvas.translate(-at.dx, 0);
+      draw(m, 8, at.dx, at.dy - groundY, _k); // the last of the sitting frames
+      canvas.restore();
+    }
   }
 
   @override
@@ -461,6 +530,7 @@ class _StagePainter extends CustomPainter {
       old.fire != fire ||
       old.hero != hero ||
       old.stall != stall ||
+      !listEquals(old.merchants, merchants) ||
       old.heroScale != heroScale ||
       old.groundY != groundY ||
       old.fireX != fireX ||
