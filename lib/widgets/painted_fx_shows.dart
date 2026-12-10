@@ -324,6 +324,44 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
           }
         }
       }
+    case 'stone_lock':
+      // The stance locks: Art's slabs sink and scatter, so the shell closing
+      // round the hero is drawn here, a ring of plates and a lintel, glowing
+      // a moment at its edge, then settling.
+      final k = ((ms - 450) / 450).clamp(0.0, 1.0);
+      if (k > 0) {
+        final out = ms < 1250 ? 1.0 : (1 - (ms - 1250) / 250).clamp(0.0, 1.0);
+        const rim = [0xFFA8B5B2, 0xFF819796, 0xFF577277, 0xFF394A50];
+        final hc = (source ?? at).center;
+        final bottom = (source ?? at).bottom;
+        for (final (dx, h) in [
+          (-0.46, 0.9),
+          (-0.26, 1.1),
+          (0.26, 1.1),
+          (0.46, 0.9)
+        ]) {
+          final top = bottom - s * 0.6 * h * k;
+          final r = Rect.fromLTRB(
+              hc.dx + dx * s - px * 3, top, hc.dx + dx * s + px * 3, bottom);
+          canvas.drawRect(r, fill(Color(rim[2]), out));
+          canvas.drawRect(r, line(Color(rim[3]), px, out));
+          canvas.drawRect(Rect.fromLTWH(r.left + px, top + px, px * 2, px * 2),
+              fill(Color(rim[0]), out));
+        }
+        if (k >= 1) {
+          final lintel = Rect.fromLTRB(hc.dx - s * 0.52, bottom - s * 0.7,
+              hc.dx + s * 0.52, bottom - s * 0.7 + px * 3);
+          canvas.drawRect(lintel, fill(Color(rim[2]), out));
+          canvas.drawRect(lintel, line(Color(rim[3]), px, out));
+          final glow = sin(pi * ((ms - 900) / 400).clamp(0.0, 1.0));
+          canvas.drawOval(
+              Rect.fromCenter(
+                  center: hc + Offset(0, s * 0.05),
+                  width: s * 1.1,
+                  height: s * 1.35),
+              line(Color(rim[0]), px, 0.5 * glow * out));
+        }
+      }
     case 'berserk':
       // The edge of the screen pulses red, a red glow on the hero, and the
       // heavy blow leaves a red afterimage.
