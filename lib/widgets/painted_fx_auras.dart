@@ -88,9 +88,7 @@ PaintedPlan auraPlanOf(String effect) {
           ],
           still: 'fx_aura_mana_rise');
     case 'aura_heal':
-      return const PaintedPlan(
-          1400,
-          200,
+      return const PaintedPlan(1400, 200,
           [PaintedLayer('fx_aura_heal', 0, 1400, scale: 1.0, alpha: 0.72)],
           still: 'fx_aura_heal');
     case 'aura_shield':
@@ -111,7 +109,8 @@ PaintedPlan auraPlanOf(String effect) {
             PaintedLayer('fx_aura_stone_slabs', 200, 1500,
                 move: PaintedMove.feet, fadeFrom: 1200),
           ],
-          still: 'fx_aura_stone_slabs');
+          still: 'fx_aura_stone_slabs',
+          script: 'stone_lock');
     case 'aura_radiance':
       return const PaintedPlan(
           1500,
