@@ -494,18 +494,26 @@ extension _FightView on _FightScreenState {
             Image.asset('assets/visuals/tower_ink/ink_alcove.png',
                 filterQuality: FilterQuality.none,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            // The foe's own fight sprite, the figure that stands on the floor
+            // below, smaller (the user, note 27); its icon when it has none.
             Padding(
-              padding: const EdgeInsets.only(top: 22),
-              child: Image.asset('assets/icons/enemies/${enemy.enemyId}.png',
-                  width: 64,
-                  height: 64,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.none,
-                  errorBuilder: (_, __, ___) => HeadAvatar(
-                      id: enemy.enemyId,
-                      name: enemy.displayName,
-                      accent: gold,
-                      size: 56)),
+              padding: const EdgeInsets.only(top: 30),
+              child: foeHasFightFigure(enemy.enemyId)
+                  ? SizedBox(
+                      key: const Key('fight_setup_foe_figure'),
+                      height: 64,
+                      child: FightFigures(
+                          allies: const [], foes: [enemy.enemyId], height: 64))
+                  : Image.asset('assets/icons/enemies/${enemy.enemyId}.png',
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.none,
+                      errorBuilder: (_, __, ___) => HeadAvatar(
+                          id: enemy.enemyId,
+                          name: enemy.displayName,
+                          accent: gold,
+                          size: 56)),
             ),
           ]),
         ),

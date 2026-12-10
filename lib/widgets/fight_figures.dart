@@ -26,6 +26,9 @@ double fightFigureHeight(double width) => width < 340
         ? 54
         : 62;
 
+/// Whether foe [id] has a fight sprite (the figure that stands on the floor).
+bool foeHasFightFigure(String id) => _fightFigureSet(id, ally: false) != null;
+
 /// The sprite of a fighter: `hero` is the player's hero ([hero], the ronin
 /// by default); [ally] fighters are companions (drawn mirrored, their art
 /// faces west), the rest enemies.
