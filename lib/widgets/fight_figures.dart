@@ -14,6 +14,7 @@ import '../screens/tower/ink/ink_palette.dart' show inkGold, inkPaper, inkRed;
 import '../screens/tower/ink/ink_sprites.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import 'fight_sprites.dart';
+import 'figure_anchors.dart';
 import 'foe_breath.dart';
 import 'hero_anim.dart';
 import 'hero_sprite.dart';
@@ -172,6 +173,11 @@ class _FightFiguresState extends State<FightFigures> {
     }
   }
 
+  GlobalKey? _keyOf(bool ally, int index) {
+    final keys = ally ? widget.allyKeys : widget.foeKeys;
+    return keys != null && index < keys.length ? keys[index] : null;
+  }
+
   Widget _figure(String id, {required bool ally, int index = 0}) {
     final set = _fightFigureSet(id, ally: ally, hero: heroSpriteOf(context));
     if (set == null) return const SizedBox.shrink();
@@ -193,9 +199,10 @@ class _FightFiguresState extends State<FightFigures> {
                     ? const SizedBox.shrink()
                     : ally
                         ? _stand(w, h, use, ally,
-                            _InkFigurePainter(snap.data!, use, k))
+                            _InkFigurePainter(snap.data!, use, k), index: index)
                         // A foe breathes (foe_breath.dart).
                         : _stand(w, h, use, ally, null,
+                            index: index,
                             child: FoeBreath(
                                 image: snap.data!,
                                 phase: index,
@@ -212,8 +219,10 @@ class _FightFiguresState extends State<FightFigures> {
             : image == null
                 ? null
                 : ally
-                    ? _stand(w, h, use, ally, _FigurePainter(image, use))
+                    ? _stand(w, h, use, ally, _FigurePainter(image, use),
+                        index: index)
                     : _stand(w, h, use, ally, null,
+                        index: index,
                         child: FoeBreath(
                             image: image,
                             phase: index,
@@ -232,6 +241,7 @@ class _FightFiguresState extends State<FightFigures> {
           // is what shows with no strips, Reduce Motion or the setting off.
           child: id == 'hero' && ids.race.isNotEmpty
               ? _stand(w, h, use, ally, null,
+                  index: index,
                   child: HeroAnim(
                       key: const Key('fight_hero_anim'),
                       raceId: ids.race,
@@ -250,7 +260,7 @@ class _FightFiguresState extends State<FightFigures> {
 
   Widget _stand(
           double w, double h, FightSpriteSet use, bool ally, CustomPainter? p,
-          {Widget? child}) =>
+          {Widget? child, int index = 0}) =>
       OverflowBox(
         alignment: Alignment.bottomCenter,
         minWidth: w,
@@ -259,9 +269,14 @@ class _FightFiguresState extends State<FightFigures> {
         maxHeight: h,
         child: Transform.translate(
           offset: Offset(0, use.footInset * (h / use.frameHeight)),
-          child: Transform.scale(
-            scaleX: (ally && !use.facesEast) ? -1 : 1,
-            child: child ?? CustomPaint(size: Size(w, h), painter: p),
+          // The anchors (figure_anchors.dart) read this box: the drawn sprite.
+          child: FigureAnchorMark(
+            figure: _keyOf(ally, index),
+            ally: ally,
+            child: Transform.scale(
+              scaleX: (ally && !use.facesEast) ? -1 : 1,
+              child: child ?? CustomPaint(size: Size(w, h), painter: p),
+            ),
           ),
         ),
       );

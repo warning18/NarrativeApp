@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../combat/skill_vfx.dart';
 import '../theme/stitched_ink.dart' show InkFonts;
+import 'figure_anchors.dart';
 import 'painted_fx.dart';
 import 'pixel_portrait.dart';
 import 'pixel_vfx.dart';
@@ -309,6 +310,10 @@ bool _isBlow(VfxStyle style, VfxTextKind kind) {
 /// [key]'s widget rect in global coordinates, or null when it is not laid
 /// out.
 Rect? globalRectOf(GlobalKey key) {
+  // A fighter's figure: the drawn sprite's body, not the box round it
+  // (figure_anchors.dart).
+  final body = FigureAnchors.bodyOf(key);
+  if (body != null) return body;
   final box = key.currentContext?.findRenderObject();
   if (box is RenderBox && box.attached && box.hasSize) {
     return box.localToGlobal(Offset.zero) & box.size;

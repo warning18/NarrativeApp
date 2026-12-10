@@ -131,6 +131,7 @@ const Set<String> paintedShowpieces = {
   'show_serpent',
   'show_wolves',
   'show_scythe',
+  'show_bash',
   'show_shadow',
   'show_tempest',
   'giant_foot',

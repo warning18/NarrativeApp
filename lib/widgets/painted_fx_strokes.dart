@@ -38,7 +38,6 @@ const Map<String, PaintedFx> strokeFxMap = {
   'orc_savage_cleave': PaintedFx('stroke_heavy', 'None'),
   'warrior_execute': PaintedFx('stroke_blade', 'None', hits: 3),
   'warrior_matriarch_reckoning': PaintedFx('stroke_blade', 'None', hits: 3),
-  'warrior_shield_bash': PaintedFx('stroke_impact', 'None'),
   'guard_break': PaintedFx('stroke_impact', 'None'),
   'improvised_strike': PaintedFx('stroke_impact', 'None'),
   'warrior_quarry_break': PaintedFx('stroke_impact', 'Earth', hits: 2),

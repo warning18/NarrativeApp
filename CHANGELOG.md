@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.303+1385]
+
+- Effects now hit the figure, in every set-up (the user: "every attack is off target... set a target tag associated to the sprite"). Each fighter's drawn sprite registers named anchors (centre, head, feet, weapon hand) and every effect, stroke, showpiece, aura, float and hit flash asks for them instead of using the box round the figure, which sat off the sprite for the rival's and the boss's big figures (and the boss scene's figures had no key at all). The shield bash is now a shield flying off the hero and slamming into the foe, with a ring of force. An ambush no longer shows the floor's old screen for a moment before the fight: the check's pop-in and the ambush banner stay up until the fight covers them. Display only: no number or rule changed.
+
 ## [2.10.302+1384]
 
 - The five painted showpieces, with Art's strips (the user: "make them with pixel lab, and the hand should handle the striking sword"): Void Blast's skeletons claw up out of a cracked ground and heap into a mound; the Matriarch's Reckoning is a giant spectral hand that reaches in behind the hero, grips a giant sword and makes one enormous straight cut across the line; Venomous Ambush a giant serpent rising behind the foe and striking down with its venom; Call of the Wilds spirit wolves that cross the stage and hit; Reaping Whirl a spectral scythe that reaps the whole line. And the two mixes: after the giant foot has stamped in a fight, Void Blast's skeletons rise from its crack; a warrior who knows the Quarry Break sees the earth split along the hand's cut. Display only: no number or rule changed.
