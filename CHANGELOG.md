@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.290+1372]
+
+- The next foe's banner by the bonfire is Art's painted cloth, one of ten families (beast, undead, outlaw, warden, cultist, construct, giant, void, angel, demon; the family of each foe is generated from its kind and faction), swaying in the draught, with the foe's shadow on the middle of it as before; a tap still names the foe, a second enters the fight.
+- The boss effects are painted: the Archon's eclipse, the Rat Matriarch's brood and the Warden's bone storm; the Sovereign's unmaking plays the void strip and the Inquisition's judgment the sigil strike.
+- The plague hound idles with Art's painted loop (the user checks it in the game before any other foe gets one).
+
 ## [2.10.289+1371]
 
 - The Market is the bonfire stage (the user: "make the bonfire the center", "keep the merchant sitting next to the bonfire and tappable"): the fire in the middle, the hero seated on its left, the merchants (the trader, and the smith at the floor-20 shop) seated on its right facing it, each with a name tag and a ring; the old stall row and plate are gone.
