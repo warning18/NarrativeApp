@@ -18,7 +18,7 @@
 part of 'painted_fx.dart';
 
 /// Art's aura strips are in: the hero's buffs play them. Off until they land.
-const bool paintedAurasOn = false;
+const bool paintedAurasOn = true;
 
 /// The hero-buff effects that become auras: the old painted effect -> its aura.
 const Map<String, String> _auraOf = {
@@ -89,7 +89,9 @@ PaintedPlan auraPlanOf(String effect) {
           still: 'fx_aura_mana_rise');
     case 'aura_heal':
       return const PaintedPlan(
-          1400, 200, [PaintedLayer('fx_aura_heal', 0, 1400, scale: 1.2)],
+          1400,
+          200,
+          [PaintedLayer('fx_aura_heal', 0, 1400, scale: 1.0, alpha: 0.72)],
           still: 'fx_aura_heal');
     case 'aura_shield':
       return const PaintedPlan(
@@ -97,7 +99,7 @@ PaintedPlan auraPlanOf(String effect) {
           120,
           [
             PaintedLayer('fx_aura_shield', 0, 1300,
-                sized: true, fadeFrom: 1000),
+                sized: true, pulse: true, fadeFrom: 1000),
           ],
           still: 'fx_aura_shield');
     case 'aura_stone':
@@ -118,7 +120,7 @@ PaintedPlan auraPlanOf(String effect) {
             PaintedLayer('fx_aura_radiance_halo', 0, 1500,
                 move: PaintedMove.feet),
             PaintedLayer('fx_aura_radiance_shaft', 0, 1500,
-                move: PaintedMove.feet, scale: 1.3),
+                move: PaintedMove.feet, scale: 1.3, alpha: 0.78),
           ],
           still: 'fx_aura_radiance_shaft');
     case 'aura_shout':

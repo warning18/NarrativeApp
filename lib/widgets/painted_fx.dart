@@ -150,7 +150,15 @@ class PaintedLayer {
       this.side = 0,
       this.onSource = false,
       this.sized = false,
+      this.pulse = false,
+      this.alpha = 1,
       this.fadeFrom});
+
+  /// How opaque the layer is drawn (a heavy painted column made lighter).
+  final double alpha;
+
+  /// Breathes a little (a still dome that barely moves).
+  final bool pulse;
 
   /// Scaled by the effect's [PaintedFx.size].
   final bool sized;
@@ -385,7 +393,11 @@ bool paintPainted(
     if (lt < 0 || lt > 1) continue;
     final image = images[l.strip]!;
     final showpiece = image.height > 64;
-    final scale = u * l.scale * (l.sized ? fx.size : 1) * (showpiece ? 0.8 : 1);
+    final scale = u *
+        l.scale *
+        (l.sized ? fx.size : 1) *
+        (l.pulse ? 1 + 0.05 * sin(lt * 4 * pi) : 1) *
+        (showpiece ? 0.8 : 1);
     final home = l.onSource ? (sourceRect ?? rect) : at;
     final frame = l.f0 + (lt * (l.f1 - l.f0)).floor().clamp(0, l.f1 - l.f0 - 1);
     var alpha = 1.0;
@@ -393,7 +405,7 @@ bool paintPainted(
       final k = (t * plan.ms - l.fadeFrom!) / (l.to - l.fadeFrom!);
       alpha = (1 - k).clamp(0.0, 1.0);
     }
-    final paint = _paint(alpha);
+    final paint = _paint(alpha * l.alpha);
     switch (l.move) {
       case PaintedMove.at:
         var c = home.center;
