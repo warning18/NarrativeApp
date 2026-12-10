@@ -149,6 +149,26 @@ void main() {
     }
   });
 
+  test('the mixes: the rain on frozen ice, the pillar that pulls a meteor', () {
+    final rain = strokeFxMap['wrath_of_dawn']!.withMix('frozen');
+    expect(rain.forHit(0, 5).plan.script, 'shatter');
+    expect(rain.forHit(1, 5).plan.script, isNull);
+    expect(strokeFxMap['wrath_of_dawn']!.forHit(0, 5).plan.script, isNull);
+    for (var ms = 0.0; ms <= 1300; ms += 25) {
+      final rec = ui.PictureRecorder();
+      paintShow(Canvas(rec), rain.forHit(0, 5).plan, const Size(400, 300),
+          const Rect.fromLTWH(200, 60, 90, 90), null, 90, ms);
+      rec.endRecording();
+    }
+    final pillars = strokeFxMap['arcane_convergence']!.withMix('meteor');
+    final big = pillars.forHit(3, 4).plan;
+    expect(big.layers.map((l) => l.strip), ['fx_meteor']);
+    expect(pillars.forHit(0, 4).plan.layers, isEmpty);
+    expect(
+        strokeFxMap['arcane_convergence']!.forHit(3, 4).plan.layers, isEmpty);
+    expect(pillars.forHit(3, 4).mix, 'meteor', reason: 'the mix rides the hit');
+  });
+
   test('a stroke plan is straight cuts, in order, the last one landing', () {
     for (final fx in strokeFxMap.values) {
       final plan = fx.plan;

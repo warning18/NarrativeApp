@@ -292,6 +292,38 @@ void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
             Rect.fromCenter(center: hero, width: s * 0.9, height: s * 1.2),
             fill(tone('Void', 1), 0.28 * haze));
       }
+    case 'shatter':
+      // The ice block stands round the foe until the big sword lands (the
+      // fourth burst, 4 gaps and a fall in), then bursts into shards.
+      const landAt = 4 * 80.0 + 340;
+      if (ms < landAt) {
+        final r = Rect.fromCenter(
+            center: c + Offset(0, s * 0.05), width: s * 0.78, height: s * 1.12);
+        final a = ms < 120 ? ms / 120 : 1.0;
+        canvas.drawRect(r, fill(tone('Ice', 1), 0.32 * a));
+        canvas.drawRect(r, line(tone('Ice', 0), px, 0.9 * a));
+        canvas.drawLine(r.topLeft + Offset(px * 2, px * 2),
+            r.topLeft + Offset(px * 8, px * 8), line(tone('Ice', 0), px, a));
+      } else {
+        final k = (ms - landAt) / 520;
+        if (k >= 0 && k <= 1) {
+          for (var i = 0; i < 9; i++) {
+            final ang = (i / 9) * 2 * pi + 0.3;
+            final r = s * (0.15 + 0.6 * k);
+            final o =
+                c + Offset(cos(ang) * r, sin(ang) * r * 0.9 + s * 0.5 * k * k);
+            final side = Offset(-sin(ang), cos(ang)) * px;
+            final tip = o + Offset(cos(ang) * px * 3, sin(ang) * px * 3);
+            final shard = Path()
+              ..moveTo(tip.dx, tip.dy)
+              ..lineTo(o.dx + side.dx, o.dy + side.dy)
+              ..lineTo(o.dx - side.dx, o.dy - side.dy)
+              ..close();
+            canvas.drawPath(
+                shard, fill(i.isEven ? tone('Ice', 0) : tone('Ice', 1), 1 - k));
+          }
+        }
+      }
     case 'berserk':
       // The edge of the screen pulses red, a red glow on the hero, and the
       // heavy blow leaves a red afterimage.
