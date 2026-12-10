@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.294+1376]
+
+- The warrior's and the plain strikes are straight and heavy (the user, after the storyboard): one thick straight cut drawn by code in the Apollo palette, a hit-stop and a hard flash on contact, a small nudge, then gone, with fewer sparks. The bigger blows play as a chain, the last cut the biggest: a skill at damage x1.4 plays two cuts, x1.5 and up three, and the whirlwinds and the executes always three (the whirl as three straight cuts through the foe). Basic and lucky strike, power strike, heavy attack, final stand, savage cleave, the executes, the shield bash, guard break, improvised strike, quarry break, bastion slam and the whirlwinds; stances, shouts, the giant's foot and the other classes' skills are as before.
+
 ## [2.10.293+1375]
 
 - The Tower's inventory (the user's pick, option A): a double tap of the seated hero at the bonfire opens it (a one-time hint, "Double-tap your hero", names the gesture), as do the Stats, Gear and Dice banners on their own tab. The Gear tab shows the hero in his stone niche with the six worn slots on either side (a piece's rarity tints its border), a 6 x 3 bag holding the potions and antidotes and the pieces set aside, and a bar that compares a tapped piece with the worn one (green for a rise, red for a drop). A ribbon (Equipment, Stats, Dice) and a swipe switch tabs. Look only: nothing is worn from the bag, since a piece replaced cannot be worn again.

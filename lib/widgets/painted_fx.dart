@@ -18,30 +18,41 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../combat/skill_vfx.dart';
+import '../theme/palette.dart';
 import 'pixel_vfx.dart';
 
 part 'painted_fx_map.dart';
 part 'painted_fx_foe_map.dart';
+part 'painted_fx_strokes.dart';
 
 /// One skill's painted effect: its [effect], the [element] that tints a
 /// family, whether it plays on the hero ([onHero], else on the foe) and
 /// [warm] (a holy skill on fire's ramp).
 class PaintedFx {
   const PaintedFx(this.effect, this.element,
-      {this.onHero = false, this.warm = false});
+      {this.onHero = false, this.warm = false, this.hits = 1});
+
+  /// A code-drawn strike of [hits] chained strokes (see painted_fx_strokes.dart);
+  /// [effect] is then `stroke_` and its kind.
+  final int hits;
   final String effect;
   final String element;
   final bool onHero;
   final bool warm;
 
   /// The effect's plan.
-  PaintedPlan get plan => paintedPlanOf(effect);
+  PaintedPlan get plan =>
+      isStroke ? strokePlanOf(effect, hits) : paintedPlanOf(effect);
+
+  /// A straight-stroke strike, drawn by code.
+  bool get isStroke => effect.startsWith('stroke_');
 }
 
 /// The painted effect of [skillId] (a hero's skill or spell, or a foe's own
 /// skill, v2.10.281), or null (an unknown one).
-PaintedFx? paintedFxFor(String? skillId) =>
-    skillId == null ? null : (skillFxMap[skillId] ?? foeSkillFxMap[skillId]);
+PaintedFx? paintedFxFor(String? skillId) => skillId == null
+    ? null
+    : (strokeFxMap[skillId] ?? skillFxMap[skillId] ?? foeSkillFxMap[skillId]);
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {
@@ -122,7 +133,21 @@ class PaintedLayer {
 
 class PaintedPlan {
   const PaintedPlan(this.ms, this.impactMs, this.layers,
-      {this.flashes = const [], this.hard = false, this.still});
+      {this.flashes = const [],
+      this.hard = false,
+      this.still,
+      this.strokes = const [],
+      this.sparks = const [],
+      this.crack = false});
+
+  /// The ground cracks under the last blow.
+  final bool crack;
+
+  /// Straight strokes drawn by code over the target (v2.10.294).
+  final List<PaintedStroke> strokes;
+
+  /// Small square sparks: (at ms, count, spread, in units of the target).
+  final List<(int, int, double)> sparks;
 
   /// How long it plays at x1, ms, and when its blow lands.
   final int ms;
@@ -341,6 +366,7 @@ bool paintPainted(
         _blit(canvas, image, 0, foot, scale, _paint(alpha * fadeIn));
     }
   }
+  paintStrokes(canvas, plan, at.center, s, t * plan.ms);
   for (final (from, to, k) in plan.flashes) {
     final lt = (t - ms(from)) / (ms(to) - ms(from));
     if (lt < 0 || lt > 1) continue;
@@ -369,6 +395,15 @@ void paintPaintedStill(
   required double sinceBlowMs,
   required double s,
 }) {
+  if (fx.isStroke) {
+    final plan = fx.plan;
+    if (sinceBlowMs < 0 || sinceBlowMs > 500) return;
+    final at = fx.onHero && sourceRect != null ? sourceRect : rect;
+    // The last stroke, still, fading.
+    paintStrokes(canvas, plan, at.center, s, plan.strokes.last.to.toDouble(),
+        fade: 1 - sinceBlowMs / 500);
+    return;
+  }
   final strip = fx.plan.still ?? 'fx_${fx.effect}';
   final image = PixelVfxTints.of(strip, palette);
   if (image == null) {
