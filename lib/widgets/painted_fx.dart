@@ -39,7 +39,25 @@ class PaintedFx {
       this.step = 0,
       this.gap = 120,
       this.mendAfterMs = 250,
+      this.mix,
       this.size = 1.0});
+
+  /// A mix of two showpieces (v2.10.301): 'frozen' (the rain of swords on a foe
+  /// the blizzard froze), 'meteor' (the convergence's great pillar pulls a
+  /// meteor down). Display only, set by the fight from what it knows.
+  final String? mix;
+
+  /// This effect as a mix.
+  PaintedFx withMix(String? m) => PaintedFx(effect, element,
+      onHero: onHero,
+      warm: warm,
+      hits: hits,
+      split: split,
+      step: step,
+      gap: gap,
+      mendAfterMs: mendAfterMs,
+      mix: m,
+      size: size);
 
   /// How big its sized layers play (the shield's dome and shield follow the
   /// block amount, see [auraSizeOf]).
@@ -47,7 +65,7 @@ class PaintedFx {
 
   /// This effect at [k] times the size of its sized layers.
   PaintedFx sized(double k) => PaintedFx(effect, element,
-      onHero: onHero, warm: warm, hits: hits, size: k);
+      onHero: onHero, warm: warm, hits: hits, mix: mix, size: k);
 
   /// Ms between the small bursts of a [split] chain, and when the mend of a
   /// skill that also heals plays after its blow (the rain of swords waits for
@@ -63,7 +81,7 @@ class PaintedFx {
 
   /// This effect as the [i]th small hit of its [split].
   PaintedFx forHit(int i, [int of = 1]) =>
-      PaintedFx(effect, element, step: i, split: of);
+      PaintedFx(effect, element, step: i, split: of, mix: mix);
 
   /// A code-drawn strike of [hits] chained strokes (see painted_fx_strokes.dart);
   /// [effect] is then `stroke_` and its kind.
@@ -79,7 +97,7 @@ class PaintedFx {
       : isShow
           ? showPlanOf(effect, step, split, element)
           : isStroke
-              ? strokePlanOf(effect, hits, step, element, split)
+              ? strokePlanOf(effect, hits, step, element, split, mix)
               : paintedPlanOf(effect);
 
   /// A showpiece built by code and strips together (painted_fx_shows.dart).
@@ -106,6 +124,7 @@ PaintedFx? paintedFxFor(String? skillId) {
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {
+  'stroke_pillar',
   'show_meteor',
   'show_shadow',
   'show_tempest',

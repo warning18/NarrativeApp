@@ -87,7 +87,7 @@ PaintedStroke _diag(int at, double w, {bool back = false, bool last = false}) {
 
 /// The plan of the stroke effect [effect] (`stroke_` and its kind) with [hits] cuts.
 PaintedPlan strokePlanOf(String effect, int hits,
-    [int step = 0, String element = 'None', int of = 1]) {
+    [int step = 0, String element = 'None', int of = 1, String? mix]) {
   final kind = effect.substring('stroke_'.length);
   final n = hits.clamp(1, 3);
   final strokes = <PaintedStroke>[];
@@ -165,8 +165,8 @@ PaintedPlan strokePlanOf(String effect, int hits,
       hard = true;
   }
   if (kind == 'flick' || kind == 'stab') return _rogueHit(kind, step, element);
-  if (kind == 'rain') return _rainSword(step, of, element);
-  if (kind == 'pillar') return _pillar(step, of, element);
+  if (kind == 'rain') return _rainSword(step, of, element, mix);
+  if (kind == 'pillar') return _pillar(step, of, element, mix);
   if (kind == 'blizzard') return _blizzard(element);
   final end = strokes.last.to + (element == 'None' ? 160 : 460);
   final contact = strokes.last.from + (_cutMs ~/ 3);
@@ -542,11 +542,11 @@ const List<double> _rainX = [-0.5, 0.48, -0.2, 0.24];
 const int _swordHoverMs = 120;
 const int _swordFallMs = 140;
 
-PaintedPlan _rainSword(int step, int of, String element) {
+PaintedPlan _rainSword(int step, int of, String element, String? mix) {
   final big = of > 1 && step == of - 1;
   final dx = big ? 0.0 : _rainX[step % _rainX.length];
   final land = big ? 340 : _swordHoverMs + _swordFallMs;
-  return PaintedPlan(
+  final plan = PaintedPlan(
     big ? 1250 : 1150,
     land,
     const [],
@@ -558,6 +558,9 @@ PaintedPlan _rainSword(int step, int of, String element) {
     sword: (dx, big),
     dim: step == 0,
   );
+  // On a foe the blizzard froze, the first burst draws the ice block that the
+  // big sword shatters (see paintShow 'shatter').
+  return mix == 'frozen' && step == 0 ? plan.withScript('shatter') : plan;
 }
 
 /// Draws a falling sword of the rain: it hangs point-down with a glint, falls
@@ -652,15 +655,23 @@ void paintSword(
 
 const List<double> _pillarX = [-0.42, 0.42, 0.0];
 
-PaintedPlan _pillar(int step, int of, String element) {
+PaintedPlan _pillar(int step, int of, String element, String? mix) {
   final big = of > 1 && step == of - 1;
   final dx = big ? 0.0 : _pillarX[step % _pillarX.length];
   const strike = 60;
+  // The great pillar of a hero who knows the Meteor pulls one down it.
+  final meteor = big && mix == 'meteor';
   return PaintedPlan(
-    big ? 900 : 620,
-    strike,
-    const [],
-    flashes: [(strike, strike + (big ? 120 : 70), big ? 0.9 : 0.4)],
+    meteor ? 1300 : (big ? 900 : 620),
+    meteor ? 650 : strike,
+    meteor ? const [PaintedLayer('fx_meteor', 150, 1050)] : const [],
+    flashes: [
+      (
+        meteor ? 650 : strike,
+        (meteor ? 650 : strike) + (big ? 140 : 70),
+        big ? 0.9 : 0.4
+      )
+    ],
     hard: big,
     element: element,
     pillar: (dx, big),

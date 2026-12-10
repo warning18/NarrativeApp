@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.301+1383]
+
+- Two mixes of showpieces, from what the fight already knows (the user: "mixing them with actual ones too"): a Wrath of Dawn on a foe the Winter Hush froze earlier in the fight makes the rain of swords land on its ice block, which shatters into shards when the big sword lands; an Arcane Convergence cast by a hero who also knows the Meteor has its great pillar pull a meteor down it. Display only: no number or rule changed.
+
 ## [2.10.300+1382]
 
 - The hero's buffs are auras, painted by Art (the user: "skills enhancing the player should be more like an aura from the ground or the top surrounding the player", "please generate it with pixel art"): mana is a blue ring lit on the floor with light rising round the hero, a heal a shower of light from above, a shield a see-through dome with a shield plate that breathes and grows with the block it gives, a stone stance slabs rising round the hero with a shell closing over them, radiance a shaft of light with a halo on the floor, a shout rings spreading on the ground with embers (fire for the war shouts, light for the rallies). Display only: the numbers are the ones the rules give.

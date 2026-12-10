@@ -2,7 +2,31 @@ part of '../fight_screen.dart';
 
 /// The on-screen effects: screen shake, and the effects played for
 /// faces, enemy moves and spells.
+/// The foes the Winter Hush froze in each fight (a display memory, so the rain
+/// of swords that follows can shatter their ice): by the fight's state object.
+final Expando<Set<String>> _icedFoes = Expando<Set<String>>('iced foes');
+
 extension _FightEffects on _FightScreenState {
+  /// The mixes of two showpieces (v2.10.301), from what the fight already
+  /// knows: the Winter Hush marks the foe it froze, and a Wrath of Dawn on that
+  /// foe shatters the ice; the Arcane Convergence of a hero who also knows the
+  /// Meteor pulls a meteor down its great pillar. Display only.
+  PaintedFx? _mixedFx(PaintedFx? fx, _PartyMember actor, _EnemyMember? target) {
+    if (fx == null) return null;
+    final iced = _icedFoes[this] ??= <String>{};
+    if (fx.effect == 'stroke_blizzard' && target != null) {
+      iced.add(target.key);
+    } else if (fx.effect == 'stroke_rain' &&
+        target != null &&
+        iced.remove(target.key)) {
+      return fx.withMix('frozen');
+    } else if (fx.effect == 'stroke_pillar' &&
+        actor.skillTiers.containsKey('mage_meteor')) {
+      return fx.withMix('meteor');
+    }
+    return fx;
+  }
+
   // ---- The Tower's panel effects (fight_panel_fx.dart) ----
 
   /// Listens to the fight's hits and poison ticks.
@@ -170,11 +194,14 @@ extension _FightEffects on _FightScreenState {
     final support = isSupportSkill(skill);
     // The skill's painted effect (v2.10.264, see painted_fx.dart): a plain
     // strike plays the basic strike's. An enemy's skill has none.
-    final painted = paintedFxFor(face.type == 'Skill'
-        ? _effectiveSkillId(face)
-        : face.type == 'Attack'
-            ? 'basic_strike'
-            : null);
+    final painted = _mixedFx(
+        paintedFxFor(face.type == 'Skill'
+            ? _effectiveSkillId(face)
+            : face.type == 'Attack'
+                ? 'basic_strike'
+                : null),
+        actor,
+        target);
     var paintedUsed = false;
     final pace = _foeTime(1000).inMilliseconds / 1000;
     // A plain strike plays at the weight of the weapon in hand.
