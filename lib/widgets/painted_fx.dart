@@ -95,7 +95,7 @@ class PaintedFx {
   PaintedPlan get plan => isAura
       ? auraPlanOf(effect)
       : isShow
-          ? showPlanOf(effect, step, split, element)
+          ? showPlanOf(effect, step, split, element, mix)
           : isStroke
               ? strokePlanOf(effect, hits, step, element, split, mix)
               : paintedPlanOf(effect);
@@ -126,6 +126,11 @@ PaintedFx? paintedFxFor(String? skillId) {
 const Set<String> paintedShowpieces = {
   'stroke_pillar',
   'show_meteor',
+  'show_skeletons',
+  'show_hand',
+  'show_serpent',
+  'show_wolves',
+  'show_scythe',
   'show_shadow',
   'show_tempest',
   'giant_foot',
@@ -167,7 +172,7 @@ VfxPalette paintedPalette(PaintedFx fx) {
 
 // -------------------------------------------------------------------- plans
 
-enum PaintedMove { at, feet, fall, comet, shadow }
+enum PaintedMove { at, feet, fall, comet, shadow, run }
 
 class PaintedLayer {
   const PaintedLayer(this.strip, this.from, this.to,
@@ -184,7 +189,12 @@ class PaintedLayer {
       this.dx = 0,
       this.dy = 0,
       this.fromTarget = false,
+      this.rise = 0,
       this.fadeFrom});
+
+  /// A bottom-anchored layer starts this many frame-heights below the ground
+  /// and rises into place over the first third of its window.
+  final double rise;
 
   /// How opaque the layer is drawn (a heavy painted column made lighter).
   final double alpha;
@@ -470,14 +480,18 @@ bool paintPainted(
         if (l.strip == 'fx_dust' && l.side == 0) c += Offset(0, s * 0.3);
         _blit(canvas, image, frame, c, scale, paint, mirror: l.mirror);
       case PaintedMove.feet:
+        final up = l.rise == 0
+            ? 0.0
+            : l.rise * image.height * scale * (1 - (lt * 3).clamp(0.0, 1.0));
         _blit(
             canvas,
             image,
             frame,
-            Offset(home.center.dx + l.dx * s, home.bottom + l.dy * s),
+            Offset(home.center.dx + l.dx * s, home.bottom + l.dy * s + up),
             scale,
             paint,
-            feet: true);
+            feet: true,
+            mirror: l.mirror);
       case PaintedMove.fall:
         // From above the stage onto the target; held there, then gone.
         final end = Offset(home.center.dx, home.center.dy + s * 0.1);
@@ -497,6 +511,16 @@ bool paintPainted(
         final d = pos(min(1.0, lt + 0.03)) - pos(lt);
         _blit(canvas, image, frame, pos(lt), scale, paint,
             angle: atan2(d.dy, d.dx) - 3 * pi / 4);
+      case PaintedMove.run:
+        // A runner crosses the ground from the caster to the target, its stride
+        // cycling the strip's frames.
+        final from =
+            sourceRect?.center ?? Offset(rect.left - s * 2, rect.center.dy);
+        final x = ui.lerpDouble(from.dx, rect.center.dx - s * 0.35, lt)!;
+        final stride = (lt * 24).floor() % 8 + 1;
+        _blit(canvas, image, stride, Offset(x, rect.bottom + l.dy * s), scale,
+            paint,
+            feet: true, mirror: l.mirror);
       case PaintedMove.shadow:
         // The ruined foot stands above the target and does not move; its
         // shadow grows on the target until the blow.

@@ -8,9 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.302+1384]
+
+- The five painted showpieces, with Art's strips (the user: "make them with pixel lab, and the hand should handle the striking sword"): Void Blast's skeletons claw up out of a cracked ground and heap into a mound; the Matriarch's Reckoning is a giant spectral hand that reaches in behind the hero, grips a giant sword and makes one enormous straight cut across the line; Venomous Ambush a giant serpent rising behind the foe and striking down with its venom; Call of the Wilds spirit wolves that cross the stage and hit; Reaping Whirl a spectral scythe that reaps the whole line. And the two mixes: after the giant foot has stamped in a fight, Void Blast's skeletons rise from its crack; a warrior who knows the Quarry Break sees the earth split along the hand's cut. Display only: no number or rule changed.
+
 ## [2.10.301+1383]
 
 - Two mixes of showpieces, from what the fight already knows (the user: "mixing them with actual ones too"): a Wrath of Dawn on a foe the Winter Hush froze earlier in the fight makes the rain of swords land on its ice block, which shatters into shards when the big sword lands; an Arcane Convergence cast by a hero who also knows the Meteor has its great pillar pull a meteor down it. Display only: no number or rule changed.
+
+
 
 ## [2.10.300+1382]
 
