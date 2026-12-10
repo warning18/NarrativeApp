@@ -714,7 +714,9 @@ int? towerExtraBoonPrice(TowerRun run) {
       store.kind != TowerEventKind.merchant ||
       run.stallOffer.isNotEmpty ||
       // The Stranger sells no boon.
-      towerStrangerAt(run, run.store!)) {
+      towerStrangerAt(run, run.store!) ||
+      // Rules 20: nor a Market the trader does not keep.
+      !towerMarketKeepersAt(run, run.store!).trader) {
     return null;
   }
   return towerExtraBoonPriceOf(run, run.store!,
@@ -772,7 +774,9 @@ bool towerSmithOffered(TowerRun run) {
       store.kind == TowerEventKind.merchant &&
       run.floor >= towerSmithFirstFloor &&
       // The Stranger hones for blood only (towerBloodHone).
-      !towerStrangerAt(run, run.store!);
+      !towerStrangerAt(run, run.store!) &&
+      // Rules 20: the smith keeps a stall only where the Market has him.
+      towerMarketKeepersAt(run, run.store!).smith;
 }
 
 /// Whether this store's hone is bought already (one a stall: UX's "sold
@@ -876,6 +880,8 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
   if (store == null || store.kind != TowerEventKind.merchant || kind == null) {
     return run;
   }
+  // Rules 20: the trader's goods only where the Market has him.
+  if (!towerMarketKeepersAt(run, run.store!).trader) return run;
   final floor = run.store!;
   final sold = run.bought[floor] ?? const [];
   if (sold.contains(stockId) || !_canTake(run, kind)) return run;
@@ -955,6 +961,29 @@ bool towerIsMarketAt(TowerRun run, int floor) =>
     !run.isDescent &&
     (towerShopFloorsOf(run.rules).contains(floor) ||
         (run.doorsOn && towerForkQuiet(floor)));
+
+/// The first rules whose Markets keep one keeper usually, two at most (the
+/// user's "1 merchant, max 2", 9 December 2026): towerMarketKeepersAt.
+const int towerMarketKeeperRules = 20;
+
+/// Who keeps the Market after [floor] of [run]: the trader (salve, potions,
+/// the boon and its extras) and the smith (one hone). Before rules 20 the
+/// trader everywhere and the smith from landing towerSmithFirstFloor. On
+/// rules 20 (the user's "1 merchant, max 2"): the two only at the floor-20
+/// shop (the last before the Crown, where the smith's hone matters); every
+/// other Market the trader alone (the late Market doors of forks 22 and 27
+/// lose the smith: measured, every cell of the sweep within 0.3 of rules
+/// 19). A merchant met by chance by the bonfire is no Market: as before.
+({bool trader, bool smith}) towerMarketKeepersAt(TowerRun run, int floor) {
+  final smithFloor = floor + 1 >= towerSmithFirstFloor && run.coinSink;
+  if (run.rules < towerMarketKeeperRules || !towerIsMarketAt(run, floor)) {
+    return (trader: true, smith: smithFloor);
+  }
+  return (
+    trader: true,
+    smith: smithFloor && towerShopFloorsOf(run.rules).contains(floor),
+  );
+}
 
 /// Who keeps the merchant's stall after [floor] of [run]: on rules 19 the
 /// hooded one exactly when he is the Stranger; before, the look of v2.10.271
