@@ -5,6 +5,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'dart:ui' as ui;
+
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/widgets/painted_fx.dart';
@@ -53,6 +56,46 @@ void main() {
     }
     expect(splitDamage(10, 3), [3, 3, 4]);
     expect(splitDamage(2, 5), [1, 1]);
+  });
+
+  test('every element draws its stroke, at every moment, without error', () {
+    const elements = [
+      'Fire',
+      'Ice',
+      'Electricity',
+      'Earth',
+      'Wind',
+      'Water',
+      'Light',
+      'Void'
+    ];
+    for (final element in elements) {
+      for (final kind in ['cut', 'heavy', 'impact', 'lance', 'flick', 'stab']) {
+        final fx = PaintedFx('stroke_$kind', element, hits: 2);
+        final plan = fx.plan;
+        expect(plan.element, element);
+        // The ramp colours the strokes: not the Apollo golds.
+        expect(plan.strokes.first.core.toARGB32() & 0xFFFFFF,
+            isNot(0xFFF6E0 & 0xFFFFFF));
+        for (var ms = 0.0; ms <= plan.ms + 50; ms += 25) {
+          final rec = ui.PictureRecorder();
+          paintStrokes(Canvas(rec), plan, const Offset(100, 100), 90, ms);
+          rec.endRecording();
+        }
+      }
+    }
+    // None keeps the golds; the elemental skills are mapped.
+    expect(const PaintedFx('stroke_cut', 'None').plan.element, 'None');
+    for (final id in [
+      'orc_berserk_rage',
+      'warrior_quarry_break',
+      'warrior_bastion_slam',
+      'rogue_gale_cut',
+      'cleric_dawn_lance',
+      'ranger_camouflage'
+    ]) {
+      expect(strokeFxMap[id]!.element, isNot('None'), reason: id);
+    }
   });
 
   test('a stroke plan is straight cuts, in order, the last one landing', () {

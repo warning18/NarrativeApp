@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.295+1377]
+
+- The elemental sword strikes (the user: "add also some elemental sword strikes", "keep water arc"): the straight cuts of the strike skills take their element's colours and a mark of their own: Fire a flame trail along the blade and falling embers, Ice shards that burst at the contact, Electricity a jagged line that jumps to the ground, Earth rock chips and a ground crack, Wind a thin after-image and a gust of dust, Water the curling splash arc with its drops, Light a cross-shaped flare, Void a ripple that pulls inward. Applied to the strikes whose element is not None: the orc's berserk rage (Fire, three cuts ending on the vertical blow), the quarry break and the bastion slam (Earth), the rogue's gale cut (Wind, small hits), the cleric's dawn lance (Light, two lances) and the ranger's camouflage (Earth).
+
 ## [2.10.294+1376]
 
 - The warrior's and the plain strikes are straight and heavy (the user, after the storyboard): one thick straight cut drawn by code in the Apollo palette, a hit-stop and a hard flash on contact, a small nudge, then gone, with fewer sparks. The heavy blows (power strike, heavy attack, final stand, savage cleave) fall as one fat vertical stroke from above the foe into the ground, with dust spreading both ways and a nudge straight down. The bigger blows play as a chain, the last cut the biggest: a skill at damage x1.4 plays two cuts, x1.5 and up three, and the whirlwinds and the executes always three (the whirl as three straight cuts through the foe). Stances, shouts, the giant's foot are as before.

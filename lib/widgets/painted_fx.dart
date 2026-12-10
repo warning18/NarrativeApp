@@ -54,8 +54,9 @@ class PaintedFx {
   final bool warm;
 
   /// The effect's plan.
-  PaintedPlan get plan =>
-      isStroke ? strokePlanOf(effect, hits, step) : paintedPlanOf(effect);
+  PaintedPlan get plan => isStroke
+      ? strokePlanOf(effect, hits, step, element)
+      : paintedPlanOf(effect);
 
   /// A straight-stroke strike, drawn by code.
   bool get isStroke => effect.startsWith('stroke_');
@@ -152,7 +153,11 @@ class PaintedPlan {
       this.strokes = const [],
       this.sparks = const [],
       this.crack = false,
-      this.nudgeDown = false});
+      this.nudgeDown = false,
+      this.element = 'None'});
+
+  /// The element of a stroke effect: its ramp and its signature.
+  final String element;
 
   /// The blow lands from above: the nudge is straight down.
   final bool nudgeDown;
