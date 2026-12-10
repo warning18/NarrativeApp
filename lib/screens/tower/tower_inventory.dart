@@ -19,6 +19,7 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
+import '../../theme/palette.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/fight_sprites.dart' show heroWalkName;
@@ -309,16 +310,13 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
                     11.5,
                     !aside || worn == null || l.delta == 0
                         ? inkPaper
-                        : (l.delta > 0 ? inkGreenRise : inkRed),
+                        : (l.delta > 0 ? Palette.pixelRise : inkRed),
                     w: FontWeight.w700)),
         ]),
       ]),
     );
   }
 }
-
-/// The green of a rise in the bar.
-const Color inkGreenRise = Color(0xFF6FBF73);
 
 const String _hintKey = 'tower_inventory_hint_seen';
 

@@ -53,6 +53,9 @@ abstract final class Palette {
   static const Color pixelCream = Color(0xFFE8DFC8);
   static const Color pixelSlate = Color(0xFF394A50);
 
+  /// The green of a rise (the inventory's compare bar).
+  static const Color pixelRise = Color(0xFF6FBF73);
+
   // --- white
   static const Color white = Color(0xFFFFFFFF);
 
