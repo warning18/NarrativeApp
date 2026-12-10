@@ -109,95 +109,110 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
   }
 
   /// The merchant's shop as a pop-in over the stage (the user, 10 December:
-  /// "like in rpg games"): a framed window with his portrait, his name and a
-  /// greeting, the coins in hand, his goods as rows and a button to leave.
+  /// "like in rpg games", then "wood planks and looking like a merchant
+  /// stall"): an awning, a plank sign with his name, his portrait and greeting,
+  /// the coins in hand, his goods as rows, and a plank counter to leave by.
   Future<void> _openStall(int i) async {
     setState(() => _open = i);
     final keeper = widget.market.stalls[i].keeper;
-    await showDialog<void>(
+    await showGeneralDialog<void>(
       context: context,
+      barrierDismissible: true,
+      barrierLabel: 'close',
       barrierColor: inkBlack.withValues(alpha: 0.6),
-      builder: (dialogContext) => Consumer(builder: (context, ref, _) {
+      transitionDuration: const Duration(milliseconds: 120),
+      pageBuilder: (dialogContext, _, __) =>
+          Consumer(builder: (context, ref, _) {
         final run = ref.watch(towerProvider).value?.run ?? widget.run;
-        return Dialog(
-          key: Key('tower_market_sheet_$i'),
-          backgroundColor: Colors.transparent,
-          insetPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-                maxWidth: 420,
-                maxHeight: MediaQuery.sizeOf(context).height * 0.78),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                  color: inkBlack,
-                  border: Border.all(color: inkPaper, width: 2),
-                  borderRadius: BorderRadius.circular(6)),
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: DecoratedBox(
-                  decoration:
-                      BoxDecoration(border: Border.all(color: inkSlate)),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 26, 12, 14),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              key: const Key('tower_market_portrait'),
-                              width: 76,
-                              height: 76,
-                              decoration: BoxDecoration(
-                                  color: const Color(0xFF1A1C26),
-                                  border:
-                                      Border.all(color: inkPaper, width: 1.5)),
-                              child: Image.asset(_portrait(keeper),
-                                  fit: BoxFit.contain,
-                                  filterQuality: FilterQuality.none,
-                                  errorBuilder: (_, __, ___) =>
-                                      const SizedBox.shrink()),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(_stallName(ref, keeper),
-                                        style: const TextStyle(
-                                            fontFamily: InkFonts.display,
-                                            fontSize: 20,
-                                            color: inkPaper)),
-                                    const SizedBox(height: 4),
-                                    Text(_greeting(ref, keeper),
-                                        key: const Key('tower_market_greeting'),
-                                        style: const TextStyle(
-                                            fontFamily: InkFonts.prose,
-                                            fontStyle: FontStyle.italic,
-                                            fontSize: 13,
-                                            color: inkSand)),
-                                    TowerCoinChip(coins: run.coins),
-                                  ]),
-                            ),
-                          ]),
-                      const Divider(color: inkSlate, height: 18),
-                      Flexible(
-                          child:
-                              SingleChildScrollView(child: _menu(ref, run, i))),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          key: const Key('tower_market_close'),
-                          style: OutlinedButton.styleFrom(
-                              foregroundColor: inkPaper,
-                              side: const BorderSide(color: inkPaper)),
-                          onPressed: () => Navigator.of(dialogContext).pop(),
-                          child: Text(tr(ref, 'tower_market_close')),
-                        ),
+        return SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                    maxWidth: 420,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.82),
+                child: Material(
+                  key: Key('tower_market_sheet_$i'),
+                  color: Colors.transparent,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const CustomPaint(
+                        size: Size.fromHeight(34), painter: _AwningPainter()),
+                    _Plank(
+                      height: 38,
+                      child: Text(_stallName(ref, keeper),
+                          key: const Key('tower_market_sign'),
+                          style: const TextStyle(
+                              fontFamily: InkFonts.display,
+                              fontSize: 20,
+                              color: _woodCream)),
+                    ),
+                    Flexible(
+                      child: Container(
+                        decoration: const BoxDecoration(
+                            color: _woodDark,
+                            border: Border.symmetric(
+                                vertical:
+                                    BorderSide(color: _woodMid, width: 7))),
+                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  key: const Key('tower_market_portrait'),
+                                  width: 76,
+                                  height: 76,
+                                  decoration: BoxDecoration(
+                                      color: const Color(0xFF1A1C26),
+                                      border: Border.all(
+                                          color: _woodLight, width: 2)),
+                                  child: Image.asset(_portrait(keeper),
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.none,
+                                      errorBuilder: (_, __, ___) =>
+                                          const SizedBox.shrink()),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(_greeting(ref, keeper),
+                                            key: const Key(
+                                                'tower_market_greeting'),
+                                            style: const TextStyle(
+                                                fontFamily: InkFonts.prose,
+                                                fontStyle: FontStyle.italic,
+                                                fontSize: 13,
+                                                color: _woodCream)),
+                                        TowerCoinChip(coins: run.coins),
+                                      ]),
+                                ),
+                              ]),
+                          const SizedBox(height: 8),
+                          Flexible(
+                              child: SingleChildScrollView(
+                                  child: _menu(ref, run, i))),
+                        ]),
                       ),
-                    ]),
-                  ),
+                    ),
+                    _Plank(
+                      height: 56,
+                      thick: true,
+                      child: OutlinedButton(
+                        key: const Key('tower_market_close'),
+                        style: OutlinedButton.styleFrom(
+                            foregroundColor: _woodCream,
+                            backgroundColor: _woodDark,
+                            side: const BorderSide(color: _woodCream)),
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        child: Text(tr(ref, 'tower_market_close')),
+                      ),
+                    ),
+                  ]),
                 ),
               ),
             ),
@@ -379,4 +394,106 @@ class _Merchant extends StatelessWidget {
           ],
         ]),
       );
+}
+
+// The stall's wood: warm browns, a cream cloth and a rust red (no violet).
+const Color _woodDark = Color(0xFF2A1A10);
+const Color _woodMid = Color(0xFF5A3921);
+const Color _woodLight = Color(0xFF8A5A33);
+const Color _woodCream = Color(0xFFEADFC2);
+const Color _clothRust = Color(0xFFA2452E);
+
+/// A plank of pixel wood: seams, grain and a nail at each end, with [child]
+/// centred on it.
+class _Plank extends StatelessWidget {
+  const _Plank({required this.height, required this.child, this.thick = false});
+
+  final double height;
+  final Widget child;
+  final bool thick;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _WoodPainter(thick: thick),
+        child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: Center(child: child)),
+      );
+}
+
+class _WoodPainter extends CustomPainter {
+  const _WoodPainter({this.thick = false});
+  final bool thick;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final base = Paint()..color = _woodMid;
+    canvas.drawRect(Offset.zero & size, base);
+    // Planks of 19 px with a dark seam between them, and a lighter top edge.
+    const plank = 19.0;
+    final seam = Paint()
+      ..color = const Color(0xFF2E1B10)
+      ..strokeWidth = 2;
+    final hi = Paint()..color = _woodLight;
+    final grain = Paint()..color = const Color(0xFF6D4627);
+    var seed = 7;
+    int next() => seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+
+    for (var y = 0.0; y < size.height; y += plank) {
+      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 2), hi);
+      if (y > 0) canvas.drawLine(Offset(0, y), Offset(size.width, y), seam);
+      for (var k = 0; k < size.width / 22; k++) {
+        final gx = (next() % size.width.floor()).toDouble();
+        final gy = y + 4 + (next() % 11);
+        canvas.drawRect(
+            Rect.fromLTWH(gx, gy, 6 + (next() % 10).toDouble(), 1), grain);
+      }
+    }
+    // The outer border, dark.
+    canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..color = const Color(0xFF2E1B10)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
+    // A nail near each end of the plank.
+    final nail = Paint()..color = const Color(0xFFC9BA98);
+    final shade = Paint()..color = const Color(0xFF1C1008);
+    for (final x in [7.0, size.width - 10]) {
+      final y = size.height / 2 - 1.5;
+      canvas.drawRect(Rect.fromLTWH(x, y + 1, 3, 3), shade);
+      canvas.drawRect(Rect.fromLTWH(x, y, 3, 3), nail);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WoodPainter old) => old.thick != thick;
+}
+
+/// A short striped cloth awning with a scalloped edge, over a wooden bar.
+class _AwningPainter extends CustomPainter {
+  const _AwningPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stripe = 22.0;
+    final w = size.width;
+    final cloth = size.height - 8;
+    for (var x = 0.0, n = 0; x < w; x += stripe, n++) {
+      final c = Paint()..color = n.isEven ? _woodCream : _clothRust;
+      final sw = (x + stripe > w) ? w - x : stripe;
+      canvas.drawRect(Rect.fromLTWH(x, 0, sw, cloth), c);
+      // The scallop under each stripe.
+      canvas.drawArc(
+          Rect.fromLTWH(x, cloth - sw / 2, sw, sw), 0, 3.14159, true, c);
+    }
+    // The shade under the scallops and the wooden bar on top.
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, 4), Paint()..color = _woodMid);
+    canvas.drawRect(
+        Rect.fromLTWH(0, 4, w, 1.5), Paint()..color = const Color(0xFF2E1B10));
+  }
+
+  @override
+  bool shouldRepaint(_AwningPainter old) => false;
 }
