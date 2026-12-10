@@ -2,7 +2,7 @@
 // pantheon step the bonfire's next-foe banner (TowerFoeBanner, placed by
 // towerBannerPos in tower_floor_screen.dart) was drawn over the pantheon):
 // the foe banner belongs to the bonfire scene only. With the bonfire on, an
-// ordinary floor's landing shows the scene and the banner (so the guard
+// ordinary floor's landing (not one of the first three, which are ambushes) shows the scene and the banner (so the guard
 // checks something), and none of the floor's choices shows the banner: the
 // pouches face down, their cards, the Level Up's pantheon, the door fork.
 import 'package:flutter/material.dart';
@@ -73,7 +73,7 @@ void main() {
   }
 
   testWidgets('the bonfire scene shows the next foe\'s banner', (tester) async {
-    final run = climb152(7, calling: 'mage', events: 0).copyWith(floor: 2);
+    final run = climb152(7, calling: 'mage', events: 0).copyWith(floor: 6);
     final rig = await open(tester, run);
     expect(rig.has('tower_bonfire'), isTrue, reason: 'the scene is not up');
     expect(rig.has('tower_foe_banner'), isTrue,

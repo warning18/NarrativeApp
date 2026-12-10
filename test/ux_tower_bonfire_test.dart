@@ -20,7 +20,7 @@ void main() {
       'a sitting hero by the bonfire on an ordinary floor, the foes on a boss floor',
       (tester) async {
     await tester.runAsync(loadAppFonts);
-    for (final (floor, bonfire) in [(2, true), (5, false)]) {
+    for (final (floor, bonfire) in [(6, true), (5, false)]) {
       final run =
           climb152(7, calling: 'mage', events: 0).copyWith(floor: floor);
       final rig = Rig152(tester, '/tmp/ux_bonfire', AppLanguage.en);
