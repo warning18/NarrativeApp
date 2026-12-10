@@ -1,0 +1,316 @@
+// The big showpieces drawn by code over the existing strips (v2.10.298, the
+// user: "build all 6 showpieces"): the meteor shower, the shadow clones, the
+// scalding tempest, the great volley, the tendril drain and the berserk
+// cleave. Each is a plan (its strips, its flashes, whether it lands hard) and a
+// scene drawn over it: streaks, smoke, a wave, a rain of arrows, a tendril, a
+// red edge. No new strip.
+part of 'painted_fx.dart';
+
+/// The skills that play a showpiece: their effect, element and chain.
+const Map<String, PaintedFx> showFxMap = {
+  'mage_meteor': PaintedFx('show_meteor', 'Fire'),
+  'blazing_shadow': PaintedFx('show_shadow', 'Fire'),
+  'mage_scalding_tempest': PaintedFx('show_tempest', 'Water'),
+  // Two waves of arrows, then the giant one: three bursts, each its own number.
+  'ranger_deadeye_volley': PaintedFx('show_volley', 'Wind', split: 3, gap: 330),
+  'void_drain': PaintedFx('show_drain', 'Void'),
+  'orc_berserk_rage': PaintedFx('show_berserk', 'Fire'),
+};
+
+/// The plan of the showpiece [effect] for burst [step] of [of].
+PaintedPlan showPlanOf(String effect, int step, int of, String element) {
+  switch (effect) {
+    case 'show_meteor':
+      return const PaintedPlan(
+        1700,
+        650,
+        [
+          PaintedLayer('fx_meteor', 150, 1050),
+          PaintedLayer('fx_burst', 380, 1000, dx: -1.3, dy: 0.3, scale: 0.6),
+          PaintedLayer('fx_burst', 520, 1140, dx: 1.3, dy: 0.25, scale: 0.6),
+        ],
+        flashes: [(650, 790, 0.9)],
+        hard: true,
+        nudgeDown: true,
+        crack: true,
+        script: 'meteor',
+      );
+    case 'show_shadow':
+      return const PaintedPlan(
+        2000,
+        1000,
+        [
+          PaintedLayer('fx_fireball_comet', 650, 1000,
+              move: PaintedMove.comet,
+              f0: 1,
+              f1: 5,
+              fromTarget: true,
+              dx: 1.0,
+              dy: -0.1),
+          PaintedLayer('fx_burst', 1000, 1900),
+        ],
+        flashes: [(1000, 1100, 0.6)],
+        script: 'shadow',
+      );
+    case 'show_tempest':
+      return const PaintedPlan(
+        1800,
+        800,
+        [PaintedLayer('fx_splash', 700, 1300, scale: 1.4)],
+        flashes: [(800, 900, 0.4)],
+        script: 'tempest',
+      );
+    case 'show_volley':
+      final big = of > 1 && step == of - 1;
+      return big
+          ? const PaintedPlan(1200, 560, [],
+              flashes: [(560, 680, 0.9)],
+              hard: true,
+              nudgeDown: true,
+              script: 'volley_big')
+          : PaintedPlan(900, 420, const [],
+              flashes: const [(420, 480, 0.3)],
+              script: step.isEven ? 'volley_a' : 'volley_b');
+    case 'show_drain':
+      return const PaintedPlan(1500, 600, [],
+          flashes: [(600, 700, 0.3)], script: 'drain');
+    case 'show_berserk':
+      return strokePlanOf('stroke_heavy', 3, 0, 'Fire').withScript('berserk');
+  }
+  throw ArgumentError('no showpiece plan for $effect');
+}
+
+/// Draws the code scene of [plan] at [ms] over the target [at].
+void paintShow(Canvas canvas, PaintedPlan plan, Size layer, Rect at,
+    Rect? source, double s, double ms,
+    {double fade = 1}) {
+  final script = plan.script;
+  if (script == null) return;
+  final px = max(2.0, (s / 24).roundToDouble());
+  double snap(double v) => (v / px).round() * px;
+  Paint fill(Color c, double a) => Paint()
+    ..isAntiAlias = false
+    ..color = c.withValues(alpha: (a * fade).clamp(0.0, 1.0));
+  Color tone(String element, int i) =>
+      Color(0xFF000000 | (_ramps[element] ?? _ramps['Fire']!)[i]);
+  final c = at.center;
+  final ground = snap(c.dy + s * 0.55);
+  final hero = source?.center ?? Offset(at.left - s * 1.6, c.dy);
+  void dot(double x, double y, Color col, double a, [double k = 1]) => canvas
+      .drawRect(Rect.fromLTWH(snap(x), snap(y), px * k, px * k), fill(col, a));
+  Paint line(Color col, double w, double a) => fill(col, a)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w;
+
+  switch (script) {
+    case 'meteor':
+      // Three streaks of fire cross the sky to the ground beside the foe.
+      const lands = [Offset(-1.3, 0.55), Offset(1.3, 0.5), Offset(0.85, 0.55)];
+      for (var i = 0; i < 3; i++) {
+        final k = ((ms - i * 70) / 330).clamp(0.0, 1.0);
+        if (k <= 0 || ms > 900) continue;
+        final end = c + lands[i] * s;
+        final start = end + Offset(-s * 1.1, -s * 3.2);
+        final head = Offset.lerp(start, end, k)!;
+        final tail = Offset.lerp(start, end, max(0, k - 0.3))!;
+        final a = k >= 1 ? 0.0 : 1.0;
+        canvas.drawLine(tail, head, line(tone('Fire', 1), px * 2, a));
+        canvas.drawLine(tail, head, line(tone('Fire', 0), px, a));
+        canvas.drawCircle(head, px * 2, fill(tone('Fire', 0), a));
+      }
+      // The crater ring and the embers after the big one lands.
+      final k = (ms - plan.impactMs) / 600;
+      if (k >= 0 && k <= 1) {
+        final rx = s * (0.3 + 0.7 * k);
+        canvas.drawOval(
+            Rect.fromCenter(
+                center: Offset(c.dx, ground), width: rx * 2, height: rx * 0.5),
+            line(tone('Fire', 2), px, 1 - k));
+        for (var i = 0; i < 6; i++) {
+          dot(c.dx + (i - 2.5) * s * 0.18, ground - k * s * (0.5 + 0.08 * i),
+              i.isEven ? tone('Fire', 1) : tone('Fire', 0), 1 - k, 2);
+        }
+      }
+    case 'shadow':
+      // The caster turns to smoke, a trail runs to the foe, a dark clone forms.
+      final puff = (ms / 450).clamp(0.0, 1.0);
+      if (ms < 700) {
+        for (var i = 0; i < 4; i++) {
+          canvas.drawCircle(
+              hero + Offset((i - 1.5) * s * 0.12, -s * 0.15 * puff - i * px),
+              px * (3 + 2 * puff),
+              fill(const Color(0xFF3C3E4C), (1 - ms / 700) * 0.8));
+        }
+      }
+      for (var i = 0; i < 7; i++) {
+        final k = (ms - 250 - i * 55) / 500;
+        if (k < 0 || k > 1) continue;
+        final p = Offset.lerp(hero, c, (i + 1) / 8)!;
+        canvas.drawCircle(p + Offset(0, -px * (1 + i % 3)), px * 2.5,
+            fill(const Color(0xFF3C3E4C), 0.7 * (1 - k)));
+      }
+      final cl = ((ms - 500) / 250).clamp(0.0, 1.0) *
+          (ms > 1150 ? (1 - (ms - 1150) / 250).clamp(0.0, 1.0) : 1.0);
+      if (cl > 0) {
+        final x = c.dx + s * 1.0, y = c.dy;
+        canvas.drawOval(
+            Rect.fromCenter(
+                center: Offset(x, y - s * 0.28),
+                width: s * 0.2,
+                height: s * 0.22),
+            fill(const Color(0xFF14161F), cl));
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                Rect.fromCenter(
+                    center: Offset(x, y + s * 0.08),
+                    width: s * 0.34,
+                    height: s * 0.5),
+                Radius.circular(px * 2)),
+            fill(const Color(0xFF14161F), cl));
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                Rect.fromCenter(
+                    center: Offset(x, y + s * 0.08),
+                    width: s * 0.34,
+                    height: s * 0.5),
+                Radius.circular(px * 2)),
+            line(tone('Fire', 1), px, cl * 0.9));
+      }
+    case 'tempest':
+      // A boiling wave sweeps across, then steam rises from the scalded foe.
+      final k = ((ms - 150) / 650).clamp(0.0, 1.0);
+      if (ms > 150 && ms < 1150) {
+        final a = ms < 900 ? 1.0 : (1 - (ms - 900) / 250).clamp(0.0, 1.0);
+        final front = ui.lerpDouble(at.left - s * 1.6, at.right + s * 0.4, k)!;
+        final back = front - s * 1.7;
+        final top = ground - s * 0.95;
+        final path = Path()..moveTo(back, ground);
+        for (var x = back; x <= front; x += px * 3) {
+          path.lineTo(
+              x, top + sin(x / (s * 0.12)) * px * 2 + (front - x) * 0.06);
+        }
+        path.lineTo(front, ground);
+        path.close();
+        canvas.drawPath(path, fill(tone('Water', 2), 0.92 * a));
+        for (var x = back + px * 4; x < front; x += px * 7) {
+          dot(x, top - px * 2 + sin(x / (s * 0.12)) * px * 2, tone('Water', 0),
+              a, 2);
+        }
+      }
+      final scald = ((ms - 800) / 400).clamp(0.0, 1.0) *
+          (ms > 1400 ? (1 - (ms - 1400) / 300).clamp(0.0, 1.0) : 1.0);
+      if (scald > 0) {
+        canvas.drawRect(
+            Rect.fromCenter(center: c, width: s * 0.8, height: s * 1.1),
+            fill(const Color(0xFFCF573C), 0.3 * scald));
+      }
+      for (var i = 0; i < 5; i++) {
+        final kk = (ms - 800 - i * 90) / 800;
+        if (kk < 0 || kk > 1) continue;
+        canvas.drawCircle(
+            Offset(c.dx + (i - 2) * s * 0.18, c.dy - s * 0.2 - kk * s * 0.8),
+            px * (3 + 2 * kk),
+            fill(const Color(0xFFE0E4E8), 0.7 * (1 - kk)));
+      }
+    case 'volley_a':
+    case 'volley_b':
+      // Arrows rain in a curve over the foe; one pins it.
+      final shift = script == 'volley_b' ? 0.09 : 0.0;
+      for (var i = 0; i < 9; i++) {
+        final off = ((i * 0.27 + shift) % 2.4) - 1.2;
+        final at0 = i * 38.0;
+        final k = ((ms - at0) / 230).clamp(0.0, 1.0);
+        if (ms < at0) continue;
+        final endX = c.dx + off * s;
+        final endY = ground - ((i * 7) % 5) * px;
+        final startX = endX - s * 0.5;
+        final startY = c.dy - s * 3.0;
+        final p = Offset(
+            ui.lerpDouble(startX, endX, k)!, ui.lerpDouble(startY, endY, k)!);
+        final tailP = p - Offset(-s * 0.06, s * 0.22);
+        final stuck = k >= 1;
+        final a = stuck
+            ? (ms < plan.ms - 200 ? 1.0 : (plan.ms - ms) / 200).clamp(0.0, 1.0)
+            : 1.0;
+        canvas.drawLine(stuck ? Offset(endX, endY - s * 0.3) : tailP,
+            stuck ? Offset(endX, endY) : p, line(tone('Wind', 0), px, a));
+        dot(endX - px, endY - s * 0.3 - px, tone('Wind', 2), a, 2);
+      }
+    case 'volley_big':
+      // The giant arrow falls dead centre and stands in the ground.
+      final k = (ms / 560).clamp(0.0, 1.0);
+      final len = s * 1.6;
+      final tip = ui.lerpDouble(c.dy - s * 3.4, ground, k * k)!;
+      final a = ms < 900 ? 1.0 : (1 - (ms - 900) / 300).clamp(0.0, 1.0);
+      canvas.drawLine(Offset(c.dx, tip - len), Offset(c.dx, tip),
+          line(tone('Wind', 0), px * 4, a));
+      canvas.drawLine(Offset(c.dx, tip - len), Offset(c.dx, tip),
+          line(tone('Wind', 2), px, a));
+      final head = Path()
+        ..moveTo(c.dx, tip + px * 3)
+        ..lineTo(c.dx - px * 4, tip - px * 3)
+        ..lineTo(c.dx + px * 4, tip - px * 3)
+        ..close();
+      canvas.drawPath(head, fill(tone('Wind', 0), a));
+      dot(c.dx - px * 3, tip - len, tone('Wind', 1), a, 2);
+      dot(c.dx + px, tip - len + px * 3, tone('Wind', 1), a, 2);
+      if (ms > 560 && ms < 900) {
+        for (var i = 0; i < 4; i++) {
+          dot(c.dx + (i - 1.5) * s * 0.2, ground - (ms - 560) * 0.05,
+              tone('Wind', 1), 1 - (ms - 560) / 340, 2);
+        }
+      }
+    case 'drain':
+      // A dark tendril runs from the foe to the hero, motes flowing along it.
+      final grow = ((ms - 100) / 400).clamp(0.0, 1.0);
+      final out = ms < 1100 ? 1.0 : (1 - (ms - 1100) / 400).clamp(0.0, 1.0);
+      if (grow > 0 && out > 0) {
+        final path = Path()..moveTo(c.dx, c.dy);
+        const n = 8;
+        for (var i = 1; i <= n; i++) {
+          final t = i / n * grow;
+          final p = Offset.lerp(c, hero, t)!;
+          path.lineTo(
+              snap(p.dx), snap(p.dy + sin(t * 9 + ms / 120) * s * 0.12));
+        }
+        canvas.drawPath(path, line(tone('Void', 2), px * 3, 0.9 * out));
+        canvas.drawPath(path, line(tone('Void', 1), px, out));
+        for (var i = 0; i < 5; i++) {
+          final k = ((ms / 600) + i / 5) % 1.0;
+          final p = Offset.lerp(c, hero, k * grow)!;
+          dot(p.dx, p.dy + sin(k * 9 + ms / 120) * s * 0.12 - px,
+              tone('Void', 0), out, 2);
+        }
+      }
+      final haze = ((ms - 300) / 400).clamp(0.0, 1.0) *
+          (ms > 1200 ? (1 - (ms - 1200) / 300).clamp(0.0, 1.0) : 1.0);
+      if (haze > 0) {
+        canvas.drawRect(
+            Rect.fromCenter(center: c, width: s * 0.8, height: s * 1.1),
+            fill(const Color(0xFF394A50), 0.4 * haze));
+        canvas.drawOval(
+            Rect.fromCenter(center: hero, width: s * 0.9, height: s * 1.2),
+            fill(tone('Void', 1), 0.28 * haze));
+      }
+    case 'berserk':
+      // The edge of the screen pulses red, a red glow on the hero, and the
+      // heavy blow leaves a red afterimage.
+      final pulse = sin(pi * (ms / 900).clamp(0.0, 1.0));
+      if (pulse > 0 && layer.width > 0) {
+        for (var i = 0; i < 6; i++) {
+          canvas.drawRect(
+              Rect.fromLTWH(i * px, i * px, layer.width - i * px * 2,
+                  layer.height - i * px * 2),
+              line(const Color(0xFFA53030), px, 0.5 * pulse * (1 - i / 6)));
+        }
+      }
+      if (ms < 800) {
+        canvas.drawOval(
+            Rect.fromCenter(center: hero, width: s * 0.9, height: s * 1.25),
+            fill(const Color(0xFFA53030),
+                0.3 * sin(pi * (ms / 800).clamp(0.0, 1.0))));
+      }
+      paintStrokes(canvas, plan, c + Offset(-s * 0.14, 0), s, ms - 130,
+          fade: 0.35 * fade);
+  }
+}
