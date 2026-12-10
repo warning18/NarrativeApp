@@ -24,6 +24,7 @@ import 'pixel_vfx.dart';
 part 'painted_fx_map.dart';
 part 'painted_fx_foe_map.dart';
 part 'painted_fx_strokes.dart';
+part 'painted_fx_auras.dart';
 
 /// One skill's painted effect: its [effect], the [element] that tints a
 /// family, whether it plays on the hero ([onHero], else on the foe) and
@@ -36,7 +37,16 @@ class PaintedFx {
       this.split = 1,
       this.step = 0,
       this.gap = 120,
-      this.mendAfterMs = 250});
+      this.mendAfterMs = 250,
+      this.size = 1.0});
+
+  /// How big its sized layers play (the shield's dome and shield follow the
+  /// block amount, see [auraSizeOf]).
+  final double size;
+
+  /// This effect at [k] times the size of its sized layers.
+  PaintedFx sized(double k) => PaintedFx(effect, element,
+      onHero: onHero, warm: warm, hits: hits, size: k);
 
   /// Ms between the small bursts of a [split] chain, and when the mend of a
   /// skill that also heals plays after its blow (the rain of swords waits for
@@ -63,19 +73,29 @@ class PaintedFx {
   final bool warm;
 
   /// The effect's plan.
-  PaintedPlan get plan => isStroke
-      ? strokePlanOf(effect, hits, step, element, split)
-      : paintedPlanOf(effect);
+  PaintedPlan get plan => isAura
+      ? auraPlanOf(effect)
+      : isStroke
+          ? strokePlanOf(effect, hits, step, element, split)
+          : paintedPlanOf(effect);
 
   /// A straight-stroke strike, drawn by code.
   bool get isStroke => effect.startsWith('stroke_');
+
+  /// One of the hero's buff auras (painted_fx_auras.dart).
+  bool get isAura => effect.startsWith('aura_');
 }
 
 /// The painted effect of [skillId] (a hero's skill or spell, or a foe's own
 /// skill, v2.10.281), or null (an unknown one).
-PaintedFx? paintedFxFor(String? skillId) => skillId == null
-    ? null
-    : (strokeFxMap[skillId] ?? skillFxMap[skillId] ?? foeSkillFxMap[skillId]);
+PaintedFx? paintedFxFor(String? skillId) {
+  if (skillId == null) return null;
+  final base =
+      strokeFxMap[skillId] ?? skillFxMap[skillId] ?? foeSkillFxMap[skillId];
+  // The hero's own buffs play Art's auras once they are in (see
+  // painted_fx_auras.dart); until then their painted strips as before.
+  return paintedAurasOn && base != null ? auraFxOf(skillId, base) : base;
+}
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {
@@ -129,7 +149,11 @@ class PaintedLayer {
       this.mirror = false,
       this.side = 0,
       this.onSource = false,
+      this.sized = false,
       this.fadeFrom});
+
+  /// Scaled by the effect's [PaintedFx.size].
+  final bool sized;
 
   final String strip;
 
@@ -361,7 +385,7 @@ bool paintPainted(
     if (lt < 0 || lt > 1) continue;
     final image = images[l.strip]!;
     final showpiece = image.height > 64;
-    final scale = u * l.scale * (showpiece ? 0.8 : 1);
+    final scale = u * l.scale * (l.sized ? fx.size : 1) * (showpiece ? 0.8 : 1);
     final home = l.onSource ? (sourceRect ?? rect) : at;
     final frame = l.f0 + (lt * (l.f1 - l.f0)).floor().clamp(0, l.f1 - l.f0 - 1);
     var alpha = 1.0;
