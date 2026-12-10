@@ -27,6 +27,10 @@ void main() {
       final skill = skills[key] as Map?;
       expect(skill, isNotNull, reason: '$key is not a skill');
       final mult = (skill!['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+      if (value.effect == 'stroke_pillar') {
+        expect(value.split, 4, reason: key);
+        continue;
+      }
       if (value.effect == 'stroke_rain') {
         expect(value.split, 5, reason: key);
         continue;
@@ -123,11 +127,41 @@ void main() {
     }
   });
 
+  test('the lightning pillars and the blizzard draw at every moment', () {
+    final pillars = strokeFxMap['arcane_convergence']!;
+    for (var i = 0; i < 4; i++) {
+      final plan = pillars.forHit(i, 4).plan;
+      expect(plan.pillar!.$2, i == 3, reason: 'only the last is the great one');
+      expect(plan.hard, i == 3);
+      expect(plan.dim, i == 0);
+      for (var ms = 0.0; ms <= plan.ms; ms += 25) {
+        final rec = ui.PictureRecorder();
+        paintPillar(Canvas(rec), plan, const Offset(100, 100), 90, ms);
+        rec.endRecording();
+      }
+    }
+    final plan = strokeFxMap['cleric_winter_hush']!.plan;
+    expect(plan.blizzard, isTrue);
+    for (var ms = 0.0; ms <= plan.ms; ms += 25) {
+      final rec = ui.PictureRecorder();
+      paintBlizzard(Canvas(rec), plan, const Offset(100, 100), 90, ms);
+      rec.endRecording();
+    }
+  });
+
   test('a stroke plan is straight cuts, in order, the last one landing', () {
     for (final fx in strokeFxMap.values) {
       final plan = fx.plan;
       if (fx.effect == 'stroke_rain') {
         expect(plan.sword, isNotNull);
+        continue;
+      }
+      if (fx.effect == 'stroke_pillar') {
+        expect(plan.pillar, isNotNull);
+        continue;
+      }
+      if (fx.effect == 'stroke_blizzard') {
+        expect(plan.blizzard, isTrue);
         continue;
       }
       expect(plan.strokes.length, fx.split > 1 ? 1 : fx.hits.clamp(1, 3));

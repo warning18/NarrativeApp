@@ -54,6 +54,11 @@ const Map<String, PaintedFx> strokeFxMap = {
   // big last one, each with its own small number.
   'wrath_of_dawn':
       PaintedFx('stroke_rain', 'Light', split: 5, gap: 80, mendAfterMs: 1050),
+  // The convergence: a pillar of lightning on the foe, three in turn, then the
+  // great one that joins them; the blizzard of the Winter Hush.
+  'arcane_convergence':
+      PaintedFx('stroke_pillar', 'Electricity', split: 4, gap: 190),
+  'cleric_winter_hush': PaintedFx('stroke_blizzard', 'Ice'),
   // The rogue: small, thin and fast, one burst and one small number a hit.
   'rogue_gale_cut': PaintedFx('stroke_flick', 'Wind', split: 3),
   'ruthless_edge': PaintedFx('stroke_flick', 'None', split: 3),
@@ -161,6 +166,8 @@ PaintedPlan strokePlanOf(String effect, int hits,
   }
   if (kind == 'flick' || kind == 'stab') return _rogueHit(kind, step, element);
   if (kind == 'rain') return _rainSword(step, of, element);
+  if (kind == 'pillar') return _pillar(step, of, element);
+  if (kind == 'blizzard') return _blizzard(element);
   final end = strokes.last.to + (element == 'None' ? 160 : 460);
   final contact = strokes.last.from + (_cutMs ~/ 3);
   return PaintedPlan(
@@ -640,5 +647,184 @@ void paintSword(
             fill(i.isEven ? c(1) : c(0), 1 - k));
       }
     }
+  }
+}
+
+const List<double> _pillarX = [-0.42, 0.42, 0.0];
+
+PaintedPlan _pillar(int step, int of, String element) {
+  final big = of > 1 && step == of - 1;
+  final dx = big ? 0.0 : _pillarX[step % _pillarX.length];
+  const strike = 60;
+  return PaintedPlan(
+    big ? 900 : 620,
+    strike,
+    const [],
+    flashes: [(strike, strike + (big ? 120 : 70), big ? 0.9 : 0.4)],
+    hard: big,
+    element: element,
+    pillar: (dx, big),
+    dim: step == 0,
+  );
+}
+
+PaintedPlan _blizzard(String element) => PaintedPlan(
+      1600,
+      760,
+      const [],
+      flashes: const [(760, 860, 0.3)],
+      element: element,
+      blizzard: true,
+      dim: true,
+    );
+
+/// A pillar of lightning: a jagged column from far above to the ground, with
+/// a crackle that jumps along the floor; the great last one is wider and the
+/// arcs of the others join into it overhead.
+void paintPillar(
+    Canvas canvas, PaintedPlan plan, Offset center, double s, double ms,
+    {double fade = 1}) {
+  final pl = plan.pillar;
+  if (pl == null) return;
+  final (dx, big) = pl;
+  final ramp = _ramps['Electricity']!;
+  Color c(int i) => Color(0xFF000000 | ramp[i]);
+  final px = max(2.0, (s / 24).roundToDouble());
+  double snap(double v) => (v / px).round() * px;
+  Paint fill(Color col, double a) => Paint()
+    ..isAntiAlias = false
+    ..color = col.withValues(alpha: (a * fade).clamp(0.0, 1.0));
+  final x = center.dx + dx * s;
+  final ground = snap(center.dy + s * 0.55);
+  final top = center.dy - s * 3.0;
+  final strike = plan.impactMs.toDouble();
+  final k = ms - strike;
+  if (k < -80) return;
+  if (k < 0) {
+    // A spark gathers high above.
+    final a = (1 + k / 80).clamp(0.0, 1.0);
+    canvas.drawRect(
+        Rect.fromLTWH(snap(x), snap(center.dy - s * 1.4), px * 3, px * 3),
+        fill(c(0), a));
+    return;
+  }
+  final life = big ? 560.0 : 360.0;
+  if (k > life) return;
+  final a = k < life * 0.5 ? 1.0 : 1 - (k - life * 0.5) / (life * 0.5);
+  final seed = (ms / 45).floor();
+  final w = (big ? 0.14 : 0.07) * s;
+  Path column(double jitter) {
+    final path = Path()..moveTo(x, top);
+    const n = 9;
+    for (var i = 1; i < n; i++) {
+      final y = top + (ground - top) * i / n;
+      final j = (((seed * 7 + i * 11 + (big ? 3 : 0)) % 9) - 4) * px * jitter;
+      path.lineTo(snap(x + j), snap(y));
+    }
+    path.lineTo(x, ground);
+    return path;
+  }
+
+  Paint line(Color col, double wd, double al) => fill(col, al)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = wd;
+  canvas.drawPath(column(1.0), line(c(2), w + px * 4, a * 0.45));
+  canvas.drawPath(column(1.0), line(c(1), w + px * 2, a * 0.8));
+  canvas.drawPath(column(1.0), line(c(0), max(px, w * 0.5), a));
+  // The crackle along the floor.
+  final cr = (k / 220).clamp(0.0, 1.0);
+  if (cr < 1) {
+    for (final side in [-1, 1]) {
+      final pts = <Offset>[Offset(x, ground)];
+      for (var i = 1; i <= 4; i++) {
+        final j = (((seed * 5 + i * 13) % 5) - 2) * px;
+        pts.add(Offset(x + side * s * (0.12 + 0.22 * cr) * i, ground + j));
+      }
+      final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (final p in pts.skip(1)) {
+        path.lineTo(p.dx, p.dy);
+      }
+      canvas.drawPath(path, line(c(1), px, 1 - cr));
+    }
+  }
+  if (big) {
+    // The arcs of the three meet overhead on the great pillar.
+    final y = snap(center.dy - s * 1.6);
+    for (final sx in _pillarX.take(2)) {
+      final path = Path()..moveTo(center.dx + sx * s, y);
+      for (var i = 1; i <= 5; i++) {
+        final t = i / 5;
+        final j = (((seed * 3 + i * 7) % 5) - 2) * px;
+        path.lineTo(snap(center.dx + sx * s * (1 - t)), snap(y + j + t * px));
+      }
+      canvas.drawPath(path, line(c(0), px * 1.5, a));
+    }
+  }
+}
+
+/// The blizzard on a target: snow streaks in on the wind, the cold takes the
+/// target (a frost haze and glints), and ice closes round it in a block.
+void paintBlizzard(
+    Canvas canvas, PaintedPlan plan, Offset center, double s, double ms,
+    {double fade = 1}) {
+  if (!plan.blizzard) return;
+  final ramp = _ramps['Ice']!;
+  Color c(int i) => Color(0xFF000000 | ramp[i]);
+  final px = max(2.0, (s / 24).roundToDouble());
+  double snap(double v) => (v / px).round() * px;
+  Paint fill(Color col, double a) => Paint()
+    ..isAntiAlias = false
+    ..color = col.withValues(alpha: (a * fade).clamp(0.0, 1.0));
+  final ground = snap(center.dy + s * 0.55);
+  // 1. Snow streaks across the target's patch of stage, from the left.
+  final snowIn = (ms / 400).clamp(0.0, 1.0);
+  final snowOut = ms < 1250 ? 1.0 : (1 - (ms - 1250) / 350).clamp(0.0, 1.0);
+  if (snowIn > 0 && snowOut > 0) {
+    for (var i = 0; i < 26; i++) {
+      final fx = ((i * 37) % 100) / 100;
+      final fy = ((i * 53 + 11) % 100) / 100;
+      final drift = ((ms / 700) + (i % 5) / 5) % 1.0;
+      final x = center.dx - s * 0.9 + (fx + drift * 0.5) % 1.0 * s * 1.8;
+      final y = center.dy - s * 0.8 + (fy + drift * 0.6) % 1.0 * s * 1.5;
+      canvas.drawLine(
+          Offset(snap(x), snap(y)),
+          Offset(snap(x - px * 3), snap(y + px * 3)),
+          fill(i.isEven ? c(0) : c(1), 0.9 * snowIn * snowOut)
+            ..strokeWidth = px);
+    }
+  }
+  // 2. The cold takes the target: a frost haze over it.
+  final haze = ((ms - 250) / 500).clamp(0.0, 1.0) * snowOut;
+  if (haze > 0) {
+    final r = Rect.fromCenter(center: center, width: s * 0.8, height: s * 1.1);
+    canvas.drawRect(r, fill(c(1), 0.38 * haze));
+    for (var i = 0; i < 5; i++) {
+      canvas.drawRect(
+          Rect.fromLTWH(snap(r.left + (i * 0.23 % 1.0) * r.width),
+              snap(r.top + (i * 0.37 % 1.0) * r.height), px * 2, px * 2),
+          fill(c(0), haze));
+    }
+  }
+  // 3. Ice closes round it in a block.
+  final ice = ((ms - 760) / 260).clamp(0.0, 1.0) * snowOut;
+  if (ice > 0) {
+    final r = Rect.fromCenter(
+        center: center + Offset(0, s * 0.05),
+        width: s * 0.78,
+        height: s * 1.12);
+    canvas.drawRect(r, fill(c(1), 0.32 * ice));
+    canvas.drawRect(
+        r,
+        fill(c(0), 0.9 * ice)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = px);
+    canvas.drawLine(r.topLeft + Offset(px * 2, px * 2),
+        r.topLeft + Offset(px * 8, px * 8), fill(c(0), ice)..strokeWidth = px);
+    canvas.drawLine(
+        r.topRight + Offset(-px * 2, px * 2),
+        r.topRight + Offset(-px * 8, px * 8),
+        fill(c(0), ice)..strokeWidth = px);
+    canvas.drawRect(
+        Rect.fromLTWH(r.left, ground, r.width, px), fill(c(2), 0.8 * ice));
   }
 }

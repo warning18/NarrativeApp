@@ -165,7 +165,16 @@ class PaintedPlan {
       this.nudgeDown = false,
       this.element = 'None',
       this.sword,
+      this.pillar,
+      this.blizzard = false,
       this.dim = false});
+
+  /// A pillar of lightning of the convergence: its offset from the target's
+  /// centre and whether it is the great last one that joins them.
+  final (double, bool)? pillar;
+
+  /// The blizzard: snow streaks in, the cold takes the target, ice closes on it.
+  final bool blizzard;
 
   /// A falling sword of the rain: its offset from the target's centre (in units
   /// of its size) and whether it is the big one.
@@ -413,6 +422,8 @@ bool paintPainted(
         Paint()..color = Color.fromRGBO(9, 10, 20, 0.38 * k));
   }
   paintSword(canvas, plan, at.center, s, t * plan.ms);
+  paintPillar(canvas, plan, at.center, s, t * plan.ms);
+  paintBlizzard(canvas, plan, at.center, s, t * plan.ms);
   paintStrokes(canvas, plan, at.center, s, t * plan.ms);
   for (final (from, to, k) in plan.flashes) {
     final lt = (t - ms(from)) / (ms(to) - ms(from));
@@ -446,6 +457,16 @@ void paintPaintedStill(
     final plan = fx.plan;
     if (sinceBlowMs < 0 || sinceBlowMs > 500) return;
     final at = fx.onHero && sourceRect != null ? sourceRect : rect;
+    if (plan.blizzard) {
+      paintBlizzard(canvas, plan, at.center, s, plan.impactMs + 120.0,
+          fade: 1 - sinceBlowMs / 500);
+      return;
+    }
+    if (plan.pillar != null) {
+      paintPillar(canvas, plan, at.center, s, plan.impactMs + 60.0,
+          fade: 1 - sinceBlowMs / 500);
+      return;
+    }
     if (plan.sword != null) {
       // A sword planted in the ground, fading.
       paintSword(canvas, plan, at.center, s, plan.impactMs + 60.0,
