@@ -484,7 +484,7 @@ extension _FightView on _FightScreenState {
     final words = enemyDescriptionFor(
         enemy.data, ref.watch(appLanguageProvider) == AppLanguage.fr);
     return Row(
-      key: const Key('fight_setup_foe'),
+      key: Key('fight_setup_foe_${_enemies.indexOf(enemy)}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
@@ -515,7 +515,7 @@ extension _FightView on _FightScreenState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               PixelPlaque(
-                  key: const Key('fight_setup_foe_name'),
+                  key: Key('fight_setup_foe_name_${_enemies.indexOf(enemy)}'),
                   color: gold,
                   child: Text(enemy.displayName,
                       style: theme.textTheme.titleMedium?.copyWith(
