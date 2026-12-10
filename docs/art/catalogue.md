@@ -282,3 +282,6 @@ pixflux in the Apollo palette (`art/pixellab-shopwood/gen.py`): the awning strip
 
 ## Pre-fight option A pieces (UX-2's exact list; the user's "go" 10 Dec; with the wood frame cap 20), 11 gens
 pixflux button and plaque tries (a round disc and a filled square: not used), 9 pixen 32x32 icon paintings (white masks). Final: the button, pressed button and plaque are drawn by code to UX-2's exact spec; of the icons, skull, spark and cloud come from the PixelLab paintings (max-pooled to 16 px), the other six are code-drawn 16 px masks. `art/handoff/prefight/` with a BRIEF; boards `boards/prefight-pieces.png`, `prefight-icons.png`. Wood 2 + pre-fight 11 = 13 of 20.
+
+## Showpiece attacks (user: "Make them with pixel lab, and the hand should handle the striking sword"; "go" 10 Dec; cap 32), 28 gens
+10 stills (96x96 or 64x64, pixflux, Apollo) + 2 retries (the sword hand and the ground crack; the crack was then drawn by code) + animate_image: 7 at 96x96 (2 gens), 2 at 64x64 (1 gen). Motion by code for the skeleton arm, the serpent body, the scythe and the crack. `art/handoff/showpieces/` (+ left mirrors), `art/pixellab-showpieces/`; board `boards/showpieces.png`, GIFs `boards/showpiece-fx_*.gif`. Batches so far: wood 2 + pre-fight 11 + showpieces 28 = 41.
