@@ -53,6 +53,11 @@ abstract final class Palette {
   static const Color pixelCream = Color(0xFFE8DFC8);
   static const Color pixelSlate = Color(0xFF394A50);
 
+  /// The straight strokes of the strike skills (v2.10.294): the hot core and
+  /// the orange edge, with goldDark, pixelEmber and apolloOutline.
+  static const Color strokeCore = Color(0xFFFFF6E0);
+  static const Color strokeOrange = Color(0xFFDE9E41);
+
   /// The green of a rise (the inventory's compare bar).
   static const Color pixelRise = Color(0xFF6FBF73);
 

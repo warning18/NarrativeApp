@@ -43,7 +43,7 @@ void main() {
   });
 
   test("a hero's skill keeps its own effect; the lookup knows both", () {
-    expect(paintedFxFor('basic_strike')?.effect, 'slash');
+    expect(paintedFxFor('basic_strike')?.effect, 'stroke_cut');
     expect(paintedFxFor('heavy_windup')?.effect, 'heavy_slash');
     expect(paintedFxFor('no_such_skill'), isNull);
     expect(paintedFxFor(null), isNull);
