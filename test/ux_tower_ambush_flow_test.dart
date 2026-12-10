@@ -1,8 +1,8 @@
 // An ambush floor does not stop at the bonfire (the user's note 26, 10
 // December): the climb lands on it, the ambush banner says it, and the fight
 // starts with the foes first, with no Fight tap; the early floors' forced
-// ambush is one (rules 5). FAST rounds skip the banner but go into the fight
-// all the same.
+// ambush is one (rules 5). FAST rounds skip the banner and leave the Fight
+// button, but the fire is not there either.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -35,11 +35,13 @@ void main() {
     towerPouchOverride = false;
     towerDoorsOverride = false;
     towerBonfireOn = true;
+    towerAmbushSkipsFire = true;
   });
   tearDown(() {
     towerPouchOverride = null;
     towerDoorsOverride = null;
     towerBonfireOn = false;
+    towerAmbushSkipsFire = false;
   });
 
   // One test for the two cases (a second floor test in a file leaks the
@@ -73,7 +75,9 @@ void main() {
           reason: 'no stop at the fire on an ambush floor');
       if (fast) {
         expect(find.byKey(const Key('tower_ambush_banner')), findsNothing);
-        expect(fights, 1, reason: 'FAST rounds: straight into the fight');
+        expect(find.byKey(const Key('tower_fight')), findsWidgets,
+            reason: 'FAST rounds: the Fight button, no fire');
+        expect(fights, 0);
       } else {
         expect(find.byKey(const Key('tower_ambush_banner')), findsOneWidget);
         expect(fights, 0, reason: 'the fight waits for the banner');

@@ -269,20 +269,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     if (!_arrivalLoaded || _arrivalUp != null) return;
     if (towerLandingStepOf(run, data) == null) return;
     if (_checkRolling != null) return;
+    if (_arrivalFast || ref.read(towerFastRoundsProvider)) return;
     final key = '${run.seed}:${run.floor}';
-    if (_arrivalFast || ref.read(towerFastRoundsProvider)) {
-      // FAST rounds: no banner, but an ambush floor goes straight into the
-      // fight all the same (the user's note 26: no stop at the bonfire).
-      if (_arrivalSeen != key &&
-          _ambushFloor(run, data) &&
-          towerLandingStepOf(run, data) == TowerLandingStep.fight) {
-        _arrivalSeen = key;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _fight(run, data);
-        });
-      }
-      return;
-    }
     if (_arrivalSeen == key) return;
     _arrivalSeen = key;
     // An ambush floor opens with the banner, then the fight (Tower only).
@@ -1193,10 +1181,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   }
 }
 
+/// Whether an ambush floor skips the bonfire (note 26, v2.10.291): its banner,
+/// then the fight, the forced early ambush included. Off in the tests, as in
+/// test/flutter_test_config.dart (the older ones keep the old landing); the
+/// tests of the new flow turn it on.
+bool towerAmbushSkipsFire = true;
+
 /// Whether the floor is an ambush: the early floors' forced ambush (rules 5) or
 /// a floor effect of one.
 bool _ambushFloor(TowerRun run, TowerData data) =>
-    towerAmbushFloor(run) ||
+    (towerAmbushSkipsFire && towerAmbushFloor(run)) ||
     towerFloorEffectsOf(run, data)
         .any((e) => e.kind == TowerFloorEffectKind.ambush);
 
@@ -1217,7 +1211,7 @@ bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
   if (event != null || !towerBonfireFloor(run, data)) return false;
   // An ambush floor does not stop at the fire: its banner, then the fight
   // (the user's note 26, 10 December).
-  if (_ambushFloor(run, data)) return false;
+  if (towerAmbushSkipsFire && _ambushFloor(run, data)) return false;
   if (run.status != TowerStatus.choosing) {
     return towerLandingStepOf(run, data) == TowerLandingStep.fight;
   }

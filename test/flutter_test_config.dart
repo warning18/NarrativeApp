@@ -15,6 +15,8 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
     show towerBonfireOn;
 import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
     show towerMarketScreenOn;
+import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart'
+    show towerAmbushSkipsFire;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
     show towerPouchTakeOn, towerPouchTearOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
@@ -52,6 +54,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // A tap on a pouch opens it at once in the older tests (v2.10.280's Take
   // button is played by test/ux_tower_pouch_take_test.dart).
   towerPouchTakeOn = false;
+  // An ambush floor skipping the bonfire (v2.10.291) is played by
+  // test/ux_tower_ambush_flow_test.dart; the older tests keep the old landing.
+  towerAmbushSkipsFire = false;
   // The tear before a pouch opens is played by test/ux_tower_pouch_tear_test.dart
   // (v2.10.286); the older tests have the table move on at once.
   towerPouchTearOn = false;
