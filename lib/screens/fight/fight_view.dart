@@ -96,6 +96,7 @@ extension _FightView on _FightScreenState {
                         key: 'doctrine',
                         icon: Icons.gavel,
                         bitmap: pixelDrop,
+                        sheetIcon: pixelIconDoctrine,
                         plaque: const Color(0xFFC43C3C),
                         title: tr(ref, _doctrine!.nameKey),
                         body: tr(ref, _doctrine!.descriptionKey),
@@ -116,6 +117,9 @@ extension _FightView on _FightScreenState {
                         // Ember red, never violet (the user, note 27).
                         bitmap:
                             condition.name == 'ambush' ? pixelSkull : pixelHill,
+                        sheetIcon: condition.name == 'ambush'
+                            ? pixelIconAmbush
+                            : pixelIconTerrain,
                         plaque: Palette.pixelEmber,
                         title: tr(ref, conditionLabelKey(condition)),
                         body: tr(ref, conditionDescriptionKey(condition)),
@@ -1903,6 +1907,7 @@ class _SetupRule {
     required this.line,
     required this.ink,
     this.bitmap,
+    this.sheetIcon,
     this.plaque,
   });
 
@@ -1913,6 +1918,9 @@ class _SetupRule {
 
   /// The Tower's pixel plaque for this rule: its icon and its frame colour.
   final List<String>? bitmap;
+
+  /// The icon of Art's sheet (pixel_ui.dart) that stands for it.
+  final int? sheetIcon;
   final Color? plaque;
 }
 
@@ -1947,7 +1955,10 @@ class _SetupRuleChipsState extends State<_SetupRuleChips> {
                   onTap: () =>
                       setState(() => _open = _open == r.key ? null : r.key),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    PixelBitmap(r.bitmap!, color: r.plaque ?? r.line),
+                    r.sheetIcon != null
+                        ? PixelSheetIcon(r.sheetIcon!,
+                            color: r.plaque ?? r.line, fallback: r.bitmap!)
+                        : PixelBitmap(r.bitmap!, color: r.plaque ?? r.line),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(r.title,

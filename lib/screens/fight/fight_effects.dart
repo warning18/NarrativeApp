@@ -348,7 +348,10 @@ extension _FightEffects on _FightScreenState {
         textKind: VfxTextKind.block,
         power: powerFor(block, actor.maxHealth),
         timeScale: pace,
-        painted: paintedUsed ? null : painted,
+        // The shield's aura is as big as the block it gives.
+        painted: paintedUsed
+            ? null
+            : painted?.sized(auraSizeOf(block, actor.maxHealth)),
       );
       paintedUsed = paintedUsed || painted != null;
     }

@@ -24,6 +24,7 @@ import 'pixel_vfx.dart';
 part 'painted_fx_map.dart';
 part 'painted_fx_foe_map.dart';
 part 'painted_fx_strokes.dart';
+part 'painted_fx_auras.dart';
 part 'painted_fx_shows.dart';
 
 /// One skill's painted effect: its [effect], the [element] that tints a
@@ -38,10 +39,11 @@ class PaintedFx {
       this.step = 0,
       this.gap = 120,
       this.mendAfterMs = 250,
-      this.mix});
+      this.mix,
+      this.size = 1.0});
 
   /// A mix of two showpieces (v2.10.301): 'frozen' (the rain of swords on a foe
-  /// the blizzard froze) or 'meteor' (the convergence's great pillar pulls a
+  /// the blizzard froze), 'meteor' (the convergence's great pillar pulls a
   /// meteor down). Display only, set by the fight from what it knows.
   final String? mix;
 
@@ -54,7 +56,16 @@ class PaintedFx {
       step: step,
       gap: gap,
       mendAfterMs: mendAfterMs,
-      mix: m);
+      mix: m,
+      size: size);
+
+  /// How big its sized layers play (the shield's dome and shield follow the
+  /// block amount, see [auraSizeOf]).
+  final double size;
+
+  /// This effect at [k] times the size of its sized layers.
+  PaintedFx sized(double k) => PaintedFx(effect, element,
+      onHero: onHero, warm: warm, hits: hits, mix: mix, size: k);
 
   /// Ms between the small bursts of a [split] chain, and when the mend of a
   /// skill that also heals plays after its blow (the rain of swords waits for
@@ -81,27 +92,35 @@ class PaintedFx {
   final bool warm;
 
   /// The effect's plan.
-  PaintedPlan get plan => isShow
-      ? showPlanOf(effect, step, split, element, mix)
-      : isStroke
-          ? strokePlanOf(effect, hits, step, element, split, mix)
-          : paintedPlanOf(effect);
+  PaintedPlan get plan => isAura
+      ? auraPlanOf(effect)
+      : isShow
+          ? showPlanOf(effect, step, split, element, mix)
+          : isStroke
+              ? strokePlanOf(effect, hits, step, element, split, mix)
+              : paintedPlanOf(effect);
 
   /// A showpiece built by code and strips together (painted_fx_shows.dart).
   bool get isShow => effect.startsWith('show_');
 
   /// A straight-stroke strike, drawn by code.
   bool get isStroke => effect.startsWith('stroke_');
+
+  /// One of the hero's buff auras (painted_fx_auras.dart).
+  bool get isAura => effect.startsWith('aura_');
 }
 
 /// The painted effect of [skillId] (a hero's skill or spell, or a foe's own
 /// skill, v2.10.281), or null (an unknown one).
-PaintedFx? paintedFxFor(String? skillId) => skillId == null
-    ? null
-    : (showFxMap[skillId] ??
-        strokeFxMap[skillId] ??
-        skillFxMap[skillId] ??
-        foeSkillFxMap[skillId]);
+PaintedFx? paintedFxFor(String? skillId) {
+  if (skillId == null) return null;
+  final base = showFxMap[skillId] ??
+      strokeFxMap[skillId] ??
+      skillFxMap[skillId] ??
+      foeSkillFxMap[skillId];
+  // The hero's own buffs play Art's auras (see painted_fx_auras.dart).
+  return paintedAurasOn && base != null ? auraFxOf(skillId, base) : base;
+}
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {
@@ -164,6 +183,9 @@ class PaintedLayer {
       this.mirror = false,
       this.side = 0,
       this.onSource = false,
+      this.sized = false,
+      this.pulse = false,
+      this.alpha = 1,
       this.dx = 0,
       this.dy = 0,
       this.fromTarget = false,
@@ -173,6 +195,15 @@ class PaintedLayer {
   /// A bottom-anchored layer starts this many frame-heights below the ground
   /// and rises into place over the first third of its window.
   final double rise;
+
+  /// How opaque the layer is drawn (a heavy painted column made lighter).
+  final double alpha;
+
+  /// Breathes a little (a still dome that barely moves).
+  final bool pulse;
+
+  /// Scaled by the effect's [PaintedFx.size].
+  final bool sized;
 
   /// Where the layer stands, in units of the target's size from its centre
   /// (a comet with [fromTarget] starts there instead of at the caster).
@@ -429,7 +460,11 @@ bool paintPainted(
     if (lt < 0 || lt > 1) continue;
     final image = images[l.strip]!;
     final showpiece = image.height > 64;
-    final scale = u * l.scale * (showpiece ? 0.8 : 1);
+    final scale = u *
+        l.scale *
+        (l.sized ? fx.size : 1) *
+        (l.pulse ? 1 + 0.05 * sin(lt * 4 * pi) : 1) *
+        (showpiece ? 0.8 : 1);
     final home = l.onSource ? (sourceRect ?? rect) : at;
     final frame = l.f0 + (lt * (l.f1 - l.f0)).floor().clamp(0, l.f1 - l.f0 - 1);
     var alpha = 1.0;
@@ -437,7 +472,7 @@ bool paintPainted(
       final k = (t * plan.ms - l.fadeFrom!) / (l.to - l.fadeFrom!);
       alpha = (1 - k).clamp(0.0, 1.0);
     }
-    final paint = _paint(alpha);
+    final paint = _paint(alpha * l.alpha);
     switch (l.move) {
       case PaintedMove.at:
         var c = home.center + Offset(l.dx * s, l.dy * s);
