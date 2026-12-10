@@ -185,11 +185,12 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
                         errorBuilder: (_, __, ___) => const SizedBox())),
                 Positioned(
                     left: -60,
-                    top: 4,
+                    top: -40,
                     width: 270,
                     height: 270,
                     child: Image.asset(levelUpHeroAsset(walk),
                         height: 270,
+                        fit: BoxFit.contain,
                         filterQuality: FilterQuality.none,
                         isAntiAlias: false)),
               ]),
