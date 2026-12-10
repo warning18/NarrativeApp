@@ -192,8 +192,7 @@ class TowerBonfireStage extends StatefulWidget {
       this.leaving = false,
       this.keeperSheet,
       this.stall = false,
-      this.merchants = const []})
-      : centred = merchants.length > 0;
+      this.merchants = const []});
 
   final int band;
   final String raceId, professionId;
@@ -209,7 +208,7 @@ class TowerBonfireStage extends StatefulWidget {
   final List<String> merchants;
 
   /// A Market's stage keeps the fire in the middle (towerMerchantSpots).
-  final bool centred;
+  bool get centred => merchants.isNotEmpty;
 
   /// The fight is starting: the hero stands and walks off to the right.
   final bool leaving;

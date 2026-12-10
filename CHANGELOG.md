@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.289+1371]
+
+- The Market is the bonfire stage (the user: "make the bonfire the center", "keep the merchant sitting next to the bonfire and tappable"): the fire in the middle, the hero seated on its left, the merchants (the trader, and the smith at the floor-20 shop) seated on its right facing it, each with a name tag and a ring; the old stall row and plate are gone.
+- Tapping a merchant opens his shop as a pop-in like an RPG's (the user: "like in rpg games", "wood planks and looking like a merchant stall"): a striped awning, a plank sign with his name, his portrait, a greeting, your coins, his goods as rows and a plank counter with Leave. Code-drawn; Art's painted wood replaces it next.
+- The smith's violet became white and cream (his sleeve, the hooded keeper's cloak, hood and pack, and the trader's stray violet shadow pixels), by a palette swap in the PNGs.
+
 ## [2.10.288+1370]
 
 ### Changed
