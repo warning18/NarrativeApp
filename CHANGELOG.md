@@ -10,7 +10,8 @@ isn't reconstructable from git history alone.
 
 ## [2.10.294+1376]
 
-- The warrior's and the plain strikes are straight and heavy (the user, after the storyboard): one thick straight cut drawn by code in the Apollo palette, a hit-stop and a hard flash on contact, a small nudge, then gone, with fewer sparks. The bigger blows play as a chain, the last cut the biggest: a skill at damage x1.4 plays two cuts, x1.5 and up three, and the whirlwinds and the executes always three (the whirl as three straight cuts through the foe). Basic and lucky strike, power strike, heavy attack, final stand, savage cleave, the executes, the shield bash, guard break, improvised strike, quarry break, bastion slam and the whirlwinds; stances, shouts, the giant's foot and the other classes' skills are as before.
+- The warrior's and the plain strikes are straight and heavy (the user, after the storyboard): one thick straight cut drawn by code in the Apollo palette, a hit-stop and a hard flash on contact, a small nudge, then gone, with fewer sparks. The heavy blows (power strike, heavy attack, final stand, savage cleave) fall as one fat vertical stroke from above the foe into the ground, with dust spreading both ways and a nudge straight down. The bigger blows play as a chain, the last cut the biggest: a skill at damage x1.4 plays two cuts, x1.5 and up three, and the whirlwinds and the executes always three (the whirl as three straight cuts through the foe). Stances, shouts, the giant's foot are as before.
+- The rogue strikes smaller and more often (the user): gale cut, ruthless edge and battle trance are three thin flicks, the thrusts (precision, backstab, marked deck, deadeye) four or five stabs at x1.4 and up, each hit with its own small number; the numbers add up exactly to the damage the rules deal (equal shares, the last takes the remainder). Display only: no number or rule changed. Poison, smoke and shadow are as before.
 
 ## [2.10.293+1375]
 

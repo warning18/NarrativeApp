@@ -45,6 +45,14 @@ const Map<String, PaintedFx> strokeFxMap = {
   'warrior_bastion_slam': PaintedFx('stroke_impact', 'None'),
   'warrior_whirlwind': PaintedFx('stroke_whirl', 'None', hits: 3),
   'warrior_reaping_whirl': PaintedFx('stroke_whirl', 'None', hits: 3),
+  // The rogue: small, thin and fast, one burst and one small number a hit.
+  'rogue_gale_cut': PaintedFx('stroke_flick', 'None', split: 3),
+  'ruthless_edge': PaintedFx('stroke_flick', 'None', split: 3),
+  'battle_trance': PaintedFx('stroke_flick', 'None', split: 3),
+  'precision_thrust': PaintedFx('stroke_stab', 'None', split: 4),
+  'rogue_backstab': PaintedFx('stroke_stab', 'None', split: 4),
+  'rogue_marked_deck': PaintedFx('stroke_stab', 'None', split: 4),
+  'rogue_deadeye_thrust': PaintedFx('stroke_stab', 'None', split: 5),
 };
 
 /// Ms a cut takes to draw and then holds, and the gap between two of a chain.
@@ -64,12 +72,13 @@ PaintedStroke _diag(int at, double w, {bool back = false, bool last = false}) {
 }
 
 /// The plan of the stroke effect [effect] (`stroke_` and its kind) with [hits] cuts.
-PaintedPlan strokePlanOf(String effect, int hits) {
+PaintedPlan strokePlanOf(String effect, int hits, [int step = 0]) {
   final kind = effect.substring('stroke_'.length);
   final n = hits.clamp(1, 3);
   final strokes = <PaintedStroke>[];
   var hard = false;
   var crack = false;
+  var down = false;
   switch (kind) {
     case 'cut':
       for (var i = 0; i < n; i++) {
@@ -83,14 +92,15 @@ PaintedPlan strokePlanOf(String effect, int hits) {
             ? PaintedStroke(
                 _windUpMs + i * _chainGapMs,
                 _windUpMs + i * _chainGapMs + _cutMs + 30,
-                n == 3 ? const Offset(-0.6, 0.0) : _up,
-                n == 3 ? const Offset(0.6, 0.0) : _down,
-                0.27,
-                edge: n == 3 ? Palette.pixelEmber : Palette.strokeOrange)
+                const Offset(0, -1.15),
+                const Offset(0, 0.55),
+                0.3,
+                edge: n >= 2 ? Palette.pixelEmber : Palette.strokeOrange)
             : _diag(_windUpMs + i * _chainGapMs, 0.13, back: i.isOdd));
       }
       hard = true;
       crack = true;
+      down = true;
     case 'blade':
       for (var i = 0; i < n; i++) {
         final last = i == n - 1;
@@ -129,6 +139,7 @@ PaintedPlan strokePlanOf(String effect, int hits) {
       }
       hard = true;
   }
+  if (kind == 'flick' || kind == 'stab') return _rogueHit(kind, step);
   final end = strokes.last.to + 160;
   final contact = strokes.last.from + (_cutMs ~/ 3);
   return PaintedPlan(
@@ -150,6 +161,7 @@ PaintedPlan strokePlanOf(String effect, int hits) {
         (strokes[i].from + _cutMs ~/ 3, i == strokes.length - 1 ? 4 : 2, 0.6),
     ],
     crack: crack,
+    nudgeDown: down,
   );
 }
 
@@ -212,6 +224,21 @@ void paintStrokes(
       }
     }
   }
+  if (plan.nudgeDown) {
+    // Dust spreads both ways along the ground from the point of impact.
+    final k = (ms - plan.impactMs) / 420;
+    if (k >= 0 && k <= 1) {
+      final y = snap(center.dy + s * 0.55);
+      for (final side in [-1, 1]) {
+        for (var i = 0; i < 3; i++) {
+          final x = center.dx + side * s * (0.12 + 0.5 * k) * (1 + i * 0.35);
+          canvas.drawRect(
+              Rect.fromLTWH(snap(x), y - px * (1 + i + 3 * k), px * 2, px * 2),
+              fill(Palette.pixelCream, (1 - k) * 0.8));
+        }
+      }
+    }
+  }
   for (final (at, count, spread) in plan.sparks) {
     final k = (ms - at) / 160;
     if (k < 0 || k > 1) continue;
@@ -224,4 +251,42 @@ void paintStrokes(
           Rect.fromLTWH(o.dx, o.dy, px, px), fill(Palette.strokeCore, 1 - k));
     }
   }
+}
+
+/// The rogue's own way: small, thin and fast, one short stroke per hit (the
+/// fight plays one burst, with its own small number, for each hit of the
+/// skill, see [PaintedFx.split]); [step] is the hit's place in the chain, and
+/// moves its line a little so the hits do not stack.
+PaintedPlan _rogueHit(String kind, int step) {
+  const lift = [-0.12, 0.1, -0.04, 0.14, -0.1];
+  final y = lift[step % lift.length];
+  final PaintedStroke st;
+  if (kind == 'flick') {
+    final back = step.isOdd;
+    st = PaintedStroke(40, 40 + 110, Offset(back ? 0.22 : -0.22, y - 0.25),
+        Offset(back ? -0.22 : 0.22, y + 0.25), 0.06);
+  } else {
+    // A stab comes in from the hero's side, straight.
+    st = PaintedStroke(40, 40 + 110, Offset(-0.62, y), Offset(0.1, y), 0.05,
+        edge: Palette.strokeOrange);
+  }
+  return PaintedPlan(
+    260,
+    80,
+    const [],
+    flashes: const [(80, 120, 0.15)],
+    strokes: [st],
+    sparks: const [(80, 2, 0.35)],
+  );
+}
+
+/// [total] damage split over [hits] small hits for the rogue's numbers: the
+/// same share each and the last takes the remainder, so they add up exactly.
+/// Never more hits than points of damage (each number is at least 1).
+List<int> splitDamage(int total, int hits) {
+  final n = total < 1 ? 1 : (hits < total ? hits : total).clamp(1, 99);
+  final part = total ~/ n;
+  return [
+    for (var i = 0; i < n; i++) i == n - 1 ? total - part * (n - 1) : part
+  ];
 }

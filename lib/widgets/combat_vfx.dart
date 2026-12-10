@@ -549,7 +549,11 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
         tier: hard ? VfxTier.mighty : burst.tier,
         hit: burst.hit,
         palette: burst.palette,
-        dir: away.distance == 0 ? Offset.zero : away / away.distance,
+        dir: (burst.painted?.plan.nudgeDown ?? false)
+            ? const Offset(0, 1)
+            : away.distance == 0
+                ? Offset.zero
+                : away / away.distance,
         knock: knock.knock,
         shake: knock.shake,
       ));

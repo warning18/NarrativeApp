@@ -204,21 +204,50 @@ extension _FightEffects on _FightScreenState {
         final power =
             powerFor(dealt, target.maxHealth, critical: result.isCritical);
         final hitStyle = support ? VfxStyle.slash : style;
-        _vfx.play(
-          style: hitStyle,
-          target: targetKey,
-          source: actorKey,
-          element: element,
-          delayMs: delayMs,
-          text: '-$dealt',
-          textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
-          power: power,
-          accent: vfxAccentOf(skill),
-          // The same pace as the rest of the turn: FAST and the Dice speed
-          // shorten the blow's new moves with it.
-          timeScale: pace,
-          painted: painted,
-        );
+        // A rogue's chain (v2.10.294): one small burst and one small number
+        // for each hit; the numbers add up to the damage dealt, the last
+        // hit takes the remainder. Display only.
+        final parts = painted == null || painted.split < 2
+            ? const <int>[]
+            : splitDamage(dealt, painted.split);
+        if (parts.length > 1) {
+          final gap = (120 * pace).round();
+          for (var i = 0; i < parts.length; i++) {
+            final last = i == parts.length - 1;
+            final amount = parts[i];
+            _vfx.play(
+              style: hitStyle,
+              target: targetKey,
+              source: actorKey,
+              element: element,
+              delayMs: delayMs + i * gap,
+              text: '-$amount',
+              textKind: last && result.isCritical
+                  ? VfxTextKind.crit
+                  : VfxTextKind.damage,
+              power: last ? power : powerFor(amount, target.maxHealth),
+              accent: vfxAccentOf(skill),
+              timeScale: pace,
+              painted: painted!.forHit(i),
+            );
+          }
+        } else {
+          _vfx.play(
+            style: hitStyle,
+            target: targetKey,
+            source: actorKey,
+            element: element,
+            delayMs: delayMs,
+            text: '-$dealt',
+            textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
+            power: power,
+            accent: vfxAccentOf(skill),
+            // The same pace as the rest of the turn: FAST and the Dice speed
+            // shorten the blow's new moves with it.
+            timeScale: pace,
+            painted: painted,
+          );
+        }
         paintedUsed = painted != null;
         if (result.isCritical) {
           _vfx.play(

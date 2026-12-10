@@ -30,7 +30,20 @@ part 'painted_fx_strokes.dart';
 /// [warm] (a holy skill on fire's ramp).
 class PaintedFx {
   const PaintedFx(this.effect, this.element,
-      {this.onHero = false, this.warm = false, this.hits = 1});
+      {this.onHero = false,
+      this.warm = false,
+      this.hits = 1,
+      this.split = 1,
+      this.step = 0});
+
+  /// A rogue's chain: the fight plays this many small bursts, each with its own
+  /// number (the numbers add up to the damage dealt); [step] is this burst's
+  /// place in it.
+  final int split;
+  final int step;
+
+  /// This effect as the [i]th small hit of its [split].
+  PaintedFx forHit(int i) => PaintedFx(effect, element, step: i);
 
   /// A code-drawn strike of [hits] chained strokes (see painted_fx_strokes.dart);
   /// [effect] is then `stroke_` and its kind.
@@ -42,7 +55,7 @@ class PaintedFx {
 
   /// The effect's plan.
   PaintedPlan get plan =>
-      isStroke ? strokePlanOf(effect, hits) : paintedPlanOf(effect);
+      isStroke ? strokePlanOf(effect, hits, step) : paintedPlanOf(effect);
 
   /// A straight-stroke strike, drawn by code.
   bool get isStroke => effect.startsWith('stroke_');
@@ -138,7 +151,11 @@ class PaintedPlan {
       this.still,
       this.strokes = const [],
       this.sparks = const [],
-      this.crack = false});
+      this.crack = false,
+      this.nudgeDown = false});
+
+  /// The blow lands from above: the nudge is straight down.
+  final bool nudgeDown;
 
   /// The ground cracks under the last blow.
   final bool crack;
