@@ -120,21 +120,22 @@ class TowerBonfireInfo extends ConsumerWidget {
 const int _cell = 64;
 const double _k = 2;
 
-/// Where the merchants of a Market sit, in a [box] the plate covers: in front
-/// of the fire, nearer the camera, their feet [towerMerchantDrop] below the
-/// fire's (the user, 9 December: "they should be front of the fire"). One sits
-/// just right of the fire's middle, two flank its front.
-const double towerMerchantDrop = 16;
+/// Where the merchants of a Market sit, in a [box] the plate covers. The
+/// Market's fire is in the middle of the stage, the hero seated to its left, the
+/// merchants to its right, nearer the camera than the fire's foot by
+/// [towerMerchantDrop], facing it (the user, 9-10 December: the fire in the
+/// centre, the merchants sit by it, an even spacing). Returns the feet.
+const double towerMerchantDrop = 8;
 List<Offset> towerMerchantSpots(Size box, int band, int count) {
   final ground = towerBandGround[band] ?? towerBandGround[1]!;
   final w = box.width, h = box.height;
   final s = w / 360 > h / 640 ? w / 360 : h / 640;
-  final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
-  final fireX = dx + (ground.dx + 0.13) * 360 * s;
+  final dy = (h - 640 * s) / 2;
   final y = dy + ground.dy * 640 * s + towerMerchantDrop;
+  final fireX = w / 2;
   return switch (count) {
-    1 => [Offset(fireX + 16, y)],
-    _ => [Offset(fireX - 34, y), Offset(fireX + 54, y)],
+    1 => [Offset(fireX + 96, y)],
+    _ => [Offset(fireX + 88, y), Offset(fireX + 158, y)],
   };
 }
 
@@ -191,7 +192,8 @@ class TowerBonfireStage extends StatefulWidget {
       this.leaving = false,
       this.keeperSheet,
       this.stall = false,
-      this.merchants = const []});
+      this.merchants = const []})
+      : centred = merchants.length > 0;
 
   final int band;
   final String raceId, professionId;
@@ -205,6 +207,9 @@ class TowerBonfireStage extends StatefulWidget {
   /// A Market's merchants (their sitting sheets, towerKeeperSheet): they sit in
   /// front of the fire (towerMerchantSpots), the hero in his seat.
   final List<String> merchants;
+
+  /// A Market's stage keeps the fire in the middle (towerMerchantSpots).
+  final bool centred;
 
   /// The fight is starting: the hero stands and walks off to the right.
   final bool leaving;
@@ -330,7 +335,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               // The hero: walking in from the left, sitting down, then standing
               // and walking off to the right when the fight starts. Reduce
               // Motion: seated at once, and he does not leave.
-              final heroHome = dx + (ground.dx - 0.17) * 360 * s;
+              final fireAt =
+                  widget.centred ? w / 2 : dx + (ground.dx + 0.13) * 360 * s;
+              final heroHome = widget.centred
+                  ? fireAt - 96
+                  : dx + (ground.dx - 0.17) * 360 * s;
               const startX = -36.0;
               final walkMs = widget.keeperSheet != null
                   ? 0.0
@@ -381,7 +390,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   stallRight:
                       math.min(w - 2, dx + (ground.dx + 0.13) * 360 * s + 150),
                   heroScale: walking ? _walkK : _k,
-                  fireX: dx + (ground.dx + 0.13) * 360 * s,
+                  fireX: fireAt,
                   heroX: heroX,
                   groundY: gy,
                   fireFrame: fireFrame,
@@ -504,7 +513,13 @@ class _StagePainter extends CustomPainter {
       canvas.drawOval(
           Rect.fromCenter(center: Offset(at.dx, at.dy), width: 70, height: 11),
           shade);
+      // Facing the fire (the sheets face east; they sit to its right).
+      canvas.save();
+      canvas.translate(at.dx, 0);
+      canvas.scale(-1, 1);
+      canvas.translate(-at.dx, 0);
       draw(m, 8, at.dx, at.dy - groundY, _k); // the last of the sitting frames
+      canvas.restore();
     }
   }
 
