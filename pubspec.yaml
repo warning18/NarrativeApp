@@ -133,6 +133,7 @@ flutter:
     - assets/visuals/tower_pantheon/
     - assets/visuals/tower_entry/
     - assets/visuals/tower_bonfire/
+    - assets/visuals/tower_banners/
     - assets/visuals/ink/
     - assets/visuals/crossing/desert/
     - assets/visuals/life/
