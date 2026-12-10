@@ -15,10 +15,17 @@ const Map<String, PaintedFx> showFxMap = {
   'ranger_deadeye_volley': PaintedFx('show_volley', 'Wind', split: 3, gap: 330),
   'void_drain': PaintedFx('show_drain', 'Void'),
   'orc_berserk_rage': PaintedFx('show_berserk', 'Fire'),
+  // The painted showpieces (Art's strips, v2.10.302).
+  'void_blast': PaintedFx('show_skeletons', 'Void'),
+  'warrior_matriarch_reckoning': PaintedFx('show_hand', 'None'),
+  'venomous_ambush': PaintedFx('show_serpent', 'Earth'),
+  'ranger_call_of_the_wilds': PaintedFx('show_wolves', 'Earth'),
+  'warrior_reaping_whirl': PaintedFx('show_scythe', 'None'),
 };
 
 /// The plan of the showpiece [effect] for burst [step] of [of].
-PaintedPlan showPlanOf(String effect, int step, int of, String element) {
+PaintedPlan showPlanOf(String effect, int step, int of, String element,
+    [String? mix]) {
   switch (effect) {
     case 'show_meteor':
       return const PaintedPlan(
@@ -76,6 +83,118 @@ PaintedPlan showPlanOf(String effect, int step, int of, String element) {
           flashes: [(600, 700, 0.3)], script: 'drain');
     case 'show_berserk':
       return strokePlanOf('stroke_heavy', 3, 0, 'Fire').withScript('berserk');
+    case 'show_skeletons':
+      // The ground cracks, arms and skulls claw up round the foe and heap into
+      // a mound; with the giant foot's stamp first, they rise from its crack.
+      final t = mix == 'foot' ? 480 : 0;
+      return PaintedPlan(
+        1700 + t,
+        650 + t,
+        [
+          if (mix == 'foot') ...const [
+            PaintedLayer('fx_giant_foot', 0, 560,
+                scale: 0.85,
+                move: PaintedMove.fall,
+                f0: 0,
+                f1: 1,
+                fadeFrom: 380),
+            PaintedLayer('fx_dust', 330, 900, side: -1, scale: 0.8),
+            PaintedLayer('fx_dust', 330, 900,
+                side: 1, mirror: true, scale: 0.8),
+          ],
+          PaintedLayer('fx_ground_crack', t, 600 + t,
+              move: PaintedMove.feet, scale: 2.2),
+          for (final (i, dx) in const [-0.55, 0.5, -0.28, 0.28, 0.0].indexed)
+            PaintedLayer('fx_skel_arm', 120 + t + i * 70, 760 + t + i * 70,
+                move: PaintedMove.feet, dx: dx, scale: 0.8),
+          for (final (i, dx) in const [-0.4, 0.4, 0.0].indexed)
+            PaintedLayer('fx_skel_skull', 380 + t + i * 90, 900 + t + i * 90,
+                move: PaintedMove.feet, dx: dx, dy: 0.05, scale: 0.55),
+          PaintedLayer('fx_skel_mound', 520 + t, 1500 + t,
+              move: PaintedMove.feet, scale: 1.0, fadeFrom: 1200 + t),
+        ],
+        flashes: [(650 + t, 760 + t, 0.35)],
+      );
+    case 'show_hand':
+      // The giant hand reaches in behind the hero and closes on a giant sword;
+      // one enormous straight cut across the line, then the hand fades. With
+      // the earth in the hero's hands the ground splits along the cut.
+      return PaintedPlan(
+        1500,
+        820,
+        [
+          const PaintedLayer('fx_hand_open', 0, 520,
+              onSource: true, dy: -0.45, scale: 1.7, fadeFrom: 400),
+          const PaintedLayer('fx_hand_sword', 420, 1250,
+              onSource: true, dx: 0.9, dy: -0.4, scale: 2.4, fadeFrom: 1000),
+          if (mix == 'crack') ...const [
+            PaintedLayer('fx_ground_crack', 820, 1500,
+                move: PaintedMove.feet, dx: -0.9, scale: 2.4),
+            PaintedLayer('fx_ground_crack', 860, 1500,
+                move: PaintedMove.feet, dx: 0.1, scale: 2.4),
+            PaintedLayer('fx_ground_crack', 900, 1500,
+                move: PaintedMove.feet, dx: 1.1, scale: 2.4),
+            PaintedLayer('fx_dust', 840, 1500,
+                move: PaintedMove.feet, scale: 1.2),
+          ],
+        ],
+        flashes: const [(820, 940, 0.9)],
+        hard: true,
+        strokes: const [
+          PaintedStroke(780, 960, Offset(-2.2, -0.05), Offset(2.4, -0.05), 0.2,
+              core: Palette.strokeCore, edge: Color(0xFF73BED3), tail: 120),
+        ],
+      );
+    case 'show_serpent':
+      // The ground swells, the serpent's coil rises behind the foe and its
+      // head strikes down at it, venom flying; then it sinks back.
+      return const PaintedPlan(
+        1700,
+        760,
+        [
+          PaintedLayer('fx_dust', 0, 500,
+              move: PaintedMove.feet, dx: 0.35, scale: 0.9),
+          PaintedLayer('fx_serpent_body', 100, 1500,
+              move: PaintedMove.feet,
+              dx: 0.5,
+              scale: 1.2,
+              rise: 0.9,
+              mirror: true,
+              fadeFrom: 1250),
+          PaintedLayer('fx_serpent_head', 420, 1250,
+              dx: 0.2, dy: -0.3, scale: 1.05, mirror: true, fadeFrom: 1000),
+          PaintedLayer('fx_poison', 700, 1400, scale: 0.8),
+        ],
+        flashes: [(760, 840, 0.4)],
+        hard: true,
+      );
+    case 'show_wolves':
+      // Spirit wolves cross the stage from the hero and hit one foe each.
+      return const PaintedPlan(
+        1500,
+        800,
+        [
+          PaintedLayer('fx_spirit_wolves', 0, 800,
+              move: PaintedMove.run, dy: -0.28, scale: 1.0),
+          PaintedLayer('fx_spirit_wolves', 90, 860,
+              move: PaintedMove.run, dy: -0.04, scale: 0.95),
+          PaintedLayer('fx_spirit_wolves', 180, 920,
+              move: PaintedMove.run, dy: 0.2, scale: 0.9),
+          PaintedLayer('fx_slash', 800, 1300, scale: 1.1),
+        ],
+        flashes: [(800, 880, 0.5)],
+      );
+    case 'show_scythe':
+      // A huge scythe of spirit light reaps the whole line in one sweep.
+      return const PaintedPlan(
+        1400,
+        640,
+        [
+          PaintedLayer('fx_scythe_sweep', 150, 1000, scale: 2.8, fadeFrom: 800),
+        ],
+        flashes: [(640, 760, 0.7)],
+        hard: true,
+      );
   }
   throw ArgumentError('no showpiece plan for $effect');
 }

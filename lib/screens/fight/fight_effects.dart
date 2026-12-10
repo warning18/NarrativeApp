@@ -6,6 +6,10 @@ part of '../fight_screen.dart';
 /// of swords that follows can shatter their ice): by the fight's state object.
 final Expando<Set<String>> _icedFoes = Expando<Set<String>>('iced foes');
 
+/// Whether the giant foot has stamped in each fight (the skeletons that follow
+/// rise from its crack).
+final Expando<bool> _footStamped = Expando<bool>('foot stamped');
+
 extension _FightEffects on _FightScreenState {
   /// The mixes of two showpieces (v2.10.301), from what the fight already
   /// knows: the Winter Hush marks the foe it froze, and a Wrath of Dawn on that
@@ -23,6 +27,15 @@ extension _FightEffects on _FightScreenState {
     } else if (fx.effect == 'stroke_pillar' &&
         actor.skillTiers.containsKey('mage_meteor')) {
       return fx.withMix('meteor');
+    } else if (fx.effect == 'giant_foot') {
+      _footStamped[this] = true;
+    } else if (fx.effect == 'show_skeletons' && (_footStamped[this] ?? false)) {
+      _footStamped[this] = false;
+      return fx.withMix('foot');
+    } else if (fx.effect == 'show_hand' &&
+        actor.skillTiers.containsKey('warrior_quarry_break')) {
+      // A warrior of the Quarrymen's earth: the ground splits along the cut.
+      return fx.withMix('crack');
     }
     return fx;
   }

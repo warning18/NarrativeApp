@@ -70,4 +70,37 @@ void main() {
       }
     }
   });
+
+  test('the five painted showpieces: their strips are in, their mixes plan',
+      () {
+    for (final id in [
+      'void_blast',
+      'warrior_matriarch_reckoning',
+      'venomous_ambush',
+      'ranger_call_of_the_wilds',
+      'warrior_reaping_whirl'
+    ]) {
+      final fx = paintedFxFor(id)!;
+      expect(fx.isShow, isTrue, reason: id);
+      for (final mix in [null, 'foot', 'crack']) {
+        final plan = fx.withMix(mix).plan;
+        expect(plan.layers, isNotEmpty, reason: id);
+        for (final l in plan.layers) {
+          expect(File('assets/visuals/pixel_fx/${l.strip}.png').existsSync(),
+              isTrue,
+              reason: '$id draws ${l.strip}');
+        }
+      }
+    }
+    // The foot's stamp comes first and shifts the skeletons; the hand's crack
+    // adds the ground splitting.
+    final skel = paintedFxFor('void_blast')!;
+    expect(skel.withMix('foot').plan.layers.first.strip, 'fx_giant_foot');
+    expect(skel.plan.layers.first.strip, 'fx_ground_crack');
+    expect(skel.withMix('foot').plan.ms, greaterThan(skel.plan.ms));
+    final hand = paintedFxFor('warrior_matriarch_reckoning')!;
+    expect(hand.withMix('crack').plan.layers.length,
+        greaterThan(hand.plan.layers.length));
+    expect(hand.plan.strokes, isNotEmpty, reason: 'the one straight cut');
+  });
 }
