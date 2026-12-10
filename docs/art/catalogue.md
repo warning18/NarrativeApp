@@ -285,3 +285,6 @@ pixflux button and plaque tries (a round disc and a filled square: not used), 9 
 
 ## Showpiece attacks (user: "Make them with pixel lab, and the hand should handle the striking sword"; "go" 10 Dec; cap 32), 28 gens
 10 stills (96x96 or 64x64, pixflux, Apollo) + 2 retries (the sword hand and the ground crack; the crack was then drawn by code) + animate_image: 7 at 96x96 (2 gens), 2 at 64x64 (1 gen). Motion by code for the skeleton arm, the serpent body, the scythe and the crack. `art/handoff/showpieces/` (+ left mirrors), `art/pixellab-showpieces/`; board `boards/showpieces.png`, GIFs `boards/showpiece-fx_*.gif`. Batches so far: wood 2 + pre-fight 11 + showpieces 28 = 41.
+
+## Hero-buff auras, 10 strips (UX-2's list; "go" 10 Dec; cap 24), 19 gens
+6 stills (pixflux 96x96, Apollo) + 3 retries (stone, radiance, shout) + 5 animations at 2 gens; shouts drawn by code (the retry still drew a little figure); the pairs split by code; posterised to 4 tones; the shield dome dithered see-through. `art/handoff/auras/` with a BRIEF; `art/pixellab-auras/`; boards `boards/auras.png`, `aura-*.gif`. All three batches: wood 2 + pre-fight 11 + showpieces 28 + auras 19 = 60 gens.
