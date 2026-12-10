@@ -68,3 +68,7 @@ Screenshot: `docs/feedback/2026-12-09-weather-values-colour.jpg`. On the floor's
 ## 25. Pouch hand: swipe up or double tap to open (9 Dec)
 
 Screenshot: `docs/feedback/2026-12-09-pouch-swipe-up.jpg`. In the fanned pouch hand after a floor, swiping a card up, or double tapping it, opens that pouch, like Take. Seen on the same screen: the "Next: Street Bandit / Tap again to fight" tip covers the Take button. Owner: UX-2.
+
+## 26. Ambush skips the bonfire (10 Dec)
+
+Screenshot: `docs/feedback/2026-12-10-ambush-skips-bonfire.jpg` (floor 2, "Ambush: foes strike first"). The hero still sits at the bonfire with a Fight button. "When ambushed upon arriving on the floor you don't go through the bonfire." An ambush floor should go straight from the climb into the fight, with no bonfire stage. Owner: UX-2 (the floor flow), Core if the engine needs a change; QA guard.
