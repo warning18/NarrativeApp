@@ -501,17 +501,15 @@ extension _FightView on _FightScreenState {
               child: foeHasFightFigure(enemy.enemyId)
                   ? SizedBox(
                       key: const Key('fight_setup_foe_figure'),
-                      width: 80,
-                      height: 100,
-                      child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: FittedBox(
-                              fit: BoxFit.contain,
+                      width: 90,
+                      height: 90,
+                      child: ClipRect(
+                          child: OverflowBox(
                               alignment: Alignment.bottomCenter,
-                              child: FightFigures(
-                                  allies: const [],
-                                  foes: [enemy.enemyId],
-                                  height: 100))))
+                              maxWidth: 220,
+                              maxHeight: 220,
+                              child: FoeFigureThumb(
+                                  id: enemy.enemyId, height: 84))))
                   : Image.asset('assets/icons/enemies/${enemy.enemyId}.png',
                       width: 56,
                       height: 56,

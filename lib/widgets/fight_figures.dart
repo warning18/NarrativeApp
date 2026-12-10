@@ -29,6 +29,60 @@ double fightFigureHeight(double width) => width < 340
 /// Whether foe [id] has a fight sprite (the figure that stands on the floor).
 bool foeHasFightFigure(String id) => _fightFigureSet(id, ally: false) != null;
 
+/// One foe's standing figure alone, [height] tall (the pre-fight niche's):
+/// the same sprite, ink and breath as on the floor of the fight.
+class FoeFigureThumb extends StatelessWidget {
+  const FoeFigureThumb({super.key, required this.id, required this.height});
+
+  final String id;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final set = _fightFigureSet(id, ally: false);
+    if (set == null) return const SizedBox.shrink();
+    FightSpriteImages.load(set);
+    return ValueListenableBuilder<int>(
+      valueListenable: FightSpriteImages.loaded,
+      builder: (context, _, __) {
+        final image = FightSpriteImages.idleOf(set);
+        final use = FightSpriteImages.effective(set);
+        final k = height / 48 * use.drawScale;
+        final w = use.frameWidth * k, h = use.frameHeight * k;
+        if (TowerPanelStyle.of(context)) {
+          return SizedBox(
+            width: w,
+            height: h,
+            child: FutureBuilder<ui.Image>(
+              future: InkSprites.of(use.idleAsset),
+              builder: (context, snap) => snap.data == null
+                  ? const SizedBox.shrink()
+                  : FoeBreath(
+                      image: snap.data!,
+                      phase: 0,
+                      src: Rect.fromLTWH(
+                          0, 0, use.frameWidth + 2.0, use.frameHeight + 2.0),
+                      dst: (s) => Rect.fromLTWH(
+                          -k, -k, s.width + 2 * k, s.height + 2 * k)),
+            ),
+          );
+        }
+        if (image == null) return const SizedBox.shrink();
+        return SizedBox(
+          width: w,
+          height: h,
+          child: FoeBreath(
+              image: image,
+              phase: 0,
+              src: Rect.fromLTWH(
+                  0, 0, use.frameWidth.toDouble(), use.frameHeight.toDouble()),
+              dst: (s) => Offset.zero & s),
+        );
+      },
+    );
+  }
+}
+
 /// The sprite of a fighter: `hero` is the player's hero ([hero], the ronin
 /// by default); [ally] fighters are companions (drawn mirrored, their art
 /// faces west), the rest enemies.
