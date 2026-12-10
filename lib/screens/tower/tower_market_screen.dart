@@ -115,6 +115,10 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
   Future<void> _openStall(int i) async {
     setState(() => _open = i);
     final keeper = widget.market.stalls[i].keeper;
+    // The goods rows wear the Tower's panels: the dialog's route carries the
+    // screen's themes over, as showDialog does.
+    final themes = InheritedTheme.capture(
+        from: context, to: Navigator.of(context, rootNavigator: true).context);
     await showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -122,7 +126,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
       barrierColor: inkBlack.withValues(alpha: 0.6),
       transitionDuration: const Duration(milliseconds: 120),
       pageBuilder: (dialogContext, _, __) =>
-          Consumer(builder: (context, ref, _) {
+          themes.wrap(Consumer(builder: (context, ref, _) {
         final run = ref.watch(towerProvider).value?.run ?? widget.run;
         return SafeArea(
           child: Center(
@@ -218,7 +222,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
             ),
           ),
         );
-      }),
+      })),
     );
     if (mounted) setState(() => _open = null);
   }
