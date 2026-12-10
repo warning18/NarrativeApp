@@ -47,6 +47,12 @@ abstract final class Palette {
   static const Color voidDark = Color(0xFFA987EA);
   static const Color voidLight = Color(0xFF6A4FB0);
 
+  /// The Tower's pixel pieces (the pre-fight screen, v2.10.292): the ember red
+  /// of a plaque, the cream of a pixel label and the slate of a stone frame.
+  static const Color pixelEmber = Color(0xFFCF573C);
+  static const Color pixelCream = Color(0xFFE8DFC8);
+  static const Color pixelSlate = Color(0xFF394A50);
+
   // --- white
   static const Color white = Color(0xFFFFFFFF);
 

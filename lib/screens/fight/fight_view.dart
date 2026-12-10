@@ -95,6 +95,8 @@ extension _FightView on _FightScreenState {
                       _SetupRule(
                         key: 'doctrine',
                         icon: Icons.gavel,
+                        bitmap: pixelDrop,
+                        plaque: const Color(0xFFC43C3C),
                         title: tr(ref, _doctrine!.nameKey),
                         body: tr(ref, _doctrine!.descriptionKey),
                         fill: Theme.of(context)
@@ -111,6 +113,10 @@ extension _FightView on _FightScreenState {
                       _SetupRule(
                         key: 'ground',
                         icon: Icons.terrain,
+                        // Ember red, never violet (the user, note 27).
+                        bitmap:
+                            condition.name == 'ambush' ? pixelSkull : pixelHill,
+                        plaque: Palette.pixelEmber,
                         title: tr(ref, conditionLabelKey(condition)),
                         body: tr(ref, conditionDescriptionKey(condition)),
                         fill: Theme.of(context)
@@ -296,6 +302,11 @@ extension _FightView on _FightScreenState {
                     subtitle: Text(tr(ref, 'equip_die_hint')),
                   ),
                 )
+              else if (widget.modifiers.tower)
+                _buildTowerDieCard(
+                    dieDisplayName(_selectedDiceId!,
+                        language: ref.watch(appLanguageProvider)),
+                    faceCount)
               else
                 Card(
                   child: ListTile(
@@ -313,13 +324,22 @@ extension _FightView on _FightScreenState {
                 _buildLoadoutPicker(dice, skills, session),
               ],
               const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: equippedDie == null
-                    ? null
-                    : () => _startFight(skills, items),
-                icon: const Icon(Icons.sports_martial_arts),
-                label: Text(tr(ref, 'enter_battle_button')),
-              ),
+              if (widget.modifiers.tower)
+                PixelButton(
+                  key: const Key('fight_enter_battle'),
+                  label: tr(ref, 'enter_battle_button'),
+                  onPressed: equippedDie == null
+                      ? null
+                      : () => _startFight(skills, items),
+                )
+              else
+                ElevatedButton.icon(
+                  onPressed: equippedDie == null
+                      ? null
+                      : () => _startFight(skills, items),
+                  icon: const Icon(Icons.sports_martial_arts),
+                  label: Text(tr(ref, 'enter_battle_button')),
+                ),
               if (equippedDie != null && _quickOffered(session)) ...[
                 const SizedBox(height: 8),
                 Tooltip(
@@ -345,6 +365,7 @@ extension _FightView on _FightScreenState {
   /// exactly what this screen always showed for its one enemy; a pack
   /// renders one of these per member.
   Widget _buildEnemySetupCard(_EnemyMember enemy) {
+    if (widget.modifiers.tower) return _buildTowerFoeCard(enemy);
     return Row(
       children: [
         HeadAvatar(
@@ -384,6 +405,150 @@ extension _FightView on _FightScreenState {
                 '${tr(ref, 'hp_label')} ${enemy.maxHealth} · ${tr(ref, 'damage_label')} ${enemy.damage} '
                 '(${tr(ref, 'scaled_to_level')} $_playerLevel)',
               ),
+              if (enemy.affixes.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                _buildAffixChips(enemy, withDescriptions: true),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The Tower's equipped die: its real art in a stone slot, its name and its
+  /// faces.
+  Widget _buildTowerDieCard(String name, int faces) {
+    final theme = Theme.of(context);
+    final art = 'assets/visuals/dice/die_d${faces}_bone_44.png';
+    return Container(
+      key: const Key('fight_setup_die'),
+      decoration: BoxDecoration(
+          color: const Color(0xFF0E0E14),
+          border: Border.all(color: Palette.pixelSlate)),
+      padding: const EdgeInsets.all(6),
+      child: Row(children: [
+        SizedBox(
+          width: 52,
+          height: 52,
+          child: Stack(alignment: Alignment.center, children: [
+            Image.asset('assets/visuals/tower_ink/ink_slot.png',
+                width: 52,
+                height: 52,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            Image.asset(art,
+                width: 40,
+                height: 40,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const Icon(Icons.casino)),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name, style: theme.textTheme.titleMedium),
+            Text('$faces ${tr(ref, 'faces_label')}',
+                style: theme.textTheme.bodySmall),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  /// The Tower's foe card, in pixel art (the user's pick of 10 December,
+  /// option A): the foe in a stone niche, its name on a plaque, its words, and
+  /// its health and damage as badges.
+  Widget _buildTowerFoeCard(_EnemyMember enemy) {
+    final theme = Theme.of(context);
+    const paper = Palette.pixelCream;
+    final gold = _isElite ? const Color(0xFFEB8C28) : const Color(0xFFD4A84B);
+    Widget badge(List<String> icon, Color color, String value, String label) =>
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          PixelBitmap(icon, color: color),
+          const SizedBox(width: 6),
+          Text(value,
+              style: const TextStyle(
+                  fontFamily: 'PixelifySans',
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: paper)),
+          const SizedBox(width: 4),
+          Text(label,
+              style: const TextStyle(
+                  fontFamily: 'PixelifySans',
+                  fontSize: 11,
+                  color: Colors.grey)),
+        ]);
+    final words = enemyDescriptionFor(
+        enemy.data, ref.watch(appLanguageProvider) == AppLanguage.fr);
+    return Row(
+      key: Key('fight_setup_foe_${_enemies.indexOf(enemy)}'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 96,
+          height: 128,
+          child: Stack(alignment: Alignment.center, children: [
+            Image.asset('assets/visuals/tower_ink/ink_alcove.png',
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            // The foe's own fight sprite, the figure that stands on the floor
+            // below, smaller (the user, note 27); its icon when it has none.
+            Padding(
+              padding: const EdgeInsets.only(top: 18),
+              child: foeHasFightFigure(enemy.enemyId)
+                  ? SizedBox(
+                      key: const Key('fight_setup_foe_figure'),
+                      width: 90,
+                      height: 90,
+                      child: ClipRect(
+                          child: OverflowBox(
+                              alignment: Alignment.bottomCenter,
+                              maxWidth: 220,
+                              maxHeight: 220,
+                              child: FoeFigureThumb(
+                                  id: enemy.enemyId, height: 84))))
+                  : Image.asset('assets/icons/enemies/${enemy.enemyId}.png',
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.none,
+                      errorBuilder: (_, __, ___) => HeadAvatar(
+                          id: enemy.enemyId,
+                          name: enemy.displayName,
+                          accent: gold,
+                          size: 56)),
+            ),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PixelPlaque(
+                  key: Key('fight_setup_foe_name_${_enemies.indexOf(enemy)}'),
+                  color: gold,
+                  child: Text(enemy.displayName,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                          color: gold, fontWeight: FontWeight.bold))),
+              if (words != null) ...[
+                const SizedBox(height: 6),
+                Text(words,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(fontStyle: FontStyle.italic)),
+              ],
+              const SizedBox(height: 8),
+              Wrap(spacing: 14, runSpacing: 4, children: [
+                badge(pixelHeart, const Color(0xFFD24646), '${enemy.maxHealth}',
+                    tr(ref, 'hp_label')),
+                badge(pixelBlade, const Color(0xFFD4A84B), '${enemy.damage}',
+                    tr(ref, 'damage_label')),
+              ]),
+              Text('(${tr(ref, 'scaled_to_level')} $_playerLevel)',
+                  style: theme.textTheme.labelSmall),
               if (enemy.affixes.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 _buildAffixChips(enemy, withDescriptions: true),
@@ -1737,12 +1902,18 @@ class _SetupRule {
     required this.fill,
     required this.line,
     required this.ink,
+    this.bitmap,
+    this.plaque,
   });
 
   final String key;
   final IconData icon;
   final String title, body;
   final Color fill, line, ink;
+
+  /// The Tower's pixel plaque for this rule: its icon and its frame colour.
+  final List<String>? bitmap;
+  final Color? plaque;
 }
 
 /// The pre-fight rules as one-line chips; a tap opens the rule's words under
@@ -1769,39 +1940,67 @@ class _SetupRuleChipsState extends State<_SetupRuleChips> {
         children: [
           Wrap(spacing: 8, runSpacing: 6, children: [
             for (final r in widget.rules)
-              InkWell(
-                key: Key('fight_setup_rule_${r.key}'),
-                borderRadius: BorderRadius.circular(18),
-                onTap: () =>
-                    setState(() => _open = _open == r.key ? null : r.key),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 36),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: r.fill,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                        color: r.line, width: _open == r.key ? 2 : 1),
-                  ),
+              if (r.bitmap != null)
+                PixelPlaque(
+                  key: Key('fight_setup_rule_${r.key}'),
+                  color: r.plaque ?? r.line,
+                  onTap: () =>
+                      setState(() => _open = _open == r.key ? null : r.key),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(r.icon, size: IconSize.s16, color: r.ink),
-                    const SizedBox(width: 6),
+                    PixelBitmap(r.bitmap!, color: r.plaque ?? r.line),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(r.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                              color: r.ink, fontWeight: FontWeight.bold)),
+                          style: const TextStyle(
+                              fontFamily: 'PixelifySans',
+                              fontSize: 13,
+                              color: Palette.pixelCream)),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 6),
                     Icon(
                         _open == r.key ? Icons.expand_less : Icons.info_outline,
                         size: IconSize.s16,
-                        color: r.ink),
+                        color: Palette.pixelCream),
                   ]),
+                )
+              else
+                InkWell(
+                  key: Key('fight_setup_rule_${r.key}'),
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () =>
+                      setState(() => _open = _open == r.key ? null : r.key),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: r.fill,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                          color: r.line, width: _open == r.key ? 2 : 1),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(r.icon, size: IconSize.s16, color: r.ink),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(r.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                                color: r.ink, fontWeight: FontWeight.bold)),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                          _open == r.key
+                              ? Icons.expand_less
+                              : Icons.info_outline,
+                          size: IconSize.s16,
+                          color: r.ink),
+                    ]),
+                  ),
                 ),
-              ),
           ]),
           if (open != null)
             Padding(
