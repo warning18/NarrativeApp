@@ -7,6 +7,8 @@
 // for tests (heroAnimOn).
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart' show rootBundle;
+
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -14,6 +16,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/combat_settings_provider.dart' show heroIdleAnimProvider;
 import 'hero_anim.dart' show heroAnimOn;
+
+/// The foes with a painted idle (v2.10.290, the user: the plague hound only, to
+/// judge it in the game before any other): the live idle sprite -> Art's sheet
+/// of 9 frames (frame 0 is the live sprite), played ping-pong 0..8..1 over one
+/// breath.
+const Map<String, String> paintedIdleSheets = {
+  'assets/visuals/fighters/plague_hound_idle_west.png':
+      'assets/visuals/fighters/plague_hound_idle_painted_west.png',
+};
+
+/// The painted sheet of [idleAsset], or null.
+String? paintedIdleSheetOf(String idleAsset) => paintedIdleSheets[idleAsset];
+
+final Map<String, Future<ui.Image?>> _paintedCache = {};
+
+/// Decodes the painted sheet at [asset] (null when it will not load).
+Future<ui.Image?> loadPaintedIdle(String asset) =>
+    _paintedCache.putIfAbsent(asset, () async {
+      try {
+        final data = await rootBundle.load(asset);
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        return (await codec.getNextFrame()).image;
+      } catch (_) {
+        return null;
+      }
+    });
 
 /// How long one breath takes.
 const Duration foeBreathPeriod = Duration(milliseconds: 1700);
@@ -53,7 +81,11 @@ class FoeBreath extends StatefulWidget {
     required this.src,
     required this.dst,
     required this.phase,
+    this.painted,
   });
+
+  /// Art's painted idle sheet (9 frames, as tall as one), when the foe has one.
+  final Future<ui.Image?>? painted;
 
   final ui.Image image;
   final Rect src;
@@ -74,6 +106,7 @@ class _FoeBreathState extends State<FoeBreath>
   final ValueNotifier<double> _t = ValueNotifier(0);
   int _split = 0;
   bool _ready = false;
+  ui.Image? _sheet;
 
   @override
   void initState() {
@@ -90,9 +123,11 @@ class _FoeBreathState extends State<FoeBreath>
   Future<void> _prepare() async {
     final image = widget.image;
     final split = await foeBreathSplitOf(image);
+    final sheet = await widget.painted;
     if (!mounted || widget.image != image) return;
     setState(() {
       _split = split;
+      _sheet = sheet;
       _ready = true;
     });
     _sync();
@@ -141,14 +176,18 @@ class _FoeBreathState extends State<FoeBreath>
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _BreathPainter(widget.image, widget.src, widget.dst,
-          _ready ? _split : -1, widget.phase, _t),
+          _ready ? _split : -1, widget.phase, _t, _sheet),
     );
   }
 }
 
 class _BreathPainter extends CustomPainter {
-  _BreathPainter(this.image, this.src, this.dst, this.split, this.phase, this.t)
+  _BreathPainter(this.image, this.src, this.dst, this.split, this.phase, this.t,
+      this.sheet)
       : super(repaint: t);
+
+  /// Art's painted idle sheet, drawn instead of the code breath while it runs.
+  final ui.Image? sheet;
 
   final ui.Image image;
   final Rect src;
@@ -162,6 +201,19 @@ class _BreathPainter extends CustomPainter {
       ..filterQuality = FilterQuality.none
       ..isAntiAlias = false;
     final to = dst(size);
+    final sh = sheet;
+    if (sh != null && t.value > 0) {
+      // 0..8 and back to 1 over a breath (16 steps of about 106 ms).
+      final side = sh.height.toDouble();
+      final step = (((t.value + phase * 0.37) % 1.0) * 16).floor();
+      final f = step <= 8 ? step : 16 - step;
+      canvas.drawImageRect(
+          sh,
+          Rect.fromLTWH(f * side, 0, src.width.clamp(0, side), src.height),
+          to,
+          p);
+      return;
+    }
     final up = split > 0 && ((t.value + phase * 0.37) % 1.0) < foeBreathUp;
     if (!up) {
       canvas.drawImageRect(image, src, to, p);
@@ -189,5 +241,8 @@ class _BreathPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BreathPainter old) =>
-      old.image != image || old.split != split || old.phase != phase;
+      old.image != image ||
+      old.split != split ||
+      old.phase != phase ||
+      old.sheet != sheet;
 }

@@ -42,7 +42,7 @@ def write_foe_map(path):
            "const Map<String, PaintedFx> foeSkillFxMap = {"]
     for k in sorted(m):
         v = m[k]
-        note = "  // boss showpiece: a painting to come" if k in BOSS_SHOWPIECES else ""
+        note = "  // boss showpiece" if k in BOSS_SHOWPIECES else ""
         out.append(f"  '{k}': PaintedFx('{v['effect']}', '{v['element']}'),{note}")
     out.append("};")
     open('lib/widgets/painted_fx_foe_map.dart', 'w').write("\n".join(out) + "\n")

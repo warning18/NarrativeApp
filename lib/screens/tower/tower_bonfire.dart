@@ -57,7 +57,7 @@ Offset towerBannerPos(Size box, int band) {
   final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
   final fireX = dx + (ground.dx + 0.13) * 360 * s;
   return Offset(
-      (fireX + 62).clamp(0.0, w - 52), dy + ground.dy * 640 * s - 132);
+      (fireX + 50).clamp(0.0, w - 86), dy + ground.dy * 640 * s - 130);
 }
 
 /// How long the hero takes to stand and leave when the fight starts, before

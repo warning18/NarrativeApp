@@ -1,140 +1,140 @@
 {
- "archon_eclipse": {
-  "effect": "void",
-  "vfx_today": "void_rift",
-  "element": "Void",
-  "note": "tint Void; a boss showpiece candidate: the eclipse (a black disc over a pale ring)"
- },
- "disorienting_pulse": {
-  "effect": "void",
-  "vfx_today": "void_rift",
-  "element": "Void",
-  "note": ""
- },
- "edict_of_silence": {
-  "effect": "radiance",
-  "vfx_today": "radiance",
-  "element": "Light",
-  "note": "tint Light; Inquisition: gold and white rays, then a hush"
- },
- "frigid_grip": {
-  "effect": "frost",
-  "vfx_today": "frost",
-  "element": "Ice",
-  "note": ""
- },
- "glass_reflection": {
-  "effect": "shadow",
-  "vfx_today": "shadow",
-  "element": "Void",
-  "note": "tint Void; mirror flash (a white streak)"
- },
- "golem_meltdown": {
-  "effect": "fireball_burst",
-  "vfx_today": "meteor",
-  "element": "Fire",
-  "note": "slag: Fire tint, the burst only"
- },
- "heavy_windup": {
-  "effect": "heavy_slash",
-  "vfx_today": "heavy_slash",
-  "element": "None",
-  "note": "played slowly (frames 0-3 held) as a telegraph"
- },
- "hex_of_ill_luck": {
-  "effect": "void",
-  "vfx_today": "void_rift",
-  "element": "Void",
-  "note": "a die-shaped sigil if time allows"
- },
- "manifestation_many_faces": {
-  "effect": "shadow",
-  "vfx_today": "shadow",
-  "element": "Void",
-  "note": "tint Void; several shadow streaks (play the strip 3 times offset)"
- },
- "matriarch_brood_call": {
-  "effect": "poison",
-  "vfx_today": "poison",
-  "element": "Earth",
-  "note": "tint Earth; swarm (play twice, offset); the Rat Matriarch; boss showpiece candidate: rats from the edges"
- },
- "molten_backlash": {
-  "effect": "fireball_burst",
-  "vfx_today": "flame",
-  "element": "Fire",
-  "note": "Fire tint"
- },
- "pack_howl": {
-  "effect": "shout",
-  "vfx_today": "shout",
-  "element": "None",
-  "note": "a beast howl: the shout rings in brown"
- },
- "plague_bite": {
-  "effect": "claw",
-  "vfx_today": "claw",
-  "element": "None",
-  "note": "tint Earth-green"
- },
- "radiant_judgment": {
-  "effect": "radiance",
-  "vfx_today": "radiance",
-  "element": "Light",
-  "note": "the Inquisition: gold; boss showpiece candidate: a sigil then a beam (use sigil_strike)"
- },
- "rallying_cry": {
-  "effect": "shout",
-  "vfx_today": "shout",
-  "element": "None",
-  "note": ""
- },
- "rotting_mark": {
-  "effect": "drain",
-  "vfx_today": "drain",
-  "element": "Void",
-  "note": "tint Void; a mark on a die"
- },
- "shroud_reflection": {
-  "effect": "void",
-  "vfx_today": "void_rift",
-  "element": "Void",
-  "note": "the Shroud; Void tint"
- },
- "sovereign_unmaking": {
-  "effect": "quake",
-  "vfx_today": "quake",
-  "element": "Void",
-  "note": "boss showpiece candidate: the Sovereign unmaking: a rent of black (use void on the whole stage)"
- },
- "stalker_ambush": {
-  "effect": "shadow",
-  "vfx_today": "shadow",
-  "element": "Wind",
-  "note": "tint Wind; then a claw"
- },
- "void_drain": {
-  "effect": "drain",
-  "vfx_today": "drain",
-  "element": "Void",
-  "note": "Void tint"
- },
- "void_gathering": {
-  "effect": "void",
-  "vfx_today": "void_rift",
-  "element": "Void",
-  "note": "a telegraph: the void strip held on frames 0-3"
- },
- "warden_bone_storm": {
-  "effect": "quake",
-  "vfx_today": "quake",
-  "element": "Earth",
-  "note": "tint Earth; bones: the impact strip in bone-white; boss showpiece candidate: a storm of bone"
- },
- "zealot_martyrdom": {
-  "effect": "fireball_burst",
-  "vfx_today": "flame",
-  "element": "Fire",
-  "note": "a martyr: Fire tint, with radiance behind"
- }
+  "archon_eclipse": {
+    "effect": "eclipse",
+    "vfx_today": "void_rift",
+    "element": "Void",
+    "note": "painted boss showpiece (96x96); played on the hero"
+  },
+  "disorienting_pulse": {
+    "effect": "void",
+    "vfx_today": "void_rift",
+    "element": "Void",
+    "note": ""
+  },
+  "edict_of_silence": {
+    "effect": "radiance",
+    "vfx_today": "radiance",
+    "element": "Light",
+    "note": "tint Light; Inquisition: gold and white rays, then a hush"
+  },
+  "frigid_grip": {
+    "effect": "frost",
+    "vfx_today": "frost",
+    "element": "Ice",
+    "note": ""
+  },
+  "glass_reflection": {
+    "effect": "shadow",
+    "vfx_today": "shadow",
+    "element": "Void",
+    "note": "tint Void; mirror flash (a white streak)"
+  },
+  "golem_meltdown": {
+    "effect": "fireball_burst",
+    "vfx_today": "meteor",
+    "element": "Fire",
+    "note": "slag: Fire tint, the burst only"
+  },
+  "heavy_windup": {
+    "effect": "heavy_slash",
+    "vfx_today": "heavy_slash",
+    "element": "None",
+    "note": "played slowly (frames 0-3 held) as a telegraph"
+  },
+  "hex_of_ill_luck": {
+    "effect": "void",
+    "vfx_today": "void_rift",
+    "element": "Void",
+    "note": "a die-shaped sigil if time allows"
+  },
+  "manifestation_many_faces": {
+    "effect": "shadow",
+    "vfx_today": "shadow",
+    "element": "Void",
+    "note": "tint Void; several shadow streaks (play the strip 3 times offset)"
+  },
+  "matriarch_brood_call": {
+    "effect": "brood",
+    "vfx_today": "poison",
+    "element": "Earth",
+    "note": "painted boss showpiece (96x96); played on the hero"
+  },
+  "molten_backlash": {
+    "effect": "fireball_burst",
+    "vfx_today": "flame",
+    "element": "Fire",
+    "note": "Fire tint"
+  },
+  "pack_howl": {
+    "effect": "shout",
+    "vfx_today": "shout",
+    "element": "None",
+    "note": "a beast howl: the shout rings in brown"
+  },
+  "plague_bite": {
+    "effect": "claw",
+    "vfx_today": "claw",
+    "element": "None",
+    "note": "tint Earth-green"
+  },
+  "radiant_judgment": {
+    "effect": "sigil_strike",
+    "vfx_today": "radiance",
+    "element": "Light",
+    "note": "the Inquisition: the sigil over the hero, then the burst (the user: reuse sigil_strike)"
+  },
+  "rallying_cry": {
+    "effect": "shout",
+    "vfx_today": "shout",
+    "element": "None",
+    "note": ""
+  },
+  "rotting_mark": {
+    "effect": "drain",
+    "vfx_today": "drain",
+    "element": "Void",
+    "note": "tint Void; a mark on a die"
+  },
+  "shroud_reflection": {
+    "effect": "void",
+    "vfx_today": "void_rift",
+    "element": "Void",
+    "note": "the Shroud; Void tint"
+  },
+  "sovereign_unmaking": {
+    "effect": "void",
+    "vfx_today": "quake",
+    "element": "Void",
+    "note": "the Sovereign unmaking: the void strip (the user: reuse void)"
+  },
+  "stalker_ambush": {
+    "effect": "shadow",
+    "vfx_today": "shadow",
+    "element": "Wind",
+    "note": "tint Wind; then a claw"
+  },
+  "void_drain": {
+    "effect": "drain",
+    "vfx_today": "drain",
+    "element": "Void",
+    "note": "Void tint"
+  },
+  "void_gathering": {
+    "effect": "void",
+    "vfx_today": "void_rift",
+    "element": "Void",
+    "note": "a telegraph: the void strip held on frames 0-3"
+  },
+  "warden_bone_storm": {
+    "effect": "bonestorm",
+    "vfx_today": "quake",
+    "element": "Earth",
+    "note": "painted boss showpiece (96x96); played on the hero"
+  },
+  "zealot_martyrdom": {
+    "effect": "fireball_burst",
+    "vfx_today": "flame",
+    "element": "Fire",
+    "note": "a martyr: Fire tint, with radiance behind"
+  }
 }
