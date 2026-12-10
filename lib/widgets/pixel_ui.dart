@@ -8,6 +8,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../theme/palette.dart';
+
 /// Art's 9-slice pieces, by asset (null: not in the bundle, the code draws).
 final Map<String, Future<ui.Image?>> _slices = {};
 
@@ -318,15 +320,15 @@ class _PixelButtonState extends State<PixelButton> {
             padding: EdgeInsets.only(top: _down ? 2 : 0, bottom: 4),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               PixelBitmap(widget.icon,
-                  color: const Color(0xFFE8DFC8)
-                      .withValues(alpha: enabled ? 1 : 0.5)),
+                  color:
+                      Palette.pixelCream.withValues(alpha: enabled ? 1 : 0.5)),
               const SizedBox(width: 12),
               Text(widget.label,
                   style: TextStyle(
                       fontFamily: 'PixelifySans',
                       fontWeight: FontWeight.w600,
                       fontSize: 18,
-                      color: const Color(0xFFE8DFC8)
+                      color: Palette.pixelCream
                           .withValues(alpha: enabled ? 1 : 0.5))),
             ]),
           ),

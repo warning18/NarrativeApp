@@ -116,7 +116,7 @@ extension _FightView on _FightScreenState {
                         // Ember red, never violet (the user, note 27).
                         bitmap:
                             condition.name == 'ambush' ? pixelSkull : pixelHill,
-                        plaque: const Color(0xFFCF573C),
+                        plaque: Palette.pixelEmber,
                         title: tr(ref, conditionLabelKey(condition)),
                         body: tr(ref, conditionDescriptionKey(condition)),
                         fill: Theme.of(context)
@@ -425,7 +425,7 @@ extension _FightView on _FightScreenState {
       key: const Key('fight_setup_die'),
       decoration: BoxDecoration(
           color: const Color(0xFF0E0E14),
-          border: Border.all(color: const Color(0xFF394A50))),
+          border: Border.all(color: Palette.pixelSlate)),
       padding: const EdgeInsets.all(6),
       child: Row(children: [
         SizedBox(
@@ -462,7 +462,7 @@ extension _FightView on _FightScreenState {
   /// its health and damage as badges.
   Widget _buildTowerFoeCard(_EnemyMember enemy) {
     final theme = Theme.of(context);
-    const paper = Color(0xFFE8DFC8);
+    const paper = Palette.pixelCream;
     final gold = _isElite ? const Color(0xFFEB8C28) : const Color(0xFFD4A84B);
     Widget badge(List<String> icon, Color color, String value, String label) =>
         Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1956,13 +1956,13 @@ class _SetupRuleChipsState extends State<_SetupRuleChips> {
                           style: const TextStyle(
                               fontFamily: 'PixelifySans',
                               fontSize: 13,
-                              color: Color(0xFFE8DFC8))),
+                              color: Palette.pixelCream)),
                     ),
                     const SizedBox(width: 6),
                     Icon(
                         _open == r.key ? Icons.expand_less : Icons.info_outline,
                         size: IconSize.s16,
-                        color: const Color(0xFFE8DFC8)),
+                        color: Palette.pixelCream),
                   ]),
                 )
               else
