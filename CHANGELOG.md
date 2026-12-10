@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.291+1373]
+
+- An ambush floor no longer stops at the bonfire (the user, note 26): the climb lands on the foes' preview, the ambush banner slams, and the pre-fight screen follows on its own with the foes first, with no Fight tap. The early floors' forced ambush counts as one, and FAST rounds go straight into the fight.
+- The shadow of a void foe on its black banner is pale grey, so it can be read.
+
 ## [2.10.290+1372]
 
 - The next foe's banner by the bonfire is Art's painted cloth, one of ten families (beast, undead, outlaw, warden, cultist, construct, giant, void, angel, demon; the family of each foe is generated from its kind and faction), swaying in the draught, with the foe's shadow on the middle of it as before; a tap still names the foe, a second enters the fight.

@@ -274,8 +274,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     if (_arrivalSeen == key) return;
     _arrivalSeen = key;
     // An ambush floor opens with the banner, then the fight (Tower only).
-    if (towerFloorEffectsOf(run, data)
-        .any((e) => e.kind == TowerFloorEffectKind.ambush)) {
+    if (_ambushFloor(run, data)) {
       _ambushUp = key;
     } else {
       _arrivalUp = key;
@@ -1182,6 +1181,19 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   }
 }
 
+/// Whether an ambush floor skips the bonfire (note 26, v2.10.291): its banner,
+/// then the fight, the forced early ambush included. Off in the tests, as in
+/// test/flutter_test_config.dart (the older ones keep the old landing); the
+/// tests of the new flow turn it on.
+bool towerAmbushSkipsFire = true;
+
+/// Whether the floor is an ambush: the early floors' forced ambush (rules 5) or
+/// a floor effect of one.
+bool _ambushFloor(TowerRun run, TowerData data) =>
+    (towerAmbushSkipsFire && towerAmbushFloor(run)) ||
+    towerFloorEffectsOf(run, data)
+        .any((e) => e.kind == TowerFloorEffectKind.ambush);
+
 /// Whether the floor is a merchant's with its store open, in the bonfire's look
 /// (the keeper by the fire with his stall, v2.10.271); off with the bonfire
 /// (towerBonfireOn), as in the tests.
@@ -1197,6 +1209,9 @@ bool _merchantNow(TowerRun run, dynamic event) =>
 /// check): the bonfire marks that rest too (the user, v2.10.264).
 bool _bonfireNow(TowerRun run, TowerData data, dynamic event) {
   if (event != null || !towerBonfireFloor(run, data)) return false;
+  // An ambush floor does not stop at the fire: its banner, then the fight
+  // (the user's note 26, 10 December).
+  if (towerAmbushSkipsFire && _ambushFloor(run, data)) return false;
   if (run.status != TowerStatus.choosing) {
     return towerLandingStepOf(run, data) == TowerLandingStep.fight;
   }

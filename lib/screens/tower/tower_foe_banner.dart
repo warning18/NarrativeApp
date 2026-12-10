@@ -139,8 +139,13 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                     width: 34,
                     height: 34,
                     child: ColorFiltered(
-                      colorFilter:
-                          const ColorFilter.mode(inkBlack, BlendMode.srcATop),
+                      // Black on the cloth; the void's own is black too, so its
+                      // shadow is a pale grey that shows on it.
+                      colorFilter: ColorFilter.mode(
+                          towerFoeBannerFamily(foes.first.id) == 'void'
+                              ? const Color(0xFF8A8FA0)
+                              : inkBlack,
+                          BlendMode.srcATop),
                       child: Image.asset(
                           'assets/icons/enemies/${foes.first.id}.png',
                           fit: BoxFit.contain,
