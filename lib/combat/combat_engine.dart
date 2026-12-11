@@ -838,15 +838,20 @@ int skillTierUpgradeCost(int currentTier) => (currentTier + 1) * 1000;
 /// table via their own skillID references), so callers apply this to a
 /// per-actor copy right before resolving a face, not to the db in place.
 Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
-  if (tier <= 0) return skill;
-  final damageMod = (skill['damageMod'] as num?)?.toInt() ?? 0;
-  final healAmount = (skill['healAmount'] as num?)?.toInt() ?? 0;
-  final multiplier = (skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+  // A skill that trades its hit for a Burn (status_effect.dart's `dot`)
+  // starts from its traded multiplier; one that gave it all keeps none.
+  final traded = withDotTrade(skill);
+  if (tier <= 0) return traded;
+  final damageMod = (traded['damageMod'] as num?)?.toInt() ?? 0;
+  final healAmount = (traded['healAmount'] as num?)?.toInt() ?? 0;
+  final multiplier = (traded['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
   return {
-    ...skill,
+    ...traded,
     'damageMod': (damageMod * (1 + 0.25 * tier)).round(),
     'healAmount': (healAmount * (1 + 0.25 * tier)).round(),
-    'damageMultiplier': multiplier + 0.1 * tier,
+    'damageMultiplier': multiplier == 0 ? 0.0 : multiplier + 0.1 * tier,
+    'skillTier': tier,
+    'baseMultiplier': multiplier,
   };
 }
 

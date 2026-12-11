@@ -466,6 +466,20 @@ extension _SimFightPartyTurn on _SimFight {
       edge--;
       target.guard = 0;
     }
+    // A Fire strike sets its Burn (status_effect.dart), a skill that traded
+    // its hit for one included.
+    if (target != null && target.isAlive) {
+      target.statusEffects = burnAfterStrike(
+          target.statusEffects,
+          burnForStrike(
+              faceType: face.type,
+              element: element,
+              skill: face.type == 'Skill'
+                  ? availableSkills[skillId] as Map<String, dynamic>?
+                  : null,
+              baseDamage: c.baseDamage,
+              dealt: dealt));
+    }
     if (target != null && dealt > 0) {
       final pierce = piercing;
       // An Armored foe shrugs off a point of an Attack face (not a Pierce).
@@ -739,6 +753,18 @@ extension _SimFightPartyTurn on _SimFight {
             bossFight: bossFlags.any((b) => b));
       }
       final target = on('squad') ? _focusTarget(ens) : firstLiving();
+      if (target != null) {
+        target.statusEffects = burnAfterStrike(
+            target.statusEffects,
+            burnForStrike(
+                faceType: face.type,
+                element: element,
+                skill: face.type == 'Skill'
+                    ? a.skills[skillId] as Map<String, dynamic>?
+                    : null,
+                baseDamage: a.damage,
+                dealt: dealt));
+      }
       if (target != null && dealt > 0) {
         final pierce = face.hasKeyword(FaceKeyword.pierce);
         final struck = pierce

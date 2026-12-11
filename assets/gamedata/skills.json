@@ -2486,6 +2486,12 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.7,
+    "dot": {
+      "status": "Burn",
+      "power": 36,
+      "turns": 2,
+      "multiplier": 1.1
+    },
     "battleMessage": "Your own heat answers the call.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",
@@ -2702,6 +2708,12 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.5,
+    "dot": {
+      "status": "Burn",
+      "power": 60,
+      "turns": 3,
+      "multiplier": 0.0
+    },
     "battleMessage": "The coal remembers the forge.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",
@@ -2813,6 +2825,12 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.5,
+    "dot": {
+      "status": "Burn",
+      "power": 60,
+      "turns": 3,
+      "multiplier": 0.0
+    },
     "battleMessage": "The note is burned in, and it burns.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "cleric",

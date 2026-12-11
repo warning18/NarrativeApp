@@ -277,6 +277,15 @@ extension _FightActions on _FightScreenState {
                     ? 2
                     : 1);
           }
+          _setBurn(
+              enemy,
+              burnForStrike(
+                  faceType: 'Spell',
+                  element: spell.element,
+                  baseDamage: player.baseDamage,
+                  dealt: damage),
+              entries,
+              lang);
         }
         if (wasAlive && !enemy.isAlive) _lastKillWasCritical = false;
         entries.add(_LogEntry(

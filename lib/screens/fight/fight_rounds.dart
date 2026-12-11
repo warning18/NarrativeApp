@@ -563,6 +563,21 @@ extension _FightRounds on _FightScreenState {
           target.elementsHitThisRound.add(element);
           _reactOnHit(target, element, landed, newEntries, lang);
         }
+        // A Fire strike sets its Burn (status_effect.dart), a skill that
+        // traded its hit for one included.
+        _setBurn(
+            target,
+            burnForStrike(
+                faceType: face.type,
+                element: element,
+                skill: face.type == 'Skill'
+                    ? availableSkills[_effectiveSkillId(face)]
+                        as Map<String, dynamic>?
+                    : null,
+                baseDamage: actor.baseDamage,
+                dealt: landed),
+            newEntries,
+            lang);
         // A Cleave, or any strike of a Volley, catches the rest of the pack
         // (a Cleave for more).
         final cleave = face.hasKeyword(FaceKeyword.cleave);
@@ -959,6 +974,8 @@ extension _FightRounds on _FightScreenState {
       enemy.topHitDamage = 0;
       enemy.topHitterId = null;
     }
+    // A rain storm puts the burns out as the round turns.
+    _stormDouseBurns(newEntries, lang);
 
     final sellswordWon = !playerDied && _sellswordStrikes(newEntries, lang);
     // An ambush's first party round (the enemies struck first): the spare

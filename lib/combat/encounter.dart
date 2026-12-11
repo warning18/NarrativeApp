@@ -85,6 +85,7 @@ class EncounterModifiers {
     this.towerMageMana = 0,
     this.openingDieAssignments = const {},
     this.sky,
+    this.skyStorm = false,
   });
 
   static const EncounterModifiers none = EncounterModifiers();
@@ -250,6 +251,10 @@ class EncounterModifiers {
   /// Tower fight under no sky (as before rules 13). Read only with [tower].
   final WeatherKind? sky;
 
+  /// The [sky] is a storm (TowerSky.storm): under rain, it puts every Burn
+  /// out each round (status_effect.dart's stormDouse).
+  final bool skyStorm;
+
   bool get isDefault =>
       forcedAffixes.isEmpty &&
       namedEnemyName == null &&
@@ -325,6 +330,7 @@ class EncounterModifiers {
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,
         sky: sky,
+        skyStorm: skyStorm,
       );
 
   /// A zone boss: never below a Gold chest, half again the reward, at the

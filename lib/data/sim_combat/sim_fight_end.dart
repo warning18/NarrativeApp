@@ -8,6 +8,13 @@ extension _SimFightEnd on _SimFight {
   /// The round's end: the fight's outcome when it ends there, else null.
   SimFightOutcome? _closeRound() {
     final ctx = this.ctx;
+    // A rain storm puts the burns out as the round turns (stormDouse).
+    final sky = weather;
+    if (sky != null) {
+      for (final e in ens) {
+        if (e.isAlive) e.statusEffects = stormDouse(e.statusEffects, sky);
+      }
+    }
     // What is left of the Watchfire burns at the round's end: the first
     // enemy standing, or under the Beacon every one; the Ashen Hand draws
     // a mana and a cleansing from it.
