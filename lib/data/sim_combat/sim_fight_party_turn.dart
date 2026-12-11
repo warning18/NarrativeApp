@@ -27,7 +27,10 @@ extension _SimFightPartyTurn on _SimFight {
     // _groundRoundStart); none without one.
     groundTicks();
     // --- party round start: poison, stun ---
-    final poison = poisonDamageFor(c.statusEffects);
+    // Poison, and a foe's Burn (status_effect.dart), tick as the round opens.
+    final poison = poisonDamageFor(c.statusEffects) +
+        nextTickFor(c.statusEffects, StatusEffectType.burn, sky: weather)
+            .amount;
     if (poison > 0) {
       recap?.hit(
           foe: -1,
@@ -44,7 +47,9 @@ extension _SimFightPartyTurn on _SimFight {
       a.block = 0;
       a.stunned = false;
       if (a.isKnockedOut) continue;
-      final aPoison = poisonDamageFor(a.statusEffects);
+      final aPoison = poisonDamageFor(a.statusEffects) +
+          nextTickFor(a.statusEffects, StatusEffectType.burn, sky: weather)
+              .amount;
       if (aPoison > 0) a.currentHealth = max(0, a.currentHealth - aPoison);
       if (a.isKnockedOut) continue;
       if (isStunned(a.statusEffects)) {
@@ -303,6 +308,10 @@ extension _SimFightPartyTurn on _SimFight {
         face.linkedSkillID.isEmpty ? 'heavy_attack' : face.linkedSkillID;
     var element =
         faceHitElement(face.type, face.element, availableSkills[skillId]);
+    // A Water or Ice skill puts its player's own burn out.
+    if (face.type == 'Skill') {
+      c.statusEffects = selfDouse(c.statusEffects, element);
+    }
     // The sky and the anomaly dampen or feed the element (the fight
     // screen's _totalDamageFor); unchanged without them.
     var damageBase = ground(
@@ -728,6 +737,9 @@ extension _SimFightPartyTurn on _SimFight {
           face.linkedSkillID.isEmpty ? 'heavy_attack' : face.linkedSkillID;
       final element =
           faceHitElement(face.type, face.element, a.skills[skillId]);
+      if (face.type == 'Skill') {
+        a.statusEffects = selfDouse(a.statusEffects, element);
+      }
       if (face.type == 'Skill') {
         a.skillsCast[skillId] = (a.skillsCast[skillId] ?? 0) + 1;
       }

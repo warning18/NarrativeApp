@@ -310,6 +310,46 @@ List<StatusEffect> burnAfterHit(
   return effects;
 }
 
+/// Whether a foe's Fire blow burns the party (and its Water or Ice puts a
+/// party member's burn out), as the party's burns a foe: fighters are the
+/// same on both sides (the user's rule). Null follows [burnOn]; the sweep
+/// turns it off alone to measure each side.
+bool? burnFoesOverride;
+
+bool get burnFoesOn => burnFoesOverride ?? burnOn;
+
+/// What a foe's blow does to the burn of the party member it struck:
+/// [skillId] and [skill] the move's skill (empty and null for a plain
+/// blow), [element] its element, [foeDamage] the foe's damage (its strike
+/// base), [dealt] what it dealt. Water or Ice puts a burn out; Fire sets
+/// one as a hero's Fire sets one on a foe.
+List<StatusEffect> burnAfterFoeBlow(List<StatusEffect> effects,
+    {required String skillId,
+    required String element,
+    Map<String, dynamic>? skill,
+    required int foeDamage,
+    required int dealt}) {
+  if (!burnFoesOn) return effects;
+  final plain = skillId.isEmpty;
+  final hitElement = plain ? 'None' : element;
+  final doused = burnAfterHit(effects, hitElement, dealt);
+  return burnAfterStrike(
+      doused,
+      burnForStrike(
+          faceType: plain ? 'Attack' : 'Skill',
+          element: hitElement,
+          skill: skill,
+          baseDamage: foeDamage,
+          dealt: dealt));
+}
+
+/// [effects] of a fighter who plays a Water or Ice skill: their own burn
+/// goes out (either side, while [burnOn]).
+List<StatusEffect> selfDouse(List<StatusEffect> effects, String element) =>
+    burnOn && dousesBurn(element) && burnDamageFor(effects) > 0
+        ? douseBurn(effects)
+        : effects;
+
 /// [effects] with the Burn of [burn] in (null: unchanged).
 List<StatusEffect> burnAfterStrike(
         List<StatusEffect> effects, StatusEffect? burn) =>

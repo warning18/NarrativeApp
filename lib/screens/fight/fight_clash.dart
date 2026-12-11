@@ -146,6 +146,19 @@ extension _FightClash on _FightScreenState {
           trFor(lang, 'burn_out_log').replaceAll('{name}', enemy.displayName),
           _LogKind.info));
     }
+    for (final member in _party) {
+      if (member.isKnockedOut) continue;
+      final after = stormDouse(member.statusEffects, _sky);
+      if (identical(after, member.statusEffects)) continue;
+      member.statusEffects = after;
+      _events.douse(FightDouseEvent(
+          target: _memberTarget(member),
+          cause: 'storm',
+          round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', member.displayName),
+          _LogKind.info));
+    }
   }
 
   // --- Element reactions ---------------------------------------------------

@@ -519,6 +519,10 @@ extension _FightEnemyTurn on _FightScreenState {
 
       final pending = enemy.pendingMove ?? _rollMoveAndTargetFor(enemy, skills);
       final move = pending.move;
+      // A Water or Ice move puts the foe's own burn out, as a hero's skill.
+      if (move.skillId.isNotEmpty) {
+        enemy.statusEffects = selfDouse(enemy.statusEffects, move.element);
+      }
       if (!pending.release && move.intent != EnemyIntent.attack) {
         _resolveEnemyStance(enemy, move, lang, fxDelay,
             targetId: pending.targetId, skills: skills);
@@ -771,6 +775,32 @@ extension _FightEnemyTurn on _FightScreenState {
             final banter =
                 _rollBanter(kind: _BanterKind.ko, excludeId: target.id);
             if (banter != null) _log.add(banter);
+          }
+          // A foe's Fire blow burns (status_effect.dart), its Water or Ice
+          // puts a burn out, as a hero's does on a foe.
+          if (!wasDodged && !target.isKnockedOut) {
+            final hadBurn = burnDamageFor(target.statusEffects) > 0;
+            target.statusEffects = burnAfterFoeBlow(target.statusEffects,
+                skillId: move.skillId,
+                element: move.element,
+                skill: skills[move.skillId] as Map<String, dynamic>?,
+                foeDamage: enemy.damage,
+                dealt: damageTaken);
+            final hasBurn = burnDamageFor(target.statusEffects) > 0;
+            if (!hadBurn && hasBurn) {
+              _log.add(_LogEntry(
+                  _statusInflictedMessage(
+                      target.statusEffects
+                          .firstWhere((e) => e.type == StatusEffectType.burn),
+                      target.displayName,
+                      lang),
+                  _LogKind.info));
+            } else if (hadBurn && !hasBurn) {
+              _events.douse(FightDouseEvent(
+                  target: _memberTarget(target),
+                  cause: move.element,
+                  round: _roundsStarted));
+            }
           }
           if (inflicted != null && !target.isKnockedOut) {
             target.statusEffects = applyStatusEffect(

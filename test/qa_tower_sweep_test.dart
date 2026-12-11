@@ -33,7 +33,7 @@ import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
 import 'package:narrative_data_app/combat/armour_meter.dart'
     show armourMeterOverride, armourMeterTuning;
 import 'package:narrative_data_app/combat/status_effect.dart'
-    show burnOverride, burnSkyOverride, burnTradesOverride;
+    show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -142,6 +142,11 @@ void main() {
   // TOWER_SWEEP_BURN_SKY=on: the sky's Fire factor on a Burn's tick.
   if (sweepEnv('TOWER_SWEEP_BURN_SKY', 'live') == 'on') {
     burnSkyOverride = true;
+  }
+  // TOWER_SWEEP_BURN_FOES=off: Burn on for the party's blows only (a
+  // foe's Fire does not burn the hero).
+  if (sweepEnv('TOWER_SWEEP_BURN_FOES', 'live') == 'off') {
+    burnFoesOverride = false;
   }
   // TOWER_SWEEP_BURN_TRADES=off: Burn on without the skills that trade
   // their hit for it (Pyre Heart, Ember Coal, Scorched Hymn).

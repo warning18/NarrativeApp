@@ -17,6 +17,7 @@ void main() {
     burnOverride = null;
     burnSkyOverride = null;
     burnTradesOverride = null;
+    burnFoesOverride = null;
   });
 
   Map<String, dynamic> skill(String id, [int tier = 0]) =>
@@ -189,5 +190,42 @@ void main() {
     expect(rain.modFor('Fire'), WeatherMod.reduced);
     expect(rain.modFor('Earth'), WeatherMod.none);
     expect(WeatherEffects.of(null).modFor('Fire'), WeatherMod.none);
+  });
+
+  test('a foe burns the hero as the hero burns a foe (the same rule)', () {
+    burnOverride = true;
+    // A foe's Fireball: strike base 10 + 1, 5 % a turn, 2 turns.
+    final burnt = burnAfterFoeBlow(const [],
+        skillId: 'fireball',
+        element: 'Fire',
+        skill: skill('fireball'),
+        foeDamage: 30,
+        dealt: 20);
+    expect([burnDamageFor(burnt), burnTurnsLeft(burnt)], [2, 2]);
+    // A plain blow never burns; a Water blow puts the burn out.
+    expect(
+        burnAfterFoeBlow(const [],
+            skillId: '', element: 'Fire', foeDamage: 30, dealt: 20),
+        isEmpty);
+    expect(
+        burnDamageFor(burnAfterFoeBlow(burnt,
+            skillId: 'cleric_tidal_wash',
+            element: 'Water',
+            foeDamage: 30,
+            dealt: 5)),
+        0);
+    // A fighter who plays a Water or Ice skill puts out their own burn.
+    expect(burnDamageFor(selfDouse(burnt, 'Ice')), 0);
+    expect(selfDouse(burnt, 'Earth'), same(burnt));
+    // The sweep can turn the foes' side off alone.
+    burnFoesOverride = false;
+    expect(
+        burnAfterFoeBlow(const [],
+            skillId: 'fireball',
+            element: 'Fire',
+            skill: skill('fireball'),
+            foeDamage: 30,
+            dealt: 20),
+        isEmpty);
   });
 }
