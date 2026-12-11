@@ -41,38 +41,45 @@ void main() {
     c.show('Critical!', EffectWordKind.crit, figure, graffiti: false);
     expect(c.active, 1);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(c.active, 1);
+    // The hit's own number floats first: the word starts 600 ms after.
     await tester.pump(const Duration(milliseconds: 1000));
+    expect(c.active, 1);
+    await tester.pump(const Duration(milliseconds: 700));
     await tester.pump(const Duration(milliseconds: 50));
     expect(c.active, 0);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('one word at a time per figure: the second waits',
-      (tester) async {
+  testWidgets(
+      'one strict line: a word starts after the one before it ends,'
+      ' even on another fighter', (tester) async {
     usePhone(tester, const Size(412, 860));
     final c = EffectWordsController();
-    final figure = GlobalKey();
-    await tester.pumpWidget(stage(c, figure));
-    c.show('Dodge!', EffectWordKind.dodge, figure, graffiti: true);
-    c.show('Parry!', EffectWordKind.parry, figure, graffiti: true);
+    final a = GlobalKey(), b = GlobalKey();
+    await tester.pumpWidget(stage(c, a));
+    FigureAnchors.setCard(b, a);
+    c.show('Critical!', EffectWordKind.crit, a, graffiti: false);
+    c.show('Burning!', EffectWordKind.burn, b, graffiti: false);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 950));
-    // The first has finished, the second has only just begun.
+    await tester.pump(const Duration(milliseconds: 1000));
+    // The first plays (600 to 1500), the second waits behind it.
+    expect(c.active, 2);
+    await tester.pump(const Duration(milliseconds: 600));
+    // The first has ended; the second plays (1650 to 2550): not in parallel.
     expect(c.active, 1);
-    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump(const Duration(milliseconds: 1100));
     expect(c.active, 0);
   });
 
-  testWidgets('reduce motion: a still word, gone by 800 ms', (tester) async {
+  testWidgets('reduce motion: a still word, gone 800 ms after it starts',
+      (tester) async {
     usePhone(tester, const Size(412, 860));
     final c = EffectWordsController();
     final figure = GlobalKey();
     await tester.pumpWidget(stage(c, figure, still: true));
     c.show('Stunned!', EffectWordKind.stun, figure, graffiti: false);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 1300));
     expect(c.active, 1);
     await tester.pump(const Duration(milliseconds: 200));
     expect(c.active, 0);

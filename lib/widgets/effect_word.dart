@@ -554,11 +554,15 @@ class _Placed {
 }
 
 class _Play {
-  _Play(this.art, this.figure, this.delayMs, this.graffiti);
+  _Play(this.art, this.figure, this.delayMs, this.graffiti, this.prev);
   final EffectWordArt art;
   final GlobalKey figure;
   final double delayMs;
   final bool graffiti;
+
+  /// The word that plays just before this one: this one starts after it has
+  /// finished (one strict line for the whole fight: no word over another).
+  final _Play? prev;
 
   /// When it starts, on the layer's clock; set at its first frame.
   double? startMs;
@@ -571,17 +575,30 @@ class EffectWordsController extends ChangeNotifier {
   /// How many words wait or play (tests).
   int get active => _plays.length;
 
-  /// Words per fighter that may wait behind the one playing.
-  static const int _maxQueue = 2;
+  /// Words that may wait in the line.
+  static const int _maxQueue = 6;
+
+  /// How long after the event a word starts at the soonest: the hit's own
+  /// number floats off first, and a word never covers it.
+  static const int leadMs = 600;
+
+  /// The pause between two words.
+  static const int gapMs = 150;
+
+  /// The last word asked for (the next one follows it).
+  _Play? _tail;
 
   /// Shows [text] as a [kind] word on [figure] (the figure's key, or its
-  /// card's when it has no sprite).
+  /// card's when it has no sprite). All the fight's words play in one line,
+  /// in the order the fight asked for them, each after the one before.
   void show(String text, EffectWordKind kind, GlobalKey figure,
       {required bool graffiti, int delayMs = 0}) {
-    final waiting = _plays.where((p) => p.figure == figure).length;
-    if (waiting > _maxQueue) return;
-    _plays.add(_Play(effectWordArt(text, kind, graffiti), figure,
-        delayMs + waiting * (EffectWordLayer.lengthMs + 150), graffiti));
+    if (_plays.length >= _maxQueue) return;
+    final prev = _plays.isEmpty ? null : _tail;
+    final play = _Play(effectWordArt(text, kind, graffiti), figure,
+        (delayMs + leadMs).toDouble(), graffiti, prev);
+    _plays.add(play);
+    _tail = play;
     notifyListeners();
   }
 
@@ -657,7 +674,21 @@ class _EffectWordLayerState extends State<EffectWordLayer>
     _last = elapsed;
     final c = widget.controller;
     for (final p in c._plays) {
-      p.startMs ??= _clock + p.delayMs;
+      if (p.startMs != null) continue;
+      var at = _clock + p.delayMs;
+      final before = p.prev?.startMs;
+      if (before != null) {
+        // After the word before it has finished.
+        at = math.max(
+            at,
+            before +
+                EffectWordLayer.lengthFor(widget.reducedMotion) +
+                EffectWordsController.gapMs);
+      } else if (p.prev != null) {
+        // The word before it has not been scheduled yet: wait a frame.
+        continue;
+      }
+      p.startMs = at;
     }
     c._prune(_clock, widget.reducedMotion);
     if (c._plays.isEmpty) _ticker.stop();
