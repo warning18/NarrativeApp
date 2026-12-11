@@ -126,6 +126,12 @@ extension _FightClash on _FightScreenState {
     if (burn == null || !target.isAlive) return;
     final was = burnDamageFor(target.statusEffects) > 0;
     target.statusEffects = burnAfterStrike(target.statusEffects, burn);
+    _events.status(FightStatusEvent(
+        target: _foeTarget(target),
+        kind: FightStatusKind.burned,
+        power: burnDamageFor(target.statusEffects),
+        turns: burnTurnsLeft(target.statusEffects),
+        round: _roundsStarted));
     if (!was) {
       entries.add(_LogEntry(
           _statusInflictedMessage(burn, target.displayName, lang),

@@ -597,6 +597,9 @@ extension _FightEnemyTurn on _FightScreenState {
       // A parry (v1.214) takes its share of the blow first.
       final parry = enemy.parryBlock;
       enemy.parryBlock = 0;
+      // The burn set or put out by this blow, published after its hit
+      // (the fight's order: hit → status set).
+      final statusAfterHit = <void Function()>[];
       var damageTaken = wasDodged
           ? 0
           : damageAfterParry(
@@ -787,6 +790,15 @@ extension _FightEnemyTurn on _FightScreenState {
                 foeDamage: enemy.damage,
                 dealt: damageTaken);
             final hasBurn = burnDamageFor(target.statusEffects) > 0;
+            if (move.element == 'Fire' && hasBurn && damageTaken > 0) {
+              final burned = FightStatusEvent(
+                  target: _memberTarget(target),
+                  kind: FightStatusKind.burned,
+                  power: burnDamageFor(target.statusEffects),
+                  turns: burnTurnsLeft(target.statusEffects),
+                  round: _roundsStarted);
+              statusAfterHit.add(() => _events.status(burned));
+            }
             if (!hadBurn && hasBurn) {
               _log.add(_LogEntry(
                   _statusInflictedMessage(
@@ -796,10 +808,11 @@ extension _FightEnemyTurn on _FightScreenState {
                       lang),
                   _LogKind.info));
             } else if (hadBurn && !hasBurn) {
-              _events.douse(FightDouseEvent(
+              final doused = FightDouseEvent(
                   target: _memberTarget(target),
                   cause: move.element,
-                  round: _roundsStarted));
+                  round: _roundsStarted);
+              statusAfterHit.add(() => _events.douse(doused));
             }
           }
           if (inflicted != null && !target.isKnockedOut) {
@@ -834,6 +847,9 @@ extension _FightEnemyTurn on _FightScreenState {
           round: _roundsStarted,
           weatherMod: _sky.modFor(move.skillId.isEmpty ? 'None' : move.element),
         ));
+      }
+      for (final publish in statusAfterHit) {
+        publish();
       }
       _playEnemyMoveEffects(
         enemy: enemy,
