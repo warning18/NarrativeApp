@@ -14479,6 +14479,39 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Au prochain tour\u00a0: −{n} PV (feu) · encore {turns} tours.',
   },
+  'impact_burn_sky': {
+    AppLanguage.en:
+        'Next turn: −{from} → −{n} HP ({why}) · {turns} turns left.',
+    AppLanguage.fr:
+        'Au prochain tour\u00a0: −{from} → −{n} PV ({why}) · encore {turns} tours.',
+  },
+  'word_crit': {AppLanguage.en: 'Critical!', AppLanguage.fr: 'Critique\u00a0!'},
+  'word_burn': {AppLanguage.en: 'Burning!', AppLanguage.fr: 'Brûlure\u00a0!'},
+  'word_stun': {AppLanguage.en: 'Stunned!', AppLanguage.fr: 'Étourdi\u00a0!'},
+  'word_dodge': {AppLanguage.en: 'Dodge!', AppLanguage.fr: 'Esquive\u00a0!'},
+  'word_parry': {AppLanguage.en: 'Parry!', AppLanguage.fr: 'Parade\u00a0!'},
+  'word_momentum': {AppLanguage.en: 'Momentum!', AppLanguage.fr: 'Élan\u00a0!'},
+  'word_charged': {AppLanguage.en: 'Charged!', AppLanguage.fr: 'Chargé\u00a0!'},
+  'word_doused': {AppLanguage.en: 'Doused!', AppLanguage.fr: 'Éteint\u00a0!'},
+  'word_poison': {
+    AppLanguage.en: 'Poisoned!',
+    AppLanguage.fr: 'Empoisonné\u00a0!'
+  },
+  'effect_word_setting_title': {
+    AppLanguage.en: 'Effect words',
+    AppLanguage.fr: 'Mots d’effet',
+  },
+  'effect_word_setting_desc': {
+    AppLanguage.en:
+        'The word that pops over a fighter on a critical, a dodge, a burn... Brush is dashed off in quick strokes; Graffiti is sprayed bubble letters.',
+    AppLanguage.fr:
+        'Le mot qui jaillit au-dessus d’un combattant sur un critique, une esquive, une brûlure... Pinceau est tracé en traits vifs\u00a0; Graffiti, des lettres bulles à la bombe.',
+  },
+  'effect_word_brush': {AppLanguage.en: 'Brush', AppLanguage.fr: 'Pinceau'},
+  'effect_word_graffiti': {
+    AppLanguage.en: 'Graffiti',
+    AppLanguage.fr: 'Graffiti'
+  },
   'impact_stun': {
     AppLanguage.en: 'Skips its next turn · {turns} turn(s) left.',
     AppLanguage.fr: 'Passe son prochain tour · encore {turns} tour(s).',

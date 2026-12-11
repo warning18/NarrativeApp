@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.317+1399]
+
+- Effect words (the user's onomatopoeia design, a first draft to try): a hand-lettered word pops over a fighter's head when something notable happens: Critical!, Burning! (a burn tick, once Burn is on), Stunned!, Dodge!, Parry!, Momentum! (the surge is ready), Poisoned!, Charged! (Electricity fed by the sky) and Doused! (a burn put out, or Fire dampened by the sky). Each has its colour from the Apollo palette and its own flourish. Two lettering styles to compare, chosen in Settings, "Effect words: Brush / Graffiti": Brush (the default) is dashed off in quick strokes with a bristle swipe under the word; Graffiti is overlapping bubble letters with a spray halo, spikes and drips. White letters, the word's colour on the contour and shadow, about 96 px wide, anchored on the figure's head, all the fight's words in one strict line (a word starts 0.9 s after its event, so the hit's number floats off first, 0.1 s after the word before it, and lasts 0.7 s; none over another), and under Reduce Motion a still word for 0.4 s. The lettering is Knewave (SIL OFL, licence bundled). The Burn pop-in now says its next tick as the sky will make it ("Next turn: −2 → −1 HP (Rain)"). Display only: no rule or number changed.
+
+## [2.10.316+1398]
+
+- Wording only (Narrative): `warrior_execute` says what it does, one brutal, exact blow far heavier than a plain strike (it had no bonus against a weakened foe, and its battle message no longer promises a kill), and `celestial_ward` is "pale light" that strikes, not fire that burns (it is a Light skill and applies no Burn). English and French; no number or id changes.
+
 ## [2.10.315+1397]
 
 - Burn, a real status in the fight (the user: "take the elemental effects built in story mode"), built off behind its switch: a hero's Fire hit that lands burns the foe for 2 turns at 5% of the hit a turn (at least 1), Fireball included. A second Fire hit keeps the bigger burn and starts its turns again, and Water or Ice puts it out. It ticks at the start of the foe's turn, after poison, and bosses burn too. Behind a second switch, the sky reaches the burn as it reaches a Fire hit (rain ×0.7, snow ×0.75, fog ×0.9, dust ×1.15, ash ×1.2). For the effect pop-ins: the next tick with its reasons ("Burn −4 → −3, rain"), each hit's weather tag (fed, dampened) and a "put out" event. No change in play until the switches are flipped (sweep: +0.8 points at the top with every unlock, at most +0.04 points without).

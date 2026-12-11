@@ -32,6 +32,14 @@ abstract final class Palette {
   static const Color apolloOutline = Color(0xFF090A14);
   static const Color apolloCream = Color(0xFFEBEDE9);
 
+  /// More of Apollo's (the fight's effect words, effect_word.dart): the navy
+  /// ink of the cold words, the sand and the sky of a flame and a spark, the
+  /// blood of a critical.
+  static const Color apolloNavy = Color(0xFF172038);
+  static const Color apolloSand = Color(0xFFE8C170);
+  static const Color apolloSky = Color(0xFF73BED3);
+  static const Color apolloBlood = Color(0xFFA53030);
+
   /// The dark ink of a mark cut on paper (the cut-paper dice) and of the VFX
   /// gallery's panels.
   static const Color paperInk = Color(0xFF1B1A22);
