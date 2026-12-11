@@ -173,8 +173,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                     padding: const EdgeInsets.all(2.5),
                     decoration: const BoxDecoration(
                         shape: BoxShape.circle, color: inkGold),
-                    child:
-                        const Icon(Icons.thumb_up, size: 10, color: inkBlack),
+                    child: const Icon(Icons.thumb_up,
+                        size: IconSize.inline, color: inkBlack),
                   ),
                 ),
             ]),
