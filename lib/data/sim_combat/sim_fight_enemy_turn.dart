@@ -203,6 +203,9 @@ extension _SimFightEnemyTurn on _SimFight {
                   random: random,
                   elementsHitThisRound: e.elementsHit,
                 ));
+      if (move.skillId.isNotEmpty) {
+        e.statusEffects = selfDouse(e.statusEffects, move.element);
+      }
       final baseMax = (e.data['maxHealth'] as num?)?.toInt() ?? e.maxHealth;
       if (held == null && move.intent != EnemyIntent.attack) {
         switch (move.intent) {
@@ -367,6 +370,14 @@ extension _SimFightEnemyTurn on _SimFight {
         }
         a.block = 0;
         a.currentHealth = max(0, a.currentHealth - taken);
+        if (!dodged && !a.isKnockedOut) {
+          a.statusEffects = burnAfterFoeBlow(a.statusEffects,
+              skillId: move.skillId,
+              element: move.element,
+              skill: skills[move.skillId] as Map<String, dynamic>?,
+              foeDamage: e.damage,
+              dealt: taken);
+        }
         final inflicted = move.inflictedStatus ??
             (e.has(EnemyAffix.venomous) ? venomousPoison : null);
         if (!dodged && inflicted != null && !a.isKnockedOut) {
@@ -475,6 +486,14 @@ extension _SimFightEnemyTurn on _SimFight {
       block = 0;
       // A Venomous foe's plain blow poisons, unless a parry stopped it
       // outright.
+      if (!dodged && !c.isKnockedOut) {
+        c.statusEffects = burnAfterFoeBlow(c.statusEffects,
+            skillId: move.skillId,
+            element: move.element,
+            skill: skills[move.skillId] as Map<String, dynamic>?,
+            foeDamage: e.damage,
+            dealt: taken);
+      }
       final inflicted = move.inflictedStatus ??
           (e.has(EnemyAffix.venomous) &&
                   !(parry > 0 && parryStopsBlow(moveDamage, parry))

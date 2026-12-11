@@ -120,6 +120,54 @@ extension _FightClash on _FightScreenState {
     }
   }
 
+  /// [burn] (burnForStrike) set on [target], announced the first time it
+  /// catches.
+  void _setBurn(_EnemyMember target, StatusEffect? burn,
+      List<_LogEntry> entries, AppLanguage lang) {
+    if (burn == null || !target.isAlive) return;
+    final was = burnDamageFor(target.statusEffects) > 0;
+    target.statusEffects = burnAfterStrike(target.statusEffects, burn);
+    _events.status(FightStatusEvent(
+        target: _foeTarget(target),
+        kind: FightStatusKind.burned,
+        power: burnDamageFor(target.statusEffects),
+        turns: burnTurnsLeft(target.statusEffects),
+        round: _roundsStarted));
+    if (!was) {
+      entries.add(_LogEntry(
+          _statusInflictedMessage(burn, target.displayName, lang),
+          _LogKind.info));
+    }
+  }
+
+  /// A rain storm puts every Burn out as the round turns (stormDouse).
+  void _stormDouseBurns(List<_LogEntry> entries, AppLanguage lang) {
+    for (final enemy in _enemies) {
+      if (!enemy.isAlive) continue;
+      final after = stormDouse(enemy.statusEffects, _sky);
+      if (identical(after, enemy.statusEffects)) continue;
+      enemy.statusEffects = after;
+      _events.douse(FightDouseEvent(
+          target: _foeTarget(enemy), cause: 'storm', round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', enemy.displayName),
+          _LogKind.info));
+    }
+    for (final member in _party) {
+      if (member.isKnockedOut) continue;
+      final after = stormDouse(member.statusEffects, _sky);
+      if (identical(after, member.statusEffects)) continue;
+      member.statusEffects = after;
+      _events.douse(FightDouseEvent(
+          target: _memberTarget(member),
+          cause: 'storm',
+          round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', member.displayName),
+          _LogKind.info));
+    }
+  }
+
   // --- Element reactions ---------------------------------------------------
 
   /// An element hit of [landed] on [target]: it springs a reaction when a

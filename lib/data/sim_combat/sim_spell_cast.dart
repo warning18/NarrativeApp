@@ -136,6 +136,15 @@ int _castSpellIfWorth(
       } else {
         e.health = max(0, e.health - e.takeHit(amount, spell.element));
       }
+      if (e.isAlive) {
+        e.statusEffects = burnAfterStrike(
+            e.statusEffects,
+            burnForStrike(
+                faceType: 'Spell',
+                element: spell.element,
+                baseDamage: c.baseDamage,
+                dealt: before - e.health));
+      }
       // The Tempest Toll: the spell takes back a share as health; the
       // Spire-Fallen's full-Well spell heals too; the Whisper Ledger steals.
       final dealtHere = before - e.health;

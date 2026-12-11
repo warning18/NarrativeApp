@@ -33,7 +33,7 @@ import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
 import 'package:narrative_data_app/combat/armour_meter.dart'
     show armourMeterOverride, armourMeterTuning;
 import 'package:narrative_data_app/combat/status_effect.dart'
-    show burnOverride, burnShareOverride, burnSkyOverride;
+    show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -143,8 +143,16 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_BURN_SKY', 'live') == 'on') {
     burnSkyOverride = true;
   }
-  final burnShareEnv = sweepEnv('TOWER_SWEEP_BURN_SHARE', '');
-  if (burnShareEnv.isNotEmpty) burnShareOverride = double.parse(burnShareEnv);
+  // TOWER_SWEEP_BURN_FOES=off: Burn on for the party's blows only (a
+  // foe's Fire does not burn the hero).
+  if (sweepEnv('TOWER_SWEEP_BURN_FOES', 'live') == 'off') {
+    burnFoesOverride = false;
+  }
+  // TOWER_SWEEP_BURN_TRADES=off: Burn on without the skills that trade
+  // their hit for it (Pyre Heart, Ember Coal, Scorched Hymn).
+  if (sweepEnv('TOWER_SWEEP_BURN_TRADES', 'live') == 'off') {
+    burnTradesOverride = false;
+  }
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {

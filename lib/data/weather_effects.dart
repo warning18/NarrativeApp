@@ -15,9 +15,14 @@ class WeatherEffects {
     required this.factors,
     required this.perceptionPenalty,
     required this.roadOdds,
+    this.storm = false,
   });
 
   final WeatherKind kind;
+
+  /// A rain storm (a Tower storm floor's): it puts every Burn out each
+  /// round (status_effect.dart's stormDouse, under its switch).
+  final bool storm;
 
   /// How much a hit of each element deals, by the element as skills.json
   /// spells it ('Fire', 'Ice', 'Water', 'Electricity', 'Wind'…); 1 for
@@ -33,7 +38,19 @@ class WeatherEffects {
   static const _none = WeatherEffects._(
       kind: WeatherKind.clear, factors: {}, perceptionPenalty: 0, roadOdds: 1);
 
-  static WeatherEffects of(WeatherKind? kind) => switch (kind) {
+  static const _rainStorm = WeatherEffects._(
+      kind: WeatherKind.rain,
+      factors: {'Fire': 0.7, 'Water': 1.2, 'Electricity': 1.2},
+      perceptionPenalty: 1,
+      roadOdds: 1.25,
+      storm: true);
+
+  /// The effects of a sky of [kind]; [storm], a storm under it (only a rain
+  /// storm differs: [storm] is set, the factors stay the rain's).
+  static WeatherEffects of(WeatherKind? kind, {bool storm = false}) =>
+      storm && kind == WeatherKind.rain ? _rainStorm : _of(kind);
+
+  static WeatherEffects _of(WeatherKind? kind) => switch (kind) {
         WeatherKind.rain => const WeatherEffects._(
             kind: WeatherKind.rain,
             factors: {'Fire': 0.7, 'Water': 1.2, 'Electricity': 1.2},

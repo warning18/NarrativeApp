@@ -292,6 +292,10 @@ extension _FightRounds on _FightScreenState {
               ? vanguardElement
               : _elementFor(face, availableSkills);
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
+      // A Water or Ice skill puts its player's own burn out.
+      if (face.type == 'Skill') {
+        actor.statusEffects = selfDouse(actor.statusEffects, element);
+      }
       final extras = result.extras;
       final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
@@ -563,6 +567,21 @@ extension _FightRounds on _FightScreenState {
           target.elementsHitThisRound.add(element);
           _reactOnHit(target, element, landed, newEntries, lang);
         }
+        // A Fire strike sets its Burn (status_effect.dart), a skill that
+        // traded its hit for one included.
+        _setBurn(
+            target,
+            burnForStrike(
+                faceType: face.type,
+                element: element,
+                skill: face.type == 'Skill'
+                    ? availableSkills[_effectiveSkillId(face)]
+                        as Map<String, dynamic>?
+                    : null,
+                baseDamage: actor.baseDamage,
+                dealt: landed),
+            newEntries,
+            lang);
         // A Cleave, or any strike of a Volley, catches the rest of the pack
         // (a Cleave for more).
         final cleave = face.hasKeyword(FaceKeyword.cleave);
@@ -878,37 +897,55 @@ extension _FightRounds on _FightScreenState {
 
     for (final member in _party) {
       if (member.isKnockedOut) continue;
-      final poison = poisonDamageFor(member.statusEffects);
-      if (poison > 0) {
-        _fx(VfxStyle.poison, _memberAimKey(member.id),
-            text: '-$poison', textKind: VfxTextKind.hurt);
-        member.currentHealth = max(0, member.currentHealth - poison);
-        _events.tick(FightStatusTickEvent(
-            target: _memberTarget(member),
-            amount: poison,
-            status: StatusEffectType.poison,
-            round: _roundsStarted));
-        newEntries.add(_LogEntry(
-          member.isPlayer
-              ? '${trFor(lang, 'you_take_damage_prefix')} $poison '
-                  '${trFor(lang, 'damage_word')} ${trFor(lang, 'from_poison_suffix')}.'
-              : '${member.displayName} ${trFor(lang, 'takes_damage_word')} '
-                  '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, 'from_poison_suffix')}.',
-          _LogKind.enemyDamage,
-        ));
-        if (member.isKnockedOut) {
-          if (member.isPlayer) {
-            playerDied = true;
-          } else {
-            _anyKnockedOut = true;
-            _lastKnockedOutAllyName = member.displayName;
-            newEntries.add(_LogEntry(
-              '${member.displayName} ${trFor(lang, 'is_knocked_out_suffix')}',
-              _LogKind.defeat,
-            ));
-            final banter =
-                _rollBanter(kind: _BanterKind.ko, excludeId: member.id);
-            if (banter != null) newEntries.add(banter);
+      // Poison, then a Burn (status_effect.dart: a foe's Fire burns the
+      // party as the party's burns a foe), each its own tick.
+      for (final type in const [
+        StatusEffectType.poison,
+        StatusEffectType.burn
+      ]) {
+        if (member.isKnockedOut) break;
+        final poison = type == StatusEffectType.poison
+            ? poisonDamageFor(member.statusEffects)
+            : nextTickFor(member.statusEffects, type, sky: _sky).amount;
+        final fromKey = type == StatusEffectType.poison
+            ? 'from_poison_suffix'
+            : 'from_burn_suffix';
+        if (poison > 0) {
+          _fx(
+              type == StatusEffectType.poison
+                  ? VfxStyle.poison
+                  : VfxStyle.flame,
+              _memberAimKey(member.id),
+              text: '-$poison',
+              textKind: VfxTextKind.hurt);
+          member.currentHealth = max(0, member.currentHealth - poison);
+          _events.tick(FightStatusTickEvent(
+              target: _memberTarget(member),
+              amount: poison,
+              status: type,
+              round: _roundsStarted));
+          newEntries.add(_LogEntry(
+            member.isPlayer
+                ? '${trFor(lang, 'you_take_damage_prefix')} $poison '
+                    '${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.'
+                : '${member.displayName} ${trFor(lang, 'takes_damage_word')} '
+                    '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.',
+            _LogKind.enemyDamage,
+          ));
+          if (member.isKnockedOut) {
+            if (member.isPlayer) {
+              playerDied = true;
+            } else {
+              _anyKnockedOut = true;
+              _lastKnockedOutAllyName = member.displayName;
+              newEntries.add(_LogEntry(
+                '${member.displayName} ${trFor(lang, 'is_knocked_out_suffix')}',
+                _LogKind.defeat,
+              ));
+              final banter =
+                  _rollBanter(kind: _BanterKind.ko, excludeId: member.id);
+              if (banter != null) newEntries.add(banter);
+            }
           }
         }
       }
@@ -959,6 +996,8 @@ extension _FightRounds on _FightScreenState {
       enemy.topHitDamage = 0;
       enemy.topHitterId = null;
     }
+    // A rain storm puts the burns out as the round turns.
+    _stormDouseBurns(newEntries, lang);
 
     final sellswordWon = !playerDied && _sellswordStrikes(newEntries, lang);
     // An ambush's first party round (the enemies struck first): the spare

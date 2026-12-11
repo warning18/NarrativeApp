@@ -38,6 +38,7 @@ class StatusEffect {
     required this.type,
     required this.remainingTurns,
     this.magnitude = 0,
+    this.ignoresWeather = false,
   });
 
   final StatusEffectType type;
@@ -52,10 +53,15 @@ class StatusEffect {
   /// a turn is either skipped or it isn't, there's no strength to it.
   final int magnitude;
 
+  /// A Burn of a skill marked `ignoresWeather` (a legendary fire): the sky
+  /// neither dampens its ticks nor puts it out. False for every other.
+  final bool ignoresWeather;
+
   StatusEffect tick() => StatusEffect(
         type: type,
         remainingTurns: remainingTurns - 1,
         magnitude: magnitude,
+        ignoresWeather: ignoresWeather,
       );
 }
 
@@ -133,24 +139,124 @@ bool? burnOverride;
 
 bool get burnOn => burnOverride ?? burnLive;
 
-/// The turns a Burn lasts once set.
+/// The turns a Burn lasts once set, unless its skill's `dot` says.
 const int burnTurns = 2;
 
-/// The share of the Fire hit that lands that burns each turn after.
-const double burnShare = 0.05;
+/// A plain Fire face's Burn (an Attack face of a Fire die, a Fire spell
+/// with no `dot`): this percent of the striker's base damage a turn.
+const int burnPlainPower = 5;
 
-/// The sweep's [burnShare] (TOWER_SWEEP_BURN_SHARE); null keeps it.
-double? burnShareOverride;
+/// A Fire skill's light Burn by default (no `dot`): [burnSlope] × (2 −
+/// its multiplier) percent of its strike base a turn, at least
+/// [burnFloorPower]: the more a skill hits, the less it burns (m 1.0 →
+/// 10 %, 1.5 → 5 %, 1.8 → 2 %).
+const double burnSlope = 10;
+const int burnFloorPower = 2;
 
-/// The Burn a Fire hit of [landed] sets: [burnTurns] turns at
-/// [burnShare] of the hit a turn, at least 1. Null for a hit that did
-/// nothing.
-StatusEffect? burnFromHit(int landed) => landed <= 0
-    ? null
-    : StatusEffect(
-        type: StatusEffectType.burn,
-        remainingTurns: burnTurns,
-        magnitude: max(1, (landed * (burnShareOverride ?? burnShare)).round()));
+/// What a level of the skill adds to its Burn, as to its damageMod
+/// (applySkillTier): +25 % a tier.
+const double burnPerTier = 0.25;
+
+/// Whether the skills that trade their hit for a Burn (`dot.multiplier`:
+/// Ember Coal and Scorched Hymn all of it, Pyre Heart half) do so; null
+/// follows [burnOn]. The sweep turns them off alone.
+bool? burnTradesOverride;
+
+bool get burnTradesOn => burnTradesOverride ?? burnOn;
+
+/// A skill record's `dot` field: the status it lays and how hard.
+/// `power` is a percent of the strike base (the striker's base damage and
+/// the skill's damageMod) a turn, for `turns` turns; `multiplier`, when
+/// given, is the skill's own multiplier while [burnTradesOn] (what it
+/// gave up for the status: 0, no hit at all).
+class SkillDot {
+  const SkillDot(
+      {required this.status,
+      required this.power,
+      this.turns = burnTurns,
+      this.multiplier});
+
+  final StatusEffectType status;
+  final int power;
+  final int turns;
+  final double? multiplier;
+
+  static SkillDot? of(Map<String, dynamic>? skill) {
+    final raw = skill?['dot'];
+    if (raw is! Map) return null;
+    final status = statusEffectTypeFromString(raw['status']?.toString());
+    final power = (raw['power'] as num?)?.toInt() ?? 0;
+    if (status == null || power <= 0) return null;
+    return SkillDot(
+        status: status,
+        power: power,
+        turns: (raw['turns'] as num?)?.toInt() ?? burnTurns,
+        multiplier: (raw['multiplier'] as num?)?.toDouble());
+  }
+}
+
+/// [skill] (a skills.json record, before its tier) with its traded
+/// multiplier in while [burnTradesOn]: what applySkillTier starts from.
+Map<String, dynamic> withDotTrade(Map<String, dynamic> skill) {
+  if (!burnTradesOn) return skill;
+  final m = SkillDot.of(skill)?.multiplier;
+  if (m == null) return skill;
+  return {...skill, 'damageMultiplier': m, 'baseMultiplier': m};
+}
+
+/// The Burn a strike sets while [burnOn]: [element] must be Fire.
+/// [faceType] is the face played ('Attack', a plain face at
+/// [burnPlainPower]; 'Skill', [skill]'s; 'Spell', a spell, as a plain
+/// face; any other, none). [skill] is the tiered record of the skill cast
+/// (applySkillTier: its 'skillTier' and 'baseMultiplier' kept);
+/// [baseDamage] the striker's; [dealt] what the strike dealt: nothing
+/// dealt, no Burn, unless the skill traded its hit for it. A skill that
+/// does not strike (a heal, a buff) sets none.
+StatusEffect? burnForStrike(
+    {required String faceType,
+    required String element,
+    Map<String, dynamic>? skill,
+    required int baseDamage,
+    required int dealt}) {
+  if (!burnOn || element != 'Fire') return null;
+  if (faceType == 'Attack' || faceType == 'Spell') {
+    return dealt <= 0
+        ? null
+        : _burn(baseDamage * burnPlainPower / 100, burnTurns, false);
+  }
+  if (faceType != 'Skill' || skill == null) return null;
+  final ignores = skill['ignoresWeather'] == true;
+  final raw = SkillDot.of(skill);
+  // A `dot` that trades the hit counts only while the trade is made: else
+  // the skill hits in full and burns as any other.
+  final dot = raw != null &&
+          raw.status == StatusEffectType.burn &&
+          (raw.multiplier == null || burnTradesOn)
+      ? raw
+      : null;
+  if (dealt <= 0 && dot?.multiplier == null) return null;
+  final tier = (skill['skillTier'] as num?)?.toInt() ?? 0;
+  final damageMod = (skill['damageMod'] as num?)?.toInt() ?? 0;
+  final m = (skill['baseMultiplier'] as num?)?.toDouble() ??
+      (skill['damageMultiplier'] as num?)?.toDouble() ??
+      1.0;
+  final strikes = damageMod > 0 || m > 1 || dot != null;
+  if (!strikes) return null;
+  final base = baseDamage + damageMod;
+  final power =
+      dot?.power ?? max(burnFloorPower, (burnSlope * (2.0 - m)).round());
+  return _burn(base * power / 100 * (1 + burnPerTier * tier),
+      dot?.turns ?? burnTurns, ignores);
+}
+
+StatusEffect? _burn(double perTurn, int turns, bool ignoresWeather) =>
+    turns <= 0
+        ? null
+        : StatusEffect(
+            type: StatusEffectType.burn,
+            remainingTurns: turns,
+            magnitude: max(1, perTurn.round()),
+            ignoresWeather: ignoresWeather);
 
 /// [current] with [incoming] Burn in: the turns start again, and the
 /// burn keeps the larger of the two per-turn damages, so a small Fire hit
@@ -164,6 +270,9 @@ List<StatusEffect> applyBurn(
       type: StatusEffectType.burn,
       remainingTurns: max(incoming.remainingTurns, burnTurnsLeft(current)),
       magnitude: max(now, incoming.magnitude),
+      ignoresWeather: incoming.ignoresWeather ||
+          current
+              .any((e) => e.type == StatusEffectType.burn && e.ignoresWeather),
     ),
   );
 }
@@ -189,20 +298,75 @@ int burnTurnsLeft(List<StatusEffect> effects) => effects
     .where((e) => e.type == StatusEffectType.burn)
     .fold(0, (most, e) => max(most, e.remainingTurns));
 
-/// What a landed hit of [element] for [landed] does to [effects] while
-/// [burnOn]: Fire sets (or feeds) a Burn, Water and Ice put it out, any
-/// other element leaves it. Unchanged with the switch off.
+/// What a landed hit of [element] does to [effects] while [burnOn]: a
+/// Water or Ice hit puts a Burn out. Unchanged otherwise (a Fire strike
+/// sets its Burn through [burnForStrike]).
 List<StatusEffect> burnAfterHit(
     List<StatusEffect> effects, String element, int landed) {
   if (!burnOn || landed <= 0) return effects;
-  if (element == 'Fire') {
-    final burn = burnFromHit(landed);
-    return burn == null ? effects : applyBurn(effects, burn);
-  }
   if (dousesBurn(element) && burnDamageFor(effects) > 0) {
     return douseBurn(effects);
   }
   return effects;
+}
+
+/// Whether a foe's Fire blow burns the party (and its Water or Ice puts a
+/// party member's burn out), as the party's burns a foe: fighters are the
+/// same on both sides (the user's rule). Null follows [burnOn]; the sweep
+/// turns it off alone to measure each side.
+bool? burnFoesOverride;
+
+bool get burnFoesOn => burnFoesOverride ?? burnOn;
+
+/// What a foe's blow does to the burn of the party member it struck:
+/// [skillId] and [skill] the move's skill (empty and null for a plain
+/// blow), [element] its element, [foeDamage] the foe's damage (its strike
+/// base), [dealt] what it dealt. Water or Ice puts a burn out; Fire sets
+/// one as a hero's Fire sets one on a foe.
+List<StatusEffect> burnAfterFoeBlow(List<StatusEffect> effects,
+    {required String skillId,
+    required String element,
+    Map<String, dynamic>? skill,
+    required int foeDamage,
+    required int dealt}) {
+  if (!burnFoesOn) return effects;
+  final plain = skillId.isEmpty;
+  final hitElement = plain ? 'None' : element;
+  final doused = burnAfterHit(effects, hitElement, dealt);
+  return burnAfterStrike(
+      doused,
+      burnForStrike(
+          faceType: plain ? 'Attack' : 'Skill',
+          element: hitElement,
+          skill: skill,
+          baseDamage: foeDamage,
+          dealt: dealt));
+}
+
+/// [effects] of a fighter who plays a Water or Ice skill: their own burn
+/// goes out (either side, while [burnOn]).
+List<StatusEffect> selfDouse(List<StatusEffect> effects, String element) =>
+    burnOn && dousesBurn(element) && burnDamageFor(effects) > 0
+        ? douseBurn(effects)
+        : effects;
+
+/// [effects] with the Burn of [burn] in (null: unchanged).
+List<StatusEffect> burnAfterStrike(
+        List<StatusEffect> effects, StatusEffect? burn) =>
+    burn == null ? effects : applyBurn(effects, burn);
+
+/// A rain storm's turn of the round while [burnSkyOn]: every Burn that the
+/// weather reaches goes out. Unchanged under any other sky.
+List<StatusEffect> stormDouse(List<StatusEffect> effects, WeatherEffects sky) {
+  if (!burnOn || !burnSkyOn || !sky.storm) return effects;
+  if (!effects
+      .any((e) => e.type == StatusEffectType.burn && !e.ignoresWeather)) {
+    return effects;
+  }
+  return [
+    for (final e in effects)
+      if (e.type != StatusEffectType.burn || e.ignoresWeather) e,
+  ];
 }
 
 // --- The next tick -----------------------------------------------------------
@@ -255,9 +419,12 @@ StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
   final turns = effects
       .where((e) => e.type == type)
       .fold(0, (most, e) => max(most, e.remainingTurns));
+  final shielded =
+      effects.any((e) => e.type == StatusEffectType.burn && e.ignoresWeather);
   if (base <= 0 ||
       type != StatusEffectType.burn ||
       sky == null ||
+      shielded ||
       !burnSkyOn ||
       sky.factorFor('Fire') == 1) {
     return StatusTick(type: type, base: base, amount: base, turnsLeft: turns);
