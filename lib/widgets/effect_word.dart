@@ -13,11 +13,12 @@
 // layer only scales, moves and fades it, so a fight with many words stays
 // cheap. The layer anchors a word on the figure's head (FigureAnchors).
 //
-// Motion: it pops in 0-120 ms (0.45 -> 1.28 -> 1.0), holds to 700 ms, then
-// fades and rises 10 px to 900 ms; the brush style wipes on left to right
+// Motion: it pops in 0-120 ms (0.45 -> 1.28 -> 1.0), holds to 520 ms, then
+// fades and rises 10 px to 700 ms; the brush style wipes on left to right
 // over its first 110 ms, the graffiti style bounces. Reduce Motion: no pop,
-// no rise, a 600 ms still, then a 200 ms fade. A fighter shows one word at a
-// time; the next waits for the one before.
+// no rise, a 400 ms still, then a 200 ms fade. A word starts 900 ms after its event (the
+// hit's number floats first) and 100 ms after the word before it. All the fight's words play one
+// at a time, each after the one before.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -580,10 +581,10 @@ class EffectWordsController extends ChangeNotifier {
 
   /// How long after the event a word starts at the soonest: the hit's own
   /// number floats off first, and a word never covers it.
-  static const int leadMs = 1000;
+  static const int leadMs = 900;
 
   /// The pause between two words.
-  static const int gapMs = 150;
+  static const int gapMs = 100;
 
   /// The last word asked for (the next one follows it).
   _Play? _tail;
@@ -621,8 +622,8 @@ class EffectWordLayer extends StatefulWidget {
   final EffectWordsController controller;
   final bool reducedMotion;
 
-  static const double lengthMs = 900;
-  static const double stillLengthMs = 800;
+  static const double lengthMs = 700;
+  static const double stillLengthMs = 600;
   static double lengthFor(bool still) => still ? stillLengthMs : lengthMs;
 
   /// How wide a word shows, in logical pixels (its letters).
@@ -743,7 +744,7 @@ class _WordsPainter extends CustomPainter {
       var alpha = 1.0;
       var lift = 0.0;
       if (still) {
-        if (t > 600) alpha = (1 - (t - 600) / 200).clamp(0.0, 1.0);
+        if (t > 400) alpha = (1 - (t - 400) / 200).clamp(0.0, 1.0);
       } else {
         if (t < 120) {
           scale = 0.45 + (1.28 - 0.45) * (t / 120);
@@ -757,8 +758,8 @@ class _WordsPainter extends CustomPainter {
               (-0.6 * math.pow(1 - u, 2)) * math.cos(u * math.pi * 2.2) +
               0.25 * math.sin(u * math.pi);
         }
-        if (t > 700) {
-          final u = ((t - 700) / 200).clamp(0.0, 1.0);
+        if (t > 520) {
+          final u = ((t - 520) / 180).clamp(0.0, 1.0);
           alpha = 1 - u;
           lift = -10 * u;
         }

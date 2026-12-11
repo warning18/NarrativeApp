@@ -41,10 +41,10 @@ void main() {
     c.show('Critical!', EffectWordKind.crit, figure, graffiti: false);
     expect(c.active, 1);
     await tester.pump();
-    // The hit's own number floats first: the word starts 1000 ms after.
-    await tester.pump(const Duration(milliseconds: 1300));
+    // The hit's own number floats first: the word starts 900 ms after.
+    await tester.pump(const Duration(milliseconds: 1200));
     expect(c.active, 1);
-    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 700));
     expect(c.active, 0);
     expect(tester.takeException(), isNull);
   });
@@ -60,18 +60,18 @@ void main() {
     c.show('Critical!', EffectWordKind.crit, a, graffiti: false);
     c.show('Burning!', EffectWordKind.burn, b, graffiti: false);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1500));
-    // The first plays (1000 to 1900), the second waits behind it.
+    await tester.pump(const Duration(milliseconds: 1300));
+    // The first plays (900 to 1600), the second waits behind it.
     expect(c.active, 2);
-    await tester.pump(const Duration(milliseconds: 500));
-    // The first has ended; the second plays (2050 to 2950): not in parallel.
+    await tester.pump(const Duration(milliseconds: 350));
+    // The first has ended; the second plays (1700 to 2400): not in parallel.
     expect(c.active, 1);
-    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pump(const Duration(milliseconds: 900));
     expect(c.active, 0);
   });
 
   testWidgets(
-      'reduce motion: a still word, gone 800 ms after it starts (1.0 s lead)',
+      'reduce motion: a still word, gone 600 ms after it starts (0.9 s lead)',
       (tester) async {
     usePhone(tester, const Size(412, 860));
     final c = EffectWordsController();
@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(stage(c, figure, still: true));
     c.show('Stunned!', EffectWordKind.stun, figure, graffiti: false);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1700));
+    await tester.pump(const Duration(milliseconds: 1400));
     expect(c.active, 1);
     await tester.pump(const Duration(milliseconds: 200));
     expect(c.active, 0);
