@@ -559,8 +559,11 @@ extension _FightEffects on _FightScreenState {
         target: targetKey,
         delayMs: delayMs + 350,
       );
+      // What a foe's blow left on the hero: its word at their head.
       if (inflicted.type == StatusEffectType.stun) {
         _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+      } else if (inflicted.type == StatusEffectType.poison) {
+        _word(EffectWordKind.poison, targetKey, delayMs: delayMs + 350);
       }
     }
   }
