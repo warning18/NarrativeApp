@@ -49,16 +49,22 @@ extension _FightEffects on _FightScreenState {
     _fxHitSub = events.hits.listen(_onFxHit);
     _fxTickSub = events.ticks.listen(_onFxTick);
     _wordHitSub = events.hits.listen(_onWordHit);
-    _wordTickSub = events.ticks.listen(_onWordTick);
+    _wordStatusSub = events.statuses.listen(_onWordStatus);
     _wordDouseSub = events.douses.listen(_onWordDouse);
+    // The fight holds its next action until every word, number and effect
+    // has played (fight_beat_queue.dart, the sync hook).
+    _beatsHub = events..beatsIdle = _beats.idleNow;
   }
 
   void _panelFxStop() {
     _fxHitSub?.cancel();
     _fxTickSub?.cancel();
     _wordHitSub?.cancel();
-    _wordTickSub?.cancel();
+    _wordStatusSub?.cancel();
     _wordDouseSub?.cancel();
+    _beats.release();
+    _beatsHub?.beatsIdle = null;
+    _beatsHub = null;
     _words.clear();
     panelFx.clear();
   }
@@ -110,9 +116,10 @@ extension _FightEffects on _FightScreenState {
     }
   }
 
-  /// A Burn that ticks.
-  void _onWordTick(FightStatusTickEvent e) {
-    if (e.status != StatusEffectType.burn) return;
+  /// A Burn set by the hit just published: "Burning!" (the hit's own words,
+  /// a critical's, came first).
+  void _onWordStatus(FightStatusEvent e) {
+    if (e.kind != FightStatusKind.burned) return;
     final key = _aimOf(e.target);
     if (key != null) _word(EffectWordKind.burn, key);
   }
