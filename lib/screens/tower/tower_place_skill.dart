@@ -6,6 +6,8 @@
 // thumb marks the bot's pick ("Let the die decide"); "Keep my die as it is"
 // declines and the new skill is lost too. Looks only: the rule is
 // tower_skill_face.dart's.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,12 +20,14 @@ import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart';
+import '../../widgets/die_3d.dart';
 import '../../widgets/die_skins.dart';
 import '../../widgets/rolling_die.dart';
-import '../skills/die_slot_ring.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
+import 'tower_place_ring.dart';
 
 class TowerPlaceSkill extends ConsumerStatefulWidget {
   const TowerPlaceSkill({
@@ -80,100 +84,167 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       return o != null && o.kind == TowerSkillFaceKind.skill ? o.skillId : null;
     }
 
-    Widget faceDisc(int i, double side) {
-      final held = heldSkill(i);
-      return TowerFaceDisc(
-          face: faces[i],
-          side: side,
-          skillId: held,
-          label: held == null ? null : skillDisplayName(held, language: lang));
-    }
+    final skin = dieSkinOf(hero.diceId);
 
-    Widget disc(int i, double side) {
+    // A face as a plate of the die's own material, its name under it (the
+    // stitched-ink Tower look: the die's plate and frame, never a flat disc).
+    // [t] is the plate's side; a small plate (a d12's, a d20's) carries a
+    // short name and a NEW tag on the chosen face instead of a second line.
+    Widget plate(int i, double t) {
       final o = offered[i];
-      if (o == null) {
-        return Opacity(opacity: 0.35, child: faceDisc(i, side));
+      final f = faces[i];
+      final held = heldSkill(i);
+      final chosen = i == sel;
+      final locked = o != null && o.locked;
+      final small = t < 56;
+      Widget glyph;
+      if (chosen) {
+        glyph = SkillPixelIcon(skillId, size: t * 0.62);
+      } else if (held != null) {
+        glyph = SkillPixelIcon(held, size: t * 0.62);
+      } else {
+        // The die's own glyph: its value and its kind (ATK, DEF...).
+        glyph = towerDieGlyph(f);
       }
-      if (o.locked) {
+      final String label;
+      if (chosen) {
+        label = name;
+      } else if (held != null) {
+        label = skillDisplayName(held, language: lang);
+      } else {
+        label = '${f['faceName'] ?? f['type']}'
+            '${((f['value'] as num?)?.toInt() ?? 0) > 0 ? ' ${f['value']}' : ''}';
+      }
+      final Widget tile = DieFaceTile(
+        face: DieCubeFace(glyph: glyph, color: inkGrey),
+        size: t,
+        skin: skin,
+        skinned: true,
+        placement: CubeFacePlacement.of(0, Matrix4.identity(), t / 2),
+        ring: chosen ? inkGold : null,
+      );
+      final Widget lit = chosen
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(t * 0.1),
+                  boxShadow: [
+                    BoxShadow(
+                        color: inkGold.withValues(alpha: 0.75),
+                        blurRadius: 10,
+                        spreadRadius: 1),
+                  ]),
+              child: tile)
+          : tile;
+      final Widget body = Column(
+          key: Key('tower_place_slot_$i'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(clipBehavior: Clip.none, children: [
+              lit,
+              if (locked)
+                Positioned.fill(
+                    child: ColoredBox(color: inkBlack.withValues(alpha: 0.55))),
+              if (locked)
+                Positioned.fill(
+                    child: Icon(Icons.lock, size: t * 0.42, color: inkPaper)),
+              if (chosen && small)
+                Positioned(
+                  top: -6,
+                  right: -6,
+                  child: Container(
+                    key: const Key('tower_place_new_tag'),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: const BoxDecoration(color: inkRed),
+                    child: const Text('NEW',
+                        style: TextStyle(
+                            fontFamily: InkFonts.prose,
+                            fontSize: 8,
+                            fontWeight: FontWeight.w800,
+                            color: inkPaper)),
+                  ),
+                ),
+              if (o != null && o.recommended)
+                Positioned(
+                  left: -4,
+                  bottom: -4,
+                  child: Container(
+                    key: Key('tower_place_pick_$i'),
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: const BoxDecoration(
+                        shape: BoxShape.circle, color: inkGold),
+                    child: const Icon(Icons.thumb_up,
+                        size: IconSize.inline, color: inkBlack),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 2),
+            SizedBox(
+              width: t + 14,
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontFamily: InkFonts.prose,
+                      fontSize: small ? 8.5 : 10.5,
+                      height: 1.1,
+                      fontWeight: FontWeight.w700,
+                      color: locked ? inkGrey : inkPaper,
+                      shadows: const [Shadow(blurRadius: 3, color: inkBlack)])),
+            ),
+          ]);
+      if (o == null) return Opacity(opacity: 0.4, child: body);
+      if (locked) {
         return Tooltip(
           key: Key('tower_place_locked_$i'),
           message: tr(ref, 'tower_place_locked'),
           triggerMode: TooltipTriggerMode.tap,
-          child: Stack(alignment: Alignment.center, children: [
-            Opacity(opacity: 0.4, child: faceDisc(i, side)),
-            Icon(Icons.lock, size: side * 0.42, color: inkPaper),
-          ]),
+          child: body,
         );
       }
-      final chosen = i == sel;
       return GestureDetector(
         key: Key('tower_place_face_$i'),
+        behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _sel = i),
-        child: Stack(clipBehavior: Clip.none, children: [
-          chosen
-              ? Container(
-                  width: side,
-                  height: side,
-                  decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: inkDark,
-                      border: Border.all(color: inkRed, width: 2.5)),
-                  alignment: Alignment.center,
-                  child: SkillPixelIcon(skillId, size: side * 0.6),
-                )
-              : faceDisc(i, side),
-          if (o.recommended)
-            Positioned(
-              left: -2,
-              bottom: -2,
-              child: Container(
-                key: Key('tower_place_pick_$i'),
-                padding: const EdgeInsets.all(3),
-                decoration:
-                    const BoxDecoration(shape: BoxShape.circle, color: inkGold),
-                child: const Icon(Icons.thumb_up,
-                    size: IconSize.inline, color: inkBlack),
-              ),
-            ),
-        ]),
+        child: body,
       );
     }
 
-    // What the chosen face holds now, drawn small, and what is said of it.
-    final held = offered[sel];
+    // What the chosen face holds now, and what is said of it: one line under
+    // the ring, in red when something is lost (the strip is folded into the
+    // chosen plate, whose red ring and name say which face is replaced).
+    final cur = offered[sel];
     final face = faces[sel];
-    Widget before;
     String line;
     var losing = true;
-    if (held == null || held.kind == TowerSkillFaceKind.open) {
+    if (cur == null || cur.kind == TowerSkillFaceKind.open) {
       losing = false;
-      before = TowerFaceDisc(face: face, side: 44);
       line = tr(ref, 'tower_place_open').replaceAll('{n}', '${sel + 1}');
-    } else if (held.kind == TowerSkillFaceKind.skill && held.skillId != null) {
-      before = Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: inkDark,
-              border: Border.all(color: inkGold, width: 1.5)),
-          alignment: Alignment.center,
-          child: SkillPixelIcon(held.skillId!, size: IconSize.s24));
-      final tier = held.tier > 0 ? ' ${held.tier}' : '';
+    } else if (cur.kind == TowerSkillFaceKind.skill && cur.skillId != null) {
+      final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
       line = tr(ref, 'tower_place_lost').replaceAll(
-          '{what}', '${skillDisplayName(held.skillId!, language: lang)}$tier');
+          '{what}', '${skillDisplayName(cur.skillId!, language: lang)}$tier');
     } else {
-      before = TowerFaceDisc(face: face, side: 44);
       line = tr(ref, 'tower_place_lost').replaceAll(
           '{what}', '${face['faceName'] ?? face['type']} ${face['value']}');
     }
 
-    // The die takes what the rest leaves, never less than a ring that reads;
-    // on a small phone with large text the step scrolls instead of
+    // What the chosen face holds now, small, before the arrow.
+    final Widget before;
+    if (cur != null &&
+        cur.kind == TowerSkillFaceKind.skill &&
+        cur.skillId != null) {
+      before = SkillPixelIcon(cur.skillId!, size: IconSize.s24);
+    } else {
+      before = SizedBox(
+          width: 34, height: 34, child: FittedBox(child: towerDieGlyph(face)));
+    }
+
+    // On a small phone with large text the step scrolls instead of
     // overflowing (issue #1470: 320 px, French, 1.3x text).
-    final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
     return LayoutBuilder(builder: (context, box) {
-      final ringHeight = (box.maxHeight - 340 * scale).clamp(230.0, 640.0);
+      final width = math.min(box.maxWidth - 8, 372.0);
       return SingleChildScrollView(
           key: const Key('tower_place_scroll'),
           child: ConstrainedBox(
@@ -192,7 +263,8 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                               height: 1.1,
                               color: inkPaper)),
                     ),
-                    Container(
+                    InkSeasonBehind(
+                        child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 16),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
@@ -219,120 +291,95 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                                       color: inkGrey)),
                             ])),
                       ]),
-                    ),
-                    SizedBox(
-                      height: ringHeight,
-                      child: DieSlotRing(
+                    )),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: InkSeasonBehind(
+                          child: PlaceRingStage(
                         count: faces.length,
-                        slot: (i, side, compact) => disc(i, side),
-                        center: RollingDie(
+                        width: width,
+                        die: (side) => RollingDie(
                             faceCount: faces.length,
                             face: sel,
-                            size: 104,
-                            skin: dieSkinOf(hero.diceId),
+                            size: side,
+                            skin: skin,
                             dieId: hero.diceId,
                             glyphOf: (i) => i == sel
-                                ? SkillPixelIcon(skillId, size: IconSize.s32)
+                                ? SkillPixelIcon(skillId, size: side * 0.3)
                                 : towerDieGlyph(faces[i],
                                     skillId: heldSkill(i))),
-                      ),
+                        plate: plate,
+                      )),
                     ),
-                    Container(
+                    InkSeasonBehind(
+                        child: Padding(
                       key: const Key('tower_place_strip'),
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                          color: (losing ? inkRed : inkDark)
-                              .withValues(alpha: 0.35),
-                          border:
-                              Border.all(color: losing ? inkRed : inkSlate)),
-                      child: Row(children: [
-                        before,
-                        const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 6),
-                            child: Icon(Icons.arrow_forward,
-                                size: IconSize.s24, color: inkGold)),
-                        Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: inkDark,
-                                border: Border.all(color: inkGold, width: 1.5)),
-                            alignment: Alignment.center,
-                            child: SkillPixelIcon(skillId, size: IconSize.s24)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                              if (losing)
-                                Text(
-                                    tr(ref, 'tower_place_replaced')
-                                        .replaceAll('{n}', '${sel + 1}')
-                                        .toUpperCase(),
-                                    style: const TextStyle(
-                                        fontFamily: InkFonts.prose,
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.6,
-                                        color: inkRed)),
-                              Text(line,
+                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            before,
+                            const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 6),
+                                child: Icon(Icons.arrow_forward,
+                                    size: IconSize.inline, color: inkGold)),
+                            SkillPixelIcon(skillId, size: IconSize.s24),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(line,
                                   key: const Key('tower_place_line'),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontFamily: InkFonts.prose,
-                                      fontSize: 14,
+                                      fontSize: 13.5,
                                       height: 1.25,
-                                      color: inkPaper)),
-                            ])),
-                      ]),
-                    ),
+                                      fontWeight: FontWeight.w600,
+                                      color: losing
+                                          ? const Color(0xFFFF8A80)
+                                          : inkPaper)),
+                            ),
+                          ]),
+                    )),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                       child: InkButton(
                         buttonKey: const Key('tower_place_confirm'),
                         primary: true,
-                        height: 46,
+                        height: 48,
+                        minWidth: box.maxWidth - 32,
                         label: tr(ref, 'tower_place_confirm'),
                         onPressed: () => widget.onPlace(sel),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-                      child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: InkButton(
-                                buttonKey: const Key('tower_place_decide'),
-                                label: tr(ref, 'tower_place_decide'),
-                                onPressed: () => widget.onPlace(pick),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(children: [
-                                TextButton(
-                                  key: const Key('tower_place_keep'),
-                                  onPressed: () =>
-                                      widget.onPlace(towerSkillKeptOff),
-                                  child: Text(tr(ref, 'tower_place_keep'),
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                          fontFamily: InkFonts.prose,
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: inkPaper)),
-                                ),
-                                Text(tr(ref, 'tower_place_keep_note'),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                        fontFamily: InkFonts.prose,
-                                        fontSize: 11,
-                                        color: inkGrey)),
-                              ]),
-                            ),
-                          ]),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Row(children: [
+                        Expanded(
+                          child: InkButton(
+                            buttonKey: const Key('tower_place_decide'),
+                            label: tr(ref, 'tower_place_decide'),
+                            minWidth: (box.maxWidth - 42) / 2,
+                            onPressed: () => widget.onPlace(pick),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: InkButton(
+                            buttonKey: const Key('tower_place_keep'),
+                            label: tr(ref, 'tower_place_keep'),
+                            minWidth: (box.maxWidth - 42) / 2,
+                            onPressed: () => widget.onPlace(towerSkillKeptOff),
+                          ),
+                        ),
+                      ]),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                      child: Text(tr(ref, 'tower_place_keep_note'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontFamily: InkFonts.prose,
+                              fontSize: 11,
+                              color: inkGrey)),
                     ),
                   ])));
     });

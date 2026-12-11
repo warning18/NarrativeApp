@@ -114,6 +114,22 @@ void main() {
     }
   });
 
+  testWidgets(
+      'a die of twelve faces: two rings, small plates, the chosen one NEW',
+      (tester) async {
+    final run =
+        climb().copyWith(masteryDie: 'gambler_die', dieChoice: 'gambler_die');
+    await boot(tester, run, size: const Size(384, 832));
+    expect(find.byKey(const Key('tower_place_ring')), findsOneWidget);
+    for (var i = 0; i < 12; i++) {
+      expect(find.byKey(Key('tower_place_slot_$i')), findsOneWidget,
+          reason: 'face $i has its plate');
+    }
+    // The chosen plate is small on a d12: a NEW tag says it is the new skill.
+    expect(find.byKey(const Key('tower_place_new_tag')), findsOneWidget);
+    await shot(tester, 'place_skill_d12_384');
+  });
+
   testWidgets('Place it here saves the face, then the landing goes on',
       (tester) async {
     await boot(tester, climb());
