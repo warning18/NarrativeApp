@@ -9,10 +9,10 @@ void main() {
     expect(burnAfterHit(const [], 'Fire', 40), isEmpty);
   });
 
-  test('a Fire hit sets 2 turns at 15% of the hit, at least 1', () {
+  test('a Fire hit sets 2 turns at 5% of the hit, at least 1', () {
     burnOverride = true;
     final burnt = burnAfterHit(const [], 'Fire', 40);
-    expect(burnDamageFor(burnt), 6);
+    expect(burnDamageFor(burnt), 2);
     expect(burnTurnsLeft(burnt), 2);
     expect(burnDamageFor(burnAfterHit(const [], 'Fire', 2)), 1);
     expect(burnAfterHit(const [], 'Fire', 0), isEmpty);
@@ -21,11 +21,11 @@ void main() {
 
   test('another Fire hit keeps the bigger burn and starts the turns again', () {
     burnOverride = true;
-    var effects = burnAfterHit(const [], 'Fire', 100); // 15 a turn
+    var effects = burnAfterHit(const [], 'Fire', 200); // 10 a turn
     effects = tickStatusEffects(effects);
     expect(burnTurnsLeft(effects), 1);
-    effects = burnAfterHit(effects, 'Fire', 10); // a small hit: 2
-    expect(burnDamageFor(effects), 15);
+    effects = burnAfterHit(effects, 'Fire', 40); // a small hit: 2
+    expect(burnDamageFor(effects), 10);
     expect(burnTurnsLeft(effects), 2);
     expect(effects.where((e) => e.type == StatusEffectType.burn), hasLength(1));
   });

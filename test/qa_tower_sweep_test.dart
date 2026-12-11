@@ -32,7 +32,8 @@ import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
     show basicSkillsOverride;
 import 'package:narrative_data_app/combat/armour_meter.dart'
     show armourMeterOverride, armourMeterTuning;
-import 'package:narrative_data_app/combat/status_effect.dart' show burnOverride;
+import 'package:narrative_data_app/combat/status_effect.dart'
+    show burnOverride, burnShareOverride;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -138,6 +139,8 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_BURN', 'live') == 'on') {
     burnOverride = true;
   }
+  final burnShareEnv = sweepEnv('TOWER_SWEEP_BURN_SHARE', '');
+  if (burnShareEnv.isNotEmpty) burnShareOverride = double.parse(burnShareEnv);
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {

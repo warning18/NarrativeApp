@@ -135,7 +135,10 @@ bool get burnOn => burnOverride ?? burnLive;
 const int burnTurns = 2;
 
 /// The share of the Fire hit that lands that burns each turn after.
-const double burnShare = 0.15;
+const double burnShare = 0.05;
+
+/// The sweep's [burnShare] (TOWER_SWEEP_BURN_SHARE); null keeps it.
+double? burnShareOverride;
 
 /// The Burn a Fire hit of [landed] sets: [burnTurns] turns at
 /// [burnShare] of the hit a turn, at least 1. Null for a hit that did
@@ -145,7 +148,7 @@ StatusEffect? burnFromHit(int landed) => landed <= 0
     : StatusEffect(
         type: StatusEffectType.burn,
         remainingTurns: burnTurns,
-        magnitude: max(1, (landed * burnShare).round()));
+        magnitude: max(1, (landed * (burnShareOverride ?? burnShare)).round()));
 
 /// [current] with [incoming] Burn in: the turns start again, and the
 /// burn keeps the larger of the two per-turn damages, so a small Fire hit
