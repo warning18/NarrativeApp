@@ -30,6 +30,7 @@ import '../widgets/fight_plates.dart'
 import '../widgets/side_view/side_view.dart' show SideLayer, SideViewScene;
 import '../widgets/fight_board.dart';
 import '../widgets/effect_word.dart';
+import '../widgets/fight_beat_queue.dart';
 import '../widgets/figure_anchors.dart';
 import '../widgets/fight_mark_legend.dart';
 import '../data/enemy_groups.dart' show enemyGroupNameKey;
@@ -813,6 +814,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The words that pop over a fighter (effect_word.dart), and the events
   /// they are told by (fight_effects.dart).
   final EffectWordsController _words = EffectWordsController();
+
+  /// What the fight waits on before its next action: every word, number and
+  /// effect played (fight_beat_queue.dart). Skipped fights wait for nothing.
+  late final FightBeatQueue _beats = FightBeatQueue(
+      words: _words, vfx: _vfx, skip: () => !mounted || _quick || !_effectsOn);
   StreamSubscription<FightHitEvent>? _wordHitSub;
   StreamSubscription<FightStatusTickEvent>? _wordTickSub;
   StreamSubscription<FightDouseEvent>? _wordDouseSub;
@@ -880,6 +886,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _shakeController.dispose();
     _vfx.removeImpactListener(_onVfxImpact);
     _panelFxStop();
+    _beats.release();
     _words.dispose();
     _snapshotHub.detach(this);
     _vfx.dispose();
