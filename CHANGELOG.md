@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.316+1398]
+
+- Wording only (Narrative): `warrior_execute` says what it does, one brutal, exact blow far heavier than a plain strike (it had no bonus against a weakened foe, and its battle message no longer promises a kill), and `celestial_ward` is "pale light" that strikes, not fire that burns (it is a Light skill and applies no Burn). English and French; no number or id changes.
+
 ## [2.10.315+1397]
 
 - Burn, a real status in the fight (the user: "take the elemental effects built in story mode"), built off behind its switch: a hero's Fire hit that lands burns the foe for 2 turns at 5% of the hit a turn (at least 1), Fireball included. A second Fire hit keeps the bigger burn and starts its turns again, and Water or Ice puts it out. It ticks at the start of the foe's turn, after poison, and bosses burn too. Behind a second switch, the sky reaches the burn as it reaches a Fire hit (rain ×0.7, snow ×0.75, fog ×0.9, dust ×1.15, ash ×1.2). For the effect pop-ins: the next tick with its reasons ("Burn −4 → −3, rain"), each hit's weather tag (fed, dampened) and a "put out" event. No change in play until the switches are flipped (sweep: +0.8 points at the top with every unlock, at most +0.04 points without).
