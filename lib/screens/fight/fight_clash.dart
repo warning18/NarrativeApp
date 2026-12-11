@@ -140,6 +140,51 @@ extension _FightClash on _FightScreenState {
     }
   }
 
+  /// A hero's hit of [element] that dealt [landed] on [target]: a Chill or a
+  /// Charge stacks, a freeze, a shock, a shatter, a melt (element_stacks
+  /// .dart); its bonus dealt, its events published after the hit's.
+  /// [power]: the skill's stacks; [strikerBase]: the striker's base damage
+  /// (a boss's discharge); [chained]: a chain's jump (its "Chain!" first).
+  void _stacksOnHit(_EnemyMember target, String element, int landed,
+      List<_LogEntry> entries, AppLanguage lang,
+      {int power = 1, int strikerBase = 0, bool chained = false}) {
+    if (!target.isAlive || (!chillOn && !shockOn)) return;
+    final outcome = stackAfterHit(target.statusEffects, element,
+        landed: landed,
+        power: power,
+        sky: _sky,
+        resists: isBossEnemy(target.enemyId, target.data) ||
+            target.phases.isNotEmpty,
+        strikerBase: strikerBase,
+        roll: _random.nextDouble);
+    if (outcome.events.isEmpty) return;
+    target.statusEffects = outcome.effects;
+    if (outcome.bonus > 0) {
+      target.currentHealth = max(0, target.currentHealth - outcome.bonus);
+      entries.add(_LogEntry(
+          '${target.displayName} ${trFor(lang, 'takes_damage_word')} '
+          '${outcome.bonus} ${trFor(lang, 'damage_word')}.',
+          _LogKind.playerDamage));
+    }
+    if (chained) {
+      _events.status(FightStatusEvent(
+          target: _foeTarget(target),
+          kind: FightStatusKind.chained,
+          power: landed,
+          turns: 0,
+          round: _roundsStarted));
+    }
+    for (final e
+        in statusEventsOf(_foeTarget(target), outcome.events, _roundsStarted)) {
+      _events.status(e);
+    }
+    if (isFrozen(outcome.effects)) {
+      entries.add(_LogEntry(
+          '${target.displayName} ${trFor(lang, 'frozen_suffix')}',
+          _LogKind.info));
+    }
+  }
+
   /// A rain storm puts every Burn out as the round turns (stormDouse).
   void _stormDouseBurns(List<_LogEntry> entries, AppLanguage lang) {
     for (final enemy in _enemies) {

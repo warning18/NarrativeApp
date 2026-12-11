@@ -45,10 +45,22 @@ class WeatherEffects {
       roadOdds: 1.25,
       storm: true);
 
-  /// The effects of a sky of [kind]; [storm], a storm under it (only a rain
-  /// storm differs: [storm] is set, the factors stay the rain's).
+  static const _snowStorm = WeatherEffects._(
+      kind: WeatherKind.snow,
+      factors: {'Fire': 0.75, 'Ice': 1.25},
+      perceptionPenalty: 2,
+      roadOdds: 1.4,
+      storm: true);
+
+  /// The effects of a sky of [kind]; [storm], a storm under it (a rain
+  /// storm or a snow storm differs: [storm] is set, the factors stay the
+  /// sky's).
   static WeatherEffects of(WeatherKind? kind, {bool storm = false}) =>
-      storm && kind == WeatherKind.rain ? _rainStorm : _of(kind);
+      storm && kind == WeatherKind.rain
+          ? _rainStorm
+          : storm && kind == WeatherKind.snow
+              ? _snowStorm
+              : _of(kind);
 
   static WeatherEffects _of(WeatherKind? kind) => switch (kind) {
         WeatherKind.rain => const WeatherEffects._(

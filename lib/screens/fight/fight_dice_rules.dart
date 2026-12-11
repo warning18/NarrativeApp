@@ -512,6 +512,11 @@ extension _FightDiceRules on _FightScreenState {
           pierce: pierce);
       if (landed <= 0) continue;
       other.currentHealth = max(0, other.currentHealth - landed);
+      // A chain's jump charges each foe it reaches (element_stacks.dart).
+      if (element == 'Electricity') {
+        _stacksOnHit(other, element, landed, entries, lang,
+            strikerBase: actor.baseDamage, chained: true);
+      }
       if (face != null) {
         _publishStrike(
             kind: FightHitKind.splash,

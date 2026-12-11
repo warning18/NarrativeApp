@@ -35,6 +35,7 @@ import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../../combat/element_stacks.dart' show chillOn;
 import '../../combat/field_anomaly.dart';
 import '../climate.dart' show WeatherKind;
 import '../weather_effects.dart';
@@ -287,9 +288,15 @@ String towerSkyKeyOf(TowerSky sky) => sky.sandstorm
 
 /// What a floor's sky does to its fight on rules 13.
 class TowerFightWeather {
-  const TowerFightWeather({required this.sky, this.anomaly});
+  const TowerFightWeather(
+      {required this.sky, this.anomaly, this.snowstorm = false});
 
   final TowerSky sky;
+
+  /// A snow storm (the Crown's wardens, floors 25 and 30, under snow): an Ice
+  /// hit may freeze at once (element_stacks.dart). It storms only while
+  /// [chillOn].
+  final bool snowstorm;
 
   /// The foes' scale under this sky ([towerWeatherFoeScale]).
   double get foeScale =>
@@ -302,7 +309,8 @@ class TowerFightWeather {
   final FieldAnomalyPlan? anomaly;
 
   /// The sky's effects (EncounterModifiers.sky).
-  WeatherEffects get effects => WeatherEffects.of(sky.kind, storm: sky.storm);
+  WeatherEffects get effects =>
+      WeatherEffects.of(sky.kind, storm: sky.storm || (snowstorm && chillOn));
 
   /// Whether the anomaly is the storm's, certain (a warden's or boss's
   /// storm floor): the screen before the fight may say it, as the sky
@@ -312,12 +320,18 @@ class TowerFightWeather {
       anomaly != null && towerStormAnomalyOf(sky) == anomaly!.anomaly.id;
 }
 
+/// The Crown's warden floors that storm under snow (the user's
+/// snowstorms: an Ice hit may freeze at once there, element_stacks.dart).
+const Set<int> towerSnowstormFloors = {25, 30};
+
 /// The weather of floor [floor] of the run of [seed]; [ambush], a floor whose
 /// foes strike first (TowerFloor.ambush): no anomaly there.
 TowerFightWeather towerFightWeatherFor(int seed, int floor,
     {bool ambush = false, int rules = towerRulesLive}) {
   final sky = towerSkyFor(seed, floor, rules: rules);
-  if (ambush) return TowerFightWeather(sky: sky);
+  final snowstorm =
+      sky.kind == WeatherKind.snow && towerSnowstormFloors.contains(floor);
+  if (ambush) return TowerFightWeather(sky: sky, snowstorm: snowstorm);
   final random = towerRandom(seed, floor, TowerStream.weather);
   final storm = towerStormAnomalyOf(sky);
   if (storm != null) {
@@ -327,6 +341,7 @@ TowerFightWeather towerFightWeatherFor(int seed, int floor,
   final stage = towerWeatherStageOf(sky.kind);
   return TowerFightWeather(
     sky: sky,
+    snowstorm: snowstorm,
     anomaly: stage == null
         ? null
         : rollFieldAnomaly(stage: stage, sky: sky.kind, random: random),

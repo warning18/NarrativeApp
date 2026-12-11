@@ -152,6 +152,9 @@ class _SpellRow extends ConsumerWidget {
               '${tr(ref, 'status_weaken_label')} ${status.magnitude}% x ${status.remainingTurns}',
             StatusEffectType.burn =>
               '${tr(ref, 'status_burn_label')} ${status.magnitude} x ${status.remainingTurns}',
+            StatusEffectType.chill => tr(ref, 'status_chill_label'),
+            StatusEffectType.shock => tr(ref, 'status_shock_label'),
+            StatusEffectType.frozen => tr(ref, 'status_frozen_label'),
           };
     final numbers = [
       '${spell.manaCost} ${tr(ref, 'mana_label')}',

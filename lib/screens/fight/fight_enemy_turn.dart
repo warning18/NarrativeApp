@@ -456,6 +456,9 @@ extension _FightEnemyTurn on _FightScreenState {
         _advancePhasesNow(lang, skills);
       }
 
+      // The foe's Chill and Charge fall by one at its turn
+      // (element_stacks.dart).
+      enemy.statusEffects = decayStacks(enemy.statusEffects);
       // A Burn (status_effect.dart) ticks right after the poison.
       final burn =
           nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)
@@ -605,10 +608,15 @@ extension _FightEnemyTurn on _FightScreenState {
       // The burn set or put out by this blow, published after its hit
       // (the fight's order: hit → status set).
       final statusAfterHit = <void Function()>[];
+      // A foe strikes critical as a hero does (element_stacks.dart's
+      // foeCritOn: the dice are drawn only with it on).
+      final foeBlow = wasDodged
+          ? (damage: moveDamage, crit: false)
+          : foeCritBlow(moveDamage, _random.nextDouble);
       var damageTaken = wasDodged
           ? 0
           : damageAfterParry(
-              blow: moveDamage,
+              blow: foeBlow.damage,
               parry: parry,
               block: meterOn ? 0 : target.block,
               mitigation: mitigation);
@@ -784,6 +792,31 @@ extension _FightEnemyTurn on _FightScreenState {
                 _rollBanter(kind: _BanterKind.ko, excludeId: target.id);
             if (banter != null) _log.add(banter);
           }
+          // A foe's Ice or Electricity stacks a Chill or a Charge on the
+          // party, a physical blow shatters a frozen one (element_stacks
+          // .dart), as a hero's on a foe.
+          if (!wasDodged && !target.isKnockedOut) {
+            final hitElement = move.skillId.isEmpty ? 'None' : move.element;
+            final stacked = stackAfterHit(target.statusEffects, hitElement,
+                landed: damageTaken,
+                power: stackPowerOf(
+                    skills[move.skillId] as Map<String, dynamic>?, hitElement),
+                sky: _sky,
+                strikerBase: enemy.damage,
+                roll: _random.nextDouble);
+            target.statusEffects = stacked.effects;
+            if (stacked.bonus > 0) {
+              target.currentHealth =
+                  max(0, target.currentHealth - stacked.bonus);
+            }
+            final stackEvents = statusEventsOf(
+                _memberTarget(target), stacked.events, _roundsStarted);
+            statusAfterHit.add(() {
+              for (final e in stackEvents) {
+                _events.status(e);
+              }
+            });
+          }
           // A foe's Fire blow burns (status_effect.dart), its Water or Ice
           // puts a burn out, as a hero's does on a foe.
           if (!wasDodged && !target.isKnockedOut) {
@@ -845,7 +878,7 @@ extension _FightEnemyTurn on _FightScreenState {
             targetMaxHealth: target.maxHealth,
             boss: isBossEnemy(enemy.enemyId, enemy.data),
           ),
-          crit: false,
+          crit: foeBlow.crit,
           skillId: move.skillId,
           element: move.skillId.isEmpty ? 'None' : move.element,
           dodged: wasDodged,

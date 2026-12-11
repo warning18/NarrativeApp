@@ -26,7 +26,11 @@ extension _SimFightPartyTurn on _SimFight {
     // The anomaly's ticks, as the round opens (the fight screen's
     // _groundRoundStart); none without one.
     groundTicks();
-    // --- party round start: poison, stun ---
+    // --- party round start: stacks fall, poison, stun ---
+    c.statusEffects = decayStacks(c.statusEffects);
+    for (final a in allies) {
+      a.statusEffects = decayStacks(a.statusEffects);
+    }
     // Poison, and a foe's Burn (status_effect.dart), tick as the round opens.
     final poison = poisonDamageFor(c.statusEffects) +
         nextTickFor(c.statusEffects, StatusEffectType.burn, sky: weather)
@@ -171,6 +175,7 @@ extension _SimFightPartyTurn on _SimFight {
           onSpellHit: has(Spec.tempestToll) && mods.spellsSteal
               ? () => specGold += ledgerStealGold
               : null,
+          sky: weather,
         );
     simSpellsThisRound = 0;
     block = castOnce();
@@ -521,6 +526,25 @@ extension _SimFightPartyTurn on _SimFight {
           : target.takeHit(struck, element, pierce: pierce);
       if (landed > 0) crowsHits++;
       if (!clash) target.health = max(0, target.health - landed);
+      // An Ice or Electricity strike stacks, a physical one shatters
+      // (element_stacks.dart).
+      if (target.isAlive && (chillOn || shockOn)) {
+        final stacked = stackAfterHit(target.statusEffects, element,
+            landed: landed,
+            power: stackPowerOf(
+                face.type == 'Skill'
+                    ? availableSkills[skillId] as Map<String, dynamic>?
+                    : null,
+                element),
+            sky: weather,
+            resists: target.resistsStacks,
+            strikerBase: c.baseDamage,
+            roll: random.nextDouble);
+        target.statusEffects = stacked.effects;
+        if (stacked.bonus > 0) {
+          target.health = max(0, target.health - stacked.bonus);
+        }
+      }
       if (pitched && target.isAlive) {
         target.statusEffects =
             applyStatusEffect(target.statusEffects, pitchSlow);
@@ -802,6 +826,23 @@ extension _SimFightPartyTurn on _SimFight {
                 pierce: pierce, react: on('reaction'))
             : target.takeHit(struck, element, pierce: pierce);
         if (!clash) target.health = max(0, target.health - landed);
+        if (target.isAlive && (chillOn || shockOn)) {
+          final stacked = stackAfterHit(target.statusEffects, element,
+              landed: landed,
+              power: stackPowerOf(
+                  face.type == 'Skill'
+                      ? a.skills[skillId] as Map<String, dynamic>?
+                      : null,
+                  element),
+              sky: weather,
+              resists: target.resistsStacks,
+              strikerBase: a.damage,
+              roll: random.nextDouble);
+          target.statusEffects = stacked.effects;
+          if (stacked.bonus > 0) {
+            target.health = max(0, target.health - stacked.bonus);
+          }
+        }
         a.damageDealt += landed;
         bestHit = max(bestHit, landed);
         if (element != 'None') target.elementsHit.add(element);

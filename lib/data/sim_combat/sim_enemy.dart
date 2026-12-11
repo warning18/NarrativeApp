@@ -23,6 +23,10 @@ class _SimEnemy {
   /// Boss phases, highest threshold first (see [parseBossPhases]) and how
   /// many have been entered -- the fight screen's own bookkeeping.
   final List<BossPhase> phases;
+
+  /// A boss, or a foe with phases: it shrugs a freeze or a shock off
+  /// (element_stacks.dart).
+  bool get resistsStacks => isBossEnemy(id, data) || phases.isNotEmpty;
   int phaseIndex = 0;
 
   bool get isAlive => health > 0;

@@ -51,6 +51,7 @@ int _castSpellIfWorth(
   int fireReactionTimes = 1,
   bool lingeringHex = false,
   void Function()? onSpellHit,
+  WeatherEffects? sky,
 }) {
   final living = ens.where((e) => e.isAlive).toList();
   if (c.knownSpells.isEmpty || living.isEmpty || c.mana <= 0) return 0;
@@ -175,6 +176,16 @@ int _castSpellIfWorth(
       // The Tempest Toll: the spell takes back a share as health; the
       // Spire-Fallen's full-Well spell heals too; the Whisper Ledger steals.
       final dealtHere = before - e.health;
+      if (e.isAlive && (chillOn || shockOn)) {
+        final stacked = stackAfterHit(e.statusEffects, spell.element,
+            landed: dealtHere,
+            sky: sky,
+            resists: e.resistsStacks,
+            strikerBase: c.baseDamage,
+            roll: random.nextDouble);
+        e.statusEffects = stacked.effects;
+        if (stacked.bonus > 0) e.health = max(0, e.health - stacked.bonus);
+      }
       final healShare = spellLifeShare + (fullWell > 1 ? fullWellHealShare : 0);
       if (healShare > 0 && dealtHere > 0) {
         c.currentHealth =

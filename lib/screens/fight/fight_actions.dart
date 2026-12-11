@@ -286,6 +286,8 @@ extension _FightActions on _FightScreenState {
                   dealt: damage),
               entries,
               lang);
+          _stacksOnHit(enemy, spell.element, damage, entries, lang,
+              strikerBase: player.baseDamage);
         }
         if (wasAlive && !enemy.isAlive) _lastKillWasCritical = false;
         entries.add(_LogEntry(
