@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.324+1406]
+
+- Chill, Shock and foe crits, built and switched off (the user's rules, both ways: what a hero does to a foe, a foe does to a hero). Ice hits add Chill stacks: each makes the target's hits 10 % weaker; at 3 stacks (2 in snow) the target is Frozen and loses a turn; −1 stack a turn. A physical hit on a Frozen target shatters it for a sure crit; Fire melts the ice; bosses resist. Electricity hits add Charge: at 3 (2 in rain) the target is Shocked. Chain Lightning and Stormcaller jump to the next foe. A rainstorm gives Electricity 10 % extra crit; a snowstorm 10 % instant freeze (floors 25 and 30 of the Crown fight under snow). Foes can crit like the hero (5 %, ×1.5). Rime Lance and Frigid Grip chill, Thunderclap charges. Each part has its own switch, all off: the live game is unchanged (the careful player's numbers match v2.10.321 exactly).
+
 ## [2.10.323+1405]
 
 - Effect words, tighter (the user: "a round took about 9 s"): now that the fight waits for the presentation line (v2.10.320), a word no longer sits a fixed 0.9 s after its event: it holds while the fight's numbers and effects play and starts 150 ms after they finish, so it never covers a number and no time is wasted when the number is short. Each fight turn that had a word shortens by about the difference (the word still lasts 0.7 s, 0.1 s between words). A stuck effect cannot hold a word more than 2.5 s. Display only: no rule or number changed.
