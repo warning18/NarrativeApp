@@ -1,7 +1,8 @@
-// The Tower fight's chosen die as a chip under the hero's bar, like the
-// foe's (v2.10.279, the user's pick): "?" before the roll, what the face on
-// the table does after it, and the die's name and size; the tag under the
-// dice is gone, and a long press on the chip opens the face's sheet.
+// The Tower fight's hero panel has no die chip (v2.10.309, the user: "for the
+// player only, I don't need the die info below armour"; it was a chip under
+// the bar since v2.10.279). The die's sheet opens from the die itself, and a
+// tap on a face of its "Every face of this die" row turns the sheet to that
+// face (name, what it does), the rolled face staying marked.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -10,7 +11,7 @@ import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
 
 void main() {
-  testWidgets('the die is a chip under the hero, not a tag under the dice',
+  testWidgets('no die chip under the hero; a tap on a face reads it',
       (tester) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/ux_die_chip', AppLanguage.en);
@@ -26,26 +27,35 @@ void main() {
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 1500)));
     await rig.settle(30);
-    final chip = find.byKey(const Key('tower_die_chip_player'));
-    expect(chip, findsOneWidget);
-    expect(find.descendant(of: chip, matching: find.text('?')), findsOneWidget,
-        reason: 'before the roll');
-    expect(find.text('Lucky Die · d6'), findsOneWidget);
-    // The chip sits in the hero's panel, above the dice board.
-    expect(
-        tester.getRect(chip).bottom,
-        lessThan(
-            tester.getCenter(find.byKey(const Key('die_tile_player'))).dy));
+    expect(find.byKey(const Key('tower_die_chip_player')), findsNothing,
+        reason: 'the hero panel carries no die chip');
+    expect(find.text('Lucky Die · d6'), findsNothing);
     await tester.tap(find.text('Roll Dice'));
     await rig.settle(40);
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 2500)));
     await rig.settle(40);
-    expect(find.descendant(of: chip, matching: find.text('?')), findsNothing,
-        reason: 'the face on the table shows its value');
-    await tester.longPress(chip);
+    await tester.longPress(find.byKey(const Key('die_tile_player')));
     await rig.settle(30);
     expect(find.byType(BottomSheet), findsWidgets);
+    expect(find.text('Every face of this die'), findsOneWidget);
+    final faces = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('die_sheet_face_'));
+    expect(faces, findsWidgets);
+    // Tap another face: the header turns to it.
+    String header() => tester
+        .widgetList<Text>(find.descendant(
+            of: find.byType(BottomSheet), matching: find.byType(Text)))
+        .map((t) => t.data ?? '')
+        .join('|');
+    final before = header();
+    final other = faces.at(faces.evaluate().length - 1);
+    await tester.ensureVisible(other);
+    await tester.tap(other);
+    await rig.settle(10);
+    expect(header(), isNot(before),
+        reason: 'the sheet now reads the face that was tapped');
     expect(rig.errors, isEmpty);
   });
 }

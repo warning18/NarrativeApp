@@ -155,11 +155,10 @@ import '../feedback/feedback_ui.dart' show FeedbackSlot;
 import 'tower/ink/ink_armour_chip.dart';
 import 'tower/ink/ink_hp_bar.dart';
 import 'tower/ink/ink_palette.dart'
-    show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate, inkViolet;
+    show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;
-import 'tower/tower_basic_marks.dart' show towerBasicMarksProvider;
 import 'tower/ink/ink_fight_marks.dart';
 import 'tower/ink/ink_snowfall.dart' show SnowFlakesLayer;
 import 'tower/ink/ink_weather.dart' show SnowFlakesHandOff, inkSnowFieldOf;
