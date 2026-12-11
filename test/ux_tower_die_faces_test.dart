@@ -105,7 +105,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await settleRounds(tester, rounds: 12, realMs: 40);
     await shot(tester, 'die_card_faces_360');
-    // A tap on a skill face: its skill's name (or the face's own).
+    // A tap on a skill face: its skill's name and what it does (v2.10.311), or
+    // the face's own name.
     final i = faces.indexWhere((f) => f['type'] == 'Skill');
     expect(i, greaterThanOrEqualTo(0));
     final linked = faces[i]['linkedSkillID'] as String?;
@@ -113,7 +114,7 @@ void main() {
         find.descendant(of: row, matching: find.byKey(Key('tower_face_$i'))));
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-        find.text(linked != null
+        find.textContaining(linked != null
             ? skillDisplayName(linked)
             : '${faces[i]['faceName']}'),
         findsWidgets);
