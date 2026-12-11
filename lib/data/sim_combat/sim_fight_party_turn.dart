@@ -121,56 +121,70 @@ extension _SimFightPartyTurn on _SimFight {
               );
       }
     }
-    block = _castSpellIfWorth(
-      c,
-      ens,
-      items,
-      random,
-      casts,
-      itemSets: itemSets,
-      signs: s,
-      clash: clash,
-      react: on('reaction'),
-      round: rounds,
-      // The heal rule (heal_rules.dart), the cleric's included: before
-      // v1.866 its spells skipped the ground's rule here (not on screen).
-      healed: (amount) => healed(HealSource.spell, amount),
-      // The Watchfire: a spell's heal past full feeds the fire too.
-      onSpellHeal: healFeedsFire(
-              source: HealSource.spell,
-              watchfire: core == ProfessionCore.watchfire)
-          ? (heal) => fire = fireAfterHeal(
-                fire: fire,
-                healing: heal,
-                currentHealth: c.currentHealth,
-                maxHealth: c.maxHealth,
-                beacon: has(Spec.beacon),
-              )
-          : null,
-      // The sky and the anomaly first (the fight screen's _groundDamage),
-      // then the ground's rule.
-      partyBlow: ctx == null && weather == null && anomaly == null
-          ? null
-          : (raw, element) {
-              final grounded = ground(raw, element, byParty: true);
-              return ctx == null
-                  ? grounded
-                  : ctx.blow(grounded, rounds,
-                      byParty: true,
-                      element: element,
-                      bossFight: bossFlags.any((b) => b));
-            },
-      ashWell: core == ProfessionCore.ashWell,
-      fullWellMultiplier: has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
-      fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
-      spellLifeShare: has(Spec.tempestToll) ? mods.tempestShare : 0,
-      spellDiscount: has(Spec.tempestToll) ? mods.spellDiscount : 0,
-      fireReactionTimes: has(Spec.doubleKindling) ? 2 : 1,
-      lingeringHex: has(Spec.lingeringHex),
-      onSpellHit: has(Spec.tempestToll) && mods.spellsSteal
-          ? () => specGold += ledgerStealGold
-          : null,
-    );
+    int castOnce() => _castSpellIfWorth(
+          c,
+          ens,
+          items,
+          random,
+          casts,
+          itemSets: itemSets,
+          signs: s,
+          clash: clash,
+          react: on('reaction'),
+          round: rounds,
+          // The heal rule (heal_rules.dart), the cleric's included: before
+          // v1.866 its spells skipped the ground's rule here (not on screen).
+          healed: (amount) => healed(HealSource.spell, amount),
+          // The Watchfire: a spell's heal past full feeds the fire too.
+          onSpellHeal: healFeedsFire(
+                  source: HealSource.spell,
+                  watchfire: core == ProfessionCore.watchfire)
+              ? (heal) => fire = fireAfterHeal(
+                    fire: fire,
+                    healing: heal,
+                    currentHealth: c.currentHealth,
+                    maxHealth: c.maxHealth,
+                    beacon: has(Spec.beacon),
+                  )
+              : null,
+          // The sky and the anomaly first (the fight screen's _groundDamage),
+          // then the ground's rule.
+          partyBlow: ctx == null && weather == null && anomaly == null
+              ? null
+              : (raw, element) {
+                  final grounded = ground(raw, element, byParty: true);
+                  return ctx == null
+                      ? grounded
+                      : ctx.blow(grounded, rounds,
+                          byParty: true,
+                          element: element,
+                          bossFight: bossFlags.any((b) => b));
+                },
+          ashWell: core == ProfessionCore.ashWell,
+          fullWellMultiplier:
+              has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
+          fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
+          spellLifeShare: has(Spec.tempestToll) ? mods.tempestShare : 0,
+          spellDiscount: has(Spec.tempestToll) ? mods.spellDiscount : 0,
+          fireReactionTimes: has(Spec.doubleKindling) ? 2 : 1,
+          lingeringHex: has(Spec.lingeringHex),
+          onSpellHit: has(Spec.tempestToll) && mods.spellsSteal
+              ? () => specGold += ledgerStealGold
+              : null,
+        );
+    simSpellsThisRound = 0;
+    block = castOnce();
+    // The spell-first player casts again while the mana pays (the fight
+    // screen sets no limit a round), at most a handful of times.
+    if (simSpellFirst) {
+      for (var again = 0; again < 6; again++) {
+        final before = casts.values.fold<int>(0, (a, b) => a + b);
+        if (ens.every((e) => !e.isAlive)) break;
+        final more = castOnce();
+        if (casts.values.fold<int>(0, (a, b) => a + b) == before) break;
+        block = max(block, more);
+      }
+    }
     // A sign's block for the whole party as the fight opens.
     if (rounds == 1) block += s.partyStartBlock;
     // The round's best hit, what a Mirror sends back: the spell's so far

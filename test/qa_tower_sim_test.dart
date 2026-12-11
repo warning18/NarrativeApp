@@ -179,7 +179,11 @@ const _topNone = (min: 0.0, max: 0.02);
 // The rules of v2.10.200 (above): every unlock's top 21.6% -> 23.4% on the
 // guard seeds, over the band's edge. Re-centred for a climb with the
 // pouches, as wide as before (it was 0.12 to 0.22).
-const _topAllPouches = (min: 0.18, max: 0.28);
+// v2.10.321, rules 21 (the user's harder Tower, the retune's r3: the foes
+// +8 % damage from floor 11, +8 % health from floor 21; Smite the Wicked 4
+// mana ×1.25): every unlock's top on the guard seeds 0.106, under the band's
+// edge. Re-centred, as wide as before (it was 0.18 to 0.28).
+const _topAllPouches = (min: 0.06, max: 0.16);
 // v2.10.238, every calling open for good (the cleric's and the ranger's
 // foes and health an unlock retuned for the 2% cap): with the floor events
 // off, every unlock's top on the guard seeds 0.054, under the band's edge.
