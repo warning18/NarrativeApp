@@ -608,10 +608,15 @@ class EffectWordsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether a word waits or plays (FightBeatQueue).
+  bool get busy => _plays.isNotEmpty;
+
   void _prune(double now, bool still) {
+    final before = _plays.length;
     _plays.removeWhere((p) =>
         p.startMs != null &&
         now - p.startMs! > EffectWordLayer.lengthFor(still));
+    if (_plays.length < before) notifyListeners();
   }
 }
 

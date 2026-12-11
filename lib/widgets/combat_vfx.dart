@@ -282,6 +282,17 @@ class CombatVfxController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Bursts the layer has taken and not yet finished (FightBeatQueue).
+  int _live = 0;
+
+  /// Whether an effect (or its number) is waiting or still playing.
+  bool get busy => _queue.isNotEmpty || _live > 0;
+
+  void _finished(int n) {
+    _live = max(0, _live - n);
+    if (_live == 0) notifyListeners();
+  }
+
   /// Hands the queued bursts to the layer.
   List<VfxBurst> takeQueued() {
     final queued = List<VfxBurst>.of(_queue);
@@ -497,6 +508,7 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
   @override
   void dispose() {
     widget.controller.removeListener(_onQueued);
+    widget.controller._live = 0;
     _ticker.dispose();
     _clock.dispose();
     super.dispose();
@@ -505,6 +517,7 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
   void _onQueued() {
     final queued = widget.controller.takeQueued();
     if (queued.isEmpty) return;
+    widget.controller._live += queued.length;
     for (final burst in queued) {
       burst.startAt = _clock.value + burst.delay;
       burst.textSlot = vfxTextSlotFor(burst, _active);
@@ -571,8 +584,12 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
         _nextHoldAt = raw + vfxHitStop + vfxHitStopCooldown;
       }
     }
+    final before = _active.length;
     _active.removeWhere(
         (b) => now > b.startAt! + Duration(milliseconds: b.lifeMs));
+    if (_active.length < before) {
+      widget.controller._finished(before - _active.length);
+    }
     _clock.value = now;
     if (_active.isEmpty) _ticker.stop();
   }
