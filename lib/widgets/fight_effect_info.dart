@@ -1,0 +1,61 @@
+// The words of an effect, said once (v2.10.312, the user: a glossary pop-in
+// for every effect icon, and the live impact on the fighter it sits on): the
+// general rule ("Poison: loses health at the start of each of its turns...")
+// and the impact now ("Next turn: -4 HP, 2 turns left"). The icons' pop-ins,
+// the die sheet's legend and the fighters' plates all read these.
+import '../l10n/app_locale.dart';
+import '../l10n/app_strings.dart' show trFor;
+import 'fight_effect_icons.dart' show FightEffect;
+
+/// The general rule of [effect], or '' when it has none here.
+String fightEffectRule(AppLanguage lang, FightEffect effect) =>
+    switch (effect) {
+      FightEffect.poison => trFor(lang, 'gloss_poison'),
+      FightEffect.burn => trFor(lang, 'gloss_burn'),
+      FightEffect.stun => trFor(lang, 'gloss_stun'),
+      FightEffect.weaken => trFor(lang, 'gloss_weaken'),
+      FightEffect.block => trFor(lang, 'gloss_block'),
+      _ => '',
+    };
+
+/// What [effect] does to the fighter now: [n] its strength (a poison's damage,
+/// a weaken's percent, a block's points), [turns] what is left of it, and
+/// [damage] the fighter's own blow (a weaken then says how much it cuts).
+/// '' for an effect with no number to say.
+String fightEffectImpact(AppLanguage lang, FightEffect effect,
+    {int n = 0, int turns = 0, int damage = 0}) {
+  String fill(String key, Map<String, String> values) {
+    var out = trFor(lang, key);
+    values.forEach((k, v) => out = out.replaceAll('{$k}', v));
+    return out;
+  }
+
+  switch (effect) {
+    case FightEffect.poison:
+      return fill('impact_poison', {'n': '$n', 'turns': '$turns'});
+    case FightEffect.burn:
+      return fill('impact_burn', {'n': '$n', 'turns': '$turns'});
+    case FightEffect.stun:
+      return fill('impact_stun', {'turns': '$turns'});
+    case FightEffect.weaken:
+      final cut = damage > 0 ? (damage * n / 100).round() : 0;
+      return cut > 0
+          ? fill(
+              'impact_weaken_dmg', {'d': '$cut', 'n': '$n', 'turns': '$turns'})
+          : fill('impact_weaken', {'n': '$n', 'turns': '$turns'});
+    case FightEffect.block:
+      return fill('impact_block', {'n': '$n'});
+    default:
+      return '';
+  }
+}
+
+/// The pop-in's body: the impact now, then the general rule under it.
+String fightEffectBody(AppLanguage lang, FightEffect effect,
+    {int n = 0, int turns = 0, int damage = 0}) {
+  final impact =
+      fightEffectImpact(lang, effect, n: n, turns: turns, damage: damage);
+  final rule = fightEffectRule(lang, effect);
+  return [if (impact.isNotEmpty) impact, if (rule.isNotEmpty) rule]
+      .join('\n\n');
+}

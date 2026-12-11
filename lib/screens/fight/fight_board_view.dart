@@ -205,35 +205,39 @@ extension _FightBoardView on _FightScreenState {
     );
   }
 
-  /// The icons of the status effects (poison, stun, weaken) on [effects].
-  List<Widget> _statusIcons(List<StatusEffect> effects, String who) => [
-        for (final effect in effects)
-          switch (effect.type) {
-            StatusEffectType.poison => _effectIcon(
-                FightEffect.poison, tr(ref, 'status_poison_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'poison_tip')
-                    .replaceAll('{n}', '${effect.magnitude}')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-            StatusEffectType.stun => _effectIcon(
-                FightEffect.stun, tr(ref, 'status_stun_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'stun_tip')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-            StatusEffectType.weaken => _effectIcon(
-                FightEffect.weaken, tr(ref, 'status_weaken_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'weaken_tip')
-                    .replaceAll('{n}', '${effect.magnitude}')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-          },
-      ];
+  /// The icons of the status effects (poison, stun, weaken) on [effects]: each
+  /// opens the pop-in with what it does to this fighter now ([damage]: its own
+  /// blow, so a weaken says how much it cuts) and the general rule under it
+  /// (fight_effect_info.dart).
+  List<Widget> _statusIcons(List<StatusEffect> effects, String who,
+      {int damage = 0}) {
+    final lang = ref.read(appLanguageProvider);
+    String body(FightEffect fx, StatusEffect e) => fightEffectBody(lang, fx,
+        n: e.magnitude, turns: e.remainingTurns, damage: damage);
+    return [
+      for (final effect in effects)
+        switch (effect.type) {
+          StatusEffectType.poison => _effectIcon(
+              FightEffect.poison, tr(ref, 'status_poison_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(FightEffect.poison, effect)),
+          StatusEffectType.stun => _effectIcon(
+              FightEffect.stun, tr(ref, 'status_stun_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(FightEffect.stun, effect)),
+          StatusEffectType.weaken => _effectIcon(
+              FightEffect.weaken, tr(ref, 'status_weaken_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(FightEffect.weaken, effect)),
+        },
+    ];
+  }
 
   /// What acts on a party member, as icons: Fury or Watchfire (the hero's
   /// profession core), block, a blow aimed at them, then poison, stun and
@@ -252,7 +256,9 @@ extension _FightBoardView on _FightScreenState {
         _effectIcon(FightEffect.block, tr(ref, 'effect_block_label'),
             badge: '${member.block}',
             who: who,
-            body: tr(ref, 'block_tip').replaceAll('{n}', '${member.block}')),
+            body: fightEffectBody(
+                ref.read(appLanguageProvider), FightEffect.block,
+                n: member.block)),
       if (!member.isKnockedOut && _isTelegraphedTarget(member))
         _effectIcon(FightEffect.target, tr(ref, 'effect_target_label'),
             who: who, body: tr(ref, 'effect_target_tip')),
@@ -456,7 +462,7 @@ extension _FightBoardView on _FightScreenState {
             child: FittedBox(fit: BoxFit.scaleDown, child: mark),
           ),
         ),
-      ..._statusIcons(enemy.statusEffects, who),
+      ..._statusIcons(enemy.statusEffects, who, damage: enemy.damage),
       if (enemy.isAlive && enemy.guard > 0)
         _effectIcon(FightEffect.guard, tr(ref, 'effect_guard_label'),
             badge: '${enemy.guard}',

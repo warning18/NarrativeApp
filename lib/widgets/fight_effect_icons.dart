@@ -10,6 +10,7 @@ import '../theme/palette.dart';
 /// What an icon can stand for.
 enum FightEffect {
   poison,
+  burn,
   stun,
   weaken,
   block,
@@ -181,6 +182,18 @@ const Map<FightEffect, List<String>> _bitmaps = {
     '.........',
     '.........',
   ],
+  // Burn: a flame (the slot is ready for Core's Burn status).
+  FightEffect.burn: [
+    '....#....',
+    '....##...',
+    '...###...',
+    '..####.#.',
+    '.#####.#.',
+    '.#######.',
+    '.#######.',
+    '..#####..',
+    '...###...',
+  ],
   FightEffect.info: [
     '...###...',
     '...###...',
@@ -197,6 +210,7 @@ const Map<FightEffect, List<String>> _bitmaps = {
 /// The icon's colour.
 Color _fightEffectColor(FightEffect effect) => switch (effect) {
       FightEffect.poison => const Color(0xFF4CAF50),
+      FightEffect.burn => Palette.orange52,
       FightEffect.stun => Palette.goldDark,
       FightEffect.weaken => const Color(0xFFA070E0),
       FightEffect.block => Palette.blue54,

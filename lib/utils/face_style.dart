@@ -5,6 +5,7 @@ import '../combat/face_keywords.dart';
 import '../combat/status_effect.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
+import '../widgets/fight_effect_icons.dart' show showFightEffectPopin;
 import 'game_icons.dart';
 import '../theme/palette.dart';
 import '../theme/icon_sizes.dart';
@@ -131,28 +132,63 @@ class FaceColorLegend extends StatelessWidget {
       runSpacing: 4,
       children: [
         for (final kind in kinds)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: kind.color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: kind.color.withValues(alpha: 0.6)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(kind.icon, size: IconSize.inline, color: kind.color),
-                const SizedBox(width: 3),
-                Text(
-                  trFor(language, kind.labelKey),
-                  style: TextStyle(
-                      fontSize: 11,
+          Builder(
+              builder: (context) => GestureDetector(
+                  key: Key('face_legend_${kind.name}'),
+                  behavior: HitTestBehavior.opaque,
+                  // The glossary pop-in: the effect's icon, name and general rule
+                  // (fight_effect_info.dart), the same one everywhere.
+                  onTap: () {
+                    final box = context.findRenderObject();
+                    if (box is! RenderBox || !box.hasSize) return;
+                    showFightEffectPopin(
+                      context,
+                      anchor: box.localToGlobal(Offset.zero) & box.size,
+                      leading: Icon(kind.icon,
+                          size: IconSize.s24, color: kind.color),
                       color: kind.color,
-                      fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ),
+                      title: trFor(language, kind.labelKey),
+                      subtitle: '',
+                      body: trFor(
+                          language,
+                          switch (kind) {
+                            FaceKind.attack => 'gloss_attack',
+                            FaceKind.defend => 'gloss_defend',
+                            FaceKind.heal => 'gloss_heal',
+                            FaceKind.mana => 'gloss_mana',
+                            FaceKind.poison => 'gloss_poison',
+                            FaceKind.stun => 'gloss_stun',
+                            FaceKind.weaken => 'gloss_weaken',
+                            _ => 'gloss_attack',
+                          }),
+                      closeHint: trFor(language, 'effect_popin_close'),
+                    );
+                  },
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: kind.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(6),
+                      border:
+                          Border.all(color: kind.color.withValues(alpha: 0.6)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(kind.icon,
+                            size: IconSize.inline, color: kind.color),
+                        const SizedBox(width: 3),
+                        Text(
+                          trFor(language, kind.labelKey),
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: kind.color,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ))),
       ],
     );
   }

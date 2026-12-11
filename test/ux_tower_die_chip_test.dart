@@ -2,7 +2,8 @@
 // player only, I don't need the die info below armour"; it was a chip under
 // the bar since v2.10.279). The die's sheet opens from the die itself, and a
 // tap on a face of its "Every face of this die" row turns the sheet to that
-// face (name, what it does), the rolled face staying marked.
+// face (name, what it does), the rolled face staying marked; a legend chip
+// opens its glossary pop-in (v2.10.312).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -56,6 +57,13 @@ void main() {
     await rig.settle(10);
     expect(header(), isNot(before),
         reason: 'the sheet now reads the face that was tapped');
+    // A legend chip opens the glossary pop-in: the effect's general rule.
+    await tester.ensureVisible(find.byKey(const Key('face_legend_poison')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('face_legend_poison')));
+    await rig.settle(10);
+    expect(find.byKey(const Key('fight_effect_popin')), findsOneWidget);
+    expect(find.textContaining('Loses health at the start'), findsOneWidget);
     expect(rig.errors, isEmpty);
   });
 }

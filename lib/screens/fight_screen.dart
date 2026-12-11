@@ -35,6 +35,7 @@ import '../data/enemy_groups.dart' show enemyGroupNameKey;
 import '../widgets/enemy_groups.dart';
 import '../widgets/fight_block.dart';
 import '../widgets/fight_effect_icons.dart';
+import '../widgets/fight_effect_info.dart';
 import '../widgets/fight_figures.dart';
 import '../widgets/foe_die.dart';
 import '../widgets/foe_die_throw.dart';
