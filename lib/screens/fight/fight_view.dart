@@ -851,6 +851,7 @@ extension _FightView on _FightScreenState {
                   ),
                 ),
               ),
+              Positioned.fill(child: EffectWords(controller: _words)),
               _buildAnomalyToast(),
               if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
             ],

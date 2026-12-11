@@ -65,6 +65,7 @@ extension _FightClash on _FightScreenState {
   void _resolveParry(_EnemyMember enemy, int blow, int parry, bool dodged,
       AppLanguage lang, Map<String, dynamic> skills) {
     if (parry <= 0 || dodged) return;
+    _word(EffectWordKind.parry, _enemyAimKey(enemy.key));
     if (parryStopsBlow(blow, parry)) {
       final counter = parryCounter(parry);
       _fx(VfxStyle.impact, _enemyAimKey(enemy.key),

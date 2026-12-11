@@ -1,7 +1,7 @@
 name: narrative_data_app
 description: "An interactive narrative reader with a story map and AI-assisted generation."
 publish_to: 'none'
-version: 2.10.316+1398
+version: 2.10.317+1399
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -42,6 +42,11 @@ flutter:
           weight: 500
         - asset: assets/fonts/Spectral-Italic.ttf
           style: italic
+    # The fight's effect words (SIL Open Font License, see
+    # assets/fonts/Knewave-OFL.txt).
+    - family: Knewave
+      fonts:
+        - asset: assets/fonts/Knewave-Regular.ttf
     # Titles, chapters and places (SIL Open Font License, see
     # assets/fonts/IMFellEnglishSC-OFL.txt).
     - family: IMFellEnglishSC
@@ -55,6 +60,7 @@ flutter:
     - assets/fonts/PixelifySans-OFL.txt
     - assets/fonts/Spectral-OFL.txt
     - assets/fonts/IMFellEnglishSC-OFL.txt
+    - assets/fonts/Knewave-OFL.txt
     - assets/gamedata/items.json
     - assets/gamedata/training_paths.json
     - assets/gamedata/item_sets.json
