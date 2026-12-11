@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.325+1407]
+
+- Wording only (Narrative): the Chill, Charge and Frozen tips in the Burn and Poison style, without the hard-coded threshold ("enough chill freezes it", "once the charge is full it discharges"), the Frozen tip says the physical blow "lands as a critical", and the French label « Gel » (a noun, like « Brûlure » and « Poison »). English and French; no key, number or id changes.
+
 ## [2.10.324+1406]
 
 - Chill, Shock and foe crits, built and switched off (the user's rules, both ways: what a hero does to a foe, a foe does to a hero). Ice hits add Chill stacks: each makes the target's hits 10 % weaker; at 3 stacks (2 in snow) the target is Frozen and loses a turn; −1 stack a turn. A physical hit on a Frozen target shatters it for a sure crit; Fire melts the ice; bosses resist. Electricity hits add Charge: at 3 (2 in rain) the target is Shocked. Chain Lightning and Stormcaller jump to the next foe. A rainstorm gives Electricity 10 % extra crit; a snowstorm 10 % instant freeze (floors 25 and 30 of the Crown fight under snow). Foes can crit like the hero (5 %, ×1.5). Rime Lance and Frigid Grip chill, Thunderclap charges. Each part has its own switch, all off: the live game is unchanged (the careful player's numbers match v2.10.321 exactly).
