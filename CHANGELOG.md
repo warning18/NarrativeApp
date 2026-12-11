@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.320+1402]
+
+- The fight waits for its words and effects (the user: "everything is synchronous, one after the other"): after the party's turn, before each foe acts (and its poison or burn ticks), before the death result and before the next round's dice, the fight waits until the effect queue has played everything it holds, then goes on. Never longer than 4 seconds at one step, at once when nothing is queued, skipped or fast-forwarded, and never in the simulator.
+
 ## [2.10.318+1400]
 
 - Burn by the skill, and both ways (the user: "the more the skill inflicts direct damage, the less burning it puts"; "enemy and player are the same"), built off behind its switches. A Fire skill burns for 2 turns at 10 × (2 − its multiplier) % of its strike base a turn (at least 2 %), +25 % a level: the harder it hits, the less it burns. A plain Fire face or a Fire spell burns at 5 %. Ember Coal and Scorched Hymn trade their whole hit for a big burn (60 % a turn for 3 turns), Pyre Heart half of it. A foe's Fire skill burns the party by the same rule. Water or Ice (a hit, or the fighter's own skill) and a named cleanse put a burn out, and a rain storm puts every burn out as the round turns. Rain dampens only the tick. A legendary fire ("ignoresWeather") ignores the sky (set on no skill yet). A "BURNING!" event plays right after the hit that sets a burn. No change in play until the switches are flipped (sweep: hero burns +0.4 at the top with every unlock; both ways +0.4 at Heat 0, −0.1 at Heat 3 and without unlocks).
