@@ -48,12 +48,79 @@ extension _FightEffects on _FightScreenState {
     final events = ref.read(fightEventsProvider);
     _fxHitSub = events.hits.listen(_onFxHit);
     _fxTickSub = events.ticks.listen(_onFxTick);
+    _wordHitSub = events.hits.listen(_onWordHit);
+    _wordTickSub = events.ticks.listen(_onWordTick);
+    _wordDouseSub = events.douses.listen(_onWordDouse);
   }
 
   void _panelFxStop() {
     _fxHitSub?.cancel();
     _fxTickSub?.cancel();
+    _wordHitSub?.cancel();
+    _wordTickSub?.cancel();
+    _wordDouseSub?.cancel();
+    _words.clear();
     panelFx.clear();
+  }
+
+  // ---- The effect words (effect_word.dart) ----
+
+  /// Pops [kind]'s word over [target]'s head, in the lettering the player
+  /// chose; nothing with the fight's effects off.
+  void _word(EffectWordKind kind, GlobalKey target, {int delayMs = 0}) {
+    if (!mounted || !_effectsOn) return;
+    _words.show(
+        trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
+        graffiti: ref.read(effectWordGraffitiProvider), delayMs: delayMs);
+  }
+
+  /// The aim key of whoever [t] names (null when they have left the fight).
+  GlobalKey? _aimOf(FightTarget t) {
+    if (t.isFoe) {
+      return t.index < _enemies.length
+          ? _enemyAimKey(_enemies[t.index].key)
+          : null;
+    }
+    return t.index < _party.length ? _memberAimKey(_party[t.index].id) : null;
+  }
+
+  /// A dodge, a critical, a poisoning hit, a sky that fed or dampened the
+  /// element.
+  void _onWordHit(FightHitEvent e) {
+    final key = _aimOf(e.target);
+    if (key == null) return;
+    if (e.dodged) {
+      _word(EffectWordKind.dodge, key);
+      return;
+    }
+    if (e.crit) _word(EffectWordKind.crit, key);
+    if (e.weatherMod == WeatherMod.boosted && e.element == 'Electricity') {
+      _word(EffectWordKind.charged, key);
+    } else if (e.weatherMod == WeatherMod.reduced && e.element == 'Fire') {
+      _word(EffectWordKind.doused, key);
+    }
+    if (e.target.isFoe && e.amount > 0) {
+      final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+      final data =
+          e.skillId == null || e.skillId!.isEmpty ? null : skills?[e.skillId];
+      if (data is Map &&
+          (data['inflictsStatus'] == 'Poison' || data['vfx'] == 'poison')) {
+        _word(EffectWordKind.poison, key);
+      }
+    }
+  }
+
+  /// A Burn that ticks.
+  void _onWordTick(FightStatusTickEvent e) {
+    if (e.status != StatusEffectType.burn) return;
+    final key = _aimOf(e.target);
+    if (key != null) _word(EffectWordKind.burn, key);
+  }
+
+  /// A Burn put out.
+  void _onWordDouse(FightDouseEvent e) {
+    final key = _aimOf(e.target);
+    if (key != null) _word(EffectWordKind.doused, key);
   }
 
   /// Plays a hit on the panel it landed on: Fire for a Fire skill or spell, the
@@ -305,6 +372,9 @@ extension _FightEffects on _FightScreenState {
           target: targetKey,
           delayMs: delayMs + 350,
         );
+        if (inflicted.type == StatusEffectType.stun) {
+          _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        }
       }
       if (drained > 0) {
         _vfx.play(
@@ -489,6 +559,12 @@ extension _FightEffects on _FightScreenState {
         target: targetKey,
         delayMs: delayMs + 350,
       );
+      // What a foe's blow left on the hero: its word at their head.
+      if (inflicted.type == StatusEffectType.stun) {
+        _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+      } else if (inflicted.type == StatusEffectType.poison) {
+        _word(EffectWordKind.poison, targetKey, delayMs: delayMs + 350);
+      }
     }
   }
 }

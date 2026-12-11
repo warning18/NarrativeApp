@@ -161,6 +161,33 @@ class FightStatusTickEvent {
       'FightStatusTickEvent($target -$amount $statusId r$round)';
 }
 
+/// What a status event says happened ([FightStatusEvent]): a Burn set.
+/// Chill, Charge and their triggers come with them.
+enum FightStatusKind { burned }
+
+/// A status set on [target] by the hit just published, right after it (the
+/// fight's order: hit → status set → trigger): "BURNING!". [power] is the
+/// damage a turn, [turns] how long it lasts.
+class FightStatusEvent {
+  const FightStatusEvent({
+    required this.target,
+    required this.kind,
+    required this.power,
+    required this.turns,
+    required this.round,
+  });
+
+  final FightTarget target;
+  final FightStatusKind kind;
+  final int power;
+  final int turns;
+  final int round;
+
+  @override
+  String toString() =>
+      'FightStatusEvent(${kind.name} $target $power×$turns r$round)';
+}
+
 /// A Burn put out on [target] by a hit of [cause] ('Water' or 'Ice'):
 /// "Put out".
 class FightDouseEvent {
@@ -209,17 +236,24 @@ class FightEvents {
   final StreamController<FightDouseEvent> _douses =
       StreamController<FightDouseEvent>.broadcast(sync: true);
 
+  final StreamController<FightStatusEvent> _statuses =
+      StreamController<FightStatusEvent>.broadcast(sync: true);
+
+  /// Every status set ([FightStatusEvent]), right after the hit that set it.
+  Stream<FightStatusEvent> get statuses => _statuses.stream;
+
   /// Every Burn put out ([FightDouseEvent]).
   Stream<FightDouseEvent> get douses => _douses.stream;
 
   /// Set by the presentation (UX-2's FightBeatQueue): completes once every
   /// queued word, number and pop-in has played, at once when none is (and
   /// when the fight is skipped or its effects are off). Null: nothing to
-  /// wait for (tests, the simulator).
+  /// wait for (tests, the simulator). The fight awaits [idle] before its
+  /// next actions (the sync hook, next PR).
   Future<void> Function()? beatsIdle;
 
-  /// What the fight awaits before its next action (the user's "everything
-  /// one after the other"): [beatsIdle], never longer than
+  /// What the fight will await before its next action (the user's
+  /// "everything one after the other"): [beatsIdle], never longer than
   /// [fightBeatsTimeout], so a stuck animation cannot hold a fight.
   Future<void> idle() {
     final wait = beatsIdle;
@@ -252,6 +286,11 @@ class FightEvents {
     if (_rolled.hasListener) _rolled.add(event);
   }
 
+  /// Publishes [event] (the fight calls it as a status is set).
+  void status(FightStatusEvent event) {
+    if (_statuses.hasListener) _statuses.add(event);
+  }
+
   /// Publishes [event] (the fight calls it as a Burn goes out).
   void douse(FightDouseEvent event) {
     if (_douses.hasListener) _douses.add(event);
@@ -262,5 +301,6 @@ class FightEvents {
     _ticks.close();
     _rolled.close();
     _douses.close();
+    _statuses.close();
   }
 }

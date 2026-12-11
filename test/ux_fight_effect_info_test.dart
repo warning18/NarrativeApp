@@ -2,6 +2,7 @@
 // and the live impact on the fighter, said the same everywhere.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/status_effect.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 import 'package:narrative_data_app/widgets/fight_effect_info.dart';
@@ -42,5 +43,23 @@ void main() {
     expect(fightEffectImpact(AppLanguage.en, FightEffect.burn, n: 3, turns: 2),
         'Next turn: −3 HP (fire) · 2 turns left.');
     expect(fightEffectRule(AppLanguage.en, FightEffect.burn), isNotEmpty);
+  });
+
+  test('a burn says its next tick, and what the sky did to it', () {
+    expect(
+        fightEffectImpact(AppLanguage.en, FightEffect.burn,
+            tick: const StatusTick(
+                type: StatusEffectType.burn, base: 2, amount: 2, turnsLeft: 2)),
+        'Next turn: −2 HP (fire) · 2 turns left.');
+    const rain = StatusTick(
+        type: StatusEffectType.burn,
+        base: 2,
+        amount: 1,
+        turnsLeft: 2,
+        reasons: ['weather_rain']);
+    expect(fightEffectImpact(AppLanguage.en, FightEffect.burn, tick: rain),
+        'Next turn: −2 → −1 HP (Rain) · 2 turns left.');
+    expect(fightEffectImpact(AppLanguage.fr, FightEffect.burn, tick: rain),
+        'Au prochain tour\u00a0: −2 → −1 PV (Pluie) · encore 2 tours.');
   });
 }

@@ -277,6 +277,15 @@ extension _FightActions on _FightScreenState {
                     ? 2
                     : 1);
           }
+          _setBurn(
+              enemy,
+              burnForStrike(
+                  faceType: 'Spell',
+                  element: spell.element,
+                  baseDamage: player.baseDamage,
+                  dealt: damage),
+              entries,
+              lang);
         }
         if (wasAlive && !enemy.isAlive) _lastKillWasCritical = false;
         entries.add(_LogEntry(
@@ -371,6 +380,10 @@ extension _FightActions on _FightScreenState {
       if (before < _momentumNeeded && _momentum >= _momentumNeeded) {
         entries.add(
             _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info));
+        final hero = _party.where((m) => m.isPlayer).firstOrNull;
+        if (hero != null) {
+          _word(EffectWordKind.momentum, _memberAimKey(hero.id));
+        }
       }
     }
     _noteGoalProgress(entries, lang);

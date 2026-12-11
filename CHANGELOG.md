@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.318+1400]
+
+- Burn by the skill, and both ways (the user: "the more the skill inflicts direct damage, the less burning it puts"; "enemy and player are the same"), built off behind its switches. A Fire skill burns for 2 turns at 10 × (2 − its multiplier) % of its strike base a turn (at least 2 %), +25 % a level: the harder it hits, the less it burns. A plain Fire face or a Fire spell burns at 5 %. Ember Coal and Scorched Hymn trade their whole hit for a big burn (60 % a turn for 3 turns), Pyre Heart half of it. A foe's Fire skill burns the party by the same rule. Water or Ice (a hit, or the fighter's own skill) and a named cleanse put a burn out, and a rain storm puts every burn out as the round turns. Rain dampens only the tick. A legendary fire ("ignoresWeather") ignores the sky (set on no skill yet). A "BURNING!" event plays right after the hit that sets a burn. No change in play until the switches are flipped (sweep: hero burns +0.4 at the top with every unlock; both ways +0.4 at Heat 0, −0.1 at Heat 3 and without unlocks).
+
+## [2.10.317+1399]
+
+- Effect words (the user's onomatopoeia design, a first draft to try): a hand-lettered word pops over a fighter's head when something notable happens: Critical!, Burning! (a burn tick, once Burn is on), Stunned!, Dodge!, Parry!, Momentum! (the surge is ready), Poisoned!, Charged! (Electricity fed by the sky) and Doused! (a burn put out, or Fire dampened by the sky). Each has its colour from the Apollo palette and its own flourish. Two lettering styles to compare, chosen in Settings, "Effect words: Brush / Graffiti": Brush (the default) is dashed off in quick strokes with a bristle swipe under the word; Graffiti is overlapping bubble letters with a spray halo, spikes and drips. White letters, the word's colour on the contour and shadow, about 96 px wide, anchored on the figure's head, all the fight's words in one strict line (a word starts 0.9 s after its event, so the hit's number floats off first, 0.1 s after the word before it, and lasts 0.7 s; none over another), and under Reduce Motion a still word for 0.4 s. The lettering is Knewave (SIL OFL, licence bundled). The Burn pop-in now says its next tick as the sky will make it ("Next turn: −2 → −1 HP (Rain)"). Display only: no rule or number changed.
+
 ## [2.10.316+1398]
 
 - Wording only (Narrative): `warrior_execute` says what it does, one brutal, exact blow far heavier than a plain strike (it had no bonus against a weakened foe, and its battle message no longer promises a kill), and `celestial_ward` is "pale light" that strikes, not fire that burns (it is a Light skill and applies no Burn). English and French; no number or id changes.

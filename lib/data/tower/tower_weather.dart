@@ -302,7 +302,7 @@ class TowerFightWeather {
   final FieldAnomalyPlan? anomaly;
 
   /// The sky's effects (EncounterModifiers.sky).
-  WeatherEffects get effects => WeatherEffects.of(sky.kind);
+  WeatherEffects get effects => WeatherEffects.of(sky.kind, storm: sky.storm);
 
   /// Whether the anomaly is the storm's, certain (a warden's or boss's
   /// storm floor): the screen before the fight may say it, as the sky

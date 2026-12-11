@@ -524,6 +524,10 @@ extension _FightEnemyTurn on _FightScreenState {
 
       final pending = enemy.pendingMove ?? _rollMoveAndTargetFor(enemy, skills);
       final move = pending.move;
+      // A Water or Ice move puts the foe's own burn out, as a hero's skill.
+      if (move.skillId.isNotEmpty) {
+        enemy.statusEffects = selfDouse(enemy.statusEffects, move.element);
+      }
       if (!pending.release && move.intent != EnemyIntent.attack) {
         _resolveEnemyStance(enemy, move, lang, fxDelay,
             targetId: pending.targetId, skills: skills);
@@ -598,6 +602,9 @@ extension _FightEnemyTurn on _FightScreenState {
       // A parry (v1.214) takes its share of the blow first.
       final parry = enemy.parryBlock;
       enemy.parryBlock = 0;
+      // The burn set or put out by this blow, published after its hit
+      // (the fight's order: hit → status set).
+      final statusAfterHit = <void Function()>[];
       var damageTaken = wasDodged
           ? 0
           : damageAfterParry(
@@ -777,6 +784,42 @@ extension _FightEnemyTurn on _FightScreenState {
                 _rollBanter(kind: _BanterKind.ko, excludeId: target.id);
             if (banter != null) _log.add(banter);
           }
+          // A foe's Fire blow burns (status_effect.dart), its Water or Ice
+          // puts a burn out, as a hero's does on a foe.
+          if (!wasDodged && !target.isKnockedOut) {
+            final hadBurn = burnDamageFor(target.statusEffects) > 0;
+            target.statusEffects = burnAfterFoeBlow(target.statusEffects,
+                skillId: move.skillId,
+                element: move.element,
+                skill: skills[move.skillId] as Map<String, dynamic>?,
+                foeDamage: enemy.damage,
+                dealt: damageTaken);
+            final hasBurn = burnDamageFor(target.statusEffects) > 0;
+            if (move.element == 'Fire' && hasBurn && damageTaken > 0) {
+              final burned = FightStatusEvent(
+                  target: _memberTarget(target),
+                  kind: FightStatusKind.burned,
+                  power: burnDamageFor(target.statusEffects),
+                  turns: burnTurnsLeft(target.statusEffects),
+                  round: _roundsStarted);
+              statusAfterHit.add(() => _events.status(burned));
+            }
+            if (!hadBurn && hasBurn) {
+              _log.add(_LogEntry(
+                  _statusInflictedMessage(
+                      target.statusEffects
+                          .firstWhere((e) => e.type == StatusEffectType.burn),
+                      target.displayName,
+                      lang),
+                  _LogKind.info));
+            } else if (hadBurn && !hasBurn) {
+              final doused = FightDouseEvent(
+                  target: _memberTarget(target),
+                  cause: move.element,
+                  round: _roundsStarted);
+              statusAfterHit.add(() => _events.douse(doused));
+            }
+          }
           if (inflicted != null && !target.isKnockedOut) {
             target.statusEffects = applyStatusEffect(
               target.statusEffects,
@@ -809,6 +852,9 @@ extension _FightEnemyTurn on _FightScreenState {
           round: _roundsStarted,
           weatherMod: _sky.modFor(move.skillId.isEmpty ? 'None' : move.element),
         ));
+      }
+      for (final publish in statusAfterHit) {
+        publish();
       }
       _playEnemyMoveEffects(
         enemy: enemy,

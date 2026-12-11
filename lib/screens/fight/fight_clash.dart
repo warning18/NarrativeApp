@@ -65,6 +65,7 @@ extension _FightClash on _FightScreenState {
   void _resolveParry(_EnemyMember enemy, int blow, int parry, bool dodged,
       AppLanguage lang, Map<String, dynamic> skills) {
     if (parry <= 0 || dodged) return;
+    _word(EffectWordKind.parry, _enemyAimKey(enemy.key));
     if (parryStopsBlow(blow, parry)) {
       final counter = parryCounter(parry);
       _fx(VfxStyle.impact, _enemyAimKey(enemy.key),
@@ -115,6 +116,54 @@ extension _FightClash on _FightScreenState {
           target: _foeTarget(target), cause: element, round: _roundsStarted));
       entries.add(_LogEntry(
           trFor(lang, 'burn_out_log').replaceAll('{name}', target.displayName),
+          _LogKind.info));
+    }
+  }
+
+  /// [burn] (burnForStrike) set on [target], announced the first time it
+  /// catches.
+  void _setBurn(_EnemyMember target, StatusEffect? burn,
+      List<_LogEntry> entries, AppLanguage lang) {
+    if (burn == null || !target.isAlive) return;
+    final was = burnDamageFor(target.statusEffects) > 0;
+    target.statusEffects = burnAfterStrike(target.statusEffects, burn);
+    _events.status(FightStatusEvent(
+        target: _foeTarget(target),
+        kind: FightStatusKind.burned,
+        power: burnDamageFor(target.statusEffects),
+        turns: burnTurnsLeft(target.statusEffects),
+        round: _roundsStarted));
+    if (!was) {
+      entries.add(_LogEntry(
+          _statusInflictedMessage(burn, target.displayName, lang),
+          _LogKind.info));
+    }
+  }
+
+  /// A rain storm puts every Burn out as the round turns (stormDouse).
+  void _stormDouseBurns(List<_LogEntry> entries, AppLanguage lang) {
+    for (final enemy in _enemies) {
+      if (!enemy.isAlive) continue;
+      final after = stormDouse(enemy.statusEffects, _sky);
+      if (identical(after, enemy.statusEffects)) continue;
+      enemy.statusEffects = after;
+      _events.douse(FightDouseEvent(
+          target: _foeTarget(enemy), cause: 'storm', round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', enemy.displayName),
+          _LogKind.info));
+    }
+    for (final member in _party) {
+      if (member.isKnockedOut) continue;
+      final after = stormDouse(member.statusEffects, _sky);
+      if (identical(after, member.statusEffects)) continue;
+      member.statusEffects = after;
+      _events.douse(FightDouseEvent(
+          target: _memberTarget(member),
+          cause: 'storm',
+          round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', member.displayName),
           _LogKind.info));
     }
   }

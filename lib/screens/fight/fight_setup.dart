@@ -52,7 +52,8 @@ extension _FightSetup on _FightScreenState {
     // The day's sky over the party (v1.208): none for a lesson or a test;
     // in the Tower, the floor's on rules 13 (modifiers.sky), else none.
     _sky = lesson || modifiers.isTest || modifiers.tower
-        ? WeatherEffects.of(modifiers.tower ? modifiers.sky : null)
+        ? WeatherEffects.of(modifiers.tower ? modifiers.sky : null,
+            storm: modifiers.tower && modifiers.skyStorm)
         : WeatherEffects.of(ref.read(skyHereProvider)?.today().kind);
     _setTheGround(lesson: lesson);
 

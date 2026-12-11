@@ -236,13 +236,14 @@ extension _FightBoardView on _FightScreenState {
               turns: effect.remainingTurns,
               body: body(FightEffect.weaken, effect)),
           StatusEffectType.burn => _effectIcon(
-              FightEffect.watchfire, tr(ref, 'status_burn_label'),
+              FightEffect.burn, tr(ref, 'status_burn_label'),
               badge: '${effect.remainingTurns}',
               who: who,
               turns: effect.remainingTurns,
-              body: tr(ref, 'burn_tip')
-                  .replaceAll('{n}', '${effect.magnitude}')
-                  .replaceAll('{turns}', '${effect.remainingTurns}')),
+              // The next tick as the sky will make it (rain: −2 → −1).
+              body: fightEffectBody(lang, FightEffect.burn,
+                  tick:
+                      nextTickFor(effects, StatusEffectType.burn, sky: _sky))),
         },
     ];
   }
