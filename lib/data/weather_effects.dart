@@ -6,6 +6,9 @@
 // looked at that day.
 import 'climate.dart';
 
+/// What the sky does to one hit's element: feeds it, dampens it, nothing.
+enum WeatherMod { none, boosted, reduced }
+
 class WeatherEffects {
   const WeatherEffects._({
     required this.kind,
@@ -68,6 +71,17 @@ class WeatherEffects {
   bool get touchesFights => factors.isNotEmpty || perceptionPenalty > 0;
 
   double factorFor(String element) => factors[element] ?? 1;
+
+  /// Whether this sky feeds or dampens a hit of [element] ("Charged!",
+  /// "Doused" on the fight's hit events).
+  WeatherMod modFor(String element) {
+    final factor = factorFor(element);
+    return factor > 1
+        ? WeatherMod.boosted
+        : factor < 1
+            ? WeatherMod.reduced
+            : WeatherMod.none;
+  }
 
   /// [damage] under this sky for a hit of [element].
   int damage(int damage, String element) {

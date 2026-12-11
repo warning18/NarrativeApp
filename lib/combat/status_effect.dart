@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../data/weather_effects.dart';
+
 /// The status effects combat supports. Kept as a closed set (rather than a
 /// fully generic effect system) because that's what every caller actually
 /// needs to distinguish on: which stat bleeds every turn (Poison, Burn),
@@ -201,4 +203,70 @@ List<StatusEffect> burnAfterHit(
     return douseBurn(effects);
   }
   return effects;
+}
+
+// --- The next tick -----------------------------------------------------------
+
+/// Whether the sky's Fire factor (weather_effects.dart: rain ×0.7, snow
+/// ×0.75, fog ×0.9, dust ×1.15, ash ×1.2) reaches a Burn's tick as it
+/// reaches a Fire hit. Off until swept.
+const bool burnSkyLive = false;
+
+/// Tests and the sweep pin [burnSkyOn]; null follows [burnSkyLive].
+bool? burnSkyOverride;
+
+bool get burnSkyOn => burnSkyOverride ?? burnSkyLive;
+
+/// The next tick of one damage-over-time status on a fighter: what the
+/// status says ([base]), what it deals ([amount]) and why the two differ
+/// ([reasons], string ids such as 'weather_rain'), with the turns it has
+/// left counting this tick. The fight and the simulator deal [amount]; the
+/// fight's pop-ins read the rest, so no screen works the rule out again.
+class StatusTick {
+  const StatusTick({
+    required this.type,
+    required this.base,
+    required this.amount,
+    required this.turnsLeft,
+    this.reasons = const [],
+  });
+
+  final StatusEffectType type;
+  final int base;
+  final int amount;
+  final int turnsLeft;
+  final List<String> reasons;
+
+  @override
+  String toString() =>
+      'StatusTick(${type.name} $base→$amount ×$turnsLeft $reasons)';
+}
+
+/// The next tick of [type] (Poison or Burn) on a fighter with [effects]
+/// under [sky]: 0 when the fighter has none. A Burn under a sky with a
+/// Fire factor ticks by it while [burnSkyOn] (at least 1).
+StatusTick nextTickFor(List<StatusEffect> effects, StatusEffectType type,
+    {WeatherEffects? sky}) {
+  final base = switch (type) {
+    StatusEffectType.poison => poisonDamageFor(effects),
+    StatusEffectType.burn => burnDamageFor(effects),
+    _ => 0,
+  };
+  final turns = effects
+      .where((e) => e.type == type)
+      .fold(0, (most, e) => max(most, e.remainingTurns));
+  if (base <= 0 ||
+      type != StatusEffectType.burn ||
+      sky == null ||
+      !burnSkyOn ||
+      sky.factorFor('Fire') == 1) {
+    return StatusTick(type: type, base: base, amount: base, turnsLeft: turns);
+  }
+  return StatusTick(
+    type: type,
+    base: base,
+    amount: max(1, sky.damage(base, 'Fire')),
+    turnsLeft: turns,
+    reasons: ['weather_${sky.kind.name}'],
+  );
 }

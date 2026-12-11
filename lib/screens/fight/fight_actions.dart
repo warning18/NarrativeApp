@@ -240,6 +240,7 @@ extension _FightActions on _FightScreenState {
           skillId: spell.id,
           element: spell.element,
           round: _roundsStarted,
+          weatherMod: _sky.modFor(spell.element),
         ));
         // The Tempest Toll: the spell takes back a share as health.
         // (and the Spire-Fallen's full-Well spell; the Whisper Ledger

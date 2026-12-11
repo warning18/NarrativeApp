@@ -452,7 +452,9 @@ extension _FightEnemyTurn on _FightScreenState {
       }
 
       // A Burn (status_effect.dart) ticks right after the poison.
-      final burn = burnDamageFor(enemy.statusEffects);
+      final burn =
+          nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)
+              .amount;
       if (burn > 0) {
         _fx(VfxStyle.flame, _enemyAimKey(enemy.key),
             delayMs: fxDelay, text: '-$burn', textKind: VfxTextKind.damage);
@@ -800,6 +802,7 @@ extension _FightEnemyTurn on _FightScreenState {
           element: move.skillId.isEmpty ? 'None' : move.element,
           dodged: wasDodged,
           round: _roundsStarted,
+          weatherMod: _sky.modFor(move.skillId.isEmpty ? 'None' : move.element),
         ));
       }
       _playEnemyMoveEffects(

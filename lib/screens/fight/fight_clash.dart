@@ -111,6 +111,8 @@ extension _FightClash on _FightScreenState {
               lang),
           _LogKind.info));
     } else if (was && !now) {
+      _events.douse(FightDouseEvent(
+          target: _foeTarget(target), cause: element, round: _roundsStarted));
       entries.add(_LogEntry(
           trFor(lang, 'burn_out_log').replaceAll('{name}', target.displayName),
           _LogKind.info));

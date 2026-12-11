@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/status_effect.dart';
+import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
+import 'package:narrative_data_app/data/weather_effects.dart';
 
 void main() {
-  tearDown(() => burnOverride = null);
+  tearDown(() {
+    burnOverride = null;
+    burnSkyOverride = null;
+  });
 
   test('Burn is off until the sweep is read', () {
     expect(burnLive, isFalse);
@@ -50,5 +55,42 @@ void main() {
     var effects = burnAfterHit(const [], 'Fire', 40);
     effects = tickStatusEffects(tickStatusEffects(effects));
     expect(burnDamageFor(effects), 0);
+  });
+
+  test('the next tick: rain dampens a Burn once its switch is on', () {
+    burnOverride = true;
+    final effects = burnAfterHit(const [], 'Fire', 80); // 4 a turn
+    final rain = WeatherEffects.of(WeatherKind.rain);
+    final off = nextTickFor(effects, StatusEffectType.burn, sky: rain);
+    expect([off.base, off.amount, off.turnsLeft, off.reasons], [4, 4, 2, []]);
+    burnSkyOverride = true;
+    final wet = nextTickFor(effects, StatusEffectType.burn, sky: rain);
+    expect([
+      wet.base,
+      wet.amount,
+      wet.reasons
+    ], [
+      4,
+      3,
+      ['weather_rain']
+    ]);
+    final dry = nextTickFor(effects, StatusEffectType.burn,
+        sky: WeatherEffects.of(WeatherKind.ash));
+    expect(dry.amount, 5);
+    expect(nextTickFor(const [], StatusEffectType.burn, sky: rain).amount, 0);
+    // Poison never reads the sky.
+    const poison = [
+      StatusEffect(
+          type: StatusEffectType.poison, remainingTurns: 3, magnitude: 4),
+    ];
+    expect(nextTickFor(poison, StatusEffectType.poison, sky: rain).amount, 4);
+  });
+
+  test('the sky tags a hit: rain feeds Electricity and dampens Fire', () {
+    final rain = WeatherEffects.of(WeatherKind.rain);
+    expect(rain.modFor('Electricity'), WeatherMod.boosted);
+    expect(rain.modFor('Fire'), WeatherMod.reduced);
+    expect(rain.modFor('Earth'), WeatherMod.none);
+    expect(WeatherEffects.of(null).modFor('Fire'), WeatherMod.none);
   });
 }
