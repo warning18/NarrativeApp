@@ -15,7 +15,6 @@ import 'tower_basic_skills.dart' show towerBasicRankUps;
 import 'tower_clans.dart';
 import 'tower_floors.dart';
 import 'tower_tables.dart';
-import 'tower_skill_face.dart' show towerSkillFaceFits;
 
 /// One card: what it gives. [id] is the item, die, skill or spell (empty
 /// for a heal, and for a clan gift that is a stat point); [amount] is a
