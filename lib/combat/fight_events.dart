@@ -218,6 +218,10 @@ class FightFoesRolledEvent {
   String toString() => 'FightFoesRolledEvent(elite $elite $affixes)';
 }
 
+/// The longest the fight waits on the presentation's queue at one step
+/// ([FightEvents.idle]).
+const Duration fightBeatsTimeout = Duration(seconds: 4);
+
 /// The fight's events, as streams: subscribe to [hits] and [ticks]. Both
 /// are synchronous broadcast streams, so a listener runs at the moment the
 /// fight publishes, before the screen rebuilds.
@@ -240,6 +244,22 @@ class FightEvents {
 
   /// Every Burn put out ([FightDouseEvent]).
   Stream<FightDouseEvent> get douses => _douses.stream;
+
+  /// Set by the presentation (UX-2's FightBeatQueue): completes once every
+  /// queued word, number and pop-in has played, at once when none is (and
+  /// when the fight is skipped or its effects are off). Null: nothing to
+  /// wait for (tests, the simulator). The fight awaits [idle] before its
+  /// next actions (the sync hook, next PR).
+  Future<void> Function()? beatsIdle;
+
+  /// What the fight will await before its next action (the user's
+  /// "everything one after the other"): [beatsIdle], never longer than
+  /// [fightBeatsTimeout], so a stuck animation cannot hold a fight.
+  Future<void> idle() {
+    final wait = beatsIdle;
+    if (wait == null) return Future.value();
+    return wait().timeout(fightBeatsTimeout, onTimeout: () {});
+  }
 
   Stream<FightHitEvent> get hits => _hits.stream;
   Stream<FightStatusTickEvent> get ticks => _ticks.stream;
