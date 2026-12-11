@@ -273,7 +273,7 @@ class TowerFloor {
             ? towerWardenHealthScale
             : 1.0,
         sky: weather?.sky.kind,
-        skyStorm: weather?.sky.storm ?? false,
+        skyStorm: weather?.effects.storm ?? false,
         forcedAnomaly: weather?.anomaly,
       );
 }

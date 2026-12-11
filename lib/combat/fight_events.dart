@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'skill_vfx.dart' show VfxTier, vfxTierFor;
 import '../data/weather_effects.dart' show WeatherMod;
+import 'element_stacks.dart' show StackEvent, StackEventKind;
 import 'status_effect.dart' show StatusEffectType;
 
 /// Which side of the fight a hit or a tick landed on.
@@ -161,9 +162,24 @@ class FightStatusTickEvent {
       'FightStatusTickEvent($target -$amount $statusId r$round)';
 }
 
-/// What a status event says happened ([FightStatusEvent]): a Burn set.
-/// Chill, Charge and their triggers come with them.
-enum FightStatusKind { burned }
+/// What a status event says happened ([FightStatusEvent]): a Burn set;
+/// a Chill stack (its stacks in power), a freeze or a boss shrugging it off,
+/// a shatter (its bonus in power), a melt; a Charge stack, a shock or a
+/// boss's discharge (its damage in power), a rain storm's critical; a
+/// chain's jump. In the fight's order: hit → status set → trigger.
+enum FightStatusKind {
+  burned,
+  chilled,
+  frozen,
+  freezeResisted,
+  shattered,
+  melted,
+  charged,
+  shocked,
+  shockResisted,
+  stormCrit,
+  chained,
+}
 
 /// A status set on [target] by the hit just published, right after it (the
 /// fight's order: hit → status set → trigger): "BURNING!". [power] is the
@@ -310,3 +326,27 @@ class FightEvents {
     _statuses.close();
   }
 }
+
+/// The status events of [events] (element_stacks.dart) on [target], in
+/// their order: "Chilled 2/3", "Frozen!", "Shatter!", "Shocked!".
+List<FightStatusEvent> statusEventsOf(
+        FightTarget target, List<StackEvent> events, int round) =>
+    [
+      for (final e in events)
+        FightStatusEvent(
+            target: target,
+            kind: switch (e.kind) {
+              StackEventKind.chilled => FightStatusKind.chilled,
+              StackEventKind.frozen => FightStatusKind.frozen,
+              StackEventKind.freezeResisted => FightStatusKind.freezeResisted,
+              StackEventKind.shattered => FightStatusKind.shattered,
+              StackEventKind.melted => FightStatusKind.melted,
+              StackEventKind.charged => FightStatusKind.charged,
+              StackEventKind.shocked => FightStatusKind.shocked,
+              StackEventKind.shockResisted => FightStatusKind.shockResisted,
+              StackEventKind.stormCrit => FightStatusKind.stormCrit,
+            },
+            power: e.stacks > 0 ? e.stacks : e.amount,
+            turns: 0,
+            round: round),
+    ];

@@ -162,6 +162,7 @@ extension _SimFightEnemyTurn on _SimFight {
         if (!e.isAlive) continue;
         phasesEntered += e.advancePhases();
       }
+      e.statusEffects = decayStacks(e.statusEffects);
       final eBurn =
           nextTickFor(e.statusEffects, StatusEffectType.burn, sky: weather)
               .amount;
@@ -351,6 +352,8 @@ extension _SimFightEnemyTurn on _SimFight {
       if (on('kinds')) {
         moveDamage = foeBlow(moveDamage, e.data, rounds, boss: boss(e));
       }
+      // A foe strikes critical as a hero does (element_stacks.dart).
+      moveDamage = foeCritBlow(moveDamage, random.nextDouble).damage;
       // A companion struck: their dodge, their guard and armor, the
       // affliction past their Wisdom; knocked out at 0, the fight goes on.
       if (struck != null) {
@@ -377,6 +380,18 @@ extension _SimFightEnemyTurn on _SimFight {
               skill: skills[move.skillId] as Map<String, dynamic>?,
               foeDamage: e.damage,
               dealt: taken);
+          final hit = move.skillId.isEmpty ? 'None' : move.element;
+          final stacked = stackAfterHit(a.statusEffects, hit,
+              landed: taken,
+              power: stackPowerOf(
+                  skills[move.skillId] as Map<String, dynamic>?, hit),
+              sky: weather,
+              strikerBase: e.damage,
+              roll: random.nextDouble);
+          a.statusEffects = stacked.effects;
+          if (stacked.bonus > 0) {
+            a.currentHealth = max(0, a.currentHealth - stacked.bonus);
+          }
         }
         final inflicted = move.inflictedStatus ??
             (e.has(EnemyAffix.venomous) ? venomousPoison : null);
@@ -493,6 +508,18 @@ extension _SimFightEnemyTurn on _SimFight {
             skill: skills[move.skillId] as Map<String, dynamic>?,
             foeDamage: e.damage,
             dealt: taken);
+        final hit = move.skillId.isEmpty ? 'None' : move.element;
+        final stacked = stackAfterHit(c.statusEffects, hit,
+            landed: taken,
+            power: stackPowerOf(
+                skills[move.skillId] as Map<String, dynamic>?, hit),
+            sky: weather,
+            strikerBase: e.damage,
+            roll: random.nextDouble);
+        c.statusEffects = stacked.effects;
+        if (stacked.bonus > 0) {
+          c.currentHealth = max(0, c.currentHealth - stacked.bonus);
+        }
       }
       final inflicted = move.inflictedStatus ??
           (e.has(EnemyAffix.venomous) &&

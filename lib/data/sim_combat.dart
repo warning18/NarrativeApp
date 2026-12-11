@@ -30,6 +30,7 @@ import '../combat/heal_rules.dart';
 import '../combat/heal_target.dart';
 import '../combat/strike_damage.dart';
 import '../combat/spells.dart';
+import '../combat/element_stacks.dart';
 import '../combat/status_effect.dart';
 import '../models/ally_state.dart';
 import 'perks.dart';

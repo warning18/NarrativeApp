@@ -1616,6 +1616,10 @@
     "healAmount": 0,
     "damageMod": 1,
     "damageMultiplier": 1.2,
+    "dot": {
+      "status": "Chill",
+      "power": 2
+    },
     "battleMessage": "Freezing harbour water sluices over you, and your grip goes numb!",
     "restrictedRaceID": "",
     "restrictedProfessionID": "",
@@ -3146,6 +3150,10 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.4,
+    "dot": {
+      "status": "Chill",
+      "power": 2
+    },
     "battleMessage": "The lance bursts in a spray of rime.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",
@@ -3236,6 +3244,10 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.4,
+    "dot": {
+      "status": "Shock",
+      "power": 2
+    },
     "battleMessage": "The thunderclap leaves them reeling.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",

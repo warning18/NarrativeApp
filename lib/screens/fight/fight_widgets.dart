@@ -83,6 +83,9 @@ class _StatusEffectChip extends StatelessWidget {
       StatusEffectType.stun => (Icons.flash_on, Colors.amber),
       StatusEffectType.weaken => (Icons.trending_down, Palette.violet),
       StatusEffectType.burn => (Icons.local_fire_department, Palette.emberDark),
+      StatusEffectType.chill => (Icons.ac_unit, Palette.violet),
+      StatusEffectType.frozen => (Icons.ac_unit, Colors.lightBlue),
+      StatusEffectType.shock => (Icons.bolt, Colors.amber),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

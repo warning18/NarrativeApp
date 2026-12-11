@@ -64,6 +64,7 @@ import '../combat/party_combos.dart';
 import '../combat/encounter.dart';
 import '../combat/doctrine.dart';
 import '../combat/element_reaction.dart';
+import '../combat/element_stacks.dart';
 import '../combat/enemy_response.dart';
 import '../combat/squad.dart';
 import '../combat/parry.dart';

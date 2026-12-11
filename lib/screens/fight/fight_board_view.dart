@@ -244,6 +244,24 @@ extension _FightBoardView on _FightScreenState {
               body: fightEffectBody(lang, FightEffect.burn,
                   tick:
                       nextTickFor(effects, StatusEffectType.burn, sky: _sky))),
+          StatusEffectType.chill => _effectIcon(
+              FightEffect.weaken, tr(ref, 'status_chill_label'),
+              badge: '${effect.magnitude}',
+              who: who,
+              body: tr(ref, 'chill_tip')
+                  .replaceAll('{n}', '${effect.magnitude}')),
+          StatusEffectType.shock => _effectIcon(
+              FightEffect.stun, tr(ref, 'status_shock_label'),
+              badge: '${effect.magnitude}',
+              who: who,
+              body: tr(ref, 'shock_tip')
+                  .replaceAll('{n}', '${effect.magnitude}')),
+          StatusEffectType.frozen => _effectIcon(
+              FightEffect.stun, tr(ref, 'status_frozen_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: tr(ref, 'frozen_tip')),
         },
     ];
   }

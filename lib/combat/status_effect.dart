@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import '../data/climate.dart' show WeatherKind;
 import '../data/weather_effects.dart';
+import 'element_stacks.dart' show chillCutPercent;
 
 /// The status effects combat supports. Kept as a closed set (rather than a
 /// fully generic effect system) because that's what every caller actually
@@ -8,7 +10,7 @@ import '../data/weather_effects.dart';
 /// whose turn disappears (Stun), or how hard a hit lands (Weaken) — see
 /// [StatusEffect.magnitude] for how each one reads it. Burn (v2.10, behind
 /// [burnOn]) is set by a hero's Fire hit and put out by Water or Ice.
-enum StatusEffectType { poison, stun, weaken, burn }
+enum StatusEffectType { poison, stun, weaken, burn, chill, shock, frozen }
 
 /// Parses a `skills.json`/`enemies.json` `inflictsStatus` string value
 /// ("Poison"/"Stun"/"Weaken") into a [StatusEffectType], or null for an
@@ -24,6 +26,12 @@ StatusEffectType? statusEffectTypeFromString(String? value) {
       return StatusEffectType.weaken;
     case 'Burn':
       return StatusEffectType.burn;
+    case 'Chill':
+      return StatusEffectType.chill;
+    case 'Shock':
+      return StatusEffectType.shock;
+    case 'Frozen':
+      return StatusEffectType.frozen;
     default:
       return null;
   }
@@ -87,17 +95,21 @@ int poisonDamageFor(List<StatusEffect> effects) => effects
     .where((e) => e.type == StatusEffectType.poison)
     .fold(0, (sum, e) => sum + e.magnitude);
 
-bool isStunned(List<StatusEffect> effects) =>
-    effects.any((e) => e.type == StatusEffectType.stun);
+/// Whether the fighter loses their turn: a Stun, or Frozen (element_stacks
+/// .dart's Chill).
+bool isStunned(List<StatusEffect> effects) => effects.any((e) =>
+    e.type == StatusEffectType.stun || e.type == StatusEffectType.frozen);
 
 /// Reduces [damage] by however much active Weaken effects currently cut it
 /// — unchanged with none active. Magnitude is a percent reduction, summed
 /// across effects and clamped to 100 so a poorly-authored value (or several
 /// stacked from different sources) can't flip the result negative.
 int applyWeaken(int damage, List<StatusEffect> effects) {
-  final totalPercent = effects
-      .where((e) => e.type == StatusEffectType.weaken)
-      .fold(0, (sum, e) => sum + e.magnitude)
+  // A Chill cuts the hits as a Weaken does (element_stacks.dart).
+  final totalPercent = (effects
+              .where((e) => e.type == StatusEffectType.weaken)
+              .fold(0, (sum, e) => sum + e.magnitude) +
+          chillCutPercent(effects))
       .clamp(0, 100);
   if (totalPercent <= 0) return damage;
   return (damage * (1 - totalPercent / 100)).round();
@@ -358,7 +370,9 @@ List<StatusEffect> burnAfterStrike(
 /// A rain storm's turn of the round while [burnSkyOn]: every Burn that the
 /// weather reaches goes out. Unchanged under any other sky.
 List<StatusEffect> stormDouse(List<StatusEffect> effects, WeatherEffects sky) {
-  if (!burnOn || !burnSkyOn || !sky.storm) return effects;
+  if (!burnOn || !burnSkyOn || !sky.storm || sky.kind != WeatherKind.rain) {
+    return effects;
+  }
   if (!effects
       .any((e) => e.type == StatusEffectType.burn && !e.ignoresWeather)) {
     return effects;

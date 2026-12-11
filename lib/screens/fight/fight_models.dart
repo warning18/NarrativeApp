@@ -132,6 +132,9 @@ String _statusInflictedMessage(
     StatusEffectType.stun => 'stunned_suffix',
     StatusEffectType.weaken => 'weakened_suffix',
     StatusEffectType.burn => 'burning_suffix',
+    StatusEffectType.chill => 'chilled_suffix',
+    StatusEffectType.shock => 'charged_suffix',
+    StatusEffectType.frozen => 'frozen_suffix',
   };
   return '$targetName ${trFor(lang, suffixKey)}';
 }

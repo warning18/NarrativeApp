@@ -582,6 +582,16 @@ extension _FightRounds on _FightScreenState {
                 dealt: landed),
             newEntries,
             lang);
+        // An Ice or Electricity strike stacks, a physical one shatters
+        // (element_stacks.dart).
+        _stacksOnHit(target, element, landed, newEntries, lang,
+            power: stackPowerOf(
+                face.type == 'Skill'
+                    ? availableSkills[_effectiveSkillId(face)]
+                        as Map<String, dynamic>?
+                    : null,
+                element),
+            strikerBase: actor.baseDamage);
         // A Cleave, or any strike of a Volley, catches the rest of the pack
         // (a Cleave for more).
         final cleave = face.hasKeyword(FaceKeyword.cleave);
@@ -906,6 +916,9 @@ extension _FightRounds on _FightScreenState {
 
     for (final member in _party) {
       if (member.isKnockedOut) continue;
+      // The member's Chill and Charge fall by one as the round opens
+      // (element_stacks.dart).
+      member.statusEffects = decayStacks(member.statusEffects);
       // Poison, then a Burn (status_effect.dart: a foe's Fire burns the
       // party as the party's burns a foe), each its own tick.
       for (final type in const [

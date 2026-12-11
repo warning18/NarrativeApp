@@ -32,6 +32,8 @@ import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
     show basicSkillsOverride;
 import 'package:narrative_data_app/combat/armour_meter.dart'
     show armourMeterOverride, armourMeterTuning;
+import 'package:narrative_data_app/combat/element_stacks.dart'
+    show chillOverride, foeCritOverride, shockOverride;
 import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
@@ -143,6 +145,11 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_BURN_SKY', 'live') == 'on') {
     burnSkyOverride = true;
   }
+  // TOWER_SWEEP_CHILL=on, TOWER_SWEEP_SHOCK=on, TOWER_SWEEP_FOECRIT=on: Ice
+  // and Electricity stack (element_stacks.dart), the foes strike critical.
+  if (sweepEnv('TOWER_SWEEP_CHILL', 'live') == 'on') chillOverride = true;
+  if (sweepEnv('TOWER_SWEEP_SHOCK', 'live') == 'on') shockOverride = true;
+  if (sweepEnv('TOWER_SWEEP_FOECRIT', 'live') == 'on') foeCritOverride = true;
   // TOWER_SWEEP_BURN_FOES=off: Burn on for the party's blows only (a
   // foe's Fire does not burn the hero).
   if (sweepEnv('TOWER_SWEEP_BURN_FOES', 'live') == 'off') {
