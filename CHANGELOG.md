@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.320+1402]
+
+- The fight waits for its words and effects (the user: "everything is synchronous, one after the other"): after the party's turn, before each foe acts (and its poison or burn ticks), before the death result and before the next round's dice, the fight waits until the effect queue has played everything it holds, then goes on. Never longer than 4 seconds at one step, at once when nothing is queued, skipped or fast-forwarded, and never in the simulator.
+
 ## [2.10.319+1401]
 
 - The fight's presentation line, my side of "everything one after the other" (the user's rule): a new `FightBeatQueue` (widgets) says when every effect word, damage number and effect has finished playing, and the fight screen hands it to the fight's events (`beatsIdle`, Core's hook, v2.10.318) while it is on screen. Nothing waits on it yet: Core's awaits follow, so the fight's next action holds until the words and numbers are done (it answers at once with nothing queued, when the fight is skipped or fast-forwarded, or the effects are off). BURNING! now follows the new "Burn set" status event, right after the hit's own words (a critical's), instead of the burn tick. Display only: no rule or number changed.
