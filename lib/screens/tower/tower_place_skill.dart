@@ -15,7 +15,9 @@ import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_skill_face.dart';
+import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
+import '../../providers/game_db_providers.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
@@ -194,7 +196,16 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                       shadows: const [Shadow(blurRadius: 3, color: inkBlack)])),
             ),
           ]);
-      if (o == null) return Opacity(opacity: 0.4, child: body);
+      // What the face is and does, on a long press (a tap picks it).
+      final tip = towerFaceTip(f, lang,
+          assigned: held,
+          skills: ref.read(localizedDbProvider(skillsSchema)).value);
+      if (o == null) {
+        return Tooltip(
+            message: tip,
+            triggerMode: TooltipTriggerMode.longPress,
+            child: Opacity(opacity: 0.4, child: body));
+      }
       if (locked) {
         return Tooltip(
           key: Key('tower_place_locked_$i'),
@@ -203,11 +214,15 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           child: body,
         );
       }
-      return GestureDetector(
-        key: Key('tower_place_face_$i'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _sel = i),
-        child: body,
+      return Tooltip(
+        message: tip,
+        triggerMode: TooltipTriggerMode.longPress,
+        child: GestureDetector(
+          key: Key('tower_place_face_$i'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _sel = i),
+          child: body,
+        ),
       );
     }
 

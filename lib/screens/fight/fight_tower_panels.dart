@@ -636,7 +636,7 @@ extension _TowerPanels on _FightScreenState {
         data: theme,
         child: TowerPanelStyle(
           child: SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               key: Key('tower_hero_sheet_${member.id}'),
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               child: Column(
@@ -667,6 +667,49 @@ extension _TowerPanels on _FightScreenState {
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
                   ],
+                  // Every mark the panel shows, said once (v2.10.311).
+                  FightMarkLegend(
+                    title: tr(ref, 'mark_legend_title'),
+                    rows: [
+                      (
+                        mark: const FightBracketMark(),
+                        text: tr(ref, 'mark_aim_brackets')
+                      ),
+                      (
+                        mark: const Icon(Icons.shield_outlined,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(
+                            ref,
+                            _armourMeterOn
+                                ? 'armour_meter_tip'
+                                : 'armour_flat_tip')
+                      ),
+                      (
+                        mark: const Icon(Icons.trending_up,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(ref, 'momentum_tip')
+                      ),
+                      (
+                        mark: const Icon(Icons.flag_outlined,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(ref, 'round_tip')
+                            .replaceAll('{n}', '$tideStartRound')
+                      ),
+                      (
+                        mark: const Icon(Icons.more_horiz,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(ref, 'mark_top_row')
+                      ),
+                      (
+                        mark: const Text('-5',
+                            style: TextStyle(
+                                fontFamily: InkFonts.display,
+                                fontSize: 15,
+                                color: inkRed)),
+                        text: tr(ref, 'mark_damage_popup')
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
