@@ -218,6 +218,12 @@ class FightFoesRolledEvent {
   String toString() => 'FightFoesRolledEvent(elite $elite $affixes)';
 }
 
+/// Whether the fight waits for the presentation's queue at all
+/// ([FightEvents.idle]). The tests turn it off (test/flutter_test_config.dart:
+/// their pumps are timed without the words' queue), and the ones about the
+/// wait turn it back on (test/fight_beats_test.dart).
+bool fightWaitsForBeats = true;
+
 /// The longest the fight waits on the presentation's queue at one step
 /// ([FightEvents.idle]).
 const Duration fightBeatsTimeout = Duration(seconds: 4);
@@ -257,7 +263,7 @@ class FightEvents {
   /// [fightBeatsTimeout], so a stuck animation cannot hold a fight.
   Future<void> idle() {
     final wait = beatsIdle;
-    if (wait == null) return Future.value();
+    if (wait == null || !fightWaitsForBeats) return Future.value();
     return wait().timeout(fightBeatsTimeout, onTimeout: () {});
   }
 

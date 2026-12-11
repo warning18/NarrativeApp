@@ -400,6 +400,11 @@ extension _FightEnemyTurn on _FightScreenState {
     });
     for (final enemy in _enemies) {
       if (!enemy.isAlive) continue;
+      // The one before has finished playing (its blow, its words, its
+      // ticks) before this one moves.
+      await _beatsIdle();
+      if (!mounted || _over) return;
+      if (!enemy.isAlive) continue;
       if (paced) {
         if (lastActed != null) {
           await _foeBeat(foeActBlowMs);
@@ -920,10 +925,15 @@ extension _FightEnemyTurn on _FightScreenState {
       if (damageTaken > 0 && target.isPlayer) _triggerShake();
 
       if (target.isPlayer && target.currentHealth <= 0) {
+        await _beatsIdle();
+        if (!mounted || _over) return;
         unawaited(_finishFight(won: false));
         return;
       }
     }
+    // The last foe's blow and words have played before the round turns.
+    await _beatsIdle();
+    if (!mounted || _over) return;
 
     if (paced && lastActed != null) {
       // The last blow lands before the fight goes on.
