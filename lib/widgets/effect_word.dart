@@ -580,7 +580,7 @@ class EffectWordsController extends ChangeNotifier {
 
   /// How long after the event a word starts at the soonest: the hit's own
   /// number floats off first, and a word never covers it.
-  static const int leadMs = 600;
+  static const int leadMs = 1000;
 
   /// The pause between two words.
   static const int gapMs = 150;
