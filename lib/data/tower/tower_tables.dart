@@ -150,10 +150,16 @@ const Map<String, double> towerProfessionPeakScale = {
 /// and the smith only at the floor-20 shop. A climb begun on rules 19 keeps
 /// the smith at the late Market doors. Live: a new climb plays rules 20 (19
 /// is the switch back).
-const int towerRulesLive = 20;
+///
+/// 21, a harder Tower (towerUpperFoeRules, tower_floors.dart, the user's
+/// "way too easy, a careful player wins sometimes, not always"): the foes
+/// strike 8 % harder from floor 11 and have 8 % more health from floor 21.
+/// A climb begun on rules 20 keeps the foes as they were. Live: a new climb
+/// plays rules 21 (20 is the switch back).
+const int towerRulesLive = 21;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 20;
+const int towerRulesMax = 21;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

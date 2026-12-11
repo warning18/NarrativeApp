@@ -34,6 +34,15 @@ import 'package:narrative_data_app/combat/armour_meter.dart'
     show armourMeterOverride, armourMeterTuning;
 import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
+import 'package:narrative_data_app/data/sim_combat.dart'
+    show
+        simSpellAmountScale,
+        simSpellCostDelta,
+        simSpellFirst,
+        simSpellStep,
+        simSpellTally;
+import 'package:narrative_data_app/data/tower/tower_floors.dart'
+    show towerTopHealthScale, towerUpperDamageScale;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -153,6 +162,31 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_BURN_TRADES', 'live') == 'off') {
     burnTradesOverride = false;
   }
+  // TOWER_SWEEP_SPELLFIRST=1: the player casts every spell the mana pays
+  // for each round, the die after (sim_spell_cast.dart's simSpellFirst).
+  if (sweepEnv('TOWER_SWEEP_SPELLFIRST', '') == '1') simSpellFirst = true;
+  // TOWER_SWEEP_SPELL_STEP=1: each spell after the first in a round costs
+  // that much more per spell already cast. TOWER_SWEEP_SPELL_COST=id:+n and
+  // TOWER_SWEEP_SPELL_SCALE=id:x (comma-separated) change one spell.
+  // TOWER_SWEEP_UPPER=1.08,1.08: the foes' damage from floor 11 and their
+  // health from floor 21 (tower_floors.dart).
+  final upper = sweepEnv('TOWER_SWEEP_UPPER', '');
+  if (upper.isNotEmpty) {
+    final parts = upper.split(',');
+    towerUpperDamageScale = double.parse(parts[0]);
+    towerTopHealthScale = double.parse(parts[1]);
+  }
+  simSpellStep = int.parse(sweepEnv('TOWER_SWEEP_SPELL_STEP', '0'));
+  for (final part in sweepEnv('TOWER_SWEEP_SPELL_COST', '').split(',')) {
+    if (!part.contains(':')) continue;
+    final kv = part.split(':');
+    simSpellCostDelta[kv[0]] = int.parse(kv[1]);
+  }
+  for (final part in sweepEnv('TOWER_SWEEP_SPELL_SCALE', '').split(',')) {
+    if (!part.contains(':')) continue;
+    final kv = part.split(':');
+    simSpellAmountScale[kv[0]] = double.parse(kv[1]);
+  }
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {
@@ -255,8 +289,21 @@ void main() {
       for (final heat in heats) {
         for (final policy in policies) {
           for (final unlocks in unlocksSet) {
-            final base =
-                unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+            // 'first3': the first three unlocks a player buys, cheapest
+            // first (the careers' order); 'only:a+b': exactly those.
+            final base = unlocks == 'all'
+                ? towerAllUnlocked
+                : unlocks.startsWith('first')
+                    ? TowerProgress(unlocked: {
+                        for (final u in ([...towerUnlocks]
+                              ..sort((a, b) => a.cost.compareTo(b.cost)))
+                            .take(int.parse(unlocks.substring(5))))
+                          u.id,
+                      })
+                    : unlocks.startsWith('only:')
+                        ? TowerProgress(
+                            unlocked: unlocks.substring(5).split('+').toSet())
+                        : const TowerProgress();
             final mastered = masteryMax
                 ? base.copyWith(mastery: {
                     for (final c in base.professions) c: towerMasteryRanks.last,
@@ -284,15 +331,9 @@ void main() {
             // per-calling cells are each a different slice of the seeds.
             for (final calling
                 in cross ? callings : [callings[seed % callings.length]]) {
-              lines.writeln(jsonEncode(sweepClimb(
-                  seed,
-                  heat,
-                  policy,
-                  unlocks,
-                  progress,
-                  calling,
-                  data,
-                  resumeEvery > 0 && seed % resumeEvery == 0,
+              simSpellTally.clear();
+              final climb = sweepClimb(seed, heat, policy, unlocks, progress,
+                  calling, data, resumeEvery > 0 && seed % resumeEvery == 0,
                   clanId: sworn,
                   // TOWER_SWEEP_RULES=17: the climbs on those rules (a
                   // rules change measured against the one before).
@@ -301,7 +342,11 @@ void main() {
                           ? towerWeatherRules
                           : doors
                               ? towerDoorRules
-                              : null))));
+                              : null));
+              lines.writeln(jsonEncode({
+                ...climb,
+                'spells': {...simSpellTally}
+              }));
               runs++;
             }
           }

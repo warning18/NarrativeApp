@@ -231,8 +231,11 @@ void main() {
   // build"): no unlocks 13 / 102 / 6831 -> 15 / 102 / 6842, every unlock
   // 117 / 383 / 11890 -> 116 / 383 / 11887; on 1,000 seeds a calling, off
   // against on, every cell within 0.6.
-  const none = (top: 15, floor20: 102, floorSum: 6842);
-  const all = (top: 116, floor20: 383, floorSum: 11887);
+  // v2.10.321, rules 21 (the user's harder Tower: the foes +8 % damage from
+  // floor 11 and +8 % health from floor 21) and Smite the Wicked 4 mana
+  // ×1.25: these were 15 / 102 / 6842 and 116 / 383 / 11887.
+  const none = (top: 8, floor20: 73, floorSum: 6484);
+  const all = (top: 53, floor20: 350, floorSum: 11035);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
