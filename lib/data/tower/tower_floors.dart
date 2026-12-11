@@ -79,6 +79,19 @@ Random towerRandom(int seed, int floor, TowerStream purpose) {
 }
 
 /// One floor of the run: what it holds and how it is fought.
+/// The first rules of the harder upper Tower (rules 21, the user's "a
+/// careful player wins sometimes, not always"): the foes' damage ×
+/// [towerUpperFoeDamage] from floor 11, their health × [towerUpperFoeHealth]
+/// from floor 21.
+const int towerUpperFoeRules = 21;
+const double towerUpperFoeDamage = 1.08;
+const double towerUpperFoeHealth = 1.08;
+
+/// The sweep's overrides of the two (TOWER_SWEEP_UPPER); null follows the
+/// climb's rules.
+double? towerUpperDamageScale;
+double? towerTopHealthScale;
+
 class TowerFloor {
   const TowerFloor({
     required this.floor,
@@ -211,10 +224,22 @@ class TowerFloor {
         professionId: professionId,
         unlocksOwned: unlocksOwned,
         armour: armour);
-    return rules >= towerKnobRules
-        ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
-        : early;
+    final scaled = floor < 11
+        ? 1.0
+        : towerUpperDamageScale ??
+            (rules >= towerUpperFoeRules ? towerUpperFoeDamage : 1.0);
+    return scaled *
+        (rules >= towerKnobRules
+            ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
+            : early);
   }
+
+  /// The foes' health scale on this floor: [towerUpperFoeHealth] from floor
+  /// 21 on [towerUpperFoeRules] (the sweep's [towerTopHealthScale] first).
+  double get topHealthScale => floor < 21
+      ? 1.0
+      : towerTopHealthScale ??
+          (rules >= towerUpperFoeRules ? towerUpperFoeHealth : 1.0);
 
   /// What the fight screen is handed for this floor, for a hero of
   /// [professionId] (the Tower's context: no scene, no chest, no gold or
@@ -269,9 +294,10 @@ class TowerFloor {
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,
         // Builds and pace (tower_pace.dart).
         towerMageMana: mageMana,
-        healthMultiplier: shortWardens && kind == TowerFloorKind.warden
-            ? towerWardenHealthScale
-            : 1.0,
+        healthMultiplier: topHealthScale *
+            (shortWardens && kind == TowerFloorKind.warden
+                ? towerWardenHealthScale
+                : 1.0),
         sky: weather?.sky.kind,
         skyStorm: weather?.effects.storm ?? false,
         forcedAnomaly: weather?.anomaly,

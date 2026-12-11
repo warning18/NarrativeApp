@@ -144,9 +144,10 @@ SimFightOutcome towerBotFight({
     presence: towerPresenceFor(run, hero, floor.kind),
     // Builds and pace (tower_pace.dart), as the app's fight.
     ashWellOpeningMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
-    healthMultiplier: run.shortWardens && floor.kind == TowerFloorKind.warden
-        ? towerWardenHealthScale
-        : 1.0,
+    healthMultiplier: floor.topHealthScale *
+        (run.shortWardens && floor.kind == TowerFloorKind.warden
+            ? towerWardenHealthScale
+            : 1.0),
     // The blow cap (tower_gentle_start.dart), as the app's fight.
     blowCapShare: towerBlowCapOf(floor.floor, on: run.blowCap),
     // The foes' own dice (foe_real_dice.dart), as the app's fight.

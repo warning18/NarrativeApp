@@ -3,6 +3,25 @@ part of '../sim_combat.dart';
 // The simulated hero's spell for the round (simulateSimFight's caster
 // policy).
 
+/// The sweep's "spell-first" player (TOWER_SWEEP_SPELLFIRST): every spell
+/// the mana pays for, round after round, as the fight screen allows (it
+/// sets no limit a round), with no heal kept in reserve; the die after.
+/// False: the caster policy below.
+bool simSpellFirst = false;
+
+/// The sweep's spell levers: each spell after the first in a round costs
+/// [simSpellStep] more mana per spell already cast ([simSpellsThisRound],
+/// reset as the round opens); [simSpellCostDelta] adds to a spell's cost and
+/// [simSpellAmountScale] scales what it deals, by id. Neutral by default.
+int simSpellStep = 0;
+int simSpellsThisRound = 0;
+final Map<String, int> simSpellCostDelta = {};
+final Map<String, double> simSpellAmountScale = {};
+
+/// Every spell the sweep's climbs cast, by id (read and cleared by the
+/// sweep after each climb, to see which spells carry a run).
+final Map<String, int> simSpellTally = {};
+
 /// The caster policy, one spell a round at most: heal below half, cleanse
 /// an affliction, the strongest affordable damage spell (keeping the
 /// cheapest heal's cost in reserve unless the spell finishes an enemy),
@@ -37,12 +56,15 @@ int _castSpellIfWorth(
   final living = ens.where((e) => e.isAlive).toList();
   if (c.knownSpells.isEmpty || living.isEmpty || c.mana <= 0) return 0;
 
-  int costOf(SpellSpec spell) => max(
-      1,
-      (ashWell
-              ? ashWellSpellCost(signs.spellCost(spell.manaCost))
-              : signs.spellCost(spell.manaCost)) -
-          spellDiscount);
+  int costOf(SpellSpec spell) =>
+      max(
+          1,
+          (ashWell
+                  ? ashWellSpellCost(signs.spellCost(spell.manaCost))
+                  : signs.spellCost(spell.manaCost)) -
+              spellDiscount) +
+      (simSpellCostDelta[spell.id] ?? 0) +
+      simSpellStep * simSpellsThisRound;
   int amountOf(SpellSpec spell) {
     final amount = spellAmountFor(
       spell,
@@ -52,15 +74,18 @@ int _castSpellIfWorth(
       level: c.level,
       casterDamage: c.casterDamage(items, spell.element, itemSets: itemSets),
     );
+    final scaled = (amount * (simSpellAmountScale[spell.id] ?? 1)).round();
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
-        ? signs.spellAmount(amount)
-        : amount;
+        ? signs.spellAmount(scaled)
+        : scaled;
   }
 
   void cast(SpellSpec spell) {
     c.mana -= costOf(spell);
     casts[spell.id] = (casts[spell.id] ?? 0) + 1;
+    simSpellTally[spell.id] = (simSpellTally[spell.id] ?? 0) + 1;
+    simSpellsThisRound++;
   }
 
   final affordable = c.knownSpells.where((s) => costOf(s) <= c.mana).toList();
@@ -94,10 +119,12 @@ int _castSpellIfWorth(
     }
   }
 
-  final reserve = c.knownSpells
-      .where((s) => s.effect == SpellEffectKind.heal)
-      .map(costOf)
-      .fold<int?>(null, (m, v) => m == null ? v : min(m, v));
+  final reserve = simSpellFirst
+      ? null
+      : c.knownSpells
+          .where((s) => s.effect == SpellEffectKind.heal)
+          .map(costOf)
+          .fold<int?>(null, (m, v) => m == null ? v : min(m, v));
   final boss = living.any((e) => soloOnlyEnemyIds.contains(e.id));
   final damageSpells = affordable
       .where((s) => s.effect == SpellEffectKind.damage)

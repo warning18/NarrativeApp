@@ -1,0 +1,60 @@
+// The careful player's pin (v2.10.321, the user's "a careful player wins
+// sometimes, not always"). The careful player casts every spell its mana
+// pays for each round (the fight screen sets no limit a round:
+// sim_spell_cast.dart's simSpellFirst), and is the better of two players for
+// each calling: one taking the bot's cards, one taking every spell card. On
+// rules 21 with every unlock, at Heat 0, its top win rate is about 15 % at
+// most (the retune's table, docs in the PR); before it, the cleric's
+// Smite-the-Wicked loop won 51 %.
+//
+// The numbers are pinned on seeds 1 to 60 for the two casters (the callings
+// a spell loop could break again), so a change to a spell, a cost or the
+// upper floors shows here. When it changes ON PURPOSE, the new numbers go in
+// this file in the same PR, with the reason; a band keeps the intent readable.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/data/sim_combat.dart' show simSpellFirst;
+import 'package:narrative_data_app/data/tower/tower_progress.dart'
+    show towerAllUnlocked;
+
+import 'support/tower_data.dart';
+import 'support/tower_sweep.dart';
+
+const _seeds = 60;
+
+/// (won the top, sum of the floors reached) of [calling]'s careful player.
+({int top, int floorSum}) _careful(String calling) {
+  final data = towerDataFromAssets();
+  ({int top, int floorSum}) play(String policy) {
+    var top = 0, floorSum = 0;
+    for (var seed = 1; seed <= _seeds; seed++) {
+      final climb = sweepClimb(
+          seed, 0, policy, 'all', towerAllUnlocked, calling, data, false);
+      if (climb['status'] == 'won') top++;
+      floorSum += climb['floorReached'] as int;
+    }
+    return (top: top, floorSum: floorSum);
+  }
+
+  final greedy = play('greedy');
+  final spell = play('spell');
+  return greedy.top >= spell.top ? greedy : spell;
+}
+
+void main() {
+  setUp(() => simSpellFirst = true);
+  tearDown(() => simSpellFirst = false);
+
+  test('the careful cleric, every unlock, Heat 0', () {
+    final pin = _careful('cleric');
+    expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
+        reason: 'the careful cleric wins far more than the retune allows');
+    expect(pin, (top: 10, floorSum: 1415));
+  });
+
+  test('the careful mage, every unlock, Heat 0', () {
+    final pin = _careful('mage');
+    expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
+        reason: 'the careful mage wins far more than the retune allows');
+    expect(pin, (top: 6, floorSum: 1234));
+  });
+}
