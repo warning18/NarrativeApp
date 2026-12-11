@@ -342,13 +342,10 @@ extension _FightBoardView on _FightScreenState {
         armor: armor,
         damage: damage,
         bar: _buildPartyHp(member, items),
-        // The Tower's ink: the chosen die as a chip under the bar, like the
-        // foe's (v2.10.279).
-        dieIcon: TowerPanelStyle.of(context) && member.equippedDiceId != null
-            ? _buildTowerDieChip(member,
-                ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
-                preview: previews[member.id])
-            : null,
+        // The party's die chip under the bar is gone (v2.10.309, the user:
+        // "for the player only, I don't need the die info below armour"):
+        // the die's sheet opens from the die itself (a long press).
+        dieIcon: null,
         chips: [
           ...icons,
           if (_canParry(member)) _buildParryChip(member),

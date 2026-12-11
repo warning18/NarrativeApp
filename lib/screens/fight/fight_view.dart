@@ -1561,61 +1561,90 @@ extension _FightView on _FightScreenState {
   /// same read a long-press gives on a die in Slice & Dice.
   Future<void> _showFaceSheet(
     _PartyMember actor,
-    DiceFaceResult face,
+    DiceFaceResult rolled,
     Map<String, dynamic> dice,
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) {
     final lang = ref.read(appLanguageProvider);
     final availableSkills = _availableSkillsFor(actor, skills);
-    // The tile's own preview when this is the face on the table (the usual
-    // case); otherwise the face resolved on its own, with no target.
-    final tablePreview = _previewRoll(skills, items, lang)[actor.id];
-    final preview = tablePreview != null &&
-            tablePreview.result.message.isNotEmpty &&
-            _currentFaces[actor.id] == face
-        ? tablePreview
-        : _FacePreview(
-            result: resolvePlayerFace(
-              face,
-              availableSkills,
-              _totalDamageFor(actor, face, skills, items),
-              language: lang,
-              activeEffects: actor.statusEffects,
-              wisdomHealBonus: wisdomHealBonusFor(actor.wisdom),
-              wisdomManaBonus: wisdomManaBonusFor(actor.wisdom),
-              alignmentLabel: _alignmentLabel,
-            ),
-            target: null,
-            damage: 0,
-            healing: 0,
-            block: 0,
-            surge: false,
-          );
-    final target = preview.target;
-    final targetLine = target == null || preview.damage <= 0
-        ? null
-        : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
-            '${preview.damage} ${trFor(lang, 'damage_word')}, '
-            '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.damage)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
-    final element = _elementFor(face, availableSkills);
     final dieId = actor.equippedDiceId;
     // The die as smithed at the Hammersmith.
     final faces = actor.dieFaces;
     final accent = _accentFor(actor);
-    final onTable = _currentFaces[actor.id] == face;
-    final growth = face.hasKeyword(FaceKeyword.growth)
-        ? (_growthUses['${actor.id}:${face.faceIndex}'] ?? 0) * growthStep
-        : 0;
-    final cursed = _cursedFaces[actor.id]?.contains(face.faceIndex) ?? false;
-    final canNudge =
-        onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;
-    final nudgeTo = canNudge ? _nudgePreview(actor) : null;
+    final tablePreview = _previewRoll(skills, items, lang)[actor.id];
+    // What the sheet says of [face]: the tile's own preview when it is the
+    // face on the table (the usual case); otherwise the face resolved on its
+    // own, with no target. A tap on a face of the row below turns the sheet
+    // to it (v2.10.309, the user: "tap on any face to see what it does").
+    ({
+      _FacePreview preview,
+      String? targetLine,
+      String element,
+      bool onTable,
+      int growth,
+      bool cursed,
+      DiceFaceResult? nudgeTo,
+    }) infoOf(DiceFaceResult face) {
+      final preview = tablePreview != null &&
+              tablePreview.result.message.isNotEmpty &&
+              _currentFaces[actor.id] == face
+          ? tablePreview
+          : _FacePreview(
+              result: resolvePlayerFace(
+                face,
+                availableSkills,
+                _totalDamageFor(actor, face, skills, items),
+                language: lang,
+                activeEffects: actor.statusEffects,
+                wisdomHealBonus: wisdomHealBonusFor(actor.wisdom),
+                wisdomManaBonus: wisdomManaBonusFor(actor.wisdom),
+                alignmentLabel: _alignmentLabel,
+              ),
+              target: null,
+              damage: 0,
+              healing: 0,
+              block: 0,
+              surge: false,
+            );
+      final target = preview.target;
+      final targetLine = target == null || preview.damage <= 0
+          ? null
+          : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
+              '${preview.damage} ${trFor(lang, 'damage_word')}, '
+              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.damage)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+      final onTable = _currentFaces[actor.id] == face;
+      final canNudge =
+          onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;
+      return (
+        preview: preview,
+        targetLine: targetLine,
+        element: _elementFor(face, availableSkills),
+        onTable: onTable,
+        growth: face.hasKeyword(FaceKeyword.growth)
+            ? (_growthUses['${actor.id}:${face.faceIndex}'] ?? 0) * growthStep
+            : 0,
+        cursed: _cursedFaces[actor.id]?.contains(face.faceIndex) ?? false,
+        nudgeTo: canNudge ? _nudgePreview(actor) : null,
+      );
+    }
+
+    // The face the sheet is turned to: the one on the table until a tap.
+    var shown = rolled;
     return showInkSheet<void>(
       context: context,
       scrollControlled: false,
-      builder: (sheetContext) {
+      builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
         final theme = Theme.of(sheetContext);
+        final face = shown;
+        final info = infoOf(face);
+        final preview = info.preview;
+        final targetLine = info.targetLine;
+        final element = info.element;
+        final onTable = info.onTable;
+        final growth = info.growth;
+        final cursed = info.cursed;
+        final nudgeTo = info.nudgeTo;
         // Scrolls: a face with keywords, a curse and a nudge to offer
         // runs taller than a phone's sheet.
         return SafeArea(
@@ -1746,8 +1775,10 @@ extension _FightView on _FightScreenState {
                     runSpacing: 8,
                     children: [
                       for (var i = 0; i < faces.length; i++)
-                        _buildMiniFace(faces[i], i, i == face.faceIndex, accent,
-                            actor, sheetContext),
+                        _buildMiniFace(faces[i], i, i == rolled.faceIndex,
+                            accent, actor, sheetContext,
+                            isShown: i == face.faceIndex,
+                            onTap: (f) => setSheet(() => shown = f)),
                     ],
                   ),
                 ],
@@ -1760,7 +1791,7 @@ extension _FightView on _FightScreenState {
             ),
           ),
         );
-      },
+      }),
     );
   }
 
@@ -1771,8 +1802,10 @@ extension _FightView on _FightScreenState {
     bool isRolled,
     Color accent,
     _PartyMember actor,
-    BuildContext sheetContext,
-  ) {
+    BuildContext sheetContext, {
+    bool isShown = false,
+    void Function(DiceFaceResult face)? onTap,
+  }) {
     final assigned = applyFaceAssignment(
       faceFromJson(raw, index).withFaceName(''),
       raw,
@@ -1783,49 +1816,56 @@ extension _FightView on _FightScreenState {
     final cursed = _cursedFaces[actor.id]?.contains(index) ?? false;
     final face = cursed ? cursedFace(assigned) : assigned;
     final colorScheme = Theme.of(sheetContext).colorScheme;
-    return SizedBox(
-      width: 60,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: _faceKindOf(face)
-                  .color
-                  .withValues(alpha: isRolled ? 0.28 : 0.14),
-              border: Border.all(
-                color: cursed
-                    ? Palette.danger
-                    : isRolled
-                        ? accent
-                        : colorScheme.outlineVariant,
-                width: isRolled || cursed ? 2 : 1,
+    return GestureDetector(
+      key: Key('die_sheet_face_$index'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap == null ? null : () => onTap(face),
+      child: SizedBox(
+        width: 60,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: _faceKindOf(face)
+                    .color
+                    .withValues(alpha: isRolled ? 0.28 : 0.14),
+                border: Border.all(
+                  color: cursed
+                      ? Palette.danger
+                      : isRolled
+                          ? accent
+                          : isShown
+                              ? colorScheme.onSurface
+                              : colorScheme.outlineVariant,
+                  width: isRolled || cursed || isShown ? 2 : 1,
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Center(child: _buildFaceGlyph(face, size: 22)),
+                  if (face.keywords.isNotEmpty)
+                    Positioned(
+                      top: 1,
+                      left: 1,
+                      child: FaceKeywordBadges(face.keywords, size: 9),
+                    ),
+                ],
               ),
             ),
-            child: Stack(
-              children: [
-                Center(child: _buildFaceGlyph(face, size: 22)),
-                if (face.keywords.isNotEmpty)
-                  Positioned(
-                    top: 1,
-                    left: 1,
-                    child: FaceKeywordBadges(face.keywords, size: 9),
-                  ),
-              ],
+            const SizedBox(height: 2),
+            Text(
+              face.faceName.isEmpty ? face.type : face.faceName,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 9),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            face.faceName.isEmpty ? face.type : face.faceName,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 9),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
