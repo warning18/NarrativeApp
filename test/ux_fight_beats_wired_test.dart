@@ -24,10 +24,13 @@ void main() {
     InkSprites.reset();
     towerBonfireOn = true;
     towerAmbushSkipsFire = true;
+    // The wait itself is what this test reads (off in the other tests).
+    fightWaitsForBeats = true;
   });
   tearDown(() {
     towerBonfireOn = false;
     towerAmbushSkipsFire = false;
+    fightWaitsForBeats = false;
   });
 
   testWidgets('the fight waits on its words, and lets go when it leaves',
