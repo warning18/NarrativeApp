@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.307+1389]
+
+- "Place your new skill" redrawn (the user's pick A, "die smaller, clearer"): the die is small and still turns, and its faces stand round it as plates of the die's own material, each with its name, the chosen one ringed in gold with a glow (and a NEW tag on a small plate); the bot's thumb and the padlocks stay. A die of up to 10 faces has one ring, a d12 (or a d20) two. The red panel that repeated the selection is now one slim line, what the face holds, an arrow, the new skill and what is lost; one red tag button ("Place it here") and two black tags ("Let the die decide", "Keep my die as it is"); the season's leaves fall behind the panels. Display only: no rule or number changed.
+
 ## [2.10.304+1386]
 
 - Every fighter now answers to the same four anchors (centre, head, feet, weapon hand), whatever the art: a foe with no fight sprite (hollow reflection, drowned pilgrim, ghoul and more) stands on its nameplate card, so strokes, showpieces, auras, floats and hit flashes land on it instead of on an empty box beside it. The 320-wide rival that looked unanchored was a test artefact (a sprite cache shared between tests), not the game. Display only: no number or rule changed.

@@ -281,30 +281,9 @@ void main() {
     return out;
   }
 
-  // Slot [i] of the wheel: its own key when it has one (an offered face, a
-  // locked one), else the ring's slot of that place (DieSlotRing lays the
-  // ring, then the die, then one slot a face, in order).
-  Finder slotOf(int i) {
-    for (final key in ['tower_place_face_$i', 'tower_place_locked_$i']) {
-      final f = find.byKey(Key(key));
-      if (f.evaluate().isNotEmpty) return f;
-    }
-    final ring = find.byKey(const Key('die_slot_ring'));
-    expect(ring, findsOneWidget, reason: 'the step draws the faces in a ring');
-    final spots = find
-        .descendant(of: ring, matching: find.byType(Positioned))
-        .evaluate()
-        .toList();
-    final first = find
-        .descendant(of: ring, matching: find.byType(Stack))
-        .evaluate()
-        .first;
-    final own = [
-      for (final e in spots)
-        if (_parentOf(e) == first) e,
-    ];
-    return find.byElementPredicate((e) => e == own[own.length - _count + i]);
-  }
+  // Slot [i] of the ring: every plate wears its own key (v2.10.307: the
+  // plates of the die's material on a ring round the small die).
+  Finder slotOf(int i) => find.byKey(Key('tower_place_slot_$i'));
 
   // The die's face [i] as the die draws it (RollingDie.glyphOf), or null
   // when the step draws no die of its own.
@@ -432,7 +411,6 @@ void main() {
     final die = hero.diceId;
     final raw = hero.ownedDice[die]!;
     final truth = fightFaces(waiting);
-    _count = truth.length;
     expectHeld(truth, raw);
     expect(truth.any((t) => t.skill == null), isTrue,
         reason: '$label: the die has a plain face among its slots');
@@ -696,19 +674,4 @@ void main() {
       'a mage\'s second skill, the first set on an Attack face: that slot '
       'names the skill on the wheel, the die and the strip, in French',
       (tester) => second(tester, 'mage', 1, AppLanguage.fr));
-}
-
-/// The die's face count of the step being judged (the ring's slots).
-int _count = 0;
-
-Element? _parentOf(Element e) {
-  Element? stack;
-  e.visitAncestorElements((a) {
-    if (a.widget is Stack) {
-      stack = a;
-      return false;
-    }
-    return true;
-  });
-  return stack;
 }
