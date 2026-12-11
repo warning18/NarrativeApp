@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.315+1397]
+
+- Burn, a real status in the fight (the user: "take the elemental effects built in story mode"), built off behind its switch: a hero's Fire hit that lands burns the foe for 2 turns at 5% of the hit a turn (at least 1), Fireball included. A second Fire hit keeps the bigger burn and starts its turns again, and Water or Ice puts it out. It ticks at the start of the foe's turn, after poison, and bosses burn too. Behind a second switch, the sky reaches the burn as it reaches a Fire hit (rain ×0.7, snow ×0.75, fog ×0.9, dust ×1.15, ash ×1.2). For the effect pop-ins: the next tick with its reasons ("Burn −4 → −3, rain"), each hit's weather tag (fed, dampened) and a "put out" event. No change in play until the switches are flipped (sweep: +0.8 points at the top with every unlock, at most +0.04 points without).
+
+## [2.10.312+1394]
+
+- Effect information (the user's design): one glossary pop-in for every effect, the same words everywhere: a tap on a legend chip in the die's sheet (Attack, Guard, Heal, Mana, Poison, Stun, Weaken) opens a small pop-in with the effect's icon, name and general rule. And the Tower's plates now show the effects on each fighter as small icons with their count under the health bar (the hero's too); a tap on one opens its pop-in with what it does to that fighter now, "Next turn: -4 HP, 2 turns left", "Skips its next turn", "Its hits do -3 damage (-30%), 3 turns left", "Blocks 3 damage of the next blow", with the general rule under it. Display only: no number or rule changed (Burn is not a status in the game today).
+
+## [2.10.311+1393]
+
+- "What the marks mean" in the Tower fight's info sheets (the user: "the things marked in yellow aren't in it, so I can't know what they are"): the hero's sheet now ends with a line for each mark its panel shows, the gold corners round the portrait (the picked die is aimed at it), the armour chip, Momentum, the round, the squares above the foe and the red damage number; the foe's sheet with its weakness mark, its rank star, its violet die tile and the red number. And a die's faces say what they do (the user: "tap on any face to see what it does"): on the Dice tab a tap on a face gives its name, its value and its effect (a skill face its skill's text), and on the place-your-skill ring a long press on a plate does the same. Display only: no number or rule changed.
+
 ## [2.10.309+1391]
 
 - Die information (the user's notes of 11 December): the hero's panel no longer carries the "Guard - Lucky Die - d6" chip under the armour (the foes keep theirs; the die's sheet still opens with a long press on the die), and in the die's sheet a tap on any face of the "Every face of this die" row turns the sheet to that face, its name and what it does, the rolled face staying ringed. Display only: no number or rule changed.

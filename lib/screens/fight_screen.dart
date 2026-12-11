@@ -30,10 +30,12 @@ import '../widgets/fight_plates.dart'
 import '../widgets/side_view/side_view.dart' show SideLayer, SideViewScene;
 import '../widgets/fight_board.dart';
 import '../widgets/figure_anchors.dart';
+import '../widgets/fight_mark_legend.dart';
 import '../data/enemy_groups.dart' show enemyGroupNameKey;
 import '../widgets/enemy_groups.dart';
 import '../widgets/fight_block.dart';
 import '../widgets/fight_effect_icons.dart';
+import '../widgets/fight_effect_info.dart';
 import '../widgets/fight_figures.dart';
 import '../widgets/foe_die.dart';
 import '../widgets/foe_die_throw.dart';
@@ -155,7 +157,7 @@ import '../feedback/feedback_ui.dart' show FeedbackSlot;
 import 'tower/ink/ink_armour_chip.dart';
 import 'tower/ink/ink_hp_bar.dart';
 import 'tower/ink/ink_palette.dart'
-    show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate;
+    show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate, inkViolet;
 import '../widgets/dice_throw.dart';
 import '../widgets/dice_ground.dart';
 import 'tower/ink/ink_dice.dart' show inkDieSkin;

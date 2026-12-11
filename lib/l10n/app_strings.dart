@@ -3858,6 +3858,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Blocks {n} damage',
     AppLanguage.fr: 'Bloque {n} dégâts',
   },
+  'face_tip_mana': {
+    AppLanguage.en: 'Restores {n} mana',
+    AppLanguage.fr: 'Rend {n} mana',
+  },
   'face_tip_status': {
     AppLanguage.en: '{status} for {n} turns',
     AppLanguage.fr: '{status} pendant {n} tours',
@@ -14414,6 +14418,115 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'place_tag_stronghold': {
     AppLanguage.en: 'Stronghold',
     AppLanguage.fr: 'Place forte',
+  },
+  // The effect glossary and the live impact lines (v2.10.312): one rule per
+  // effect, said the same everywhere; the impact line says what it does to
+  // this fighter now.
+  'gloss_attack': {
+    AppLanguage.en: 'Deals damage to the foe it is aimed at.',
+    AppLanguage.fr: 'Inflige des dégâts à l’adversaire visé.',
+  },
+  'gloss_defend': {
+    AppLanguage.en:
+        'Builds block: it stops damage from the next blow that reaches this fighter, doubled against a blow an enemy has announced.',
+    AppLanguage.fr:
+        'Construit un blocage\u00a0: il arrête les dégâts du prochain coup qui atteint ce combattant, doublé contre un coup annoncé par un ennemi.',
+  },
+  'gloss_heal': {
+    AppLanguage.en: 'Restores health to an ally.',
+    AppLanguage.fr: 'Rend de la santé à un allié.',
+  },
+  'gloss_mana': {
+    AppLanguage.en: 'Restores mana, which spells spend.',
+    AppLanguage.fr: 'Rend du mana, que dépensent les sorts.',
+  },
+  'gloss_poison': {
+    AppLanguage.en:
+        'Loses health at the start of each of its turns, for a few turns. A new poison replaces the old one; poisons do not add up.',
+    AppLanguage.fr:
+        'Perd de la santé au début de chacun de ses tours, pendant quelques tours. Un nouveau poison remplace l’ancien\u00a0; les poisons ne s’additionnent pas.',
+  },
+  'gloss_burn': {
+    AppLanguage.en:
+        'Takes fire damage at the start of each of its turns, for a few turns.',
+    AppLanguage.fr:
+        'Subit des dégâts de feu au début de chacun de ses tours, pendant quelques tours.',
+  },
+  'gloss_stun': {
+    AppLanguage.en:
+        'Loses its next turn: a stunned hero does not roll, a stunned enemy makes no move and drops a blow it was winding up.',
+    AppLanguage.fr:
+        'Perd son prochain tour\u00a0: un héros étourdi ne lance pas son dé, un ennemi étourdi n’agit pas et perd le coup qu’il préparait.',
+  },
+  'gloss_weaken': {
+    AppLanguage.en:
+        'Its hits deal a share less damage for a few turns. A new weaken replaces the old one.',
+    AppLanguage.fr:
+        'Ses coups infligent une part de dégâts en moins pendant quelques tours. Un nouvel affaiblissement remplace l’ancien.',
+  },
+  'gloss_block': {
+    AppLanguage.en:
+        'Stops damage from the next blow that reaches this fighter, then is used up; doubled against a blow an enemy has announced. It lasts until the party’s next roll.',
+    AppLanguage.fr:
+        'Arrête les dégâts du prochain coup qui atteint ce combattant, puis s’épuise\u00a0; doublé contre un coup annoncé par un ennemi. Il dure jusqu’au prochain lancer du groupe.',
+  },
+  'impact_poison': {
+    AppLanguage.en: 'Next turn: −{n} HP · {turns} turns left.',
+    AppLanguage.fr: 'Au prochain tour\u00a0: −{n} PV · encore {turns} tours.',
+  },
+  'impact_burn': {
+    AppLanguage.en: 'Next turn: −{n} HP (fire) · {turns} turns left.',
+    AppLanguage.fr:
+        'Au prochain tour\u00a0: −{n} PV (feu) · encore {turns} tours.',
+  },
+  'impact_stun': {
+    AppLanguage.en: 'Skips its next turn · {turns} turn(s) left.',
+    AppLanguage.fr: 'Passe son prochain tour · encore {turns} tour(s).',
+  },
+  'impact_weaken': {
+    AppLanguage.en: 'Its hits do −{n}% damage · {turns} turns left.',
+    AppLanguage.fr:
+        'Ses coups font −{n}\u00a0% de dégâts · encore {turns} tours.',
+  },
+  'impact_weaken_dmg': {
+    AppLanguage.en: 'Its hits do −{d} damage (−{n}%) · {turns} turns left.',
+    AppLanguage.fr:
+        'Ses coups font −{d} de dégâts (−{n}\u00a0%) · encore {turns} tours.',
+  },
+  'impact_block': {
+    AppLanguage.en: 'Blocks {n} damage of the next blow.',
+    AppLanguage.fr: 'Bloque {n} dégâts du prochain coup.',
+  },
+  'mark_legend_title': {
+    AppLanguage.en: 'What the marks mean',
+    AppLanguage.fr: 'Ce que signifient les marques',
+  },
+  'mark_aim_brackets': {
+    AppLanguage.en:
+        'Gold corners: the die you picked is aimed at this fighter. Tap the fighter to confirm.',
+    AppLanguage.fr:
+        'Coins dorés\u00a0: le dé choisi vise ce combattant. Touchez le combattant pour confirmer.',
+  },
+  'mark_top_row': {
+    AppLanguage.en:
+        'The squares above the foe: its doctrine, the ground, your Momentum and the round. Tap one to read it.',
+    AppLanguage.fr:
+        'Les carrés au-dessus de l’adversaire\u00a0: sa doctrine, le terrain, votre élan et la manche. Touchez-en un pour le lire.',
+  },
+  'mark_rank_star': {
+    AppLanguage.en: 'A star marks an Elite, a crown marks a Boss.',
+    AppLanguage.fr: 'Une étoile marque un Élite, une couronne marque un Boss.',
+  },
+  'mark_foe_die': {
+    AppLanguage.en:
+        'The violet tile: the foe\u2019s die this round, a “?” until you read it. Tap it for details.',
+    AppLanguage.fr:
+        'La tuile violette\u00a0: le dé de l’adversaire ce tour, un «\u00a0?\u00a0» tant que vous ne l’avez pas lu. Touchez-la pour le détail.',
+  },
+  'mark_damage_popup': {
+    AppLanguage.en: 'A red number over a fighter: the damage it just took.',
+    AppLanguage.fr:
+        'Un nombre rouge au-dessus d’un combattant\u00a0: les dégâts qu’il vient de subir.',
   },
   'momentum_label': {AppLanguage.en: 'Momentum', AppLanguage.fr: 'Élan'},
   'momentum_tip': {
