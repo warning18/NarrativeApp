@@ -7,7 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
+import '../../l10n/app_strings.dart' show trFor;
+import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
@@ -26,15 +29,31 @@ const Map<String, String> _kindAbbr = {
 /// else the one it is linked to, else its own name), a numbered face its
 /// name and value.
 String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
-    {String? assigned}) {
+    {String? assigned, Map<String, dynamic>? skills}) {
   if (face['type'] == 'Skill') {
     final linked = face['linkedSkillID'] as String?;
     final id = assigned ?? linked;
-    return id != null
+    final name = id != null
         ? skillDisplayName(id, language: lang)
         : '${face['faceName'] ?? face['type']}';
+    // What the skill does, from the skills' own text (v2.10.311, the user:
+    // "I should be able to tap on any face to see what it does").
+    final row = id == null ? null : skills?[id];
+    final words = row is Map ? '${row['description'] ?? ''}' : '';
+    return words.isEmpty ? name : '$name: $words';
   }
-  return '${face['faceName'] ?? face['type']} ${face['value']}';
+  final name = '${face['faceName'] ?? face['type']} ${face['value']}';
+  final n = '${face['value']}';
+  final effectKey = switch ('${face['type']}') {
+    'Attack' => 'face_tip_deals',
+    'Defend' => 'face_tip_blocks',
+    'Heal' => 'face_tip_heals',
+    'Mana' => 'face_tip_mana',
+    _ => null,
+  };
+  return effectKey == null
+      ? name
+      : '$name: ${trFor(lang, effectKey).replaceAll('{n}', n)}';
 }
 
 /// A skill face's mark: the icon of the skill set on it, else the gold star.
@@ -172,13 +191,15 @@ class TowerFaceRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(appLanguageProvider);
     final marks = ref.watch(towerBasicMarksProvider);
+    final skills = ref.watch(localizedDbProvider(skillsSchema)).value;
     return Wrap(alignment: alignment, spacing: 4, runSpacing: 4, children: [
       for (final (i, f) in faces.indexed)
         Tooltip(
           key: Key('tower_face_$i'),
-          message: towerFaceTip(f, lang, assigned: assigned['$i']),
+          message:
+              towerFaceTip(f, lang, assigned: assigned['$i'], skills: skills),
           triggerMode: TooltipTriggerMode.tap,
-          showDuration: const Duration(seconds: 2),
+          showDuration: const Duration(seconds: 4),
           child: TowerFaceDisc(
               face: f,
               side: side,

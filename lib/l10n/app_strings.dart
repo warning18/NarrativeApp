@@ -3858,6 +3858,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Blocks {n} damage',
     AppLanguage.fr: 'Bloque {n} dégâts',
   },
+  'face_tip_mana': {
+    AppLanguage.en: 'Restores {n} mana',
+    AppLanguage.fr: 'Rend {n} mana',
+  },
   'face_tip_status': {
     AppLanguage.en: '{status} for {n} turns',
     AppLanguage.fr: '{status} pendant {n} tours',
@@ -14395,6 +14399,37 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'place_tag_stronghold': {
     AppLanguage.en: 'Stronghold',
     AppLanguage.fr: 'Place forte',
+  },
+  'mark_legend_title': {
+    AppLanguage.en: 'What the marks mean',
+    AppLanguage.fr: 'Ce que signifient les marques',
+  },
+  'mark_aim_brackets': {
+    AppLanguage.en:
+        'Gold corners: the die you picked is aimed at this fighter. Tap the fighter to confirm.',
+    AppLanguage.fr:
+        'Coins dorés\u00a0: le dé choisi vise ce combattant. Touchez le combattant pour confirmer.',
+  },
+  'mark_top_row': {
+    AppLanguage.en:
+        'The squares above the foe: its doctrine, the ground, your Momentum and the round. Tap one to read it.',
+    AppLanguage.fr:
+        'Les carrés au-dessus de l’adversaire\u00a0: sa doctrine, le terrain, votre élan et la manche. Touchez-en un pour le lire.',
+  },
+  'mark_rank_star': {
+    AppLanguage.en: 'A star marks an Elite, a crown marks a Boss.',
+    AppLanguage.fr: 'Une étoile marque un Élite, une couronne marque un Boss.',
+  },
+  'mark_foe_die': {
+    AppLanguage.en:
+        'The violet tile: the foe\u2019s die this round, a “?” until you read it. Tap it for details.',
+    AppLanguage.fr:
+        'La tuile violette\u00a0: le dé de l’adversaire ce tour, un «\u00a0?\u00a0» tant que vous ne l’avez pas lu. Touchez-la pour le détail.',
+  },
+  'mark_damage_popup': {
+    AppLanguage.en: 'A red number over a fighter: the damage it just took.',
+    AppLanguage.fr:
+        'Un nombre rouge au-dessus d’un combattant\u00a0: les dégâts qu’il vient de subir.',
   },
   'momentum_label': {AppLanguage.en: 'Momentum', AppLanguage.fr: 'Élan'},
   'momentum_tip': {

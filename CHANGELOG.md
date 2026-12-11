@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.311+1393]
+
+- "What the marks mean" in the Tower fight's info sheets (the user: "the things marked in yellow aren't in it, so I can't know what they are"): the hero's sheet now ends with a line for each mark its panel shows, the gold corners round the portrait (the picked die is aimed at it), the armour chip, Momentum, the round, the squares above the foe and the red damage number; the foe's sheet with its weakness mark, its rank star, its violet die tile and the red number. And a die's faces say what they do (the user: "tap on any face to see what it does"): on the Dice tab a tap on a face gives its name, its value and its effect (a skill face its skill's text), and on the place-your-skill ring a long press on a plate does the same. Display only: no number or rule changed.
+
 ## [2.10.309+1391]
 
 - Die information (the user's notes of 11 December): the hero's panel no longer carries the "Guard - Lucky Die - d6" chip under the armour (the foes keep theirs; the die's sheet still opens with a long press on the die), and in the die's sheet a tap on any face of the "Every face of this die" row turns the sheet to that face, its name and what it does, the rolled face staying ringed. Display only: no number or rule changed.
