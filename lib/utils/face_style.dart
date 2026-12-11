@@ -144,7 +144,8 @@ class FaceColorLegend extends StatelessWidget {
                     showFightEffectPopin(
                       context,
                       anchor: box.localToGlobal(Offset.zero) & box.size,
-                      leading: Icon(kind.icon, size: 28, color: kind.color),
+                      leading: Icon(kind.icon,
+                          size: IconSize.s24, color: kind.color),
                       color: kind.color,
                       title: trFor(language, kind.labelKey),
                       subtitle: '',
