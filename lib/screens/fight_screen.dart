@@ -820,8 +820,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   late final FightBeatQueue _beats = FightBeatQueue(
       words: _words, vfx: _vfx, skip: () => !mounted || _quick || !_effectsOn);
   StreamSubscription<FightHitEvent>? _wordHitSub;
-  StreamSubscription<FightStatusTickEvent>? _wordTickSub;
   StreamSubscription<FightDouseEvent>? _wordDouseSub;
+  StreamSubscription<FightStatusEvent>? _wordStatusSub;
+
+  /// The events whose beatsIdle this screen set (cleared on dispose).
+  FightEvents? _beatsHub;
   final Map<String, GlobalKey> _cardKeys = {};
 
   GlobalKey _memberCardKey(String id) =>
