@@ -54,6 +54,8 @@ extension _FightEffects on _FightScreenState {
     // The fight holds its next action until every word, number and effect
     // has played (fight_beat_queue.dart, the sync hook).
     _beatsHub = events..beatsIdle = _beats.idleNow;
+    // A word comes as the hit's number fades, never over it.
+    _words.holdWhile = () => _vfx.busy;
   }
 
   void _panelFxStop() {
@@ -64,6 +66,7 @@ extension _FightEffects on _FightScreenState {
     _wordDouseSub?.cancel();
     _beats.release();
     _beatsHub?.beatsIdle = null;
+    _words.holdWhile = null;
     _beatsHub = null;
     _words.clear();
     panelFx.clear();
