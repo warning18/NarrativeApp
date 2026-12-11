@@ -162,6 +162,12 @@ extension _SimFightEnemyTurn on _SimFight {
         if (!e.isAlive) continue;
         phasesEntered += e.advancePhases();
       }
+      final eBurn = burnDamageFor(e.statusEffects);
+      if (eBurn > 0) {
+        e.health = max(0, e.health - eBurn);
+        if (!e.isAlive) continue;
+        phasesEntered += e.advancePhases();
+      }
       if (isStunned(e.statusEffects)) {
         e.statusEffects = tickStatusEffects(e.statusEffects);
         e.charged = null;

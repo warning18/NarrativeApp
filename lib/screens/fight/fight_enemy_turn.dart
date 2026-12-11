@@ -451,6 +451,28 @@ extension _FightEnemyTurn on _FightScreenState {
         _advancePhasesNow(lang, skills);
       }
 
+      // A Burn (status_effect.dart) ticks right after the poison.
+      final burn = burnDamageFor(enemy.statusEffects);
+      if (burn > 0) {
+        _fx(VfxStyle.flame, _enemyAimKey(enemy.key),
+            delayMs: fxDelay, text: '-$burn', textKind: VfxTextKind.damage);
+        _update(() {
+          enemy.currentHealth = max(0, enemy.currentHealth - burn);
+          _log.add(_LogEntry(
+            '${enemy.displayName} ${trFor(lang, 'takes_damage_word')} '
+            '$burn ${trFor(lang, 'damage_word')} ${trFor(lang, 'from_burn_suffix')}.',
+            _LogKind.playerDamage,
+          ));
+        });
+        _events.tick(FightStatusTickEvent(
+            target: _foeTarget(enemy),
+            amount: burn,
+            status: StatusEffectType.burn,
+            round: _roundsStarted));
+        if (!enemy.isAlive) continue;
+        _advancePhasesNow(lang, skills);
+      }
+
       if (isStunned(enemy.statusEffects)) {
         _fx(VfxStyle.stun, _enemyAimKey(enemy.key), delayMs: fxDelay);
         _update(() {

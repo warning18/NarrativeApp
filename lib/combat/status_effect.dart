@@ -1,9 +1,12 @@
-/// The three status effects combat supports today. Kept as a closed set
-/// (rather than a fully generic effect system) because that's what every
-/// caller actually needs to distinguish on: which stat bleeds every turn
-/// (Poison), whose turn disappears (Stun), or how hard a hit lands
-/// (Weaken) — see [StatusEffect.magnitude] for how each one reads it.
-enum StatusEffectType { poison, stun, weaken }
+import 'dart:math';
+
+/// The status effects combat supports. Kept as a closed set (rather than a
+/// fully generic effect system) because that's what every caller actually
+/// needs to distinguish on: which stat bleeds every turn (Poison, Burn),
+/// whose turn disappears (Stun), or how hard a hit lands (Weaken) — see
+/// [StatusEffect.magnitude] for how each one reads it. Burn (v2.10, behind
+/// [burnOn]) is set by a hero's Fire hit and put out by Water or Ice.
+enum StatusEffectType { poison, stun, weaken, burn }
 
 /// Parses a `skills.json`/`enemies.json` `inflictsStatus` string value
 /// ("Poison"/"Stun"/"Weaken") into a [StatusEffectType], or null for an
@@ -17,6 +20,8 @@ StatusEffectType? statusEffectTypeFromString(String? value) {
       return StatusEffectType.stun;
     case 'Weaken':
       return StatusEffectType.weaken;
+    case 'Burn':
+      return StatusEffectType.burn;
     default:
       return null;
   }
@@ -39,8 +44,8 @@ class StatusEffect {
   /// once this reaches 0 after [tick].
   final int remainingTurns;
 
-  /// Poison: flat damage dealt at the start of each of the afflicted
-  /// combatant's rounds. Weaken: percent (0-100) reduction applied to every
+  /// Poison and Burn: flat damage dealt at the start of each of the
+  /// afflicted combatant's rounds. Weaken: percent (0-100) reduction applied to every
   /// hit the afflicted combatant lands while it's active. Unused by Stun —
   /// a turn is either skipped or it isn't, there's no strength to it.
   final int magnitude;
@@ -113,4 +118,84 @@ List<StatusEffect> tickStatusEffects(List<StatusEffect> effects) {
     for (final ticked in effects.map((e) => e.tick()))
       if (ticked.remainingTurns > 0) ticked,
   ];
+}
+
+// --- Burn --------------------------------------------------------------------
+
+/// Whether a hero's Fire hit sets a Burn on the foe it lands on (and Water
+/// or Ice puts it out). Off until the simulator sweep is read.
+const bool burnLive = false;
+
+/// Tests and the sweep pin [burnOn]; null follows [burnLive].
+bool? burnOverride;
+
+bool get burnOn => burnOverride ?? burnLive;
+
+/// The turns a Burn lasts once set.
+const int burnTurns = 2;
+
+/// The share of the Fire hit that lands that burns each turn after.
+const double burnShare = 0.15;
+
+/// The Burn a Fire hit of [landed] sets: [burnTurns] turns at
+/// [burnShare] of the hit a turn, at least 1. Null for a hit that did
+/// nothing.
+StatusEffect? burnFromHit(int landed) => landed <= 0
+    ? null
+    : StatusEffect(
+        type: StatusEffectType.burn,
+        remainingTurns: burnTurns,
+        magnitude: max(1, (landed * burnShare).round()));
+
+/// [current] with [incoming] Burn in: the turns start again, and the
+/// burn keeps the larger of the two per-turn damages, so a small Fire hit
+/// never cools a big burn.
+List<StatusEffect> applyBurn(
+    List<StatusEffect> current, StatusEffect incoming) {
+  final now = burnDamageFor(current);
+  return applyStatusEffect(
+    current,
+    StatusEffect(
+      type: StatusEffectType.burn,
+      remainingTurns: max(incoming.remainingTurns, burnTurnsLeft(current)),
+      magnitude: max(now, incoming.magnitude),
+    ),
+  );
+}
+
+/// [effects] with every Burn put out (a Water or Ice hit).
+List<StatusEffect> douseBurn(List<StatusEffect> effects) => [
+      for (final effect in effects)
+        if (effect.type != StatusEffectType.burn) effect,
+    ];
+
+/// Whether a hit of [element] puts a Burn out.
+bool dousesBurn(String element) => element == 'Water' || element == 'Ice';
+
+/// The Burn damage the combatant takes at the start of its next turn (0
+/// when not burning): "Burn: −N HP next turn".
+int burnDamageFor(List<StatusEffect> effects) => effects
+    .where((e) => e.type == StatusEffectType.burn)
+    .fold(0, (sum, e) => sum + e.magnitude);
+
+/// The turns the Burn has left, counting the next tick (0 when not
+/// burning): "T turns left".
+int burnTurnsLeft(List<StatusEffect> effects) => effects
+    .where((e) => e.type == StatusEffectType.burn)
+    .fold(0, (most, e) => max(most, e.remainingTurns));
+
+/// What a landed hit of [element] for [landed] does to [effects] while
+/// [burnOn]: Fire sets (or feeds) a Burn, Water and Ice put it out, any
+/// other element leaves it. Unchanged with the switch off.
+List<StatusEffect> burnAfterHit(
+    List<StatusEffect> effects, String element, int landed) {
+  if (!burnOn || landed <= 0) return effects;
+  if (element == 'Fire') {
+    final burn = burnFromHit(landed);
+    return burn == null ? effects : applyBurn(effects, burn);
+  }
+  if (dousesBurn(element) && burnDamageFor(effects) > 0) {
+    return douseBurn(effects);
+  }
+  return effects;
 }

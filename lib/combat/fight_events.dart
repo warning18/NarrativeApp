@@ -141,8 +141,8 @@ class FightStatusTickEvent {
   /// The health it took off [target].
   final int amount;
 
-  /// The status that ticked. Poison is the only status that deals damage
-  /// each round today; a burn status would tick through here too.
+  /// The status that ticked: Poison or Burn, the statuses that deal damage
+  /// each round.
   final StatusEffectType status;
 
   /// [status] as a string id: 'poison'.

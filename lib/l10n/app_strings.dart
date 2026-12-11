@@ -8447,6 +8447,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'is poisoned!',
     AppLanguage.fr: 'est empoisonné(e)\u00a0!',
   },
+  'from_burn_suffix': {
+    AppLanguage.en: 'from the burn',
+    AppLanguage.fr: 'à cause de la brûlure',
+  },
+  'burning_suffix': {
+    AppLanguage.en: 'is burning!',
+    AppLanguage.fr: 'brûle\u00a0!',
+  },
+  'burn_out_log': {
+    AppLanguage.en: 'The fire on {name} goes out.',
+    AppLanguage.fr: 'Le feu sur {name} s’éteint.',
+  },
   'stunned_suffix': {
     AppLanguage.en: 'is stunned!',
     AppLanguage.fr: 'est étourdi(e)\u00a0!',
@@ -10647,6 +10659,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         '4 plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
   },
   'status_poison_label': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
+  'status_burn_label': {AppLanguage.en: 'Burn', AppLanguage.fr: 'Brûlure'},
   'status_stun_label': {
     AppLanguage.en: 'Stun',
     AppLanguage.fr: 'Étourdissement'
@@ -13798,6 +13811,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The effect icons' pop-ins (combat redesign A', texts by Core,
   // docs/proposals/fight-effect-tips.md).
+  'burn_tip': {
+    AppLanguage.en:
+        'Takes {n} damage at the start of each of its turns, for {turns} more turns. Another Fire hit keeps the bigger burn and starts the turns again; Water or Ice puts it out.',
+    AppLanguage.fr:
+        'Subit {n} dégâts au début de chacun de ses tours, pendant encore {turns}\u00a0tours. Un autre coup de Feu garde la plus forte brûlure et relance les tours\u00a0; l’Eau ou la Glace l’éteint.',
+  },
   'poison_tip': {
     AppLanguage.en:
         'Takes {n} damage at the start of each of its turns, for {turns} more turns. A new poison replaces the old one; poisons don’t add up.',
@@ -17123,6 +17142,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'sign_slot_mend': {AppLanguage.en: 'Mend', AppLanguage.fr: 'Soin'},
   'sign_slot_spell': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
   'sign_slot_passive': {AppLanguage.en: 'Passive', AppLanguage.fr: 'Passif'},
+  'sign_status_burn': {
+    AppLanguage.en: 'a burn ({m} a turn for {d} turns)',
+    AppLanguage.fr: 'une brûlure ({m} par tour pendant {d}\u00a0tours)',
+  },
   'sign_status_poison': {
     AppLanguage.en: 'poison ({m} a turn for {d} turns)',
     AppLanguage.fr: 'du poison ({m} par tour pendant {d}\u00a0tours)',
