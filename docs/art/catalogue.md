@@ -288,3 +288,6 @@ pixflux button and plaque tries (a round disc and a filled square: not used), 9 
 
 ## Hero-buff auras, 10 strips (UX-2's list; "go" 10 Dec; cap 24), 19 gens
 6 stills (pixflux 96x96, Apollo) + 3 retries (stone, radiance, shout) + 5 animations at 2 gens; shouts drawn by code (the retry still drew a little figure); the pairs split by code; posterised to 4 tones; the shield dome dithered see-through. `art/handoff/auras/` with a BRIEF; `art/pixellab-auras/`; boards `boards/auras.png`, `aura-*.gif`. All three batches: wood 2 + pre-fight 11 + showpieces 28 + auras 19 = 60 gens.
+
+## Die-face sample, 4 styles painted large (user: "Go sample"; the user finds UX-2's code-drawn faces bad), 5 gens of 6
+pixflux 128x128, Apollo forced (`art/pixellab-diefaces/gen.py`), one tile per style: A inked parchment (first try had a stray magenta star: retried), B carved Tower stone, C dark lacquered wood with brass corners, D engraved bone. Neutral edges. Cropped to the tile and reduced by code to 64, 48 and 32 with a palette re-snap to the tile's own 24 main colours: `art/handoff/die-face-sample/face_<A-D>_<128|64|48|32>.png` (held, not handed). Board `boards/die-face-sample.png` (large + each size, and with a skill glyph).
