@@ -5,6 +5,8 @@
 // the world chart takes a third of its time, so the waits stay short.
 import 'dart:async';
 
+import 'package:narrative_data_app/combat/fight_events.dart'
+    show fightWaitsForBeats;
 import 'package:narrative_data_app/data/tower/tower_descent.dart'
     show descentOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart'
@@ -32,6 +34,10 @@ import 'package:narrative_data_app/widgets/story_text.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   storyTypewriterOn = false;
+  // The fight goes on without waiting for its words and effects (the sync
+  // hook, v2.10.320): the fight tests' pumps are timed without it
+  // (test/fight_beats_test.dart turns it on).
+  fightWaitsForBeats = false;
   introOnNewGame = false;
   worldMoveTimeScale = 0.3;
   // The hero's idle loop never settles: off, the still figure (test/ux_hero_anim_test.dart).
