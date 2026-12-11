@@ -39,6 +39,8 @@ abstract final class Palette {
   static const Color apolloSand = Color(0xFFE8C170);
   static const Color apolloSky = Color(0xFF73BED3);
   static const Color apolloBlood = Color(0xFFA53030);
+  static const Color apolloIce = Color(0xFFA4DDDB);
+  static const Color apolloMid = Color(0xFF4F8FBA);
 
   /// The dark ink of a mark cut on paper (the cut-paper dice) and of the VFX
   /// gallery's panels.

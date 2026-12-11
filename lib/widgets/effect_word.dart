@@ -49,6 +49,11 @@ enum EffectWordKind {
   charged,
   doused,
   poison,
+  frozen,
+  shatter,
+  shocked,
+  chain,
+  putout,
 }
 
 class _Fam {
@@ -76,6 +81,16 @@ const _fams = <EffectWordKind, _Fam>{
       Color(0xFF253A5E), Palette.apolloNavy),
   EffectWordKind.poison: _Fam(Color(0xFFD0DA91), Color(0xFF75A743),
       Color(0xFF468232), Color(0xFF19332D)),
+  EffectWordKind.frozen: _Fam(Palette.apolloCream, Palette.apolloIce,
+      Palette.apolloMid, Palette.apolloNavy),
+  EffectWordKind.shatter: _Fam(Palette.apolloCream, Palette.apolloSky,
+      Color(0xFF3C5E8B), Palette.apolloNavy),
+  EffectWordKind.shocked: _Fam(Color(0xFFFFF6E0), Palette.goldDark,
+      Color(0xFFDE9E41), Color(0xFF341C27)),
+  EffectWordKind.chain: _Fam(Color(0xFFFFF6E0), Palette.apolloSky,
+      Color(0xFF3C5E8B), Palette.apolloNavy),
+  EffectWordKind.putout: _Fam(Color(0xFFC7CFCC), Color(0xFF577277),
+      Color(0xFF202E37), Color(0xFF090A14)),
 };
 
 class _Rng {
@@ -346,7 +361,7 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
             ..strokeCap = StrokeCap.round);
     }
   }
-  if (k == EffectWordKind.crit) {
+  if (k == EffectWordKind.crit || k == EffectWordKind.shatter) {
     for (var i = 0; i < 3; i++) {
       var px = r.range(startX + 10, startX + total - 10);
       var py = midY - size * 0.7;
@@ -536,6 +551,198 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
       canvas.restore();
     }
   }
+  // The elements' words (v2.10.325): ice, shards, sparks, a chain, smoke.
+  if (k == EffectWordKind.frozen) {
+    for (var i = 0; i < letters.length; i++) {
+      final ix = startX + total * (i + 0.5) / letters.length + r.range(-3, 3);
+      const top = midY + size * 0.5;
+      final len = size * r.range(0.22, 0.5);
+      final p = Path()
+        ..moveTo(ix - 6, top - 3)
+        ..lineTo(ix + 6, top - 3)
+        ..lineTo(ix + r.range(-1.5, 1.5), top + len)
+        ..close();
+      canvas.drawPath(
+          p,
+          Paint()
+            ..color = f.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3.2
+            ..strokeJoin = StrokeJoin.round);
+      canvas.drawPath(p, Paint()..color = i.isEven ? f.light : f.base);
+    }
+    for (var i = 0; i < 4; i++) {
+      final c = Offset(startX + total * (0.12 + i * 0.25) + r.range(-6, 6),
+          midY - size * r.range(0.8, 1.05));
+      final q = Path()
+        ..moveTo(c.dx, c.dy - 9)
+        ..lineTo(c.dx + 2, c.dy - 2)
+        ..lineTo(c.dx + 9, c.dy)
+        ..lineTo(c.dx + 2, c.dy + 2)
+        ..lineTo(c.dx, c.dy + 9)
+        ..lineTo(c.dx - 2, c.dy + 2)
+        ..lineTo(c.dx - 9, c.dy)
+        ..lineTo(c.dx - 2, c.dy - 2)
+        ..close();
+      canvas.drawPath(
+          q,
+          Paint()
+            ..color = f.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3);
+      canvas.drawPath(q, Paint()..color = Palette.apolloCream);
+    }
+  }
+  if (k == EffectWordKind.shatter) {
+    // Shards fly out of the word.
+    for (var i = 0; i < 14; i++) {
+      final ang = r.range(0, math.pi * 2);
+      final dist = size * r.range(0.85, 1.6);
+      final cx = startX +
+          total / 2 +
+          math.cos(ang) * (total / 2 + size * 0.15) * (dist / (size * 1.6));
+      final cy = midY + math.sin(ang) * size * 0.95 * (dist / (size * 1.6));
+      final sz2 = size * r.range(0.08, 0.2);
+      final rot = r.range(0, math.pi);
+      final p = Path()
+        ..moveTo(cx + math.cos(rot) * sz2, cy + math.sin(rot) * sz2)
+        ..lineTo(cx + math.cos(rot + 2.3) * sz2 * 0.8,
+            cy + math.sin(rot + 2.3) * sz2 * 0.8)
+        ..lineTo(cx + math.cos(rot + 4.1) * sz2 * 1.1,
+            cy + math.sin(rot + 4.1) * sz2 * 1.1)
+        ..close();
+      canvas.drawPath(
+          p,
+          Paint()
+            ..color = f.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..strokeJoin = StrokeJoin.round);
+      canvas.drawPath(p, Paint()..color = i.isEven ? f.light : f.base);
+    }
+  }
+  if (k == EffectWordKind.shocked) {
+    for (var j = 0; j < 5; j++) {
+      final path = Path();
+      var px = startX + total * (j + 0.3) / 5 + r.range(-6, 6);
+      var py = midY - size * 1.08;
+      path.moveTo(px, py);
+      for (var i = 0; i < 4; i++) {
+        px += (i.isEven ? 1 : -1) * r.range(5, 9);
+        py += size * 0.28;
+        path.lineTo(px, py);
+      }
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4
+            ..color = f.ink
+            ..strokeJoin = StrokeJoin.miter);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = j.isEven ? Palette.apolloCream : f.base
+            ..strokeJoin = StrokeJoin.miter);
+    }
+    for (var i = 0; i < 5; i++) {
+      final c = Offset(startX + r.range(-10, total + 10),
+          midY + r.range(-size * 0.8, size * 0.9));
+      for (final (dx, dy) in [(5.0, 0.0), (0.0, 5.0)]) {
+        canvas.drawLine(
+            c - Offset(dx, dy),
+            c + Offset(dx, dy),
+            Paint()
+              ..strokeWidth = 2
+              ..color = Palette.apolloCream
+              ..strokeCap = StrokeCap.round);
+      }
+    }
+  }
+  if (k == EffectWordKind.chain) {
+    // A chain of links under the word, a bolt at each end.
+    const y = midY + size * 0.68;
+    var x0 = startX - size * 0.1;
+    var n = 0;
+    while (x0 < startX + total + size * 0.1) {
+      final wide = n.isEven;
+      final rect = Rect.fromCenter(
+          center: Offset(x0 + 9, y),
+          width: wide ? 22 : 12,
+          height: wide ? 12 : 20);
+      canvas.drawOval(
+          rect,
+          Paint()
+            ..color = f.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 7);
+      canvas.drawOval(
+          rect,
+          Paint()
+            ..color = f.base
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3.4);
+      x0 += wide ? 17 : 13;
+      n++;
+    }
+    for (final dir in [-1, 1]) {
+      final ax = dir < 0 ? startX - size * 0.32 : startX + total + size * 0.32;
+      final path = Path()
+        ..moveTo(ax - 4, midY - size * 0.5)
+        ..lineTo(ax + 3, midY - size * 0.1)
+        ..lineTo(ax - 3, midY - size * 0.05)
+        ..lineTo(ax + 4, midY + size * 0.4);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 5
+            ..color = f.ink
+            ..strokeJoin = StrokeJoin.miter);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.4
+            ..color = Palette.apolloCream
+            ..strokeJoin = StrokeJoin.miter);
+    }
+  }
+  if (k == EffectWordKind.putout) {
+    // Smoke puffs rise off the word, and steam wavers.
+    for (var i = 0; i < 6; i++) {
+      final c = Offset(startX + total * (i + 0.5) / 6 + r.range(-8, 8),
+          midY - size * (0.75 + i % 3 * 0.18));
+      final rad = size * r.range(0.1, 0.2);
+      canvas.drawCircle(c, rad + 2, Paint()..color = f.ink);
+      canvas.drawCircle(
+          c,
+          rad,
+          Paint()
+            ..color = (i.isEven ? f.light : f.base).withValues(alpha: 0.95));
+    }
+    for (var i = 0; i < 4; i++) {
+      final x1 = startX + total * (i + 0.5) / 4;
+      final path = Path()..moveTo(x1, midY - size * 0.62);
+      for (var j = 1; j <= 3; j++) {
+        path.quadraticBezierTo(
+            x1 + (j.isOdd ? 7 : -7),
+            midY - size * (0.62 + j * 0.16),
+            x1,
+            midY - size * (0.62 + j * 0.16 + 0.08));
+      }
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = f.light.withValues(alpha: 0.8)
+            ..strokeCap = StrokeCap.round);
+    }
+  }
+
   if (k == EffectWordKind.poison) {
     for (var i = 0; i < 5; i++) {
       final bx = r.range(startX, startX + total);
