@@ -849,7 +849,10 @@ Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
     ...traded,
     'damageMod': (damageMod * (1 + 0.25 * tier)).round(),
     'healAmount': (healAmount * (1 + 0.25 * tier)).round(),
-    'damageMultiplier': multiplier == 0 ? 0.0 : multiplier + 0.1 * tier,
+    // A skill that traded its whole hit away gains none with its tier.
+    'damageMultiplier': identical(traded, skill) || multiplier != 0
+        ? multiplier + 0.1 * tier
+        : 0.0,
     'skillTier': tier,
     'baseMultiplier': multiplier,
   };
