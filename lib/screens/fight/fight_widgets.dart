@@ -82,6 +82,7 @@ class _StatusEffectChip extends StatelessWidget {
       StatusEffectType.poison => (Icons.coronavirus, Palette.good),
       StatusEffectType.stun => (Icons.flash_on, Colors.amber),
       StatusEffectType.weaken => (Icons.trending_down, Palette.violet),
+      StatusEffectType.burn => (Icons.local_fire_department, Palette.emberDark),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

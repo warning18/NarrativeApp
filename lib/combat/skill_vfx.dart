@@ -441,6 +441,8 @@ VfxStyle styleForStatus(StatusEffectType type) {
       return VfxStyle.stun;
     case StatusEffectType.weaken:
       return VfxStyle.weaken;
+    case StatusEffectType.burn:
+      return VfxStyle.flame;
   }
 }
 

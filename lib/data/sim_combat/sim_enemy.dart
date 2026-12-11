@@ -116,6 +116,7 @@ class _SimEnemy {
     health = max(0, health - landed);
     var dealt = landed;
     if (react && element != 'None' && landed > 0 && isAlive) {
+      statusEffects = burnAfterHit(statusEffects, element, landed);
       final sprung = reactionOn(marks, element, round);
       if (sprung == null) {
         marks[element] = round;

@@ -78,6 +78,7 @@ FaceKind skillKind(Map<String, dynamic>? skill) {
       return FaceKind.stun;
     case StatusEffectType.weaken:
       return FaceKind.weaken;
+    case StatusEffectType.burn:
     case null:
       break;
   }

@@ -90,6 +90,35 @@ extension _FightClash on _FightScreenState {
     }
   }
 
+  // --- Burn -----------------------------------------------------------------
+
+  /// A landed hit of [element] for [landed] on [target] while Burn is on
+  /// (status_effect.dart): Fire sets or feeds a Burn, Water and Ice put it
+  /// out.
+  void _burnOnHit(_EnemyMember target, String element, int landed,
+      List<_LogEntry> entries, AppLanguage lang) {
+    final before = target.statusEffects;
+    final after = burnAfterHit(before, element, landed);
+    if (identical(after, before)) return;
+    target.statusEffects = after;
+    final was = burnDamageFor(before) > 0;
+    final now = burnDamageFor(after) > 0;
+    if (!was && now) {
+      entries.add(_LogEntry(
+          _statusInflictedMessage(
+              after.firstWhere((e) => e.type == StatusEffectType.burn),
+              target.displayName,
+              lang),
+          _LogKind.info));
+    } else if (was && !now) {
+      _events.douse(FightDouseEvent(
+          target: _foeTarget(target), cause: element, round: _roundsStarted));
+      entries.add(_LogEntry(
+          trFor(lang, 'burn_out_log').replaceAll('{name}', target.displayName),
+          _LogKind.info));
+    }
+  }
+
   // --- Element reactions ---------------------------------------------------
 
   /// An element hit of [landed] on [target]: it springs a reaction when a
@@ -99,6 +128,7 @@ extension _FightClash on _FightScreenState {
       List<_LogEntry> entries, AppLanguage lang,
       {int times = 1}) {
     if (element == 'None' || landed <= 0 || !target.isAlive) return;
+    _burnOnHit(target, element, landed, entries, lang);
     final sprung = reactionOn(target.elementMarks, element, _roundsStarted);
     if (sprung == null) {
       target.elementMarks[element] = _roundsStarted;

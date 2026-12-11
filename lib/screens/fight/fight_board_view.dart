@@ -235,6 +235,14 @@ extension _FightBoardView on _FightScreenState {
               who: who,
               turns: effect.remainingTurns,
               body: body(FightEffect.weaken, effect)),
+          StatusEffectType.burn => _effectIcon(
+              FightEffect.watchfire, tr(ref, 'status_burn_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: tr(ref, 'burn_tip')
+                  .replaceAll('{n}', '${effect.magnitude}')
+                  .replaceAll('{turns}', '${effect.remainingTurns}')),
         },
     ];
   }

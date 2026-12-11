@@ -7,6 +7,7 @@
 import 'dart:async';
 
 import 'skill_vfx.dart' show VfxTier, vfxTierFor;
+import '../data/weather_effects.dart' show WeatherMod;
 import 'status_effect.dart' show StatusEffectType;
 
 /// Which side of the fight a hit or a tick landed on.
@@ -78,6 +79,7 @@ class FightHitEvent {
     this.skillId,
     this.blows = 1,
     this.dodged = false,
+    this.weatherMod = WeatherMod.none,
   });
 
   final FightHitKind kind;
@@ -119,6 +121,10 @@ class FightHitEvent {
   /// A foe's move the member dodged ([amount] 0).
   final bool dodged;
 
+  /// What the fight's sky did to [element] on this hit: fed it
+  /// ("Charged!"), dampened it ("Doused") or nothing (weather_effects.dart).
+  final WeatherMod weatherMod;
+
   /// The round it landed in (1 the first).
   final int round;
 
@@ -141,8 +147,8 @@ class FightStatusTickEvent {
   /// The health it took off [target].
   final int amount;
 
-  /// The status that ticked. Poison is the only status that deals damage
-  /// each round today; a burn status would tick through here too.
+  /// The status that ticked: Poison or Burn, the statuses that deal damage
+  /// each round.
   final StatusEffectType status;
 
   /// [status] as a string id: 'poison'.
@@ -153,6 +159,23 @@ class FightStatusTickEvent {
   @override
   String toString() =>
       'FightStatusTickEvent($target -$amount $statusId r$round)';
+}
+
+/// A Burn put out on [target] by a hit of [cause] ('Water' or 'Ice'):
+/// "Put out".
+class FightDouseEvent {
+  const FightDouseEvent({
+    required this.target,
+    required this.cause,
+    required this.round,
+  });
+
+  final FightTarget target;
+  final String cause;
+  final int round;
+
+  @override
+  String toString() => 'FightDouseEvent($target $cause r$round)';
 }
 
 /// The foes as the fight rolled them, once, as it is set up (the Tower's
@@ -179,6 +202,11 @@ class FightEvents {
 
   final StreamController<FightFoesRolledEvent> _rolled =
       StreamController<FightFoesRolledEvent>.broadcast(sync: true);
+  final StreamController<FightDouseEvent> _douses =
+      StreamController<FightDouseEvent>.broadcast(sync: true);
+
+  /// Every Burn put out ([FightDouseEvent]).
+  Stream<FightDouseEvent> get douses => _douses.stream;
 
   Stream<FightHitEvent> get hits => _hits.stream;
   Stream<FightStatusTickEvent> get ticks => _ticks.stream;
@@ -205,9 +233,15 @@ class FightEvents {
     if (_rolled.hasListener) _rolled.add(event);
   }
 
+  /// Publishes [event] (the fight calls it as a Burn goes out).
+  void douse(FightDouseEvent event) {
+    if (_douses.hasListener) _douses.add(event);
+  }
+
   void dispose() {
     _hits.close();
     _ticks.close();
     _rolled.close();
+    _douses.close();
   }
 }
