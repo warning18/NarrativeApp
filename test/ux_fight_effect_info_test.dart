@@ -37,4 +37,10 @@ void main() {
     // An effect with no words says nothing rather than an empty line.
     expect(fightEffectBody(AppLanguage.en, FightEffect.info), '');
   });
+
+  test('a slot is ready for Burn, which Core brings as a status', () {
+    expect(fightEffectImpact(AppLanguage.en, FightEffect.burn, n: 3, turns: 2),
+        'Next turn: −3 HP (fire) · 2 turns left.');
+    expect(fightEffectRule(AppLanguage.en, FightEffect.burn), isNotEmpty);
+  });
 }

@@ -14427,6 +14427,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Perd de la santé au début de chacun de ses tours, pendant quelques tours. Un nouveau poison remplace l’ancien\u00a0; les poisons ne s’additionnent pas.',
   },
+  'gloss_burn': {
+    AppLanguage.en:
+        'Takes fire damage at the start of each of its turns, for a few turns.',
+    AppLanguage.fr:
+        'Subit des dégâts de feu au début de chacun de ses tours, pendant quelques tours.',
+  },
   'gloss_stun': {
     AppLanguage.en:
         'Loses its next turn: a stunned hero does not roll, a stunned enemy makes no move and drops a blow it was winding up.',
@@ -14448,6 +14454,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'impact_poison': {
     AppLanguage.en: 'Next turn: −{n} HP · {turns} turns left.',
     AppLanguage.fr: 'Au prochain tour\u00a0: −{n} PV · encore {turns} tours.',
+  },
+  'impact_burn': {
+    AppLanguage.en: 'Next turn: −{n} HP (fire) · {turns} turns left.',
+    AppLanguage.fr:
+        'Au prochain tour\u00a0: −{n} PV (feu) · encore {turns} tours.',
   },
   'impact_stun': {
     AppLanguage.en: 'Skips its next turn · {turns} turn(s) left.',

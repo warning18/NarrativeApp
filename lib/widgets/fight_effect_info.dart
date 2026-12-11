@@ -11,6 +11,7 @@ import 'fight_effect_icons.dart' show FightEffect;
 String fightEffectRule(AppLanguage lang, FightEffect effect) =>
     switch (effect) {
       FightEffect.poison => trFor(lang, 'gloss_poison'),
+      FightEffect.burn => trFor(lang, 'gloss_burn'),
       FightEffect.stun => trFor(lang, 'gloss_stun'),
       FightEffect.weaken => trFor(lang, 'gloss_weaken'),
       FightEffect.block => trFor(lang, 'gloss_block'),
@@ -32,6 +33,8 @@ String fightEffectImpact(AppLanguage lang, FightEffect effect,
   switch (effect) {
     case FightEffect.poison:
       return fill('impact_poison', {'n': '$n', 'turns': '$turns'});
+    case FightEffect.burn:
+      return fill('impact_burn', {'n': '$n', 'turns': '$turns'});
     case FightEffect.stun:
       return fill('impact_stun', {'turns': '$turns'});
     case FightEffect.weaken:
