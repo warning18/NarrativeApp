@@ -778,6 +778,10 @@ extension _FightRounds on _FightScreenState {
                     : max(400, (fxIndex - 1) * _fxStagger + 450))
                 : 400));
     if (!mounted) return;
+    // Every word and number of the party's turn has played before the foes
+    // answer or the fight ends.
+    await _beatsIdle();
+    if (!mounted || _over) return;
     _settlingRound = false;
 
     if (_enemies.every((e) => !e.isAlive)) {
@@ -787,6 +791,11 @@ extension _FightRounds on _FightScreenState {
 
     unawaited(_takeEnemyTurn(skills, items));
   }
+
+  /// Waits for the presentation's queue before the fight's next action
+  /// (FightEvents.idle: UX-2's FightBeatQueue, at most 4 s; at once in
+  /// tests and with nothing queued).
+  Future<void> _beatsIdle() => _events.idle();
 
   /// A Skittish enemy that's been hurt enough runs for it -- out of the
   /// fight, but taking part of its share of the spoils with it. Checked
