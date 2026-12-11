@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.321+1403]
+
+- A harder Tower (the user: "way too easy; a careful player wins sometimes, not always"), live: a new climb plays rules 21, where the foes strike 8 % harder from floor 11 and have 8 % more health from floor 21 (a climb already begun keeps its foes). Smite the Wicked costs 4 mana and hits ×1.25 (was 3 mana, ×1.5): cast every round with no limit, it carried the cleric to 51 % at the top. Measured with a "careful player" who casts every spell its mana pays for: the top with every unlock falls from 51 % to 15 % at Heat 0 and from 25.5 % to 7 % at Heat 3; with no unlocks from 13.5 % to 1.8 %. A pin of the careful cleric and mage now guards it.
+
 ## [2.10.319+1401]
 
 - The fight's presentation line, my side of "everything one after the other" (the user's rule): a new `FightBeatQueue` (widgets) says when every effect word, damage number and effect has finished playing, and the fight screen hands it to the fight's events (`beatsIdle`, Core's hook, v2.10.318) while it is on screen. Nothing waits on it yet: Core's awaits follow, so the fight's next action holds until the words and numbers are done (it answers at once with nothing queued, when the fight is skipped or fast-forwarded, or the effects are off). BURNING! now follows the new "Burn set" status event, right after the hit's own words (a critical's), instead of the burn tick. Display only: no rule or number changed.
