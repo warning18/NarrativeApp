@@ -59,9 +59,9 @@ void main() {
     var done = false;
     unawaited(beats.idleNow().then((_) => done = true));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(done, isFalse, reason: 'the word is still playing');
-    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 50));
     expect(done, isTrue);
   });

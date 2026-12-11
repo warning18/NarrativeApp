@@ -16,9 +16,10 @@
 // Motion: it pops in 0-120 ms (0.45 -> 1.28 -> 1.0), holds to 520 ms, then
 // fades and rises 10 px to 700 ms; the brush style wipes on left to right
 // over its first 110 ms, the graffiti style bounces. Reduce Motion: no pop,
-// no rise, a 400 ms still, then a 200 ms fade. A word starts 900 ms after its event (the
-// hit's number floats first) and 100 ms after the word before it. All the fight's words play one
-// at a time, each after the one before.
+// no rise, a 400 ms still, then a 200 ms fade. A word starts 150 ms after the
+// fight's numbers and effects have finished (the hit's number floats first, a
+// word never covers it) and 100 ms after the word before it. All the fight's
+// words play one at a time, each after the one before.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -567,6 +568,9 @@ class _Play {
 
   /// When it starts, on the layer's clock; set at its first frame.
   double? startMs;
+
+  /// How long it has waited for the fight's effects to finish.
+  double heldMs = 0;
 }
 
 /// What the fight asks the layer to play.
@@ -579,9 +583,19 @@ class EffectWordsController extends ChangeNotifier {
   /// Words that may wait in the line.
   static const int _maxQueue = 6;
 
-  /// How long after the event a word starts at the soonest: the hit's own
-  /// number floats off first, and a word never covers it.
-  static const int leadMs = 900;
+  /// How long after the event a word starts at the soonest (when nothing holds
+  /// it: [holdWhile] null, as in tests); otherwise how long after the numbers
+  /// and effects have finished.
+  static const int leadMs = 150;
+
+  /// The longest a word waits for [holdWhile], so a stuck effect cannot keep
+  /// it back for ever.
+  static const int holdMaxMs = 2500;
+
+  /// While this says true (the fight's numbers and effects are playing) no
+  /// word starts: the word comes as the number fades, never over it. Null:
+  /// nothing holds a word back.
+  bool Function()? holdWhile;
 
   /// The pause between two words.
   static const int gapMs = 100;
@@ -596,8 +610,11 @@ class EffectWordsController extends ChangeNotifier {
       {required bool graffiti, int delayMs = 0}) {
     if (_plays.length >= _maxQueue) return;
     final prev = _plays.isEmpty ? null : _tail;
+    // Held by the fight's own effects, a word follows them: its own delay
+    // (a status effect's) is the effects' business then.
+    final delay = holdWhile == null ? delayMs : 0;
     final play = _Play(effectWordArt(text, kind, graffiti), figure,
-        (delayMs + leadMs).toDouble(), graffiti, prev);
+        (delay + leadMs).toDouble(), graffiti, prev);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -676,11 +693,18 @@ class _EffectWordLayerState extends State<EffectWordLayer>
   }
 
   void _tick(Duration elapsed) {
-    _clock += (elapsed - _last).inMicroseconds / 1000.0;
+    final dt = (elapsed - _last).inMicroseconds / 1000.0;
+    _clock += dt;
     _last = elapsed;
     final c = widget.controller;
+    final held = c.holdWhile?.call() ?? false;
     for (final p in c._plays) {
       if (p.startMs != null) continue;
+      if (held && p.heldMs < EffectWordsController.holdMaxMs) {
+        // The numbers and effects are still playing: wait for them.
+        p.heldMs += dt;
+        continue;
+      }
       var at = _clock + p.delayMs;
       final before = p.prev?.startMs;
       if (before != null) {

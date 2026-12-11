@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.323+1405]
+
+- Effect words, tighter (the user: "a round took about 9 s"): now that the fight waits for the presentation line (v2.10.320), a word no longer sits a fixed 0.9 s after its event: it holds while the fight's numbers and effects play and starts 150 ms after they finish, so it never covers a number and no time is wasted when the number is short. Each fight turn that had a word shortens by about the difference (the word still lasts 0.7 s, 0.1 s between words). A stuck effect cannot hold a word more than 2.5 s. Display only: no rule or number changed.
+
 ## [2.10.321+1403]
 
 - A harder Tower (the user: "way too easy; a careful player wins sometimes, not always"), live: a new climb plays rules 21, where the foes strike 8 % harder from floor 11 and have 8 % more health from floor 21 (a climb already begun keeps its foes). Smite the Wicked costs 4 mana and hits ×1.25 (was 3 mana, ×1.5): cast every round with no limit, it carried the cleric to 51 % at the top. Measured with a "careful player" who casts every spell its mana pays for: the top with every unlock falls from 51 % to 15 % at Heat 0 and from 25.5 % to 7 % at Heat 3; with no unlocks from 13.5 % to 1.8 %. A pin of the careful cleric and mage now guards it.
