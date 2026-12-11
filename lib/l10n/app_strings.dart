@@ -10678,24 +10678,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'status_burn_label': {AppLanguage.en: 'Burn', AppLanguage.fr: 'Brûlure'},
   'status_chill_label': {AppLanguage.en: 'Chill', AppLanguage.fr: 'Froid'},
   'status_shock_label': {AppLanguage.en: 'Charge', AppLanguage.fr: 'Charge'},
-  'status_frozen_label': {AppLanguage.en: 'Frozen', AppLanguage.fr: 'Gelé'},
+  'status_frozen_label': {AppLanguage.en: 'Frozen', AppLanguage.fr: 'Gel'},
   'chill_tip': {
     AppLanguage.en:
-        'Chilled ({n}): its hits are weaker. At 3 it freezes and loses a turn; one goes each turn; Fire melts it.',
+        'Chilled ({n}): its hits are weaker. Enough chill freezes it, and it loses a turn; the chill fades a little each turn; Fire melts it.',
     AppLanguage.fr:
-        'Transi ({n})\u00a0: ses coups sont plus faibles. À 3, il gèle et perd un tour\u00a0; un s’en va à chaque tour\u00a0; le Feu le fait fondre.',
+        'Transi ({n})\u00a0: ses coups sont plus faibles. Assez de froid le gèle et lui fait perdre un tour\u00a0; le froid s’atténue à chaque tour\u00a0; le Feu le fait fondre.',
   },
   'shock_tip': {
     AppLanguage.en:
-        'Charged ({n}): at 3 the charge strikes and it loses a turn; one goes each turn.',
+        'Charged ({n}): once the charge is full it discharges, and it loses a turn; the charge fades a little each turn.',
     AppLanguage.fr:
-        'Chargé ({n})\u00a0: à 3, la charge frappe et il perd un tour\u00a0; une s’en va à chaque tour.',
+        'Chargé ({n})\u00a0: quand la charge est pleine, elle se décharge et il perd un tour\u00a0; elle s’atténue à chaque tour.',
   },
   'frozen_tip': {
     AppLanguage.en:
-        'Frozen: it loses its next turn. A physical blow shatters the ice for a critical.',
+        'Frozen: it loses its next turn. A physical blow shatters the ice and lands as a critical.',
     AppLanguage.fr:
-        'Gelé\u00a0: il perd son prochain tour. Un coup physique brise la glace pour un coup critique.',
+        'Gelé\u00a0: il perd son prochain tour. Un coup physique brise la glace et frappe en critique.',
   },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
