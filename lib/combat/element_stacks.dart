@@ -219,8 +219,12 @@ StackOutcome stackAfterHit(
         bonus += extra;
         events.add(StackEvent(StackEventKind.shockResisted, amount: extra));
       } else {
-        next = applyStatusEffect(next,
-            const StatusEffect(type: StatusEffectType.stun, remainingTurns: 1));
+        next = applyStatusEffect(
+            next,
+            const StatusEffect(
+                type: StatusEffectType.stun,
+                remainingTurns: 1,
+                source: statusSourceElectricity));
         events.add(const StackEvent(StackEventKind.shocked));
       }
     } else {
