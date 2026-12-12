@@ -9,6 +9,12 @@ part of '../fight_screen.dart';
 /// figure), [slim] the plate only, [stacked] the plate over a tall figure.
 enum _PanelMode { wide, slim, stacked }
 
+/// The least height of the hero's slim plate on a boss floor: his name, his
+/// health and the row of his effects (statuses, stacks, a shield) in full, as
+/// the foe's plate shows its own (the user's "increase a bit the size of the
+/// player frame so the user can see the effect below health").
+const double _heroPlateMinH = 92;
+
 extension _TowerPanels on _FightScreenState {
   static const double _panelGap = 4;
 
@@ -269,7 +275,7 @@ extension _TowerPanels on _FightScreenState {
             : null;
         final heroFrame = heroNorthAsset(heroWalkOf(context));
         if (bossFrame != null && heroFrame != null && figures) {
-          const stripH = 70.0;
+          const stripH = _heroPlateMinH;
           final bh = total - stripH - _panelGap;
           panelFx.loneFoeX = 0.5;
           return SizedBox(
@@ -363,8 +369,9 @@ extension _TowerPanels on _FightScreenState {
           );
         }
         panelFx.loneFoeX = 0.74;
-        // The foe's panel one and a half times taller, "You" slim under it.
-        final fh = foeH * 1.5;
+        // The foe's panel one and a half times taller, "You" slim under it,
+        // never so slim that his effects row is cut.
+        final fh = min(foeH * 1.5, total - _panelGap - _heroPlateMinH);
         return Column(children: [
           SizedBox(height: fh, child: panel(fh, true, foeCards, figScale: 1.5)),
           const SizedBox(height: _panelGap),
