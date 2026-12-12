@@ -35,6 +35,9 @@ void main() {
         find.byKey(const Key('tower_spell_spell_arcane_bolt')), findsOneWidget);
     expect(
         find.byKey(const Key('tower_spell_spell_ember_wave')), findsOneWidget);
+    expect(find.byKey(const Key('tower_spells_list')), findsOneWidget);
+    expect(find.byKey(const Key('tower_spell_mana_spell_arcane_bolt')),
+        findsOneWidget);
     expect(find.text('2 Mana'), findsOneWidget);
     final row = find.byKey(const Key('tower_spell_spell_arcane_bolt'));
     await tester.tap(row);
