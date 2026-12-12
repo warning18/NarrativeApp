@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.329+1411]
+
+- Two fixes from the user's feedback. (1) Shocked! and Charged! are readable: their bolts and sparks sit above the letters (short, three segments) and the thin bristle bites are off for these two words, so nothing crosses a letter ("Shocked! has some little lines on it, making it unreadable"). (2) On a boss floor the hero's plate shows its whole effects row (the shield, the damage fist, a status or a stack, each with its count badge): its bottom edge is straight and horizontal instead of slanting up, and the plate is 114 px (it was 70) so no chip is cut; the boss's panel keeps its size and place, the dice board below gives up the room ("reduce slightly the die zone to enlarge the bottom of the user panel"). A normal floor and an Elite already had the room and are unchanged. Display only.
+
 ## [2.10.328+1410]
 
 - Burn, Chill, Shock and chains, live (the user's proposal A), both ways: what a hero does to a foe, a foe does to a hero. Fire hits burn (the more a skill hits, the less it burns; Pyre Heart, Ember Coal and Scorched Hymn trade their hit for the burn); rain shrinks a burn's tick and a rainstorm puts it out. Ice hits chill (each stack −10 % to the target's hits; Frozen at 3, or 2 in snow; a physical hit shatters the ice for a sure crit; Fire melts it); Electricity hits charge (Shocked at 3, or 2 in rain); Chain Lightning and Stormcaller jump to the next foe; floors 25 and 30 fight under a snowstorm. Bosses resist. Foes' critical hits stay off (the user's "remove enemy crit for now"). Smite the Wicked hits ×1.15 (was ×1.25): the cleric alone can wash these off and gained most. Careful player, every unlock: the top at Heat 0 14.8 % for the best calling, 12.4 % on average, the callings within 11–15 %; at Heat 3 6.7 % and 4.1 %.
