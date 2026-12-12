@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 - An electric stun on the plates (the user's pick of option 1): the Stun that three Charges set shows the stun bolt with sparks flying off it, sky blue in colour and still readable in the Tower's paper-white tiles, on both the hero's and the foe's plate; its pop-in says it was set by Charges and costs a turn. A stun from a bash keeps the plain bolt. Reads Core's source flag (StatusEffect.source, v2.10.330); no rule changes.
 
+## [2.10.333+1415]
+
+- The Tower sheet, from the user's feedback: a double tap on a skill opens its info pop-in (Dice tab face rows, the rank-up die tiles, the "place your new skill" card; a single tap still does what it did, the fight's die tile keeps its own double tap for locks). The "Basic skills" list is gone from the Dice tab: only the die's faces show, and a basic skill's rank and bonus ("rank 2, +2 damage") are in the pop-in of its Attack/Defend/Heal/Mana faces. A new fourth tab, Spells, lists the spells the hero knows (icon, name, mana cost, first sentence; a double tap opens the spell's pop-in; an empty state when none), and spell reward cards now fly to it. The detail pop-ins get inner padding (their text and values no longer touch the frame). Four tabs leave less room beside the floor title (the title shrinks or drops below sooner). EN and FR strings; placeholder book icon for the tab.
+
 ## [2.10.332+1414]
 
 - Fix (the user's hand test): when a skill card's face was still to choose and the next floor was an ambush taken straight into its fight, the ambush started first and the skill waited until after it. The new skill is now placed on its face (or declined) and saved first, then the ambush's banner and fight follow. The simulator's bot places it at the same point.

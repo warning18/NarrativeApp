@@ -29,8 +29,8 @@ import '../../widgets/ability_radar.dart'
 import '../../widgets/die_tile.dart';
 import '../../widgets/level_up_art.dart' show LevelUpStatsArea, LevelUpSymbol;
 import 'ink/ink_palette.dart';
-import 'tower_basic_marks.dart';
 import 'tower_ink_tabs.dart';
+import 'tower_spells_view.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
 import '../../widgets/rolling_die.dart';
@@ -46,7 +46,7 @@ import '../../data/tower/tower_rewards.dart' show TowerReward;
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
-enum TowerBookmark { stats, gear, dice }
+enum TowerBookmark { stats, gear, dice, spells }
 
 TextStyle _prose(double s, Color c, {FontWeight? w}) => TextStyle(
     fontFamily: InkFonts.prose,
@@ -63,9 +63,9 @@ TextStyle _display(double s, Color c) =>
 TowerBookmark towerTabOf(TowerRewardKind kind) => switch (kind) {
       TowerRewardKind.die ||
       TowerRewardKind.skill ||
-      TowerRewardKind.spell ||
       TowerRewardKind.fuse =>
         TowerBookmark.dice,
+      TowerRewardKind.spell => TowerBookmark.spells,
       TowerRewardKind.gear || TowerRewardKind.bundle => TowerBookmark.gear,
       _ => TowerBookmark.stats,
     };
@@ -214,6 +214,9 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
         if (towerShows(ref, 'dice'))
           tab(TowerBookmark.dice, 'assets/visuals/ink/bm_dice.png',
               'tower_bm_dice'),
+        if (towerShows(ref, 'dice'))
+          tab(TowerBookmark.spells, 'assets/visuals/ink/bm_spells.png',
+              'tower_bm_spells'),
       ]),
     );
   }
@@ -297,7 +300,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
     this.onSwitch,
   });
 
-  /// The ribbon's tabs (Gear | Stats | Dice) switch the panel in place.
+  /// The ribbon's tabs (Gear | Stats | Dice | Spells) switch the panel in place.
   final void Function(TowerBookmark)? onSwitch;
 
   final TowerRun run;
@@ -312,6 +315,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
       TowerBookmark.stats => 'tower_bm_title_stats',
       TowerBookmark.gear => 'tower_bm_title_gear',
       TowerBookmark.dice => 'tower_bm_title_dice',
+      TowerBookmark.spells => 'tower_bm_title_spells',
     };
     return Material(
       type: MaterialType.transparency,
@@ -343,7 +347,8 @@ class TowerBookmarkPanel extends ConsumerWidget {
                   for (final b in const [
                     TowerBookmark.gear,
                     TowerBookmark.stats,
-                    TowerBookmark.dice
+                    TowerBookmark.dice,
+                    TowerBookmark.spells
                   ])
                     Flexible(
                       child: GestureDetector(
@@ -387,7 +392,8 @@ class TowerBookmarkPanel extends ConsumerWidget {
                   const order = [
                     TowerBookmark.gear,
                     TowerBookmark.stats,
-                    TowerBookmark.dice
+                    TowerBookmark.dice,
+                    TowerBookmark.spells
                   ];
                   final v = d.primaryVelocity ?? 0;
                   final i = order.indexOf(which) +
@@ -405,6 +411,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
             TowerBookmark.gear =>
               TowerInventoryView(run: run, data: data, hero: hero),
             TowerBookmark.dice => _DiceView(data: data, hero: hero),
+            TowerBookmark.spells => TowerSpellsView(hero: hero),
           },
         ),
       ),
@@ -688,17 +695,6 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                         selected: _face == i,
                         onTap: () => setState(() => _face = i)),
                   ),
-                // The basic skills' ranks, one row each (v2.10.280).
-                if (ref.watch(towerBasicMarksProvider) case final marks
-                    when marks.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text(tr(ref, 'tower_basic_section'),
-                      key: const Key('tower_basic_section'),
-                      style: _prose(12, inkGrey)),
-                  const SizedBox(height: 4),
-                  for (final e in marks.entries)
-                    InkBasicSkillRow(faceType: e.key, mark: e.value),
-                ],
               ]),
             ),
           ),
