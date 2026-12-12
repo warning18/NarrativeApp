@@ -52,7 +52,7 @@ void main() {
         find.byKey(const Key('tower_face_badge_basic_strike')), findsNothing);
   });
 
-  testWidgets('the Dice tab names the faces and lists the skills ranked',
+  testWidgets('the Dice tab names the faces; a double tap opens the skill info',
       (tester) async {
     await tester.runAsync(loadAppFonts);
     final run = climb152(5).copyWith(floor: 4, taken: {
@@ -69,22 +69,19 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
     await rig.settle(30);
     expect(find.text('Strike'), findsWidgets);
-    await tester.drag(
-        find.byType(SingleChildScrollView).last, const Offset(0, -300));
+    // The list of basic skills is gone: only the die's faces show.
+    expect(find.byKey(const Key('tower_basic_section')), findsNothing);
+    expect(find.byKey(const Key('tower_basic_row_basic_strike')), findsNothing);
+    // A double tap on a numbered face opens its basic skill's info pop-in,
+    // with the rank and what it adds.
+    final row = find.text('Strike').first;
+    await tester.tap(row);
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.tap(row);
     await rig.settle(20);
-    expect(find.byKey(const Key('tower_basic_section')), findsOneWidget);
-    for (final id in [
-      'basic_strike',
-      'basic_guard',
-      'basic_mend',
-      'basic_focus'
-    ]) {
-      expect(find.byKey(Key('tower_basic_row_$id')), findsOneWidget,
-          reason: id);
-    }
-    expect(find.text('rank 2 · +2 damage'), findsOneWidget);
-    expect(find.text('rank 1 · +1 block'), findsOneWidget);
-    expect(find.text('rank 0'), findsNWidgets(2));
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Rank'), findsOneWidget);
+    expect(find.text('+2 damage'), findsOneWidget);
     expect(rig.errors, isEmpty);
   });
 }
