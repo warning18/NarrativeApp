@@ -222,12 +222,6 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           key: Key('tower_place_face_$i'),
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _sel = i),
-          // A double tap reads the skill on the face (v2.10.333).
-          onDoubleTap: i == sel
-              ? () => showTowerSkillInfo(context, ref, skillId)
-              : held == null
-                  ? null
-                  : () => showTowerSkillInfo(context, ref, held),
           child: body,
         ),
       );
