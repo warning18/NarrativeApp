@@ -72,7 +72,7 @@ class InkTabTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 48,
+        width: 40,
         height: 72,
         child: Stack(children: [
           Positioned.fill(
