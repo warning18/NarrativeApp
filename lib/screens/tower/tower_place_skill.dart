@@ -28,6 +28,7 @@ import '../../widgets/rolling_die.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
+import 'tower_skill_info.dart';
 import 'tower_face_disc.dart';
 import 'tower_place_ring.dart';
 
@@ -221,6 +222,12 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           key: Key('tower_place_face_$i'),
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _sel = i),
+          // A double tap reads the skill on the face (v2.10.333).
+          onDoubleTap: i == sel
+              ? () => showTowerSkillInfo(context, ref, skillId)
+              : held == null
+                  ? null
+                  : () => showTowerSkillInfo(context, ref, held),
           child: body,
         ),
       );
@@ -280,33 +287,38 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                     ),
                     InkSeasonBehind(
                         child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                          color: inkDark.withValues(alpha: 0.92),
-                          border: Border.all(color: inkGold, width: 2)),
-                      child: Row(children: [
-                        SkillPixelIcon(skillId, size: IconSize.s32),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                              Text(name,
-                                  key: const Key('tower_place_skill'),
-                                  style: const TextStyle(
-                                      fontFamily: InkFonts.display,
-                                      fontSize: 17,
-                                      color: inkPaper)),
-                              Text(tr(ref, 'tower_place_hint'),
-                                  style: const TextStyle(
-                                      fontFamily: InkFonts.prose,
-                                      fontSize: 12.5,
-                                      height: 1.25,
-                                      color: inkGrey)),
-                            ])),
-                      ]),
-                    )),
+                            margin: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                                color: inkDark.withValues(alpha: 0.92),
+                                border: Border.all(color: inkGold, width: 2)),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onDoubleTap: () =>
+                                  showTowerSkillInfo(context, ref, skillId),
+                              child: Row(children: [
+                                SkillPixelIcon(skillId, size: IconSize.s32),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                      Text(name,
+                                          key: const Key('tower_place_skill'),
+                                          style: const TextStyle(
+                                              fontFamily: InkFonts.display,
+                                              fontSize: 17,
+                                              color: inkPaper)),
+                                      Text(tr(ref, 'tower_place_hint'),
+                                          style: const TextStyle(
+                                              fontFamily: InkFonts.prose,
+                                              fontSize: 12.5,
+                                              height: 1.25,
+                                              color: inkGrey)),
+                                    ])),
+                              ]),
+                            ))),
                     const SizedBox(height: 8),
                     Center(
                       child: InkSeasonBehind(

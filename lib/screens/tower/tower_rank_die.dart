@@ -24,6 +24,7 @@ import '../../widgets/die_3d.dart';
 import '../../widgets/die_skins.dart';
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart' show towerBasicUnitKey;
+import 'tower_skill_info.dart';
 
 /// The indexes of the faces of [faces] that hold [skillId]: a Skill face by
 /// the skill set on it ([assigned], by index) or else linked to it.
@@ -159,7 +160,7 @@ class TowerRankDie extends ConsumerWidget {
                         shadows: plated ? diePlateGlyphShadows : null)),
             ]);
       final tint = kind == FaceKind.attack ? inkRed : inkGrey;
-      return AnimatedOpacity(
+      final tile0 = AnimatedOpacity(
         key: Key('tower_rank_die_face_$i'),
         duration: Motion.fast,
         opacity: on || lit.isEmpty ? 1 : 0.5,
@@ -184,6 +185,13 @@ class TowerRankDie extends ConsumerWidget {
           ),
         ),
       );
+      // A double tap on a skill face reads the skill (v2.10.333).
+      return isSkill
+          ? GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onDoubleTap: () => showTowerSkillInfo(context, ref, id),
+              child: tile0)
+          : tile0;
     }
 
     return Column(
