@@ -36,6 +36,7 @@ import 'tower_coin_sink.dart';
 import 'tower_coins.dart';
 import 'tower_doors.dart';
 import 'tower_floors.dart';
+import 'tower_grudges.dart' show towerNoteAntagonised, towerRivalHolds;
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_rewards.dart' show TowerReward;
@@ -663,8 +664,13 @@ _Drawn? _storeOf(TowerRun run, int floor) {
 /// very next floor (a fall or a skip passes the store by, like the
 /// spoils). [next] as it is otherwise. Then, on a door climb (rules 12),
 /// the doors of a fork's landing dealt (towerDealDoors).
-TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) =>
-    towerDealDoors(_withStore(chose, next, data: data), data: data);
+TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) {
+  final opened =
+      towerDealDoors(_withStore(chose, next, data: data), data: data);
+  // A card taken: the clans it antagonised brought up to date (a rival's
+  // clan grudge, tower_grudges.dart).
+  return data == null ? opened : towerNoteAntagonised(opened, data.clans);
+}
 
 TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
   if ((!chose.isDescent && chose.events < towerPeacefulEvents) ||
@@ -1252,6 +1258,8 @@ _Drawn? _eventOf(TowerRun run) {
       run.setbacks >= towerSetbacksPerRun) {
     return null;
   }
+  // Rules 22: a rival only from floor 4 and for a reason (tower_grudges.dart).
+  if (drawn.kind == TowerEventKind.rival && !towerRivalHolds(run)) return null;
   return drawn;
 }
 

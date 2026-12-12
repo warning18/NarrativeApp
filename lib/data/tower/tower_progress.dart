@@ -24,6 +24,8 @@ class TowerProgress {
     this.heatWonBy = const {},
     this.mastery = const {},
     this.favour = const {},
+    this.kills = const {},
+    this.lastAntagonised = const {},
     this.perks = const {},
     this.worn = const [],
     this.trims = const {},
@@ -77,6 +79,11 @@ class TowerProgress {
         },
         mastery: _intMap(json['mastery']),
         favour: _intMap(json['favour']),
+        kills: _intMap(json['kills']),
+        lastAntagonised: {
+          for (final k in (json['lastAntagonised'] as List?) ?? const [])
+            k.toString(),
+        },
         carteWon: {
           for (final k in (json['carteWon'] as List?) ?? const []) k.toString(),
         },
@@ -228,6 +235,12 @@ class TowerProgress {
   /// end of every climb; counted only, read by the clan ranks to come. A
   /// clan with none is absent.
   final Map<String, int> favour;
+
+  /// The foes slain in every climb, by enemy id (TowerRun.slain added at its
+  /// end), and the clans the last climb ended antagonised with
+  /// (TowerRun.antagonised): a rival's reasons (tower_grudges.dart).
+  final Map<String, int> kills;
+  final Set<String> lastAntagonised;
 
   /// The highest Heat won with calling [callingId], -1 when none.
   int heatWonByCalling(String callingId) => heatWonBy[callingId] ?? -1;
@@ -457,6 +470,8 @@ class TowerProgress {
               run.professionId: n,
           }),
           favour: _added(favour, towerFavourOf(run)),
+          kills: _added(kills, run.slain),
+          lastAntagonised: run.antagonised,
           heatWonBy: !run.carte &&
                   run.status == TowerStatus.won &&
                   run.heat > heatWonByCalling(run.professionId)
@@ -510,6 +525,8 @@ class TowerProgress {
     Map<String, int>? heatWonBy,
     Map<String, int>? mastery,
     Map<String, int>? favour,
+    Map<String, int>? kills,
+    Set<String>? lastAntagonised,
     Set<String>? perks,
     List<String>? worn,
     Set<String>? trims,
@@ -545,6 +562,8 @@ class TowerProgress {
         heatWonBy: heatWonBy ?? this.heatWonBy,
         mastery: mastery ?? this.mastery,
         favour: favour ?? this.favour,
+        kills: kills ?? this.kills,
+        lastAntagonised: lastAntagonised ?? this.lastAntagonised,
         perks: perks ?? this.perks,
         worn: worn ?? this.worn,
         trims: trims ?? this.trims,
@@ -583,6 +602,12 @@ class TowerProgress {
           'favour': {
             for (final k in favour.keys.toList()..sort()) k: favour[k],
           },
+        if (kills.isNotEmpty)
+          'kills': {
+            for (final k in kills.keys.toList()..sort()) k: kills[k],
+          },
+        if (lastAntagonised.isNotEmpty)
+          'lastAntagonised': (lastAntagonised.toList()..sort()),
         if (carteBest.isNotEmpty)
           'carteBest': {
             for (final k in carteBest.keys.toList()..sort()) k: carteBest[k],

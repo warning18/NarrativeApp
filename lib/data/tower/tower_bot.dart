@@ -8,6 +8,7 @@
 // the bot tries it before it rolls it (towerBotRollBest).
 
 import 'tower_calm_first.dart' show towerStraightAmbush;
+import 'tower_grudges.dart' show towerWithPast;
 import 'tower_fresh.dart' show TowerBargainDeal;
 import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
@@ -278,6 +279,8 @@ TowerRun playTowerRun({
           rules: rules,
           data: data,
         );
+  // Rivals with a reason (tower_grudges.dart): the record's past copied in.
+  run = towerWithPast(run, progress);
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,
@@ -368,7 +371,11 @@ TowerRun playTowerRun({
                           ? descentFloorOf(run, data)
                           : (run.shortcut ?? false) || towerDoorEliteOf(run)
                               ? towerShortcutFloor(floors[run.floor - 1])
-                              : floors[run.floor - 1]))));
+                              // The calm first fight, as the game's
+                              // (towerFloorOf; v2.10.335).
+                              : run.calmFirst && run.floor == 1
+                                  ? floors[0].calmed()
+                                  : floors[run.floor - 1]))));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
       final potionsBefore = hero.potions;

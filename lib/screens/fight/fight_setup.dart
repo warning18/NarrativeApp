@@ -48,7 +48,10 @@ extension _FightSetup on _FightScreenState {
         (plain || !session.featureOpen(GameFeature.conditions)
             ? null
             : rollBattlefieldCondition(
-                enemyCount: entries.length, random: _random, light: _light));
+                enemyCount: entries.length,
+                random: _random,
+                light: _light,
+                ambush: !modifiers.noAmbush));
     // The day's sky over the party (v1.208): none for a lesson or a test;
     // in the Tower, the floor's on rules 13 (modifiers.sky), else none.
     _sky = lesson || modifiers.isTest || modifiers.tower

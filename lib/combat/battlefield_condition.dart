@@ -65,7 +65,8 @@ BattlefieldCondition? battlefieldConditionFromName(String? name) {
 
 /// Rolls this fight's condition, or null (the common case). Cramped only
 /// makes sense against three or more enemies, so it's left out of the pool
-/// for anything smaller. A fight fought after dusk ([light] 'night' or
+/// for anything smaller; [ambush] false leaves Ambush out (the Tower's
+/// first floors). A fight fought after dusk ([light] 'night' or
 /// 'dark', see place_traits.dart) is likelier to have one at all, and
 /// likelier to be Dark.
 BattlefieldCondition? rollBattlefieldCondition({
@@ -73,6 +74,7 @@ BattlefieldCondition? rollBattlefieldCondition({
   required Random random,
   double chance = _battlefieldConditionChance,
   String light = '',
+  bool ambush = true,
 }) {
   final odds = switch (light) {
     'night' => max(chance, 0.4),
@@ -81,7 +83,7 @@ BattlefieldCondition? rollBattlefieldCondition({
   };
   if (random.nextDouble() >= odds) return null;
   final pool = <BattlefieldCondition>[
-    BattlefieldCondition.ambush,
+    if (ambush) BattlefieldCondition.ambush,
     // The dark fills the pool the darker it is: one share by day, three at
     // night, five in the pitch dark.
     ...List.filled(

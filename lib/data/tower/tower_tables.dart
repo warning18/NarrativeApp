@@ -156,10 +156,23 @@ const Map<String, double> towerProfessionPeakScale = {
 /// strike 8 % harder from floor 11 and have 8 % more health from floor 21.
 /// A climb begun on rules 20 keeps the foes as they were. Live: a new climb
 /// plays rules 21 (20 is the switch back).
-const int towerRulesLive = 21;
+///
+/// 22, quieter first floors and rivals with a reason (towerQuietEarlyRules,
+/// tower_grudges.dart, the user's calls of 12 December 2026): no ambush on
+/// floors 1 to 3 (the early floors' forced ambush gone, none rolled there);
+/// a rival only from floor 4 and only for a reason (a clan antagonised this
+/// climb or the last, or the same foe slain towerHunterKills times across
+/// climbs). A climb begun on rules 21 keeps its ambushes and rivals. Live: a
+/// new climb plays rules 22 (21 is the switch back).
+const int towerRulesLive = 22;
+
+/// The first rules with no ambush on floors 1 to [towerEarlyFloors] (rules
+/// 22): the early floors keep their numbers (towerEarlyScale, the unlock
+/// damage, the recovery), not the forced ambush.
+const int towerQuietEarlyRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 21;
+const int towerRulesMax = 22;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -498,6 +511,17 @@ const double towerEarlyRecoveryShare = .25;
 /// floors 1 to [towerEarlyFloors]).
 bool towerEarlyFloorOf(int rules, int floor) =>
     rules >= towerEarlyRules && floor >= 1 && floor <= towerEarlyFloors;
+
+/// Whether [floor] of a climb on rules [rules] opens with the forced ambush:
+/// an early floor (towerEarlyFloorOf) before rules [towerQuietEarlyRules].
+bool towerForcedAmbushOf(int rules, int floor) =>
+    towerEarlyFloorOf(rules, floor) && rules < towerQuietEarlyRules;
+
+/// Whether a fight on [floor] of a climb on rules [rules] may roll an
+/// Ambush (a battlefield condition): not on floors 1 to [towerEarlyFloors]
+/// from rules [towerQuietEarlyRules].
+bool towerAmbushRollOf(int rules, int floor) =>
+    rules < towerQuietEarlyRules || floor > towerEarlyFloors;
 
 /// The early floors' foes' damage factor for a hero of [raceId] and
 /// [professionId] owning [unlocksOwned] unlocks, on [floor] of a climb on

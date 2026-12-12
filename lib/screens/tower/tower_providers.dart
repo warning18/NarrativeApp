@@ -19,6 +19,7 @@ import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
 import '../../data/tower/tower_descent.dart' show towerDescentRules;
 import '../../data/tower/tower_clans_open.dart'
     show towerStartPoolFor, towerUnlockOffered;
+import '../../data/tower/tower_grudges.dart' show towerWithPast;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
 import '../../data/tower/tower_clan_rank.dart'
     show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
@@ -397,6 +398,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // Calling mastery (tower_mastery.dart): its rank 2 die from the
     // calling's points, when the trial is on.
     final mastery = _mastery?.call() ?? towerMasteryOn;
+    // Rivals with a reason (tower_grudges.dart): the record's past copied in.
+    started = towerWithPast(started, progress);
     final run = started.copyWith(
         clanRank: clanRank,
         clanRanks: clanRanks,
