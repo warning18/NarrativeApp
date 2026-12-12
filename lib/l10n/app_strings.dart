@@ -10721,7 +10721,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'status_shocked_label': {
     AppLanguage.en: 'Shocked',
-    AppLanguage.fr: 'Foudroyé'
+    AppLanguage.fr: 'Électrisé'
   },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
@@ -14566,7 +14566,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'word_shatter': {AppLanguage.en: 'Shatter!', AppLanguage.fr: 'Brisé\u00a0!'},
   'word_shocked': {
     AppLanguage.en: 'Shocked!',
-    AppLanguage.fr: 'Foudroyé\u00a0!'
+    AppLanguage.fr: 'Électrisé\u00a0!'
   },
   'word_chain': {AppLanguage.en: 'Chain!', AppLanguage.fr: 'Chaîne\u00a0!'},
   'word_putout': {AppLanguage.en: 'Put out!', AppLanguage.fr: 'Éteint\u00a0!'},
