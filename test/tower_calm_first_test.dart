@@ -141,7 +141,9 @@ void main() {
     expect(kept / all, greaterThan(.95));
   });
 
-  test('a new skill waiting is placed on the landing after the ambush', () {
+  test(
+      'a new skill waiting is placed before the ambush\'s fight (v2.10.332, '
+      'the user\'s hand test)', () {
     towerSkillFaceOverride = true;
     final skill = [
       for (final MapEntry(:key, :value) in data.skills.entries)
@@ -154,9 +156,26 @@ void main() {
     TowerRun on(int f) => base.copyWith(floor: f, taken: {
           1: TowerReward(TowerRewardKind.skill, id: skill),
         });
+    // Floor 2 is an ambush taken straight into its fight; the skill card
+    // taken on floor 1 waits for its face: the face first.
+    expect(towerStraightAmbush(on(2)), isTrue);
     expect(towerPendingSkillOf(on(2), data), skill);
-    expect(towerLandingStepOf(on(2), data), TowerLandingStep.fight);
-    expect(towerLandingStepOf(on(4), data), TowerLandingStep.placeSkill);
+    expect(towerLandingStepOf(on(2), data), TowerLandingStep.placeSkill);
+    // Placed on a face: saved on the run, then the ambush's fight.
+    final face = towerSkillFacesOf(on(2), data)
+        .firstWhere((f) => !f.locked && f.skillId != skill)
+        .index;
+    final placed = towerPlaceSkill(on(2), data, face);
+    expect(placed.skillPlaced, isNotEmpty);
+    expect(towerHeroOf(placed, data).diceSkillAssignments['$face'], skill);
+    expect(towerPendingSkillOf(placed, data), isNull);
+    expect(towerLandingStepOf(placed, data), TowerLandingStep.fight);
+    // Declined ("keep my die as it is"): saved too, then the fight.
+    final declined = towerPlaceSkill(on(2), data, towerSkillKeptOff);
+    expect(declined.skillPlaced, isNotEmpty);
+    expect(towerLandingStepOf(declined, data), TowerLandingStep.fight);
+    // The bot does the same: its face before the ambush's first round.
+    expect(towerPendingSkillOf(towerBotPlaceSkills(on(2), data), data), isNull);
   });
 
   test('the bot climbs with it', () {

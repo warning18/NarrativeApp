@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.332+1414]
+
+- Fix (the user's hand test): when a skill card's face was still to choose and the next floor was an ambush taken straight into its fight, the ambush started first and the skill waited until after it. The new skill is now placed on its face (or declined) and saved first, then the ambush's banner and fight follow. The simulator's bot places it at the same point.
+
 ## [2.10.330+1412]
 
 - A stun from Shock now says where it came from: the Stun that three Charges set (two under rain) carries `source: Electricity`, on a foe or a hero alike, so the plate can show it as electric (UX, next). A shield bash's stun and every other effect carry none. No rule or number changed: the stun lasts one turn as before.
