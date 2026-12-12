@@ -146,8 +146,8 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                                   Text(tr(ref, 'tower_unlock_${u.id}'),
                                       style: paper.bodyMedium),
                                   Text(
-                                      tr(ref, 'tower_marks_cost')
-                                          .replaceAll('{n}', '${u.cost}'),
+                                      tr(ref, 'tower_marks_cost').replaceAll(
+                                          '{n}', '${progress.unlockCost(u)}'),
                                       style: paper.bodySmall
                                           ?.copyWith(color: inkSlate)),
                                 ],

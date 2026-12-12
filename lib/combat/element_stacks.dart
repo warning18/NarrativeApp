@@ -27,13 +27,13 @@ import '../data/climate.dart' show WeatherKind;
 import '../data/weather_effects.dart';
 import 'status_effect.dart';
 
-/// Whether Ice hits chill (and freeze, shatter, melt). Off until swept.
-const bool chillLive = false;
+/// Whether Ice hits chill (and freeze, shatter, melt). Live since v2.10.326.
+const bool chillLive = true;
 bool? chillOverride;
 bool get chillOn => chillOverride ?? chillLive;
 
-/// Whether Electricity hits charge (and shock, chain). Off until swept.
-const bool shockLive = false;
+/// Whether Electricity hits charge (and shock, chain). Live since v2.10.326.
+const bool shockLive = true;
 bool? shockOverride;
 bool get shockOn => shockOverride ?? shockLive;
 
@@ -265,7 +265,8 @@ int stackPowerOf(Map<String, dynamic>? skill, String element) {
 // --- Foes' critical hits ----------------------------------------------------
 
 /// Whether a foe's blow can strike critical, as a hero's does (the user's
-/// "enemy and player are the same"). Off until swept.
+/// "enemy and player are the same"). Off: the user's "remove enemy crit for
+/// now" (v2.10.326), until the melee callings have an answer to them.
 const bool foeCritLive = false;
 bool? foeCritOverride;
 bool get foeCritOn => foeCritOverride ?? foeCritLive;

@@ -403,8 +403,8 @@ void _careers(String out, TowerData data) {
                 if (progress.canBuy(u.id)) u
             ]..sort((a, b) => a.cost.compareTo(b.cost));
             if (options.isNotEmpty) {
+              spent += progress.unlockCost(options.first);
               progress = progress.buy(options.first.id);
-              spent += options.first.cost;
               bought = true;
             } else if (progress.treeFull) {
               for (final perk in towerPerks) {
