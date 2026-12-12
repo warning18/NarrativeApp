@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.328+1410]
+
+- Burn, Chill, Shock and chains, live (the user's proposal A), both ways: what a hero does to a foe, a foe does to a hero. Fire hits burn (the more a skill hits, the less it burns; Pyre Heart, Ember Coal and Scorched Hymn trade their hit for the burn); rain shrinks a burn's tick and a rainstorm puts it out. Ice hits chill (each stack −10 % to the target's hits; Frozen at 3, or 2 in snow; a physical hit shatters the ice for a sure crit; Fire melts it); Electricity hits charge (Shocked at 3, or 2 in rain); Chain Lightning and Stormcaller jump to the next foe; floors 25 and 30 fight under a snowstorm. Bosses resist. Foes' critical hits stay off (the user's "remove enemy crit for now"). Smite the Wicked hits ×1.15 (was ×1.25): the cleric alone can wash these off and gained most. Careful player, every unlock: the top at Heat 0 14.8 % for the best calling, 12.4 % on average, the callings within 11–15 %; at Heat 3 6.7 % and 4.1 %.
+- The first Marks: the Shield first, at 10 Marks (was 15), the Flame Die 15 (was 10), and the first unlock a player buys costs 6, so it comes after one climb (57 of 60 simulated players). The Shield bought first takes a careful climb from floor 11.8 to 15.4 (Heat 0); the Flame Die first gave +0.4.
+
 ## [2.10.327+1409]
 
 - The elements in the fight's words and plates (the user: "build the board as is, keep V1 for onomatopoeias"): Frozen!, Shatter!, Shocked!, Chain! and Put out! join the effect words, each told by the fight's own events in the same strict line (a Chill or Charge stack alone says nothing: its chip does; Put out! when a Burn goes out, Doused! stays for a Fire hit the sky dampened). On the plates, Chill, Charge and Frozen get their own icons (a snowflake, a spark, a block of ice) instead of the Weaken arrow and the Stun bolt, and the stacks read "2/3" (2 under snow for Chill, under rain for Charge) with a pop-in that says what the next stack does ("2/3 chill: its hits do −20%; at 3 it freezes"). Brush lettering is now the only style: the Brush / Graffiti setting and the Graffiti painter are gone. Display only: no rule or number changed.
