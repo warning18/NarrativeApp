@@ -9,11 +9,12 @@ part of '../fight_screen.dart';
 /// figure), [slim] the plate only, [stacked] the plate over a tall figure.
 enum _PanelMode { wide, slim, stacked }
 
-/// The least height of the hero's slim plate on a boss floor: his name, his
-/// health and the row of his effects (statuses, stacks, a shield) in full, as
-/// the foe's plate shows its own (the user's "increase a bit the size of the
-/// player frame so the user can see the effect below health").
-const double _heroPlateMinH = 92;
+/// The height of the hero's slim plate on a boss floor: his name, his health
+/// and the row of his effects (statuses, stacks, a shield) in full, under a
+/// straight bottom edge (the user: "just need the bottom bar of the player
+/// panel to be fully horizontal"). The boss's panel keeps its size: the board
+/// grows by what the plate needs.
+const double _heroPlateH = 102;
 
 extension _TowerPanels on _FightScreenState {
   static const double _panelGap = 4;
@@ -71,6 +72,7 @@ extension _TowerPanels on _FightScreenState {
       bool insetAtGutterRight = false,
       double plateRight = 0,
       bool showPips = true,
+      bool straightBottom = false,
       Widget? overlay,
       List<Offset> Function(double w, double h)? shape,
     }) =>
@@ -90,7 +92,7 @@ extension _TowerPanels on _FightScreenState {
                       const Offset(6, 6),
                       Offset(w - 6, 6),
                       Offset(w - 6, height - 6),
-                      Offset(6, height - 14),
+                      Offset(6, straightBottom ? height - 6 : height - 14),
                     ]);
           final wide = mode == _PanelMode.wide;
           final stacked = mode == _PanelMode.stacked;
@@ -275,11 +277,13 @@ extension _TowerPanels on _FightScreenState {
             : null;
         final heroFrame = heroNorthAsset(heroWalkOf(context));
         if (bossFrame != null && heroFrame != null && figures) {
-          const stripH = _heroPlateMinH;
-          final bh = total - stripH - _panelGap;
+          // The boss's panel is what it was (a 70 px strip under it); the
+          // hero's plate takes what it needs on top.
+          const stripH = _heroPlateH;
+          final bh = total - 70.0 - _panelGap;
           panelFx.loneFoeX = 0.5;
           return SizedBox(
-            height: total,
+            height: bh + _panelGap + stripH,
             child: Stack(clipBehavior: Clip.none, children: [
               Column(children: [
                 SizedBox(
@@ -295,6 +299,7 @@ extension _TowerPanels on _FightScreenState {
                                 // The odds (Crit, Block...) are drawn over
                                 // the hero, below: he must not hide one.
                                 showPips: false,
+                                straightBottom: true,
                                 plateRight: box.maxWidth * 0.3))),
               ]),
               // The boss stands over its panel's header strip (name, health
@@ -369,16 +374,16 @@ extension _TowerPanels on _FightScreenState {
           );
         }
         panelFx.loneFoeX = 0.74;
-        // The foe's panel one and a half times taller, "You" slim under it,
-        // never so slim that his effects row is cut.
-        final fh = min(foeH * 1.5, total - _panelGap - _heroPlateMinH);
+        // The foe's panel one and a half times taller, "You" slim under it.
+        final fh = foeH * 1.5;
+        final ph = max(total - fh - _panelGap, _heroPlateH);
         return Column(children: [
           SizedBox(height: fh, child: panel(fh, true, foeCards, figScale: 1.5)),
           const SizedBox(height: _panelGap),
           SizedBox(
-              height: total - fh - _panelGap,
-              child: panel(total - fh - _panelGap, false, partyCards,
-                  mode: _PanelMode.slim)),
+              height: ph,
+              child: panel(ph, false, partyCards,
+                  mode: _PanelMode.slim, straightBottom: true)),
         ]);
       case TowerPanelLayout.rival:
         // Two tall panels side by side, facing each other, a slanted gutter:

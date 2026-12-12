@@ -1,6 +1,7 @@
 // The hero's plate on a boss floor (the user's "increase a bit the size of the
-// player frame so the user can see the effect below health"): the boss layout
-// gives it at least 92 px, so the row of its effects shows in full.
+// player frame so the user can see the effect below health", then "just need
+// the bottom bar of the player panel to be fully horizontal"): the row of his
+// effects shows in full, under a straight bottom edge, the boss's panel as it was.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,6 +10,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart'
     show InkSlantPanel;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 
@@ -27,8 +29,7 @@ void main() {
     towerBonfireOn = false;
     towerAmbushSkipsFire = false;
   });
-  testWidgets(
-      'on a boss floor the hero\'s plate is tall enough for its effects',
+  testWidgets('on a boss floor the hero\'s effects row shows in full',
       (tester) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/ux_boss_plate', AppLanguage.en);
@@ -56,12 +57,20 @@ void main() {
     for (var k = 0; k < 40; k++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    // The foe's panel above, the hero's under it: his is never cut short.
+    // The foe's panel above, the hero's under it: every chip of the hero's
+    // effects row ends inside his plate, not cut by its bottom edge.
     final panels = find.byType(InkSlantPanel);
     expect(panels, findsAtLeastNWidgets(2));
-    final heroH = tester.getSize(panels.at(1)).height;
-    expect(heroH, greaterThanOrEqualTo(92),
-        reason: 'the hero\'s plate on a boss floor is $heroH px: his effects '
-            'row (below his health) would be cut');
+    final plate = tester.getRect(panels.at(1));
+    final chips = find.descendant(
+        of: panels.at(1), matching: find.byType(FightEffectChip));
+    expect(chips, findsAtLeastNWidgets(1),
+        reason: 'the hero has an effects row');
+    for (final e in chips.evaluate()) {
+      final chip = tester.getRect(find.byWidget(e.widget));
+      expect(chip.bottom, lessThanOrEqualTo(plate.bottom - 2),
+          reason: 'a chip ends at ${chip.bottom}, the hero\'s plate at '
+              '${plate.bottom}: its bottom edge cuts the effects row');
+    }
   });
 }
