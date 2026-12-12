@@ -4,10 +4,18 @@
 // and the impact now ("Next turn: -4 HP, 2 turns left"). The icons' pop-ins,
 // the die sheet's legend and the fighters' plates all read these.
 import '../combat/element_stacks.dart' show chillPercentPerStack;
-import '../combat/status_effect.dart' show StatusTick;
+import '../combat/status_effect.dart'
+    show StatusEffect, StatusEffectType, StatusTick, statusSourceElectricity;
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart' show trFor;
 import 'fight_effect_icons.dart' show FightEffect;
+
+/// The chip of a stun: the electric one when Shock set it (v2.10.331), the
+/// plain bolt for every other stun (a bash).
+FightEffect stunChipOf(StatusEffect stun) =>
+    stun.type == StatusEffectType.stun && stun.source == statusSourceElectricity
+        ? FightEffect.shocked
+        : FightEffect.stun;
 
 /// The general rule of [effect], or '' when it has none here.
 String fightEffectRule(AppLanguage lang, FightEffect effect) =>
@@ -15,6 +23,7 @@ String fightEffectRule(AppLanguage lang, FightEffect effect) =>
       FightEffect.poison => trFor(lang, 'gloss_poison'),
       FightEffect.burn => trFor(lang, 'gloss_burn'),
       FightEffect.stun => trFor(lang, 'gloss_stun'),
+      FightEffect.shocked => trFor(lang, 'gloss_shocked'),
       FightEffect.weaken => trFor(lang, 'gloss_weaken'),
       FightEffect.block => trFor(lang, 'gloss_block'),
       _ => '',
@@ -61,6 +70,7 @@ String fightEffectImpact(AppLanguage lang, FightEffect effect,
     case FightEffect.frozen:
       return fill('impact_frozen', {'turns': '$turns'});
     case FightEffect.stun:
+    case FightEffect.shocked:
       return fill('impact_stun', {'turns': '$turns'});
     case FightEffect.weaken:
       final cut = damage > 0 ? (damage * n / 100).round() : 0;
