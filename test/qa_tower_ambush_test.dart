@@ -87,7 +87,8 @@ void main() {
   for (final floor in [2, 3]) {
     testWidgets('early floor $floor: banner, then the fight, no bonfire',
         (tester) async {
-      final run = climb152(11, events: 0).copyWith(floor: floor);
+      // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
+      final run = climb152(11, events: 0, rules: 21).copyWith(floor: floor);
       expect(towerAmbushFloor(run), isTrue, reason: 'floor $floor');
       await straightIn(tester, run);
     });
