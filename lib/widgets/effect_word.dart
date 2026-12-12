@@ -79,7 +79,7 @@ const _fams = <EffectWordKind, _Fam>{
   EffectWordKind.chain: _Fam(Color(0xFFFFF6E0), Palette.apolloSky,
       Color(0xFF3C5E8B), Palette.apolloNavy),
   EffectWordKind.putout: _Fam(Color(0xFFC7CFCC), Color(0xFF577277),
-      Color(0xFF202E37), Color(0xFF090A14)),
+      Palette.apolloSlate, Palette.apolloOutline),
 };
 
 class _Rng {
