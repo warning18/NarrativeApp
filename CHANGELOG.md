@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.329+1411]
 
-- Two fixes from the user's feedback. (1) Shocked! and Charged! are readable: their bolts and sparks sit above the letters (short, three segments) and the thin bristle bites are off for these two words, so nothing crosses a letter ("Shocked! has some little lines on it, making it unreadable"). (2) On a boss floor the hero's plate shows its whole effects row (the shield, the damage fist, a status or a stack, each with its count badge): its bottom edge is straight and horizontal instead of slanting up, and the plate is 114 px (it was 70) so no chip is cut; the boss's panel keeps its size and place, the dice board below gives up the room ("reduce slightly the die zone to enlarge the bottom of the user panel"). A normal floor and an Elite already had the room and are unchanged. Display only.
+- Two fixes from the user's feedback. (1) Shocked! and Charged! are readable: their bolts and sparks sit above the letters (short, three segments) and the thin bristle bites are off for these two words, so nothing crosses a letter ("Shocked! has some little lines on it, making it unreadable"). (2) On a boss floor the hero's plate shows its whole effects row (the shield, the damage fist, a status or a stack, each with its count badge): its bottom edge is straight and horizontal instead of slanting up, and the plate is 112 px (it was 70) so no chip is cut; the boss's panel keeps its size and place, the dice board below gives up the room ("reduce slightly the die zone to enlarge the bottom of the user panel"). A normal floor and an Elite already had the room and are unchanged. Display only.
 
 ## [2.10.328+1410]
 

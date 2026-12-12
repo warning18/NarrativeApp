@@ -14,7 +14,7 @@ enum _PanelMode { wide, slim, stacked }
 /// straight bottom edge (the user: "just need the bottom bar of the player
 /// panel to be fully horizontal"). The boss's panel keeps its size: the board
 /// grows by what the plate needs.
-const double _heroPlateH = 114;
+const double _heroPlateH = 112;
 
 extension _TowerPanels on _FightScreenState {
   static const double _panelGap = 4;
