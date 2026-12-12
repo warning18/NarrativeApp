@@ -15,6 +15,7 @@ enum FightEffect {
   weaken,
   chill,
   shock,
+  shocked,
   frozen,
   block,
   parry,
@@ -222,6 +223,20 @@ const Map<FightEffect, List<String>> _bitmaps = {
     '....#....',
   ],
 
+  // The stun a Shock set (v2.10.334, the user's pick of option 1): the stun
+  // bolt with sparks flying off it, so it reads electric even in the Tower's
+  // paper-white tiles, and sky blue in colour.
+  FightEffect.shocked: [
+    '#....###.',
+    '....###..',
+    '...###..#',
+    '..#####..',
+    '#...##...',
+    '...##....',
+    '..##...#.',
+    '.##......',
+    '.#...#...',
+  ],
   FightEffect.frozen: [
     '.#######.',
     '#.......#',
@@ -254,6 +269,7 @@ Color _fightEffectColor(FightEffect effect) => switch (effect) {
       FightEffect.weaken => const Color(0xFFA070E0),
       FightEffect.chill => Palette.apolloIce,
       FightEffect.shock => Palette.apolloSky,
+      FightEffect.shocked => Palette.apolloSky,
       FightEffect.frozen => Palette.apolloMid,
       FightEffect.block => Palette.blue54,
       FightEffect.parry => const Color(0xFF5FD0D0),

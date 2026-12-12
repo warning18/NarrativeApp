@@ -10707,6 +10707,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Gelé\u00a0: il perd son prochain tour. Un coup physique brise la glace et frappe en critique.',
   },
+  'status_shocked_label': {
+    AppLanguage.en: 'Shocked',
+    AppLanguage.fr: 'Foudroyé'
+  },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
     AppLanguage.fr: 'Étourdissement'
@@ -14500,6 +14504,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Loses its next turn: a stunned hero does not roll, a stunned enemy makes no move and drops a blow it was winding up.',
     AppLanguage.fr:
         'Perd son prochain tour\u00a0: un héros étourdi ne lance pas son dé, un ennemi étourdi n’agit pas et perd le coup qu’il préparait.',
+  },
+  'gloss_shocked': {
+    AppLanguage.en:
+        'Three Charges discharged: it loses its next turn, like a stun. A hero does not roll, an enemy makes no move and drops a blow it was winding up.',
+    AppLanguage.fr:
+        'Trois Charges se sont déchargées : il perd son prochain tour, comme un étourdissement. Un héros ne lance pas son dé, un ennemi n’agit pas et perd le coup qu’il préparait.',
   },
   'gloss_weaken': {
     AppLanguage.en:

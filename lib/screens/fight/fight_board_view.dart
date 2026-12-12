@@ -223,12 +223,18 @@ extension _FightBoardView on _FightScreenState {
               who: who,
               turns: effect.remainingTurns,
               body: body(FightEffect.poison, effect)),
+          // A stun that Shock set wears its own electric chip (v2.10.334).
           StatusEffectType.stun => _effectIcon(
-              FightEffect.stun, tr(ref, 'status_stun_label'),
+              stunChipOf(effect),
+              tr(
+                  ref,
+                  stunChipOf(effect) == FightEffect.shocked
+                      ? 'status_shocked_label'
+                      : 'status_stun_label'),
               badge: '${effect.remainingTurns}',
               who: who,
               turns: effect.remainingTurns,
-              body: body(FightEffect.stun, effect)),
+              body: body(stunChipOf(effect), effect)),
           StatusEffectType.weaken => _effectIcon(
               FightEffect.weaken, tr(ref, 'status_weaken_label'),
               badge: '${effect.remainingTurns}',
