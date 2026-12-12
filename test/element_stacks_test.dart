@@ -18,7 +18,11 @@ void main() {
           .effects;
 
   test('all off: no hit stacks, no foe crits', () {
-    expect([chillLive, shockLive, foeCritLive], [false, false, false]);
+    // Chill and Shock live since v2.10.326; foe crits off (the user's
+    // "remove enemy crit for now").
+    expect([chillLive, shockLive, foeCritLive], [true, true, false]);
+    chillOverride = false;
+    shockOverride = false;
     expect(stackAfterHit(const [], 'Ice', landed: 5).events, isEmpty);
     expect(stackAfterHit(const [], 'Electricity', landed: 5).events, isEmpty);
     var asked = false;

@@ -234,8 +234,12 @@ void main() {
   // v2.10.321, rules 21 (the user's harder Tower: the foes +8 % damage from
   // floor 11 and +8 % health from floor 21) and Smite the Wicked 4 mana
   // ×1.25: these were 15 / 102 / 6842 and 116 / 383 / 11887.
-  const none = (top: 8, floor20: 73, floorSum: 6484);
-  const all = (top: 53, floor20: 350, floorSum: 11035);
+  // v2.10.326 (the user's proposal A: Burn both ways and the storm's douse,
+  // Chill, Shock and chains live, foe crits off; Smite ×1.15): these were
+  // 8 / 73 / 6484 and 53 / 350 / 11035. The careful player's sweep (600
+  // climbs a calling) puts the top at 14.8 % max, 12.4 % mean (Heat 0).
+  const none = (top: 5, floor20: 70, floorSum: 6320);
+  const all = (top: 42, floor20: 348, floorSum: 11023);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

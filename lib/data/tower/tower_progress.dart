@@ -338,14 +338,23 @@ class TowerProgress {
 
   /// The marks still to spend before everything is bought: the tree's
   /// unlocks, the perks and the trims not owned (the pace's "to go").
-  int get marksToBuyAll => [
+  int get marksToBuyAll =>
+      [
         for (final u in towerUnlocks)
           if (!unlocked.contains(u.id)) u.cost,
         for (final p in towerPerks)
           if (!perks.contains(p.id)) p.cost,
         for (final t in towerTrims)
           if (!trims.contains(t.id)) t.cost,
-      ].fold<int>(0, (n, c) => n + c);
+      ].fold<int>(0, (n, c) => n + c) -
+      _firstUnlockDiscount;
+
+  /// What the first unlock saves ([towerFirstUnlockCost]) while nothing is
+  /// unlocked: the cheapest unlock's cost down to it.
+  int get _firstUnlockDiscount => unlocked.isEmpty
+      ? max(
+          0, towerUnlocks.map((u) => u.cost).reduce(min) - towerFirstUnlockCost)
+      : 0;
 
   /// The cheapest perk not owned (the end tally's "next perk: n more"), or
   /// null when all are.
@@ -371,19 +380,25 @@ class TowerProgress {
       ? towerHeatValid(heat) && towerCarteOpen(this)
       : heat >= 0 && heat <= heatOpen;
 
+  /// What [unlock] costs now: [towerFirstUnlockCost] while nothing is
+  /// unlocked (the first unlock, whichever it is, comes after one climb),
+  /// its own cost after.
+  int unlockCost(TowerUnlock unlock) =>
+      unlocked.isEmpty ? min(unlock.cost, towerFirstUnlockCost) : unlock.cost;
+
   /// Whether [id] can be bought now: not owned, its need bought, its cost
-  /// in hand.
+  /// ([unlockCost]) in hand.
   bool canBuy(String id) {
     final unlock = towerUnlockOf(id);
     if (unlock == null || unlocked.contains(id)) return false;
     if (unlock.needs != null && !unlocked.contains(unlock.needs)) return false;
-    return marks >= unlock.cost;
+    return marks >= unlockCost(unlock);
   }
 
   /// This record with [id] bought, or as it is when it can't be.
   TowerProgress buy(String id) => canBuy(id)
       ? copyWith(
-          marks: marks - towerUnlockOf(id)!.cost,
+          marks: marks - unlockCost(towerUnlockOf(id)!),
           unlocked: {...unlocked, id},
         )
       : this;

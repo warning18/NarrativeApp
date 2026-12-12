@@ -143,8 +143,8 @@ List<StatusEffect> tickStatusEffects(List<StatusEffect> effects) {
 // --- Burn --------------------------------------------------------------------
 
 /// Whether a hero's Fire hit sets a Burn on the foe it lands on (and Water
-/// or Ice puts it out). Off until the simulator sweep is read.
-const bool burnLive = false;
+/// or Ice puts it out). Live since v2.10.326 (the user's proposal A).
+const bool burnLive = true;
 
 /// Tests and the sweep pin [burnOn]; null follows [burnLive].
 bool? burnOverride;
@@ -387,8 +387,8 @@ List<StatusEffect> stormDouse(List<StatusEffect> effects, WeatherEffects sky) {
 
 /// Whether the sky's Fire factor (weather_effects.dart: rain ×0.7, snow
 /// ×0.75, fog ×0.9, dust ×1.15, ash ×1.2) reaches a Burn's tick as it
-/// reaches a Fire hit. Off until swept.
-const bool burnSkyLive = false;
+/// reaches a Fire hit, and a rainstorm puts a Burn out. Live since v2.10.326.
+const bool burnSkyLive = true;
 
 /// Tests and the sweep pin [burnSkyOn]; null follows [burnSkyLive].
 bool? burnSkyOverride;

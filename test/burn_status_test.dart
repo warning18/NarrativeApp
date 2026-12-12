@@ -32,9 +32,10 @@ void main() {
           baseDamage: base,
           dealt: dealt);
 
-  test('Burn is off until the sweep is read', () {
-    expect(burnLive, isFalse);
-    expect(burnSkyLive, isFalse);
+  test('Burn is live (v2.10.326); switched off, nothing burns', () {
+    expect(burnLive, isTrue);
+    expect(burnSkyLive, isTrue);
+    burnOverride = false;
     expect(fire('fireball'), isNull);
     // Off, the trading skills keep their full hit.
     expect(skill('mage_emberwife_coal')['damageMultiplier'], 1.5);
@@ -121,6 +122,7 @@ void main() {
 
   test('rain dampens a Burn on its tick only, once its switch is on', () {
     burnOverride = true;
+    burnSkyOverride = false;
     const effects = [
       StatusEffect(type: StatusEffectType.burn, remainingTurns: 2, magnitude: 4)
     ];

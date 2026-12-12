@@ -1387,11 +1387,13 @@ class TowerUnlock {
 }
 
 /// The first unlock tree (Narrative's ten, the-tower-names.md), cheapest
-/// first.
+/// first. The Shield first at 10, the Flame Die at 15 (v2.10.326, the
+/// user's "Shield first and cheaper": the Shield is the step a player
+/// feels, +4 floors; the Flame Die under 1).
 const List<TowerUnlock> towerUnlocks = [
-  TowerUnlock('flame_die', TowerUnlockKind.startDie, 'flame_die', 10),
+  TowerUnlock('shield_t5', TowerUnlockKind.startItem, 'shield_t5', 10),
   TowerUnlock('crows', TowerUnlockKind.clan, 'crows', 10),
-  TowerUnlock('shield_t5', TowerUnlockKind.startItem, 'shield_t5', 15),
+  TowerUnlock('flame_die', TowerUnlockKind.startDie, 'flame_die', 15),
   TowerUnlock('cleric', TowerUnlockKind.profession, 'cleric', 15),
   TowerUnlock('tide_die', TowerUnlockKind.startDie, 'tide_die', 20,
       needs: 'flame_die'),
@@ -1404,6 +1406,10 @@ const List<TowerUnlock> towerUnlocks = [
   TowerUnlock('tearglass_die', TowerUnlockKind.startDie, 'tearglass_die', 40,
       needs: 'tide_die'),
 ];
+
+/// What the first unlock a player buys costs, whichever it is (v2.10.326):
+/// a first climb's marks pay it, so the first unlock comes after one climb.
+const int towerFirstUnlockCost = 6;
 
 /// The unlock [id], or null.
 TowerUnlock? towerUnlockOf(String id) {

@@ -523,7 +523,8 @@ void main() {
       expect(ash.showTrim('ash').trim, 'ash');
       expect(towerShopMarksTotal, 455);
       expect(full.marksToBuyAll, 455);
-      expect(const TowerProgress().marksToBuyAll, 665);
+      // 665 less the first unlock's saving (10 → 6, v2.10.326).
+      expect(const TowerProgress().marksToBuyAll, 661);
       expect(full.nextPerk!.id, 'purse');
     });
   });
