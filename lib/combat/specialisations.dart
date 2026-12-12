@@ -423,7 +423,9 @@ const int _lingeringHexTurns = 1;
 StatusEffect lingered(StatusEffect status) => StatusEffect(
     type: status.type,
     remainingTurns: status.remainingTurns + _lingeringHexTurns,
-    magnitude: status.magnitude);
+    magnitude: status.magnitude,
+    ignoresWeather: status.ignoresWeather,
+    source: status.source);
 
 /// The share of healing past full the Stitch-Thrust sends at the foe.
 const double _stitchThrustShare = 1.0;

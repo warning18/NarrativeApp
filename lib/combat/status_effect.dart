@@ -47,6 +47,7 @@ class StatusEffect {
     required this.remainingTurns,
     this.magnitude = 0,
     this.ignoresWeather = false,
+    this.source,
   });
 
   final StatusEffectType type;
@@ -65,11 +66,18 @@ class StatusEffect {
   /// neither dampens its ticks nor puts it out. False for every other.
   final bool ignoresWeather;
 
+  /// Where the effect came from, when it matters to the plate: a Stun set by
+  /// Shock (element_stacks.dart) carries [statusSourceElectricity], so it
+  /// can show as electric; a shield bash's Stun and every other effect
+  /// carry null. No rule reads it.
+  final String? source;
+
   StatusEffect tick() => StatusEffect(
         type: type,
         remainingTurns: remainingTurns - 1,
         magnitude: magnitude,
         ignoresWeather: ignoresWeather,
+        source: source,
       );
 }
 
@@ -78,6 +86,14 @@ class StatusEffect {
 /// already-poisoned target refreshes its duration/magnitude to the new hit
 /// instead of compounding into an ever-growing tick, which would make
 /// dogpiling a single status trivially dominant over any other tactic.
+/// [StatusEffect.source] of a Stun that Shock set (an Electricity hit's
+/// charge, either way).
+const String statusSourceElectricity = 'Electricity';
+
+/// Whether [effects] hold a Stun that Shock set (the plate's electric stun).
+bool isShockStunned(List<StatusEffect> effects) => effects.any((e) =>
+    e.type == StatusEffectType.stun && e.source == statusSourceElectricity);
+
 List<StatusEffect> applyStatusEffect(
     List<StatusEffect> current, StatusEffect incoming) {
   return [

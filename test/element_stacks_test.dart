@@ -82,6 +82,22 @@ void main() {
     expect(melted.events.single.kind, StackEventKind.melted);
   });
 
+  test('a Shock stun carries its source, either way, through its tick', () {
+    shockOverride = true;
+    var e = const <StatusEffect>[];
+    for (var i = 0; i < 3; i++) {
+      e = stackAfterHit(e, 'Electricity', landed: 5).effects;
+    }
+    final stun = e.singleWhere((s) => s.type == StatusEffectType.stun);
+    expect(stun.source, statusSourceElectricity);
+    expect(isShockStunned(e), isTrue);
+    expect(stun.tick().source, statusSourceElectricity);
+    // The same rule on a hero (stackAfterHit doesn't know the side): the
+    // stun is the same, one turn, nothing else changed.
+    expect(stun.remainingTurns, 1);
+    expect(isStunned(e), isTrue);
+  });
+
   test('Charge: shocked at 3 (2 under rain); a boss takes 20 % instead', () {
     shockOverride = true;
     List<StatusEffect> bolt(List<StatusEffect> e, {WeatherEffects? sky}) =>
