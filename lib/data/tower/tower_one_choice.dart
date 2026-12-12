@@ -49,16 +49,20 @@ enum TowerLandingStep {
 /// The step [run]'s landing is at, or null when it is not on a landing (a
 /// table to choose, a check to roll, a fight begun, the climb over).
 TowerLandingStep? towerLandingStepOf(TowerRun run, TowerData data) {
+  // A new skill waiting for its face comes first, an ambush's floor too:
+  // the reward is placed (or declined) and saved before the ambush's banner
+  // and fight (v2.10.332, the user's hand test: "the player is sent to the
+  // ambush before applying the die to the face or not").
+  if (towerPendingSkillOf(run, data) != null) {
+    return TowerLandingStep.placeSkill;
+  }
   // An ambush taken straight into its fight (tower_calm_first.dart): the
-  // fight at once, only its die and gear to pick; a new skill's face and
-  // the pedlar wait for the landing after it.
+  // fight at once, only its die and gear to pick; the pedlar waits for the
+  // landing after it.
   if (towerStraightAmbush(run) &&
       run.status == TowerStatus.climbing &&
       !towerDoorPending(run)) {
     return TowerLandingStep.fight;
-  }
-  if (towerPendingSkillOf(run, data) != null) {
-    return TowerLandingStep.placeSkill;
   }
   if (run.status != TowerStatus.climbing || run.fightBegun) {
     return run.status == TowerStatus.climbing ? TowerLandingStep.fight : null;
