@@ -123,8 +123,13 @@ void main() {
   TowerRun ambushRun() {
     final data = towerDataFromAssets();
     for (var seed = 5; seed < 200; seed++) {
+      // Rules 21: the early floors a forced ambush (none from rules 22).
       final run = towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: 21,
+          data: data);
       if (towerFloorOf(run, data).ambush) return run;
     }
     throw StateError('no ambush floor');
