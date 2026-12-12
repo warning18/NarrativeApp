@@ -1689,6 +1689,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Battez-le vite et l’escalier ne vous fera pas gravir l’étage {n}.',
   },
+  // Rules 22's rival's reason (tower_grudges.dart, towerRivalReasonOf):
+  // {clan} and {enemy} are bare names, without an article.
+  'tower_rival_reason_clan': {
+    AppLanguage.en:
+        '{clan}: you took gifts from their enemies, and it was noticed.',
+    AppLanguage.fr:
+        '{clan} : vous avez pris les dons de leurs ennemis, et cela s’est su.',
+  },
+  'tower_rival_reason_hunter': {
+    AppLanguage.en:
+        '{enemy}: you have slain so many that the rest come for you.',
+    AppLanguage.fr:
+        '{enemy} : vous en avez abattu tant que les autres viennent vous chercher.',
+  },
   'tower_event_rival_win': {
     AppLanguage.en: 'Win within {n} rounds',
     AppLanguage.fr: 'Victoire en {n} tours au plus',

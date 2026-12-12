@@ -16,6 +16,9 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -64,6 +67,16 @@ void main() {
   test('the merchant by the fire more often (.15 of the draw, was .05)', () {
     expect(towerMerchantShareOf(22), .15);
     expect(towerMerchantShareOf(21), .05);
+  });
+
+  test('the reasons\' words (Narrative\'s), in English and French', () {
+    for (final key in [
+      'tower_rival_reason_clan',
+      'tower_rival_reason_hunter'
+    ]) {
+      expect(hasStringKey(key), isTrue, reason: key);
+      expect(trFor(AppLanguage.fr, key), isNot(key), reason: key);
+    }
   });
 
   group('rivals with a reason', () {
