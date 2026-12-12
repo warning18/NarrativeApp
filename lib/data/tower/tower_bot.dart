@@ -292,11 +292,9 @@ TowerRun playTowerRun({
   ]);
   while (!run.isOver) {
     // A new skill on a face (tower_skill_face.dart, the trial on): the
-    // bot's face for each skill waiting, before anything else.
-    // On an ambush taken straight into its fight (tower_calm_first.dart)
-    // it waits for the landing after the fight.
-    if (run.skillFace &&
-        !(towerStraightAmbush(run) && run.status == TowerStatus.climbing)) {
+    // bot's face for each skill waiting, before anything else, an ambush
+    // taken straight into its fight included (v2.10.332, as the screen).
+    if (run.skillFace) {
       final placed = towerBotPlaceSkills(run, data);
       if (!identical(placed, run)) {
         run = placed;

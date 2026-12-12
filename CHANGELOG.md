@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 - The Tower sheet, from the user's feedback: a double tap on a skill opens its info pop-in (Dice tab face rows, the rank-up die tiles, the "place your new skill" card; a single tap still does what it did, the fight's die tile keeps its own double tap for locks). The "Basic skills" list is gone from the Dice tab: only the die's faces show, and a basic skill's rank and bonus ("rank 2, +2 damage") are in the pop-in of its Attack/Defend/Heal/Mana faces. A new fourth tab, Spells, lists the spells the hero knows (icon, name, mana cost, first sentence; a double tap opens the spell's pop-in; an empty state when none), and spell reward cards now fly to it. The detail pop-ins get inner padding (their text and values no longer touch the frame). Four tabs leave less room beside the floor title (the title shrinks or drops below sooner). EN and FR strings; placeholder book icon for the tab.
 
+## [2.10.332+1414]
+
+- Fix (the user's hand test): when a skill card's face was still to choose and the next floor was an ambush taken straight into its fight, the ambush started first and the skill waited until after it. The new skill is now placed on its face (or declined) and saved first, then the ambush's banner and fight follow. The simulator's bot places it at the same point.
+
 ## [2.10.330+1412]
 
 - A stun from Shock now says where it came from: the Stun that three Charges set (two under rain) carries `source: Electricity`, on a foe or a hero alike, so the plate can show it as electric (UX, next). A shield bash's stun and every other effect carry none. No rule or number changed: the stun lasts one turn as before.
