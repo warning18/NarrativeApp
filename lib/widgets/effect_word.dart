@@ -263,31 +263,36 @@ EffectWordArt _record(String text, EffectWordKind k) {
   // The white face.
   canvas.saveLayer(bounds, Paint());
   drawG(Palette.apolloCream);
-  for (final p in place) {
-    for (var j = 0; j < 4; j++) {
-      final yy = p.y + r.range(0.0, size * 0.95);
-      final len = r.range(size * 0.2, size * 0.6);
-      final xx = j.isEven ? p.x - 2 : p.x + size * 0.3 + r.range(0, size * 0.2);
+  // The bolt words keep a clean face: no bristle bite may cross a letter.
+  final cleanFace = k == EffectWordKind.shocked || k == EffectWordKind.charged;
+  if (!cleanFace) {
+    for (final p in place) {
+      for (var j = 0; j < 4; j++) {
+        final yy = p.y + r.range(0.0, size * 0.95);
+        final len = r.range(size * 0.2, size * 0.6);
+        final xx =
+            j.isEven ? p.x - 2 : p.x + size * 0.3 + r.range(0, size * 0.2);
+        canvas.drawLine(
+            Offset(xx, yy),
+            Offset(xx + len * (j.isEven ? 1 : -1) * 0.8, yy - len * 0.12),
+            Paint()
+              ..strokeWidth = r.range(0.6, 1.5)
+              ..strokeCap = StrokeCap.round
+              ..blendMode = BlendMode.dstOut
+              ..color = black);
+      }
+    }
+    for (var i = 0; i < 12; i++) {
+      final yy = r.range(midY - size * 0.6, midY + size * 0.6);
+      final xx = r.range(startX, startX + total);
       canvas.drawLine(
           Offset(xx, yy),
-          Offset(xx + len * (j.isEven ? 1 : -1) * 0.8, yy - len * 0.12),
+          Offset(xx + r.range(10, 40), yy - 3),
           Paint()
-            ..strokeWidth = r.range(0.6, 1.5)
-            ..strokeCap = StrokeCap.round
+            ..strokeWidth = r.range(0.6, 1.2)
             ..blendMode = BlendMode.dstOut
             ..color = black);
     }
-  }
-  for (var i = 0; i < 12; i++) {
-    final yy = r.range(midY - size * 0.6, midY + size * 0.6);
-    final xx = r.range(startX, startX + total);
-    canvas.drawLine(
-        Offset(xx, yy),
-        Offset(xx + r.range(10, 40), yy - 3),
-        Paint()
-          ..strokeWidth = r.range(0.6, 1.2)
-          ..blendMode = BlendMode.dstOut
-          ..color = black);
   }
 
   if (k == EffectWordKind.crit || k == EffectWordKind.shatter) {
@@ -371,14 +376,16 @@ EffectWordArt _record(String text, EffectWordKind k) {
     }
   }
   if (k == EffectWordKind.charged) {
+    // Bolts crackle above the word, never across a letter.
     for (var j = 0; j < 4; j++) {
       final path = Path();
-      var px = startX - 8 + j * total / 3.2, py = midY - size * 1.0;
+      var px = startX + total * (j + 0.4) / 4 + r.range(-6, 6);
+      var py = midY - size * 1.1;
       path.moveTo(px, py);
-      for (var i = 0; i < 5; i++) {
-        px += r.range(5, 9);
-        py += (i.isEven ? 1 : -0.4) * size * 0.26;
-        path.lineTo(px + (i.isEven ? 6 : -6), py);
+      for (var i = 0; i < 3; i++) {
+        px += (i.isEven ? 1 : -1) * r.range(5, 8);
+        py += size * 0.12;
+        path.lineTo(px, py);
       }
       canvas.drawPath(
           path,
@@ -386,14 +393,14 @@ EffectWordArt _record(String text, EffectWordKind k) {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3.4
             ..color = outline
-            ..isAntiAlias = false);
+            ..strokeJoin = StrokeJoin.miter);
       canvas.drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.6
             ..color = j.isEven ? Palette.apolloCream : Palette.goldDark
-            ..isAntiAlias = false);
+            ..strokeJoin = StrokeJoin.miter);
     }
   }
   if (k == EffectWordKind.doused || k == EffectWordKind.poison) {
@@ -487,14 +494,15 @@ EffectWordArt _record(String text, EffectWordKind k) {
     }
   }
   if (k == EffectWordKind.shocked) {
+    // Bolts and sparks stay above the word: the letters come first.
     for (var j = 0; j < 5; j++) {
       final path = Path();
       var px = startX + total * (j + 0.3) / 5 + r.range(-6, 6);
-      var py = midY - size * 1.08;
+      var py = midY - size * 1.1;
       path.moveTo(px, py);
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 3; i++) {
         px += (i.isEven ? 1 : -1) * r.range(5, 9);
-        py += size * 0.28;
+        py += size * 0.12;
         path.lineTo(px, py);
       }
       canvas.drawPath(
@@ -513,8 +521,8 @@ EffectWordArt _record(String text, EffectWordKind k) {
             ..strokeJoin = StrokeJoin.miter);
     }
     for (var i = 0; i < 5; i++) {
-      final c = Offset(startX + r.range(-10, total + 10),
-          midY + r.range(-size * 0.8, size * 0.9));
+      final c = Offset(
+          startX + r.range(-10, total + 10), midY - size * r.range(1.0, 1.22));
       for (final (dx, dy) in [(5.0, 0.0), (0.0, 5.0)]) {
         canvas.drawLine(
             c - Offset(dx, dy),
