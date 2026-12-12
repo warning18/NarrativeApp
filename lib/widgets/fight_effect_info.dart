@@ -10,7 +10,7 @@ import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart' show trFor;
 import 'fight_effect_icons.dart' show FightEffect;
 
-/// The chip of a stun: the electric one when Shock set it (v2.10.331), the
+/// The chip of a stun: the electric one when Shock set it (v2.10.334), the
 /// plain bolt for every other stun (a bash).
 FightEffect stunChipOf(StatusEffect stun) =>
     stun.type == StatusEffectType.stun && stun.source == statusSourceElectricity

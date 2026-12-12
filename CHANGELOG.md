@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.331+1413]
+## [2.10.334+1416]
 
 - An electric stun on the plates (the user's pick of option 1): the Stun that three Charges set shows the stun bolt with sparks flying off it, sky blue in colour and still readable in the Tower's paper-white tiles, on both the hero's and the foe's plate; its pop-in says it was set by Charges and costs a turn. A stun from a bash keeps the plain bolt. Reads Core's source flag (StatusEffect.source, v2.10.330); no rule changes.
 

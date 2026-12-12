@@ -1,4 +1,4 @@
-// The stun a Shock set wears its own electric chip (v2.10.331, the user's pick
+// The stun a Shock set wears its own electric chip (v2.10.334, the user's pick
 // of option 1: the stun bolt with sparks, sky blue in colour); a stun from a
 // bash keeps the plain bolt. Core's source flag is StatusEffect.source.
 import 'package:flutter/material.dart';

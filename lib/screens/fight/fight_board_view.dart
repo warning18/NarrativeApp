@@ -223,7 +223,7 @@ extension _FightBoardView on _FightScreenState {
               who: who,
               turns: effect.remainingTurns,
               body: body(FightEffect.poison, effect)),
-          // A stun that Shock set wears its own electric chip (v2.10.331).
+          // A stun that Shock set wears its own electric chip (v2.10.334).
           StatusEffectType.stun => _effectIcon(
               stunChipOf(effect),
               tr(

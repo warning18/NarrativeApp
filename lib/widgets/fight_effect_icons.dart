@@ -223,7 +223,7 @@ const Map<FightEffect, List<String>> _bitmaps = {
     '....#....',
   ],
 
-  // The stun a Shock set (v2.10.331, the user's pick of option 1): the stun
+  // The stun a Shock set (v2.10.334, the user's pick of option 1): the stun
   // bolt with sparks flying off it, so it reads electric even in the Tower's
   // paper-white tiles, and sky blue in colour.
   FightEffect.shocked: [
