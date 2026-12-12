@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.335+1417]
+
+- The Tower's rules 22 (the user's hand test), for a new climb (a climb begun on rules 21 keeps its rules):
+  - **Ambushes**: none on floors 1 to 3 ("ambushes are random but should not appear on floors 1 to 3"): the early floors' forced ambush is gone and no ambush is rolled there; from floor 4 an ambush still comes at random, as before (about 1 a full climb). The floor-1 "Ambush" banner and tag, shown on the calm first fight that was never one, are gone on every rules.
+  - **Rivals**: a 10 % chance, as before, but only from floor 4 and only for a reason: a clan antagonised this climb or the last (two of its rivals' gifts taken), or the same foe slain 10 times over your climbs (a new count kept with your record). Its line says which (the card shows it in the next version).
+  - **The merchant** sits by the fire more often: about 2.35 times a full climb (was under 1), the shops after floors 10, 19 and 20 besides; the bargain as before.
+  - Careful player, every unlock: the top at Heat 0 15.7 % for the best calling, 12.7 % on average; at Heat 3 6.8 % and 4.2 %. The simulator now plays the calm first floor as the game does.
+
 ## [2.10.334+1416]
 
 - An electric stun on the plates (the user's pick of option 1): the Stun that three Charges set shows the stun bolt with sparks flying off it, sky blue in colour and still readable in the Tower's paper-white tiles, on both the hero's and the foe's plate; its pop-in says it was set by Charges and costs a turn. A stun from a bash keeps the plain bolt. Reads Core's source flag (StatusEffect.source, v2.10.330); no rule changes.
