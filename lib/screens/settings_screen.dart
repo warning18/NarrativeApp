@@ -9,7 +9,6 @@ import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../providers/app_mode_provider.dart';
 import '../providers/combat_settings_provider.dart';
-import '../widgets/effect_word.dart' show effectWordGraffitiProvider;
 import '../providers/companion_name_provider.dart';
 import '../providers/github_push_provider.dart';
 import '../providers/map_theme_provider.dart';
@@ -348,24 +347,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) => ref
                   .read(combatEffectsEnabledProvider.notifier)
                   .setEnabled(value),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(ref, 'effect_word_setting_title')),
-              subtitle: Text(tr(ref, 'effect_word_setting_desc')),
-            ),
-            SegmentedButton<bool>(
-              key: const Key('effect_word_setting'),
-              segments: [
-                ButtonSegment(
-                    value: false, label: Text(tr(ref, 'effect_word_brush'))),
-                ButtonSegment(
-                    value: true, label: Text(tr(ref, 'effect_word_graffiti'))),
-              ],
-              selected: {ref.watch(effectWordGraffitiProvider)},
-              onSelectionChanged: (value) => ref
-                  .read(effectWordGraffitiProvider.notifier)
-                  .setEnabled(value.first),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,

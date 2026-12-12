@@ -14525,25 +14525,34 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'word_parry': {AppLanguage.en: 'Parry!', AppLanguage.fr: 'Parade\u00a0!'},
   'word_momentum': {AppLanguage.en: 'Momentum!', AppLanguage.fr: 'Élan\u00a0!'},
   'word_charged': {AppLanguage.en: 'Charged!', AppLanguage.fr: 'Chargé\u00a0!'},
-  'word_doused': {AppLanguage.en: 'Doused!', AppLanguage.fr: 'Éteint\u00a0!'},
+  'word_doused': {AppLanguage.en: 'Doused!', AppLanguage.fr: 'Trempé\u00a0!'},
   'word_poison': {
     AppLanguage.en: 'Poisoned!',
     AppLanguage.fr: 'Empoisonné\u00a0!'
   },
-  'effect_word_setting_title': {
-    AppLanguage.en: 'Effect words',
-    AppLanguage.fr: 'Mots d’effet',
+  'word_frozen': {AppLanguage.en: 'Frozen!', AppLanguage.fr: 'Gelé\u00a0!'},
+  'word_shatter': {AppLanguage.en: 'Shatter!', AppLanguage.fr: 'Brisé\u00a0!'},
+  'word_shocked': {
+    AppLanguage.en: 'Shocked!',
+    AppLanguage.fr: 'Foudroyé\u00a0!'
   },
-  'effect_word_setting_desc': {
+  'word_chain': {AppLanguage.en: 'Chain!', AppLanguage.fr: 'Chaîne\u00a0!'},
+  'word_putout': {AppLanguage.en: 'Put out!', AppLanguage.fr: 'Éteint\u00a0!'},
+  'impact_chill': {
     AppLanguage.en:
-        'The word that pops over a fighter on a critical, a dodge, a burn... Brush is dashed off in quick strokes; Graffiti is sprayed bubble letters.',
+        '{n}/{max} chill: its hits do −{cut}%; at {max} it freezes.',
     AppLanguage.fr:
-        'Le mot qui jaillit au-dessus d’un combattant sur un critique, une esquive, une brûlure... Pinceau est tracé en traits vifs\u00a0; Graffiti, des lettres bulles à la bombe.',
+        '{n}/{max} de froid\u00a0: ses coups font −{cut}\u00a0%\u00a0; à {max} il gèle.',
   },
-  'effect_word_brush': {AppLanguage.en: 'Brush', AppLanguage.fr: 'Pinceau'},
-  'effect_word_graffiti': {
-    AppLanguage.en: 'Graffiti',
-    AppLanguage.fr: 'Graffiti'
+  'impact_shock': {
+    AppLanguage.en:
+        '{n}/{max} charge: at {max} it discharges and loses its next turn.',
+    AppLanguage.fr:
+        '{n}/{max} de charge\u00a0: à {max} elle se décharge et il perd son prochain tour.',
+  },
+  'impact_frozen': {
+    AppLanguage.en: 'Loses its next turn · {turns} turn(s) left.',
+    AppLanguage.fr: 'Perd son prochain tour · encore {turns} tour(s).',
   },
   'impact_stun': {
     AppLanguage.en: 'Skips its next turn · {turns} turn(s) left.',

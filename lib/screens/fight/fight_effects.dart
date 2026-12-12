@@ -80,7 +80,7 @@ extension _FightEffects on _FightScreenState {
     if (!mounted || !_effectsOn) return;
     _words.show(
         trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
-        graffiti: ref.read(effectWordGraffitiProvider), delayMs: delayMs);
+        delayMs: delayMs);
   }
 
   /// The aim key of whoever [t] names (null when they have left the fight).
@@ -119,18 +119,28 @@ extension _FightEffects on _FightScreenState {
     }
   }
 
-  /// A Burn set by the hit just published: "Burning!" (the hit's own words,
-  /// a critical's, came first).
+  /// A status the hit just published set or triggered, in the fight's order
+  /// (hit, then its status, then its trigger): Burning!, Frozen!, Shatter!,
+  /// Shocked!, Chain!. The stacks that only count up (Chill, Charge) say
+  /// nothing: their chip on the plate does.
   void _onWordStatus(FightStatusEvent e) {
-    if (e.kind != FightStatusKind.burned) return;
+    final kind = switch (e.kind) {
+      FightStatusKind.burned => EffectWordKind.burn,
+      FightStatusKind.frozen => EffectWordKind.frozen,
+      FightStatusKind.shattered => EffectWordKind.shatter,
+      FightStatusKind.shocked => EffectWordKind.shocked,
+      FightStatusKind.chained => EffectWordKind.chain,
+      _ => null,
+    };
+    if (kind == null) return;
     final key = _aimOf(e.target);
-    if (key != null) _word(EffectWordKind.burn, key);
+    if (key != null) _word(kind, key);
   }
 
-  /// A Burn put out.
+  /// A Burn put out (Water or Ice, or a storm at the end of the round).
   void _onWordDouse(FightDouseEvent e) {
     final key = _aimOf(e.target);
-    if (key != null) _word(EffectWordKind.doused, key);
+    if (key != null) _word(EffectWordKind.putout, key);
   }
 
   /// Plays a hit on the panel it landed on: Fire for a Fire skill or spell, the
