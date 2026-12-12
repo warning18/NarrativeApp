@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.337+1419]
+
+- Wording only (Narrative): the French for the Shocked word and status is « Électrisé » (it was « Foudroyé », which means struck down and suggests a kill). English, keys and ids are unchanged.
+
 ## [2.10.336+1418]
 
 - A rival now tells why it came (rules 22: a rival comes only for a reason): one gold italic line under the rival's words, on the event's pop-in and on its card, naming the clan that was antagonised ("Crows: you took gifts from their enemies, and it was noticed.") or the foe slain so often that its kin come ("Slum Thug: you have slain so many that the rest come for you."), EN and FR. A climb begun on rules 21 has no reason, so no line. The reason is Core's (towerRivalReasonOf), the words Narrative's.
