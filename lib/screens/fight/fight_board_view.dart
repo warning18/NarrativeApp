@@ -244,26 +244,41 @@ extension _FightBoardView on _FightScreenState {
               body: fightEffectBody(lang, FightEffect.burn,
                   tick:
                       nextTickFor(effects, StatusEffectType.burn, sky: _sky))),
-          StatusEffectType.chill => _effectIcon(
-              FightEffect.weaken, tr(ref, 'status_chill_label'),
-              badge: '${effect.magnitude}',
-              who: who,
-              body: tr(ref, 'chill_tip')
-                  .replaceAll('{n}', '${effect.magnitude}')),
-          StatusEffectType.shock => _effectIcon(
-              FightEffect.stun, tr(ref, 'status_shock_label'),
-              badge: '${effect.magnitude}',
-              who: who,
-              body: tr(ref, 'shock_tip')
-                  .replaceAll('{n}', '${effect.magnitude}')),
+          StatusEffectType.chill => _stackIcon(
+              effects, effect.type, FightEffect.chill, 'status_chill_label',
+              who: who, tip: 'chill_tip'),
+          StatusEffectType.shock => _stackIcon(
+              effects, effect.type, FightEffect.shock, 'status_shock_label',
+              who: who, tip: 'shock_tip'),
           StatusEffectType.frozen => _effectIcon(
-              FightEffect.stun, tr(ref, 'status_frozen_label'),
+              FightEffect.frozen, tr(ref, 'status_frozen_label'),
               badge: '${effect.remainingTurns}',
               who: who,
               turns: effect.remainingTurns,
-              body: tr(ref, 'frozen_tip')),
+              body:
+                  '${fightEffectBody(lang, FightEffect.frozen, turns: effect.remainingTurns)}'
+                  '\n\n${tr(ref, 'frozen_tip')}'),
         },
     ];
+  }
+
+  /// The icon of a Chill or Charge: its stacks out of the stacks that trigger
+  /// it ("2/3": 2 under snow for Chill, under rain for Charge), and a pop-in
+  /// that says so with the rule under it.
+  Widget _stackIcon(List<StatusEffect> effects, StatusEffectType type,
+      FightEffect icon, String labelKey,
+      {required String who, required String tip}) {
+    final lang = ref.read(appLanguageProvider);
+    final stacks = stacksOf(effects, type);
+    final max = stacksToTrigger(type, sky: _sky);
+    final turns = effects.where((e) => e.type == type).fold(
+        0, (most, e) => e.remainingTurns > most ? e.remainingTurns : most);
+    final impact = fightEffectImpact(lang, icon, n: stacks, max: max);
+    return _effectIcon(icon, tr(ref, labelKey),
+        badge: '$stacks/$max',
+        who: who,
+        turns: turns,
+        body: '$impact\n\n${tr(ref, tip).replaceAll('{n}', '$stacks')}');
   }
 
   /// What acts on a party member, as icons: Fury or Watchfire (the hero's

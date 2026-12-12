@@ -55,7 +55,7 @@ void main() {
     usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(stage());
     final beats = FightBeatQueue(words: words, vfx: vfx);
-    words.show('Dodge!', EffectWordKind.dodge, figure, graffiti: false);
+    words.show('Dodge!', EffectWordKind.dodge, figure);
     var done = false;
     unawaited(beats.idleNow().then((_) => done = true));
     await tester.pump();
@@ -91,7 +91,7 @@ void main() {
     await tester.pumpWidget(stage());
     var skip = false;
     final beats = FightBeatQueue(words: words, vfx: vfx, skip: () => skip);
-    words.show('Parry!', EffectWordKind.parry, figure, graffiti: true);
+    words.show('Parry!', EffectWordKind.parry, figure);
     var waited = false;
     unawaited(beats.idleNow().then((_) => waited = true));
     await tester.pump();

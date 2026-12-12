@@ -86,6 +86,35 @@ void main() {
     }
     expect(idle, isTrue, reason: 'the word played, the fight may go on');
 
+    // Each element's trigger shows its word, in a line; a stack alone shows
+    // nothing (its chip on the plate says it).
+    const foe = FightTarget(FightSide.foe, 0, 'enemy_0');
+    FightStatusEvent ev(FightStatusKind kind) =>
+        FightStatusEvent(target: foe, kind: kind, power: 1, turns: 1, round: 1);
+    events.status(ev(FightStatusKind.chilled));
+    events.status(ev(FightStatusKind.charged));
+    idle = false;
+    unawaited(events.idle().then((_) => idle = true));
+    await tester.pump();
+    expect(idle, isTrue, reason: 'a stack says no word');
+    for (final k in [
+      FightStatusKind.frozen,
+      FightStatusKind.shattered,
+      FightStatusKind.shocked,
+      FightStatusKind.chained,
+    ]) {
+      events.status(ev(k));
+    }
+    idle = false;
+    unawaited(events.idle().then((_) => idle = true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(idle, isFalse, reason: 'four words wait in the line');
+    for (var i = 0; i < 100 && !idle; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(idle, isTrue);
+
     // Leaving the fight clears the hook.
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

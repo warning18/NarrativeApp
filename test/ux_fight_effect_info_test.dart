@@ -62,4 +62,18 @@ void main() {
     expect(fightEffectImpact(AppLanguage.fr, FightEffect.burn, tick: rain),
         'Au prochain tour\u00a0: −2 → −1 PV (Pluie) · encore 2 tours.');
   });
+
+  test('chill, charge and frozen say their stacks and what comes next', () {
+    expect(fightEffectImpact(AppLanguage.en, FightEffect.chill, n: 2, max: 3),
+        '2/3 chill: its hits do −20%; at 3 it freezes.');
+    expect(fightEffectImpact(AppLanguage.en, FightEffect.chill, n: 1, max: 2),
+        '1/2 chill: its hits do −10%; at 2 it freezes.',
+        reason: 'under snow it freezes at 2');
+    expect(fightEffectImpact(AppLanguage.en, FightEffect.shock, n: 2, max: 3),
+        '2/3 charge: at 3 it discharges and loses its next turn.');
+    expect(fightEffectImpact(AppLanguage.en, FightEffect.frozen, turns: 1),
+        'Loses its next turn · 1 turn(s) left.');
+    expect(fightEffectImpact(AppLanguage.fr, FightEffect.chill, n: 2, max: 3),
+        '2/3 de froid\u00a0: ses coups font −20\u00a0%\u00a0; à 3 il gèle.');
+  });
 }
