@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 - The Tower sheet, from the user's feedback: a double tap on a skill opens its info pop-in (Dice tab face rows, the rank-up die tiles, the "place your new skill" card; a single tap still does what it did, the fight's die tile keeps its own double tap for locks). The "Basic skills" list is gone from the Dice tab: only the die's faces show, and a basic skill's rank and bonus ("rank 2, +2 damage") are in the pop-in of its Attack/Defend/Heal/Mana faces. A new fourth tab, Spells, lists the spells the hero knows (icon, name, mana cost, first sentence; a double tap opens the spell's pop-in; an empty state when none), and spell reward cards now fly to it. The detail pop-ins get inner padding (their text and values no longer touch the frame). Four tabs leave less room beside the floor title (the title shrinks or drops below sooner). EN and FR strings; placeholder book icon for the tab.
 
+## [2.10.330+1412]
+
+- A stun from Shock now says where it came from: the Stun that three Charges set (two under rain) carries `source: Electricity`, on a foe or a hero alike, so the plate can show it as electric (UX, next). A shield bash's stun and every other effect carry none. No rule or number changed: the stun lasts one turn as before.
+
 ## [2.10.329+1411]
 
 - Two fixes from the user's feedback. (1) Shocked! and Charged! are readable: their bolts and sparks sit above the letters (short, three segments) and the thin bristle bites are off for these two words, so nothing crosses a letter ("Shocked! has some little lines on it, making it unreadable"). (2) On a boss floor the hero's plate shows its whole effects row (the shield, the damage fist, a status or a stack, each with its count badge): its bottom edge is straight and horizontal instead of slanting up, and the plate is 112 px (it was 70) so no chip is cut; the boss's panel keeps its size and place, the dice board below gives up the room ("reduce slightly the die zone to enlarge the bottom of the user panel"). A normal floor and an Elite already had the room and are unchanged. Display only.
