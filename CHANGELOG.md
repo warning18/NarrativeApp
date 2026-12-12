@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.327+1409]
+
+- The elements in the fight's words and plates (the user: "build the board as is, keep V1 for onomatopoeias"): Frozen!, Shatter!, Shocked!, Chain! and Put out! join the effect words, each told by the fight's own events in the same strict line (a Chill or Charge stack alone says nothing: its chip does; Put out! when a Burn goes out, Doused! stays for a Fire hit the sky dampened). On the plates, Chill, Charge and Frozen get their own icons (a snowflake, a spark, a block of ice) instead of the Weaken arrow and the Stun bolt, and the stacks read "2/3" (2 under snow for Chill, under rain for Charge) with a pop-in that says what the next stack does ("2/3 chill: its hits do −20%; at 3 it freezes"). Brush lettering is now the only style: the Brush / Graffiti setting and the Graffiti painter are gone. Display only: no rule or number changed.
+
 ## [2.10.325+1407]
 
 - Wording only (Narrative): the Chill, Charge and Frozen tips in the Burn and Poison style, without the hard-coded threshold ("enough chill freezes it", "once the charge is full it discharges"), the Frozen tip says the physical blow "lands as a critical", and the French label « Gel » (a noun, like « Brûlure » and « Poison »). English and French; no key, number or id changes.

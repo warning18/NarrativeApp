@@ -1,21 +1,18 @@
 // The fight's effect words ("Critical!", "Burning!"...): a hand-lettered word
 // that pops at a fighter's head when something notable happens to them.
 //
-// Two lettering styles, a setting to compare them (v2.10.317):
-//  - Brush (default): dashed off in quick brush strokes, an offset brush
-//    contour and a bristle swipe dragged under the word.
-//  - Graffiti: overlapping bubble letters, a rough double outline, a spray
-//    halo, spikes, arrows, drips.
-// Both are white letters with the word's colour on the contour and the shadow
-// (Apollo palette), in Knewave (SIL OFL, assets/fonts/Knewave-OFL.txt).
+// Brush lettering (the user's choice, v2.10.327): dashed off in quick brush
+// strokes, white letters with the word's colour on an offset brush contour and
+// a bristle swipe dragged under the word (Apollo palette), in Knewave (SIL OFL,
+// assets/fonts/Knewave-OFL.txt).
 //
-// A word is drawn once into a picture (cached by text, kind and style) and the
+// A word is drawn once into a picture (cached by text and kind) and the
 // layer only scales, moves and fades it, so a fight with many words stays
 // cheap. The layer anchors a word on the figure's head (FigureAnchors).
 //
 // Motion: it pops in 0-120 ms (0.45 -> 1.28 -> 1.0), holds to 520 ms, then
-// fades and rises 10 px to 700 ms; the brush style wipes on left to right
-// over its first 110 ms, the graffiti style bounces. Reduce Motion: no pop,
+// fades and rises 10 px to 700 ms; the brush wipes on left to right over its
+// first 110 ms. Reduce Motion: no pop,
 // no rise, a 400 ms still, then a 200 ms fade. A word starts 150 ms after the
 // fight's numbers and effects have finished (the hit's number floats first, a
 // word never covers it) and 100 ms after the word before it. All the fight's
@@ -26,17 +23,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 
-import '../providers/combat_settings_provider.dart';
 import '../theme/palette.dart';
 import 'figure_anchors.dart';
-
-/// Which lettering the effect words use: false = Brush (the default),
-/// true = Graffiti. Kept from one fight to the next.
-final effectWordGraffitiProvider =
-    StateNotifierProvider<PersistedFlagNotifier, bool>((ref) =>
-        PersistedFlagNotifier('effect_word_graffiti', defaultValue: false));
 
 /// What an effect word announces; each has its own colour and flourish.
 enum EffectWordKind {
@@ -120,15 +109,15 @@ const double _design = 86;
 final Map<String, EffectWordArt> _artCache = {};
 
 /// The picture of [text] as a [kind] word in the chosen style (cached).
-EffectWordArt effectWordArt(String text, EffectWordKind kind, bool graffiti) {
-  final key = '$text|${kind.name}|$graffiti';
-  return _artCache.putIfAbsent(key, () => _record(text, kind, graffiti));
+EffectWordArt effectWordArt(String text, EffectWordKind kind) {
+  final key = '$text|${kind.name}';
+  return _artCache.putIfAbsent(key, () => _record(text, kind));
 }
 
 /// Forgets the cached pictures (tests that swap fonts).
 void clearEffectWordArt() => _artCache.clear();
 
-EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
+EffectWordArt _record(String text, EffectWordKind k) {
   const size = _design;
   const sz = size * 0.92;
   final letters = text.toUpperCase().split('');
@@ -147,11 +136,7 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
           textDirection: TextDirection.ltr)
         ..layout()
   ];
-  final gap = graffiti ? -sz * 0.06 : 0.0;
-  final adv = <double>[
-    for (final p in probe)
-      (p.width + gap) * (graffiti ? 1.0 : r.range(0.9, 1.12))
-  ];
+  final adv = <double>[for (final p in probe) p.width * r.range(0.9, 1.12)];
   final total = adv.fold<double>(0.0, (a, b) => a + b);
   final startX = (w - total) / 2;
   const midY = h / 2;
@@ -165,7 +150,7 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
         EffectWordKind.crit => -0.2,
         _ => -0.18,
       } *
-      (graffiti ? 0.3 : 0.9);
+      0.9;
   canvas.translate(w / 2, h / 2);
   canvas.transform(Matrix4.skewX(lean).storage);
   canvas.translate(-w / 2, -h / 2);
@@ -174,17 +159,10 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
   var x = startX;
   for (var i = 0; i < letters.length; i++) {
     final double dy, rot, sx, sy;
-    if (graffiti) {
-      dy = r.range(-0.07, 0.07) * size;
-      rot = r.range(-0.1, 0.1);
-      sx = r.range(1.0, 1.1);
-      sy = r.range(0.98, 1.14);
-    } else {
-      dy = r.range(-0.11, 0.11) * size + math.sin(i * 1.3) * size * 0.05;
-      rot = r.range(-0.12, 0.12);
-      sx = r.range(0.92, 1.3);
-      sy = r.range(0.88, 1.16);
-    }
+    dy = r.range(-0.11, 0.11) * size + math.sin(i * 1.3) * size * 0.05;
+    rot = r.range(-0.12, 0.12);
+    sx = r.range(0.92, 1.3);
+    sy = r.range(0.88, 1.16);
     place.add(
         _Placed(letters[i], x, midY - probe[i].height / 2 + dy, rot, sx, sy));
     x += adv[i];
@@ -245,122 +223,73 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
     }
   }
 
-  if (!graffiti) {
-    // A fast colour swipe dragged under the word: ragged bristle lines.
-    for (var i = 0; i < 26; i++) {
-      final t = i / 25;
-      final yy = midY + size * (0.1 + t * 0.46) + r.range(-1.5, 1.5);
-      final a = startX - size * r.range(0.0, 0.3);
-      final b = startX +
-          total +
-          size * r.range(0.0, 0.45) -
-          (t > 0.6 ? size * r.range(0, 1.2) : 0);
-      canvas.drawLine(
-          Offset(a, yy),
-          Offset(b, yy - size * 0.1),
-          Paint()
-            ..strokeWidth = r.range(1.6, 3.2)
-            ..color = (i % 3 == 0 ? f.dark : f.base)
-                .withValues(alpha: r.range(0.55, 0.95))
-            ..strokeCap = StrokeCap.round);
-    }
-    for (var i = 0; i < 14; i++) {
-      blot(
-          Offset(r.range(startX - 14, startX + total + 22),
-              midY + r.range(-size * 0.9, size * 0.95)),
-          r.range(0.8, 2.6),
-          f.base);
-    }
-    drawG(f.dark,
-        extra: size * 0.1,
-        shift: const Offset(size * 0.1, size * 0.13),
-        rotAdd: 0.05);
-    drawG(f.ink,
-        extra: size * 0.2, shift: const Offset(size * 0.03, size * 0.04));
-    drawG(f.base,
-        extra: size * 0.15,
-        shift: const Offset(size * 0.045, size * 0.05),
-        rotAdd: -0.03,
-        scAdd: 1.03);
-  } else {
-    // Spray overspray halo in the word's colour.
-    canvas.saveLayer(bounds, Paint());
-    drawG(f.base,
-        extra: size * 0.36,
-        blur: const MaskFilter.blur(BlurStyle.normal, size * 0.16));
-    canvas.restore();
-    for (var i = 0; i < 150; i++) {
-      final ang = r.range(0, math.pi * 2);
-      final rad = math.pow(r.next(), 0.7) * size * 1.5;
-      final cx = startX +
-          total / 2 +
-          math.cos(ang) * (total / 2 + size * 0.25) * rad / (size * 1.5);
-      final cy = midY + math.sin(ang) * size * 0.95 * rad / (size * 1.5);
-      blot(Offset(cx, cy), r.range(0.5, 1.5),
-          (i.isEven ? f.base : f.light).withValues(alpha: r.range(0.5, 0.95)));
-    }
-    drawG(f.ink,
-        extra: size * 0.28, shift: const Offset(size * 0.06, size * 0.1));
-    drawG(f.dark,
-        extra: size * 0.25, shift: const Offset(size * 0.05, size * 0.07));
-    drawG(f.ink, extra: size * 0.22);
-    drawG(f.base, extra: size * 0.17);
-    drawG(f.ink, extra: size * 0.1);
+  // A fast colour swipe dragged under the word: ragged bristle lines.
+  for (var i = 0; i < 26; i++) {
+    final t = i / 25;
+    final yy = midY + size * (0.1 + t * 0.46) + r.range(-1.5, 1.5);
+    final a = startX - size * r.range(0.0, 0.3);
+    final b = startX +
+        total +
+        size * r.range(0.0, 0.45) -
+        (t > 0.6 ? size * r.range(0, 1.2) : 0);
+    canvas.drawLine(
+        Offset(a, yy),
+        Offset(b, yy - size * 0.1),
+        Paint()
+          ..strokeWidth = r.range(1.6, 3.2)
+          ..color = (i % 3 == 0 ? f.dark : f.base)
+              .withValues(alpha: r.range(0.55, 0.95))
+          ..strokeCap = StrokeCap.round);
   }
+  for (var i = 0; i < 14; i++) {
+    blot(
+        Offset(r.range(startX - 14, startX + total + 22),
+            midY + r.range(-size * 0.9, size * 0.95)),
+        r.range(0.8, 2.6),
+        f.base);
+  }
+  drawG(f.dark,
+      extra: size * 0.1,
+      shift: const Offset(size * 0.1, size * 0.13),
+      rotAdd: 0.05);
+  drawG(f.ink,
+      extra: size * 0.2, shift: const Offset(size * 0.03, size * 0.04));
+  drawG(f.base,
+      extra: size * 0.15,
+      shift: const Offset(size * 0.045, size * 0.05),
+      rotAdd: -0.03,
+      scAdd: 1.03);
 
   // The white face.
   canvas.saveLayer(bounds, Paint());
-  drawG(Palette.apolloCream, extra: graffiti ? size * 0.04 : 0);
-  if (!graffiti) {
-    for (final p in place) {
-      for (var j = 0; j < 4; j++) {
-        final yy = p.y + r.range(0.0, size * 0.95);
-        final len = r.range(size * 0.2, size * 0.6);
-        final xx =
-            j.isEven ? p.x - 2 : p.x + size * 0.3 + r.range(0, size * 0.2);
-        canvas.drawLine(
-            Offset(xx, yy),
-            Offset(xx + len * (j.isEven ? 1 : -1) * 0.8, yy - len * 0.12),
-            Paint()
-              ..strokeWidth = r.range(0.6, 1.5)
-              ..strokeCap = StrokeCap.round
-              ..blendMode = BlendMode.dstOut
-              ..color = black);
-      }
-    }
-    for (var i = 0; i < 12; i++) {
-      final yy = r.range(midY - size * 0.6, midY + size * 0.6);
-      final xx = r.range(startX, startX + total);
+  drawG(Palette.apolloCream);
+  for (final p in place) {
+    for (var j = 0; j < 4; j++) {
+      final yy = p.y + r.range(0.0, size * 0.95);
+      final len = r.range(size * 0.2, size * 0.6);
+      final xx = j.isEven ? p.x - 2 : p.x + size * 0.3 + r.range(0, size * 0.2);
       canvas.drawLine(
           Offset(xx, yy),
-          Offset(xx + r.range(10, 40), yy - 3),
+          Offset(xx + len * (j.isEven ? 1 : -1) * 0.8, yy - len * 0.12),
           Paint()
-            ..strokeWidth = r.range(0.6, 1.2)
+            ..strokeWidth = r.range(0.6, 1.5)
+            ..strokeCap = StrokeCap.round
             ..blendMode = BlendMode.dstOut
             ..color = black);
     }
-  } else {
-    for (var i = 0; i < 34; i++) {
-      final xx = startX + r.range(0, total);
-      final yy = midY + r.range(size * 0.1, size * 0.7);
-      canvas.drawLine(
-          Offset(xx, yy),
-          Offset(xx + 5, yy - 7),
-          Paint()
-            ..strokeWidth = 1.2
-            ..color = f.base.withValues(alpha: 0.32)
-            ..blendMode = BlendMode.srcATop);
-    }
-    for (final p in place) {
-      canvas.drawLine(
-          Offset(p.x + size * 0.08, p.y + size * 0.18),
-          Offset(p.x + size * 0.2, p.y + size * 0.1),
-          Paint()
-            ..strokeWidth = 2.4
-            ..color = Palette.white
-            ..strokeCap = StrokeCap.round);
-    }
   }
+  for (var i = 0; i < 12; i++) {
+    final yy = r.range(midY - size * 0.6, midY + size * 0.6);
+    final xx = r.range(startX, startX + total);
+    canvas.drawLine(
+        Offset(xx, yy),
+        Offset(xx + r.range(10, 40), yy - 3),
+        Paint()
+          ..strokeWidth = r.range(0.6, 1.2)
+          ..blendMode = BlendMode.dstOut
+          ..color = black);
+  }
+
   if (k == EffectWordKind.crit || k == EffectWordKind.shatter) {
     for (var i = 0; i < 3; i++) {
       var px = r.range(startX + 10, startX + total - 10);
@@ -412,70 +341,6 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
     canvas.restore();
   }
 
-  if (graffiti) {
-    for (var i = 0; i < place.length; i += 2) {
-      final p = place[i];
-      final tx = p.x + probe[i].width * 0.5, ty = p.y + size * 0.02;
-      final path = Path()
-        ..moveTo(tx - 5, ty + 3)
-        ..lineTo(tx + r.range(-3, 3), ty - size * r.range(0.22, 0.4))
-        ..lineTo(tx + 5, ty + 3)
-        ..close();
-      canvas.drawPath(
-          path,
-          Paint()
-            ..color = f.ink
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3.4
-            ..strokeJoin = StrokeJoin.miter);
-      canvas.drawPath(path, Paint()..color = f.base);
-    }
-    for (final dir in [-1, 1]) {
-      final ax = dir < 0 ? startX - size * 0.35 : startX + total + size * 0.35;
-      const ay = midY + size * 0.1;
-      final path = Path()
-        ..moveTo(ax - dir * 9, ay - 11)
-        ..lineTo(ax + dir * 6, ay)
-        ..lineTo(ax - dir * 9, ay + 11);
-      for (final (wd, col) in [(6.0, f.ink), (3.0, f.base)]) {
-        canvas.drawPath(
-            path,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = wd
-              ..color = col
-              ..strokeCap = StrokeCap.round
-              ..strokeJoin = StrokeJoin.round);
-      }
-    }
-    for (var i = 1; i < place.length; i += 3) {
-      final dx = place[i].x + probe[i].width * 0.5;
-      final top = midY + size * 0.52, len = size * r.range(0.25, 0.55);
-      for (final (wd, col) in [(7.0, f.ink), (4.0, f.base)]) {
-        canvas.drawLine(
-            Offset(dx, top),
-            Offset(dx, top + len),
-            Paint()
-              ..strokeWidth = wd
-              ..color = col
-              ..strokeCap = StrokeCap.round);
-      }
-      canvas.drawCircle(Offset(dx, top + len + 3), 4.8, Paint()..color = f.ink);
-      canvas.drawCircle(
-          Offset(dx, top + len + 3), 3.2, Paint()..color = f.base);
-    }
-    for (var i = 0; i < 3; i++) {
-      final c =
-          Offset(startX + r.range(0, total), midY - size * r.range(0.85, 1.1));
-      final q = Path()
-        ..moveTo(c.dx, c.dy - 8)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx + 8, c.dy)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + 8)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx - 8, c.dy)
-        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - 8);
-      canvas.drawPath(q, Paint()..color = Palette.apolloCream);
-    }
-  }
   if (k == EffectWordKind.stun) {
     for (var i = 0; i < 4; i++) {
       star(
@@ -531,7 +396,7 @@ EffectWordArt _record(String text, EffectWordKind k, bool graffiti) {
             ..isAntiAlias = false);
     }
   }
-  if ((k == EffectWordKind.doused || k == EffectWordKind.poison) && !graffiti) {
+  if (k == EffectWordKind.doused || k == EffectWordKind.poison) {
     for (var i = 0; i < letters.length; i += 2) {
       final dx = startX + total * (i + 0.5) / letters.length + r.range(-3, 3);
       final len = size * r.range(0.2, 0.5);
@@ -763,11 +628,10 @@ class _Placed {
 }
 
 class _Play {
-  _Play(this.art, this.figure, this.delayMs, this.graffiti, this.prev);
+  _Play(this.art, this.figure, this.delayMs, this.prev);
   final EffectWordArt art;
   final GlobalKey figure;
   final double delayMs;
-  final bool graffiti;
 
   /// The word that plays just before this one: this one starts after it has
   /// finished (one strict line for the whole fight: no word over another).
@@ -814,14 +678,14 @@ class EffectWordsController extends ChangeNotifier {
   /// card's when it has no sprite). All the fight's words play in one line,
   /// in the order the fight asked for them, each after the one before.
   void show(String text, EffectWordKind kind, GlobalKey figure,
-      {required bool graffiti, int delayMs = 0}) {
+      {int delayMs = 0}) {
     if (_plays.length >= _maxQueue) return;
     final prev = _plays.isEmpty ? null : _tail;
     // Held by the fight's own effects, a word follows them: its own delay
     // (a status effect's) is the effects' business then.
     final delay = holdWhile == null ? delayMs : 0;
-    final play = _Play(effectWordArt(text, kind, graffiti), figure,
-        (delay + leadMs).toDouble(), graffiti, prev);
+    final play = _Play(
+        effectWordArt(text, kind), figure, (delay + leadMs).toDouble(), prev);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -987,13 +851,6 @@ class _WordsPainter extends CustomPainter {
         } else if (t < 200) {
           scale = 1.28 - 0.28 * ((t - 120) / 80);
         }
-        if (p.graffiti && t < 200) {
-          // Bubbles bounce: 0.4 up past 1.3, back under 1, then rest.
-          final u = t / 200;
-          scale = 1 +
-              (-0.6 * math.pow(1 - u, 2)) * math.cos(u * math.pi * 2.2) +
-              0.25 * math.sin(u * math.pi);
-        }
         if (t > 520) {
           final u = ((t - 520) / 180).clamp(0.0, 1.0);
           alpha = 1 - u;
@@ -1006,7 +863,7 @@ class _WordsPainter extends CustomPainter {
       canvas.translate(at.dx, at.dy + lift - h * 0.28);
       canvas.scale(scale * k);
       canvas.translate(-p.art.size.width / 2, -p.art.size.height / 2);
-      if (!p.graffiti && !still && t < 110) {
+      if (!still && t < 110) {
         // The brush wipes on from the left.
         canvas.clipRect(Rect.fromLTWH(
             0, 0, p.art.size.width * (t / 110), p.art.size.height));
