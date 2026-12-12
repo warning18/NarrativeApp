@@ -58,19 +58,28 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     // The foe's panel above, the hero's under it: every chip of the hero's
-    // effects row ends inside his plate, not cut by its bottom edge.
+    // effects row, its count badge included, ends inside the plate's frame
+    // with a few px to spare (the badge hangs 5 px below its chip).
     final panels = find.byType(InkSlantPanel);
     expect(panels, findsAtLeastNWidgets(2));
     final plate = tester.getRect(panels.at(1));
+    // The frame is drawn 6 px inside the panel's box, 3 px thick.
+    final inner = plate.bottom - 6 - 3;
     final chips = find.descendant(
         of: panels.at(1), matching: find.byType(FightEffectChip));
     expect(chips, findsAtLeastNWidgets(1),
         reason: 'the hero has an effects row');
     for (final e in chips.evaluate()) {
-      final chip = tester.getRect(find.byWidget(e.widget));
-      expect(chip.bottom, lessThanOrEqualTo(plate.bottom - 2),
-          reason: 'a chip ends at ${chip.bottom}, the hero\'s plate at '
-              '${plate.bottom}: its bottom edge cuts the effects row');
+      final chip = find.byWidget(e.widget);
+      var bottom = tester.getRect(chip).bottom;
+      final badge = find.descendant(of: chip, matching: find.byType(Text));
+      if (badge.evaluate().isNotEmpty) {
+        // The badge: its text, its 0.5 px padding and its 1 px border.
+        bottom = tester.getRect(badge.first).bottom + 1.5;
+      }
+      expect(bottom, lessThanOrEqualTo(inner - 2),
+          reason: 'a chip (with its badge) ends at $bottom, the frame\'s '
+              'inner edge is at $inner: the frame cuts the effects row');
     }
   });
 }
