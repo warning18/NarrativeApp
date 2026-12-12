@@ -2300,6 +2300,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Équipement',
   },
   'tower_bm_title_dice': {AppLanguage.en: 'Dice', AppLanguage.fr: 'Dés'},
+  // The Spells tab (v2.10.333, tower_spells_view.dart).
+  'tower_bm_spells': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  'tower_bm_title_spells': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  'tower_spells_empty': {
+    AppLanguage.en:
+        'No spells known. A spellbook found on the climb teaches one.',
+    AppLanguage.fr:
+        'Aucun sort connu. Un grimoire trouvé durant l\u2019ascension en enseigne un.'
+  },
   'tower_bm_hp': {
     AppLanguage.en: 'HP {a} / {b}',
     AppLanguage.fr: 'PV {a} / {b}'
@@ -4898,11 +4907,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '+1 {to}',
     AppLanguage.fr: '+1 {to}'
   },
-  'tower_basic_section': {
-    AppLanguage.en: 'Basic skills',
-    AppLanguage.fr: 'Compétences de base',
+  // The skill info pop-in (v2.10.333, tower_skill_info.dart).
+  'tower_skill_rank': {AppLanguage.en: 'Rank', AppLanguage.fr: 'Rang'},
+  'tower_skill_bonus': {
+    AppLanguage.en: 'Bonus on its faces',
+    AppLanguage.fr: 'Bonus sur ses faces'
   },
-  'tower_basic_rank': {AppLanguage.en: 'rank {n}', AppLanguage.fr: 'rang {n}'},
   'tower_basic_unit_attack': {
     AppLanguage.en: 'damage',
     AppLanguage.fr: 'dégâts'
