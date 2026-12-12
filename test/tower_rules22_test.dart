@@ -61,6 +61,11 @@ void main() {
     });
   });
 
+  test('the merchant by the fire more often (.15 of the draw, was .05)', () {
+    expect(towerMerchantShareOf(22), .15);
+    expect(towerMerchantShareOf(21), .05);
+  });
+
   group('rivals with a reason', () {
     test('none without a reason, none below floor 4', () {
       final run = start(9).copyWith(floor: 6);

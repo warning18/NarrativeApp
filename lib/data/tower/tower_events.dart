@@ -587,7 +587,7 @@ _Drawn? _drawn(int seed, int floor) {
 /// floor from [towerPeacefulFirstFloor] below the top that holds no floor
 /// event (_drawn). A parley under [towerParleyShare]; the ranges above are
 /// PR 4's stores'.
-_Drawn? _peacefulDrawn(int seed, int floor) {
+_Drawn? _peacefulDrawn(int seed, int floor, int rules) {
   if (floor < towerPeacefulFirstFloor || floor >= towerTop || _isGate(floor)) {
     return null;
   }
@@ -600,10 +600,11 @@ _Drawn? _peacefulDrawn(int seed, int floor) {
   if (u < towerParleyShare) {
     return _Drawn(TowerEventKind.parley, 0, roll, clanId: clanId);
   }
-  if (u < towerParleyShare + towerMerchantShare) {
+  final merchant = towerMerchantShareOf(rules);
+  if (u < towerParleyShare + merchant) {
     return _Drawn(TowerEventKind.merchant, 0, roll, clanId: clanId);
   }
-  if (u < towerParleyShare + towerMerchantShare + towerBargainShare) {
+  if (u < towerParleyShare + merchant + towerBargainShare) {
     return _Drawn(TowerEventKind.bargain, 0, roll, clanId: clanId);
   }
   return null;
@@ -626,7 +627,7 @@ _Drawn? _storeDrawn(int seed, int floor, int rules) {
     return _Drawn(TowerEventKind.merchant, 0, 0,
         clanId: towerClans[random.nextInt(towerClans.length)]);
   }
-  final drawn = _peacefulDrawn(seed, floor);
+  final drawn = _peacefulDrawn(seed, floor, rules);
   return drawn != null && _isStore(drawn.kind) ? drawn : null;
 }
 
@@ -1268,7 +1269,7 @@ _Drawn? _eventOf(TowerRun run) {
 _Drawn? _floorDrawn(TowerRun run, int floor) =>
     _drawn(run.seed, floor) ??
     (run.events >= towerPeacefulEvents
-        ? _peacefulDrawn(run.seed, floor)
+        ? _peacefulDrawn(run.seed, floor, run.rules)
         : null);
 
 /// The floors at most the calm climb's moved events need: the first ones.

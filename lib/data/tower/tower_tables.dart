@@ -162,7 +162,8 @@ const Map<String, double> towerProfessionPeakScale = {
 /// floors 1 to 3 (the early floors' forced ambush gone, none rolled there);
 /// a rival only from floor 4 and only for a reason (a clan antagonised this
 /// climb or the last, or the same foe slain towerHunterKills times across
-/// climbs). A climb begun on rules 21 keeps its ambushes and rivals. Live: a
+/// climbs); the merchant by the fire more often (towerR22MerchantShare). A
+/// climb begun on rules 21 keeps its ambushes, rivals and merchants. Live: a
 /// new climb plays rules 22 (21 is the switch back).
 const int towerRulesLive = 22;
 
@@ -1299,6 +1300,16 @@ const List<String> towerParleyAbilities = ['charisma', 'wisdom', 'dexterity'];
 /// run's Tower coins (v2.10.0; TowerRun.coins; before, its marks), at half price
 /// (rounded up) to a hero sworn to its clan. It takes no floor of its own.
 const double towerMerchantShare = .05;
+
+/// The merchant's share from rules 22 (the user's "show him more often",
+/// 12 December 2026): .15 of those floors, about 2.35 merchants by the fire
+/// in a full climb (.78 at .05), the fixed shops of floors 10, 19 and 20
+/// besides. The bargain keeps its [towerBargainShare] after it.
+const double towerR22MerchantShare = .15;
+
+/// The merchant's share of the peaceful draw on rules [rules].
+double towerMerchantShareOf(int rules) =>
+    rules >= towerQuietEarlyRules ? towerR22MerchantShare : towerMerchantShare;
 
 /// The share of those floors whose landing holds a bargain (floor events
 /// PR 4): [towerBargainHealthShare] of the max health, for the rest of the
