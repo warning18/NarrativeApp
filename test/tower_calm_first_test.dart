@@ -31,8 +31,14 @@ void main() {
     towerCalmFirstOverride = false;
     towerSkillFaceOverride = null;
   });
+  // Rules 21: the calm first fight beside the forced ambushes of floors 2
+  // and 3 (rules 22 has none, tower_rules22_test.dart).
   TowerRun start(int seed, {bool calm = true}) => towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data)
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: 21,
+          data: data)
       .copyWith(calmFirst: calm);
 
   test('off by default; saved with the climb', () {

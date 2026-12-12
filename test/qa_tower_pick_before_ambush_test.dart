@@ -46,7 +46,8 @@ void main() {
             (value['manaCost'] as num? ?? 0) == 0)
           key,
     ].first;
-    final base = guardClimb(9, events: 0).copyWith(skillFace: true);
+    final base = guardClimb(9, events: 0, rules: 21).copyWith(skillFace: true);
+    // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
     return base.copyWith(floor: 2, taken: {
       1: TowerReward(TowerRewardKind.skill, id: skill),
     });

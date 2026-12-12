@@ -22,9 +22,9 @@ void main() {
           .copyWith(floor: floor),
       data);
 
-  test('rules 21 is live and the newest', () {
-    expect(towerRulesLive, 21);
-    expect(towerRulesMax, 21);
+  test('rules 21 was live; 22 is now the newest', () {
+    expect(towerRulesLive, 22);
+    expect(towerRulesMax, 22);
     expect(towerUpperFoeRules, 21);
     expect([towerUpperFoeDamage, towerUpperFoeHealth], [1.08, 1.08]);
   });

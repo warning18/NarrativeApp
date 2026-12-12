@@ -74,7 +74,8 @@ void main() {
     testWidgets('ambush floor $floor: the banner stays up until the fight',
         (tester) async {
       await tester.runAsync(loadAppFonts);
-      final run = climb152(21, events: 0).copyWith(floor: floor);
+      // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
+      final run = climb152(21, events: 0, rules: 21).copyWith(floor: floor);
       expect(towerAmbushFloor(run), isTrue);
       final rig = Rig152(tester, '/tmp/qa_old_frame', AppLanguage.en);
       await rig.boot(runPrefs152(run, arrival: true),
