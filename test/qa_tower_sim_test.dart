@@ -139,7 +139,10 @@ const _floor20 = (min: 0.09, max: 0.15);
 // with no unlocks (2.6%; 11 before); over 5,000 climbs (1,000 seeds a
 // calling) the top with no unlocks is 1.84%, as on rules 18. Re-centred, as
 // wide as before (it was 0.005 to 0.025).
-const _topNonePouches = (min: 0.01, max: 0.03);
+// v2.10.335, rules 22 (no ambush on floors 1 to 3, the calm first floor
+// played by the bot, rivals with a reason, more merchants): 0.004 on the
+// guard seeds, the band re-centred at its width (was 0.01 to 0.03).
+const _topNonePouches = (min: 0.0, max: 0.02);
 const _topNone = (min: 0.0, max: 0.02);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a

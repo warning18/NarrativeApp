@@ -45,6 +45,7 @@ import 'tower_rewards.dart';
 import 'tower_coin_sink.dart' show towerCoinSinkOn;
 import 'tower_presence.dart' show towerPresenceOn;
 import 'tower_rules4.dart';
+import 'tower_grudges.dart' show towerNoteSlain;
 import 'tower_tables.dart';
 import 'tower_gentle_start.dart' show towerBlowCapOn;
 import 'tower_calm_first.dart' show towerCalmFirstOn;
@@ -171,6 +172,10 @@ class TowerRun {
     this.masteryDie = '',
     this.clanRank = false,
     this.clanRanks = const {},
+    this.slain = const {},
+    this.antagonised = const {},
+    this.pastKills = const {},
+    this.pastAntagonised = const {},
     this.bargainDeals = const {},
     this.descentStops = const {},
     this.bargainTaken = const {},
@@ -451,6 +456,24 @@ class TowerRun {
         for (final MapEntry(:key, :value)
             in ((json['clanRanks'] as Map?) ?? const {}).entries)
           if (value is num) key.toString(): value.toInt(),
+      },
+      slain: {
+        for (final MapEntry(:key, :value)
+            in ((json['slain'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
+      antagonised: {
+        for (final c in (json['antagonised'] as List?) ?? const [])
+          c.toString(),
+      },
+      pastKills: {
+        for (final MapEntry(:key, :value)
+            in ((json['pastKills'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
+      pastAntagonised: {
+        for (final c in (json['pastAntagonised'] as List?) ?? const [])
+          c.toString(),
       },
       bargainDeals: {
         for (final MapEntry(:key, :value)
@@ -936,6 +959,17 @@ class TowerRun {
   final bool clanRank;
   final Map<String, int> clanRanks;
 
+  /// Rivals with a reason (tower_grudges.dart, rules 22): the foes this
+  /// climb has slain, by enemy id ([slain], added at each fight won); the
+  /// clans it has antagonised ([antagonised], towerAntagonisedOf, kept up
+  /// as its cards are taken); and, copied from the record as it began
+  /// (towerWithPast), the foes slain in every climb before ([pastKills])
+  /// and the clans the last climb antagonised ([pastAntagonised]). Saved.
+  final Map<String, int> slain;
+  final Set<String> antagonised;
+  final Map<String, int> pastKills;
+  final Set<String> pastAntagonised;
+
   /// Fresher Bargains: each Bargain's character, by its store's floor,
   /// drawn as the store opened ('broker', 'ember', ...; absent: the
   /// Tally-Clerk), and once taken what it did (`smith:<die>:<weak>:<best>`,
@@ -1135,6 +1169,10 @@ class TowerRun {
     String? masteryDie,
     bool? clanRank,
     Map<String, int>? clanRanks,
+    Map<String, int>? slain,
+    Set<String>? antagonised,
+    Map<String, int>? pastKills,
+    Set<String>? pastAntagonised,
     Map<int, String>? bargainDeals,
     Map<int, String>? descentStops,
     Set<int>? bargainTaken,
@@ -1240,6 +1278,10 @@ class TowerRun {
         masteryDie: masteryDie ?? this.masteryDie,
         clanRank: clanRank ?? this.clanRank,
         clanRanks: clanRanks ?? this.clanRanks,
+        slain: slain ?? this.slain,
+        antagonised: antagonised ?? this.antagonised,
+        pastKills: pastKills ?? this.pastKills,
+        pastAntagonised: pastAntagonised ?? this.pastAntagonised,
         bargainDeals: bargainDeals ?? this.bargainDeals,
         descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
@@ -1401,6 +1443,18 @@ class TowerRun {
           'clanRanks': {
             for (final k in clanRanks.keys.toList()..sort()) k: clanRanks[k],
           },
+        if (slain.isNotEmpty)
+          'slain': {
+            for (final k in slain.keys.toList()..sort()) k: slain[k],
+          },
+        if (antagonised.isNotEmpty)
+          'antagonised': (antagonised.toList()..sort()),
+        if (pastKills.isNotEmpty)
+          'pastKills': {
+            for (final k in pastKills.keys.toList()..sort()) k: pastKills[k],
+          },
+        if (pastAntagonised.isNotEmpty)
+          'pastAntagonised': (pastAntagonised.toList()..sort()),
         if (bargainDeals.isNotEmpty)
           'bargainDeals': {
             for (final f in bargainDeals.keys.toList()..sort())
@@ -1731,6 +1785,8 @@ TowerRun towerAfterFight(
   }
   // The fight has ended: its marker goes (towerBeginFight).
   if (run.fightBegun) run = run.copyWith(fightBegun: false);
+  // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
+  run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
   // A floor skipped and fought after a fall was played: it leaves the list.
   if (run.skippedFloors.contains(run.floor)) {
     run =
@@ -2106,7 +2162,12 @@ const int _towerLeadingClanMinStanding = 4;
 /// [run]'s floor is a rules-5 early floor (towerEarlyFloorOf: floors 1 to
 /// [towerEarlyFloors]): its fight is the forced ambush, the foes striking
 /// first. The floor screen's "Ambush: foes strike first" tag reads it.
-bool towerAmbushFloor(TowerRun run) => towerEarlyFloorOf(run.rules, run.floor);
+/// Not the calm first fight's floor 1 (the floor screen's banner and tag
+/// showed an ambush there; the user's hand test, v2.10.335), and none from
+/// rules 22 (towerForcedAmbushOf).
+bool towerAmbushFloor(TowerRun run) =>
+    towerForcedAmbushOf(run.rules, run.floor) &&
+    !(run.calmFirst && run.floor == 1);
 
 /// The coins refusing [run]'s table pays at once: [towerCoinsPerRefusal] on
 /// a climb that pays refusals in coins (TowerRun.refusalCoins) with a table

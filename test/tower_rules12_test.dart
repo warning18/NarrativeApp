@@ -51,8 +51,8 @@ void main() {
   }
 
   test('rules 12 is built with the doors on, the switch saved per climb', () {
-    expect(towerRulesLive, 21);
-    expect(towerRulesMax, 21);
+    expect(towerRulesLive, 22);
+    expect(towerRulesMax, 22);
     expect(towerDoorRules, 12);
     expect(towerDoorsLive, isTrue);
     expect(start().doorsOn, isTrue);

@@ -17,12 +17,15 @@ import 'tower_data.dart';
 
 final TowerData guardData = towerDataFromAssets();
 
-TowerRun guardClimb(int seed, {int events = towerEventsLive}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    events: events,
-    data: guardData);
+TowerRun guardClimb(int seed,
+        {int events = towerEventsLive, int rules = towerRulesLive}) =>
+    towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: events,
+        rules: rules,
+        data: guardData);
 
 /// [base] having just won [floor], its hand still to be picked.
 TowerRun guardWon(TowerRun base, int floor) {

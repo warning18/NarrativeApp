@@ -55,6 +55,8 @@ import 'package:narrative_data_app/data/tower/tower_descent.dart'
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
+import 'package:narrative_data_app/data/tower/tower_grudges.dart'
+    show towerHunterKills;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
@@ -287,6 +289,7 @@ void main() {
       .split(',');
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
+  final veteran = sweepEnv('TOWER_SWEEP_VETERAN', '') == '1';
   final resumeEvery = int.parse(sweepEnv('TOWER_SWEEP_RESUME', '8'));
   test('the Tower sweep', () {
     final sink = File(out)..createSync(recursive: true);
@@ -316,11 +319,17 @@ void main() {
                     for (final c in base.professions) c: towerMasteryRanks.last,
                   })
                 : base;
-            final progress = clanMax
+            final ranked = clanMax
                 ? mastered.copyWith(favour: {
                     for (final c in towerClans) c: towerClanRanks.last,
                   })
                 : mastered;
+            // TOWER_SWEEP_VETERAN=1: a seasoned player, a foe slain often
+            // enough that every climb has a hunter's reason for a rival
+            // (tower_grudges.dart, rules 22).
+            final progress = veteran
+                ? ranked.copyWith(kills: {'veteran': towerHunterKills})
+                : ranked;
             final pool = progress.clans.toList()..sort();
             final sworn = clanMax ? pool[seed % pool.length] : null;
             // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).

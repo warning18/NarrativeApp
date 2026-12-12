@@ -51,7 +51,8 @@ void main() {
     await tester.runAsync(loadAppFonts);
     TowerRun? run;
     for (var seed = 1; seed < 100 && run == null; seed++) {
-      final r = climb152(seed, events: 0).copyWith(floor: 2);
+      // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
+      final r = climb152(seed, events: 0, rules: 21).copyWith(floor: 2);
       if (towerAmbushFloor(r)) run = r;
     }
     expect(run, isNotNull, reason: 'an early floor is a forced ambush');

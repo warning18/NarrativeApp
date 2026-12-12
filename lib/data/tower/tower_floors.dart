@@ -210,8 +210,9 @@ class TowerFloor {
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
-  /// towerEarlyFloorOf): the app's ambush, forced.
-  bool get ambush => !calm && towerEarlyFloorOf(rules, floor);
+  /// towerEarlyFloorOf, until rules 22: towerForcedAmbushOf): the app's
+  /// ambush, forced.
+  bool get ambush => !calm && towerForcedAmbushOf(rules, floor);
 
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
@@ -275,6 +276,8 @@ class TowerFloor {
         forceElite: elite,
         // The calm first fight: no Elite or affix rolled, no condition.
         calmOpening: calm,
+        // Rules 22: no Ambush rolled on floors 1 to 3 (towerAmbushRollOf).
+        noAmbush: !towerAmbushRollOf(rules, floor),
         keepWounds: true,
         lossContinues: true,
         tower: true,

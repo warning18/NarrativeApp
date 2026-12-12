@@ -73,6 +73,7 @@ class EncounterModifiers {
     this.forcedSquad,
     this.tower = false,
     this.calmOpening = false,
+    this.noAmbush = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
     this.foeDice = false,
@@ -196,6 +197,11 @@ class EncounterModifiers {
   /// no Elite, no affix and no doctrine rolled, no battlefield condition.
   final bool calmOpening;
 
+  /// No Ambush in this fight's rolled battlefield condition (the Tower's
+  /// floors 1 to 3 from rules 22: "ambushes are random but should not
+  /// appear on floors 1 to 3"); the other conditions roll as before.
+  final bool noAmbush;
+
   /// A second die the player rolls once as the party's first round opens,
   /// before their own (the Tower's rules-10 Spare die,
   /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
@@ -312,6 +318,7 @@ class EncounterModifiers {
         placeId: placeId ?? this.placeId,
         forceElite: forceElite,
         calmOpening: calmOpening,
+        noAmbush: noAmbush,
         keepWounds: keepWounds,
         tutorial: tutorial,
         luckyDieReveal: luckyDieReveal,

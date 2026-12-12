@@ -238,8 +238,12 @@ void main() {
   // Chill, Shock and chains live, foe crits off; Smite ×1.15): these were
   // 8 / 73 / 6484 and 53 / 350 / 11035. The careful player's sweep (600
   // climbs a calling) puts the top at 14.8 % max, 12.4 % mean (Heat 0).
-  const none = (top: 5, floor20: 70, floorSum: 6320);
-  const all = (top: 42, floor20: 348, floorSum: 11023);
+  // v2.10.335, rules 22 (no ambush on floors 1 to 3, the bot's calm first
+  // floor, rivals with a reason from floor 4, the merchant by the fire at
+  // .15): these were 5 / 70 / 6320 and 42 / 348 / 11023. The careful
+  // player's sweep: the top 15.7 % max, 12.7 % mean (Heat 0).
+  const none = (top: 2, floor20: 74, floorSum: 6400);
+  const all = (top: 52, floor20: 348, floorSum: 11047);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

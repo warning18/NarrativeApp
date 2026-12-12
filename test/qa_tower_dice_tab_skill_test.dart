@@ -424,7 +424,7 @@ void main() {
   testWidgets(
       'a mage (a second die in the bag) places a skill on a numbered face: '
       'the Dice tab shows it, as the fight rolls it, after a reload too',
-      (tester) => guard(tester, 'mage', 11, twoDice: true));
+      (tester) => guard(tester, 'mage', 4, twoDice: true));
 
   testWidgets(
       'a warrior places a skill on a numbered face: the Dice tab shows it, '

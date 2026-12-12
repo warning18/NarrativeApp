@@ -34,12 +34,19 @@ import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
 Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5, int? floor, int events = 0}) async {
+    {int seed = 5, int? floor, int events = 0, int? rules}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
-  var run = towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+  var run = rules == null
+      ? towerStart(
+          seed: seed, raceId: 'human', professionId: 'warrior', data: data)
+      : towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: rules,
+          data: data);
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -208,8 +215,9 @@ void main() {
   testWidgets('a real rival floor stands the two fighters side by side',
       (tester) async {
     final key = GlobalKey();
-    // Seed 1, floor 2: the floor's event is a rival's.
-    await _bootFight(tester, key, seed: 1, floor: 2, events: 3);
+    // Seed 1, floor 2: the floor's event is a rival's (rules 21: from rules
+    // 22 a rival needs floor 4 and a reason).
+    await _bootFight(tester, key, seed: 1, floor: 2, events: 3, rules: 21);
     expect(tester.takeException(), isNull);
     final panels = tester
         .widgetList<InkSlantPanel>(find.byType(InkSlantPanel))

@@ -49,7 +49,8 @@ void main() {
     expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
         reason: 'the careful cleric wins far more than the retune allows');
     // v2.10.326 (proposal A, Smite ×1.15): was 10 / 1415.
-    expect(pin, (top: 7, floorSum: 1355));
+    // v2.10.335 (rules 22): was 7 / 1355.
+    expect(pin, (top: 10, floorSum: 1372));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -57,6 +58,7 @@ void main() {
     expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
         reason: 'the careful mage wins far more than the retune allows');
     // v2.10.326 (proposal A): was 6 / 1234.
-    expect(pin, (top: 5, floorSum: 1262));
+    // v2.10.335 (rules 22): was 5 / 1262.
+    expect(pin, (top: 5, floorSum: 1216));
   });
 }

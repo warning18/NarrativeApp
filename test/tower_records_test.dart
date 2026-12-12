@@ -129,8 +129,15 @@ void main() {
   test('the ambush on rules 5 floors 1 to 3 only, and never on rules 4', () {
     for (final c in climbs) {
       for (final f in c.fights) {
-        expect(f.ambush, f.floor <= 3, reason: 'floor ${f.floor}');
+        // The calm first fight's floor 1 is none (the bot as the game,
+        // v2.10.335).
+        expect(f.ambush, f.floor <= 3 && !(c.run.calmFirst && f.floor == 1),
+            reason: 'floor ${f.floor}');
       }
+    }
+    // Rules 22: none on floors 1 to 3 (and the bot rolls no condition).
+    for (var seed = 1; seed <= 5; seed++) {
+      expect(climb(seed, rules: 22).fights.any((f) => f.ambush), isFalse);
     }
     for (var seed = 1; seed <= 5; seed++) {
       expect(climb(seed, rules: 4).fights.any((f) => f.ambush), isFalse);

@@ -16,6 +16,8 @@ import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/fight_goal.dart';
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/combat/status_effect.dart';
+import 'package:narrative_data_app/data/tower/tower_grudges.dart'
+    show towerHunterKills;
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
@@ -47,7 +49,10 @@ void main() {
           events: towerEventsLive,
           data: data);
       for (var floor = 1; floor <= 12; floor++) {
-        final run = start.copyWith(floor: floor);
+        // A seasoned record (rules 22: a rival needs a reason,
+        // tower_grudges.dart): a foe slain often enough.
+        final run = start.copyWith(
+            floor: floor, pastKills: const {'veteran': towerHunterKills});
         final kind = towerEventKindOf(run);
         if (kind == TowerEventKind.rival) rival ??= run;
         if (kind == null) other ??= run;

@@ -45,6 +45,8 @@ void main() {
           raceId: 'human',
           professionId: 'warrior',
           data: data,
+          // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
+          rules: 21,
           events: 0);
       for (final f in [2, 3, 4, 5, 6]) {
         final at = start.copyWith(floor: f);

@@ -673,5 +673,5 @@ void main() {
   testWidgets(
       'a mage\'s second skill, the first set on an Attack face: that slot '
       'names the skill on the wheel, the die and the strip, in French',
-      (tester) => second(tester, 'mage', 1, AppLanguage.fr));
+      (tester) => second(tester, 'mage', 2, AppLanguage.fr));
 }
