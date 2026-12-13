@@ -120,6 +120,8 @@ const Map<String, ({int size, int foot, double scale})> _enemyFrames = {
   'rat': (size: 60, foot: 1, scale: 0.7),
   'rat_matriarch': (size: 60, foot: 4, scale: 0.85),
   'plague_hound': (size: 60, foot: 2, scale: 0.85),
+  // Tier A (Art's hand-off): the hound on the plague hound's frame.
+  'void_hound': (size: 60, foot: 2, scale: 0.85),
   'iron_golem': (size: 60, foot: 3, scale: 0.9),
   'void_sovereign': (size: 60, foot: 2, scale: 0.9),
   // The Tower's figures drawn on a 60 px canvas (Art's hand-off): a person
@@ -198,6 +200,12 @@ const Map<String, String> _enemySprites = {
   'inquisition_penitent': 'inquisition_penitent',
   'cultist_acolyte': 'cultist_acolyte',
   'void_wisp': 'void_wisp',
+  // The Tower's tier A foes (Art's hand-off, v2.10.340).
+  'catacomb_ghoul': 'catacomb_ghoul',
+  'bone_sexton': 'bone_sexton',
+  'drowned_pilgrim': 'drowned_pilgrim',
+  'hollow_reflection': 'hollow_reflection',
+  'void_hound': 'void_hound',
 };
 
 /// The art an enemy stands in the fight with (facing west, toward the
