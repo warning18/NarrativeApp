@@ -300,3 +300,6 @@ Styles A, B, D, faces 2..6 each: pixflux 128x128, Apollo forced, img2img from th
 
 ## Heal aura redraw and tier A foe stills (13 Dec)
 Heal: one pixflux try (floor ellipse only, 1 gen), so the strip is drawn by code (`art/pixellab-heal/assemble.py`). Tier A: 5 foes, img2img from live sprites (pixflux 48x48 / 60x60, init strength 60 to 120), 1 failed character try (standard oblique, floating figure, 1 gen). 11 gens in all. `art/handoff/foes-tier-a/`, raw `art/pixellab-foes-a/`.
+
+## Skill-icon sample, 6 icons (13 Dec)
+pixflux 32x32 Apollo glyphs, reduced by code into today's container: 9 gens (6 + 3 re-draws). `art/handoff/skill-icons-sample/`, raw `art/pixellab-skillicons/`, board `docs/art/boards/skill-icons-sample.png`.
