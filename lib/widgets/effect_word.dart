@@ -25,6 +25,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/palette.dart';
+import 'effect_word_overlays.dart';
 import 'figure_anchors.dart';
 
 /// What an effect word announces; each has its own colour and flourish.
@@ -636,8 +637,9 @@ class _Placed {
 }
 
 class _Play {
-  _Play(this.art, this.figure, this.delayMs, this.prev);
+  _Play(this.art, this.kind, this.figure, this.delayMs, this.prev);
   final EffectWordArt art;
+  final EffectWordKind kind;
   final GlobalKey figure;
   final double delayMs;
 
@@ -692,8 +694,9 @@ class EffectWordsController extends ChangeNotifier {
     // Held by the fight's own effects, a word follows them: its own delay
     // (a status effect's) is the effects' business then.
     final delay = holdWhile == null ? delayMs : 0;
-    final play = _Play(
-        effectWordArt(text, kind), figure, (delay + leadMs).toDouble(), prev);
+    EffectOverlays.preload(kind);
+    final play = _Play(effectWordArt(text, kind), kind, figure,
+        (delay + leadMs).toDouble(), prev);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -879,13 +882,34 @@ class _WordsPainter extends CustomPainter {
       if (alpha < 1) {
         canvas.saveLayer(Offset.zero & p.art.size,
             Paint()..color = Colors.white.withValues(alpha: alpha));
+        _overlay(canvas, p, t);
         canvas.drawPicture(p.art.picture);
         canvas.restore();
       } else {
+        _overlay(canvas, p, t);
         canvas.drawPicture(p.art.picture);
       }
       canvas.restore();
     }
+  }
+
+  /// Art's element strip behind the word (fire, bolts, ice), when it has one
+  /// and it is loaded: the frame of this moment, centred on the word.
+  void _overlay(Canvas canvas, _Play p, double t) {
+    final image = EffectOverlays.imageOf(p.kind);
+    if (image == null) return;
+    final frame = effectOverlayFrameAt(t, still: still);
+    final w = p.art.textWidth * effectOverlayWidthPerText;
+    final h = w * effectOverlayFrameH / effectOverlayFrameW;
+    canvas.drawImageRect(
+        image,
+        Rect.fromLTWH(frame * effectOverlayFrameW, 0, effectOverlayFrameW,
+            effectOverlayFrameH),
+        Rect.fromCenter(
+            center: Offset(p.art.size.width / 2, p.art.size.height / 2),
+            width: w,
+            height: h),
+        Paint()..filterQuality = FilterQuality.none);
   }
 
   @override
