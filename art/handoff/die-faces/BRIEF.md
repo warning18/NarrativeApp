@@ -1,0 +1,5 @@
+# Die faces, full set (styles A parchment, B Tower stone, D bone), hand-off
+
+`face_<style><n>_<size>.png`: style A, B or D; n 1..6 (n=1 is the sample tile; 2..6 are img2img variants with a different wear: ink stains and folds on A, chisel marks and cracks on B, hairline cracks and chips on D); sizes 128, 64, 48 and 32 px, RGBA, opaque, the tile's own 24 colours (reduced by code, BOX then palette snap). B tiles are cropped from 85x82 (the painted tile has a dark surround).
+The faces are blank: no pips, no symbols (you put the glyph in). Wear differs a little between faces, so a set of six does not look copied. Boards: `docs/art/boards/die-faces-A.png`, `-B.png`, `-D.png`, `die-faces-full.png` (cross net of the 6 faces, the same with skill glyphs, an isometric cube by code). Style C (lacquered wood) is dropped by the user.
+Cost: 15 PixelLab gens (5 per style, 6 faces per style with the sample), no retries; batch 2 total 15 of cap 20. Scripts: `art/pixellab-diefaces/gen2.py`, `reduce.py`, `board.py`.

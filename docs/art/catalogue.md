@@ -294,3 +294,6 @@ pixflux 128x128, Apollo forced (`art/pixellab-diefaces/gen.py`), one tile per st
 
 ## Pennant and element overlays (13 Dec)
 Pennant 180x32 strip (pixflux still, animate_image 8 frames, flame band tiled by code, caps from frame 0): 2 gens. Element overlays fire/shock/frost 128x64: fire still + animation (the still's tan centre removed by code), shock still x3 (frame, then single bolt; bolt animation placed twice by code), frost still x1 (+1 blank, free) + animation: 8 gens. Hand-off `art/handoff/pennant/`, `art/handoff/elements/`; raw `art/pixellab-pennant/`, `art/pixellab-elements/`. Boards in `docs/art/boards/`.
+
+## Die faces, full set (13 Dec)
+Styles A, B, D, faces 2..6 each: pixflux 128x128, Apollo forced, img2img from the style's sample tile (init strength 220 for face 2, 150 for 3..6), different wear in each prompt; 15 gens. Reduced to 128/64/48/32 by code. `art/handoff/die-faces/`, boards `docs/art/boards/die-faces-*.png`. Raw in `art/pixellab-diefaces/raw/`.
