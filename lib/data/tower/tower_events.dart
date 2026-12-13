@@ -1004,9 +1004,24 @@ TowerKeeper towerKeeperOf(TowerRun run, int floor) {
 }
 
 /// The event the seed draws on [floor] of [run] (a floor event, else the
-/// peaceful draw's): what a map scrap shows (towerMapScrapOf).
+/// peaceful draw's), before the climb's state is read.
 TowerEventKind? towerFloorEventKindAt(TowerRun run, int floor) =>
     _floorDrawn(run, floor)?.kind;
+
+/// What a map scrap shows on [floor] of [run] (towerMapScrapOf): the event
+/// its landing will hold as the climb stands now (_eventOf, as the landing
+/// reads it: the calm first fight, a straight ambush, a rival's reason, the
+/// setbacks left, a fork's door), else the store that opens after it
+/// (_storeOf: a merchant or a bargain, a fixed shop). Null when it holds
+/// none, or none the climb can know yet (a fork's door not taken). The scrap
+/// read the seed's draw before v2.10.341 (#1616: 64% of its lines never
+/// came).
+TowerEventKind? towerMapEventKindAt(TowerRun run, int floor) {
+  if (floor < 1 || floor > towerTop) return null;
+  final at = run.copyWith(floor: floor);
+  return _eventOf(at)?.kind ??
+      (floor < towerTop ? _storeOf(run, floor)?.kind : null);
+}
 
 /// [run] with ware [id] sold at the Stranger's stall of [floor]: [price]
 /// off the coins, the id in TowerRun.bought, the sale in TowerRun.lastEvent.
