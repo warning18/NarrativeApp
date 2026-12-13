@@ -291,3 +291,6 @@ pixflux button and plaque tries (a round disc and a filled square: not used), 9 
 
 ## Die-face sample, 4 styles painted large (user: "Go sample"; the user finds UX-2's code-drawn faces bad), 5 gens of 6
 pixflux 128x128, Apollo forced (`art/pixellab-diefaces/gen.py`), one tile per style: A inked parchment (first try had a stray magenta star: retried), B carved Tower stone, C dark lacquered wood with brass corners, D engraved bone. Neutral edges. Cropped to the tile and reduced by code to 64, 48 and 32 with a palette re-snap to the tile's own 24 main colours: `art/handoff/die-face-sample/face_<A-D>_<128|64|48|32>.png` (held, not handed). Board `boards/die-face-sample.png` (large + each size, and with a skill glyph).
+
+## Pennant and element overlays (13 Dec)
+Pennant 180x32 strip (pixflux still, animate_image 8 frames, flame band tiled by code, caps from frame 0): 2 gens. Element overlays fire/shock/frost 128x64: fire still + animation (the still's tan centre removed by code), shock still x3 (frame, then single bolt; bolt animation placed twice by code), frost still x1 (+1 blank, free) + animation: 8 gens. Hand-off `art/handoff/pennant/`, `art/handoff/elements/`; raw `art/pixellab-pennant/`, `art/pixellab-elements/`. Boards in `docs/art/boards/`.
