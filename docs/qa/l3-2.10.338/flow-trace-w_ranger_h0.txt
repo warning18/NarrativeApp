@@ -1,0 +1,366 @@
+0 f1 climbing pick:- | tower_arrival tower_arrival_13:1 tower_arrival_panel tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_street_bandit tower_health tower
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+1 f1 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+-- back: now: menu_banner_glow menu_edit_mode menu_load menu_new_game menu_settings menu_tower
+-- resumed after back: tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_street_bandit tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tow
+2 f1 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_street_bandit tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tow
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+3 f1 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+4 f1 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_street_bandit tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tow
+5 f1 climbing pick:- | FIGHT 
+6 f1 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_1_l
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+7 f1 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+8 f1 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_1_l
+9 f1 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_detail tower_cleared tower_gear_art_dagger_t2 tower_gear_art_greaves_hide tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladde
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+10 f1 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+11 f1 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_dagger_t2 tower_gear_art_greaves_hide tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+12 f1 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+13 f1 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_dagger_t2 tower_gear_art_greaves_hide tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder
+-- close and reopen
+-- after resume: tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_dagger_t2 tower_gear_art_greaves_hide tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5
+14 f1 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_dagger_t2 tower_gear_art_greaves_hide tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder
+15 f1 choosing pick:- | tower_backdrop tower_gear_pick_1 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_lea
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+16 f1 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+17 f1 choosing pick:- | tower_backdrop tower_gear_pick_1 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_lea
+18 f2 climbing pick:- | tower_arrival tower_arrival_13:2 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+19 f2 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+20 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_wa
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+21 f2 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+22 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_wa
+23 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_event_modal tower_event_shortcut tower_event_shortcut_elite_chip tower_event_vignette_shortcut tower_floor_label tower_foe_angel_sentinel tower_health tower_he
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+24 f2 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+25 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_wa
+26 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_event_modal tower_event_shortcut tower_event_shortcut_elite_chip tower_event_vignette_shortcut tower_floor_label tower_foe_angel_sentinel tower_health tower_he
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 to
+27 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_wa
+28 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_event_modal tower_event_shortcut tower_event_shortcut_elite_chip tower_event_vignette_shortcut tower_floor_label tower_foe_angel_sentinel tower_health tower_he
+29 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 t
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+30 f2 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+31 f2 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 t
+32 f2 climbing pick:- | FIGHT 
+33 f2 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_spring tower_table_2_null_0_0
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+34 f2 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+35 f2 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_spring tower_table_2_null_0_0
+36 f3 climbing pick:- | tower_arrival tower_arrival_13:3 tower_arrival_panel tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_slum_thug tower_health tower_he
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+37 f3 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+38 f3 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_slum_thug tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+39 f3 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_slum_thug tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave t
+40 f3 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_slum_thug tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_
+41 f3 climbing pick:- | FIGHT 
+42 f3 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+43 f3 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+44 f3 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season
+45 f3 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_panthe
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+46 f3 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+47 f3 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season
+48 f3 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_panthe
+49 f3 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_faces tower_card_hint tower_face_0 tower_face_1 tower_face_2 tower_face_3 tower_face_4 tower_face_5 tower_face_badge_basic_focus to
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+50 f3 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+51 f3 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_faces tower_card_hint tower_face_0 tower_face_1 tower_face_2 tower_face_3 tower_face_4 tower_face_5 tower_face_badge_basic_focus to
+52 f4 climbing pick:skill | tower_backdrop tower_place_confirm tower_place_decide tower_place_face_0 tower_place_face_1 tower_place_face_2 tower_place_face_3 tower_place_face_4 tower_place_face_5 tower_place_keep tower_p
+-- close and reopen
+-- after resume: tower_backdrop tower_place_confirm tower_place_decide tower_place_face_0 tower_place_face_1 tower_place_face_2 tower_place_face_3 tower_place_face_4 tower_place_face_5 tower_place_keep tower_place_line t
+53 f4 climbing pick:skill | tower_backdrop tower_place_confirm tower_place_decide tower_place_face_0 tower_place_face_1 tower_place_face_2 tower_place_face_3 tower_place_face_4 tower_place_face_5 tower_place_keep tower_p
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+54 f4 climbing pick:skill | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+55 f4 climbing pick:skill | tower_backdrop tower_place_confirm tower_place_decide tower_place_face_0 tower_place_face_1 tower_place_face_2 tower_place_face_3 tower_place_face_4 tower_place_face_5 tower_place_keep tower_p
+56 f4 climbing pick:- | tower_arrival tower_arrival_13:4 tower_arrival_banner tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_ability_test tower_door_fail_test tower_door_figures_cache to
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+57 f4 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+58 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_ability_test tower_door_fail_test tower_door_figures_cache tower_door_figures_test tower_door_floor tower_door_setb
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+59 f4 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+60 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_ability_test tower_door_fail_test tower_door_figures_cache tower_door_figures_test tower_door_floor tower_door_setb
+61 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tow
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+62 f4 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+63 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tow
+64 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merchant tower_
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+65 f4 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merc
+66 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tow
+67 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merchant tower_
+68 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_harbor_rat tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+69 f4 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+70 f4 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_harbor_rat tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower
+71 f4 climbing pick:- | FIGHT 
+72 f4 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_4_loot_0_0
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+73 f4 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+74 f4 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_4_loot_0_0
+75 f4 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_detail tower_cleared tower_gear_art_harborwatch_coat tower_gear_art_warden_signet tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 to
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+76 f4 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+77 f4 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_harborwatch_coat tower_gear_art_warden_signet tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 towe
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+78 f4 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+-- close and reopen
+-- after resume: tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_harborwatch_coat tower_gear_art_warden_signet tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_leave
+79 f4 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_harborwatch_coat tower_gear_art_warden_signet tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 towe
+80 f4 choosing pick:- | tower_backdrop tower_gear_pick_4 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_leave tower_season_spri
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+81 f4 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+82 f4 choosing pick:- | tower_backdrop tower_gear_pick_4 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_leave tower_season_spri
+83 f5 climbing pick:- | tower_arrival tower_arrival_13:5 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+84 f5 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+85 f5 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_rat_matriarch tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 towe
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+86 f5 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+87 f5 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_rat_matriarch tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 towe
+88 f5 climbing pick:- | FIGHT 
+89 f5 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+90 f5 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+91 f5 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season
+-- close and reopen
+-- after resume: tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring
+92 f5 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season
+93 f5 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_panthe
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+94 f5 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+95 f5 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season
+96 f5 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_panthe
+97 f5 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_faces tower_card_hint tower_face_0 tower_face_1 tower_face_2 tower_face_3 tower_face_badge_basic_mend tower_face_badge_basic_strike
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+98 f5 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+99 f5 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_faces tower_card_hint tower_face_0 tower_face_1 tower_face_2 tower_face_3 tower_face_badge_basic_mend tower_face_badge_basic_strike
+100 f6 climbing pick:- | tower_arrival tower_arrival_13:6 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_event_recap tower_fight tower_floo
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total tower_standing_toast
+101 f6 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total tower_standing_toast
+-- back: now: menu_banner_glow menu_edit_mode menu_load menu_new_game menu_settings menu_tower tower_standing_toast
+-- resumed after back: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total tower_standing_toast
+102 f6 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total tower_standing_toast
+103 f6 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+104 f6 climbing pick:- | tower_backdrop tower_coin_chip tower_event_recap tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 to
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_event_recap tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladd
+105 f6 climbing pick:- | tower_backdrop tower_coin_chip tower_event_recap tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 to
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+106 f6 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+107 f6 climbing pick:- | tower_backdrop tower_coin_chip tower_event_recap tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 to
+108 f6 climbing pick:- | FIGHT 
+109 f6 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_spring tower_table_6_null_0_0
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+110 f6 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+111 f6 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_spring tower_table_6_null_0_0
+112 f6 choosing pick:- | tower_backdrop tower_check_modal tower_coin_chip tower_event_intro tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+113 f6 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+114 f6 choosing pick:- | tower_backdrop tower_check_modal tower_coin_chip tower_event_intro tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower
+115 f6 choosing pick:- | tower_backdrop tower_check_modal tower_coin_chip tower_event_chance tower_event_face tower_event_modal tower_event_test tower_event_vignette_setback tower_fight tower_floor_label tower_foe_angel_
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+116 f6 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+117 f6 choosing pick:- | tower_backdrop tower_check_modal tower_coin_chip tower_event_intro tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower
+-- close and reopen
+-- after resume: tower_backdrop tower_check_modal tower_coin_chip tower_event_intro tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_
+118 f6 choosing pick:- | tower_backdrop tower_check_modal tower_coin_chip tower_event_intro tower_fight tower_floor_label tower_foe_angel_sentinel tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower
+119 f6 choosing pick:- | tower_backdrop tower_check_modal tower_coin_chip tower_event_chance tower_event_face tower_event_modal tower_event_test tower_event_vignette_setback tower_fight tower_floor_label tower_foe_angel_
+120 f7 climbing pick:- | tower_backdrop tower_check_13_7 tower_check_d20 tower_check_line tower_check_roll tower_check_verdict tower_coin_chip tower_event_d20 tower_event_result tower_event_roll_line tower_fight tower_fl
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+121 f7 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+122 f7 climbing pick:- | tower_arrival tower_arrival_13:7 tower_arrival_panel tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_event_d20 tower_event_result tower_event_roll_line tower_fight t
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+123 f7 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+124 f7 climbing pick:- | tower_backdrop tower_coin_chip tower_event_d20 tower_event_result tower_event_roll_line tower_fight tower_floor_label tower_foe_inquisition_warden tower_health tower_hero_anim tower_hero_figure t
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+125 f7 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+126 f7 climbing pick:- | tower_backdrop tower_coin_chip tower_event_d20 tower_event_result tower_event_roll_line tower_fight tower_floor_label tower_foe_inquisition_warden tower_health tower_hero_anim tower_hero_figure t
+127 f7 climbing pick:- | FIGHT 
+128 f7 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_7
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+129 f7 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+130 f7 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_7
+-- close and reopen
+-- after resume: tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_7_loot_0_
+131 f7 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_7
+132 f7 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_detail tower_cleared tower_gear_art_saint_reliquary tower_gear_art_spear_t4 tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_l
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+133 f7 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+134 f7 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_saint_reliquary tower_gear_art_spear_t4 tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_lad
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+135 f7 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+136 f7 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_saint_reliquary tower_gear_art_spear_t4 tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_lad
+137 f7 choosing pick:- | tower_backdrop tower_gear_pick_7 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_le
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+138 f7 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+139 f7 choosing pick:- | tower_backdrop tower_gear_pick_7 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_le
+140 f8 climbing pick:- | tower_arrival tower_arrival_13:8 tower_arrival_banner tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_figures_cache tower_door_figures_rival tower_door_floor towe
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+141 f8 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+142 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_figures_cache tower_door_figures_rival tower_door_floor tower_door_step tower_door_strip_cache tower_door_strip_ev
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+143 f8 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_figures_cache tower_door_figures_rival tower_door_floor tower_door_step tower_door_strip_cache tower_door_strip_event towe
+144 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_figures_cache tower_door_figures_rival tower_door_floor tower_door_step tower_door_strip_cache tower_door_strip_ev
+145 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave to
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+146 f8 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+147 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave to
+148 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merchant tower
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+149 f8 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+150 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave to
+151 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merchant tower
+152 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_wreck_scavenger tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+153 f8 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+154 f8 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_wreck_scavenger tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5
+155 f8 climbing pick:- | FIGHT 
+156 f8 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_seaso
+-- close and reopen
+-- after resume: tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring
+157 f8 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_seaso
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+158 f8 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+159 f8 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_seaso
+160 f8 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_panth
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+161 f8 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+162 f8 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_seaso
+163 f8 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_panth
+164 f8 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_hint tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_levelup_radar tower_pouch_o
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+165 f8 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+166 f8 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_hint tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_levelup_radar tower_pouch_o
+167 f9 climbing pick:- | tower_arrival tower_arrival_13:9 tower_arrival_panel tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_slum_thug tower_health tower_h
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total tower_standing_toast
+168 f9 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total tower_standing_toast
+169 f9 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total tower_standing_toast
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_slum_thug tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave t
+170 f9 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_slum_thug tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower
+171 f9 climbing pick:- | FIGHT 
+172 f9 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_spring tower_table_9_null_0_0
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+173 f9 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+174 f9 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_spring tower_table_9_null_0_0
+175 f10 climbing pick:- | tower_arrival tower_arrival_13:10 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_row_1 tower_arrival_scroll tower_backdrop tower_coin_chip tower_danger_band 
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+176 f10 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+177 f10 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_inquisition_legate tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+178 f10 climbing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+179 f10 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_inquisition_legate tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_
+180 f10 climbing pick:- | FIGHT 
+181 f10 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+182 f10 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+-- close and reopen
+-- after resume: tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_10_loot_0
+183 f10 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_spring tower_table_
+184 f10 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_detail tower_cleared tower_gear_art_artifact_moon_shard tower_gear_art_rat_king_tooth tower_hand_change tower_ladder_ward_15 tower_ladder_ward
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+185 f10 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+186 f10 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_artifact_moon_shard tower_gear_art_rat_king_tooth tower_hand_change tower_ladder_ward_15 tower_ladder_ward_2
+-- back: now: tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+187 f10 choosing pick:- | tower_climb tower_continue tower_enter_question tower_entry_scene tower_marks_button tower_marks_total
+188 f10 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_hint tower_cleared tower_gear_art_artifact_moon_shard tower_gear_art_rat_king_tooth tower_hand_change tower_ladder_ward_15 tower_ladder_ward_2
+189 f10 choosing pick:- | tower_backdrop tower_gear_pick_10 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_
+190 f10 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_seas
+191 f10 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_pant
+192 f10 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_hint tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_levelup_radar tower_pouch_
+193 f11 climbing pick:- | tower_arrival tower_arrival_13:11 tower_arrival_panel tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potio
+194 f11 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave t
+195 f11 climbing pick:- | tower_backdrop tower_coin_chip tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merchant towe
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merc
+196 f11 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave t
+197 f11 climbing pick:- | tower_backdrop tower_coin_chip tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merchant towe
+198 f11 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_inquisition_auxiliary tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_
+199 f11 climbing pick:- | tower_backdrop tower_coin_chip tower_event_modal tower_event_shortcut tower_event_shortcut_elite_chip tower_event_vignette_shortcut tower_floor_label tower_foe_inquisition_auxiliary tower_health
+200 f11 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_inquisition_auxiliary tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder
+201 f11 climbing pick:- | FIGHT 
+202 f11 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_summer tower_table_11_null_0_0
+203 f12 climbing pick:- | tower_arrival tower_arrival_13:12 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_fo
+204 f12 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_void_wisp tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 towe
+205 f12 climbing pick:- | FIGHT 
+206 f12 choosing pick:- | tower_backdrop tower_cleared tower_coin_chip tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_refuse tower_season_summer tower_table_12_null_0_0
+207 f13 climbing pick:- | tower_arrival tower_arrival_13:13 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2
+208 f13 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_figures_elite tower_door_figures_shortcut tower_door_floor tower_door_step tower_door_strip_elite tower_door_stri
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_figures_elite tower_door_figures_shortcut tower_door_floor tower_door_step tower_door_strip_elite tower_door_strip_event t
+209 f13 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_figures_elite tower_door_figures_shortcut tower_door_floor tower_door_step tower_door_strip_elite tower_door_stri
+210 f13 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave t
+211 f13 climbing pick:- | tower_backdrop tower_coin_chip tower_floor_label tower_good_boon tower_good_potions tower_good_salve tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_merchant towe
+212 f13 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_bone_sexton tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 to
+213 f13 climbing pick:- | FIGHT 
+214 f13 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_summer tower_table_
+215 f13 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_detail tower_cleared tower_gear_art_boots_bone_laced tower_gear_art_cloak_frostward tower_hand_change tower_ladder_ward_15 tower_ladder_ward_2
+216 f13 choosing pick:- | tower_backdrop tower_gear_pick_13 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_
+217 f14 climbing pick:- | tower_arrival tower_arrival_13:14 tower_arrival_panel tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_white_soldier tower_health t
+218 f14 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_white_soldier tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 
+219 f14 climbing pick:- | FIGHT 
+220 f14 choosing pick:- | tower_backdrop tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_summer tower_table
+221 f14 choosing pick:- | tower_backdrop tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_pantheon_prev tower_panth
+-- close and reopen
+-- after resume: tower_backdrop tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_summer tower_table_14_level
+222 f14 choosing pick:- | tower_backdrop tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_summer tower_table
+223 f14 choosing pick:- | tower_backdrop tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_pantheon_prev tower_panth
+224 f14 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_hint tower_hand_change tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_levelup_radar tower_pouch_opened tower_reward_l
+225 f15 climbing pick:- | tower_arrival tower_arrival_13:15 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_row_1 tower_arrival_scroll tower_backdrop tower_coin_chip tower_danger_band 
+226 f15 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_knell_keeper tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_25 tower_ladder_ward_5 towe
+227 f15 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_knell_keeper tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_25 tower_ladder_ward_5 towe
+228 f15 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_knell_keeper tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_25 tower_ladder_ward_5 towe
+229 f15 climbing pick:- | tower_backdrop tower_coin_chip tower_danger_band tower_fight tower_floor_label tower_foe_knell_keeper tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_25 tower_ladder_ward_5 towe
+230 f15 climbing pick:- | FIGHT 
+231 f15 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_oath_15 tower_oath_moment_dominion tower_oath_motto_dominion tower_oath_not_now tower_oath_swear_do
+232 f16 climbing pick:- | tower_arrival tower_arrival_13:16 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_event_intro tower_floor_label to
+233 f16 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_demon_imp tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_
+234 f16 climbing pick:- | tower_backdrop tower_coin_chip tower_event_modal tower_event_shortcut tower_event_shortcut_elite_chip tower_event_vignette_shortcut tower_floor_label tower_foe_demon_imp tower_health tower_hero_
+-- close and reopen
+-- after resume: tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_demon_imp tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_l
+235 f16 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_demon_imp tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_
+236 f16 climbing pick:- | tower_backdrop tower_coin_chip tower_event_modal tower_event_shortcut tower_event_shortcut_elite_chip tower_event_vignette_shortcut tower_floor_label tower_foe_demon_imp tower_health tower_hero_
+237 f16 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_demon_imp tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 towe
+238 f16 climbing pick:- | FIGHT 
+239 f16 choosing pick:- | tower_backdrop tower_cleared tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_autumn tower_table_
+240 f16 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_detail tower_cleared tower_gear_art_boots_iron_shod tower_gear_art_sword_t7 tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_
+241 f16 choosing pick:- | tower_backdrop tower_gear_pick_16 tower_gear_replace tower_gear_replace_change tower_gear_replace_keep tower_gear_replace_yes tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_
+242 f16 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_oath_16 tower_oath_moment_dominion tower_oath_motto_dominion tower_oath_not_now tower_oath_swear_do
+243 f17 climbing pick:- | tower_arrival tower_arrival_13:17 tower_arrival_panel tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_wreck_scavenger tower_health
+244 f17 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_wreck_scavenger tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_
+245 f17 climbing pick:- | FIGHT 
+246 f17 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_oath_17 tower_oath_moment_dominion tower_oath_motto_dominion tower_oath_not_now tower_oath_swear_do
+247 f17 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_seas
+-- close and reopen
+-- after resume: tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_season_autumn
+248 f17 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_title tower_pouch_0 tower_pouch_1 tower_pouch_2 tower_pouch_step tower_seas
+249 f17 choosing pick:- | tower_backdrop tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_pantheon tower_pantheon_back tower_pantheon_info tower_pantheon_next tower_pantheon_open tower_pant
+250 f17 choosing pick:- | tower_backdrop tower_card_0 tower_card_1 tower_card_2 tower_card_hint tower_hand_change tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_levelup_radar tower_pouch_
+251 f18 climbing pick:- | tower_arrival tower_arrival_13:18 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2
+252 f18 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_ability_parley tower_door_figures_parley tower_door_figures_rest tower_door_fills_rest tower_door_floor tower_doo
+253 f18 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_ability_parley tower_door_figures_parley tower_door_figures_rest tower_door_fills_rest tower_door_floor tower_doo
+254 f18 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_ability_parley tower_door_figures_parley tower_door_figures_rest tower_door_fills_rest tower_door_floor tower_doo
+255 f18 climbing pick:- | tower_backdrop tower_coin_chip tower_door_0 tower_door_1 tower_door_2 tower_door_ability_parley tower_door_figures_parley tower_door_figures_rest tower_door_fills_rest tower_door_floor tower_doo
+256 f18 climbing pick:- | tower_backdrop tower_coin_chip tower_event_intro tower_floor_label tower_foe_inquisition_auxiliary tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_
+257 f18 climbing pick:- | tower_backdrop tower_coin_chip tower_event_modal tower_floor_label tower_foe_inquisition_auxiliary tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_
+258 f18 climbing pick:- | tower_backdrop tower_coin_chip tower_fight tower_floor_label tower_foe_inquisition_auxiliary tower_health tower_hero_anim tower_hero_figure tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder
+259 f18 climbing pick:- | FIGHT 
+-- the fight ended in a defeat (death moment)
+260 f18 dead pick:- | FIGHT tower_death_continue tower_death_line tower_death_moment tower_death_title tower_eye_enemy_0 tower_eye_enemy_1 tower_odds_crit tower_odds_dodge
+-- the fight ended in a defeat (death moment)
+261 fnull null pick:- | tower_backdrop tower_clan_card tower_end_again tower_end_again_same tower_end_back tower_end_banked tower_end_coins_lost tower_end_earned tower_end_floor tower_end_line tower_end_marks tower_maste
+-- END screen: tower_backdrop tower_clan_card tower_end_again tower_end_again_same tower_end_back tower_end_banked tower_end_coins_lost tower_end_earned tower_end_floor tower_end_line tower_end_marks tower_mastery_bar to
+DONE fights=19 floor=18 problems=0
