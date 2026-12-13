@@ -242,8 +242,10 @@ void main() {
   // floor, rivals with a reason from floor 4, the merchant by the fire at
   // .15): these were 5 / 70 / 6320 and 42 / 348 / 11023. The careful
   // player's sweep: the top 15.7 % max, 12.7 % mean (Heat 0).
-  const none = (top: 2, floor20: 74, floorSum: 6400);
-  const all = (top: 52, floor20: 348, floorSum: 11047);
+  // v2.10.344 (#1617, the warrior's floor-10 boss ×0.90): these were
+  // 2 / 74 / 6400 and 52 / 348 / 11047.
+  const none = (top: 2, floor20: 79, floorSum: 6476);
+  const all = (top: 53, floor20: 352, floorSum: 11088);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

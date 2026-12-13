@@ -96,8 +96,11 @@ void main() {
       expect(towerR7SurvivalScale.keys, [6, 7, 8, 9, 10]);
     });
 
-    test('the floor-10 boss: rogue ×.90, ranger ×.84, the others ×1', () {
-      expect(towerR7BossScale, {'rogue': .90, 'ranger': .84});
+    test(
+        'the floor-10 boss: warrior and rogue ×.90, ranger ×.84, the others ×1',
+        () {
+      // The warrior since v2.10.344 (#1617).
+      expect(towerR7BossScale, {'warrior': .90, 'rogue': .90, 'ranger': .84});
       for (final p in callings) {
         final ten = towerRulesScaleOf(7, p, floor: 10) /
             towerRulesScaleOf(6, p, floor: 10) /
