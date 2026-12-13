@@ -533,6 +533,9 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
       );
 }
 
+/// MOCK ONLY: 0 today, 1 stone B everywhere, 3 plate frame with stone B.
+int dieFaceMock = 0;
+
 /// One side of a die cube: the stone in the face's tint, the mark cut into
 /// it, the glyph, and the lamp's shade for how [placement] stands to it.
 /// [ring] outlines it (the face a player has picked).
@@ -558,6 +561,8 @@ class DieFaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (dieFaceMock == 1) return _stoneTile(framed: false);
+    if (dieFaceMock == 3 && skin.plate != null) return _stoneTile(framed: true);
     final plate = skin.plate;
     if (plate != null) return _plateTile(plate);
     final base = Color.alphaBlend(
@@ -597,6 +602,56 @@ class DieFaceTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// MOCK ONLY (picture first): Art's stone tile B under the glyph.
+  Widget _stoneTile({required bool framed}) {
+    final radius = BorderRadius.circular(size * 0.06);
+    final px = size <= 36
+        ? 32
+        : size <= 56
+            ? 48
+            : size <= 90
+                ? 64
+                : 128;
+    final file =
+        'assets/visuals/dice/faces/stone_${2 + placement.slot % 5}_$px.png';
+    final inset = framed ? size * 0.12 : 0.0;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(fit: StackFit.expand, children: [
+        if (framed)
+          DecoratedBox(
+              decoration: BoxDecoration(
+                  borderRadius: radius, color: const Color(0xFFE8D9B0))),
+        Padding(
+          padding: EdgeInsets.all(inset),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset(file,
+                  fit: BoxFit.fill, filterQuality: FilterQuality.none),
+              if (!framed) ColoredBox(color: skin.base.withValues(alpha: 0.22)),
+            ]),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+                color: ring ?? skin.edge, width: ring == null ? 2 : 2.6),
+          ),
+        ),
+        Center(child: FittedBox(fit: BoxFit.scaleDown, child: face.glyph)),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            color: Colors.black.withValues(alpha: (1 - placement.light) * 0.62),
+          ),
+        ),
+      ]),
     );
   }
 

@@ -108,6 +108,7 @@ flutter:
     - assets/visuals/skills/
     - assets/visuals/dice/
     - assets/visuals/dice/plates/
+    - assets/visuals/dice/faces/
     - assets/visuals/intro/
     - assets/visuals/enemies/
     - assets/visuals/enemy_ships/
