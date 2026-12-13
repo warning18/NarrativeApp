@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.344+1426]
+
+- The warrior's floor-10 boss is 10 % easier (QA's Tower L3, #1617; the user's option 3), as the rogue's (10 %) and the ranger's (16 %) already were. A fresh warrior (no unlocks) climbed to floor 10.6 on average against the mage's 14.9, and the floor-10 boss took 23 % of fresh climbs; now floor 11.4 and 20 %. With every unlock, and for the careful player (the 15 % / 5 % target), nothing moves.
+
 ## [2.10.341+1423]
 
 - Fix (QA's Tower L3, #1616): the Hooded Stranger's map scrap now shows what each landing will really hold. It read the seed's raw draw, so most of its lines never happened (a rival on floor 1 or 2, a setback or a parley on a floor that holds none: 64 % of them). It now reads the landing's own rule as the climb stands: the calm first fight, rules 22's rivals (floor 4 and up, with a reason), the setbacks left, a fork's door once taken; a floor it cannot know yet shows nothing. Over 300 simulated climbs, 95 % of its lines now come true (was 36 %); the rest are setbacks a climb ran out of.
