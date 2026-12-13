@@ -1,0 +1,37 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/data/tower/tower_events.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'support/tower_data.dart';
+
+void main() {
+  test('what the map scrap shows against what the landing holds', () {
+    final data = towerDataFromAssets();
+    const seeds = 1500;
+    final mism = <String, int>{};
+    final byFloor = <int, int>{};
+    var shown = 0;
+    final shownKind = <String, int>{};
+    for (var seed = 1; seed <= seeds; seed++) {
+      final base = towerStart(
+          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      for (var f = 1; f <= 29; f++) {
+        final scrap = towerFloorEventKindAt(base, f);
+        if (scrap == null ||
+            scrap == TowerEventKind.merchant ||
+            scrap == TowerEventKind.bargain) {
+          continue;
+        }
+        shown++;
+        shownKind[scrap.name] = (shownKind[scrap.name] ?? 0) + 1;
+        final real = towerEventKindOf(base.copyWith(floor: f));
+        if (real != scrap) {
+          final k = '${scrap.name}->${real?.name ?? 'none'}';
+          mism[k] = (mism[k] ?? 0) + 1;
+          if (f <= 3) byFloor[f] = (byFloor[f] ?? 0) + 1;
+        }
+      }
+    }
+    // ignore: avoid_print
+    print('SCRAP shown $shown $shownKind mismatches $mism floors1-3 $byFloor');
+  });
+}
