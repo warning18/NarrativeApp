@@ -297,3 +297,6 @@ Pennant 180x32 strip (pixflux still, animate_image 8 frames, flame band tiled by
 
 ## Die faces, full set (13 Dec)
 Styles A, B, D, faces 2..6 each: pixflux 128x128, Apollo forced, img2img from the style's sample tile (init strength 220 for face 2, 150 for 3..6), different wear in each prompt; 15 gens. Reduced to 128/64/48/32 by code. `art/handoff/die-faces/`, boards `docs/art/boards/die-faces-*.png`. Raw in `art/pixellab-diefaces/raw/`.
+
+## Heal aura redraw and tier A foe stills (13 Dec)
+Heal: one pixflux try (floor ellipse only, 1 gen), so the strip is drawn by code (`art/pixellab-heal/assemble.py`). Tier A: 5 foes, img2img from live sprites (pixflux 48x48 / 60x60, init strength 60 to 120), 1 failed character try (standard oblique, floating figure, 1 gen). 11 gens in all. `art/handoff/foes-tier-a/`, raw `art/pixellab-foes-a/`.
