@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.340+1422]
+
+- The Tower's five new foes stand in the fight with Art's figures (the user's pick): Catacomb Ghoul, Bone Sexton, Drowned Pilgrim, Hollow Reflection and Void Hound (the hound on the plague hound's 60 px frame). Each is a one-line wiring in fight_sprites.dart and a file in assets/visuals/fighters; no gamedata field was needed.
+
 ## [2.10.338+1420]
 
 - Art's effects wired (the user's picks): fire, bolts and an ice ring play behind BURNING!, SHOCKED! and FROZEN! (eight frames looped while the word lives, the first frame still under Reduce Motion; the word keeps its place and is drawn on top); the new heal aura (thin falling streaks) for the hero's and the foes' heals; and three clearer skill icons, rogue Backstab (now in the same green diamond as Poison Blade, whose own icon is unchanged), dwarf Hammer Blow and ranger Aimed Shot. Power Strike, Fireball and Smite stay as they were.
