@@ -16,7 +16,6 @@ const _unreferenced = <String>{
   'tower_check_modal',
   'tower_door_pick_',
   'tower_door_pick_none',
-  'tower_end_back',
   'tower_end_coins_lost',
   'tower_end_earned',
   'tower_end_heat_ash',
