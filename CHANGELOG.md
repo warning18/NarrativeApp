@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.341+1423]
+
+- Fix (QA's Tower L3, #1616): the Hooded Stranger's map scrap now shows what each landing will really hold. It read the seed's raw draw, so most of its lines never happened (a rival on floor 1 or 2, a setback or a parley on a floor that holds none: 64 % of them). It now reads the landing's own rule as the climb stands: the calm first fight, rules 22's rivals (floor 4 and up, with a reason), the setbacks left, a fork's door once taken; a floor it cannot know yet shows nothing. Over 300 simulated climbs, 95 % of its lines now come true (was 36 %); the rest are setbacks a climb ran out of.
+
 ## [2.10.338+1420]
 
 - Art's effects wired (the user's picks): fire, bolts and an ice ring play behind BURNING!, SHOCKED! and FROZEN! (eight frames looped while the word lives, the first frame still under Reduce Motion; the word keeps its place and is drawn on top); the new heal aura (thin falling streaks) for the hero's and the foes' heals; and three clearer skill icons, rogue Backstab (now in the same green diamond as Poison Blade, whose own icon is unchanged), dwarf Hammer Blow and ranger Aimed Shot. Power Strike, Fireball and Smite stay as they were.
