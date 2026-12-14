@@ -535,7 +535,7 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
 
 /// How far the stone tile is enlarged so its raised rim falls outside the
 /// face (the clip), leaving the flat stone.
-const double _stoneRimCrop = 1.4;
+const double _stoneRimCrop = 1.6;
 
 /// The cream of a die face's frame (the plates' own).
 const Color _dieFrameCream = Color(0xFFE8D9B0);
