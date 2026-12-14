@@ -533,6 +533,10 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
       );
 }
 
+/// How far the stone tile is enlarged so its raised rim falls outside the
+/// face (the clip), leaving the flat stone.
+const double _stoneRimCrop = 1.4;
+
 /// The cream of a die face's frame (the plates' own).
 const Color _dieFrameCream = Color(0xFFE8D9B0);
 
@@ -609,7 +613,10 @@ class DieFaceTile extends StatelessWidget {
   /// cream frame, the die's one edge colour round it, the glyph on top and the
   /// lamp's shade over all.
   Widget _stoneTile() {
-    final radius = BorderRadius.circular(size * 0.06);
+    // Round corners (the user: "edges flat and the corners round"), the stone
+    // flat: the tile's raised rim is cropped off, so only the flat stone shows.
+    final radius = BorderRadius.circular(size * 0.2);
+    final inner = BorderRadius.circular(size * 0.12);
     final px = size <= 36
         ? 32
         : size <= 56
@@ -630,14 +637,17 @@ class DieFaceTile extends StatelessWidget {
         Padding(
           padding: EdgeInsets.all(inset),
           child: ClipRRect(
-            borderRadius: radius,
+            borderRadius: inner,
             child: Stack(fit: StackFit.expand, children: [
-              Image.asset(file,
-                  key: const Key('die_face_stone'),
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.none,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, __, ___) => ColoredBox(color: skin.base)),
+              Transform.scale(
+                scale: _stoneRimCrop,
+                child: Image.asset(file,
+                    key: const Key('die_face_stone'),
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.none,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, __, ___) => ColoredBox(color: skin.base)),
+              ),
             ]),
           ),
         ),
