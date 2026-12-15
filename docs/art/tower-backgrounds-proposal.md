@@ -8,12 +8,15 @@ Board: `docs/art/boards/tower-backgrounds-scale.png` (the stage contract on toda
 - **Repeated:** every band is a castle tower: one stair, one banner, one scale (a few hero heights). Three plates for thirty floors; the same picture under the fight, the floor and the camp.
 - **Missing:** any sense of scale growing with the climb; any space that is not a tower room (no pipes, cables, shafts, galleries, bridges); stairs as a motif (one spiral, one flight, nothing broken, no ladder, no bridge); props that can be layered (everything is baked into a plate); bonfire dressing (the bonfire sits bare on the floor).
 
-## 2. The stage contract (what every background must keep)
-Today's layout puts the party and the bonfire on the floor in the lower fifth. Measured on band 1 (180x320 native, 360x640 shown): floor from row about 236 to 300, bonfire (64x64, bonfire body about 42 px) in the middle, four standing heroes (48x48 sprites, about 40 px tall) either side. So, for every plate:
-- **Clear stage zone: x 14-166, y 236-300 on the 180x320 grid** (x 28-332, y 472-600 at 360x640). Flat, low-contrast floor with a visible floor line at row 236 (the horizon of the floor); no pole, rail, stair foot, pipe or column base crosses it (band 1's pole does today; the new ones will not). The lower 20 rows are a darker margin for the UI.
-- **Camera:** side/frontal one-point perspective as today, horizon about 45 % up, the floor a shallow trapezoid. Heroes and bonfire are drawn at the same pixel scale on every plate (that is what makes the room look big or small): so scale comes only from the architecture around them, never from resizing them.
-- **Palette:** painted in Apollo (as the user said) and recoloured to the Tower's 17 ink colours exactly as band plates were (v1.1004), red `A53030` kept for banners and warm light only.
-- **Check I would run on every plate:** a code composite of the bonfire and four heroes on the stage zone, in the board, before the user picks.
+## 2. The stage contract (corrected by UX-2 from `tower_bonfire.dart` and `fight_tower_panels.dart`)
+All numbers on the 180x320 grid (double them for the 360x640 plate). Sprites are drawn x2 on the plate (the walking hero x2.3), so "never rescaled" holds only on the 180x320 grid.
+- **Feet line: row about 301** on bands 1 and 2 (0.94 x 320), about 298 on band 3, 305 on the merchants' floors. Row 236 is the TOP of the figures (seated hero about 60 tall; the foe's banner about 65 tall).
+- **Clear strip: y 236-305 across the FULL width (x 0-180)**, flat, nothing crossing the feet line: the hero walks in from off-screen left along it and walks off right when the fight starts. The right 43 px (x 137-180) of the strip is the foe's banner.
+- **Fire centre** x 122 (band 1) / 113 (bands 2-3); **seated hero** x 68 / 59. Market floors: fire 90, hero 46, merchants 130 and 162.
+- **Fights reuse the plate cropped into two wide panels:** the foe's panel shows the scene's MIDDLE, the hero's its FLOOR, each about 360-390 wide by 122-184 tall (2:1 to 3:1), sprites' feet about 22 px above the panel bottom. So every background must also read as an **uncluttered wide middle strip** and a **wide floor strip**.
+- **UI:** the lower veil is 0.58 (0.7 on band 3) over the plate; a darker lower margin is allowed, not required. Each new plate needs a one-line `towerBandGround` entry (UX-2's code; floor centre today 0.55 band 1, 0.5 others): I give the floor centre per plate in the hand-off.
+- **Camera and palette:** frontal one-point view as today; painted in Apollo, recoloured to the Tower's 17 ink colours as the band plates were (v1.1004), red `A53030` for banners and warm light only.
+- **Check on every plate (code, before the user picks):** the composite of the bonfire (fire x 122, feet 301), the seated hero (x 68) and the foe banner zone (x 137-180), plus the two fight crops (middle strip, floor strip) at 2:1 and 3:1.
 
 ## 3. Fifteen backgrounds (180x320, 1 gen a try; floor band = which Tower floors they suit)
 Scale is the ceiling height in hero heights (what the user sees: how much of the room is cut off by the top of the picture).
@@ -35,7 +38,7 @@ Scale is the ceiling height in hero heights (what the user sees: how much of the
 | 13 | Pipe Cathedral | 21-30 | huge, 200 | walls of pipes and valves rising out of sight, small lit windows, a catwalk |
 | 14 | The Open Shaft | 21-30 | impossible, 500 | a vertical void, stair fragments and platforms hanging in it, lit windows far above and below |
 | 15 | The Seam | 21-30 (and the crown) | void, 1000+ | a blank vast wall with one line of light running down it and tiny stairs along it; mood of the Tear, no figures, no gods, no living Titans |
-Each keeps the stage zone clear and its floor line at row 236; the key elements sit above it. Mood only for the progression (small to impossible); every composition above is ours.
+Each keeps the full-width strip y 236-305 clear (feet line 301) and reads as a calm wide middle and floor; the key elements sit above row 236 or well off the feet line. Mood only for the progression (small to impossible); every composition above is ours.
 
 ## 4. Separate props, layered on any background or the bonfire screen
 Transparent PNGs, Apollo, hard alpha, drawn at the same pixel scale as the heroes unless marked "background".
@@ -58,5 +61,5 @@ Per the CLAUDE.md rule the full set needs your OK; it also needs about 30 gens m
 - 3 stairs: **spiral**, **broken flight**, **stair-bridge**, 2 each = 6.
 - 2 background silhouettes (**pipes**, **distant lit windows**), 2 each = 4.
 - 2 bonfire dressings (**bedrolls**, **cairn**), 1 each = 2.
-Output: one board with the two backgrounds under the code composite (bonfire + four heroes on the stage zone), then each prop layered on both. Nothing is wired; hand-offs go to UX-2 through the Manager.
+Output: one board with the two backgrounds under the code composite (fire, seated hero, foe banner zone, middle and floor crops), then each prop layered on both. Nothing is wired; hand-offs go to UX-2 through the Manager.
 Leaves 21 of the 41.
