@@ -199,8 +199,12 @@ const Map<int, double> towerR7SurvivalScale = {
 
 /// K2: the floor-10 boss for a calling on rules 7 (on top of its peak
 /// scale, _towerRetuneProfessionPeakScale): the rogue and the ranger ended
-/// on it far more often than the others (#1241).
+/// on it far more often than the others (#1241). v2.10.344 (#1617, the
+/// user's option 3): the warrior .90 too: with no unlocks it averaged floor
+/// 10.6 against the mage's 14.9, the floor-10 boss 23% of the deaths; now
+/// 11.4 and 20%, every unlock and the careful player unchanged.
 const Map<String, double> towerR7BossScale = {
+  'warrior': .90,
   'rogue': .90,
   'ranger': .84,
 };

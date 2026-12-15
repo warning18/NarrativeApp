@@ -39,11 +39,12 @@ void main() {
         ring: ring,
       );
 
-  testWidgets('a plate stands in for the stone; one edge colour is its border',
+  testWidgets(
+      'a plated die wears the Tower stone in a cream frame; one edge colour is its border',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(body: Center(child: tile(dieSkinOf('flame_die'))))));
-    expect(find.byKey(const Key('die_face_plate')), findsOneWidget);
+    expect(find.byKey(const Key('die_face_stone')), findsOneWidget);
     final border = tester
         .widgetList<DecoratedBox>(find.byType(DecoratedBox))
         .map((d) => d.decoration)
@@ -76,7 +77,7 @@ void main() {
             body: Center(
                 child: tile(const DieSkin('Plain', Color(0xFF222222),
                     Color(0xFFAAAAAA), DiePattern.rivets))))));
-    expect(find.byKey(const Key('die_face_plate')), findsNothing);
+    expect(find.byKey(const Key('die_face_stone')), findsNothing);
     expect(find.byType(CustomPaint), findsWidgets);
   });
 }

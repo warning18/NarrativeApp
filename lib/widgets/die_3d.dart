@@ -533,6 +533,13 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
       );
 }
 
+/// How far the stone tile is enlarged so its raised rim falls outside the
+/// face (the clip), leaving the flat stone.
+const double _stoneRimCrop = 1.6;
+
+/// The cream of a die face's frame (the plates' own).
+const Color _dieFrameCream = Color(0xFFE8D9B0);
+
 /// One side of a die cube: the stone in the face's tint, the mark cut into
 /// it, the glyph, and the lamp's shade for how [placement] stands to it.
 /// [ring] outlines it (the face a player has picked).
@@ -558,8 +565,10 @@ class DieFaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plate = skin.plate;
-    if (plate != null) return _plateTile(plate);
+    // A die with a plate wears the Tower's stone inside the plate's cream
+    // frame (v2.10.343, the user's pick of option 3); the rest keep their
+    // stone and pattern.
+    if (skin.plate != null) return _stoneTile();
     final base = Color.alphaBlend(
         face.color.withValues(alpha: skinned ? 0.24 : 0.34), skin.base);
     return SizedBox(
@@ -600,45 +609,63 @@ class DieFaceTile extends StatelessWidget {
     );
   }
 
-  /// The die's plate for the stone: Art's picture with its cream frame, the
-  /// die's one edge colour as a 2 px border outside it on every face (v2.10.265:
-  /// it was the face kind's, so some read white and some red; the glyph says the
-  /// kind), no tint over the picture, the
-  /// glyph on top and the lamp's shade over all.
-  Widget _plateTile(String plate) {
-    final radius = BorderRadius.circular(size * 0.06);
+  /// Art's stone tile (style B, six variants over the six sides) inside a
+  /// cream frame, the die's one edge colour round it, the glyph on top and the
+  /// lamp's shade over all.
+  Widget _stoneTile() {
+    // Round corners (the user: "edges flat and the corners round"), the stone
+    // flat: the tile's raised rim is cropped off, so only the flat stone shows.
+    final radius = BorderRadius.circular(size * 0.2);
+    final inner = BorderRadius.circular(size * 0.12);
+    final px = size <= 36
+        ? 32
+        : size <= 56
+            ? 48
+            : size <= 90
+                ? 64
+                : 128;
+    final file =
+        'assets/visuals/dice/faces/stone_${2 + placement.slot % 5}_$px.png';
+    final inset = size * 0.12;
     return SizedBox(
       width: size,
       height: size,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ClipRRect(
+      child: Stack(fit: StackFit.expand, children: [
+        DecoratedBox(
+            decoration:
+                BoxDecoration(borderRadius: radius, color: _dieFrameCream)),
+        Padding(
+          padding: EdgeInsets.all(inset),
+          child: ClipRRect(
+            borderRadius: inner,
+            child: Stack(fit: StackFit.expand, children: [
+              Transform.scale(
+                scale: _stoneRimCrop,
+                child: Image.asset(file,
+                    key: const Key('die_face_stone'),
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.none,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, __, ___) => ColoredBox(color: skin.base)),
+              ),
+            ]),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
             borderRadius: radius,
-            child: Image.asset(plate,
-                key: const Key('die_face_plate'),
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.none,
-                gaplessPlayback: true,
-                errorBuilder: (_, __, ___) => ColoredBox(color: skin.base)),
+            border: Border.all(
+                color: ring ?? skin.edge, width: ring == null ? 2 : 2.6),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(
-                  color: ring ?? skin.edge, width: ring == null ? 2 : 2.6),
-            ),
+        ),
+        Center(child: FittedBox(fit: BoxFit.scaleDown, child: face.glyph)),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            color: Colors.black.withValues(alpha: (1 - placement.light) * 0.62),
           ),
-          Center(child: FittedBox(fit: BoxFit.scaleDown, child: face.glyph)),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              color:
-                  Colors.black.withValues(alpha: (1 - placement.light) * 0.62),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }
