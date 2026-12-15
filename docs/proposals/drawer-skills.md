@@ -30,8 +30,8 @@ These hold for every skill below and for any skill added later. QA's guards
 
 ### Mana income (finding 1, question 1)
 
-- The Drawer keeps **one die and three rolls**, as every hero. No new die is needed: pouring and fishing raise the income on their own (sweep in `drawer-sweeps.md`: the core alone, on today's mage, takes the careful player from 15.9 % to 35.1 % at H0).
-- **The income target:** with the core on and no orientation skill, the Drawer's win rate stays within a few points of today's mage. The Ash Well's double and the Wisdom bonus are the levers (`drawerAshWellMultiplier`, `drawerPourWisdom`); the chosen setting is in `drawer-sweeps.md`.
+- The Drawer keeps **one die and three rolls**, as every hero. No new die is needed: pouring and fishing raise the income on their own (sweep in `drawer-sweeps.md`: with the Ash Well's double and discount kept, the core alone took the careful player from 15.9 % to 35.1 % at H0).
+- **The income target:** with the core on and no orientation skill, the Drawer's win rate stays within a few points of today's mage. Chosen (v2.10.347, `drawer-sweeps.md`): **the pour replaces the Ash Well's double and its −1 on spells** (the empty start and the heal after a win stay); the core alone then sits a little under today's mage (careful 12.7 % / 6.1 % against 15.9 % / 6.7 %; fresh floor 14.5), leaving room for the starters and the orientations.
 - An orientation's skills then buy its payoff with that income; none of them adds income through refunds alone (below).
 
 ### Refunds and free casts (findings 1, 2)
@@ -76,7 +76,7 @@ Nothing carries from one fight to the next, nor across the climb.
 
 - **Freeze and blind act on the foe's landed die** of this round, not on an unrolled move. The foe's die is shown as it lands at the round's opening (read by Perception against the foe's guile). The freeze or blind shows on that die; when Perception hides the die (a "?" chip), it still shows as a status on the foe's plate.
 - **Every spell button shows its outcome before the tap**: the cost, the pool after it, and the orientation's effect: *"over the top: +2 sparks"*, *"lands exactly full: +1 Chill on each foe"*, *"fuses: Steam"*, *"chain ×2 → ×2.5"*, or in red *"breaks your chain: drains 3"*.
-- **The chain compares the listed cost**: the spell's cost after its permanent discounts (the Ash Well's −1), before refunds. The button shows the number the chain will read.
+- **The chain compares the listed cost**: the spell's own cost, before any discount or refund. The button shows the number the chain will read.
 - **A spark's target is random but announced**: each spark shows the foe it will zap before the round resolves; *Lightning Rod* lets the player choose.
 - **An exact landing counts once a round.** (QA's guard.)
 
@@ -85,7 +85,7 @@ Nothing carries from one fight to the next, nor across the climb.
 ## 1. The three starters (every Drawer, from the first fight)
 
 They work with **today's** dice and spells (finding 6, review §4): the mage's three
-spells cost 2, 3, 4 (−1 with the Ash Well); no spell costs 1 or 5.
+spells cost 2, 3, 4 (the Drawer has no Ash Well discount); no spell costs 1 or 5.
 
 | Starter | Kind | Effect | Points toward |
 |---|---|---|---|
@@ -291,7 +291,7 @@ Palette is a discount; Philosopher's Stone is per fight and capped.
 - **Risk:** a cheaper spell **breaks** the chain to ×1, and the rest of the pool drains (shown in red on the button).
 - **Sub-builds:** *Finale* (a long chain into one big spell), *Refrain* (repeat the best spell), *Metronome* (steady chains, round after round).
 
-With the mage's own spells (1, 2, 3 with the Ash Well, or 2, 3, 4), one spell a round
+With the mage's own spells (2, 3, 4), one spell a round
 over three rounds builds ×2 without ever needing more than one spell's mana: the
 chain is paid over the fight, not in one round (finding 7).
 
@@ -376,7 +376,7 @@ orientation's main chance.
 
 1. **Dice and rerolls:** one die, three rolls, the mage's dice as today. The pour and fishing raise the income; the target is the Drawer within a few points of today's mage before any orientation skill (`drawer-sweeps.md`).
 2. **A face rerolled away** keeps what it poured (the user's core: "each time a mana face lands").
-3. **Refunds, free casts and discounts** do not change the cost the chain compares: it reads the listed cost (after the Ash Well's permanent −1, before refunds).
+3. **Refunds, free casts and discounts** do not change the cost the chain compares: it reads the listed cost (the spell's own, before any discount or refund).
 4. **Resets:** the table in §0. All at the fight's end at the latest; nothing carries across the climb.
 5. **An ally in the Tower:** no. Every people's cell works alone.
 6. **Frost/Chill, spark/Charge, burn/Burn:** one system each. Frost is Chill; a spark is the Drawer's orb whose zap is an Electricity hit (Charge); burn is Burn.
@@ -385,7 +385,7 @@ orientation's main chance.
 
 ## 7. What comes next
 
-- **PR (a), the core** (pour on landing, the pool's states), off: built, swept (`drawer-sweeps.md`).
+- **PR (a), the core** (pour on landing, the pool's states), off: PR #1628, v2.10.347, swept (`drawer-sweeps.md`).
 - **PR (b), the starters**, off, swept against the core alone.
 - **Then one orientation per PR**, its ★ first build and a bot policy; a sweep per orientation at H0 and H3 for the targets (careful player 15 % / 5 % ±3; no orientation above 1.5× another; no single skill or bridge that wins alone; the fresh mage at about floor 14–15).
 - **The core's *hold a pour*** comes with Rime's PR (the first one that needs it).
