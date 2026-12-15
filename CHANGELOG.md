@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.348+1430]
+
+- The Drawer's three starters, built and off (the mage rework, PR b; they play only with the Drawer's core, itself off): each works once a round. Brimming Hand fills a pour that leaves the pool 1 or 2 short of full; Open Vein pays the one mana a spell is short of with 3 health; Two Hands takes 1 off a spell of another element than the fight's last one. Swept with the core, the careful mage climbs as today's does (15.7 % / 7.4 % at Heat 0 / 3, against 15.9 % / 6.7 %; the fresh mage to floor 15.0); docs/simulation/drawer-sweeps.md.
+
 ## [2.10.347+1429]
 
 - The Drawer's core, built and off (the mage rework, docs/proposals/drawer-skills.md, PR a): when on, a mage's Mana face pours its mana into the pool the moment the die lands, on the roll and on every reroll; a face rerolled away keeps what it poured, so a reroll is also a way to fish for mana, and spells can be cast between the rolls before confirming. The pour replaces the Ash Well's double and its −1 on spells (with both kept, the core alone more than doubled the mage's wins in the sweep); the empty start and the heal after a win stay. Nothing changes in play until it is switched on; the sweeps are in docs/simulation/drawer-sweeps.md.
