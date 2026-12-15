@@ -452,8 +452,7 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final lang = ref.watch(appLanguageProvider);
-    final enabled =
-        _mana >= _spellCost(spell) && !_rolling && !_over && !_foesBusy;
+    final enabled = _canPaySpell(spell) && !_rolling && !_over && !_foesBusy;
     final color = spellEffectColor(spell.effect);
     return Padding(
       padding: const EdgeInsets.only(right: 6),

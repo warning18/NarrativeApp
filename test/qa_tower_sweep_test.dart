@@ -28,7 +28,9 @@ import 'package:narrative_data_app/combat/drawer_core.dart'
         drawerAshWellDiscountOverride,
         drawerAshWellOverride,
         drawerCoreOverride,
-        drawerPourWisdomOverride;
+        drawerPourWisdomOverride,
+        drawerStartersOnly,
+        drawerStartersOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
     show foeRealDiceOverride;
 
@@ -44,6 +46,7 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simDrawerFish,
         simSpellAmountScale,
         simSpellCostDelta,
         simSpellFirst,
@@ -256,7 +259,9 @@ void main() {
   // TOWER_SWEEP_DRAWER=on[,...]: the Drawer's core (drawer_core.dart) and
   // its levers: single / double, the Ash Well's multiplier on the pour;
   // nowis, the Wisdom bonus once, at confirm; nodisc / disc, the Ash
-  // Well's spell discount (live: single, nodisc).
+  // Well's spell discount (live: single, nodisc); starters, the three
+  // starters (brim, vein, hands: that one alone); fish, the bot rerolls a
+  // Mana face once poured; fishall, every face while the pool has room.
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
@@ -264,6 +269,15 @@ void main() {
   if (drawer.contains('nodisc')) drawerAshWellDiscountOverride = false;
   if (drawer.contains('double')) drawerAshWellOverride = 2;
   if (drawer.contains('disc')) drawerAshWellDiscountOverride = true;
+  if (drawer.contains('starters')) drawerStartersOverride = true;
+  if (drawer.contains('fish')) simDrawerFish = 1;
+  if (drawer.contains('fishall')) simDrawerFish = 2;
+  for (final id in ['brim', 'vein', 'hands']) {
+    if (drawer.contains(id)) {
+      drawerStartersOverride = true;
+      (drawerStartersOnly ??= {}).add(id);
+    }
+  }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
   // calling at rank 5 (its sidegrade die in the bag, the bot rolling the

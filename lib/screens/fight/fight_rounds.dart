@@ -51,6 +51,15 @@ extension _FightRounds on _FightScreenState {
     final mana = drawerPourOf(
         _signedValue(actor, face).value, wisdomManaBonusFor(actor.wisdom));
     _mana = drawerPour(_mana, mana, _maxMana).pool;
+    // Brimming Hand: once a round, a pour that leaves the pool 1 or 2 short
+    // of full fills it.
+    if (_drawerStarters && mana > 0) {
+      final brim = drawerBrimOf(_mana, _maxMana, used: _drawerBrimmed);
+      if (brim > 0) {
+        _mana += brim;
+        _drawerBrimmed = true;
+      }
+    }
     _drawerPoured = mana;
   }
 
@@ -815,6 +824,9 @@ extension _FightRounds on _FightScreenState {
       _awaitingDecision = false;
       _rollCount = 0;
       _drawerPoured = 0;
+      _drawerBrimmed = false;
+      _drawerVeinUsed = false;
+      _drawerHandsUsed = false;
       _currentFaces.clear();
       _selectedTargets.clear();
       _parryTargets.clear();
@@ -1071,6 +1083,9 @@ extension _FightRounds on _FightScreenState {
       _log.addAll(newEntries);
       _rollCount = 0;
       _drawerPoured = 0;
+      _drawerBrimmed = false;
+      _drawerVeinUsed = false;
+      _drawerHandsUsed = false;
       _bonusRolls = _bonusRollsNext;
       _bonusRollsNext = 0;
       _currentFaces.clear();

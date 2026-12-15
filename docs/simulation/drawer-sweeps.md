@@ -55,3 +55,70 @@ face. Live values: `drawerAshWellLive` 1, `drawerAshWellDiscountLive` false,
 - The core alone sits a little **under** today's mage: careful 12.7 % / 6.1 % against 15.9 % / 6.7 %, the fresh mage at floor 14.5 (target 14–15).
 - That leaves the room the starters (PR b) and each orientation's skills will take; each is swept against this line, and the levers can still move if an orientation needs it.
 - One rule reads clean for the player: *a Mana face gives what it shows (plus Wisdom), the moment it lands.*
+
+## PR (b): the three starters
+
+On top of the core as chosen (`TOWER_SWEEP_DRAWER=on,starters`; one alone:
+`on,brim`, `on,vein`, `on,hands`). 1,000 climbs a row.
+
+### Iteration 1: as in drawer-skills.md revision 1
+
+Brimming Hand +1 on a pour one short of full; Open Vein 2 health; Two Hands on the
+round's second spell.
+
+| Setting | Careful H0 greedy / spell | Careful H3 greedy / spell | Fresh floor |
+|---|---|---|---|
+| Core alone | 12.7 / 10.4 | 6.1 / 3.6 | 14.5 |
+| + Brimming Hand | 13.0 / 10.4 | 6.0 / 3.8 | 14.5 |
+| + Open Vein | 15.4 / 13.8 | 7.5 / 4.8 | 15.3 |
+| + Two Hands | 13.1 / 10.2 | 6.2 / 3.4 | 14.5 |
+| All three | 15.9 / 13.8 | 8.1 / 5.0 | 15.3 |
+
+Brimming Hand and Two Hands did nothing: a pour landing exactly one short is rare,
+and two spells in one round are rarely affordable. Open Vein carried the starters
+alone.
+
+### Iteration 2: Brimming Hand and Two Hands widened
+
+Brimming Hand fills a pour 1 or 2 short; Two Hands is once a round, on a spell of
+another element than the fight's last.
+
+| Setting | Careful H0 greedy / spell | Careful H3 greedy / spell | Fresh floor |
+|---|---|---|---|
+| + Brimming Hand | 14.5 / 11.1 | 6.5 / 3.5 | 14.6 |
+| + Two Hands | 13.6 / 10.8 | 6.8 / 4.2 | 14.6 |
+| All three (Open Vein 2 health) | 16.7 / 14.0 | 8.5 / 5.1 | 15.4 |
+
+### Iteration 3: Open Vein at 3 health (chosen)
+
+| Setting | Careful H0 greedy / spell | Careful H3 greedy / spell | Fresh floor |
+|---|---|---|---|
+| + Open Vein (3 health) | 15.3 / 13.5 | 7.0 / 3.9 | 14.9 |
+| **All three** | **15.7** / 14.6 | **7.4** / 3.9 | **15.0** |
+| Today's mage, for reference | 15.9 / 12.9 | 6.7 / 5.8 | 15.2 |
+
+The core and the starters together are today's mage, give or take a point: the
+orientations start from there. Each starter moves the careful player by +1 to +3
+points alone (noise about ±1 at 1,000 climbs). Open Vein still moves it most,
+because the bot casts before it rolls; in play, a pour can pay for the same round's
+spell, which helps Brimming Hand and Two Hands more than the sweep shows.
+
+### The fishing player (QA's sweep of v2.10.347)
+
+QA: the bot has no will to fish, so a player who rerolls for Mana faces on purpose
+might earn more. Two fishing bots, with the core and the starters
+(`TOWER_SWEEP_DRAWER=on,starters,fish` / `fishall`):
+- `fish`: a Mana face that has poured is rerolled while the pool has room (it gives nothing more at confirm);
+- `fishall`: every face is rerolled while the pool has room and rolls are left.
+
+| Bot | Careful H0 greedy / spell | Careful H3 greedy / spell | Fresh floor |
+|---|---|---|---|
+| The sweep's bot | 15.7 / 14.6 | 7.4 / 3.9 | 15.0 |
+| `fish` | 15.6 / 14.6 | 7.4 / 3.9 | 15.0 |
+| `fishall` | 14.5 / 11.9 | 6.0 / 5.7 | 14.0 |
+
+Fishing does not pay past what the bot already does: it rerolls most Mana faces as
+weak already, and fishing everything gives up the die's own blow for mana the
+pool cannot always spend. **The bound on paper:** a round pours at most three faces
+(the roll and two rerolls), so fishing adds at most two faces' mana a round, and
+only while the pool has room; the pool's top caps it.

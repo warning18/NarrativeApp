@@ -101,3 +101,58 @@ DrawerPoolState drawerPoolStateOf(int mana, int maxMana, {int overflow = 0}) {
 /// [poured] as it landed, never below 0.
 int drawerManaAtConfirm(int gained, int poured) =>
     gained - poured < 0 ? 0 : gained - poured;
+
+// The three starters (drawer-skills.md §1, revision 1), every Drawer's from
+// the first fight. Off (drawerStartersLive) until swept against the core.
+// Each works once a round:
+// - Brimming Hand (up): a pour that leaves the pool 1 or 2 short of full
+//   fills it.
+// - Open Vein (down): the one mana a spell is short of is paid with
+//   [drawerVeinHealth] health (3: at 2 it carried the starters alone,
+//   docs/simulation/drawer-sweeps.md).
+// - Two Hands (across): a spell of another element than the last one cast
+//   this fight costs 1 less (never under 1).
+
+/// Whether the Drawer's starters play (with the core).
+const bool drawerStartersLive = false;
+@visibleForTesting
+bool? drawerStartersOverride;
+bool get drawerStartersOn => drawerStartersOverride ?? drawerStartersLive;
+
+/// Whether a hero of [professionId] has the Drawer's starters.
+bool drawerStartersFor(String? professionId) =>
+    drawerStartersOn && drawerCoreFor(professionId);
+
+/// The sweep's one-starter runs: only these play ('brim', 'vein',
+/// 'hands'); null, all three.
+@visibleForTesting
+Set<String>? drawerStartersOnly;
+bool _starter(String id) => drawerStartersOnly?.contains(id) ?? true;
+
+/// The health Open Vein takes for the missing mana.
+const int drawerVeinHealth = 3;
+
+/// Brimming Hand: what a pour that left the pool at [pool] out of
+/// [maxMana] adds, the round's brim [used] or not.
+int drawerBrimOf(int pool, int maxMana, {required bool used}) =>
+    _starter('brim') && !used && pool < maxMana && pool >= maxMana - 2
+        ? maxMana - pool
+        : 0;
+
+/// Open Vein: whether a spell of [cost] can be cast from a pool of [mana]
+/// by a hero at [health], the round's vein [used] or not.
+bool drawerVeinCovers(int mana, int cost, int health, {required bool used}) =>
+    _starter('vein') && !used && cost - mana == 1 && health > drawerVeinHealth;
+
+/// Two Hands: what a spell of [cost] and [element] costs after a spell of
+/// [lastElement] (this fight's last; null before the first), the round's
+/// [used] or not.
+int drawerTwoHandsCost(int cost, String element,
+        {String? lastElement, required bool used}) =>
+    _starter('hands') &&
+            !used &&
+            lastElement != null &&
+            element != lastElement &&
+            cost > 1
+        ? cost - 1
+        : cost;

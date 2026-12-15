@@ -19,9 +19,9 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'skill_fight_harness.dart' show gamedata, pumpUntil, settle, shows;
 import 'support/pump.dart';
 
-/// A mage with a one-face Mana die (1 mana; Wisdom 1 adds none) in a
-/// fight; the pool's size.
-Future<int> enterDrawerFight(WidgetTester tester) async {
+/// A mage with a one-face Mana die ([faceValue] mana; Wisdom 1 adds none)
+/// in a fight; the pool's size.
+Future<int> enterDrawerFight(WidgetTester tester, {int faceValue = 1}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
@@ -33,7 +33,7 @@ Future<int> enterDrawerFight(WidgetTester tester) async {
           {
             'faceName': 'Spark',
             'type': 'Mana',
-            'value': 1,
+            'value': faceValue,
             'element': 'None',
           },
         ],

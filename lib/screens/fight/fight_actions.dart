@@ -113,7 +113,30 @@ extension _FightActions on _FightScreenState {
 
   /// What [spell] costs the player now: its mana, less a spell sign's
   /// saving (never under 1).
-  int _spellCost(SpellSpec spell) => max(
+  int _spellCost(SpellSpec spell) {
+    final cost = _baseSpellCost(spell);
+    // Two Hands: once a round, a spell of another element than the last
+    // costs 1 less.
+    return _drawerStarters
+        ? drawerTwoHandsCost(cost, spell.element,
+            lastElement: _drawerLastElement, used: _drawerHandsUsed)
+        : cost;
+  }
+
+  /// Whether the player can pay for [spell] now: the pool, or Open Vein's
+  /// health for the one mana it is short of.
+  bool _canPaySpell(SpellSpec spell) =>
+      _mana >= _spellCost(spell) || _veinPays(spell);
+
+  /// Whether Open Vein pays the last mana of [spell] (drawer_core.dart).
+  bool _veinPays(SpellSpec spell) =>
+      _drawerStarters &&
+      drawerVeinCovers(_mana, _spellCost(spell),
+          _party.firstWhere((m) => m.isPlayer).currentHealth,
+          used: _drawerVeinUsed);
+
+  /// [spell]'s cost before the Drawer's starters.
+  int _baseSpellCost(SpellSpec spell) => max(
       1,
       (_core.core == ProfessionCore.ashWell &&
                   (!_drawer || drawerAshWellDiscount)
@@ -134,11 +157,7 @@ extension _FightActions on _FightScreenState {
     Map<String, dynamic> items, {
     String? scrollItemId,
   }) async {
-    if (_over ||
-        _rolling ||
-        _foesBusy ||
-        !_started ||
-        _mana < _spellCost(spell)) {
+    if (_over || _rolling || _foesBusy || !_started || !_canPaySpell(spell)) {
       return;
     }
     if (scrollItemId != null &&
@@ -398,7 +417,19 @@ extension _FightActions on _FightScreenState {
           ref.read(playerSessionProvider.notifier).consumeItem(scrollItemId));
     } else {
       // The session takes it when the fight ends (v1.713).
-      _mana -= _spellCost(spell);
+      final cost = _spellCost(spell);
+      if (_mana < cost) {
+        // Open Vein: the mana the pool is short of, paid in health.
+        _drawerVeinUsed = true;
+        player.currentHealth -= drawerVeinHealth;
+        _mana = 0;
+      } else {
+        _mana -= cost;
+      }
+      if (_drawerStarters) {
+        if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
+        _drawerLastElement = spell.element;
+      }
     }
     _update(() {
       _log.addAll(entries);
