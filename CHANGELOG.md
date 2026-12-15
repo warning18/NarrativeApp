@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.347+1429]
+
+- The Drawer's core, built and off (the mage rework, docs/proposals/drawer-skills.md, PR a): when on, a mage's Mana face pours its mana into the pool the moment the die lands, on the roll and on every reroll; a face rerolled away keeps what it poured, so a reroll is also a way to fish for mana, and spells can be cast between the rolls before confirming. The pour replaces the Ash Well's double and its −1 on spells (with both kept, the core alone more than doubled the mage's wins in the sweep); the empty start and the heal after a win stay. Nothing changes in play until it is switched on; the sweeps are in docs/simulation/drawer-sweeps.md.
+
 ## [2.10.346+1428]
 
 - Back on the Tower floor no longer leaves from under a pop-in (QA's #1618): the system Back button closes what is laid over the floor first, the open Gear/Stats/Dice/Spells tab and then the floor-arrival pop-in (which was lost on Continue after Back), and leaves the floor on the press after. The card detail, the Level Up zoom, the event modal and the d20 check keep their own behaviour (Back leaves from them, nothing is lost).
