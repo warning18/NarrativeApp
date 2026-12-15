@@ -7,7 +7,7 @@ game (Gwent) ... Create first 5 categories, start with the Drawer, and then
 decline from it 5 others which are the same core way of playing but with an
 orientation ... Don't take into account the actual setup."*
 
-Proposal only. Today's skills, trees and numbers are set aside. The crafts' names
+Proposal only. Today's skills, trees and numbers are set aside. §2 follows the user's answer on the Drawer: *"keep the 'you add mana each time a mana face lands' as the core basic. Then ... fall under or go over the limit, or combine elements or spells."* The crafts' names
 (Drawer, Carver, Inker, Stitcher, Painter) are kept.
 
 ---
@@ -45,40 +45,60 @@ Two lessons for the Tower:
 
 ## 2. The Drawer, in full
 
-### The shared core (every Drawer)
+### The shared core (the user's: "you add mana each time a mana face lands")
 
-- **Dice are ink.** The Drawer rolls its dice and, before confirming, *draws* each die into one of the **lines** on its page, or leaves it in the **well**.
-- **Lines are spells with slots**, as in Dicey Dungeons. A line asks for a die by condition ("any", "4 or more", "even", "a Fire face") and casts when it is filled.
-- **The page.** Each fight opens with 3 lines drawn from the Drawer's spellbook, and one more line each turn after.
-- **The well banks ink.** A die left in the well adds its value as ink. Ink pays for lines without a die and powers the orientation's engine.
-- **Elements live on the faces.** A die face may carry an element (Fire, Ice, Storm, Blood, Ink), and lines that match it fire stronger.
-- **The orientation.** Each Drawer has one, picked at the start. It adds one **engine** (a number that builds), one **payoff** (what the engine cashes into), and one **restriction or risk** (what makes it a choice).
+- **Mana lands, mana counts.** Every die that lands on a Mana face, on the roll or any reroll, pours its mana into the pool **at once**, not at confirm.
+- **Cast mid-round.** Spells can be cast at any moment before confirming, so a reroll is also a way to fish for mana.
+- **The pool's level matters.** Each orientation lives at a different place on the gauge (empty, exactly full, over the top), or plays with what goes in it (elements combined, spells chained).
+- **Elements on faces and spells.** A Mana face may carry an element (Fire, Ice, Storm, Blood). Each spell has one.
 
-On screen: **the page** (lines with their slots), **the well** (a number) and **one engine meter**.
+On screen: **the pool** (`7 / 8`, with its sweet spot marked) and **one orientation meter**.
 
-### The five orientations
+### The five orientations: five ways to play the pool
 
-| | Engine | Payoff | Restriction or risk | Feels like |
-|---|---|---|---|---|
-| **Ember** (fire) | **Heat**: +1 for each Fire face drawn into a line, −1 each turn with none | At Heat 5, **Wildfire**: every burn on every foe goes off at once, and Heat resets | **Overheat**: Heat 7 or more burns the Drawer too | "Feed the fire, then light it all at once." |
-| **Blood** | **Spilt**: lines can be paid with health instead of dice; each health paid adds 1 Spilt | Under half health, every line casts twice; at 10 Spilt, **Red Tide**: heal for all the damage you deal this turn | **No mending**: Heal faces do nothing; you heal only by dealing damage | "The lower you go, the harder you hit." |
-| **Rime** (ice) | **Frost** on foes: each Ice face drawn adds 1 to the target | At Frost 3, the foe's next intent die is **frozen** (skipped); a frozen foe hit by a 6 **Shatters** (triple damage) | **Slow ink**: the well banks only half; little damage until it shatters | "Lock them down, then break them." |
-| **Storm** | **Sparks**: a die of 5 or more drawn into a line also leaves a spark orb (up to 3) | Each turn every spark zaps a random foe; drawing a Storm face **evokes** them all at once (×2) | **Wild aim**: sparks pick their target at random | "Charge the air and let it work for you." |
-| **Echo** (the sigil chain) | **Chain**: each line cast this turn with a die *higher* than the last adds +1 multiplier | The last line of a chain hits × the chain (Balatro's mult) | **Break**: a lower die breaks the chain to ×1, and you lose the well's ink | "Ascend the dice: 2, 4, 5, 6... ×4!" |
+| | Lives at | Engine | Payoff | Risk | Feels like |
+|---|---|---|---|---|---|
+| **Tempest** (Storm) | **Over the top** | Each point of mana past full becomes a **spark** orb (up to 3). Every spark zaps a random foe each turn | A Storm spell cast with 3 sparks **evokes** them all at once, ×2 | A 4th spark discharges on the Drawer; the sparks' aim is random | "Let it overflow, and let the storm work for you." |
+| **Blood** | **Empty** | At 0 mana, spells are paid with health (2 a mana); each health paid adds 1 **Spilt** | Under half health, every spell casts twice; at 10 Spilt, **Red Tide**: heal all the damage dealt this turn | **No mending**: Heal faces do nothing; the Drawer heals only by dealing damage | "The emptier you are, the harder you hit." |
+| **Rime** (Ice) | **Exactly full** | Each time the pool lands **exactly** full, every foe gains 1 **Frost** | At Frost 3 a foe's next move is **frozen** (skipped); a frozen foe hit by a 6 **Shatters** (×3) | Going over the top **melts** it all: every Frost back to 0 | "Fill it to the brim, not a drop more." |
+| **Confluence** (Fire and the elements) | **Mixing** | Two different elements cast in one round **fuse** into a third effect (below). Each Fire spell adds 1 **Heat** | At Heat 5, **Wildfire**: every burn on every foe goes off at once. Each new fusion found in a fight gives +1 to all fusions after it | Casting the same element twice in a round **fizzles** the second (its mana is lost) | "Mix your colours and see what they make." |
+| **Echo** (the chain) | **Spending** | Spells cast in a round in **rising mana cost** build a chain: +1 multiplier each | The last spell of a chain hits × the chain | A cheaper spell **breaks** the chain to ×1, and the rest of the pool drains | "1, 2, 3, 5 mana... ×4!" |
 
-### Signature faces and skills per orientation
+### Confluence's fusions (one line each)
 
-| Orientation | Faces and skills (3–4) |
+| Fusion | Effect |
 |---|---|
-| **Ember** | **Spark face** (Fire 1: draws as any line, +1 Heat). **Kindle** (line, any die: burn equal to the die). **Bellows** (line, even die: Heat +2). **Wildfire** (Heat 5: detonate every burn). |
-| **Blood** | **Vein face** (blank, but pays 3 health for a 6-value draw). **Bloodletting** (line: pay 4 health, deal 8). **Leech Line** (line, 4+: deal the die, heal half). **Red Tide** (at 10 Spilt). |
-| **Rime** | **Hoarfrost face** (Ice 2: +1 Frost to every foe). **Glacier** (line, any: block equal to the die ×2). **Still Air** (line, max 3: freeze the target's next intent). **Shatter** (a 6 on a frozen foe: ×3). |
-| **Storm** | **Static face** (Storm 4: leaves a spark). **Conduit** (line: sparks zap twice this turn). **Ball Lightning** (line, a 6: a spark that never fades). **Thunderhead** (evoke: every spark ×2). |
-| **Echo** | **Step face** (counts as one higher for the chain). **Ladder** (line, any: chain +1 even if lower). **Refrain** (line: cast the last line again). **Crescendo** (the chain's end: ×chain on every foe). |
+| Fire + Ice → **Steam** | Blinds: the foe's next move misses |
+| Fire + Storm → **Plasma** | Burn that jumps to the next foe |
+| Ice + Storm → **Hail** | Hits every foe for half |
+| Fire + Blood → **Cinder** | Each burn tick heals the Drawer 1 |
+| Ice + Blood → **Stasis** | The Drawer skips nothing next round: one free reroll |
+| Storm + Blood → **Pulse** | Doubles the next Mana face's value |
 
-Each orientation is chaotic in the moment (which dice come, where they go), but
-each has **one meter and one payoff**. A player reads it after a fight or two:
-"Heat to 5, then Wildfire".
+### Signature faces and skills (3–4 each)
+
+| Orientation | Faces and skills |
+|---|---|
+| **Tempest** | **Static face** (Mana 2, Storm: +1 overflow capacity this round). **Lightning Rod** (spell: a spark never zaps you). **Downpour** (spell, 3 mana: all mana over full becomes sparks at once). **Thunderhead** (the evoke: every spark ×2). |
+| **Blood** | **Vein face** (blank, but can be cashed for 3 health → 3 mana). **Bloodletting** (spell: 4 health, deal 8). **Leech Line** (spell: deal 6, heal half). **Red Tide** (at 10 Spilt). |
+| **Rime** | **Hoarfrost face** (Mana 1, Ice: lands you exactly full if you're one short). **Glacier** (spell: block equal to the pool). **Still Air** (spell: freeze a foe's next move now). **Shatter** (a 6 on a frozen foe: ×3). |
+| **Confluence** | **Prism face** (Mana 1, counts as any element for a fusion). **Kindle** (spell, Fire: burn equal to the pool). **Catalyst** (spell: the next fusion this round is doubled). **Wildfire** (Heat 5: every burn goes off). |
+| **Echo** | **Step face** (Mana 1: the next spell counts one higher for the chain). **Ladder** (spell: chain +1 even if cheaper). **Refrain** (spell: cast the last spell again at no cost). **Crescendo** (the chain's end hits every foe). |
+
+### How each people bends it
+
+| | Tempest | Blood | Rime | Confluence | Echo |
+|---|---|---|---|---|---|
+| **Human** | Sparks can zap for an ally | Spilt can heal an ally instead | Exactly full also shields an ally | A fusion's effect reaches an ally too | An ally's spell extends your chain |
+| **Elf** | Sparks pick the weakest foe, not a random one | Spilt +1 for each 3 health paid | The brim is two wide (full or one below) | Fusions need only one die of each element, not a spell | Step faces count two higher |
+| **Dwarf** | The 4th spark becomes armour, not a shock | Pays armour before health | Frozen foes take +1 per Frost | Heat never falls between rounds | A broken chain keeps half the pool |
+| **Orc** | A discharge also hits every foe | Spilt fills twice as fast | Shatter ×4 | Wildfire at Heat 4 | A broken chain hits the foe for the lost mana |
+| **Voidkin** | No spark cap; each 4th spark is a rift spark (a random orientation's effect) | — (see §5) | — | — | — |
+
+No people is at home as a Drawer (drawing is the Open Hand's craft), so no cell is
+a "strongest" one. The voidkin's rule (§5) applies to the whole row: one rift
+die a turn, its face from another orientation. The Tempest cell above is its one
+extra, since the Tempest already lives over the limit.
 
 ---
 
@@ -132,19 +152,15 @@ strongest bend:
 - **Dwarf Carver:** marks never fade.
 - **Orc Inker:** Shiv's small hits poison.
 
-No people is at home as a Drawer. Their bends:
-- **Human:** a line can take a die from an ally.
-- **Elf:** Echo's Step faces count as two higher.
-- **Dwarf:** Rime's frozen foes take +1 per Frost.
-- **Orc:** Blood's Spilt fills twice as fast.
-
-A full table follows once the orientations are chosen.
+No people is at home as a Drawer. Each people's bend of every Drawer
+orientation is in §2's last table. The other callings get their table once
+their orientations are chosen.
 
 ## 5. The voidkin: chaotic, but readable after a few fights
 
 The voidkin have no craft. Their rule is one sentence, the same in every calling:
 **"Each turn, one of your dice is a rift die: its face is drawn from another
-orientation of your calling."** A voidkin Ember Drawer might roll a Frost face, a
+orientation of your calling."** A voidkin Confluence Drawer might roll a Hoarfrost face, a
 Spark or a Step this turn.
 - **Chaotic:** you never know which.
 - **Readable:** the rift face always says where it comes from. After a few fights the player knows the five orientations' faces and starts planning for them.
@@ -152,6 +168,6 @@ Spark or a Step this turn.
 
 ## 6. Questions for the user
 
-1. Are the five Drawer orientations the right ones (Ember, Blood, Rime, Storm, Echo), or swap one, for a Void or Ink Drawer, say?
-2. Is the Drawer's core right? A page of lines with dice slots, as in Dicey Dungeons, plus a well that banks ink.
-3. Is the orientation picked once at character creation, or found and changed during play (a spellbook built over a run)?
+1. Are the Drawer's five orientations right: Tempest (over the top), Blood (empty), Rime (exactly full), Confluence (mixing elements), Echo (chaining spells)?
+2. Is the orientation picked once at character creation, or found and changed during a run? (Still open.)
+3. Once the Drawer is set, should the other four callings get the same treatment, one at a time?
