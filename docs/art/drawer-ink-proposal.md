@@ -33,3 +33,20 @@ Today's recipe (the skill-icon sample): a bold PixelLab glyph at 32x32 reduced b
 | 4 Spell chips | 5 | 6 |
 | **Total** | **28** | **34** |
 Balance 41 now, so 7 to 13 left after. To stay under 30 a batch, as two: **A pool + pour (13, cap 16), then B meters + chips (15, cap 18)**, a board after each. Hand-offs to UX-2 through the Manager; nothing wired by me. No gens until the user types the go here.
+
+---
+## Update: UX-2's exact sizes, and what PixelLab paints versus what code draws
+UX-2's sizes (art px, shown x2, hard alpha, one PNG per piece): inkwell body 22x88 (16 plus a 3 px brim notch), ink segment 12x10 x3 inks, 4 state tops 16x12, pour splash 16x10 x4, droplet 8x8 + 4-frame tail, orientation slot 48x16 and icons, chip frame 56x14 x3 states, cost badge 12x12, foe pips (frost pip 8x8, FROZEN tag 30x8, ice crust 24x24), the 3 starter icons 16x16.
+**Rule I follow:** PixelLab's strokes break up below about 16 px (the pre-fight icons showed it), and these ink parts are flat strokes. So code draws every tiny or rectangular part; PixelLab paints only what needs a painted hand and is then reduced.
+- **Drawn by code, 0 gens, already made as a first pass** (27 PNG in `art/handoff/drawer-ink-code/`, board `docs/art/boards/drawer-ink-code-pieces.png`, script `art/pixellab-drawer/code_pieces.py`): the 3 ink segments, slot frame 48x16, the 3 chip frames, cost badge, blood drop and track, frost pip, FROZEN tag shape (no word), spark orb (rough), heat flame pip, element dots (fire, ice, storm, blood), echo cell and "x", droplet and tail. They are first-pass shapes in the Tower ink colours; the flame, drop and orb shapes will be refined once the user has seen them.
+- **Painted by PixelLab, then reduced by code (about 17 gens, cap 20):**
+  | Piece | How | Gens |
+  |---|---|---|
+  | Inkwell body 22x88 | paint 32x176, reduce | 2 |
+  | OVERFLOW top, 3-4 frame loop (DRY, STEADY, BRIM tops are by code from the body) | paint 64x48, animate, reduce to 16x12 | 3 |
+  | Pour splash, 4 frames 16x10 | paint 64x40, animate, reduce | 3 |
+  | Spark orb 10x10 (ink-lightning) | paint 32x32, reduce | 2 |
+  | Ice crust 24x24 (optional) | pixen 24x24 | 2 |
+  | The 3 starter icons 16x16 | skill-icon recipe | 5 |
+  | **Total** | | **17 (cap 20)** |
+If the user wants it cheaper: drop the ice crust and the orb (code) = 13, cap 15. Balance 41; after the full 17, 24 left. One batch, a board after the first 12 (body, top, splash, orb) and the icons last. No gens until the user types the go here.
