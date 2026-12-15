@@ -740,6 +740,7 @@ extension _FightDiceRules on _FightScreenState {
     _fx(VfxStyle.voidRift, _memberAimKey(victim.id), delayMs: 100);
     _update(() {
       _currentFaces[victim.id] = again;
+      if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
       // Rolled again, the die is kept only if it lands Steady now.
       _lockedActorIds.remove(victim.id);
       _noteSteadyFaces([victim.id]);

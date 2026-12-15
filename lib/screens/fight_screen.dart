@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/armour_meter.dart';
+import '../combat/drawer_core.dart';
 import '../combat/foe_die.dart';
 import '../combat/foe_real_dice.dart';
 import '../combat/battlefield_condition.dart';
@@ -456,6 +457,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   int _mana = 0;
   int _maxMana = 0;
 
+  /// The Drawer's core (drawer_core.dart): whether the hero pours a Mana
+  /// face's mana as the die lands, and what the player's die now showing
+  /// poured.
+  bool _drawer = false;
+  int _drawerPoured = 0;
+
   /// spells.json, parsed -- set in [build].
   Map<String, SpellSpec> _spells = const {};
 
@@ -854,6 +861,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _newGamePlusCycle = session.newGamePlusCycle;
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
+    _drawer = drawerCoreFor(session.professionId);
     _ensureEnemiesBuilt();
     // The skill effects in pixel art (see pixel_vfx.dart).
     PixelStrips.preload(allPixelVfxAssets);
