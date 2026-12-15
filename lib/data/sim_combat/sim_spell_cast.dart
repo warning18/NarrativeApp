@@ -26,6 +26,13 @@ bool simDrawerBrimmed = false;
 bool simDrawerHandsUsed = false;
 String? simDrawerLastElement;
 
+/// The sweep's fishing Drawer (QA's sweep of v2.10.347: a player may fish
+/// for Mana faces on purpose): 1, a Mana face that has poured is rerolled
+/// while the pool has room (it gives nothing more at confirm); 2, every
+/// face is rerolled while the pool has room and rolls are left. 0: the
+/// bot's own rerolls only.
+int simDrawerFish = 0;
+
 /// Every spell the sweep's climbs cast, by id (read and cleared by the
 /// sweep after each climb, to see which spells carry a run).
 final Map<String, int> simSpellTally = {};

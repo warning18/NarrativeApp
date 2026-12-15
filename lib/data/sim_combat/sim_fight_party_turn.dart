@@ -290,8 +290,13 @@ extension _SimFightPartyTurn on _SimFight {
           !blank(face) &&
           !faceStrikes(face.type);
       if (redraw) broadsideUsed = true;
+      // The fishing Drawer (simDrawerFish) rerolls for the pour.
+      final fish = drawer &&
+          simDrawerFish > 0 &&
+          c.mana < c.maxMana &&
+          (simDrawerFish >= 2 || face.type == 'Mana');
       again = !spareTurn &&
-          (blank(face) || redraw || weak(face)) &&
+          (blank(face) || redraw || weak(face) || fish) &&
           rolls < _maxRolls;
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.

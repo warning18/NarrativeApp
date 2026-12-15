@@ -46,6 +46,7 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simDrawerFish,
         simSpellAmountScale,
         simSpellCostDelta,
         simSpellFirst,
@@ -259,7 +260,8 @@ void main() {
   // its levers: single / double, the Ash Well's multiplier on the pour;
   // nowis, the Wisdom bonus once, at confirm; nodisc / disc, the Ash
   // Well's spell discount (live: single, nodisc); starters, the three
-  // starters (brim, vein, hands: that one alone).
+  // starters (brim, vein, hands: that one alone); fish, the bot rerolls a
+  // Mana face once poured; fishall, every face while the pool has room.
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
@@ -268,6 +270,8 @@ void main() {
   if (drawer.contains('double')) drawerAshWellOverride = 2;
   if (drawer.contains('disc')) drawerAshWellDiscountOverride = true;
   if (drawer.contains('starters')) drawerStartersOverride = true;
+  if (drawer.contains('fish')) simDrawerFish = 1;
+  if (drawer.contains('fishall')) simDrawerFish = 2;
   for (final id in ['brim', 'vein', 'hands']) {
     if (drawer.contains(id)) {
       drawerStartersOverride = true;

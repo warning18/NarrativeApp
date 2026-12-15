@@ -102,3 +102,23 @@ orientations start from there. Each starter moves the careful player by +1 to +3
 points alone (noise about ±1 at 1,000 climbs). Open Vein still moves it most,
 because the bot casts before it rolls; in play, a pour can pay for the same round's
 spell, which helps Brimming Hand and Two Hands more than the sweep shows.
+
+### The fishing player (QA's sweep of v2.10.347)
+
+QA: the bot has no will to fish, so a player who rerolls for Mana faces on purpose
+might earn more. Two fishing bots, with the core and the starters
+(`TOWER_SWEEP_DRAWER=on,starters,fish` / `fishall`):
+- `fish`: a Mana face that has poured is rerolled while the pool has room (it gives nothing more at confirm);
+- `fishall`: every face is rerolled while the pool has room and rolls are left.
+
+| Bot | Careful H0 greedy / spell | Careful H3 greedy / spell | Fresh floor |
+|---|---|---|---|
+| The sweep's bot | 15.7 / 14.6 | 7.4 / 3.9 | 15.0 |
+| `fish` | 15.6 / 14.6 | 7.4 / 3.9 | 15.0 |
+| `fishall` | 14.5 / 11.9 | 6.0 / 5.7 | 14.0 |
+
+Fishing does not pay past what the bot already does: it rerolls most Mana faces as
+weak already, and fishing everything gives up the die's own blow for mana the
+pool cannot always spend. **The bound on paper:** a round pours at most three faces
+(the roll and two rerolls), so fishing adds at most two faces' mana a round, and
+only while the pool has room; the pool's top caps it.
