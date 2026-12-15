@@ -465,14 +465,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawer = false;
   int _drawerPoured = 0;
 
-  /// The Drawer's starters (drawer_core.dart): whether they play, and this
-  /// round's Brimming Hand and Open Vein used, the spells cast and the
-  /// first one's element (Two Hands).
+  /// The Drawer's starters (drawer_core.dart): whether they play, this
+  /// round's Brimming Hand, Open Vein and Two Hands used, and the element of
+  /// the fight's last spell (Two Hands).
   bool _drawerStarters = false;
   bool _drawerBrimmed = false;
   bool _drawerVeinUsed = false;
-  int _drawerSpells = 0;
-  String? _drawerFirstElement;
+  bool _drawerHandsUsed = false;
+  String? _drawerLastElement;
 
   /// spells.json, parsed -- set in [build].
   Map<String, SpellSpec> _spells = const {};

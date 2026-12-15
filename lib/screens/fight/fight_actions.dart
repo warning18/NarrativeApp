@@ -131,14 +131,11 @@ extension _FightActions on _FightScreenState {
   /// saving (never under 1).
   int _spellCost(SpellSpec spell) {
     final cost = _baseSpellCost(spell);
-    // Two Hands: the round's second spell, of another element, costs 1 less.
+    // Two Hands: once a round, a spell of another element than the last
+    // costs 1 less.
     return _drawerStarters
-        ? drawerTwoHandsCost(
-            cost,
-            spell.element,
-            castBefore: _drawerSpells,
-            firstElement: _drawerFirstElement,
-          )
+        ? drawerTwoHandsCost(cost, spell.element,
+            lastElement: _drawerLastElement, used: _drawerHandsUsed)
         : cost;
   }
 
@@ -519,9 +516,9 @@ extension _FightActions on _FightScreenState {
       } else {
         _mana -= cost;
       }
-      if (_drawer) {
-        _drawerSpells++;
-        _drawerFirstElement ??= spell.element;
+      if (_drawerStarters) {
+        if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
+        _drawerLastElement = spell.element;
       }
     }
     _update(() {

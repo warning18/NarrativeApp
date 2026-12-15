@@ -180,7 +180,8 @@ extension _SimFightPartyTurn on _SimFight {
           drawerStarters: drawerStartersFor(c.professionId),
         );
     simSpellsThisRound = 0;
-    simDrawerFirstElement = null;
+    simDrawerHandsUsed = false;
+    if (rounds == 1) simDrawerLastElement = null;
     simDrawerVeinUsed = false;
     simDrawerBrimmed = false;
     block = castOnce();

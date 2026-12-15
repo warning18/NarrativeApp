@@ -953,8 +953,7 @@ extension _FightRounds on _FightScreenState {
       _drawerPoured = 0;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
-      _drawerSpells = 0;
-      _drawerFirstElement = null;
+      _drawerHandsUsed = false;
       _currentFaces.clear();
       _selectedTargets.clear();
       _parryTargets.clear();
@@ -1236,8 +1235,7 @@ extension _FightRounds on _FightScreenState {
       _drawerPoured = 0;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
-      _drawerSpells = 0;
-      _drawerFirstElement = null;
+      _drawerHandsUsed = false;
       _bonusRolls = _bonusRollsNext;
       _bonusRollsNext = 0;
       _currentFaces.clear();

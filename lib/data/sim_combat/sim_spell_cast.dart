@@ -18,12 +18,13 @@ int simSpellsThisRound = 0;
 final Map<String, int> simSpellCostDelta = {};
 final Map<String, double> simSpellAmountScale = {};
 
-/// The Drawer's starters this round (drawer_core.dart): the first spell's
-/// element (Two Hands), Open Vein and Brimming Hand used; reset with
-/// [simSpellsThisRound].
-String? simDrawerFirstElement;
+/// The Drawer's starters (drawer_core.dart): this round's Open Vein,
+/// Brimming Hand and Two Hands used (reset with [simSpellsThisRound]), and
+/// the fight's last spell's element (reset as a fight opens).
 bool simDrawerVeinUsed = false;
 bool simDrawerBrimmed = false;
+bool simDrawerHandsUsed = false;
+String? simDrawerLastElement;
 
 /// Every spell the sweep's climbs cast, by id (read and cleared by the
 /// sweep after each climb, to see which spells carry a run).
@@ -73,10 +74,11 @@ int _castSpellIfWorth(
               spellDiscount) +
       (simSpellCostDelta[spell.id] ?? 0) +
       simSpellStep * simSpellsThisRound;
-  // Two Hands: the round's second spell, of another element, costs 1 less.
+  // Two Hands: once a round, a spell of another element than the last
+  // costs 1 less.
   int costOf(SpellSpec spell) => drawerStarters
       ? drawerTwoHandsCost(baseCostOf(spell), spell.element,
-          castBefore: simSpellsThisRound, firstElement: simDrawerFirstElement)
+          lastElement: simDrawerLastElement, used: simDrawerHandsUsed)
       : baseCostOf(spell);
   // Open Vein: the one mana the pool is short of, paid in health.
   bool vein(SpellSpec spell) =>
@@ -108,7 +110,10 @@ int _castSpellIfWorth(
     } else {
       c.mana -= cost;
     }
-    if (drawerStarters) simDrawerFirstElement ??= spell.element;
+    if (drawerStarters) {
+      if (cost < baseCostOf(spell)) simDrawerHandsUsed = true;
+      simDrawerLastElement = spell.element;
+    }
     casts[spell.id] = (casts[spell.id] ?? 0) + 1;
     simSpellTally[spell.id] = (simSpellTally[spell.id] ?? 0) + 1;
     simSpellsThisRound++;
