@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.346+1428]
+
+- Back on the Tower floor no longer leaves from under a pop-in (QA's #1618): the system Back button closes what is laid over the floor first, the open Gear/Stats/Dice/Spells tab and then the floor-arrival pop-in (which was lost on Continue after Back), and leaves the floor on the press after. The card detail, the Level Up zoom, the event modal and the d20 check keep their own behaviour (Back leaves from them, nothing is lost).
+
 ## [2.10.345+1427]
 
 - The dice faces wear Art's Tower stone (the user's pick of option 3): on a die with its own plate, each face of the d6 cube and each flat face tile shows a stone tile (six variants over the six sides) inside the plate's cream frame, with the die's own edge colour round it and the glyph on top. Dice with no plate keep their stone and pattern, and the d4/d8/d10/d12/d20 solids are untouched. The tiles are new files in assets/visuals/dice/faces (palette PNGs); the plates' own pictures stay for the rest of the app.
