@@ -23,6 +23,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/drawer_core.dart'
+    show drawerCoreOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
     show foeRealDiceOverride;
 
@@ -246,6 +248,10 @@ void main() {
   // TOWER_SWEEP_CALLINGSOPEN=on: every calling open (tower_clans_open.dart).
   if (sweepEnv('TOWER_SWEEP_CALLINGSOPEN', 'live') == 'on') {
     towerCallingsOpenOverride = true;
+  }
+  // TOWER_SWEEP_DRAWER=on: the Drawer's core (drawer_core.dart).
+  if (sweepEnv('TOWER_SWEEP_DRAWER', 'live') == 'on') {
+    drawerCoreOverride = true;
   }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
