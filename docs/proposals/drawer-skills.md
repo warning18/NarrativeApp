@@ -5,208 +5,320 @@ For the user's go-ahead on the five Drawer orientations (`professions-v3.md` §2
 And then 10 standard, 6 high, 3 huge each"*, and the follow-up: *"Yes 19 per
 orientation, but some may be common in the standard and high skills."*
 
-So each orientation **offers** 10 standard, 6 high and 3 huge skills. Some
-standard and high skills are **shared** between orientations (marked ◆ with the
-orientations they serve). That shared pool is also where the bridge combos live.
-The 3 huge skills of each orientation are its own.
+**Revision 1 (15 December 2026)** answers QA's review 1 (`docs/qa/drawer-review-1.md`,
+PR #1627) and UX-2's note on foe dice. What changed, finding by finding, is in §6.
+Where this document and `professions-v3.md` §2 disagree, **this one holds**.
 
-**The real count: 81 distinct skills, plus the 3 starters (84).**
+Names are placeholders (Narrative names them after: the pool is to be called
+*Ink*, the spells *lines*). Numbers are starting points: every one is set by the
+sweeps (`docs/simulation/drawer-sweeps.md`).
 
-| Tier | Each orientation offers | Its own | Shared | Distinct in all |
-|---|---|---|---|---|
-| Standard | 10 | 7–9 | 1–3 | **45** (41 own + 4 shared) |
-| High | 6 | 2–3 | 3–4 | **21** (12 own + 9 shared) |
-| Huge | 3 | 3 | — | **15** |
-| Starters | 3, every Drawer | | | **3** |
+---
 
-Names are placeholders (Narrative names them after). No numbers are tuned: the
-numbers only show the shape.
+## 0. The rules every Drawer skill obeys
 
-**The core, as a reminder:**
-- A die landing on a Mana face pours its mana into the pool at once, on the roll or any reroll.
-- Spells are cast mid-round, before confirming.
-- The pool's level matters: empty, exactly full, over the top.
-- Elements live on faces and spells.
+These hold for every skill below and for any skill added later. QA's guards
+(`qa_` tests) check them.
 
-**Kinds in the tables:**
-- **face**: a die face the skill adds to the Drawer's die.
-- **spell**: cast with mana.
-- **passive**: always on.
-- **trigger**: fires on an event.
+### The core
+
+- **Pour on landing.** A Mana face pours its mana into the pool the moment the die lands, on the roll or any reroll. A face rerolled away **keeps** what it poured: a reroll is also a way to fish for mana.
+- **The face the die ends on** adds at confirm only what it did not pour (a critical's extra).
+- **Cast mid-round.** Spells can be cast between rolls, before confirming (the game already allows it).
+- **Hold a pour.** Before a pour, the Drawer may hold it: the face shows, the mana does not go in (a tap on the landed face, shown as a stoppered flask). This was the skill *Measured Pour*; Rime cannot be played without it, so every Drawer has it.
+- **The pool** is 4 + Wisdom (5 for a starting mage). Its state is read as **empty**, **partial**, **exactly full** or **over the top** (mana poured past the top this round, which is lost unless an orientation uses it).
+
+### Mana income (finding 1, question 1)
+
+- The Drawer keeps **one die and three rolls**, as every hero. No new die is needed: pouring and fishing raise the income on their own (sweep in `drawer-sweeps.md`: the core alone, on today's mage, takes the careful player from 15.9 % to 35.1 % at H0).
+- **The income target:** with the core on and no orientation skill, the Drawer's win rate stays within a few points of today's mage. The Ash Well's double and the Wisdom bonus are the levers (`drawerAshWellMultiplier`, `drawerPourWisdom`); the chosen setting is in `drawer-sweeps.md`.
+- An orientation's skills then buy its payoff with that income; none of them adds income through refunds alone (below).
+
+### Refunds and free casts (findings 1, 2)
+
+- **A refund never exceeds the mana paid for that spell**, and **a spell is refunded at most once**.
+- **A free spell (cost 0) is never refunded**, and no skill makes a spell cost 0 (the 0-cost skills became 1).
+- A refund is not a pour: it never lands the pool exactly full, never goes over the top, never makes a spark.
+- Discounts never take a spell under 1.
+- *No spell nets mana*: QA's guard.
+
+### Counters reset; multipliers cap (finding 3, question 4)
+
+| Counter | Kept for | Resets |
+|---|---|---|
+| Sparks (Tempest) | the fight | at the fight's end |
+| Spilt (Blood) | the fight | at the fight's end, and when a skill spends it |
+| Chill on foes (Rime; the live Chill) | the foe | each of the foe's turns takes 1 (live rule); Fire and going over the top melt it |
+| Heat (Confluence) | the fight | at the fight's end, and when Wildfire goes off |
+| Fusions found (Confluence) | the fight | at the fight's end |
+| The chain (Echo) | the fight, across rounds | when broken, and at the fight's end |
+
+Nothing carries from one fight to the next, nor across the climb.
+
+| Multiplier | Cap |
+|---|---|
+| Evoke (Tempest) | ×3 |
+| A spell cast twice (Blood) | once a round |
+| The chain (Echo) | ×3 (×4 with Symphony) |
+| Any "+1 per ..." that grows in a fight | +3 |
+| Health a Drawer regains in a round from its skills | 20 % of max health |
+
+### One system for one thing (finding 8, question 6)
+
+- **Frost is the live Chill.** Rime adds Chill stacks; at 3 the foe is Frozen (the live rule: it loses its next move, the stacks go, a boss or a foe with phases resists and stays at the cap). **Fire melts** Chill and the freeze, for the Drawer too.
+- **A foe is never Frozen on two turns running.** (QA's guard.)
+- **Shatter is the live Shatter** (a physical hit on a Frozen foe is a sure critical). Rime's own: *an Ice spell* on a Frozen foe shatters too. No skill needs a 6.
+- **Sparks are the Drawer's** (orbs held above the pool, Tempest's one meter). **What a spark does to a foe is the live Charge**: each zap is an Electricity hit of 1, adding Charge; 3 Charge Shocks (the live rule; a boss resists).
+- **Burn is the live Burn.** Confluence's Kindle lays it; Wildfire sets every Burn off at once.
+- **No Blood element.** Blood pays with health; its spells are element None. The fusions use only elements that exist (Fire, Ice, Electricity, Water, Wind, Earth).
+
+### What the player sees before committing (finding 9, UX-2)
+
+- **Freeze and blind act on the foe's landed die** of this round, not on an unrolled move. The foe's die is shown as it lands at the round's opening (read by Perception against the foe's guile). The freeze or blind shows on that die; when Perception hides the die (a "?" chip), it still shows as a status on the foe's plate.
+- **Every spell button shows its outcome before the tap**: the cost, the pool after it, and the orientation's effect: *"over the top: +2 sparks"*, *"lands exactly full: +1 Chill on each foe"*, *"fuses: Steam"*, *"chain ×2 → ×2.5"*, or in red *"breaks your chain: drains 3"*.
+- **The chain compares the listed cost**: the spell's cost after its permanent discounts (the Ash Well's −1), before refunds. The button shows the number the chain will read.
+- **A spark's target is random but announced**: each spark shows the foe it will zap before the round resolves; *Lightning Rod* lets the player choose.
+- **An exact landing counts once a round.** (QA's guard.)
 
 ---
 
 ## 1. The three starters (every Drawer, from the first fight)
 
+They work with **today's** dice and spells (finding 6, review §4): the mage's three
+spells cost 2, 3, 4 (−1 with the Ash Well); no spell costs 1 or 5.
+
 | Starter | Kind | Effect | Points toward |
 |---|---|---|---|
-| **Brimming Hand** | passive | The first Mana face each round pours +1 | **Up**: filling to exactly full or over (Rime, Tempest) |
-| **Open Vein** | trigger | At 0 mana, a 1-mana spell can be paid with 2 health | **Down**: living empty (Blood) |
-| **Two Hands** | passive | A second spell in a round refunds 1 mana if it is of another element **or** costs more | **Across**: mixing and chaining (Confluence, Echo) |
+| **Brimming Hand** | passive | Once a round, the first pour that leaves the pool **one short of full** pours +1 | **Up**: exactly full, or over (Rime, Tempest) |
+| **Open Vein** | trigger | When the pool is short of a spell's cost by **1**, that 1 can be paid with 2 health (once a round) | **Down**: living empty (Blood) |
+| **Two Hands** | passive | The second spell cast in a round, if of **another element** than the first, costs 1 less (never under 1) | **Across**: mixing and chaining (Confluence, Echo) |
+
+Brimming Hand was the strongest by far (+1 on every round's first Mana face): it now
+helps only the landing it is named for. Two Hands is a discount, not a refund, so it
+cannot loop.
 
 ---
 
 ## 2. The shared pool
 
-### Shared standard skills (4)
+### Shared standard skills (3)
 
 | Skill | Kind / cost | Effect | Offered by |
 |---|---|---|---|
-| ◆ **Arc** | spell, 2, Storm | 3 damage; leaves a spark if the pool is over full | Tempest, Confluence |
-| ◆ **Ice Lance** | spell, 3, Ice | 6 damage, +1 Frost | Rime, Confluence |
-| ◆ **Measure** | spell, 1 | The next Mana face pours +1 | Tempest, Rime, Echo |
-| ◆ **Vein Face** | face (blank) | Can be cashed for 3 health → 3 mana | Blood, Tempest |
+| ◆ **Arc** | spell, 2, Electricity | 3 damage; over the top, +1 spark | Tempest, Confluence |
+| ◆ **Ice Lance** | spell, 3, Ice | 6 damage, +1 Chill | Rime, Confluence |
+| ◆ **Measure** | spell, 1 | The next pour this round is +1 or −1, the player's choice | Tempest, Rime, Echo |
+
+(*Vein Face* is Blood's own now: turning health into mana belongs to Blood, not to
+Tempest.)
 
 ### Shared high skills: the bridges (9)
 
-| Skill | Effect | Offered by (the combo) |
-|---|---|---|
-| ◆ **Blood Storm** | Health paid past full becomes sparks; a spark that would shock you adds 2 Spilt instead | Tempest, Blood |
-| ◆ **Hail Cell** | Each frozen foe leaves a spark when hit | Tempest, Rime |
-| ◆ **Storm Chorus** | Each chain step adds a spark | Tempest, Echo |
-| ◆ **Cold Blood** | Health paid never pushes you over the top, and health paid to land exactly full counts as an exact landing | Blood, Rime |
-| ◆ **Blood Rhythm** | Health-paid spells count +2 cost for the chain | Blood, Echo |
-| ◆ **Blood Alchemy** | Paying health counts as the Blood element for fusions | Blood, Confluence |
-| ◆ **Steamworks** | Melting Frost blinds every foe (Steam), and Steam freezes again: a lock loop | Rime, Confluence |
-| ◆ **Ice Cadence** | Each exact landing adds +1 to the chain; a chain ending exactly full freezes its target | Rime, Echo |
-| ◆ **Chain Reaction** | Each fusion extends the chain +1 | Confluence, Echo |
+A bridge joins two orientations whose goals fit together. Blood (empty) no longer
+shares a pool goal with Rime (exactly full) or Tempest (over): its bridges to them
+join Blood's *health* with their *foe effects* instead (finding 7).
 
-Every pair of orientations except Tempest + Confluence shares a high bridge. Those two meet through the shared standard **Arc**.
+| Skill | Effect | Offered by |
+|---|---|---|
+| ◆ **Red Lightning** | Once a round, a spark's zap heals you 2 (within the heal cap) | Tempest, Blood |
+| ◆ **Hail Cell** | A zap on a Chilled foe adds 1 Chill too | Tempest, Rime |
+| ◆ **Storm Chorus** | Each chain step adds a spark | Tempest, Echo |
+| ◆ **Cold Blood** | A spell paid partly with health adds 1 Chill to its target | Blood, Rime |
+| ◆ **Blood Rhythm** | A spell paid partly with health counts +1 for the chain | Blood, Echo |
+| ◆ **Blood Alchemy** | A spell paid partly with health fuses as Fire | Blood, Confluence |
+| ◆ **Thaw Burst** | When Fire melts a foe's Chill, each stack melted deals 2 to it | Rime, Confluence |
+| ◆ **Ice Cadence** | An exact landing adds +1 to the chain | Rime, Echo |
+| ◆ **Chain Reaction** | Each fusion adds +1 to the chain | Confluence, Echo |
+
+Every pair of orientations except Tempest + Confluence shares a high bridge. Those
+two meet through the shared standard **Arc**.
 
 ---
 
 ## 3. The five orientations
 
-Each has its sub-builds (ways to play it), then the 19 skills it offers: its own
-(plain names) and the shared ones (◆, described above).
+Each has its sub-builds, its **one meter** and **one payoff**, then the skills it
+offers: its own (plain names) and the shared ones (◆, above). ★ marks the
+**first build**: 5 standard, 3 high and 1 huge per orientation (with the starters
+and bridges), built and swept first. The rest is built only if the sweep says the
+orientation needs more choice (the "19 per orientation" is the ceiling, not the
+first build: review §5).
 
 ### Tempest (over the top)
 
-Sub-builds:
-- **Hoarder**: keep 3 sparks, then evoke them for one huge burst.
-- **Static Field**: many small zaps every turn, a passive engine.
-- **Rod**: steer the sparks and turn their danger into defence.
+- **Meter:** sparks (0–3). Each point of mana poured past the top becomes a spark; each spark zaps its announced foe once a round (1 Electricity damage, +1 Charge, the live Charge and Shock).
+- **Payoff:** an Electricity spell cast with 3 sparks **evokes** them: each spark hits ×2, then they go.
+- **Risk:** a 4th spark discharges on the Drawer (2 damage per spark held, shown before the pour).
+- **Sub-builds:** *Hoarder* (hold 3, evoke), *Static Field* (many small zaps), *Rod* (aim the sparks, turn their risk into defence).
 
 | Skill | Tier | Kind / cost | Effect | Serves |
 |---|---|---|---|---|
-| Static Face | S | face (Mana 2, Storm) | +1 spark cap this round | Hoarder |
-| Ground Wire | S | passive | The first zap each turn hits the strongest foe | Rod |
-| Overcharge | S | spell, 1 | The pool's top −1 this round (overflow sooner) | all |
-| Downpour | S | spell, 3 | All mana over full becomes sparks now | Hoarder |
-| Conductor | S | spell, 2 | Sparks zap twice this turn | Static Field |
-| Insulate | S | passive | A 4th spark becomes 3 block, not a shock | Rod |
-| Bolt | S | spell, 4 | 8 damage, +4 per spark held | Hoarder |
-| ◆ Arc · ◆ Measure · ◆ Vein Face | S | shared | (§2) | Static Field, Hoarder |
-| Thunderhead | H | passive | The evoke hits ×3 instead of ×2 | Hoarder |
-| Fork | H | passive | Each zap jumps to a second foe | Static Field |
-| Lightning Rod | H | passive | You choose each zap's target | Rod |
-| ◆ Blood Storm · ◆ Hail Cell · ◆ Storm Chorus | H | shared bridges | (§2) | combos |
-| Eye of the Storm | X | passive | Spark cap 5; sparks never shock you | Hoarder |
-| Ball Lightning | X | spell, 5 | A spark that never fades and zaps ×3 | Static Field |
-| Supercell | X | passive | Each point of overflow this fight adds +1 to every zap, for good | all |
+| ★ Static Face | S | face (Mana 2, Electricity) | The spark cap is 4 this round | Hoarder |
+| ★ Downpour | S | spell, 3 | All mana over full this round becomes sparks now | Hoarder |
+| ★ Conductor | S | spell, 2 | Sparks zap twice this round | Static Field |
+| ★ Insulate | S | passive | A 4th spark becomes 3 block, not a discharge | Rod |
+| Bolt | S | spell, 4, Electricity | 6 damage, +2 per spark held (max +6) | Hoarder |
+| Grounding | S | passive | A zap on a foe already Charged adds 2 Charge | Rod |
+| Spill Over | S | spell, 1 | The next pour this round counts double toward sparks only | all |
+| ★ ◆ Arc · ◆ Measure | S | shared | (§2) | Static Field, all |
+| ★ Thunderhead | H | passive | The evoke hits ×3 instead of ×2 | Hoarder |
+| ★ Fork | H | passive | Each zap jumps to a second foe (1 damage, no Charge) | Static Field |
+| Lightning Rod | H | passive | You choose each spark's target | Rod |
+| ◆ Red Lightning · ◆ Hail Cell · ◆ Storm Chorus | H | shared bridges | (§2) | combos |
+| ★ Eye of the Storm | X | passive | Spark cap 5; a 6th spark becomes block, never a discharge | Hoarder |
+| Ball Lightning | X | spell, 4 | A spark that stays all fight (counts toward the cap) | Static Field |
+| Supercell | X | passive | Every 3 points of overflow this fight: +1 to every zap (max +3; the fight only) | all |
+
+Changes: *Ground Wire* (beaten by Lightning Rod) became Grounding; *Overcharge*
+(two mana lost for one spark) became Spill Over; Bolt and Supercell are capped.
 
 ### Blood (empty)
 
-Sub-builds:
-- **Red Tide**: sustain by dealing damage.
-- **Bloodrush**: dive low for double casts.
-- **Sanguine Pool**: turn health into mana to fill or overflow (into Rime or Tempest).
+- **Meter:** Spilt (0–10).
+- **Engine:** whenever the pool is short, the rest of a spell's cost can be paid with health, 2 a mana; each health paid adds 1 Spilt.
+- **Payoff:** at 10 Spilt, **Red Tide**: heal half the damage dealt this round (within the cap); Spilt goes to 0.
+- **Risk:** **no mending**: Heal faces do nothing for the Drawer; it heals only through Blood's own skills, capped at 20 % of max health a round.
+- **Sub-builds:** *Leech* (sustain by dealing damage), *Bloodrush* (dive low for power), *Bleed* (damage over time).
 
 | Skill | Tier | Kind / cost | Effect | Serves |
 |---|---|---|---|---|
-| Bloodletting | S | spell, 4 health | 8 damage | Bloodrush |
-| Leech Line | S | spell, 2 | 6 damage, heal half | Red Tide |
-| Thin Blood | S | passive | Under half health, health pays 1 a mana (not 2) | Bloodrush |
-| Scab | S | trigger | The first health payment each turn also gives 2 block | Red Tide |
-| Clot | S | spell, 1 | Turn 3 Spilt into 3 mana | Sanguine Pool |
-| Haemorrhage | S | spell, 3 | The foe bleeds 2 a turn for 3 turns | Red Tide |
-| Pulse | S | trigger | At 5 Spilt, the next spell is free | Bloodrush |
-| Crimson Guard | S | spell, 5 health | 10 block | Red Tide |
-| Bloodhound | S | passive | +1 damage per 10 % health missing | Bloodrush |
-| ◆ Vein Face | S | shared | (§2) | Sanguine Pool |
-| Red Tide | H | trigger | At 10 Spilt, heal all the damage dealt this turn | Red Tide |
-| Frenzy | H | passive | Spells also cast twice at 5 Spilt or more | Bloodrush |
-| ◆ Blood Storm · ◆ Cold Blood · ◆ Blood Rhythm · ◆ Blood Alchemy | H | shared bridges | (§2) | combos |
-| Exsanguinate | X | spell, all Spilt | Damage = all health paid this fight | Bloodrush |
-| Undying Vein | X | trigger | Once a fight, at 0 health: back at 1 and a free spell | Red Tide |
-| Crimson Sea | X | passive | Spilt never resets; every 10 Spilt doubles all damage | Sanguine Pool |
+| ★ Vein Face | S | face (blank) | Can be cashed for 3 health → 2 mana (+3 Spilt) | all |
+| ★ Bloodletting | S | spell, 4 health | 7 damage | Bloodrush |
+| ★ Leech Line | S | spell, 2 | 5 damage, heal 2 (within the cap) | Leech |
+| ★ Haemorrhage | S | spell, 3 | The foe bleeds 2 a turn for 3 turns | Bleed |
+| Thin Blood | S | passive | Under half health, health pays 3 for 2 mana (not 4) | Bloodrush |
+| Scab | S | trigger | The first health payment each round also gives block equal to the health paid | Leech |
+| Clot | S | spell, 1 | Spend 4 Spilt: 2 mana (once a round) | all |
+| Quickening | S | trigger | At 5 Spilt, the next spell costs 1 less; used up when cast | Bloodrush |
+| Bloodhound | S | passive | Spells +1 damage per 20 % health missing (max +4) | Bloodrush |
+| ★ Frenzy | H | passive | At 5 Spilt or more, the first spell each round casts twice (the copy heals nothing) | Bloodrush |
+| ★ Open Wounds | H | passive | A bleeding foe takes +2 from your spells | Bleed |
+| Red Tide | H | trigger | Red Tide also heals at 7 Spilt (still within the cap) | Leech |
+| ◆ Red Lightning · ◆ Cold Blood · ◆ Blood Rhythm · ◆ Blood Alchemy | H | shared bridges | (§2) | combos |
+| ★ Exsanguinate | X | spell, all Spilt (min 5) | Damage = 2 × the Spilt spent | Bloodrush |
+| Undying Vein | X | trigger | Once a fight, at 0 health: back at 1 health (no free spell) | Leech |
+| Crimson Sea | X | passive | Bleeds you cause tick +1 per 3 Spilt (max +3) | Bleed |
+
+Changes: Spilt resets each fight and when spent; healing is capped a round;
+*Quickening* (was *Pulse*) is used up; *Crimson Sea* no longer keeps Spilt or doubles
+damage; Frenzy doubles one spell a round, not every spell; Bloodhound is a slope
+with a cap (QA: "a gauge, not a threshold"); the *Sanguine Pool* sub-build is gone
+(health into mana is not Blood's identity), Bleed replaces it.
 
 ### Rime (exactly full)
 
-Sub-builds:
-- **Frostlock**: freeze the foes' moves, a control game.
-- **Shatterer**: freeze, then break with a 6.
-- **Glacier**: defence from exact landings.
+- **Meter:** the live **Chill** on each foe.
+- **Engine:** each time a pour lands the pool **exactly** full (once a round), every foe gains 1 Chill. Ice spells chill as today.
+- **Payoff:** the live freeze at 3 Chill (the foe's landed die does not act; a boss resists; never two turns running), and the live Shatter.
+- **Risk:** going over the top **melts**: every foe's Chill goes to 0.
+- **Sub-builds:** *Frostlock* (freeze, a control game), *Shatterer* (freeze, then break), *Bulwark* (defence from exact landings).
 
 | Skill | Tier | Kind / cost | Effect | Serves |
 |---|---|---|---|---|
-| Hoarfrost Face | S | face (Mana 1, Ice) | Lands you exactly full if you're one short | all |
-| Glacier | S | spell, 2 | Block = the pool | Glacier |
-| Still Air | S | spell, 2 | Freeze a foe's next move now | Frostlock |
-| Measured Pour | S | passive | You may refuse a Mana face's mana (to stay exact) | all |
-| Cold Snap | S | spell, 1 | +1 Frost on every foe | Frostlock |
-| Brittle | S | passive | Frozen foes take +2 from every hit | Shatterer |
-| Icicle | S | trigger | Each exact landing: 2 damage to every foe | Shatterer |
-| Frozen Ward | S | trigger | Each exact landing gives 5 block | Glacier |
-| ◆ Ice Lance · ◆ Measure | S | shared | (§2) | Shatterer, all |
-| Glass Shards | H | trigger | A Shatter also hits the other foes for half | Shatterer |
-| Permafrost | H | passive | At Frost 5 a foe stays frozen 2 moves | Frostlock |
-| ◆ Hail Cell · ◆ Cold Blood · ◆ Steamworks · ◆ Ice Cadence | H | shared bridges | (§2) | combos |
-| Absolute Zero | X | trigger | Once a fight, at 10 Frost in all: every foe frozen a round | Frostlock |
-| Shatterpoint | X | passive | Any die, not only a 6, shatters a frozen foe | Shatterer |
-| Winter's Heart | X | passive | Going over the top no longer melts: it freezes instead | Glacier |
+| ★ Hoarfrost Face | S | face (Mana 1, Ice) | If it lands the pool exactly full, +1 more Chill on the foe you target | all |
+| ★ Still Air | S | spell, 2 | +2 Chill on a foe | Frostlock |
+| ★ Glacier | S | spell, 2 | Block = the pool | Bulwark |
+| ★ Brittle | S | passive | Frozen foes take +2 from every hit | Shatterer |
+| Cold Snap | S | spell, 1 | +1 Chill on every foe | Frostlock |
+| Icicle | S | trigger | An exact landing also deals 2 to every foe | Shatterer |
+| Frozen Ward | S | trigger | An exact landing also gives 4 block | Bulwark |
+| Brim Guard | S | trigger | The first exact landing each fight gives block = the pool | Bulwark |
+| ★ ◆ Ice Lance · ◆ Measure | S | shared | (§2) | Shatterer, all |
+| ★ Glass Shards | H | trigger | A Shatter also hits the other foes for half | Shatterer |
+| ★ Rime Bite | H | passive | Your spells deal +1 per Chill on their target | Frostlock |
+| ◆ Hail Cell · ◆ Cold Blood · ◆ Thaw Burst · ◆ Ice Cadence | H | shared bridges | (§2) | combos |
+| ★ Absolute Zero | X | trigger | Once a fight, after 10 Chill laid in all: every foe that can freeze is Frozen (not two turns running) | Frostlock |
+| Shatterpoint | X | passive | Any of your spells on a Frozen foe shatters it | Shatterer |
+| Winter's Heart | X | passive | Going over the top melts only half the Chill (rounded down) | Bulwark |
+
+Changes: Frost is the live Chill; *Measured Pour* is the core's *hold*, replaced by
+Brim Guard; *Permafrost* (frozen two moves) is gone, Rime Bite replaces it; the shatter
+needs no 6; Winter's Heart no longer freezes on overflow.
+
+**The set-up time** (finding 5): Ice spells chill as today and Still Air adds 2, so a
+foe can be frozen in round 2 of a 3-round fight: the exact landings are the
+engine that keeps it going on long fights, not the only way in.
 
 ### Confluence (mixing)
 
-Sub-builds:
-- **Alchemist**: find and stack fusions.
-- **Pyromancer**: build Heat, then Wildfire.
-- **Prism**: elements that count as many.
+- **Meter:** Heat (0–5): each Fire spell +1.
+- **Engine:** two different elements cast in one round **fuse** into a third effect (below).
+- **Payoff:** at Heat 5, **Wildfire**: every live Burn on every foe goes off at once; Heat goes to 0.
+- **Risk:** the same element twice in a round **smothers**: no fusion, and Heat goes to 0 (shown on the button).
+- **Sub-builds:** *Alchemist* (find and stack fusions), *Pyromancer* (Heat and Wildfire), *Prism* (faces that count as elements).
+
+| Fusion | Of | Effect |
+|---|---|---|
+| **Steam** | Fire + Ice | Fire melts the foe's Chill (live rule); each stack melted blinds: its landed die −1 a stack |
+| **Plasma** | Fire + Electricity | The foe's Burn jumps to a second foe |
+| **Hail** | Ice + Electricity | The second spell also hits every other foe for half |
+| **Conduct** | Water + Electricity | +1 Charge on every foe |
+| **Firestorm** | Wind + Fire | +1 Burn on every foe |
+| **Mire** | Earth + Water | The foe's landed die −2 |
+
+The mage's own three spells (Electricity, Ice, Fire) give Steam, Plasma and Hail from
+the first fight; Prism faces open the others.
 
 | Skill | Tier | Kind / cost | Effect | Serves |
 |---|---|---|---|---|
-| Prism Face | S | face (Mana 1, any element) | Counts as any element for a fusion | Prism |
-| Kindle | S | spell, 2, Fire | Burn = the pool | Pyromancer |
-| Catalyst | S | spell, 1 | The next fusion this round is doubled | Alchemist |
-| Stoke | S | spell, 1, Fire | Heat +2 | Pyromancer |
-| Litmus | S | passive | Shows which fusion your next spell would make | Alchemist |
-| Fuse Shield | S | trigger | Each fusion gives 3 block | Alchemist |
-| Mixed Palette | S | trigger | Three elements in one round refund 2 mana | Prism |
-| Smoulder | S | passive | Burns tick +1 per Heat | Pyromancer |
-| ◆ Arc · ◆ Ice Lance | S | shared | (§2) | Alchemist (Storm and Ice to fuse with) |
-| Wildfire | H | trigger | At Heat 5, every burn goes off at once | Pyromancer |
-| Grand Fusion | H | trigger | Three elements in a round: all three fusions at once | Alchemist |
-| Prismatic | H | passive | Every element face counts as two elements | Prism |
-| ◆ Blood Alchemy · ◆ Steamworks · ◆ Chain Reaction | H | shared bridges | (§2) | combos |
-| Philosopher's Stone | X | passive | Each new fusion found in a fight gives +1 to all fusions for the rest of the climb | Alchemist |
-| Inferno | X | passive | Wildfire no longer resets Heat | Pyromancer |
-| Elemental Crown | X | passive | The same element twice no longer fizzles: it fuses with itself (doubled) | Prism |
+| ★ Prism Face | S | face (Mana 1, any element) | Its pour counts as any element for this round's fusion | Prism |
+| ★ Kindle | S | spell, 2, Fire | Burn = half the pool (min 1) | Pyromancer |
+| ★ Bellows | S | spell, 1 (no element) | Heat +2 | Pyromancer |
+| ★ Catalyst | S | spell, 1 | The next fusion this round is doubled | Alchemist |
+| Reagent | S | passive | The first fusion each fight is doubled | Alchemist |
+| Fuse Ward | S | trigger | Each fusion gives block = the pool | Alchemist |
+| Mixed Palette | S | trigger | A third element in one round: the third spell costs 1 less | Prism |
+| Smoulder | S | passive | Burns tick +1 per 2 Heat (max +2) | Pyromancer |
+| ★ ◆ Arc · ◆ Ice Lance | S | shared | (§2) | Alchemist |
+| ★ Wildfire Heart | H | trigger | Wildfire at Heat 4 | Pyromancer |
+| ★ Grand Fusion | H | trigger | Three elements in a round: all three fusions at once | Alchemist |
+| Prismatic | H | passive | Each element face counts as two elements | Prism |
+| ◆ Blood Alchemy · ◆ Thaw Burst · ◆ Chain Reaction | H | shared bridges | (§2) | combos |
+| ★ Philosopher's Stone | X | passive | Each new fusion found in a fight: +1 to all fusions for that fight (max +3) | Alchemist |
+| Inferno | X | passive | Wildfire leaves Heat at 2 | Pyromancer |
+| Elemental Crown | X | passive | The same element twice no longer smothers: it fuses with itself (doubled) | Prism |
+
+Changes: no Blood fusions; Stoke (Fire) became Bellows (no element), so the Pyromancer
+no longer smothers itself; *Litmus* is gone (the button shows the fusion for every
+Drawer), Reagent replaces it; *Fuse Shield* (3 block) became Fuse Ward; Mixed
+Palette is a discount; Philosopher's Stone is per fight and capped.
 
 ### Echo (chaining)
 
-Sub-builds:
-- **Crescendo**: one long chain into a huge last spell.
-- **Refrain**: repeat the best spell.
-- **Metronome**: steady short chains every round, carried over.
+- **Meter:** the chain (×1 to ×3), kept **across rounds** within a fight.
+- **Engine:** each spell whose listed cost is **equal to or higher than** the last one's adds +0.5 to the chain.
+- **Payoff:** each spell hits × the chain.
+- **Risk:** a cheaper spell **breaks** the chain to ×1, and the rest of the pool drains (shown in red on the button).
+- **Sub-builds:** *Finale* (a long chain into one big spell), *Refrain* (repeat the best spell), *Metronome* (steady chains, round after round).
+
+With the mage's own spells (1, 2, 3 with the Ash Well, or 2, 3, 4), one spell a round
+over three rounds builds ×2 without ever needing more than one spell's mana: the
+chain is paid over the fight, not in one round (finding 7).
 
 | Skill | Tier | Kind / cost | Effect | Serves |
 |---|---|---|---|---|
-| Step Face | S | face (Mana 1) | The next spell counts one higher for the chain | Crescendo |
-| Ladder | S | spell, 1 | Chain +1 even if cheaper | all |
-| Refrain | S | spell, 0 | Cast the last spell again (once a round) | Refrain |
-| Grace Note | S | spell, 0 | Starts a chain at 1 | Metronome |
-| Tempo | S | trigger | A chain of 3 or more refunds 1 mana | Metronome |
-| Rising Bolt | S | spell, 3 | Damage = 2 × its place in the chain | Crescendo |
-| Rest | S | trigger | A round with no spell: the next chain starts at 2 | Metronome |
-| Counterpoint | S | passive | Once a fight, a broken chain doesn't drain the pool | all |
-| Canon | S | passive | Refrain keeps the chain's bonus | Refrain |
-| ◆ Measure | S | shared | (§2) | Crescendo |
-| Crescendo | H | trigger | The chain's last spell hits every foe | Crescendo |
-| Da Capo | H | passive | The chain carries to the next round | Metronome |
+| ★ Step Face | S | face (Mana 1) | The next spell counts one higher for the chain | Finale |
+| ★ Ladder | S | spell, 1 | Chain +0.5 even if cheaper (once a round) | all |
+| ★ Refrain | S | spell, its own cost | Cast the last spell again (once a round; no chain step) | Refrain |
+| ★ Grace Note | S | spell, 1 | Starts a chain at ×1.5 if none runs | Metronome |
+| Tempo | S | trigger | At ×2 or more, the first spell each round costs 1 less | Metronome |
+| Rising Bolt | S | spell, 3 | 2 damage per +0.5 of the chain | Finale |
+| Rest | S | trigger | A round with no spell holds the chain (no break) | Metronome |
+| Counterpoint | S | passive | Once a fight, a broken chain does not drain the pool | all |
+| Canon | S | passive | Refrain's copy takes the chain's multiplier | Refrain |
+| ★ ◆ Measure | S | shared | (§2) | Finale |
+| ★ Crescendo | H | trigger | A spell cast at ×3 hits every foe | Finale |
+| ★ Steady Hand | H | passive | Spells of listed cost 3 or more add +0.75 to the chain (not +0.5) | Finale |
+| Duet | H | passive | Refrain does not count as the round's last spell (one more step after it) | Refrain |
 | ◆ Storm Chorus · ◆ Ice Cadence · ◆ Blood Rhythm · ◆ Chain Reaction | H | shared bridges | (§2) | combos |
-| Symphony | X | passive | At chain 5 the multiplier is squared | Crescendo |
-| Endless Refrain | X | passive | Refrain without limit, +1 cost each time | Refrain |
-| Perfect Pitch | X | passive | The chain never breaks; a cheaper spell just holds it | Metronome |
+| ★ Symphony | X | passive | The chain's cap is ×4 | Finale |
+| Endless Refrain | X | passive | Refrain twice a round, the second at +1 cost | Refrain |
+| Perfect Pitch | X | passive | Once a round, a cheaper spell holds the chain instead of breaking it | Metronome |
+
+Changes: the chain is kept across rounds (the old *Da Capo* is the rule now; Duet
+replaces it); the step is +0.5 with a ×3 cap; Grace Note and Refrain are no longer
+free; Symphony raises the cap instead of squaring; Perfect Pitch holds once a round,
+not always.
 
 ---
 
@@ -223,10 +335,59 @@ How a shared skill is offered:
 - A shared skill comes up for any Drawer whose orientation offers it. A Drawer who already holds it is not offered it again.
 - Since the bridges are shared and high-tier, they turn up once a player is already leaning one way, so a second orientation shows up as a discovery.
 
+**The count.** First build (★): 5 S, 3 H, 1 X per orientation, shared included:
+about 40 distinct skills with the starters. The full tables (3 shared standard,
+9 bridges, 77 own) are the ceiling.
+
 ---
 
-## 5. What comes next
+## 5. The peoples, for a solo climb (finding 10, question 5)
 
-- Once the user OKs this doc, Core builds **the Drawer's core** behind switches: mana pours on landing, cast mid-round, and the pool's states. Then each orientation one at a time, each with a bot policy and a sweep.
-- **Narrative:** names for the 3 starters and the 81 skills, and their lines.
-- **UX:** the pool gauge with its marked sweet spot, the spark orbs, the Spilt and Frost counters, the fusion and chain beats.
+**The Tower hero climbs alone**: no ally, in the Tower or the Descent. Every cell
+works solo. Each people has one theme across the five, and no cell doubles an
+orientation's main chance.
+
+| | Tempest | Blood | Rime | Confluence | Echo |
+|---|---|---|---|---|---|
+| **Human** (*a second chance*) | The first discharge each fight does not hurt | The first health payment each fight costs 1 less | The first overflow each fight does not melt | The first smother each fight is ignored | The first broken chain each fight does not drain |
+| **Elf** (*precision*) | Sparks aim at the weakest foe (its health shown) | Spilt +1 for each 4 health paid | Once a fight, one short of full counts as exact | The fusion shows one round ahead | Step Faces count two higher |
+| **Dwarf** (*endurance*) | A 4th spark becomes 2 block (Insulate's half) | Block is paid before health | +2 block while any foe is Frozen | Heat never falls between rounds | A broken chain keeps half the pool |
+| **Orc** (*force*) | A discharge also hits every foe for 1 | Bloodletting +2 damage | A Shatter spreads 1 Chill to the other foes | Wildfire's burns +1 each | A broken chain hits its target for the mana drained |
+| **Voidkin** (*the rift*) | One rift die a turn (§5 of `professions-v3.md`), its face from another orientation | (the rift die) | (the rift die) | (the rift die) | (the rift die) |
+
+---
+
+## 6. QA's review 1: what changed
+
+| # | Finding | Answer |
+|---|---|---|
+| 1 | The mana economy cannot run; refunds are the engine and the hole | The core's pour and fishing raise the income (swept, §0); refunds are capped at the cost paid, once a spell, never on a free spell; no 0-cost spell remains; Two Hands, Mixed Palette, Tempo are discounts |
+| 2 | Still Air is a hard lock | Freeze is the live Chill/Frozen (boss resists, a freeze costs one move); never Frozen two turns running; Still Air adds 2 Chill; Permafrost and the melt-refreeze loop are gone. (*Thaw* and *Crackle* are not in this document: they were not part of the design.) |
+| 3 | Echo and Tempest scale without a ceiling | Every counter resets at the fight's end; evoke ×3, chain ×3 (×4), "+1 per" max +3; Philosopher's Stone and Supercell are per fight |
+| 4 | Blood heals itself into immortality | A heal cap of 20 % max health a round; Red Tide heals half and spends Spilt; Quickening is used up; Crimson Sea and Frenzy reworked; Undying Vein gives no free spell |
+| 5 | Payoffs a normal build does not reach | Rime: Ice spells and Still Air chill too (freeze by round 2); Confluence: Bellows has no element, the mage's spells give 3 fusions on day one, no Blood fusions; Echo: the chain spans the fight |
+| 6 | Dead and mandatory skills | Ground Wire, Overcharge, Litmus, Fuse Shield, Scab reworked; *hold a pour* is a core rule; Hoarfrost Face adds Chill; Shatter needs no 6 (*Rime Coat* is not in this document) |
+| 7 | Bridges between opposite goals; Echo's costs | Blood's bridges join health with foe effects (Red Lightning, Cold Blood, Blood Alchemy); Vein Face is Blood's own; Echo's chain is paid over rounds |
+| 8 | Too many words; name clashes | Chill, Charge, Shatter and Burn are the live systems; one meter per orientation (sparks, Spilt, Chill, Heat, chain); sub-builds renamed (Leech, Bulwark, Finale), *Pulse* became Quickening, the Blood fusion Pulse is gone |
+| 9 | Rules that need hidden information | Freeze and blind act on the foe's landed die (UX-2), shown on it or on the plate; every spell button previews its outcome; the chain reads the listed cost; sparks announce their target |
+| 10 | The Human row is dead in the Tower | Every people's row reworked for a solo climb (§5); the Elf's Rime cell is once a fight |
+
+**QA's six questions:**
+
+1. **Dice and rerolls:** one die, three rolls, the mage's dice as today. The pour and fishing raise the income; the target is the Drawer within a few points of today's mage before any orientation skill (`drawer-sweeps.md`).
+2. **A face rerolled away** keeps what it poured (the user's core: "each time a mana face lands").
+3. **Refunds, free casts and discounts** do not change the cost the chain compares: it reads the listed cost (after the Ash Well's permanent −1, before refunds).
+4. **Resets:** the table in §0. All at the fight's end at the latest; nothing carries across the climb.
+5. **An ally in the Tower:** no. Every people's cell works alone.
+6. **Frost/Chill, spark/Charge, burn/Burn:** one system each. Frost is Chill; a spark is the Drawer's orb whose zap is an Electricity hit (Charge); burn is Burn.
+
+---
+
+## 7. What comes next
+
+- **PR (a), the core** (pour on landing, the pool's states), off: built, swept (`drawer-sweeps.md`).
+- **PR (b), the starters**, off, swept against the core alone.
+- **Then one orientation per PR**, its ★ first build and a bot policy; a sweep per orientation at H0 and H3 for the targets (careful player 15 % / 5 % ±3; no orientation above 1.5× another; no single skill or bridge that wins alone; the fresh mage at about floor 14–15).
+- **The core's *hold a pour*** comes with Rime's PR (the first one that needs it).
+- **Narrative:** names (Ink, lines, no painting words).
+- **UX:** the pool gauge with its marked sweet spot, the spark orbs, the Spilt and Heat meters, the previews on the spell buttons, the freeze and blind on the foe's die.
