@@ -89,13 +89,15 @@ spells cost 2, 3, 4 (the Drawer has no Ash Well discount); no spell costs 1 or 5
 
 | Starter | Kind | Effect | Points toward |
 |---|---|---|---|
-| **Brimming Hand** | passive | Once a round, the first pour that leaves the pool **one short of full** pours +1 | **Up**: exactly full, or over (Rime, Tempest) |
-| **Open Vein** | trigger | When the pool is short of a spell's cost by **1**, that 1 can be paid with 2 health (once a round) | **Down**: living empty (Blood) |
-| **Two Hands** | passive | The second spell cast in a round, if of **another element** than the first, costs 1 less (never under 1) | **Across**: mixing and chaining (Confluence, Echo) |
+| **Brimming Hand** | passive | Once a round, a pour that leaves the pool **1 or 2 short of full** fills it | **Up**: exactly full, or over (Rime, Tempest) |
+| **Open Vein** | trigger | When the pool is short of a spell's cost by **1**, that 1 can be paid with 3 health (once a round) | **Down**: living empty (Blood) |
+| **Two Hands** | passive | Once a round, a spell of **another element** than the last one cast this fight costs 1 less (never under 1) | **Across**: mixing and chaining (Confluence, Echo) |
 
 Brimming Hand was the strongest by far (+1 on every round's first Mana face): it now
 helps only the landing it is named for. Two Hands is a discount, not a refund, so it
-cannot loop.
+cannot loop. Swept (`drawer-sweeps.md`, PR b): the first wording left Brimming Hand
+and Two Hands doing nothing and Open Vein carrying all, hence these numbers; the
+core and the three starters together are today's mage within a point.
 
 ---
 
