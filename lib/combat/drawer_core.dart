@@ -101,3 +101,47 @@ DrawerPoolState drawerPoolStateOf(int mana, int maxMana, {int overflow = 0}) {
 /// [poured] as it landed, never below 0.
 int drawerManaAtConfirm(int gained, int poured) =>
     gained - poured < 0 ? 0 : gained - poured;
+
+// The three starters (drawer-skills.md §1, revision 1), every Drawer's from
+// the first fight. Off (drawerStartersLive) until swept against the core.
+// - Brimming Hand (up): once a round, the first pour that leaves the pool
+//   one short of full pours +1.
+// - Open Vein (down): once a round, a spell the pool is short of by 1 can
+//   take that 1 as [drawerVeinHealth] health.
+// - Two Hands (across): the second spell of a round, of another element
+//   than the first, costs 1 less (never under 1).
+
+/// Whether the Drawer's starters play (with the core).
+const bool drawerStartersLive = false;
+@visibleForTesting
+bool? drawerStartersOverride;
+bool get drawerStartersOn => drawerStartersOverride ?? drawerStartersLive;
+
+/// Whether a hero of [professionId] has the Drawer's starters.
+bool drawerStartersFor(String? professionId) =>
+    drawerStartersOn && drawerCoreFor(professionId);
+
+/// The health Open Vein takes for the missing mana.
+const int drawerVeinHealth = 2;
+
+/// Brimming Hand: what a pour that left the pool at [pool] out of
+/// [maxMana] adds, the round's brim [used] or not.
+int drawerBrimOf(int pool, int maxMana, {required bool used}) =>
+    !used && maxMana > 1 && pool == maxMana - 1 ? 1 : 0;
+
+/// Open Vein: whether a spell of [cost] can be cast from a pool of [mana]
+/// by a hero at [health], the round's vein [used] or not.
+bool drawerVeinCovers(int mana, int cost, int health, {required bool used}) =>
+    !used && cost - mana == 1 && health > drawerVeinHealth;
+
+/// Two Hands: what a spell of [cost] and [element] costs as the round's
+/// spell after [castBefore] others, the first of [firstElement].
+int drawerTwoHandsCost(
+  int cost,
+  String element, {
+  required int castBefore,
+  String? firstElement,
+}) =>
+    castBefore == 1 && firstElement != null && element != firstElement
+        ? (cost - 1 < 1 ? 1 : cost - 1)
+        : cost;

@@ -18,6 +18,13 @@ int simSpellsThisRound = 0;
 final Map<String, int> simSpellCostDelta = {};
 final Map<String, double> simSpellAmountScale = {};
 
+/// The Drawer's starters this round (drawer_core.dart): the first spell's
+/// element (Two Hands), Open Vein and Brimming Hand used; reset with
+/// [simSpellsThisRound].
+String? simDrawerFirstElement;
+bool simDrawerVeinUsed = false;
+bool simDrawerBrimmed = false;
+
 /// Every spell the sweep's climbs cast, by id (read and cleared by the
 /// sweep after each climb, to see which spells carry a run).
 final Map<String, int> simSpellTally = {};
@@ -52,11 +59,12 @@ int _castSpellIfWorth(
   bool lingeringHex = false,
   void Function()? onSpellHit,
   WeatherEffects? sky,
+  bool drawerStarters = false,
 }) {
   final living = ens.where((e) => e.isAlive).toList();
   if (c.knownSpells.isEmpty || living.isEmpty || c.mana <= 0) return 0;
 
-  int costOf(SpellSpec spell) =>
+  int baseCostOf(SpellSpec spell) =>
       max(
           1,
           (ashWell
@@ -65,6 +73,16 @@ int _castSpellIfWorth(
               spellDiscount) +
       (simSpellCostDelta[spell.id] ?? 0) +
       simSpellStep * simSpellsThisRound;
+  // Two Hands: the round's second spell, of another element, costs 1 less.
+  int costOf(SpellSpec spell) => drawerStarters
+      ? drawerTwoHandsCost(baseCostOf(spell), spell.element,
+          castBefore: simSpellsThisRound, firstElement: simDrawerFirstElement)
+      : baseCostOf(spell);
+  // Open Vein: the one mana the pool is short of, paid in health.
+  bool vein(SpellSpec spell) =>
+      drawerStarters &&
+      drawerVeinCovers(c.mana, costOf(spell), c.currentHealth,
+          used: simDrawerVeinUsed);
   int amountOf(SpellSpec spell) {
     final amount = spellAmountFor(
       spell,
@@ -82,13 +100,22 @@ int _castSpellIfWorth(
   }
 
   void cast(SpellSpec spell) {
-    c.mana -= costOf(spell);
+    final cost = costOf(spell);
+    if (c.mana < cost) {
+      simDrawerVeinUsed = true;
+      c.currentHealth -= drawerVeinHealth;
+      c.mana = 0;
+    } else {
+      c.mana -= cost;
+    }
+    if (drawerStarters) simDrawerFirstElement ??= spell.element;
     casts[spell.id] = (casts[spell.id] ?? 0) + 1;
     simSpellTally[spell.id] = (simSpellTally[spell.id] ?? 0) + 1;
     simSpellsThisRound++;
   }
 
-  final affordable = c.knownSpells.where((s) => costOf(s) <= c.mana).toList();
+  final affordable =
+      c.knownSpells.where((s) => costOf(s) <= c.mana || vein(s)).toList();
   if (affordable.isEmpty) return 0;
 
   if (c.currentHealth < 0.5 * c.maxHealth) {

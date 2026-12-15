@@ -177,8 +177,12 @@ extension _SimFightPartyTurn on _SimFight {
               ? () => specGold += ledgerStealGold
               : null,
           sky: weather,
+          drawerStarters: drawerStartersFor(c.professionId),
         );
     simSpellsThisRound = 0;
+    simDrawerFirstElement = null;
+    simDrawerVeinUsed = false;
+    simDrawerBrimmed = false;
     block = castOnce();
     // The spell-first player casts again while the mana pays (the fight
     // screen sets no limit a round), at most a handful of times.
@@ -229,6 +233,18 @@ extension _SimFightPartyTurn on _SimFight {
     var redraw = false;
     var again = false;
     final drawer = drawerCoreFor(c.professionId);
+    // Brimming Hand (drawer_core.dart): once a round, a pour that leaves
+    // the pool one short of full tops it up.
+    final starters = drawerStartersFor(c.professionId);
+    void brim() {
+      if (!starters) return;
+      final add = drawerBrimOf(c.mana, c.maxMana, used: simDrawerBrimmed);
+      if (add > 0) {
+        c.mana += add;
+        simDrawerBrimmed = true;
+      }
+    }
+
     // Whether [f] lands blank under the Curses and this round's Silence
     // (a cursed blank strikes; a silenced skill face of its own is blank).
     bool blank(DiceFaceResult f) =>
@@ -284,6 +300,7 @@ extension _SimFightPartyTurn on _SimFight {
             c.mana +
                 drawerPourOf(
                     s.manaValue(face.value), wisdomManaBonusFor(c.wisdom)));
+        brim();
       }
     } while (again);
     face = applyFaceAssignment(
@@ -744,6 +761,7 @@ extension _SimFightPartyTurn on _SimFight {
       final before = c.mana;
       final overflow = c.mana + result.manaGained - c.maxMana;
       c.mana = min(c.maxMana, c.mana + result.manaGained);
+      if (face.type == 'Mana') brim();
       manaGained += c.mana - before;
       // The Censer Mage: mana past full burns the enemy (the
       // Inquisition's smoke weakens it).

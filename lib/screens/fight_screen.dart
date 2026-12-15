@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
+
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -463,6 +465,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawer = false;
   int _drawerPoured = 0;
 
+  /// The Drawer's starters (drawer_core.dart): whether they play, and this
+  /// round's Brimming Hand and Open Vein used, the spells cast and the
+  /// first one's element (Two Hands).
+  bool _drawerStarters = false;
+  bool _drawerBrimmed = false;
+  bool _drawerVeinUsed = false;
+  int _drawerSpells = 0;
+  String? _drawerFirstElement;
+
   /// spells.json, parsed -- set in [build].
   Map<String, SpellSpec> _spells = const {};
 
@@ -580,13 +591,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
     final core = coreOfProfession(session.professionId);
     final clans = ref.read(clanDataProvider);
     final held = specsByStanding(
-        session.specIds, (id) => session.politics.standingOf(id, clans));
+      session.specIds,
+      (id) => session.politics.standingOf(id, clans),
+    );
     final specs = specsFor(held.ids, core);
-    return _HeroCore(core,
-        specs: specs,
-        halved: held.halved,
-        roundOf: () => _roundsStarted,
-        mods: specs.isEmpty ? SpecMods.none : SpecMods(held.ids));
+    return _HeroCore(
+      core,
+      specs: specs,
+      halved: held.halved,
+      roundOf: () => _roundsStarted,
+      mods: specs.isEmpty ? SpecMods.none : SpecMods(held.ids),
+    );
   }();
 
   /// The member whose kept Defend face draws the enemies' attacks this
@@ -826,7 +841,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// What the fight waits on before its next action: every word, number and
   /// effect played (fight_beat_queue.dart). Skipped fights wait for nothing.
   late final FightBeatQueue _beats = FightBeatQueue(
-      words: _words, vfx: _vfx, skip: () => !mounted || _quick || !_effectsOn);
+    words: _words,
+    vfx: _vfx,
+    skip: () => !mounted || _quick || !_effectsOn,
+  );
   StreamSubscription<FightHitEvent>? _wordHitSub;
   StreamSubscription<FightDouseEvent>? _wordDouseSub;
   StreamSubscription<FightStatusEvent>? _wordStatusSub;
@@ -862,6 +880,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
     _drawer = drawerCoreFor(session.professionId);
+    _drawerStarters = drawerStartersFor(session.professionId);
     _ensureEnemiesBuilt();
     // The skill effects in pixel art (see pixel_vfx.dart).
     PixelStrips.preload(allPixelVfxAssets);
@@ -1025,35 +1044,51 @@ class _FightScreenState extends ConsumerState<FightScreen>
     if (!_partyBuilt) {
       _itemSets = parseItemSets(itemSetsDb);
       final clanData = ClanData(
-          factions: parseFactions(factionsDb),
-          subclans: parseSubclans(subclansDb),
-          titles: parseTitles(titlesDb));
+        factions: parseFactions(factionsDb),
+        subclans: parseSubclans(subclansDb),
+        titles: parseTitles(titlesDb),
+      );
       // One of the last battles (v1.196, see throne.dart): the Host fights
       // beside the party, its effects through the signs' machinery.
       if (widget.modifiers.hostFight) {
         _hostData = clanData;
         _host = fieldedHost(
-            politics: session.politics,
-            data: clanData,
-            signPatrons: session.signPatronsThisLife);
-      }
-      _ensurePartyBuilt(session, companions, races, professions, gameConfig,
-          items, _itemSets, houses, dice, skillTrees, skills, signsDb, [
-        ...clanEffectsFor(
-          activeTitleId: session.activeTitleId,
-          heldTitleIds: session.heldTitleIds,
-          swornBoonIds: session.swornBoonIds,
-          swornFactionId: session.politics.swornFactionId,
+          politics: session.politics,
           data: clanData,
-        ),
-        ...hostEffects(_host, clanData),
-        // A temple's blessing (temple.dart), a fight of it spent at the start.
-        if (!widget.modifiers.isTest)
-          ...activeBlessingEffects(
+          signPatrons: session.signPatronsThisLife,
+        );
+      }
+      _ensurePartyBuilt(
+        session,
+        companions,
+        races,
+        professions,
+        gameConfig,
+        items,
+        _itemSets,
+        houses,
+        dice,
+        skillTrees,
+        skills,
+        signsDb,
+        [
+          ...clanEffectsFor(
+            activeTitleId: session.activeTitleId,
+            heldTitleIds: session.heldTitleIds,
+            swornBoonIds: session.swornBoonIds,
+            swornFactionId: session.politics.swornFactionId,
+            data: clanData,
+          ),
+          ...hostEffects(_host, clanData),
+          // A temple's blessing (temple.dart), a fight of it spent at the start.
+          if (!widget.modifiers.isTest)
+            ...activeBlessingEffects(
               blessingFights: session.blessingFights,
               blessingClan: session.blessingClan,
-              data: clanData),
-      ]);
+              data: clanData,
+            ),
+        ],
+      );
       _spells = parseSpells(spellsDb);
     }
 
@@ -1075,10 +1110,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
           icon: Icons.sports_martial_arts,
           // The Tower has no way out of a fight: it says so.
           message: tr(
-              ref,
-              widget.modifiers.tower
-                  ? 'tower_no_retreat'
-                  : 'fight_not_over_notice'),
+            ref,
+            widget.modifiers.tower
+                ? 'tower_no_retreat'
+                : 'fight_not_over_notice',
+          ),
         );
       },
       child: Scaffold(
@@ -1102,9 +1138,13 @@ class _FightScreenState extends ConsumerState<FightScreen>
             if (widget.modifiers.tower) const FeedbackSlot(),
           ],
         ),
-        body: _withEntrance(_victoryTapArea(!_started
-            ? _buildSetup(dice, skills, items, session)
-            : _buildBattle(dice, skills, items, session))),
+        body: _withEntrance(
+          _victoryTapArea(
+            !_started
+                ? _buildSetup(dice, skills, items, session)
+                : _buildBattle(dice, skills, items, session),
+          ),
+        ),
       ),
     );
   }

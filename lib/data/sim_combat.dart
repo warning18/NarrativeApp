@@ -36,8 +36,13 @@ import '../combat/drawer_core.dart'
     show
         ashWellDiscountFor,
         drawerAshWellMultiplier,
+        drawerBrimOf,
         drawerCoreFor,
-        drawerPourOf;
+        drawerPourOf,
+        drawerStartersFor,
+        drawerTwoHandsCost,
+        drawerVeinCovers,
+        drawerVeinHealth;
 import '../models/ally_state.dart';
 import 'perks.dart';
 import 'shop_stock.dart';
