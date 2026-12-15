@@ -164,7 +164,8 @@ extension _SimFightPartyTurn on _SimFight {
                           element: element,
                           bossFight: bossFlags.any((b) => b));
                 },
-          ashWell: core == ProfessionCore.ashWell,
+          ashWell: core == ProfessionCore.ashWell &&
+              ashWellDiscountFor(c.professionId),
           fullWellMultiplier:
               has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
           fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
@@ -278,8 +279,11 @@ extension _SimFightPartyTurn on _SimFight {
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
       if (again && drawer && face.type == 'Mana' && !blank(face)) {
-        c.mana = min(c.maxMana,
-            c.mana + s.manaValue(face.value) + wisdomManaBonusFor(c.wisdom));
+        c.mana = min(
+            c.maxMana,
+            c.mana +
+                drawerPourOf(
+                    s.manaValue(face.value), wisdomManaBonusFor(c.wisdom)));
       }
     } while (again);
     face = applyFaceAssignment(
@@ -462,7 +466,8 @@ extension _SimFightPartyTurn on _SimFight {
     if (core == ProfessionCore.ashWell && result.manaGained > 0) {
       result = coreResult(
         result,
-        mana: result.manaGained * ashWellManaMultiplier,
+        mana: result.manaGained *
+            (drawer ? drawerAshWellMultiplier : ashWellManaMultiplier),
       );
     }
     // Pain: the strike hits for double and costs its roller.

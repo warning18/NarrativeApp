@@ -928,8 +928,9 @@ extension _FightDiceRules on _FightScreenState {
         }
       case ProfessionCore.ashWell:
         if (result.manaGained <= 0) return;
-        result =
-            coreResult(result, mana: result.manaGained * ashWellManaMultiplier);
+        result = coreResult(result,
+            mana: result.manaGained *
+                (_drawer ? drawerAshWellMultiplier : ashWellManaMultiplier));
       case ProfessionCore.trail:
         // Corsair's Eye: the Verdict counts double and Pierces.
         if (!_core.verdict ||

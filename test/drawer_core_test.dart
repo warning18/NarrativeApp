@@ -16,7 +16,7 @@ void main() {
     });
 
     test('the confirm adds only what the face did not pour', () {
-      // The Ash Well doubles the face: 4 at confirm, 2 poured already.
+      // The face gives 4 at confirm (a critical's extra), 2 poured already.
       expect(drawerManaAtConfirm(4, 2), 2);
       expect(drawerManaAtConfirm(2, 2), 0);
       expect(drawerManaAtConfirm(1, 2), 0);
@@ -27,6 +27,16 @@ void main() {
       expect(drawerPoolStateOf(4, 10), DrawerPoolState.partial);
       expect(drawerPoolStateOf(10, 10), DrawerPoolState.full);
       expect(drawerPoolStateOf(10, 10, overflow: 2), DrawerPoolState.over);
+    });
+
+    test('the Drawer gives up the Ash Well\'s double and discount', () {
+      drawerCoreOverride = true;
+      expect(drawerAshWellMultiplier, 1);
+      expect(ashWellDiscountFor('mage'), isFalse);
+      expect(ashWellDiscountFor('warrior'), isTrue);
+      drawerCoreOverride = false;
+      expect(ashWellDiscountFor('mage'), isTrue);
+      drawerCoreOverride = null;
     });
 
     test('only the mage draws, and only when on', () {
@@ -56,8 +66,9 @@ void main() {
     await tapWhenEnabled(tester, 'Confirm');
     await pumpUntil(tester, () => shows('Roll Dice'));
     await settle(tester);
-    // The face kept adds the Ash Well's double less its pour: 2 + 1.
-    expect(meterReads(3, max), isTrue);
+    // The face kept poured all it gives (the Drawer's pour replaces the
+    // Ash Well's double): the confirm adds nothing more.
+    expect(meterReads(2, max), isTrue);
     await tester.pump(const Duration(seconds: 3));
   });
 }

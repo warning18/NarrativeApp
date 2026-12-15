@@ -23,6 +23,39 @@ const bool drawerCoreLive = false;
 bool? drawerCoreOverride;
 bool get drawerCoreOn => drawerCoreOverride ?? drawerCoreLive;
 
+/// What the Ash Well multiplies a Drawer's Mana face by at confirm. The
+/// pour replaces the Ash Well's double and its discount (the sweep,
+/// docs/simulation/drawer-sweeps.md: with both kept, the core alone more
+/// than doubled the mage's wins); the empty start and the heal after a win
+/// stay.
+const int drawerAshWellLive = 1;
+@visibleForTesting
+int? drawerAshWellOverride;
+int get drawerAshWellMultiplier => drawerAshWellOverride ?? drawerAshWellLive;
+
+/// Whether a Drawer's spells keep the Ash Well's discount (1 mana off).
+const bool drawerAshWellDiscountLive = false;
+@visibleForTesting
+bool? drawerAshWellDiscountOverride;
+bool get drawerAshWellDiscount =>
+    drawerAshWellDiscountOverride ?? drawerAshWellDiscountLive;
+
+/// Whether a hero of [professionId] with the Ash Well gets its discount.
+bool ashWellDiscountFor(String? professionId) =>
+    !drawerCoreFor(professionId) || drawerAshWellDiscount;
+
+/// Whether a pour carries the Wisdom bonus (else the face's own mana only,
+/// and the bonus comes once, at confirm, from the face the die ended on).
+const bool drawerPourWisdomLive = true;
+@visibleForTesting
+bool? drawerPourWisdomOverride;
+bool get drawerPourWisdom => drawerPourWisdomOverride ?? drawerPourWisdomLive;
+
+/// The mana a Drawer's Mana face pours as it lands: its signed [value],
+/// with the [wisdomBonus] when [drawerPourWisdom].
+int drawerPourOf(int value, int wisdomBonus) =>
+    value + (drawerPourWisdom ? wisdomBonus : 0);
+
 /// The calling that draws (the mage, Narrative's Drawer).
 const String drawerCallingId = 'mage';
 

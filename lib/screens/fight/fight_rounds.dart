@@ -48,8 +48,8 @@ extension _FightRounds on _FightScreenState {
     }
     // As the face will resolve, the wisdom's bonus with it (no critical
     // yet: that is rolled at confirm, and adds then).
-    final mana =
-        _signedValue(actor, face).value + wisdomManaBonusFor(actor.wisdom);
+    final mana = drawerPourOf(
+        _signedValue(actor, face).value, wisdomManaBonusFor(actor.wisdom));
     _mana = drawerPour(_mana, mana, _maxMana).pool;
     _drawerPoured = mana;
   }
