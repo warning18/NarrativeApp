@@ -36,6 +36,24 @@ extension _FightRounds on _FightScreenState {
   /// number pops, a beat), about 3 times shorter under FAST.
   int get _fxStagger => _hpLag ? _foeTime(playerActMs).inMilliseconds : 160;
 
+  /// The Drawer's core (drawer_core.dart): [face], just landed on the
+  /// player's die, pours its mana into the pool at once (what passes the
+  /// top is lost, as at a confirm; Tempest will read it). A face that is
+  /// not Mana pours nothing, and the confirm adds the whole of what it
+  /// gives.
+  void _drawerPourFace(_PartyMember actor, DiceFaceResult face) {
+    if (face.type != 'Mana') {
+      _drawerPoured = 0;
+      return;
+    }
+    // As the face will resolve, the wisdom's bonus with it (no critical
+    // yet: that is rolled at confirm, and adds then).
+    final mana = drawerPourOf(
+        _signedValue(actor, face).value, wisdomManaBonusFor(actor.wisdom));
+    _mana = drawerPour(_mana, mana, _maxMana).pool;
+    _drawerPoured = mana;
+  }
+
   /// Rolls a die for every acting party member at once — one face per
   /// member, shown side by side — instead of each combatant taking a
   /// separate sequential turn. The first roll of a round just shows its
@@ -114,6 +132,15 @@ extension _FightRounds on _FightScreenState {
       _currentFaces
         ..clear()
         ..addAll(rolled);
+      // The Drawer pours a Mana face as it lands (a kept die pours once).
+      if (_drawer) {
+        for (final actor in acting) {
+          final face = rolled[actor.id];
+          if (!actor.isPlayer || face == null) continue;
+          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
+          _drawerPourFace(actor, face);
+        }
+      }
       if (_core.broadsideFired) {
         _core.broadsideFired = false;
         _log.add(_LogEntry(
@@ -336,7 +363,12 @@ extension _FightRounds on _FightScreenState {
 
       if (result.isCritical) lastCritActorId = actor.id;
       // Any member's Mana face feeds the one shared pool.
-      if (result.manaGained > 0) manaGained += result.manaGained;
+      // A Drawer's face poured as it landed: only the rest is added now.
+      if (result.manaGained > 0) {
+        manaGained += _drawer && actor.isPlayer
+            ? drawerManaAtConfirm(result.manaGained, _drawerPoured)
+            : result.manaGained;
+      }
       // The armour meter: a share of a Mana face's mana wards its roller.
       if (_armourMeterOn && result.manaGained > 0) {
         _addArmourMeter(actor, armourMeterFromMana(result.manaGained));
@@ -782,6 +814,7 @@ extension _FightRounds on _FightScreenState {
     _update(() {
       _awaitingDecision = false;
       _rollCount = 0;
+      _drawerPoured = 0;
       _currentFaces.clear();
       _selectedTargets.clear();
       _parryTargets.clear();
@@ -1037,6 +1070,7 @@ extension _FightRounds on _FightScreenState {
     _update(() {
       _log.addAll(newEntries);
       _rollCount = 0;
+      _drawerPoured = 0;
       _bonusRolls = _bonusRollsNext;
       _bonusRollsNext = 0;
       _currentFaces.clear();

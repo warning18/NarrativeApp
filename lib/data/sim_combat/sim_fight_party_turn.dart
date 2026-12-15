@@ -164,7 +164,8 @@ extension _SimFightPartyTurn on _SimFight {
                           element: element,
                           bossFight: bossFlags.any((b) => b));
                 },
-          ashWell: core == ProfessionCore.ashWell,
+          ashWell: core == ProfessionCore.ashWell &&
+              ashWellDiscountFor(c.professionId),
           fullWellMultiplier:
               has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
           fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
@@ -226,6 +227,8 @@ extension _SimFightPartyTurn on _SimFight {
     var verdict = false, firstOfRun = false;
     var rolls = 0;
     var redraw = false;
+    var again = false;
+    final drawer = drawerCoreFor(c.professionId);
     // Whether [f] lands blank under the Curses and this round's Silence
     // (a cursed blank strikes; a silenced skill face of its own is blank).
     bool blank(DiceFaceResult f) =>
@@ -270,9 +273,19 @@ extension _SimFightPartyTurn on _SimFight {
           !blank(face) &&
           !faceStrikes(face.type);
       if (redraw) broadsideUsed = true;
-    } while (!spareTurn &&
-        (blank(face) || redraw || weak(face)) &&
-        rolls < _maxRolls);
+      again = !spareTurn &&
+          (blank(face) || redraw || weak(face)) &&
+          rolls < _maxRolls;
+      // The Drawer's core (drawer_core.dart): a Mana face pours as it
+      // lands, so one rolled away keeps its mana in the pool.
+      if (again && drawer && face.type == 'Mana' && !blank(face)) {
+        c.mana = min(
+            c.maxMana,
+            c.mana +
+                drawerPourOf(
+                    s.manaValue(face.value), wisdomManaBonusFor(c.wisdom)));
+      }
+    } while (again);
     face = applyFaceAssignment(
       face,
       c.diceFaces[face.faceIndex],
@@ -453,7 +466,8 @@ extension _SimFightPartyTurn on _SimFight {
     if (core == ProfessionCore.ashWell && result.manaGained > 0) {
       result = coreResult(
         result,
-        mana: result.manaGained * ashWellManaMultiplier,
+        mana: result.manaGained *
+            (drawer ? drawerAshWellMultiplier : ashWellManaMultiplier),
       );
     }
     // Pain: the strike hits for double and costs its roller.

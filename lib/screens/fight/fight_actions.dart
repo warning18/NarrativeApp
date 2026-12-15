@@ -115,7 +115,8 @@ extension _FightActions on _FightScreenState {
   /// saving (never under 1).
   int _spellCost(SpellSpec spell) => max(
       1,
-      (_core.core == ProfessionCore.ashWell
+      (_core.core == ProfessionCore.ashWell &&
+                  (!_drawer || drawerAshWellDiscount)
               ? ashWellSpellCost(_signs.spellCost(spell.manaCost))
               : _signs.spellCost(spell.manaCost)) -
           (_core.has(Spec.tempestToll) ? _core.mods.spellDiscount : 0));

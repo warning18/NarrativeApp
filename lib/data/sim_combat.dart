@@ -32,6 +32,12 @@ import '../combat/strike_damage.dart';
 import '../combat/spells.dart';
 import '../combat/element_stacks.dart';
 import '../combat/status_effect.dart';
+import '../combat/drawer_core.dart'
+    show
+        ashWellDiscountFor,
+        drawerAshWellMultiplier,
+        drawerCoreFor,
+        drawerPourOf;
 import '../models/ally_state.dart';
 import 'perks.dart';
 import 'shop_stock.dart';

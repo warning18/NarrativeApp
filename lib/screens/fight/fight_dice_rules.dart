@@ -740,6 +740,7 @@ extension _FightDiceRules on _FightScreenState {
     _fx(VfxStyle.voidRift, _memberAimKey(victim.id), delayMs: 100);
     _update(() {
       _currentFaces[victim.id] = again;
+      if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
       // Rolled again, the die is kept only if it lands Steady now.
       _lockedActorIds.remove(victim.id);
       _noteSteadyFaces([victim.id]);
@@ -927,8 +928,9 @@ extension _FightDiceRules on _FightScreenState {
         }
       case ProfessionCore.ashWell:
         if (result.manaGained <= 0) return;
-        result =
-            coreResult(result, mana: result.manaGained * ashWellManaMultiplier);
+        result = coreResult(result,
+            mana: result.manaGained *
+                (_drawer ? drawerAshWellMultiplier : ashWellManaMultiplier));
       case ProfessionCore.trail:
         // Corsair's Eye: the Verdict counts double and Pierces.
         if (!_core.verdict ||
