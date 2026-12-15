@@ -45,6 +45,8 @@ Two lessons for the Tower:
 
 ## 2. The Drawer, in full
 
+> **Superseded in its details** by `drawer-skills.md` revision 1 (QA's review 1): Frost is the live Chill, sparks zap with the live Charge, burn is the live Burn, no Blood element, the chain spans the fight, every counter resets with the fight, and the peoples' table is reworked for a solo climb. Where the two disagree, `drawer-skills.md` holds.
+
 ### The shared core (the user's: "you add mana each time a mana face lands")
 
 - **Mana lands, mana counts.** Every die that lands on a Mana face, on the roll or any reroll, pours its mana into the pool **at once**, not at confirm.
