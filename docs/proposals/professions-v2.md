@@ -8,6 +8,13 @@ cool mechanisms the user needs to think about. Be more creative for each one,
 and their specs for each race."* Proposal only, nothing built. The names are
 Narrative's (`docs/proposals/professions-crafts-names.md`), pending the user's pick.
 
+## Decided so far (the user, 15 December 2026)
+
+- **All five keep a gauge with states**: "mechanisms are more important"; none stays simple.
+- **Shown at character creation**: a quick explanation of how the profession plays (its gauge and states in a few lines) and the race's twist for that profession, not just a badge.
+- **Names**: Drawer, Carver, Inker (FR « Encreur »), Stitcher, Painter, with Narrative's branch names.
+- Still open: the voidkin row, the build order, the element branches.
+
 ## The idea
 
 Each calling plays the dice its own way, around **one gauge with a sweet spot
