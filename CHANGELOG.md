@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.350+1432]
+
+- The Drawer's Rime in the fight, off (the mage rework, PR d; it plays only with the Drawer's core and Rime switched on). Rime now measures the pour (the user's pick): a pour that lands the pool exactly on what one of the Drawer's Ice spells costs chills the foe that hits hardest, once a round; a pour past the top melts the foes' Chill, so such a pour is held on its die until the player releases it (a second long-press, a reroll of the die, or Confirm; UX-2 draws the long-press). The Chill holds in a Rime fight (a boss's still falls), a foe is never frozen by the Drawer two turns running, and the Drawer's ice holds against its own Shatter. Rime's spells (Cold Snap, Still Air, Ice Lance, Glacier) and passives (Brittle, Rime Bite, Glass Shards, Absolute Zero) play in the fight; until the orientations are offered at creation, a Rime Drawer holds them all. Swept, Rime climbs a little above the plain Drawer (15.7 % / 6.9 % against 14.0 % / 5.7 %), with a freeze most fights from floor 10; docs/simulation/drawer-sweeps.md.
+
 ## [2.10.349+1431]
 
 - The Drawer's Rime, built in the rules and the simulator, off (the mage rework, PR c; the fight's side comes next): a pour that lands the pool exactly full lays Chill on every foe, a pour past the top melts it, and in a Rime fight the Chill no longer falls on its own; the Drawer's ice holds against its own Shatter, and a foe is never frozen by it two turns running. Its first skills (Cold Snap, Still Air, Ice Lance, Glacier, Brittle, Rime Bite, Glass Shards, Absolute Zero) and QA's Rime bot (the lock and shatter lines) are in the simulator. Swept, Rime climbs a little above the plain Drawer (16.0 % / 7.2 % at Heat 0 / 3, inside the targets); docs/simulation/drawer-sweeps.md.
