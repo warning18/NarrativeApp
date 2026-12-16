@@ -23,12 +23,26 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/drawer_rime.dart'
+    show
+        drawerRimeOverride,
+        rimeBrittleShareOverride,
+        rimeChillHoldsOverride,
+        rimeExactChillOverride,
+        rimeIceHoldsOverride,
+        rimeLandingChillsAllOverride,
+        rimeLandingWindowOverride,
+        rimeTriggerOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
         drawerAshWellOverride,
+        drawerBrimWidthOverride,
         drawerCoreOverride,
-        drawerPourWisdomOverride;
+        drawerPourWisdomOverride,
+        drawerStartersOnly,
+        drawerStartersOverride,
+        drawerVeinHealthOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
     show foeRealDiceOverride;
 
@@ -44,6 +58,15 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simDrawerCastsAfter,
+        simDrawerFish,
+        simDrawerTally,
+        simRimeBuilds,
+        simRimeFreezes,
+        simRimeHoldsAll,
+        simRimeLine,
+        simRimeSaves,
+        simRimeSpendDown,
         simSpellAmountScale,
         simSpellCostDelta,
         simSpellFirst,
@@ -256,14 +279,60 @@ void main() {
   // TOWER_SWEEP_DRAWER=on[,...]: the Drawer's core (drawer_core.dart) and
   // its levers: single / double, the Ash Well's multiplier on the pour;
   // nowis, the Wisdom bonus once, at confirm; nodisc / disc, the Ash
-  // Well's spell discount (live: single, nodisc).
+  // Well's spell discount (live: single, nodisc); wis, the Wisdom bonus in
+  // the pour; starters, the three starters (brim, vein, hands: that one
+  // alone; vein=N, brim=N their numbers); castfirst, the Drawer casts
+  // before its die like the other callings; rime, the Rime orientation
+  // (drawer_rime.dart; nofreeze, shatters, saves: its bot's ablations);
+  // fish, the bot rerolls a Mana face once poured; fishall, every face
+  // while the pool has room.
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
   if (drawer.contains('nowis')) drawerPourWisdomOverride = false;
+  if (drawer.contains('wis')) drawerPourWisdomOverride = true;
   if (drawer.contains('nodisc')) drawerAshWellDiscountOverride = false;
   if (drawer.contains('double')) drawerAshWellOverride = 2;
   if (drawer.contains('disc')) drawerAshWellDiscountOverride = true;
+  if (drawer.contains('starters')) drawerStartersOverride = true;
+  if (drawer.contains('fish')) simDrawerFish = 1;
+  if (drawer.contains('fishall')) simDrawerFish = 2;
+  if (drawer.contains('rime')) drawerRimeOverride = true;
+  if (drawer.contains('nofreeze')) simRimeFreezes = false;
+  if (drawer.contains('shatters')) rimeIceHoldsOverride = false;
+  if (drawer.contains('saves')) simRimeSaves = true;
+  if (drawer.contains('holdall')) simRimeHoldsAll = true;
+  if (drawer.contains('thaws')) rimeChillHoldsOverride = false;
+  for (final part in drawer) {
+    if (part == 'one') rimeLandingChillsAllOverride = false;
+    if (part.startsWith('trigger=')) {
+      rimeTriggerOverride = part.substring(8);
+    }
+    if (part.startsWith('window=')) {
+      rimeLandingWindowOverride = int.parse(part.substring(7));
+    }
+  }
+  if (drawer.contains('lock')) simRimeLine = 'lock';
+  if (drawer.contains('shatter')) simRimeLine = 'shatter';
+  if (drawer.contains('spend')) simRimeSpendDown = true;
+  if (drawer.contains('build')) simRimeBuilds = true;
+  if (drawer.contains('exact2')) rimeExactChillOverride = 2;
+  if (drawer.contains('brittle3')) rimeBrittleShareOverride = 0.3;
+  if (drawer.contains('castfirst')) simDrawerCastsAfter = false;
+  for (final part in drawer) {
+    if (part.startsWith('vein=')) {
+      drawerVeinHealthOverride = int.parse(part.substring(5));
+    }
+    if (part.startsWith('brim=')) {
+      drawerBrimWidthOverride = int.parse(part.substring(5));
+    }
+  }
+  for (final id in ['brim', 'vein', 'hands']) {
+    if (drawer.contains(id)) {
+      drawerStartersOverride = true;
+      (drawerStartersOnly ??= {}).add(id);
+    }
+  }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
   // calling at rank 5 (its sidegrade die in the bag, the bot rolling the
@@ -393,6 +462,8 @@ void main() {
     sink.writeAsStringSync(lines.toString(), mode: FileMode.append);
     // ignore: avoid_print
     print('SWEEP $runs climbs');
+    // ignore: avoid_print
+    if (simDrawerTally.isNotEmpty) print('DRAWER $simDrawerTally');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 

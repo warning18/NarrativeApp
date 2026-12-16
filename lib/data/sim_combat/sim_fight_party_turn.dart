@@ -177,19 +177,49 @@ extension _SimFightPartyTurn on _SimFight {
               ? () => specGold += ledgerStealGold
               : null,
           sky: weather,
+          drawerStarters: drawerStartersFor(c.professionId),
+          rime: rimeHooks,
         );
     simSpellsThisRound = 0;
-    block = castOnce();
-    // The spell-first player casts again while the mana pays (the fight
-    // screen sets no limit a round), at most a handful of times.
-    if (simSpellFirst) {
-      for (var again = 0; again < 6; again++) {
-        final before = casts.values.fold<int>(0, (a, b) => a + b);
-        if (ens.every((e) => !e.isAlive)) break;
-        final more = castOnce();
-        if (casts.values.fold<int>(0, (a, b) => a + b) == before) break;
-        block = max(block, more);
+    rimeExactUsed = false;
+    simDrawerHandsUsed = false;
+    if (rounds == 1) simDrawerLastElement = null;
+    simDrawerVeinUsed = false;
+    simDrawerBrimmed = false;
+    int castRound() {
+      var spellBlock = castOnce();
+      // The spell-first player casts again while the mana pays (the fight
+      // screen sets no limit a round), at most a handful of times.
+      if (simSpellFirst) {
+        for (var again = 0; again < 6; again++) {
+          final before = casts.values.fold<int>(0, (a, b) => a + b);
+          if (ens.every((e) => !e.isAlive)) break;
+          final more = castOnce();
+          if (casts.values.fold<int>(0, (a, b) => a + b) == before) break;
+          spellBlock = max(spellBlock, more);
+        }
       }
+      return spellBlock;
+    }
+
+    // The Drawer pours as its die lands and casts after (drawer_core.dart:
+    // the fight lets it cast between the rolls), so its spells wait for
+    // the die (simDrawerCastsAfter).
+    if (simDrawerCastsAfter && drawerCoreFor(c.professionId)) {
+      block = 0;
+      // Rime's spend-down (QA's bot): before the die, spells until the
+      // die's Mana face can land the pool exactly full.
+      if (rime && simRimeSpendDown) {
+        final pour = rimeExpectedPour();
+        while (pour > 0 && c.mana + pour > c.maxMana && c.mana > 0) {
+          final before = c.mana;
+          block += castOnce();
+          if (c.mana == before || allDead()) break;
+        }
+      }
+      pendingCasts = () => block += castRound();
+    } else {
+      block = castRound();
     }
     // A sign's block for the whole party as the fight opens.
     if (rounds == 1) block += s.partyStartBlock;
@@ -229,6 +259,18 @@ extension _SimFightPartyTurn on _SimFight {
     var redraw = false;
     var again = false;
     final drawer = drawerCoreFor(c.professionId);
+    // Brimming Hand (drawer_core.dart): once a round, a pour that leaves
+    // the pool one short of full tops it up.
+    final starters = drawerStartersFor(c.professionId);
+    void brim() {
+      if (!starters) return;
+      final add = drawerBrimOf(c.mana, c.maxMana, used: simDrawerBrimmed);
+      if (add > 0) {
+        c.mana += add;
+        simDrawerBrimmed = true;
+      }
+    }
+
     // Whether [f] lands blank under the Curses and this round's Silence
     // (a cursed blank strikes; a silenced skill face of its own is blank).
     bool blank(DiceFaceResult f) =>
@@ -273,17 +315,26 @@ extension _SimFightPartyTurn on _SimFight {
           !blank(face) &&
           !faceStrikes(face.type);
       if (redraw) broadsideUsed = true;
+      // The fishing Drawer (simDrawerFish) rerolls for the pour.
+      final fish = drawer &&
+          simDrawerFish > 0 &&
+          c.mana < c.maxMana &&
+          (simDrawerFish >= 2 || face.type == 'Mana');
       again = !spareTurn &&
-          (blank(face) || redraw || weak(face)) &&
+          (blank(face) || redraw || weak(face) || fish) &&
           rolls < _maxRolls;
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
       if (again && drawer && face.type == 'Mana' && !blank(face)) {
-        c.mana = min(
-            c.maxMana,
-            c.mana +
-                drawerPourOf(
-                    s.manaValue(face.value), wisdomManaBonusFor(c.wisdom)));
+        final pour =
+            drawerPourOf(s.manaValue(face.value), wisdomManaBonusFor(c.wisdom));
+        // Rime's bot holds a pour that would pass the top.
+        if (!rimeHolds(pour)) {
+          final overflow = max(0, c.mana + pour - c.maxMana);
+          c.mana = min(c.maxMana, c.mana + pour);
+          brim();
+          rimeAfterPour(overflow);
+        }
       }
     } while (again);
     face = applyFaceAssignment(
@@ -498,7 +549,7 @@ extension _SimFightPartyTurn on _SimFight {
         if (mods.painBleeds) dealt += cost;
       }
     }
-    final target = on('squad') ? _focusTarget(ens) : firstLiving();
+    final target = dieTarget();
     // The Compact edge breaks a raised guard outright, while it lasts.
     if (target != null &&
         dealt > 0 &&
@@ -525,10 +576,12 @@ extension _SimFightPartyTurn on _SimFight {
     if (target != null && dealt > 0) {
       final pierce = piercing;
       // An Armored foe shrugs off a point of an Attack face (not a Pierce).
-      final struck = pierce
+      final plain = pierce
           ? dealt
           : strikeDamageAfterAffixes(dealt, face.type,
               armored: target.has(EnemyAffix.armored));
+      // Rime's Brittle: a Frozen foe takes more.
+      final struck = plain + rimeHitBonus(target, plain);
       final landed = clash
           ? target.landHit(
               struck,
@@ -557,6 +610,13 @@ extension _SimFightPartyTurn on _SimFight {
         target.statusEffects = stacked.effects;
         if (stacked.bonus > 0) {
           target.health = max(0, target.health - stacked.bonus);
+        }
+        // Rime: the ice holds against the Drawer's own Shatter, and Glass
+        // Shards splashes the other foes.
+        if (rime &&
+            stacked.events.any((e) => e.kind == StackEventKind.shattered)) {
+          target.statusEffects = rimeAfterOwnShatter(target.statusEffects);
+          rimeShards(target, landed + stacked.bonus);
         }
       }
       if (pitched && target.isAlive) {
@@ -738,12 +798,16 @@ extension _SimFightPartyTurn on _SimFight {
       guardArmed = !s.isEmpty;
       c.currentHealth = min(c.maxHealth, c.currentHealth + s.guardHeal);
     }
-    if (result.manaGained > 0) {
+    // Rime's bot holds the face's pour if it would pass the top.
+    final held = drawer && face.type == 'Mana' && rimeHolds(result.manaGained);
+    if (result.manaGained > 0 && !held) {
       // The armour meter: a share of a Mana face's mana wards the hero.
       if (armourMeter) addMeter(armourMeterFromMana(result.manaGained));
       final before = c.mana;
       final overflow = c.mana + result.manaGained - c.maxMana;
       c.mana = min(c.maxMana, c.mana + result.manaGained);
+      if (face.type == 'Mana') brim();
+      if (drawer && face.type == 'Mana') rimeAfterPour(max(0, overflow));
       manaGained += c.mana - before;
       // The Censer Mage: mana past full burns the enemy (the
       // Inquisition's smoke weakens it).

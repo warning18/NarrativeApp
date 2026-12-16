@@ -15,7 +15,7 @@
 // Off (drawerCoreLive): nothing changes until the sweep is read and the user
 // says so.
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 /// Whether the Drawer's core plays.
 const bool drawerCoreLive = false;
@@ -46,7 +46,7 @@ bool ashWellDiscountFor(String? professionId) =>
 
 /// Whether a pour carries the Wisdom bonus (else the face's own mana only,
 /// and the bonus comes once, at confirm, from the face the die ended on).
-const bool drawerPourWisdomLive = true;
+const bool drawerPourWisdomLive = false;
 @visibleForTesting
 bool? drawerPourWisdomOverride;
 bool get drawerPourWisdom => drawerPourWisdomOverride ?? drawerPourWisdomLive;
@@ -101,3 +101,100 @@ DrawerPoolState drawerPoolStateOf(int mana, int maxMana, {int overflow = 0}) {
 /// [poured] as it landed, never below 0.
 int drawerManaAtConfirm(int gained, int poured) =>
     gained - poured < 0 ? 0 : gained - poured;
+
+// The three starters (drawer-skills.md §1, revision 1), every Drawer's from
+// the first fight. Off (drawerStartersLive) until swept against the core.
+// Each works once a round:
+// - Brimming Hand (up): a pour that leaves the pool 1 or 2 short of full
+//   fills it.
+// - Open Vein (down): the one mana a spell is short of is paid with
+//   [drawerVeinHealth] health (6: with the Drawer casting after its die, as
+//   the fight lets it, cheaper carried the starters alone;
+//   docs/simulation/drawer-sweeps.md).
+// - Two Hands (across): a spell of another element than the last one cast
+//   this fight costs 1 less (never under 1).
+
+/// Whether the Drawer's starters play (with the core).
+const bool drawerStartersLive = false;
+@visibleForTesting
+bool? drawerStartersOverride;
+bool get drawerStartersOn => drawerStartersOverride ?? drawerStartersLive;
+
+/// Whether a hero of [professionId] has the Drawer's starters.
+bool drawerStartersFor(String? professionId) =>
+    drawerStartersOn && drawerCoreFor(professionId);
+
+/// The sweep's one-starter runs: only these play ('brim', 'vein',
+/// 'hands'); null, all three.
+@visibleForTesting
+Set<String>? drawerStartersOnly;
+bool _starter(String id) => drawerStartersOnly?.contains(id) ?? true;
+
+/// The health Open Vein takes for the missing mana.
+const int drawerVeinHealthLive = 6;
+@visibleForTesting
+int? drawerVeinHealthOverride;
+int get drawerVeinHealth => drawerVeinHealthOverride ?? drawerVeinHealthLive;
+
+/// How far short of full a pour can be for Brimming Hand to fill it.
+const int drawerBrimWidthLive = 2;
+@visibleForTesting
+int? drawerBrimWidthOverride;
+int get drawerBrimWidth => drawerBrimWidthOverride ?? drawerBrimWidthLive;
+
+/// Brimming Hand: what a pour that left the pool at [pool] out of
+/// [maxMana] adds, the round's brim [used] or not.
+int drawerBrimOf(int pool, int maxMana, {required bool used}) =>
+    _starter('brim') &&
+            !used &&
+            pool < maxMana &&
+            pool >= maxMana - drawerBrimWidth
+        ? maxMana - pool
+        : 0;
+
+/// Open Vein: whether a spell of [cost] can be cast from a pool of [mana]
+/// by a hero at [health], the round's vein [used] or not.
+bool drawerVeinCovers(int mana, int cost, int health, {required bool used}) =>
+    _starter('vein') && !used && cost - mana == 1 && health > drawerVeinHealth;
+
+/// Two Hands: what a spell of [cost] and [element] costs after a spell of
+/// [lastElement] (this fight's last; null before the first), the round's
+/// [used] or not.
+int drawerTwoHandsCost(int cost, String element,
+        {String? lastElement, required bool used}) =>
+    _starter('hands') &&
+            !used &&
+            lastElement != null &&
+            element != lastElement &&
+            cost > 1
+        ? cost - 1
+        : cost;
+
+/// The hold of a pour (hold-a-pour, UX-2's idea A: a long-press on the
+/// landed Mana die), as the fight exposes it, by the die's actor id: whether
+/// it can be held, hold and release it, the drop held on it, and the pool's
+/// level once it is released (with what would pass the top). The open
+/// fight registers it in [drawerHoldApi].
+class DrawerHoldApi {
+  const DrawerHoldApi({
+    required this.canHold,
+    required this.hold,
+    required this.release,
+    required this.heldOf,
+    required this.previewRelease,
+    required this.changes,
+  });
+  final bool Function(String actorId) canHold;
+  final void Function(String actorId) hold;
+  final void Function(String actorId) release;
+  final int Function(String actorId) heldOf;
+  final ({int pool, int overflow}) Function(String actorId) previewRelease;
+
+  /// Fires whenever the pool or a held drop moves (a hold, a release, an
+  /// auto-hold, a pour, a spell paid, a confirm), for the mana meter and
+  /// the seals to redraw.
+  final Listenable changes;
+}
+
+/// The open fight's hold hooks (null with no fight open).
+DrawerHoldApi? drawerHoldApi;

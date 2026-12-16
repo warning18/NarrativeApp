@@ -32,12 +32,18 @@ import '../combat/strike_damage.dart';
 import '../combat/spells.dart';
 import '../combat/element_stacks.dart';
 import '../combat/status_effect.dart';
+import '../combat/drawer_rime.dart';
 import '../combat/drawer_core.dart'
     show
         ashWellDiscountFor,
         drawerAshWellMultiplier,
+        drawerBrimOf,
         drawerCoreFor,
-        drawerPourOf;
+        drawerPourOf,
+        drawerStartersFor,
+        drawerTwoHandsCost,
+        drawerVeinCovers,
+        drawerVeinHealth;
 import '../models/ally_state.dart';
 import 'perks.dart';
 import 'shop_stock.dart';
@@ -55,6 +61,7 @@ part 'sim_combat/sim_fight_end.dart';
 part 'sim_combat/sim_fight_enemy_turn.dart';
 part 'sim_combat/sim_fight_party_turn.dart';
 part 'sim_combat/sim_fight_setup.dart';
+part 'sim_combat/sim_drawer_rime.dart';
 part 'sim_combat/sim_spell_cast.dart';
 
 /// A fight model for the in-app playthrough simulator: one simulated
@@ -1204,6 +1211,7 @@ SimFightOutcome simulateSimFight({
   double? blowCapShare,
   bool foeRealDice = false,
   bool armourMeter = false,
+  Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1246,6 +1254,7 @@ SimFightOutcome simulateSimFight({
     blowCapShare: blowCapShare,
     foeRealDice: foeRealDice,
     armourMeter: armourMeter,
+    rimeSkills: rimeSkills,
   ).._setup();
   return fight.run();
 }
