@@ -14,6 +14,8 @@ import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
 import 'dart:math';
 
+import '../../combat/drawer_rime.dart'
+    show drawerRimeFor, rimeSkillsAt, rimeSpells, rimeSpellsAt;
 import '../../combat/fight_opening.dart';
 import '../../combat/dice_faces.dart' show dieSignatureSkillIds;
 import '../../combat/enemy_affix.dart';
@@ -135,6 +137,16 @@ SimFightOutcome towerBotFight({
         data.dice[hero.diceId] as Map<String, dynamic>?))
       if (id.isNotEmpty && hero.unlockedSkillIds.add(id)) id,
   ];
+  // The Drawer's Rime (drawer_rime.dart): until the orientations are
+  // offered, the sweep gives its skills by floor, as the tables would deal
+  // their tiers; its spells are lent for the fight.
+  final rime = drawerRimeFor(hero.professionId);
+  final rimeLent = [
+    if (rime)
+      for (final id in rimeSpellsAt(floor.floor))
+        if (!hero.knownSpells.any((s) => s.id == id)) rimeSpells[id]!,
+  ];
+  hero.knownSpells.addAll(rimeLent);
   // Rules 10's Spare die (tower_rare_cards.dart): its die rolled once.
   final spare = towerSpareDieOf(run, hero, data);
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
@@ -154,6 +166,7 @@ SimFightOutcome towerBotFight({
     // The foes' own dice (foe_real_dice.dart), as the app's fight.
     foeRealDice: run.foeRealDice,
     armourMeter: run.armourMeter,
+    rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,
@@ -179,6 +192,7 @@ SimFightOutcome towerBotFight({
   );
   hero.diceFaces = ownFaces;
   hero.unlockedSkillIds.removeAll(lent);
+  hero.knownSpells.removeWhere(rimeLent.contains);
   return outcome;
 }
 

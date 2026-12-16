@@ -1,0 +1,125 @@
+part of '../sim_combat.dart';
+
+// The Drawer's Rime in the simulated fight (drawer_rime.dart): the pour's
+// engine (an exact landing chills every foe, a pour past the top melts),
+// the bot's held pour, the Drawer's Chill, Brittle, Rime Bite, Glass
+// Shards and Absolute Zero.
+
+/// What the spell cast reads of the fight's Rime ([_castSpellIfWorth]).
+class _RimeHooks {
+  const _RimeHooks(this.fight);
+  final _SimFight fight;
+
+  /// Whether [e] can still be frozen by the Drawer this round, and is
+  /// worth it: not the foe the hero's die will strike (a physical hit
+  /// shatters the ice, and the skipped turn with it).
+  bool canFreeze(_SimEnemy e) =>
+      e.isAlive &&
+      (rimeIceHolds || !identical(e, fight.dieTarget())) &&
+      !e.resistsStacks &&
+      !isFrozen(e.statusEffects) &&
+      !rimeFrozenLastRound(e, fight.rounds);
+
+  /// Lays [power] of the Drawer's Chill on [e].
+  void chill(_SimEnemy e, int power) => fight.rimeChillFoe(e, power);
+
+  /// What a spell adds on [e]: Brittle on a Frozen foe, Rime Bite per
+  /// Chill.
+  int spellBonus(_SimEnemy e) =>
+      fight.rimeHitBonus(e) +
+      (fight.rimeSkills.contains(DrawerRimeSkill.rimeBite)
+          ? stacksOf(e.statusEffects, StatusEffectType.chill)
+          : 0);
+}
+
+extension _SimFightRime on _SimFight {
+  /// The foe the hero's die strikes this round (as _heroTurn picks it).
+  _SimEnemy? dieTarget() => on('squad') ? _focusTarget(ens) : firstLiving();
+
+  /// The hooks the spell cast reads, when Rime plays.
+  _RimeHooks? get rimeHooks => rime ? _RimeHooks(this) : null;
+
+  /// Whether the bot holds a pour of [mana]: one that would pass the top
+  /// while a foe has Chill to melt (else the part that fits is worth more).
+  bool rimeHolds(int mana) => _tally(
+      'held',
+      rime &&
+          c.mana + mana > c.maxMana &&
+          ens.any((e) =>
+              e.isAlive &&
+              stacksOf(e.statusEffects, StatusEffectType.chill) > 0));
+
+  bool _tally(String key, bool happened) {
+    if (happened) simDrawerTally[key] = (simDrawerTally[key] ?? 0) + 1;
+    return happened;
+  }
+
+  /// After a pour that left [overflow] past the top: the melt, or an exact
+  /// landing's Chill on every foe (once a round).
+  void rimeAfterPour(int overflow) {
+    if (!rime) return;
+    if (overflow > 0) {
+      _tally(
+          'melt',
+          ens.any((e) =>
+              e.isAlive &&
+              stacksOf(e.statusEffects, StatusEffectType.chill) > 0));
+      for (final e in ens) {
+        e.statusEffects = rimeMelt(e.statusEffects);
+      }
+      return;
+    }
+    if (rimeExactUsed || !rimeExactLanding(c.mana, c.maxMana, overflow)) {
+      return;
+    }
+    rimeExactUsed = true;
+    _tally('exact', true);
+    for (final e in ens.where((e) => e.isAlive).toList()) {
+      rimeChillFoe(e, 1);
+    }
+  }
+
+  /// Lays [power] of the Drawer's Chill on [e] (a foe Frozen last round
+  /// stays at the cap), then Absolute Zero when the fight's Chill reaches
+  /// it.
+  void rimeChillFoe(_SimEnemy e, int power) {
+    if (!e.isAlive) return;
+    final wasFrozen = isFrozen(e.statusEffects);
+    e.statusEffects = rimeChill(e.statusEffects, power,
+            resists: e.resistsStacks,
+            frozenLastRound: rimeFrozenLastRound(e, rounds))
+        .effects;
+    _tally('freeze', !wasFrozen && isFrozen(e.statusEffects));
+    rimeChillLaid += power;
+    if (rimeSkills.contains(DrawerRimeSkill.absoluteZero) &&
+        !rimeZeroUsed &&
+        rimeChillLaid >= rimeAbsoluteZeroChill) {
+      rimeZeroUsed = true;
+      for (final f in ens.where((f) => f.isAlive).toList()) {
+        if (f.resistsStacks || isFrozen(f.statusEffects)) continue;
+        f.statusEffects = rimeChill(f.statusEffects, rimeFreezeStacks,
+                resists: false, frozenLastRound: rimeFrozenLastRound(f, rounds))
+            .effects;
+      }
+    }
+  }
+
+  /// Brittle: what a hit of the hero's adds on [e].
+  int rimeHitBonus(_SimEnemy e) => rime &&
+          rimeSkills.contains(DrawerRimeSkill.brittle) &&
+          isFrozen(e.statusEffects)
+      ? rimeBrittleBonus
+      : 0;
+
+  /// Glass Shards: a Shatter of [amount] on [struck] splashes half on the
+  /// other foes.
+  void rimeShards(_SimEnemy struck, int amount) {
+    if (!rime || !rimeSkills.contains(DrawerRimeSkill.glassShards)) return;
+    final splash = amount ~/ 2;
+    if (splash <= 0) return;
+    for (final e in ens) {
+      if (identical(e, struck) || !e.isAlive) continue;
+      e.health = max(0, e.health - splash);
+    }
+  }
+}

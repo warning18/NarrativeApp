@@ -23,6 +23,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/drawer_rime.dart'
+    show drawerRimeOverride, rimeIceHoldsOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -46,7 +48,11 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simDrawerCastsAfter,
         simDrawerFish,
+        simDrawerTally,
+        simRimeFreezes,
+        simRimeSaves,
         simSpellAmountScale,
         simSpellCostDelta,
         simSpellFirst,
@@ -260,7 +266,8 @@ void main() {
   // its levers: single / double, the Ash Well's multiplier on the pour;
   // nowis, the Wisdom bonus once, at confirm; nodisc / disc, the Ash
   // Well's spell discount (live: single, nodisc); starters, the three
-  // starters (brim, vein, hands: that one alone); fish, the bot rerolls a
+  // starters (brim, vein, hands: that one alone); rime, the Rime
+  // orientation (drawer_rime.dart); fish, the bot rerolls a
   // Mana face once poured; fishall, every face while the pool has room.
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
@@ -272,6 +279,11 @@ void main() {
   if (drawer.contains('starters')) drawerStartersOverride = true;
   if (drawer.contains('fish')) simDrawerFish = 1;
   if (drawer.contains('fishall')) simDrawerFish = 2;
+  if (drawer.contains('rime')) drawerRimeOverride = true;
+  if (drawer.contains('nofreeze')) simRimeFreezes = false;
+  if (drawer.contains('shatters')) rimeIceHoldsOverride = false;
+  if (drawer.contains('saves')) simRimeSaves = true;
+  if (drawer.contains('castfirst')) simDrawerCastsAfter = false;
   for (final id in ['brim', 'vein', 'hands']) {
     if (drawer.contains(id)) {
       drawerStartersOverride = true;
@@ -407,6 +419,8 @@ void main() {
     sink.writeAsStringSync(lines.toString(), mode: FileMode.append);
     // ignore: avoid_print
     print('SWEEP $runs climbs');
+    // ignore: avoid_print
+    if (simDrawerTally.isNotEmpty) print('DRAWER $simDrawerTally');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 
