@@ -397,8 +397,9 @@ extension _FightControls on _FightScreenState {
   }
 
   Widget _buildManaMeter() {
-    final showPips = _maxMana <= 10;
-    final well = _core.core == ProfessionCore.ashWell;
+    final showPips = _maxMana <= 10 && !_drawer;
+    // The Drawer's pool is plain Mana, not the Ash Well of its old core.
+    final well = _core.core == ProfessionCore.ashWell && !_drawer;
     return Tooltip(
       message: well
           ? '${tr(ref, 'ash_well_label')} $_mana / $_maxMana\n${tr(ref, 'ash_well_tip')}'
@@ -427,6 +428,13 @@ extension _FightControls on _FightScreenState {
             style: const TextStyle(
                 fontWeight: FontWeight.bold, fontSize: 12, color: manaColor),
           ),
+          if (_drawer && _maxMana <= 10) ...[
+            const SizedBox(width: 4),
+            ValueListenableBuilder<int>(
+              valueListenable: _drawerTick,
+              builder: (_, __, ___) => _buildPoolMeter(),
+            ),
+          ],
           if (showPips) ...[
             const SizedBox(width: 4),
             for (var i = 0; i < _maxMana; i++)
@@ -446,6 +454,34 @@ extension _FightControls on _FightScreenState {
     );
   }
 
+  /// The Drawer's pool pips (widgets/pool_meter.dart), with a held spell
+  /// chip's cost previewed on them.
+  Widget _buildPoolMeter() {
+    final spell = _poolPreview;
+    String? line;
+    var spend = 0;
+    if (spell != null) {
+      final cost = _spellCost(spell);
+      if (_mana >= cost) {
+        spend = cost;
+        final left = _mana - cost;
+        line = '$_mana→$left '
+            '${tr(ref, left == 0 ? 'pool_empty' : 'pool_dry')}';
+      } else {
+        line = '${tr(ref, 'pool_need')} $cost';
+      }
+    }
+    return PoolMeter(
+      mana: _mana,
+      maxMana: _maxMana,
+      overflow: _drawerOverflow,
+      spend: spend,
+      fullLabel: tr(ref, 'pool_full'),
+      overLabel: tr(ref, 'pool_over'),
+      spendLine: line,
+    );
+  }
+
   Widget _buildSpellButton(
     SpellSpec spell,
     Map<String, dynamic> skills,
@@ -457,11 +493,32 @@ extension _FightControls on _FightScreenState {
     return Padding(
       padding: const EdgeInsets.only(right: 6),
       child: Tooltip(
+        // Holding the chip previews its cost: the tooltip's long press would
+        // cancel the hold.
+        triggerMode: _drawer ? TooltipTriggerMode.manual : null,
         message: '${spell.nameFor(lang)} · ${_spellCost(spell)} '
             '${tr(ref, 'mana_label')}\n${spell.descriptionFor(lang)}',
         child: InkWell(
-          onTap: enabled ? () => _castSpell(spell, skills, items) : null,
-          onLongPress: () => _showSpellSheet(spell, items),
+          onTap: () {
+            // A hold only previews the cost: letting go after one casts
+            // nothing; a tap casts.
+            final held = _drawer &&
+                _poolDownAt != null &&
+                isPoolHold(DateTime.now().difference(_poolDownAt!));
+            if (_drawer) _update(() => _poolPreview = null);
+            if (enabled && !held) _castSpell(spell, skills, items);
+          },
+          // The Drawer's chip previews its cost on the meter while held;
+          // letting go after a hold casts nothing, sliding off cancels.
+          onTapDown: _drawer
+              ? (_) {
+                  _poolDownAt = DateTime.now();
+                  _update(() => _poolPreview = spell);
+                }
+              : null,
+          onTapCancel:
+              _drawer ? () => _update(() => _poolPreview = null) : null,
+          onLongPress: _drawer ? null : () => _showSpellSheet(spell, items),
           borderRadius: BorderRadius.circular(8),
           child: Opacity(
             opacity: enabled ? 1 : 0.45,
@@ -470,7 +527,10 @@ extension _FightControls on _FightScreenState {
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: color.withValues(alpha: 0.7)),
+                border: Border.all(
+                    color: _drawer && _mana < _spellCost(spell)
+                        ? Palette.flame
+                        : color.withValues(alpha: 0.7)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -493,6 +553,20 @@ extension _FightControls on _FightScreenState {
                       margin: const EdgeInsets.only(left: 1.5),
                       decoration: const BoxDecoration(
                           shape: BoxShape.circle, color: manaColor),
+                    ),
+                  // The Drawer's chip previews on a hold, so its sheet opens
+                  // from the little (i).
+                  if (_drawer)
+                    GestureDetector(
+                      key: Key('spell_info_${spell.id}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _showSpellSheet(spell, items),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 5),
+                        child: Icon(Icons.info_outline,
+                            size: IconSize.s16,
+                            color: color.withValues(alpha: 0.8)),
+                      ),
                     ),
                 ],
               ),
