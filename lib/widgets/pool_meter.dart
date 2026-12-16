@@ -6,6 +6,13 @@ import '../combat/drawer_core.dart';
 import '../theme/palette.dart';
 import '../utils/game_icons.dart';
 
+/// How long a press on a spell chip must last to be a hold (a preview of
+/// its cost) and not a tap (a cast).
+const Duration poolHoldAfter = Duration(milliseconds: 350);
+
+/// Whether a press of [pressed] is a hold.
+bool isPoolHold(Duration pressed) => pressed >= poolHoldAfter;
+
 /// The Drawer's mana pool as pips on today's mana row (drawer_core.dart):
 /// the pips rise as a pour lands (a new one pops), a pool exactly at its top
 /// is held in a gold bracket and reads FULL, a pour past the top keeps the

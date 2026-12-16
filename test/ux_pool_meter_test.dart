@@ -41,4 +41,11 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('0/3'), findsOneWidget);
   });
+
+  test('a press of 350 ms or more is a hold (previews, never casts)', () {
+    expect(isPoolHold(const Duration(milliseconds: 120)), isFalse);
+    expect(isPoolHold(const Duration(milliseconds: 349)), isFalse);
+    expect(isPoolHold(const Duration(milliseconds: 350)), isTrue);
+    expect(isPoolHold(const Duration(seconds: 2)), isTrue);
+  });
 }

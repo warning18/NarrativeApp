@@ -499,13 +499,22 @@ extension _FightControls on _FightScreenState {
             '${tr(ref, 'mana_label')}\n${spell.descriptionFor(lang)}',
         child: InkWell(
           onTap: () {
+            // A hold only previews the cost: letting go after one casts
+            // nothing; a tap casts.
+            final held = _drawer &&
+                _poolDownAt != null &&
+                isPoolHold(DateTime.now().difference(_poolDownAt!));
             if (_drawer) _update(() => _poolPreview = null);
-            if (enabled) _castSpell(spell, skills, items);
+            if (enabled && !held) _castSpell(spell, skills, items);
           },
           // The Drawer's chip previews its cost on the meter while held;
-          // letting go on it casts, sliding off cancels.
-          onTapDown:
-              _drawer ? (_) => _update(() => _poolPreview = spell) : null,
+          // letting go after a hold casts nothing, sliding off cancels.
+          onTapDown: _drawer
+              ? (_) {
+                  _poolDownAt = DateTime.now();
+                  _update(() => _poolPreview = spell);
+                }
+              : null,
           onTapCancel:
               _drawer ? () => _update(() => _poolPreview = null) : null,
           onLongPress: _drawer ? null : () => _showSpellSheet(spell, items),

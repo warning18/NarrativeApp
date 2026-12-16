@@ -12,7 +12,7 @@ isn't reconstructable from git history alone.
 
 - The Drawer's mana meter reads the pool (UX, the user's OK of the pictures).
   - Pips pop as a pour lands; an exactly full pool is held in a gold bracket reading FULL; a pour past the top keeps the pips full and adds hot pips and OVER +N.
-  - Hold a spell chip to preview it: the pips it would spend turn dashed red and the line reads e.g. "Arc: 3 → 1/6 DRY"; an unaffordable chip is outlined red ("costs 4 : you have 3"). Let go on the chip to cast, slide off to cancel.
+  - Hold a spell chip to preview it: the pips it would spend turn dashed red and the line reads e.g. "Arc: 3 → 1/6 DRY"; an unaffordable chip is outlined red ("costs 4 : you have 3"). A hold only previews; a tap casts, sliding off cancels.
   - In a Rime fight each foe shows its Frost as diamond pips; a pour past the top greys them and reads FROST MELTED.
 
 ## [2.10.352+1434]

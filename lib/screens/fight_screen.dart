@@ -472,6 +472,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The spell chip held down: the meter previews its cost.
   SpellSpec? _poolPreview;
 
+  /// When the held chip went down (a hold is not a cast).
+  DateTime? _poolDownAt;
+
   /// The Drawer's starters (drawer_core.dart): whether they play, this
   /// round's Brimming Hand, Open Vein and Two Hands used, and the element of
   /// the fight's last spell (Two Hands).
