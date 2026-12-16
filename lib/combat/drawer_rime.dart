@@ -41,6 +41,19 @@ Set<DrawerRimeSkill>? drawerRimeSkillsOverride;
 Set<DrawerRimeSkill> get drawerRimeTrialKit =>
     drawerRimeSkillsOverride ?? DrawerRimeSkill.values.toSet();
 
+/// The trial kit's passives in a fight on Tower floor [towerFloor] (0
+/// outside the Tower): by floor, as the sweeps grant them ([rimeSkillsAt]),
+/// so the player plays what was balanced; elsewhere the whole first build.
+Set<DrawerRimeSkill> rimeTrialKitAt(int towerFloor) =>
+    drawerRimeSkillsOverride ??
+    (towerFloor > 0
+        ? rimeSkillsAt(towerFloor)
+        : DrawerRimeSkill.values.toSet());
+
+/// The trial kit's spells on Tower floor [towerFloor] (0: all of them).
+List<String> rimeTrialSpellsAt(int towerFloor) =>
+    towerFloor > 0 ? rimeSpellsAt(towerFloor) : rimeSpells.keys.toList();
+
 /// Whether a hero of [professionId] plays Rime. Until the orientations are
 /// offered (the user's call: chosen at creation or found in the run), a
 /// Drawer plays Rime when it is on.

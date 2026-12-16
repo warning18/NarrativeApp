@@ -297,6 +297,8 @@ class TowerFloor {
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,
         // Builds and pace (tower_pace.dart).
         towerMageMana: mageMana,
+        // The Drawer's trial kit, dealt by floor as the sweeps grant it.
+        towerFloor: floor,
         healthMultiplier: topHealthScale *
             (shortWardens && kind == TowerFloorKind.warden
                 ? towerWardenHealthScale

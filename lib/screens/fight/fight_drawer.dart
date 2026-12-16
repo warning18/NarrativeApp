@@ -39,7 +39,7 @@ extension _FightDrawer on _FightScreenState {
   List<String> _drawerKnownSpellIds(PlayerSession session) => [
         ...session.knownSpellIds,
         if (_rime)
-          for (final id in rimeSpells.keys)
+          for (final id in rimeTrialSpellsAt(widget.modifiers.towerFloor))
             if (!session.knownSpellIds.contains(id)) id,
       ];
 

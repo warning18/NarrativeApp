@@ -84,6 +84,7 @@ class EncounterModifiers {
     this.towerFastRounds = false,
     this.towerPresence = 0,
     this.towerMageMana = 0,
+    this.towerFloor = 0,
     this.openingDieAssignments = const {},
     this.sky,
     this.skyStorm = false,
@@ -251,6 +252,10 @@ class EncounterModifiers {
   /// fight with this much mana (at most its max), not none.
   final int towerMageMana;
 
+  /// The Tower floor this fight is on (0 outside the Tower): the Drawer's
+  /// trial kit follows it (drawer_rime.dart's rimeSpellsAt, rimeSkillsAt).
+  final int towerFloor;
+
   /// The sky a Tower floor's fight is set under (rules 13, tower_weather.dart:
   /// the floor's own, in place of the day's, its WeatherEffects in play),
   /// with its anomaly, if any, in [forcedAnomaly] and none rolled; null, a
@@ -336,6 +341,7 @@ class EncounterModifiers {
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,
+        towerFloor: towerFloor,
         sky: sky,
         skyStorm: skyStorm,
       );

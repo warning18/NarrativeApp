@@ -893,7 +893,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _rime = drawerRimeFor(session.professionId);
     // The pool's hooks, for UX-2's mana meter and the tests.
     drawerPoolApi = _poolApi = DrawerPoolApi(changes: _drawerTick);
-    _rimeSkills = _rime ? drawerRimeTrialKit : const {};
+    // The trial kit: in the Tower, Rime's skills by floor as the sweeps
+    // grant them (drawer_rime.dart); elsewhere the whole first build.
+    _rimeSkills =
+        _rime ? rimeTrialKitAt(widget.modifiers.towerFloor) : const {};
     _ensureEnemiesBuilt();
     // The skill effects in pixel art (see pixel_vfx.dart).
     PixelStrips.preload(allPixelVfxAssets);
