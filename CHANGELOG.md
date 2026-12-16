@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.348+1430]
 
-- The Drawer's three starters, built and off (the mage rework, PR b; they play only with the Drawer's core, itself off): each works once a round. Brimming Hand fills a pour that leaves the pool 1 or 2 short of full; Open Vein pays the one mana a spell is short of with 6 health; Two Hands takes 1 off a spell of another element than the fight's last one. A Drawer's Mana face now pours its own mana as it lands and adds the Wisdom bonus once, at confirm. The simulator's Drawer casts after its die, as the fight lets it (before, it cast first like the other callings and the sweeps read it about 6 points low). Swept that way, the core and the starters put the careful mage a little under today's (13.8 % / 5.8 % at Heat 0 / 3, against 15.9 % / 6.7 %; the fresh mage to floor 14.8); docs/simulation/drawer-sweeps.md.
+- The Drawer's three starters, built and off (the mage rework, PR b; they play only with the Drawer's core, itself off): each works once a round. Brimming Hand fills a pour that leaves the pool 1 or 2 short of full; Open Vein pays the one mana a spell is short of with 3 health; Two Hands takes 1 off a spell of another element than the fight's last one. Swept with the core, the careful mage climbs as today's does (15.7 % / 7.4 % at Heat 0 / 3, against 15.9 % / 6.7 %; the fresh mage to floor 15.0); docs/simulation/drawer-sweeps.md.
 
 ## [2.10.347+1429]
 
