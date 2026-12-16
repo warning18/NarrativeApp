@@ -39,6 +39,10 @@ bool simRimeFreezes = true;
 /// The sweep's Rime bot: whether it saves the pool for a freeze.
 bool simRimeSaves = false;
 
+/// The sweep's Rime bot: whether it holds every pour past the top (QA's
+/// spec), not only one that would melt a foe's Chill.
+bool simRimeHoldsAll = false;
+
 /// Whether the simulated Drawer casts after its die (as the fight lets it:
 /// the pour first), not before like the other callings.
 bool simDrawerCastsAfter = true;

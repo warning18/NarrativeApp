@@ -45,9 +45,10 @@ extension _SimFightRime on _SimFight {
       'held',
       rime &&
           c.mana + mana > c.maxMana &&
-          ens.any((e) =>
-              e.isAlive &&
-              stacksOf(e.statusEffects, StatusEffectType.chill) > 0));
+          (simRimeHoldsAll ||
+              ens.any((e) =>
+                  e.isAlive &&
+                  stacksOf(e.statusEffects, StatusEffectType.chill) > 0)));
 
   bool _tally(String key, bool happened) {
     if (happened) simDrawerTally[key] = (simDrawerTally[key] ?? 0) + 1;

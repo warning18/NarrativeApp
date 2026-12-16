@@ -58,6 +58,7 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simDrawerFish,
         simDrawerTally,
         simRimeFreezes,
+        simRimeHoldsAll,
         simRimeSaves,
         simSpellAmountScale,
         simSpellCostDelta,
@@ -293,6 +294,7 @@ void main() {
   if (drawer.contains('nofreeze')) simRimeFreezes = false;
   if (drawer.contains('shatters')) rimeIceHoldsOverride = false;
   if (drawer.contains('saves')) simRimeSaves = true;
+  if (drawer.contains('holdall')) simRimeHoldsAll = true;
   if (drawer.contains('exact2')) rimeExactChillOverride = 2;
   if (drawer.contains('brittle3')) rimeBrittleShareOverride = 0.3;
   if (drawer.contains('castfirst')) simDrawerCastsAfter = false;
