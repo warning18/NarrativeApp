@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../combat/drawer_core.dart';
@@ -142,13 +144,21 @@ class FrostPips extends StatefulWidget {
 
 class _FrostPipsState extends State<FrostPips> {
   bool _melted = false;
+  Timer? _meltTimer;
+
+  @override
+  void dispose() {
+    _meltTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(FrostPips old) {
     super.didUpdateWidget(old);
     if (old.stacks > 0 && widget.stacks == 0) {
       _melted = true;
-      Future<void>.delayed(const Duration(milliseconds: 1400), () {
+      _meltTimer?.cancel();
+      _meltTimer = Timer(const Duration(milliseconds: 1400), () {
         if (mounted) setState(() => _melted = false);
       });
     } else if (widget.stacks > 0) {
@@ -187,16 +197,24 @@ class _FrostPipsState extends State<FrostPips> {
             ),
           ),
         const SizedBox(width: 3),
-        Text(
-            _melted
-                ? widget.meltedLabel
-                : '${widget.label} ${widget.stacks}/${widget.cap}',
-            key: const Key('frost_label'),
-            maxLines: 1,
-            style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.bold,
-                color: _melted ? Colors.grey : ice)),
+        if (_melted)
+          Text(widget.meltedLabel,
+              key: const Key('frost_label'),
+              maxLines: 1,
+              style: const TextStyle(
+                  fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey))
+        else ...[
+          Text(widget.label,
+              key: const Key('frost_label'),
+              maxLines: 1,
+              style: const TextStyle(
+                  fontSize: 9, fontWeight: FontWeight.bold, color: ice)),
+          const SizedBox(width: 3),
+          Text('${widget.stacks}/${widget.cap}',
+              maxLines: 1,
+              style: const TextStyle(
+                  fontSize: 9, fontWeight: FontWeight.bold, color: ice)),
+        ],
       ],
     );
   }

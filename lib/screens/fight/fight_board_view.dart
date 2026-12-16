@@ -467,30 +467,6 @@ extension _FightBoardView on _FightScreenState {
         ]);
   }
 
-  /// A Rime Drawer's fight: the foe's Frost as diamond pips under its bar.
-  Widget _withFrost(_EnemyMember enemy, Widget bar) {
-    if (!_rime || !enemy.isAlive) return bar;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        bar,
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FrostPips(
-              stacks: stacksOf(enemy.statusEffects, StatusEffectType.chill),
-              cap: rimeFreezeStacks,
-              label: tr(ref, 'frost_label'),
-              meltedLabel: tr(ref, 'frost_melted'),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildEnemySlot(
       _EnemyMember enemy, Map<String, _FacePreview> previews) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -605,19 +581,30 @@ extension _FightBoardView on _FightScreenState {
           armor: enemy.isAlive && enemy.guard > 0 ? enemy.guard : null,
           bar: Tooltip(
             message: boss ? '' : tr(ref, 'execute_tick_tip'),
-            child: _withFrost(
-                enemy,
-                _foeBarWithBlow(
-                    _buildHpBar(enemy.currentHealth, enemy.maxHealth,
-                        holdId: 'e:${enemy.key}',
-                        pending: enemy.isAlive ? pending : 0,
-                        statuses: enemy.statusEffects,
-                        executeLine: enemy.isAlive && !boss,
-                        foe: true),
-                    enemy.isAlive ? pending : 0,
-                    guard: enemy.isAlive ? enemy.guard : 0)),
+            child: _foeBarWithBlow(
+                _buildHpBar(enemy.currentHealth, enemy.maxHealth,
+                    holdId: 'e:${enemy.key}',
+                    pending: enemy.isAlive ? pending : 0,
+                    statuses: enemy.statusEffects,
+                    executeLine: enemy.isAlive && !boss,
+                    foe: true),
+                enemy.isAlive ? pending : 0,
+                guard: enemy.isAlive ? enemy.guard : 0),
           ),
-          chips: icons,
+          chips: [
+            // A Rime Drawer's fight: the foe's Frost leads its chip row.
+            if (_rime && enemy.isAlive)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: FrostPips(
+                  stacks: stacksOf(enemy.statusEffects, StatusEffectType.chill),
+                  cap: rimeFreezeStacks,
+                  label: tr(ref, 'frost_label'),
+                  meltedLabel: tr(ref, 'frost_melted'),
+                ),
+              ),
+            ...icons,
+          ],
           // The foe's die, a small icon under the bar for the round (version
           // B): a tap opens what the party reads of its move.
           dieIcon: dieView == null

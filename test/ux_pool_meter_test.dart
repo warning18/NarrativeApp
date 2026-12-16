@@ -34,11 +34,11 @@ void main() {
   testWidgets('frost pips: count, then melted when the Chill falls to 0',
       (tester) async {
     await tester.pumpWidget(_wrap(const FrostPips(stacks: 2, cap: 3)));
-    expect(find.text('FROST 2/3'), findsOneWidget);
+    expect(find.text('2/3'), findsOneWidget);
     await tester.pumpWidget(_wrap(const FrostPips(stacks: 0, cap: 3)));
     await tester.pump();
     expect(find.text('FROST MELTED'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('FROST 0/3'), findsOneWidget);
+    expect(find.text('0/3'), findsOneWidget);
   });
 }

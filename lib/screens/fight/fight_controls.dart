@@ -494,6 +494,9 @@ extension _FightControls on _FightScreenState {
     return Padding(
       padding: const EdgeInsets.only(right: 6),
       child: Tooltip(
+        // Holding the chip previews its cost: the tooltip's long press would
+        // cancel the hold.
+        triggerMode: _drawer ? TooltipTriggerMode.manual : null,
         message: '${spell.nameFor(lang)} · ${_spellCost(spell)} '
             '${tr(ref, 'mana_label')}\n${spell.descriptionFor(lang)}',
         child: InkWell(
