@@ -25,6 +25,7 @@ import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
 import '../widgets/fit_title.dart';
+import '../widgets/pool_meter.dart';
 import '../widgets/anomaly_atmosphere.dart';
 import '../widgets/fight_backdrop.dart';
 import '../widgets/fight_plates.dart'
@@ -464,6 +465,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// poured.
   bool _drawer = false;
   int _drawerPoured = 0;
+
+  /// What the round's pours put past the pool's top (the meter's OVER).
+  int _drawerOverflow = 0;
+
+  /// The spell chip held down: the meter previews its cost.
+  SpellSpec? _poolPreview;
+
+  /// When the held chip went down (a hold is not a cast).
+  DateTime? _poolDownAt;
 
   /// The Drawer's starters (drawer_core.dart): whether they play, this
   /// round's Brimming Hand, Open Vein and Two Hands used, and the element of

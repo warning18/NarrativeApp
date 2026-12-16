@@ -53,6 +53,7 @@ extension _FightRounds on _FightScreenState {
     _drawerPoured = mana;
     final pour = drawerPour(_mana, mana, _maxMana);
     _mana = pour.pool;
+    _drawerOverflow += pour.overflow;
     // Brimming Hand: once a round, a pour that leaves the pool 1 or 2 short
     // of full fills it.
     if (_drawerStarters && mana > 0) {
@@ -828,6 +829,7 @@ extension _FightRounds on _FightScreenState {
       _awaitingDecision = false;
       _rollCount = 0;
       _drawerPoured = 0;
+      _drawerOverflow = 0;
       _rimeLanded = false;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
@@ -1088,6 +1090,7 @@ extension _FightRounds on _FightScreenState {
       _log.addAll(newEntries);
       _rollCount = 0;
       _drawerPoured = 0;
+      _drawerOverflow = 0;
       _rimeLanded = false;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;

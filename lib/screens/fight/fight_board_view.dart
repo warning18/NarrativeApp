@@ -591,7 +591,20 @@ extension _FightBoardView on _FightScreenState {
                 enemy.isAlive ? pending : 0,
                 guard: enemy.isAlive ? enemy.guard : 0),
           ),
-          chips: icons,
+          chips: [
+            // A Rime Drawer's fight: the foe's Frost leads its chip row.
+            if (_rime && enemy.isAlive)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: FrostPips(
+                  stacks: stacksOf(enemy.statusEffects, StatusEffectType.chill),
+                  cap: rimeFreezeStacks,
+                  label: tr(ref, 'frost_label'),
+                  meltedLabel: tr(ref, 'frost_melted'),
+                ),
+              ),
+            ...icons,
+          ],
           // The foe's die, a small icon under the bar for the round (version
           // B): a tap opens what the party reads of its move.
           dieIcon: dieView == null
