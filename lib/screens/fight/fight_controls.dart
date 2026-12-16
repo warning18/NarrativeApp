@@ -398,7 +398,8 @@ extension _FightControls on _FightScreenState {
 
   Widget _buildManaMeter() {
     final showPips = _maxMana <= 10 && !_drawer;
-    final well = _core.core == ProfessionCore.ashWell;
+    // The Drawer's pool is plain Mana, not the Ash Well of its old core.
+    final well = _core.core == ProfessionCore.ashWell && !_drawer;
     return Tooltip(
       message: well
           ? '${tr(ref, 'ash_well_label')} $_mana / $_maxMana\n${tr(ref, 'ash_well_tip')}'
