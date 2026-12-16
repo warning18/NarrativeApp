@@ -52,6 +52,10 @@ String simRimeLine = '';
 /// pour can land the pool exactly full (QA's spec).
 bool simRimeSpendDown = false;
 
+/// The sweep's Rime bot: whether it builds Chill with Cold Snap while no
+/// freeze is in reach (the Chill holds in a Rime fight).
+bool simRimeBuilds = false;
+
 /// Whether the simulated Drawer casts after its die (as the fight lets it:
 /// the pour first), not before like the other callings.
 bool simDrawerCastsAfter = true;
@@ -253,6 +257,19 @@ int _castSpellIfWorth(
               living.any((e) => e.health <= amountOf(s)))) {
         return 0;
       }
+    }
+    // Building (the Chill holds in a Rime fight): Cold Snap on the foes
+    // that can still be frozen, once a round, while no freeze is in reach.
+    if (simRimeBuilds &&
+        snap != null &&
+        open.isNotEmpty &&
+        costOf(snap) <= c.mana &&
+        simSpellsThisRound == 0) {
+      for (final e in living) {
+        rime.chill(e, snap.status?.magnitude ?? 1);
+      }
+      cast(snap);
+      return 0;
     }
   }
 

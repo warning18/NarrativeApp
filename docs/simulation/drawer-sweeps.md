@@ -190,3 +190,29 @@ free one is a stun-lock (+14 points). So Rime's payoff is the **damage on a Froz
 foe** (Brittle, the Shatter that no longer breaks Rime's own ice), not more freezes.
 The bot never uses Glacier or Ice Lance (Arcane Bolt outranks them): left in the
 first build for the player, to be weighed in the second.
+
+### Rime, iteration 2: QA's review 4 and QA's bot spec (#1633)
+
+On the re-tuned base (13.8 % / 5.8 %). The sweep now prints the Drawer's events per
+floor band (`DRAWER {...}`: exact landings, freezes, held pours per Rime fight).
+
+- **The Chill holds** in a Rime Drawer's fight (`rimeChillHoldsLive`): it no longer falls at the foe's turn (review 4: one landing a round could never build). `thaws` restores the live decay.
+- **QA's bot lines:** `lock` (the die strikes a foe that is not Frozen), `shatter` (it strikes a Frozen one), `spend` (cast before the die so its Mana face can land the pool exactly full), `build` (Cold Snap while no freeze is in reach). `holdall` holds every pour past the top.
+- **The landing window** (`window=N`: up to N under the top counts as exact).
+
+| Bot (2,000 climbs, careful greedy) | H0 | H3 | Exact / fight (1–9, 10+) | Freezes / fight (1–9, 10+) |
+|---|---|---|---|---|
+| base (core + starters, no Rime) | 13.8 | 5.8 | — | — |
+| Rime, the Chill thaws (live decay) | 14.4 | 6.3 | 0.15, 0.06 | 0.27, 0.30 |
+| **Rime, the Chill holds** | **15.4** | **6.7** | 0.15, 0.06 | 0.27, 0.33 |
+| + `lock`, `spend` | 16.0 | 7.2 | 0.15, 0.06 | 0.28, 0.33 |
+| + `shatter`, `spend` | 15.4 | 6.7 | 0.15, 0.06 | 0.27, 0.33 |
+| + `lock`, window 1 or 2 | 16.0 | 7.2 | 0.15, 0.06 | 0.28, 0.33 |
+| + `lock`, `build` | 14.8 | 6.2 | 0.15, 0.06 | 0.29, **0.48** |
+
+Fresh mage (lock): floor 15.2 (window 1), 14.9 (build).
+
+**What it says:**
+- Rime is now worth playing: the lock line is +2.2 / +1.4 over the plain Drawer, inside the targets (15 / 5 ±3). Ice holding against the Drawer's own Shatter makes the lock and shatter lines differ little; lock is a little better.
+- **The engine is not felt.** An exact landing comes 0.06 times a fight on floors 10 and up, a freeze 0.33 times. The pool rarely sits near its top: spells spend it every round, and as Wisdom grows it gets larger than a pour. Spending down cannot help (there is nothing to spend down from). A wider window adds nothing because Brimming Hand already fills a pour 1 or 2 short. Building Chill with Cold Snap brings freezes to 0.48 a fight, but costs a point.
+- To reach about one freeze a fight on floors 10+, the trigger itself has to change, not its power: for example a landing measured against the spell about to be cast ("pour exactly what your next Ice spell costs"), or a brim line partway up the pool. That is a design call, put to the manager and the user.

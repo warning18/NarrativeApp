@@ -59,6 +59,7 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simDrawerCastsAfter,
         simDrawerFish,
         simDrawerTally,
+        simRimeBuilds,
         simRimeFreezes,
         simRimeHoldsAll,
         simRimeLine,
@@ -300,10 +301,15 @@ void main() {
   if (drawer.contains('saves')) simRimeSaves = true;
   if (drawer.contains('holdall')) simRimeHoldsAll = true;
   if (drawer.contains('thaws')) rimeChillHoldsOverride = false;
-  if (drawer.contains('window1')) rimeLandingWindowOverride = 1;
+  for (final part in drawer) {
+    if (part.startsWith('window=')) {
+      rimeLandingWindowOverride = int.parse(part.substring(7));
+    }
+  }
   if (drawer.contains('lock')) simRimeLine = 'lock';
   if (drawer.contains('shatter')) simRimeLine = 'shatter';
   if (drawer.contains('spend')) simRimeSpendDown = true;
+  if (drawer.contains('build')) simRimeBuilds = true;
   if (drawer.contains('exact2')) rimeExactChillOverride = 2;
   if (drawer.contains('brittle3')) rimeBrittleShareOverride = 0.3;
   if (drawer.contains('castfirst')) simDrawerCastsAfter = false;
