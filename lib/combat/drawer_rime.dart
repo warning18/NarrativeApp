@@ -220,10 +220,46 @@ List<String> rimeSpellsAt(int floor) => [
         if (floor >= e.value) e.key,
     ];
 
+/// How far under the top a landing still counts as exact (0: exactly
+/// full; 1: full or one under).
+const int rimeLandingWindowLive = 0;
+@visibleForTesting
+int? rimeLandingWindowOverride;
+int get rimeLandingWindow => rimeLandingWindowOverride ?? rimeLandingWindowLive;
+
 /// Whether a pour that left the pool at [pool] out of [maxMana], with
-/// [overflow] past the top, lands it exactly full.
+/// [overflow] past the top, lands it exactly full (within
+/// [rimeLandingWindow]).
 bool rimeExactLanding(int pool, int maxMana, int overflow) =>
-    maxMana > 0 && pool == maxMana && overflow == 0;
+    maxMana > 0 &&
+    overflow == 0 &&
+    pool <= maxMana &&
+    pool >= maxMana - rimeLandingWindow;
+
+/// Whether the foes' Chill holds in a Rime Drawer's fight: it does not fall
+/// at the foe's turn (the live rule takes 1), so the landings build it;
+/// Fire, a freeze and a pour past the top still clear it.
+const bool rimeChillHoldsLive = true;
+@visibleForTesting
+bool? rimeChillHoldsOverride;
+bool get rimeChillHolds => rimeChillHoldsOverride ?? rimeChillHoldsLive;
+
+/// A foe's stacks at its turn in a Rime fight: the live decay, the Chill
+/// kept when [rimeChillHolds].
+List<StatusEffect> rimeDecay(List<StatusEffect> effects) {
+  final decayed = decayStacks(effects);
+  if (!rimeChillHolds) return decayed;
+  final chill = stacksOf(effects, StatusEffectType.chill);
+  return [
+    for (final e in decayed)
+      if (e.type != StatusEffectType.chill) e,
+    if (chill > 0)
+      StatusEffect(
+          type: StatusEffectType.chill,
+          remainingTurns: 1 << 20,
+          magnitude: chill),
+  ];
+}
 
 /// A foe's Chill melted by a pour past the top: every Chill stack goes
 /// (a freeze already on stays: it is the foe's next turn, not the stacks).

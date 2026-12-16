@@ -147,6 +147,7 @@ SimFightOutcome towerBotFight({
         if (!hero.knownSpells.any((s) => s.id == id)) rimeSpells[id]!,
   ];
   hero.knownSpells.addAll(rimeLent);
+  simDrawerBand = floor.floor >= 10 ? 'f10+' : 'f1-9';
   // Rules 10's Spare die (tower_rare_cards.dart): its die rolled once.
   final spare = towerSpareDieOf(run, hero, data);
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.

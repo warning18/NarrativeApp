@@ -207,6 +207,16 @@ extension _SimFightPartyTurn on _SimFight {
     // the die (simDrawerCastsAfter).
     if (simDrawerCastsAfter && drawerCoreFor(c.professionId)) {
       block = 0;
+      // Rime's spend-down (QA's bot): before the die, spells until the
+      // die's Mana face can land the pool exactly full.
+      if (rime && simRimeSpendDown) {
+        final pour = rimeExpectedPour();
+        while (pour > 0 && c.mana + pour > c.maxMana && c.mana > 0) {
+          final before = c.mana;
+          block += castOnce();
+          if (c.mana == before || allDead()) break;
+        }
+      }
       pendingCasts = () => block += castRound();
     } else {
       block = castRound();
@@ -539,7 +549,7 @@ extension _SimFightPartyTurn on _SimFight {
         if (mods.painBleeds) dealt += cost;
       }
     }
-    final target = on('squad') ? _focusTarget(ens) : firstLiving();
+    final target = dieTarget();
     // The Compact edge breaks a raised guard outright, while it lasts.
     if (target != null &&
         dealt > 0 &&

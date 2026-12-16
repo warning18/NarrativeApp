@@ -27,8 +27,10 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
     show
         drawerRimeOverride,
         rimeBrittleShareOverride,
+        rimeChillHoldsOverride,
         rimeExactChillOverride,
-        rimeIceHoldsOverride;
+        rimeIceHoldsOverride,
+        rimeLandingWindowOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -59,7 +61,9 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simDrawerTally,
         simRimeFreezes,
         simRimeHoldsAll,
+        simRimeLine,
         simRimeSaves,
+        simRimeSpendDown,
         simSpellAmountScale,
         simSpellCostDelta,
         simSpellFirst,
@@ -295,6 +299,11 @@ void main() {
   if (drawer.contains('shatters')) rimeIceHoldsOverride = false;
   if (drawer.contains('saves')) simRimeSaves = true;
   if (drawer.contains('holdall')) simRimeHoldsAll = true;
+  if (drawer.contains('thaws')) rimeChillHoldsOverride = false;
+  if (drawer.contains('window1')) rimeLandingWindowOverride = 1;
+  if (drawer.contains('lock')) simRimeLine = 'lock';
+  if (drawer.contains('shatter')) simRimeLine = 'shatter';
+  if (drawer.contains('spend')) simRimeSpendDown = true;
   if (drawer.contains('exact2')) rimeExactChillOverride = 2;
   if (drawer.contains('brittle3')) rimeBrittleShareOverride = 0.3;
   if (drawer.contains('castfirst')) simDrawerCastsAfter = false;

@@ -110,7 +110,7 @@ class _SimFight {
   final Set<DrawerRimeSkill> rimeSkills;
   late final bool rime = () {
     final on = drawerRimeFor(c.professionId);
-    if (on) simDrawerTally['fights'] = (simDrawerTally['fights'] ?? 0) + 1;
+    if (on) simDrawerCount('fights');
     return on;
   }();
   int rimeChillLaid = 0;

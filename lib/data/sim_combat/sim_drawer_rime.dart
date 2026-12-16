@@ -33,8 +33,30 @@ class _RimeHooks {
 }
 
 extension _SimFightRime on _SimFight {
-  /// The foe the hero's die strikes this round (as _heroTurn picks it).
-  _SimEnemy? dieTarget() => on('squad') ? _focusTarget(ens) : firstLiving();
+  /// The foe the hero's die strikes this round: the squad's focus or the
+  /// first standing; Rime's bot lines pick around a freeze (QA's spec):
+  /// rime-lock strikes a foe that is not Frozen, rime-shatter a Frozen one.
+  _SimEnemy? dieTarget() {
+    final plain = on('squad') ? _focusTarget(ens) : firstLiving();
+    if (!rime || simRimeLine.isEmpty) return plain;
+    final living = ens.where((e) => e.isAlive).toList();
+    final frozen = living.where((e) => isFrozen(e.statusEffects)).toList();
+    final thawed = living.where((e) => !isFrozen(e.statusEffects)).toList();
+    if (simRimeLine == 'lock' && thawed.isNotEmpty) return thawed.first;
+    if (simRimeLine == 'shatter' && frozen.isNotEmpty) return frozen.first;
+    return plain;
+  }
+
+  /// The pour the die's Mana face would make (its first; 0 with none).
+  int rimeExpectedPour() {
+    for (final f in c.diceFaces) {
+      if (f['type'] == 'Mana') {
+        return drawerPourOf(s.manaValue((f['value'] as num?)?.toInt() ?? 0),
+            wisdomManaBonusFor(c.wisdom));
+      }
+    }
+    return 0;
+  }
 
   /// The hooks the spell cast reads, when Rime plays.
   _RimeHooks? get rimeHooks => rime ? _RimeHooks(this) : null;
@@ -51,7 +73,7 @@ extension _SimFightRime on _SimFight {
                   stacksOf(e.statusEffects, StatusEffectType.chill) > 0)));
 
   bool _tally(String key, bool happened) {
-    if (happened) simDrawerTally[key] = (simDrawerTally[key] ?? 0) + 1;
+    if (happened) simDrawerCount(key);
     return happened;
   }
 

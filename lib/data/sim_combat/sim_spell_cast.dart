@@ -43,6 +43,15 @@ bool simRimeSaves = false;
 /// spec), not only one that would melt a foe's Chill.
 bool simRimeHoldsAll = false;
 
+/// The sweep's Rime bot lines (QA's spec): '' the plain bot, 'lock' (the
+/// die strikes a foe that is not Frozen), 'shatter' (it strikes a Frozen
+/// one).
+String simRimeLine = '';
+
+/// The sweep's Rime bot: whether it spends down before the die so the
+/// pour can land the pool exactly full (QA's spec).
+bool simRimeSpendDown = false;
+
 /// Whether the simulated Drawer casts after its die (as the fight lets it:
 /// the pour first), not before like the other callings.
 bool simDrawerCastsAfter = true;
@@ -50,6 +59,19 @@ bool simDrawerCastsAfter = true;
 /// The Drawer's events the sweep's climbs saw, by name (exact landings,
 /// freezes, melts, held pours, fights): a hunt for loops and dead engines.
 final Map<String, int> simDrawerTally = {};
+
+/// The floor band of the fight being swept ('f1-9', 'f10+'; set by the
+/// Tower's bot): [simDrawerTally] counts each event under it too.
+String simDrawerBand = '';
+
+/// Counts [key] in [simDrawerTally], and under [simDrawerBand].
+void simDrawerCount(String key) {
+  simDrawerTally[key] = (simDrawerTally[key] ?? 0) + 1;
+  if (simDrawerBand.isNotEmpty) {
+    final banded = '$key@$simDrawerBand';
+    simDrawerTally[banded] = (simDrawerTally[banded] ?? 0) + 1;
+  }
+}
 
 /// Every spell the sweep's climbs cast, by id (read and cleared by the
 /// sweep after each climb, to see which spells carry a run).
