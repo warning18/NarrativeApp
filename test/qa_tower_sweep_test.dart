@@ -63,7 +63,6 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simDrawerTally,
         simRimeBuilds,
         simRimeFreezes,
-        simRimeHoldsAll,
         simRimeLine,
         simRimeSaves,
         simRimeSpendDown,
@@ -301,7 +300,6 @@ void main() {
   if (drawer.contains('nofreeze')) simRimeFreezes = false;
   if (drawer.contains('shatters')) rimeIceHoldsOverride = false;
   if (drawer.contains('saves')) simRimeSaves = true;
-  if (drawer.contains('holdall')) simRimeHoldsAll = true;
   if (drawer.contains('thaws')) rimeChillHoldsOverride = false;
   for (final part in drawer) {
     if (part == 'one') rimeLandingChillsAllOverride = false;

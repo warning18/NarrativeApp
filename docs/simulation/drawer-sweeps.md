@@ -197,7 +197,7 @@ On the re-tuned base (13.8 % / 5.8 %). The sweep now prints the Drawer's events 
 floor band (`DRAWER {...}`: exact landings, freezes, held pours per Rime fight).
 
 - **The Chill holds** in a Rime Drawer's fight (`rimeChillHoldsLive`): it no longer falls at the foe's turn (review 4: one landing a round could never build). `thaws` restores the live decay.
-- **QA's bot lines:** `lock` (the die strikes a foe that is not Frozen), `shatter` (it strikes a Frozen one), `spend` (cast before the die so its Mana face can land the pool exactly full), `build` (Cold Snap while no freeze is in reach). `holdall` holds every pour past the top.
+- **QA's bot lines:** `lock` (the die strikes a foe that is not Frozen), `shatter` (it strikes a Frozen one), `spend` (cast before the die so its Mana face can land the pool exactly full), `build` (Cold Snap while no freeze is in reach). (`holdall`, holding every pour past the top, was removed with the hold in v2.10.351.)
 - **The landing window** (`window=N`: up to N under the top counts as exact).
 
 | Bot (2,000 climbs, careful greedy) | H0 | H3 | Exact / fight (1–9, 10+) | Freezes / fight (1–9, 10+) |
@@ -275,3 +275,31 @@ the round's spells, lands on 1 with a small pour. Ice Lance (3) and Glacier (2, 
 rarely set it off. So with 1-cost Ice spells known, trigger (a) reads in play as
 "a small pour into a nearly empty pool" more than "measure the pour": a design point
 for the manager and the user (for example, reading only the dearest Ice spell known).
+
+### Lock against shatter, 4,000 climbs a cell (QA's seeds from 2001)
+
+| Line | H0 greedy / spell | H3 greedy / spell | Freezes / fight (1–9, 10+) |
+|---|---|---|---|
+| base (core + starters, no Rime) | 14.8 / 12.1 | 5.8 / 4.3 | — |
+| lock (the die strikes a foe that is not Frozen) | 17.4 / 13.7 | 7.8 / 5.8 | 0.30, 0.63 |
+| shatter (the die strikes the Frozen foe) | 18.4 / 14.9 | 8.1 / 6.0 | 0.30, 0.64 |
+
+Rime's lift on these seeds: lock +2.6 / +2.0, shatter +3.6 / +2.3 (H0 / H3 greedy). The two lines are level within noise (a difference's 95 % half-width is about 1.2 points
+at H0): shatter edges it, as QA found. With the Drawer's ice holding against its own
+Shatter, the shatter line gets the critical and keeps the freeze, so it should be at
+least as good; nothing in Rime's numbers depends on which line the bot plays. (These
+4,000 seeds run higher than QA's 1,500: 17.4 for lock against 15.7.)
+
+## v2.10.351: no hold (the user, 16 December)
+
+The user dropped hold-a-pour, the manual hold and Rime's auto-hold alike: holding
+killed the reroll's risk. Every Mana face pours the moment it lands; a pour past the
+top melts the Chill. Removed from the fight (`drawerHoldApi` is now `drawerPoolApi`,
+the pool's listenable only) and from the simulator's bot (spend-down stays: playing
+around the risk, not avoiding it). The hold fired 0.002 times a fight, so:
+
+| QA's seeds, 1,500 climbs, careful greedy | H0 | H3 | Landings / fight, 10+ | Freezes / fight, 10+ | Fresh floor |
+|---|---|---|---|---|---|
+| base (core + starters) | 14.0 | 5.7 | — | — | — |
+| Rime (lock), with the hold (v2.10.350) | 15.7 | 6.9 | 0.89 | 0.62 | 15.9 |
+| **Rime (lock), no hold** | **15.7** | **7.0** | 0.89 | 0.62 | 15.9 |

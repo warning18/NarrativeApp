@@ -1,8 +1,8 @@
 part of '../fight_screen.dart';
 
 /// The Drawer's orientations in the fight (drawer_rime.dart; the core is
-/// fight_rounds.dart's _drawerPourFace), and the hold of a pour: the hooks
-/// UX-2's long-press on the landed Mana die plugs into.
+/// fight_rounds.dart's _drawerPourFace), and the pool's listenable for the
+/// mana meter.
 ///
 /// Rime: a pour that lands the pool exactly on the cost of an Ice spell the
 /// Drawer knows chills the foe that hits hardest and can still freeze (once
@@ -11,10 +11,8 @@ part of '../fight_screen.dart';
 /// the Drawer two turns running; its ice holds against its own Shatter;
 /// Brittle, Rime Bite, Glass Shards and Absolute Zero.
 ///
-/// The hold (hold-a-pour, UX-2's idea A): a long-press on the landed Mana
-/// die takes its drop out of the pool and hangs it on the die; a second
-/// long-press, a reroll of that die, or Confirm releases it, and it pours
-/// then (the engine reads the pour as it lands in the pool).
+/// No hold (the user, 16 December): every Mana face pours the moment it
+/// lands, and a pour past the top costs its melt.
 extension _FightDrawer on _FightScreenState {
   /// The foes a Rime landing or spell can still freeze this round.
   bool _rimeCanFreeze(_EnemyMember e) =>
@@ -129,60 +127,8 @@ extension _FightDrawer on _FightScreenState {
     }
   }
 
-  // --- The hold of a pour (UX-2's hooks) ---
-
-  /// Tells the hold's listeners the pool or a held drop moved.
+  /// Tells the pool's listeners the pool moved.
   void _drawerChanged() {
     if (_drawer) _drawerTick.value++;
   }
-
-  /// Whether the player's die [actorId] can be held now: a Drawer's landed
-  /// Mana face that poured, not yet held, between the rolls.
-  bool drawerCanHold(String actorId) =>
-      _drawer &&
-      !_rolling &&
-      !_over &&
-      _currentFaces[actorId]?.type == 'Mana' &&
-      _drawerPoured > 0 &&
-      (_drawerHeld[actorId] ?? 0) == 0;
-
-  /// Holds the drop the die [actorId] poured: out of the pool, on the die.
-  void drawerHold(String actorId) {
-    if (!drawerCanHold(actorId)) return;
-    _update(() {
-      final drop = min(_drawerPoured, _mana);
-      _mana -= drop;
-      _drawerHeld[actorId] = drop;
-    });
-    _drawerChanged();
-  }
-
-  /// Releases the drop held on the die [actorId] into the pool (a second
-  /// long-press, a reroll of that die, Confirm): it pours then, and Rime
-  /// reads it as a pour.
-  void drawerRelease(String actorId) {
-    final drop = _drawerHeld.remove(actorId) ?? 0;
-    if (drop <= 0) return;
-    _update(() {
-      final pour = drawerPour(_mana, drop, _maxMana);
-      _mana = pour.pool;
-      _rimeAfterPour(pour.overflow);
-    });
-    _drawerChanged();
-  }
-
-  /// Releases every held drop (Confirm, the round's end).
-  void drawerReleaseAll() {
-    for (final id in _drawerHeld.keys.toList()) {
-      drawerRelease(id);
-    }
-  }
-
-  /// The drop held on the die [actorId] (0 when none).
-  int drawerHeldOf(String actorId) => _drawerHeld[actorId] ?? 0;
-
-  /// The pool's level once the drop on [actorId] is released (the dashed
-  /// ghost in the vial), and whether it would pass the top.
-  ({int pool, int overflow}) drawerPreviewRelease(String actorId) =>
-      drawerPour(_mana, drawerHeldOf(actorId), _maxMana);
 }

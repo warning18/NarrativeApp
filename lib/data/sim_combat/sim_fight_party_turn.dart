@@ -328,13 +328,10 @@ extension _SimFightPartyTurn on _SimFight {
       if (again && drawer && face.type == 'Mana' && !blank(face)) {
         final pour =
             drawerPourOf(s.manaValue(face.value), wisdomManaBonusFor(c.wisdom));
-        // Rime's bot holds a pour that would pass the top.
-        if (!rimeHolds(pour)) {
-          final overflow = max(0, c.mana + pour - c.maxMana);
-          c.mana = min(c.maxMana, c.mana + pour);
-          brim();
-          rimeAfterPour(overflow);
-        }
+        final overflow = max(0, c.mana + pour - c.maxMana);
+        c.mana = min(c.maxMana, c.mana + pour);
+        brim();
+        rimeAfterPour(overflow);
       }
     } while (again);
     face = applyFaceAssignment(
@@ -798,9 +795,7 @@ extension _SimFightPartyTurn on _SimFight {
       guardArmed = !s.isEmpty;
       c.currentHealth = min(c.maxHealth, c.currentHealth + s.guardHeal);
     }
-    // Rime's bot holds the face's pour if it would pass the top.
-    final held = drawer && face.type == 'Mana' && rimeHolds(result.manaGained);
-    if (result.manaGained > 0 && !held) {
+    if (result.manaGained > 0) {
       // The armour meter: a share of a Mana face's mana wards the hero.
       if (armourMeter) addMeter(armourMeterFromMana(result.manaGained));
       final before = c.mana;

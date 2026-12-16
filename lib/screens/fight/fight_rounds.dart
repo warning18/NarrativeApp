@@ -51,14 +51,6 @@ extension _FightRounds on _FightScreenState {
     final mana = drawerPourOf(
         _signedValue(actor, face).value, wisdomManaBonusFor(actor.wisdom));
     _drawerPoured = mana;
-    // Rime: a pour that would pass the top (and melt the foes' Chill) is
-    // held on the die (fight_drawer.dart): the player makes room, then
-    // releases it, or Confirm does.
-    if (_rime && mana > 0 && _mana + mana > _maxMana) {
-      _drawerHeld[actor.id] = mana;
-      _drawerChanged();
-      return;
-    }
     final pour = drawerPour(_mana, mana, _maxMana);
     _mana = pour.pool;
     // Brimming Hand: once a round, a pour that leaves the pool 1 or 2 short
@@ -99,11 +91,6 @@ extension _FightRounds on _FightScreenState {
     final acting = _actingParty;
     // The locks kept through this roll are frozen for the round.
     _dieLocks.rolled();
-    // A held drop pours as its die is rolled again (a face rolled away keeps
-    // its pour).
-    for (final actor in _actingParty) {
-      if (!_lockedActorIds.contains(actor.id)) drawerRelease(actor.id);
-    }
 
     final rolled = <String, DiceFaceResult>{};
     final isReroll = _rollCount > 0;
@@ -282,8 +269,6 @@ extension _FightRounds on _FightScreenState {
   Future<void> _confirmRoll(
       Map<String, dynamic> skills, Map<String, dynamic> items) async {
     if (_currentFaces.isEmpty || _over) return;
-    // Confirm releases the drops held on the Drawer's dice.
-    drawerReleaseAll();
     final lang = ref.read(appLanguageProvider);
 
     // Safety-net backfill for the forced-3rd-roll path (no player input is
@@ -844,7 +829,6 @@ extension _FightRounds on _FightScreenState {
       _rollCount = 0;
       _drawerPoured = 0;
       _rimeLanded = false;
-      _drawerHeld.clear();
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
       _drawerHandsUsed = false;
@@ -1105,7 +1089,6 @@ extension _FightRounds on _FightScreenState {
       _rollCount = 0;
       _drawerPoured = 0;
       _rimeLanded = false;
-      _drawerHeld.clear();
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
       _drawerHandsUsed = false;
