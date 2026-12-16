@@ -1,5 +1,6 @@
 // The Drawer's Rime (docs/proposals/drawer-skills.md §3): "measure your
-// pour". Off (drawerRimeLive) until QA plays it and the user says so.
+// pour". Live since v2.10.352 (the user's go): every mage plays Rime
+// until the orientation is chosen at creation.
 //
 // - Engine (the user's pick, trigger (a)): a pour that lands the pool
 //   exactly on the cost of an Ice spell the Drawer knows (once a round)
@@ -28,7 +29,7 @@ import 'spells.dart';
 import 'status_effect.dart';
 
 /// Whether the Drawer's Rime plays (with the core).
-const bool drawerRimeLive = false;
+const bool drawerRimeLive = true;
 @visibleForTesting
 bool? drawerRimeOverride;
 bool get drawerRimeOn => drawerRimeOverride ?? drawerRimeLive;

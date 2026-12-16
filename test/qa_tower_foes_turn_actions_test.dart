@@ -410,7 +410,16 @@ Future<void> _guard(
     final after = await bar.use(c);
     // The antidote cures the hero: its button leaves the bar with the
     // affliction.
-    expect(after.of(signal), c == _antidote ? isNull : before.of(signal)! - 1,
+    // A spell takes its cost from the mana (2 for the Drawer's Arcane Bolt,
+    // no Ash Well discount since v2.10.352): any drop is the tap going
+    // through; a potion or the antidote takes one.
+    expect(
+        after.of(signal),
+        c == _antidote
+            ? isNull
+            : signal == 'mana'
+                ? lessThan(before.of(signal)!)
+                : before.of(signal)! - 1,
         reason: '$name: once the foes\' turn is over, $c is used on a tap '
             '($signal ${before.of(signal)} before, '
             '${after.of(signal) ?? 'off the bar'} after)');
