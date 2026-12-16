@@ -189,6 +189,7 @@ first build: review §5).
 | Bolt | S | spell, 4, Electricity | 6 damage, +2 per spark held (max +6) | Hoarder |
 | Grounding | S | passive | A zap on a foe already Charged adds 2 Charge | Rod |
 | Spill Over | S | spell, 1 | The next pour this round counts double toward sparks only | all |
+| Lightning Ward | S | spell, 2 | Block = 2 per spark held | Rod |
 | ★ ◆ Arc · ◆ Measure | S | shared | (§2) | Static Field, all |
 | ★ Thunderhead | H | passive | The evoke hits ×3 instead of ×2 | Hoarder |
 | ★ Fork | H | passive | Each zap jumps to a second foe (half its damage, no Charge) | Static Field |
@@ -220,9 +221,9 @@ Changes: *Ground Wire* (beaten by Lightning Rod) became Grounding; *Overcharge*
 | Clot | S | spell, 1 | Spend 4 Spilt: 2 mana (once a round) | all |
 | Quickening | S | trigger | When Spilt reaches 5 from below, the next spell costs 1 less; used up when cast; armed again only after Spilt falls under 5 (spent) and climbs back | Bloodrush |
 | Bloodhound | S | passive | Spells +1 damage per 25 % health missing (max +3) | Bloodrush |
+| Bleed Out | S | spell, 2 | A bleeding foe takes all its bleed's turns left at once | Bleed |
 | ★ Frenzy | H | passive | At 5 Spilt or more, the first spell each round casts twice (the copy heals nothing) | Bloodrush |
 | ★ Open Wounds | H | passive | A bleeding foe takes +2 from your spells | Bleed |
-| High Water | H | trigger | Red Tide comes at 7 Spilt, not 10 (still within the cap) | Leech |
 | ◆ Red Lightning · ◆ Cold Blood · ◆ Blood Rhythm · ◆ Blood Alchemy | H | shared bridges | (§2) | combos |
 | ★ Exsanguinate | X | spell, all Spilt (min 5) | Damage = 2 × the Spilt spent | Bloodrush |
 | Undying Vein | X | trigger | Once a fight, at 0 health: back at 1 health (no free spell) | Leech |
@@ -236,29 +237,29 @@ with a cap (QA: "a gauge, not a threshold"); the *Sanguine Pool* sub-build is go
 
 ### Rime (exactly full)
 
-- **Meter:** the live **Chill** on each foe.
+- **Meter:** the live **Chill** on each foe. In a Rime Drawer's fight it **holds**: it does not fall at the foe's turn (the live rule takes 1); Fire, a freeze and going over the top still clear it (revision 3: one landing a round now builds).
 - **Engine:** each time a pour lands the pool **exactly** full (once a round), every foe gains 1 Chill. Ice spells chill as today.
-- **Payoff:** the live freeze at 3 Chill (the foe loses its turn, or its landed die with the foes' dice on; a boss resists; never two turns running), and the live Shatter.
+- **Payoff:** the live freeze at 3 Chill (the foe loses its turn, or its landed die with the foes' dice on; a boss resists; never two turns running), and the live Shatter. **Rime's ice holds against the Drawer's own Shatter**: its physical hit on a Frozen foe still strikes critical, and the freeze stays (revision 3: the live rule let the Drawer's own die undo the turn it paid to skip, and Frostlock fought Shatterer).
 - **Risk:** going over the top **melts**: every foe's Chill goes to 0.
 - **Sub-builds:** *Frostlock* (freeze, a control game), *Shatterer* (freeze, then break), *Bulwark* (defence from exact landings).
 
 | Skill | Tier | Kind / cost | Effect | Serves |
 |---|---|---|---|---|
-| ★ Hoarfrost Face | S | face (Mana 1, Ice) | If it lands the pool exactly full, +1 more Chill on the foe you target | all |
-| ★ Still Air | S | spell, 3 | +2 Chill on a foe | Frostlock |
+| Hoarfrost Face | S | face (Mana 1, Ice) | If it lands the pool exactly full, +1 more Chill on the foe you target | all |
+| ★ Still Air | S | spell, 1 | +2 Chill on a foe | Frostlock |
 | ★ Glacier | S | spell, 2 | Block = the pool | Bulwark |
-| ★ Brittle | S | passive | Frozen foes take +2 from every hit | Shatterer |
-| Cold Snap | S | spell, 1 | +1 Chill on every foe | Frostlock |
+| ★ Brittle | S | passive | Frozen foes take +50 % from every hit of yours | Shatterer |
+| ★ Cold Snap | S | spell, 1 | +1 Chill on every foe | Frostlock |
 | Icicle | S | trigger | An exact landing also deals 2 to every foe | Shatterer |
 | Frozen Ward | S | trigger | An exact landing also gives 4 block | Bulwark |
 | Brim Guard | S | trigger | The first exact landing each fight gives block = the pool | Bulwark |
-| ★ ◆ Ice Lance · ◆ Measure | S | shared | (§2) | Shatterer, all |
+| ★ ◆ Ice Lance · ◆ Measure | S | shared | (§2; Measure comes with the second build) | Shatterer, all |
 | ★ Glass Shards | H | trigger | A Shatter also hits the other foes for half | Shatterer |
 | ★ Rime Bite | H | passive | Your spells deal +1 per Chill on their target | Frostlock |
 | ◆ Hail Cell · ◆ Cold Blood · ◆ Thaw Burst · ◆ Ice Cadence | H | shared bridges | (§2) | combos |
 | ★ Absolute Zero | X | trigger | Once a fight, after 15 Chill laid in all: every foe that can freeze is Frozen (not a boss; not two turns running) | Frostlock |
 | Shatterpoint | X | passive | Any Ice spell of yours on a Frozen foe shatters it (Glass Shards splashes once a round) | Shatterer |
-| Winter's Heart | X | passive | Going over the top melts only half the Chill (rounded down) | Bulwark |
+| Winter's Heart | X | passive | A pour past the top no longer melts: each point past the top lays 1 Chill on the foe you target | Bulwark |
 
 Changes: Frost is the live Chill; *Measured Pour* is the core's *hold*, replaced by
 Brim Guard; *Permafrost* (frozen two moves) is gone, Rime Bite replaces it; the shatter
@@ -267,6 +268,16 @@ needs no 6; Winter's Heart no longer freezes on overflow.
 **The set-up time** (finding 5): Ice spells chill as today and Still Air adds 2, so a
 foe can be frozen in round 2 of a 3-round fight: the exact landings are the
 engine that keeps it going on long fights, not the only way in.
+
+**Revision 3, as built in the simulator (v2.10.349):** the first build is Cold Snap,
+Still Air (1 mana), Ice Lance, Glacier, Brittle (+50 %), Glass Shards, Rime Bite and
+Absolute Zero; Hoarfrost Face and Measure come with the second build (a face and a
+pour to steer need the fight's buttons first). Still Air at 2 or 3 made the freeze
+cost a round's damage, and Rime played under the plain Drawer; at 0 it was a lock
+(+14 points). *Fire is Rime's trade-off, kept on purpose*: Ember Wave melts the
+Drawer's own Chill, and the spell button says so ("melts 4 Chill") before the tap.
+*Winter's Heart* changed because holding a pour made going over the top a choice:
+the huge skill now turns the overflow into Chill instead of saving it.
 
 ### Confluence (mixing)
 
@@ -340,14 +351,12 @@ spell (review 3, finding 1).
 | ★ ◆ Measure | S | shared | (§2) | Finale |
 | ★ Crescendo | H | trigger | A spell cast at ×3 hits every foe | Finale |
 | ★ Steady Hand | H | passive | Spells of listed cost 3 or more add +0.75 to the chain (not +0.5) | Finale |
-| Duet | H | passive | Refrain does not count as the round's last spell (one more step after it) | Refrain |
 | ◆ Storm Chorus · ◆ Ice Cadence · ◆ Blood Rhythm · ◆ Chain Reaction | H | shared bridges | (§2) | combos |
 | ★ Symphony | X | passive | The chain's cap is ×4 | Finale |
 | Endless Refrain | X | passive | Refrain twice a round, the second at +1 cost | Refrain |
 | Perfect Pitch | X | passive | Once a round, a cheaper spell holds the chain instead of breaking it | Metronome |
 
-Changes: the chain is kept across rounds (the old *Da Capo* is the rule now; Duet
-replaces it); the step is +0.5 with a ×3 cap; Grace Note and Refrain are no longer
+Changes: the chain is kept across rounds (the old *Da Capo* is the rule now); the step is +0.5 with a ×3 cap; Grace Note and Refrain are no longer
 free; Symphony raises the cap instead of squaring; Perfect Pitch holds once a round,
 not always.
 
@@ -380,7 +389,7 @@ orientation's main chance.
 
 | | Tempest | Blood | Rime | Confluence | Echo |
 |---|---|---|---|---|---|
-| **Human** (*a second chance*) | The first discharge each fight does not hurt | The first health payment each fight costs 1 less | The first overflow each fight does not melt | The first smother each fight is ignored | The first broken chain each fight does not drain |
+| **Human** (*a second chance*) | The first discharge each fight does not hurt | The first health payment each fight costs 1 less | The first exact landing each fight lays 2 Chill | The first smother each fight is ignored | The first broken chain each fight does not drain |
 | **Elf** (*precision*) | Sparks aim at the foe with the most Charge (a Shock sooner) | Spilt +1 for each 4 health paid | Once a fight, one short of full counts as exact | A Prism Face counts as two elements | Step Faces count two higher |
 | **Dwarf** (*endurance*) | A 4th spark becomes 2 block (Insulate's half) | Block is paid before health | +2 block while any foe is Frozen | Heat never falls between rounds | A broken chain keeps half the pool |
 | **Orc** (*force*) | A discharge also hits every foe for 1 | Bloodletting +2 damage | A Shatter spreads 1 Chill to the other foes | Wildfire's burns +1 each | A broken chain hits its target for the mana drained |
@@ -436,18 +445,37 @@ better (`fishall` 14.5 %). The orientations start from there (review 3, finding 
 | 3.3 | The core too strong | Cut (above) |
 | 3.4 | Blind and Mire need the foes' dice | Plain cuts on the next hit while the foes' dice are off; the die versions when they go live |
 | 3.5 | Rime freezes in round 1 | The Drawer starts empty (the Ash Well's start), so 5 mana in round 1 needs pours first; Still Air is now 3 (Still Air + Ice Lance: 6). Rime's sweep checks it against the 1.5× rule |
-| 3.6 | Blood's heal cap; Quickening; Red Tide | 3 a round for a starting mage (+1 per 15 max health over 45); Quickening re-arms only after Spilt is spent under 5; *Red Tide* is only the payoff (the skill is High Water) |
+| 3.6 | Blood's heal cap; Quickening; Red Tide | 3 a round for a starting mage (+1 per 15 max health over 45); Quickening re-arms only after Spilt is spent under 5; *Red Tide* is only the payoff (the skill High Water is cut in revision 3) |
 | 3.7 | Confluence starved; Bellows | A spell fuses with the one before it, this round or the last: one spell a round fuses; Bellows once a round |
 | 3.8 | Cap conflicts; Elf cells | Each growing bonus states its cap (never above +6; Bloodhound +3, Bolt +6); the Elf's Tempest and Confluence cells changed (§5) |
 | 3.10 | 5/3/1 against the asked 10/6/3 | The first build is a slice, swept first; the **second build** (below) completes 10/6/3 per orientation |
 
 **The second build** (after each orientation's first build meets the targets):
-- **Tempest:** Bolt, Grounding, Spill Over (standard); Lightning Rod (high); Ball Lightning, Supercell (huge).
-- **Blood:** Thin Blood, Scab, Clot, Quickening, Bloodhound (standard); High Water (high); Undying Vein, Crimson Sea (huge).
+- **Tempest:** Bolt, Grounding, Spill Over, Lightning Ward (standard); Lightning Rod (high); Ball Lightning, Supercell (huge).
+- **Blood:** Thin Blood, Scab, Clot, Quickening, Bloodhound, Bleed Out (standard); Undying Vein, Crimson Sea (huge).
 - **Rime:** Cold Snap, Icicle, Frozen Ward, Brim Guard (standard); Shatterpoint, Winter's Heart (huge).
 - **Confluence:** Reagent, Fuse Ward, Mixed Palette, Smoulder (standard); Prismatic (high); Inferno, Elemental Crown (huge).
-- **Echo:** Tempo, Rising Bolt, Rest, Counterpoint, Canon (standard); Duet (high); Endless Refrain, Perfect Pitch (huge).
+- **Echo:** Tempo, Rising Bolt, Rest, Counterpoint, Canon (standard); Endless Refrain, Perfect Pitch (huge).
 - **The bridges** come with the second build of either side, so each is swept with both engines' first builds in place.
+
+## 9. Revision 3: QA's review 4
+
+| # | Finding | Answer |
+|---|---|---|
+| 1 | Rime's Chill does not build (the live decay takes 1 a foe turn) | In a Rime fight the Chill holds; Fire, a freeze and overflow still clear it (built and swept, v2.10.349) |
+| 2 | Holding a pour kills Winter's Heart and the Human Rime cell | Winter's Heart turns the overflow into Chill on a chosen foe; the Human's Rime cell: the first exact landing each fight lays 2 Chill |
+| 3 | Brimming Hand makes the exact landing nearly free | Swept: it already fills a pour 1 or 2 short, so a wider window adds nothing; Rime with the starters is +2.2 / +1.4 over the plain Drawer, not trivial |
+| 4 | Shatter ends the freeze; Ember Wave melts Rime's Chill | Rime's ice holds against the Drawer's own Shatter (built); Fire melting Rime's Chill is a kept trade-off, shown on the spell button |
+| 5 | The empty start delays set-up | Swept by band: Rime's freezes come as often on floors 1–9 (0.28 a fight) as on 10+ (0.33); the empty start stays for now |
+| 6 | Tempest, Blood and Confluence numbers | Set in each orientation's PR with its own bot (QA writes each spec) |
+| 7 | The 10/6/3 recount | Fixed: Tempest +Lightning Ward, Blood +Bleed Out (standard); High Water and Duet cut (high) |
+| 8 | An orientation sweep needs its own bot | Rime's bot built from QA's spec (lock, shatter, spend-down, build, holdall) |
+
+**Still open (to the manager and the user):** the exact landing fires 0.06 times a
+fight on floors 10+ and a freeze 0.33. The pool rarely sits near its top, because
+spells spend it every round. Rime is worth playing (+2 points) but is not *felt*.
+Reaching about one freeze a fight needs another trigger, for example "pour exactly
+what your next Ice spell costs", or a brim line partway up the pool.
 
 ## 7. What comes next
 
