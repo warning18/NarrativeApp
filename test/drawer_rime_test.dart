@@ -120,6 +120,16 @@ void main() {
     expect(rimeColdSnap.target, SpellTarget.allEnemies);
   });
 
+  test('the trial kit follows the Tower floor; whole outside the Tower', () {
+    expect(rimeTrialSpellsAt(1), isEmpty);
+    expect(rimeTrialSpellsAt(3), [rimeColdSnapId, rimeStillAirId]);
+    expect(rimeTrialSpellsAt(0), hasLength(rimeSpells.length));
+    expect(rimeTrialKitAt(4), isEmpty);
+    expect(rimeTrialKitAt(12),
+        {DrawerRimeSkill.brittle, DrawerRimeSkill.rimeBite});
+    expect(rimeTrialKitAt(0), DrawerRimeSkill.values.toSet());
+  });
+
   test('the sweep\'s schedule deals standard, high and huge by band', () {
     expect(rimeSpellsAt(1), isEmpty);
     expect(rimeSpellsAt(9), hasLength(4));

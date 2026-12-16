@@ -186,7 +186,17 @@ jobs:
       - name: Build APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/release.keystore', runner.temp) || '' }}
-        run: flutter build apk --release
+        # Gradle sometimes fails to download Flutter's engine artifacts
+        # (a corrupt NDK zip, an unresolved armeabi_v7a_release). A real
+        # build error fails all three tries; a download error passes on the
+        # next one, so the job no longer needs a manual re-run.
+        run: |
+          for try in 1 2 3; do
+            flutter build apk --release && exit 0
+            echo "Build APK failed (try $try of 3)."
+            [ "$try" -lt 3 ] && sleep 20
+          done
+          exit 1
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v7

@@ -55,3 +55,24 @@ On the face picked for the new skill, the wheel shows generic labels (I ATK, I D
 - 21 (floor 11, merchant event, before the fight): "Shouldn't the merchant have its own screen? I think we built it already." TowerMerchantRoom / TowerStoreMenu exist on main. Owner: UX to check why the room did not show.
 
 Answers (7 Dec): 18 is the pouch plates (Gear / Supplies / Purse names off, kept for screen readers); 19 is the tight fan; 20 is the door strip on top of each card, 4 new + 2 reused (Art, 168×32); 21 is the merchant card opening straight into the room. UX-2 builds 18 + 19 as v2.10.239 and 21 as v2.10.240, picture first.
+
+## 22–23. Phone notes, 9 Dec (floor 4)
+
+- 22 (`docs/feedback/2026-12-09-pantheon-foe-banner.jpg`): on "Choose a clan" (the pantheon), the next foe's red banner from the bonfire shows at the bottom right. "Pantheon should not have the banner next fight." Owner: UX (bug); QA guard.
+- 23 (`docs/feedback/2026-12-09-doors-double-tap.jpg`): on the three-door choice, a double tap on a card should pick it at once. Owner: UX.
+
+## 24. Weather values in colour (9 Dec)
+
+Screenshot: `docs/feedback/2026-12-09-weather-values-colour.jpg`. On the floor's weather strip and the weather pop-in, show each effect value (Fire −30%, Water +20%, Lightning +20%) bold and coloured: green for a rise, red for a drop. Owner: UX-2, picture first.
+
+## 25. Pouch hand: swipe up or double tap to open (9 Dec)
+
+Screenshot: `docs/feedback/2026-12-09-pouch-swipe-up.jpg`. In the fanned pouch hand after a floor, swiping a card up, or double tapping it, opens that pouch, like Take. Seen on the same screen: the "Next: Street Bandit / Tap again to fight" tip covers the Take button. Owner: UX-2.
+
+## 26. Ambush skips the bonfire (10 Dec)
+
+Screenshot: `docs/feedback/2026-12-10-ambush-skips-bonfire.jpg` (floor 2, "Ambush: foes strike first"). The hero still sits at the bonfire with a Fight button. "When ambushed upon arriving on the floor you don't go through the bonfire." An ambush floor should go straight from the climb into the fight, with no bonfire stage. Owner: UX-2 (the floor flow), Core if the engine needs a change; QA guard.
+
+## 27. Pre-fight screen in pixel art (10 Dec)
+
+Screenshot: `docs/feedback/2026-12-10-prefight-pixelart.jpg` (ambush storyboard frame 3, floor 2). The ambush keeps the pre-fight screen. "Start to enhance this interface with pixel art": the chips, foe card, die card and Enter Battle button are plain app widgets over the stair plate. Owner: UX-2, picture first; Art for any painted pieces (cost first, the user's go in the Art session).
