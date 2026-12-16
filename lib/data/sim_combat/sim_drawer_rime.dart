@@ -92,13 +92,27 @@ extension _SimFightRime on _SimFight {
       }
       return;
     }
-    if (rimeExactUsed || !rimeExactLanding(c.mana, c.maxMana, overflow)) {
+    if (rimeExactUsed ||
+        !rimeLandingOf(c.mana, c.maxMana, overflow, iceCosts: [
+          for (final s in c.knownSpells)
+            if (s.element == 'Ice') s.manaCost,
+        ])) {
       return;
     }
     rimeExactUsed = true;
     _tally('exact', true);
-    for (final e in ens.where((e) => e.isAlive).toList()) {
-      rimeChillFoe(e, rimeExactChill);
+    final living = ens.where((e) => e.isAlive).toList();
+    if (rimeLandingChillsAll) {
+      for (final e in living) {
+        rimeChillFoe(e, rimeExactChill);
+      }
+    } else {
+      final hooks = _RimeHooks(this);
+      final open = living.where(hooks.canFreeze).toList();
+      if (open.isNotEmpty) {
+        rimeChillFoe(open.reduce((a, b) => a.damage >= b.damage ? a : b),
+            rimeExactChill);
+      }
     }
   }
 

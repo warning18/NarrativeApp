@@ -236,6 +236,36 @@ bool rimeExactLanding(int pool, int maxMana, int overflow) =>
     pool <= maxMana &&
     pool >= maxMana - rimeLandingWindow;
 
+/// What Rime's landing is measured against (the user picks; swept in
+/// docs/simulation/drawer-sweeps.md): the pool's top ('top', the live
+/// rule), the cost of an Ice spell the Drawer knows ('spell': "pour exactly
+/// what your Ice spell costs"), or half the pool ('half').
+const String rimeTriggerLive = 'top';
+@visibleForTesting
+String? rimeTriggerOverride;
+String get rimeTrigger => rimeTriggerOverride ?? rimeTriggerLive;
+
+/// Whether a pour that left the pool at [pool] out of [maxMana], with
+/// [overflow] past the top, is Rime's landing under [rimeTrigger]
+/// ([iceCosts]: the costs of the Ice spells known, for 'spell').
+bool rimeLandingOf(int pool, int maxMana, int overflow,
+    {Iterable<int> iceCosts = const []}) {
+  if (overflow > 0) return false;
+  return switch (rimeTrigger) {
+    'spell' => pool > 0 && iceCosts.contains(pool),
+    'half' => maxMana > 0 && pool == (maxMana + 1) ~/ 2,
+    _ => rimeExactLanding(pool, maxMana, overflow),
+  };
+}
+
+/// Whether Rime's landing chills every foe (else only the one that hits
+/// hardest and can still be frozen).
+const bool rimeLandingChillsAllLive = true;
+@visibleForTesting
+bool? rimeLandingChillsAllOverride;
+bool get rimeLandingChillsAll =>
+    rimeLandingChillsAllOverride ?? rimeLandingChillsAllLive;
+
 /// Whether the foes' Chill holds in a Rime Drawer's fight: it does not fall
 /// at the foe's turn (the live rule takes 1), so the landings build it;
 /// Fire, a freeze and a pour past the top still clear it.
@@ -245,10 +275,12 @@ bool? rimeChillHoldsOverride;
 bool get rimeChillHolds => rimeChillHoldsOverride ?? rimeChillHoldsLive;
 
 /// A foe's stacks at its turn in a Rime fight: the live decay, the Chill
-/// kept when [rimeChillHolds].
-List<StatusEffect> rimeDecay(List<StatusEffect> effects) {
+/// kept when [rimeChillHolds], unless the foe [resists] (a boss or a foe
+/// with phases: a held Chill would sit at the cap all fight).
+List<StatusEffect> rimeDecay(List<StatusEffect> effects,
+    {bool resists = false}) {
   final decayed = decayStacks(effects);
-  if (!rimeChillHolds) return decayed;
+  if (!rimeChillHolds || resists) return decayed;
   final chill = stacksOf(effects, StatusEffectType.chill);
   return [
     for (final e in decayed)

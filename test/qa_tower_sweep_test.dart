@@ -30,7 +30,9 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
         rimeChillHoldsOverride,
         rimeExactChillOverride,
         rimeIceHoldsOverride,
-        rimeLandingWindowOverride;
+        rimeLandingChillsAllOverride,
+        rimeLandingWindowOverride,
+        rimeTriggerOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -302,6 +304,10 @@ void main() {
   if (drawer.contains('holdall')) simRimeHoldsAll = true;
   if (drawer.contains('thaws')) rimeChillHoldsOverride = false;
   for (final part in drawer) {
+    if (part == 'one') rimeLandingChillsAllOverride = false;
+    if (part.startsWith('trigger=')) {
+      rimeTriggerOverride = part.substring(8);
+    }
     if (part.startsWith('window=')) {
       rimeLandingWindowOverride = int.parse(part.substring(7));
     }
