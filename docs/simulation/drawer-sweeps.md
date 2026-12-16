@@ -289,3 +289,16 @@ climbs, careful greedy:
 Reading only the dearest spell puts the engine back where "exactly full" was: a
 landing about once in twenty fights, freezes only from the spells. The measuring
 would bite, but too rarely to be felt.
+
+### Lock against shatter, 4,000 climbs a cell (QA's seeds from 2001)
+
+| Line | H0 greedy / spell | H3 greedy / spell | Freezes / fight (1–9, 10+) |
+|---|---|---|---|
+| lock (the die strikes a foe that is not Frozen) | 17.4 / 13.7 | 7.8 / 5.8 | 0.30, 0.63 |
+| shatter (the die strikes the Frozen foe) | 18.4 / 14.9 | 8.1 / 6.0 | 0.30, 0.64 |
+
+The two lines are level within noise (a difference's 95 % half-width is about 1.2 points
+at H0): shatter edges it, as QA found. With the Drawer's ice holding against its own
+Shatter, the shatter line gets the critical and keeps the freeze, so it should be at
+least as good; nothing in Rime's numbers depends on which line the bot plays. (These
+4,000 seeds run higher than QA's 1,500: 17.4 for lock against 15.7.)
