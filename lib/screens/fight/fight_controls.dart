@@ -142,7 +142,8 @@ extension _FightControls on _FightScreenState {
               children: [
                 Text(tr(ref, key), style: theme.textTheme.titleMedium),
                 const SizedBox(height: 2),
-                Text(tr(ref, 'rime_passive_unlocked'),
+                Text(
+                    '${tr(ref, 'rime_passive_unlocked')} ${rimeSkillFloors[s]}',
                     style: theme.textTheme.labelSmall),
                 const SizedBox(height: 8),
                 Text(tr(ref, '${key}_tip'), style: theme.textTheme.bodyMedium),

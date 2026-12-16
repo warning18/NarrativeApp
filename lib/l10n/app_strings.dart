@@ -9487,17 +9487,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Morsure de givre'
   },
   'rime_bite_tip': {
-    AppLanguage.en: 'Your spells deal +1 per Chill on their target.',
-    AppLanguage.fr: 'Vos sorts infligent +1 par Froid sur leur cible.',
+    AppLanguage.en: 'Your spells deal +1 per Chill on the target.',
+    AppLanguage.fr: 'Vos sorts infligent +1 par Froid sur la cible.',
   },
   'rime_glass_shards': {
     AppLanguage.en: 'Glass Shards',
     AppLanguage.fr: 'Éclats de verre',
   },
   'rime_glass_shards_tip': {
-    AppLanguage.en: 'A Shatter also hits the other foes for half.',
+    AppLanguage.en:
+        'When your hit shatters a Frozen foe, the other foes take half of that hit.',
     AppLanguage.fr:
-        'Briser un ennemi gelé touche aussi les autres pour moitié.',
+        'Quand votre coup brise un ennemi gelé, les autres ennemis subissent la moitié de ce coup.',
   },
   'rime_absolute_zero': {
     AppLanguage.en: 'Absolute Zero',
@@ -9505,13 +9506,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'rime_absolute_zero_tip': {
     AppLanguage.en:
-        'Once a fight, after 15 Chill laid in all, every foe that can freeze is Frozen.',
+        'Once a fight, at 15 Chill laid: every foe that can freeze is Frozen (not bosses).',
     AppLanguage.fr:
-        'Une fois par combat, après 15 Froid posés en tout, tout ennemi qui peut geler est gelé.',
+        'Une fois par combat, à 15 Froid posés\u00a0: tout ennemi qui peut geler est gelé (pas les boss).',
   },
   'rime_passive_unlocked': {
-    AppLanguage.en: 'Rime passive',
-    AppLanguage.fr: 'Passif de Givre',
+    AppLanguage.en: 'Rime passive · from Tower floor',
+    AppLanguage.fr: 'Passif de Givre · à partir de l’étage',
   },
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
   'spells_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
