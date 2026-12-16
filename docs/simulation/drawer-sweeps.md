@@ -275,3 +275,17 @@ the round's spells, lands on 1 with a small pour. Ice Lance (3) and Glacier (2, 
 rarely set it off. So with 1-cost Ice spells known, trigger (a) reads in play as
 "a small pour into a nearly empty pool" more than "measure the pour": a design point
 for the manager and the user (for example, reading only the dearest Ice spell known).
+
+### Side trial: only the dearest Ice spell known counts (branch `claude/core-rime-dearest`)
+
+`TOWER_SWEEP_DRAWER=...,rime,lock,dearest` (`rimeDearestOnly`). QA's seeds, 1,500
+climbs, careful greedy:
+
+| Landing reads | H0 | H3 | Landings / fight (1–9, 10+) | Freezes / fight (1–9, 10+) | Fresh floor |
+|---|---|---|---|---|---|
+| every Ice spell's cost (#1637, the user's pick) | 15.7 | 6.9 | 0.12, 0.89 | 0.30, 0.62 | 15.9 |
+| only the dearest Ice spell's | 14.7 | 5.9 | 0.05, 0.02 | 0.28, 0.33 | 15.4 |
+
+Reading only the dearest spell puts the engine back where "exactly full" was: a
+landing about once in twenty fights, freezes only from the spells. The measuring
+would bite, but too rarely to be felt.

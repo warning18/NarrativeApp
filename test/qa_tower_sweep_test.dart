@@ -28,6 +28,7 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
         drawerRimeOverride,
         rimeBrittleShareOverride,
         rimeChillHoldsOverride,
+        rimeDearestOnly,
         rimeExactChillOverride,
         rimeIceHoldsOverride,
         rimeLandingChillsAllOverride,
@@ -305,6 +306,7 @@ void main() {
   if (drawer.contains('thaws')) rimeChillHoldsOverride = false;
   for (final part in drawer) {
     if (part == 'one') rimeLandingChillsAllOverride = false;
+    if (part == 'dearest') rimeDearestOnly = true;
     if (part.startsWith('trigger=')) {
       rimeTriggerOverride = part.substring(8);
     }

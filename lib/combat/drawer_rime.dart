@@ -257,14 +257,23 @@ const String rimeTriggerLive = 'spell';
 String? rimeTriggerOverride;
 String get rimeTrigger => rimeTriggerOverride ?? rimeTriggerLive;
 
+/// A trial: whether only the dearest Ice spell known counts for the
+/// landing (not every Ice spell's cost).
+@visibleForTesting
+bool rimeDearestOnly = false;
+
 /// Whether a pour that left the pool at [pool] out of [maxMana], with
 /// [overflow] past the top, is Rime's landing under [rimeTrigger]
 /// ([iceCosts]: the costs of the Ice spells known, for 'spell').
 bool rimeLandingOf(int pool, int maxMana, int overflow,
     {Iterable<int> iceCosts = const []}) {
   if (overflow > 0) return false;
+  // The side trial (the manager's): only the dearest Ice spell known counts.
+  final costs = rimeDearestOnly && iceCosts.isNotEmpty
+      ? [iceCosts.reduce((a, b) => a > b ? a : b)]
+      : iceCosts;
   return switch (rimeTrigger) {
-    'spell' => pool > 0 && iceCosts.contains(pool),
+    'spell' => pool > 0 && costs.contains(pool),
     'half' => maxMana > 0 && pool == (maxMana + 1) ~/ 2,
     _ => rimeExactLanding(pool, maxMana, overflow),
   };
