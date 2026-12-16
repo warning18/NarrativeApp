@@ -50,3 +50,15 @@ UX-2's sizes (art px, shown x2, hard alpha, one PNG per piece): inkwell body 22x
   | The 3 starter icons 16x16 | skill-icon recipe | 5 |
   | **Total** | | **17 (cap 20)** |
 If the user wants it cheaper: drop the ice crust and the orb (code) = 13, cap 15. Balance 41; after the full 17, 24 left. One batch, a board after the first 12 (body, top, splash, orb) and the icons last. No gens until the user types the go here.
+
+---
+## Update 16 Dec: the ink vial is dropped
+The user dropped the pool look (vial, tube, stopper, pool ink); the game keeps today's mana display. Removed from the pending batch: the inkwell body (2), the OVERFLOW top loop (3) and the pour splash (3) = 8 gens. The code pieces for the pool (the 3 ink segments, droplet and tail) are no longer needed and stay unused in `art/handoff/drawer-ink-code/`.
+**Pending, element pieces only, still waiting for the user's own go typed in my session:**
+| Piece | How | Gens |
+|---|---|---|
+| Spark orb 10x10 (ink-lightning) | paint 32x32, reduce | 2 |
+| Ice crust 24x24 (optional) | pixen 24x24 | 2 |
+| The 3 starter icons 16x16 (Brimming Hand, Open Vein, Two Hands) | skill-icon recipe | 5 |
+| **Total** | | **9, cap 11** (7, cap 9 without the crust) |
+Balance 41, so 32 left after. The other meter and chip parts stay drawn by code (0 gens).
