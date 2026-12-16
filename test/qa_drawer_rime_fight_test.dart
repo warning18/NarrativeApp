@@ -24,9 +24,13 @@ void main() {
       (tester) async {
     drawerCoreOverride = true;
     drawerRimeOverride = true;
+    // Rime alone: the starters (live since v2.10.352) would fill a pour
+    // 1 or 2 short of the top (Brimming Hand).
+    drawerStartersOverride = false;
     addTearDown(() {
       drawerCoreOverride = null;
       drawerRimeOverride = null;
+      drawerStartersOverride = null;
     });
     final max = await enterDrawerFight(tester, faceValue: 2);
     expect(max, 5, reason: 'a starting mage: a pool of 5');

@@ -244,8 +244,11 @@ void main() {
   // player's sweep: the top 15.7 % max, 12.7 % mean (Heat 0).
   // v2.10.344 (#1617, the warrior's floor-10 boss ×0.90): these were
   // 2 / 74 / 6400 and 52 / 348 / 11047.
-  const none = (top: 2, floor20: 79, floorSum: 6476);
-  const all = (top: 53, floor20: 352, floorSum: 11088);
+  // v2.10.352 (the Drawer live for the mage: mana pours as it lands, the
+  // three starters, Rime; the other callings unchanged): these were
+  // 2 / 79 / 6476 and 53 / 352 / 11088.
+  const none = (top: 2, floor20: 93, floorSum: 6593);
+  const all = (top: 56, floor20: 363, floorSum: 11271);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
