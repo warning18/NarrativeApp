@@ -27,7 +27,7 @@ These hold for every skill below and for any skill added later. QA's guards
 - **Pour on landing.** A Mana face pours its mana into the pool the moment the die lands, on the roll or any reroll. A face rerolled away **keeps** what it poured: a reroll is also a way to fish for mana.
 - **The face the die ends on** adds at confirm only what it did not pour (a critical's extra).
 - **Cast mid-round.** Spells can be cast between rolls, before confirming (the game already allows it).
-- **Hold a pour.** Before a pour, the Drawer may hold it: the face shows, the mana does not go in (a tap on the landed face, shown as a stoppered flask). This was the skill *Measured Pour*; Rime cannot be played without it, so every Drawer has it.
+- **No hold** (the user, 16 December 2026): every Mana face pours the moment it lands, and going over the top has its full cost. Holding a pour killed the reroll's risk. A Drawer plays around the top by spending before the roll, not by refusing a pour.
 - **The pool** is 4 + Wisdom (5 for a starting mage). Its state is read as **empty**, **partial**, **exactly full** or **over the top** (mana poured past the top this round, which is lost unless an orientation uses it).
 
 ### Which engine runs (review 2, questions 1 and 2)
@@ -241,7 +241,7 @@ with a cap (QA: "a gauge, not a threshold"); the *Sanguine Pool* sub-build is go
 - **Meter:** the live **Chill** on each foe. In a Rime Drawer's fight it **holds**: it does not fall at the foe's turn (the live rule takes 1); Fire, a freeze and going over the top still clear it (revision 3: one landing a round now builds). **On a boss or a foe with phases it falls as the live rule says**: they resist the freeze, so a held Chill would sit at the cap all fight (−30 % on their hits).
 - **Engine (the user's pick, trigger (a)):** each time a pour lands the pool **exactly on the cost of an Ice spell** the Drawer knows (once a round), the foe that hits hardest and can still freeze gains 1 Chill. *Pour exactly what you will cast.* Ice spells chill as today. (It was "exactly full": a landing came 0.06 times a fight on floors 10+, so Rime was not felt; now 0.9, with 0.6 freezes a fight: `drawer-sweeps.md`.)
 - **Payoff:** the live freeze at 3 Chill (the foe loses its turn, or its landed die with the foes' dice on; a boss resists; never two turns running), and the live Shatter. **Rime's ice holds against the Drawer's own Shatter**: its physical hit on a Frozen foe still strikes critical, and the freeze stays (revision 3: the live rule let the Drawer's own die undo the turn it paid to skip, and Frostlock fought Shatterer).
-- **Risk:** going over the top **melts**: every foe's Chill goes to 0. The pool's top matters only here (and for Brimming Hand): a pour that would pass it is **held** on the die (hold-a-pour, UX-2's long-press: a HOLD seal, the drop hanging on the die, its level previewed on the mana meter; the user keeps today's meter, no vial); a second long-press, a reroll of the die or Confirm releases it.
+- **Risk:** going over the top **melts**: every foe's Chill goes to 0. The pool's top matters only here (and for Brimming Hand). Every pour goes in as it lands (no hold): a reroll near the top is a gamble on the foes' Chill.
 - **Sub-builds:** *Frostlock* (freeze, a control game), *Shatterer* (freeze, then break), *Bulwark* (defence from exact landings).
 
 | Skill | Tier | Kind / cost | Effect | Serves |
@@ -262,8 +262,8 @@ with a cap (QA: "a gauge, not a threshold"); the *Sanguine Pool* sub-build is go
 | Shatterpoint | X | passive | Any Ice spell of yours on a Frozen foe shatters it (Glass Shards splashes once a round) | Shatterer |
 | Winter's Heart | X | passive | A pour past the top no longer melts: each point past the top lays 1 Chill on the foe you target | Bulwark |
 
-Changes: Frost is the live Chill; *Measured Pour* is the core's *hold*, replaced by
-Brim Guard; *Permafrost* (frozen two moves) is gone, Rime Bite replaces it; the shatter
+Changes: Frost is the live Chill; *Measured Pour* (refuse a pour) is gone with the hold,
+Brim Guard in its place; *Permafrost* (frozen two moves) is gone, Rime Bite replaces it; the shatter
 needs no 6; Winter's Heart no longer freezes on overflow.
 
 **The set-up time** (finding 5): Ice spells chill as today and Still Air adds 2, so a
@@ -277,10 +277,9 @@ pour to steer need the fight's buttons first). Still Air at 2 or 3 made the free
 cost a round's damage, and Rime played under the plain Drawer; at 0 it was a lock
 (+14 points). *Fire is Rime's trade-off, kept on purpose*: Ember Wave melts the
 Drawer's own Chill, and the spell button says so ("melts 4 Chill") before the tap.
-*Winter's Heart* changed because holding a pour made going over the top a choice:
-the huge skill now turns the overflow into Chill instead of saving it. Under trigger (a)
-it stays a choice the player makes (release a held drop past the top on purpose);
-the Human's Rime cell (the first landing each fight lays 2 Chill) fires about once a
+*Winter's Heart* turns the overflow into Chill instead of melting it. With no hold
+(the user, 16 December), going over the top is a risk the reroll runs again, so Winter's
+Heart is Rime's insurance and its payoff for gambling near the top; the Human's Rime cell (the first landing each fight lays 2 Chill) fires about once a
 fight on floors 10+ now that landings come 0.9 times a fight.
 
 ### Confluence (mixing)
@@ -410,7 +409,7 @@ orientation's main chance.
 | 3 | Echo and Tempest scale without a ceiling | Every counter resets at the fight's end; evoke ×3, chain ×3 (×4), "+1 per" max +3; Philosopher's Stone and Supercell are per fight |
 | 4 | Blood heals itself into immortality | A heal cap (20 % of max health a round, in points since revision 2); Red Tide heals half and spends Spilt; Quickening is used up; Crimson Sea and Frenzy reworked; Undying Vein gives no free spell |
 | 5 | Payoffs a normal build does not reach | Rime: Ice spells and Still Air chill too (freeze by round 2); Confluence: Bellows has no element, the mage's spells give 3 fusions on day one, no Blood fusions; Echo: the chain spans the fight |
-| 6 | Dead and mandatory skills | Ground Wire, Overcharge, Litmus, Fuse Shield, Scab reworked; *hold a pour* is a core rule; Hoarfrost Face adds Chill; Shatter needs no 6 (*Rime Coat* is not in this document) |
+| 6 | Dead and mandatory skills | Ground Wire, Overcharge, Litmus, Fuse Shield, Scab reworked; *hold a pour* was a core rule, then dropped by the user (no hold); Hoarfrost Face adds Chill; Shatter needs no 6 (*Rime Coat* is not in this document) |
 | 7 | Bridges between opposite goals; Echo's costs | Blood's bridges join health with foe effects (Red Lightning, Cold Blood, Blood Alchemy); Vein Face is Blood's own; Echo's chain is paid over rounds |
 | 8 | Too many words; name clashes | Chill, Charge, Shatter and Burn are the live systems; one meter per orientation (sparks, Spilt, Chill, Heat, chain); sub-builds renamed (Leech, Bulwark, Finale), *Pulse* became Quickening, the Blood fusion Pulse is gone |
 | 9 | Rules that need hidden information | Freeze and blind act on the foe's landed die (UX-2), shown on it or on the plate; every spell button previews its outcome; the chain reads the listed cost; sparks announce their target |
@@ -490,6 +489,6 @@ what your next Ice spell costs", or a brim line partway up the pool.
 - **PR (a), the core** (pour on landing, the pool's states), off: PR #1628, v2.10.347, swept (`drawer-sweeps.md`).
 - **PR (b), the starters**, off, swept against the core alone.
 - **Then one orientation per PR**, its ★ first build and a bot policy; a sweep per orientation at H0 and H3 for the targets (careful player 15 % / 5 % ±3; no orientation above 1.5× another; no single skill or bridge that wins alone; the fresh mage at about floor 14–15).
-- **The core's *hold a pour*** comes with Rime's PR (the first one that needs it).
+- **No hold:** dropped by the user (16 December); removed from the fight and the bot in v2.10.351.
 - **Narrative:** names (Ink, lines, no painting words).
 - **UX:** the pool gauge with its marked sweet spot, the spark orbs, the Spilt and Heat meters, the previews on the spell buttons, the freeze and blind on the foe's die.
