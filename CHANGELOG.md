@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.349+1431]
+
+- The Drawer's Rime, built in the rules and the simulator, off (the mage rework, PR c; the fight's side comes next): a pour that lands the pool exactly full lays Chill on every foe, a pour past the top melts it, and in a Rime fight the Chill no longer falls on its own; the Drawer's ice holds against its own Shatter, and a foe is never frozen by it two turns running. Its first skills (Cold Snap, Still Air, Ice Lance, Glacier, Brittle, Rime Bite, Glass Shards, Absolute Zero) and QA's Rime bot (the lock and shatter lines) are in the simulator. Swept, Rime climbs a little above the plain Drawer (16.0 % / 7.2 % at Heat 0 / 3, inside the targets); docs/simulation/drawer-sweeps.md.
+- A correction to the Drawer's core and starters (off): the simulator's Drawer now casts after its die, as the fight lets it (before, it cast first like the other callings, and the sweeps of v2.10.347 and v2.10.348 read it about 6 points low). Re-tuned to match: a Mana face pours its own mana and the Wisdom bonus comes once, at confirm; Open Vein takes 6 health. The core and the starters now sit a little under today's mage (13.8 % / 5.8 %, against 15.9 % / 6.7 %; the fresh mage to floor 14.8).
+
 ## [2.10.348+1430]
 
 - The Drawer's three starters, built and off (the mage rework, PR b; they play only with the Drawer's core, itself off): each works once a round. Brimming Hand fills a pour that leaves the pool 1 or 2 short of full; Open Vein pays the one mana a spell is short of with 3 health; Two Hands takes 1 off a spell of another element than the fight's last one. Swept with the core, the careful mage climbs as today's does (15.7 % / 7.4 % at Heat 0 / 3, against 15.9 % / 6.7 %; the fresh mage to floor 15.0); docs/simulation/drawer-sweeps.md.
