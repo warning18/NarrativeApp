@@ -254,3 +254,24 @@ Zero. A pour that would pass the top is held on the die (hold-a-pour).
 One difference from the simulator: in the fight Brittle and Rime Bite are added
 after the hit lands (as their own blow, past the foe's shield), in the simulator
 before. Their share is small; QA's play-test reads it.
+
+### Trigger (a) as the bot plays it (QA's addendum, #1636)
+
+The landing as built reads **the pool after the pour** against the costs of the Ice
+spells the Drawer knows (the pool lands exactly on what a spell costs, so the spell can
+be cast with it). QA's addendum reads it as **the pour's own value** equal to the cost;
+under that reading a 3-cost spell could only trigger through a Brimming Hand fill
+(the mage's Mana faces are 1 and 2). The sweep logs each pour (`DRAWER {...}`):
+`land@N` (a landing on an Ice cost N), `miss-off` (the pool off every Ice cost),
+`miss-noice` (no Ice spell known yet), `miss-used` (the round's landing already
+spent). QA's seeds, 1,500 climbs, careful greedy, lock line (15.7 % / 6.9 %):
+
+| Per Rime fight | landings | at cost 1 | at 2 | at 3 | miss: off | miss: no Ice | miss: used | freezes |
+|---|---|---|---|---|---|---|---|---|
+| all floors | 0.52 | 0.50 | 0.014 | 0.009 | 0.06 | 0.04 | 0.13 | 0.47 |
+
+**95 % of the landings are on cost 1** (Cold Snap, Still Air): the pool, spent down by
+the round's spells, lands on 1 with a small pour. Ice Lance (3) and Glacier (2, Ice)
+rarely set it off. So with 1-cost Ice spells known, trigger (a) reads in play as
+"a small pour into a nearly empty pool" more than "measure the pour": a design point
+for the manager and the user (for example, reading only the dearest Ice spell known).
