@@ -216,3 +216,26 @@ Fresh mage (lock): floor 15.2 (window 1), 14.9 (build).
 - Rime is now worth playing: the lock line is +2.2 / +1.4 over the plain Drawer, inside the targets (15 / 5 ±3). Ice holding against the Drawer's own Shatter makes the lock and shatter lines differ little; lock is a little better.
 - **The engine is not felt.** An exact landing comes 0.06 times a fight on floors 10 and up, a freeze 0.33 times. The pool rarely sits near its top: spells spend it every round, and as Wisdom grows it gets larger than a pour. Spending down cannot help (there is nothing to spend down from). A wider window adds nothing because Brimming Hand already fills a pour 1 or 2 short. Building Chill with Cold Snap brings freezes to 0.48 a fight, but costs a point.
 - To reach about one freeze a fight on floors 10+, the trigger itself has to change, not its power: for example a landing measured against the spell about to be cast ("pour exactly what your next Ice spell costs"), or a brim line partway up the pool. That is a design call, put to the manager and the user.
+
+### Rime, the trigger trial (branch `claude/core-rime-trigger`, for the user's pick)
+
+The manager's three options for a felt engine. `rimeTrigger`: `top` (exactly full,
+v2.10.349), `spell` (a pour that lands the pool exactly at the cost of an Ice spell
+the Drawer knows: "pour exactly what your Ice spell costs"), `half` (exactly half the
+pool). `one`: the landing chills only the foe that hits hardest and can still freeze,
+not every foe. With this branch, a boss's or phased foe's Chill falls as the live rule
+says (QA's sweep of #1634). QA's seeds (2001–3500), 1,500 climbs, careful greedy, the
+lock line.
+
+| Trigger | H0 | H3 | Landings / fight (1–9, 10+) | Freezes / fight (1–9, 10+) | Fresh floor |
+|---|---|---|---|---|---|
+| base (no Rime) | 14.0 | 5.7 | — | — | — |
+| (c) `top`, as merged | 14.9 | 5.9 | 0.15, 0.06 | 0.28, 0.33 | — |
+| (a) `spell`, every foe | 19.3 | 8.3 | 0.12, 0.90 | 0.30, 0.72 | — |
+| **(a) `spell`, one foe** | **15.7** | **6.9** | 0.12, 0.89 | 0.30, **0.62** | 15.9 |
+| (b) `half` (Core's seeds 1–2000) | 15.4 | 7.0 | 0.01, 0.01 | 0.28, 0.33 | 15.1 |
+
+- **(a) is felt:** a landing almost every fight on floors 10+, about twice the freezes, at +1.7 / +1.2 over the base when it chills one foe. Chilling every foe is +5 / +2.6: too strong.
+- **(b) is dead:** an exact mid-pool landing almost never happens (Brimming Hand fills near the top only).
+- **(a) makes the pool's top nearly meaningless to Rime:** the landing reads the spell's cost, not the top. The top still matters for the melt (a pour past it clears the Chill) and for Brimming Hand, but "fill it to the brim" becomes "pour exactly what you will cast". Rime would read as *measure*, not *brim*.
+- On floors 1–9 the Ice spells come one by one (Cold Snap on floor 2, Still Air on 3, Ice Lance on 7), so (a) fires little there: 0.12 landings a fight.
