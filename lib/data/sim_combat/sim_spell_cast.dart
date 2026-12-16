@@ -33,6 +33,10 @@ String? simDrawerLastElement;
 /// bot's own rerolls only.
 int simDrawerFish = 0;
 
+/// Whether the simulated Drawer casts after its die (as the fight lets it:
+/// the pour first), not before like the other callings.
+bool simDrawerCastsAfter = true;
+
 /// Every spell the sweep's climbs cast, by id (read and cleared by the
 /// sweep after each climb, to see which spells carry a run).
 final Map<String, int> simSpellTally = {};

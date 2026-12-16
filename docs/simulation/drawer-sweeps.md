@@ -122,3 +122,41 @@ weak already, and fishing everything gives up the die's own blow for mana the
 pool cannot always spend. **The bound on paper:** a round pours at most three faces
 (the roll and two rerolls), so fishing adds at most two faces' mana a round, and
 only while the pool has room; the pool's top caps it.
+
+## The Drawer casts after its die (a correction to the sweeps above)
+
+The sweeps above had the simulated Drawer cast its spells **before** its die, as the
+other callings do (their mana comes at confirm, so it makes no difference to them).
+The Drawer's mana pours as the die lands and the fight lets it cast between the
+rolls, so a pour pays for the same round's spell. Built while testing Rime: the
+simulator's Drawer now casts **after** its die (`simDrawerCastsAfter`; the old way
+with `TOWER_SWEEP_DRAWER=...,castfirst`).
+
+This lifts the Drawer by about 6 points, so the numbers of PRs (a) and (b) above
+were low. Re-swept (careful player, all unlocks, greedy, 2,000 to 3,000 climbs; the
+fishing bot):
+
+| Setting | Careful H0 | Careful H3 | Fresh floor |
+|---|---|---|---|
+| Today's mage | 15.9 | 6.7 | 15.2 |
+| Core as merged (v2.10.347) | 16.1 | 6.8 | 14.9 |
+| Core, the Wisdom bonus once at confirm | 12.2 | 4.9 | 14.4 |
+| Core + starters as in iteration 3 (Open Vein 3) | 22.1 | 9.6 | — |
+| + only Brimming Hand / Open Vein / Two Hands (core as merged) | 18.2 / 20.9 / 18.1 | 7.3 / 9.1 / 7.5 | — |
+
+### Iteration 4: the core and the starters, re-tuned
+
+| Setting (Wisdom once at confirm) | Careful H0 greedy / spell | Careful H3 greedy / spell | Fresh floor |
+|---|---|---|---|
+| Open Vein 5, Brimming Hand 1 short | 15.2 / 13.6 | 6.0 / 4.6 | 15.0 |
+| (one alone: Brimming Hand 1 short / Open Vein 5 / Two Hands) | 12.4 / 15.2 / 14.4 | 5.2 / 6.0 / 5.6 | — |
+| Open Vein 4, Brimming Hand 2 short | 17.2 / 15.2 | 7.2 / 5.5 | 15.4 |
+| **Open Vein 6, Brimming Hand 2 short (chosen)** | **13.8** / 13.2 | **5.8** / 4.5 | **14.8** |
+| (one alone: Brimming Hand 2 short / Open Vein 6) | 14.4 / 12.9 | 5.3 / 5.4 | — |
+
+**Chosen:** the Wisdom bonus comes once, at confirm (`drawerPourWisdomLive` false);
+Open Vein takes 6 health; Brimming Hand fills a pour 1 or 2 short. The core and
+the starters sit a little under today's mage, the place the core alone was meant
+to hold; each starter alone adds +0.7 to +2.2 (Two Hands +2.2, Brimming Hand +2.2,
+Open Vein +0.7), and they no longer stack past one another. At 3 to 5 health Open
+Vein carried the starters (+3 alone, as much as all three).

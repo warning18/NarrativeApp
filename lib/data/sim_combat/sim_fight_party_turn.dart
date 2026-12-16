@@ -184,17 +184,30 @@ extension _SimFightPartyTurn on _SimFight {
     if (rounds == 1) simDrawerLastElement = null;
     simDrawerVeinUsed = false;
     simDrawerBrimmed = false;
-    block = castOnce();
-    // The spell-first player casts again while the mana pays (the fight
-    // screen sets no limit a round), at most a handful of times.
-    if (simSpellFirst) {
-      for (var again = 0; again < 6; again++) {
-        final before = casts.values.fold<int>(0, (a, b) => a + b);
-        if (ens.every((e) => !e.isAlive)) break;
-        final more = castOnce();
-        if (casts.values.fold<int>(0, (a, b) => a + b) == before) break;
-        block = max(block, more);
+    int castRound() {
+      var spellBlock = castOnce();
+      // The spell-first player casts again while the mana pays (the fight
+      // screen sets no limit a round), at most a handful of times.
+      if (simSpellFirst) {
+        for (var again = 0; again < 6; again++) {
+          final before = casts.values.fold<int>(0, (a, b) => a + b);
+          if (ens.every((e) => !e.isAlive)) break;
+          final more = castOnce();
+          if (casts.values.fold<int>(0, (a, b) => a + b) == before) break;
+          spellBlock = max(spellBlock, more);
+        }
       }
+      return spellBlock;
+    }
+
+    // The Drawer pours as its die lands and casts after (drawer_core.dart:
+    // the fight lets it cast between the rolls), so its spells wait for
+    // the die (simDrawerCastsAfter).
+    if (simDrawerCastsAfter && drawerCoreFor(c.professionId)) {
+      block = 0;
+      pendingCasts = () => block += castRound();
+    } else {
+      block = castRound();
     }
     // A sign's block for the whole party as the fight opens.
     if (rounds == 1) block += s.partyStartBlock;

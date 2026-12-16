@@ -27,10 +27,12 @@ import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
         drawerAshWellOverride,
+        drawerBrimWidthOverride,
         drawerCoreOverride,
         drawerPourWisdomOverride,
         drawerStartersOnly,
-        drawerStartersOverride;
+        drawerStartersOverride,
+        drawerVeinHealthOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
     show foeRealDiceOverride;
 
@@ -46,6 +48,7 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simDrawerCastsAfter,
         simDrawerFish,
         simSpellAmountScale,
         simSpellCostDelta,
@@ -260,18 +263,30 @@ void main() {
   // its levers: single / double, the Ash Well's multiplier on the pour;
   // nowis, the Wisdom bonus once, at confirm; nodisc / disc, the Ash
   // Well's spell discount (live: single, nodisc); starters, the three
-  // starters (brim, vein, hands: that one alone); fish, the bot rerolls a
+  // wis, the Wisdom bonus in the pour; starters (brim, vein, hands: that
+  // one alone; vein=N, brim=N their numbers); castfirst, the Drawer casts
+  // before its die like the other callings; fish, the bot rerolls a
   // Mana face once poured; fishall, every face while the pool has room.
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
   if (drawer.contains('nowis')) drawerPourWisdomOverride = false;
+  if (drawer.contains('wis')) drawerPourWisdomOverride = true;
   if (drawer.contains('nodisc')) drawerAshWellDiscountOverride = false;
   if (drawer.contains('double')) drawerAshWellOverride = 2;
   if (drawer.contains('disc')) drawerAshWellDiscountOverride = true;
   if (drawer.contains('starters')) drawerStartersOverride = true;
   if (drawer.contains('fish')) simDrawerFish = 1;
   if (drawer.contains('fishall')) simDrawerFish = 2;
+  if (drawer.contains('castfirst')) simDrawerCastsAfter = false;
+  for (final part in drawer) {
+    if (part.startsWith('vein=')) {
+      drawerVeinHealthOverride = int.parse(part.substring(5));
+    }
+    if (part.startsWith('brim=')) {
+      drawerBrimWidthOverride = int.parse(part.substring(5));
+    }
+  }
   for (final id in ['brim', 'vein', 'hands']) {
     if (drawer.contains(id)) {
       drawerStartersOverride = true;

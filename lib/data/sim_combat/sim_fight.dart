@@ -103,6 +103,9 @@ class _SimFight {
   final bool armourMeter;
   int meter = 0;
 
+  /// The Drawer's spells this round, cast after its die (_openRound).
+  void Function()? pendingCasts;
+
   /// What [meter] opened the fight with (the Briar Guard's regain stops
   /// there).
   int meterOpening = 0;
@@ -470,6 +473,13 @@ extension _SimFightRun on _SimFight {
         if (allDead()) return finish(true);
       }
       if (!stunned && c.diceFaces.isNotEmpty) _heroTurn();
+      // The Drawer's spells, after its die (_openRound).
+      final casts = pendingCasts;
+      pendingCasts = null;
+      if (casts != null) {
+        casts();
+        if (allDead()) return finish(true);
+      }
       _companionsTurn();
       final answered = _answerPartyTurn();
       if (answered != null) return answered;
