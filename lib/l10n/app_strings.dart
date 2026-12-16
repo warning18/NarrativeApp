@@ -9514,6 +9514,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Rime passive · from Tower floor',
     AppLanguage.fr: 'Passif de Givre · à partir de l’étage',
   },
+  'pool_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
+  'pool_over': {AppLanguage.en: 'OVER', AppLanguage.fr: 'TROP'},
+  'pool_dry': {AppLanguage.en: 'DRY', AppLanguage.fr: 'À SEC'},
+  'pool_empty': {AppLanguage.en: 'EMPTY', AppLanguage.fr: 'VIDE'},
+  'pool_need': {AppLanguage.en: 'need', AppLanguage.fr: 'faut'},
+  'frost_label': {AppLanguage.en: 'FROST', AppLanguage.fr: 'GIVRE'},
+  'frost_melted': {
+    AppLanguage.en: 'FROST MELTED',
+    AppLanguage.fr: 'GIVRE FONDU'
+  },
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
   'spells_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
   'spell_known_label': {
