@@ -59,6 +59,8 @@ void main() {
         reason: 'the careful mage wins far more than the retune allows');
     // v2.10.326 (proposal A): was 6 / 1234.
     // v2.10.335 (rules 22): was 5 / 1262.
-    expect(pin, (top: 5, floorSum: 1216));
+    // v2.10.352 (the Drawer live for the mage: the pour, the starters, Rime;
+    // 60 seeds, the large sweeps put it near 16 %): was 5 / 1216.
+    expect(pin, (top: 11, floorSum: 1482));
   });
 }

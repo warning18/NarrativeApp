@@ -12,13 +12,13 @@
 // full, over the top. The core alone keeps the pool's top as today: what
 // would pass it is counted as overflow for the orientations, not kept.
 //
-// Off (drawerCoreLive): nothing changes until the sweep is read and the user
-// says so.
+// Live since v2.10.352 (the user's go), with the starters and Rime (the
+// trial kit until the orientation is chosen at creation).
 
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 /// Whether the Drawer's core plays.
-const bool drawerCoreLive = false;
+const bool drawerCoreLive = true;
 @visibleForTesting
 bool? drawerCoreOverride;
 bool get drawerCoreOn => drawerCoreOverride ?? drawerCoreLive;
@@ -103,7 +103,7 @@ int drawerManaAtConfirm(int gained, int poured) =>
     gained - poured < 0 ? 0 : gained - poured;
 
 // The three starters (drawer-skills.md §1, revision 1), every Drawer's from
-// the first fight. Off (drawerStartersLive) until swept against the core.
+// the first fight. Live since v2.10.352.
 // Each works once a round:
 // - Brimming Hand (up): a pour that leaves the pool 1 or 2 short of full
 //   fills it.
@@ -115,7 +115,7 @@ int drawerManaAtConfirm(int gained, int poured) =>
 //   this fight costs 1 less (never under 1).
 
 /// Whether the Drawer's starters play (with the core).
-const bool drawerStartersLive = false;
+const bool drawerStartersLive = true;
 @visibleForTesting
 bool? drawerStartersOverride;
 bool get drawerStartersOn => drawerStartersOverride ?? drawerStartersLive;
