@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../combat/drawer_core.dart';
+import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../utils/game_icons.dart';
 
@@ -108,7 +109,7 @@ class PoolMeter extends StatelessWidget {
   Widget _pip(bool filled, {required bool spending}) {
     return AnimatedScale(
       scale: filled ? 1 : 0.7,
-      duration: const Duration(milliseconds: 180),
+      duration: Motion.fast,
       curve: Curves.easeOutBack,
       child: Container(
         width: 6,
@@ -186,7 +187,7 @@ class _FrostPipsState extends State<FrostPips> {
             child: Transform.rotate(
               angle: 0.785398,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: Motion.base,
                 width: 5,
                 height: 5,
                 transform:
