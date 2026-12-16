@@ -461,15 +461,13 @@ extension _FightControls on _FightScreenState {
     var spend = 0;
     if (spell != null) {
       final cost = _spellCost(spell);
-      final name = spell.nameFor(ref.read(appLanguageProvider));
       if (_mana >= cost) {
         spend = cost;
         final left = _mana - cost;
-        line = '$name: $_mana → $left/$_maxMana '
+        line = '$_mana→$left '
             '${tr(ref, left == 0 ? 'pool_empty' : 'pool_dry')}';
       } else {
-        line = '$name ${tr(ref, 'pool_costs')} $cost\u00a0: '
-            '${tr(ref, 'pool_you_have')} $_mana';
+        line = '${tr(ref, 'pool_need')} $cost';
       }
     }
     return PoolMeter(
@@ -545,6 +543,20 @@ extension _FightControls on _FightScreenState {
                       margin: const EdgeInsets.only(left: 1.5),
                       decoration: const BoxDecoration(
                           shape: BoxShape.circle, color: manaColor),
+                    ),
+                  // The Drawer's chip previews on a hold, so its sheet opens
+                  // from the little (i).
+                  if (_drawer)
+                    GestureDetector(
+                      key: Key('spell_info_${spell.id}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _showSpellSheet(spell, items),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 5),
+                        child: Icon(Icons.info_outline,
+                            size: IconSize.s16,
+                            color: color.withValues(alpha: 0.8)),
+                      ),
                     ),
                 ],
               ),

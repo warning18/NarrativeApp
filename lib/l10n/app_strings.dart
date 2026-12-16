@@ -9474,11 +9474,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
   'pool_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
-  'pool_over': {AppLanguage.en: 'OVER', AppLanguage.fr: 'TROP-PLEIN'},
+  'pool_over': {AppLanguage.en: 'OVER', AppLanguage.fr: 'TROP'},
   'pool_dry': {AppLanguage.en: 'DRY', AppLanguage.fr: 'À SEC'},
   'pool_empty': {AppLanguage.en: 'EMPTY', AppLanguage.fr: 'VIDE'},
-  'pool_costs': {AppLanguage.en: 'costs', AppLanguage.fr: 'coûte'},
-  'pool_you_have': {AppLanguage.en: 'you have', AppLanguage.fr: 'vous avez'},
+  'pool_need': {AppLanguage.en: 'need', AppLanguage.fr: 'faut'},
   'frost_label': {AppLanguage.en: 'FROST', AppLanguage.fr: 'GIVRE'},
   'frost_melted': {
     AppLanguage.en: 'FROST MELTED',
