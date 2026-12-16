@@ -159,6 +159,10 @@ extension _FightClash on _FightScreenState {
         roll: _random.nextDouble);
     if (outcome.events.isEmpty) return;
     target.statusEffects = outcome.effects;
+    // Rime: the Drawer's ice holds against its own Shatter; Glass Shards.
+    if (outcome.events.any((e) => e.kind == StackEventKind.shattered)) {
+      _rimeAfterShatter(target, landed + outcome.bonus);
+    }
     if (outcome.bonus > 0) {
       target.currentHealth = max(0, target.currentHealth - outcome.bonus);
       entries.add(_LogEntry(

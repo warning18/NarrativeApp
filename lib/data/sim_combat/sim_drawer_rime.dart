@@ -92,13 +92,36 @@ extension _SimFightRime on _SimFight {
       }
       return;
     }
-    if (rimeExactUsed || !rimeExactLanding(c.mana, c.maxMana, overflow)) {
+    final iceCosts = [
+      for (final s in c.knownSpells)
+        if (s.element == 'Ice') s.manaCost,
+    ];
+    if (rimeExactUsed) {
+      _tally('miss-used', true);
+      return;
+    }
+    if (!rimeLandingOf(c.mana, c.maxMana, overflow, iceCosts: iceCosts)) {
+      // Why the pour did not land (QA's log): no Ice spell known, or the
+      // pool off every Ice cost.
+      _tally(iceCosts.isEmpty ? 'miss-noice' : 'miss-off', true);
       return;
     }
     rimeExactUsed = true;
     _tally('exact', true);
-    for (final e in ens.where((e) => e.isAlive).toList()) {
-      rimeChillFoe(e, rimeExactChill);
+    // The Ice cost the landing matched (QA's log: which costs play).
+    _tally('land@${c.mana}', true);
+    final living = ens.where((e) => e.isAlive).toList();
+    if (rimeLandingChillsAll) {
+      for (final e in living) {
+        rimeChillFoe(e, rimeExactChill);
+      }
+    } else {
+      final hooks = _RimeHooks(this);
+      final open = living.where(hooks.canFreeze).toList();
+      if (open.isNotEmpty) {
+        rimeChillFoe(open.reduce((a, b) => a.damage >= b.damage ? a : b),
+            rimeExactChill);
+      }
     }
   }
 

@@ -174,9 +174,13 @@ extension _FightActions on _FightScreenState {
     final fullWell = spell.effect == SpellEffectKind.damage &&
         _core.has(Spec.burdenBearer) &&
         _mana >= _maxMana;
-    final amount = fullWell
-        ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier).round()
-        : _spellAmountNow(spell, items);
+    // Rime's Glacier: block equal to the pool, before it is paid.
+    final amount = spell.id == rimeGlacierId
+        ? _mana
+        : fullWell
+            ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier)
+                .round()
+            : _spellAmountNow(spell, items);
     // The Lingering Hex: the spell's status lasts longer (step 3c).
     final rawStatus = spellStatusFor(spell, level: _playerLevel);
     final status = rawStatus != null && _core.has(Spec.lingeringHex)
@@ -239,8 +243,9 @@ extension _FightActions on _FightScreenState {
             power: spellPower());
       }
       if (spell.effect == SpellEffectKind.damage) {
-        final damage =
-            _landHitOnEnemy(enemy, amount, spell.element, entries, lang);
+        final damage = _landHitOnEnemy(
+            enemy, amount, spell.element, entries, lang,
+            spell: true);
         _fx(spellStyle, _enemyAimKey(enemy.key),
             source: casterKey,
             element: spell.element,
@@ -316,7 +321,12 @@ extension _FightActions on _FightScreenState {
           _LogKind.playerDamage,
         ));
       }
-      if (status != null && enemy.isAlive) {
+      // Rime's Cold Snap and Still Air lay the Drawer's Chill as stacks.
+      if (status != null && enemy.isAlive && rimeChillSpell(spell.id)) {
+        _fx(styleForStatus(status.type), _enemyAimKey(enemy.key),
+            delayMs: fxDelay + 350);
+        _rimeChillFoe(enemy, status.magnitude);
+      } else if (status != null && enemy.isAlive) {
         _fx(styleForStatus(status.type), _enemyAimKey(enemy.key),
             delayMs: fxDelay + 350);
         enemy.statusEffects = applyStatusEffect(
@@ -426,6 +436,7 @@ extension _FightActions on _FightScreenState {
       } else {
         _mana -= cost;
       }
+      _drawerChanged();
       if (_drawerStarters) {
         if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
         _drawerLastElement = spell.element;

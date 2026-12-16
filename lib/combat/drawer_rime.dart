@@ -1,18 +1,23 @@
-// The Drawer's Rime (docs/proposals/drawer-skills.md §3, revision 2): the
-// orientation that lives at exactly full. Off (drawerRimeLive) until swept.
+// The Drawer's Rime (docs/proposals/drawer-skills.md §3): "measure your
+// pour". Off (drawerRimeLive) until QA plays it and the user says so.
 //
-// - Engine: a pour that lands the pool exactly full (once a round) puts 1
-//   Chill on every foe (the live Chill, element_stacks.dart).
+// - Engine (the user's pick, trigger (a)): a pour that lands the pool
+//   exactly on the cost of an Ice spell the Drawer knows (once a round)
+//   chills the foe that hits hardest and can still freeze (the live Chill,
+//   element_stacks.dart). In a Rime fight the Chill holds (a boss's falls).
 // - Payoff: the live freeze at 3 Chill (a boss resists) and the live
-//   Shatter; the Drawer's Chill never freezes a foe two turns running.
+//   Shatter; the Drawer's Chill never freezes a foe two turns running, and
+//   its ice holds against its own Shatter.
 // - Risk: a pour past the top melts every foe's Chill.
-// - Hold a pour (the core's rule, first needed here): the face shows, its
-//   mana stays out; the bot holds a pour that would overflow.
+// - Hold a pour (UX-2's long-press on the landed Mana die): the fight holds
+//   a pour that would pass the top; the simulator's bot holds it too.
 // - The first build's skills (★): Cold Snap, Still Air, Ice Lance and
 //   Glacier (spells here, never in spells.json: offered to no calling),
 //   Brittle, Rime Bite, Glass Shards and Absolute Zero (passives,
 //   [DrawerRimeSkill]). Hoarfrost Face and Measure come with the second
-//   build (a face and a pour to steer need the fight's buttons first).
+//   build. Until the orientations are offered (chosen at creation), a Rime
+//   Drawer holds the whole first build in a fight (the trial kit) and the
+//   sweep grants it by floor.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -26,6 +31,13 @@ const bool drawerRimeLive = false;
 @visibleForTesting
 bool? drawerRimeOverride;
 bool get drawerRimeOn => drawerRimeOverride ?? drawerRimeLive;
+
+/// The Rime passives a Drawer holds in the fight; null, the whole first
+/// build (the trial kit, until the orientations are offered).
+@visibleForTesting
+Set<DrawerRimeSkill>? drawerRimeSkillsOverride;
+Set<DrawerRimeSkill> get drawerRimeTrialKit =>
+    drawerRimeSkillsOverride ?? DrawerRimeSkill.values.toSet();
 
 /// Whether a hero of [professionId] plays Rime. Until the orientations are
 /// offered (the user's call: chosen at creation or found in the run), a
@@ -236,6 +248,36 @@ bool rimeExactLanding(int pool, int maxMana, int overflow) =>
     pool <= maxMana &&
     pool >= maxMana - rimeLandingWindow;
 
+/// What Rime's landing is measured against (the user picks; swept in
+/// docs/simulation/drawer-sweeps.md): the pool's top ('top', the live
+/// rule), the cost of an Ice spell the Drawer knows ('spell': "pour exactly
+/// what your Ice spell costs"), or half the pool ('half').
+const String rimeTriggerLive = 'spell';
+@visibleForTesting
+String? rimeTriggerOverride;
+String get rimeTrigger => rimeTriggerOverride ?? rimeTriggerLive;
+
+/// Whether a pour that left the pool at [pool] out of [maxMana], with
+/// [overflow] past the top, is Rime's landing under [rimeTrigger]
+/// ([iceCosts]: the costs of the Ice spells known, for 'spell').
+bool rimeLandingOf(int pool, int maxMana, int overflow,
+    {Iterable<int> iceCosts = const []}) {
+  if (overflow > 0) return false;
+  return switch (rimeTrigger) {
+    'spell' => pool > 0 && iceCosts.contains(pool),
+    'half' => maxMana > 0 && pool == (maxMana + 1) ~/ 2,
+    _ => rimeExactLanding(pool, maxMana, overflow),
+  };
+}
+
+/// Whether Rime's landing chills every foe (else only the one that hits
+/// hardest and can still be frozen).
+const bool rimeLandingChillsAllLive = false;
+@visibleForTesting
+bool? rimeLandingChillsAllOverride;
+bool get rimeLandingChillsAll =>
+    rimeLandingChillsAllOverride ?? rimeLandingChillsAllLive;
+
 /// Whether the foes' Chill holds in a Rime Drawer's fight: it does not fall
 /// at the foe's turn (the live rule takes 1), so the landings build it;
 /// Fire, a freeze and a pour past the top still clear it.
@@ -245,10 +287,12 @@ bool? rimeChillHoldsOverride;
 bool get rimeChillHolds => rimeChillHoldsOverride ?? rimeChillHoldsLive;
 
 /// A foe's stacks at its turn in a Rime fight: the live decay, the Chill
-/// kept when [rimeChillHolds].
-List<StatusEffect> rimeDecay(List<StatusEffect> effects) {
+/// kept when [rimeChillHolds], unless the foe [resists] (a boss or a foe
+/// with phases: a held Chill would sit at the cap all fight).
+List<StatusEffect> rimeDecay(List<StatusEffect> effects,
+    {bool resists = false}) {
   final decayed = decayStacks(effects);
-  if (!rimeChillHolds) return decayed;
+  if (!rimeChillHolds || resists) return decayed;
   final chill = stacksOf(effects, StatusEffectType.chill);
   return [
     for (final e in decayed)

@@ -15,7 +15,7 @@
 // Off (drawerCoreLive): nothing changes until the sweep is read and the user
 // says so.
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 /// Whether the Drawer's core plays.
 const bool drawerCoreLive = false;
@@ -169,3 +169,32 @@ int drawerTwoHandsCost(int cost, String element,
             cost > 1
         ? cost - 1
         : cost;
+
+/// The hold of a pour (hold-a-pour, UX-2's idea A: a long-press on the
+/// landed Mana die), as the fight exposes it, by the die's actor id: whether
+/// it can be held, hold and release it, the drop held on it, and the pool's
+/// level once it is released (with what would pass the top). The open
+/// fight registers it in [drawerHoldApi].
+class DrawerHoldApi {
+  const DrawerHoldApi({
+    required this.canHold,
+    required this.hold,
+    required this.release,
+    required this.heldOf,
+    required this.previewRelease,
+    required this.changes,
+  });
+  final bool Function(String actorId) canHold;
+  final void Function(String actorId) hold;
+  final void Function(String actorId) release;
+  final int Function(String actorId) heldOf;
+  final ({int pool, int overflow}) Function(String actorId) previewRelease;
+
+  /// Fires whenever the pool or a held drop moves (a hold, a release, an
+  /// auto-hold, a pour, a spell paid, a confirm), for the mana meter and
+  /// the seals to redraw.
+  final Listenable changes;
+}
+
+/// The open fight's hold hooks (null with no fight open).
+DrawerHoldApi? drawerHoldApi;
