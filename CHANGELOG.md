@@ -8,9 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.354+1436]
+## [2.10.355+1437]
 
 - The Rime passives show on the fight screen (UX, the Manager's flow-walk finding). A Rime Drawer's fight lists the passives it holds (Brittle, Rime Bite, Glass Shards, Absolute Zero; they unlock by Tower floor) as small chips in a PASSIVES strip above the mana row; a tap on one reads its sentence.
+
+## [2.10.354+1436]
+
+- Fix (#1648): closing a fight could throw while the screen was taken down. The clip that keeps effects above the dice no longer asks a widget that is already leaving the screen for its size; it keeps the default clip for that last frame.
 
 ## [2.10.353+1435]
 

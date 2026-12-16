@@ -855,9 +855,22 @@ class _AboveControls extends CustomClipper<Rect> {
 
   @override
   Rect getClip(Size size) {
-    final box = layer.currentContext?.findRenderObject();
-    final target = (faceStrip.currentContext ?? actions.currentContext)
-        ?.findRenderObject();
+    // A key's context can be inactive as the fight screen closes (still
+    // mounted, so `mounted` does not tell): asking it for its render object
+    // then asserts in a debug build (#1648). The default clip below covers
+    // that last frame.
+    RenderObject? renderOf(BuildContext? c) {
+      if (c == null || !c.mounted) return null;
+      try {
+        return c.findRenderObject();
+      } on AssertionError {
+        return null;
+      }
+    }
+
+    final box = renderOf(layer.currentContext);
+    final target =
+        renderOf(faceStrip.currentContext) ?? renderOf(actions.currentContext);
     if (box is RenderBox &&
         box.attached &&
         target is RenderBox &&
