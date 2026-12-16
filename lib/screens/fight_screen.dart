@@ -474,14 +474,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawerHandsUsed = false;
   String? _drawerLastElement;
 
-  /// The drops held on the Drawer's dice (fight_drawer.dart), by actor.
-  final Map<String, int> _drawerHeld = {};
+  /// The pool's hooks this fight registered (drawer_core.dart's
+  /// drawerPoolApi), let go as it closes.
+  DrawerPoolApi? _poolApi;
 
-  /// The hold's hooks this fight registered (drawer_core.dart's
-  /// drawerHoldApi), let go as it closes.
-  DrawerHoldApi? _holdApi;
-
-  /// Bumped as the Drawer's pool or a held drop moves ([DrawerHoldApi]).
+  /// Bumped as the Drawer's pool moves ([DrawerPoolApi]).
   final ValueNotifier<int> _drawerTick = ValueNotifier(0);
 
   /// The Drawer's Rime (drawer_rime.dart, fight_drawer.dart): whether it
@@ -894,16 +891,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _drawer = drawerCoreFor(session.professionId);
     _drawerStarters = drawerStartersFor(session.professionId);
     _rime = drawerRimeFor(session.professionId);
-    // The hold's hooks, for UX-2's long-press and the tests.
-    drawerHoldApi = _holdApi = DrawerHoldApi(
-      canHold: drawerCanHold,
-      hold: drawerHold,
-      release: drawerRelease,
-      heldOf: drawerHeldOf,
-      previewRelease: drawerPreviewRelease,
-      changes: _drawerTick,
-    );
-    _rimeSkills = _rime ? drawerRimeTrialKit : const {};
+    // The pool's hooks, for UX-2's mana meter and the tests.
+    drawerPoolApi = _poolApi = DrawerPoolApi(changes: _drawerTick);
+    // The trial kit: in the Tower, Rime's skills by floor as the sweeps
+    // grant them (drawer_rime.dart); elsewhere the whole first build.
+    _rimeSkills =
+        _rime ? rimeTrialKitAt(widget.modifiers.towerFloor) : const {};
     _ensureEnemiesBuilt();
     // The skill effects in pixel art (see pixel_vfx.dart).
     PixelStrips.preload(allPixelVfxAssets);
@@ -927,7 +920,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   @override
   void dispose() {
-    if (identical(drawerHoldApi, _holdApi)) drawerHoldApi = null;
+    if (identical(drawerPoolApi, _poolApi)) drawerPoolApi = null;
     _drawerTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();

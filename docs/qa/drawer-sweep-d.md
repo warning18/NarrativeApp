@@ -60,3 +60,21 @@ pool passes 1, 2, 3 on the way up, so each landing is a cost reached on the clim
 QA's sweep tally does not split by cost, so QA does not confirm the 95% independently (its totals match Core's: 0.89 landings a fight on floors 10+ with all four Ice spells known). What it means for the design: Rime reads as "pour to 1 after a spend", which is a
 **spend-down habit** (spend the pool to 0 or to a cost-1 gap, then pour) more than a measuring of the dearer spells; Ice Lance (3) and Glacier (2) contribute the other 5%. The planned "dearest Ice spell only" variant would turn that around and is the real test of whether the
 trigger asks anything of the player. QA asks that the sweep's tally log the cost each landing was measured against.
+
+## Addendum, 16 December: no hold-a-pour (v2.10.351, PR #1643), re-sweep and the cost split
+
+The user dropped hold-a-pour; every Mana face pours as it lands and a pour past the top melts Rime's Chill. QA re-swept #1643 (head `2d727213`), the same seeds, cells and switches as above, **0 errors and 0 problems in 19,500 climbs**:
+
+| | Heat 0 greedy | Heat 0 spell | Heat 3 greedy | Heat 3 spell |
+|---|---|---|---|---|
+| Base | 14.0 | 11.9 | 5.7 | 5.1 |
+| Rime lock + spend-down | **15.7** | 13.3 | **7.0** | 5.9 |
+| Rime shatter + spend-down | 17.5 | 14.4 | 7.1 | 5.7 |
+| Fresh mage, lock | 1.1% win, floor 15.9 | | | |
+
+No change from the version with the hold (15.7 / 6.9, 17.5 / 7.1): Core's re-sweep (15.7 / 7.0 against 14.0 / 5.7) reproduces.
+
+**The melt rate** (a pour past the top that clears a foe's Chill): **271 melts in 255,512 Rime fights, 0.001 a fight** (0.0018 on floors 10+, 244 of 133,130); the hold is gone and the melt is almost as rare as the held pours were. The bot's timing and the spend-down keep the pool under its top.
+
+**The cost split QA asked for is in the tally now** (`land@N`), and **Core's 95% on cost 1 reproduces**: of 132,770 landings, **126,862 (95.6%) are on cost 1** (Cold Snap, Still Air), 3,692 (2.8%) on cost 2 (Glacier) and 2,216 (1.7%) on cost 3 (Ice Lance); on floors 10+ 113,356 of 117,992 (96.1%). The missed landings (the pool lands off a cost, no Ice spell known, a landing already used this round) are tallied too: on floors 10+ the largest is **"already used this round" at 0.21 a fight**, ahead of "off a cost" (0.018): once a round caps the engine more than the pool does.
+What this says for the design: Rime's trigger is "pour to 1", as the skew predicted; the dearer Ice spells add 4%. The "dearest Ice spell only" variant would test the trigger; with it the 126,862 would be a small fraction.

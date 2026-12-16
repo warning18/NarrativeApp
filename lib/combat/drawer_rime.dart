@@ -1,5 +1,6 @@
 // The Drawer's Rime (docs/proposals/drawer-skills.md §3): "measure your
-// pour". Off (drawerRimeLive) until QA plays it and the user says so.
+// pour". Live since v2.10.352 (the user's go): every mage plays Rime
+// until the orientation is chosen at creation.
 //
 // - Engine (the user's pick, trigger (a)): a pour that lands the pool
 //   exactly on the cost of an Ice spell the Drawer knows (once a round)
@@ -9,8 +10,9 @@
 //   Shatter; the Drawer's Chill never freezes a foe two turns running, and
 //   its ice holds against its own Shatter.
 // - Risk: a pour past the top melts every foe's Chill.
-// - Hold a pour (UX-2's long-press on the landed Mana die): the fight holds
-//   a pour that would pass the top; the simulator's bot holds it too.
+// - No hold (the user, 16 December): every Mana face pours the moment it
+//   lands, so a reroll keeps its risk; the bot plays around it by spending
+//   down before the die.
 // - The first build's skills (★): Cold Snap, Still Air, Ice Lance and
 //   Glacier (spells here, never in spells.json: offered to no calling),
 //   Brittle, Rime Bite, Glass Shards and Absolute Zero (passives,
@@ -27,7 +29,7 @@ import 'spells.dart';
 import 'status_effect.dart';
 
 /// Whether the Drawer's Rime plays (with the core).
-const bool drawerRimeLive = false;
+const bool drawerRimeLive = true;
 @visibleForTesting
 bool? drawerRimeOverride;
 bool get drawerRimeOn => drawerRimeOverride ?? drawerRimeLive;
@@ -38,6 +40,19 @@ bool get drawerRimeOn => drawerRimeOverride ?? drawerRimeLive;
 Set<DrawerRimeSkill>? drawerRimeSkillsOverride;
 Set<DrawerRimeSkill> get drawerRimeTrialKit =>
     drawerRimeSkillsOverride ?? DrawerRimeSkill.values.toSet();
+
+/// The trial kit's passives in a fight on Tower floor [towerFloor] (0
+/// outside the Tower): by floor, as the sweeps grant them ([rimeSkillsAt]),
+/// so the player plays what was balanced; elsewhere the whole first build.
+Set<DrawerRimeSkill> rimeTrialKitAt(int towerFloor) =>
+    drawerRimeSkillsOverride ??
+    (towerFloor > 0
+        ? rimeSkillsAt(towerFloor)
+        : DrawerRimeSkill.values.toSet());
+
+/// The trial kit's spells on Tower floor [towerFloor] (0: all of them).
+List<String> rimeTrialSpellsAt(int towerFloor) =>
+    towerFloor > 0 ? rimeSpellsAt(towerFloor) : rimeSpells.keys.toList();
 
 /// Whether a hero of [professionId] plays Rime. Until the orientations are
 /// offered (the user's call: chosen at creation or found in the run), a

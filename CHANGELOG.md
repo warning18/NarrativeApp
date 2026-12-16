@@ -8,6 +8,19 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.352+1434]
+
+- The mage plays as the Drawer (the user's go). What a mage player notices:
+  - **Mana pours as a Mana face lands**, on the first roll and on every reroll, so a reroll can also fish for mana; a face rerolled away keeps the mana it poured. Spells can be cast between rolls, before confirming. The Ash Well no longer doubles a Mana face nor takes 1 off spells; it still starts empty and still heals after a win.
+  - **Three starters**, each once a round: Brimming Hand fills a pour that leaves the mana 1 or 2 short of full; Open Vein pays the one mana a spell is short of with 6 health; Two Hands takes 1 off a spell of another element than your last one.
+  - **Rime, for every mage until the orientation is chosen at creation**: when a pour lands your mana exactly on what one of your Ice spells costs, the foe hitting hardest gains Chill (once a round), and the Chill no longer wears off on its own (a boss's still does). Three Chill freeze a foe; it is never frozen two turns running, and your own physical hit on it strikes critical without breaking the ice. Rime's spells (Cold Snap, Still Air, Ice Lance, Glacier) and its passives (Brittle, Rime Bite, Glass Shards, Absolute Zero) come with it.
+  - **Going over the top melts the Chill**: a pour that would pass your maximum mana still pours (the excess is lost) and clears every foe's Chill, so a reroll near the top is a gamble.
+  - The other callings are unchanged. In the simulator the careful mage climbs about as today's (15.7 % / 7.0 % at Heat 0 / 3, against 15.9 % / 6.7 %); docs/simulation/drawer-sweeps.md.
+
+## [2.10.351+1433]
+
+- The Drawer has no hold of a pour (the user's decision; the Drawer and Rime are still off): every Mana face pours the moment it lands, and a pour past the top has its full cost, for Rime the melt of the foes' Chill. Rime's auto-hold, the release paths and the bot's hold are gone; the fight keeps a listenable of the pool for the mana meter. Re-swept, nothing moves (Rime 15.7 % / 7.0 % against the plain Drawer's 14.0 % / 5.7 %); docs/simulation/drawer-sweeps.md.
+
 ## [2.10.350+1432]
 
 - The Drawer's Rime in the fight, off (the mage rework, PR d; it plays only with the Drawer's core and Rime switched on). Rime now measures the pour (the user's pick): a pour that lands the pool exactly on what one of the Drawer's Ice spells costs chills the foe that hits hardest, once a round; a pour past the top melts the foes' Chill, so such a pour is held on its die until the player releases it (a second long-press, a reroll of the die, or Confirm; UX-2 draws the long-press). The Chill holds in a Rime fight (a boss's still falls), a foe is never frozen by the Drawer two turns running, and the Drawer's ice holds against its own Shatter. Rime's spells (Cold Snap, Still Air, Ice Lance, Glacier) and passives (Brittle, Rime Bite, Glass Shards, Absolute Zero) play in the fight; until the orientations are offered at creation, a Rime Drawer holds them all. Swept, Rime climbs a little above the plain Drawer (15.7 % / 6.9 % against 14.0 % / 5.7 %), with a freeze most fights from floor 10; docs/simulation/drawer-sweeps.md.

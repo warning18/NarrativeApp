@@ -12,13 +12,13 @@
 // full, over the top. The core alone keeps the pool's top as today: what
 // would pass it is counted as overflow for the orientations, not kept.
 //
-// Off (drawerCoreLive): nothing changes until the sweep is read and the user
-// says so.
+// Live since v2.10.352 (the user's go), with the starters and Rime (the
+// trial kit until the orientation is chosen at creation).
 
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 /// Whether the Drawer's core plays.
-const bool drawerCoreLive = false;
+const bool drawerCoreLive = true;
 @visibleForTesting
 bool? drawerCoreOverride;
 bool get drawerCoreOn => drawerCoreOverride ?? drawerCoreLive;
@@ -103,7 +103,7 @@ int drawerManaAtConfirm(int gained, int poured) =>
     gained - poured < 0 ? 0 : gained - poured;
 
 // The three starters (drawer-skills.md §1, revision 1), every Drawer's from
-// the first fight. Off (drawerStartersLive) until swept against the core.
+// the first fight. Live since v2.10.352.
 // Each works once a round:
 // - Brimming Hand (up): a pour that leaves the pool 1 or 2 short of full
 //   fills it.
@@ -115,7 +115,7 @@ int drawerManaAtConfirm(int gained, int poured) =>
 //   this fight costs 1 less (never under 1).
 
 /// Whether the Drawer's starters play (with the core).
-const bool drawerStartersLive = false;
+const bool drawerStartersLive = true;
 @visibleForTesting
 bool? drawerStartersOverride;
 bool get drawerStartersOn => drawerStartersOverride ?? drawerStartersLive;
@@ -170,31 +170,17 @@ int drawerTwoHandsCost(int cost, String element,
         ? cost - 1
         : cost;
 
-/// The hold of a pour (hold-a-pour, UX-2's idea A: a long-press on the
-/// landed Mana die), as the fight exposes it, by the die's actor id: whether
-/// it can be held, hold and release it, the drop held on it, and the pool's
-/// level once it is released (with what would pass the top). The open
-/// fight registers it in [drawerHoldApi].
-class DrawerHoldApi {
-  const DrawerHoldApi({
-    required this.canHold,
-    required this.hold,
-    required this.release,
-    required this.heldOf,
-    required this.previewRelease,
-    required this.changes,
-  });
-  final bool Function(String actorId) canHold;
-  final void Function(String actorId) hold;
-  final void Function(String actorId) release;
-  final int Function(String actorId) heldOf;
-  final ({int pool, int overflow}) Function(String actorId) previewRelease;
+/// The Drawer's pool as the fight exposes it (for UX-2's mana meter): a
+/// listenable that fires whenever the pool moves (a pour as a die lands, a
+/// spell paid, a confirm). No hold: every Mana face pours the moment it
+/// lands (the user, 16 December: holding killed the reroll's risk). The
+/// open fight registers it in [drawerPoolApi].
+class DrawerPoolApi {
+  const DrawerPoolApi({required this.changes});
 
-  /// Fires whenever the pool or a held drop moves (a hold, a release, an
-  /// auto-hold, a pour, a spell paid, a confirm), for the mana meter and
-  /// the seals to redraw.
+  /// Fires whenever the pool moves, for the mana meter to redraw.
   final Listenable changes;
 }
 
-/// The open fight's hold hooks (null with no fight open).
-DrawerHoldApi? drawerHoldApi;
+/// The open fight's pool hooks (null with no fight open).
+DrawerPoolApi? drawerPoolApi;

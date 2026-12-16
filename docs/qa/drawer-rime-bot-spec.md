@@ -9,8 +9,8 @@ switch (`TOWER_SWEEP_DRAWER=on,starters,rime,bot` or whatever Core names it), an
 1. **Start of a fight:** the pool is empty (the Ash Well's start). Round 1 is a pour round: no spell, reroll for a Mana face (as `fish`), hold nothing.
 2. **Each roll:** when a Mana face lands with value `v` and the pool is `p` of top `T`:
    - `p + v == T`: pour (an exact landing, once a round).
-   - `p + v > T`: **hold** (never go over the top; going over melts every Chill).
-   - `p + v < T`: pour if the pool stays 1 or 2 short (Brimming Hand fills it, an exact landing), or if nothing better can be done this round; else hold and keep rerolling.
+   - `p + v > T`: *(withdrawn 16 December: there is no hold; every Mana face pours as it lands and going over the top melts Rime's Chill.)* The bot avoids the melt by **not rerolling a Mana face that would pass the top**, and by spending down first (step 3); it cannot refuse a pour.
+   - `p + v < T`: pour if the pool stays 1 or 2 short (Brimming Hand fills it, an exact landing), or if nothing better can be done this round; else keep the face and keep rerolling.
 3. **Before the roll that is likely to land a Mana face** (the die has Mana faces `m` of `n`): **spend down** to `T - v` for the Mana value `v` the die shows, so that the next pour is exact; spend on the spell of step 4.
 4. **Spells:** cast Still Air (+2 Chill, 3 mana) or Ice Lance (+1, 3) **in the same round as an exact landing**, so that the Chill reaches 3 inside the round (the decay takes 1 at each foe turn, so a stock never builds); prefer the foe with the most Chill. Cast Cold Snap (+1 on every foe) with three foes. Never cast Ember Wave or any Fire spell (it melts Chill).
 5. **After a freeze:** do not hit the Frozen foe with a physical or Ice hit if the freeze is the point (a shatter ends it): pick the Shatterer line (shatter on purpose) or the Frostlock line (hit another foe, keep the first frozen), the two lines being separate policies `rime-shatter` and `rime-lock`.
@@ -45,3 +45,14 @@ The user picked Rime trigger (a), **one foe**. **Clarified by the Manager on 16 
 **Log per fight (new):** pours that triggered (value = cost), pours that did not and why (value differs, over the top, no Ice spell known), the Ice spells known and their costs at that moment, the foe chilled, freezes (and from which source: trigger or spell), the rounds the foe lost. Core's figure to check: **0.62 freezes a fight on floors 10+** (15.7% / 6.9% careful).
 
 **Play-check in a widget test** (QA, when the wiring is in): the real fight with a Drawer hero on the live app: pour a Mana face equal to the next Ice spell's cost; the spell button shows "chills one foe" before the tap; the foe's plate shows the Chill; the long-press on the die holds a pour (idea A). Written as a `qa_` guard once v2.10.350 is on main.
+
+## Addendum, 16 December (second): no hold-a-pour
+
+The user dropped hold-a-pour, manual and auto (Core removes it in v2.10.351): **every Mana face pours as it lands, and a pour past the top melts Rime's Chill.** What changes for the bot:
+
+1. **No hold step.** Steps 2 and the addendum's "pour or hold" lose the hold branch: a face that lands pours, in the roll and in every reroll.
+2. **The melt is now a risk the bot manages by timing.** It must not reroll a Mana face when the pool plus the face's value passes the top and a foe holds Chill (a reroll lands the face again, and pours again); it spends down first (the spend-down step stays: cast the Ice spell before the roll that is likely to land a Mana face) so that the pool has room.
+3. **The overflow counts.** A pour past the top melts every foe's Chill; the log must count **melts** (pours past the top) and the Chill lost to them, per fight, instead of "pours held". The earlier figure (0.002 held pours a fight) said the hold was nearly unused; the melt rate is the number to watch now.
+4. **Landings and freezes unchanged:** the trigger (a) reads the pool after the pour on an Ice spell's cost; same bot lines (`lock`, `shatter`), same logs.
+
+The play-check test (`test/qa_drawer_rime_fight_test.dart`) loses its hold, auto-hold, release and preview steps and keeps the landing, the Chill that holds, and a pour past the top that lands at once and melts.
