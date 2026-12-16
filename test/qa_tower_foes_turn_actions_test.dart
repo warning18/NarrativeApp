@@ -42,11 +42,16 @@
 // QA_FOES_TRACE=1 prints each play; QA_FOES_ONLY=B, A or D taps only under
 // the banner, while a foe acts or between two foes (to tell the phases apart
 // when a case fails).
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/drawer_core.dart'
+    show ashWellDiscountFor;
+import 'package:narrative_data_app/combat/profession_cores.dart'
+    show ashWellSpellCost;
 
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
@@ -223,6 +228,19 @@ class _Played {
   int get from => play.from;
   List<FoesLook> get trace => bar.fight.trace;
   String get picture => foesPicture(trace, from);
+}
+
+/// What the hero (a mage) pays for the spell of control [c]: its cost in
+/// spells.json, less the Ash Well's 1 unless the mage is the Drawer (whose
+/// pour replaces the Ash Well's discount: drawer_core.dart).
+int _manaCostOf(String c) {
+  final spells =
+      jsonDecode(File('assets/gamedata/spells.json').readAsStringSync())
+          as Map<String, dynamic>;
+  final id = {_bolt: 'spell_arcane_bolt', _ward: 'spell_mana_ward'}[c]!;
+  final cost =
+      ((spells[id] as Map<String, dynamic>)['manaCost'] as num).toInt();
+  return ashWellDiscountFor('mage') ? ashWellSpellCost(cost) : cost;
 }
 
 /// The signal each control spends, and its name in a message.
@@ -410,16 +428,14 @@ Future<void> _guard(
     final after = await bar.use(c);
     // The antidote cures the hero: its button leaves the bar with the
     // affliction.
-    // A spell takes its cost from the mana (2 for the Drawer's Arcane Bolt,
-    // no Ash Well discount since v2.10.352): any drop is the tap going
-    // through; a potion or the antidote takes one.
+    // A spell takes exactly its cost from the mana (_manaCostOf: the Ash
+    // Well's 1 off only for a mage that is not the Drawer, v2.10.352); a
+    // potion or the antidote takes one.
     expect(
         after.of(signal),
         c == _antidote
             ? isNull
-            : signal == 'mana'
-                ? lessThan(before.of(signal)!)
-                : before.of(signal)! - 1,
+            : before.of(signal)! - (signal == 'mana' ? _manaCostOf(c) : 1),
         reason: '$name: once the foes\' turn is over, $c is used on a tap '
             '($signal ${before.of(signal)} before, '
             '${after.of(signal) ?? 'off the bar'} after)');
