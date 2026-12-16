@@ -32,3 +32,16 @@ whether a landing-only Rime ever reaches 3 (review 4 says it does not) and by fl
 
 Each orientation PR gets one bot: **Tempest** (hold the pool full, pour only past the top, announce the sparks, no Charge on a foe Shocked last turn); **Blood** (cast at 0 mana by health, dive under half, spend Spilt at 10); **Confluence**
 (alternate elements every round: Fire, Ice, Electricity; Bellows once a round; no repeat); **Echo** (a higher or a different spell every step, never a cheaper one). QA writes each spec the way this one is written.
+
+## Addendum, 16 December: the trigger the user picked (a)
+
+The user picked Rime trigger (a), **one foe**: a pour equal to the next Ice spell's cost chills one foe (the exact landing as an engine is replaced, v2.10.350). The bot changes in four places:
+
+1. **Which spell is "next".** The bot names the Ice spell it will cast after the pour *before* the roll (the cheapest one that does the job: Still Air 1 or Cold Snap 1 if known, else Frost Bind or Ice Lance 3). Mana faces of the mage's dice are 1 or 2: a 1-cost spell matches a Mana 1 face (the apprentice die), a 3-cost one matches nothing but a Brimming Hand fill. **Report which spell costs the bot actually plays**; if the only Ice spells it knows cost 3 and the dice show 1 and 2, the trigger can never fire and the sweep should say so.
+2. **Pour or hold.** Pour a Mana face of value `v` when `v` equals the cost of the named spell and the pool stays within its top (the chill is the reward); hold a pour that equals the cost only if it goes over the top; pour any other face as before (income), holding past the top.
+3. **Then cast it in the same round** (the chill needs a foe, the cast adds its own Chill): the freeze line is Cold Snap, then Still Air on the foe the pour chilled (the one foe the trigger picks: log which).
+4. **Spend-down** (step 3 of the policy) changes target: spend down to `T - v`, but only to make room for a pour whose value equals the named spell's cost; no spend-down for a pour that would not trigger.
+
+**Log per fight (new):** pours that triggered (value = cost), pours that did not and why (value differs, over the top, no Ice spell known), the Ice spells known and their costs at that moment, the foe chilled, freezes (and from which source: trigger or spell), the rounds the foe lost. Core's figure to check: **0.62 freezes a fight on floors 10+** (15.7% / 6.9% careful).
+
+**Play-check in a widget test** (QA, when the wiring is in): the real fight with a Drawer hero on the live app: pour a Mana face equal to the next Ice spell's cost; the spell button shows "chills one foe" before the tap; the foe's plate shows the Chill; the long-press on the die holds a pour (idea A). Written as a `qa_` guard once v2.10.350 is on main.
