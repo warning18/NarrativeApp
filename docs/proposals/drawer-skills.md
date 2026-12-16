@@ -189,7 +189,7 @@ first build: review §5).
 | Bolt | S | spell, 4, Electricity | 6 damage, +2 per spark held (max +6) | Hoarder |
 | Grounding | S | passive | A zap on a foe already Charged adds 2 Charge | Rod |
 | Spill Over | S | spell, 1 | The next pour this round counts double toward sparks only | all |
-| Lightning Ward | S | spell, 2 | Block = 2 per spark held | Rod |
+| Lightning Ward | S | spell, 2 | Block = 2 per spark held (at most 6; the sparks stay) | Rod |
 | ★ ◆ Arc · ◆ Measure | S | shared | (§2) | Static Field, all |
 | ★ Thunderhead | H | passive | The evoke hits ×3 instead of ×2 | Hoarder |
 | ★ Fork | H | passive | Each zap jumps to a second foe (half its damage, no Charge) | Static Field |
@@ -221,7 +221,7 @@ Changes: *Ground Wire* (beaten by Lightning Rod) became Grounding; *Overcharge*
 | Clot | S | spell, 1 | Spend 4 Spilt: 2 mana (once a round) | all |
 | Quickening | S | trigger | When Spilt reaches 5 from below, the next spell costs 1 less; used up when cast; armed again only after Spilt falls under 5 (spent) and climbs back | Bloodrush |
 | Bloodhound | S | passive | Spells +1 damage per 25 % health missing (max +3) | Bloodrush |
-| Bleed Out | S | spell, 2 | A bleeding foe takes all its bleed's turns left at once | Bleed |
+| Bleed Out | S | spell, 2 | A bleeding foe takes its bleed's turns left at once (2 a turn, at most 6) | Bleed |
 | ★ Frenzy | H | passive | At 5 Spilt or more, the first spell each round casts twice (the copy heals nothing) | Bloodrush |
 | ★ Open Wounds | H | passive | A bleeding foe takes +2 from your spells | Bleed |
 | ◆ Red Lightning · ◆ Cold Blood · ◆ Blood Rhythm · ◆ Blood Alchemy | H | shared bridges | (§2) | combos |
@@ -237,7 +237,7 @@ with a cap (QA: "a gauge, not a threshold"); the *Sanguine Pool* sub-build is go
 
 ### Rime (exactly full)
 
-- **Meter:** the live **Chill** on each foe. In a Rime Drawer's fight it **holds**: it does not fall at the foe's turn (the live rule takes 1); Fire, a freeze and going over the top still clear it (revision 3: one landing a round now builds).
+- **Meter:** the live **Chill** on each foe. In a Rime Drawer's fight it **holds**: it does not fall at the foe's turn (the live rule takes 1); Fire, a freeze and going over the top still clear it (revision 3: one landing a round now builds). **On a boss or a foe with phases it falls as the live rule says**: they resist the freeze, so a held Chill would sit at the cap all fight (−30 % on their hits).
 - **Engine:** each time a pour lands the pool **exactly** full (once a round), every foe gains 1 Chill. Ice spells chill as today.
 - **Payoff:** the live freeze at 3 Chill (the foe loses its turn, or its landed die with the foes' dice on; a boss resists; never two turns running), and the live Shatter. **Rime's ice holds against the Drawer's own Shatter**: its physical hit on a Frozen foe still strikes critical, and the freeze stays (revision 3: the live rule let the Drawer's own die undo the turn it paid to skip, and Frostlock fought Shatterer).
 - **Risk:** going over the top **melts**: every foe's Chill goes to 0.
@@ -470,6 +470,10 @@ better (`fishall` 14.5 %). The orientations start from there (review 3, finding 
 | 6 | Tempest, Blood and Confluence numbers | Set in each orientation's PR with its own bot (QA writes each spec) |
 | 7 | The 10/6/3 recount | Fixed: Tempest +Lightning Ward, Blood +Bleed Out (standard); High Water and Duet cut (high) |
 | 8 | An orientation sweep needs its own bot | Rime's bot built from QA's spec (lock, shatter, spend-down, build, holdall) |
+
+| 9 (QA's sweep of #1634) | Chill holds at the cap on a boss all fight | On a boss or a phased foe it falls as the live rule says (built on the trigger branch) |
+| 10 | Lightning Ward and Bleed Out without numbers | Lightning Ward: 2 block a spark held, at most 6; Bleed Out: the bleed's turns left at once, at most 6 |
+| 11 | Winter's Heart and the Human Rime cell fire about never | They hang on the trigger the user picks: with "pour what an Ice spell costs", Winter's Heart reads the overflow the same way; re-checked after the choice |
 
 **Still open (to the manager and the user):** the exact landing fires 0.06 times a
 fight on floors 10+ and a freeze 0.33. The pool rarely sits near its top, because
