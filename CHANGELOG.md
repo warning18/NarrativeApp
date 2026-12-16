@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.355+1437]
+## [2.10.354+1436]
 
 - Fix (#1648): closing a fight could throw while the screen was taken down. The clip that keeps effects above the dice no longer asks a widget that is already leaving the screen for its size; it keeps the default clip for that last frame.
 
