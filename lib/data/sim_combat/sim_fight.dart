@@ -45,6 +45,7 @@ class _SimFight {
     this.foeRealDice = false,
     this.anomaly,
     this.armourMeter = false,
+    this.rimeSkills = const {},
   });
 
   // simulateSimFight's arguments ([c] the character, [s] its signs).
@@ -102,6 +103,22 @@ class _SimFight {
   /// turn's block, drained by the blows; each ally its own.
   final bool armourMeter;
   int meter = 0;
+
+  /// The Drawer's Rime (drawer_rime.dart): its passives held this fight,
+  /// whether it plays, the Chill it laid, Absolute Zero spent, and this
+  /// round's exact landing (sim_drawer_rime.dart).
+  final Set<DrawerRimeSkill> rimeSkills;
+  late final bool rime = () {
+    final on = drawerRimeFor(c.professionId);
+    if (on) simDrawerCount('fights');
+    return on;
+  }();
+  int rimeChillLaid = 0;
+
+  /// The Drawer's spells this round, cast after its die (_openRound).
+  void Function()? pendingCasts;
+  bool rimeZeroUsed = false;
+  bool rimeExactUsed = false;
 
   /// What [meter] opened the fight with (the Briar Guard's regain stops
   /// there).
@@ -470,9 +487,18 @@ extension _SimFightRun on _SimFight {
         if (allDead()) return finish(true);
       }
       if (!stunned && c.diceFaces.isNotEmpty) _heroTurn();
+      // The Drawer's spells, after its die (_openRound).
+      final casts = pendingCasts;
+      pendingCasts = null;
+      if (casts != null) {
+        casts();
+        if (allDead()) return finish(true);
+      }
       _companionsTurn();
       final answered = _answerPartyTurn();
       if (answered != null) return answered;
+      // Rime: a foe Frozen now is not frozen again next round.
+      if (rime) rimeNoteFrozen(ens, (e) => e.statusEffects, rounds);
       final struck = _enemyTurn();
       if (struck != null) return struck;
       final closed = _closeRound();

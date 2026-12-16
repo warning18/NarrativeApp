@@ -162,7 +162,9 @@ extension _SimFightEnemyTurn on _SimFight {
         if (!e.isAlive) continue;
         phasesEntered += e.advancePhases();
       }
-      e.statusEffects = decayStacks(e.statusEffects);
+      // Rime: the foes' Chill holds (drawer_rime.dart).
+      e.statusEffects =
+          rime ? rimeDecay(e.statusEffects) : decayStacks(e.statusEffects);
       final eBurn =
           nextTickFor(e.statusEffects, StatusEffectType.burn, sky: weather)
               .amount;

@@ -122,3 +122,97 @@ weak already, and fishing everything gives up the die's own blow for mana the
 pool cannot always spend. **The bound on paper:** a round pours at most three faces
 (the roll and two rerolls), so fishing adds at most two faces' mana a round, and
 only while the pool has room; the pool's top caps it.
+
+## The Drawer casts after its die (a correction to the sweeps above)
+
+The sweeps above had the simulated Drawer cast its spells **before** its die, as the
+other callings do (their mana comes at confirm, so it makes no difference to them).
+The Drawer's mana pours as the die lands and the fight lets it cast between the
+rolls, so a pour pays for the same round's spell. Built while testing Rime: the
+simulator's Drawer now casts **after** its die (`simDrawerCastsAfter`; the old way
+with `TOWER_SWEEP_DRAWER=...,castfirst`).
+
+This lifts the Drawer by about 6 points, so the numbers of PRs (a) and (b) above
+were low. Re-swept (careful player, all unlocks, greedy, 2,000 to 3,000 climbs; the
+fishing bot):
+
+| Setting | Careful H0 | Careful H3 | Fresh floor |
+|---|---|---|---|
+| Today's mage | 15.9 | 6.7 | 15.2 |
+| Core as merged (v2.10.347) | 16.1 | 6.8 | 14.9 |
+| Core, the Wisdom bonus once at confirm | 12.2 | 4.9 | 14.4 |
+| Core + starters as in iteration 3 (Open Vein 3) | 22.1 | 9.6 | — |
+| + only Brimming Hand / Open Vein / Two Hands (core as merged) | 18.2 / 20.9 / 18.1 | 7.3 / 9.1 / 7.5 | — |
+
+### Iteration 4: the core and the starters, re-tuned
+
+| Setting (Wisdom once at confirm) | Careful H0 greedy / spell | Careful H3 greedy / spell | Fresh floor |
+|---|---|---|---|
+| Open Vein 5, Brimming Hand 1 short | 15.2 / 13.6 | 6.0 / 4.6 | 15.0 |
+| (one alone: Brimming Hand 1 short / Open Vein 5 / Two Hands) | 12.4 / 15.2 / 14.4 | 5.2 / 6.0 / 5.6 | — |
+| Open Vein 4, Brimming Hand 2 short | 17.2 / 15.2 | 7.2 / 5.5 | 15.4 |
+| **Open Vein 6, Brimming Hand 2 short (chosen)** | **13.8** / 13.2 | **5.8** / 4.5 | **14.8** |
+| (one alone: Brimming Hand 2 short / Open Vein 6) | 14.4 / 12.9 | 5.3 / 5.4 | — |
+
+**Chosen:** the Wisdom bonus comes once, at confirm (`drawerPourWisdomLive` false);
+Open Vein takes 6 health; Brimming Hand fills a pour 1 or 2 short. The core and
+the starters sit a little under today's mage, the place the core alone was meant
+to hold; each starter alone adds +0.7 to +2.2 (Two Hands +2.2, Brimming Hand +2.2,
+Open Vein +0.7), and they no longer stack past one another. At 3 to 5 health Open
+Vein carried the starters (+3 alone, as much as all three).
+
+## PR (c): Rime, the first build (simulator)
+
+Rime on top of the core and the starters as re-tuned (13.8 % / 5.8 %). The sweep
+grants Rime's skills by floor, as the tables would deal their tiers
+(`rimeSpellFloors`, `rimeSkillFloors`), and its bot plays a freeze line (Cold Snap,
+then Still Air on the foe that hits hardest), holds a pour that would melt Chill,
+and casts no Fire on a chilled foe. `TOWER_SWEEP_DRAWER=on,starters,fish,rime`;
+2,000 climbs a row, careful greedy. The sweep prints the Drawer's events
+(`DRAWER {...}`: exact landings, freezes, held pours, per Rime fight).
+
+| Iteration | Careful H0 | Careful H3 | Freezes / fight | Finding |
+|---|---|---|---|---|
+| Still Air 3, Brittle +2 (rev 2), cast before the die | 14.1 vs 15.6 base | 5.3 vs 6.7 | 0.14 | the freeze costs a round's damage |
+| freeze only a foe the die will not strike | 14.4 | 5.8 | — | the hero's own physical hit shattered the ice (the live rule ends a freeze) |
+| Rime's ice holds against its own Shatter | 14.6 | 5.6 | — | still mana-starved |
+| the bot saves the pool for a freeze | 12.3 | 4.8 | — | worse: saving costs more than it buys |
+| Exact landing found once a fight in 10 | — | — | 0.04 exact | the bot spent the pool before its die: found the cast-before flaw |
+| **cast after the die** (base 13.8 / 5.8): Still Air 2 | 13.1 | 4.8 | 0.15 | still a trap |
+| without the freeze lines (ablation) | 13.8 | 5.7 | — | Rime's passives alone add nothing: they wait on freezes |
+| exact landing lays 2 Chill | 13.9 | 4.8 | 0.16 | the engine is not the bottleneck |
+| freeze spells at 0 mana (ablation) | **27.4** | **13.2** | 0.55 | a free freeze is a lock: the cost is the whole balance |
+| Still Air 1 | 14.1 | 6.2 | 0.29 | even with Arcane Bolt at equal mana |
+| **Still Air 1, Brittle +50 % on a Frozen foe (chosen)** | **14.4** / 12.8 spell | **6.3** / 4.5 spell | 0.29 | a little over the plain Drawer; fresh mage floor 14.9 |
+
+**What Rime teaches:** a freeze is worth about one Arcane Bolt at equal mana, and a
+free one is a stun-lock (+14 points). So Rime's payoff is the **damage on a Frozen
+foe** (Brittle, the Shatter that no longer breaks Rime's own ice), not more freezes.
+The bot never uses Glacier or Ice Lance (Arcane Bolt outranks them): left in the
+first build for the player, to be weighed in the second.
+
+### Rime, iteration 2: QA's review 4 and QA's bot spec (#1633)
+
+On the re-tuned base (13.8 % / 5.8 %). The sweep now prints the Drawer's events per
+floor band (`DRAWER {...}`: exact landings, freezes, held pours per Rime fight).
+
+- **The Chill holds** in a Rime Drawer's fight (`rimeChillHoldsLive`): it no longer falls at the foe's turn (review 4: one landing a round could never build). `thaws` restores the live decay.
+- **QA's bot lines:** `lock` (the die strikes a foe that is not Frozen), `shatter` (it strikes a Frozen one), `spend` (cast before the die so its Mana face can land the pool exactly full), `build` (Cold Snap while no freeze is in reach). `holdall` holds every pour past the top.
+- **The landing window** (`window=N`: up to N under the top counts as exact).
+
+| Bot (2,000 climbs, careful greedy) | H0 | H3 | Exact / fight (1–9, 10+) | Freezes / fight (1–9, 10+) |
+|---|---|---|---|---|
+| base (core + starters, no Rime) | 13.8 | 5.8 | — | — |
+| Rime, the Chill thaws (live decay) | 14.4 | 6.3 | 0.15, 0.06 | 0.27, 0.30 |
+| **Rime, the Chill holds** | **15.4** | **6.7** | 0.15, 0.06 | 0.27, 0.33 |
+| + `lock`, `spend` | 16.0 | 7.2 | 0.15, 0.06 | 0.28, 0.33 |
+| + `shatter`, `spend` | 15.4 | 6.7 | 0.15, 0.06 | 0.27, 0.33 |
+| + `lock`, window 1 or 2 | 16.0 | 7.2 | 0.15, 0.06 | 0.28, 0.33 |
+| + `lock`, `build` | 14.8 | 6.2 | 0.15, 0.06 | 0.29, **0.48** |
+
+Fresh mage (lock): floor 15.2 (window 1), 14.9 (build).
+
+**What it says:**
+- Rime is now worth playing: the lock line is +2.2 / +1.4 over the plain Drawer, inside the targets (15 / 5 ±3). Ice holding against the Drawer's own Shatter makes the lock and shatter lines differ little; lock is a little better.
+- **The engine is not felt.** An exact landing comes 0.06 times a fight on floors 10 and up, a freeze 0.33 times. The pool rarely sits near its top: spells spend it every round, and as Wisdom grows it gets larger than a pour. Spending down cannot help (there is nothing to spend down from). A wider window adds nothing because Brimming Hand already fills a pour 1 or 2 short. Building Chill with Cold Snap brings freezes to 0.48 a fight, but costs a point.
+- To reach about one freeze a fight on floors 10+, the trigger itself has to change, not its power: for example a landing measured against the spell about to be cast ("pour exactly what your next Ice spell costs"), or a brim line partway up the pool. That is a design call, put to the manager and the user.

@@ -46,7 +46,7 @@ bool ashWellDiscountFor(String? professionId) =>
 
 /// Whether a pour carries the Wisdom bonus (else the face's own mana only,
 /// and the bonus comes once, at confirm, from the face the die ended on).
-const bool drawerPourWisdomLive = true;
+const bool drawerPourWisdomLive = false;
 @visibleForTesting
 bool? drawerPourWisdomOverride;
 bool get drawerPourWisdom => drawerPourWisdomOverride ?? drawerPourWisdomLive;
@@ -108,7 +108,8 @@ int drawerManaAtConfirm(int gained, int poured) =>
 // - Brimming Hand (up): a pour that leaves the pool 1 or 2 short of full
 //   fills it.
 // - Open Vein (down): the one mana a spell is short of is paid with
-//   [drawerVeinHealth] health (3: at 2 it carried the starters alone,
+//   [drawerVeinHealth] health (6: with the Drawer casting after its die, as
+//   the fight lets it, cheaper carried the starters alone;
 //   docs/simulation/drawer-sweeps.md).
 // - Two Hands (across): a spell of another element than the last one cast
 //   this fight costs 1 less (never under 1).
@@ -130,12 +131,24 @@ Set<String>? drawerStartersOnly;
 bool _starter(String id) => drawerStartersOnly?.contains(id) ?? true;
 
 /// The health Open Vein takes for the missing mana.
-const int drawerVeinHealth = 3;
+const int drawerVeinHealthLive = 6;
+@visibleForTesting
+int? drawerVeinHealthOverride;
+int get drawerVeinHealth => drawerVeinHealthOverride ?? drawerVeinHealthLive;
+
+/// How far short of full a pour can be for Brimming Hand to fill it.
+const int drawerBrimWidthLive = 2;
+@visibleForTesting
+int? drawerBrimWidthOverride;
+int get drawerBrimWidth => drawerBrimWidthOverride ?? drawerBrimWidthLive;
 
 /// Brimming Hand: what a pour that left the pool at [pool] out of
 /// [maxMana] adds, the round's brim [used] or not.
 int drawerBrimOf(int pool, int maxMana, {required bool used}) =>
-    _starter('brim') && !used && pool < maxMana && pool >= maxMana - 2
+    _starter('brim') &&
+            !used &&
+            pool < maxMana &&
+            pool >= maxMana - drawerBrimWidth
         ? maxMana - pool
         : 0;
 
