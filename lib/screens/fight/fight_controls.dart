@@ -397,7 +397,7 @@ extension _FightControls on _FightScreenState {
   }
 
   Widget _buildManaMeter() {
-    final showPips = _maxMana <= 10;
+    final showPips = _maxMana <= 10 && !_drawer;
     final well = _core.core == ProfessionCore.ashWell;
     return Tooltip(
       message: well
@@ -427,6 +427,13 @@ extension _FightControls on _FightScreenState {
             style: const TextStyle(
                 fontWeight: FontWeight.bold, fontSize: 12, color: manaColor),
           ),
+          if (_drawer && _maxMana <= 10) ...[
+            const SizedBox(width: 4),
+            ValueListenableBuilder<int>(
+              valueListenable: _drawerTick,
+              builder: (_, __, ___) => _buildPoolMeter(),
+            ),
+          ],
           if (showPips) ...[
             const SizedBox(width: 4),
             for (var i = 0; i < _maxMana; i++)
@@ -446,6 +453,36 @@ extension _FightControls on _FightScreenState {
     );
   }
 
+  /// The Drawer's pool pips (widgets/pool_meter.dart), with a held spell
+  /// chip's cost previewed on them.
+  Widget _buildPoolMeter() {
+    final spell = _poolPreview;
+    String? line;
+    var spend = 0;
+    if (spell != null) {
+      final cost = _spellCost(spell);
+      final name = spell.nameFor(ref.read(appLanguageProvider));
+      if (_mana >= cost) {
+        spend = cost;
+        final left = _mana - cost;
+        line = '$name: $_mana → $left/$_maxMana '
+            '${tr(ref, left == 0 ? 'pool_empty' : 'pool_dry')}';
+      } else {
+        line = '$name ${tr(ref, 'pool_costs')} $cost\u00a0: '
+            '${tr(ref, 'pool_you_have')} $_mana';
+      }
+    }
+    return PoolMeter(
+      mana: _mana,
+      maxMana: _maxMana,
+      overflow: _drawerOverflow,
+      spend: spend,
+      fullLabel: tr(ref, 'pool_full'),
+      overLabel: tr(ref, 'pool_over'),
+      spendLine: line,
+    );
+  }
+
   Widget _buildSpellButton(
     SpellSpec spell,
     Map<String, dynamic> skills,
@@ -460,8 +497,17 @@ extension _FightControls on _FightScreenState {
         message: '${spell.nameFor(lang)} · ${_spellCost(spell)} '
             '${tr(ref, 'mana_label')}\n${spell.descriptionFor(lang)}',
         child: InkWell(
-          onTap: enabled ? () => _castSpell(spell, skills, items) : null,
-          onLongPress: () => _showSpellSheet(spell, items),
+          onTap: () {
+            if (_drawer) _update(() => _poolPreview = null);
+            if (enabled) _castSpell(spell, skills, items);
+          },
+          // The Drawer's chip previews its cost on the meter while held;
+          // letting go on it casts, sliding off cancels.
+          onTapDown:
+              _drawer ? (_) => _update(() => _poolPreview = spell) : null,
+          onTapCancel:
+              _drawer ? () => _update(() => _poolPreview = null) : null,
+          onLongPress: _drawer ? null : () => _showSpellSheet(spell, items),
           borderRadius: BorderRadius.circular(8),
           child: Opacity(
             opacity: enabled ? 1 : 0.45,
@@ -470,7 +516,10 @@ extension _FightControls on _FightScreenState {
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: color.withValues(alpha: 0.7)),
+                border: Border.all(
+                    color: _drawer && _mana < _spellCost(spell)
+                        ? Palette.flame
+                        : color.withValues(alpha: 0.7)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

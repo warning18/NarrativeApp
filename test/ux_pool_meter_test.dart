@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/widgets/pool_meter.dart';
+
+Widget _wrap(Widget child) =>
+    MaterialApp(home: Material(child: Center(child: child)));
+
+void main() {
+  testWidgets(
+      'pool meter: partial reads nothing, full is bracketed, over adds hot pips',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const PoolMeter(mana: 3, maxMana: 6)));
+    expect(find.byKey(const Key('pool_label')), findsNothing);
+    expect(find.byKey(const Key('pool_full_bracket')), findsNothing);
+
+    await tester.pumpWidget(_wrap(const PoolMeter(mana: 6, maxMana: 6)));
+    expect(find.byKey(const Key('pool_full_bracket')), findsOneWidget);
+    expect(find.text('FULL'), findsOneWidget);
+
+    await tester
+        .pumpWidget(_wrap(const PoolMeter(mana: 6, maxMana: 6, overflow: 2)));
+    expect(find.text('OVER +2'), findsOneWidget);
+    expect(find.byKey(const Key('pool_over_pip_1')), findsOneWidget);
+    expect(find.byKey(const Key('pool_over_pip_2')), findsNothing);
+  });
+
+  testWidgets('pool meter: a held spell shows its line, not the state',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const PoolMeter(
+        mana: 3, maxMana: 6, spend: 2, spendLine: 'Arc: 3 → 1/6 DRY')));
+    expect(find.text('Arc: 3 → 1/6 DRY'), findsOneWidget);
+  });
+
+  testWidgets('frost pips: count, then melted when the Chill falls to 0',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const FrostPips(stacks: 2, cap: 3)));
+    expect(find.text('FROST 2/3'), findsOneWidget);
+    await tester.pumpWidget(_wrap(const FrostPips(stacks: 0, cap: 3)));
+    await tester.pump();
+    expect(find.text('FROST MELTED'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('FROST 0/3'), findsOneWidget);
+  });
+}
