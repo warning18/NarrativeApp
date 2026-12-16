@@ -116,6 +116,44 @@ extension _FightControls on _FightScreenState {
     );
   }
 
+  /// The strings' key of a Rime passive's name (its sentence is `_tip`).
+  String _rimePassiveKey(DrawerRimeSkill s) => switch (s) {
+        DrawerRimeSkill.brittle => 'rime_brittle',
+        DrawerRimeSkill.rimeBite => 'rime_bite',
+        DrawerRimeSkill.glassShards => 'rime_glass_shards',
+        DrawerRimeSkill.absoluteZero => 'rime_absolute_zero',
+      };
+
+  /// A Rime passive's sentence, in a sheet.
+  Future<void> _showRimePassive(DrawerRimeSkill s) {
+    final key = _rimePassiveKey(s);
+    return showInkSheet<void>(
+      context: context,
+      scrollControlled: false,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Padding(
+            key: Key('rime_passive_sheet_${s.name}'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr(ref, key), style: theme.textTheme.titleMedium),
+                const SizedBox(height: 2),
+                Text(tr(ref, 'rime_passive_unlocked'),
+                    style: theme.textTheme.labelSmall),
+                const SizedBox(height: 8),
+                Text(tr(ref, '${key}_tip'), style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _showFullLog() {
     final lang = ref.read(appLanguageProvider);
     return showInkSheet<void>(
@@ -210,6 +248,15 @@ extension _FightControls on _FightScreenState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_rime && _rimeSkills.isNotEmpty) ...[
+            RimePassivesStrip(
+              skills: _rimeSkills,
+              title: tr(ref, 'rime_passives_label'),
+              nameOf: (s) => tr(ref, _rimePassiveKey(s)),
+              onTap: _showRimePassive,
+            ),
+            const SizedBox(height: 4),
+          ],
           _buildManaRow(session, skills, items),
           const SizedBox(height: 6),
           Row(

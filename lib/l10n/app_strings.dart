@@ -9473,6 +9473,46 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Lancer en cours…'
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
+  'rime_passives_label': {
+    AppLanguage.en: 'PASSIVES',
+    AppLanguage.fr: 'PASSIFS'
+  },
+  'rime_brittle': {AppLanguage.en: 'Brittle', AppLanguage.fr: 'Fragile'},
+  'rime_brittle_tip': {
+    AppLanguage.en: 'A Frozen foe takes +50% from every hit of yours.',
+    AppLanguage.fr: 'Un ennemi gelé subit +50\u00a0% de chacun de vos coups.',
+  },
+  'rime_bite': {
+    AppLanguage.en: 'Rime Bite',
+    AppLanguage.fr: 'Morsure de givre'
+  },
+  'rime_bite_tip': {
+    AppLanguage.en: 'Your spells deal +1 per Chill on their target.',
+    AppLanguage.fr: 'Vos sorts infligent +1 par Froid sur leur cible.',
+  },
+  'rime_glass_shards': {
+    AppLanguage.en: 'Glass Shards',
+    AppLanguage.fr: 'Éclats de verre',
+  },
+  'rime_glass_shards_tip': {
+    AppLanguage.en: 'A Shatter also hits the other foes for half.',
+    AppLanguage.fr:
+        'Briser un ennemi gelé touche aussi les autres pour moitié.',
+  },
+  'rime_absolute_zero': {
+    AppLanguage.en: 'Absolute Zero',
+    AppLanguage.fr: 'Zéro absolu',
+  },
+  'rime_absolute_zero_tip': {
+    AppLanguage.en:
+        'Once a fight, after 15 Chill laid in all, every foe that can freeze is Frozen.',
+    AppLanguage.fr:
+        'Une fois par combat, après 15 Froid posés en tout, tout ennemi qui peut geler est gelé.',
+  },
+  'rime_passive_unlocked': {
+    AppLanguage.en: 'Rime passive',
+    AppLanguage.fr: 'Passif de Givre',
+  },
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
   'spells_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
   'spell_known_label': {
