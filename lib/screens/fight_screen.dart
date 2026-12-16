@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/armour_meter.dart';
 import '../combat/drawer_core.dart';
+import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
 import '../combat/foe_real_dice.dart';
 import '../combat/battlefield_condition.dart';
@@ -206,6 +207,7 @@ part 'fight/fight_foe_dice.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
+part 'fight/fight_drawer.dart';
 
 const int _potionHealAmount = potionHealAmount;
 
@@ -471,6 +473,22 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawerVeinUsed = false;
   bool _drawerHandsUsed = false;
   String? _drawerLastElement;
+
+  /// The drops held on the Drawer's dice (fight_drawer.dart), by actor.
+  final Map<String, int> _drawerHeld = {};
+
+  /// The hold's hooks this fight registered (drawer_core.dart's
+  /// drawerHoldApi), let go as it closes.
+  DrawerHoldApi? _holdApi;
+
+  /// The Drawer's Rime (drawer_rime.dart, fight_drawer.dart): whether it
+  /// plays, its passives (the first build while the orientations are not
+  /// offered), this round's landing, the Chill laid, Absolute Zero spent.
+  bool _rime = false;
+  Set<DrawerRimeSkill> _rimeSkills = const {};
+  bool _rimeLanded = false;
+  int _rimeChillLaid = 0;
+  bool _rimeZeroUsed = false;
 
   /// spells.json, parsed -- set in [build].
   Map<String, SpellSpec> _spells = const {};
@@ -872,6 +890,16 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _mana = session.mana.clamp(0, _maxMana);
     _drawer = drawerCoreFor(session.professionId);
     _drawerStarters = drawerStartersFor(session.professionId);
+    _rime = drawerRimeFor(session.professionId);
+    // The hold's hooks, for UX-2's long-press and the tests.
+    drawerHoldApi = _holdApi = DrawerHoldApi(
+      canHold: drawerCanHold,
+      hold: drawerHold,
+      release: drawerRelease,
+      heldOf: drawerHeldOf,
+      previewRelease: drawerPreviewRelease,
+    );
+    _rimeSkills = _rime ? drawerRimeTrialKit : const {};
     _ensureEnemiesBuilt();
     // The skill effects in pixel art (see pixel_vfx.dart).
     PixelStrips.preload(allPixelVfxAssets);
@@ -895,6 +923,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   @override
   void dispose() {
+    if (identical(drawerHoldApi, _holdApi)) drawerHoldApi = null;
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
@@ -1064,7 +1093,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
               blessingClan: session.blessingClan,
               data: clanData),
       ]);
-      _spells = parseSpells(spellsDb);
+      _spells = {
+        ...parseSpells(spellsDb),
+        // Rime's spells (drawer_rime.dart), offered to no calling.
+        if (_rime) ...rimeSpells,
+      };
     }
 
     // Once the fight has begun, back is no way out of it: a fight in

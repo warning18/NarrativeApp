@@ -367,7 +367,7 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> items,
   ) {
     final known = <SpellSpec>[
-      for (final id in session.knownSpellIds)
+      for (final id in _drawerKnownSpellIds(session))
         if (_spells[id] != null) _spells[id]!,
     ];
     return Row(

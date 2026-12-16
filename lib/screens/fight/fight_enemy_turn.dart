@@ -358,6 +358,8 @@ extension _FightEnemyTurn on _FightScreenState {
   Future<void> _takeEnemyTurn(
       Map<String, dynamic> skills, Map<String, dynamic> items) async {
     final lang = ref.read(appLanguageProvider);
+    // Rime: a foe Frozen as the foes act is not frozen again next round.
+    if (_rime) rimeNoteFrozen(_enemies, (e) => e.statusEffects, _roundsStarted);
     final leaderStanding =
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
 
@@ -458,7 +460,10 @@ extension _FightEnemyTurn on _FightScreenState {
 
       // The foe's Chill and Charge fall by one at its turn
       // (element_stacks.dart).
-      enemy.statusEffects = decayStacks(enemy.statusEffects);
+      // Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
+      enemy.statusEffects = _rime
+          ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
+          : decayStacks(enemy.statusEffects);
       // A Burn (status_effect.dart) ticks right after the poison.
       final burn =
           nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)

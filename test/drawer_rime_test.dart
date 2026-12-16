@@ -21,6 +21,25 @@ void main() {
     rimeLandingWindowOverride = null;
     rimeChillHoldsOverride = null;
     rimeIceHoldsOverride = null;
+    rimeTriggerOverride = null;
+  });
+
+  test('the landing (trigger a): exactly an Ice spell\'s cost, not over', () {
+    expect(rimeTrigger, 'spell');
+    expect(rimeLandingOf(3, 8, 0, iceCosts: [1, 3]), isTrue);
+    expect(rimeLandingOf(2, 8, 0, iceCosts: [1, 3]), isFalse);
+    expect(rimeLandingOf(3, 3, 1, iceCosts: [3]), isFalse, reason: 'over');
+    expect(rimeLandingOf(0, 8, 0, iceCosts: [0]), isFalse);
+    rimeTriggerOverride = 'top';
+    expect(rimeLandingOf(8, 8, 0), isTrue);
+    expect(rimeLandingOf(3, 8, 0, iceCosts: [3]), isFalse);
+  });
+
+  test('a boss\'s Chill falls even in a Rime fight', () {
+    rimeChillHoldsOverride = true;
+    expect(
+        stacksOf(rimeDecay(_chill(3), resists: true), StatusEffectType.chill),
+        2);
   });
 
   test('Rime plays only for a Drawer, and only when on', () {

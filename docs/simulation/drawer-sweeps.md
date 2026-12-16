@@ -239,3 +239,18 @@ lock line.
 - **(b) is dead:** an exact mid-pool landing almost never happens (Brimming Hand fills near the top only).
 - **(a) makes the pool's top nearly meaningless to Rime:** the landing reads the spell's cost, not the top. The top still matters for the melt (a pour past it clears the Chill) and for Brimming Hand, but "fill it to the brim" becomes "pour exactly what you will cast". Rime would read as *measure*, not *brim*.
 - On floors 1–9 the Ice spells come one by one (Cold Snap on floor 2, Still Air on 3, Ice Lance on 7), so (a) fires little there: 0.12 landings a fight.
+
+## PR (d): Rime in the fight (v2.10.350), the user's picks
+
+The user picked trigger (a) with one foe: `rimeTriggerLive` 'spell',
+`rimeLandingChillsAllLive` false (the simulator's numbers are the trial's, above:
+15.7 % / 6.9 % against the base's 14.0 % / 5.7 % on QA's seeds; 0.89 landings and
+0.62 freezes a fight on floors 10+). The fight now plays Rime as the simulator does:
+the landing and the melt on each pour, the Chill that holds (a boss's falls), never
+frozen two turns running, the Chill spells as stacks, Glacier, Brittle, Rime Bite,
+Glass Shards, the ice that holds against the Drawer's own Shatter, and Absolute
+Zero. A pour that would pass the top is held on the die (hold-a-pour).
+
+One difference from the simulator: in the fight Brittle and Rime Bite are added
+after the hit lands (as their own blow, past the foe's shield), in the simulator
+before. Their share is small; QA's play-test reads it.
