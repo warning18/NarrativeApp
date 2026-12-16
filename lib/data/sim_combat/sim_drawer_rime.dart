@@ -1,9 +1,9 @@
 part of '../sim_combat.dart';
 
 // The Drawer's Rime in the simulated fight (drawer_rime.dart): the pour's
-// engine (an exact landing chills every foe, a pour past the top melts),
-// the bot's held pour, the Drawer's Chill, Brittle, Rime Bite, Glass
-// Shards and Absolute Zero.
+// engine (a landing on an Ice spell's cost chills a foe, a pour past the
+// top melts), the Drawer's Chill, Brittle, Rime Bite, Glass Shards and
+// Absolute Zero.
 
 /// What the spell cast reads of the fight's Rime ([_castSpellIfWorth]).
 class _RimeHooks {
@@ -60,17 +60,6 @@ extension _SimFightRime on _SimFight {
 
   /// The hooks the spell cast reads, when Rime plays.
   _RimeHooks? get rimeHooks => rime ? _RimeHooks(this) : null;
-
-  /// Whether the bot holds a pour of [mana]: one that would pass the top
-  /// while a foe has Chill to melt (else the part that fits is worth more).
-  bool rimeHolds(int mana) => _tally(
-      'held',
-      rime &&
-          c.mana + mana > c.maxMana &&
-          (simRimeHoldsAll ||
-              ens.any((e) =>
-                  e.isAlive &&
-                  stacksOf(e.statusEffects, StatusEffectType.chill) > 0)));
 
   bool _tally(String key, bool happened) {
     if (happened) simDrawerCount(key);
