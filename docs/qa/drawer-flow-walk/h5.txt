@@ -1,0 +1,16 @@
+0 f12 climbing pick:- | tower_arrival tower_arrival_5:12 tower_arrival_panel tower_arrival_perception_hint tower_arrival_row_0 tower_arrival_scroll tower_backdrop tower_bookmark_dice tower_bookmark_gear tower_bookmark_spells tower_bookmark_stats tower_coin_chip tower_fight tower_floor_label tower_foe_void_wisp tower_health tower_hero_anim tower_hero_figure tower_ladder tower_ladder_bands tower_ladder_forks tower_ladder_head tower_ladder_here tower_ladder_number tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_next_loot_chip tower_season_summer tower_sworn tower_windup_plate_0 tower_windup_plate_1
+1 f12 climbing pick:- | tower_backdrop tower_bookmark_dice tower_bookmark_gear tower_bookmark_spells tower_bookmark_stats tower_coin_chip tower_fight tower_floor_label tower_foe_void_wisp tower_health tower_hero_anim tower_hero_figure tower_ladder tower_ladder_bands tower_ladder_forks tower_ladder_head tower_ladder_here tower_ladder_number tower_ladder_ward_15 tower_ladder_ward_25 tower_ladder_ward_5 tower_leave tower_next_loot_chip tower_season_summer tower_sworn tower_windup_plate_0 tower_windup_plate_1
+2 f12 climbing pick:- | FIGHT 
+FIGHT f12 pools [0/3, 1/3, 1/7] spells [Arcane Bolt, Cold Snap, Still Air, Ice Lance, Glacier] frozen 0 cast Still Air after [0/3, 1/3, 1/7]
+FIGHT f12 pools [0/3, 1/3, 2/7] spells [Arcane Bolt, Cold Snap, Still Air, Ice Lance, Glacier] frozen 0 cast Still Air after [0/3, 1/3, 2/7]
+FIGHT f12 pools [0/3, 2/3, 3/7] spells [Arcane Bolt, Cold Snap, Still Air, Ice Lance, Glacier] frozen 0 cast Still Air after [0/3, 2/3, 3/7]
+FIGHT f12 pools [0/3, 2/3, 4/7] spells [Arcane Bolt, Cold Snap, Still Air, Ice Lance, Glacier] frozen 0 cast Still Air after [0/3, 2/3, 4/7]
+FIGHT f12 pools [0/3, 2/3, 7/7] spells [Arcane Bolt, Cold Snap, Still Air, Ice Lance, Glacier] frozen 0 cast Still Air after [0/3, 2/3, 7/7]
+FIGHT f12 pools [0/3, 7/7] spells [Arcane Bolt, Cold Snap, Still Air, Ice Lance, Glacier] frozen 0 cast Still Air after [0/3, 7/7]
+FIGHT f12 pools [0/3, 7/7] spells [Arcane Bolt, Cold Snap, Still Air, Ice Lance, Glacier] frozen 0 cast Still Air after [0/3, 7/7]
+-- the fight ended in a defeat (death moment)
+3 f12 dead pick:- | FIGHT tower_death_continue tower_death_line tower_death_moment tower_death_title tower_eye_enemy_0 tower_eye_enemy_1 tower_odds_crit tower_odds_dodge
+-- the fight ended in a defeat (death moment)
+4 fnull null pick:- | tower_backdrop tower_end_again tower_end_again_same tower_end_back tower_end_banked tower_end_coins_lost tower_end_earned tower_end_floor tower_end_line tower_end_marks tower_mastery_bar tower_mastery_card tower_mastery_earned tower_recap_foe tower_recap_hint tower_recap_panel
+-- END screen: tower_backdrop tower_end_again tower_end_again_same tower_end_back tower_end_banked tower_end_coins_lost tower_end_earned tower_end_floor tower_end_line tower_end_marks tower_mastery_bar tower_mastery_card tower_mastery_earned tower_recap_foe tower_recap_hint tower_recap_panel
+DONE fights=2 floor=12 problems=0
