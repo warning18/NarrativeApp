@@ -294,10 +294,11 @@ would bite, but too rarely to be felt.
 
 | Line | H0 greedy / spell | H3 greedy / spell | Freezes / fight (1–9, 10+) |
 |---|---|---|---|
+| base (core + starters, no Rime) | 14.8 / 12.1 | 5.8 / 4.3 | — |
 | lock (the die strikes a foe that is not Frozen) | 17.4 / 13.7 | 7.8 / 5.8 | 0.30, 0.63 |
 | shatter (the die strikes the Frozen foe) | 18.4 / 14.9 | 8.1 / 6.0 | 0.30, 0.64 |
 
-The two lines are level within noise (a difference's 95 % half-width is about 1.2 points
+Rime's lift on these seeds: lock +2.6 / +2.0, shatter +3.6 / +2.3 (H0 / H3 greedy). The two lines are level within noise (a difference's 95 % half-width is about 1.2 points
 at H0): shatter edges it, as QA found. With the Drawer's ice holding against its own
 Shatter, the shatter line gets the critical and keeps the freeze, so it should be at
 least as good; nothing in Rime's numbers depends on which line the bot plays. (These
