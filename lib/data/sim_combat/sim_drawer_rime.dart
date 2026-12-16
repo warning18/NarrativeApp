@@ -25,8 +25,8 @@ class _RimeHooks {
 
   /// What a spell adds on [e]: Brittle on a Frozen foe, Rime Bite per
   /// Chill.
-  int spellBonus(_SimEnemy e) =>
-      fight.rimeHitBonus(e) +
+  int spellBonus(_SimEnemy e, int amount) =>
+      fight.rimeHitBonus(e, amount) +
       (fight.rimeSkills.contains(DrawerRimeSkill.rimeBite)
           ? stacksOf(e.statusEffects, StatusEffectType.chill)
           : 0);
@@ -75,7 +75,7 @@ extension _SimFightRime on _SimFight {
     rimeExactUsed = true;
     _tally('exact', true);
     for (final e in ens.where((e) => e.isAlive).toList()) {
-      rimeChillFoe(e, 1);
+      rimeChillFoe(e, rimeExactChill);
     }
   }
 
@@ -104,11 +104,11 @@ extension _SimFightRime on _SimFight {
     }
   }
 
-  /// Brittle: what a hit of the hero's adds on [e].
-  int rimeHitBonus(_SimEnemy e) => rime &&
+  /// Brittle: what a hit of [amount] by the hero adds on [e].
+  int rimeHitBonus(_SimEnemy e, int amount) => rime &&
           rimeSkills.contains(DrawerRimeSkill.brittle) &&
           isFrozen(e.statusEffects)
-      ? rimeBrittleBonus
+      ? (amount * rimeBrittleShare).round()
       : 0;
 
   /// Glass Shards: a Shatter of [amount] on [struck] splashes half on the

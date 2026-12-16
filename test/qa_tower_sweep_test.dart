@@ -24,7 +24,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/drawer_rime.dart'
-    show drawerRimeOverride, rimeIceHoldsOverride;
+    show
+        drawerRimeOverride,
+        rimeBrittleShareOverride,
+        rimeExactChillOverride,
+        rimeIceHoldsOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -289,6 +293,8 @@ void main() {
   if (drawer.contains('nofreeze')) simRimeFreezes = false;
   if (drawer.contains('shatters')) rimeIceHoldsOverride = false;
   if (drawer.contains('saves')) simRimeSaves = true;
+  if (drawer.contains('exact2')) rimeExactChillOverride = 2;
+  if (drawer.contains('brittle3')) rimeBrittleShareOverride = 0.3;
   if (drawer.contains('castfirst')) simDrawerCastsAfter = false;
   for (final part in drawer) {
     if (part.startsWith('vein=')) {

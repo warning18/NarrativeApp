@@ -278,7 +278,7 @@ int _castSpellIfWorth(
     for (final e in targets) {
       final before = e.health;
       // Rime: Brittle on a Frozen foe, Rime Bite per Chill.
-      final hit = amount + (rime?.spellBonus(e) ?? 0);
+      final hit = amount + (rime?.spellBonus(e, amount) ?? 0);
       if (clash) {
         e.landHit(hit, spell.element, round,
             react: react,

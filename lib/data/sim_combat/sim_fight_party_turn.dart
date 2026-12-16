@@ -566,12 +566,12 @@ extension _SimFightPartyTurn on _SimFight {
     if (target != null && dealt > 0) {
       final pierce = piercing;
       // An Armored foe shrugs off a point of an Attack face (not a Pierce).
-      final struck = (pierce
-              ? dealt
-              : strikeDamageAfterAffixes(dealt, face.type,
-                  armored: target.has(EnemyAffix.armored))) +
-          // Rime's Brittle: a Frozen foe takes more.
-          rimeHitBonus(target);
+      final plain = pierce
+          ? dealt
+          : strikeDamageAfterAffixes(dealt, face.type,
+              armored: target.has(EnemyAffix.armored));
+      // Rime's Brittle: a Frozen foe takes more.
+      final struck = plain + rimeHitBonus(target, plain);
       final landed = clash
           ? target.landHit(
               struck,

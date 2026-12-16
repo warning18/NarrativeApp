@@ -65,7 +65,9 @@ const SpellSpec rimeColdSnap = SpellSpec(
       type: StatusEffectType.chill, remainingTurns: 1, magnitude: 1),
 );
 
-/// Still Air: 2 mana, +2 Chill on one foe.
+/// Still Air: 1 mana, +2 Chill on one foe (at 2 or 3 the freeze cost a
+/// round's damage and Rime played under the plain Drawer; at 0 it locked:
+/// docs/simulation/drawer-sweeps.md).
 const SpellSpec rimeStillAir = SpellSpec(
   id: rimeStillAirId,
   name: 'Still Air',
@@ -74,7 +76,7 @@ const SpellSpec rimeStillAir = SpellSpec(
   descriptionFr:
       'L\u2019air s\u2019arr\u00eate autour d\u2019un ennemi\u00a0: +2 Froid.',
   professionId: drawerRimeSpellsOf,
-  manaCost: 2,
+  manaCost: 1,
   effect: SpellEffectKind.status,
   target: SpellTarget.enemy,
   amount: 0,
@@ -138,7 +140,7 @@ const Map<String, SpellSpec> rimeSpells = {
 
 /// Rime's passives.
 enum DrawerRimeSkill {
-  /// Frozen foes take +[rimeBrittleBonus] from every hit of yours.
+  /// Frozen foes take +[rimeBrittleShare] from every hit of yours.
   brittle,
 
   /// Your spells deal +1 per Chill on their target (high).
@@ -172,8 +174,17 @@ List<StatusEffect> rimeAfterOwnShatter(List<StatusEffect> effects) =>
           ]
         : effects;
 
-/// Brittle's bonus on a Frozen foe.
-const int rimeBrittleBonus = 3;
+/// The Chill an exact landing lays on every foe.
+const int rimeExactChillLive = 1;
+@visibleForTesting
+int? rimeExactChillOverride;
+int get rimeExactChill => rimeExactChillOverride ?? rimeExactChillLive;
+
+/// Brittle's bonus on a Frozen foe: a share of the hit.
+const double rimeBrittleShareLive = 0.5;
+@visibleForTesting
+double? rimeBrittleShareOverride;
+double get rimeBrittleShare => rimeBrittleShareOverride ?? rimeBrittleShareLive;
 
 /// The Chill that freezes a foe outright (the live cap).
 const int rimeFreezeStacks = stacksToTriggerBase;

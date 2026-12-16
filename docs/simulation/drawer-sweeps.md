@@ -160,3 +160,33 @@ the starters sit a little under today's mage, the place the core alone was meant
 to hold; each starter alone adds +0.7 to +2.2 (Two Hands +2.2, Brimming Hand +2.2,
 Open Vein +0.7), and they no longer stack past one another. At 3 to 5 health Open
 Vein carried the starters (+3 alone, as much as all three).
+
+## PR (c): Rime, the first build (simulator)
+
+Rime on top of the core and the starters as re-tuned (13.8 % / 5.8 %). The sweep
+grants Rime's skills by floor, as the tables would deal their tiers
+(`rimeSpellFloors`, `rimeSkillFloors`), and its bot plays a freeze line (Cold Snap,
+then Still Air on the foe that hits hardest), holds a pour that would melt Chill,
+and casts no Fire on a chilled foe. `TOWER_SWEEP_DRAWER=on,starters,fish,rime`;
+2,000 climbs a row, careful greedy. The sweep prints the Drawer's events
+(`DRAWER {...}`: exact landings, freezes, held pours, per Rime fight).
+
+| Iteration | Careful H0 | Careful H3 | Freezes / fight | Finding |
+|---|---|---|---|---|
+| Still Air 3, Brittle +2 (rev 2), cast before the die | 14.1 vs 15.6 base | 5.3 vs 6.7 | 0.14 | the freeze costs a round's damage |
+| freeze only a foe the die will not strike | 14.4 | 5.8 | — | the hero's own physical hit shattered the ice (the live rule ends a freeze) |
+| Rime's ice holds against its own Shatter | 14.6 | 5.6 | — | still mana-starved |
+| the bot saves the pool for a freeze | 12.3 | 4.8 | — | worse: saving costs more than it buys |
+| Exact landing found once a fight in 10 | — | — | 0.04 exact | the bot spent the pool before its die: found the cast-before flaw |
+| **cast after the die** (base 13.8 / 5.8): Still Air 2 | 13.1 | 4.8 | 0.15 | still a trap |
+| without the freeze lines (ablation) | 13.8 | 5.7 | — | Rime's passives alone add nothing: they wait on freezes |
+| exact landing lays 2 Chill | 13.9 | 4.8 | 0.16 | the engine is not the bottleneck |
+| freeze spells at 0 mana (ablation) | **27.4** | **13.2** | 0.55 | a free freeze is a lock: the cost is the whole balance |
+| Still Air 1 | 14.1 | 6.2 | 0.29 | even with Arcane Bolt at equal mana |
+| **Still Air 1, Brittle +50 % on a Frozen foe (chosen)** | **14.4** / 12.8 spell | **6.3** / 4.5 spell | 0.29 | a little over the plain Drawer; fresh mage floor 14.9 |
+
+**What Rime teaches:** a freeze is worth about one Arcane Bolt at equal mana, and a
+free one is a stun-lock (+14 points). So Rime's payoff is the **damage on a Frozen
+foe** (Brittle, the Shatter that no longer breaks Rime's own ice), not more freezes.
+The bot never uses Glacier or Ice Lance (Arcane Bolt outranks them): left in the
+first build for the player, to be weighed in the second.
