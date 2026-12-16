@@ -251,9 +251,9 @@ frozen two turns running, the Chill spells as stacks, Glacier, Brittle, Rime Bit
 Glass Shards, the ice that holds against the Drawer's own Shatter, and Absolute
 Zero. A pour that would pass the top is held on the die (hold-a-pour).
 
-One difference from the simulator: in the fight Brittle and Rime Bite are added
-after the hit lands (as their own blow, past the foe's shield), in the simulator
-before. Their share is small; QA's play-test reads it.
+Brittle and Rime Bite are added to the hit before the foe's shields, in the fight as
+in the simulator (QA's sweep of #1637 found them after the hit in the fight: fixed in
+the same PR).
 
 ### Trigger (a) as the bot plays it (QA's addendum, #1636)
 

@@ -75,8 +75,11 @@ extension _FightEnemyTurn on _FightScreenState {
   /// compactEdge) breaks a raised guard with, outright, while it lasts.
   int _landHitOnEnemy(_EnemyMember enemy, int damage, String element,
       List<_LogEntry> entries, AppLanguage lang,
-      {bool pierce = false, bool edge = false}) {
+      {bool pierce = false, bool edge = false, bool spell = false}) {
     if (damage <= 0) return damage;
+    // Rime (fight_drawer.dart): Brittle on a Frozen foe, Rime Bite per
+    // Chill on a spell's target, before the shields (as the simulator).
+    damage += _rimeHitBonus(enemy, damage, spell: spell);
     // The Tide grows the party's blows from its round on, and the place's
     // rule with it (context_rules.dart).
     damage = _length.rule.blow(damage, _roundsStarted,

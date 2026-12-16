@@ -243,8 +243,9 @@ extension _FightActions on _FightScreenState {
             power: spellPower());
       }
       if (spell.effect == SpellEffectKind.damage) {
-        final damage =
-            _landHitOnEnemy(enemy, amount, spell.element, entries, lang);
+        final damage = _landHitOnEnemy(
+            enemy, amount, spell.element, entries, lang,
+            spell: true);
         _fx(spellStyle, _enemyAimKey(enemy.key),
             source: casterKey,
             element: spell.element,
@@ -311,7 +312,7 @@ extension _FightActions on _FightScreenState {
               entries,
               lang);
           _stacksOnHit(enemy, spell.element, damage, entries, lang,
-              strikerBase: player.baseDamage, spell: true);
+              strikerBase: player.baseDamage);
         }
         if (wasAlive && !enemy.isAlive) _lastKillWasCritical = false;
         entries.add(_LogEntry(

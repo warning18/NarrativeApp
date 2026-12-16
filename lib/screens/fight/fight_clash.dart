@@ -147,22 +147,8 @@ extension _FightClash on _FightScreenState {
   /// (a boss's discharge); [chained]: a chain's jump (its "Chain!" first).
   void _stacksOnHit(_EnemyMember target, String element, int landed,
       List<_LogEntry> entries, AppLanguage lang,
-      {int power = 1,
-      int strikerBase = 0,
-      bool chained = false,
-      bool spell = false}) {
+      {int power = 1, int strikerBase = 0, bool chained = false}) {
     if (!target.isAlive || (!chillOn && !shockOn)) return;
-    // Rime (fight_drawer.dart): Brittle on a Frozen foe, Rime Bite per
-    // Chill on a spell's target, before the hit's stacks.
-    final rimeBonus = _rimeHitBonus(target, landed, spell: spell);
-    if (rimeBonus > 0) {
-      target.currentHealth = max(0, target.currentHealth - rimeBonus);
-      entries.add(_LogEntry(
-          '${target.displayName} ${trFor(lang, 'takes_damage_word')} '
-          '$rimeBonus ${trFor(lang, 'damage_word')}.',
-          _LogKind.playerDamage));
-      if (!target.isAlive) return;
-    }
     final outcome = stackAfterHit(target.statusEffects, element,
         landed: landed,
         power: power,
