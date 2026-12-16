@@ -131,6 +131,11 @@ extension _FightDrawer on _FightScreenState {
 
   // --- The hold of a pour (UX-2's hooks) ---
 
+  /// Tells the hold's listeners the pool or a held drop moved.
+  void _drawerChanged() {
+    if (_drawer) _drawerTick.value++;
+  }
+
   /// Whether the player's die [actorId] can be held now: a Drawer's landed
   /// Mana face that poured, not yet held, between the rolls.
   bool drawerCanHold(String actorId) =>
@@ -149,6 +154,7 @@ extension _FightDrawer on _FightScreenState {
       _mana -= drop;
       _drawerHeld[actorId] = drop;
     });
+    _drawerChanged();
   }
 
   /// Releases the drop held on the die [actorId] into the pool (a second
@@ -162,6 +168,7 @@ extension _FightDrawer on _FightScreenState {
       _mana = pour.pool;
       _rimeAfterPour(pour.overflow);
     });
+    _drawerChanged();
   }
 
   /// Releases every held drop (Confirm, the round's end).

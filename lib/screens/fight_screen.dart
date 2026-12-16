@@ -481,6 +481,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// drawerHoldApi), let go as it closes.
   DrawerHoldApi? _holdApi;
 
+  /// Bumped as the Drawer's pool or a held drop moves ([DrawerHoldApi]).
+  final ValueNotifier<int> _drawerTick = ValueNotifier(0);
+
   /// The Drawer's Rime (drawer_rime.dart, fight_drawer.dart): whether it
   /// plays, its passives (the first build while the orientations are not
   /// offered), this round's landing, the Chill laid, Absolute Zero spent.
@@ -898,6 +901,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
       release: drawerRelease,
       heldOf: drawerHeldOf,
       previewRelease: drawerPreviewRelease,
+      changes: _drawerTick,
     );
     _rimeSkills = _rime ? drawerRimeTrialKit : const {};
     _ensureEnemiesBuilt();
@@ -924,6 +928,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   @override
   void dispose() {
     if (identical(drawerHoldApi, _holdApi)) drawerHoldApi = null;
+    _drawerTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();

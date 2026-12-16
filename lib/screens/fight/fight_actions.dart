@@ -435,6 +435,7 @@ extension _FightActions on _FightScreenState {
       } else {
         _mana -= cost;
       }
+      _drawerChanged();
       if (_drawerStarters) {
         if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
         _drawerLastElement = spell.element;

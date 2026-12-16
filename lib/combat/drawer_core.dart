@@ -15,7 +15,7 @@
 // Off (drawerCoreLive): nothing changes until the sweep is read and the user
 // says so.
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 /// Whether the Drawer's core plays.
 const bool drawerCoreLive = false;
@@ -182,12 +182,18 @@ class DrawerHoldApi {
     required this.release,
     required this.heldOf,
     required this.previewRelease,
+    required this.changes,
   });
   final bool Function(String actorId) canHold;
   final void Function(String actorId) hold;
   final void Function(String actorId) release;
   final int Function(String actorId) heldOf;
   final ({int pool, int overflow}) Function(String actorId) previewRelease;
+
+  /// Fires whenever the pool or a held drop moves (a hold, a release, an
+  /// auto-hold, a pour, a spell paid, a confirm), for the mana meter and
+  /// the seals to redraw.
+  final Listenable changes;
 }
 
 /// The open fight's hold hooks (null with no fight open).

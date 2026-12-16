@@ -27,8 +27,13 @@ void main() {
     expect(meterReads(2, max), isTrue, reason: 'poured as it landed');
     expect(api.canHold('player'), isTrue);
 
+    var changes = 0;
+    void heard() => changes++;
+    api.changes.addListener(heard);
+    addTearDown(() => api.changes.removeListener(heard));
     api.hold('player');
     await settle(tester);
+    expect(changes, 1, reason: 'the hold is heard');
     expect(api.heldOf('player'), 2);
     expect(meterReads(0, max), isTrue, reason: 'the drop hangs on the die');
     expect(api.canHold('player'), isFalse, reason: 'held once');
@@ -36,6 +41,7 @@ void main() {
 
     api.release('player');
     await settle(tester);
+    expect(changes, 2, reason: 'the release is heard');
     expect(api.heldOf('player'), 0);
     expect(meterReads(2, max), isTrue, reason: 'poured back');
     await tester.pump(const Duration(seconds: 3));

@@ -56,6 +56,7 @@ extension _FightRounds on _FightScreenState {
     // releases it, or Confirm does.
     if (_rime && mana > 0 && _mana + mana > _maxMana) {
       _drawerHeld[actor.id] = mana;
+      _drawerChanged();
       return;
     }
     final pour = drawerPour(_mana, mana, _maxMana);
@@ -70,6 +71,7 @@ extension _FightRounds on _FightScreenState {
       }
     }
     _rimeAfterPour(pour.overflow);
+    _drawerChanged();
   }
 
   /// Rolls a die for every acting party member at once — one face per
@@ -826,6 +828,7 @@ extension _FightRounds on _FightScreenState {
       // (applyCombatResult, applyRetreat: v1.713).
       _mana = min(_maxMana, _mana + manaGained);
       _censerBurn(overflow, newEntries, lang);
+      _drawerChanged();
     }
 
     _noteGoalProgress(newEntries, lang);
