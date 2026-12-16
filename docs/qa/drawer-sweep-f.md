@@ -14,7 +14,7 @@ The live Tower pin (`qa_tower_live_pin_test`, 500 seeds, callings by seed) was s
 
 The re-pin (none 2/79/6476 to 2/93/6593, all 53/352/11088 to 56/363/11271) is the mage's delta to the unit: **the other callings did not move.** The foes-turn guard's change (a spell tap now reads "any drop") weakens what it checks a little
 (a tap that spends the wrong amount, or twice, would pass); the Drawer's Arcane Bolt costs 2, so `before - 2` is the exact check, and Core was asked for it. The Rime play-check now runs with the starters off, which keeps what it
-checks (Rime alone) and leaves the live combination to the flow walk. `tower_careful_pin_test` moves 5 / 1216 to 11 / 1482 on 60 seeds (+4.4 floors a climb): see the kit below.
+checks (Rime alone) and leaves the live combination to the flow walk. `tower_careful_pin_test` moves 5 / 1216 to 11 / 1482 on 60 seeds: **+4.4 floors a climb** on a sample whose standard error is about 1.4 floors, three of them, against about +1 floor in QA's 6,000-climb sweeps (the same simulator, the schedule below). QA does not explain it: a different bot policy or a lucky seed set; Core should say which (a 300-seed run of that pin would settle it).
 
 ## Sweep of the live mage
 
@@ -32,7 +32,7 @@ The default bot plays the shatter line (the live defaults give the same numbers 
 
 ## The fight is stronger than the sweep: the kit
 
-The live fight gives a Rime Drawer **the whole first build from floor 1** (`drawerRimeTrialKit`: all four passives, and `_drawerKnownSpellIds` adds all four Rime spells). The simulator hands them out **by floor** (`rimeSpellFloors`: Cold Snap 2, Still Air 3, Ice Lance 7, Glacier 8; `rimeSkillFloors`: Brittle 5, Rime Bite 12, Glass Shards 16, Absolute Zero 22), as the Tower's tables would deal them. So every number above is the **scheduled** Drawer, and the live mage has Still Air, Brittle and Absolute Zero on floor 1: stronger, mostly on floors 1-9 and the early freeze. `tower_careful_pin_test` (the pin that plays the fight's rules without the schedule?) moving +4.4 floors, against about +1 in the sweeps, points the same way; QA cannot measure it (the schedule is a constant of `lib/`).
+The live fight gives a Rime Drawer **the whole first build from floor 1** (`drawerRimeTrialKit`: all four passives, and `_drawerKnownSpellIds` adds all four Rime spells). The simulator hands them out **by floor** (`rimeSpellFloors`: Cold Snap 2, Still Air 3, Ice Lance 7, Glacier 8; `rimeSkillFloors`: Brittle 5, Rime Bite 12, Glass Shards 16, Absolute Zero 22), as the Tower's tables would deal them. So every number above is the **scheduled** Drawer, and the live mage has Still Air, Brittle and Absolute Zero on floor 1: stronger, mostly on floors 1-9 and the early freeze. QA cannot measure the difference (the schedule is a constant of `lib/`).
 **Ask (Core):** a sweep switch that grants the whole kit from floor 1 (`kit`), and the careful figures re-run with it, before the live Drawer is called inside the targets. Until then the sweep's 17.5 / 7.1 is a floor under what the player has.
 
 ## Next
