@@ -35,7 +35,7 @@ Each orientation PR gets one bot: **Tempest** (hold the pool full, pour only pas
 
 ## Addendum, 16 December: the trigger the user picked (a)
 
-The user picked Rime trigger (a), **one foe**: a pour equal to the next Ice spell's cost chills one foe (the exact landing as an engine is replaced, v2.10.350). The bot changes in four places:
+The user picked Rime trigger (a), **one foe**. **Clarified by the Manager on 16 December: the rule reads the pool AFTER the pour** landing exactly on a known Ice spell's cost (not the pour's own value): a pool of 3 after a pour can trigger a 3-cost spell, whatever the face's value was (the code's `rimeLandingOf(pool, ...)`). Read "pour" below as "pour that leaves the pool on". The first version of this addendum said "a pour equal to the next Ice spell's cost": chills one foe (the exact landing as an engine is replaced, v2.10.350). The bot changes in four places:
 
 1. **Which spell is "next".** The bot names the Ice spell it will cast after the pour *before* the roll (the cheapest one that does the job: Still Air 1 or Cold Snap 1 if known, else Frost Bind or Ice Lance 3). Mana faces of the mage's dice are 1 or 2: a 1-cost spell matches a Mana 1 face (the apprentice die), a 3-cost one matches nothing but a Brimming Hand fill. **Report which spell costs the bot actually plays**; if the only Ice spells it knows cost 3 and the dice show 1 and 2, the trigger can never fire and the sweep should say so.
 2. **Pour or hold.** Pour a Mana face of value `v` when `v` equals the cost of the named spell and the pool stays within its top (the chill is the reward); hold a pour that equals the cost only if it goes over the top; pour any other face as before (income), holding past the top.

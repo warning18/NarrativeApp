@@ -51,3 +51,12 @@ Both mutations of the rules (the trigger back to 'top', the Chill not holding) m
 In the fight the Brittle and Rime Bite bonuses are added after the hit lands, as their own blow past the foe's shield; in the simulator before it. A shield (armour, block) therefore does not reduce them in the fight and
 does in the sweep: the fight is a little stronger than the sweep for Rime. The size is small at the numbers of the first build (Brittle +50% on a Frozen foe, Rime Bite +1 per Chill) but it adds to a line that is already
 +1.7 to +3.5 over the base: re-measure when the fight's rate can be read (the fight's own logging).
+
+## Addendum: how trigger (a) reads, and the cost-1 skew (16 December)
+
+The Manager clarified that the rule reads **the pool after the pour**, not the pour's own value: a pool that lands on 3 triggers a 3-cost spell whatever the face was. That is what the code does (`rimeLandingOf(pool, maxMana, overflow, iceCosts)`),
+so QA's sweep above ran under that reading already, and the first version of QA's bot spec (a pour equal to the cost) was the one to correct, done in `drawer-rime-bot-spec.md`. The mage's Mana faces are 1 or 2: from an empty pool the
+pool passes 1, 2, 3 on the way up, so each landing is a cost reached on the climb, and **Cold Snap and Still Air (1) are reached first and most often**. Core's log puts 95% of the landings on cost 1 (0.52 landings and 0.47 freezes a fight);
+QA's sweep tally does not split by cost, so QA does not confirm the 95% independently (its totals match Core's: 0.89 landings a fight on floors 10+ with all four Ice spells known). What it means for the design: Rime reads as "pour to 1 after a spend", which is a
+**spend-down habit** (spend the pool to 0 or to a cost-1 gap, then pour) more than a measuring of the dearer spells; Ice Lance (3) and Glacier (2) contribute the other 5%. The planned "dearest Ice spell only" variant would turn that around and is the real test of whether the
+trigger asks anything of the player. QA asks that the sweep's tally log the cost each landing was measured against.
