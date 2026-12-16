@@ -5,6 +5,8 @@
 // the world chart takes a third of its time, so the waits stay short.
 import 'dart:async';
 
+import 'package:narrative_data_app/combat/fight_events.dart'
+    show fightWaitsForBeats;
 import 'package:narrative_data_app/data/tower/tower_descent.dart'
     show descentOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart'
@@ -15,8 +17,10 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
     show towerBonfireOn;
 import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
     show towerMarketScreenOn;
+import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart'
+    show towerAmbushSkipsFire;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn;
+    show towerPouchTakeOn, towerPouchTearOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
     show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
@@ -30,6 +34,10 @@ import 'package:narrative_data_app/widgets/story_text.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   storyTypewriterOn = false;
+  // The fight goes on without waiting for its words and effects (the sync
+  // hook, v2.10.320): the fight tests' pumps are timed without it
+  // (test/fight_beats_test.dart turns it on).
+  fightWaitsForBeats = false;
   introOnNewGame = false;
   worldMoveTimeScale = 0.3;
   // The hero's idle loop never settles: off, the still figure (test/ux_hero_anim_test.dart).
@@ -52,6 +60,12 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // A tap on a pouch opens it at once in the older tests (v2.10.280's Take
   // button is played by test/ux_tower_pouch_take_test.dart).
   towerPouchTakeOn = false;
+  // An ambush floor skipping the bonfire (v2.10.291) is played by
+  // test/ux_tower_ambush_flow_test.dart; the older tests keep the old landing.
+  towerAmbushSkipsFire = false;
+  // The tear before a pouch opens is played by test/ux_tower_pouch_tear_test.dart
+  // (v2.10.286); the older tests have the table move on at once.
+  towerPouchTearOn = false;
   // The weather's pop-in closes by itself in the tests (the fight tests tap
   // Fight under it); the tests about it turn it on.
   towerArrivalWeatherStays = false;

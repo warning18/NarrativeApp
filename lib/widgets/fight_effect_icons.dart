@@ -10,8 +10,13 @@ import '../theme/palette.dart';
 /// What an icon can stand for.
 enum FightEffect {
   poison,
+  burn,
   stun,
   weaken,
+  chill,
+  shock,
+  shocked,
+  frozen,
   block,
   parry,
   shelter,
@@ -181,6 +186,68 @@ const Map<FightEffect, List<String>> _bitmaps = {
     '.........',
     '.........',
   ],
+  // Burn: a flame (the slot is ready for Core's Burn status).
+  FightEffect.burn: [
+    '....#....',
+    '....##...',
+    '...###...',
+    '..####.#.',
+    '.#####.#.',
+    '.#######.',
+    '.#######.',
+    '..#####..',
+    '...###...',
+  ],
+  // Chill: a snowflake. Shock: a flying spark (a bolt is the stun's).
+  // Frozen: a block of ice with its glint.
+  FightEffect.chill: [
+    '....#....',
+    '.#..#..#.',
+    '..#.#.#..',
+    '...###...',
+    '#########',
+    '...###...',
+    '..#.#.#..',
+    '.#..#..#.',
+    '....#....',
+  ],
+  FightEffect.shock: [
+    '....#....',
+    '....#....',
+    '...###...',
+    '.#######.',
+    '#########',
+    '.#######.',
+    '...###...',
+    '....#....',
+    '....#....',
+  ],
+
+  // The stun a Shock set (v2.10.334, the user's pick of option 1): the stun
+  // bolt with sparks flying off it, so it reads electric even in the Tower's
+  // paper-white tiles, and sky blue in colour.
+  FightEffect.shocked: [
+    '#....###.',
+    '....###..',
+    '...###..#',
+    '..#####..',
+    '#...##...',
+    '...##....',
+    '..##...#.',
+    '.##......',
+    '.#...#...',
+  ],
+  FightEffect.frozen: [
+    '.#######.',
+    '#.......#',
+    '#.##....#',
+    '#.#.....#',
+    '#.......#',
+    '#.....#.#',
+    '#....##.#',
+    '#.......#',
+    '.#######.',
+  ],
   FightEffect.info: [
     '...###...',
     '...###...',
@@ -197,8 +264,13 @@ const Map<FightEffect, List<String>> _bitmaps = {
 /// The icon's colour.
 Color _fightEffectColor(FightEffect effect) => switch (effect) {
       FightEffect.poison => const Color(0xFF4CAF50),
+      FightEffect.burn => Palette.orange52,
       FightEffect.stun => Palette.goldDark,
       FightEffect.weaken => const Color(0xFFA070E0),
+      FightEffect.chill => Palette.apolloIce,
+      FightEffect.shock => Palette.apolloSky,
+      FightEffect.shocked => Palette.apolloSky,
+      FightEffect.frozen => Palette.apolloMid,
       FightEffect.block => Palette.blue54,
       FightEffect.parry => const Color(0xFF5FD0D0),
       FightEffect.shelter => Palette.orange61,

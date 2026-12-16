@@ -36,6 +36,7 @@ import 'tower_coin_sink.dart';
 import 'tower_coins.dart';
 import 'tower_doors.dart';
 import 'tower_floors.dart';
+import 'tower_grudges.dart' show towerNoteAntagonised, towerRivalHolds;
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_rewards.dart' show TowerReward;
@@ -586,7 +587,7 @@ _Drawn? _drawn(int seed, int floor) {
 /// floor from [towerPeacefulFirstFloor] below the top that holds no floor
 /// event (_drawn). A parley under [towerParleyShare]; the ranges above are
 /// PR 4's stores'.
-_Drawn? _peacefulDrawn(int seed, int floor) {
+_Drawn? _peacefulDrawn(int seed, int floor, int rules) {
   if (floor < towerPeacefulFirstFloor || floor >= towerTop || _isGate(floor)) {
     return null;
   }
@@ -599,10 +600,11 @@ _Drawn? _peacefulDrawn(int seed, int floor) {
   if (u < towerParleyShare) {
     return _Drawn(TowerEventKind.parley, 0, roll, clanId: clanId);
   }
-  if (u < towerParleyShare + towerMerchantShare) {
+  final merchant = towerMerchantShareOf(rules);
+  if (u < towerParleyShare + merchant) {
     return _Drawn(TowerEventKind.merchant, 0, roll, clanId: clanId);
   }
-  if (u < towerParleyShare + towerMerchantShare + towerBargainShare) {
+  if (u < towerParleyShare + merchant + towerBargainShare) {
     return _Drawn(TowerEventKind.bargain, 0, roll, clanId: clanId);
   }
   return null;
@@ -625,7 +627,7 @@ _Drawn? _storeDrawn(int seed, int floor, int rules) {
     return _Drawn(TowerEventKind.merchant, 0, 0,
         clanId: towerClans[random.nextInt(towerClans.length)]);
   }
-  final drawn = _peacefulDrawn(seed, floor);
+  final drawn = _peacefulDrawn(seed, floor, rules);
   return drawn != null && _isStore(drawn.kind) ? drawn : null;
 }
 
@@ -663,8 +665,13 @@ _Drawn? _storeOf(TowerRun run, int floor) {
 /// very next floor (a fall or a skip passes the store by, like the
 /// spoils). [next] as it is otherwise. Then, on a door climb (rules 12),
 /// the doors of a fork's landing dealt (towerDealDoors).
-TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) =>
-    towerDealDoors(_withStore(chose, next, data: data), data: data);
+TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) {
+  final opened =
+      towerDealDoors(_withStore(chose, next, data: data), data: data);
+  // A card taken: the clans it antagonised brought up to date (a rival's
+  // clan grudge, tower_grudges.dart).
+  return data == null ? opened : towerNoteAntagonised(opened, data.clans);
+}
 
 TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
   if ((!chose.isDescent && chose.events < towerPeacefulEvents) ||
@@ -714,7 +721,9 @@ int? towerExtraBoonPrice(TowerRun run) {
       store.kind != TowerEventKind.merchant ||
       run.stallOffer.isNotEmpty ||
       // The Stranger sells no boon.
-      towerStrangerAt(run, run.store!)) {
+      towerStrangerAt(run, run.store!) ||
+      // Rules 20: nor a Market the trader does not keep.
+      !towerMarketKeepersAt(run, run.store!).trader) {
     return null;
   }
   return towerExtraBoonPriceOf(run, run.store!,
@@ -772,7 +781,9 @@ bool towerSmithOffered(TowerRun run) {
       store.kind == TowerEventKind.merchant &&
       run.floor >= towerSmithFirstFloor &&
       // The Stranger hones for blood only (towerBloodHone).
-      !towerStrangerAt(run, run.store!);
+      !towerStrangerAt(run, run.store!) &&
+      // Rules 20: the smith keeps a stall only where the Market has him.
+      towerMarketKeepersAt(run, run.store!).smith;
 }
 
 /// Whether this store's hone is bought already (one a stall: UX's "sold
@@ -876,6 +887,8 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
   if (store == null || store.kind != TowerEventKind.merchant || kind == null) {
     return run;
   }
+  // Rules 20: the trader's goods only where the Market has him.
+  if (!towerMarketKeepersAt(run, run.store!).trader) return run;
   final floor = run.store!;
   final sold = run.bought[floor] ?? const [];
   if (sold.contains(stockId) || !_canTake(run, kind)) return run;
@@ -956,6 +969,29 @@ bool towerIsMarketAt(TowerRun run, int floor) =>
     (towerShopFloorsOf(run.rules).contains(floor) ||
         (run.doorsOn && towerForkQuiet(floor)));
 
+/// The first rules whose Markets keep one keeper usually, two at most (the
+/// user's "1 merchant, max 2", 9 December 2026): towerMarketKeepersAt.
+const int towerMarketKeeperRules = 20;
+
+/// Who keeps the Market after [floor] of [run]: the trader (salve, potions,
+/// the boon and its extras) and the smith (one hone). Before rules 20 the
+/// trader everywhere and the smith from landing towerSmithFirstFloor. On
+/// rules 20 (the user's "1 merchant, max 2"): the two only at the floor-20
+/// shop (the last before the Crown, where the smith's hone matters); every
+/// other Market the trader alone (the late Market doors of forks 22 and 27
+/// lose the smith: measured, every cell of the sweep within 0.3 of rules
+/// 19). A merchant met by chance by the bonfire is no Market: as before.
+({bool trader, bool smith}) towerMarketKeepersAt(TowerRun run, int floor) {
+  final smithFloor = floor + 1 >= towerSmithFirstFloor && run.coinSink;
+  if (run.rules < towerMarketKeeperRules || !towerIsMarketAt(run, floor)) {
+    return (trader: true, smith: smithFloor);
+  }
+  return (
+    trader: true,
+    smith: smithFloor && towerShopFloorsOf(run.rules).contains(floor),
+  );
+}
+
 /// Who keeps the merchant's stall after [floor] of [run]: on rules 19 the
 /// hooded one exactly when he is the Stranger; before, the look of v2.10.271
 /// (towerKeeperLookOf, keyed on the landing the stall stands on, [floor] +
@@ -968,9 +1004,24 @@ TowerKeeper towerKeeperOf(TowerRun run, int floor) {
 }
 
 /// The event the seed draws on [floor] of [run] (a floor event, else the
-/// peaceful draw's): what a map scrap shows (towerMapScrapOf).
+/// peaceful draw's), before the climb's state is read.
 TowerEventKind? towerFloorEventKindAt(TowerRun run, int floor) =>
     _floorDrawn(run, floor)?.kind;
+
+/// What a map scrap shows on [floor] of [run] (towerMapScrapOf): the event
+/// its landing will hold as the climb stands now (_eventOf, as the landing
+/// reads it: the calm first fight, a straight ambush, a rival's reason, the
+/// setbacks left, a fork's door), else the store that opens after it
+/// (_storeOf: a merchant or a bargain, a fixed shop). Null when it holds
+/// none, or none the climb can know yet (a fork's door not taken). The scrap
+/// read the seed's draw before v2.10.341 (#1616: 64% of its lines never
+/// came).
+TowerEventKind? towerMapEventKindAt(TowerRun run, int floor) {
+  if (floor < 1 || floor > towerTop) return null;
+  final at = run.copyWith(floor: floor);
+  return _eventOf(at)?.kind ??
+      (floor < towerTop ? _storeOf(run, floor)?.kind : null);
+}
 
 /// [run] with ware [id] sold at the Stranger's stall of [floor]: [price]
 /// off the coins, the id in TowerRun.bought, the sale in TowerRun.lastEvent.
@@ -1223,6 +1274,8 @@ _Drawn? _eventOf(TowerRun run) {
       run.setbacks >= towerSetbacksPerRun) {
     return null;
   }
+  // Rules 22: a rival only from floor 4 and for a reason (tower_grudges.dart).
+  if (drawn.kind == TowerEventKind.rival && !towerRivalHolds(run)) return null;
   return drawn;
 }
 
@@ -1231,7 +1284,7 @@ _Drawn? _eventOf(TowerRun run) {
 _Drawn? _floorDrawn(TowerRun run, int floor) =>
     _drawn(run.seed, floor) ??
     (run.events >= towerPeacefulEvents
-        ? _peacefulDrawn(run.seed, floor)
+        ? _peacefulDrawn(run.seed, floor, run.rules)
         : null);
 
 /// The floors at most the calm climb's moved events need: the first ones.

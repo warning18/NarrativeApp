@@ -79,6 +79,19 @@ Random towerRandom(int seed, int floor, TowerStream purpose) {
 }
 
 /// One floor of the run: what it holds and how it is fought.
+/// The first rules of the harder upper Tower (rules 21, the user's "a
+/// careful player wins sometimes, not always"): the foes' damage ×
+/// [towerUpperFoeDamage] from floor 11, their health × [towerUpperFoeHealth]
+/// from floor 21.
+const int towerUpperFoeRules = 21;
+const double towerUpperFoeDamage = 1.08;
+const double towerUpperFoeHealth = 1.08;
+
+/// The sweep's overrides of the two (TOWER_SWEEP_UPPER); null follows the
+/// climb's rules.
+double? towerUpperDamageScale;
+double? towerTopHealthScale;
+
 class TowerFloor {
   const TowerFloor({
     required this.floor,
@@ -197,8 +210,9 @@ class TowerFloor {
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
-  /// towerEarlyFloorOf): the app's ambush, forced.
-  bool get ambush => !calm && towerEarlyFloorOf(rules, floor);
+  /// towerEarlyFloorOf, until rules 22: towerForcedAmbushOf): the app's
+  /// ambush, forced.
+  bool get ambush => !calm && towerForcedAmbushOf(rules, floor);
 
   /// The multiplier on the foes' damage alone for a hero of [raceId] and
   /// [professionId] owning [unlocksOwned] unlocks (TowerRun.unlocksOwned):
@@ -211,10 +225,22 @@ class TowerFloor {
         professionId: professionId,
         unlocksOwned: unlocksOwned,
         armour: armour);
-    return rules >= towerKnobRules
-        ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
-        : early;
+    final scaled = floor < 11
+        ? 1.0
+        : towerUpperDamageScale ??
+            (rules >= towerUpperFoeRules ? towerUpperFoeDamage : 1.0);
+    return scaled *
+        (rules >= towerKnobRules
+            ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
+            : early);
   }
+
+  /// The foes' health scale on this floor: [towerUpperFoeHealth] from floor
+  /// 21 on [towerUpperFoeRules] (the sweep's [towerTopHealthScale] first).
+  double get topHealthScale => floor < 21
+      ? 1.0
+      : towerTopHealthScale ??
+          (rules >= towerUpperFoeRules ? towerUpperFoeHealth : 1.0);
 
   /// What the fight screen is handed for this floor, for a hero of
   /// [professionId] (the Tower's context: no scene, no chest, no gold or
@@ -250,6 +276,8 @@ class TowerFloor {
         forceElite: elite,
         // The calm first fight: no Elite or affix rolled, no condition.
         calmOpening: calm,
+        // Rules 22: no Ambush rolled on floors 1 to 3 (towerAmbushRollOf).
+        noAmbush: !towerAmbushRollOf(rules, floor),
         keepWounds: true,
         lossContinues: true,
         tower: true,
@@ -269,10 +297,12 @@ class TowerFloor {
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,
         // Builds and pace (tower_pace.dart).
         towerMageMana: mageMana,
-        healthMultiplier: shortWardens && kind == TowerFloorKind.warden
-            ? towerWardenHealthScale
-            : 1.0,
+        healthMultiplier: topHealthScale *
+            (shortWardens && kind == TowerFloorKind.warden
+                ? towerWardenHealthScale
+                : 1.0),
         sky: weather?.sky.kind,
+        skyStorm: weather?.effects.storm ?? false,
         forcedAnomaly: weather?.anomaly,
       );
 }

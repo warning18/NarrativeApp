@@ -3,6 +3,84 @@ part of '../sim_combat.dart';
 // The simulated hero's spell for the round (simulateSimFight's caster
 // policy).
 
+/// The sweep's "spell-first" player (TOWER_SWEEP_SPELLFIRST): every spell
+/// the mana pays for, round after round, as the fight screen allows (it
+/// sets no limit a round), with no heal kept in reserve; the die after.
+/// False: the caster policy below.
+bool simSpellFirst = false;
+
+/// The sweep's spell levers: each spell after the first in a round costs
+/// [simSpellStep] more mana per spell already cast ([simSpellsThisRound],
+/// reset as the round opens); [simSpellCostDelta] adds to a spell's cost and
+/// [simSpellAmountScale] scales what it deals, by id. Neutral by default.
+int simSpellStep = 0;
+int simSpellsThisRound = 0;
+final Map<String, int> simSpellCostDelta = {};
+final Map<String, double> simSpellAmountScale = {};
+
+/// The Drawer's starters (drawer_core.dart): this round's Open Vein,
+/// Brimming Hand and Two Hands used (reset with [simSpellsThisRound]), and
+/// the fight's last spell's element (reset as a fight opens).
+bool simDrawerVeinUsed = false;
+bool simDrawerBrimmed = false;
+bool simDrawerHandsUsed = false;
+String? simDrawerLastElement;
+
+/// The sweep's fishing Drawer (QA's sweep of v2.10.347: a player may fish
+/// for Mana faces on purpose): 1, a Mana face that has poured is rerolled
+/// while the pool has room (it gives nothing more at confirm); 2, every
+/// face is rerolled while the pool has room and rolls are left. 0: the
+/// bot's own rerolls only.
+int simDrawerFish = 0;
+
+/// The sweep's Rime bot: whether it plays the freeze lines (an ablation).
+bool simRimeFreezes = true;
+
+/// The sweep's Rime bot: whether it saves the pool for a freeze.
+bool simRimeSaves = false;
+
+/// The sweep's Rime bot: whether it holds every pour past the top (QA's
+/// spec), not only one that would melt a foe's Chill.
+bool simRimeHoldsAll = false;
+
+/// The sweep's Rime bot lines (QA's spec): '' the plain bot, 'lock' (the
+/// die strikes a foe that is not Frozen), 'shatter' (it strikes a Frozen
+/// one).
+String simRimeLine = '';
+
+/// The sweep's Rime bot: whether it spends down before the die so the
+/// pour can land the pool exactly full (QA's spec).
+bool simRimeSpendDown = false;
+
+/// The sweep's Rime bot: whether it builds Chill with Cold Snap while no
+/// freeze is in reach (the Chill holds in a Rime fight).
+bool simRimeBuilds = false;
+
+/// Whether the simulated Drawer casts after its die (as the fight lets it:
+/// the pour first), not before like the other callings.
+bool simDrawerCastsAfter = true;
+
+/// The Drawer's events the sweep's climbs saw, by name (exact landings,
+/// freezes, melts, held pours, fights): a hunt for loops and dead engines.
+final Map<String, int> simDrawerTally = {};
+
+/// The floor band of the fight being swept ('f1-9', 'f10+'; set by the
+/// Tower's bot): [simDrawerTally] counts each event under it too.
+String simDrawerBand = '';
+
+/// Counts [key] in [simDrawerTally], and under [simDrawerBand].
+void simDrawerCount(String key) {
+  simDrawerTally[key] = (simDrawerTally[key] ?? 0) + 1;
+  if (simDrawerBand.isNotEmpty) {
+    final banded = '$key@$simDrawerBand';
+    simDrawerTally[banded] = (simDrawerTally[banded] ?? 0) + 1;
+  }
+}
+
+/// Every spell the sweep's climbs cast, by id (read and cleared by the
+/// sweep after each climb, to see which spells carry a run).
+final Map<String, int> simSpellTally = {};
+
 /// The caster policy, one spell a round at most: heal below half, cleanse
 /// an affliction, the strongest affordable damage spell (keeping the
 /// cheapest heal's cost in reserve unless the spell finishes an enemy),
@@ -32,17 +110,36 @@ int _castSpellIfWorth(
   int fireReactionTimes = 1,
   bool lingeringHex = false,
   void Function()? onSpellHit,
+  WeatherEffects? sky,
+  bool drawerStarters = false,
+  _RimeHooks? rime,
 }) {
   final living = ens.where((e) => e.isAlive).toList();
   if (c.knownSpells.isEmpty || living.isEmpty || c.mana <= 0) return 0;
 
-  int costOf(SpellSpec spell) => max(
-      1,
-      (ashWell
-              ? ashWellSpellCost(signs.spellCost(spell.manaCost))
-              : signs.spellCost(spell.manaCost)) -
-          spellDiscount);
+  int baseCostOf(SpellSpec spell) =>
+      max(
+          1,
+          (ashWell
+                  ? ashWellSpellCost(signs.spellCost(spell.manaCost))
+                  : signs.spellCost(spell.manaCost)) -
+              spellDiscount) +
+      (simSpellCostDelta[spell.id] ?? 0) +
+      simSpellStep * simSpellsThisRound;
+  // Two Hands: once a round, a spell of another element than the last
+  // costs 1 less.
+  int costOf(SpellSpec spell) => drawerStarters
+      ? drawerTwoHandsCost(baseCostOf(spell), spell.element,
+          lastElement: simDrawerLastElement, used: simDrawerHandsUsed)
+      : baseCostOf(spell);
+  // Open Vein: the one mana the pool is short of, paid in health.
+  bool vein(SpellSpec spell) =>
+      drawerStarters &&
+      drawerVeinCovers(c.mana, costOf(spell), c.currentHealth,
+          used: simDrawerVeinUsed);
   int amountOf(SpellSpec spell) {
+    // Rime's Glacier: block equal to the pool (before it is paid).
+    if (spell.id == rimeGlacierId) return c.mana;
     final amount = spellAmountFor(
       spell,
       intelligence: c.intelligence,
@@ -51,18 +148,33 @@ int _castSpellIfWorth(
       level: c.level,
       casterDamage: c.casterDamage(items, spell.element, itemSets: itemSets),
     );
+    final scaled = (amount * (simSpellAmountScale[spell.id] ?? 1)).round();
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
-        ? signs.spellAmount(amount)
-        : amount;
+        ? signs.spellAmount(scaled)
+        : scaled;
   }
 
   void cast(SpellSpec spell) {
-    c.mana -= costOf(spell);
+    final cost = costOf(spell);
+    if (c.mana < cost) {
+      simDrawerVeinUsed = true;
+      c.currentHealth -= drawerVeinHealth;
+      c.mana = 0;
+    } else {
+      c.mana -= cost;
+    }
+    if (drawerStarters) {
+      if (cost < baseCostOf(spell)) simDrawerHandsUsed = true;
+      simDrawerLastElement = spell.element;
+    }
     casts[spell.id] = (casts[spell.id] ?? 0) + 1;
+    simSpellTally[spell.id] = (simSpellTally[spell.id] ?? 0) + 1;
+    simSpellsThisRound++;
   }
 
-  final affordable = c.knownSpells.where((s) => costOf(s) <= c.mana).toList();
+  final affordable =
+      c.knownSpells.where((s) => costOf(s) <= c.mana || vein(s)).toList();
   if (affordable.isEmpty) return 0;
 
   if (c.currentHealth < 0.5 * c.maxHealth) {
@@ -93,18 +205,97 @@ int _castSpellIfWorth(
     }
   }
 
-  final reserve = c.knownSpells
-      .where((s) => s.effect == SpellEffectKind.heal)
-      .map(costOf)
-      .fold<int?>(null, (m, v) => m == null ? v : min(m, v));
+  // Rime's bot: a freeze in reach first (a foe topped to the live cap by
+  // Cold Snap or Still Air, the cheaper first).
+  if (rime != null && simRimeFreezes) {
+    final chills = affordable.where((s) => rimeChillSpell(s.id)).toList()
+      ..sort((a, b) => costOf(a).compareTo(costOf(b)));
+    for (final spell in chills) {
+      final power = spell.status?.magnitude ?? 1;
+      final freezes = living
+          .where((e) =>
+              rime.canFreeze(e) &&
+              stacksOf(e.statusEffects, StatusEffectType.chill) + power >=
+                  rimeFreezeStacks)
+          .toList();
+      if (freezes.isEmpty) continue;
+      if (spell.target == SpellTarget.allEnemies) {
+        for (final e in living) {
+          rime.chill(e, power);
+        }
+      } else {
+        rime.chill(
+            freezes.reduce((a, b) => a.damage >= b.damage ? a : b), power);
+      }
+      cast(spell);
+      return 0;
+    }
+    // The one-round freeze: Cold Snap, then Still Air on the foe that hits
+    // hardest (1 + 2 Chill), when the pool pays both.
+    final snap = c.knownSpells.where((s) => s.id == rimeColdSnapId).firstOrNull;
+    final still =
+        c.knownSpells.where((s) => s.id == rimeStillAirId).firstOrNull;
+    final open = living.where(rime.canFreeze).toList();
+    if (snap != null && still != null && open.isNotEmpty) {
+      if (costOf(snap) + costOf(still) <= c.mana) {
+        final target = open.reduce((a, b) => a.damage >= b.damage ? a : b);
+        for (final e in living) {
+          rime.chill(e, snap.status?.magnitude ?? 1);
+        }
+        cast(snap);
+        if (rime.canFreeze(target)) {
+          rime.chill(target, still.status?.magnitude ?? 2);
+        }
+        cast(still);
+        return 0;
+      }
+      // Saving for it: no other spell while the pool cannot pay the freeze
+      // yet, unless one finishes a foe.
+      if (simRimeSaves &&
+          !affordable.any((s) =>
+              s.effect == SpellEffectKind.damage &&
+              living.any((e) => e.health <= amountOf(s)))) {
+        return 0;
+      }
+    }
+    // Building (the Chill holds in a Rime fight): Cold Snap on the foes
+    // that can still be frozen, once a round, while no freeze is in reach.
+    if (simRimeBuilds &&
+        snap != null &&
+        open.isNotEmpty &&
+        costOf(snap) <= c.mana &&
+        simSpellsThisRound == 0) {
+      for (final e in living) {
+        rime.chill(e, snap.status?.magnitude ?? 1);
+      }
+      cast(snap);
+      return 0;
+    }
+  }
+
+  final reserve = simSpellFirst
+      ? null
+      : c.knownSpells
+          .where((s) => s.effect == SpellEffectKind.heal)
+          .map(costOf)
+          .fold<int?>(null, (m, v) => m == null ? v : min(m, v));
   final boss = living.any((e) => soloOnlyEnemyIds.contains(e.id));
   final damageSpells = affordable
       .where((s) => s.effect == SpellEffectKind.damage)
       .toList()
     ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
+
   // The Burden-Bearer: a spell from a full Well hits harder.
   final fullWell = c.mana >= c.maxMana ? fullWellMultiplier : 1.0;
   for (final spell in damageSpells) {
+    // Rime's bot does not melt its own Chill with Fire.
+    if (rime != null &&
+        spell.element == 'Fire' &&
+        living.any((e) =>
+            stacksOf(e.statusEffects, StatusEffectType.chill) > 0 ||
+            isFrozen(e.statusEffects))) {
+      continue;
+    }
     final raw = (amountOf(spell) * fullWell).round();
     final amount = partyBlow?.call(raw, spell.element) ?? raw;
     final killable = living.where((e) => e.health <= amount).toList();
@@ -129,16 +320,37 @@ int _castSpellIfWorth(
         rawStatus != null && lingeringHex ? lingered(rawStatus) : rawStatus;
     for (final e in targets) {
       final before = e.health;
+      // Rime: Brittle on a Frozen foe, Rime Bite per Chill.
+      final hit = amount + (rime?.spellBonus(e, amount) ?? 0);
       if (clash) {
-        e.landHit(amount, spell.element, round,
+        e.landHit(hit, spell.element, round,
             react: react,
             reactionTimes: spell.element == 'Fire' ? fireReactionTimes : 1);
       } else {
-        e.health = max(0, e.health - e.takeHit(amount, spell.element));
+        e.health = max(0, e.health - e.takeHit(hit, spell.element));
+      }
+      if (e.isAlive) {
+        e.statusEffects = burnAfterStrike(
+            e.statusEffects,
+            burnForStrike(
+                faceType: 'Spell',
+                element: spell.element,
+                baseDamage: c.baseDamage,
+                dealt: before - e.health));
       }
       // The Tempest Toll: the spell takes back a share as health; the
       // Spire-Fallen's full-Well spell heals too; the Whisper Ledger steals.
       final dealtHere = before - e.health;
+      if (e.isAlive && (chillOn || shockOn)) {
+        final stacked = stackAfterHit(e.statusEffects, spell.element,
+            landed: dealtHere,
+            sky: sky,
+            resists: e.resistsStacks,
+            strikerBase: c.baseDamage,
+            roll: random.nextDouble);
+        e.statusEffects = stacked.effects;
+        if (stacked.bonus > 0) e.health = max(0, e.health - stacked.bonus);
+      }
       final healShare = spellLifeShare + (fullWell > 1 ? fullWellHealShare : 0);
       if (healShare > 0 && dealtHere > 0) {
         c.currentHealth =
@@ -171,8 +383,9 @@ int _castSpellIfWorth(
         .toList()
       ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
     if (blocks.isNotEmpty) {
+      final block = amountOf(blocks.first);
       cast(blocks.first);
-      return amountOf(blocks.first);
+      return block;
     }
   }
 
@@ -192,6 +405,15 @@ int _castSpellIfWorth(
         .toList();
     if (candidates.isEmpty) continue;
     final target = candidates.reduce((a, b) => a.health >= b.health ? a : b);
+    // Rime's Chill spells lay the live Chill's stacks.
+    if (rime != null && rimeChillSpell(spell.id)) {
+      for (final e
+          in spell.target == SpellTarget.allEnemies ? living : [target]) {
+        rime.chill(e, status.magnitude);
+      }
+      cast(spell);
+      return 0;
+    }
     target.statusEffects = applyStatusEffect(target.statusEffects, status);
     for (final chance in signs.spellStatuses) {
       if (chance.rolls(random)) {

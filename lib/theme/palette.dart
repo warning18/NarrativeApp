@@ -32,6 +32,17 @@ abstract final class Palette {
   static const Color apolloOutline = Color(0xFF090A14);
   static const Color apolloCream = Color(0xFFEBEDE9);
 
+  /// More of Apollo's (the fight's effect words, effect_word.dart): the navy
+  /// ink of the cold words, the sand and the sky of a flame and a spark, the
+  /// blood of a critical.
+  static const Color apolloNavy = Color(0xFF172038);
+  static const Color apolloSand = Color(0xFFE8C170);
+  static const Color apolloSky = Color(0xFF73BED3);
+  static const Color apolloBlood = Color(0xFFA53030);
+  static const Color apolloIce = Color(0xFFA4DDDB);
+  static const Color apolloMid = Color(0xFF4F8FBA);
+  static const Color apolloSlate = Color(0xFF202E37);
+
   /// The dark ink of a mark cut on paper (the cut-paper dice) and of the VFX
   /// gallery's panels.
   static const Color paperInk = Color(0xFF1B1A22);
@@ -46,6 +57,20 @@ abstract final class Palette {
   static const Color tideDark = Color(0xFF4FB0B0);
   static const Color voidDark = Color(0xFFA987EA);
   static const Color voidLight = Color(0xFF6A4FB0);
+
+  /// The Tower's pixel pieces (the pre-fight screen, v2.10.292): the ember red
+  /// of a plaque, the cream of a pixel label and the slate of a stone frame.
+  static const Color pixelEmber = Color(0xFFCF573C);
+  static const Color pixelCream = Color(0xFFE8DFC8);
+  static const Color pixelSlate = Color(0xFF394A50);
+
+  /// The straight strokes of the strike skills (v2.10.294): the hot core and
+  /// the orange edge, with goldDark, pixelEmber and apolloOutline.
+  static const Color strokeCore = Color(0xFFFFF6E0);
+  static const Color strokeOrange = Color(0xFFDE9E41);
+
+  /// The green of a rise (the inventory's compare bar).
+  static const Color pixelRise = Color(0xFF6FBF73);
 
   // --- white
   static const Color white = Color(0xFFFFFFFF);

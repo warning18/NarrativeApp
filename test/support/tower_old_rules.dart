@@ -4,6 +4,7 @@
 // other test plays them as the game does.
 
 import 'package:narrative_data_app/combat/armour_meter.dart';
+import 'package:narrative_data_app/data/tower/tower_basic_skills.dart';
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
@@ -26,4 +27,5 @@ void towerPinRulesOff() {
   towerClanRankOverride = false;
   towerCallingsOpenOverride = false;
   armourMeterOverride = false;
+  basicSkillsOverride = false;
 }

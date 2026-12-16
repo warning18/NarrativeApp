@@ -3,6 +3,8 @@
 // with his own wares; a climb begun on rules 18 keeps the trader.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
+import 'package:narrative_data_app/data/tower/tower_grudges.dart'
+    show towerHunterKills;
 import 'package:narrative_data_app/data/tower/tower_coins.dart'
     show towerStallBoonId;
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
@@ -48,9 +50,9 @@ void main() {
     throw StateError('no Stranger lays out $kind');
   }
 
-  test('rules 19 is live and the newest', () {
-    expect(towerRulesLive, 19);
-    expect(towerRulesMax, 19);
+  test('rules 19 was live; 20 is now the newest', () {
+    expect(towerRulesLive, 22);
+    expect(towerRulesMax, 22);
     expect(towerStrangerRules, 19);
   });
 
@@ -173,6 +175,34 @@ void main() {
       expect(line.enemyIds, plan.enemyIds);
       expect(line.kind, plan.kind);
     }
+  });
+
+  test(
+      'the map scrap shows what the landings hold, not the seed\'s draw '
+      '(#1616, v2.10.341)', () {
+    // Every floor the scrap shows an event on holds it on its landing as the
+    // climb stands; a rival never on floors 1 to 3 (rules 22).
+    var shown = 0;
+    for (var seed = 1; seed <= 200; seed++) {
+      // A seasoned record, so a rival has its reason (tower_grudges.dart).
+      final run = start(seed).copyWith(
+          mapUntil: towerTop, pastKills: const {'veteran': towerHunterKills});
+      for (final line in towerMapScrapOf(run, data)) {
+        final e = line.event;
+        if (e == null ||
+            e == TowerEventKind.merchant ||
+            e == TowerEventKind.bargain) {
+          continue;
+        }
+        shown++;
+        expect(towerEventKindOf(run.copyWith(floor: line.floor)), e,
+            reason: 'seed $seed floor ${line.floor}');
+        if (e == TowerEventKind.rival) {
+          expect(line.floor, greaterThanOrEqualTo(4));
+        }
+      }
+    }
+    expect(shown, greaterThan(0));
   });
 
   test('the blood price: a face honed, max health cut for good, no coins', () {

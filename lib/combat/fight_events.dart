@@ -7,6 +7,8 @@
 import 'dart:async';
 
 import 'skill_vfx.dart' show VfxTier, vfxTierFor;
+import '../data/weather_effects.dart' show WeatherMod;
+import 'element_stacks.dart' show StackEvent, StackEventKind;
 import 'status_effect.dart' show StatusEffectType;
 
 /// Which side of the fight a hit or a tick landed on.
@@ -78,6 +80,7 @@ class FightHitEvent {
     this.skillId,
     this.blows = 1,
     this.dodged = false,
+    this.weatherMod = WeatherMod.none,
   });
 
   final FightHitKind kind;
@@ -119,6 +122,10 @@ class FightHitEvent {
   /// A foe's move the member dodged ([amount] 0).
   final bool dodged;
 
+  /// What the fight's sky did to [element] on this hit: fed it
+  /// ("Charged!"), dampened it ("Doused") or nothing (weather_effects.dart).
+  final WeatherMod weatherMod;
+
   /// The round it landed in (1 the first).
   final int round;
 
@@ -141,8 +148,8 @@ class FightStatusTickEvent {
   /// The health it took off [target].
   final int amount;
 
-  /// The status that ticked. Poison is the only status that deals damage
-  /// each round today; a burn status would tick through here too.
+  /// The status that ticked: Poison or Burn, the statuses that deal damage
+  /// each round.
   final StatusEffectType status;
 
   /// [status] as a string id: 'poison'.
@@ -153,6 +160,65 @@ class FightStatusTickEvent {
   @override
   String toString() =>
       'FightStatusTickEvent($target -$amount $statusId r$round)';
+}
+
+/// What a status event says happened ([FightStatusEvent]): a Burn set;
+/// a Chill stack (its stacks in power), a freeze or a boss shrugging it off,
+/// a shatter (its bonus in power), a melt; a Charge stack, a shock or a
+/// boss's discharge (its damage in power), a rain storm's critical; a
+/// chain's jump. In the fight's order: hit → status set → trigger.
+enum FightStatusKind {
+  burned,
+  chilled,
+  frozen,
+  freezeResisted,
+  shattered,
+  melted,
+  charged,
+  shocked,
+  shockResisted,
+  stormCrit,
+  chained,
+}
+
+/// A status set on [target] by the hit just published, right after it (the
+/// fight's order: hit → status set → trigger): "BURNING!". [power] is the
+/// damage a turn, [turns] how long it lasts.
+class FightStatusEvent {
+  const FightStatusEvent({
+    required this.target,
+    required this.kind,
+    required this.power,
+    required this.turns,
+    required this.round,
+  });
+
+  final FightTarget target;
+  final FightStatusKind kind;
+  final int power;
+  final int turns;
+  final int round;
+
+  @override
+  String toString() =>
+      'FightStatusEvent(${kind.name} $target $power×$turns r$round)';
+}
+
+/// A Burn put out on [target] by a hit of [cause] ('Water' or 'Ice'):
+/// "Put out".
+class FightDouseEvent {
+  const FightDouseEvent({
+    required this.target,
+    required this.cause,
+    required this.round,
+  });
+
+  final FightTarget target;
+  final String cause;
+  final int round;
+
+  @override
+  String toString() => 'FightDouseEvent($target $cause r$round)';
 }
 
 /// The foes as the fight rolled them, once, as it is set up (the Tower's
@@ -168,6 +234,16 @@ class FightFoesRolledEvent {
   String toString() => 'FightFoesRolledEvent(elite $elite $affixes)';
 }
 
+/// Whether the fight waits for the presentation's queue at all
+/// ([FightEvents.idle]). The tests turn it off (test/flutter_test_config.dart:
+/// their pumps are timed without the words' queue), and the ones about the
+/// wait turn it back on (test/fight_beats_test.dart).
+bool fightWaitsForBeats = true;
+
+/// The longest the fight waits on the presentation's queue at one step
+/// ([FightEvents.idle]).
+const Duration fightBeatsTimeout = Duration(seconds: 4);
+
 /// The fight's events, as streams: subscribe to [hits] and [ticks]. Both
 /// are synchronous broadcast streams, so a listener runs at the moment the
 /// fight publishes, before the screen rebuilds.
@@ -179,6 +255,33 @@ class FightEvents {
 
   final StreamController<FightFoesRolledEvent> _rolled =
       StreamController<FightFoesRolledEvent>.broadcast(sync: true);
+  final StreamController<FightDouseEvent> _douses =
+      StreamController<FightDouseEvent>.broadcast(sync: true);
+
+  final StreamController<FightStatusEvent> _statuses =
+      StreamController<FightStatusEvent>.broadcast(sync: true);
+
+  /// Every status set ([FightStatusEvent]), right after the hit that set it.
+  Stream<FightStatusEvent> get statuses => _statuses.stream;
+
+  /// Every Burn put out ([FightDouseEvent]).
+  Stream<FightDouseEvent> get douses => _douses.stream;
+
+  /// Set by the presentation (UX-2's FightBeatQueue): completes once every
+  /// queued word, number and pop-in has played, at once when none is (and
+  /// when the fight is skipped or its effects are off). Null: nothing to
+  /// wait for (tests, the simulator). The fight awaits [idle] before its
+  /// next actions (the sync hook, next PR).
+  Future<void> Function()? beatsIdle;
+
+  /// What the fight will await before its next action (the user's
+  /// "everything one after the other"): [beatsIdle], never longer than
+  /// [fightBeatsTimeout], so a stuck animation cannot hold a fight.
+  Future<void> idle() {
+    final wait = beatsIdle;
+    if (wait == null || !fightWaitsForBeats) return Future.value();
+    return wait().timeout(fightBeatsTimeout, onTimeout: () {});
+  }
 
   Stream<FightHitEvent> get hits => _hits.stream;
   Stream<FightStatusTickEvent> get ticks => _ticks.stream;
@@ -205,9 +308,45 @@ class FightEvents {
     if (_rolled.hasListener) _rolled.add(event);
   }
 
+  /// Publishes [event] (the fight calls it as a status is set).
+  void status(FightStatusEvent event) {
+    if (_statuses.hasListener) _statuses.add(event);
+  }
+
+  /// Publishes [event] (the fight calls it as a Burn goes out).
+  void douse(FightDouseEvent event) {
+    if (_douses.hasListener) _douses.add(event);
+  }
+
   void dispose() {
     _hits.close();
     _ticks.close();
     _rolled.close();
+    _douses.close();
+    _statuses.close();
   }
 }
+
+/// The status events of [events] (element_stacks.dart) on [target], in
+/// their order: "Chilled 2/3", "Frozen!", "Shatter!", "Shocked!".
+List<FightStatusEvent> statusEventsOf(
+        FightTarget target, List<StackEvent> events, int round) =>
+    [
+      for (final e in events)
+        FightStatusEvent(
+            target: target,
+            kind: switch (e.kind) {
+              StackEventKind.chilled => FightStatusKind.chilled,
+              StackEventKind.frozen => FightStatusKind.frozen,
+              StackEventKind.freezeResisted => FightStatusKind.freezeResisted,
+              StackEventKind.shattered => FightStatusKind.shattered,
+              StackEventKind.melted => FightStatusKind.melted,
+              StackEventKind.charged => FightStatusKind.charged,
+              StackEventKind.shocked => FightStatusKind.shocked,
+              StackEventKind.shockResisted => FightStatusKind.shockResisted,
+              StackEventKind.stormCrit => FightStatusKind.stormCrit,
+            },
+            power: e.stacks > 0 ? e.stacks : e.amount,
+            turns: 0,
+            round: round),
+    ];

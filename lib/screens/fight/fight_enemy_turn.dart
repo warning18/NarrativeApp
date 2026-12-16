@@ -75,8 +75,11 @@ extension _FightEnemyTurn on _FightScreenState {
   /// compactEdge) breaks a raised guard with, outright, while it lasts.
   int _landHitOnEnemy(_EnemyMember enemy, int damage, String element,
       List<_LogEntry> entries, AppLanguage lang,
-      {bool pierce = false, bool edge = false}) {
+      {bool pierce = false, bool edge = false, bool spell = false}) {
     if (damage <= 0) return damage;
+    // Rime (fight_drawer.dart): Brittle on a Frozen foe, Rime Bite per
+    // Chill on a spell's target, before the shields (as the simulator).
+    damage += _rimeHitBonus(enemy, damage, spell: spell);
     // The Tide grows the party's blows from its round on, and the place's
     // rule with it (context_rules.dart).
     damage = _length.rule.blow(damage, _roundsStarted,
@@ -358,6 +361,8 @@ extension _FightEnemyTurn on _FightScreenState {
   Future<void> _takeEnemyTurn(
       Map<String, dynamic> skills, Map<String, dynamic> items) async {
     final lang = ref.read(appLanguageProvider);
+    // Rime: a foe Frozen as the foes act is not frozen again next round.
+    if (_rime) rimeNoteFrozen(_enemies, (e) => e.statusEffects, _roundsStarted);
     final leaderStanding =
         _enemies.any((e) => e.isAlive && e.hasAffix(EnemyAffix.packLeader));
 
@@ -399,6 +404,11 @@ extension _FightEnemyTurn on _FightScreenState {
       if (paced) _settlingRound = true;
     });
     for (final enemy in _enemies) {
+      if (!enemy.isAlive) continue;
+      // The one before has finished playing (its blow, its words, its
+      // ticks) before this one moves.
+      await _beatsIdle();
+      if (!mounted || _over) return;
       if (!enemy.isAlive) continue;
       if (paced) {
         if (lastActed != null) {
@@ -451,6 +461,36 @@ extension _FightEnemyTurn on _FightScreenState {
         _advancePhasesNow(lang, skills);
       }
 
+      // The foe's Chill and Charge fall by one at its turn
+      // (element_stacks.dart).
+      // Rime: the foes' Chill holds (a boss's falls; drawer_rime.dart).
+      enemy.statusEffects = _rime
+          ? rimeDecay(enemy.statusEffects, resists: _resistsStacks(enemy))
+          : decayStacks(enemy.statusEffects);
+      // A Burn (status_effect.dart) ticks right after the poison.
+      final burn =
+          nextTickFor(enemy.statusEffects, StatusEffectType.burn, sky: _sky)
+              .amount;
+      if (burn > 0) {
+        _fx(VfxStyle.flame, _enemyAimKey(enemy.key),
+            delayMs: fxDelay, text: '-$burn', textKind: VfxTextKind.damage);
+        _update(() {
+          enemy.currentHealth = max(0, enemy.currentHealth - burn);
+          _log.add(_LogEntry(
+            '${enemy.displayName} ${trFor(lang, 'takes_damage_word')} '
+            '$burn ${trFor(lang, 'damage_word')} ${trFor(lang, 'from_burn_suffix')}.',
+            _LogKind.playerDamage,
+          ));
+        });
+        _events.tick(FightStatusTickEvent(
+            target: _foeTarget(enemy),
+            amount: burn,
+            status: StatusEffectType.burn,
+            round: _roundsStarted));
+        if (!enemy.isAlive) continue;
+        _advancePhasesNow(lang, skills);
+      }
+
       if (isStunned(enemy.statusEffects)) {
         _fx(VfxStyle.stun, _enemyAimKey(enemy.key), delayMs: fxDelay);
         _update(() {
@@ -495,6 +535,10 @@ extension _FightEnemyTurn on _FightScreenState {
 
       final pending = enemy.pendingMove ?? _rollMoveAndTargetFor(enemy, skills);
       final move = pending.move;
+      // A Water or Ice move puts the foe's own burn out, as a hero's skill.
+      if (move.skillId.isNotEmpty) {
+        enemy.statusEffects = selfDouse(enemy.statusEffects, move.element);
+      }
       if (!pending.release && move.intent != EnemyIntent.attack) {
         _resolveEnemyStance(enemy, move, lang, fxDelay,
             targetId: pending.targetId, skills: skills);
@@ -569,10 +613,18 @@ extension _FightEnemyTurn on _FightScreenState {
       // A parry (v1.214) takes its share of the blow first.
       final parry = enemy.parryBlock;
       enemy.parryBlock = 0;
+      // The burn set or put out by this blow, published after its hit
+      // (the fight's order: hit → status set).
+      final statusAfterHit = <void Function()>[];
+      // A foe strikes critical as a hero does (element_stacks.dart's
+      // foeCritOn: the dice are drawn only with it on).
+      final foeBlow = wasDodged
+          ? (damage: moveDamage, crit: false)
+          : foeCritBlow(moveDamage, _random.nextDouble);
       var damageTaken = wasDodged
           ? 0
           : damageAfterParry(
-              blow: moveDamage,
+              blow: foeBlow.damage,
               parry: parry,
               block: meterOn ? 0 : target.block,
               mitigation: mitigation);
@@ -748,6 +800,67 @@ extension _FightEnemyTurn on _FightScreenState {
                 _rollBanter(kind: _BanterKind.ko, excludeId: target.id);
             if (banter != null) _log.add(banter);
           }
+          // A foe's Ice or Electricity stacks a Chill or a Charge on the
+          // party, a physical blow shatters a frozen one (element_stacks
+          // .dart), as a hero's on a foe.
+          if (!wasDodged && !target.isKnockedOut) {
+            final hitElement = move.skillId.isEmpty ? 'None' : move.element;
+            final stacked = stackAfterHit(target.statusEffects, hitElement,
+                landed: damageTaken,
+                power: stackPowerOf(
+                    skills[move.skillId] as Map<String, dynamic>?, hitElement),
+                sky: _sky,
+                strikerBase: enemy.damage,
+                roll: _random.nextDouble);
+            target.statusEffects = stacked.effects;
+            if (stacked.bonus > 0) {
+              target.currentHealth =
+                  max(0, target.currentHealth - stacked.bonus);
+            }
+            final stackEvents = statusEventsOf(
+                _memberTarget(target), stacked.events, _roundsStarted);
+            statusAfterHit.add(() {
+              for (final e in stackEvents) {
+                _events.status(e);
+              }
+            });
+          }
+          // A foe's Fire blow burns (status_effect.dart), its Water or Ice
+          // puts a burn out, as a hero's does on a foe.
+          if (!wasDodged && !target.isKnockedOut) {
+            final hadBurn = burnDamageFor(target.statusEffects) > 0;
+            target.statusEffects = burnAfterFoeBlow(target.statusEffects,
+                skillId: move.skillId,
+                element: move.element,
+                skill: skills[move.skillId] as Map<String, dynamic>?,
+                foeDamage: enemy.damage,
+                dealt: damageTaken);
+            final hasBurn = burnDamageFor(target.statusEffects) > 0;
+            if (move.element == 'Fire' && hasBurn && damageTaken > 0) {
+              final burned = FightStatusEvent(
+                  target: _memberTarget(target),
+                  kind: FightStatusKind.burned,
+                  power: burnDamageFor(target.statusEffects),
+                  turns: burnTurnsLeft(target.statusEffects),
+                  round: _roundsStarted);
+              statusAfterHit.add(() => _events.status(burned));
+            }
+            if (!hadBurn && hasBurn) {
+              _log.add(_LogEntry(
+                  _statusInflictedMessage(
+                      target.statusEffects
+                          .firstWhere((e) => e.type == StatusEffectType.burn),
+                      target.displayName,
+                      lang),
+                  _LogKind.info));
+            } else if (hadBurn && !hasBurn) {
+              final doused = FightDouseEvent(
+                  target: _memberTarget(target),
+                  cause: move.element,
+                  round: _roundsStarted);
+              statusAfterHit.add(() => _events.douse(doused));
+            }
+          }
           if (inflicted != null && !target.isKnockedOut) {
             target.statusEffects = applyStatusEffect(
               target.statusEffects,
@@ -773,12 +886,16 @@ extension _FightEnemyTurn on _FightScreenState {
             targetMaxHealth: target.maxHealth,
             boss: isBossEnemy(enemy.enemyId, enemy.data),
           ),
-          crit: false,
+          crit: foeBlow.crit,
           skillId: move.skillId,
           element: move.skillId.isEmpty ? 'None' : move.element,
           dodged: wasDodged,
           round: _roundsStarted,
+          weatherMod: _sky.modFor(move.skillId.isEmpty ? 'None' : move.element),
         ));
+      }
+      for (final publish in statusAfterHit) {
+        publish();
       }
       _playEnemyMoveEffects(
         enemy: enemy,
@@ -849,10 +966,15 @@ extension _FightEnemyTurn on _FightScreenState {
       if (damageTaken > 0 && target.isPlayer) _triggerShake();
 
       if (target.isPlayer && target.currentHealth <= 0) {
+        await _beatsIdle();
+        if (!mounted || _over) return;
         unawaited(_finishFight(won: false));
         return;
       }
     }
+    // The last foe's blow and words have played before the round turns.
+    await _beatsIdle();
+    if (!mounted || _over) return;
 
     if (paced && lastActed != null) {
       // The last blow lands before the fight goes on.

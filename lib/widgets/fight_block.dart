@@ -458,11 +458,24 @@ class FightBlock extends StatelessWidget {
                   ),
                 const SizedBox(height: 4),
                 bar,
-                if (dieIcon != null)
+                if (dieIcon != null || chips.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
-                    child:
-                        Align(alignment: Alignment.centerLeft, child: dieIcon),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      // The die's tile, then the effects on this fighter as
+                      // small icons with their count; a tap on one opens its
+                      // pop-in (v2.10.312, the user's design).
+                      child: Wrap(
+                        key: const Key('fight_plate_effects'),
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 4,
+                        children: [
+                          if (dieIcon != null) dieIcon!,
+                          ...chips,
+                        ],
+                      ),
+                    ),
                   ),
               ],
             ),

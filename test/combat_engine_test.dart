@@ -185,6 +185,27 @@ void main() {
       expect(result.blockAmount, 0);
     });
 
+    test('a shield bash\'s Stun carries no source (only Shock\'s is electric)',
+        () {
+      const bash = <String, dynamic>{
+        'warrior_shield_bash': {
+          'damageMod': 2,
+          'damageMultiplier': 1.0,
+          'healAmount': 0,
+          'inflictsStatus': 'Stun',
+          'statusDuration': 1,
+        },
+      };
+      final stun = resolvePlayerFace(
+        face(type: 'Skill', linkedSkillID: 'warrior_shield_bash'),
+        bash,
+        10,
+      ).inflictedStatus!;
+      expect(stun.type, StatusEffectType.stun);
+      expect(stun.source, isNull);
+      expect(isShockStunned([stun]), isFalse);
+    });
+
     test(
         'a Skill face whose skill sets inflictsStatus returns it on the '
         'result', () {

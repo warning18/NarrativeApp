@@ -139,6 +139,28 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
     with SingleTickerProviderStateMixin {
   int _held = -1;
 
+  /// The last tap on a card, to read a double tap (the user's note 23: a double
+  /// tap on a door takes it at once; one tap still selects it).
+  int _tapped = -1;
+  DateTime _tappedAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// A tap on card [i]: it is held; a second tap on the same card within
+  /// [_doubleTap] takes it.
+  void _tapCard(int i) {
+    final now = DateTime.now();
+    final again = _tapped == i && now.difference(_tappedAt) < _doubleTap;
+    _tapped = i;
+    _tappedAt = now;
+    if (again && _taken < 0) {
+      setState(() => _held = i);
+      _take(i);
+      return;
+    }
+    setState(() => _held = i);
+  }
+
+  static const Duration _doubleTap = Duration(milliseconds: 380);
+
   /// The door taken, while the step leaves: it stays, rises to the step's
   /// header and fades into it while the other doors fade (v2.10.120). The floor
   /// has already moved on; this view is the one the step switcher keeps for
@@ -254,7 +276,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
       door: door,
       fills: fills,
       lit: _held == i,
-      onTap: () => setState(() => _held = i),
+      onTap: () => _tapCard(i),
     );
     final keyed =
         KeyedSubtree(key: i < _cards.length ? _cards[i] : null, child: card);

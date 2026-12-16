@@ -26,6 +26,9 @@ void main() {
             raceId: 'human',
             professionId: 'warrior',
             heat: heat,
+            // The Heat 5 climbs on rules 21, whose floors 2 and 3 are a
+            // forced ambush (none from rules 22).
+            rules: heat == 0 ? towerRulesLive : 21,
             data: data);
         for (var f = 1; f <= towerTop; f++) {
           final at = run.copyWith(floor: f);

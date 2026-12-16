@@ -2,7 +2,44 @@ part of '../fight_screen.dart';
 
 /// The on-screen effects: screen shake, and the effects played for
 /// faces, enemy moves and spells.
+/// The foes the Winter Hush froze in each fight (a display memory, so the rain
+/// of swords that follows can shatter their ice): by the fight's state object.
+final Expando<Set<String>> _icedFoes = Expando<Set<String>>('iced foes');
+
+/// Whether the giant foot has stamped in each fight (the skeletons that follow
+/// rise from its crack).
+final Expando<bool> _footStamped = Expando<bool>('foot stamped');
+
 extension _FightEffects on _FightScreenState {
+  /// The mixes of two showpieces (v2.10.301), from what the fight already
+  /// knows: the Winter Hush marks the foe it froze, and a Wrath of Dawn on that
+  /// foe shatters the ice; the Arcane Convergence of a hero who also knows the
+  /// Meteor pulls a meteor down its great pillar. Display only.
+  PaintedFx? _mixedFx(PaintedFx? fx, _PartyMember actor, _EnemyMember? target) {
+    if (fx == null) return null;
+    final iced = _icedFoes[this] ??= <String>{};
+    if (fx.effect == 'stroke_blizzard' && target != null) {
+      iced.add(target.key);
+    } else if (fx.effect == 'stroke_rain' &&
+        target != null &&
+        iced.remove(target.key)) {
+      return fx.withMix('frozen');
+    } else if (fx.effect == 'stroke_pillar' &&
+        actor.skillTiers.containsKey('mage_meteor')) {
+      return fx.withMix('meteor');
+    } else if (fx.effect == 'giant_foot') {
+      _footStamped[this] = true;
+    } else if (fx.effect == 'show_skeletons' && (_footStamped[this] ?? false)) {
+      _footStamped[this] = false;
+      return fx.withMix('foot');
+    } else if (fx.effect == 'show_hand' &&
+        actor.skillTiers.containsKey('warrior_quarry_break')) {
+      // A warrior of the Quarrymen's earth: the ground splits along the cut.
+      return fx.withMix('crack');
+    }
+    return fx;
+  }
+
   // ---- The Tower's panel effects (fight_panel_fx.dart) ----
 
   /// Listens to the fight's hits and poison ticks.
@@ -11,12 +48,99 @@ extension _FightEffects on _FightScreenState {
     final events = ref.read(fightEventsProvider);
     _fxHitSub = events.hits.listen(_onFxHit);
     _fxTickSub = events.ticks.listen(_onFxTick);
+    _wordHitSub = events.hits.listen(_onWordHit);
+    _wordStatusSub = events.statuses.listen(_onWordStatus);
+    _wordDouseSub = events.douses.listen(_onWordDouse);
+    // The fight holds its next action until every word, number and effect
+    // has played (fight_beat_queue.dart, the sync hook).
+    _beatsHub = events..beatsIdle = _beats.idleNow;
+    // A word comes as the hit's number fades, never over it.
+    _words.holdWhile = () => _vfx.busy;
   }
 
   void _panelFxStop() {
     _fxHitSub?.cancel();
     _fxTickSub?.cancel();
+    _wordHitSub?.cancel();
+    _wordStatusSub?.cancel();
+    _wordDouseSub?.cancel();
+    _beats.release();
+    _beatsHub?.beatsIdle = null;
+    _words.holdWhile = null;
+    _beatsHub = null;
+    _words.clear();
     panelFx.clear();
+  }
+
+  // ---- The effect words (effect_word.dart) ----
+
+  /// Pops [kind]'s word over [target]'s head, in the lettering the player
+  /// chose; nothing with the fight's effects off.
+  void _word(EffectWordKind kind, GlobalKey target, {int delayMs = 0}) {
+    if (!mounted || !_effectsOn) return;
+    _words.show(
+        trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
+        delayMs: delayMs);
+  }
+
+  /// The aim key of whoever [t] names (null when they have left the fight).
+  GlobalKey? _aimOf(FightTarget t) {
+    if (t.isFoe) {
+      return t.index < _enemies.length
+          ? _enemyAimKey(_enemies[t.index].key)
+          : null;
+    }
+    return t.index < _party.length ? _memberAimKey(_party[t.index].id) : null;
+  }
+
+  /// A dodge, a critical, a poisoning hit, a sky that fed or dampened the
+  /// element.
+  void _onWordHit(FightHitEvent e) {
+    final key = _aimOf(e.target);
+    if (key == null) return;
+    if (e.dodged) {
+      _word(EffectWordKind.dodge, key);
+      return;
+    }
+    if (e.crit) _word(EffectWordKind.crit, key);
+    if (e.weatherMod == WeatherMod.boosted && e.element == 'Electricity') {
+      _word(EffectWordKind.charged, key);
+    } else if (e.weatherMod == WeatherMod.reduced && e.element == 'Fire') {
+      _word(EffectWordKind.doused, key);
+    }
+    if (e.target.isFoe && e.amount > 0) {
+      final skills = ref.read(localizedDbProvider(skillsSchema)).value;
+      final data =
+          e.skillId == null || e.skillId!.isEmpty ? null : skills?[e.skillId];
+      if (data is Map &&
+          (data['inflictsStatus'] == 'Poison' || data['vfx'] == 'poison')) {
+        _word(EffectWordKind.poison, key);
+      }
+    }
+  }
+
+  /// A status the hit just published set or triggered, in the fight's order
+  /// (hit, then its status, then its trigger): Burning!, Frozen!, Shatter!,
+  /// Shocked!, Chain!. The stacks that only count up (Chill, Charge) say
+  /// nothing: their chip on the plate does.
+  void _onWordStatus(FightStatusEvent e) {
+    final kind = switch (e.kind) {
+      FightStatusKind.burned => EffectWordKind.burn,
+      FightStatusKind.frozen => EffectWordKind.frozen,
+      FightStatusKind.shattered => EffectWordKind.shatter,
+      FightStatusKind.shocked => EffectWordKind.shocked,
+      FightStatusKind.chained => EffectWordKind.chain,
+      _ => null,
+    };
+    if (kind == null) return;
+    final key = _aimOf(e.target);
+    if (key != null) _word(kind, key);
+  }
+
+  /// A Burn put out (Water or Ice, or a storm at the end of the round).
+  void _onWordDouse(FightDouseEvent e) {
+    final key = _aimOf(e.target);
+    if (key != null) _word(EffectWordKind.putout, key);
   }
 
   /// Plays a hit on the panel it landed on: Fire for a Fire skill or spell, the
@@ -89,13 +213,15 @@ extension _FightEffects on _FightScreenState {
   /// figure keeps the card as the target).
   GlobalKey _enemyAimKey(String key) {
     final figure = _figureKey(key);
-    return figure.currentContext != null ? figure : _enemyCardKey(key);
+    FigureAnchors.setCard(figure, _enemyCardKey(key));
+    return FigureAnchors.hasSprite(figure) ? figure : _enemyCardKey(key);
   }
 
   /// The same for a party member: their figure, else their card.
   GlobalKey _memberAimKey(String id) {
     final figure = _figureKey(id);
-    return figure.currentContext != null ? figure : _memberCardKey(id);
+    FigureAnchors.setCard(figure, _memberCardKey(id));
+    return FigureAnchors.hasSprite(figure) ? figure : _memberCardKey(id);
   }
 
   bool get _effectsOn => ref.read(combatEffectsEnabledProvider) && !_quick;
@@ -170,11 +296,14 @@ extension _FightEffects on _FightScreenState {
     final support = isSupportSkill(skill);
     // The skill's painted effect (v2.10.264, see painted_fx.dart): a plain
     // strike plays the basic strike's. An enemy's skill has none.
-    final painted = paintedFxFor(face.type == 'Skill'
-        ? _effectiveSkillId(face)
-        : face.type == 'Attack'
-            ? 'basic_strike'
-            : null);
+    final painted = _mixedFx(
+        paintedFxFor(face.type == 'Skill'
+            ? _effectiveSkillId(face)
+            : face.type == 'Attack'
+                ? 'basic_strike'
+                : null),
+        actor,
+        target);
     var paintedUsed = false;
     final pace = _foeTime(1000).inMilliseconds / 1000;
     // A plain strike plays at the weight of the weapon in hand.
@@ -204,21 +333,50 @@ extension _FightEffects on _FightScreenState {
         final power =
             powerFor(dealt, target.maxHealth, critical: result.isCritical);
         final hitStyle = support ? VfxStyle.slash : style;
-        _vfx.play(
-          style: hitStyle,
-          target: targetKey,
-          source: actorKey,
-          element: element,
-          delayMs: delayMs,
-          text: '-$dealt',
-          textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
-          power: power,
-          accent: vfxAccentOf(skill),
-          // The same pace as the rest of the turn: FAST and the Dice speed
-          // shorten the blow's new moves with it.
-          timeScale: pace,
-          painted: painted,
-        );
+        // A rogue's chain (v2.10.294): one small burst and one small number
+        // for each hit; the numbers add up to the damage dealt, the last
+        // hit takes the remainder. Display only.
+        final parts = painted == null || painted.split < 2
+            ? const <int>[]
+            : splitDamage(dealt, painted.split);
+        if (parts.length > 1) {
+          final gap = (painted!.gap * pace).round();
+          for (var i = 0; i < parts.length; i++) {
+            final last = i == parts.length - 1;
+            final amount = parts[i];
+            _vfx.play(
+              style: hitStyle,
+              target: targetKey,
+              source: actorKey,
+              element: element,
+              delayMs: delayMs + i * gap,
+              text: '-$amount',
+              textKind: last && result.isCritical
+                  ? VfxTextKind.crit
+                  : VfxTextKind.damage,
+              power: last ? power : powerFor(amount, target.maxHealth),
+              accent: vfxAccentOf(skill),
+              timeScale: pace,
+              painted: painted.forHit(i, parts.length),
+            );
+          }
+        } else {
+          _vfx.play(
+            style: hitStyle,
+            target: targetKey,
+            source: actorKey,
+            element: element,
+            delayMs: delayMs,
+            text: '-$dealt',
+            textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
+            power: power,
+            accent: vfxAccentOf(skill),
+            // The same pace as the rest of the turn: FAST and the Dice speed
+            // shorten the blow's new moves with it.
+            timeScale: pace,
+            painted: painted,
+          );
+        }
         paintedUsed = painted != null;
         if (result.isCritical) {
           _vfx.play(
@@ -234,6 +392,9 @@ extension _FightEffects on _FightScreenState {
           target: targetKey,
           delayMs: delayMs + 350,
         );
+        if (inflicted.type == StatusEffectType.stun) {
+          _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        }
       }
       if (drained > 0) {
         _vfx.play(
@@ -257,7 +418,10 @@ extension _FightEffects on _FightScreenState {
         style: support ? style : VfxStyle.heal,
         target: actorKey,
         element: support ? element : 'None',
-        delayMs: delayMs + (dealt > 0 && !support ? 250 : 0),
+        delayMs: delayMs +
+            (dealt > 0 && !support
+                ? ((painted?.mendAfterMs ?? 250) * pace).round()
+                : 0),
         text: '+$healing',
         textKind: VfxTextKind.heal,
         power: powerFor(healing, actor.maxHealth),
@@ -276,7 +440,10 @@ extension _FightEffects on _FightScreenState {
         textKind: VfxTextKind.block,
         power: powerFor(block, actor.maxHealth),
         timeScale: pace,
-        painted: paintedUsed ? null : painted,
+        // The shield's aura is as big as the block it gives.
+        painted: paintedUsed
+            ? null
+            : painted?.sized(auraSizeOf(block, actor.maxHealth)),
       );
       paintedUsed = paintedUsed || painted != null;
     }
@@ -393,6 +560,9 @@ extension _FightEffects on _FightScreenState {
         targetMaxHealth: target.maxHealth,
         boss: isBossEnemy(enemy.enemyId, enemy.data),
       ),
+      // The foe's skill plays the closest painted effect (v2.10.281, Art's
+      // table of the foe-only skills); a move with none keeps its drawn one.
+      painted: paintedFxFor(skillId),
     );
     if (damage <= 0 || warded) {
       _vfx.play(
@@ -409,6 +579,12 @@ extension _FightEffects on _FightScreenState {
         target: targetKey,
         delayMs: delayMs + 350,
       );
+      // What a foe's blow left on the hero: its word at their head.
+      if (inflicted.type == StatusEffectType.stun) {
+        _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+      } else if (inflicted.type == StatusEffectType.poison) {
+        _word(EffectWordKind.poison, targetKey, delayMs: delayMs + 350);
+      }
     }
   }
 }

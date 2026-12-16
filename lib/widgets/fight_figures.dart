@@ -14,6 +14,7 @@ import '../screens/tower/ink/ink_palette.dart' show inkGold, inkPaper, inkRed;
 import '../screens/tower/ink/ink_sprites.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import 'fight_sprites.dart';
+import 'figure_anchors.dart';
 import 'foe_breath.dart';
 import 'hero_anim.dart';
 import 'hero_sprite.dart';
@@ -25,6 +26,63 @@ double fightFigureHeight(double width) => width < 340
     : width < 380
         ? 54
         : 62;
+
+/// Whether foe [id] has a fight sprite (the figure that stands on the floor).
+bool foeHasFightFigure(String id) => _fightFigureSet(id, ally: false) != null;
+
+/// One foe's standing figure alone, [height] tall (the pre-fight niche's):
+/// the same sprite, ink and breath as on the floor of the fight.
+class FoeFigureThumb extends StatelessWidget {
+  const FoeFigureThumb({super.key, required this.id, required this.height});
+
+  final String id;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final set = _fightFigureSet(id, ally: false);
+    if (set == null) return const SizedBox.shrink();
+    FightSpriteImages.load(set);
+    return ValueListenableBuilder<int>(
+      valueListenable: FightSpriteImages.loaded,
+      builder: (context, _, __) {
+        final image = FightSpriteImages.idleOf(set);
+        final use = FightSpriteImages.effective(set);
+        final k = height / 48 * use.drawScale;
+        final w = use.frameWidth * k, h = use.frameHeight * k;
+        if (TowerPanelStyle.of(context)) {
+          return SizedBox(
+            width: w,
+            height: h,
+            child: FutureBuilder<ui.Image>(
+              future: InkSprites.of(use.idleAsset),
+              builder: (context, snap) => snap.data == null
+                  ? const SizedBox.shrink()
+                  : FoeBreath(
+                      image: snap.data!,
+                      phase: 0,
+                      src: Rect.fromLTWH(
+                          0, 0, use.frameWidth + 2.0, use.frameHeight + 2.0),
+                      dst: (s) => Rect.fromLTWH(
+                          -k, -k, s.width + 2 * k, s.height + 2 * k)),
+            ),
+          );
+        }
+        if (image == null) return const SizedBox.shrink();
+        return SizedBox(
+          width: w,
+          height: h,
+          child: FoeBreath(
+              image: image,
+              phase: 0,
+              src: Rect.fromLTWH(
+                  0, 0, use.frameWidth.toDouble(), use.frameHeight.toDouble()),
+              dst: (s) => Offset.zero & s),
+        );
+      },
+    );
+  }
+}
 
 /// The sprite of a fighter: `hero` is the player's hero ([hero], the ronin
 /// by default); [ally] fighters are companions (drawn mirrored, their art
@@ -115,6 +173,11 @@ class _FightFiguresState extends State<FightFigures> {
     }
   }
 
+  GlobalKey? _keyOf(bool ally, int index) {
+    final keys = ally ? widget.allyKeys : widget.foeKeys;
+    return keys != null && index < keys.length ? keys[index] : null;
+  }
+
   Widget _figure(String id, {required bool ally, int index = 0}) {
     final set = _fightFigureSet(id, ally: ally, hero: heroSpriteOf(context));
     if (set == null) return const SizedBox.shrink();
@@ -136,12 +199,18 @@ class _FightFiguresState extends State<FightFigures> {
                     ? const SizedBox.shrink()
                     : ally
                         ? _stand(w, h, use, ally,
-                            _InkFigurePainter(snap.data!, use, k))
+                            _InkFigurePainter(snap.data!, use, k), index: index)
                         // A foe breathes (foe_breath.dart).
                         : _stand(w, h, use, ally, null,
+                            index: index,
                             child: FoeBreath(
                                 image: snap.data!,
                                 phase: index,
+                                painted:
+                                    paintedIdleSheetOf(use.idleAsset) == null
+                                        ? null
+                                        : InkSprites.of(
+                                            paintedIdleSheetOf(use.idleAsset)!),
                                 src: Rect.fromLTWH(0, 0, use.frameWidth + 2.0,
                                     use.frameHeight + 2.0),
                                 dst: (s) => Rect.fromLTWH(-k, -k,
@@ -150,11 +219,17 @@ class _FightFiguresState extends State<FightFigures> {
             : image == null
                 ? null
                 : ally
-                    ? _stand(w, h, use, ally, _FigurePainter(image, use))
+                    ? _stand(w, h, use, ally, _FigurePainter(image, use),
+                        index: index)
                     : _stand(w, h, use, ally, null,
+                        index: index,
                         child: FoeBreath(
                             image: image,
                             phase: index,
+                            painted: paintedIdleSheetOf(use.idleAsset) == null
+                                ? null
+                                : loadPaintedIdle(
+                                    paintedIdleSheetOf(use.idleAsset)!),
                             src: Rect.fromLTWH(0, 0, use.frameWidth.toDouble(),
                                 use.frameHeight.toDouble()),
                             dst: (s) => Offset.zero & s));
@@ -166,6 +241,7 @@ class _FightFiguresState extends State<FightFigures> {
           // is what shows with no strips, Reduce Motion or the setting off.
           child: id == 'hero' && ids.race.isNotEmpty
               ? _stand(w, h, use, ally, null,
+                  index: index,
                   child: HeroAnim(
                       key: const Key('fight_hero_anim'),
                       raceId: ids.race,
@@ -184,7 +260,7 @@ class _FightFiguresState extends State<FightFigures> {
 
   Widget _stand(
           double w, double h, FightSpriteSet use, bool ally, CustomPainter? p,
-          {Widget? child}) =>
+          {Widget? child, int index = 0}) =>
       OverflowBox(
         alignment: Alignment.bottomCenter,
         minWidth: w,
@@ -193,9 +269,14 @@ class _FightFiguresState extends State<FightFigures> {
         maxHeight: h,
         child: Transform.translate(
           offset: Offset(0, use.footInset * (h / use.frameHeight)),
-          child: Transform.scale(
-            scaleX: (ally && !use.facesEast) ? -1 : 1,
-            child: child ?? CustomPaint(size: Size(w, h), painter: p),
+          // The anchors (figure_anchors.dart) read this box: the drawn sprite.
+          child: FigureAnchorMark(
+            figure: _keyOf(ally, index),
+            ally: ally,
+            child: Transform.scale(
+              scaleX: (ally && !use.facesEast) ? -1 : 1,
+              child: child ?? CustomPaint(size: Size(w, h), painter: p),
+            ),
           ),
         ),
       );

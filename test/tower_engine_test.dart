@@ -361,13 +361,17 @@ void main() {
       expect(p.professions, {'warrior', 'mage', 'rogue'});
       expect(p.clans, {'dominion', 'mire', 'penitents'});
       expect(p.canBuy('tide_die'), isFalse, reason: 'needs the Flame Die');
+      // The first unlock costs 6 (towerFirstUnlockCost), whichever it is.
+      expect(p.unlockCost(towerUnlockOf('flame_die')!), 6);
       p = p.buy('flame_die');
-      expect(p.marks, 15);
+      expect(p.marks, 19);
+      expect(p.unlockCost(towerUnlockOf('shield_t5')!), 10);
       expect(p.unlocked, {'flame_die'});
       expect(p.buy('flame_die'), same(p), reason: 'bought already');
       p = p.buy('cleric');
       expect(p.professions, contains('cleric'));
-      expect(p.canBuy('tide_die'), isFalse, reason: '0 marks left');
+      expect(p.marks, 4);
+      expect(p.canBuy('tide_die'), isFalse, reason: '4 marks left');
       expect(p.startUnlocks, ['flame_die']);
       expect(towerUnlocks.fold(0, (a, u) => a + u.cost), 210);
       expect(towerAllUnlocked.professions, containsAll(['cleric', 'ranger']));

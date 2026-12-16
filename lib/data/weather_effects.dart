@@ -6,15 +6,23 @@
 // looked at that day.
 import 'climate.dart';
 
+/// What the sky does to one hit's element: feeds it, dampens it, nothing.
+enum WeatherMod { none, boosted, reduced }
+
 class WeatherEffects {
   const WeatherEffects._({
     required this.kind,
     required this.factors,
     required this.perceptionPenalty,
     required this.roadOdds,
+    this.storm = false,
   });
 
   final WeatherKind kind;
+
+  /// A rain storm (a Tower storm floor's): it puts every Burn out each
+  /// round (status_effect.dart's stormDouse, under its switch).
+  final bool storm;
 
   /// How much a hit of each element deals, by the element as skills.json
   /// spells it ('Fire', 'Ice', 'Water', 'Electricity', 'Wind'…); 1 for
@@ -30,7 +38,31 @@ class WeatherEffects {
   static const _none = WeatherEffects._(
       kind: WeatherKind.clear, factors: {}, perceptionPenalty: 0, roadOdds: 1);
 
-  static WeatherEffects of(WeatherKind? kind) => switch (kind) {
+  static const _rainStorm = WeatherEffects._(
+      kind: WeatherKind.rain,
+      factors: {'Fire': 0.7, 'Water': 1.2, 'Electricity': 1.2},
+      perceptionPenalty: 1,
+      roadOdds: 1.25,
+      storm: true);
+
+  static const _snowStorm = WeatherEffects._(
+      kind: WeatherKind.snow,
+      factors: {'Fire': 0.75, 'Ice': 1.25},
+      perceptionPenalty: 2,
+      roadOdds: 1.4,
+      storm: true);
+
+  /// The effects of a sky of [kind]; [storm], a storm under it (a rain
+  /// storm or a snow storm differs: [storm] is set, the factors stay the
+  /// sky's).
+  static WeatherEffects of(WeatherKind? kind, {bool storm = false}) =>
+      storm && kind == WeatherKind.rain
+          ? _rainStorm
+          : storm && kind == WeatherKind.snow
+              ? _snowStorm
+              : _of(kind);
+
+  static WeatherEffects _of(WeatherKind? kind) => switch (kind) {
         WeatherKind.rain => const WeatherEffects._(
             kind: WeatherKind.rain,
             factors: {'Fire': 0.7, 'Water': 1.2, 'Electricity': 1.2},
@@ -68,6 +100,17 @@ class WeatherEffects {
   bool get touchesFights => factors.isNotEmpty || perceptionPenalty > 0;
 
   double factorFor(String element) => factors[element] ?? 1;
+
+  /// Whether this sky feeds or dampens a hit of [element] ("Charged!",
+  /// "Doused" on the fight's hit events).
+  WeatherMod modFor(String element) {
+    final factor = factorFor(element);
+    return factor > 1
+        ? WeatherMod.boosted
+        : factor < 1
+            ? WeatherMod.reduced
+            : WeatherMod.none;
+  }
 
   /// [damage] under this sky for a hit of [element].
   int damage(int damage, String element) {

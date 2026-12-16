@@ -109,7 +109,8 @@ void main() {
     TowerRun? run;
     for (var seed = 1; seed < 100 && run == null; seed++) {
       for (final f in [2, 3]) {
-        final r = climb152(seed, events: 0).copyWith(floor: f);
+        // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
+        final r = climb152(seed, events: 0, rules: 21).copyWith(floor: f);
         if (towerFloorEffectsOf(r, data152)
             .any((e) => e.kind == TowerFloorEffectKind.ambush)) {
           run = r;

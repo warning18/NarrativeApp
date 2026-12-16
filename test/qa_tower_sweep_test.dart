@@ -23,6 +23,26 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/drawer_rime.dart'
+    show
+        drawerRimeOverride,
+        rimeBrittleShareOverride,
+        rimeChillHoldsOverride,
+        rimeExactChillOverride,
+        rimeIceHoldsOverride,
+        rimeLandingChillsAllOverride,
+        rimeLandingWindowOverride,
+        rimeTriggerOverride;
+import 'package:narrative_data_app/combat/drawer_core.dart'
+    show
+        drawerAshWellDiscountOverride,
+        drawerAshWellOverride,
+        drawerBrimWidthOverride,
+        drawerCoreOverride,
+        drawerPourWisdomOverride,
+        drawerStartersOnly,
+        drawerStartersOverride,
+        drawerVeinHealthOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
     show foeRealDiceOverride;
 
@@ -32,6 +52,28 @@ import 'package:narrative_data_app/data/tower/tower_basic_skills.dart'
     show basicSkillsOverride;
 import 'package:narrative_data_app/combat/armour_meter.dart'
     show armourMeterOverride, armourMeterTuning;
+import 'package:narrative_data_app/combat/element_stacks.dart'
+    show chillOverride, foeCritOverride, shockOverride;
+import 'package:narrative_data_app/combat/status_effect.dart'
+    show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
+import 'package:narrative_data_app/data/sim_combat.dart'
+    show
+        simDrawerCastsAfter,
+        simDrawerFish,
+        simDrawerTally,
+        simRimeBuilds,
+        simRimeFreezes,
+        simRimeHoldsAll,
+        simRimeLine,
+        simRimeSaves,
+        simRimeSpendDown,
+        simSpellAmountScale,
+        simSpellCostDelta,
+        simSpellFirst,
+        simSpellStep,
+        simSpellTally;
+import 'package:narrative_data_app/data/tower/tower_floors.dart'
+    show towerTopHealthScale, towerUpperDamageScale;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_gentle_start.dart';
 import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
@@ -42,6 +84,8 @@ import 'package:narrative_data_app/data/tower/tower_descent.dart'
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
+import 'package:narrative_data_app/data/tower/tower_grudges.dart'
+    show towerHunterKills;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_coin_sink.dart'
@@ -133,6 +177,54 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'on') {
     basicSkillsOverride = true;
   }
+  // TOWER_SWEEP_BURN=on: a hero's Fire hit sets a Burn (status_effect.dart).
+  if (sweepEnv('TOWER_SWEEP_BURN', 'live') == 'on') {
+    burnOverride = true;
+  }
+  // TOWER_SWEEP_BURN_SKY=on: the sky's Fire factor on a Burn's tick.
+  if (sweepEnv('TOWER_SWEEP_BURN_SKY', 'live') == 'on') {
+    burnSkyOverride = true;
+  }
+  // TOWER_SWEEP_CHILL=on, TOWER_SWEEP_SHOCK=on, TOWER_SWEEP_FOECRIT=on: Ice
+  // and Electricity stack (element_stacks.dart), the foes strike critical.
+  if (sweepEnv('TOWER_SWEEP_CHILL', 'live') == 'on') chillOverride = true;
+  if (sweepEnv('TOWER_SWEEP_SHOCK', 'live') == 'on') shockOverride = true;
+  if (sweepEnv('TOWER_SWEEP_FOECRIT', 'live') == 'on') foeCritOverride = true;
+  // TOWER_SWEEP_BURN_FOES=off: Burn on for the party's blows only (a
+  // foe's Fire does not burn the hero).
+  if (sweepEnv('TOWER_SWEEP_BURN_FOES', 'live') == 'off') {
+    burnFoesOverride = false;
+  }
+  // TOWER_SWEEP_BURN_TRADES=off: Burn on without the skills that trade
+  // their hit for it (Pyre Heart, Ember Coal, Scorched Hymn).
+  if (sweepEnv('TOWER_SWEEP_BURN_TRADES', 'live') == 'off') {
+    burnTradesOverride = false;
+  }
+  // TOWER_SWEEP_SPELLFIRST=1: the player casts every spell the mana pays
+  // for each round, the die after (sim_spell_cast.dart's simSpellFirst).
+  if (sweepEnv('TOWER_SWEEP_SPELLFIRST', '') == '1') simSpellFirst = true;
+  // TOWER_SWEEP_SPELL_STEP=1: each spell after the first in a round costs
+  // that much more per spell already cast. TOWER_SWEEP_SPELL_COST=id:+n and
+  // TOWER_SWEEP_SPELL_SCALE=id:x (comma-separated) change one spell.
+  // TOWER_SWEEP_UPPER=1.08,1.08: the foes' damage from floor 11 and their
+  // health from floor 21 (tower_floors.dart).
+  final upper = sweepEnv('TOWER_SWEEP_UPPER', '');
+  if (upper.isNotEmpty) {
+    final parts = upper.split(',');
+    towerUpperDamageScale = double.parse(parts[0]);
+    towerTopHealthScale = double.parse(parts[1]);
+  }
+  simSpellStep = int.parse(sweepEnv('TOWER_SWEEP_SPELL_STEP', '0'));
+  for (final part in sweepEnv('TOWER_SWEEP_SPELL_COST', '').split(',')) {
+    if (!part.contains(':')) continue;
+    final kv = part.split(':');
+    simSpellCostDelta[kv[0]] = int.parse(kv[1]);
+  }
+  for (final part in sweepEnv('TOWER_SWEEP_SPELL_SCALE', '').split(',')) {
+    if (!part.contains(':')) continue;
+    final kv = part.split(':');
+    simSpellAmountScale[kv[0]] = double.parse(kv[1]);
+  }
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {
@@ -184,6 +276,63 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_CALLINGSOPEN', 'live') == 'on') {
     towerCallingsOpenOverride = true;
   }
+  // TOWER_SWEEP_DRAWER=on[,...]: the Drawer's core (drawer_core.dart) and
+  // its levers: single / double, the Ash Well's multiplier on the pour;
+  // nowis, the Wisdom bonus once, at confirm; nodisc / disc, the Ash
+  // Well's spell discount (live: single, nodisc); wis, the Wisdom bonus in
+  // the pour; starters, the three starters (brim, vein, hands: that one
+  // alone; vein=N, brim=N their numbers); castfirst, the Drawer casts
+  // before its die like the other callings; rime, the Rime orientation
+  // (drawer_rime.dart; nofreeze, shatters, saves: its bot's ablations);
+  // fish, the bot rerolls a Mana face once poured; fishall, every face
+  // while the pool has room.
+  final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
+  if (drawer.contains('on')) drawerCoreOverride = true;
+  if (drawer.contains('single')) drawerAshWellOverride = 1;
+  if (drawer.contains('nowis')) drawerPourWisdomOverride = false;
+  if (drawer.contains('wis')) drawerPourWisdomOverride = true;
+  if (drawer.contains('nodisc')) drawerAshWellDiscountOverride = false;
+  if (drawer.contains('double')) drawerAshWellOverride = 2;
+  if (drawer.contains('disc')) drawerAshWellDiscountOverride = true;
+  if (drawer.contains('starters')) drawerStartersOverride = true;
+  if (drawer.contains('fish')) simDrawerFish = 1;
+  if (drawer.contains('fishall')) simDrawerFish = 2;
+  if (drawer.contains('rime')) drawerRimeOverride = true;
+  if (drawer.contains('nofreeze')) simRimeFreezes = false;
+  if (drawer.contains('shatters')) rimeIceHoldsOverride = false;
+  if (drawer.contains('saves')) simRimeSaves = true;
+  if (drawer.contains('holdall')) simRimeHoldsAll = true;
+  if (drawer.contains('thaws')) rimeChillHoldsOverride = false;
+  for (final part in drawer) {
+    if (part == 'one') rimeLandingChillsAllOverride = false;
+    if (part.startsWith('trigger=')) {
+      rimeTriggerOverride = part.substring(8);
+    }
+    if (part.startsWith('window=')) {
+      rimeLandingWindowOverride = int.parse(part.substring(7));
+    }
+  }
+  if (drawer.contains('lock')) simRimeLine = 'lock';
+  if (drawer.contains('shatter')) simRimeLine = 'shatter';
+  if (drawer.contains('spend')) simRimeSpendDown = true;
+  if (drawer.contains('build')) simRimeBuilds = true;
+  if (drawer.contains('exact2')) rimeExactChillOverride = 2;
+  if (drawer.contains('brittle3')) rimeBrittleShareOverride = 0.3;
+  if (drawer.contains('castfirst')) simDrawerCastsAfter = false;
+  for (final part in drawer) {
+    if (part.startsWith('vein=')) {
+      drawerVeinHealthOverride = int.parse(part.substring(5));
+    }
+    if (part.startsWith('brim=')) {
+      drawerBrimWidthOverride = int.parse(part.substring(5));
+    }
+  }
+  for (final id in ['brim', 'vein', 'hands']) {
+    if (drawer.contains(id)) {
+      drawerStartersOverride = true;
+      (drawerStartersOnly ??= {}).add(id);
+    }
+  }
   final fresh = sweepEnv('TOWER_SWEEP_FRESH', '').split(',');
   // TOWER_SWEEP_MASTERY=max: calling mastery on (tower_mastery.dart), every
   // calling at rank 5 (its sidegrade die in the bag, the bot rolling the
@@ -226,6 +375,7 @@ void main() {
       .split(',');
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
+  final veteran = sweepEnv('TOWER_SWEEP_VETERAN', '') == '1';
   final resumeEvery = int.parse(sweepEnv('TOWER_SWEEP_RESUME', '8'));
   test('the Tower sweep', () {
     final sink = File(out)..createSync(recursive: true);
@@ -235,18 +385,37 @@ void main() {
       for (final heat in heats) {
         for (final policy in policies) {
           for (final unlocks in unlocksSet) {
-            final base =
-                unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+            // 'first3': the first three unlocks a player buys, cheapest
+            // first (the careers' order); 'only:a+b': exactly those.
+            final base = unlocks == 'all'
+                ? towerAllUnlocked
+                : unlocks.startsWith('first')
+                    ? TowerProgress(unlocked: {
+                        for (final u in ([...towerUnlocks]
+                              ..sort((a, b) => a.cost.compareTo(b.cost)))
+                            .take(int.parse(unlocks.substring(5))))
+                          u.id,
+                      })
+                    : unlocks.startsWith('only:')
+                        ? TowerProgress(
+                            unlocked: unlocks.substring(5).split('+').toSet())
+                        : const TowerProgress();
             final mastered = masteryMax
                 ? base.copyWith(mastery: {
                     for (final c in base.professions) c: towerMasteryRanks.last,
                   })
                 : base;
-            final progress = clanMax
+            final ranked = clanMax
                 ? mastered.copyWith(favour: {
                     for (final c in towerClans) c: towerClanRanks.last,
                   })
                 : mastered;
+            // TOWER_SWEEP_VETERAN=1: a seasoned player, a foe slain often
+            // enough that every climb has a hunter's reason for a rival
+            // (tower_grudges.dart, rules 22).
+            final progress = veteran
+                ? ranked.copyWith(kills: {'veteran': towerHunterKills})
+                : ranked;
             final pool = progress.clans.toList()..sort();
             final sworn = clanMax ? pool[seed % pool.length] : null;
             // The callings open (with TOWER_SWEEP_CALLINGSOPEN=on, all).
@@ -264,15 +433,9 @@ void main() {
             // per-calling cells are each a different slice of the seeds.
             for (final calling
                 in cross ? callings : [callings[seed % callings.length]]) {
-              lines.writeln(jsonEncode(sweepClimb(
-                  seed,
-                  heat,
-                  policy,
-                  unlocks,
-                  progress,
-                  calling,
-                  data,
-                  resumeEvery > 0 && seed % resumeEvery == 0,
+              simSpellTally.clear();
+              final climb = sweepClimb(seed, heat, policy, unlocks, progress,
+                  calling, data, resumeEvery > 0 && seed % resumeEvery == 0,
                   clanId: sworn,
                   // TOWER_SWEEP_RULES=17: the climbs on those rules (a
                   // rules change measured against the one before).
@@ -281,7 +444,11 @@ void main() {
                           ? towerWeatherRules
                           : doors
                               ? towerDoorRules
-                              : null))));
+                              : null));
+              lines.writeln(jsonEncode({
+                ...climb,
+                'spells': {...simSpellTally}
+              }));
               runs++;
             }
           }
@@ -295,6 +462,8 @@ void main() {
     sink.writeAsStringSync(lines.toString(), mode: FileMode.append);
     // ignore: avoid_print
     print('SWEEP $runs climbs');
+    // ignore: avoid_print
+    if (simDrawerTally.isNotEmpty) print('DRAWER $simDrawerTally');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 
@@ -331,8 +500,8 @@ void _careers(String out, TowerData data) {
                 if (progress.canBuy(u.id)) u
             ]..sort((a, b) => a.cost.compareTo(b.cost));
             if (options.isNotEmpty) {
+              spent += progress.unlockCost(options.first);
               progress = progress.buy(options.first.id);
-              spent += options.first.cost;
               bought = true;
             } else if (progress.treeFull) {
               for (final perk in towerPerks) {

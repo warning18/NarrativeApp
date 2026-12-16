@@ -1,6 +1,6 @@
-// v2.2.2 (UX-2): in the Tower's fight the die's tag (name, dN, element) sits
-// clear of the hint under the dice at 320 wide, French, text x1.3 (QA's
-// picture on #1125), and at the usual size.
+// v2.2.2 (UX-2): in the Tower's fight the die's own tile texts sit clear of the
+// hint under the dice at 320 wide, French, text x1.3 (QA's picture on #1125),
+// and at the usual size. (The hero's die tag is gone since v2.10.309.)
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -31,7 +31,7 @@ void main() {
     (const Size(320, 568), AppLanguage.fr, 1.3),
     (const Size(360, 740), AppLanguage.en, 1.0),
   ]) {
-    testWidgets('the die tag clears the hint: ${cfg.$1.width} ${cfg.$2.name}',
+    testWidgets('the die tile clears the hint: ${cfg.$1.width} ${cfg.$2.name}',
         (tester) async {
       await tester.runAsync(loadAppFonts);
       mockTts();
@@ -84,16 +84,7 @@ void main() {
       // the hint, tapping the tray or the skip layer while the turn plays,
       // for a bounded time, so a slow runner does not fail the check.
       final hintText = trFor(cfg.$2, 'roll_hint');
-      bool ready() =>
-          find
-              .byWidgetPredicate((w) =>
-                  w.key is ValueKey<String> &&
-                  (w.key! as ValueKey<String>)
-                      .value
-                      .startsWith('tower_die_tag_'))
-              .evaluate()
-              .isNotEmpty &&
-          find.text(hintText).evaluate().isNotEmpty;
+      bool ready() => find.text(hintText).evaluate().isNotEmpty;
       for (var i = 0; i < 40 && !ready(); i++) {
         for (final k in ['foe_turn_skip', 'foe_dice_tray']) {
           final f = find.byKey(Key(k));
@@ -104,16 +95,9 @@ void main() {
         }
         await settle(2);
       }
-      final tag = find.byWidgetPredicate((w) =>
-          w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>).value.startsWith('tower_die_tag_'));
       final hint = find.text(trFor(cfg.$2, 'roll_hint'));
-      expect(tag, findsWidgets, reason: 'the tag shows before the roll');
       expect(hint, findsOneWidget);
-      final t = tester.getRect(tag.first);
       final h = tester.getRect(hint);
-      expect(t.bottom, lessThanOrEqualTo(h.top),
-          reason: 'tag $t is above the hint $h');
       // Nor does any text of the die's own tile (its name, its face).
       for (final label in tester.widgetList<Text>(find.descendant(
           of: find.byWidgetPredicate((w) =>

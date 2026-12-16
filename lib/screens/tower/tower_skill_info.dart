@@ -1,0 +1,60 @@
+// A double tap on a skill anywhere in the Tower opens its info pop-in (v2.10.333,
+// the user's feedback of 12 December 2026: "If I double tap on a skill I should
+// have its pop-in info details"). It is the detail dialog the skill and spell
+// lists already use (showDetailDialog), filled from the Tower's own tables and
+// the hero's rank; nothing here computes a number the engine does not.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../data/tower/tower_hero.dart' show towerHeroOf;
+import '../../l10n/app_locale.dart';
+import '../../l10n/app_strings.dart';
+import '../../utils/game_icons.dart' show elementIcon;
+import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
+import '../../widgets/detail_dialog.dart';
+import 'tower_basic_marks.dart';
+import 'tower_providers.dart' show towerDataProvider, towerProvider;
+
+/// The rank the hero has of [skillId] in the climb in hand (0 when none).
+int towerSkillRank(WidgetRef ref, String skillId) {
+  final run = ref.read(towerProvider).value?.run;
+  final data = ref.read(towerDataProvider).value;
+  if (run == null || data == null) return 0;
+  return towerHeroOf(run, data).skillTiers[skillId] ?? 0;
+}
+
+/// Opens the info pop-in of [skillId] (its description, element, cost and the
+/// hero's rank). [faceType] is set for a basic skill ('Attack', 'Defend'...),
+/// which adds the bonus its rank gives to every face of that kind.
+Future<void> showTowerSkillInfo(
+    BuildContext context, WidgetRef ref, String skillId,
+    {String? faceType}) {
+  final lang = ref.read(appLanguageProvider);
+  String t(String key) => trFor(lang, key);
+  final data = ref.read(towerDataProvider).value;
+  final raw = data?.skills[skillId];
+  final skill = raw is Map ? raw : const <String, dynamic>{};
+  final element = skill['element']?.toString();
+  final cost = (skill['cost'] as num?)?.toInt() ?? 0;
+  final description =
+      '${(lang == AppLanguage.fr ? skill['description_fr'] : null) ?? skill['description'] ?? ''}';
+  final rank = towerSkillRank(ref, skillId);
+  return showDetailDialog(
+    context,
+    title: skillDisplayName(skillId, language: lang),
+    description: description,
+    leading: SkillPixelIcon(skillId, size: 32),
+    icon: elementIcon(element),
+    closeLabel: t('close_button'),
+    rows: [
+      MapEntry(t('tower_skill_rank'), '$rank'),
+      if (faceType != null && rank > 0)
+        MapEntry(
+            t('tower_skill_bonus'), '+$rank ${t(towerBasicUnitKey(faceType))}'),
+      if (element != null && element != 'None')
+        MapEntry(t('element_label'), element),
+      if (cost > 0) MapEntry(t('cost_label'), '$cost'),
+    ],
+  );
+}

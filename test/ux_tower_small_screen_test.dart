@@ -93,7 +93,7 @@ void main() {
       await _open(tester, const TowerFloorScreen(), size, lang, scale,
           {towerRunPrefsKey: jsonEncode(run.toJson())});
       final title = _glyphs(tester, find.byKey(const Key('tower_floor_label')));
-      for (final b in ['stats', 'gear', 'dice']) {
+      for (final b in ['stats', 'gear', 'dice', 'spells']) {
         final tab = tester.getRect(find.byKey(Key('tower_bookmark_$b')));
         expect(title.overlaps(tab), isFalse,
             reason: '$tag: the floor title $title runs under the $b tab $tab');

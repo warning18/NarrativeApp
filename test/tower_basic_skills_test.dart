@@ -44,7 +44,8 @@ void main() {
       expect(skill['restrictedProfessionID'], 'basic');
       expect(skill['isUnlocked'], isFalse);
     }
-    expect(basicSkillsLive, isFalse);
+    // On since v2.10.279 (the user's "Turn on and build").
+    expect(basicSkillsLive, isTrue);
   });
 
   test('a face reads its basic skill and its number with the rank', () {

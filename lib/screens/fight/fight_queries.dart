@@ -54,6 +54,7 @@ extension _FightQueries on _FightScreenState {
       element: element,
       blows: blows,
       round: _roundsStarted,
+      weatherMod: _sky.modFor(element),
     ));
   }
 

@@ -205,35 +205,87 @@ extension _FightBoardView on _FightScreenState {
     );
   }
 
-  /// The icons of the status effects (poison, stun, weaken) on [effects].
-  List<Widget> _statusIcons(List<StatusEffect> effects, String who) => [
-        for (final effect in effects)
-          switch (effect.type) {
-            StatusEffectType.poison => _effectIcon(
-                FightEffect.poison, tr(ref, 'status_poison_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'poison_tip')
-                    .replaceAll('{n}', '${effect.magnitude}')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-            StatusEffectType.stun => _effectIcon(
-                FightEffect.stun, tr(ref, 'status_stun_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'stun_tip')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-            StatusEffectType.weaken => _effectIcon(
-                FightEffect.weaken, tr(ref, 'status_weaken_label'),
-                badge: '${effect.remainingTurns}',
-                who: who,
-                turns: effect.remainingTurns,
-                body: tr(ref, 'weaken_tip')
-                    .replaceAll('{n}', '${effect.magnitude}')
-                    .replaceAll('{turns}', '${effect.remainingTurns}')),
-          },
-      ];
+  /// The icons of the status effects (poison, stun, weaken) on [effects]: each
+  /// opens the pop-in with what it does to this fighter now ([damage]: its own
+  /// blow, so a weaken says how much it cuts) and the general rule under it
+  /// (fight_effect_info.dart).
+  List<Widget> _statusIcons(List<StatusEffect> effects, String who,
+      {int damage = 0}) {
+    final lang = ref.read(appLanguageProvider);
+    String body(FightEffect fx, StatusEffect e) => fightEffectBody(lang, fx,
+        n: e.magnitude, turns: e.remainingTurns, damage: damage);
+    return [
+      for (final effect in effects)
+        switch (effect.type) {
+          StatusEffectType.poison => _effectIcon(
+              FightEffect.poison, tr(ref, 'status_poison_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(FightEffect.poison, effect)),
+          // A stun that Shock set wears its own electric chip (v2.10.334).
+          StatusEffectType.stun => _effectIcon(
+              stunChipOf(effect),
+              tr(
+                  ref,
+                  stunChipOf(effect) == FightEffect.shocked
+                      ? 'status_shocked_label'
+                      : 'status_stun_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(stunChipOf(effect), effect)),
+          StatusEffectType.weaken => _effectIcon(
+              FightEffect.weaken, tr(ref, 'status_weaken_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body: body(FightEffect.weaken, effect)),
+          StatusEffectType.burn => _effectIcon(
+              FightEffect.burn, tr(ref, 'status_burn_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              // The next tick as the sky will make it (rain: −2 → −1).
+              body: fightEffectBody(lang, FightEffect.burn,
+                  tick:
+                      nextTickFor(effects, StatusEffectType.burn, sky: _sky))),
+          StatusEffectType.chill => _stackIcon(
+              effects, effect.type, FightEffect.chill, 'status_chill_label',
+              who: who, tip: 'chill_tip'),
+          StatusEffectType.shock => _stackIcon(
+              effects, effect.type, FightEffect.shock, 'status_shock_label',
+              who: who, tip: 'shock_tip'),
+          StatusEffectType.frozen => _effectIcon(
+              FightEffect.frozen, tr(ref, 'status_frozen_label'),
+              badge: '${effect.remainingTurns}',
+              who: who,
+              turns: effect.remainingTurns,
+              body:
+                  '${fightEffectBody(lang, FightEffect.frozen, turns: effect.remainingTurns)}'
+                  '\n\n${tr(ref, 'frozen_tip')}'),
+        },
+    ];
+  }
+
+  /// The icon of a Chill or Charge: its stacks out of the stacks that trigger
+  /// it ("2/3": 2 under snow for Chill, under rain for Charge), and a pop-in
+  /// that says so with the rule under it.
+  Widget _stackIcon(List<StatusEffect> effects, StatusEffectType type,
+      FightEffect icon, String labelKey,
+      {required String who, required String tip}) {
+    final lang = ref.read(appLanguageProvider);
+    final stacks = stacksOf(effects, type);
+    final max = stacksToTrigger(type, sky: _sky);
+    final turns = effects.where((e) => e.type == type).fold(
+        0, (most, e) => e.remainingTurns > most ? e.remainingTurns : most);
+    final impact = fightEffectImpact(lang, icon, n: stacks, max: max);
+    return _effectIcon(icon, tr(ref, labelKey),
+        badge: '$stacks/$max',
+        who: who,
+        turns: turns,
+        body: '$impact\n\n${tr(ref, tip).replaceAll('{n}', '$stacks')}');
+  }
 
   /// What acts on a party member, as icons: Fury or Watchfire (the hero's
   /// profession core), block, a blow aimed at them, then poison, stun and
@@ -252,7 +304,9 @@ extension _FightBoardView on _FightScreenState {
         _effectIcon(FightEffect.block, tr(ref, 'effect_block_label'),
             badge: '${member.block}',
             who: who,
-            body: tr(ref, 'block_tip').replaceAll('{n}', '${member.block}')),
+            body: fightEffectBody(
+                ref.read(appLanguageProvider), FightEffect.block,
+                n: member.block)),
       if (!member.isKnockedOut && _isTelegraphedTarget(member))
         _effectIcon(FightEffect.target, tr(ref, 'effect_target_label'),
             who: who, body: tr(ref, 'effect_target_tip')),
@@ -342,13 +396,10 @@ extension _FightBoardView on _FightScreenState {
         armor: armor,
         damage: damage,
         bar: _buildPartyHp(member, items),
-        // The Tower's ink: the chosen die as a chip under the bar, like the
-        // foe's (v2.10.279).
-        dieIcon: TowerPanelStyle.of(context) && member.equippedDiceId != null
-            ? _buildTowerDieChip(member,
-                ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
-                preview: previews[member.id])
-            : null,
+        // The party's die chip under the bar is gone (v2.10.309, the user:
+        // "for the player only, I don't need the die info below armour"):
+        // the die's sheet opens from the die itself (a long press).
+        dieIcon: null,
         chips: [
           ...icons,
           if (_canParry(member)) _buildParryChip(member),
@@ -459,7 +510,7 @@ extension _FightBoardView on _FightScreenState {
             child: FittedBox(fit: BoxFit.scaleDown, child: mark),
           ),
         ),
-      ..._statusIcons(enemy.statusEffects, who),
+      ..._statusIcons(enemy.statusEffects, who, damage: enemy.damage),
       if (enemy.isAlive && enemy.guard > 0)
         _effectIcon(FightEffect.guard, tr(ref, 'effect_guard_label'),
             badge: '${enemy.guard}',

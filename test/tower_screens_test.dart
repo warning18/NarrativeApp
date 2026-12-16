@@ -149,7 +149,8 @@ void main() {
       towerMarksPrefsKey: '{"marks":20}',
     });
     expect(find.byKey(const Key('tower_marks_balance')), findsOneWidget);
-    // Flame Die costs 10: bought; the Tide Die needs it and costs 20.
+    // The Flame Die, the first unlock, costs 6 (towerFirstUnlockCost):
+    // bought; the Tide Die needs it and costs 20.
     final tide = find.byKey(const Key('tower_buy_tide_die'));
     await tester.ensureVisible(tide);
     expect(tester.widget<FilledButton>(tide).onPressed, isNull);
@@ -157,10 +158,10 @@ void main() {
     await tester.ensureVisible(flame);
     await tester.tap(flame);
     await _settle(tester);
-    expect(find.text('10'), findsWidgets);
+    expect(find.text('14'), findsWidgets);
     expect(find.byKey(const Key('tower_buy_flame_die')), findsNothing);
     final saved = await TowerSave.open();
     expect(saved.loadProgress().unlocked, contains('flame_die'));
-    expect(saved.loadProgress().marks, 10);
+    expect(saved.loadProgress().marks, 14);
   });
 }

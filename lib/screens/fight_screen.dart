@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/armour_meter.dart';
+import '../combat/drawer_core.dart';
+import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
 import '../combat/foe_real_dice.dart';
 import '../combat/battlefield_condition.dart';
@@ -29,14 +31,20 @@ import '../widgets/fight_plates.dart'
     show FightPlateImages, FightPlateOverride, fightPlateAsset;
 import '../widgets/side_view/side_view.dart' show SideLayer, SideViewScene;
 import '../widgets/fight_board.dart';
+import '../widgets/effect_word.dart';
+import '../widgets/fight_beat_queue.dart';
+import '../widgets/figure_anchors.dart';
+import '../widgets/fight_mark_legend.dart';
 import '../data/enemy_groups.dart' show enemyGroupNameKey;
 import '../widgets/enemy_groups.dart';
 import '../widgets/fight_block.dart';
 import '../widgets/fight_effect_icons.dart';
+import '../widgets/fight_effect_info.dart';
 import '../widgets/fight_figures.dart';
 import '../widgets/foe_die.dart';
 import '../widgets/foe_die_throw.dart';
 import '../widgets/head_avatar.dart';
+import '../widgets/pixel_ui.dart';
 import '../widgets/fight_pick_card.dart';
 import '../data/weather_effects.dart';
 import '../providers/climate_provider.dart';
@@ -58,6 +66,7 @@ import '../combat/party_combos.dart';
 import '../combat/encounter.dart';
 import '../combat/doctrine.dart';
 import '../combat/element_reaction.dart';
+import '../combat/element_stacks.dart';
 import '../combat/enemy_response.dart';
 import '../combat/squad.dart';
 import '../combat/parry.dart';
@@ -198,6 +207,7 @@ part 'fight/fight_foe_dice.dart';
 part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
+part 'fight/fight_drawer.dart';
 
 const int _potionHealAmount = potionHealAmount;
 
@@ -448,6 +458,40 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Mana faces and casts, written back through `setMana` as it moves.
   int _mana = 0;
   int _maxMana = 0;
+
+  /// The Drawer's core (drawer_core.dart): whether the hero pours a Mana
+  /// face's mana as the die lands, and what the player's die now showing
+  /// poured.
+  bool _drawer = false;
+  int _drawerPoured = 0;
+
+  /// The Drawer's starters (drawer_core.dart): whether they play, this
+  /// round's Brimming Hand, Open Vein and Two Hands used, and the element of
+  /// the fight's last spell (Two Hands).
+  bool _drawerStarters = false;
+  bool _drawerBrimmed = false;
+  bool _drawerVeinUsed = false;
+  bool _drawerHandsUsed = false;
+  String? _drawerLastElement;
+
+  /// The drops held on the Drawer's dice (fight_drawer.dart), by actor.
+  final Map<String, int> _drawerHeld = {};
+
+  /// The hold's hooks this fight registered (drawer_core.dart's
+  /// drawerHoldApi), let go as it closes.
+  DrawerHoldApi? _holdApi;
+
+  /// Bumped as the Drawer's pool or a held drop moves ([DrawerHoldApi]).
+  final ValueNotifier<int> _drawerTick = ValueNotifier(0);
+
+  /// The Drawer's Rime (drawer_rime.dart, fight_drawer.dart): whether it
+  /// plays, its passives (the first build while the orientations are not
+  /// offered), this round's landing, the Chill laid, Absolute Zero spent.
+  bool _rime = false;
+  Set<DrawerRimeSkill> _rimeSkills = const {};
+  bool _rimeLanded = false;
+  int _rimeChillLaid = 0;
+  bool _rimeZeroUsed = false;
 
   /// spells.json, parsed -- set in [build].
   Map<String, SpellSpec> _spells = const {};
@@ -804,6 +848,21 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (fight_panel_fx.dart).
   StreamSubscription<FightHitEvent>? _fxHitSub;
   StreamSubscription<FightStatusTickEvent>? _fxTickSub;
+
+  /// The words that pop over a fighter (effect_word.dart), and the events
+  /// they are told by (fight_effects.dart).
+  final EffectWordsController _words = EffectWordsController();
+
+  /// What the fight waits on before its next action: every word, number and
+  /// effect played (fight_beat_queue.dart). Skipped fights wait for nothing.
+  late final FightBeatQueue _beats = FightBeatQueue(
+      words: _words, vfx: _vfx, skip: () => !mounted || _quick || !_effectsOn);
+  StreamSubscription<FightHitEvent>? _wordHitSub;
+  StreamSubscription<FightDouseEvent>? _wordDouseSub;
+  StreamSubscription<FightStatusEvent>? _wordStatusSub;
+
+  /// The events whose beatsIdle this screen set (cleared on dispose).
+  FightEvents? _beatsHub;
   final Map<String, GlobalKey> _cardKeys = {};
 
   GlobalKey _memberCardKey(String id) =>
@@ -832,6 +891,19 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _newGamePlusCycle = session.newGamePlusCycle;
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
+    _drawer = drawerCoreFor(session.professionId);
+    _drawerStarters = drawerStartersFor(session.professionId);
+    _rime = drawerRimeFor(session.professionId);
+    // The hold's hooks, for UX-2's long-press and the tests.
+    drawerHoldApi = _holdApi = DrawerHoldApi(
+      canHold: drawerCanHold,
+      hold: drawerHold,
+      release: drawerRelease,
+      heldOf: drawerHeldOf,
+      previewRelease: drawerPreviewRelease,
+      changes: _drawerTick,
+    );
+    _rimeSkills = _rime ? drawerRimeTrialKit : const {};
     _ensureEnemiesBuilt();
     // The skill effects in pixel art (see pixel_vfx.dart).
     PixelStrips.preload(allPixelVfxAssets);
@@ -855,6 +927,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   @override
   void dispose() {
+    if (identical(drawerHoldApi, _holdApi)) drawerHoldApi = null;
+    _drawerTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
@@ -868,6 +942,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _shakeController.dispose();
     _vfx.removeImpactListener(_onVfxImpact);
     _panelFxStop();
+    _beats.release();
+    _words.dispose();
     _snapshotHub.detach(this);
     _vfx.dispose();
     _rollController.dispose();
@@ -1022,7 +1098,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
               blessingClan: session.blessingClan,
               data: clanData),
       ]);
-      _spells = parseSpells(spellsDb);
+      _spells = {
+        ...parseSpells(spellsDb),
+        // Rime's spells (drawer_rime.dart), offered to no calling.
+        if (_rime) ...rimeSpells,
+      };
     }
 
     // Once the fight has begun, back is no way out of it: a fight in

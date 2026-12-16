@@ -704,7 +704,7 @@ extension _FightCards on _FightScreenState {
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -776,6 +776,52 @@ extension _FightCards on _FightScreenState {
                     style: theme.textTheme.titleSmall),
                 const SizedBox(height: 4),
                 Text(intentText, style: theme.textTheme.bodySmall),
+                // Every mark the foe's panel shows, said once (v2.10.311).
+                if (TowerPanelStyle.of(context))
+                  FightMarkLegend(
+                    title: trFor(lang, 'mark_legend_title'),
+                    rows: [
+                      if (known.weak.isNotEmpty)
+                        (
+                          mark: Icon(elementIcon(known.weak.first),
+                              size: IconSize.s24, color: Palette.alert),
+                          text: trFor(lang, 'tower_weak_tip_body')
+                              .replaceAll('{element}',
+                                  elementLabel(known.weak.first, lang))
+                              .replaceAll(
+                                  '{n}', '${weaknessMultiplier.round()}')
+                        ),
+                      (
+                        mark: const Icon(Icons.star,
+                            size: IconSize.s24, color: inkGold),
+                        text: trFor(lang, 'mark_rank_star')
+                      ),
+                      (
+                        mark: Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                                color: inkViolet,
+                                border: Border.all(color: inkPaper),
+                                borderRadius: BorderRadius.circular(4)),
+                            child: const Text('?',
+                                style: TextStyle(
+                                    fontFamily: InkFonts.display,
+                                    fontSize: 14,
+                                    color: inkPaper))),
+                        text: trFor(lang, 'mark_foe_die')
+                      ),
+                      (
+                        mark: const Text('-5',
+                            style: TextStyle(
+                                fontFamily: InkFonts.display,
+                                fontSize: 15,
+                                color: Palette.alert)),
+                        text: trFor(lang, 'mark_damage_popup')
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

@@ -144,10 +144,36 @@ const Map<String, double> towerProfessionPeakScale = {
 /// price instead of the trader's goods. A climb begun on rules 18 keeps the
 /// trader at every stall. Live: a new climb plays rules 19 (18 is the switch
 /// back).
-const int towerRulesLive = 19;
+///
+/// 20, the Markets' keepers (towerMarketKeeperRules, tower_events.dart, the
+/// user's "1 merchant, max 2"): a Market keeps the trader alone, the trader
+/// and the smith only at the floor-20 shop. A climb begun on rules 19 keeps
+/// the smith at the late Market doors. Live: a new climb plays rules 20 (19
+/// is the switch back).
+///
+/// 21, a harder Tower (towerUpperFoeRules, tower_floors.dart, the user's
+/// "way too easy, a careful player wins sometimes, not always"): the foes
+/// strike 8 % harder from floor 11 and have 8 % more health from floor 21.
+/// A climb begun on rules 20 keeps the foes as they were. Live: a new climb
+/// plays rules 21 (20 is the switch back).
+///
+/// 22, quieter first floors and rivals with a reason (towerQuietEarlyRules,
+/// tower_grudges.dart, the user's calls of 12 December 2026): no ambush on
+/// floors 1 to 3 (the early floors' forced ambush gone, none rolled there);
+/// a rival only from floor 4 and only for a reason (a clan antagonised this
+/// climb or the last, or the same foe slain towerHunterKills times across
+/// climbs); the merchant by the fire more often (towerR22MerchantShare). A
+/// climb begun on rules 21 keeps its ambushes, rivals and merchants. Live: a
+/// new climb plays rules 22 (21 is the switch back).
+const int towerRulesLive = 22;
+
+/// The first rules with no ambush on floors 1 to [towerEarlyFloors] (rules
+/// 22): the early floors keep their numbers (towerEarlyScale, the unlock
+/// damage, the recovery), not the forced ambush.
+const int towerQuietEarlyRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 19;
+const int towerRulesMax = 22;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -173,8 +199,12 @@ const Map<int, double> towerR7SurvivalScale = {
 
 /// K2: the floor-10 boss for a calling on rules 7 (on top of its peak
 /// scale, _towerRetuneProfessionPeakScale): the rogue and the ranger ended
-/// on it far more often than the others (#1241).
+/// on it far more often than the others (#1241). v2.10.344 (#1617, the
+/// user's option 3): the warrior .90 too: with no unlocks it averaged floor
+/// 10.6 against the mage's 14.9, the floor-10 boss 23% of the deaths; now
+/// 11.4 and 20%, every unlock and the careful player unchanged.
 const Map<String, double> towerR7BossScale = {
+  'warrior': .90,
   'rogue': .90,
   'ranger': .84,
 };
@@ -486,6 +516,17 @@ const double towerEarlyRecoveryShare = .25;
 /// floors 1 to [towerEarlyFloors]).
 bool towerEarlyFloorOf(int rules, int floor) =>
     rules >= towerEarlyRules && floor >= 1 && floor <= towerEarlyFloors;
+
+/// Whether [floor] of a climb on rules [rules] opens with the forced ambush:
+/// an early floor (towerEarlyFloorOf) before rules [towerQuietEarlyRules].
+bool towerForcedAmbushOf(int rules, int floor) =>
+    towerEarlyFloorOf(rules, floor) && rules < towerQuietEarlyRules;
+
+/// Whether a fight on [floor] of a climb on rules [rules] may roll an
+/// Ambush (a battlefield condition): not on floors 1 to [towerEarlyFloors]
+/// from rules [towerQuietEarlyRules].
+bool towerAmbushRollOf(int rules, int floor) =>
+    rules < towerQuietEarlyRules || floor > towerEarlyFloors;
 
 /// The early floors' foes' damage factor for a hero of [raceId] and
 /// [professionId] owning [unlocksOwned] unlocks, on [floor] of a climb on
@@ -1264,6 +1305,16 @@ const List<String> towerParleyAbilities = ['charisma', 'wisdom', 'dexterity'];
 /// (rounded up) to a hero sworn to its clan. It takes no floor of its own.
 const double towerMerchantShare = .05;
 
+/// The merchant's share from rules 22 (the user's "show him more often",
+/// 12 December 2026): .15 of those floors, about 2.35 merchants by the fire
+/// in a full climb (.78 at .05), the fixed shops of floors 10, 19 and 20
+/// besides. The bargain keeps its [towerBargainShare] after it.
+const double towerR22MerchantShare = .15;
+
+/// The merchant's share of the peaceful draw on rules [rules].
+double towerMerchantShareOf(int rules) =>
+    rules >= towerQuietEarlyRules ? towerR22MerchantShare : towerMerchantShare;
+
 /// The share of those floors whose landing holds a bargain (floor events
 /// PR 4): [towerBargainHealthShare] of the max health, for the rest of the
 /// run, for [towerBargainPoints] to the calling's damage stat. Taken or
@@ -1375,11 +1426,13 @@ class TowerUnlock {
 }
 
 /// The first unlock tree (Narrative's ten, the-tower-names.md), cheapest
-/// first.
+/// first. The Shield first at 10, the Flame Die at 15 (v2.10.326, the
+/// user's "Shield first and cheaper": the Shield is the step a player
+/// feels, +4 floors; the Flame Die under 1).
 const List<TowerUnlock> towerUnlocks = [
-  TowerUnlock('flame_die', TowerUnlockKind.startDie, 'flame_die', 10),
+  TowerUnlock('shield_t5', TowerUnlockKind.startItem, 'shield_t5', 10),
   TowerUnlock('crows', TowerUnlockKind.clan, 'crows', 10),
-  TowerUnlock('shield_t5', TowerUnlockKind.startItem, 'shield_t5', 15),
+  TowerUnlock('flame_die', TowerUnlockKind.startDie, 'flame_die', 15),
   TowerUnlock('cleric', TowerUnlockKind.profession, 'cleric', 15),
   TowerUnlock('tide_die', TowerUnlockKind.startDie, 'tide_die', 20,
       needs: 'flame_die'),
@@ -1392,6 +1445,10 @@ const List<TowerUnlock> towerUnlocks = [
   TowerUnlock('tearglass_die', TowerUnlockKind.startDie, 'tearglass_die', 40,
       needs: 'tide_die'),
 ];
+
+/// What the first unlock a player buys costs, whichever it is (v2.10.326):
+/// a first climb's marks pay it, so the first unlock comes after one climb.
+const int towerFirstUnlockCost = 6;
 
 /// The unlock [id], or null.
 TowerUnlock? towerUnlockOf(String id) {

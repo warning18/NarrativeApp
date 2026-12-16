@@ -467,18 +467,18 @@
     "rarity": "epic",
     "requiredSkillID": "",
     "isUnlocked": false,
-    "description": "Finish a weakened foe with brutal precision.",
+    "description": "One brutal, exact blow, far heavier than a plain strike.",
     "healAmount": 0,
     "damageMod": 3,
     "damageMultiplier": 1.6,
-    "battleMessage": "The killing blow lands true.",
+    "battleMessage": "The blow lands true.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "warrior",
     "alignment": "",
     "vfx": "heavy_slash",
     "name_fr": "Exécution",
-    "description_fr": "Achevez un ennemi affaibli avec une précision brutale.",
-    "battleMessage_fr": "Le coup fatal porte juste."
+    "description_fr": "Un seul coup brutal et précis, bien plus lourd qu’un coup simple.",
+    "battleMessage_fr": "Le coup porte juste."
   },
   "warrior_rally_cry": {
     "id": "warrior_rally_cry",
@@ -1616,6 +1616,10 @@
     "healAmount": 0,
     "damageMod": 1,
     "damageMultiplier": 1.2,
+    "dot": {
+      "status": "Chill",
+      "power": 2
+    },
     "battleMessage": "Freezing harbour water sluices over you, and your grip goes numb!",
     "restrictedRaceID": "",
     "restrictedProfessionID": "",
@@ -1658,19 +1662,19 @@
     "rarity": "uncommon",
     "requiredSkillID": "",
     "isUnlocked": false,
-    "description": "A ring of pale fire closes around you: it burns whatever it touches and mends whatever it circles. Only the truly just can hold it steady.",
+    "description": "A ring of pale light closes around you: it strikes whatever it touches and mends whatever it circles. Only the truly just can hold it steady.",
     "healAmount": 4,
     "damageMod": 1,
     "damageMultiplier": 1.1,
-    "battleMessage": "A ring of pale fire closes around you.",
+    "battleMessage": "A ring of pale light closes around you.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "",
     "requiredAlignmentMin": 20,
     "alignment": "Good",
     "vfx": "shield",
     "name_fr": "Garde céleste",
-    "description_fr": "Un anneau de feu pâle se referme autour de vous : il brûle tout ce qu’il touche et soigne tout ce qu’il entoure. Seuls les vrais justes peuvent le maintenir.",
-    "battleMessage_fr": "Un anneau de feu pâle se referme autour de vous."
+    "description_fr": "Un anneau de lumière pâle se referme autour de vous : il frappe tout ce qu’il touche et soigne tout ce qu’il entoure. Seuls les vrais justes peuvent le maintenir.",
+    "battleMessage_fr": "Un anneau de lumière pâle se referme autour de vous."
   },
   "infernal_pact": {
     "id": "infernal_pact",
@@ -2486,6 +2490,12 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.7,
+    "dot": {
+      "status": "Burn",
+      "power": 36,
+      "turns": 2,
+      "multiplier": 1.1
+    },
     "battleMessage": "Your own heat answers the call.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",
@@ -2702,6 +2712,12 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.5,
+    "dot": {
+      "status": "Burn",
+      "power": 60,
+      "turns": 3,
+      "multiplier": 0.0
+    },
     "battleMessage": "The coal remembers the forge.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",
@@ -2813,6 +2829,12 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.5,
+    "dot": {
+      "status": "Burn",
+      "power": 60,
+      "turns": 3,
+      "multiplier": 0.0
+    },
     "battleMessage": "The note is burned in, and it burns.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "cleric",
@@ -3128,6 +3150,10 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.4,
+    "dot": {
+      "status": "Chill",
+      "power": 2
+    },
     "battleMessage": "The lance bursts in a spray of rime.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",
@@ -3218,6 +3244,10 @@
     "healAmount": 0,
     "damageMod": 2,
     "damageMultiplier": 1.4,
+    "dot": {
+      "status": "Shock",
+      "power": 2
+    },
     "battleMessage": "The thunderclap leaves them reeling.",
     "restrictedRaceID": "",
     "restrictedProfessionID": "mage",

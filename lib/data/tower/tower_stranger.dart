@@ -28,7 +28,7 @@ import '../climate.dart' show WeatherKind;
 import '../sim_combat.dart' show SimCharacter;
 import 'tower_doors.dart';
 import 'tower_events.dart'
-    show TowerEventKind, TowerStockKind, towerFloorEventKindAt;
+    show TowerEventKind, TowerStockKind, towerMapEventKindAt;
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart' show towerLootContextOf, towerLootTierFor;
 import 'tower_rare_cards.dart';
@@ -206,8 +206,9 @@ class TowerMapLine {
   final List<String> enemyIds;
   final bool elite;
 
-  /// The floor's event as the seed draws it (null, none): a rival, a test,
-  /// a shortcut, a parley, a merchant, a bargain.
+  /// The floor's event as its landing will hold it (towerMapEventKindAt;
+  /// null, none or not known yet): a rival, a test, a shortcut, a parley,
+  /// else the store after it, a merchant or a bargain.
   final TowerEventKind? event;
 
   /// The doors of the fork that opens after this floor (tower_doors.dart),
@@ -227,7 +228,7 @@ List<TowerMapLine> towerMapScrapOf(TowerRun run, TowerData data) => [
             kind: plan.kind,
             enemyIds: plan.enemyIds,
             elite: plan.elite || plan.elitePack,
-            event: towerFloorEventKindAt(run, f),
+            event: towerMapEventKindAt(run, f),
             doors: run.doorsOn && k >= 0
                 ? towerDoorDrawOf(run.seed, k,
                     testOpen: run.setbacks < towerSetbacksPerRun,

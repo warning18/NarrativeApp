@@ -127,7 +127,9 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
           // on #1134).
           skillDisplayName(reward.id, language: lang),
           '${tr(ref, 'tower_rank_up_step').replaceAll('{from}', '${tier + 1}').replaceAll('{to}', '${tier + 2}')}\n'
-          '${tr(ref, 'tower_rank_up_text')}');
+          // A basic skill (Strike, Guard...) raises every face of its kind on
+          // every die the hero holds (v2.10.280).
+          '${row(skillsSchema, reward.id)['basicFace'] is String ? tr(ref, 'tower_basic_rank_text_${'${row(skillsSchema, reward.id)['basicFace']}'.toLowerCase()}') : tr(ref, 'tower_rank_up_text')}');
     case TowerRewardKind.clanOath:
       // A clan offers its oath (Core's rule, v1.855; the card is the styled one).
       return TowerCardText(
@@ -1102,25 +1104,26 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             ),
           ),
         ),
-      Padding(
-        // The floor's title sits beside the tabs: its line stays clear of them
-        // (the Level Up's ribbon is wide, its line below the tabs). On a
-        // narrow phone the line goes under the tabs, the width of the screen,
-        // not a column of one word a line beside them.
-        padding: EdgeInsets.only(
-            top: !levelUp && narrow ? 36 : 4,
-            right: levelUp || narrow ? 0 : 150),
-        child: InkSeasonBehind(
-          minWidth: 0,
-          tight: true,
-          // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
-          // it shrinks before a word would break.
-          child: FitWordsText(tr(ref, hintKey),
-              maxLines: 3,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      if (hintKey != 'tower_choose_one' || run.offer.isNotEmpty)
+        Padding(
+          // The floor's title sits beside the tabs: its line stays clear of them
+          // (the Level Up's ribbon is wide, its line below the tabs). On a
+          // narrow phone the line goes under the tabs, the width of the screen,
+          // not a column of one word a line beside them.
+          padding: EdgeInsets.only(
+              top: !levelUp && narrow ? 36 : 4,
+              right: levelUp || narrow ? 0 : 150),
+          child: InkSeasonBehind(
+            minWidth: 0,
+            tight: true,
+            // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
+            // it shrinks before a word would break.
+            child: FitWordsText(tr(ref, hintKey),
+                maxLines: 3,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
         ),
-      ),
     ];
   }
 
@@ -1354,9 +1357,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                               key: const Key('tower_cleared'),
                               style: theme.textTheme.headlineSmall),
                         ),
-                        Text(tr(ref, 'tower_choose_one'),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant)),
+                        // No cards left (taken, or none rolled): nothing to
+                        // choose (the user's screenshot of 9 December).
+                        if (widget.run.offer.isNotEmpty)
+                          Text(tr(ref, 'tower_choose_one'),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant)),
                       ]),
                 ),
                 Align(
@@ -1488,7 +1494,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   }),
                 const SizedBox(height: 8),
                 Center(
-                  child: TextButton(
+                  child: (offer.isEmpty ? FilledButton.tonal : TextButton.new)(
                     key: const Key('tower_refuse'),
                     onPressed: _done ? null : () => _pick(null),
                     child: Text(tr(

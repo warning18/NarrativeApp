@@ -45,6 +45,8 @@ void main() {
           raceId: 'human',
           professionId: 'warrior',
           data: data,
+          // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
+          rules: 21,
           events: 0);
       for (final f in [2, 3, 4, 5, 6]) {
         final at = start.copyWith(floor: f);
@@ -92,8 +94,11 @@ void main() {
     expect(banner, greaterThanOrEqualTo(10),
         reason: 'the ambush banner was not seen for half a second on floor '
             '$floor: ${log.join(' ')}');
-    expect(fightWithBanner, 0,
-        reason: 'the fight opened under the banner: ${log.join(' ')}');
+    // The banner stays up while the fight's page slides over it (the user, 10
+    // December: no frame of the floor's old screen between the two), so the
+    // two overlap for the length of that transition and no longer.
+    expect(fightWithBanner, lessThanOrEqualTo(8),
+        reason: 'the banner stayed over the fight: ${log.join(' ')}');
     expect(fightAt, greaterThan(0),
         reason: 'the fight never opened after the banner: ${log.join(' ')}');
   }, timeout: const Timeout(Duration(minutes: 2)));

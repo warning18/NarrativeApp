@@ -162,6 +162,18 @@ extension _SimFightEnemyTurn on _SimFight {
         if (!e.isAlive) continue;
         phasesEntered += e.advancePhases();
       }
+      // Rime: the foes' Chill holds (drawer_rime.dart).
+      e.statusEffects = rime
+          ? rimeDecay(e.statusEffects, resists: e.resistsStacks)
+          : decayStacks(e.statusEffects);
+      final eBurn =
+          nextTickFor(e.statusEffects, StatusEffectType.burn, sky: weather)
+              .amount;
+      if (eBurn > 0) {
+        e.health = max(0, e.health - eBurn);
+        if (!e.isAlive) continue;
+        phasesEntered += e.advancePhases();
+      }
       if (isStunned(e.statusEffects)) {
         e.statusEffects = tickStatusEffects(e.statusEffects);
         e.charged = null;
@@ -195,6 +207,9 @@ extension _SimFightEnemyTurn on _SimFight {
                   random: random,
                   elementsHitThisRound: e.elementsHit,
                 ));
+      if (move.skillId.isNotEmpty) {
+        e.statusEffects = selfDouse(e.statusEffects, move.element);
+      }
       final baseMax = (e.data['maxHealth'] as num?)?.toInt() ?? e.maxHealth;
       if (held == null && move.intent != EnemyIntent.attack) {
         switch (move.intent) {
@@ -340,6 +355,8 @@ extension _SimFightEnemyTurn on _SimFight {
       if (on('kinds')) {
         moveDamage = foeBlow(moveDamage, e.data, rounds, boss: boss(e));
       }
+      // A foe strikes critical as a hero does (element_stacks.dart).
+      moveDamage = foeCritBlow(moveDamage, random.nextDouble).damage;
       // A companion struck: their dodge, their guard and armor, the
       // affliction past their Wisdom; knocked out at 0, the fight goes on.
       if (struck != null) {
@@ -359,6 +376,26 @@ extension _SimFightEnemyTurn on _SimFight {
         }
         a.block = 0;
         a.currentHealth = max(0, a.currentHealth - taken);
+        if (!dodged && !a.isKnockedOut) {
+          a.statusEffects = burnAfterFoeBlow(a.statusEffects,
+              skillId: move.skillId,
+              element: move.element,
+              skill: skills[move.skillId] as Map<String, dynamic>?,
+              foeDamage: e.damage,
+              dealt: taken);
+          final hit = move.skillId.isEmpty ? 'None' : move.element;
+          final stacked = stackAfterHit(a.statusEffects, hit,
+              landed: taken,
+              power: stackPowerOf(
+                  skills[move.skillId] as Map<String, dynamic>?, hit),
+              sky: weather,
+              strikerBase: e.damage,
+              roll: random.nextDouble);
+          a.statusEffects = stacked.effects;
+          if (stacked.bonus > 0) {
+            a.currentHealth = max(0, a.currentHealth - stacked.bonus);
+          }
+        }
         final inflicted = move.inflictedStatus ??
             (e.has(EnemyAffix.venomous) ? venomousPoison : null);
         if (!dodged && inflicted != null && !a.isKnockedOut) {
@@ -467,6 +504,26 @@ extension _SimFightEnemyTurn on _SimFight {
       block = 0;
       // A Venomous foe's plain blow poisons, unless a parry stopped it
       // outright.
+      if (!dodged && !c.isKnockedOut) {
+        c.statusEffects = burnAfterFoeBlow(c.statusEffects,
+            skillId: move.skillId,
+            element: move.element,
+            skill: skills[move.skillId] as Map<String, dynamic>?,
+            foeDamage: e.damage,
+            dealt: taken);
+        final hit = move.skillId.isEmpty ? 'None' : move.element;
+        final stacked = stackAfterHit(c.statusEffects, hit,
+            landed: taken,
+            power: stackPowerOf(
+                skills[move.skillId] as Map<String, dynamic>?, hit),
+            sky: weather,
+            strikerBase: e.damage,
+            roll: random.nextDouble);
+        c.statusEffects = stacked.effects;
+        if (stacked.bonus > 0) {
+          c.currentHealth = max(0, c.currentHealth - stacked.bonus);
+        }
+      }
       final inflicted = move.inflictedStatus ??
           (e.has(EnemyAffix.venomous) &&
                   !(parry > 0 && parryStopsBlow(moveDamage, parry))

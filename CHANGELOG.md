@@ -8,6 +8,263 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.350+1432]
+
+- The Drawer's Rime in the fight, off (the mage rework, PR d; it plays only with the Drawer's core and Rime switched on). Rime now measures the pour (the user's pick): a pour that lands the pool exactly on what one of the Drawer's Ice spells costs chills the foe that hits hardest, once a round; a pour past the top melts the foes' Chill, so such a pour is held on its die until the player releases it (a second long-press, a reroll of the die, or Confirm; UX-2 draws the long-press). The Chill holds in a Rime fight (a boss's still falls), a foe is never frozen by the Drawer two turns running, and the Drawer's ice holds against its own Shatter. Rime's spells (Cold Snap, Still Air, Ice Lance, Glacier) and passives (Brittle, Rime Bite, Glass Shards, Absolute Zero) play in the fight; until the orientations are offered at creation, a Rime Drawer holds them all. Swept, Rime climbs a little above the plain Drawer (15.7 % / 6.9 % against 14.0 % / 5.7 %), with a freeze most fights from floor 10; docs/simulation/drawer-sweeps.md.
+
+## [2.10.349+1431]
+
+- The Drawer's Rime, built in the rules and the simulator, off (the mage rework, PR c; the fight's side comes next): a pour that lands the pool exactly full lays Chill on every foe, a pour past the top melts it, and in a Rime fight the Chill no longer falls on its own; the Drawer's ice holds against its own Shatter, and a foe is never frozen by it two turns running. Its first skills (Cold Snap, Still Air, Ice Lance, Glacier, Brittle, Rime Bite, Glass Shards, Absolute Zero) and QA's Rime bot (the lock and shatter lines) are in the simulator. Swept, Rime climbs a little above the plain Drawer (16.0 % / 7.2 % at Heat 0 / 3, inside the targets); docs/simulation/drawer-sweeps.md.
+- A correction to the Drawer's core and starters (off): the simulator's Drawer now casts after its die, as the fight lets it (before, it cast first like the other callings, and the sweeps of v2.10.347 and v2.10.348 read it about 6 points low). Re-tuned to match: a Mana face pours its own mana and the Wisdom bonus comes once, at confirm; Open Vein takes 6 health. The core and the starters now sit a little under today's mage (13.8 % / 5.8 %, against 15.9 % / 6.7 %; the fresh mage to floor 14.8).
+
+## [2.10.348+1430]
+
+- The Drawer's three starters, built and off (the mage rework, PR b; they play only with the Drawer's core, itself off): each works once a round. Brimming Hand fills a pour that leaves the pool 1 or 2 short of full; Open Vein pays the one mana a spell is short of with 3 health; Two Hands takes 1 off a spell of another element than the fight's last one. Swept with the core, the careful mage climbs as today's does (15.7 % / 7.4 % at Heat 0 / 3, against 15.9 % / 6.7 %; the fresh mage to floor 15.0); docs/simulation/drawer-sweeps.md.
+
+## [2.10.347+1429]
+
+- The Drawer's core, built and off (the mage rework, docs/proposals/drawer-skills.md, PR a): when on, a mage's Mana face pours its mana into the pool the moment the die lands, on the roll and on every reroll; a face rerolled away keeps what it poured, so a reroll is also a way to fish for mana, and spells can be cast between the rolls before confirming. The pour replaces the Ash Well's double and its −1 on spells (with both kept, the core alone more than doubled the mage's wins in the sweep); the empty start and the heal after a win stay. Nothing changes in play until it is switched on; the sweeps are in docs/simulation/drawer-sweeps.md.
+
+## [2.10.346+1428]
+
+- Back on the Tower floor no longer leaves from under a pop-in (QA's #1618): the system Back button closes what is laid over the floor first, the open Gear/Stats/Dice/Spells tab and then the floor-arrival pop-in (which was lost on Continue after Back), and leaves the floor on the press after. The card detail, the Level Up zoom, the event modal and the d20 check keep their own behaviour (Back leaves from them, nothing is lost).
+
+## [2.10.345+1427]
+
+- The dice faces wear Art's Tower stone (the user's pick of option 3): on a die with its own plate, each face of the d6 cube and each flat face tile shows a stone tile (six variants over the six sides) inside the plate's cream frame, with the die's own edge colour round it and the glyph on top. Dice with no plate keep their stone and pattern, and the d4/d8/d10/d12/d20 solids are untouched. The tiles are new files in assets/visuals/dice/faces (palette PNGs); the plates' own pictures stay for the rest of the app.
+
+## [2.10.344+1426]
+
+- The warrior's floor-10 boss is 10 % easier (QA's Tower L3, #1617; the user's option 3), as the rogue's (10 %) and the ranger's (16 %) already were. A fresh warrior (no unlocks) climbed to floor 10.6 on average against the mage's 14.9, and the floor-10 boss took 23 % of fresh climbs; now floor 11.4 and 20 %. With every unlock, and for the careful player (the 15 % / 5 % target), nothing moves.
+
+## [2.10.342+1424]
+
+- The Tower's five new foes stand in the fight with Art's figures (the user's pick): Catacomb Ghoul, Bone Sexton, Drowned Pilgrim, Hollow Reflection and Void Hound (the hound on the plague hound's 60 px frame). Each is a one-line wiring in fight_sprites.dart and a file in assets/visuals/fighters; no gamedata field was needed.
+
+## [2.10.341+1423]
+
+- Fix (QA's Tower L3, #1616): the Hooded Stranger's map scrap now shows what each landing will really hold. It read the seed's raw draw, so most of its lines never happened (a rival on floor 1 or 2, a setback or a parley on a floor that holds none: 64 % of them). It now reads the landing's own rule as the climb stands: the calm first fight, rules 22's rivals (floor 4 and up, with a reason), the setbacks left, a fork's door once taken; a floor it cannot know yet shows nothing. Over 300 simulated climbs, 95 % of its lines now come true (was 36 %); the rest are setbacks a climb ran out of.
+
+## [2.10.338+1420]
+
+- Art's effects wired (the user's picks): fire, bolts and an ice ring play behind BURNING!, SHOCKED! and FROZEN! (eight frames looped while the word lives, the first frame still under Reduce Motion; the word keeps its place and is drawn on top); the new heal aura (thin falling streaks) for the hero's and the foes' heals; and three clearer skill icons, rogue Backstab (now in the same green diamond as Poison Blade, whose own icon is unchanged), dwarf Hammer Blow and ranger Aimed Shot. Power Strike, Fireball and Smite stay as they were.
+
+## [2.10.337+1419]
+
+- Wording only (Narrative): the French for the Shocked word and status is « Électrisé » (it was « Foudroyé », which means struck down and suggests a kill). English, keys and ids are unchanged.
+
+## [2.10.336+1418]
+
+- A rival now tells why it came (rules 22: a rival comes only for a reason): one gold italic line under the rival's words, on the event's pop-in and on its card, naming the clan that was antagonised ("Crows: you took gifts from their enemies, and it was noticed.") or the foe slain so often that its kin come ("Slum Thug: you have slain so many that the rest come for you."), EN and FR. A climb begun on rules 21 has no reason, so no line. The reason is Core's (towerRivalReasonOf), the words Narrative's.
+
+## [2.10.335+1417]
+
+- The Tower's rules 22 (the user's hand test), for a new climb (a climb begun on rules 21 keeps its rules):
+  - **Ambushes**: none on floors 1 to 3 ("ambushes are random but should not appear on floors 1 to 3"): the early floors' forced ambush is gone and no ambush is rolled there; from floor 4 an ambush still comes at random, as before (about 1 a full climb). The floor-1 "Ambush" banner and tag, shown on the calm first fight that was never one, are gone on every rules.
+  - **Rivals**: a 10 % chance, as before, but only from floor 4 and only for a reason: a clan antagonised this climb or the last (two of its rivals' gifts taken), or the same foe slain 10 times over your climbs (a new count kept with your record). Its line says which (the card shows it in the next version).
+  - **The merchant** sits by the fire more often: about 2.35 times a full climb (was under 1), the shops after floors 10, 19 and 20 besides; the bargain as before.
+  - Careful player, every unlock: the top at Heat 0 15.7 % for the best calling, 12.7 % on average; at Heat 3 6.8 % and 4.2 %. The simulator now plays the calm first floor as the game does.
+
+## [2.10.334+1416]
+
+- An electric stun on the plates (the user's pick of option 1): the Stun that three Charges set shows the stun bolt with sparks flying off it, sky blue in colour and still readable in the Tower's paper-white tiles, on both the hero's and the foe's plate; its pop-in says it was set by Charges and costs a turn. A stun from a bash keeps the plain bolt. Reads Core's source flag (StatusEffect.source, v2.10.330); no rule changes.
+
+## [2.10.333+1415]
+
+- The Tower sheet, from the user's feedback: a double tap on a skill opens its info pop-in (Dice tab face rows, the rank-up die tiles, the "place your new skill" card; a single tap still does what it did, the fight's die tile keeps its own double tap for locks). The "Basic skills" list is gone from the Dice tab: only the die's faces show, and a basic skill's rank and bonus ("rank 2, +2 damage") are in the pop-in of its Attack/Defend/Heal/Mana faces. A new fourth tab, Spells, lists the spells the hero knows (icon, name, mana cost, first sentence; a double tap opens the spell's pop-in; an empty state when none), and spell reward cards now fly to it. The detail pop-ins get inner padding (their text and values no longer touch the frame). Four tabs leave less room beside the floor title (the title shrinks or drops below sooner). EN and FR strings; placeholder book icon for the tab.
+
+## [2.10.332+1414]
+
+- Fix (the user's hand test): when a skill card's face was still to choose and the next floor was an ambush taken straight into its fight, the ambush started first and the skill waited until after it. The new skill is now placed on its face (or declined) and saved first, then the ambush's banner and fight follow. The simulator's bot places it at the same point.
+
+## [2.10.330+1412]
+
+- A stun from Shock now says where it came from: the Stun that three Charges set (two under rain) carries `source: Electricity`, on a foe or a hero alike, so the plate can show it as electric (UX, next). A shield bash's stun and every other effect carry none. No rule or number changed: the stun lasts one turn as before.
+
+## [2.10.329+1411]
+
+- Two fixes from the user's feedback. (1) Shocked! and Charged! are readable: their bolts and sparks sit above the letters (short, three segments) and the thin bristle bites are off for these two words, so nothing crosses a letter ("Shocked! has some little lines on it, making it unreadable"). (2) On a boss floor the hero's plate shows its whole effects row (the shield, the damage fist, a status or a stack, each with its count badge): its bottom edge is straight and horizontal instead of slanting up, and the plate is 112 px (it was 70) so no chip is cut; the boss's panel keeps its size and place, the dice board below gives up the room ("reduce slightly the die zone to enlarge the bottom of the user panel"). A normal floor and an Elite already had the room and are unchanged. Display only.
+
+## [2.10.328+1410]
+
+- Burn, Chill, Shock and chains, live (the user's proposal A), both ways: what a hero does to a foe, a foe does to a hero. Fire hits burn (the more a skill hits, the less it burns; Pyre Heart, Ember Coal and Scorched Hymn trade their hit for the burn); rain shrinks a burn's tick and a rainstorm puts it out. Ice hits chill (each stack −10 % to the target's hits; Frozen at 3, or 2 in snow; a physical hit shatters the ice for a sure crit; Fire melts it); Electricity hits charge (Shocked at 3, or 2 in rain); Chain Lightning and Stormcaller jump to the next foe; floors 25 and 30 fight under a snowstorm. Bosses resist. Foes' critical hits stay off (the user's "remove enemy crit for now"). Smite the Wicked hits ×1.15 (was ×1.25): the cleric alone can wash these off and gained most. Careful player, every unlock: the top at Heat 0 14.8 % for the best calling, 12.4 % on average, the callings within 11–15 %; at Heat 3 6.7 % and 4.1 %.
+- The first Marks: the Shield first, at 10 Marks (was 15), the Flame Die 15 (was 10), and the first unlock a player buys costs 6, so it comes after one climb (57 of 60 simulated players). The Shield bought first takes a careful climb from floor 11.8 to 15.4 (Heat 0); the Flame Die first gave +0.4.
+
+## [2.10.327+1409]
+
+- The elements in the fight's words and plates (the user: "build the board as is, keep V1 for onomatopoeias"): Frozen!, Shatter!, Shocked!, Chain! and Put out! join the effect words, each told by the fight's own events in the same strict line (a Chill or Charge stack alone says nothing: its chip does; Put out! when a Burn goes out, Doused! stays for a Fire hit the sky dampened). On the plates, Chill, Charge and Frozen get their own icons (a snowflake, a spark, a block of ice) instead of the Weaken arrow and the Stun bolt, and the stacks read "2/3" (2 under snow for Chill, under rain for Charge) with a pop-in that says what the next stack does ("2/3 chill: its hits do −20%; at 3 it freezes"). Brush lettering is now the only style: the Brush / Graffiti setting and the Graffiti painter are gone. Display only: no rule or number changed.
+
+## [2.10.325+1407]
+
+- Wording only (Narrative): the Chill, Charge and Frozen tips in the Burn and Poison style, without the hard-coded threshold ("enough chill freezes it", "once the charge is full it discharges"), the Frozen tip says the physical blow "lands as a critical", and the French label « Gel » (a noun, like « Brûlure » and « Poison »). English and French; no key, number or id changes.
+
+## [2.10.324+1406]
+
+- Chill, Shock and foe crits, built and switched off (the user's rules, both ways: what a hero does to a foe, a foe does to a hero). Ice hits add Chill stacks: each makes the target's hits 10 % weaker; at 3 stacks (2 in snow) the target is Frozen and loses a turn; −1 stack a turn. A physical hit on a Frozen target shatters it for a sure crit; Fire melts the ice; bosses resist. Electricity hits add Charge: at 3 (2 in rain) the target is Shocked. Chain Lightning and Stormcaller jump to the next foe. A rainstorm gives Electricity 10 % extra crit; a snowstorm 10 % instant freeze (floors 25 and 30 of the Crown fight under snow). Foes can crit like the hero (5 %, ×1.5). Rime Lance and Frigid Grip chill, Thunderclap charges. Each part has its own switch, all off: the live game is unchanged (the careful player's numbers match v2.10.321 exactly).
+
+## [2.10.323+1405]
+
+- Effect words, tighter (the user: "a round took about 9 s"): now that the fight waits for the presentation line (v2.10.320), a word no longer sits a fixed 0.9 s after its event: it holds while the fight's numbers and effects play and starts 150 ms after they finish, so it never covers a number and no time is wasted when the number is short. Each fight turn that had a word shortens by about the difference (the word still lasts 0.7 s, 0.1 s between words). A stuck effect cannot hold a word more than 2.5 s. Display only: no rule or number changed.
+
+## [2.10.321+1403]
+
+- A harder Tower (the user: "way too easy; a careful player wins sometimes, not always"), live: a new climb plays rules 21, where the foes strike 8 % harder from floor 11 and have 8 % more health from floor 21 (a climb already begun keeps its foes). Smite the Wicked costs 4 mana and hits ×1.25 (was 3 mana, ×1.5): cast every round with no limit, it carried the cleric to 51 % at the top. Measured with a "careful player" who casts every spell its mana pays for: the top with every unlock falls from 51 % to 15 % at Heat 0 and from 25.5 % to 7 % at Heat 3; with no unlocks from 13.5 % to 1.8 %. A pin of the careful cleric and mage now guards it.
+
+## [2.10.320+1402]
+
+- The fight waits for its words and effects (the user: "everything is synchronous, one after the other"): after the party's turn, before each foe acts (and its poison or burn ticks), before the death result and before the next round's dice, the fight waits until the effect queue has played everything it holds, then goes on. Never longer than 4 seconds at one step, at once when nothing is queued, skipped or fast-forwarded, and never in the simulator.
+
+## [2.10.319+1401]
+
+- The fight's presentation line, my side of "everything one after the other" (the user's rule): a new `FightBeatQueue` (widgets) says when every effect word, damage number and effect has finished playing, and the fight screen hands it to the fight's events (`beatsIdle`, Core's hook, v2.10.318) while it is on screen. Nothing waits on it yet: Core's awaits follow, so the fight's next action holds until the words and numbers are done (it answers at once with nothing queued, when the fight is skipped or fast-forwarded, or the effects are off). BURNING! now follows the new "Burn set" status event, right after the hit's own words (a critical's), instead of the burn tick. Display only: no rule or number changed.
+
+## [2.10.318+1400]
+
+- Burn by the skill, and both ways (the user: "the more the skill inflicts direct damage, the less burning it puts"; "enemy and player are the same"), built off behind its switches. A Fire skill burns for 2 turns at 10 × (2 − its multiplier) % of its strike base a turn (at least 2 %), +25 % a level: the harder it hits, the less it burns. A plain Fire face or a Fire spell burns at 5 %. Ember Coal and Scorched Hymn trade their whole hit for a big burn (60 % a turn for 3 turns), Pyre Heart half of it. A foe's Fire skill burns the party by the same rule. Water or Ice (a hit, or the fighter's own skill) and a named cleanse put a burn out, and a rain storm puts every burn out as the round turns. Rain dampens only the tick. A legendary fire ("ignoresWeather") ignores the sky (set on no skill yet). A "BURNING!" event plays right after the hit that sets a burn. No change in play until the switches are flipped (sweep: hero burns +0.4 at the top with every unlock; both ways +0.4 at Heat 0, −0.1 at Heat 3 and without unlocks).
+
+## [2.10.317+1399]
+
+- Effect words (the user's onomatopoeia design, a first draft to try): a hand-lettered word pops over a fighter's head when something notable happens: Critical!, Burning! (a burn tick, once Burn is on), Stunned!, Dodge!, Parry!, Momentum! (the surge is ready), Poisoned!, Charged! (Electricity fed by the sky) and Doused! (a burn put out, or Fire dampened by the sky). Each has its colour from the Apollo palette and its own flourish. Two lettering styles to compare, chosen in Settings, "Effect words: Brush / Graffiti": Brush (the default) is dashed off in quick strokes with a bristle swipe under the word; Graffiti is overlapping bubble letters with a spray halo, spikes and drips. White letters, the word's colour on the contour and shadow, about 96 px wide, anchored on the figure's head, all the fight's words in one strict line (a word starts 0.9 s after its event, so the hit's number floats off first, 0.1 s after the word before it, and lasts 0.7 s; none over another), and under Reduce Motion a still word for 0.4 s. The lettering is Knewave (SIL OFL, licence bundled). The Burn pop-in now says its next tick as the sky will make it ("Next turn: −2 → −1 HP (Rain)"). Display only: no rule or number changed.
+
+## [2.10.316+1398]
+
+- Wording only (Narrative): `warrior_execute` says what it does, one brutal, exact blow far heavier than a plain strike (it had no bonus against a weakened foe, and its battle message no longer promises a kill), and `celestial_ward` is "pale light" that strikes, not fire that burns (it is a Light skill and applies no Burn). English and French; no number or id changes.
+
+## [2.10.315+1397]
+
+- Burn, a real status in the fight (the user: "take the elemental effects built in story mode"), built off behind its switch: a hero's Fire hit that lands burns the foe for 2 turns at 5% of the hit a turn (at least 1), Fireball included. A second Fire hit keeps the bigger burn and starts its turns again, and Water or Ice puts it out. It ticks at the start of the foe's turn, after poison, and bosses burn too. Behind a second switch, the sky reaches the burn as it reaches a Fire hit (rain ×0.7, snow ×0.75, fog ×0.9, dust ×1.15, ash ×1.2). For the effect pop-ins: the next tick with its reasons ("Burn −4 → −3, rain"), each hit's weather tag (fed, dampened) and a "put out" event. No change in play until the switches are flipped (sweep: +0.8 points at the top with every unlock, at most +0.04 points without).
+
+## [2.10.312+1394]
+
+- Effect information (the user's design): one glossary pop-in for every effect, the same words everywhere: a tap on a legend chip in the die's sheet (Attack, Guard, Heal, Mana, Poison, Stun, Weaken) opens a small pop-in with the effect's icon, name and general rule. And the Tower's plates now show the effects on each fighter as small icons with their count under the health bar (the hero's too); a tap on one opens its pop-in with what it does to that fighter now, "Next turn: -4 HP, 2 turns left", "Skips its next turn", "Its hits do -3 damage (-30%), 3 turns left", "Blocks 3 damage of the next blow", with the general rule under it. Display only: no number or rule changed (Burn is not a status in the game today).
+
+## [2.10.311+1393]
+
+- "What the marks mean" in the Tower fight's info sheets (the user: "the things marked in yellow aren't in it, so I can't know what they are"): the hero's sheet now ends with a line for each mark its panel shows, the gold corners round the portrait (the picked die is aimed at it), the armour chip, Momentum, the round, the squares above the foe and the red damage number; the foe's sheet with its weakness mark, its rank star, its violet die tile and the red number. And a die's faces say what they do (the user: "tap on any face to see what it does"): on the Dice tab a tap on a face gives its name, its value and its effect (a skill face its skill's text), and on the place-your-skill ring a long press on a plate does the same. Display only: no number or rule changed.
+
+## [2.10.309+1391]
+
+- Die information (the user's notes of 11 December): the hero's panel no longer carries the "Guard - Lucky Die - d6" chip under the armour (the foes keep theirs; the die's sheet still opens with a long press on the die), and in the die's sheet a tap on any face of the "Every face of this die" row turns the sheet to that face, its name and what it does, the rolled face staying ringed. Display only: no number or rule changed.
+
+## [2.10.307+1389]
+
+- "Place your new skill" redrawn (the user's pick A, "die smaller, clearer"): the die is small and still turns, and its faces stand round it as plates of the die's own material, each with its name, the chosen one ringed in gold with a glow (and a NEW tag on a small plate); the bot's thumb and the padlocks stay. A die of up to 10 faces has one ring, a d12 (or a d20) two. The red panel that repeated the selection is now one slim line, what the face holds, an arrow, the new skill and what is lost; one red tag button ("Place it here") and two black tags ("Let the die decide", "Keep my die as it is"); the season's leaves fall behind the panels. Display only: no rule or number changed.
+
+## [2.10.304+1386]
+
+- Every fighter now answers to the same four anchors (centre, head, feet, weapon hand), whatever the art: a foe with no fight sprite (hollow reflection, drowned pilgrim, ghoul and more) stands on its nameplate card, so strokes, showpieces, auras, floats and hit flashes land on it instead of on an empty box beside it. The 320-wide rival that looked unanchored was a test artefact (a sprite cache shared between tests), not the game. Display only: no number or rule changed.
+
+## [2.10.303+1385]
+
+- Effects now hit the figure, in every set-up (the user: "every attack is off target... set a target tag associated to the sprite"). Each fighter's drawn sprite registers named anchors (centre, head, feet, weapon hand) and every effect, stroke, showpiece, aura, float and hit flash asks for them instead of using the box round the figure, which sat off the sprite for the rival's and the boss's big figures (and the boss scene's figures had no key at all). The shield bash is now a shield flying off the hero and slamming into the foe, with a ring of force. An ambush no longer shows the floor's old screen for a moment before the fight: the check's pop-in and the ambush banner stay up until the fight covers them. Display only: no number or rule changed.
+
+## [2.10.302+1384]
+
+- The five painted showpieces, with Art's strips (the user: "make them with pixel lab, and the hand should handle the striking sword"): Void Blast's skeletons claw up out of a cracked ground and heap into a mound; the Matriarch's Reckoning is a giant spectral hand that reaches in behind the hero, grips a giant sword and makes one enormous straight cut across the line; Venomous Ambush a giant serpent rising behind the foe and striking down with its venom; Call of the Wilds spirit wolves that cross the stage and hit; Reaping Whirl a spectral scythe that reaps the whole line. And the two mixes: after the giant foot has stamped in a fight, Void Blast's skeletons rise from its crack; a warrior who knows the Quarry Break sees the earth split along the hand's cut. Display only: no number or rule changed.
+
+## [2.10.301+1383]
+
+- Two mixes of showpieces, from what the fight already knows (the user: "mixing them with actual ones too"): a Wrath of Dawn on a foe the Winter Hush froze earlier in the fight makes the rain of swords land on its ice block, which shatters into shards when the big sword lands; an Arcane Convergence cast by a hero who also knows the Meteor has its great pillar pull a meteor down it. Display only: no number or rule changed.
+
+
+
+## [2.10.300+1382]
+
+- The hero's buffs are auras, painted by Art (the user: "skills enhancing the player should be more like an aura from the ground or the top surrounding the player", "please generate it with pixel art"): mana is a blue ring lit on the floor with light rising round the hero, a heal a shower of light from above, a shield a see-through dome with a shield plate that breathes and grows with the block it gives, a stone stance slabs rising round the hero with a shell closing over them, radiance a shaft of light with a halo on the floor, a shout rings spreading on the ground with embers (fire for the war shouts, light for the rallies). Display only: the numbers are the ones the rules give.
+
+## [2.10.299+1381]
+
+- Art's painted pieces for two screens (the user: "use PixelLab for the wood frame", the pre-fight pixel pass): the Tower's pre-fight screen wears her enamel Enter Battle button (pressed 2 px lower), her plaque frame for the doctrine and ground chips (tinted crimson and ember red) and her effect icons (the skull of the ambush is hers); the Market's stall is her wood: a striped awning with a scalloped hem, a parchment sign with the keeper's name, plank posts and a plank counter with a cap at each end. The code-drawn pieces stay as the fallback.
+
+## [2.10.298+1380]
+
+- Six big showpiece skills, drawn by code over the strips the game already has (the user: "build all 6 showpieces"): the Meteor shower (streaks of fire cross the sky, small bursts beside the foe, then the big meteor lands with a crater ring and embers), the Shadow clones of Blazing Shadow (the mage turns to smoke, a trail runs to the foe, a dark clone hurls the fireball), the Scalding Tempest (a boiling wave sweeps across, the foe scalds, steam rises), the Great volley (two waves of arrows, then a giant arrow falls dead centre; each wave has its own small number, summing exactly to the damage dealt), the Tendril drain of Void Drain (a dark tendril from the foe to the hero, the hero glowing violet) and the Berserk cleave (the screen edge pulses red, the hero glows red, the heavy cut leaves a red afterimage). No number or rule changed.
+
+## [2.10.297+1379]
+
+- Two more showpieces, drawn by code (the user: "make them"): the lightning pillars of Arcane Convergence (a pillar of lightning strikes each foe in turn, each with its own small number, then the arcs join overhead into one great pillar with a hit-stop and a flash; the numbers add up exactly to the damage dealt) and the blizzard of the Winter Hush (the sky darkens, snow streaks in on the wind, the cold takes every foe and ice closes round each in a block). No number or rule changed.
+
+## [2.10.296+1378]
+
+- A rain of swords of light for the Wrath of Dawn (the user: "multiple swords of light falling"): the sky over the stage darkens a touch, tall gold-white swords hang point-down above each foe with a glint, fall one after another and stab at and beside it with a flash, a small cross flare and a ground crack; the last and biggest lands dead centre with a hit-stop, a nudge straight down and a white flash; the planted swords then rise as motes, and the dawn mends the cleric after the last one. Each sword that strikes shows its own small number, and the numbers add up exactly to the damage dealt. Drawn by code; no Core number changed.
+
+## [2.10.295+1377]
+
+- The elemental sword strikes (the user: "add also some elemental sword strikes", "keep water arc"): the straight cuts of the strike skills take their element's colours and a mark of their own: Fire a flame trail along the blade and falling embers, Ice shards that burst at the contact, Electricity a jagged line that jumps to the ground, Earth rock chips and a ground crack, Wind a thin after-image and a gust of dust, Water the curling splash arc with its drops, Light a cross-shaped flare, Void a ripple that pulls inward. Applied to the strikes whose element is not None: the orc's berserk rage (Fire, three cuts ending on the vertical blow), the quarry break and the bastion slam (Earth), the rogue's gale cut (Wind, small hits), the cleric's dawn lance (Light, two lances) and the ranger's camouflage (Earth).
+
+## [2.10.294+1376]
+
+- The warrior's and the plain strikes are straight and heavy (the user, after the storyboard): one thick straight cut drawn by code in the Apollo palette, a hit-stop and a hard flash on contact, a small nudge, then gone, with fewer sparks. The heavy blows (power strike, heavy attack, final stand, savage cleave) fall as one fat vertical stroke from above the foe into the ground, with dust spreading both ways and a nudge straight down. The bigger blows play as a chain, the last cut the biggest: a skill at damage x1.4 plays two cuts, x1.5 and up three, and the whirlwinds and the executes always three (the whirl as three straight cuts through the foe). Stances, shouts, the giant's foot are as before.
+- The rogue strikes smaller and more often (the user): gale cut, ruthless edge and battle trance are three thin flicks, the thrusts (precision, backstab, marked deck, deadeye) four or five stabs at x1.4 and up, each hit with its own small number; the numbers add up exactly to the damage the rules deal (equal shares, the last takes the remainder). Display only: no number or rule changed. Poison, smoke and shadow are as before.
+
+## [2.10.293+1375]
+
+- The Tower's inventory (the user's pick, option A): a double tap of the seated hero at the bonfire opens it (a one-time hint, "Double-tap your hero", names the gesture), as do the Stats, Gear and Dice banners on their own tab. The Gear tab shows the hero in his stone niche with the six worn slots on either side (a piece's rarity tints its border), a 6 x 3 bag holding the potions and antidotes and the pieces set aside, and a bar that compares a tapped piece with the worn one (green for a rise, red for a drop). A ribbon (Equipment, Stats, Dice) and a swipe switch tabs. Look only: nothing is worn from the bag, since a piece replaced cannot be worn again.
+
+## [2.10.292+1374]
+
+- The Tower's pre-fight screen in pixel art (the user, note 27, option A): the effect chips are pixel plaques (Corruption in crimson, Ambush in ember red, no violet), the foe stands in a stone niche with its name on a plaque and its health and damage as badges, the equipped die shows its real art in a stone slot, and Enter Battle is a bevelled pixel button with crossed swords. Drawn by code for now; Art's 9-slice button, plaque and effect icons slot in from assets/visuals/ui/ when they land.
+
+## [2.10.291+1373]
+
+- An ambush floor no longer stops at the bonfire (the user, note 26): the climb lands on the foes' preview, the ambush banner slams, and the pre-fight screen follows on its own with the foes first, with no Fight tap. The early floors' forced ambush counts as one, and FAST rounds go straight into the fight.
+- The shadow of a void foe on its black banner is pale grey, so it can be read.
+
+## [2.10.290+1372]
+
+- The next foe's banner by the bonfire is Art's painted cloth, one of ten families (beast, undead, outlaw, warden, cultist, construct, giant, void, angel, demon; the family of each foe is generated from its kind and faction), swaying in the draught, with the foe's shadow on the middle of it as before; a tap still names the foe, a second enters the fight.
+- The boss effects are painted: the Archon's eclipse, the Rat Matriarch's brood and the Warden's bone storm; the Sovereign's unmaking plays the void strip and the Inquisition's judgment the sigil strike.
+- The plague hound idles with Art's painted loop (the user checks it in the game before any other foe gets one).
+
+## [2.10.289+1371]
+
+- The Market is the bonfire stage (the user: "make the bonfire the center", "keep the merchant sitting next to the bonfire and tappable"): the fire in the middle, the hero seated on its left, the merchants (the trader, and the smith at the floor-20 shop) seated on its right facing it, each with a name tag and a ring; the old stall row and plate are gone.
+- Tapping a merchant opens his shop as a pop-in like an RPG's (the user: "like in rpg games", "wood planks and looking like a merchant stall"): a striped awning, a plank sign with his name, his portrait, a greeting, your coins, his goods as rows and a plank counter with Leave. Code-drawn; Art's painted wood replaces it next.
+- The smith's violet became white and cream (his sleeve, the hooded keeper's cloak, hood and pack, and the trader's stray violet shadow pixels), by a palette swap in the PNGs.
+
+## [2.10.288+1370]
+
+### Changed
+- Tower: **one merchant at a Market, two at most** (the user's rule; rules 20). Every Market keeps the trader alone, except the floor-20 shop, where the trader and the smith sit together. The late Market doors (forks 22 and 27) no longer have the smith. The balance is unchanged (every cell of the sweep within 0.3 points). A climb begun before keeps its Markets.
+
+## [2.10.287+1369]
+
+- Art's pictures wired in: the Hooded Stranger's five wares (a rule held back, the sealed bundle, the weather charm, the map scrap, the blood drop).
+
+## [2.10.286+1368]
+
+- A pouch opened on Full is torn apart down its middle (the user: "make it like it is torn apart from the center (vertically) and zoom in to then transition to card proposition"): the card rips along a jagged line (Art's painted cut), its halves pull apart with a twist and fall, the other cards fall away, and the view zooms into the gap before the pouch's cards come out of the dark. About 0.9 s; Short, Off and Reduce Motion open at once as before.
+
+## [2.10.285+1367]
+
+- A reward table with no card left no longer says "Choose one reward" (the user's screenshot of 9 December, floor 2): the line is gone and "Continue the climb" is a real button, not a floating yellow label.
+
+## [2.10.284+1366]
+
+- A pouch of the fanned hand opens by a swipe up or a double tap (the user's note 25: "Allow swipe to top or double click to open the voucher"), as well as by Take: the card flies up as a card of a table does, two taps within a beat on the same pouch open it. (The "Next: foe, tap again to fight" tip that covered Take was the foe banner over the pouch step, gone since v2.10.282.)
+
+## [2.10.283+1365]
+
+- The weather's effect values in colour and bold (the user's note 24: "Color and bold the positive and negative effect value"): in the floor's weather tag ("Rain · Fire −30% · Water +20%") and in the arrival pop-in's sentence, a rise is bold and green and a drop bold and red; the element names stay plain. One helper (`effect_values.dart`) so any text with a signed percentage reads the same way.
+
+## [2.10.282+1364]
+
+- The next foe's banner shows on the bonfire scene only (the user's note 22: "Pantheon should not have the banner next fight"): no banner, fire or sitting hero over the pouch step (the pantheon's clans, the gear and the supplies), a gear piece waiting, or a stall's boons.
+- A double tap on a door of the three-door choice takes it at once (the user's note 23); one tap still selects it, as before.
+
+## [2.10.281+1363]
+
+- The foes' own skills play painted effects (the user's pick: "reuse + paint the bosses"): Art's table maps the 23 foe-only skills to the closest painted effect of the heroes' (void, radiance, frost, shadow, fireball burst, heavy slash, poison, shout, claw, drain, quake), tinted by element, played on the hero a foe strikes. The five boss showpieces (archon eclipse, the Matriarch's brood call, radiant judgment, the Sovereign's unmaking, the Warden's bone storm) stay on their stand-in until their paintings come in a later PR.
+
+## [2.10.280+1362]
+
+- The basic faces as skills, displayed (the user's go of 9 December, the picture of round-basic-faces): in a climb with basic skills the Dice tab names each numbered face by its skill (Strike, Guard, Mend, Focus; gold once ranked) and lists the four with their rank and what it adds ("rank 2 · +2 damage"); a face disc wears the skill's badge; the rank-up card of a basic skill says "Every Attack face on every die you hold: +1 damage" and lights every face of its kind; the fight's die chip names the skill. The rules are Core's and stay as they are; nothing shows while the climb plays without basic skills.
+
+## [2.10.279+1361]
+
+### Changed
+- Tower: **the basic faces are skills** (the user's "Turn on and build"). Each numbered face (Attack, Defend, Heal, Mana) plays its basic skill: Strike, Guard, Mend, Focus. A rank of that skill adds one to every face of its kind, on every die you hold, and rank-up cards may raise them like any skill on the die. On for new climbs; a climb begun before keeps its faces. The balance is unchanged (every cell of the sweep within 0.6 points).
+
 ## [2.10.278+1360]
 
 - The pouch step is a fanned hand with a Take button (the user's pick): a tap lifts a pouch (level, a little bigger, the others lean away and dim) with its line under it, and Take opens it. Tapping another pouch moves the lift.

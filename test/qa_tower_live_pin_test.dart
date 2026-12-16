@@ -227,8 +227,25 @@ void main() {
   // unlocks 13 / 97 / 6734 -> 13 / 102 / 6831, every unlock 123 / 377 /
   // 11826 -> 117 / 383 / 11890; on 1,000 seeds a calling every cell within
   // 0.9 of rules 18.
-  const none = (top: 13, floor20: 102, floorSum: 6831);
-  const all = (top: 117, floor20: 383, floorSum: 11890);
+  // v2.10.279 (the basic faces as skills on, the user's "Turn on and
+  // build"): no unlocks 13 / 102 / 6831 -> 15 / 102 / 6842, every unlock
+  // 117 / 383 / 11890 -> 116 / 383 / 11887; on 1,000 seeds a calling, off
+  // against on, every cell within 0.6.
+  // v2.10.321, rules 21 (the user's harder Tower: the foes +8 % damage from
+  // floor 11 and +8 % health from floor 21) and Smite the Wicked 4 mana
+  // ×1.25: these were 15 / 102 / 6842 and 116 / 383 / 11887.
+  // v2.10.326 (the user's proposal A: Burn both ways and the storm's douse,
+  // Chill, Shock and chains live, foe crits off; Smite ×1.15): these were
+  // 8 / 73 / 6484 and 53 / 350 / 11035. The careful player's sweep (600
+  // climbs a calling) puts the top at 14.8 % max, 12.4 % mean (Heat 0).
+  // v2.10.335, rules 22 (no ambush on floors 1 to 3, the bot's calm first
+  // floor, rivals with a reason from floor 4, the merchant by the fire at
+  // .15): these were 5 / 70 / 6320 and 42 / 348 / 11023. The careful
+  // player's sweep: the top 15.7 % max, 12.7 % mean (Heat 0).
+  // v2.10.344 (#1617, the warrior's floor-10 boss ×0.90): these were
+  // 2 / 74 / 6400 and 52 / 348 / 11047.
+  const none = (top: 2, floor20: 79, floorSum: 6476);
+  const all = (top: 53, floor20: 352, floorSum: 11088);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

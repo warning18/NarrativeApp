@@ -115,12 +115,12 @@ class SkillExtras {
   /// [effects] without the afflictions [cleanse] names.
   List<StatusEffect> cleansed(List<StatusEffect> effects) {
     if (cleanse == 'All') return const [];
-    if (cleanse == 'Poison') {
-      return [
-        for (final e in effects)
-          if (e.type != StatusEffectType.poison) e,
-      ];
-    }
-    return effects;
+    // A named affliction ('Poison', 'Burn', …) goes; any other name, none.
+    final type = statusEffectTypeFromString(cleanse);
+    if (type == null) return effects;
+    return [
+      for (final e in effects)
+        if (e.type != type) e,
+    ];
   }
 }

@@ -21,6 +21,7 @@ import 'ink/ink_kit.dart' show InkBar, InkButton;
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanLead;
 import 'tower_providers.dart' show towerProvider;
+import 'tower_rival_reason.dart';
 import '../../widgets/ink_chip.dart';
 import '../../widgets/ink_panel.dart';
 import '../../utils/pixel_icons/pixel_icon.dart';
@@ -606,6 +607,7 @@ class _RivalCard extends ConsumerWidget {
         Text(sub('tower_event_rival_body', {'n': view.floor + 1}),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const TowerRivalWhy(),
         TowerEventOutcome(
             Icons.timer_outlined,
             inkPaper,

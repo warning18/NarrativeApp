@@ -8,11 +8,14 @@
 // the bot tries it before it rolls it (towerBotRollBest).
 
 import 'tower_calm_first.dart' show towerStraightAmbush;
+import 'tower_grudges.dart' show towerWithPast;
 import 'tower_fresh.dart' show TowerBargainDeal;
 import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
 import 'dart:math';
 
+import '../../combat/drawer_rime.dart'
+    show drawerRimeFor, rimeSkillsAt, rimeSpells, rimeSpellsAt;
 import '../../combat/fight_opening.dart';
 import '../../combat/dice_faces.dart' show dieSignatureSkillIds;
 import '../../combat/enemy_affix.dart';
@@ -134,6 +137,17 @@ SimFightOutcome towerBotFight({
         data.dice[hero.diceId] as Map<String, dynamic>?))
       if (id.isNotEmpty && hero.unlockedSkillIds.add(id)) id,
   ];
+  // The Drawer's Rime (drawer_rime.dart): until the orientations are
+  // offered, the sweep gives its skills by floor, as the tables would deal
+  // their tiers; its spells are lent for the fight.
+  final rime = drawerRimeFor(hero.professionId);
+  final rimeLent = [
+    if (rime)
+      for (final id in rimeSpellsAt(floor.floor))
+        if (!hero.knownSpells.any((s) => s.id == id)) rimeSpells[id]!,
+  ];
+  hero.knownSpells.addAll(rimeLent);
+  simDrawerBand = floor.floor >= 10 ? 'f10+' : 'f1-9';
   // Rules 10's Spare die (tower_rare_cards.dart): its die rolled once.
   final spare = towerSpareDieOf(run, hero, data);
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
@@ -144,14 +158,16 @@ SimFightOutcome towerBotFight({
     presence: towerPresenceFor(run, hero, floor.kind),
     // Builds and pace (tower_pace.dart), as the app's fight.
     ashWellOpeningMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
-    healthMultiplier: run.shortWardens && floor.kind == TowerFloorKind.warden
-        ? towerWardenHealthScale
-        : 1.0,
+    healthMultiplier: floor.topHealthScale *
+        (run.shortWardens && floor.kind == TowerFloorKind.warden
+            ? towerWardenHealthScale
+            : 1.0),
     // The blow cap (tower_gentle_start.dart), as the app's fight.
     blowCapShare: towerBlowCapOf(floor.floor, on: run.blowCap),
     // The foes' own dice (foe_real_dice.dart), as the app's fight.
     foeRealDice: run.foeRealDice,
     armourMeter: run.armourMeter,
+    rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
     enemies: enemies,
     chapter: floor.chapter,
@@ -177,6 +193,7 @@ SimFightOutcome towerBotFight({
   );
   hero.diceFaces = ownFaces;
   hero.unlockedSkillIds.removeAll(lent);
+  hero.knownSpells.removeWhere(rimeLent.contains);
   return outcome;
 }
 
@@ -277,6 +294,8 @@ TowerRun playTowerRun({
           rules: rules,
           data: data,
         );
+  // Rivals with a reason (tower_grudges.dart): the record's past copied in.
+  run = towerWithPast(run, progress);
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,
@@ -291,11 +310,9 @@ TowerRun playTowerRun({
   ]);
   while (!run.isOver) {
     // A new skill on a face (tower_skill_face.dart, the trial on): the
-    // bot's face for each skill waiting, before anything else.
-    // On an ambush taken straight into its fight (tower_calm_first.dart)
-    // it waits for the landing after the fight.
-    if (run.skillFace &&
-        !(towerStraightAmbush(run) && run.status == TowerStatus.climbing)) {
+    // bot's face for each skill waiting, before anything else, an ambush
+    // taken straight into its fight included (v2.10.332, as the screen).
+    if (run.skillFace) {
       final placed = towerBotPlaceSkills(run, data);
       if (!identical(placed, run)) {
         run = placed;
@@ -369,7 +386,11 @@ TowerRun playTowerRun({
                           ? descentFloorOf(run, data)
                           : (run.shortcut ?? false) || towerDoorEliteOf(run)
                               ? towerShortcutFloor(floors[run.floor - 1])
-                              : floors[run.floor - 1]))));
+                              // The calm first fight, as the game's
+                              // (towerFloorOf; v2.10.335).
+                              : run.calmFirst && run.floor == 1
+                                  ? floors[0].calmed()
+                                  : floors[run.floor - 1]))));
       final maxHealth = hero.maxHealth;
       final healthBefore = hero.currentHealth;
       final potionsBefore = hero.potions;

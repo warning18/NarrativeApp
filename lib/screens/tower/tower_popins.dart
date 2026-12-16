@@ -19,6 +19,7 @@ import '../../data/tower/tower_events.dart' show TowerEventKind;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
+import 'tower_rival_reason.dart';
 import 'tower_motion.dart';
 
 /// How long the ambush banner stays before it closes by itself.
@@ -275,6 +276,9 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                     textAlign: TextAlign.center,
                     style:
                         theme.textTheme.bodyMedium?.copyWith(color: inkPaper)),
+                // Why the rival came (v2.10.336).
+                if (widget.kind == TowerEventKind.rival)
+                  const TowerRivalWhy(centered: true),
                 const SizedBox(height: 14),
                 Text(tr(ref, 'tower_popin_tap'),
                     style: theme.textTheme.bodySmall?.copyWith(

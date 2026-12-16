@@ -15,6 +15,8 @@ import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
+import 'tower_basic_marks.dart';
+import 'tower_skill_info.dart';
 
 /// The folder of the tabs' pieces.
 const String towerInkTabFolder = 'assets/visuals/tower_ink/';
@@ -70,7 +72,7 @@ class InkTabTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 48,
+        width: 40,
         height: 72,
         child: Stack(children: [
           Positioned.fill(
@@ -223,15 +225,31 @@ class InkFaceRow extends ConsumerWidget {
     final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
     final type = '${face['type']}'.toLowerCase();
     final kindName = tr(ref, 'face_kind_$type');
-    final name = skill
-        ? (skillId != null && skillId!.isNotEmpty
-            ? skillDisplayName(skillId!, language: lang)
-            : '${face['faceName'] ?? face['type']}')
-        : (kindName == 'face_kind_$type' ? type : kindName);
+    // A numbered face of a climb with basic skills plays its basic skill: the
+    // row names it (Strike, Guard...) and shows its mark (v2.10.280).
+    final basic = skill
+        ? null
+        : ref.watch(
+            towerBasicMarksProvider)[type == 'skill' ? '' : '${face['type']}'];
+    final name = basic != null
+        ? skillDisplayName(basic.skillId, language: lang)
+        : skill
+            ? (skillId != null && skillId!.isNotEmpty
+                ? skillDisplayName(skillId!, language: lang)
+                : '${face['faceName'] ?? face['type']}')
+            : (kindName == 'face_kind_$type' ? type : kindName);
     final panel = inkDeep.withValues(alpha: selected ? 0.96 : 0.82);
+    // A double tap opens the skill's info pop-in (v2.10.333).
+    final infoId = skill
+        ? (skillId != null && skillId!.isNotEmpty ? skillId : null)
+        : basic?.skillId;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
+      onDoubleTap: infoId == null
+          ? null
+          : () => showTowerSkillInfo(context, ref, infoId,
+              faceType: basic == null ? null : '${face['type']}'),
       child: Container(
         constraints: BoxConstraints(minHeight: effect == null ? 40 : 52),
         margin: const EdgeInsets.only(bottom: 3),
@@ -274,7 +292,8 @@ class InkFaceRow extends ConsumerWidget {
                 Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _prose(13, skill ? inkGold : inkPaper)),
+                    style: _prose(13,
+                        skill || (basic?.rank ?? 0) > 0 ? inkGold : inkPaper)),
                 if (effect != null && effect!.isNotEmpty)
                   Text(effect!,
                       maxLines: 2,

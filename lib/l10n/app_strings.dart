@@ -1689,6 +1689,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Battez-le vite et l’escalier ne vous fera pas gravir l’étage {n}.',
   },
+  'tower_rival_reason_clan': {
+    AppLanguage.en:
+        '{clan}: you took gifts from their enemies, and it was noticed.',
+    AppLanguage.fr:
+        '{clan}\u00a0: vous avez pris les dons de leurs ennemis, et cela s’est su.',
+  },
+  'tower_rival_reason_hunter': {
+    AppLanguage.en:
+        '{enemy}: you have slain so many that the rest come for you.',
+    AppLanguage.fr:
+        '{enemy}\u00a0: vous en avez abattu tant que les autres viennent vous chercher.',
+  },
   'tower_event_rival_win': {
     AppLanguage.en: 'Win within {n} rounds',
     AppLanguage.fr: 'Victoire en {n} tours au plus',
@@ -2300,6 +2312,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Équipement',
   },
   'tower_bm_title_dice': {AppLanguage.en: 'Dice', AppLanguage.fr: 'Dés'},
+  // The Spells tab (v2.10.333, tower_spells_view.dart).
+  'tower_bm_spells': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  'tower_bm_title_spells': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  'tower_spells_empty': {
+    AppLanguage.en:
+        'No spells known. A spellbook found on the climb teaches one.',
+    AppLanguage.fr:
+        'Aucun sort connu. Un grimoire trouvé durant l\u2019ascension en enseigne un.'
+  },
   'tower_bm_hp': {
     AppLanguage.en: 'HP {a} / {b}',
     AppLanguage.fr: 'PV {a} / {b}'
@@ -3858,6 +3879,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Blocks {n} damage',
     AppLanguage.fr: 'Bloque {n} dégâts',
   },
+  'face_tip_mana': {
+    AppLanguage.en: 'Restores {n} mana',
+    AppLanguage.fr: 'Rend {n} mana',
+  },
   'face_tip_status': {
     AppLanguage.en: '{status} for {n} turns',
     AppLanguage.fr: '{status} pendant {n} tours',
@@ -4858,9 +4883,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Le marché'
   },
   'tower_market_hint': {
-    AppLanguage.en: 'Tap a stall to open it',
-    AppLanguage.fr: 'Touchez un étal pour l’ouvrir',
+    AppLanguage.en: 'Tap a merchant to see his goods',
+    AppLanguage.fr: 'Touchez un marchand pour voir ses articles',
   },
+  'tower_market_greet_trader': {
+    AppLanguage.en:
+        'Coins first, friend. Salves, potions, and a boon if you dare.',
+    AppLanguage.fr:
+        'Les pièces d’abord, l’ami. Baumes, potions, et une faveur si vous l’osez.',
+  },
+  'tower_market_greet_smith': {
+    AppLanguage.en: 'Bring me a die and a few coins, and I will recut a face.',
+    AppLanguage.fr:
+        'Apportez-moi un dé et quelques pièces, et je retaillerai une face.',
+  },
+  'tower_market_close': {AppLanguage.en: 'Leave', AppLanguage.fr: 'Partir'},
   'tower_market_trader': {AppLanguage.en: 'Trader', AppLanguage.fr: 'Marchand'},
   'tower_market_smith': {AppLanguage.en: 'Smith', AppLanguage.fr: 'Forgeron'},
   'tower_market_stranger': {
@@ -4877,6 +4914,47 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Tout vendu'
   },
   'tower_pouch_take': {AppLanguage.en: 'Take', AppLanguage.fr: 'Prendre'},
+  // The basic faces as skills (v2.10.280, tower_basic_marks.dart).
+  'tower_basic_rank_gain': {
+    AppLanguage.en: '+1 {to}',
+    AppLanguage.fr: '+1 {to}'
+  },
+  // The skill info pop-in (v2.10.333, tower_skill_info.dart).
+  'tower_skill_rank': {AppLanguage.en: 'Rank', AppLanguage.fr: 'Rang'},
+  'tower_skill_bonus': {
+    AppLanguage.en: 'Bonus on its faces',
+    AppLanguage.fr: 'Bonus sur ses faces'
+  },
+  'tower_basic_unit_attack': {
+    AppLanguage.en: 'damage',
+    AppLanguage.fr: 'dégâts'
+  },
+  'tower_basic_unit_defend': {
+    AppLanguage.en: 'block',
+    AppLanguage.fr: 'blocage'
+  },
+  'tower_basic_unit_heal': {AppLanguage.en: 'health', AppLanguage.fr: 'santé'},
+  'tower_basic_unit_mana': {AppLanguage.en: 'mana', AppLanguage.fr: 'mana'},
+  'tower_basic_rank_text_attack': {
+    AppLanguage.en: 'Every Attack face on every die you hold: +1 damage.',
+    AppLanguage.fr:
+        'Chaque face Attaque de chaque dé que vous portez\u00a0: +1 dégât.',
+  },
+  'tower_basic_rank_text_defend': {
+    AppLanguage.en: 'Every Defend face on every die you hold: +1 block.',
+    AppLanguage.fr:
+        'Chaque face Défense de chaque dé que vous portez\u00a0: +1 blocage.',
+  },
+  'tower_basic_rank_text_heal': {
+    AppLanguage.en: 'Every Heal face on every die you hold: +1 health.',
+    AppLanguage.fr:
+        'Chaque face Soin de chaque dé que vous portez\u00a0: +1 santé.',
+  },
+  'tower_basic_rank_text_mana': {
+    AppLanguage.en: 'Every Mana face on every die you hold: +1 mana.',
+    AppLanguage.fr:
+        'Chaque face Mana de chaque dé que vous portez\u00a0: +1 mana.',
+  },
   'tower_ware_rare': {
     AppLanguage.en: 'A rule, held back',
     AppLanguage.fr: 'Une règle mise de côté',
@@ -8395,6 +8473,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'is poisoned!',
     AppLanguage.fr: 'est empoisonné(e)\u00a0!',
   },
+  'from_burn_suffix': {
+    AppLanguage.en: 'from the burn',
+    AppLanguage.fr: 'à cause de la brûlure',
+  },
+  'chilled_suffix': {
+    AppLanguage.en: 'is chilled!',
+    AppLanguage.fr: 'est transi(e)\u00a0!',
+  },
+  'charged_suffix': {
+    AppLanguage.en: 'is charged!',
+    AppLanguage.fr: 'est chargé(e)\u00a0!',
+  },
+  'frozen_suffix': {
+    AppLanguage.en: 'is frozen!',
+    AppLanguage.fr: 'est gelé(e)\u00a0!',
+  },
+  'burning_suffix': {
+    AppLanguage.en: 'is burning!',
+    AppLanguage.fr: 'brûle\u00a0!',
+  },
+  'burn_out_log': {
+    AppLanguage.en: 'The fire on {name} goes out.',
+    AppLanguage.fr: 'Le feu sur {name} s’éteint.',
+  },
   'stunned_suffix': {
     AppLanguage.en: 'is stunned!',
     AppLanguage.fr: 'est étourdi(e)\u00a0!',
@@ -10595,6 +10697,32 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         '4 plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
   },
   'status_poison_label': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
+  'status_burn_label': {AppLanguage.en: 'Burn', AppLanguage.fr: 'Brûlure'},
+  'status_chill_label': {AppLanguage.en: 'Chill', AppLanguage.fr: 'Froid'},
+  'status_shock_label': {AppLanguage.en: 'Charge', AppLanguage.fr: 'Charge'},
+  'status_frozen_label': {AppLanguage.en: 'Frozen', AppLanguage.fr: 'Gel'},
+  'chill_tip': {
+    AppLanguage.en:
+        'Chilled ({n}): its hits are weaker. Enough chill freezes it, and it loses a turn; the chill fades a little each turn; Fire melts it.',
+    AppLanguage.fr:
+        'Transi ({n})\u00a0: ses coups sont plus faibles. Assez de froid le gèle et lui fait perdre un tour\u00a0; le froid s’atténue à chaque tour\u00a0; le Feu le fait fondre.',
+  },
+  'shock_tip': {
+    AppLanguage.en:
+        'Charged ({n}): once the charge is full it discharges, and it loses a turn; the charge fades a little each turn.',
+    AppLanguage.fr:
+        'Chargé ({n})\u00a0: quand la charge est pleine, elle se décharge et il perd un tour\u00a0; elle s’atténue à chaque tour.',
+  },
+  'frozen_tip': {
+    AppLanguage.en:
+        'Frozen: it loses its next turn. A physical blow shatters the ice and lands as a critical.',
+    AppLanguage.fr:
+        'Gelé\u00a0: il perd son prochain tour. Un coup physique brise la glace et frappe en critique.',
+  },
+  'status_shocked_label': {
+    AppLanguage.en: 'Shocked',
+    AppLanguage.fr: 'Électrisé'
+  },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
     AppLanguage.fr: 'Étourdissement'
@@ -13746,6 +13874,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The effect icons' pop-ins (combat redesign A', texts by Core,
   // docs/proposals/fight-effect-tips.md).
+  'burn_tip': {
+    AppLanguage.en:
+        'Takes {n} damage at the start of each of its turns, for {turns} more turns. Another Fire hit keeps the bigger burn and starts the turns again; Water or Ice puts it out.',
+    AppLanguage.fr:
+        'Subit {n} dégâts au début de chacun de ses tours, pendant encore {turns}\u00a0tours. Un autre coup de Feu garde la plus forte brûlure et relance les tours\u00a0; l’Eau ou la Glace l’éteint.',
+  },
   'poison_tip': {
     AppLanguage.en:
         'Takes {n} damage at the start of each of its turns, for {turns} more turns. A new poison replaces the old one; poisons don’t add up.',
@@ -14343,6 +14477,163 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'place_tag_stronghold': {
     AppLanguage.en: 'Stronghold',
     AppLanguage.fr: 'Place forte',
+  },
+  // The effect glossary and the live impact lines (v2.10.312): one rule per
+  // effect, said the same everywhere; the impact line says what it does to
+  // this fighter now.
+  'gloss_attack': {
+    AppLanguage.en: 'Deals damage to the foe it is aimed at.',
+    AppLanguage.fr: 'Inflige des dégâts à l’adversaire visé.',
+  },
+  'gloss_defend': {
+    AppLanguage.en:
+        'Builds block: it stops damage from the next blow that reaches this fighter, doubled against a blow an enemy has announced.',
+    AppLanguage.fr:
+        'Construit un blocage\u00a0: il arrête les dégâts du prochain coup qui atteint ce combattant, doublé contre un coup annoncé par un ennemi.',
+  },
+  'gloss_heal': {
+    AppLanguage.en: 'Restores health to an ally.',
+    AppLanguage.fr: 'Rend de la santé à un allié.',
+  },
+  'gloss_mana': {
+    AppLanguage.en: 'Restores mana, which spells spend.',
+    AppLanguage.fr: 'Rend du mana, que dépensent les sorts.',
+  },
+  'gloss_poison': {
+    AppLanguage.en:
+        'Loses health at the start of each of its turns, for a few turns. A new poison replaces the old one; poisons do not add up.',
+    AppLanguage.fr:
+        'Perd de la santé au début de chacun de ses tours, pendant quelques tours. Un nouveau poison remplace l’ancien\u00a0; les poisons ne s’additionnent pas.',
+  },
+  'gloss_burn': {
+    AppLanguage.en:
+        'Takes fire damage at the start of each of its turns, for a few turns.',
+    AppLanguage.fr:
+        'Subit des dégâts de feu au début de chacun de ses tours, pendant quelques tours.',
+  },
+  'gloss_stun': {
+    AppLanguage.en:
+        'Loses its next turn: a stunned hero does not roll, a stunned enemy makes no move and drops a blow it was winding up.',
+    AppLanguage.fr:
+        'Perd son prochain tour\u00a0: un héros étourdi ne lance pas son dé, un ennemi étourdi n’agit pas et perd le coup qu’il préparait.',
+  },
+  'gloss_shocked': {
+    AppLanguage.en:
+        'Three Charges discharged: it loses its next turn, like a stun. A hero does not roll, an enemy makes no move and drops a blow it was winding up.',
+    AppLanguage.fr:
+        'Trois Charges se sont déchargées : il perd son prochain tour, comme un étourdissement. Un héros ne lance pas son dé, un ennemi n’agit pas et perd le coup qu’il préparait.',
+  },
+  'gloss_weaken': {
+    AppLanguage.en:
+        'Its hits deal a share less damage for a few turns. A new weaken replaces the old one.',
+    AppLanguage.fr:
+        'Ses coups infligent une part de dégâts en moins pendant quelques tours. Un nouvel affaiblissement remplace l’ancien.',
+  },
+  'gloss_block': {
+    AppLanguage.en:
+        'Stops damage from the next blow that reaches this fighter, then is used up; doubled against a blow an enemy has announced. It lasts until the party’s next roll.',
+    AppLanguage.fr:
+        'Arrête les dégâts du prochain coup qui atteint ce combattant, puis s’épuise\u00a0; doublé contre un coup annoncé par un ennemi. Il dure jusqu’au prochain lancer du groupe.',
+  },
+  'impact_poison': {
+    AppLanguage.en: 'Next turn: −{n} HP · {turns} turns left.',
+    AppLanguage.fr: 'Au prochain tour\u00a0: −{n} PV · encore {turns} tours.',
+  },
+  'impact_burn': {
+    AppLanguage.en: 'Next turn: −{n} HP (fire) · {turns} turns left.',
+    AppLanguage.fr:
+        'Au prochain tour\u00a0: −{n} PV (feu) · encore {turns} tours.',
+  },
+  'impact_burn_sky': {
+    AppLanguage.en:
+        'Next turn: −{from} → −{n} HP ({why}) · {turns} turns left.',
+    AppLanguage.fr:
+        'Au prochain tour\u00a0: −{from} → −{n} PV ({why}) · encore {turns} tours.',
+  },
+  'word_crit': {AppLanguage.en: 'Critical!', AppLanguage.fr: 'Critique\u00a0!'},
+  'word_burn': {AppLanguage.en: 'Burning!', AppLanguage.fr: 'Brûlure\u00a0!'},
+  'word_stun': {AppLanguage.en: 'Stunned!', AppLanguage.fr: 'Étourdi\u00a0!'},
+  'word_dodge': {AppLanguage.en: 'Dodge!', AppLanguage.fr: 'Esquive\u00a0!'},
+  'word_parry': {AppLanguage.en: 'Parry!', AppLanguage.fr: 'Parade\u00a0!'},
+  'word_momentum': {AppLanguage.en: 'Momentum!', AppLanguage.fr: 'Élan\u00a0!'},
+  'word_charged': {AppLanguage.en: 'Charged!', AppLanguage.fr: 'Chargé\u00a0!'},
+  'word_doused': {AppLanguage.en: 'Doused!', AppLanguage.fr: 'Trempé\u00a0!'},
+  'word_poison': {
+    AppLanguage.en: 'Poisoned!',
+    AppLanguage.fr: 'Empoisonné\u00a0!'
+  },
+  'word_frozen': {AppLanguage.en: 'Frozen!', AppLanguage.fr: 'Gelé\u00a0!'},
+  'word_shatter': {AppLanguage.en: 'Shatter!', AppLanguage.fr: 'Brisé\u00a0!'},
+  'word_shocked': {
+    AppLanguage.en: 'Shocked!',
+    AppLanguage.fr: 'Électrisé\u00a0!'
+  },
+  'word_chain': {AppLanguage.en: 'Chain!', AppLanguage.fr: 'Chaîne\u00a0!'},
+  'word_putout': {AppLanguage.en: 'Put out!', AppLanguage.fr: 'Éteint\u00a0!'},
+  'impact_chill': {
+    AppLanguage.en:
+        '{n}/{max} chill: its hits do −{cut}%; at {max} it freezes.',
+    AppLanguage.fr:
+        '{n}/{max} de froid\u00a0: ses coups font −{cut}\u00a0%\u00a0; à {max} il gèle.',
+  },
+  'impact_shock': {
+    AppLanguage.en:
+        '{n}/{max} charge: at {max} it discharges and loses its next turn.',
+    AppLanguage.fr:
+        '{n}/{max} de charge\u00a0: à {max} elle se décharge et il perd son prochain tour.',
+  },
+  'impact_frozen': {
+    AppLanguage.en: 'Loses its next turn · {turns} turn(s) left.',
+    AppLanguage.fr: 'Perd son prochain tour · encore {turns} tour(s).',
+  },
+  'impact_stun': {
+    AppLanguage.en: 'Skips its next turn · {turns} turn(s) left.',
+    AppLanguage.fr: 'Passe son prochain tour · encore {turns} tour(s).',
+  },
+  'impact_weaken': {
+    AppLanguage.en: 'Its hits do −{n}% damage · {turns} turns left.',
+    AppLanguage.fr:
+        'Ses coups font −{n}\u00a0% de dégâts · encore {turns} tours.',
+  },
+  'impact_weaken_dmg': {
+    AppLanguage.en: 'Its hits do −{d} damage (−{n}%) · {turns} turns left.',
+    AppLanguage.fr:
+        'Ses coups font −{d} de dégâts (−{n}\u00a0%) · encore {turns} tours.',
+  },
+  'impact_block': {
+    AppLanguage.en: 'Blocks {n} damage of the next blow.',
+    AppLanguage.fr: 'Bloque {n} dégâts du prochain coup.',
+  },
+  'mark_legend_title': {
+    AppLanguage.en: 'What the marks mean',
+    AppLanguage.fr: 'Ce que signifient les marques',
+  },
+  'mark_aim_brackets': {
+    AppLanguage.en:
+        'Gold corners: the die you picked is aimed at this fighter. Tap the fighter to confirm.',
+    AppLanguage.fr:
+        'Coins dorés\u00a0: le dé choisi vise ce combattant. Touchez le combattant pour confirmer.',
+  },
+  'mark_top_row': {
+    AppLanguage.en:
+        'The squares above the foe: its doctrine, the ground, your Momentum and the round. Tap one to read it.',
+    AppLanguage.fr:
+        'Les carrés au-dessus de l’adversaire\u00a0: sa doctrine, le terrain, votre élan et la manche. Touchez-en un pour le lire.',
+  },
+  'mark_rank_star': {
+    AppLanguage.en: 'A star marks an Elite, a crown marks a Boss.',
+    AppLanguage.fr: 'Une étoile marque un Élite, une couronne marque un Boss.',
+  },
+  'mark_foe_die': {
+    AppLanguage.en:
+        'The violet tile: the foe\u2019s die this round, a “?” until you read it. Tap it for details.',
+    AppLanguage.fr:
+        'La tuile violette\u00a0: le dé de l’adversaire ce tour, un «\u00a0?\u00a0» tant que vous ne l’avez pas lu. Touchez-la pour le détail.',
+  },
+  'mark_damage_popup': {
+    AppLanguage.en: 'A red number over a fighter: the damage it just took.',
+    AppLanguage.fr:
+        'Un nombre rouge au-dessus d’un combattant\u00a0: les dégâts qu’il vient de subir.',
   },
   'momentum_label': {AppLanguage.en: 'Momentum', AppLanguage.fr: 'Élan'},
   'momentum_tip': {
@@ -15099,6 +15390,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_bm_bag': {
     AppLanguage.en: 'Bag: potions ×{p} · antidotes ×{a}',
     AppLanguage.fr: 'Sac\u00a0: potions ×{p} · antidotes ×{a}',
+  },
+  'tower_inv_bag': {AppLanguage.en: 'Bag', AppLanguage.fr: 'Sac'},
+  'tower_inv_bag_aside': {
+    AppLanguage.en: 'Bag · set aside',
+    AppLanguage.fr: 'Sac · mis de côté',
+  },
+  'tower_inv_hint': {
+    AppLanguage.en: 'Double-tap your hero',
+    AppLanguage.fr: 'Touchez deux fois votre héros',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
@@ -17062,6 +17362,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'sign_slot_mend': {AppLanguage.en: 'Mend', AppLanguage.fr: 'Soin'},
   'sign_slot_spell': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
   'sign_slot_passive': {AppLanguage.en: 'Passive', AppLanguage.fr: 'Passif'},
+  'sign_status_chill': {
+    AppLanguage.en: 'a chill ({m} for {d} turns)',
+    AppLanguage.fr: 'un froid ({m} pendant {d}\u00a0tours)',
+  },
+  'sign_status_shock': {
+    AppLanguage.en: 'a charge ({m} for {d} turns)',
+    AppLanguage.fr: 'une charge ({m} pendant {d}\u00a0tours)',
+  },
+  'sign_status_frozen': {
+    AppLanguage.en: 'a freeze ({d} turns)',
+    AppLanguage.fr: 'un gel ({d}\u00a0tours)',
+  },
+  'sign_status_burn': {
+    AppLanguage.en: 'a burn ({m} a turn for {d} turns)',
+    AppLanguage.fr: 'une brûlure ({m} par tour pendant {d}\u00a0tours)',
+  },
   'sign_status_poison': {
     AppLanguage.en: 'poison ({m} a turn for {d} turns)',
     AppLanguage.fr: 'du poison ({m} par tour pendant {d}\u00a0tours)',

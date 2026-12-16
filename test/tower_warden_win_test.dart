@@ -72,8 +72,8 @@ void main() {
               modifiers: floor.modifiersFor(run.professionId),
             ))));
     await loadApp(tester);
-    await tester.ensureVisible(find.byIcon(Icons.sports_martial_arts));
-    await tester.tap(find.byIcon(Icons.sports_martial_arts));
+    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
+    await tester.tap(find.byKey(const Key('fight_enter_battle')));
     await settle(tester);
 
     for (var round = 0; round < 6 && !shows('Victory! Return'); round++) {

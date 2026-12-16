@@ -65,6 +65,11 @@ class TowerMotion {
   /// A pouch opening.
   static const Duration open = Duration(milliseconds: 320);
 
+  /// A pouch torn apart down its middle, with the zoom into the gap; the
+  /// pouch's cards come at [tearHandOff] of it.
+  static const Duration tear = Duration(milliseconds: 900);
+  static const double tearHandOff = 0.82;
+
   /// A card flying to its tab.
   static const Duration fly = Duration(milliseconds: 380);
 

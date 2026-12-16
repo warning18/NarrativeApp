@@ -113,9 +113,33 @@ extension _FightActions on _FightScreenState {
 
   /// What [spell] costs the player now: its mana, less a spell sign's
   /// saving (never under 1).
-  int _spellCost(SpellSpec spell) => max(
+  int _spellCost(SpellSpec spell) {
+    final cost = _baseSpellCost(spell);
+    // Two Hands: once a round, a spell of another element than the last
+    // costs 1 less.
+    return _drawerStarters
+        ? drawerTwoHandsCost(cost, spell.element,
+            lastElement: _drawerLastElement, used: _drawerHandsUsed)
+        : cost;
+  }
+
+  /// Whether the player can pay for [spell] now: the pool, or Open Vein's
+  /// health for the one mana it is short of.
+  bool _canPaySpell(SpellSpec spell) =>
+      _mana >= _spellCost(spell) || _veinPays(spell);
+
+  /// Whether Open Vein pays the last mana of [spell] (drawer_core.dart).
+  bool _veinPays(SpellSpec spell) =>
+      _drawerStarters &&
+      drawerVeinCovers(_mana, _spellCost(spell),
+          _party.firstWhere((m) => m.isPlayer).currentHealth,
+          used: _drawerVeinUsed);
+
+  /// [spell]'s cost before the Drawer's starters.
+  int _baseSpellCost(SpellSpec spell) => max(
       1,
-      (_core.core == ProfessionCore.ashWell
+      (_core.core == ProfessionCore.ashWell &&
+                  (!_drawer || drawerAshWellDiscount)
               ? ashWellSpellCost(_signs.spellCost(spell.manaCost))
               : _signs.spellCost(spell.manaCost)) -
           (_core.has(Spec.tempestToll) ? _core.mods.spellDiscount : 0));
@@ -133,11 +157,7 @@ extension _FightActions on _FightScreenState {
     Map<String, dynamic> items, {
     String? scrollItemId,
   }) async {
-    if (_over ||
-        _rolling ||
-        _foesBusy ||
-        !_started ||
-        _mana < _spellCost(spell)) {
+    if (_over || _rolling || _foesBusy || !_started || !_canPaySpell(spell)) {
       return;
     }
     if (scrollItemId != null &&
@@ -154,9 +174,13 @@ extension _FightActions on _FightScreenState {
     final fullWell = spell.effect == SpellEffectKind.damage &&
         _core.has(Spec.burdenBearer) &&
         _mana >= _maxMana;
-    final amount = fullWell
-        ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier).round()
-        : _spellAmountNow(spell, items);
+    // Rime's Glacier: block equal to the pool, before it is paid.
+    final amount = spell.id == rimeGlacierId
+        ? _mana
+        : fullWell
+            ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier)
+                .round()
+            : _spellAmountNow(spell, items);
     // The Lingering Hex: the spell's status lasts longer (step 3c).
     final rawStatus = spellStatusFor(spell, level: _playerLevel);
     final status = rawStatus != null && _core.has(Spec.lingeringHex)
@@ -219,8 +243,9 @@ extension _FightActions on _FightScreenState {
             power: spellPower());
       }
       if (spell.effect == SpellEffectKind.damage) {
-        final damage =
-            _landHitOnEnemy(enemy, amount, spell.element, entries, lang);
+        final damage = _landHitOnEnemy(
+            enemy, amount, spell.element, entries, lang,
+            spell: true);
         _fx(spellStyle, _enemyAimKey(enemy.key),
             source: casterKey,
             element: spell.element,
@@ -240,6 +265,7 @@ extension _FightActions on _FightScreenState {
           skillId: spell.id,
           element: spell.element,
           round: _roundsStarted,
+          weatherMod: _sky.modFor(spell.element),
         ));
         // The Tempest Toll: the spell takes back a share as health.
         // (and the Spire-Fallen's full-Well spell; the Whisper Ledger
@@ -276,6 +302,17 @@ extension _FightActions on _FightScreenState {
                     ? 2
                     : 1);
           }
+          _setBurn(
+              enemy,
+              burnForStrike(
+                  faceType: 'Spell',
+                  element: spell.element,
+                  baseDamage: player.baseDamage,
+                  dealt: damage),
+              entries,
+              lang);
+          _stacksOnHit(enemy, spell.element, damage, entries, lang,
+              strikerBase: player.baseDamage);
         }
         if (wasAlive && !enemy.isAlive) _lastKillWasCritical = false;
         entries.add(_LogEntry(
@@ -284,7 +321,12 @@ extension _FightActions on _FightScreenState {
           _LogKind.playerDamage,
         ));
       }
-      if (status != null && enemy.isAlive) {
+      // Rime's Cold Snap and Still Air lay the Drawer's Chill as stacks.
+      if (status != null && enemy.isAlive && rimeChillSpell(spell.id)) {
+        _fx(styleForStatus(status.type), _enemyAimKey(enemy.key),
+            delayMs: fxDelay + 350);
+        _rimeChillFoe(enemy, status.magnitude);
+      } else if (status != null && enemy.isAlive) {
         _fx(styleForStatus(status.type), _enemyAimKey(enemy.key),
             delayMs: fxDelay + 350);
         enemy.statusEffects = applyStatusEffect(
@@ -370,6 +412,10 @@ extension _FightActions on _FightScreenState {
       if (before < _momentumNeeded && _momentum >= _momentumNeeded) {
         entries.add(
             _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info));
+        final hero = _party.where((m) => m.isPlayer).firstOrNull;
+        if (hero != null) {
+          _word(EffectWordKind.momentum, _memberAimKey(hero.id));
+        }
       }
     }
     _noteGoalProgress(entries, lang);
@@ -381,7 +427,20 @@ extension _FightActions on _FightScreenState {
           ref.read(playerSessionProvider.notifier).consumeItem(scrollItemId));
     } else {
       // The session takes it when the fight ends (v1.713).
-      _mana -= _spellCost(spell);
+      final cost = _spellCost(spell);
+      if (_mana < cost) {
+        // Open Vein: the mana the pool is short of, paid in health.
+        _drawerVeinUsed = true;
+        player.currentHealth -= drawerVeinHealth;
+        _mana = 0;
+      } else {
+        _mana -= cost;
+      }
+      _drawerChanged();
+      if (_drawerStarters) {
+        if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
+        _drawerLastElement = spell.element;
+      }
     }
     _update(() {
       _log.addAll(entries);

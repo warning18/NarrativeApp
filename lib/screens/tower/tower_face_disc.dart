@@ -7,11 +7,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
+import '../../l10n/app_strings.dart' show trFor;
+import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
+import 'tower_basic_marks.dart';
 
 const Map<String, String> _kindAbbr = {
   'Attack': 'ATK',
@@ -25,15 +29,31 @@ const Map<String, String> _kindAbbr = {
 /// else the one it is linked to, else its own name), a numbered face its
 /// name and value.
 String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
-    {String? assigned}) {
+    {String? assigned, Map<String, dynamic>? skills}) {
   if (face['type'] == 'Skill') {
     final linked = face['linkedSkillID'] as String?;
     final id = assigned ?? linked;
-    return id != null
+    final name = id != null
         ? skillDisplayName(id, language: lang)
         : '${face['faceName'] ?? face['type']}';
+    // What the skill does, from the skills' own text (v2.10.311, the user:
+    // "I should be able to tap on any face to see what it does").
+    final row = id == null ? null : skills?[id];
+    final words = row is Map ? '${row['description'] ?? ''}' : '';
+    return words.isEmpty ? name : '$name: $words';
   }
-  return '${face['faceName'] ?? face['type']} ${face['value']}';
+  final name = '${face['faceName'] ?? face['type']} ${face['value']}';
+  final n = '${face['value']}';
+  final effectKey = switch ('${face['type']}') {
+    'Attack' => 'face_tip_deals',
+    'Defend' => 'face_tip_blocks',
+    'Heal' => 'face_tip_heals',
+    'Mana' => 'face_tip_mana',
+    _ => null,
+  };
+  return effectKey == null
+      ? name
+      : '$name: ${trFor(lang, effectKey).replaceAll('{n}', n)}';
 }
 
 /// A skill face's mark: the icon of the skill set on it, else the gold star.
@@ -51,10 +71,16 @@ class TowerFaceDisc extends StatelessWidget {
       this.selected = false,
       this.skillId,
       this.label,
+      this.basic,
       this.onTap});
 
   final Map<String, dynamic> face;
   final double side;
+
+  /// The basic skill a numbered face plays (Strike, Guard, ...) and its rank,
+  /// when the climb has basic skills: a small badge on the disc, the ring gold
+  /// once the skill has a rank (v2.10.280).
+  final TowerBasicMark? basic;
   final bool selected;
 
   /// The skill set on a skill face of the die in play (diceSkillAssignments):
@@ -71,52 +97,77 @@ class TowerFaceDisc extends StatelessWidget {
     // A face that casts a skill (its own, or the one placed on it) is a skill
     // disc, whatever its number.
     final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
+    final badge = skill ? null : basic;
+    final ranked = badge != null && badge.rank > 0;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: side,
-        height: side,
-        decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: inkDark,
-            border: Border.all(
-                color: selected ? inkRed : (skill ? inkGold : inkPaper),
-                width: selected ? 2.5 : 1.5)),
-        alignment: Alignment.center,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          skill
-              ? _skillMark(skillId, side * 0.34, inkGold)
-              : Text('${face['value']}',
-                  style: TextStyle(
-                      fontFamily: InkFonts.display,
-                      fontSize: side * 0.36,
-                      height: 1.1,
-                      color: inkPaper)),
-          if (label != null)
-            SizedBox(
-              width: side * 0.8,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(label!,
-                    maxLines: 1,
-                    style: TextStyle(
-                        fontFamily: InkFonts.prose,
-                        fontSize: side * 0.17,
-                        height: 1.2,
-                        color: inkPaper,
-                        fontWeight: FontWeight.w700)),
-              ),
-            )
-          else
-            Text(_kindAbbr['${face['type']}'] ?? '',
+      child: Stack(clipBehavior: Clip.none, children: [
+        _disc(skill, ranked),
+        if (badge != null)
+          Positioned(
+            right: -side * 0.06,
+            top: -side * 0.06,
+            child: Container(
+              key: Key('tower_face_badge_${badge.skillId}'),
+              width: side * 0.4,
+              height: side * 0.4,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: inkBlack,
+                  border: Border.all(
+                      color: ranked ? inkGold : inkGrey, width: 1.2)),
+              alignment: Alignment.center,
+              child: SkillPixelIcon(badge.skillId, size: side * 0.3),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _disc(bool skill, bool ranked) {
+    return Container(
+      width: side,
+      height: side,
+      decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: inkDark,
+          border: Border.all(
+              color: selected ? inkRed : (skill || ranked ? inkGold : inkPaper),
+              width: selected ? 2.5 : 1.5)),
+      alignment: Alignment.center,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        skill
+            ? _skillMark(skillId, side * 0.34, inkGold)
+            : Text('${face['value']}',
                 style: TextStyle(
-                    fontFamily: InkFonts.prose,
-                    fontSize: side * 0.17,
-                    height: 1.2,
-                    color: inkGrey,
-                    fontWeight: FontWeight.w700)),
-        ]),
-      ),
+                    fontFamily: InkFonts.display,
+                    fontSize: side * 0.36,
+                    height: 1.1,
+                    color: inkPaper)),
+        if (label != null)
+          SizedBox(
+            width: side * 0.8,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label!,
+                  maxLines: 1,
+                  style: TextStyle(
+                      fontFamily: InkFonts.prose,
+                      fontSize: side * 0.17,
+                      height: 1.2,
+                      color: inkPaper,
+                      fontWeight: FontWeight.w700)),
+            ),
+          )
+        else
+          Text(_kindAbbr['${face['type']}'] ?? '',
+              style: TextStyle(
+                  fontFamily: InkFonts.prose,
+                  fontSize: side * 0.17,
+                  height: 1.2,
+                  color: inkGrey,
+                  fontWeight: FontWeight.w700)),
+      ]),
     );
   }
 }
@@ -139,14 +190,21 @@ class TowerFaceRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(appLanguageProvider);
+    final marks = ref.watch(towerBasicMarksProvider);
+    final skills = ref.watch(localizedDbProvider(skillsSchema)).value;
     return Wrap(alignment: alignment, spacing: 4, runSpacing: 4, children: [
       for (final (i, f) in faces.indexed)
         Tooltip(
           key: Key('tower_face_$i'),
-          message: towerFaceTip(f, lang, assigned: assigned['$i']),
+          message:
+              towerFaceTip(f, lang, assigned: assigned['$i'], skills: skills),
           triggerMode: TooltipTriggerMode.tap,
-          showDuration: const Duration(seconds: 2),
-          child: TowerFaceDisc(face: f, side: side, skillId: assigned['$i']),
+          showDuration: const Duration(seconds: 4),
+          child: TowerFaceDisc(
+              face: f,
+              side: side,
+              skillId: assigned['$i'],
+              basic: marks['${f['type']}']),
         ),
     ]);
   }

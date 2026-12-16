@@ -7,7 +7,7 @@
 import 'package:flutter/material.dart';
 
 /// How far in from the content's right edge the tabs reach.
-const double towerTabsReach = 140;
+const double towerTabsReach = 160;
 
 /// How far down the tabs hang (a heading with no room beside them starts
 /// below).

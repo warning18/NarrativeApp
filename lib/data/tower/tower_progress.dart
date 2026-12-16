@@ -24,6 +24,8 @@ class TowerProgress {
     this.heatWonBy = const {},
     this.mastery = const {},
     this.favour = const {},
+    this.kills = const {},
+    this.lastAntagonised = const {},
     this.perks = const {},
     this.worn = const [],
     this.trims = const {},
@@ -77,6 +79,11 @@ class TowerProgress {
         },
         mastery: _intMap(json['mastery']),
         favour: _intMap(json['favour']),
+        kills: _intMap(json['kills']),
+        lastAntagonised: {
+          for (final k in (json['lastAntagonised'] as List?) ?? const [])
+            k.toString(),
+        },
         carteWon: {
           for (final k in (json['carteWon'] as List?) ?? const []) k.toString(),
         },
@@ -229,6 +236,12 @@ class TowerProgress {
   /// clan with none is absent.
   final Map<String, int> favour;
 
+  /// The foes slain in every climb, by enemy id (TowerRun.slain added at its
+  /// end), and the clans the last climb ended antagonised with
+  /// (TowerRun.antagonised): a rival's reasons (tower_grudges.dart).
+  final Map<String, int> kills;
+  final Set<String> lastAntagonised;
+
   /// The highest Heat won with calling [callingId], -1 when none.
   int heatWonByCalling(String callingId) => heatWonBy[callingId] ?? -1;
 
@@ -338,14 +351,23 @@ class TowerProgress {
 
   /// The marks still to spend before everything is bought: the tree's
   /// unlocks, the perks and the trims not owned (the pace's "to go").
-  int get marksToBuyAll => [
+  int get marksToBuyAll =>
+      [
         for (final u in towerUnlocks)
           if (!unlocked.contains(u.id)) u.cost,
         for (final p in towerPerks)
           if (!perks.contains(p.id)) p.cost,
         for (final t in towerTrims)
           if (!trims.contains(t.id)) t.cost,
-      ].fold<int>(0, (n, c) => n + c);
+      ].fold<int>(0, (n, c) => n + c) -
+      _firstUnlockDiscount;
+
+  /// What the first unlock saves ([towerFirstUnlockCost]) while nothing is
+  /// unlocked: the cheapest unlock's cost down to it.
+  int get _firstUnlockDiscount => unlocked.isEmpty
+      ? max(
+          0, towerUnlocks.map((u) => u.cost).reduce(min) - towerFirstUnlockCost)
+      : 0;
 
   /// The cheapest perk not owned (the end tally's "next perk: n more"), or
   /// null when all are.
@@ -371,19 +393,25 @@ class TowerProgress {
       ? towerHeatValid(heat) && towerCarteOpen(this)
       : heat >= 0 && heat <= heatOpen;
 
+  /// What [unlock] costs now: [towerFirstUnlockCost] while nothing is
+  /// unlocked (the first unlock, whichever it is, comes after one climb),
+  /// its own cost after.
+  int unlockCost(TowerUnlock unlock) =>
+      unlocked.isEmpty ? min(unlock.cost, towerFirstUnlockCost) : unlock.cost;
+
   /// Whether [id] can be bought now: not owned, its need bought, its cost
-  /// in hand.
+  /// ([unlockCost]) in hand.
   bool canBuy(String id) {
     final unlock = towerUnlockOf(id);
     if (unlock == null || unlocked.contains(id)) return false;
     if (unlock.needs != null && !unlocked.contains(unlock.needs)) return false;
-    return marks >= unlock.cost;
+    return marks >= unlockCost(unlock);
   }
 
   /// This record with [id] bought, or as it is when it can't be.
   TowerProgress buy(String id) => canBuy(id)
       ? copyWith(
-          marks: marks - towerUnlockOf(id)!.cost,
+          marks: marks - unlockCost(towerUnlockOf(id)!),
           unlocked: {...unlocked, id},
         )
       : this;
@@ -442,6 +470,8 @@ class TowerProgress {
               run.professionId: n,
           }),
           favour: _added(favour, towerFavourOf(run)),
+          kills: _added(kills, run.slain),
+          lastAntagonised: run.antagonised,
           heatWonBy: !run.carte &&
                   run.status == TowerStatus.won &&
                   run.heat > heatWonByCalling(run.professionId)
@@ -495,6 +525,8 @@ class TowerProgress {
     Map<String, int>? heatWonBy,
     Map<String, int>? mastery,
     Map<String, int>? favour,
+    Map<String, int>? kills,
+    Set<String>? lastAntagonised,
     Set<String>? perks,
     List<String>? worn,
     Set<String>? trims,
@@ -530,6 +562,8 @@ class TowerProgress {
         heatWonBy: heatWonBy ?? this.heatWonBy,
         mastery: mastery ?? this.mastery,
         favour: favour ?? this.favour,
+        kills: kills ?? this.kills,
+        lastAntagonised: lastAntagonised ?? this.lastAntagonised,
         perks: perks ?? this.perks,
         worn: worn ?? this.worn,
         trims: trims ?? this.trims,
@@ -568,6 +602,12 @@ class TowerProgress {
           'favour': {
             for (final k in favour.keys.toList()..sort()) k: favour[k],
           },
+        if (kills.isNotEmpty)
+          'kills': {
+            for (final k in kills.keys.toList()..sort()) k: kills[k],
+          },
+        if (lastAntagonised.isNotEmpty)
+          'lastAntagonised': (lastAntagonised.toList()..sort()),
         if (carteBest.isNotEmpty)
           'carteBest': {
             for (final k in carteBest.keys.toList()..sort()) k: carteBest[k],

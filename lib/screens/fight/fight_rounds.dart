@@ -36,6 +36,44 @@ extension _FightRounds on _FightScreenState {
   /// number pops, a beat), about 3 times shorter under FAST.
   int get _fxStagger => _hpLag ? _foeTime(playerActMs).inMilliseconds : 160;
 
+  /// The Drawer's core (drawer_core.dart): [face], just landed on the
+  /// player's die, pours its mana into the pool at once (what passes the
+  /// top is lost, as at a confirm; Tempest will read it). A face that is
+  /// not Mana pours nothing, and the confirm adds the whole of what it
+  /// gives.
+  void _drawerPourFace(_PartyMember actor, DiceFaceResult face) {
+    if (face.type != 'Mana') {
+      _drawerPoured = 0;
+      return;
+    }
+    // As the face will resolve, the wisdom's bonus with it (no critical
+    // yet: that is rolled at confirm, and adds then).
+    final mana = drawerPourOf(
+        _signedValue(actor, face).value, wisdomManaBonusFor(actor.wisdom));
+    _drawerPoured = mana;
+    // Rime: a pour that would pass the top (and melt the foes' Chill) is
+    // held on the die (fight_drawer.dart): the player makes room, then
+    // releases it, or Confirm does.
+    if (_rime && mana > 0 && _mana + mana > _maxMana) {
+      _drawerHeld[actor.id] = mana;
+      _drawerChanged();
+      return;
+    }
+    final pour = drawerPour(_mana, mana, _maxMana);
+    _mana = pour.pool;
+    // Brimming Hand: once a round, a pour that leaves the pool 1 or 2 short
+    // of full fills it.
+    if (_drawerStarters && mana > 0) {
+      final brim = drawerBrimOf(_mana, _maxMana, used: _drawerBrimmed);
+      if (brim > 0) {
+        _mana += brim;
+        _drawerBrimmed = true;
+      }
+    }
+    _rimeAfterPour(pour.overflow);
+    _drawerChanged();
+  }
+
   /// Rolls a die for every acting party member at once — one face per
   /// member, shown side by side — instead of each combatant taking a
   /// separate sequential turn. The first roll of a round just shows its
@@ -61,6 +99,11 @@ extension _FightRounds on _FightScreenState {
     final acting = _actingParty;
     // The locks kept through this roll are frozen for the round.
     _dieLocks.rolled();
+    // A held drop pours as its die is rolled again (a face rolled away keeps
+    // its pour).
+    for (final actor in _actingParty) {
+      if (!_lockedActorIds.contains(actor.id)) drawerRelease(actor.id);
+    }
 
     final rolled = <String, DiceFaceResult>{};
     final isReroll = _rollCount > 0;
@@ -114,6 +157,15 @@ extension _FightRounds on _FightScreenState {
       _currentFaces
         ..clear()
         ..addAll(rolled);
+      // The Drawer pours a Mana face as it lands (a kept die pours once).
+      if (_drawer) {
+        for (final actor in acting) {
+          final face = rolled[actor.id];
+          if (!actor.isPlayer || face == null) continue;
+          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
+          _drawerPourFace(actor, face);
+        }
+      }
       if (_core.broadsideFired) {
         _core.broadsideFired = false;
         _log.add(_LogEntry(
@@ -230,6 +282,8 @@ extension _FightRounds on _FightScreenState {
   Future<void> _confirmRoll(
       Map<String, dynamic> skills, Map<String, dynamic> items) async {
     if (_currentFaces.isEmpty || _over) return;
+    // Confirm releases the drops held on the Drawer's dice.
+    drawerReleaseAll();
     final lang = ref.read(appLanguageProvider);
 
     // Safety-net backfill for the forced-3rd-roll path (no player input is
@@ -292,6 +346,10 @@ extension _FightRounds on _FightScreenState {
               ? vanguardElement
               : _elementFor(face, availableSkills);
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
+      // A Water or Ice skill puts its player's own burn out.
+      if (face.type == 'Skill') {
+        actor.statusEffects = selfDouse(actor.statusEffects, element);
+      }
       final extras = result.extras;
       final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
@@ -332,7 +390,12 @@ extension _FightRounds on _FightScreenState {
 
       if (result.isCritical) lastCritActorId = actor.id;
       // Any member's Mana face feeds the one shared pool.
-      if (result.manaGained > 0) manaGained += result.manaGained;
+      // A Drawer's face poured as it landed: only the rest is added now.
+      if (result.manaGained > 0) {
+        manaGained += _drawer && actor.isPlayer
+            ? drawerManaAtConfirm(result.manaGained, _drawerPoured)
+            : result.manaGained;
+      }
       // The armour meter: a share of a Mana face's mana wards its roller.
       if (_armourMeterOn && result.manaGained > 0) {
         _addArmourMeter(actor, armourMeterFromMana(result.manaGained));
@@ -563,6 +626,31 @@ extension _FightRounds on _FightScreenState {
           target.elementsHitThisRound.add(element);
           _reactOnHit(target, element, landed, newEntries, lang);
         }
+        // A Fire strike sets its Burn (status_effect.dart), a skill that
+        // traded its hit for one included.
+        _setBurn(
+            target,
+            burnForStrike(
+                faceType: face.type,
+                element: element,
+                skill: face.type == 'Skill'
+                    ? availableSkills[_effectiveSkillId(face)]
+                        as Map<String, dynamic>?
+                    : null,
+                baseDamage: actor.baseDamage,
+                dealt: landed),
+            newEntries,
+            lang);
+        // An Ice or Electricity strike stacks, a physical one shatters
+        // (element_stacks.dart).
+        _stacksOnHit(target, element, landed, newEntries, lang,
+            power: stackPowerOf(
+                face.type == 'Skill'
+                    ? availableSkills[_effectiveSkillId(face)]
+                        as Map<String, dynamic>?
+                    : null,
+                element),
+            strikerBase: actor.baseDamage);
         // A Cleave, or any strike of a Volley, catches the rest of the pack
         // (a Cleave for more).
         final cleave = face.hasKeyword(FaceKeyword.cleave);
@@ -740,6 +828,7 @@ extension _FightRounds on _FightScreenState {
       // (applyCombatResult, applyRetreat: v1.713).
       _mana = min(_maxMana, _mana + manaGained);
       _censerBurn(overflow, newEntries, lang);
+      _drawerChanged();
     }
 
     _noteGoalProgress(newEntries, lang);
@@ -753,6 +842,12 @@ extension _FightRounds on _FightScreenState {
     _update(() {
       _awaitingDecision = false;
       _rollCount = 0;
+      _drawerPoured = 0;
+      _rimeLanded = false;
+      _drawerHeld.clear();
+      _drawerBrimmed = false;
+      _drawerVeinUsed = false;
+      _drawerHandsUsed = false;
       _currentFaces.clear();
       _selectedTargets.clear();
       _parryTargets.clear();
@@ -778,6 +873,10 @@ extension _FightRounds on _FightScreenState {
                     : max(400, (fxIndex - 1) * _fxStagger + 450))
                 : 400));
     if (!mounted) return;
+    // Every word and number of the party's turn has played before the foes
+    // answer or the fight ends.
+    await _beatsIdle();
+    if (!mounted || _over) return;
     _settlingRound = false;
 
     if (_enemies.every((e) => !e.isAlive)) {
@@ -787,6 +886,11 @@ extension _FightRounds on _FightScreenState {
 
     unawaited(_takeEnemyTurn(skills, items));
   }
+
+  /// Waits for the presentation's queue before the fight's next action
+  /// (FightEvents.idle: UX-2's FightBeatQueue, at most 4 s; at once in
+  /// tests and with nothing queued).
+  Future<void> _beatsIdle() => _events.idle();
 
   /// A Skittish enemy that's been hurt enough runs for it -- out of the
   /// fight, but taking part of its share of the spoils with it. Checked
@@ -878,37 +982,58 @@ extension _FightRounds on _FightScreenState {
 
     for (final member in _party) {
       if (member.isKnockedOut) continue;
-      final poison = poisonDamageFor(member.statusEffects);
-      if (poison > 0) {
-        _fx(VfxStyle.poison, _memberAimKey(member.id),
-            text: '-$poison', textKind: VfxTextKind.hurt);
-        member.currentHealth = max(0, member.currentHealth - poison);
-        _events.tick(FightStatusTickEvent(
-            target: _memberTarget(member),
-            amount: poison,
-            status: StatusEffectType.poison,
-            round: _roundsStarted));
-        newEntries.add(_LogEntry(
-          member.isPlayer
-              ? '${trFor(lang, 'you_take_damage_prefix')} $poison '
-                  '${trFor(lang, 'damage_word')} ${trFor(lang, 'from_poison_suffix')}.'
-              : '${member.displayName} ${trFor(lang, 'takes_damage_word')} '
-                  '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, 'from_poison_suffix')}.',
-          _LogKind.enemyDamage,
-        ));
-        if (member.isKnockedOut) {
-          if (member.isPlayer) {
-            playerDied = true;
-          } else {
-            _anyKnockedOut = true;
-            _lastKnockedOutAllyName = member.displayName;
-            newEntries.add(_LogEntry(
-              '${member.displayName} ${trFor(lang, 'is_knocked_out_suffix')}',
-              _LogKind.defeat,
-            ));
-            final banter =
-                _rollBanter(kind: _BanterKind.ko, excludeId: member.id);
-            if (banter != null) newEntries.add(banter);
+      // The member's Chill and Charge fall by one as the round opens
+      // (element_stacks.dart).
+      member.statusEffects = decayStacks(member.statusEffects);
+      // Poison, then a Burn (status_effect.dart: a foe's Fire burns the
+      // party as the party's burns a foe), each its own tick.
+      for (final type in const [
+        StatusEffectType.poison,
+        StatusEffectType.burn
+      ]) {
+        if (member.isKnockedOut) break;
+        final poison = type == StatusEffectType.poison
+            ? poisonDamageFor(member.statusEffects)
+            : nextTickFor(member.statusEffects, type, sky: _sky).amount;
+        final fromKey = type == StatusEffectType.poison
+            ? 'from_poison_suffix'
+            : 'from_burn_suffix';
+        if (poison > 0) {
+          _fx(
+              type == StatusEffectType.poison
+                  ? VfxStyle.poison
+                  : VfxStyle.flame,
+              _memberAimKey(member.id),
+              text: '-$poison',
+              textKind: VfxTextKind.hurt);
+          member.currentHealth = max(0, member.currentHealth - poison);
+          _events.tick(FightStatusTickEvent(
+              target: _memberTarget(member),
+              amount: poison,
+              status: type,
+              round: _roundsStarted));
+          newEntries.add(_LogEntry(
+            member.isPlayer
+                ? '${trFor(lang, 'you_take_damage_prefix')} $poison '
+                    '${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.'
+                : '${member.displayName} ${trFor(lang, 'takes_damage_word')} '
+                    '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.',
+            _LogKind.enemyDamage,
+          ));
+          if (member.isKnockedOut) {
+            if (member.isPlayer) {
+              playerDied = true;
+            } else {
+              _anyKnockedOut = true;
+              _lastKnockedOutAllyName = member.displayName;
+              newEntries.add(_LogEntry(
+                '${member.displayName} ${trFor(lang, 'is_knocked_out_suffix')}',
+                _LogKind.defeat,
+              ));
+              final banter =
+                  _rollBanter(kind: _BanterKind.ko, excludeId: member.id);
+              if (banter != null) newEntries.add(banter);
+            }
           }
         }
       }
@@ -959,6 +1084,8 @@ extension _FightRounds on _FightScreenState {
       enemy.topHitDamage = 0;
       enemy.topHitterId = null;
     }
+    // A rain storm puts the burns out as the round turns.
+    _stormDouseBurns(newEntries, lang);
 
     final sellswordWon = !playerDied && _sellswordStrikes(newEntries, lang);
     // An ambush's first party round (the enemies struck first): the spare
@@ -976,6 +1103,12 @@ extension _FightRounds on _FightScreenState {
     _update(() {
       _log.addAll(newEntries);
       _rollCount = 0;
+      _drawerPoured = 0;
+      _rimeLanded = false;
+      _drawerHeld.clear();
+      _drawerBrimmed = false;
+      _drawerVeinUsed = false;
+      _drawerHandsUsed = false;
       _bonusRolls = _bonusRollsNext;
       _bonusRollsNext = 0;
       _currentFaces.clear();

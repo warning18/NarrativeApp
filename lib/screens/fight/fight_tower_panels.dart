@@ -9,6 +9,13 @@ part of '../fight_screen.dart';
 /// figure), [slim] the plate only, [stacked] the plate over a tall figure.
 enum _PanelMode { wide, slim, stacked }
 
+/// The height of the hero's slim plate on a boss floor: his name, his health
+/// and the row of his effects (statuses, stacks, a shield) in full, under a
+/// straight bottom edge (the user: "just need the bottom bar of the player
+/// panel to be fully horizontal"). The boss's panel keeps its size: the board
+/// grows by what the plate needs.
+const double _heroPlateH = 112;
+
 extension _TowerPanels on _FightScreenState {
   static const double _panelGap = 4;
 
@@ -65,6 +72,7 @@ extension _TowerPanels on _FightScreenState {
       bool insetAtGutterRight = false,
       double plateRight = 0,
       bool showPips = true,
+      bool straightBottom = false,
       Widget? overlay,
       List<Offset> Function(double w, double h)? shape,
     }) =>
@@ -84,7 +92,7 @@ extension _TowerPanels on _FightScreenState {
                       const Offset(6, 6),
                       Offset(w - 6, 6),
                       Offset(w - 6, height - 6),
-                      Offset(6, height - 14),
+                      Offset(6, straightBottom ? height - 6 : height - 14),
                     ]);
           final wide = mode == _PanelMode.wide;
           final stacked = mode == _PanelMode.stacked;
@@ -216,6 +224,13 @@ extension _TowerPanels on _FightScreenState {
           );
         });
 
+    // A fighter with no sprite is anchored on its card (figure_anchors.dart).
+    for (final e in _enemies) {
+      FigureAnchors.setCard(_figureKey(e.key), _enemyCardKey(e.key));
+    }
+    for (final m in _party) {
+      FigureAnchors.setCard(_figureKey(m.id), _memberCardKey(m.id));
+    }
     final foeCards = [
       for (final e in _enemies)
         KeyedSubtree(
@@ -262,11 +277,13 @@ extension _TowerPanels on _FightScreenState {
             : null;
         final heroFrame = heroNorthAsset(heroWalkOf(context));
         if (bossFrame != null && heroFrame != null && figures) {
-          const stripH = 70.0;
-          final bh = total - stripH - _panelGap;
+          // The boss's panel is what it was (a 70 px strip under it); the
+          // hero's plate takes what it needs on top.
+          const stripH = _heroPlateH;
+          final bh = total - 70.0 - _panelGap;
           panelFx.loneFoeX = 0.5;
           return SizedBox(
-            height: total,
+            height: bh + _panelGap + stripH,
             child: Stack(clipBehavior: Clip.none, children: [
               Column(children: [
                 SizedBox(
@@ -282,6 +299,7 @@ extension _TowerPanels on _FightScreenState {
                                 // The odds (Crit, Block...) are drawn over
                                 // the hero, below: he must not hide one.
                                 showPips: false,
+                                straightBottom: true,
                                 plateRight: box.maxWidth * 0.3))),
               ]),
               // The boss stands over its panel's header strip (name, health
@@ -298,10 +316,16 @@ extension _TowerPanels on _FightScreenState {
                     alignment: const Alignment(0.42, 1),
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: BossSceneFigure(
-                          key: const Key('boss_scene_foe'),
-                          asset: bossFrame,
-                          height: bh - 34),
+                      child: FigureAnchorMark(
+                        figure: _enemies.isEmpty
+                            ? null
+                            : _figureKey(_enemies.first.key),
+                        ally: false,
+                        child: BossSceneFigure(
+                            key: const Key('boss_scene_foe'),
+                            asset: bossFrame,
+                            height: bh - 34),
+                      ),
                     ),
                   ),
                 ),
@@ -315,10 +339,19 @@ extension _TowerPanels on _FightScreenState {
                   foe: false,
                   child: Align(
                     alignment: const Alignment(0.62, 0),
-                    child: BossSceneFigure(
-                        key: const Key('boss_scene_hero'),
-                        asset: heroFrame,
-                        height: 92),
+                    child: FigureAnchorMark(
+                      figure: _party.isEmpty
+                          ? null
+                          : _figureKey(_party
+                              .firstWhere((m) => m.isPlayer,
+                                  orElse: () => _party[0])
+                              .id),
+                      ally: true,
+                      child: BossSceneFigure(
+                          key: const Key('boss_scene_hero'),
+                          asset: heroFrame,
+                          height: 92),
+                    ),
                   ),
                 ),
               ),
@@ -343,13 +376,14 @@ extension _TowerPanels on _FightScreenState {
         panelFx.loneFoeX = 0.74;
         // The foe's panel one and a half times taller, "You" slim under it.
         final fh = foeH * 1.5;
+        final ph = max(total - fh - _panelGap, _heroPlateH);
         return Column(children: [
           SizedBox(height: fh, child: panel(fh, true, foeCards, figScale: 1.5)),
           const SizedBox(height: _panelGap),
           SizedBox(
-              height: total - fh - _panelGap,
-              child: panel(total - fh - _panelGap, false, partyCards,
-                  mode: _PanelMode.slim)),
+              height: ph,
+              child: panel(ph, false, partyCards,
+                  mode: _PanelMode.slim, straightBottom: true)),
         ]);
       case TowerPanelLayout.rival:
         // Two tall panels side by side, facing each other, a slanted gutter:
@@ -600,87 +634,6 @@ extension _TowerPanels on _FightScreenState {
     );
   }
 
-  /// A fighter's die as a chip under its bar, like the foe's (v2.10.279, the
-  /// user's pick: the chosen die under the hero): a small violet square with
-  /// what the face on the table does (a blow, a guard, a heal; "?" before the
-  /// roll), then the die's name and its faces, "Lucky Die · d6", and the
-  /// element of the face when it has one. A long press opens the die's sheet,
-  /// as it does on the die.
-  Widget _buildTowerDieChip(_PartyMember actor, Map<String, dynamic> skills,
-      {_FacePreview? preview}) {
-    final lang = ref.watch(appLanguageProvider);
-    final face = _currentFaces[actor.id];
-    final element = face == null ? 'None' : _elementFor(face, skills);
-    final id = actor.equippedDiceId;
-    final name = id == null ? '?' : dieDisplayName(id, language: lang);
-    final text = [
-      name,
-      'd${actor.dieFaces.length}',
-      if (element != 'None') elementLabel(element, lang),
-    ].join(' \u00b7 ');
-    final (IconData? icon, int value) = preview == null
-        ? (null, 0)
-        : preview.damage > 0
-            ? (Icons.bolt, preview.damage)
-            : preview.block > 0
-                ? (Icons.shield_outlined, preview.block)
-                : preview.healing > 0
-                    ? (Icons.add, preview.healing)
-                    : (null, 0);
-    return GestureDetector(
-      key: Key('tower_die_chip_${actor.id}'),
-      behavior: HitTestBehavior.opaque,
-      onLongPress: face == null
-          ? null
-          : () => _showFaceSheet(
-              actor,
-              face,
-              ref.read(localizedDbProvider(diceSchema)).value ?? const {},
-              ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
-              ref.read(localizedDbProvider(itemsSchema)).value ?? const {}),
-      child: Padding(
-        padding: const EdgeInsets.only(right: 4, bottom: 3),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-                color: inkViolet,
-                border: Border.all(color: inkPaper.withValues(alpha: 0.7)),
-                borderRadius: BorderRadius.circular(4)),
-            alignment: Alignment.center,
-            child: icon == null
-                ? const Text('?',
-                    style: TextStyle(
-                        fontFamily: InkFonts.display,
-                        fontSize: 13,
-                        color: inkPaper))
-                : Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(icon, size: IconSize.inline, color: inkPaper),
-                    Text('$value',
-                        style: const TextStyle(
-                            fontFamily: InkFonts.display,
-                            fontSize: 13,
-                            color: inkPaper)),
-                  ]),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(text,
-                key: Key('tower_die_tag_${actor.id}'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: InkFonts.system,
-                    fontSize: 10,
-                    height: 1.1,
-                    color: inkGrey)),
-          ),
-        ]),
-      ),
-    );
-  }
-
   /// The hero's sheet, one tap on its plate (the Tower's lighter nameplates
   /// keep only the name and a thin bar): the health in numbers, the armour
   /// and the damage, and the status marks with their own popins.
@@ -695,7 +648,7 @@ extension _TowerPanels on _FightScreenState {
         data: theme,
         child: TowerPanelStyle(
           child: SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               key: Key('tower_hero_sheet_${member.id}'),
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               child: Column(
@@ -726,6 +679,49 @@ extension _TowerPanels on _FightScreenState {
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
                   ],
+                  // Every mark the panel shows, said once (v2.10.311).
+                  FightMarkLegend(
+                    title: tr(ref, 'mark_legend_title'),
+                    rows: [
+                      (
+                        mark: const FightBracketMark(),
+                        text: tr(ref, 'mark_aim_brackets')
+                      ),
+                      (
+                        mark: const Icon(Icons.shield_outlined,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(
+                            ref,
+                            _armourMeterOn
+                                ? 'armour_meter_tip'
+                                : 'armour_flat_tip')
+                      ),
+                      (
+                        mark: const Icon(Icons.trending_up,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(ref, 'momentum_tip')
+                      ),
+                      (
+                        mark: const Icon(Icons.flag_outlined,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(ref, 'round_tip')
+                            .replaceAll('{n}', '$tideStartRound')
+                      ),
+                      (
+                        mark: const Icon(Icons.more_horiz,
+                            size: IconSize.s24, color: inkPaper),
+                        text: tr(ref, 'mark_top_row')
+                      ),
+                      (
+                        mark: const Text('-5',
+                            style: TextStyle(
+                                fontFamily: InkFonts.display,
+                                fontSize: 15,
+                                color: inkRed)),
+                        text: tr(ref, 'mark_damage_popup')
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
