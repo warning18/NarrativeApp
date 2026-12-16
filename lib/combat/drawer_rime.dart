@@ -9,8 +9,9 @@
 //   Shatter; the Drawer's Chill never freezes a foe two turns running, and
 //   its ice holds against its own Shatter.
 // - Risk: a pour past the top melts every foe's Chill.
-// - Hold a pour (UX-2's long-press on the landed Mana die): the fight holds
-//   a pour that would pass the top; the simulator's bot holds it too.
+// - No hold (the user, 16 December): every Mana face pours the moment it
+//   lands, so a reroll keeps its risk; the bot plays around it by spending
+//   down before the die.
 // - The first build's skills (★): Cold Snap, Still Air, Ice Lance and
 //   Glacier (spells here, never in spells.json: offered to no calling),
 //   Brittle, Rime Bite, Glass Shards and Absolute Zero (passives,
