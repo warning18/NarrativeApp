@@ -32,7 +32,8 @@ These hold for every skill below and for any skill added later. QA's guards
 
 ### Which engine runs (review 2, questions 1 and 2)
 
-- **A Drawer runs one engine: its orientation's** (sparks, Spilt, the chain, or Heat and fusions; Chill is the live system and works for everyone). How the orientation is set (chosen at creation, or found in the run) is the user's call; the rules below hold either way.
+- **A Drawer runs one engine: its orientation's** (sparks, Spilt, the chain, or Heat and fusions; Chill is the live system and works for everyone).
+- **The orientation is chosen at creation** (the user's pick, 16 December 2026): each Drawer picks one of the five; the skills offered follow it; the bridges are the only dip into a second engine. The creation screen's choice is its own PR, after Rime plays.
 - **A bridge works on both sides.** For a Drawer of either orientation it names, it does something with that Drawer's own engine, and it switches on a **small, capped slice** of the other engine, only what the bridge needs. The slices:
 
 | Slice | What it is | Cap |
@@ -141,7 +142,7 @@ Tempest.)
 ### Shared high skills: the bridges (9)
 
 A bridge joins two orientations whose goals fit together. Blood (empty) no longer
-shares a pool goal with Rime (exactly full) or Tempest (over): its bridges to them
+shares a pool goal with Rime (measure the pour) or Tempest (over): its bridges to them
 join Blood's *health* with their *foe effects* instead (finding 7).
 
 Each bridge says what it does for a Drawer of each side (review 2, finding 1; the
@@ -235,12 +236,12 @@ damage; Frenzy doubles one spell a round, not every spell; Bloodhound is a slope
 with a cap (QA: "a gauge, not a threshold"); the *Sanguine Pool* sub-build is gone
 (health into mana is not Blood's identity), Bleed replaces it.
 
-### Rime (exactly full)
+### Rime (measure your pour)
 
 - **Meter:** the live **Chill** on each foe. In a Rime Drawer's fight it **holds**: it does not fall at the foe's turn (the live rule takes 1); Fire, a freeze and going over the top still clear it (revision 3: one landing a round now builds). **On a boss or a foe with phases it falls as the live rule says**: they resist the freeze, so a held Chill would sit at the cap all fight (−30 % on their hits).
-- **Engine:** each time a pour lands the pool **exactly** full (once a round), every foe gains 1 Chill. Ice spells chill as today.
+- **Engine (the user's pick, trigger (a)):** each time a pour lands the pool **exactly on the cost of an Ice spell** the Drawer knows (once a round), the foe that hits hardest and can still freeze gains 1 Chill. *Pour exactly what you will cast.* Ice spells chill as today. (It was "exactly full": a landing came 0.06 times a fight on floors 10+, so Rime was not felt; now 0.9, with 0.6 freezes a fight: `drawer-sweeps.md`.)
 - **Payoff:** the live freeze at 3 Chill (the foe loses its turn, or its landed die with the foes' dice on; a boss resists; never two turns running), and the live Shatter. **Rime's ice holds against the Drawer's own Shatter**: its physical hit on a Frozen foe still strikes critical, and the freeze stays (revision 3: the live rule let the Drawer's own die undo the turn it paid to skip, and Frostlock fought Shatterer).
-- **Risk:** going over the top **melts**: every foe's Chill goes to 0.
+- **Risk:** going over the top **melts**: every foe's Chill goes to 0. The pool's top matters only here (and for Brimming Hand): a pour that would pass it is **held** on the die (hold-a-pour, UX-2's long-press: a HOLD seal, the drop hanging on the die, a dashed ghost in the vial); a second long-press, a reroll of the die or Confirm releases it.
 - **Sub-builds:** *Frostlock* (freeze, a control game), *Shatterer* (freeze, then break), *Bulwark* (defence from exact landings).
 
 | Skill | Tier | Kind / cost | Effect | Serves |
@@ -277,7 +278,10 @@ cost a round's damage, and Rime played under the plain Drawer; at 0 it was a loc
 (+14 points). *Fire is Rime's trade-off, kept on purpose*: Ember Wave melts the
 Drawer's own Chill, and the spell button says so ("melts 4 Chill") before the tap.
 *Winter's Heart* changed because holding a pour made going over the top a choice:
-the huge skill now turns the overflow into Chill instead of saving it.
+the huge skill now turns the overflow into Chill instead of saving it. Under trigger (a)
+it stays a choice the player makes (release a held drop past the top on purpose);
+the Human's Rime cell (the first landing each fight lays 2 Chill) fires about once a
+fight on floors 10+ now that landings come 0.9 times a fight.
 
 ### Confluence (mixing)
 
