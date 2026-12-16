@@ -29,3 +29,10 @@ Verdict: core + starters is today's mage within a point at Heat 0 and 1.7 above 
   (Confluence), the rising chain (Echo) and the exact-landing set-up (Rime) are never exercised by this bot: each orientation needs its own bot policy before a sweep means anything. Two Hands and Brimming
   Hand can only help a mage that mixes spells and watches the pool; the +1.5 points the starters give come from Open Vein, as Core found.
 - The bot does not hold a pour (there is no hold yet).
+
+## Note added 16 December (Core's cast-after fix)
+
+Core found that the simulator had the Drawer **cast before its die**, while in a real fight the Drawer casts **after its pours**; that held the Drawer about 6 points low in every sweep of the core and
+the starters, QA's included: the table above reproduced the old model (the same flaw, so the numbers agree with each other and with Core's at the time). v2.10.349 puts it right (`simDrawerCastsAfter`; the old
+way is `TOWER_SWEEP_DRAWER=...,castfirst`) and Core re-tuned the starters (Open Vein 6 health, Brimming Hand fills a pour 1 or 2 short, the Wisdom bonus once at confirm). The figures to quote
+are the re-tuned ones, in [drawer-sweep-c.md](drawer-sweep-c.md).
