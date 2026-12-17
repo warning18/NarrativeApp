@@ -13916,6 +13916,48 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Fatigue des soins\u00a0: ce soin ne donne que {pct}\u00a0% de sa valeur.',
   },
+  'fury_heavy': {AppLanguage.en: 'HEAVY', AppLanguage.fr: 'LOURD'},
+  'fury_over': {AppLanguage.en: 'OVER', AppLanguage.fr: 'TROP'},
+  'fury_delays_heavy': {
+    AppLanguage.en: 'delays the heavy blow',
+    AppLanguage.fr: 'retarde le coup lourd',
+  },
+  'fury_costs': {AppLanguage.en: 'Costs', AppLanguage.fr: 'Coûte'},
+  'fury_once_round': {
+    AppLanguage.en: 'Once a round, between rolls.',
+    AppLanguage.fr: 'Une fois par tour, entre deux lancers.',
+  },
+  'fury_blood_price': {
+    AppLanguage.en: 'Blood Price',
+    AppLanguage.fr: 'Prix du sang'
+  },
+  'fury_blood_price_tip': {
+    AppLanguage.en: 'At 4 Fury, pay 8% of your max health for the 5th notch.',
+    AppLanguage.fr:
+        'À 4 Fureur, payez 8\u00a0% de votre santé max pour la 5e encoche.',
+  },
+  'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
+  'fury_art_brace_tip': {
+    AppLanguage.en: 'Raises your armour meter by 3.',
+    AppLanguage.fr: 'Élève votre jauge d’armure de 3.',
+  },
+  'fury_art_shoulder_in': {
+    AppLanguage.en: 'Shoulder In',
+    AppLanguage.fr: 'Coup d’épaule'
+  },
+  'fury_art_shoulder_in_tip': {
+    AppLanguage.en:
+        'Your strike this round adds a quarter of the armour meter (at most 6).',
+    AppLanguage.fr:
+        'Votre coup de ce tour ajoute le quart de la jauge d’armure (6 au plus).',
+  },
+  'fury_art_ram': {AppLanguage.en: 'Ram', AppLanguage.fr: 'Bélier'},
+  'fury_art_ram_tip': {
+    AppLanguage.en:
+        'Your strike this round deals the whole armour meter as damage; the meter falls to half.',
+    AppLanguage.fr:
+        'Votre coup de ce tour inflige toute la jauge d’armure en dégâts\u00a0; la jauge tombe de moitié.',
+  },
   'fury_label': {AppLanguage.en: 'Fury', AppLanguage.fr: 'Fureur'},
   'fury_tip': {
     AppLanguage.en:
