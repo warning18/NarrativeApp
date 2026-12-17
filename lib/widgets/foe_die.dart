@@ -83,6 +83,7 @@ class FoeDieGlyph extends StatelessWidget {
     this.hot = false,
     this.broken = false,
     this.stunned = false,
+    this.frozen = false,
   });
 
   /// What the face shows; null is face down ("?").
@@ -93,6 +94,9 @@ class FoeDieGlyph extends StatelessWidget {
   final bool hot;
   final bool broken;
   final bool stunned;
+
+  /// A Frozen foe: the die wears a crust of ice (Art's ice_crust_24).
+  final bool frozen;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +131,16 @@ class FoeDieGlyph extends StatelessWidget {
         ),
         if (broken)
           Positioned.fill(child: CustomPaint(painter: _SlashPainter())),
+        if (frozen)
+          Positioned.fill(
+            child: Image.asset(
+              'assets/visuals/rime/ice_crust_24.png',
+              key: const Key('foe_die_ice_crust'),
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          ),
         if (stunned)
           Positioned(
             right: -size * .18,
@@ -189,6 +203,7 @@ class FoeDieChip extends ConsumerWidget {
       hot: windup,
       broken: view.broken,
       stunned: view.stunned,
+      frozen: view.frozen,
     );
     final label = view.live
         ? null

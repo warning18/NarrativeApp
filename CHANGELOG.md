@@ -14,6 +14,12 @@ isn't reconstructable from git history alone.
   - **Set Your Feet:** once a round, a Defend face you reroll away keeps its block in the armour meter.
   - **True Edge:** a heavy blow in a round where no Fury went past the top Pierces.
   - **Blood Price:** once a round, at 4 Fury, pay 8 % of max health for the 5th. It is the player's choice, offered through the Fury hooks (`carverFuryApi.canPayPrice` / `payPrice`) for UX's Fury bar to show as a button.
+## [2.10.357+1439]
+
+- Art's Drawer elements are wired (UX; Art's hand-offs, the Manager's go).
+  - The four Rime passives carry Art's icons: 16 px in the PASSIVES chips, 32 px in the tap sheet (Rime Bite and Absolute Zero will be redrawn later: a file replace).
+  - A Mana face that lands drops Art's spark orb into the pip it fills on the mana meter.
+  - A Frozen foe's die wears Art's crust of ice.
 
 ## [2.10.356+1438]
 
