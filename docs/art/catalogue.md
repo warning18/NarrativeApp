@@ -318,3 +318,6 @@ pixflux 180x320: shaft2 x3 (a huge stair in the plate itself, lit windows), a bi
 
 ## Rime redraw (17 Dec, cap 4, 4 gens)
 Rime Bite and Absolute Zero redrawn bolder (pixflux 32x32, 2 tries each): `rime_bite` is now a bold frosted tooth, `absolute_zero` a thick six-armed snowflake without the circle. Old files kept as `*_v1.png`. Board `docs/art/boards/rime-passives-v2.png`.
+
+## Tower new style test, BLAME!-mood in medieval stone (17 Dec, cap 20, 12 gens)
+closed_cell x2, closed_vault x2, huge_up x2, huge_down x2, huge_side x2, corridor_m, shaft_m; the full Tower set (cap 75) was withdrawn by the user's new direction (0 gens spent on it). `art/handoff/tower-style-test/`, raw `art/pixellab-towerbg/raw/`, boards `docs/art/boards/tower-style-*.png`.
