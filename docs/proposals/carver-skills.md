@@ -3,8 +3,8 @@
 For the user's "start warrior next" (17 December 2026, through the manager), done as
 the Drawer was (`drawer-skills.md`): one shared core the player feels every round,
 five orientations, three common starters, and per orientation 10 standard, 6 high and
-3 huge skills. **A proposal only: no code, and no number goes live until the
-simulator says so.** The user decides the choices in §7.
+3 huge skills. **No number goes live until the simulator says so.** The user's
+answers to §7 (all six as recommended) are folded in.
 
 Names are placeholders (Narrative names them). Numbers are starting points, set by
 the sweeps.
@@ -434,6 +434,16 @@ cast-after lesson).
 ---
 
 ## 7. Choices for the user
+
+**Answered (17 December 2026, through the manager): all six as recommended.**
+Every striking face carves 1 Fury as it lands, rerolls included; Fury arts, spent as
+well as stored; **Bastion** is the first trial kit; **Riposte** replaces the Warlord;
+a boss hit by Breaker's Stun is Weakened 25 % instead; the Carver is lifted to the
+targets (careful about 15 % / 5 %, fresh floor 14 to 15). The order of work is the
+Drawer's: sweeps of the core alone, the core and the starters, then the Bastion kit
+by floor; then the code, behind `carverCoreLive = false`.
+
+The questions as they were put:
 
 1. **The core's carve.** (a) **Every striking face carves 1 as it lands** (Attack
    and damaging Skill faces) *(recommended)*; (b) Attack faces only; (c) every face,
