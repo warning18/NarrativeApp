@@ -198,8 +198,9 @@ class _FuryChipState extends State<FuryChip> {
               color: c.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                  color:
-                      widget.short ? Palette.flame : c.withValues(alpha: 0.7)),
+                  color: widget.short
+                      ? Colors.red.shade700
+                      : c.withValues(alpha: 0.7)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(widget.name,
