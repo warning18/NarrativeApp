@@ -315,6 +315,16 @@ void main() {
   }
   if (carver.contains('noarts')) simBastionArts = false;
   for (final part in carver) {
+    // kit=towerFace+bastionSlam: only these skills, from floor 1.
+    if (part.startsWith('kit=') && part != 'kit=all') {
+      final names = part.substring(4).split('+').toSet();
+      bastionKitOverride = {
+        for (final k in BastionSkill.values)
+          if (names.contains(k.name)) k,
+      };
+    }
+  }
+  for (final part in carver) {
     if (part.startsWith('only=')) {
       carverStartersOnly = part.substring(5).split('+').toSet();
     }
