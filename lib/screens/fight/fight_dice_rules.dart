@@ -920,8 +920,11 @@ extension _FightDiceRules on _FightScreenState {
                   .round());
           _core.fury = 0;
           _core.heavy = true;
-          // The Lantern Vanguard's heavy blow is Fire and Pierces.
-          _core.piercing = _core.has(Spec.lanternVanguard);
+          // The Lantern Vanguard's heavy blow is Fire and Pierces; the
+          // Carver's True Edge (a starter): a heavy blow in a round with no
+          // overflow Pierces.
+          _core.piercing = _core.has(Spec.lanternVanguard) ||
+              (_carver && _carverOverflow == 0 && _carverEdgeOn);
           entries.add(
               _LogEntry(trFor(lang, 'fury_heavy_log'), _LogKind.playerDamage));
         } else if (!_carver) {

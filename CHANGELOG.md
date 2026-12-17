@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.358+1440]
+
+- The Carver's three starters in the fight, **off** with the Carver (`carverCoreLive` and `carverStartersLive` false; nothing changes in play):
+  - **Set Your Feet:** once a round, a Defend face you reroll away keeps its block in the armour meter.
+  - **True Edge:** a heavy blow in a round where no Fury went past the top Pierces.
+  - **Blood Price:** once a round, at 4 Fury, pay 8 % of max health for the 5th. It is the player's choice, offered through the Fury hooks (`carverFuryApi.canPayPrice` / `payPrice`) for UX's Fury bar to show as a button.
 ## [2.10.357+1439]
 
 - Art's Drawer elements are wired (UX; Art's hand-offs, the Manager's go).

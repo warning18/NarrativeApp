@@ -88,6 +88,46 @@ extension _FightRounds on _FightScreenState {
     }
   }
 
+  /// Set Your Feet (a Carver starter): once a round, a Defend face the
+  /// player rolls away keeps its block in the armour meter, as if it had
+  /// stood ([face] was showing before the reroll).
+  void _carverFeet(_PartyMember actor, DiceFaceResult face) {
+    if (_carverFeetUsed ||
+        face.type != 'Defend' ||
+        !_armourMeterOn ||
+        !_carverFeetOn) {
+      return;
+    }
+    final block = _signedValue(actor, face, keep: true).value;
+    if (block <= 0) return;
+    _carverFeetUsed = true;
+    actor.armourMeter =
+        armourMeterRaised(actor.armourMeter, block, actor.maxHealth);
+  }
+
+  /// Whether Blood Price can carve the last notch now (carver_core.dart).
+  bool _carverCanPayPrice() {
+    if (!_carverPriceOn || _over || _foeTurn) {
+      return false;
+    }
+    final player = _party.firstWhere((m) => m.isPlayer);
+    return carverPriceCovers(_core.fury, player.currentHealth, player.maxHealth,
+        used: _carverPriceUsed);
+  }
+
+  /// Blood Price: Pain's cost in health for the last notch, once a round.
+  void _carverPayPrice() {
+    if (!_carverCanPayPrice()) return;
+    final player = _party.firstWhere((m) => m.isPlayer);
+    _update(() {
+      _carverPriceUsed = true;
+      player.currentHealth -= carverPriceCost(player.maxHealth);
+      _core.fury = furyMax;
+      _log.add(_LogEntry(trFor(ref.read(appLanguageProvider), 'fury_full_log'),
+          _LogKind.info));
+    });
+  }
+
   /// Rolls a die for every acting party member at once — one face per
   /// member, shown side by side — instead of each combatant taking a
   /// separate sequential turn. The first roll of a round just shows its
@@ -163,6 +203,15 @@ extension _FightRounds on _FightScreenState {
       _landing = true;
       _rollingTo = const {};
       _rollCount = rollNumber;
+      // Set Your Feet: a Defend face rolled away keeps its block.
+      if (_carver && isReroll) {
+        for (final actor in acting) {
+          final before = _currentFaces[actor.id];
+          if (!actor.isPlayer || before == null) continue;
+          if (_lockedActorIds.contains(actor.id)) continue;
+          _carverFeet(actor, before);
+        }
+      }
       _currentFaces
         ..clear()
         ..addAll(rolled);
@@ -861,6 +910,8 @@ extension _FightRounds on _FightScreenState {
       _drawerPoured = 0;
       _drawerOverflow = 0;
       _carverOverflow = 0;
+      _carverFeetUsed = false;
+      _carverPriceUsed = false;
       _rimeLanded = false;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
@@ -1123,6 +1174,8 @@ extension _FightRounds on _FightScreenState {
       _drawerPoured = 0;
       _drawerOverflow = 0;
       _carverOverflow = 0;
+      _carverFeetUsed = false;
+      _carverPriceUsed = false;
       _rimeLanded = false;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
