@@ -303,3 +303,6 @@ Heal: one pixflux try (floor ellipse only, 1 gen), so the strip is drawn by code
 
 ## Skill-icon sample, 6 icons (13 Dec)
 pixflux 32x32 Apollo glyphs, reduced by code into today's container: 9 gens (6 + 3 re-draws). `art/handoff/skill-icons-sample/`, raw `art/pixellab-skillicons/`, board `docs/art/boards/skill-icons-sample.png`.
+
+## Drawer elements, batch 1 (17 Dec, go relayed by the Manager, #1656 merged)
+pixflux 32x32 Apollo: spark orb 1, brimming hand 1, open vein 3, two hands 3 (second and third tries), ice crust pixen 24x24 x2 = 10 gens. Reduced by code (icons into the skill-icon diamond, 9 px glyph). `art/handoff/drawer-elements/`, raw `art/pixellab-drawer/`, board `docs/art/boards/drawer-elements.png`.
