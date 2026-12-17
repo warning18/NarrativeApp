@@ -1,0 +1,80 @@
+// The Carver's core (docs/proposals/carver-skills.md, the user's answers of
+// 17 December 2026): the warrior's Fury is carved as the die lands.
+//
+// - A striking face (an Attack face, or a Skill face that deals damage)
+//   carves 1 Fury the moment it lands, on the roll and on every reroll; a
+//   face rerolled away keeps its notch. This replaces "each hit the hero
+//   lands adds 1 Fury".
+// - The top stays [furyMax]: at it, the next damaging face confirmed is the
+//   heavy blow, which spends it all (profession_cores.dart).
+// - A notch carved at the top is the round's overflow: counted for the
+//   round, then lost.
+// - The foes' turn still feeds Fury as today.
+//
+// Behind [carverCoreLive] (off): the playthrough simulator plays it for the
+// sweeps (qa_tower_sweep_test's TOWER_SWEEP_CARVER) before the fight does.
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'profession_cores.dart' show furyMax;
+
+/// Off until the sweeps set its numbers (the user's order of work).
+const bool carverCoreLive = false;
+
+/// Tests and the sweep: true plays the core, false never, null follows
+/// [carverCoreLive].
+@visibleForTesting
+bool? carverCoreOverride;
+
+bool get carverCoreOn => carverCoreOverride ?? carverCoreLive;
+
+/// The calling that carves (the warrior, Narrative's Carver).
+const String carverCallingId = 'warrior';
+
+/// Whether a hero of [professionId] plays the Carver's core.
+bool carverCoreFor(String? professionId) =>
+    carverCoreOn && professionId == carverCallingId;
+
+/// Whether a face of [type] whose skill is [skill] (skills.json, for a
+/// Skill face) strikes, and so carves: an Attack face, or a Skill face
+/// that deals damage and neither heals nor blocks.
+bool carverFaceStrikes(String type, Map<String, dynamic>? skill) {
+  if (type == 'Attack') return true;
+  if (type != 'Skill' || skill == null) return false;
+  final multiplier = (skill['damageMultiplier'] as num?)?.toDouble() ?? 0;
+  final heal = (skill['healAmount'] as num?)?.toInt() ?? 0;
+  final block = (skill['blockAmount'] as num?)?.toInt() ?? 0;
+  return multiplier > 0 && heal <= 0 && block <= 0;
+}
+
+/// One notch carved into [fury]: the Fury after it, and the overflow it
+/// makes (1 when Fury was already at the top).
+({int fury, int overflow}) carverCarve(int fury) => fury >= furyMax
+    ? (fury: furyMax, overflow: 1)
+    : (fury: fury + 1, overflow: 0);
+
+// --- The three starters (carver-skills.md §1) --------------------------------
+//
+// - Set Your Feet: once a round, a Defend face raises the armour meter as
+//   it lands (kept if rerolled away), not at confirm.
+// - Blood Price: once a round, when Fury is one short of the top, Pain's
+//   cost of health carves the last notch.
+// - True Edge: a heavy blow fired in a round with no overflow Pierces.
+
+/// Off with the core.
+const bool carverStartersLive = false;
+
+@visibleForTesting
+bool? carverStartersOverride;
+
+bool get carverStartersOn => carverStartersOverride ?? carverStartersLive;
+
+/// The sweep's ablation: only these starters play ('feet', 'price',
+/// 'edge'); null, all three.
+@visibleForTesting
+Set<String>? carverStartersOnly;
+
+/// Whether a hero of [professionId] knows the starter [id].
+bool carverStarterFor(String? professionId, String id) =>
+    carverCoreFor(professionId) &&
+    carverStartersOn &&
+    (carverStartersOnly?.contains(id) ?? true);

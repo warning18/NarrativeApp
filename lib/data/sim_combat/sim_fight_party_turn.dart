@@ -186,6 +186,9 @@ extension _SimFightPartyTurn on _SimFight {
     if (rounds == 1) simDrawerLastElement = null;
     simDrawerVeinUsed = false;
     simDrawerBrimmed = false;
+    simCarverOverflow = 0;
+    simCarverFeetUsed = false;
+    simCarverPriceUsed = false;
     int castRound() {
       var spellBlock = castOnce();
       // The spell-first player casts again while the mana pays (the fight
@@ -271,6 +274,47 @@ extension _SimFightPartyTurn on _SimFight {
       }
     }
 
+    // The Carver (carver_core.dart): whether a landed face strikes, and
+    // its notch.
+    final carver = core == ProfessionCore.fury && carverCoreFor(c.professionId);
+    bool strikes(DiceFaceResult f) {
+      final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
+          c.diceSkillAssignments[f.faceIndex.toString()]);
+      if (simCarverAttackOnly) return assigned.type == 'Attack';
+      final id = assigned.linkedSkillID.isEmpty
+          ? 'heavy_attack'
+          : assigned.linkedSkillID;
+      return carverFaceStrikes(
+          assigned.type, availableSkills[id] as Map<String, dynamic>?);
+    }
+
+    void carve(DiceFaceResult f) {
+      if (!strikes(f)) return;
+      final cut = carverCarve(fury);
+      fury = cut.fury;
+      simCarverCount.update('notch', (n) => n + 1, ifAbsent: () => 1);
+      if (cut.overflow > 0) {
+        simCarverOverflow++;
+        simCarverCount.update('overflow', (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+
+    // Set Your Feet: a Defend face rolled away keeps its block in the
+    // meter, once a round.
+    void feet(DiceFaceResult f) {
+      if (simCarverFeetUsed ||
+          !armourMeter ||
+          !carverStarterFor(c.professionId, 'feet')) {
+        return;
+      }
+      final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
+          c.diceSkillAssignments[f.faceIndex.toString()]);
+      if (assigned.type != 'Defend') return;
+      simCarverFeetUsed = true;
+      addMeter(s.guardValue(assigned.value, bank: guardBank));
+      simCarverCount.update('feet', (n) => n + 1, ifAbsent: () => 1);
+    }
+
     // Whether [f] lands blank under the Curses and this round's Silence
     // (a cursed blank strikes; a silenced skill face of its own is blank).
     bool blank(DiceFaceResult f) =>
@@ -315,13 +359,20 @@ extension _SimFightPartyTurn on _SimFight {
           !blank(face) &&
           !faceStrikes(face.type);
       if (redraw) broadsideUsed = true;
+      // The fishing Carver (simCarverFish) rerolls for Fury: the notch of
+      // a striking face stays, so it rolls again while one more could not
+      // reach the top.
+      final carveFish = carver &&
+          simCarverFish > 0 &&
+          (simCarverFish >= 2 || strikes(face)) &&
+          fury + (strikes(face) ? 1 : 0) < furyMax;
       // The fishing Drawer (simDrawerFish) rerolls for the pour.
       final fish = drawer &&
           simDrawerFish > 0 &&
           c.mana < c.maxMana &&
           (simDrawerFish >= 2 || face.type == 'Mana');
       again = !spareTurn &&
-          (blank(face) || redraw || weak(face) || fish) &&
+          (blank(face) || redraw || weak(face) || fish || carveFish) &&
           rolls < _maxRolls;
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
@@ -332,6 +383,12 @@ extension _SimFightPartyTurn on _SimFight {
         c.mana = min(c.maxMana, c.mana + pour);
         brim();
         rimeAfterPour(overflow);
+      }
+      // The Carver's core (carver_core.dart): a striking face carves as
+      // it lands, the one rolled away included.
+      if (carver && !blank(face)) {
+        carve(face);
+        if (again) feet(face);
       }
     } while (again);
     face = applyFaceAssignment(
@@ -460,6 +517,29 @@ extension _SimFightPartyTurn on _SimFight {
       );
     }
     var heavy = false;
+    // Blood Price: one short of the top, a striking face may buy the last
+    // notch with Pain's cost (the bot pays above half health).
+    if (carver &&
+        result.damageDealt > 0 &&
+        fury == furyMax - 1 &&
+        !simCarverPriceUsed &&
+        carverStarterFor(c.professionId, 'price') &&
+        c.currentHealth * 2 > c.maxHealth) {
+      final cost = max(1, (c.maxHealth * painHealthShare).round());
+      if (c.currentHealth > cost) {
+        c.currentHealth -= cost;
+        simCarverPriceUsed = true;
+        fury = furyMax;
+        simCarverCount.update('price', (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    final cleanEdge = carver &&
+        fury >= furyMax &&
+        simCarverOverflow == 0 &&
+        carverStarterFor(c.professionId, 'edge');
+    if (carver && result.damageDealt > 0 && fury >= furyMax) {
+      simCarverCount.update('heavy', (n) => n + 1, ifAbsent: () => 1);
+    }
     if (core == ProfessionCore.fury && result.damageDealt > 0) {
       if (fury >= furyMax) {
         result = coreResult(
@@ -476,7 +556,7 @@ extension _SimFightPartyTurn on _SimFight {
         if (armourMeter && has(Spec.lanternVanguard)) {
           addMeter((result.damageDealt * vanguardMeterShare).floor());
         }
-      } else {
+      } else if (!carver) {
         fury++;
       }
     }
@@ -491,6 +571,11 @@ extension _SimFightPartyTurn on _SimFight {
     // The Lantern Vanguard's heavy blow is Fire and Pierces; the
     // Corsair's Verdict counts double and Pierces.
     var piercing = face.hasKeyword(FaceKeyword.pierce);
+    // True Edge: a heavy blow with no overflow this round Pierces.
+    if (heavy && cleanEdge) {
+      piercing = true;
+      simCarverCount.update('edge', (n) => n + 1, ifAbsent: () => 1);
+    }
     if (heavy && has(Spec.lanternVanguard)) {
       element = vanguardElement;
       piercing = true;

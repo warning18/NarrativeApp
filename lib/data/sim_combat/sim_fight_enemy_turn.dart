@@ -440,7 +440,10 @@ extension _SimFightEnemyTurn on _SimFight {
             ? standfastSoak(taken, meter)
             : armourMeterSoak(taken, meter);
         // Fury: a blow the meter stops whole adds 1.
-        if (soak.damage == 0 && core == ProfessionCore.fury && fury < furyMax) {
+        if (soak.damage == 0 &&
+            core == ProfessionCore.fury &&
+            fury < furyMax &&
+            (simCarverStopFury || !carverCoreFor(c.professionId))) {
           fury++;
         }
         taken = soak.damage;
@@ -470,7 +473,11 @@ extension _SimFightEnemyTurn on _SimFight {
         fire -= soaked;
         taken -= soaked;
       }
-      if (core == ProfessionCore.fury && taken > 0) fury++;
+      if (core == ProfessionCore.fury &&
+          taken > 0 &&
+          (simCarverThroughFury || !carverCoreFor(c.professionId))) {
+        fury++;
+      }
       // The Briar Guard: what the guard stopped feeds Fury, and a part of
       // it goes back.
       final stopped = dodged ? 0 : min(moveDamage, moveDamage - taken);

@@ -33,6 +33,8 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
         rimeLandingChillsAllOverride,
         rimeLandingWindowOverride,
         rimeTriggerOverride;
+import 'package:narrative_data_app/combat/carver_core.dart'
+    show carverCoreOverride, carverStartersOnly, carverStartersOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -58,6 +60,11 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simCarverAttackOnly,
+        simCarverCount,
+        simCarverFish,
+        simCarverStopFury,
+        simCarverThroughFury,
         simDrawerCastsAfter,
         simDrawerFish,
         simDrawerTally,
@@ -285,6 +292,23 @@ void main() {
   // (drawer_rime.dart; nofreeze, shatters, saves: its bot's ablations);
   // fish, the bot rerolls a Mana face once poured; fishall, every face
   // while the pool has room.
+  // TOWER_SWEEP_CARVER=on[,...]: the Carver's core (carver_core.dart):
+  // fish / fishall (the bot rerolls for Fury), nostop / nothru (the foes'
+  // turn feeds no Fury for a blow stopped whole / one through), attack (only
+  // Attack faces carve).
+  final carver = sweepEnv('TOWER_SWEEP_CARVER', 'live').split(',');
+  if (carver.contains('on')) carverCoreOverride = true;
+  if (carver.contains('fish')) simCarverFish = 1;
+  if (carver.contains('fishall')) simCarverFish = 2;
+  if (carver.contains('nostop')) simCarverStopFury = false;
+  if (carver.contains('nothru')) simCarverThroughFury = false;
+  if (carver.contains('attack')) simCarverAttackOnly = true;
+  if (carver.contains('starters')) carverStartersOverride = true;
+  for (final part in carver) {
+    if (part.startsWith('only=')) {
+      carverStartersOnly = part.substring(5).split('+').toSet();
+    }
+  }
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
@@ -462,6 +486,8 @@ void main() {
     print('SWEEP $runs climbs');
     // ignore: avoid_print
     if (simDrawerTally.isNotEmpty) print('DRAWER $simDrawerTally');
+    // ignore: avoid_print
+    if (simCarverCount.isNotEmpty) print('CARVER $simCarverCount');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 
