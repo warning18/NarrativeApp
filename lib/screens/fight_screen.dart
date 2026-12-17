@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/armour_meter.dart';
+import '../combat/carver_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
@@ -469,6 +470,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// What the round's pours put past the pool's top (the meter's OVER).
   int _drawerOverflow = 0;
 
+  /// The Carver's core (carver_core.dart): whether the warrior carves
+  /// Fury as a striking face lands, what the round carved past the top
+  /// (the Fury bar's OVER), and the round a blow through last fed Fury
+  /// (once a foes' turn).
+  bool _carver = false;
+  int _carverOverflow = 0;
+  int _carverThroughRound = -1;
+  CarverFuryApi? _furyApi;
+
   /// The spell chip held down: the meter previews its cost.
   SpellSpec? _poolPreview;
 
@@ -899,6 +909,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
     _drawer = drawerCoreFor(session.professionId);
+    _carver = carverCoreFor(session.professionId);
+    if (_carver) {
+      carverFuryApi = _furyApi = CarverFuryApi(
+          fury: () => _core.fury, overflow: () => _carverOverflow);
+    }
     _drawerStarters = drawerStartersFor(session.professionId);
     _rime = drawerRimeFor(session.professionId);
     // The pool's hooks, for UX-2's mana meter and the tests.
@@ -931,6 +946,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   @override
   void dispose() {
     if (identical(drawerPoolApi, _poolApi)) drawerPoolApi = null;
+    if (_furyApi != null && identical(carverFuryApi, _furyApi)) {
+      carverFuryApi = null;
+    }
     _drawerTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();

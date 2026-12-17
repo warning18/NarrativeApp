@@ -738,9 +738,19 @@ extension _FightEnemyTurn on _FightScreenState {
         _lastDamagedMemberId = target.id;
         // A blow that got through feeds the warrior's Fury; with the
         // armour meter, so does a blow the meter stopped whole.
+        // The Carver (carver_core.dart): a blow stopped whole feeds no
+        // Fury, and the blows through feed it once a foes' turn.
+        final carverThrough = _carver &&
+            damageTaken > 0 &&
+            carverThroughOnce &&
+            _carverThroughRound == _roundsStarted;
+        final carverStop = _carver && damageTaken <= 0 && !carverStopFury;
         if ((damageTaken > 0 || meterStoppedWhole) &&
             target.isPlayer &&
-            _core.core == ProfessionCore.fury) {
+            _core.core == ProfessionCore.fury &&
+            !carverThrough &&
+            !carverStop) {
+          if (_carver && damageTaken > 0) _carverThroughRound = _roundsStarted;
           _addFury(_log, lang);
         }
         if (briar > 0) {

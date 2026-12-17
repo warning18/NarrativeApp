@@ -34,6 +34,21 @@ const String carverCallingId = 'warrior';
 bool carverCoreFor(String? professionId) =>
     carverCoreOn && professionId == carverCallingId;
 
+/// The core's levers, set by the sweeps (docs/simulation/carver-sweeps.md):
+/// a blow the armour meter stops whole no longer feeds Fury (lever 1, the
+/// manager's approved base), and a blow that gets through feeds it once a
+/// foes' turn at most, not once a blow (sweep 3).
+const bool carverStopFuryLive = false;
+@visibleForTesting
+bool? carverStopFuryOverride;
+bool get carverStopFury => carverStopFuryOverride ?? carverStopFuryLive;
+
+const bool carverThroughOnceLive = true;
+@visibleForTesting
+bool? carverThroughOnceOverride;
+bool get carverThroughOnce =>
+    carverThroughOnceOverride ?? carverThroughOnceLive;
+
 /// Whether a face of [type] whose skill is [skill] (skills.json, for a
 /// Skill face) strikes, and so carves: an Attack face, or a Skill face
 /// that deals damage and neither heals nor blocks.
@@ -78,3 +93,15 @@ bool carverStarterFor(String? professionId, String id) =>
     carverCoreFor(professionId) &&
     carverStartersOn &&
     (carverStartersOnly?.contains(id) ?? true);
+
+/// The open fight's Fury, for the Fury bar (UX) and the tests: Fury now,
+/// and what the round carved past the top (the bar's OVER +N).
+class CarverFuryApi {
+  const CarverFuryApi({required this.fury, required this.overflow});
+
+  final int Function() fury;
+  final int Function() overflow;
+}
+
+/// The open fight's Fury hooks (null with no Carver fight open).
+CarverFuryApi? carverFuryApi;
