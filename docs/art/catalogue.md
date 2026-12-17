@@ -321,3 +321,6 @@ Rime Bite and Absolute Zero redrawn bolder (pixflux 32x32, 2 tries each): `rime_
 
 ## Tower new style test, BLAME!-mood in medieval stone (17 Dec, cap 20, 12 gens)
 closed_cell x2, closed_vault x2, huge_up x2, huge_down x2, huge_side x2, corridor_m, shaft_m; the full Tower set (cap 75) was withdrawn by the user's new direction (0 gens spent on it). `art/handoff/tower-style-test/`, raw `art/pixellab-towerbg/raw/`, boards `docs/art/boards/tower-style-*.png`.
+
+## Full Tower set (17 Dec, user's go relayed, hard cap 75), progress
+Wave 1 (10 gens): c1 r2 h1 h3 s2 v1 r8 h5 c4 x2. Board `docs/art/boards/tower-full-1.png`. Files `art/handoff/tower-full/plate_<key>.png` (180x320, blue stone and lanterns as in the style test), raw `art/pixellab-towerfull/raw/`, script `art/pixellab-towerfull/gen.py` (key list inside).
