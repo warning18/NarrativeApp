@@ -9473,6 +9473,44 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Lancer en cours…'
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
+  'drawer_starters_label': {
+    AppLanguage.en: 'STARTERS',
+    AppLanguage.fr: 'DÉPARTS'
+  },
+  'drawer_starter_kind': {
+    AppLanguage.en: 'Starter, once a round',
+    AppLanguage.fr: 'Départ, une fois par tour'
+  },
+  'drawer_starter_brimming_hand': {
+    AppLanguage.en: 'Brimming Hand',
+    AppLanguage.fr: 'Main débordante',
+  },
+  'drawer_starter_brimming_hand_tip': {
+    AppLanguage.en:
+        'Once a round, a pour that leaves the pool 1 or 2 short of full fills it.',
+    AppLanguage.fr:
+        'Une fois par tour, un versement qui laisse la réserve à 1 ou 2 du plein la remplit.',
+  },
+  'drawer_starter_open_vein': {
+    AppLanguage.en: 'Open Vein',
+    AppLanguage.fr: 'Veine ouverte'
+  },
+  'drawer_starter_open_vein_tip': {
+    AppLanguage.en:
+        'Once a round, a spell one mana short is paid with 6 health (never your last).',
+    AppLanguage.fr:
+        'Une fois par tour, un sort auquel il manque 1 mana est payé avec 6 santé (jamais votre dernière).',
+  },
+  'drawer_starter_two_hands': {
+    AppLanguage.en: 'Two Hands',
+    AppLanguage.fr: 'Deux mains'
+  },
+  'drawer_starter_two_hands_tip': {
+    AppLanguage.en:
+        'Once a round, a spell of another element than your last one this fight costs 1 less (never under 1).',
+    AppLanguage.fr:
+        'Une fois par tour, un sort d’un autre élément que votre dernier sort de ce combat coûte 1 de moins (jamais sous 1).',
+  },
   'rime_passives_label': {
     AppLanguage.en: 'PASSIVES',
     AppLanguage.fr: 'PASSIFS'
