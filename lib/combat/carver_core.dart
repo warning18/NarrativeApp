@@ -11,8 +11,8 @@
 //   round, then lost.
 // - The foes' turn still feeds Fury as today.
 //
-// Behind [carverCoreLive] (off): the playthrough simulator plays it for the
-// sweeps (qa_tower_sweep_test's TOWER_SWEEP_CARVER) before the fight does.
+// Live since v2.10.362 ([carverCoreLive], the user's go); the sweeps
+// (qa_tower_sweep_test's TOWER_SWEEP_CARVER) set its numbers.
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 import 'dart:math';
@@ -20,8 +20,8 @@ import 'dart:math';
 import 'face_keywords.dart' show painHealthShare;
 import 'profession_cores.dart' show furyMax;
 
-/// Off until the sweeps set its numbers (the user's order of work).
-const bool carverCoreLive = false;
+/// Live since v2.10.362 (the user's go, once the Fury bar was in).
+const bool carverCoreLive = true;
 
 /// Tests and the sweep: true plays the core, false never, null follows
 /// [carverCoreLive].
@@ -78,8 +78,8 @@ bool carverFaceStrikes(String type, Map<String, dynamic>? skill) {
 //   cost of health carves the last notch.
 // - True Edge: a heavy blow fired in a round with no overflow Pierces.
 
-/// Off with the core.
-const bool carverStartersLive = false;
+/// Live with the core (v2.10.362).
+const bool carverStartersLive = true;
 
 @visibleForTesting
 bool? carverStartersOverride;

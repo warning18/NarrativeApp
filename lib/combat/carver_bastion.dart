@@ -10,7 +10,7 @@
 //   the orientations are chosen at creation, a Bastion Carver holds the
 //   kit by Tower floor ([bastionKitAt]), as Rime's trial did.
 //
-// Behind [carverBastionLive] (off) and the core's own switch.
+// Live since v2.10.362 ([carverBastionLive], with the core's own switch).
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -18,8 +18,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'armour_meter.dart' show armourMeterCap;
 import 'carver_core.dart' show carverCoreFor;
 
-/// Off until the sweeps set its numbers.
-const bool carverBastionLive = false;
+/// Live since v2.10.362 (the user's go).
+const bool carverBastionLive = true;
 
 @visibleForTesting
 bool? carverBastionOverride;

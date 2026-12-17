@@ -55,14 +55,13 @@ void main() {
       expect(bastionOverbuiltFury(20, 6, 20), 2);
     });
 
-    test('off with the core', () {
-      carverBastionOverride = true;
-      addTearDown(() => carverBastionOverride = null);
-      expect(carverBastionFor('warrior'), isFalse);
-      carverCoreOverride = true;
-      addTearDown(() => carverCoreOverride = null);
+    test('live with the core, and off with it', () {
+      expect(carverBastionLive, isTrue);
       expect(carverBastionFor('warrior'), isTrue);
       expect(carverBastionFor('mage'), isFalse);
+      carverCoreOverride = false;
+      addTearDown(() => carverCoreOverride = null);
+      expect(carverBastionFor('warrior'), isFalse);
     });
   });
 

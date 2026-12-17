@@ -25,14 +25,15 @@ void main() {
       expect(carverPriceCovers(furyMax - 1, 32, 400, used: false), isFalse);
     });
 
-    test('off with the core', () {
-      carverStartersOverride = true;
-      addTearDown(() => carverStartersOverride = null);
+    test('live with the core, and off with it', () {
+      expect(carverStartersLive, isTrue);
+      expect(carverStarterFor('warrior', 'price'), isTrue);
+      expect(carverStarterFor('mage', 'price'), isFalse);
+      carverCoreOverride = false;
+      addTearDown(() => carverCoreOverride = null);
       expect(carverStarterFor('warrior', 'price'), isFalse,
           reason: 'the core is off');
       carverCoreOverride = true;
-      addTearDown(() => carverCoreOverride = null);
-      expect(carverStarterFor('warrior', 'price'), isTrue);
       carverStartersOnly = {'feet'};
       addTearDown(() => carverStartersOnly = null);
       expect(carverStarterFor('warrior', 'price'), isFalse);

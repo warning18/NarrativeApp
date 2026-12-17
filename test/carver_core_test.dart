@@ -40,12 +40,12 @@ void main() {
     });
 
     test('only the warrior carves, and only when on', () {
-      expect(carverCoreLive, isFalse, reason: 'off until the sweeps say so');
-      expect(carverCoreFor('warrior'), isFalse);
-      carverCoreOverride = true;
-      addTearDown(() => carverCoreOverride = null);
+      expect(carverCoreLive, isTrue, reason: 'live (the user\'s go)');
       expect(carverCoreFor('warrior'), isTrue);
       expect(carverCoreFor('mage'), isFalse);
+      carverCoreOverride = false;
+      addTearDown(() => carverCoreOverride = null);
+      expect(carverCoreFor('warrior'), isFalse);
     });
 
     test('the levers the sweeps set', () {
