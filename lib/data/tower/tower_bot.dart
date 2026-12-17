@@ -173,9 +173,12 @@ SimFightOutcome towerBotFight({
       }
     }
     if (simBastionKit.contains(BastionSkill.bastionSlam)) {
+      // In the Heavy Blow's place (sweep 1: a Slash's place was +4 alone).
       final i = [
         for (var j = 0; j < faces.length; j++)
-          if (faces[j]['type'] == 'Attack' && !placed.containsKey('$j')) j,
+          if (faces[j]['linkedSkillID'] == 'heavy_attack' &&
+              !placed.containsKey('$j'))
+            j,
       ].firstOrNull;
       if (i != null) {
         faces[i] = {

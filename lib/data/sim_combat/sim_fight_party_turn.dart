@@ -525,14 +525,16 @@ extension _SimFightPartyTurn on _SimFight {
     if (carver && simBastionArts && fury >= 2 && fury < furyMax) {
       if (kit.contains(BastionSkill.shoulderIn) &&
           result.damageDealt > 0 &&
-          bastionShoulderBonus(meter) >= 3) {
+          fury == 2 &&
+          bastionShoulderBonus(meter) >= 4) {
         fury -= bastionShoulderCost;
         result = coreResult(result,
             damage: result.damageDealt + bastionShoulderBonus(meter));
         simCarverCount.update('shoulder', (n) => n + 1, ifAbsent: () => 1);
       } else if (kit.contains(BastionSkill.brace) &&
           armourMeter &&
-          meter * 2 < heroMeterCap) {
+          result.damageDealt <= 0 &&
+          meter < bastionBraceMeter) {
         fury -= bastionBraceCost;
         addMeter(bastionBraceMeter);
         simCarverCount.update('brace', (n) => n + 1, ifAbsent: () => 1);

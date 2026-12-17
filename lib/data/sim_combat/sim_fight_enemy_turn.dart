@@ -459,9 +459,7 @@ extension _SimFightEnemyTurn on _SimFight {
         if (soak.damage == 0 &&
             core == ProfessionCore.fury &&
             fury < furyMax &&
-            (simCarverStopFury ||
-                !carverCoreFor(c.professionId) ||
-                simBastionKit.contains(BastionSkill.overbuilt))) {
+            (simCarverStopFury || !carverCoreFor(c.professionId))) {
           fury++;
         }
         // Bastion's Unbroken: once a fight, a blow that would empty the
@@ -472,7 +470,7 @@ extension _SimFightEnemyTurn on _SimFight {
             soak.meter == 0) {
           simBastionUnbrokenUsed = true;
           simCarverCount.update('unbroken', (n) => n + 1, ifAbsent: () => 1);
-          taken = 0;
+          taken = soak.damage ~/ 2;
           meter = 1;
         } else {
           taken = soak.damage;

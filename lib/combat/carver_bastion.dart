@@ -73,8 +73,9 @@ Set<BastionSkill> bastionKitAt(int towerFloor) =>
 /// The live skill on Bastion Slam's face.
 const String bastionSlamSkillId = 'warrior_bastion_slam';
 
-/// Tower Face: a Guard of 2, Steady (worth 3, can't be rerolled away).
-const int bastionTowerFaceValue = 2;
+/// Tower Face: the Guard made Steady (worth 1 more, can't be rerolled
+/// away). Sweep 1: a Guard of 2 was +4 points alone.
+const int bastionTowerFaceValue = 1;
 
 /// Brace: 2 Fury for +3 to the meter.
 const int bastionBraceCost = 2;
@@ -89,8 +90,8 @@ int bastionShoulderBonus(int meter) =>
 /// Ram: 4 Fury; the whole meter as damage, and the meter falls to half.
 const int bastionRamCost = 4;
 
-/// Overbuilt: block past the cap carves 1 Fury per 3 (once a round); and a
-/// blow the meter stops whole carves 1 (the notch the core gave up).
+/// Overbuilt: block past the cap carves 1 Fury per 3 (once a round).
+/// Sweep 1: giving back the core's "stopped whole" notch was +2.5 alone.
 const int bastionOverbuiltPer = 3;
 
 /// Bedrock: the meter's cap is this share of max health (not half).
