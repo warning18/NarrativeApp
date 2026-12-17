@@ -77,8 +77,11 @@ branch `claude/apk-workflow-issue-24c8hx` is retired. Its handoff note is
   12 November 2026: redrawn in the new style, each keeping its emblem, its main
   colour and the folds of its cloth, in the Apollo palette
   (`docs/art/palette-apollo.md`), which the skill icons and effects use too.
-  Picture first for every category; state the cost of a call before making it
-  and ask the user before a batch above about 30 generations.
+  Picture first for every category; state the cost of a call before making it.
+  The user's decision of 17 December 2026: the "go" for a batch may come from the
+  user or from the manager, who relays it with the batch and its cap; Art no
+  longer waits for the user to type it in its own session. A batch above about
+  30 generations still needs the user's approval, which the manager relays.
 
 **Maps owns:**
 - the room and place plans: `lib/data/room_plan.dart`, `place_plan.dart`,
