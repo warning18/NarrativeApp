@@ -52,6 +52,42 @@ bool simRimeSpendDown = false;
 /// freeze is in reach (the Chill holds in a Rime fight).
 bool simRimeBuilds = false;
 
+/// The sweep's fishing Carver (carver_core.dart): 1, a striking face that
+/// has carved is rerolled while Fury stays under the top (the notch is
+/// kept); 2, every face is rerolled while Fury is under the top and rolls
+/// are left. 0: the bot's own rerolls only.
+int simCarverFish = 0;
+
+/// The sweep's Carver levers (carver-skills.md §0; the core's own, a blow
+/// stopped whole and blows through once a turn, are carver_core.dart's
+/// carverStopFury and carverThroughOnce): whether a blow that gets through
+/// feeds Fury at all, and whether only Attack faces carve.
+bool simCarverThroughFury = true;
+bool simCarverAttackOnly = false;
+
+/// Whether a blow got through and fed Fury this foes' turn.
+bool simCarverThroughFed = false;
+
+/// The Carver's round: its overflow so far, and the starters used.
+int simCarverOverflow = 0;
+bool simCarverFeetUsed = false;
+bool simCarverPriceUsed = false;
+
+/// The Bastion kit the sweep's Carver holds this fight (carver_bastion.dart),
+/// set by the Tower's bot by floor; empty outside a Bastion fight.
+Set<BastionSkill> simBastionKit = const {};
+
+/// Bastion's once-a-fight and once-a-round uses.
+bool simBastionUnbrokenUsed = false;
+bool simBastionOverbuiltUsed = false;
+
+/// The sweep's Bastion bot: whether it spends Fury on the arts.
+bool simBastionArts = true;
+
+/// The Carver's events the sweep's climbs saw (notches carved, overflow,
+/// heavy blows, fights): the income read.
+final Map<String, int> simCarverCount = {};
+
 /// Whether the simulated Drawer casts after its die (as the fight lets it:
 /// the pour first), not before like the other callings.
 bool simDrawerCastsAfter = true;

@@ -67,6 +67,27 @@ extension _FightRounds on _FightScreenState {
     _drawerChanged();
   }
 
+  /// The Carver's core (carver_core.dart): [face], just landed on the
+  /// player's die, carves 1 Fury if it strikes (an Attack face, or a Skill
+  /// face that deals damage); at the top, the notch is the round's
+  /// overflow. The confirm adds no Fury for the hit.
+  void _carverCarveFace(DiceFaceResult face, Map<String, dynamic> skills) {
+    final skill = face.type == 'Skill'
+        ? skills[face.linkedSkillID.isEmpty
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
+        : null;
+    if (!carverFaceStrikes(face.type, skill)) return;
+    final cut = carverCarve(_core.fury);
+    _carverOverflow += cut.overflow;
+    if (cut.fury == _core.fury) return;
+    _core.fury = cut.fury;
+    if (_core.fury == furyMax) {
+      _log.add(_LogEntry(trFor(ref.read(appLanguageProvider), 'fury_full_log'),
+          _LogKind.info));
+    }
+  }
+
   /// Rolls a die for every acting party member at once — one face per
   /// member, shown side by side — instead of each combatant taking a
   /// separate sequential turn. The first roll of a round just shows its
@@ -152,6 +173,15 @@ extension _FightRounds on _FightScreenState {
           if (!actor.isPlayer || face == null) continue;
           if (isReroll && _lockedActorIds.contains(actor.id)) continue;
           _drawerPourFace(actor, face);
+        }
+      }
+      // The Carver carves a striking face as it lands (a kept die once).
+      if (_carver) {
+        for (final actor in acting) {
+          final face = rolled[actor.id];
+          if (!actor.isPlayer || face == null) continue;
+          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
+          _carverCarveFace(face, skills);
         }
       }
       if (_core.broadsideFired) {
@@ -830,6 +860,7 @@ extension _FightRounds on _FightScreenState {
       _rollCount = 0;
       _drawerPoured = 0;
       _drawerOverflow = 0;
+      _carverOverflow = 0;
       _rimeLanded = false;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
@@ -1091,6 +1122,7 @@ extension _FightRounds on _FightScreenState {
       _rollCount = 0;
       _drawerPoured = 0;
       _drawerOverflow = 0;
+      _carverOverflow = 0;
       _rimeLanded = false;
       _drawerBrimmed = false;
       _drawerVeinUsed = false;

@@ -33,6 +33,19 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
         rimeLandingChillsAllOverride,
         rimeLandingWindowOverride,
         rimeTriggerOverride;
+import 'package:narrative_data_app/combat/carver_bastion.dart'
+    show
+        BastionSkill,
+        bastionKitDrop,
+        bastionKitOverride,
+        carverBastionOverride;
+import 'package:narrative_data_app/combat/carver_core.dart'
+    show
+        carverCoreOverride,
+        carverStartersOnly,
+        carverStartersOverride,
+        carverStopFuryOverride,
+        carverThroughOnceOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -58,6 +71,11 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simBastionArts,
+        simCarverAttackOnly,
+        simCarverCount,
+        simCarverFish,
+        simCarverThroughFury,
         simDrawerCastsAfter,
         simDrawerFish,
         simDrawerTally,
@@ -285,6 +303,56 @@ void main() {
   // (drawer_rime.dart; nofreeze, shatters, saves: its bot's ablations);
   // fish, the bot rerolls a Mana face once poured; fishall, every face
   // while the pool has room.
+  // TOWER_SWEEP_CARVER=on[,...]: the Carver's core (carver_core.dart):
+  // fish / fishall (the bot rerolls for Fury); stop / nostop (a blow the
+  // meter stops whole feeds Fury, or not: the core's default is not);
+  // thruonce / thruall (blows through feed Fury once a foes' turn, the
+  // default, or once a blow); nothru (never); attack (only Attack faces
+  // carve); starters, only=feet+price+edge; bastion, kit=all, kit=<skills>,
+  // drop=<skills>, noarts (the Bastion trial kit).
+  final carver = sweepEnv('TOWER_SWEEP_CARVER', 'live').split(',');
+  if (carver.contains('on')) carverCoreOverride = true;
+  if (carver.contains('fish')) simCarverFish = 1;
+  if (carver.contains('fishall')) simCarverFish = 2;
+  if (carver.contains('nostop')) carverStopFuryOverride = false;
+  if (carver.contains('stop')) carverStopFuryOverride = true;
+  if (carver.contains('nothru')) simCarverThroughFury = false;
+  if (carver.contains('attack')) simCarverAttackOnly = true;
+  if (carver.contains('starters')) carverStartersOverride = true;
+  // bastion: the Bastion trial kit by floor; kit=all, the whole kit from
+  // floor 1; noarts, the bot spends no Fury on the arts.
+  if (carver.contains('bastion')) carverBastionOverride = true;
+  if (carver.contains('kit=all')) {
+    bastionKitOverride = BastionSkill.values.toSet();
+  }
+  if (carver.contains('noarts')) simBastionArts = false;
+  if (carver.contains('thruonce')) carverThroughOnceOverride = true;
+  if (carver.contains('thruall')) carverThroughOnceOverride = false;
+  for (final part in carver) {
+    // drop=unbroken+ram: the kit by floor without these skills.
+    if (part.startsWith('drop=')) {
+      final names = part.substring(5).split('+').toSet();
+      bastionKitDrop = {
+        for (final k in BastionSkill.values)
+          if (names.contains(k.name)) k,
+      };
+    }
+  }
+  for (final part in carver) {
+    // kit=towerFace+bastionSlam: only these skills, from floor 1.
+    if (part.startsWith('kit=') && part != 'kit=all') {
+      final names = part.substring(4).split('+').toSet();
+      bastionKitOverride = {
+        for (final k in BastionSkill.values)
+          if (names.contains(k.name)) k,
+      };
+    }
+  }
+  for (final part in carver) {
+    if (part.startsWith('only=')) {
+      carverStartersOnly = part.substring(5).split('+').toSet();
+    }
+  }
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
@@ -462,6 +530,8 @@ void main() {
     print('SWEEP $runs climbs');
     // ignore: avoid_print
     if (simDrawerTally.isNotEmpty) print('DRAWER $simDrawerTally');
+    // ignore: avoid_print
+    if (simCarverCount.isNotEmpty) print('CARVER $simCarverCount');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 

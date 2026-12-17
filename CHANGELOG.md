@@ -15,6 +15,13 @@ isn't reconstructable from git history alone.
   - A Mana face that lands drops Art's spark orb into the pip it fills on the mana meter.
   - A Frozen foe's die wears Art's crust of ice.
 
+## [2.10.356+1438]
+
+- The warrior's rework, the Carver: its core, built and swept, **off** (`carverCoreLive = false`; nothing changes in play). Proposal: `carver-skills.md` (claude/core-professions); numbers: `docs/simulation/carver-sweeps.md`.
+  - **Carve as it lands:** a striking face (an Attack face, or a Skill face that deals damage) adds 1 Fury the moment it lands, on the roll and on every reroll; a face rerolled away keeps its notch, and the hit adds none at confirm. Fury still tops out at 5, where the next damaging face is the heavy blow ×2.5. A notch past 5 is the round's overflow, lost.
+  - **Two levers the sweeps chose:** a blow the armour meter stops whole no longer adds Fury, and blows that get through add Fury once per foes' turn, not once per blow.
+  - The simulator also plays the three starters (Set Your Feet, Blood Price, True Edge) and the Bastion trial kit by floor, for the sweeps only. At 4,000 seeds the careful warrior goes from 11.1 % / 2.8 % (Heat 0 / 3) to 14.6 % / 4.5 % with the core and starters, 16.2 % / 4.8 % with the Bastion kit; the fresh warrior from floor 11.3 to 13.6 and 14.0.
+
 ## [2.10.355+1437]
 
 - The Rime passives show on the fight screen (UX, the Manager's flow-walk finding). A Rime Drawer's fight lists the passives it holds (Brittle, Rime Bite, Glass Shards, Absolute Zero; they unlock by Tower floor) as small chips in a PASSIVES strip above the mana row; a tap on one reads its sentence.
