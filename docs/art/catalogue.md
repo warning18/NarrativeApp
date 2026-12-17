@@ -309,3 +309,6 @@ pixflux 32x32 Apollo: spark orb 1, brimming hand 1, open vein 3, two hands 3 (se
 
 ## Tower backgrounds test batch (17 Dec, go relayed by the Manager)
 pixflux 180x320 Apollo forced: corridor x3, shaft x3; transparent props: 3 stairs x2, pipes x2, windows x2, bedrolls, cairn = 18 gens. `art/handoff/tower-bg-test/`, raw `art/pixellab-towerbg/`, boards `docs/art/boards/tower-bg-test.png`, `tower-bg-candidates.png`.
+
+## Rime passive icons (17 Dec, go relayed by the Manager)
+pixflux 32x32 Apollo, thick-silhouette prompts: 4 tries + 3 re-draws = 7 gens; reduced to 16x16 (14 px glyph) and an exact 2x 32x32. `art/handoff/rime-passives/`, raw `art/pixellab-rime/`, board `docs/art/boards/rime-passives.png`.
