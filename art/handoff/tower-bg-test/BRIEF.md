@@ -1,0 +1,8 @@
+# Tower backgrounds, test batch (18 gens), for the user to judge; not for wiring yet
+
+Files (180x320 plates and transparent props, Apollo forced, raw PixelLab output, no ink recolour yet; the band plates were recoloured to the 17 ink greys, I do that once a plate is picked):
+- `bg_corridor.png` (Lamp-Stitch Corridor, seed 9), `bg_corridor_b.png` (seed 7); `bg_shaft.png` (The Open Shaft, seed 8), `bg_shaft_b.png` (seed 9). Three corridor tries and three shaft tries were generated; corridor 8 is `art/pixellab-towerbg/raw/corridor_1.png`, shaft 7 is `shaft_0.png`.
+- Stairs: `stair_spiral.png` (96x96), `stair_broken.png`, `stair_bridge.png`. Silhouettes: `sil_pipes.png` (180x160, has an opaque base band: crop it), `sil_windows.png` (a dark block with lit windows: crop or use at partial alpha). Dressings: `dress_bedrolls.png`, `dress_cairn.png` (32x32).
+Board `docs/art/boards/tower-bg-test.png`: each plate with the fire (x 122, feet 301), the seated hero (x 68), the foe banner zone (white frame, x 137-180), props layered, and the two fight crops (scene middle, floor, 2:1). Candidates `docs/art/boards/tower-bg-candidates.png`.
+Honest read: the corridor works as a floor-band plate: the stage strip stays calm and the fight crops read. The shaft's floor is a narrow ledge at the bottom (feet land on it) and its middle is dark and empty: it needs the windows layer and a stair to read as huge. The spiral is thin, the broken flight and bridge are small; pipes are good; the windows layer needs its dark block cropped.
+Cost 18 gens (cap 20): corridor 3, shaft 3, 3 stairs x2, 2 silhouettes x2, 2 dressings x1. Calls in `art/pixellab-towerbg/jobs.json`, script `gen.py`.

@@ -306,3 +306,6 @@ pixflux 32x32 Apollo glyphs, reduced by code into today's container: 9 gens (6 +
 
 ## Drawer elements, batch 1 (17 Dec, go relayed by the Manager, #1656 merged)
 pixflux 32x32 Apollo: spark orb 1, brimming hand 1, open vein 3, two hands 3 (second and third tries), ice crust pixen 24x24 x2 = 10 gens. Reduced by code (icons into the skill-icon diamond, 9 px glyph). `art/handoff/drawer-elements/`, raw `art/pixellab-drawer/`, board `docs/art/boards/drawer-elements.png`.
+
+## Tower backgrounds test batch (17 Dec, go relayed by the Manager)
+pixflux 180x320 Apollo forced: corridor x3, shaft x3; transparent props: 3 stairs x2, pipes x2, windows x2, bedrolls, cairn = 18 gens. `art/handoff/tower-bg-test/`, raw `art/pixellab-towerbg/`, boards `docs/art/boards/tower-bg-test.png`, `tower-bg-candidates.png`.
