@@ -249,6 +249,7 @@ class FoeDieView {
     required this.broken,
     required this.stunned,
     required this.gone,
+    this.frozen = false,
   });
 
   /// The foe (its key in the fight, its enemies.json id).
@@ -287,6 +288,9 @@ class FoeDieView {
 
   /// Fallen (or fled) this round.
   final bool gone;
+
+  /// Frozen (the Chill's freeze): the die wears a crust of ice.
+  final bool frozen;
 }
 
 /// The view of one foe's die (see [FoeDieView]) from what the fight holds:
@@ -306,6 +310,7 @@ FoeDieView foeDieViewOf({
   bool broken = false,
   bool stunned = false,
   bool gone = false,
+  bool frozen = false,
 }) {
   final shows = tier == TelegraphTier.category || tier == TelegraphTier.full;
   return FoeDieView(
@@ -323,5 +328,6 @@ FoeDieView foeDieViewOf({
     broken: broken,
     stunned: stunned,
     gone: gone,
+    frozen: frozen,
   );
 }

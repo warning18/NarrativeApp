@@ -29,9 +29,14 @@ void main() {
     expect(find.byKey(const Key('rime_passive_rimeBite')), findsOneWidget);
     expect(find.byKey(const Key('rime_passive_glassShards')), findsNothing,
         reason: 'only the passives held show');
+    expect(
+        find.byKey(const Key('rime_passive_icon_brittle_16')), findsOneWidget,
+        reason: 'Art\'s icon leads the chip');
     await tester.tap(find.byKey(const Key('rime_passive_brittle')));
     await settle(tester);
     expect(find.byKey(const Key('rime_passive_sheet_brittle')), findsOneWidget);
     expect(find.textContaining('+50%'), findsOneWidget);
+    expect(
+        find.byKey(const Key('rime_passive_icon_brittle_32')), findsOneWidget);
   });
 }

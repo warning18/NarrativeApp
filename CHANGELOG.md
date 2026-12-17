@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.357+1439]
+
+- Art's Drawer elements are wired (UX; Art's hand-offs, the Manager's go).
+  - The four Rime passives carry Art's icons: 16 px in the PASSIVES chips, 32 px in the tap sheet (Rime Bite and Absolute Zero will be redrawn later: a file replace).
+  - A Mana face that lands drops Art's spark orb into the pip it fills on the mana meter.
+  - A Frozen foe's die wears Art's crust of ice.
+
 ## [2.10.356+1438]
 
 - The warrior's rework, the Carver: its core, built and swept, **off** (`carverCoreLive = false`; nothing changes in play). Proposal: `carver-skills.md` (claude/core-professions); numbers: `docs/simulation/carver-sweeps.md`.

@@ -48,4 +48,14 @@ void main() {
     expect(isPoolHold(const Duration(milliseconds: 350)), isTrue);
     expect(isPoolHold(const Duration(seconds: 2)), isTrue);
   });
+
+  testWidgets('a pour drops Art\'s spark orb into the pip it filled',
+      (tester) async {
+    await tester.pumpWidget(_wrap(const PoolMeter(mana: 1, maxMana: 6)));
+    expect(find.byKey(const Key('pool_spark_orb')), findsNothing);
+    await tester.pumpWidget(_wrap(const PoolMeter(mana: 2, maxMana: 6)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('pool_spark_orb')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

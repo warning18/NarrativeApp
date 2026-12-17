@@ -270,6 +270,7 @@ extension _FightFoeDice on _FightScreenState {
               stunned: enemy.statusEffects
                   .any((e) => e.type == StatusEffectType.stun),
               gone: !enemy.isAlive,
+              frozen: isFrozen(enemy.statusEffects),
             ),
       ];
 }
