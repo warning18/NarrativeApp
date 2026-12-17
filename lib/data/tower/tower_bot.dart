@@ -154,7 +154,8 @@ SimFightOutcome towerBotFight({
   // chosen at creation, the sweep gives its kit by floor; Tower Face takes
   // the first Guard's place on the die, Bastion Slam the first plain
   // Attack's, for the fight.
-  final bastion = carverBastionFor(hero.professionId);
+  final bastion =
+      carverBastionFor(hero.professionId) && run.rules >= towerCarverRules;
   simBastionKit = bastion ? bastionKitAt(floor.floor) : const {};
   simBastionUnbrokenUsed = false;
   if (bastion) {
@@ -185,7 +186,7 @@ SimFightOutcome towerBotFight({
     foeRealDice: run.foeRealDice,
     armourMeter: run.armourMeter,
     // The Carver (carver_core.dart), as the app's Tower fight.
-    carverOn: carverCoreFor(hero.professionId),
+    carverOn: carverCoreFor(hero.professionId) && run.rules >= towerCarverRules,
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
     enemies: enemies,

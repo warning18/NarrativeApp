@@ -172,6 +172,10 @@ const int towerRulesLive = 22;
 /// damage, the recovery), not the forced ambush.
 const int towerQuietEarlyRules = 22;
 
+/// The first rules on which the warrior plays the Carver (carver_core.dart,
+/// v2.10.362): a climb begun before keeps the warrior it began with.
+const int towerCarverRules = 22;
+
 /// The newest rules a climb can play (towerStart clamps to it).
 const int towerRulesMax = 22;
 

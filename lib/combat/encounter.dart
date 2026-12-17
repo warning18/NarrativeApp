@@ -80,6 +80,7 @@ class EncounterModifiers {
     this.foeDiceRead = 0,
     this.foeRealDice = false,
     this.armourMeter = false,
+    this.towerCarver = true,
     this.towerBlowCap,
     this.towerFastRounds = false,
     this.towerPresence = 0,
@@ -234,6 +235,11 @@ class EncounterModifiers {
   /// armourMeterStoryOn as it opens instead.
   final bool armourMeter;
 
+  /// The Carver (carver_core.dart) in a Tower fight: false for a climb begun
+  /// on rules before [towerCarverRules] (tower_tables.dart), which keeps the
+  /// warrior it began with. Read only with [tower].
+  final bool towerCarver;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -337,6 +343,7 @@ class EncounterModifiers {
         foeDiceRead: foeDiceRead,
         foeRealDice: foeRealDice,
         armourMeter: armourMeter,
+        towerCarver: towerCarver,
         towerBlowCap: towerBlowCap,
         towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
