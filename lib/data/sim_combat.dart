@@ -1213,6 +1213,7 @@ SimFightOutcome simulateSimFight({
   double? blowCapShare,
   bool foeRealDice = false,
   bool armourMeter = false,
+  bool carverOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
   recap?.foesRolled(
@@ -1256,6 +1257,7 @@ SimFightOutcome simulateSimFight({
     blowCapShare: blowCapShare,
     foeRealDice: foeRealDice,
     armourMeter: armourMeter,
+    carverOn: carverOn,
     rimeSkills: rimeSkills,
   ).._setup();
   return fight.run();

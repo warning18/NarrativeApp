@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.362+1444]
+
+- In the Tower, the warrior plays as the Carver (the user's go); story fights keep today's warrior until their bosses are tuned for it, and a climb begun before this version keeps the warrior it began with. What a warrior player notices in the Tower:
+  - **Fury fills as your die lands**, on the first roll and on every reroll: an Attack face, or a skill face that hits, adds 1 the moment it lands, and a face you reroll away keeps its point. Your hit adds none at confirm. The heavy blow at 5 Fury comes about twice as often, so rerolling now fishes for Fury as well as for a better face. Past 5, the bar shows OVER: that Fury is lost.
+  - **The foes' turn feeds Fury less:** a blow your armour stops whole adds none, and blows that get through add 1 a turn, not 1 each.
+  - **Three starters:** Set Your Feet (once a round, a Guard you reroll away keeps its block in your armour), True Edge (a heavy blow in a round with nothing past 5 Pierces), and Blood Price (once a round, at 4 Fury, pay 8 % of your max health for the 5th, from the Fury bar).
+  - **In the Tower, the Bastion kit comes by floor:** your Guard becomes a Steady Tower Face (floor 2) and your Heavy Blow face a Bastion Slam (floor 3); the Fury bar offers Shoulder In (floor 2), Brace (5) and Ram (16), each once a round for Fury; Overbuilt (8) turns armour past its cap into Fury, Bedrock (12) raises your armour's cap, and Unbroken (22) halves a blow that would empty your armour, once a fight.
+  - In the simulator the careful warrior now wins about 16 % of Tower climbs at Heat 0 (was 11 %) and 5 % at Heat 3 (was 3 %), and a fresh warrior reaches floor 14 (was 11).
+
 ## [2.10.361+1443]
 
 - The Carver's Fury bar (UX, the user's OK of the pictures; behind the Carver switches, which stay off).

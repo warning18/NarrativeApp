@@ -11,8 +11,8 @@
 //   round, then lost.
 // - The foes' turn still feeds Fury as today.
 //
-// Behind [carverCoreLive] (off): the playthrough simulator plays it for the
-// sweeps (qa_tower_sweep_test's TOWER_SWEEP_CARVER) before the fight does.
+// Live since v2.10.362 ([carverCoreLive], the user's go); the sweeps
+// (qa_tower_sweep_test's TOWER_SWEEP_CARVER) set its numbers.
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 import 'dart:math';
@@ -20,8 +20,8 @@ import 'dart:math';
 import 'face_keywords.dart' show painHealthShare;
 import 'profession_cores.dart' show furyMax;
 
-/// Off until the sweeps set its numbers (the user's order of work).
-const bool carverCoreLive = false;
+/// Live since v2.10.362 (the user's go, once the Fury bar was in).
+const bool carverCoreLive = true;
 
 /// Tests and the sweep: true plays the core, false never, null follows
 /// [carverCoreLive].
@@ -30,12 +30,22 @@ bool? carverCoreOverride;
 
 bool get carverCoreOn => carverCoreOverride ?? carverCoreLive;
 
+/// In story fights: off (v2.10.362). The Carver's numbers were tuned on
+/// the Tower sweep; in the story it moved the warrior's bosses
+/// (boss_balance_test) before the story was re-tuned for it, as the armour
+/// meter's story switch waits too.
+const bool carverStoryLive = false;
+@visibleForTesting
+bool? carverStoryOverride;
+bool get carverStoryOn => carverStoryOverride ?? carverStoryLive;
+
 /// The calling that carves (the warrior, Narrative's Carver).
 const String carverCallingId = 'warrior';
 
-/// Whether a hero of [professionId] plays the Carver's core.
-bool carverCoreFor(String? professionId) =>
-    carverCoreOn && professionId == carverCallingId;
+/// Whether a hero of [professionId] plays the Carver's core, in a Tower
+/// fight ([tower]) or a story fight (only when [carverStoryOn]).
+bool carverCoreFor(String? professionId, {bool tower = true}) =>
+    carverCoreOn && professionId == carverCallingId && (tower || carverStoryOn);
 
 /// The core's levers, set by the sweeps (docs/simulation/carver-sweeps.md):
 /// a blow the armour meter stops whole no longer feeds Fury (lever 1, the
@@ -78,8 +88,8 @@ bool carverFaceStrikes(String type, Map<String, dynamic>? skill) {
 //   cost of health carves the last notch.
 // - True Edge: a heavy blow fired in a round with no overflow Pierces.
 
-/// Off with the core.
-const bool carverStartersLive = false;
+/// Live with the core (v2.10.362).
+const bool carverStartersLive = true;
 
 @visibleForTesting
 bool? carverStartersOverride;

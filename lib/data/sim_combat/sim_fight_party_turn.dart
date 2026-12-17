@@ -277,7 +277,7 @@ extension _SimFightPartyTurn on _SimFight {
 
     // The Carver (carver_core.dart): whether a landed face strikes, and
     // its notch.
-    final carver = core == ProfessionCore.fury && carverCoreFor(c.professionId);
+    final carver = core == ProfessionCore.fury && carverOn;
     bool strikes(DiceFaceResult f) {
       final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
           c.diceSkillAssignments[f.faceIndex.toString()]);

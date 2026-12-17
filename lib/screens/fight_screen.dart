@@ -939,7 +939,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
     _drawer = drawerCoreFor(session.professionId);
-    _carver = carverCoreFor(session.professionId);
+    // A climb begun before the Carver's rules keeps the warrior it began
+    // with (EncounterModifiers.towerCarver).
+    _carver =
+        carverCoreFor(session.professionId, tower: widget.modifiers.tower) &&
+            (!widget.modifiers.tower || widget.modifiers.towerCarver);
     if (_carver) {
       _carverFeetOn = carverStarterFor(session.professionId, 'feet');
       _carverPriceOn = carverStarterFor(session.professionId, 'price');

@@ -20,14 +20,15 @@ import 'skill_fight_harness.dart' show gamedata, pumpUntil, settle, shows;
 import 'support/pump.dart';
 
 /// A warrior with a die of [faces] (a one-face Slash die) in a fight under
-/// [modifiers].
+/// [modifiers] (a Tower fight: the Carver plays in the Tower).
 Future<void> enterCarverFight(WidgetTester tester,
     {List<Map<String, dynamic>> faces = const [
       {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
     ],
     EncounterModifiers modifiers = const EncounterModifiers(
         forcedCondition: BattlefieldCondition.highGround,
-        forcedGoal: FightGoal.slay)}) async {
+        forcedGoal: FightGoal.slay,
+        tower: true)}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
