@@ -911,6 +911,12 @@ extension _FightDiceRules on _FightScreenState {
             .add(_LogEntry(trFor(lang, 'flurry_log'), _LogKind.playerDamage));
       case ProfessionCore.fury:
         if (result.damageDealt <= 0) return;
+        // Bastion's Shoulder In: the strike leans on the meter.
+        if (_bastionShoulder > 0) {
+          result =
+              coreResult(result, damage: result.damageDealt + _bastionShoulder);
+          _bastionShoulder = 0;
+        }
         if (_core.fury >= furyMax) {
           result = coreResult(result,
               damage: (result.damageDealt *
@@ -930,6 +936,13 @@ extension _FightDiceRules on _FightScreenState {
         } else if (!_carver) {
           // The Carver carved this face as it landed (fight_rounds.dart).
           _addFury(entries, lang);
+        }
+        // Bastion's Ram: the whole meter on the strike; the meter halves.
+        if (_bastionRam) {
+          _bastionRam = false;
+          result =
+              coreResult(result, damage: result.damageDealt + hero.armourMeter);
+          hero.armourMeter ~/= 2;
         }
       case ProfessionCore.ashWell:
         if (result.manaGained <= 0) return;

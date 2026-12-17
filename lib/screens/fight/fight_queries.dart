@@ -276,9 +276,15 @@ extension _FightQueries on _FightScreenState {
 
   /// [member]'s meter raised by [amount] armour, never past the cap.
   void _addArmourMeter(_PartyMember member, int amount) {
-    member.armourMeter =
-        armourMeterGained(member.armourMeter, amount, member.maxHealth);
+    member.armourMeter = armourMeterGained(
+        member.armourMeter, amount, member.maxHealth,
+        cap: _meterCapOf(member));
   }
+
+  /// [member]'s meter cap: half of max health, three quarters for a
+  /// Bastion Carver holding Bedrock (carver_bastion.dart).
+  int _meterCapOf(_PartyMember member) => bastionMeterCap(member.maxHealth,
+      bedrock: member.isPlayer && _bastionKit.contains(BastionSkill.bedrock));
 
   /// [member]'s meter once the dice on the table have played, as
   /// [_confirmRoll] fills it: a share of each heal that lands on [member]
@@ -304,7 +310,8 @@ extension _FightQueries on _FightScreenState {
         }
       }
     }
-    return armourMeterGained(member.armourMeter, gain, member.maxHealth);
+    return armourMeterGained(member.armourMeter, gain, member.maxHealth,
+        cap: _meterCapOf(member));
   }
 
   /// [member]'s armour with no element's resist: what fills the meter as
@@ -381,7 +388,8 @@ extension _FightQueries on _FightScreenState {
               pending.move.element, target.equippedItemIds, items) +
           armourMeterFlatCut(_armourOf(target, items));
       final meter = armourMeterRaised(
-          _meterAfterPlannedFaces(target, previews), block, target.maxHealth);
+          _meterAfterPlannedFaces(target, previews), block, target.maxHealth,
+          cap: _meterCapOf(target));
       final cut = max(0, raw - resist);
       final soak = armourMeterSoak(cut, meter);
       return (

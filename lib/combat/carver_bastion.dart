@@ -107,3 +107,45 @@ const double bastionBedrockCapShare = .75;
 int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
     ? (maxHealth * bastionBedrockCapShare).round()
     : armourMeterCap(maxHealth);
+
+/// A Bastion Carver's die for a fight holding [kit]: Tower Face makes the
+/// first Defend face Steady, and Bastion Slam takes the Heavy Blow face's
+/// place (a face with no skill set on it by [assignments]). [faces] is not
+/// changed.
+List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
+    Map<String, String> assignments, Set<BastionSkill> kit) {
+  final out = [for (final f in faces) Map<String, dynamic>.of(f)];
+  if (kit.contains(BastionSkill.towerFace)) {
+    final i = out.indexWhere((f) => f['type'] == 'Defend');
+    if (i >= 0) {
+      out[i] = {
+        ...out[i],
+        'faceName': 'Tower Face',
+        'value': bastionTowerFaceValue,
+        'keywords': ['steady'],
+      };
+    }
+  }
+  if (kit.contains(BastionSkill.bastionSlam)) {
+    for (var i = 0; i < out.length; i++) {
+      if (out[i]['linkedSkillID'] != 'heavy_attack' ||
+          assignments.containsKey('$i')) {
+        continue;
+      }
+      out[i] = {
+        'faceName': 'Bastion Slam',
+        'type': 'Skill',
+        'value': 0,
+        'linkedSkillID': bastionSlamSkillId,
+        'weight': out[i]['weight'] ?? 1.0,
+      };
+      break;
+    }
+  }
+  return out;
+}
+
+/// Overbuilt: the Fury [block] past the meter's [cap] carves, from a meter
+/// of [meter] (0 under [bastionOverbuiltPer]).
+int bastionOverbuiltFury(int meter, int block, int cap) =>
+    block <= 0 ? 0 : max(0, meter + block - cap) ~/ bastionOverbuiltPer;

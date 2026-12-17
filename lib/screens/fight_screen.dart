@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/armour_meter.dart';
+import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
@@ -481,6 +482,18 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.
+  /// The Carver's Bastion (carver_bastion.dart): its kit this fight (by
+  /// Tower floor), Overbuilt used this round, Unbroken used this fight.
+  Set<BastionSkill> _bastionKit = const {};
+  bool _bastionOverbuiltUsed = false;
+  bool _bastionUnbrokenUsed = false;
+
+  /// Bastion's arts this round: those used, Shoulder In's bonus and Ram,
+  /// waiting for the round's strike.
+  final Set<BastionSkill> _bastionArtsUsed = {};
+  int _bastionShoulder = 0;
+  bool _bastionRam = false;
+
   bool _carverFeetOn = false;
   bool _carverPriceOn = false;
   bool _carverEdgeOn = false;
@@ -922,12 +935,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
     if (_carver) {
       _carverFeetOn = carverStarterFor(session.professionId, 'feet');
       _carverPriceOn = carverStarterFor(session.professionId, 'price');
+      if (carverBastionFor(session.professionId)) {
+        _bastionKit = bastionKitAt(widget.modifiers.towerFloor);
+      }
       _carverEdgeOn = carverStarterFor(session.professionId, 'edge');
       carverFuryApi = _furyApi = CarverFuryApi(
           fury: () => _core.fury,
           overflow: () => _carverOverflow,
           canPayPrice: _carverCanPayPrice,
-          payPrice: _carverPayPrice);
+          payPrice: _carverPayPrice,
+          canUseArt: _bastionCanUseArt,
+          useArt: _bastionUseArt);
     }
     _drawerStarters = drawerStartersFor(session.professionId);
     _rime = drawerRimeFor(session.professionId);
