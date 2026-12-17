@@ -312,3 +312,6 @@ pixflux 180x320 Apollo forced: corridor x3, shaft x3; transparent props: 3 stair
 
 ## Rime passive icons (17 Dec, go relayed by the Manager)
 pixflux 32x32 Apollo, thick-silhouette prompts: 4 tries + 3 re-draws = 7 gens; reduced to 16x16 (14 px glyph) and an exact 2x 32x32. `art/handoff/rime-passives/`, raw `art/pixellab-rime/`, board `docs/art/boards/rime-passives.png`.
+
+## Open Shaft retry (17 Dec, cap 6, 5 gens)
+pixflux 180x320: shaft2 x3 (a huge stair in the plate itself, lit windows), a bigger stair prop 128x128 x2. Picks: `bg_shaft2_stair.png` (endless flight to a bright opening), `bg_shaft2_helix.png` (a double-helix stair), `bg_shaft2_landing.png` (huge flight, wide landing, lit windows), `stair_big.png`. Board `docs/art/boards/tower-shaft-retry.png`. Script `art/pixellab-towerbg/gen.py` (keys shaft2, bigstair), composite `compose.py`.
