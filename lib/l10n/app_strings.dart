@@ -9473,6 +9473,57 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Lancer en cours…'
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
+  'rime_passives_label': {
+    AppLanguage.en: 'PASSIVES',
+    AppLanguage.fr: 'PASSIFS'
+  },
+  'rime_brittle': {AppLanguage.en: 'Brittle', AppLanguage.fr: 'Fragile'},
+  'rime_brittle_tip': {
+    AppLanguage.en: 'A Frozen foe takes +50% from every hit of yours.',
+    AppLanguage.fr: 'Un ennemi gelé subit +50\u00a0% de chacun de vos coups.',
+  },
+  'rime_bite': {
+    AppLanguage.en: 'Rime Bite',
+    AppLanguage.fr: 'Morsure de givre'
+  },
+  'rime_bite_tip': {
+    AppLanguage.en: 'Your spells deal +1 per Chill on the target.',
+    AppLanguage.fr: 'Vos sorts infligent +1 par Froid sur la cible.',
+  },
+  'rime_glass_shards': {
+    AppLanguage.en: 'Glass Shards',
+    AppLanguage.fr: 'Éclats de verre',
+  },
+  'rime_glass_shards_tip': {
+    AppLanguage.en:
+        'When your hit shatters a Frozen foe, the other foes take half of that hit.',
+    AppLanguage.fr:
+        'Quand votre coup brise un ennemi gelé, les autres ennemis subissent la moitié de ce coup.',
+  },
+  'rime_absolute_zero': {
+    AppLanguage.en: 'Absolute Zero',
+    AppLanguage.fr: 'Zéro absolu',
+  },
+  'rime_absolute_zero_tip': {
+    AppLanguage.en:
+        'Once a fight, at 15 Chill laid: every foe that can freeze is Frozen (not bosses).',
+    AppLanguage.fr:
+        'Une fois par combat, à 15 Froid posés\u00a0: tout ennemi qui peut geler est gelé (pas les boss).',
+  },
+  'rime_passive_unlocked': {
+    AppLanguage.en: 'Rime passive · from Tower floor',
+    AppLanguage.fr: 'Passif de Givre · à partir de l’étage',
+  },
+  'pool_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
+  'pool_over': {AppLanguage.en: 'OVER', AppLanguage.fr: 'TROP'},
+  'pool_dry': {AppLanguage.en: 'DRY', AppLanguage.fr: 'À SEC'},
+  'pool_empty': {AppLanguage.en: 'EMPTY', AppLanguage.fr: 'VIDE'},
+  'pool_need': {AppLanguage.en: 'need', AppLanguage.fr: 'faut'},
+  'frost_label': {AppLanguage.en: 'FROST', AppLanguage.fr: 'GIVRE'},
+  'frost_melted': {
+    AppLanguage.en: 'FROST MELTED',
+    AppLanguage.fr: 'GIVRE FONDU'
+  },
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
   'spells_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
   'spell_known_label': {

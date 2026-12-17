@@ -49,6 +49,7 @@ void main() {
   final resumeEvery = int.parse(env('QA_FLOW_RESUME', '0'));
   final backOnce = env('QA_FLOW_BACK', '0') == '1';
   final oneHp = env('QA_FLOW_ONEHP', '1') == '1';
+  final fightLog = env('QA_FLOW_FIGHT', '0') == '1';
   final heroHp = int.parse(env('QA_FLOW_HEROHP', '0'));
   final startFloor = int.parse(env('QA_FLOW_FLOOR', '1'));
   final maxSteps = int.parse(env('QA_FLOW_STEPS', '900'));
@@ -150,6 +151,52 @@ void main() {
     await tapKey('tower_continue');
     await settle(10);
 
+    // QA_FLOW_FIGHT=1: each round before Confirm the walk logs the pool, the
+    // spells on the bar and the foes' stack chips, and casts one Ice spell of
+    // Rime (the Drawer) when it can pay it, as a player holding Rime would.
+    const spellNames = [
+      'Arcane Bolt',
+      'Frost Bind',
+      'Ember Wave',
+      'Cold Snap',
+      'Still Air',
+      'Ice Lance',
+      'Glacier',
+    ];
+    const castOrder = ['Still Air', 'Cold Snap', 'Ice Lance', 'Glacier'];
+    Future<void> logAndCast(int? floor) async {
+      final all = [
+        for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String t when t.isNotEmpty) t
+      ];
+      final pools = all.where((t) => RegExp(r'^\d+/\d+$').hasMatch(t)).toList();
+      final spells = spellNames.where(all.contains).toList();
+      final frozen = all.where((t) => t == 'Frozen').length;
+      var cast = '-';
+      for (final name in (env('QA_FLOW_NOCAST', '0') == '1'
+          ? const <String>[]
+          : castOrder)) {
+        final f = find.text(name);
+        if (f.evaluate().isEmpty) continue;
+        final ink = find.ancestor(of: f.first, matching: find.byType(InkWell));
+        if (ink.evaluate().isEmpty) continue;
+        if ((tester.widget(ink.first) as InkWell).onTap == null) continue;
+        await tester.tap(f.first);
+        await settle(4);
+        cast = name;
+        break;
+      }
+      final after = [
+        for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String t when t.isNotEmpty) t
+      ].where((t) => RegExp(r'^\d+/\d+$').hasMatch(t)).toList();
+      if (env('QA_FLOW_TEXTS', '0') == '1') {
+        trace('FIGHT-TEXTS ${all.toSet().join(' | ')}');
+      }
+      trace(
+          'FIGHT f$floor pools $pools spells $spells frozen $frozen cast $cast after $after');
+    }
+
     var fights = 0, floorSeen = 0, same = 0, backed = 0;
     String? last;
     final backDone = <String>{};
@@ -238,6 +285,7 @@ void main() {
             await tester.pump();
             await tester.tap(enter);
           } else if (confirm.evaluate().isNotEmpty) {
+            if (fightLog) await logAndCast(s?.floor);
             await tester.tap(confirm.first);
           } else if (roll.evaluate().isNotEmpty) {
             await tester.tap(roll.first);
