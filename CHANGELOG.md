@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.362+1444]
 
-- The warrior plays as the Carver (the user's go). What a warrior player notices:
+- In the Tower, the warrior plays as the Carver (the user's go); story fights keep today's warrior until their bosses are tuned for it. What a warrior player notices in the Tower:
   - **Fury fills as your die lands**, on the first roll and on every reroll: an Attack face, or a skill face that hits, adds 1 the moment it lands, and a face you reroll away keeps its point. Your hit adds none at confirm. The heavy blow at 5 Fury comes about twice as often, so rerolling now fishes for Fury as well as for a better face. Past 5, the bar shows OVER: that Fury is lost.
   - **The foes' turn feeds Fury less:** a blow your armour stops whole adds none, and blows that get through add 1 a turn, not 1 each.
   - **Three starters:** Set Your Feet (once a round, a Guard you reroll away keeps its block in your armour), True Edge (a heavy blow in a round with nothing past 5 Pierces), and Blood Price (once a round, at 4 Fury, pay 8 % of your max health for the 5th, from the Fury bar).

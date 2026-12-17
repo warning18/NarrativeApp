@@ -939,7 +939,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
     _drawer = drawerCoreFor(session.professionId);
-    _carver = carverCoreFor(session.professionId);
+    _carver =
+        carverCoreFor(session.professionId, tower: widget.modifiers.tower);
     if (_carver) {
       _carverFeetOn = carverStarterFor(session.professionId, 'feet');
       _carverPriceOn = carverStarterFor(session.professionId, 'price');

@@ -30,12 +30,22 @@ bool? carverCoreOverride;
 
 bool get carverCoreOn => carverCoreOverride ?? carverCoreLive;
 
+/// In story fights: off (v2.10.362). The Carver's numbers were tuned on
+/// the Tower sweep; in the story it moved the warrior's bosses
+/// (boss_balance_test) before the story was re-tuned for it, as the armour
+/// meter's story switch waits too.
+const bool carverStoryLive = false;
+@visibleForTesting
+bool? carverStoryOverride;
+bool get carverStoryOn => carverStoryOverride ?? carverStoryLive;
+
 /// The calling that carves (the warrior, Narrative's Carver).
 const String carverCallingId = 'warrior';
 
-/// Whether a hero of [professionId] plays the Carver's core.
-bool carverCoreFor(String? professionId) =>
-    carverCoreOn && professionId == carverCallingId;
+/// Whether a hero of [professionId] plays the Carver's core, in a Tower
+/// fight ([tower]) or a story fight (only when [carverStoryOn]).
+bool carverCoreFor(String? professionId, {bool tower = true}) =>
+    carverCoreOn && professionId == carverCallingId && (tower || carverStoryOn);
 
 /// The core's levers, set by the sweeps (docs/simulation/carver-sweeps.md):
 /// a blow the armour meter stops whole no longer feeds Fury (lever 1, the

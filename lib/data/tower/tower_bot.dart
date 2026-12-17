@@ -14,6 +14,7 @@ import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
 import 'dart:math';
 
+import '../../combat/carver_core.dart' show carverCoreFor;
 import '../../combat/carver_bastion.dart';
 import '../../combat/drawer_rime.dart'
     show drawerRimeFor, rimeSkillsAt, rimeSpells, rimeSpellsAt;
@@ -183,6 +184,8 @@ SimFightOutcome towerBotFight({
     // The foes' own dice (foe_real_dice.dart), as the app's fight.
     foeRealDice: run.foeRealDice,
     armourMeter: run.armourMeter,
+    // The Carver (carver_core.dart), as the app's Tower fight.
+    carverOn: carverCoreFor(hero.professionId),
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
     enemies: enemies,

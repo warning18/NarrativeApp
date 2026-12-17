@@ -43,6 +43,11 @@ void main() {
       expect(carverCoreLive, isTrue, reason: 'live (the user\'s go)');
       expect(carverCoreFor('warrior'), isTrue);
       expect(carverCoreFor('mage'), isFalse);
+      expect(carverCoreFor('warrior', tower: false), isFalse,
+          reason: 'story fights wait for their own tune');
+      carverStoryOverride = true;
+      addTearDown(() => carverStoryOverride = null);
+      expect(carverCoreFor('warrior', tower: false), isTrue);
       carverCoreOverride = false;
       addTearDown(() => carverCoreOverride = null);
       expect(carverCoreFor('warrior'), isFalse);

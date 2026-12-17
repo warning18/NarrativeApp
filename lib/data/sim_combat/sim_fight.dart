@@ -45,6 +45,7 @@ class _SimFight {
     this.foeRealDice = false,
     this.anomaly,
     this.armourMeter = false,
+    this.carverOn = false,
     this.rimeSkills = const {},
   });
 
@@ -102,6 +103,10 @@ class _SimFight {
   /// it: the hero's [meter] filled as the fight opens, raised by each
   /// turn's block, drained by the blows; each ally its own.
   final bool armourMeter;
+
+  /// Whether the warrior plays the Carver (carver_core.dart): the Tower's
+  /// bot says so; a story fight only with carverStoryOn.
+  final bool carverOn;
   int meter = 0;
 
   /// The Drawer's Rime (drawer_rime.dart): its passives held this fight,
