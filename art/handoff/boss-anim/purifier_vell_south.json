@@ -1,0 +1,25 @@
+{
+ "foe": "purifier_vell",
+ "facing": "south",
+ "frame_size": [
+  48,
+  48
+ ],
+ "destination": "assets/visuals/boss_south/",
+ "clips": {
+  "idle": {
+   "file": "purifier_vell_idle_8f.png",
+   "frames": 8,
+   "fps": 6,
+   "loop": "ping-pong (0..7 then 6..1)",
+   "frame0": "the current south still"
+  },
+  "attack": {
+   "file": "purifier_vell_attack_8f.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": false,
+   "note": "frame 0 is the current south still; back to idle after frame 7"
+  }
+ }
+}

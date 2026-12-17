@@ -6,6 +6,7 @@ def b64(im):
     b=io.BytesIO();im.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
 S="the figure faces the viewer and stays in place, "
 NO=", no motion blur, no slash effect, no white streaks, feet planted"
+if os.environ.get("NO2"):NO=", the body and weapon only in solid colours, no glow, no sparks, no smoke, no white shapes, no effects, always facing the viewer, feet planted"
 IDLE={'default':S+"it breathes slowly in an idle stance, the chest and shoulders rising and falling, clothes and cloth swaying slightly"+NO}
 ATT={
 'inquisition_legate':"raises the sword up over its head in a wind-up leaning back, then brings the sword down diagonally in a strike, leaning forward, then holds the follow-through",
@@ -19,7 +20,7 @@ ATT={
 'hollow_court_zealot':"raises one hand and thrusts it forward at the viewer in a cursing gesture, hood shaking, leaning forward, then holds",
 'hollow_court_inquisitor':"raises the staff high in a wind-up then slams it down in front of its body, leaning forward, then holds",
 'knell_keeper':"draws both hands back then lunges forward with clawed hands reaching at the viewer, then holds",
-'horn_taker':"crouches back then lunges forward, its tail whipping around, leaning toward the viewer, then holds",
+'horn_taker':"leans back then thrusts one fist forward at the viewer, the tail swinging, always facing the viewer, then holds",
 'purifier_vell':"swings both flaming torches back then forward in wide arcs toward the viewer, leaning forward, then holds",
 'strand_colossus':"raises both massive fists above its head in a wind-up then slams them down in front of its body, leaning forward, then holds",
 'glass_shepherd':"draws the crook staff back then thrusts it forward at the viewer, leaning forward, then holds",

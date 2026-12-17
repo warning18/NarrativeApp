@@ -326,3 +326,5 @@ closed_cell x2, closed_vault x2, huge_up x2, huge_down x2, huge_side x2, corrido
 Wave 1 (10 gens): c1 r2 h1 h3 s2 v1 r8 h5 c4 x2. Board `docs/art/boards/tower-full-1.png`. Files `art/handoff/tower-full/plate_<key>.png` (180x320, blue stone and lanterns as in the style test), raw `art/pixellab-towerfull/raw/`, script `art/pixellab-towerfull/gen.py` (key list inside).
 
 Full Tower set, final (17 Dec): 52 plates + 14 props = 66 first tries, 7 retries (s2 s1 h5 r8 s4 s7 r1) = 73 of cap 75. Hand-off `art/handoff/tower-full/`.
+
+## Boss animations (17 Dec): claimant_morrow west 4 + south 4 (earlier), then legate and sovereign 4, 17 wardens idle 17 + attack 17, 8 attack retries, 1 claimant blade retry = 47 of the cap 65 for the relayed batch. `art/handoff/boss-anim/`, raw `art/pixellab-bossanim/`.
