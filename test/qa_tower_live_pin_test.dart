@@ -247,8 +247,11 @@ void main() {
   // v2.10.352 (the Drawer live for the mage: mana pours as it lands, the
   // three starters, Rime; the other callings unchanged): these were
   // 2 / 79 / 6476 and 53 / 352 / 11088.
-  const none = (top: 2, floor20: 93, floorSum: 6593);
-  const all = (top: 56, floor20: 363, floorSum: 11271);
+  // v2.10.362 (the Carver live for the warrior: Fury carved as the die
+  // lands, the three starters, the Bastion kit by floor; the other callings
+  // unchanged): these were 2 / 93 / 6593 and 56 / 363 / 11271.
+  const none = (top: 3, floor20: 98, floorSum: 6729);
+  const all = (top: 58, floor20: 361, floorSum: 11273);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
