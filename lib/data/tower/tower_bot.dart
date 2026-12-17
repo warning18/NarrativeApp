@@ -157,43 +157,12 @@ SimFightOutcome towerBotFight({
   simBastionKit = bastion ? bastionKitAt(floor.floor) : const {};
   simBastionUnbrokenUsed = false;
   if (bastion) {
-    final faces = [
-      for (final f in hero.diceFaces) Map<String, dynamic>.of(f),
-    ];
-    final placed = hero.diceSkillAssignments;
-    if (simBastionKit.contains(BastionSkill.towerFace)) {
-      final i = faces.indexWhere((f) => f['type'] == 'Defend');
-      if (i >= 0) {
-        faces[i] = {
-          ...faces[i],
-          'faceName': 'Tower Face',
-          'value': bastionTowerFaceValue,
-          'keywords': ['steady'],
-        };
-      }
+    hero.diceFaces =
+        bastionFaces(hero.diceFaces, hero.diceSkillAssignments, simBastionKit);
+    if (simBastionKit.contains(BastionSkill.bastionSlam) &&
+        hero.unlockedSkillIds.add(bastionSlamSkillId)) {
+      lent.add(bastionSlamSkillId);
     }
-    if (simBastionKit.contains(BastionSkill.bastionSlam)) {
-      // In the Heavy Blow's place (sweep 1: a Slash's place was +4 alone).
-      final i = [
-        for (var j = 0; j < faces.length; j++)
-          if (faces[j]['linkedSkillID'] == 'heavy_attack' &&
-              !placed.containsKey('$j'))
-            j,
-      ].firstOrNull;
-      if (i != null) {
-        faces[i] = {
-          'faceName': 'Bastion Slam',
-          'type': 'Skill',
-          'value': 0,
-          'linkedSkillID': bastionSlamSkillId,
-          'weight': faces[i]['weight'] ?? 1.0,
-        };
-        if (hero.unlockedSkillIds.add(bastionSlamSkillId)) {
-          lent.add(bastionSlamSkillId);
-        }
-      }
-    }
-    hero.diceFaces = faces;
   }
   // Rules 10's Spare die (tower_rare_cards.dart): its die rolled once.
   final spare = towerSpareDieOf(run, hero, data);

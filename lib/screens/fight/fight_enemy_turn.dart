@@ -383,8 +383,21 @@ extension _FightEnemyTurn on _FightScreenState {
     // the meter, not the block.
     if (_armourMeterOn) {
       for (final member in _party) {
+        final cap = _meterCapOf(member);
+        // Overbuilt (Bastion): block past the cap carves Fury, once a round.
+        if (member.isPlayer &&
+            _bastionKit.contains(BastionSkill.overbuilt) &&
+            !_bastionOverbuiltUsed) {
+          final fury =
+              bastionOverbuiltFury(member.armourMeter, member.block, cap);
+          if (fury > 0) {
+            _bastionOverbuiltUsed = true;
+            _core.fury = min(furyMax, _core.fury + fury);
+          }
+        }
         member.armourMeter = armourMeterRaised(
-            member.armourMeter, member.block, member.maxHealth);
+            member.armourMeter, member.block, member.maxHealth,
+            cap: cap);
       }
     }
     _squadHealersMend(lang);
@@ -635,8 +648,20 @@ extension _FightEnemyTurn on _FightScreenState {
             ? standfastSoak(damageTaken, target.armourMeter)
             : armourMeterSoak(damageTaken, target.armourMeter);
         meterStoppedWhole = soak.damage == 0;
-        damageTaken = soak.damage;
-        target.armourMeter = soak.meter;
+        // Unbroken (Bastion): once a fight, a blow that would empty the
+        // meter leaves it at 1 and is halved.
+        if (target.isPlayer &&
+            _bastionKit.contains(BastionSkill.unbroken) &&
+            !_bastionUnbrokenUsed &&
+            target.armourMeter > 0 &&
+            soak.meter == 0) {
+          _bastionUnbrokenUsed = true;
+          damageTaken = soak.damage ~/ 2;
+          target.armourMeter = 1;
+        } else {
+          damageTaken = soak.damage;
+          target.armourMeter = soak.meter;
+        }
       }
       // A warrior's Perception blocks a blow now and then: half of it
       // (stat_rules.dart); signs, titles and Iron Hide lend anyone a block.

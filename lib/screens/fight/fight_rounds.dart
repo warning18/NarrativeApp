@@ -101,8 +101,9 @@ extension _FightRounds on _FightScreenState {
     final block = _signedValue(actor, face, keep: true).value;
     if (block <= 0) return;
     _carverFeetUsed = true;
-    actor.armourMeter =
-        armourMeterRaised(actor.armourMeter, block, actor.maxHealth);
+    actor.armourMeter = armourMeterRaised(
+        actor.armourMeter, block, actor.maxHealth,
+        cap: _meterCapOf(actor));
   }
 
   /// Whether Blood Price can carve the last notch now (carver_core.dart).
@@ -125,6 +126,57 @@ extension _FightRounds on _FightScreenState {
       _core.fury = furyMax;
       _log.add(_LogEntry(trFor(ref.read(appLanguageProvider), 'fury_full_log'),
           _LogKind.info));
+    });
+  }
+
+  /// Bastion's art named [art] (carver_bastion.dart), if it is one.
+  BastionSkill? _bastionArt(String art) => switch (art) {
+        'brace' => BastionSkill.brace,
+        'shoulderIn' => BastionSkill.shoulderIn,
+        'ram' => BastionSkill.ram,
+        _ => null,
+      };
+
+  int _bastionArtCost(BastionSkill art) => switch (art) {
+        BastionSkill.brace => bastionBraceCost,
+        BastionSkill.shoulderIn => bastionShoulderCost,
+        _ => bastionRamCost,
+      };
+
+  /// Whether the player may use Bastion's [art] now: in the kit, not used
+  /// this round, the Fury to pay it, between rolls.
+  bool _bastionCanUseArt(String art) {
+    final skill = _bastionArt(art);
+    if (skill == null ||
+        !_carver ||
+        !_bastionKit.contains(skill) ||
+        _bastionArtsUsed.contains(skill) ||
+        _over ||
+        _foeTurn ||
+        _rolling) {
+      return false;
+    }
+    if (skill == BastionSkill.brace && !_armourMeterOn) return false;
+    return _core.fury >= _bastionArtCost(skill);
+  }
+
+  /// Uses Bastion's [art]: Brace raises the meter now; Shoulder In and Ram
+  /// wait for the round's strike (a round with no strike wastes them).
+  void _bastionUseArt(String art) {
+    if (!_bastionCanUseArt(art)) return;
+    final skill = _bastionArt(art)!;
+    final player = _party.firstWhere((m) => m.isPlayer);
+    _update(() {
+      _bastionArtsUsed.add(skill);
+      _core.fury -= _bastionArtCost(skill);
+      switch (skill) {
+        case BastionSkill.brace:
+          _addArmourMeter(player, bastionBraceMeter);
+        case BastionSkill.shoulderIn:
+          _bastionShoulder = bastionShoulderBonus(player.armourMeter);
+        default:
+          _bastionRam = true;
+      }
     });
   }
 
@@ -911,6 +963,10 @@ extension _FightRounds on _FightScreenState {
       _drawerOverflow = 0;
       _carverOverflow = 0;
       _carverFeetUsed = false;
+      _bastionOverbuiltUsed = false;
+      _bastionArtsUsed.clear();
+      _bastionShoulder = 0;
+      _bastionRam = false;
       _carverPriceUsed = false;
       _rimeLanded = false;
       _drawerBrimmed = false;
@@ -1175,6 +1231,10 @@ extension _FightRounds on _FightScreenState {
       _drawerOverflow = 0;
       _carverOverflow = 0;
       _carverFeetUsed = false;
+      _bastionOverbuiltUsed = false;
+      _bastionArtsUsed.clear();
+      _bastionShoulder = 0;
+      _bastionRam = false;
       _carverPriceUsed = false;
       _rimeLanded = false;
       _drawerBrimmed = false;

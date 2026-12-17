@@ -105,6 +105,8 @@ class CarverFuryApi {
     required this.overflow,
     required this.canPayPrice,
     required this.payPrice,
+    required this.canUseArt,
+    required this.useArt,
   });
 
   final int Function() fury;
@@ -115,6 +117,13 @@ class CarverFuryApi {
   /// [canPayPrice] holds.
   final bool Function() canPayPrice;
   final void Function() payPrice;
+
+  /// The Fury arts (Bastion's: 'brace', 'shoulderIn', 'ram', by
+  /// carver_bastion.dart's BastionSkill names): whether the player may use
+  /// one now, and using it. Each once a round, paid in Fury, between rolls;
+  /// UX's chips offer them.
+  final bool Function(String art) canUseArt;
+  final void Function(String art) useArt;
 }
 
 /// The open fight's Fury hooks (null with no Carver fight open).

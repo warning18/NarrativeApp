@@ -19,18 +19,23 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'skill_fight_harness.dart' show gamedata, pumpUntil, settle, shows;
 import 'support/pump.dart';
 
-/// A warrior with a one-face Slash die in a fight.
-Future<void> enterCarverFight(WidgetTester tester) async {
+/// A warrior with a die of [faces] (a one-face Slash die) in a fight under
+/// [modifiers].
+Future<void> enterCarverFight(WidgetTester tester,
+    {List<Map<String, dynamic>> faces = const [
+      {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
+    ],
+    EncounterModifiers modifiers = const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay)}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
       ...gamedata('dice.json'),
       'slash_die': {
         'diceName': 'slash_die',
-        'numberOfFaces': 1,
-        'faces': [
-          {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
-        ],
+        'numberOfFaces': faces.length,
+        'faces': faces,
       },
     }),
   });
@@ -62,9 +67,7 @@ Future<void> enterCarverFight(WidgetTester tester) async {
           builder: (_) => FightScreen(
                 enemyId: 'slum_thug',
                 enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
+                modifiers: modifiers,
               )));
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));

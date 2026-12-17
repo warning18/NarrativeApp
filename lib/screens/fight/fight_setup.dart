@@ -388,7 +388,13 @@ extension _FightSetup on _FightScreenState {
       professionId: session.professionId,
       gear: _signs.over(_perks
           .over(gearEffectsFor(session.equippedItemIds, items, itemSets))),
-      dieFaces: _resonating(smithed(_selectedDiceId), _selectedDiceId, session),
+      // A Bastion Carver's kit puts its faces on the die (carver_bastion.dart).
+      dieFaces: _bastionKit.isEmpty
+          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session)
+          : bastionFaces(
+              _resonating(smithed(_selectedDiceId), _selectedDiceId, session),
+              playerDiceAssignments,
+              _bastionKit),
     );
 
     // A companion as they fight this one.
