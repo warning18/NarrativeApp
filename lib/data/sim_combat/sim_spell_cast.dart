@@ -58,17 +58,15 @@ bool simRimeBuilds = false;
 /// are left. 0: the bot's own rerolls only.
 int simCarverFish = 0;
 
-/// The sweep's Carver levers (carver-skills.md §0): whether the foes' turn
-/// still feeds Fury, a blow the meter stops whole and a blow that gets
-/// through; and whether only Attack faces carve.
-bool simCarverStopFury = true;
+/// The sweep's Carver levers (carver-skills.md §0; the core's own, a blow
+/// stopped whole and blows through once a turn, are carver_core.dart's
+/// carverStopFury and carverThroughOnce): whether a blow that gets through
+/// feeds Fury at all, and whether only Attack faces carve.
 bool simCarverThroughFury = true;
-
-/// The sweep's lever: a blow that gets through feeds Fury once a foes' turn
-/// at most (not once a blow).
-bool simCarverThroughOnce = false;
-bool simCarverThroughFed = false;
 bool simCarverAttackOnly = false;
+
+/// Whether a blow got through and fed Fury this foes' turn.
+bool simCarverThroughFed = false;
 
 /// The Carver's round: its overflow so far, and the starters used.
 int simCarverOverflow = 0;

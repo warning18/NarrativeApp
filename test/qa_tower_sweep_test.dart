@@ -40,7 +40,12 @@ import 'package:narrative_data_app/combat/carver_bastion.dart'
         bastionKitOverride,
         carverBastionOverride;
 import 'package:narrative_data_app/combat/carver_core.dart'
-    show carverCoreOverride, carverStartersOnly, carverStartersOverride;
+    show
+        carverCoreOverride,
+        carverStartersOnly,
+        carverStartersOverride,
+        carverStopFuryOverride,
+        carverThroughOnceOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -70,9 +75,7 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simCarverAttackOnly,
         simCarverCount,
         simCarverFish,
-        simCarverStopFury,
         simCarverThroughFury,
-        simCarverThroughOnce,
         simDrawerCastsAfter,
         simDrawerFish,
         simDrawerTally,
@@ -301,14 +304,18 @@ void main() {
   // fish, the bot rerolls a Mana face once poured; fishall, every face
   // while the pool has room.
   // TOWER_SWEEP_CARVER=on[,...]: the Carver's core (carver_core.dart):
-  // fish / fishall (the bot rerolls for Fury), nostop / nothru (the foes'
-  // turn feeds no Fury for a blow stopped whole / one through), attack (only
-  // Attack faces carve).
+  // fish / fishall (the bot rerolls for Fury); stop / nostop (a blow the
+  // meter stops whole feeds Fury, or not: the core's default is not);
+  // thruonce / thruall (blows through feed Fury once a foes' turn, the
+  // default, or once a blow); nothru (never); attack (only Attack faces
+  // carve); starters, only=feet+price+edge; bastion, kit=all, kit=<skills>,
+  // drop=<skills>, noarts (the Bastion trial kit).
   final carver = sweepEnv('TOWER_SWEEP_CARVER', 'live').split(',');
   if (carver.contains('on')) carverCoreOverride = true;
   if (carver.contains('fish')) simCarverFish = 1;
   if (carver.contains('fishall')) simCarverFish = 2;
-  if (carver.contains('nostop')) simCarverStopFury = false;
+  if (carver.contains('nostop')) carverStopFuryOverride = false;
+  if (carver.contains('stop')) carverStopFuryOverride = true;
   if (carver.contains('nothru')) simCarverThroughFury = false;
   if (carver.contains('attack')) simCarverAttackOnly = true;
   if (carver.contains('starters')) carverStartersOverride = true;
@@ -319,7 +326,8 @@ void main() {
     bastionKitOverride = BastionSkill.values.toSet();
   }
   if (carver.contains('noarts')) simBastionArts = false;
-  if (carver.contains('thruonce')) simCarverThroughOnce = true;
+  if (carver.contains('thruonce')) carverThroughOnceOverride = true;
+  if (carver.contains('thruall')) carverThroughOnceOverride = false;
   for (final part in carver) {
     // drop=unbroken+ram: the kit by floor without these skills.
     if (part.startsWith('drop=')) {

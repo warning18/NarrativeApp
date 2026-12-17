@@ -86,4 +86,22 @@ and Brace only on a round with no strike and a meter under 3.
 | **kit, `thruonce`** (recommended) | **17.3 %** | **4.9 %** | **14.1** |
 | kit, `drop=unbroken` (the approved base kept) | 17.2 % | 6.1 % | 14.2 |
 
-CONFIRM_4000
+**Confirmed at 4,000 seeds** (fresh 2,500), v2.10.356's settings: the core with
+lever 1 (no Fury for a blow stopped whole) and the once-a-turn notch, the three
+starters, the bot fishing:
+
+| | Careful H0 (greedy / spell) | H3 | Fresh floor |
+|---|---|---|---|
+| Today's warrior | 11.1 % / 10.2 % | 2.8 % / 2.5 % | 11.3 |
+| The Carver: core and starters | 14.6 % / 13.1 % | 4.5 % / 4.5 % | 13.6 |
+| **The Carver with the Bastion kit by floor** | **16.2 % / 15.2 %** | **4.8 % / 3.9 %** | **14.0** |
+
+All three targets hold for Bastion, the trial kit, and the base sits on 15 %, which
+leaves each later orientation room for its payoff.
+
+The settings in the code (`carver_core.dart`, `carver_bastion.dart`):
+`carverStopFuryLive = false`, `carverThroughOnceLive = true`; Tower Face the Guard
+made Steady; Bastion Slam in the Heavy Blow's place; Overbuilt 1 Fury per 3 block
+past the cap; Unbroken halves the blow. Since v2.10.356 the sweep's plain `on` plays
+these levers (the cells above passed `nostop,thruonce` by hand).
+
