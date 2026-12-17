@@ -140,7 +140,11 @@ extension _FightControls on _FightScreenState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr(ref, key), style: theme.textTheme.titleMedium),
+                Row(children: [
+                  RimePassiveIcon(s, size: 32),
+                  const SizedBox(width: 10),
+                  Text(tr(ref, key), style: theme.textTheme.titleMedium),
+                ]),
                 const SizedBox(height: 2),
                 Text(
                     '${tr(ref, 'rime_passive_unlocked')} ${rimeSkillFloors[s]}',

@@ -3,6 +3,36 @@ import 'package:flutter/material.dart';
 import '../combat/drawer_rime.dart';
 import '../theme/palette.dart';
 
+/// A Rime passive's icon file: [size] 16 (the chip) or 32 (the sheet).
+/// Art redraws some later: a file replace, nothing here changes.
+String rimePassiveIconOf(DrawerRimeSkill s, {int size = 16}) {
+  final name = switch (s) {
+    DrawerRimeSkill.brittle => 'brittle',
+    DrawerRimeSkill.rimeBite => 'rime_bite',
+    DrawerRimeSkill.glassShards => 'glass_shards',
+    DrawerRimeSkill.absoluteZero => 'absolute_zero',
+  };
+  return 'assets/visuals/rime/passive_${name}_$size.png';
+}
+
+/// A Rime passive's icon, pixels kept sharp.
+class RimePassiveIcon extends StatelessWidget {
+  const RimePassiveIcon(this.skill, {super.key, this.size = 16});
+
+  final DrawerRimeSkill skill;
+  final int size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        rimePassiveIconOf(skill, size: size),
+        key: Key('rime_passive_icon_${skill.name}_$size'),
+        width: size.toDouble(),
+        height: size.toDouble(),
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
+      );
+}
+
 /// The Rime passives a Drawer holds, as small ice chips above the mana row
 /// (they unlock by Tower floor): a tap on one reads its sentence.
 class RimePassivesStrip extends StatelessWidget {
@@ -50,17 +80,21 @@ class RimePassivesStrip extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
                       color: ice.withValues(alpha: 0.16),
                       border: Border.all(color: ice),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(nameOf(s),
-                        style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: ice)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      RimePassiveIcon(s),
+                      const SizedBox(width: 3),
+                      Text(nameOf(s),
+                          style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: ice)),
+                    ]),
                   ),
                 ),
               ),

@@ -20,7 +20,7 @@ bool isPoolHold(Duration pressed) => pressed >= poolHoldAfter;
 /// pips full and adds hot pips and "OVER +N". With a [spend] (a spell chip
 /// held down) the pips it would take turn dashed red and [spendLine] says
 /// what is left.
-class PoolMeter extends StatelessWidget {
+class PoolMeter extends StatefulWidget {
   const PoolMeter({
     super.key,
     required this.mana,
@@ -47,7 +47,33 @@ class PoolMeter extends StatelessWidget {
   static const Color overColor = Color(0xFFE8631A);
 
   @override
+  State<PoolMeter> createState() => _PoolMeterState();
+}
+
+class _PoolMeterState extends State<PoolMeter> {
+  /// Which pip the last pour landed on, and a count to restart its orb.
+  int _landed = -1;
+  int _landings = 0;
+
+  @override
+  void didUpdateWidget(PoolMeter old) {
+    super.didUpdateWidget(old);
+    if (widget.mana > old.mana) {
+      _landed = widget.mana - 1;
+      _landings++;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final mana = widget.mana;
+    final maxMana = widget.maxMana;
+    final overflow = widget.overflow;
+    final spend = widget.spend;
+    final fullLabel = widget.fullLabel;
+    final overLabel = widget.overLabel;
+    final spendLine = widget.spendLine;
+    const overColor = PoolMeter.overColor;
     final state = drawerPoolStateOf(mana, maxMana, overflow: overflow);
     final spendFrom = (mana - spend).clamp(0, maxMana);
     final bracket = state == DrawerPoolState.full;
@@ -55,7 +81,9 @@ class PoolMeter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < maxMana; i++)
-          _pip(i < mana, spending: spend > 0 && i >= spendFrom && i < mana),
+          _pip(i < mana,
+              spending: spend > 0 && i >= spendFrom && i < mana,
+              orb: i == _landed && _landings > 0 && i < mana),
         for (var i = 0; i < overflow && spend == 0; i++)
           Container(
             key: Key('pool_over_pip_$i'),
@@ -106,8 +134,8 @@ class PoolMeter extends StatelessWidget {
     );
   }
 
-  Widget _pip(bool filled, {required bool spending}) {
-    return AnimatedScale(
+  Widget _pip(bool filled, {required bool spending, bool orb = false}) {
+    final pip = AnimatedScale(
       scale: filled ? 1 : 0.7,
       duration: Motion.fast,
       curve: Curves.easeOutBack,
@@ -125,6 +153,38 @@ class PoolMeter extends StatelessWidget {
           border: spending ? Border.all(color: Palette.flame, width: 1) : null,
         ),
       ),
+    );
+    if (!orb) return pip;
+    // Art's spark orb drops into the pip a pour just filled, then is gone.
+    return SizedBox(
+      width: 8,
+      height: 6,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned(left: 0, top: 0, child: pip),
+        Positioned(
+          left: -1,
+          top: -8,
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey('pool_orb_$_landings'),
+            tween: Tween(begin: 0, end: 1),
+            duration: Motion.slow,
+            builder: (_, t, __) => Opacity(
+              opacity: (1 - t).clamp(0.0, 1.0),
+              child: Transform.translate(
+                offset: Offset(0, 8 * t),
+                child: Image.asset(
+                  'assets/visuals/rime/spark_orb_10.png',
+                  key: const Key('pool_spark_orb'),
+                  width: 10,
+                  height: 10,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

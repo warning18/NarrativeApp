@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.357+1439]
+
+- Art's Drawer elements are wired (UX; Art's hand-offs, the Manager's go).
+  - The four Rime passives carry Art's icons: 16 px in the PASSIVES chips, 32 px in the tap sheet (Rime Bite and Absolute Zero will be redrawn later: a file replace).
+  - A Mana face that lands drops Art's spark orb into the pip it fills on the mana meter.
+  - A Frozen foe's die wears Art's crust of ice.
+
 ## [2.10.355+1437]
 
 - The Rime passives show on the fight screen (UX, the Manager's flow-walk finding). A Rime Drawer's fight lists the passives it holds (Brittle, Rime Bite, Glass Shards, Absolute Zero; they unlock by Tower floor) as small chips in a PASSIVES strip above the mana row; a tap on one reads its sentence.
