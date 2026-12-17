@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.359+1441]
+
+- The Carver's Bastion trial kit in the fight, **off** with the Carver (`carverCoreLive`, `carverBastionLive` false; nothing changes in play). Bastion is the warrior's "block into damage" orientation, the user's first trial; until the orientation is chosen at creation, a Bastion Carver holds its kit by Tower floor:
+  - **Faces** (floor 2 and 3): Tower Face makes the Guard Steady (worth 1 more, can't be rerolled away); Bastion Slam (damage from the armour meter) takes the Heavy Blow face's place.
+  - **Passives:** Overbuilt (floor 8): block past the meter's cap carves 1 Fury per 3, once a round. Bedrock (12): the meter's cap is three quarters of max health, not half. Unbroken (22): once a fight, a blow that would empty the meter leaves it at 1 and is halved.
+  - **Fury arts**, once a round each, paid between rolls through the Fury hooks (`carverFuryApi.canUseArt` / `useArt`) for UX's bar: Brace (floor 5, 2 Fury: +3 to the meter), Shoulder In (2, 2 Fury: the round's strike adds a quarter of the meter, at most 6), Ram (16, 4 Fury: the round's strike adds the whole meter, which then halves).
+  - The simulator plays the same faces (one shared rule): careful 16.2 % / 4.8 %, fresh floor 14.0 at 4,000 seeds (`docs/simulation/carver-sweeps.md`).
+
 ## [2.10.358+1440]
 
 - The Carver's three starters in the fight, **off** with the Carver (`carverCoreLive` and `carverStartersLive` false; nothing changes in play):
