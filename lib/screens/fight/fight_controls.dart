@@ -418,6 +418,8 @@ extension _FightControls on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
   ) {
+    // The Carver has no mana: its row is the Fury bar and its arts.
+    if (_carver) return _buildFuryRow();
     final known = <SpellSpec>[
       for (final id in _drawerKnownSpellIds(session))
         if (_spells[id] != null) _spells[id]!,
@@ -503,6 +505,146 @@ extension _FightControls on _FightScreenState {
           ],
         ],
       ),
+    );
+  }
+
+  /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's
+  /// hooks): Blood Price while it can be paid, Bastion's arts in the kit.
+  Widget _buildFuryRow() {
+    final api = _furyApi;
+    return ValueListenableBuilder<int>(
+      valueListenable: _carverTick,
+      builder: (context, _, __) {
+        final fury = _core.fury;
+        final spend = _furySpendPreview;
+        String? line;
+        var hot = false;
+        if (spend > 0) {
+          final left = (fury - spend).clamp(0, furyMax);
+          line = '$fury→$left';
+          if (fury >= furyMax && left < furyMax) {
+            line = '$line ${tr(ref, 'fury_delays_heavy')}';
+            hot = true;
+          }
+        } else if (_furyGainPreview) {
+          line = '$fury→$furyMax';
+        }
+        final chips = <Widget>[
+          if (api != null && _carverPriceOn && api.canPayPrice())
+            _furyChip(
+              keyName: 'blood_price',
+              name: tr(ref, 'fury_blood_price'),
+              tipKey: 'fury_blood_price_tip',
+              cost: 0,
+              color: Palette.flame.shade900,
+              enabled: true,
+              short: false,
+              gain: true,
+              onUse: api.payPrice,
+            ),
+          if (api != null)
+            for (final art in const [
+              ('brace', 'fury_art_brace', 2),
+              ('shoulderIn', 'fury_art_shoulder_in', 2),
+              ('ram', 'fury_art_ram', 4),
+            ])
+              if (api.isArtUnlocked(art.$1))
+                _furyChip(
+                  keyName: art.$1,
+                  name: tr(ref, art.$2),
+                  tipKey: '${art.$2}_tip',
+                  cost: art.$3,
+                  color: switch (art.$1) {
+                    'brace' => const Color(0xFF3C6E96),
+                    'shoulderIn' => const Color(0xFF7846A0),
+                    _ => const Color(0xFFBE5028),
+                  },
+                  enabled: api.canUseArt(art.$1),
+                  short: fury < art.$3,
+                  onUse: () => api.useArt(art.$1),
+                ),
+        ];
+        return Row(children: [
+          FuryMeter(
+            fury: fury,
+            overflow: _carverOverflow,
+            spend: spend,
+            gain: _furyGainPreview ? furyMax - fury : 0,
+            title: tr(ref, 'fury_label').toUpperCase(),
+            heavyLabel: tr(ref, 'fury_heavy'),
+            overLabel: tr(ref, 'fury_over'),
+            line: line,
+            lineHot: hot,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: chips),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+
+  Widget _furyChip({
+    required String keyName,
+    required String name,
+    required String tipKey,
+    required int cost,
+    required Color color,
+    required bool enabled,
+    required bool short,
+    required VoidCallback onUse,
+    bool gain = false,
+  }) {
+    return FuryChip(
+      key: Key('fury_chip_$keyName'),
+      infoKey: Key('fury_info_$keyName'),
+      name: name,
+      cost: cost,
+      color: color,
+      enabled: enabled,
+      short: short,
+      onUse: onUse,
+      onHold: (held) => _update(() {
+        _furySpendPreview = held && !gain ? cost : 0;
+        _furyGainPreview = held && gain;
+      }),
+      onInfo: () => _showFuryChipSheet(name, tipKey, cost),
+    );
+  }
+
+  Future<void> _showFuryChipSheet(String name, String tipKey, int cost) {
+    return showInkSheet<void>(
+      context: context,
+      scrollControlled: false,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Padding(
+            key: const Key('fury_chip_sheet'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.titleMedium),
+                if (cost > 0)
+                  Text(
+                      '${tr(ref, 'fury_costs')} $cost ${tr(ref, 'fury_label')}',
+                      style: theme.textTheme.labelSmall),
+                const SizedBox(height: 8),
+                Text(tr(ref, tipKey), style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 6),
+                Text(tr(ref, 'fury_once_round'),
+                    style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

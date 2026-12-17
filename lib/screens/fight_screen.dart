@@ -27,6 +27,7 @@ import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
 import '../widgets/fit_title.dart';
+import '../widgets/fury_meter.dart';
 import '../widgets/rime_passives.dart';
 import '../widgets/pool_meter.dart';
 import '../widgets/anomaly_atmosphere.dart';
@@ -502,6 +503,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   CarverFuryApi? _furyApi;
 
   /// Bumped as the Carver's Fury moves ([CarverFuryApi.changes]).
+  /// An art or Blood Price chip held down: the Fury it would take (or, for
+  /// Blood Price, carve), for the bar's preview.
+  int _furySpendPreview = 0;
+  bool _furyGainPreview = false;
   final ValueNotifier<int> _carverTick = ValueNotifier(0);
 
   /// The spell chip held down: the meter previews its cost.
