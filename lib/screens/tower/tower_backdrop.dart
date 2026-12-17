@@ -21,7 +21,7 @@ String towerBackdropAsset(int band) =>
     'assets/visuals/tower_ink/tower_band${band.clamp(1, 3)}.png';
 
 /// Art's full set of Tower plates (180 x 320, `assets/visuals/tower_plates/
-/// plate_<key>.png`): corridors c, closed rooms r, halls h, stairwells s,
+/// plate_KEY.png`): corridors c, closed rooms r, halls h, stairwells s,
 /// shafts v and the specials x. Each band climbs through its own kinds of room
 /// (the lower stairs: corridors, cells and stairwells; the middle halls: halls
 /// and rooms; the Crown: shafts, great halls and stair towers), one plate per
@@ -30,8 +30,38 @@ String towerBackdropAsset(int band) =>
 /// (diagonal floors), x4 (open sky).
 const Map<int, List<String>> towerPlateKeys = {
   1: ['c1', 'c2', 'r1', 'c3', 's1', 'c4', 'r3', 'c5', 's3', 'c6', 'r5', 'r2'],
-  2: ['h1', 'r4', 'h3', 'h2', 'r7', 'h4', 'h5', 'r6', 'h10', 'h6', 'r9', 'h7', 'r10', 'r11'],
-  3: ['v1', 'h9', 'v2', 's2', 'h11', 'v3', 'r12', 'v5', 's7', 'h8', 'v6', 's8', 'r14', 'h14'],
+  2: [
+    'h1',
+    'r4',
+    'h3',
+    'h2',
+    'r7',
+    'h4',
+    'h5',
+    'r6',
+    'h10',
+    'h6',
+    'r9',
+    'h7',
+    'r10',
+    'r11'
+  ],
+  3: [
+    'v1',
+    'h9',
+    'v2',
+    's2',
+    'h11',
+    'v3',
+    'r12',
+    'v5',
+    's7',
+    'h8',
+    'v6',
+    's8',
+    'r14',
+    'h14'
+  ],
 };
 
 /// The special floors' plates: the wardens' gatehouse (x1), the bosses'
@@ -39,7 +69,12 @@ const Map<int, List<String>> towerPlateKeys = {
 /// keep their own ink plates ([towerFloorPlate]) until the user picks.
 const bool towerSpecialPlatesOn = false;
 const Map<int, String> towerSpecialPlateKeys = {
-  5: 'x1', 15: 'x1', 25: 'x1', 10: 'x2', 20: 'x2', 30: 'x3',
+  5: 'x1',
+  15: 'x1',
+  25: 'x1',
+  10: 'x2',
+  20: 'x2',
+  30: 'x3',
 };
 
 /// The key of [floor]'s plate in Art's full set, or null (a special floor
@@ -77,13 +112,14 @@ String towerFightDicePlate(int floor) =>
 
 /// The picture of a special floor: the wardens (5, 15, 25) and the bosses (10,
 /// 20, 30) each have their own; null for an ordinary floor.
-String? towerFloorPlate(int floor) => towerSpecialPlatesOn && towerSpecialPlateKeys.containsKey(floor)
-    ? null
-    : switch (floor) {
-      5 || 15 || 25 => 'assets/visuals/tower_ink/tower_ward$floor.png',
-      10 || 20 || 30 => 'assets/visuals/tower_ink/tower_boss$floor.png',
-      _ => null,
-    };
+String? towerFloorPlate(int floor) =>
+    towerSpecialPlatesOn && towerSpecialPlateKeys.containsKey(floor)
+        ? null
+        : switch (floor) {
+            5 || 15 || 25 => 'assets/visuals/tower_ink/tower_ward$floor.png',
+            10 || 20 || 30 => 'assets/visuals/tower_ink/tower_boss$floor.png',
+            _ => null,
+          };
 
 /// The picture of a floor's event while it is on offer (TowerEventView's
 /// `background`: 'parley', 'merchant' (the shop, the Stair-Chandler's) or
