@@ -60,12 +60,18 @@ const Map<BastionSkill, int> bastionKitFloor = {
 @visibleForTesting
 Set<BastionSkill>? bastionKitOverride;
 
+/// The sweep's ablation: the kit by floor without these skills.
+@visibleForTesting
+Set<BastionSkill> bastionKitDrop = const {};
+
 /// The kit on Tower floor [towerFloor] (0 outside the Tower: all of it).
 Set<BastionSkill> bastionKitAt(int towerFloor) =>
     bastionKitOverride ??
     {
       for (final e in bastionKitFloor.entries)
-        if (towerFloor <= 0 || towerFloor >= e.value) e.key,
+        if ((towerFloor <= 0 || towerFloor >= e.value) &&
+            !bastionKitDrop.contains(e.key))
+          e.key,
     };
 
 // --- The numbers (starting points; the sweep sets them) ----------------------

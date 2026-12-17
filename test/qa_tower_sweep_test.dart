@@ -34,7 +34,11 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
         rimeLandingWindowOverride,
         rimeTriggerOverride;
 import 'package:narrative_data_app/combat/carver_bastion.dart'
-    show BastionSkill, bastionKitOverride, carverBastionOverride;
+    show
+        BastionSkill,
+        bastionKitDrop,
+        bastionKitOverride,
+        carverBastionOverride;
 import 'package:narrative_data_app/combat/carver_core.dart'
     show carverCoreOverride, carverStartersOnly, carverStartersOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
@@ -68,6 +72,7 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simCarverFish,
         simCarverStopFury,
         simCarverThroughFury,
+        simCarverThroughOnce,
         simDrawerCastsAfter,
         simDrawerFish,
         simDrawerTally,
@@ -314,6 +319,17 @@ void main() {
     bastionKitOverride = BastionSkill.values.toSet();
   }
   if (carver.contains('noarts')) simBastionArts = false;
+  if (carver.contains('thruonce')) simCarverThroughOnce = true;
+  for (final part in carver) {
+    // drop=unbroken+ram: the kit by floor without these skills.
+    if (part.startsWith('drop=')) {
+      final names = part.substring(5).split('+').toSet();
+      bastionKitDrop = {
+        for (final k in BastionSkill.values)
+          if (names.contains(k.name)) k,
+      };
+    }
+  }
   for (final part in carver) {
     // kit=towerFace+bastionSlam: only these skills, from floor 1.
     if (part.startsWith('kit=') && part != 'kit=all') {

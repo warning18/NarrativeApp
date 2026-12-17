@@ -114,6 +114,7 @@ extension _SimFightEnemyTurn on _SimFight {
     // A Pack Leader standing as the turn opens drives the rest harder.
     final leaderStanding =
         ens.any((e) => e.isAlive && e.has(EnemyAffix.packLeader));
+    simCarverThroughFed = false;
     // Armour as a fight meter (armour_meter.dart): the block raised in the
     // party's turn goes into each one's meter as the enemies move; the
     // blows below drain the meter, not the block.
@@ -503,8 +504,12 @@ extension _SimFightEnemyTurn on _SimFight {
       }
       if (core == ProfessionCore.fury &&
           taken > 0 &&
-          (simCarverThroughFury || !carverCoreFor(c.professionId))) {
+          (simCarverThroughFury || !carverCoreFor(c.professionId)) &&
+          !(simCarverThroughOnce &&
+              simCarverThroughFed &&
+              carverCoreFor(c.professionId))) {
         fury++;
+        simCarverThroughFed = true;
       }
       // The Briar Guard: what the guard stopped feeds Fury, and a part of
       // it goes back.

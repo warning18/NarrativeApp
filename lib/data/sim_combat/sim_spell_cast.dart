@@ -63,6 +63,11 @@ int simCarverFish = 0;
 /// through; and whether only Attack faces carve.
 bool simCarverStopFury = true;
 bool simCarverThroughFury = true;
+
+/// The sweep's lever: a blow that gets through feeds Fury once a foes' turn
+/// at most (not once a blow).
+bool simCarverThroughOnce = false;
+bool simCarverThroughFed = false;
 bool simCarverAttackOnly = false;
 
 /// The Carver's round: its overflow so far, and the starters used.
