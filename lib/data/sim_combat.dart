@@ -33,6 +33,8 @@ import '../combat/spells.dart';
 import '../combat/element_stacks.dart';
 import '../combat/status_effect.dart';
 import '../combat/drawer_rime.dart';
+import '../combat/carver_bastion.dart';
+import '../combat/carver_core.dart';
 import '../combat/drawer_core.dart'
     show
         ashWellDiscountFor,

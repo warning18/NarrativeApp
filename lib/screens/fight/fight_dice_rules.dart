@@ -741,6 +741,7 @@ extension _FightDiceRules on _FightScreenState {
     _update(() {
       _currentFaces[victim.id] = again;
       if (_drawer && victim.isPlayer) _drawerPourFace(victim, again);
+      if (_carver && victim.isPlayer) _carverCarveFace(again, skills);
       // Rolled again, the die is kept only if it lands Steady now.
       _lockedActorIds.remove(victim.id);
       _noteSteadyFaces([victim.id]);
@@ -923,7 +924,8 @@ extension _FightDiceRules on _FightScreenState {
           _core.piercing = _core.has(Spec.lanternVanguard);
           entries.add(
               _LogEntry(trFor(lang, 'fury_heavy_log'), _LogKind.playerDamage));
-        } else {
+        } else if (!_carver) {
+          // The Carver carved this face as it landed (fight_rounds.dart).
           _addFury(entries, lang);
         }
       case ProfessionCore.ashWell:
