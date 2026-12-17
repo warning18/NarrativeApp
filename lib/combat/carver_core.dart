@@ -13,7 +13,7 @@
 //
 // Behind [carverCoreLive] (off): the playthrough simulator plays it for the
 // sweeps (qa_tower_sweep_test's TOWER_SWEEP_CARVER) before the fight does.
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 import 'dart:math';
 
@@ -107,7 +107,14 @@ class CarverFuryApi {
     required this.payPrice,
     required this.canUseArt,
     required this.useArt,
+    required this.isArtUnlocked,
+    required this.changes,
   });
+
+  /// Fires whenever Fury, the round's overflow, Blood Price or an art moves
+  /// (a carve, a payment, an art, a heavy blow, the foes' notches, the
+  /// round's end), for the Fury bar to redraw.
+  final Listenable changes;
 
   final int Function() fury;
   final int Function() overflow;
@@ -124,6 +131,10 @@ class CarverFuryApi {
   /// UX's chips offer them.
   final bool Function(String art) canUseArt;
   final void Function(String art) useArt;
+
+  /// Whether [art] is in this fight's kit (Bastion's, by Tower floor), so
+  /// the bar can tell "locked" from "can't use now" ([canUseArt]).
+  final bool Function(String art) isArtUnlocked;
 }
 
 /// The open fight's Fury hooks (null with no Carver fight open).

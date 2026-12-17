@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.360+1442]
+
+- The Carver's Fury hooks for UX-2's Fury bar (the Carver stays **off**: nothing changes in play): `carverFuryApi.changes` fires whenever Fury, the round's overflow, Blood Price or a Bastion art moves (a carve, a payment, an art, a heavy blow, the foes' notches, Overbuilt, the round's end), and `isArtUnlocked(art)` tells an art locked on this floor apart from one the player can't use right now (`canUseArt`).
+
 ## [2.10.359+1441]
 
 - The Carver's Bastion trial kit in the fight, **off** with the Carver (`carverCoreLive`, `carverBastionLive` false; nothing changes in play). Bastion is the warrior's "block into damage" orientation, the user's first trial; until the orientation is chosen at creation, a Bastion Carver holds its kit by Tower floor:

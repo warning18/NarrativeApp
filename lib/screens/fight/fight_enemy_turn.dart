@@ -393,6 +393,7 @@ extension _FightEnemyTurn on _FightScreenState {
           if (fury > 0) {
             _bastionOverbuiltUsed = true;
             _core.fury = min(furyMax, _core.fury + fury);
+            _carverChanged();
           }
         }
         member.armourMeter = armourMeterRaised(

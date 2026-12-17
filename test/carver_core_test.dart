@@ -62,11 +62,14 @@ void main() {
     addTearDown(() => carverCoreOverride = null);
     await enterCarverFight(tester);
     final api = carverFuryApi!;
+    var ticks = 0;
+    api.changes.addListener(() => ticks++);
     expect(api.fury(), 0);
     await tapWhenEnabled(tester, 'Roll Dice');
     await pumpUntil(tester, () => shows('Confirm'));
     await settle(tester);
     expect(api.fury(), 1, reason: 'carved as it landed');
+    expect(ticks, greaterThan(0), reason: 'the Fury bar hears the carve');
     await tapWhenEnabled(tester, 'Reroll (2)');
     await pumpUntil(tester, () => shows('Reroll (1)'));
     await settle(tester);
