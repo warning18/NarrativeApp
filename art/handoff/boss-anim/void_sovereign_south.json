@@ -1,0 +1,25 @@
+{
+ "foe": "void_sovereign",
+ "facing": "south",
+ "frame_size": [
+  60,
+  60
+ ],
+ "destination": "assets/visuals/boss_south/",
+ "clips": {
+  "idle": {
+   "file": "void_sovereign_idle_8f.png",
+   "frames": 8,
+   "fps": 6,
+   "loop": "ping-pong (0..7 then 6..1)",
+   "frame0": "the current south still"
+  },
+  "attack": {
+   "file": "void_sovereign_attack_8f.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": false,
+   "note": "frame 0 is the current south still; back to idle after frame 7"
+  }
+ }
+}
