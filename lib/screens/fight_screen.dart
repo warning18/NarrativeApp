@@ -478,6 +478,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _carver = false;
   int _carverOverflow = 0;
   int _carverThroughRound = -1;
+
+  /// The Carver's starters (carver_core.dart): which play, and this
+  /// round's Set Your Feet and Blood Price used.
+  bool _carverFeetOn = false;
+  bool _carverPriceOn = false;
+  bool _carverEdgeOn = false;
+  bool _carverFeetUsed = false;
+  bool _carverPriceUsed = false;
   CarverFuryApi? _furyApi;
 
   /// The spell chip held down: the meter previews its cost.
@@ -912,8 +920,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _drawer = drawerCoreFor(session.professionId);
     _carver = carverCoreFor(session.professionId);
     if (_carver) {
+      _carverFeetOn = carverStarterFor(session.professionId, 'feet');
+      _carverPriceOn = carverStarterFor(session.professionId, 'price');
+      _carverEdgeOn = carverStarterFor(session.professionId, 'edge');
       carverFuryApi = _furyApi = CarverFuryApi(
-          fury: () => _core.fury, overflow: () => _carverOverflow);
+          fury: () => _core.fury,
+          overflow: () => _carverOverflow,
+          canPayPrice: _carverCanPayPrice,
+          payPrice: _carverPayPrice);
     }
     _drawerStarters = drawerStartersFor(session.professionId);
     _rime = drawerRimeFor(session.professionId);

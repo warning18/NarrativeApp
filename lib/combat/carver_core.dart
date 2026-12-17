@@ -15,6 +15,9 @@
 // sweeps (qa_tower_sweep_test's TOWER_SWEEP_CARVER) before the fight does.
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'dart:math';
+
+import 'face_keywords.dart' show painHealthShare;
 import 'profession_cores.dart' show furyMax;
 
 /// Off until the sweeps set its numbers (the user's order of work).
@@ -97,11 +100,33 @@ bool carverStarterFor(String? professionId, String id) =>
 /// The open fight's Fury, for the Fury bar (UX) and the tests: Fury now,
 /// and what the round carved past the top (the bar's OVER +N).
 class CarverFuryApi {
-  const CarverFuryApi({required this.fury, required this.overflow});
+  const CarverFuryApi({
+    required this.fury,
+    required this.overflow,
+    required this.canPayPrice,
+    required this.payPrice,
+  });
 
   final int Function() fury;
   final int Function() overflow;
+
+  /// Blood Price (a starter): whether the player may pay it now, and paying
+  /// it. The player's choice, so UX's Fury bar offers it (a chip) while
+  /// [canPayPrice] holds.
+  final bool Function() canPayPrice;
+  final void Function() payPrice;
 }
 
 /// The open fight's Fury hooks (null with no Carver fight open).
 CarverFuryApi? carverFuryApi;
+
+/// Blood Price's cost for a hero of [maxHealth]: Pain's, a share of max
+/// health, at least 1.
+int carverPriceCost(int maxHealth) =>
+    max(1, (maxHealth * painHealthShare).round());
+
+/// Whether Blood Price can carve the last notch: Fury one short of the top,
+/// not paid yet this round, and the health to pay it without falling.
+bool carverPriceCovers(int fury, int health, int maxHealth,
+        {required bool used}) =>
+    !used && fury == furyMax - 1 && health > carverPriceCost(maxHealth);
