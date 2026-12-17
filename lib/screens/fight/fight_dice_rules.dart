@@ -925,6 +925,7 @@ extension _FightDiceRules on _FightScreenState {
                           : furyHeavyMultiplier))
                   .round());
           _core.fury = 0;
+          _carverChanged();
           _core.heavy = true;
           // The Lantern Vanguard's heavy blow is Fire and Pierces; the
           // Carver's True Edge (a starter): a heavy blow in a round with no
@@ -1062,6 +1063,7 @@ extension _FightDiceRules on _FightScreenState {
   void _addFury(List<_LogEntry> entries, AppLanguage lang) {
     if (_core.fury >= furyMax) return;
     _core.fury++;
+    _carverChanged();
     if (_core.fury == furyMax) {
       entries.add(_LogEntry(trFor(lang, 'fury_full_log'), _LogKind.info));
     }

@@ -81,6 +81,10 @@ void main() {
             armourMeter: true,
             towerFloor: 5));
     final api = carverFuryApi!;
+    expect(api.isArtUnlocked('brace'), isTrue, reason: 'floor 5');
+    expect(api.isArtUnlocked('shoulderIn'), isTrue, reason: 'floor 2');
+    expect(api.isArtUnlocked('ram'), isFalse, reason: 'floor 16');
+    expect(api.isArtUnlocked('spin'), isFalse, reason: 'not an art');
     expect(api.canUseArt('brace'), isFalse, reason: 'no Fury yet');
     expect(api.canUseArt('ram'), isFalse, reason: 'Ram comes on floor 16');
     await tapWhenEnabled(tester, 'Roll Dice');
@@ -91,8 +95,11 @@ void main() {
     await settle(tester);
     expect(api.fury(), 2);
     expect(api.canUseArt('brace'), isTrue);
+    var ticks = 0;
+    api.changes.addListener(() => ticks++);
     api.useArt('brace');
     await tester.pump();
+    expect(ticks, greaterThan(0), reason: 'the bar hears the art');
     expect(api.fury(), 0, reason: 'Brace costs 2 Fury');
     expect(api.canUseArt('brace'), isFalse, reason: 'once a round');
     await tester.pump(const Duration(seconds: 3));

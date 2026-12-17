@@ -501,6 +501,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _carverPriceUsed = false;
   CarverFuryApi? _furyApi;
 
+  /// Bumped as the Carver's Fury moves ([CarverFuryApi.changes]).
+  final ValueNotifier<int> _carverTick = ValueNotifier(0);
+
   /// The spell chip held down: the meter previews its cost.
   SpellSpec? _poolPreview;
 
@@ -945,7 +948,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
           canPayPrice: _carverCanPayPrice,
           payPrice: _carverPayPrice,
           canUseArt: _bastionCanUseArt,
-          useArt: _bastionUseArt);
+          useArt: _bastionUseArt,
+          isArtUnlocked: (art) {
+            final skill = _bastionArt(art);
+            return skill != null && _bastionKit.contains(skill);
+          },
+          changes: _carverTick);
     }
     _drawerStarters = drawerStartersFor(session.professionId);
     _rime = drawerRimeFor(session.professionId);
@@ -983,6 +991,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
       carverFuryApi = null;
     }
     _drawerTick.dispose();
+    _carverTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();

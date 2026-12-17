@@ -80,12 +80,18 @@ extension _FightRounds on _FightScreenState {
     if (!carverFaceStrikes(face.type, skill)) return;
     final cut = carverCarve(_core.fury);
     _carverOverflow += cut.overflow;
+    _carverChanged();
     if (cut.fury == _core.fury) return;
     _core.fury = cut.fury;
     if (_core.fury == furyMax) {
       _log.add(_LogEntry(trFor(ref.read(appLanguageProvider), 'fury_full_log'),
           _LogKind.info));
     }
+  }
+
+  /// Tells the Fury bar that Fury, the overflow or an art moved.
+  void _carverChanged() {
+    if (_carver) _carverTick.value++;
   }
 
   /// Set Your Feet (a Carver starter): once a round, a Defend face the
@@ -127,6 +133,7 @@ extension _FightRounds on _FightScreenState {
       _log.add(_LogEntry(trFor(ref.read(appLanguageProvider), 'fury_full_log'),
           _LogKind.info));
     });
+    _carverChanged();
   }
 
   /// Bastion's art named [art] (carver_bastion.dart), if it is one.
@@ -178,6 +185,7 @@ extension _FightRounds on _FightScreenState {
           _bastionRam = true;
       }
     });
+    _carverChanged();
   }
 
   /// Rolls a die for every acting party member at once — one face per
@@ -962,6 +970,7 @@ extension _FightRounds on _FightScreenState {
       _drawerPoured = 0;
       _drawerOverflow = 0;
       _carverOverflow = 0;
+      _carverChanged();
       _carverFeetUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
@@ -1230,6 +1239,7 @@ extension _FightRounds on _FightScreenState {
       _drawerPoured = 0;
       _drawerOverflow = 0;
       _carverOverflow = 0;
+      _carverChanged();
       _carverFeetUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
