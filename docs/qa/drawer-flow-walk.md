@@ -32,9 +32,11 @@ their floors are covered by the unit tests of `rimeSkillsAt`.
 - No `Frozen` label and no melt were seen: landings are rare on floors
   1-9 (0.12 per fight in the sweeps), and these walks are short. The
   Frozen/melt readings are covered by `qa_drawer_rime_fight_test`.
-- Casting Cold Snap / Still Air at a full or part pool left the pool text
-  unchanged (cost 1 with the Ash Well's 1-mana discount = 0), as designed;
-  worth knowing when a player wonders why a spell is "free".
+- Casting Cold Snap / Still Air left the pool text unchanged in the walk.
+  Core checked (Manager, 16 Dec): cost-1 spells are NOT free (a Drawer pays
+  full price; a plain mage pays max(1, cost-1)). The unchanged reading was
+  most likely a Mana face landing after the cast and refilling the meter,
+  so my earlier "free by the Ash Well discount" reading was wrong.
 
 ## Crash / soft-lock
 - No soft-lock, 0 problems in 6 walks (floors 1-23).

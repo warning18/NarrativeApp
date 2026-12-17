@@ -189,12 +189,14 @@ jobs:
         # Gradle sometimes fails to download Flutter's engine artifacts
         # (a corrupt NDK zip, an unresolved armeabi_v7a_release). A real
         # build error fails all three tries; a download error passes on the
-        # next one, so the job no longer needs a manual re-run.
+        # next one, so the job no longer needs a manual re-run. Maven Central
+        # answers 429 (too many requests) for a while, so the waits grow:
+        # 90 s, then 180 s.
         run: |
           for try in 1 2 3; do
             flutter build apk --release && exit 0
             echo "Build APK failed (try $try of 3)."
-            [ "$try" -lt 3 ] && sleep 20
+            [ "$try" -lt 3 ] && sleep $((90 * try))
           done
           exit 1
 

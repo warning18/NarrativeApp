@@ -26,6 +26,7 @@ import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
 import '../widgets/fit_title.dart';
+import '../widgets/rime_passives.dart';
 import '../widgets/pool_meter.dart';
 import '../widgets/anomaly_atmosphere.dart';
 import '../widgets/fight_backdrop.dart';
