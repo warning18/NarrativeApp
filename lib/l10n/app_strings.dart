@@ -13932,14 +13932,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Prix du sang'
   },
   'fury_blood_price_tip': {
-    AppLanguage.en: 'At 4 Fury, pay 8% of your max health for the 5th notch.',
+    AppLanguage.en:
+        'Once a round, at 4 Fury, pay 8% of your max health for the 5th notch.',
     AppLanguage.fr:
-        'À 4 Fureur, payez 8\u00a0% de votre santé max pour la 5e encoche.',
+        'Une fois par tour, à 4 Fureur, payez 8\u00a0% de votre santé max pour la 5e encoche.',
   },
   'fury_art_brace': {AppLanguage.en: 'Brace', AppLanguage.fr: 'Arc-boutement'},
   'fury_art_brace_tip': {
-    AppLanguage.en: 'Raises your armour meter by 3.',
-    AppLanguage.fr: 'Élève votre jauge d’armure de 3.',
+    AppLanguage.en: 'Raises your armour meter by 3 (up to its cap).',
+    AppLanguage.fr: 'Élève votre jauge d’armure de 3 (jusqu’à son plafond).',
   },
   'fury_art_shoulder_in': {
     AppLanguage.en: 'Shoulder In',
@@ -13947,16 +13948,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'fury_art_shoulder_in_tip': {
     AppLanguage.en:
-        'Your strike this round adds a quarter of the armour meter (at most 6).',
+        'Your strike this round adds a quarter of the armour meter (at most 6). Wasted if your die doesn’t strike this round.',
     AppLanguage.fr:
-        'Votre coup de ce tour ajoute le quart de la jauge d’armure (6 au plus).',
+        'Votre coup de ce tour ajoute le quart de la jauge d’armure (6 au plus). Perdu si votre dé ne frappe pas ce tour.',
   },
   'fury_art_ram': {AppLanguage.en: 'Ram', AppLanguage.fr: 'Bélier'},
   'fury_art_ram_tip': {
     AppLanguage.en:
-        'Your strike this round deals the whole armour meter as damage; the meter falls to half.',
+        'Your strike this round adds the whole armour meter as damage; the meter then falls to half. Wasted if your die doesn’t strike this round.',
     AppLanguage.fr:
-        'Votre coup de ce tour inflige toute la jauge d’armure en dégâts\u00a0; la jauge tombe de moitié.',
+        'Votre coup de ce tour ajoute toute la jauge d’armure en dégâts\u00a0; la jauge tombe ensuite à la moitié. Perdu si votre dé ne frappe pas ce tour.',
   },
   'fury_label': {AppLanguage.en: 'Fury', AppLanguage.fr: 'Fureur'},
   'fury_tip': {
