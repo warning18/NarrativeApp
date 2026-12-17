@@ -118,7 +118,23 @@ extension _SimFightEnemyTurn on _SimFight {
     // party's turn goes into each one's meter as the enemies move; the
     // blows below drain the meter, not the block.
     if (armourMeter) {
-      meter = armourMeterRaised(meter, block, c.maxHealth);
+      // Bastion (carver_bastion.dart): Bedrock's higher cap, and Overbuilt
+      // turns block past the cap into Fury (once a round).
+      final cap = heroMeterCap;
+      final raised = block <= 0
+          ? meter
+          : max(meter, min(cap, meter + block * armourMeterBlockScale));
+      if (simBastionKit.contains(BastionSkill.overbuilt) &&
+          !simBastionOverbuiltUsed &&
+          block > 0) {
+        final past = meter + block * armourMeterBlockScale - cap;
+        if (past >= bastionOverbuiltPer) {
+          simBastionOverbuiltUsed = true;
+          fury = min(furyMax, fury + past ~/ bastionOverbuiltPer);
+          simCarverCount.update('overbuilt', (n) => n + 1, ifAbsent: () => 1);
+        }
+      }
+      meter = raised;
       for (final a in allies) {
         a.meter = armourMeterRaised(a.meter, a.block, a.maxHealth);
       }
@@ -443,11 +459,25 @@ extension _SimFightEnemyTurn on _SimFight {
         if (soak.damage == 0 &&
             core == ProfessionCore.fury &&
             fury < furyMax &&
-            (simCarverStopFury || !carverCoreFor(c.professionId))) {
+            (simCarverStopFury ||
+                !carverCoreFor(c.professionId) ||
+                simBastionKit.contains(BastionSkill.overbuilt))) {
           fury++;
         }
-        taken = soak.damage;
-        meter = soak.meter;
+        // Bastion's Unbroken: once a fight, a blow that would empty the
+        // meter leaves it at 1 and takes nothing.
+        if (simBastionKit.contains(BastionSkill.unbroken) &&
+            !simBastionUnbrokenUsed &&
+            meter > 0 &&
+            soak.meter == 0) {
+          simBastionUnbrokenUsed = true;
+          simCarverCount.update('unbroken', (n) => n + 1, ifAbsent: () => 1);
+          taken = 0;
+          meter = 1;
+        } else {
+          taken = soak.damage;
+          meter = soak.meter;
+        }
       }
       // A warrior's Perception blocks half a blow now and then.
       final blockChance =

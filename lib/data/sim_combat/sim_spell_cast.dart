@@ -70,6 +70,17 @@ int simCarverOverflow = 0;
 bool simCarverFeetUsed = false;
 bool simCarverPriceUsed = false;
 
+/// The Bastion kit the sweep's Carver holds this fight (carver_bastion.dart),
+/// set by the Tower's bot by floor; empty outside a Bastion fight.
+Set<BastionSkill> simBastionKit = const {};
+
+/// Bastion's once-a-fight and once-a-round uses.
+bool simBastionUnbrokenUsed = false;
+bool simBastionOverbuiltUsed = false;
+
+/// The sweep's Bastion bot: whether it spends Fury on the arts.
+bool simBastionArts = true;
+
 /// The Carver's events the sweep's climbs saw (notches carved, overflow,
 /// heavy blows, fights): the income read.
 final Map<String, int> simCarverCount = {};

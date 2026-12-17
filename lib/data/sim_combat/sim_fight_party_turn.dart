@@ -189,6 +189,7 @@ extension _SimFightPartyTurn on _SimFight {
     simCarverOverflow = 0;
     simCarverFeetUsed = false;
     simCarverPriceUsed = false;
+    simBastionOverbuiltUsed = false;
     int castRound() {
       var spellBlock = castOnce();
       // The spell-first player casts again while the mana pays (the fight
@@ -516,6 +517,27 @@ extension _SimFightPartyTurn on _SimFight {
         damage: flurryDamage(hit(result), hit(second)),
       );
     }
+    // Bastion's arts (carver_bastion.dart), after the die as the fight
+    // lets them: the bot keeps a full bar for the heavy blow and spends 2
+    // to 3 Fury on Shoulder In (a strike, a wall to lean on) or Brace (a
+    // thin wall).
+    final kit = simBastionKit;
+    if (carver && simBastionArts && fury >= 2 && fury < furyMax) {
+      if (kit.contains(BastionSkill.shoulderIn) &&
+          result.damageDealt > 0 &&
+          bastionShoulderBonus(meter) >= 3) {
+        fury -= bastionShoulderCost;
+        result = coreResult(result,
+            damage: result.damageDealt + bastionShoulderBonus(meter));
+        simCarverCount.update('shoulder', (n) => n + 1, ifAbsent: () => 1);
+      } else if (kit.contains(BastionSkill.brace) &&
+          armourMeter &&
+          meter * 2 < heroMeterCap) {
+        fury -= bastionBraceCost;
+        addMeter(bastionBraceMeter);
+        simCarverCount.update('brace', (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
     var heavy = false;
     // Blood Price: one short of the top, a striking face may buy the last
     // notch with Pain's cost (the bot pays above half health).
@@ -570,6 +592,20 @@ extension _SimFightPartyTurn on _SimFight {
     }
     // The Lantern Vanguard's heavy blow is Fire and Pierces; the
     // Corsair's Verdict counts double and Pierces.
+    // Bastion's Ram: 4 Fury, short of the heavy blow, for the whole meter
+    // as damage on the strike's foe; the meter falls to half.
+    if (carver &&
+        simBastionArts &&
+        !heavy &&
+        kit.contains(BastionSkill.ram) &&
+        result.damageDealt > 0 &&
+        fury >= bastionRamCost &&
+        meter >= 10) {
+      fury -= bastionRamCost;
+      result = coreResult(result, damage: result.damageDealt + meter);
+      meter ~/= 2;
+      simCarverCount.update('ram', (n) => n + 1, ifAbsent: () => 1);
+    }
     var piercing = face.hasKeyword(FaceKeyword.pierce);
     // True Edge: a heavy blow with no overflow this round Pierces.
     if (heavy && cleanEdge) {

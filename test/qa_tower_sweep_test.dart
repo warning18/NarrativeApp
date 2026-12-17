@@ -33,6 +33,8 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
         rimeLandingChillsAllOverride,
         rimeLandingWindowOverride,
         rimeTriggerOverride;
+import 'package:narrative_data_app/combat/carver_bastion.dart'
+    show BastionSkill, bastionKitOverride, carverBastionOverride;
 import 'package:narrative_data_app/combat/carver_core.dart'
     show carverCoreOverride, carverStartersOnly, carverStartersOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
@@ -60,6 +62,7 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simBastionArts,
         simCarverAttackOnly,
         simCarverCount,
         simCarverFish,
@@ -304,6 +307,13 @@ void main() {
   if (carver.contains('nothru')) simCarverThroughFury = false;
   if (carver.contains('attack')) simCarverAttackOnly = true;
   if (carver.contains('starters')) carverStartersOverride = true;
+  // bastion: the Bastion trial kit by floor; kit=all, the whole kit from
+  // floor 1; noarts, the bot spends no Fury on the arts.
+  if (carver.contains('bastion')) carverBastionOverride = true;
+  if (carver.contains('kit=all')) {
+    bastionKitOverride = BastionSkill.values.toSet();
+  }
+  if (carver.contains('noarts')) simBastionArts = false;
   for (final part in carver) {
     if (part.startsWith('only=')) {
       carverStartersOnly = part.substring(5).split('+').toSet();

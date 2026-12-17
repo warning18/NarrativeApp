@@ -127,8 +127,12 @@ class _SimFight {
   /// [meter] raised by [amount] armour, never past the cap.
   void addMeter(int amount) {
     if (amount <= 0) return;
-    meter = max(meter, min(armourMeterCap(c.maxHealth), meter + amount));
+    meter = max(meter, min(heroMeterCap, meter + amount));
   }
+
+  /// The hero's meter cap: Bastion's Bedrock raises it (carver_bastion.dart).
+  int get heroMeterCap => bastionMeterCap(c.maxHealth,
+      bedrock: simBastionKit.contains(BastionSkill.bedrock));
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see

@@ -1,0 +1,102 @@
+// The Carver's Bastion (docs/proposals/carver-skills.md §3, the user's
+// pick of 17 December 2026: the first trial kit): block into damage.
+//
+// - Meter: the live armour meter. Payoff: Bastion Slam (the live skill,
+//   damage from the meter) and the arts that spend the wall.
+// - Risk: block past the meter's cap is lost; a heavy blow from a foe
+//   empties the meter and the next Slam is weak.
+// - The first build (★): Tower Face, Bastion Slam (faces), Shoulder In,
+//   Brace, Ram (Fury arts), Overbuilt, Bedrock, Unbroken (passives). Until
+//   the orientations are chosen at creation, a Bastion Carver holds the
+//   kit by Tower floor ([bastionKitAt]), as Rime's trial did.
+//
+// Behind [carverBastionLive] (off) and the core's own switch.
+import 'dart:math';
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'armour_meter.dart' show armourMeterCap;
+import 'carver_core.dart' show carverCoreFor;
+
+/// Off until the sweeps set its numbers.
+const bool carverBastionLive = false;
+
+@visibleForTesting
+bool? carverBastionOverride;
+
+bool get carverBastionOn => carverBastionOverride ?? carverBastionLive;
+
+/// Whether a hero of [professionId] plays Bastion (until the orientation is
+/// chosen at creation, every Carver does when it is on).
+bool carverBastionFor(String? professionId) =>
+    carverBastionOn && carverCoreFor(professionId);
+
+/// Bastion's first build.
+enum BastionSkill {
+  towerFace,
+  bastionSlam,
+  shoulderIn,
+  brace,
+  overbuilt,
+  bedrock,
+  ram,
+  unbroken,
+}
+
+/// The Tower floor each skill of the trial kit comes on (the proposal's §5).
+const Map<BastionSkill, int> bastionKitFloor = {
+  BastionSkill.towerFace: 2,
+  BastionSkill.shoulderIn: 2,
+  BastionSkill.bastionSlam: 3,
+  BastionSkill.brace: 5,
+  BastionSkill.overbuilt: 8,
+  BastionSkill.bedrock: 12,
+  BastionSkill.ram: 16,
+  BastionSkill.unbroken: 22,
+};
+
+/// The sweep's ablation: the whole kit from floor 1 ('kit=all'), or only
+/// these skills.
+@visibleForTesting
+Set<BastionSkill>? bastionKitOverride;
+
+/// The kit on Tower floor [towerFloor] (0 outside the Tower: all of it).
+Set<BastionSkill> bastionKitAt(int towerFloor) =>
+    bastionKitOverride ??
+    {
+      for (final e in bastionKitFloor.entries)
+        if (towerFloor <= 0 || towerFloor >= e.value) e.key,
+    };
+
+// --- The numbers (starting points; the sweep sets them) ----------------------
+
+/// The live skill on Bastion Slam's face.
+const String bastionSlamSkillId = 'warrior_bastion_slam';
+
+/// Tower Face: a Guard of 2, Steady (worth 3, can't be rerolled away).
+const int bastionTowerFaceValue = 2;
+
+/// Brace: 2 Fury for +3 to the meter.
+const int bastionBraceCost = 2;
+const int bastionBraceMeter = 3;
+
+/// Shoulder In: 2 Fury; the strike adds a quarter of the meter, at most 6.
+const int bastionShoulderCost = 2;
+const int bastionShoulderMax = 6;
+int bastionShoulderBonus(int meter) =>
+    min(bastionShoulderMax, max(0, meter) ~/ 4);
+
+/// Ram: 4 Fury; the whole meter as damage, and the meter falls to half.
+const int bastionRamCost = 4;
+
+/// Overbuilt: block past the cap carves 1 Fury per 3 (once a round); and a
+/// blow the meter stops whole carves 1 (the notch the core gave up).
+const int bastionOverbuiltPer = 3;
+
+/// Bedrock: the meter's cap is this share of max health (not half).
+const double bastionBedrockCapShare = .75;
+
+/// The meter's cap for a Bastion Carver of [maxHealth] holding [bedrock].
+int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
+    ? (maxHealth * bastionBedrockCapShare).round()
+    : armourMeterCap(maxHealth);
