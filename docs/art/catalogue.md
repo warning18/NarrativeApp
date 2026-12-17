@@ -315,3 +315,6 @@ pixflux 32x32 Apollo, thick-silhouette prompts: 4 tries + 3 re-draws = 7 gens; r
 
 ## Open Shaft retry (17 Dec, cap 6, 5 gens)
 pixflux 180x320: shaft2 x3 (a huge stair in the plate itself, lit windows), a bigger stair prop 128x128 x2. Picks: `bg_shaft2_stair.png` (endless flight to a bright opening), `bg_shaft2_helix.png` (a double-helix stair), `bg_shaft2_landing.png` (huge flight, wide landing, lit windows), `stair_big.png`. Board `docs/art/boards/tower-shaft-retry.png`. Script `art/pixellab-towerbg/gen.py` (keys shaft2, bigstair), composite `compose.py`.
+
+## Rime redraw (17 Dec, cap 4, 4 gens)
+Rime Bite and Absolute Zero redrawn bolder (pixflux 32x32, 2 tries each): `rime_bite` is now a bold frosted tooth, `absolute_zero` a thick six-armed snowflake without the circle. Old files kept as `*_v1.png`. Board `docs/art/boards/rime-passives-v2.png`.

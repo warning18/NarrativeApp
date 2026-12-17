@@ -9,6 +9,8 @@ T="a single bold chunky pixel art game icon, one simple thick solid shape fillin
 P={'brittle':T+"an angular faceted vertical ice crystal with sharp pointed edges and one bright white zigzag crack down the middle, hard geometric facets",
 'rime_bite':T+"a long sharp curved white fang pointing downward with a needle tip, bone-white with pale blue frost on the base, hard pointed shape",
 'glass_shards':T+"three sharp triangular glass shards in a starburst, hard angular straight edges, bright white highlight on each, pointed tips",
+'rime_bite2':T+"a big bold curved white fang tooth with very thick shapes and a thick dark outline, three blue frost drips on it, huge simple silhouette filling the picture",
+'absolute_zero2':T+"a bold thick six-armed snowflake with very thick white arms and a thick dark navy outline, no circle, huge simple symmetric shape filling the picture",
 'absolute_zero':T+"a thick six-pointed snowflake inside a thick circle, perfectly symmetric"}
 k=sys.argv[1];seed=int(sys.argv[2]) if len(sys.argv)>2 else 17
 r=A.call('create_image_pixflux',{"description":P[k],"width":32,"height":32,"no_background":True,"color_image_base64":b64(pal),"outline":"single color black outline","shading":"flat shading","detail":"low detail","seed":seed})
