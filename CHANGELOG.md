@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.361+1443]
+
+- The Carver's Fury bar (UX, the user's OK of the pictures; behind the Carver switches, which stay off).
+  - The warrior's bottom bar shows FURY as notches in place of the mana row: a notch pops as its face lands, a full bar is held in a gold bracket and reads HEAVY, a notch carved past the top reads OVER +N.
+  - Blood Price (while it can be paid) and the arts of the Bastion kit (Brace, Shoulder In, Ram, by Tower floor) are chips with their Fury cost and an (i) that opens their sheet. Hold a chip to preview what it leaves (in red, "delays the heavy blow", when it takes a full bar below 5); a tap uses it; sliding off cancels.
+
 ## [2.10.360+1442]
 
 - The Carver's Fury hooks for UX-2's Fury bar (the Carver stays **off**: nothing changes in play): `carverFuryApi.changes` fires whenever Fury, the round's overflow, Blood Price or a Bastion art moves (a carve, a payment, an art, a heavy blow, the foes' notches, Overbuilt, the round's end), and `isArtUnlocked(art)` tells an art locked on this floor apart from one the player can't use right now (`canUseArt`).
