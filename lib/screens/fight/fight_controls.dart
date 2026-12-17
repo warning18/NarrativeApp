@@ -124,6 +124,47 @@ extension _FightControls on _FightScreenState {
         DrawerRimeSkill.absoluteZero => 'rime_absolute_zero',
       };
 
+  /// The strings' key of a Drawer starter's name (its sentence is `_tip`).
+  String _starterKey(DrawerStarter s) => switch (s) {
+        DrawerStarter.brimmingHand => 'drawer_starter_brimming_hand',
+        DrawerStarter.openVein => 'drawer_starter_open_vein',
+        DrawerStarter.twoHands => 'drawer_starter_two_hands',
+      };
+
+  /// A Drawer starter's sentence, in a sheet.
+  Future<void> _showDrawerStarter(DrawerStarter s) {
+    final key = _starterKey(s);
+    return showInkSheet<void>(
+      context: context,
+      scrollControlled: false,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Padding(
+            key: Key('drawer_starter_sheet_${s.name}'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  DrawerStarterIcon(s, size: 32),
+                  const SizedBox(width: 10),
+                  Text(tr(ref, key), style: theme.textTheme.titleMedium),
+                ]),
+                const SizedBox(height: 2),
+                Text(tr(ref, 'drawer_starter_kind'),
+                    style: theme.textTheme.labelSmall),
+                const SizedBox(height: 8),
+                Text(tr(ref, '${key}_tip'), style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// A Rime passive's sentence, in a sheet.
   Future<void> _showRimePassive(DrawerRimeSkill s) {
     final key = _rimePassiveKey(s);
@@ -253,9 +294,13 @@ extension _FightControls on _FightScreenState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_rime && _rimeSkills.isNotEmpty) ...[
+          if (_drawerStarters || (_rime && _rimeSkills.isNotEmpty)) ...[
             RimePassivesStrip(
-              skills: _rimeSkills,
+              starters: _drawerStarters ? DrawerStarter.values : const [],
+              startersTitle: tr(ref, 'drawer_starters_label'),
+              starterNameOf: (s) => tr(ref, _starterKey(s)),
+              onStarterTap: _showDrawerStarter,
+              skills: _rime ? _rimeSkills : const {},
               title: tr(ref, 'rime_passives_label'),
               nameOf: (s) => tr(ref, _rimePassiveKey(s)),
               onTap: _showRimePassive,
