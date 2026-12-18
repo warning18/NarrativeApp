@@ -322,8 +322,18 @@ extension _FightControls on _FightScreenState {
             ),
             const SizedBox(height: 4),
           ],
-          ..._buildCoreBar(),
-          _buildManaRow(session, skills, items),
+          // The practice fight's coach lights the calling's meter up here.
+          TutorialTarget(
+            id: 'fight.meter',
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ..._buildCoreBar(),
+                _buildManaRow(session, skills, items),
+              ],
+            ),
+          ),
           const SizedBox(height: 6),
           Row(
             children: [

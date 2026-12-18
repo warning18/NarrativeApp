@@ -324,10 +324,14 @@ extension _FightRounds on _FightScreenState {
       // The ranger's Trail draws the die as a deck (profession_cores.dart).
       final face = actor.isPlayer && _core.core == ProfessionCore.trail
           ? _trailFace(faces)
-          : rollDie(faces, _random);
+          : actor.isPlayer && _practiceLeft.isNotEmpty
+              ? _practiceFace(faces)
+              : rollDie(faces, _random);
       rolled[actor.id] = _landedFace(actor, face);
     }
     if (rolled.isEmpty) return;
+    // The practice fight's coach hears it (practice_fight.dart).
+    practiceNote(isReroll ? PracticeUntil.rerolled : PracticeUntil.rolled);
 
     _update(() {
       _rolling = true;
@@ -549,6 +553,7 @@ extension _FightRounds on _FightScreenState {
   Future<void> _confirmRoll(
       Map<String, dynamic> skills, Map<String, dynamic> items) async {
     if (_currentFaces.isEmpty || _over) return;
+    practiceNote(PracticeUntil.confirmed);
     final lang = ref.read(appLanguageProvider);
 
     // Safety-net backfill for the forced-3rd-roll path (no player input is
