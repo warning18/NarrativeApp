@@ -15,21 +15,49 @@ enum StarterState { locked, ready, used }
 /// its [state] and, while locked, the [floor] that opens it.
 class CoreStarterSpec {
   const CoreStarterSpec({
+    required this.calling,
     required this.id,
     required this.icon,
     required this.state,
     this.floor,
   });
 
+  final String calling;
   final String id;
+
+  /// The fallback while the picture is missing.
   final IconData icon;
   final StarterState state;
   final int? floor;
+
+  /// Art's picture of the starter ([size] 16 on the bar, 32 on the sheet).
+  String assetOf({int size = 16}) =>
+      'assets/visuals/starters/starter_${calling}_${id}_$size.png';
+}
+
+/// A starter's picture, pixels kept sharp; the placeholder icon if the file
+/// is missing.
+class CoreStarterPicture extends StatelessWidget {
+  const CoreStarterPicture(this.spec, {super.key, this.size = 16});
+
+  final CoreStarterSpec spec;
+  final int size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        spec.assetOf(size: size),
+        key: Key('starter_picture_${spec.id}_$size'),
+        width: size.toDouble(),
+        height: size.toDouble(),
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) =>
+            Icon(spec.icon, size: size <= 16 ? IconSize.inline : IconSize.s24),
+      );
 }
 
 /// A calling's bar on the fight's bottom bar (the rogue's Edge, the
 /// cleric's Fire, the ranger's Aim): [count] of [top] pips lit, a gold
-/// bracket and [readyLabel] when full, an optional [note] after the count
+/// bracket and [readyLabel] (with an optional [warn]) on a line below when full
 /// and the starters as three glyphs with an (i) that opens their sheet.
 class CoreBar extends StatelessWidget {
   const CoreBar({
@@ -40,7 +68,6 @@ class CoreBar extends StatelessWidget {
     required this.top,
     required this.color,
     this.readyLabel,
-    this.note,
     this.warn,
     this.showCount = false,
     this.starters = const [],
@@ -56,9 +83,6 @@ class CoreBar extends StatelessWidget {
   /// Shown, hot, while the bar is full.
   final String? readyLabel;
 
-  /// A quiet line after the pips (Fire: "burns the foe at round's end").
-  final String? note;
-
   /// A short warning while full (Aim: "a reroll scatters your Aim").
   final String? warn;
 
@@ -72,8 +96,11 @@ class CoreBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = full ? readyLabel : null;
-    return Row(
-      key: Key('${title.toLowerCase()}_bar'),
+    final hint = [
+      if (label != null) label,
+      if (warn != null && full) warn!,
+    ];
+    final row = Row(
       children: [
         Text(title.toUpperCase(),
             style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: color)),
@@ -99,60 +126,50 @@ class CoreBar extends StatelessWidget {
               style: TextStyle(
                   fontSize: 12, fontWeight: FontWeight.bold, color: color)),
         ],
-        Flexible(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: label != null || warn != null && full || note != null
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (label != null)
-                        Text(label,
-                            key: const Key('core_bar_label'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Palette.flame.shade900)),
-                      if (warn != null && full)
-                        Text(warn!,
-                            key: const Key('core_bar_warn'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 10,
-                                color: color.withValues(alpha: 0.8))),
-                      if (note != null && label == null)
-                        Text(note!,
-                            key: const Key('core_bar_note'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 10,
-                                color: color.withValues(alpha: 0.8))),
-                    ],
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ),
         if (starters.isNotEmpty) ...[
           const Spacer(),
           CoreStarterGlyphs(starters: starters, color: color, onTap: onInfo),
         ],
       ],
     );
+    return Column(
+      key: Key('${title.toLowerCase()}_bar'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        if (hint.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text.rich(
+              TextSpan(children: [
+                if (label != null)
+                  TextSpan(
+                      text: label,
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Palette.flame.shade900)),
+                if (label != null && warn != null && full)
+                  const TextSpan(text: '  ·  '),
+                if (warn != null && full) TextSpan(text: warn),
+              ]),
+              key: const Key('core_bar_label'),
+              maxLines: 2,
+              style:
+                  TextStyle(fontSize: 11, color: color.withValues(alpha: 0.85)),
+            ),
+          ),
+      ],
+    );
   }
 
-  /// Fire's cap follows the hero's health (a quarter of it, tens of points):
+  /// Fire's cap follows the hero's health (Core's cap, the api's answer):
   /// a flame and a filling bar, the number beside it.
   Widget _meter() {
     final share = top <= 0 ? 0.0 : (count / top).clamp(0.0, 1.0);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       CustomPaint(
-          size: const Size(8, 14),
-          painter: _PipPainter(pip, true, color, false)),
+          size: const Size(8, 14), painter: _PipPainter(pip, true, color)),
       const SizedBox(width: 4),
       Container(
         key: const Key('core_bar_meter'),
@@ -184,7 +201,7 @@ class CoreBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 1.5),
         child: CustomPaint(
           size: Size(pip == CorePip.flame ? 8 : 12, 14),
-          painter: _PipPainter(pip, on, color, full && on),
+          painter: _PipPainter(pip, on, color),
         ),
       ),
     );
@@ -192,12 +209,11 @@ class CoreBar extends StatelessWidget {
 }
 
 class _PipPainter extends CustomPainter {
-  _PipPainter(this.pip, this.on, this.color, this.glow);
+  _PipPainter(this.pip, this.on, this.color);
 
   final CorePip pip;
   final bool on;
   final Color color;
-  final bool glow;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -234,20 +250,11 @@ class _PipPainter extends CustomPainter {
         canvas.drawLine(Offset(c.dx, c.dy + 3), Offset(c.dx, c.dy + 7), line);
         if (on) canvas.drawCircle(c, 1.4, fill);
     }
-    if (glow) {
-      canvas.drawCircle(
-          c,
-          9,
-          Paint()
-            ..color = Palette.goldLight
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1);
-    }
   }
 
   @override
   bool shouldRepaint(_PipPainter o) =>
-      o.on != on || o.glow != glow || o.pip != pip || o.color != color;
+      o.on != on || o.pip != pip || o.color != color;
 }
 
 /// A calling's three starters as small glyphs by the bar: dim with the
@@ -305,9 +312,9 @@ class CoreStarterGlyphs extends StatelessWidget {
               child: Text('F${s.floor ?? ''}',
                   style: TextStyle(
                       fontSize: 9, fontWeight: FontWeight.bold, color: c)))
-          : Icon(s.icon,
-              size: IconSize.inline,
-              color: c.withValues(alpha: used ? 0.35 : 1)),
+          : Opacity(
+              opacity: used ? 0.35 : 1,
+              child: Center(child: CoreStarterPicture(s))),
     );
   }
 }

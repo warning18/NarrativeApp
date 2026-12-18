@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.376+1458]
+
+- The callings' starters get Art's pictures, and the bars read cleanly (UX, the user's feedback of 18 December).
+  - The nine starters of the rogue, the cleric and the ranger wear Art's icons (16 px on the bar, 32 px on the sheet), replacing the placeholders.
+  - The ready label ("EDGE ×2 crit", "CALLED SHOT ×1.5 · pierces", "FULL") and the Aim scatter warning sit on a line under the bar when it is full: nothing is cut at 360 wide.
+  - Fire shows the cap Core gives (half the max health). The "No spells known" hint wraps instead of ending in an ellipsis.
+
 ## [2.10.375+1457]
 
 - In the Tower, the rogue, the cleric and the ranger play their reworked callings (the user's go), as the warrior plays the Carver. Story fights keep today's callings, and a climb begun before this version keeps the calling it began with.

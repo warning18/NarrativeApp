@@ -520,8 +520,7 @@ extension _FightControls on _FightScreenState {
               child: known.isEmpty
                   ? Text(
                       tr(ref, 'no_spells_hint'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                       style: Theme.of(context).textTheme.labelSmall,
                     )
                   : Align(
@@ -712,6 +711,7 @@ extension _FightControls on _FightScreenState {
       for (final id in starterOrder[calling] ?? const <String>[])
         if (m[id] != null)
           CoreStarterSpec(
+            calling: calling,
             id: id,
             icon: m[id]!.$1,
             floor: _starterFloor(calling, id),
@@ -743,12 +743,29 @@ extension _FightControls on _FightScreenState {
                     style: theme.textTheme.titleMedium),
                 for (final id in starterOrder[calling] ?? const <String>[]) ...[
                   const SizedBox(height: 12),
-                  Text(
-                      '${tr(ref, 'starter_${calling}_$id')} · '
-                      '${starterOpen(calling, id) ? tr(ref, 'drawer_starter_ready') : tr(ref, 'starter_locked').replaceAll('{n}', '${_starterFloor(calling, id)}')}',
-                      style: theme.textTheme.titleSmall),
-                  Text(tr(ref, 'starter_${calling}_${id}_tip'),
-                      style: theme.textTheme.bodyMedium),
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    CoreStarterPicture(
+                        CoreStarterSpec(
+                            calling: calling,
+                            id: id,
+                            icon: Icons.help_outline,
+                            state: StarterState.ready),
+                        size: 32),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              '${tr(ref, 'starter_${calling}_$id')} · '
+                              '${starterOpen(calling, id) ? tr(ref, 'drawer_starter_ready') : tr(ref, 'starter_locked').replaceAll('{n}', '${_starterFloor(calling, id)}')}',
+                              style: theme.textTheme.titleSmall),
+                          Text(tr(ref, 'starter_${calling}_${id}_tip'),
+                              style: theme.textTheme.bodyMedium),
+                        ],
+                      ),
+                    ),
+                  ]),
                 ],
               ],
             ),
@@ -789,10 +806,7 @@ extension _FightControls on _FightScreenState {
             );
           }
           if (_kindler) {
-            final hero = _party.where((m) => m.isPlayer);
-            final cap = hero.isEmpty
-                ? 0
-                : (hero.first.maxHealth * watchfireCapShare).round();
+            final cap = _fireApi?.cap() ?? 0;
             return CoreBar(
               title: tr(ref, 'fire_label'),
               pip: CorePip.flame,
