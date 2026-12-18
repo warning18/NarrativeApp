@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.367+1449]
+
+- The rogue's rework, the Inker: its core and starters, built and swept, **off** (`inkerCoreLive = false`; nothing changes in play). Note: `docs/proposals/inker-skills.md`; numbers: `docs/simulation/inker-sweeps.md`.
+  - **Edge, carved as the die lands:** a striking face adds 1 Edge the moment it lands, rerolls included; a face rolled away keeps its notch. At 5 Edge the next strike is an **Edge strike**: both Flurry hits are sure criticals, and the Edge is spent. Edge is kept from round to round.
+  - **Three starters:** Quick Hands (once a round, a face rolled away that does not strike adds 1 Edge too), Low Blow (an Edge strike Weakens its target 10 % for a turn), Twist the Knife (an Edge strike on a foe below half its health hits 2 harder).
+  - Tower only, for climbs on the reworked callings' rules, as the Carver. At 4,000 seeds the careful rogue goes from 10.6 % / 2.4 % to 18.4 % / 5.5 %, the fresh rogue from floor 11.9 to 13.1.
+  - `inkerEdgeApi` (Edge, its top, a change listener) for UX-2's Edge bar.
+
+## [2.10.366+1448]
+
+- QA's L3 reading fixes (UX).
+  - A boss's figure stands under its nameplate: the name and the health bar of a boss such as the Strand Colossus read whole, and a swing never reaches up over them.
+  - A Drawer's Mana face no longer flashes the whole gain at confirm when it already poured into the pool as it landed: the floating number shows only what the confirm still adds, so it agrees with the meter.
+
 ## [2.10.365+1447]
 
 - The Tower's bosses and wardens move (UX, Art's strips, the user's go for all 20). In the boss scene the boss breathes in a loop and swings once on its blow, then breathes again; the figure keeps its size and place, and a swing may reach past its outline. A system set to reduced motion keeps the still.

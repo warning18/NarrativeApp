@@ -326,7 +326,9 @@ extension _TowerPanels on _FightScreenState {
                             asset: bossFrame,
                             enemyId: _enemies.first.enemyId,
                             attacking: _foeActing == _enemies.first.key,
-                            height: bh - 34),
+                            // Under the nameplate: its name and health bar
+                            // (about 46 px at the top of the panel) stay clear.
+                            height: bh - 56),
                       ),
                     ),
                   ),

@@ -15,6 +15,7 @@ import 'tower_pace.dart';
 import 'dart:math';
 
 import '../../combat/carver_core.dart' show carverCoreFor;
+import '../../combat/inker_core.dart' show inkerCoreFor;
 import '../../combat/carver_bastion.dart';
 import '../../combat/drawer_rime.dart'
     show drawerRimeFor, rimeSkillsAt, rimeSpells, rimeSpellsAt;
@@ -150,6 +151,11 @@ SimFightOutcome towerBotFight({
   ];
   hero.knownSpells.addAll(rimeLent);
   simDrawerBand = floor.floor >= 10 ? 'f10+' : 'f1-9';
+  // The Inker's trial kit (sweep only, until it is built), by floor.
+  simInkerKit = {
+    if (simInkerVenomFloor > 0 && floor.floor >= simInkerVenomFloor) 'venom',
+    if (simInkerSlyFloor > 0 && floor.floor >= simInkerSlyFloor) 'sly',
+  };
   // The Carver's Bastion (carver_bastion.dart): until the orientations are
   // chosen at creation, the sweep gives its kit by floor; Tower Face takes
   // the first Guard's place on the die, Bastion Slam the first plain
@@ -187,6 +193,8 @@ SimFightOutcome towerBotFight({
     armourMeter: run.armourMeter,
     // The Carver (carver_core.dart), as the app's Tower fight.
     carverOn: carverCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    // The Inker, as the app's Tower fight (the same rules).
+    inkerOn: inkerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
     enemies: enemies,

@@ -187,6 +187,8 @@ extension _SimFightPartyTurn on _SimFight {
     simDrawerVeinUsed = false;
     simDrawerBrimmed = false;
     simCarverOverflow = 0;
+    simInkerQuickUsed = false;
+    simInkerQuickUses = 0;
     simCarverFeetUsed = false;
     simCarverPriceUsed = false;
     simBastionOverbuiltUsed = false;
@@ -289,6 +291,22 @@ extension _SimFightPartyTurn on _SimFight {
           assigned.type, availableSkills[id] as Map<String, dynamic>?);
     }
 
+    // The Inker's Edge (inker_core.dart): the live rules when the climb
+    // plays it ([inkerOn]), else the sweep's own switches.
+    final edgeTop = core != ProfessionCore.flurry
+        ? 0
+        : inkerOn
+            ? inkerEdgeTop
+            : simInkerEdgeTop;
+    bool inkSt(String id) =>
+        inkerOn ? inkerStarter(id) : simInkerStarters.contains(id);
+    final lowBlow = inkerOn ? inkerLowBlowPercent : simInkerLowBlow;
+
+    // The Inker (the rogue's rework): the last face rolled away this turn
+    // is the shadow; Flurry's second hit plays it.
+    final inker = core == ProfessionCore.flurry && simInkerOn;
+    DiceFaceResult? shadow;
+
     void carve(DiceFaceResult f) {
       if (!strikes(f)) return;
       final cut = carverCarve(fury);
@@ -363,6 +381,18 @@ extension _SimFightPartyTurn on _SimFight {
       // The fishing Carver (simCarverFish) rerolls for Fury: the notch of
       // a striking face stays, so it rolls again while one more could not
       // reach the top.
+      final edgeFish = edgeTop > 0 &&
+          core == ProfessionCore.flurry &&
+          simInkerFish == 1 &&
+          strikes(face) &&
+          fury < edgeTop &&
+          rolls < _maxRolls;
+      final inkFish = (inker || simInkerSharpen > 0) &&
+          core == ProfessionCore.flurry &&
+          simInkerFish > 0 &&
+          (simInkerFish >= 2 || shadow == null) &&
+          (simInkerFish >= 2 || strikes(face)) &&
+          rolls < _maxRolls;
       final carveFish = carver &&
           simCarverFish > 0 &&
           (simCarverFish >= 2 || strikes(face)) &&
@@ -373,7 +403,13 @@ extension _SimFightPartyTurn on _SimFight {
           c.mana < c.maxMana &&
           (simDrawerFish >= 2 || face.type == 'Mana');
       again = !spareTurn &&
-          (blank(face) || redraw || weak(face) || fish || carveFish) &&
+          (blank(face) ||
+              redraw ||
+              weak(face) ||
+              fish ||
+              carveFish ||
+              inkFish ||
+              edgeFish) &&
           rolls < _maxRolls;
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
@@ -387,6 +423,38 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // The Carver's core (carver_core.dart): a striking face carves as
       // it lands, the one rolled away included.
+      // Quick Hands (an Inker starter): once a turn, a face rolled away
+      // that does not strike carves 1 Edge too.
+      if (edgeTop > 0 &&
+          core == ProfessionCore.flurry &&
+          again &&
+          !blank(face) &&
+          !strikes(face) &&
+          (!simInkerQuickUsed ||
+              (simInkerKit.contains('sly') && simInkerQuickUses < 2)) &&
+          inkSt('quick') &&
+          fury < edgeTop) {
+        simInkerQuickUsed = true;
+        simInkerQuickUses++;
+        fury++;
+        simInkerCount.update('quick', (n) => n + 1, ifAbsent: () => 1);
+      }
+      // Edge (the Inker): a striking face carves 1 as it lands (the
+      // Carver's fury counter, which the rogue does not use otherwise).
+      if (edgeTop > 0 &&
+          core == ProfessionCore.flurry &&
+          !blank(face) &&
+          strikes(face)) {
+        if (fury < edgeTop) {
+          fury++;
+        } else {
+          simInkerCount.update('edgeOver', (n) => n + 1, ifAbsent: () => 1);
+        }
+      }
+      if (inker && again && !blank(face)) {
+        shadow = applyFaceAssignment(face, c.diceFaces[face.faceIndex],
+            c.diceSkillAssignments[face.faceIndex.toString()]);
+      }
       if (carver && !blank(face)) {
         carve(face);
         if (again) feet(face);
@@ -474,6 +542,15 @@ extension _SimFightPartyTurn on _SimFight {
         c.mana >= mods.relicThreshold &&
         (attack || face.type == 'Skill');
     if (sureCrit) c.mana -= mods.relicThreshold;
+    // Sharpen (the Inker): each face rolled away this turn sharpens its
+    // strikes.
+    final sharpen = core == ProfessionCore.flurry && simInkerSharpen > 0
+        ? simInkerSharpen * (rolls - 1)
+        : 0;
+    if (sharpen > 0) {
+      simInkerCount.update('sharpen', (n) => n + rolls - 1,
+          ifAbsent: () => rolls - 1);
+    }
     PlayerActionResult rollFace({bool sure = false}) => resolvePlayerFace(
           face,
           availableSkills,
@@ -485,19 +562,47 @@ extension _SimFightPartyTurn on _SimFight {
           random: random,
           critChanceBonus: gear.critChance +
               perceptionCritBonus(c.professionId, c.perception) +
-              ledgerChain,
+              ledgerChain +
+              sharpen,
           forceCritical: sure,
           // With the armour meter, a skill that strikes from armour (Bastion
           // Slam) reads the meter as it stands.
           armor: armourMeter ? meter : 0,
         );
-    var result = rollFace(sure: sureCrit);
+    // Edge at the top: the strike's Flurry hits are both sure criticals.
+    final edgeCrit = edgeTop > 0 &&
+        core == ProfessionCore.flurry &&
+        fury >= edgeTop &&
+        (attack || face.type == 'Skill');
+    var result = rollFace(sure: sureCrit || edgeCrit);
     // The cores on the face (profession_cores.dart), and their
     // specialisations (specialisations.dart).
     var crits = 0;
     var pitched = false;
     if (core == ProfessionCore.flurry && result.damageDealt > 0) {
-      final second = rollFace();
+      // The Inker: a striking shadow is the second hit (a shadow that does
+      // not strike leaves the copy, as today).
+      final shadowHits = inker && shadow != null && strikes(shadow);
+      if (shadowHits) {
+        simInkerCount.update('shadow', (n) => n + 1, ifAbsent: () => 1);
+      }
+      final second = shadowHits
+          ? resolvePlayerFace(
+              shadow,
+              availableSkills,
+              damageBase -
+                  (attack ? face.value : 0) +
+                  (shadow.type == 'Attack' ? shadow.value : 0),
+              activeEffects: c.statusEffects,
+              luck: c.luck,
+              random: random,
+              critChanceBonus: gear.critChance +
+                  perceptionCritBonus(c.professionId, c.perception) +
+                  ledgerChain +
+                  sharpen,
+              armor: armourMeter ? meter : 0,
+            )
+          : rollFace(sure: edgeCrit);
       // The Pitch Hand: the second hit slows its target.
       pitched = has(Spec.pitchHand) && second.damageDealt > 0;
       int hit(PlayerActionResult r) {
@@ -516,6 +621,10 @@ extension _SimFightPartyTurn on _SimFight {
         result,
         damage: flurryDamage(hit(result), hit(second)),
       );
+    }
+    if (edgeCrit && result.damageDealt > 0) {
+      fury = 0;
+      simInkerCount.update('edgeCrit', (n) => n + 1, ifAbsent: () => 1);
     }
     // Bastion's arts (carver_bastion.dart), after the die as the fight
     // lets them: the bot keeps a full bar for the heavy blow and spends 2
@@ -538,6 +647,15 @@ extension _SimFightPartyTurn on _SimFight {
         fury -= bastionBraceCost;
         addMeter(bastionBraceMeter);
         simCarverCount.update('brace', (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    // Twist the Knife (an Inker starter): an Edge strike on a foe below
+    // half its health hits 2 harder.
+    if (edgeCrit && result.damageDealt > 0 && inkSt('twist')) {
+      final t = dieTarget();
+      if (t != null && t.health * 2 < t.maxHealth) {
+        result = coreResult(result, damage: result.damageDealt + 2);
+        simInkerCount.update('twist', (n) => n + 1, ifAbsent: () => 1);
       }
     }
     var heavy = false;
@@ -738,6 +856,26 @@ extension _SimFightPartyTurn on _SimFight {
           target.statusEffects = rimeAfterOwnShatter(target.statusEffects);
           rimeShards(target, landed + stacked.bonus);
         }
+      }
+      // Low Blow (an Inker starter): an Edge strike Weakens its target.
+      if (edgeCrit && inkSt('lowblow') && target.isAlive) {
+        target.statusEffects = applyStatusEffect(
+            target.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.weaken,
+                remainingTurns: 1,
+                magnitude: lowBlow));
+        simInkerCount.update('lowblow', (n) => n + 1, ifAbsent: () => 1);
+      }
+      // Venom (the Inker's kit): an Edge strike poisons its target.
+      if (edgeCrit && simInkerKit.contains('venom') && target.isAlive) {
+        target.statusEffects = applyStatusEffect(
+            target.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: 2,
+                magnitude: simInkerVenomPower));
+        simInkerCount.update('venom', (n) => n + 1, ifAbsent: () => 1);
       }
       if (pitched && target.isAlive) {
         target.statusEffects =
