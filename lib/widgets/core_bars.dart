@@ -163,7 +163,7 @@ class CoreBar extends StatelessWidget {
     );
   }
 
-  /// Fire's cap follows the hero's health (a quarter of it, tens of points):
+  /// Fire's cap follows the hero's health (Core's cap, the api's answer):
   /// a flame and a filling bar, the number beside it.
   Widget _meter() {
     final share = top <= 0 ? 0.0 : (count / top).clamp(0.0, 1.0);

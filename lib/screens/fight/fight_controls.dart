@@ -520,8 +520,7 @@ extension _FightControls on _FightScreenState {
               child: known.isEmpty
                   ? Text(
                       tr(ref, 'no_spells_hint'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                       style: Theme.of(context).textTheme.labelSmall,
                     )
                   : Align(
@@ -807,10 +806,7 @@ extension _FightControls on _FightScreenState {
             );
           }
           if (_kindler) {
-            final hero = _party.where((m) => m.isPlayer);
-            final cap = hero.isEmpty
-                ? 0
-                : (hero.first.maxHealth * watchfireCapShare).round();
+            final cap = _fireApi?.cap() ?? 0;
             return CoreBar(
               title: tr(ref, 'fire_label'),
               pip: CorePip.flame,
