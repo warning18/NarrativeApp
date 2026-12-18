@@ -328,3 +328,6 @@ Wave 1 (10 gens): c1 r2 h1 h3 s2 v1 r8 h5 c4 x2. Board `docs/art/boards/tower-fu
 Full Tower set, final (17 Dec): 52 plates + 14 props = 66 first tries, 7 retries (s2 s1 h5 r8 s4 s7 r1) = 73 of cap 75. Hand-off `art/handoff/tower-full/`.
 
 ## Boss animations (17 Dec): claimant_morrow west 4 + south 4 (earlier), then legate and sovereign 4, 17 wardens idle 17 + attack 17, 8 attack retries, 1 claimant blade retry = 47 of the cap 65 for the relayed batch. `art/handoff/boss-anim/`, raw `art/pixellab-bossanim/`.
+
+## Decision of 18 December 2026 (relayed by the Manager)
+The ink style stays the Tower's main style. The warden and boss floors keep their ink pictures; the special-floor plates `x1`, `x2` and `x3` of the full set are not used (`art/handoff/tower-full/plate_x1..x3.png` stay in the folder, unwired). No generation needed.
