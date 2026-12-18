@@ -875,6 +875,25 @@ extension _FightDiceRules on _FightScreenState {
     final face = played[hero.id];
     var result = results[hero.id];
     if (face == null || result == null) return;
+    // The Tracker's Called Shot (tracker_core.dart): at the top of the Aim
+    // the strike hits harder and Pierces; Hobble slows its target.
+    if (_tracker && trackerShotReady(_trackerAim) && result.damageDealt > 0) {
+      result = coreResult(result,
+          damage: (result.damageDealt * trackerCalledShot).round());
+      results[hero.id] = result;
+      _core.piercing = true;
+      _trackerAim = 0;
+      _trackerTick.value++;
+      if (trackerStarter('hobble')) {
+        final key = _selectedTargets[hero.id];
+        final picked = key == null ? null : _enemyByKey(key);
+        final foe =
+            picked != null && picked.isAlive ? picked : _firstLivingEnemy();
+        if (foe != null) {
+          foe.statusEffects = applyStatusEffect(foe.statusEffects, pitchSlow);
+        }
+      }
+    }
     switch (_core.core) {
       case ProfessionCore.flurry:
         if (result.damageDealt <= 0) return;

@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.371+1453]
+
+- The ranger's rework, the Tracker: its core and starters, built and swept, **off** (`trackerCoreLive = false`; nothing changes in play). Note: `docs/proposals/tracker-skills.md`; numbers: `docs/simulation/tracker-sweeps.md`.
+  - **Aim, carved as the die lands:** a striking face adds 1 Aim the moment it lands, rerolls included. At 5 Aim the next strike is a **Called Shot**: ×1.5 and it Pierces, and the Aim is spent. A striking face that lands at 5 **scatters** the Aim to 0: the ranger sees the next face coming (the Trail) and can stop in time.
+  - **Three starters:** Steady Breath (once a round, a face that does not strike adds 1 Aim), Hobble (a Called Shot slows its target), Patience (once a fight, a scatter keeps half the Aim).
+  - Tower only, for climbs on the reworked callings' rules. At 4,000 seeds the careful ranger goes from 12.9 % / 3.6 % to 17.9 % / 6.0 %, the fresh ranger from floor 11.5 to 12.6.
+  - `trackerAimApi` (Aim, its top, a change listener, the starters' used state) for UX-2's Aim bar.
+
+
 ## [2.10.370+1452]
 
 - The cleric's rework, the Kindler: its core and starters, built and swept, **off** (`kindlerCoreLive = false`; nothing changes in play). Note: `docs/proposals/kindler-skills.md`; numbers: `docs/simulation/kindler-sweeps.md`.

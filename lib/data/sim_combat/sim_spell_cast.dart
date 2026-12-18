@@ -126,6 +126,22 @@ double simKindleBurn = 2.0;
 /// Watchfire's watchfireHealBurnShare).
 double simKindleHealBurn = 2.0;
 
+/// The sweep's Tracker (the ranger's rework, docs/proposals/tracker-skills.md):
+/// Aim's top (0: off); a striking face carves 1 Aim as it lands; at exactly
+/// the top the next strike is a Called Shot (times [simAimMult], Pierces);
+/// with [simAimBust], a notch past the top scatters the Aim to 0, else it
+/// is lost. The bot rerolls nothing while the shot is ready.
+int simAimTop = 0;
+double simAimMult = 2.0;
+bool simAimBust = true;
+final Map<String, int> simAimCount = {};
+
+/// The Tracker's starters the sweep plays ('breath', 'hobble', 'patience'),
+/// this turn's Steady Breath and this fight's Patience used.
+Set<String> simAimStarters = const {};
+bool simAimBreathUsed = false;
+bool simAimPatienceUsed = false;
+
 /// The Bastion kit the sweep's Carver holds this fight (carver_bastion.dart),
 /// set by the Tower's bot by floor; empty outside a Bastion fight.
 Set<BastionSkill> simBastionKit = const {};
