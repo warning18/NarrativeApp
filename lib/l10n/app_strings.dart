@@ -10831,6 +10831,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Weaken',
     AppLanguage.fr: 'Affaiblissement'
   },
+  'mana_face_split_tip': {
+    AppLanguage.en:
+        '+{now} into the pool now, +{rest} more at confirm (your Wisdom, or a critical).',
+    AppLanguage.fr:
+        '+{now} dans la réserve tout de suite, +{rest} de plus à la confirmation (votre Sagesse, ou un critique).',
+  },
   'mana_faces_note': {
     AppLanguage.en:
         'Mana faces on your dice refill the pool mid-fight; resting refills it fully.',

@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.372+1454]
+
+- The mage's Mana face tells the truth about the pool (UX, QA #1671).
+  - The die's label reads "+1 (+1)": the first number pours into the pool now, the second comes at confirm (your Wisdom, or a critical). A long press says so in a sentence.
+
 ## [2.10.371+1453]
 
 - The ranger's rework, the Tracker: its core and starters, built and swept, **off** (`trackerCoreLive = false`; nothing changes in play). Note: `docs/proposals/tracker-skills.md`; numbers: `docs/simulation/tracker-sweeps.md`.
