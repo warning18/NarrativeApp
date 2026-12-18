@@ -1358,6 +1358,38 @@ const List<List<double>> towerRarityOdds = [
 ];
 
 /// skills.json's rarities by step: the top step holds epic and legendary.
+/// The skills no Tower card may offer, by the field that marks them in
+/// skills.json: the foes' own moves (enemyOnly), a clan's secret
+/// (hiddenClan), a sub-clan's skill (subclanId), a fusion (fusionOf), an
+/// ascension (ascendsSkillID) and a legendary only a merge makes
+/// (unlockedViaMergeOnly). Each is earned another way, or never by a hero.
+const List<String> towerSkillNeverOffered = [
+  'enemyOnly',
+  'hiddenClan',
+  'subclanId',
+  'fusionOf',
+  'ascendsSkillID',
+  'unlockedViaMergeOnly',
+];
+
+/// Whether [skill] (a skills.json record) may be offered on a Tower card at
+/// all (v2.10.382: before it, the pools read only rarity, calling, people and
+/// prerequisite, so a foe's Plague Bite could be dealt): none of
+/// [towerSkillNeverOffered], and not a basic face's skill (its calling
+/// "basic", tower_basic_skills.dart). The calling, people, rarity and
+/// prerequisite are the pools' own checks.
+bool towerSkillOfferable(Map<dynamic, dynamic> skill) {
+  if (skill['restrictedProfessionID'] == 'basic') return false;
+  for (final field in towerSkillNeverOffered) {
+    final v = skill[field];
+    if (v == null || v == false || v == '' || (v is List && v.isEmpty)) {
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
 const List<List<String>> towerSkillRarities = [
   ['common'],
   ['uncommon'],

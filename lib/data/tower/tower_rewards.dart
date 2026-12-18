@@ -317,6 +317,7 @@ List<TowerReward> towerOfferFor({
       value is Map &&
       !besides.contains(key) &&
       towerSkillRarities[step].contains(value['rarity']) &&
+      towerSkillOfferable(value) &&
       !hero.unlockedSkillIds.contains(key) &&
       _restrictionAllows(value['restrictedProfessionID'], hero.professionId) &&
       _restrictionAllows(value['restrictedRaceID'], hero.raceId) &&

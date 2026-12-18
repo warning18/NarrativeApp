@@ -424,7 +424,10 @@ void main() {
   testWidgets(
       'a mage (a second die in the bag) places a skill on a numbered face: '
       'the Dice tab shows it, as the fight rolls it, after a reload too',
-      (tester) => guard(tester, 'mage', 4, twoDice: true));
+      // Seed 10 since v2.10.382 (the Tower's skill pools no longer deal the
+      // skills a hero never earns that way): seed 4's mage with two dice
+      // never drew a skill card at a Level Up table after it.
+      (tester) => guard(tester, 'mage', 10, twoDice: true));
 
   testWidgets(
       'a warrior places a skill on a numbered face: the Dice tab shows it, '

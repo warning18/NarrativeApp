@@ -909,6 +909,7 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
         for (final MapEntry(:key, :value) in data.skills.entries)
           if (value is Map &&
               towerSkillRarities[step].contains(value['rarity']) &&
+              towerSkillOfferable(value) &&
               !view.unlockedSkillIds.contains(key) &&
               _allows(value['restrictedProfessionID'], view.professionId) &&
               _allows(value['restrictedRaceID'], view.raceId) &&

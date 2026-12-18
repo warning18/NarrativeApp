@@ -62,6 +62,8 @@ void main() {
     // v2.10.335 (rules 22): was 5 / 1262.
     // v2.10.352 (the Drawer live for the mage: the pour, the starters, Rime;
     // 60 seeds, the large sweeps put it near 16 %): was 5 / 1216.
-    expect(pin, (top: 11, floorSum: 1482));
+    // v2.10.382 (the skill pools no longer deal the skills a hero never
+    // earns that way): was 11 / 1482.
+    expect(pin, (top: 12, floorSum: 1414));
   });
 }
