@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.369+1451]
+
+- Two fixes on the Tower floor (UX, the user's feedback of 18 December).
+  - The next-foe flag no longer wears a yellow square when tapped; the "Next / Tap again to fight" label stays.
+  - Fix: the hero's sprite no longer disappears, leaving only his shadow. The humans have no walk art, so while he walked in (and when he leaves for the fight) nothing but his shadow was drawn; his standing frame now slides in his place, and a shadow is never drawn without a hero.
+
 ## [2.10.367+1449]
 
 - The rogue's rework, the Inker: its core and starters, built and swept, **off** (`inkerCoreLive = false`; nothing changes in play). Note: `docs/proposals/inker-skills.md`; numbers: `docs/simulation/inker-sweeps.md`.
