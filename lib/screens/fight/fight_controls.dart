@@ -131,32 +131,51 @@ extension _FightControls on _FightScreenState {
         DrawerStarter.twoHands => 'drawer_starter_two_hands',
       };
 
-  /// A Drawer starter's sentence, in a sheet.
-  Future<void> _showDrawerStarter(DrawerStarter s) {
-    final key = _starterKey(s);
+  /// The Drawer's three starters in one sheet: icon, name, sentence, and
+  /// whether it is still to use this round.
+  Future<void> _showDrawerStarters() {
     return showInkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
+        final used = {
+          DrawerStarter.brimmingHand: _drawerBrimmed,
+          DrawerStarter.openVein: _drawerVeinUsed,
+          DrawerStarter.twoHands: _drawerHandsUsed,
+        };
         return SafeArea(
           child: Padding(
-            key: Key('drawer_starter_sheet_${s.name}'),
+            key: const Key('drawer_starters_sheet'),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  DrawerStarterIcon(s, size: 32),
-                  const SizedBox(width: 10),
-                  Text(tr(ref, key), style: theme.textTheme.titleMedium),
-                ]),
-                const SizedBox(height: 2),
+                Text(tr(ref, 'drawer_starters_title'),
+                    style: theme.textTheme.titleMedium),
                 Text(tr(ref, 'drawer_starter_kind'),
                     style: theme.textTheme.labelSmall),
-                const SizedBox(height: 8),
-                Text(tr(ref, '${key}_tip'), style: theme.textTheme.bodyMedium),
+                for (final s in DrawerStarter.values) ...[
+                  const SizedBox(height: 12),
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    DrawerStarterIcon(s, size: 32),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              '${tr(ref, _starterKey(s))} · '
+                              '${tr(ref, used[s]! ? 'drawer_starter_used' : 'drawer_starter_ready')}',
+                              style: theme.textTheme.titleSmall),
+                          Text(tr(ref, '${_starterKey(s)}_tip'),
+                              style: theme.textTheme.bodyMedium),
+                        ],
+                      ),
+                    ),
+                  ]),
+                ],
               ],
             ),
           ),
@@ -294,13 +313,9 @@ extension _FightControls on _FightScreenState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_drawerStarters || (_rime && _rimeSkills.isNotEmpty)) ...[
+          if (_rime && _rimeSkills.isNotEmpty) ...[
             RimePassivesStrip(
-              starters: _drawerStarters ? DrawerStarter.values : const [],
-              startersTitle: tr(ref, 'drawer_starters_label'),
-              starterNameOf: (s) => tr(ref, _starterKey(s)),
-              onStarterTap: _showDrawerStarter,
-              skills: _rime ? _rimeSkills : const {},
+              skills: _rimeSkills,
               title: tr(ref, 'rime_passives_label'),
               nameOf: (s) => tr(ref, _rimePassiveKey(s)),
               onTap: _showRimePassive,
@@ -457,7 +472,9 @@ extension _FightControls on _FightScreenState {
     );
   }
 
-  /// The mana meter and one button per known spell, scrolling sideways.
+  /// The mana meter and one "Spells n/m" button that opens the list (the
+  /// user's pick, 18 December): no chip to cut or swipe. A Drawer's starters
+  /// sit by the meter as three small ready/used glyphs.
   Widget _buildManaRow(
     PlayerSession session,
     Map<String, dynamic> skills,
@@ -469,30 +486,143 @@ extension _FightControls on _FightScreenState {
       for (final id in _drawerKnownSpellIds(session))
         if (_spells[id] != null) _spells[id]!,
     ];
-    return Row(
-      children: [
-        _buildManaMeter(),
-        const SizedBox(width: 8),
-        Expanded(
-          child: known.isEmpty
-              ? Text(
-                  tr(ref, 'no_spells_hint'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall,
-                )
-              : SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+    return ValueListenableBuilder<int>(
+      valueListenable: _drawerTick,
+      builder: (context, _, __) {
+        final castable = known.where(_canPaySpell).length;
+        return Row(
+          key: _manaRowKey,
+          children: [
+            _buildManaMeter(),
+            if (_drawerStarters) ...[
+              const SizedBox(width: 6),
+              StarterGlyphs(
+                ready: {
+                  DrawerStarter.brimmingHand: !_drawerBrimmed,
+                  DrawerStarter.openVein: !_drawerVeinUsed,
+                  DrawerStarter.twoHands: !_drawerHandsUsed,
+                },
+                onTap: _showDrawerStarters,
+              ),
+            ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: known.isEmpty
+                  ? Text(
+                      tr(ref, 'no_spells_hint'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    )
+                  : Align(
+                      alignment: Alignment.centerRight,
+                      // On a narrow phone the button shrinks to the room
+                      // left of the meter and the glyphs, never overflows.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: SpellsButton(
+                          key: const Key('spells_button'),
+                          label: tr(ref, 'spells_button_label'),
+                          castable: castable,
+                          known: known.length,
+                          color: manaColor,
+                          onTap: _foesBusy || _over
+                              ? null
+                              : () => _openSpellsPanel(known, skills, items),
+                        ),
+                      ),
+                    ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The open list: it rises from the meter row over the lower floor of the
+  /// board (the dice and Roll stay visible); a tap casts a spell and closes
+  /// it, a tap outside closes it. A Drawer's hold previews the cost on the
+  /// meter, which stays in view under the list.
+  Future<void> _openSpellsPanel(
+    List<SpellSpec> known,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) {
+    final box = _manaRowKey.currentContext?.findRenderObject() as RenderBox?;
+    final top = box == null ? 0.0 : box.localToGlobal(Offset.zero).dy;
+    final lang = ref.read(appLanguageProvider);
+    return showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: tr(ref, 'spells_button_label'),
+      barrierColor: Colors.transparent,
+      transitionDuration: Motion.fast,
+      transitionBuilder: (c, anim, _, child) => FadeTransition(
+          opacity: anim,
+          child: SlideTransition(
+              position: Tween(begin: const Offset(0, 0.06), end: Offset.zero)
+                  .animate(anim),
+              child: child)),
+      pageBuilder: (dialogContext, _, __) {
+        final scheme = Theme.of(dialogContext).colorScheme;
+        return Stack(children: [
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: MediaQuery.of(dialogContext).size.height - top + 6,
+            child: Material(
+              key: const Key('spells_panel'),
+              color: scheme.surface,
+              elevation: 3,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: manaColor.withValues(alpha: 0.7)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: AnimatedBuilder(
+                  animation: _drawerTick,
+                  builder: (_, __) => Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       for (final spell in known)
-                        _buildSpellButton(spell, skills, items),
+                        SpellRow(
+                          key: Key('spell_row_${spell.id}'),
+                          infoKey: Key('spell_info_${spell.id}'),
+                          name: spell.nameFor(lang),
+                          cost: _spellCost(spell),
+                          color: spellEffectColor(spell.effect),
+                          enabled: _canPaySpell(spell) &&
+                              !_rolling &&
+                              !_over &&
+                              !_foesBusy,
+                          affordable: _canPaySpell(spell),
+                          needsLabel:
+                              '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+                          onCast: () {
+                            Navigator.of(dialogContext).pop();
+                            _castSpell(spell, skills, items);
+                          },
+                          onHold: (held) {
+                            _update(() =>
+                                _poolPreview = held && _drawer ? spell : null);
+                          },
+                          onInfo: () => _showSpellSheet(spell, items),
+                        ),
                     ],
                   ),
                 ),
-        ),
-      ],
-    );
+              ),
+            ),
+          ),
+        ]);
+      },
+    ).whenComplete(() {
+      if (mounted) _update(() => _poolPreview = null);
+    });
   }
 
   Widget _buildManaMeter() {
@@ -609,26 +739,44 @@ extension _FightControls on _FightScreenState {
                   onUse: () => api.useArt(art.$1),
                 ),
         ];
-        return Row(children: [
-          FuryMeter(
-            fury: fury,
-            overflow: _carverOverflow,
-            spend: spend,
-            gain: _furyGainPreview ? furyMax - fury : 0,
-            title: tr(ref, 'fury_label').toUpperCase(),
-            heavyLabel: tr(ref, 'fury_heavy'),
-            overLabel: tr(ref, 'fury_over'),
-            line: line,
-            lineHot: hot,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: chips),
+        final price = chips.isNotEmpty &&
+                api != null &&
+                _carverPriceOn &&
+                api.canPayPrice()
+            ? chips.first
+            : null;
+        final arts = price == null ? chips : chips.sublist(1);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 6,
+              children: [
+                FuryMeter(
+                  fury: fury,
+                  overflow: _carverOverflow,
+                  spend: spend,
+                  gain: _furyGainPreview ? furyMax - fury : 0,
+                  title: tr(ref, 'fury_label').toUpperCase(),
+                  heavyLabel: tr(ref, 'fury_heavy'),
+                  overLabel: tr(ref, 'fury_over'),
+                  line: line,
+                  lineHot: hot,
+                ),
+                const SizedBox(width: 8),
+                if (price != null) price,
+              ],
             ),
-          ),
-        ]);
+            if (arts.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              // The arts stay direct chips (once a round, the decision itself):
+              // they wrap rather than hide behind a swipe.
+              Wrap(runSpacing: 6, children: arts),
+            ],
+          ],
+        );
       },
     );
   }
@@ -718,101 +866,6 @@ extension _FightControls on _FightScreenState {
       fullLabel: tr(ref, 'pool_full'),
       overLabel: tr(ref, 'pool_over'),
       spendLine: line,
-    );
-  }
-
-  Widget _buildSpellButton(
-    SpellSpec spell,
-    Map<String, dynamic> skills,
-    Map<String, dynamic> items,
-  ) {
-    final lang = ref.watch(appLanguageProvider);
-    final enabled = _canPaySpell(spell) && !_rolling && !_over && !_foesBusy;
-    final color = spellEffectColor(spell.effect);
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: Tooltip(
-        // Holding the chip previews its cost: the tooltip's long press would
-        // cancel the hold.
-        triggerMode: _drawer ? TooltipTriggerMode.manual : null,
-        message: '${spell.nameFor(lang)} · ${_spellCost(spell)} '
-            '${tr(ref, 'mana_label')}\n${spell.descriptionFor(lang)}',
-        child: InkWell(
-          onTap: () {
-            // A hold only previews the cost: letting go after one casts
-            // nothing; a tap casts.
-            final held = _drawer &&
-                _poolDownAt != null &&
-                isPoolHold(DateTime.now().difference(_poolDownAt!));
-            if (_drawer) _update(() => _poolPreview = null);
-            if (enabled && !held) _castSpell(spell, skills, items);
-          },
-          // The Drawer's chip previews its cost on the meter while held;
-          // letting go after a hold casts nothing, sliding off cancels.
-          onTapDown: _drawer
-              ? (_) {
-                  _poolDownAt = DateTime.now();
-                  _update(() => _poolPreview = spell);
-                }
-              : null,
-          onTapCancel:
-              _drawer ? () => _update(() => _poolPreview = null) : null,
-          onLongPress: _drawer ? null : () => _showSpellSheet(spell, items),
-          borderRadius: BorderRadius.circular(8),
-          child: Opacity(
-            opacity: enabled ? 1 : 0.45,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                    color: _drawer && _mana < _spellCost(spell)
-                        ? Palette.flame
-                        : color.withValues(alpha: 0.7)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(spellEffectIcon(spell.effect),
-                      size: IconSize.s16, color: color),
-                  const SizedBox(width: 4),
-                  Text(
-                    spell.nameFor(lang),
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: color),
-                  ),
-                  const SizedBox(width: 5),
-                  for (var i = 0; i < _spellCost(spell); i++)
-                    Container(
-                      width: 5,
-                      height: 5,
-                      margin: const EdgeInsets.only(left: 1.5),
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: manaColor),
-                    ),
-                  // The Drawer's chip previews on a hold, so its sheet opens
-                  // from the little (i).
-                  if (_drawer)
-                    GestureDetector(
-                      key: Key('spell_info_${spell.id}'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _showSpellSheet(spell, items),
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 5),
-                        child: Icon(Icons.info_outline,
-                            size: IconSize.s16,
-                            color: color.withValues(alpha: 0.8)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
