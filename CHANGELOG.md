@@ -16,6 +16,12 @@ isn't reconstructable from git history alone.
   - Tower only, for climbs on the reworked callings' rules. At 4,000 seeds the careful cleric goes from 12.6 % / 4.4 % to 15.2 % / 5.8 %, the fresh cleric from floor 14.9 to 16.4.
   - `kindlerFireApi` (fire, cap, a change listener, Ember Ward's used state) for UX-2's fire bar.
 
+## [2.10.369+1451]
+
+- Two fixes on the Tower floor (UX, the user's feedback of 18 December).
+  - The next-foe flag no longer wears a yellow square when tapped; the "Next / Tap again to fight" label stays.
+  - Fix: the hero's sprite no longer disappears, leaving only his shadow. The humans have no walk art, so while he walked in (and when he leaves for the fight) nothing but his shadow was drawn; his standing frame now slides in his place, and a shadow is never drawn without a hero.
+
 ## [2.10.368+1450]
 
 - A new bottom bar for the fight (UX, the user's picks of 18 December).
