@@ -1,0 +1,5 @@
+# Starter icons for three callings (9), hand-off to UX-2 through the Manager
+
+`<id>_16.png` (16x16, a 14 px glyph, flat, transparent, no diamond, hard alpha, each glyph's own colours from the Apollo palette) and `<id>_32.png` (an exact nearest-neighbour 2x). Ids: Rogue/Inker `quick_hands`, `twist_the_knife`, `low_blow`; Cleric/Kindler `ember_ward`, `bank_the_coals`, `sanctuary`; Ranger/Tracker `steady_breath`, `hobble`, `patience`. UX-2 runs tool/png8.py on its side. Board with the Drawer's three beside them: `docs/art/boards/starter-icons.png`.
+Honest read: readable at 16: ember_ward (flame shield), bank_the_coals (coals in a bowl), sanctuary (chapel arch), patience (hourglass), steady_breath (lungs), low_blow (fist and arrow), quick_hands (open hand with speed lines). Less clear: twist_the_knife (a dagger; the twisting arrow is lost at 16), hobble (a leg and a rope band), sanctuary's glow is small. The 32x32 paintings are in `art/pixellab-starter/raw/` if a bigger icon is wanted.
+Cost 14 gens of the cap 27 (9 first tries, 5 retries: quick_hands twice, low_blow, steady_breath, twist_the_knife). Script `art/pixellab-starter/gen.py`.

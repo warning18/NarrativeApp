@@ -331,3 +331,6 @@ Full Tower set, final (17 Dec): 52 plates + 14 props = 66 first tries, 7 retries
 
 ## Decision of 18 December 2026 (relayed by the Manager)
 The ink style stays the Tower's main style. The warden and boss floors keep their ink pictures; the special-floor plates `x1`, `x2` and `x3` of the full set are not used (`art/handoff/tower-full/plate_x1..x3.png` stay in the folder, unwired). No generation needed.
+
+## Starter icons for three callings (18 Dec, go relayed, cap 27, 14 gens)
+Rogue (Quick Hands, Twist the Knife, Low Blow), Cleric (Ember Ward, Bank the Coals, Sanctuary), Ranger (Steady Breath, Hobble, Patience): 32x32 Apollo glyphs reduced to 16x16 and an exact 2x 32. `art/handoff/starter-icons/`, raw `art/pixellab-starter/`, board `docs/art/boards/starter-icons.png`.
