@@ -28,7 +28,8 @@ Future<void> enterCarverFight(WidgetTester tester,
     EncounterModifiers modifiers = const EncounterModifiers(
         forcedCondition: BattlefieldCondition.highGround,
         forcedGoal: FightGoal.slay,
-        tower: true)}) async {
+        tower: true),
+    String professionId = 'warrior'}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
@@ -51,7 +52,7 @@ Future<void> enterCarverFight(WidgetTester tester,
       .read(playerSessionProvider.notifier)
       .loadSession(PlayerSession.fromJson({
         'raceId': 'human',
-        'professionId': 'warrior',
+        'professionId': professionId,
         'ownedDiceIds': ['slash_die'],
         'equippedDiceId': 'slash_die',
         'maxHealth': 400,
