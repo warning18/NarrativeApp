@@ -305,7 +305,9 @@ class CoreStarterGlyphs extends StatelessWidget {
               child: Text('F${s.floor ?? ''}',
                   style: TextStyle(
                       fontSize: 9, fontWeight: FontWeight.bold, color: c)))
-          : Icon(s.icon, size: 14, color: c.withValues(alpha: used ? 0.35 : 1)),
+          : Icon(s.icon,
+              size: IconSize.inline,
+              color: c.withValues(alpha: used ? 0.35 : 1)),
     );
   }
 }
