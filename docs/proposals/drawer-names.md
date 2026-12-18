@@ -15,7 +15,7 @@ to read **before any string changes**; a version comes once it is approved.
 Path: `drawer-names.md`, not `drawer-skills.md`: Core's design doc of that name
 (`origin/claude/core-professions`) already holds the rules and the placeholder names.
 
-**Status.** §1 to §7 name what is **in the game today** (checked on main, v2.10.380). §8 names the
+**Status (Core, 18 December).** Built and live: the pour, the 3 starters and Rime's first build (4 spells in code, 4 passives). Everything else (second build, Tempest, Blood, Confluence, Echo, bridges) is unbuilt and may change; nothing is scheduled. §1 to §7 name what is **in the game today** (checked on main, v2.10.380). §8 names the
 rest of Core's list (`drawer-skills.md` rev 3: 81 skills + 3 starters) **provisionally**; I asked
 Core whether that list is final (see §9) and will not freeze §8 until they answer.
 
@@ -125,8 +125,10 @@ The five trees (`skill_trees.json`), in the same voice:
 | Evocation / Évocation | **The Burning Line** / **La Ligne ardente** | Fire and raw force, from a first line to a falling drop. / Le feu et la force brute, d’un premier trait à la goutte qui tombe. |
 | Tempest / Tempête | **The Hoar Line** / **La Ligne de givre** | Cold that slows, quick hatching that speeds, and a line through the air. / Un froid qui ralentit, des hachures vives qui accélèrent, et un trait à travers l’air. |
 | Aegis / Égide | **The Ward Line** / **La Ligne de garde** | Ink drawn in and turned into shells and mending. / L’encre puisée et changée en coques et en soins. |
-| Storm / Orage | **The Spatter Line** / **La Ligne d’éclaboussure** | Quick strokes that leap, stun and bring the sky down. / Des traits vifs qui bondissent, étourdissent et font tomber le ciel. |
-| Frost / Givre | **The Ruled Line** / **La Ligne à la règle** | Ice drawn straight, and a margin of rime. / La glace tirée droit, et une marge de givre. |
+| Storm / Orage | **The Leaping Line** / **La Ligne bondissante** | Quick strokes that leap, stun and bring the sky down. / Des traits vifs qui bondissent, étourdissent et font tomber le ciel. |
+| Frost / Givre | **The Cold Line** / **La Ligne froide** | Ice drawn straight, and a margin of rime. / La glace tirée droit, et une marge de givre. |
+
+*Collisions Core flagged, avoided:* the Storm branch is no longer "Spatter" (the Tempest orientation's new name), and the Frost branch is no longer "Ruled Line" (Rime's Ice Lance). Core confirmed the five trees and the 21 skills stay the mage's, ids unchanged.
 
 (Core's `professions-crafts-names.md` already proposed three branch names; the user's list of five
 trees is what the game has, so this is five.)
@@ -158,7 +160,7 @@ No rename: their cells are effects, not names. The text of each stays Core's unt
 exist; I will word them in the craft's voice then (human sewn, elf painted over, dwarf cut deep,
 orc under the scar, voidkin none).
 
-## 8. The rest of Core's list (provisional, 81 skills; names only until Core confirms)
+## 8. The rest of Core's list (PROVISIONAL, not built; Core: "a proposal, may still change"; names only, not in this PR)
 
 Core's placeholder → proposed name. Descriptions come with the final effects. ★ = the first build.
 
