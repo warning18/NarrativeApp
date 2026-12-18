@@ -82,6 +82,10 @@ class FigureAnchors {
     return box is RenderBox && box.attached && box.hasSize ? box : null;
   }
 
+  /// The fighter's whole panel (its card) in global coordinates, or null:
+  /// what an effect that covers the fighter, not just the sprite, spans.
+  static Rect? panelOf(GlobalKey figure) => _cardBox(figure);
+
   /// Whether [figure] answers to anchors: its sprite, else its card.
   static bool has(GlobalKey figure) =>
       _boxOf(figure) != null || _cardBox(figure) != null;
