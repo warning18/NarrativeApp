@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.379+1461]
+
+- The practice fight in its final look, and a pop for the callings' bars (UX, the user's feedback of 18 December).
+  - The coach's hints dim the fight, frame what they explain in gold and speak from a parchment bubble with its tail on the target, "n of N", Skip and Next; the fight stays playable under them (`lib/widgets/practice_overlay.dart`).
+  - The two offers ("A practice fight first?", "Play the tutorial again?" with "Don't ask again") are one bottom sheet in the same look; the first offer names the calling's own meter (placeholder wording per calling, Narrative's to reword).
+  - The Tower's foe panel is a coach target (`fight.foe`).
+  - Every fight: a small "+1 EDGE" / "+1 AIM" / "+n FIRE" chip pops over the hero as a face raises the bar.
+
 ## [2.10.378+1460]
 
 - **The Tower's practice fight** (the user's request: "how it is explained and discovered"). Before a climb, the Tower offers a short practice fight for the calling you picked: "A practice fight first?" on your first climb with that calling, then "Play the tutorial again?" on later climbs (with a "Don't ask again" box; Settings' Replay tutorials asks again). Skip goes straight to floor 1.

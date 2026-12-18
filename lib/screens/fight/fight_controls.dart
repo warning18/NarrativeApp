@@ -795,7 +795,31 @@ extension _FightControls on _FightScreenState {
         : _kindler
             ? _kindlerTick
             : _trackerTick;
+    final heroes = _party.where((m) => m.isPlayer);
     return [
+      if (heroes.isNotEmpty)
+        CorePopHost(
+          listenable: tick,
+          value: () => _inker
+              ? _inkerEdge
+              : _kindler
+                  ? _core.fire
+                  : _trackerAim,
+          label: tr(
+                  ref,
+                  _inker
+                      ? 'edge_label'
+                      : _kindler
+                          ? 'fire_label'
+                          : 'aim_label')
+              .toUpperCase(),
+          color: _inker
+              ? Palette.edgeSteel
+              : _kindler
+                  ? Palette.flame.shade900
+                  : Palette.aimGreen,
+          anchor: _memberAimKey(heroes.first.id),
+        ),
       ValueListenableBuilder<int>(
         valueListenable: tick,
         builder: (context, _, __) {

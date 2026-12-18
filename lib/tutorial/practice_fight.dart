@@ -38,7 +38,7 @@ import '../screens/tower/tower_backdrop.dart'
 import '../screens/tower/tower_look.dart' show TowerNight;
 import '../screens/tower/tower_providers.dart';
 import '../widgets/fight_plates.dart' show FightPlateOverride;
-import '../widgets/ink_confirm.dart';
+import '../widgets/practice_offer_sheet.dart';
 import 'practice_coach.dart';
 
 /// The practice dummy's id. Its record is built here, not in enemies.json,
@@ -243,34 +243,20 @@ Future<void> offerTowerPractice(BuildContext context, WidgetRef ref,
     return;
   }
   if (!context.mounted) return;
-  var mute = false;
-  final yes = await showInkConfirm(
+  // The sheet is the practice look's (widgets/practice_offer_sheet.dart); the
+  // first offer names the calling's own meter (placeholder wording per
+  // calling: Narrative's to reword).
+  final answer = await showPracticeOfferSheet(
     context,
     title: tr(ref, first ? 'practice_offer_title' : 'practice_again_title'),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(tr(ref, first ? 'practice_offer_body' : 'practice_again_body')),
-        if (!first)
-          StatefulBuilder(
-            builder: (context, setState) => CheckboxListTile(
-              key: const Key('practice_mute'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              dense: true,
-              value: mute,
-              onChanged: (v) => setState(() => mute = v ?? false),
-              title: Text(tr(ref, 'practice_mute')),
-            ),
-          ),
-      ],
-    ),
-    cancel: tr(ref, 'practice_skip'),
-    confirm: tr(ref, 'practice_play'),
-    dialogKey: const Key('practice_offer'),
-    confirmKey: const Key('practice_offer_yes'),
+    body:
+        tr(ref, first ? 'practice_offer_body_$calling' : 'practice_again_body'),
+    play: tr(ref, 'practice_play'),
+    skip: tr(ref, 'practice_skip'),
+    muteLabel: first ? null : tr(ref, 'practice_mute'),
   );
+  final yes = answer.yes;
+  final mute = answer.mute;
   await _markOffered(calling);
   if (mute) {
     await ref.read(tutorialProvider.notifier).markTipSeen(practiceMuteTip);

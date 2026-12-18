@@ -14139,6 +14139,40 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Un court combat contre un mannequin qui montre comment joue votre vocation : lancer, relancer, votre jauge et vos départs. Rien n’y compte : vous ne pouvez pas perdre, et il ne rapporte rien.',
   },
+  'practice_counter': {
+    AppLanguage.en: '{n} of {total}',
+    AppLanguage.fr: '{n} sur {total}',
+  },
+  'practice_offer_body_mage': {
+    AppLanguage.en:
+        'A short fight against a dummy that shows how your calling plays: rolling, rerolling, your mana and your Spells button, your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin qui montre comment joue votre vocation\u00a0: lancer, relancer, votre mana et le bouton Sorts, vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_warrior': {
+    AppLanguage.en:
+        'A short fight against a dummy that shows how your calling plays: rolling, rerolling, your Fury and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin qui montre comment joue votre vocation\u00a0: lancer, relancer, votre Fureur et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_rogue': {
+    AppLanguage.en:
+        'A short fight against a dummy that shows how your calling plays: rolling, rerolling, your Edge and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin qui montre comment joue votre vocation\u00a0: lancer, relancer, votre Fil et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_cleric': {
+    AppLanguage.en:
+        'A short fight against a dummy that shows how your calling plays: rolling, rerolling, your Fire and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin qui montre comment joue votre vocation\u00a0: lancer, relancer, votre Feu et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_ranger': {
+    AppLanguage.en:
+        'A short fight against a dummy that shows how your calling plays: rolling, rerolling, your Aim and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin qui montre comment joue votre vocation\u00a0: lancer, relancer, votre Visée et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
   'practice_again_title': {
     AppLanguage.en: 'Play the tutorial again?',
     AppLanguage.fr: 'Rejouer le tutoriel ?',

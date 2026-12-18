@@ -235,11 +235,15 @@ extension _TowerPanels on _FightScreenState {
       for (final e in _enemies)
         KeyedSubtree(
           key: _enemyCardKey(e.key),
-          child: VfxRecoil(
-            controller: _vfx,
-            anchor: _enemyCardKey(e.key),
-            flash: false,
-            child: _buildEnemySlot(e, previews),
+          // The practice coach points at the first foe's panel ('fight.foe').
+          child: TutorialTarget(
+            id: identical(e, _enemies.first) ? 'fight.foe' : 'fight.foe.more',
+            child: VfxRecoil(
+              controller: _vfx,
+              anchor: _enemyCardKey(e.key),
+              flash: false,
+              child: _buildEnemySlot(e, previews),
+            ),
           ),
         ),
     ];
