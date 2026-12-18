@@ -108,6 +108,7 @@ class CoreBar extends StatelessWidget {
       if (warn != null && full) warn!,
     ];
     final row = Row(
+      key: Key('${title.toLowerCase()}_bar_row'),
       children: [
         Text(title.toUpperCase(),
             style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: color)),
