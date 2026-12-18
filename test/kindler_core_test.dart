@@ -1,6 +1,6 @@
 // The Kindler's core (kindler_core.dart): the cleric kindles the Watchfire
 // as a kindling face lands, a face rolled away keeps its fire. Off until
-// UX-2's fire bar is in; Tower only.
+// UX-2's fire bar; Tower only.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/kindler_core.dart';
@@ -31,11 +31,12 @@ void main() {
     });
 
     test('only the cleric, only in the Tower, only when on', () {
-      expect(kindlerCoreLive, isFalse, reason: 'on once the fire bar is in');
+      expect(kindlerCoreLive, isTrue, reason: "the user's go");
+      expect(kindlerCoreFor('cleric'), isTrue);
+      kindlerCoreOverride = false;
+      addTearDown(() => kindlerCoreOverride = null);
       expect(kindlerCoreFor('cleric'), isFalse);
       kindlerCoreOverride = true;
-      addTearDown(() => kindlerCoreOverride = null);
-      expect(kindlerCoreFor('cleric'), isTrue);
       expect(kindlerCoreFor('cleric', tower: false), isFalse);
       expect(kindlerCoreFor('mage'), isFalse);
     });

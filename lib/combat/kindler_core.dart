@@ -21,8 +21,8 @@ import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 import 'profession_cores.dart' show watchfireCapShare;
 import 'starters_by_floor.dart' show starterOpen;
 
-/// Off until UX-2's fire bar is in (the user's go: on once the bar is).
-const bool kindlerCoreLive = false;
+/// Live since v2.10.375 (the user's go, with UX-2's fire bar).
+const bool kindlerCoreLive = true;
 
 @visibleForTesting
 bool? kindlerCoreOverride;

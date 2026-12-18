@@ -253,8 +253,11 @@ void main() {
   // v2.10.373 (the starters unlock by floor, 1 / 5 / 10, for the mage and
   // the warrior; balance-neutral in the sweep): these were 3 / 98 / 6729 and
   // 58 / 361 / 11273.
-  const none = (top: 2, floor20: 100, floorSum: 6765);
-  const all = (top: 58, floor20: 366, floorSum: 11305);
+  // v2.10.375 (the Inker, the Kindler and the Tracker live for the rogue,
+  // the cleric and the ranger in new Tower climbs): these were
+  // 2 / 100 / 6765 and 58 / 366 / 11305.
+  const none = (top: 6, floor20: 116, floorSum: 7131);
+  const all = (top: 79, floor20: 374, floorSum: 11714);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

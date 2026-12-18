@@ -1,6 +1,6 @@
 // The Tracker's core (tracker_core.dart): the ranger carves 1 Aim as a
 // striking face lands; at the top the next strike is a Called Shot; past it
-// the Aim scatters. Off until UX-2's Aim bar is in; Tower only.
+// the Aim scatters. Live since v2.10.375 (the user's go), after UX-2's Aim bar; Tower only.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/tracker_core.dart';
@@ -25,11 +25,12 @@ void main() {
     });
 
     test('only the ranger, only in the Tower, only when on', () {
-      expect(trackerCoreLive, isFalse, reason: 'on once the Aim bar is in');
+      expect(trackerCoreLive, isTrue, reason: "the user's go");
+      expect(trackerCoreFor('ranger'), isTrue);
+      trackerCoreOverride = false;
+      addTearDown(() => trackerCoreOverride = null);
       expect(trackerCoreFor('ranger'), isFalse);
       trackerCoreOverride = true;
-      addTearDown(() => trackerCoreOverride = null);
-      expect(trackerCoreFor('ranger'), isTrue);
       expect(trackerCoreFor('ranger', tower: false), isFalse);
       expect(trackerCoreFor('rogue'), isFalse);
     });
