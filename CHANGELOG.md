@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.368+1450]
+
+- The cleric's rework, the Kindler: its core and starters, built and swept, **off** (`kindlerCoreLive = false`; nothing changes in play). Note: `docs/proposals/kindler-skills.md`; numbers: `docs/simulation/kindler-sweeps.md`.
+  - **Kindle, as the die lands:** a Mana face, a Heal face or a skill face that heals or gives mana adds 1 fire to the Watchfire the moment it lands, rerolls included; a face rolled away keeps its fire. The fire is the live Watchfire's: it takes blows first and burns the foe at the round's end. In exchange, a heal from the die burns the foe once, not twice.
+  - **Three starters:** Ember Ward (once a round, a Ward rerolled away kindles too), Sanctuary (the round's burn heals 1), Bank the Coals (a quarter of the fire stays after the burn).
+  - Tower only, for climbs on the reworked callings' rules. At 4,000 seeds the careful cleric goes from 12.6 % / 4.4 % to 15.2 % / 5.8 %, the fresh cleric from floor 14.9 to 16.4.
+  - `kindlerFireApi` (fire, cap, a change listener) for UX-2's fire bar.
+
 ## [2.10.367+1449]
 
 - The rogue's rework, the Inker: its core and starters, built and swept, **off** (`inkerCoreLive = false`; nothing changes in play). Note: `docs/proposals/inker-skills.md`; numbers: `docs/simulation/inker-sweeps.md`.
