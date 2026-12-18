@@ -19,6 +19,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 import 'profession_cores.dart' show watchfireCapShare;
+import 'starters_by_floor.dart' show starterOpen;
 
 /// Off until UX-2's fire bar is in (the user's go: on once the bar is).
 const bool kindlerCoreLive = false;
@@ -69,7 +70,8 @@ int kindlerFireAfter(int fire, int kindle, int maxHealth) =>
 Set<String>? kindlerStartersOnly;
 
 /// Whether a Kindler knows the starter [id] (all three come with the core).
-bool kindlerStarter(String id) => kindlerStartersOnly?.contains(id) ?? true;
+bool kindlerStarter(String id) =>
+    (kindlerStartersOnly?.contains(id) ?? true) && starterOpen('cleric', id);
 
 /// The open fight's Watchfire, for UX-2's fire bar and the tests: the fire
 /// now, its cap, and a listenable that fires whenever it moves.

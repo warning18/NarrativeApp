@@ -17,6 +17,7 @@ import 'dart:math';
 import '../../combat/carver_core.dart' show carverCoreFor;
 import '../../combat/inker_core.dart' show inkerCoreFor;
 import '../../combat/kindler_core.dart' show kindlerCoreFor;
+import '../../combat/starters_by_floor.dart' show starterTowerFloor;
 import '../../combat/tracker_core.dart' show trackerCoreFor;
 import '../../combat/carver_bastion.dart';
 import '../../combat/drawer_rime.dart'
@@ -153,6 +154,8 @@ SimFightOutcome towerBotFight({
   ];
   hero.knownSpells.addAll(rimeLent);
   simDrawerBand = floor.floor >= 10 ? 'f10+' : 'f1-9';
+  // The starters unlock by floor (starters_by_floor.dart), as the app's.
+  starterTowerFloor = floor.floor;
   // The Inker's trial kit (sweep only, until it is built), by floor.
   simInkerKit = {
     if (simInkerVenomFloor > 0 && floor.floor >= simInkerVenomFloor) 'venom',
@@ -229,6 +232,7 @@ SimFightOutcome towerBotFight({
     anomaly: weather?.anomaly,
   );
   hero.diceFaces = ownFaces;
+  starterTowerFloor = 0;
   hero.unlockedSkillIds.removeAll(lent);
   hero.knownSpells.removeWhere(rimeLent.contains);
   return outcome;
