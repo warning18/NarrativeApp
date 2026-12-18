@@ -447,12 +447,18 @@ extension _FightEffects on _FightScreenState {
       );
       paintedUsed = paintedUsed || painted != null;
     }
-    if (result.manaGained > 0) {
+    // A Drawer's Mana face poured into the pool as it landed (the meter
+    // already moved): the confirm shows only what it still adds (a critical's
+    // extra), so the number and the meter agree.
+    final manaShown = _drawer && actor.isPlayer
+        ? drawerManaAtConfirm(result.manaGained, _drawerPoured)
+        : result.manaGained;
+    if (manaShown > 0) {
       _vfx.play(
         style: VfxStyle.mana,
         target: actorKey,
         delayMs: delayMs,
-        text: '+${result.manaGained}',
+        text: '+$manaShown',
         textKind: VfxTextKind.mana,
         timeScale: pace,
         painted: paintedUsed ? null : painted,

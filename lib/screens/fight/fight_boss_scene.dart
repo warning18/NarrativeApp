@@ -77,8 +77,8 @@ String? heroNorthAsset(String name) => heroNorthNames.contains(name)
     ? 'assets/visuals/hero_north/$name.png'
     : null;
 
-class _Frame {
-  _Frame(this.image, this.box);
+class BossFrame {
+  BossFrame(this.image, this.box);
 
   final ui.Image image;
 
@@ -90,10 +90,10 @@ class _Frame {
 /// comes from [InkSprites], which keeps and recolours it).
 final Map<String, Rect> _boxes = {};
 
-Future<_Frame> _frameOf(String asset) async {
+Future<BossFrame> bossFrameOf(String asset) async {
   final image = await InkSprites.of(asset);
   final known = _boxes[asset];
-  if (known != null) return _Frame(image, known);
+  if (known != null) return BossFrame(image, known);
   final data = (await image.toByteData())!.buffer.asUint8List();
   var minX = image.width, minY = image.height, maxX = -1, maxY = -1;
   for (var y = 0; y < image.height; y++) {
@@ -110,7 +110,7 @@ Future<_Frame> _frameOf(String asset) async {
       ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
       : Rect.fromLTRB(minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
   _boxes[asset] = box;
-  return _Frame(image, box);
+  return BossFrame(image, box);
 }
 
 /// One figure of the scene, [height] tall, standing on the bottom edge of its
@@ -123,8 +123,8 @@ class BossSceneFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: FutureBuilder<_Frame>(
-          future: _frameOf(asset),
+        child: FutureBuilder<BossFrame>(
+          future: bossFrameOf(asset),
           builder: (context, snap) {
             final f = snap.data;
             if (f == null) return SizedBox(height: height);
@@ -142,7 +142,7 @@ class BossSceneFigure extends StatelessWidget {
 class _FigurePainter extends CustomPainter {
   _FigurePainter(this.frame);
 
-  final _Frame frame;
+  final BossFrame frame;
 
   @override
   void paint(Canvas canvas, Size size) {
