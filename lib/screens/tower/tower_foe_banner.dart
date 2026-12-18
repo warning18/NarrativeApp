@@ -124,9 +124,8 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
           child: Stack(children: [
             // Art's cloth, swaying in the draught by the fire.
             Positioned.fill(
-                child: _BannerCloth(
-                    family: towerFoeBannerFamily(foes.first.id),
-                    selected: _selected)),
+                child:
+                    _BannerCloth(family: towerFoeBannerFamily(foes.first.id))),
             // The shadow of the coming foe on the plain middle of the cloth.
             Positioned(
               left: 0,
@@ -187,11 +186,10 @@ bool _flag(String foeId) {
 
 /// One family's banner: Art's 9 frames of 64 x 96, a ping-pong 0..8..1 at
 /// 130 ms a frame (about 2 s); still where animations are off (Reduce Motion,
-/// the tests); a gold frame when selected.
+/// the tests). A tap shows the name plate; the cloth carries no frame.
 class _BannerCloth extends StatefulWidget {
-  const _BannerCloth({required this.family, required this.selected});
+  const _BannerCloth({required this.family});
   final String family;
-  final bool selected;
 
   @override
   State<_BannerCloth> createState() => _BannerClothState();
@@ -231,25 +229,19 @@ class _BannerClothState extends State<_BannerCloth>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _c,
-        builder: (context, _) => DecoratedBox(
-          decoration: BoxDecoration(
-              border: widget.selected
-                  ? Border.all(color: inkGold, width: 1.5)
-                  : null),
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.topLeft,
-              minWidth: 0,
-              maxWidth: 64 * _bannerK * _frames,
-              child: Transform.translate(
-                offset: Offset(-64 * _bannerK * _frame, 0),
-                child: Image.asset(
-                    'assets/visuals/tower_banners/banner_${widget.family}.png',
-                    height: 96 * _bannerK,
-                    fit: BoxFit.fitHeight,
-                    filterQuality: FilterQuality.none,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-              ),
+        builder: (context, _) => ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: 0,
+            maxWidth: 64 * _bannerK * _frames,
+            child: Transform.translate(
+              offset: Offset(-64 * _bannerK * _frame, 0),
+              child: Image.asset(
+                  'assets/visuals/tower_banners/banner_${widget.family}.png',
+                  height: 96 * _bannerK,
+                  fit: BoxFit.fitHeight,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink()),
             ),
           ),
         ),
