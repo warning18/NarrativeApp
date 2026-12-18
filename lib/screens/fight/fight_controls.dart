@@ -487,8 +487,6 @@ extension _FightControls on _FightScreenState {
       for (final id in _drawerKnownSpellIds(session))
         if (_spells[id] != null) _spells[id]!,
     ];
-    // Only the mage plays with spells here: no spells and no Drawer, no row.
-    if (known.isEmpty && !_drawer) return const SizedBox.shrink();
     return ValueListenableBuilder<int>(
       valueListenable: _drawerTick,
       builder: (context, _, __) {
@@ -519,31 +517,36 @@ extension _FightControls on _FightScreenState {
             ],
             const SizedBox(width: 8),
             Expanded(
-              child: known.isEmpty
-                  ? Text(
-                      tr(ref, 'no_spells_hint'),
-                      maxLines: 2,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    )
-                  : Align(
-                      alignment: Alignment.centerRight,
-                      // On a narrow phone the button shrinks to the room
-                      // left of the meter and the glyphs, never overflows.
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: SpellsButton(
-                          key: const Key('spells_button'),
-                          label: tr(ref, 'spells_button_label'),
-                          castable: castable,
-                          known: known.length,
-                          color: manaColor,
-                          onTap: _foesBusy || _over
-                              ? null
-                              : () => _openSpellsPanel(known, skills, items),
+              // Only the mage is told it has no spells: the others keep the
+              // pool (a relic, a Mana face) without the empty line.
+              child: known.isEmpty && !_drawer
+                  ? const SizedBox.shrink()
+                  : known.isEmpty
+                      ? Text(
+                          tr(ref, 'no_spells_hint'),
+                          maxLines: 2,
+                          style: Theme.of(context).textTheme.labelSmall,
+                        )
+                      : Align(
+                          alignment: Alignment.centerRight,
+                          // On a narrow phone the button shrinks to the room
+                          // left of the meter and the glyphs, never overflows.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: SpellsButton(
+                              key: const Key('spells_button'),
+                              label: tr(ref, 'spells_button_label'),
+                              castable: castable,
+                              known: known.length,
+                              color: manaColor,
+                              onTap: _foesBusy || _over
+                                  ? null
+                                  : () =>
+                                      _openSpellsPanel(known, skills, items),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
             ),
           ],
         );
