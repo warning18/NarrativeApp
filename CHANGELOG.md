@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.381+1463]
+
+- The callings' bars read at a glance (UX, the user's feedback of 18 December, from the playthrough).
+  - The cleric's **Fire** leads with a big number (the cap dimmed beside it), its bar fills by the square root so the first flames show, and a line says what it does: "takes the foes' blows first, then burns the foe".
+  - The rogue, the cleric and the ranger no longer get the "No spells known" line; the mana pool stays (a relic spends it, Mana faces feed it). The mage keeps its line.
+  - The dice are a third bigger on the board (d4/d6 60 to 80 px, the others about 20 more), so the face's mark reads; the dice tile is taller to hold them.
+  - The starters are named under the bar while the bar is not full: "Ready: Quick Hands · Twist the Knife".
+
 ## [2.10.376+1458]
 
 - The callings' starters get Art's pictures, and the bars read cleanly (UX, the user's feedback of 18 December).
