@@ -110,6 +110,7 @@ flutter:
     - assets/visuals/dice/plates/
     - assets/visuals/dice/faces/
     - assets/visuals/rime/
+    - assets/visuals/tower_plates/
     - assets/visuals/intro/
     - assets/visuals/enemies/
     - assets/visuals/enemy_ships/

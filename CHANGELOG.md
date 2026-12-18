@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 - The Tower's bosses and wardens move (UX, Art's strips, the user's go for all 20). In the boss scene the boss breathes in a loop and swings once on its blow, then breathes again; the figure keeps its size and place, and a swing may reach past its outline. A system set to reduced motion keeps the still.
 
+## [2.10.364+1446]
+
+- The Tower's floors have new backgrounds (UX, the user's OK of the board; Art's full set of 52 plates). Each ordinary floor wears one plate, always the same for that floor: the Lower Stairs climb through corridors, cells and stairwells, the Middle Halls through halls and rooms, the Crown through shafts, great halls and stair towers. The fire and the seated hero stand on the plate's floor as before. The warden and boss floors keep their own plates for now.
+
 ## [2.10.363+1445]
 
 - The Drawer's three starters show on the fight screen (UX, the user's OK of the picture). A STARTERS group leads the strip above the mana row: Brimming Hand, Open Vein and Two Hands, each a chip with Art's icon (drawn from the effects' first frames); a tap opens its sheet with the sentence. The Rime passives keep their icons and follow in the same strip.
