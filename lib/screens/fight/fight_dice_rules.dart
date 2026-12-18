@@ -875,6 +875,25 @@ extension _FightDiceRules on _FightScreenState {
     final face = played[hero.id];
     var result = results[hero.id];
     if (face == null || result == null) return;
+    // The Tracker's Called Shot (tracker_core.dart): at the top of the Aim
+    // the strike hits harder and Pierces; Hobble slows its target.
+    if (_tracker && trackerShotReady(_trackerAim) && result.damageDealt > 0) {
+      result = coreResult(result,
+          damage: (result.damageDealt * trackerCalledShot).round());
+      results[hero.id] = result;
+      _core.piercing = true;
+      _trackerAim = 0;
+      _trackerTick.value++;
+      if (trackerStarter('hobble')) {
+        final key = _selectedTargets[hero.id];
+        final picked = key == null ? null : _enemyByKey(key);
+        final foe =
+            picked != null && picked.isAlive ? picked : _firstLivingEnemy();
+        if (foe != null) {
+          foe.statusEffects = applyStatusEffect(foe.statusEffects, pitchSlow);
+        }
+      }
+    }
     switch (_core.core) {
       case ProfessionCore.flurry:
         if (result.damageDealt <= 0) return;
@@ -1124,8 +1143,9 @@ extension _FightDiceRules on _FightScreenState {
         ? _enemies.where((e) => e.isAlive).toList()
         : [if (first != null) first];
     if (targets.isEmpty) return;
+    // The Kindler's heals burn once, not twice (kindler_core.dart).
     final raw = (healing *
-            watchfireHealBurnShare *
+            (_kindler ? kindlerHealBurnShare : watchfireHealBurnShare) *
             (_core.has(Spec.beacon) ? _core.mods.beaconBurn : 1))
         .round();
     for (final target in targets) {
@@ -1182,8 +1202,21 @@ extension _FightDiceRules on _FightScreenState {
         !_core.fireLingered) {
       _core.fireLingered = true;
     } else {
-      _core.fire = 0;
+      // Bank the Coals (a Kindler starter): a quarter of the fire stays.
+      _core.fire = _kindler && kindlerStarter('coals')
+          ? kindlerCoalsLeft(_core.fire)
+          : 0;
       _core.fireLingered = false;
+    }
+    if (_kindler) {
+      // Sanctuary (a Kindler starter): the round's burn heals.
+      if (kindlerStarter('sanctuary')) {
+        for (final hero in _party.where((m) => m.isPlayer)) {
+          hero.currentHealth =
+              min(hero.maxHealth, hero.currentHealth + kindlerSanctuaryHeal);
+        }
+      }
+      _kindlerTick.value++;
     }
     if (targets.isEmpty) return false;
     for (final target in targets) {

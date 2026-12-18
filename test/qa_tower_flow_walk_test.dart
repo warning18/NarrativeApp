@@ -154,37 +154,53 @@ void main() {
     // QA_FLOW_FIGHT=1: each round before Confirm the walk logs the pool, the
     // spells on the bar and the foes' stack chips, and casts one Ice spell of
     // Rime (the Drawer) when it can pay it, as a player holding Rime would.
-    const spellNames = [
-      'Arcane Bolt',
-      'Frost Bind',
-      'Ember Wave',
-      'Cold Snap',
-      'Still Air',
-      'Ice Lance',
-      'Glacier',
+    // The spells sit behind one Spells button (v2.10.368): open it, read the
+    // rows, tap the Ice spell wanted, close the list.
+    const castOrder = [
+      'spell_drawer_still_air',
+      'spell_drawer_cold_snap',
+      'spell_drawer_ice_lance',
+      'spell_drawer_glacier',
     ];
-    const castOrder = ['Still Air', 'Cold Snap', 'Ice Lance', 'Glacier'];
     Future<void> logAndCast(int? floor) async {
       final all = [
         for (final e in find.byType(Text).evaluate())
           if ((e.widget as Text).data case final String t when t.isNotEmpty) t
       ];
       final pools = all.where((t) => RegExp(r'^\d+/\d+$').hasMatch(t)).toList();
-      final spells = spellNames.where(all.contains).toList();
       final frozen = all.where((t) => t == 'Frozen').length;
       var cast = '-';
-      for (final name in (env('QA_FLOW_NOCAST', '0') == '1'
-          ? const <String>[]
-          : castOrder)) {
-        final f = find.text(name);
-        if (f.evaluate().isEmpty) continue;
-        final ink = find.ancestor(of: f.first, matching: find.byType(InkWell));
-        if (ink.evaluate().isEmpty) continue;
-        if ((tester.widget(ink.first) as InkWell).onTap == null) continue;
-        await tester.tap(f.first);
+      var spells = <String>[];
+      final button = find.byKey(const Key('spells_button'));
+      if (button.evaluate().isNotEmpty) {
+        await tester.tap(button);
         await settle(4);
-        cast = name;
-        break;
+        spells = [
+          for (final e in find
+              .byWidgetPredicate((w) =>
+                  w.key is ValueKey &&
+                  '${(w.key as ValueKey).value}'.startsWith('spell_row_'))
+              .evaluate())
+            '${(e.widget.key as ValueKey).value}'.substring(10)
+        ];
+        if (env('QA_FLOW_NOCAST', '0') != '1') {
+          for (final id in castOrder) {
+            final row = find.byKey(Key('spell_row_$id'));
+            if (row.evaluate().isEmpty) continue;
+            await tester.tap(row);
+            await settle(4);
+            cast = id;
+            break;
+          }
+        }
+        // Close the list if it is still open (a cast may close it).
+        if (find
+            .byKey(const Key('spell_row_spell_arcane_bolt'))
+            .evaluate()
+            .isNotEmpty) {
+          await tester.tapAt(const Offset(4, 4));
+          await settle(4);
+        }
       }
       final after = [
         for (final e in find.byType(Text).evaluate())

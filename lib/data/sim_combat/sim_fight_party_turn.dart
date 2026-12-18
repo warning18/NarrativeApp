@@ -187,6 +187,8 @@ extension _SimFightPartyTurn on _SimFight {
     simDrawerVeinUsed = false;
     simDrawerBrimmed = false;
     simCarverOverflow = 0;
+    simAimBreathUsed = false;
+    simKindleWardUsed = false;
     simInkerQuickUsed = false;
     simInkerQuickUses = 0;
     simCarverFeetUsed = false;
@@ -307,6 +309,20 @@ extension _SimFightPartyTurn on _SimFight {
     final inker = core == ProfessionCore.flurry && simInkerOn;
     DiceFaceResult? shadow;
 
+    // Whether a landed face kindles (a Mana face, or a Skill face that
+    // heals or gives mana).
+    bool kindles(DiceFaceResult f) {
+      final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
+          c.diceSkillAssignments[f.faceIndex.toString()]);
+      if (assigned.type == 'Mana' || assigned.type == 'Heal') return true;
+      if (assigned.type != 'Skill') return false;
+      final skill = availableSkills[assigned.linkedSkillID.isEmpty
+          ? 'heavy_attack'
+          : assigned.linkedSkillID] as Map<String, dynamic>?;
+      return ((skill?['healAmount'] as num?) ?? 0) > 0 ||
+          ((skill?['manaGain'] as num?) ?? 0) > 0;
+    }
+
     void carve(DiceFaceResult f) {
       if (!strikes(f)) return;
       final cut = carverCarve(fury);
@@ -410,7 +426,11 @@ extension _SimFightPartyTurn on _SimFight {
               carveFish ||
               inkFish ||
               edgeFish) &&
-          rolls < _maxRolls;
+          rolls < _maxRolls &&
+          !(aimTop > 0 &&
+              core == ProfessionCore.trail &&
+              fury >= aimTop &&
+              !blank(face));
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
       if (again && drawer && face.type == 'Mana' && !blank(face)) {
@@ -423,6 +443,61 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // The Carver's core (carver_core.dart): a striking face carves as
       // it lands, the one rolled away included.
+      // Aim (the Tracker): a striking face carves 1 as it lands; past the
+      // top the Aim scatters.
+      // Steady Breath (a Tracker starter): once a turn, a face that does
+      // not strike carves 1 too.
+      final breath = aimTop > 0 &&
+          core == ProfessionCore.trail &&
+          !blank(face) &&
+          !strikes(face) &&
+          !simAimBreathUsed &&
+          aimSt('breath') &&
+          fury < aimTop;
+      if (breath) {
+        simAimBreathUsed = true;
+        fury++;
+        simAimCount.update('breath', (n) => n + 1, ifAbsent: () => 1);
+      }
+      if (aimTop > 0 &&
+          core == ProfessionCore.trail &&
+          !blank(face) &&
+          strikes(face)) {
+        if (fury < aimTop) {
+          fury++;
+        } else if (aimBust) {
+          // Patience (a Tracker starter): once a fight, a scatter keeps half.
+          if (aimSt('patience') && !simAimPatienceUsed) {
+            simAimPatienceUsed = true;
+            fury = aimTop ~/ 2;
+          } else {
+            fury = 0;
+          }
+          simAimCount.update('scatter', (n) => n + 1, ifAbsent: () => 1);
+        }
+      }
+      // Kindle (the cleric's rework): a kindling face feeds the Watchfire
+      // as it lands, the one rolled away included.
+      // Ember Ward (a Kindler starter): once a turn, a Defend face rolled
+      // away kindles too.
+      final wardKindles = kindleFire > 0 &&
+          core == ProfessionCore.watchfire &&
+          again &&
+          !simKindleWardUsed &&
+          kindleSt('ward') &&
+          applyFaceAssignment(face, c.diceFaces[face.faceIndex],
+                      c.diceSkillAssignments[face.faceIndex.toString()])
+                  .type ==
+              'Defend';
+      if (wardKindles) simKindleWardUsed = true;
+      if (kindleFire > 0 &&
+          core == ProfessionCore.watchfire &&
+          !blank(face) &&
+          (kindles(face) || wardKindles)) {
+        fire =
+            min((c.maxHealth * watchfireCapShare).round(), fire + kindleFire);
+        simKindleCount.update('kindle', (n) => n + 1, ifAbsent: () => 1);
+      }
       // Quick Hands (an Inker starter): once a turn, a face rolled away
       // that does not strike carves 1 Edge too.
       if (edgeTop > 0 &&
@@ -658,6 +733,18 @@ extension _SimFightPartyTurn on _SimFight {
         simInkerCount.update('twist', (n) => n + 1, ifAbsent: () => 1);
       }
     }
+    // The Tracker's Called Shot: at the top, the strike hits harder and
+    // Pierces, and spends the Aim.
+    final called = aimTop > 0 &&
+        core == ProfessionCore.trail &&
+        fury >= aimTop &&
+        result.damageDealt > 0;
+    if (called) {
+      result =
+          coreResult(result, damage: (result.damageDealt * aimMult).round());
+      fury = 0;
+      simAimCount.update('called', (n) => n + 1, ifAbsent: () => 1);
+    }
     var heavy = false;
     // Blood Price: one short of the top, a striking face may buy the last
     // notch with Pain's cost (the bot pays above half health).
@@ -727,6 +814,7 @@ extension _SimFightPartyTurn on _SimFight {
       simCarverCount.update('ram', (n) => n + 1, ifAbsent: () => 1);
     }
     var piercing = face.hasKeyword(FaceKeyword.pierce);
+    if (called) piercing = true;
     // True Edge: a heavy blow with no overflow this round Pierces.
     if (heavy && cleanEdge) {
       piercing = true;
@@ -877,6 +965,11 @@ extension _SimFightPartyTurn on _SimFight {
                 magnitude: simInkerVenomPower));
         simInkerCount.update('venom', (n) => n + 1, ifAbsent: () => 1);
       }
+      // Hobble (a Tracker starter): a Called Shot slows its target.
+      if (called && aimSt('hobble') && target.isAlive) {
+        target.statusEffects =
+            applyStatusEffect(target.statusEffects, pitchSlow);
+      }
       if (pitched && target.isAlive) {
         target.statusEffects =
             applyStatusEffect(target.statusEffects, pitchSlow);
@@ -993,7 +1086,7 @@ extension _SimFightPartyTurn on _SimFight {
           first,
       ]) {
         final burn = (heal *
-                watchfireHealBurnShare *
+                (kindleFire > 0 ? kindleHealBurn : watchfireHealBurnShare) *
                 (has(Spec.beacon) ? mods.beaconBurn : 1))
             .round();
         burnTarget.health = max(

@@ -8,10 +8,27 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.372+1452]
+## [2.10.372+1454]
 
 - The mage's Mana face tells the truth about the pool (UX, QA #1671).
   - The die's label reads "+1 (+1)": the first number pours into the pool now, the second comes at confirm (your Wisdom, or a critical). A long press says so in a sentence.
+
+## [2.10.371+1453]
+
+- The ranger's rework, the Tracker: its core and starters, built and swept, **off** (`trackerCoreLive = false`; nothing changes in play). Note: `docs/proposals/tracker-skills.md`; numbers: `docs/simulation/tracker-sweeps.md`.
+  - **Aim, carved as the die lands:** a striking face adds 1 Aim the moment it lands, rerolls included. At 5 Aim the next strike is a **Called Shot**: ×1.5 and it Pierces, and the Aim is spent. A striking face that lands at 5 **scatters** the Aim to 0: the ranger sees the next face coming (the Trail) and can stop in time.
+  - **Three starters:** Steady Breath (once a round, a face that does not strike adds 1 Aim), Hobble (a Called Shot slows its target), Patience (once a fight, a scatter keeps half the Aim).
+  - Tower only, for climbs on the reworked callings' rules. At 4,000 seeds the careful ranger goes from 12.9 % / 3.6 % to 17.9 % / 6.0 %, the fresh ranger from floor 11.5 to 12.6.
+  - `trackerAimApi` (Aim, its top, a change listener, the starters' used state) for UX-2's Aim bar.
+
+
+## [2.10.370+1452]
+
+- The cleric's rework, the Kindler: its core and starters, built and swept, **off** (`kindlerCoreLive = false`; nothing changes in play). Note: `docs/proposals/kindler-skills.md`; numbers: `docs/simulation/kindler-sweeps.md`.
+  - **Kindle, as the die lands:** a Mana face, a Heal face or a skill face that heals or gives mana adds 1 fire to the Watchfire the moment it lands, rerolls included; a face rolled away keeps its fire. The fire is the live Watchfire's: it takes blows first and burns the foe at the round's end. In exchange, a heal from the die burns the foe once, not twice.
+  - **Three starters:** Ember Ward (once a round, a Ward rerolled away kindles too), Sanctuary (the round's burn heals 1), Bank the Coals (a quarter of the fire stays after the burn).
+  - Tower only, for climbs on the reworked callings' rules. At 4,000 seeds the careful cleric goes from 12.6 % / 4.4 % to 15.2 % / 5.8 %, the fresh cleric from floor 14.9 to 16.4.
+  - `kindlerFireApi` (fire, cap, a change listener, Ember Ward's used state) for UX-2's fire bar.
 
 ## [2.10.369+1451]
 

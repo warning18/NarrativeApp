@@ -41,6 +41,10 @@ import 'package:narrative_data_app/combat/carver_bastion.dart'
         carverBastionOverride;
 import 'package:narrative_data_app/combat/inker_core.dart'
     show inkerCoreOverride;
+import 'package:narrative_data_app/combat/kindler_core.dart'
+    show kindlerCoreOverride;
+import 'package:narrative_data_app/combat/tracker_core.dart'
+    show trackerCoreOverride;
 import 'package:narrative_data_app/combat/carver_core.dart'
     show
         carverCoreOverride,
@@ -73,6 +77,11 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simAimBust,
+        simAimCount,
+        simAimMult,
+        simAimStarters,
+        simAimTop,
         simBastionArts,
         simCarverAttackOnly,
         simCarverCount,
@@ -92,6 +101,11 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simInkerStarters,
         simInkerVenomFloor,
         simInkerVenomPower,
+        simKindle,
+        simKindleBurn,
+        simKindleCount,
+        simKindleHealBurn,
+        simKindleStarters,
         simRimeBuilds,
         simRimeFreezes,
         simRimeLine,
@@ -399,6 +413,34 @@ void main() {
       simInkerSharpen = int.parse(part.substring(6));
     }
   }
+  // TOWER_SWEEP_KINDLE=N: the cleric's Kindle (N fire a kindling face).
+  final kindleSw = sweepEnv('TOWER_SWEEP_KINDLE', '0').split(',');
+  // on: the Kindler as it is built (kindler_core.dart's live numbers).
+  if (kindleSw.first == 'on') kindlerCoreOverride = true;
+  simKindle = int.tryParse(kindleSw.first) ?? 0;
+  for (final part in kindleSw.skip(1)) {
+    if (part.startsWith('st=')) {
+      simKindleStarters = part.substring(3).split('+').toSet();
+    }
+    if (part.startsWith('hb=')) {
+      simKindleHealBurn = double.parse(part.substring(3));
+    }
+    if (part.startsWith('burn=')) {
+      simKindleBurn = double.parse(part.substring(5));
+    }
+  }
+  // TOWER_SWEEP_AIM=N[,x=2.0][,nobust]: the ranger's Aim (the Tracker).
+  final aimSw = sweepEnv('TOWER_SWEEP_AIM', '0').split(',');
+  // on: the Tracker as it is built (tracker_core.dart's live numbers).
+  if (aimSw.first == 'on') trackerCoreOverride = true;
+  simAimTop = int.tryParse(aimSw.first) ?? 0;
+  for (final part in aimSw.skip(1)) {
+    if (part.startsWith('x=')) simAimMult = double.parse(part.substring(2));
+    if (part == 'nobust') simAimBust = false;
+    if (part.startsWith('st=')) {
+      simAimStarters = part.substring(3).split('+').toSet();
+    }
+  }
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
@@ -580,6 +622,10 @@ void main() {
     if (simCarverCount.isNotEmpty) print('CARVER $simCarverCount');
     // ignore: avoid_print
     if (simInkerCount.isNotEmpty) print('INKER $simInkerCount');
+    // ignore: avoid_print
+    if (simAimCount.isNotEmpty) print('AIM $simAimCount');
+    // ignore: avoid_print
+    if (simKindleCount.isNotEmpty) print('KINDLE $simKindleCount');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 
