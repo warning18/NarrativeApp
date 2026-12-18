@@ -288,6 +288,14 @@ abstract final class Palette {
   /// Warm orange.
   static const MaterialColor flame = Colors.orange;
 
+  /// The practice fight's parchment (its hints and its offer sheet): the
+  /// sheet, its edge, its ink, its quiet ink and the green of its Next.
+  static const Color practiceParchment = Color(0xFFF0E4C6);
+  static const Color practiceEdge = Color(0xFF6E5028);
+  static const Color practiceInk = Color(0xFF322618);
+  static const Color practiceQuiet = Color(0xFF786446);
+  static const Color practiceGreen = Color(0xFF466E5A);
+
   /// The rogue's Edge: a steel blade on the bottom bar.
   static const Color edgeSteel = Color(0xFF466082);
 

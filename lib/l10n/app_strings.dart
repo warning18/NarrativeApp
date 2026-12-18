@@ -14144,6 +14144,40 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Un court combat contre un mannequin qui montre comment joue votre vocation : lancer, relancer, votre jauge et vos départs. Rien n’y compte : vous ne pouvez pas perdre, et il ne rapporte rien.',
   },
+  'practice_counter': {
+    AppLanguage.en: '{n} of {total}',
+    AppLanguage.fr: '{n} sur {total}',
+  },
+  'practice_offer_body_mage': {
+    AppLanguage.en:
+        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your mana, your Spells button and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre mana, le bouton Sorts et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_warrior': {
+    AppLanguage.en:
+        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Fury and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Fureur et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_rogue': {
+    AppLanguage.en:
+        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Edge and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Fil et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_cleric': {
+    AppLanguage.en:
+        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Watchfire and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Feu de veille et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
+  'practice_offer_body_ranger': {
+    AppLanguage.en:
+        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Aim and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+    AppLanguage.fr:
+        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Visée et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+  },
   'practice_again_title': {
     AppLanguage.en: 'Play the tutorial again?',
     AppLanguage.fr: 'Rejouer le tutoriel ?',
@@ -14156,9 +14190,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_intro': {
     AppLanguage.en:
-        'A practice fight. This dummy hits softly and can\'t beat you, and nothing here is kept. Let\'s see how your calling fights.',
+        'A practice fight. The dummy hits softly and cannot beat you, and nothing here is kept. Let us see how your calling fights.',
     AppLanguage.fr:
-        'Un combat d’entraînement. Ce mannequin frappe doucement et ne peut pas vous battre, et rien ici n’est gardé. Voyons comment se bat votre vocation.',
+        'Un combat d’entraînement. Le mannequin frappe doucement et ne peut pas vous vaincre, et rien ici n’est gardé. Voyons comment combat votre vocation.',
   },
   'practice_roll': {
     AppLanguage.en: 'Roll your die to begin the round.',
@@ -14172,33 +14206,33 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_reroll': {
     AppLanguage.en:
-        'Not the face you want? Reroll it: twice a round. A die you tap to keep stays put through the reroll. Try a reroll now.',
+        'Not the face you want? Reroll it: you have two rerolls a round. Tap a die to keep it, and it stays put through the reroll. Try one now.',
     AppLanguage.fr:
-        'Pas la face voulue ? Relancez-la : deux fois par tour. Un dé que vous touchez pour le garder reste en place pendant la relance. Essayez une relance.',
+        'Pas la face voulue\u00a0? Relancez-la\u00a0: deux fois par tour. Touchez un dé pour le garder\u00a0: il reste en place pendant la relance. Essayez maintenant.',
   },
   'practice_confirm': {
     AppLanguage.en:
-        'When you like the face, confirm: your face plays, then the foe answers.',
+        'When the face suits you, confirm: it plays, then the foe answers.',
     AppLanguage.fr:
-        'Quand la face vous plaît, confirmez : votre face joue, puis l’ennemi répond.',
+        'Quand la face vous convient, confirmez\u00a0: elle se joue, puis l’ennemi répond.',
   },
   'practice_intent': {
     AppLanguage.en:
-        'At the top, the foe: its health, and the blow it answers with. Your own health is just below it.',
+        'At the top, the foe: its health, and the blow it will answer with. Your own health is just below.',
     AppLanguage.fr:
-        'En haut, l’ennemi : sa santé, et le coup qu’il rend. Votre santé est juste en dessous.',
+        'En haut, l’ennemi\u00a0: sa santé, et le coup dont il va répondre. Votre santé est juste en dessous.',
   },
   'practice_mage_meter': {
     AppLanguage.en:
-        'Your mana. A Mana face pours into it the moment it lands, rerolls included: a face rerolled away keeps what it poured. Rerolling is a way to fish for mana.',
+        'Your mana, the ink of every line you draw. A Mana face pours into it the moment it lands, rerolls included, and a face you reroll away keeps what it poured. A reroll is also a way to fish for mana.',
     AppLanguage.fr:
-        'Votre mana. Une face de mana s’y verse dès qu’elle tombe, relances comprises : une face relancée garde ce qu’elle a versé. Relancer, c’est pêcher du mana.',
+        'Votre mana, l’encre de chaque trait que vous tirez. Une face de mana s’y verse dès qu’elle tombe, relances comprises, et une face relancée garde ce qu’elle a versé. Relancer, c’est aussi pêcher du mana.',
   },
   'practice_mage_spell': {
     AppLanguage.en:
-        'Spells are cast between rolls, before you confirm. Cast one now with the mana you poured.',
+        'Each spell is a line drawn between rolls, before you confirm. Draw one now with the mana you poured.',
     AppLanguage.fr:
-        'Les sorts se lancent entre les jets, avant de confirmer. Lancez-en un maintenant avec le mana versé.',
+        'Chaque sort est un trait tiré entre les jets, avant de confirmer. Tirez-en un maintenant avec le mana versé.',
   },
   'practice_mage_starters': {
     AppLanguage.en:
@@ -14260,9 +14294,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_cleric_burn': {
     AppLanguage.en:
-        'The fire takes the foe\'s blows before you do, and at the round\'s end it burns the foe for what is left.',
+        'The fire takes the foe’s blows before you do, and when the round ends it burns the foe with what is left.',
     AppLanguage.fr:
-        'Le feu prend les coups de l’ennemi avant vous, et en fin de tour il brûle l’ennemi de ce qui reste.',
+        'Le feu encaisse les coups de l’ennemi avant vous, et à la fin du tour il brûle l’ennemi de ce qui reste.',
   },
   'practice_cleric_starters': {
     AppLanguage.en:
@@ -14283,9 +14317,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_ranger_scatter': {
     AppLanguage.en:
-        'Careful: at 5, a striking face that lands scatters all your Aim. The Trail shows your next face; the bar warns you when a reroll would scatter it.',
+        'Careful: at 5, a striking face that lands scatters all your Aim. The Trail shows your next face, and the bar warns you when a reroll would scatter it.',
     AppLanguage.fr:
-        'Attention : à 5, une face qui frappe en tombant disperse toute votre Visée. La Piste montre votre prochaine face ; la jauge prévient quand une relance la disperserait.',
+        'Attention\u00a0: à 5, une face qui frappe en tombant disperse toute votre Visée. La Piste montre votre prochaine face, et la jauge vous prévient quand une relance la disperserait.',
   },
   'practice_ranger_shot': {
     AppLanguage.en:
@@ -14301,9 +14335,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_close': {
     AppLanguage.en:
-        'That\'s the fight. The rest is the climb: the Heat, the doors, the merchant by the fire. Finish the dummy if you like, or end the practice.',
+        'That is the fight. The rest is the climb: the Heat, the doors, the merchant by the fire. Finish the dummy if you like, or end the practice.',
     AppLanguage.fr:
-        'Voilà le combat. Le reste, c’est l’ascension : la Chaleur, les portes, le marchand au coin du feu. Achevez le mannequin si vous voulez, ou finissez l’entraînement.',
+        'Voilà le combat. Le reste, c’est l’ascension\u00a0: la Chaleur, les portes, le marchand au coin du feu. Achevez le mannequin si vous voulez, ou finissez l’entraînement.',
   },
   'edge_label': {AppLanguage.en: 'Edge', AppLanguage.fr: 'Fil'},
   'edge_ready': {
