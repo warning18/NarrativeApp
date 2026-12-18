@@ -1,5 +1,12 @@
 # The Drawer in ink: old name → new name (a proposal, words only)
 
+> **Approved by the user (18 December 2026, relayed by the manager), every recommendation:**
+> Mana → Ink / Encre; pool → Ink well / Encrier; OVER → BLOT / PÂTÉ; Starters → First strokes /
+> Premiers traits. The Drawer's spells are **Lines / Traits**; the other callings keep Spells.
+> **One name per thing:** the starter *Open Vein* becomes **Open Nib / Plume ouverte** (not Red
+> Ink), and the Blood orientation keeps **Red Ink**. §1 to §6 approved as written; §8 waits for
+> Core's confirmation of the list. Ships as v2.10.384, after Core's two code hooks (v2.10.383).
+
 The user chose the **pure ink voice** for the Drawer (through the manager, 18 December 2026):
 rename its starters, kit and skills (EN + FR) to fit drawing in ink, the pool as **Ink**, even
 familiar names like Fireball. Text only: keys, ids and numbers stay. This table is for the user
@@ -60,7 +67,7 @@ drawn, holds" (the Open Hand's craft; the Dominion burned them). So:
 | Today (EN / FR) | New (EN / FR) | New tip |
 |---|---|---|
 | Brimming Hand / Main débordante | **Full Nib** / **Plume pleine** | EN: Once a round, a pour that leaves the well a drop or two short of full tops it up. FR : Une fois par tour, un versement qui laisse l’encrier à une goutte ou deux du plein l’emplit. |
-| Open Vein / Veine ouverte | **Red Ink** / **Encre rouge** | EN: Once a round, a line one drop short is paid in blood instead: the old ink, never your last health. FR : Une fois par tour, un trait auquel il manque une goutte se paie en sang, l’encre d’autrefois, jamais votre dernière santé. |
+| Open Vein / Veine ouverte | **Open Nib** / **Plume ouverte** | EN: Once a round, a line one drop short is paid in blood instead: the old ink, never your last health. FR : Une fois par tour, un trait auquel il manque une goutte se paie en sang, l’encre d’autrefois, jamais votre dernière santé. |
 | Two Hands / Deux mains | **Both Strokes** / **Deux traits** | EN: Once a round, a line of another element than your last one costs a drop less (never under one). FR : Une fois par tour, un trait d’un autre élément que le précédent coûte une goutte de moins (jamais sous une). |
 
 (« Red Ink » is also the Blood orientation's name in §6, so the starter takes **Open Vein**'s
