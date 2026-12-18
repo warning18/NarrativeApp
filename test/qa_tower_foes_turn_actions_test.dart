@@ -57,8 +57,8 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/tower_foes_turn.dart';
 
-const _bolt = 'Arcane Bolt';
-const _ward = 'Mana Ward';
+const _bolt = 'Sharp Stroke';
+const _ward = 'Ink Ward';
 const _potion = 'Potion';
 const _antidote = 'Antidote';
 
