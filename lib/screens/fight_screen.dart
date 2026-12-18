@@ -1002,8 +1002,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
         trackerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
             widget.modifiers.towerCarver;
     if (_tracker) {
-      trackerAimApi = _aimApi =
-          TrackerAimApi(aim: () => _trackerAim, changes: _trackerTick);
+      trackerAimApi = _aimApi = TrackerAimApi(
+          aim: () => _trackerAim,
+          changes: _trackerTick,
+          breathUsed: () => _trackerBreathUsed,
+          patienceUsed: () => _trackerPatienceUsed);
     }
     if (_inker) {
       inkerEdgeApi =

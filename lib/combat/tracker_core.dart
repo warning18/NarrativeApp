@@ -60,9 +60,19 @@ bool trackerStarter(String id) => trackerStartersOnly?.contains(id) ?? true;
 /// top, and a listenable that fires whenever it moves (a carve, a scatter,
 /// Steady Breath, a Called Shot).
 class TrackerAimApi {
-  const TrackerAimApi({required this.aim, required this.changes});
+  const TrackerAimApi({
+    required this.aim,
+    required this.changes,
+    required this.breathUsed,
+    required this.patienceUsed,
+  });
 
   final int Function() aim;
+
+  /// The starters' glyphs: Steady Breath used this round, Patience used this
+  /// fight (Hobble has no state: it fires on a Called Shot).
+  final bool Function() breathUsed;
+  final bool Function() patienceUsed;
   int get top => trackerAimTop;
   final Listenable changes;
 }
