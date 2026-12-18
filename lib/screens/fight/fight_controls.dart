@@ -322,6 +322,7 @@ extension _FightControls on _FightScreenState {
             ),
             const SizedBox(height: 4),
           ],
+          ..._buildCoreBar(),
           _buildManaRow(session, skills, items),
           const SizedBox(height: 6),
           Row(
@@ -681,6 +682,60 @@ extension _FightControls on _FightScreenState {
         ],
       ),
     );
+  }
+
+  /// The rogue's Edge, the cleric's Fire or the ranger's Aim above the mana
+  /// row (widgets/core_bars.dart); nothing for the other callings. Each shows
+  /// only while its calling's core is live in this fight.
+  List<Widget> _buildCoreBar() {
+    if (!_inker && !_kindler && !_tracker) return const [];
+    final tick = _inker
+        ? _inkerTick
+        : _kindler
+            ? _kindlerTick
+            : _trackerTick;
+    return [
+      ValueListenableBuilder<int>(
+        valueListenable: tick,
+        builder: (context, _, __) {
+          if (_inker) {
+            return CoreBar(
+              title: tr(ref, 'edge_label'),
+              pip: CorePip.dagger,
+              count: _inkerEdge,
+              top: inkerEdgeTop,
+              color: Palette.edgeSteel,
+              readyLabel: tr(ref, 'edge_ready'),
+            );
+          }
+          if (_kindler) {
+            final hero = _party.where((m) => m.isPlayer);
+            final cap = hero.isEmpty
+                ? 0
+                : (hero.first.maxHealth * watchfireCapShare).round();
+            return CoreBar(
+              title: tr(ref, 'fire_label'),
+              pip: CorePip.flame,
+              count: _core.fire.clamp(0, cap),
+              top: cap,
+              color: Palette.flame.shade900,
+              showCount: true,
+              note: tr(ref, 'fire_note'),
+              readyLabel: tr(ref, 'fire_full'),
+            );
+          }
+          return CoreBar(
+            title: tr(ref, 'aim_label'),
+            pip: CorePip.reticle,
+            count: _trackerAim,
+            top: trackerAimTop,
+            color: Palette.aimGreen,
+            readyLabel: tr(ref, 'aim_called_shot'),
+          );
+        },
+      ),
+      const SizedBox(height: 4),
+    ];
   }
 
   /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's

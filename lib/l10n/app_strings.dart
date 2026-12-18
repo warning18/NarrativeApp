@@ -14014,6 +14014,26 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Votre coup de ce tour ajoute toute la jauge d’armure en dégâts\u00a0; la jauge tombe ensuite à la moitié. Perdu si votre dé ne frappe pas ce tour.',
   },
+  'edge_label': {AppLanguage.en: 'Edge', AppLanguage.fr: 'Fil'},
+  'edge_ready': {
+    AppLanguage.en: 'EDGE ×2 crit',
+    AppLanguage.fr: 'FIL ×2 crit.',
+  },
+  'fire_label': {AppLanguage.en: 'Fire', AppLanguage.fr: 'Feu'},
+  'fire_note': {
+    AppLanguage.en: 'burns the foe at round’s end',
+    AppLanguage.fr: 'brûle l’ennemi en fin de tour',
+  },
+  'fire_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
+  'aim_label': {AppLanguage.en: 'Aim', AppLanguage.fr: 'Visée'},
+  'aim_called_shot': {
+    AppLanguage.en: 'CALLED SHOT ×1.5 · pierces',
+    AppLanguage.fr: 'TIR VISÉ ×1,5 · perce',
+  },
+  'aim_scatter_warn': {
+    AppLanguage.en: 'a reroll scatters your Aim',
+    AppLanguage.fr: 'relancer disperse votre visée',
+  },
   'fury_label': {AppLanguage.en: 'Fury', AppLanguage.fr: 'Fureur'},
   'fury_tip': {
     AppLanguage.en:

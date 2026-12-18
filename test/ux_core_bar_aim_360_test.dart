@@ -1,0 +1,16 @@
+// the ranger Aim bar fits 360 wide (widgets/core_bars.dart).
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:narrative_data_app/combat/tracker_core.dart';
+
+import 'support/core_bar_check.dart';
+
+void main() {
+  testWidgets('ranger Aim bar is on the bottom bar at 360 wide',
+      (tester) async {
+    trackerCoreOverride = true;
+    addTearDown(() => trackerCoreOverride = null);
+    await checkCoreBar(tester,
+        professionId: 'ranger', barKey: 'aim_bar', width: 360);
+  });
+}

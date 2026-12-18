@@ -288,6 +288,12 @@ abstract final class Palette {
   /// Warm orange.
   static const MaterialColor flame = Colors.orange;
 
+  /// The rogue's Edge: a steel blade on the bottom bar.
+  static const Color edgeSteel = Color(0xFF466082);
+
+  /// The ranger's Aim: a green sight on the bottom bar.
+  static const Color aimGreen = Color(0xFF467846);
+
   /// Wood and earth.
   static const MaterialColor earth = Colors.brown;
 
