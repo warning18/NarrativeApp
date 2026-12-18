@@ -810,6 +810,11 @@ extension _FightDiceRules on _FightScreenState {
   /// strike goes back, and the Trail draws again.
   DiceFaceResult _trailFace(List<Map<String, dynamic>> faces) {
     final deck = _core.deckFor(faces.length, _random);
+    // The practice fight's fixed faces, dealt first (once).
+    if (_practiceLeft.isNotEmpty) {
+      deck.preset(_practiceLeft);
+      _practiceLeft.clear();
+    }
     var index = deck.draw();
     final type = faces[index]['type']?.toString() ?? '';
     if (_core.has(Spec.secondBroadside) &&
@@ -822,6 +827,16 @@ extension _FightDiceRules on _FightScreenState {
     }
     _core.firstOfRun = deck.drewFirst;
     _core.verdict = deck.drewVerdict;
+    // The face a reroll would deal now (the next-face tile, the Tracker's
+    // scatter warning): the one after this, not the one just dealt.
+    final ahead = deck.peekAhead(1);
+    if (ahead.isNotEmpty) _core.aheadIndex = ahead.first;
+    return faceFromJson(faces[index], index);
+  }
+
+  /// The practice fight's next fixed face (EncounterModifiers.practiceFaces).
+  DiceFaceResult _practiceFace(List<Map<String, dynamic>> faces) {
+    final index = _practiceLeft.removeAt(0).clamp(0, faces.length - 1);
     return faceFromJson(faces[index], index);
   }
 

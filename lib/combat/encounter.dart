@@ -89,6 +89,7 @@ class EncounterModifiers {
     this.openingDieAssignments = const {},
     this.sky,
     this.skyStorm = false,
+    this.practiceFaces = const [],
   });
 
   static const EncounterModifiers none = EncounterModifiers();
@@ -272,6 +273,15 @@ class EncounterModifiers {
   /// out each round (status_effect.dart's stormDouse).
   final bool skyStorm;
 
+  /// The Tower's practice fight (lib/tutorial/practice_fight.dart): the
+  /// hero's first rolls land on these face indices, in order, rerolls
+  /// included, so that the lesson shows its payoff (the user's "keep the
+  /// fixed first rolls"). Empty in every other fight: the dice are random.
+  final List<int> practiceFaces;
+
+  /// Whether this is the Tower's practice fight.
+  bool get practice => practiceFaces.isNotEmpty;
+
   bool get isDefault =>
       forcedAffixes.isEmpty &&
       namedEnemyName == null &&
@@ -351,6 +361,7 @@ class EncounterModifiers {
         towerFloor: towerFloor,
         sky: sky,
         skyStorm: skyStorm,
+        practiceFaces: practiceFaces,
       );
 
   /// A zone boss: never below a Gold chest, half again the reward, at the

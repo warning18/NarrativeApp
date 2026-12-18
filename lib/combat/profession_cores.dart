@@ -126,6 +126,16 @@ class TrailDeck {
   /// Debt's kill, spec_variants.dart).
   void reshuffle() => _run.clear();
 
+  /// The Tower's practice fight (EncounterModifiers.practiceFaces): these
+  /// faces are dealt first, in order, before the deck's own; peekAhead sees
+  /// them as it sees any.
+  void preset(List<int> faces) {
+    _run.insertAll(0, [
+      for (final f in faces)
+        if (f >= 0 && f < faceCount) f,
+    ]);
+  }
+
   /// The next [count] face indices the Trail deals, as far as this run
   /// goes (the Returned see two, spec_variants.dart).
   List<int> peekAhead(int count) {

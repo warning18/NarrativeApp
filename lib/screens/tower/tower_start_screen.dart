@@ -2,6 +2,7 @@
 // the-tower-designs.md, direction A): the marks and the best floor, a run
 // to continue, and the pick of a people, a calling and a clan for a new
 // one (the ones not bought yet lie locked), then Climb.
+import '../../tutorial/practice_fight.dart' show offerTowerPractice;
 import '../../data/tower/descent_map.dart' show descentDepths;
 import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
 import '../../data/tower/tower_descent.dart' show descentOn;
@@ -170,6 +171,12 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         if (pick == null || !mounted) return;
         sworn = pick;
       }
+    }
+    // The practice fight (lib/tutorial/practice_fight.dart): offered before
+    // a climb (not a descent), then the climb begins as before.
+    if (!_descent) {
+      await offerTowerPractice(context, ref, raceId: race, calling: profession);
+      if (!mounted) return;
     }
     setState(() => _starting = true);
     final data = await ref.read(towerDataProvider.future);
