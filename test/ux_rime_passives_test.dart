@@ -14,6 +14,7 @@ void main() {
       (tester) async {
     drawerCoreOverride = true;
     drawerRimeOverride = true;
+    drawerStartersOverride = true;
     drawerRimeSkillsOverride = {
       DrawerRimeSkill.brittle,
       DrawerRimeSkill.rimeBite,
@@ -22,6 +23,7 @@ void main() {
       drawerCoreOverride = null;
       drawerRimeOverride = null;
       drawerRimeSkillsOverride = null;
+      drawerStartersOverride = null;
     });
     await enterDrawerFight(tester);
     expect(find.byKey(const Key('rime_passives')), findsOneWidget);
@@ -32,6 +34,22 @@ void main() {
     expect(
         find.byKey(const Key('rime_passive_icon_brittle_16')), findsOneWidget,
         reason: 'Art\'s icon leads the chip');
+    // The Drawer's starters lead the strip, with Art's icons; a tap reads one.
+    expect(
+        find.byKey(const Key('drawer_starter_brimmingHand')), findsOneWidget);
+    expect(find.byKey(const Key('drawer_starter_openVein')), findsOneWidget);
+    expect(find.byKey(const Key('drawer_starter_twoHands')), findsOneWidget);
+    expect(find.byKey(const Key('drawer_starter_icon_twoHands_16')),
+        findsOneWidget);
+    await tester.tap(find.byKey(const Key('drawer_starter_twoHands')));
+    await settle(tester);
+    expect(
+        find.byKey(const Key('drawer_starter_sheet_twoHands')), findsOneWidget);
+    expect(find.textContaining('your last one this fight'), findsOneWidget);
+    await tester.tapAt(const Offset(300, 100));
+    await settle(tester);
+    await tester.ensureVisible(find.byKey(const Key('rime_passive_brittle')));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('rime_passive_brittle')));
     await settle(tester);
     expect(find.byKey(const Key('rime_passive_sheet_brittle')), findsOneWidget);

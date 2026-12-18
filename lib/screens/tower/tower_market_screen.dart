@@ -313,7 +313,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
       for (final (i, s) in widget.market.stalls.indexed)
         if (s.open) i,
     ];
-    final band = towerBandOf(run.floor);
+    final band = towerGroundKeyOf(run.floor);
     return Scaffold(
       key: const Key('tower_market'),
       appBar: AppBar(

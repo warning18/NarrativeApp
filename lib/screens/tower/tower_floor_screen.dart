@@ -783,7 +783,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       key: ValueKey(
                           '${merchant ? 'merchant' : 'bonfire'}_${run.seed}_${run.floor}'),
                       leaving: _bonfireLeaving,
-                      band: towerBandOf(run.floor),
+                      band: towerGroundKeyOf(run.floor),
                       raceId: run.raceId,
                       professionId: run.professionId,
                       keeperSheet: merchant
@@ -1116,7 +1116,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               Positioned.fill(
                 child: LayoutBuilder(builder: (context, box) {
                   final at = towerBannerPos(Size(box.maxWidth, box.maxHeight),
-                      towerBandOf(run.floor));
+                      towerGroundKeyOf(run.floor));
                   return Stack(children: [
                     Positioned(
                         left: at.dx, top: at.dy, child: _foeBanner(run, data)),
@@ -1169,7 +1169,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 child: LayoutBuilder(builder: (context, box) {
                   final seat = towerHeroSeatRect(
                       Size(box.maxWidth, box.maxHeight),
-                      towerBandOf(run.floor));
+                      towerGroundKeyOf(run.floor));
                   return Stack(children: [
                     Positioned.fromRect(
                       rect: seat,
