@@ -109,6 +109,23 @@ int simInkerQuickUses = 0;
 int simInkerVenomPower = 2;
 final Map<String, int> simInkerCount = {};
 
+/// The sweep's Kindler (the cleric's rework, docs/proposals/kindler-skills.md):
+/// the fire a kindling face (a Mana face, or a Skill face that heals or
+/// gives mana) adds to the Watchfire as it lands (0: off).
+int simKindle = 0;
+final Map<String, int> simKindleCount = {};
+
+/// The Kindler's starters the sweep plays ('ward', 'sanctuary', 'coals'),
+/// this turn's Ember Ward used, and the round-end burn's multiplier (2.0,
+/// the live Watchfire's).
+Set<String> simKindleStarters = const {};
+bool simKindleWardUsed = false;
+double simKindleBurn = 2.0;
+
+/// What a heal from the die burns the foe for, times itself (2.0, the live
+/// Watchfire's watchfireHealBurnShare).
+double simKindleHealBurn = 2.0;
+
 /// The Bastion kit the sweep's Carver holds this fight (carver_bastion.dart),
 /// set by the Tower's bot by floor; empty outside a Bastion fight.
 Set<BastionSkill> simBastionKit = const {};

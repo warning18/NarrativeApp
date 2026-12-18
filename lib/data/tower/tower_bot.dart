@@ -16,6 +16,7 @@ import 'dart:math';
 
 import '../../combat/carver_core.dart' show carverCoreFor;
 import '../../combat/inker_core.dart' show inkerCoreFor;
+import '../../combat/kindler_core.dart' show kindlerCoreFor;
 import '../../combat/carver_bastion.dart';
 import '../../combat/drawer_rime.dart'
     show drawerRimeFor, rimeSkillsAt, rimeSpells, rimeSpellsAt;
@@ -195,6 +196,10 @@ SimFightOutcome towerBotFight({
     carverOn: carverCoreFor(hero.professionId) && run.rules >= towerCarverRules,
     // The Inker, as the app's Tower fight (the same rules).
     inkerOn: inkerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    // The Kindler, as the app's Tower fight (the same rules).
+    kindlerOn:
+        kindlerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
     enemies: enemies,

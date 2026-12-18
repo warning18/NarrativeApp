@@ -30,7 +30,8 @@ extension _SimFightEnd on _SimFight {
           first,
       ]) {
         final burn =
-            (watchfireBurn(fire) * (has(Spec.beacon) ? mods.beaconBurn : 1))
+            ((kindleFire > 0 ? fire * simKindleBurn : watchfireBurn(fire)) *
+                    (has(Spec.beacon) ? mods.beaconBurn : 1))
                 .round();
         burnTarget.health = max(
             0,
@@ -41,11 +42,16 @@ extension _SimFightEnd on _SimFight {
         phasesEntered += burnTarget.advancePhases();
       }
       if (has(Spec.ashenHand)) ashenHand(watchfireBurn(fire));
+      // Sanctuary (a Kindler starter): the burn heals 1.
+      if (kindleFire > 0 && kindleSt('sanctuary')) {
+        c.currentHealth = min(c.maxHealth, c.currentHealth + 1);
+      }
       // The Wickwardens keep the fire one round more, once it is fed.
       if (mods.fireLingers && has(Spec.beacon) && !fireLingered) {
         fireLingered = true;
       } else {
-        fire = 0;
+        // Bank the Coals (a Kindler starter): a quarter stays.
+        fire = kindleFire > 0 && kindleSt('coals') ? fire ~/ 4 : 0;
         fireLingered = false;
       }
     }

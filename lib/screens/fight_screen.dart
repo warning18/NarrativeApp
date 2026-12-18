@@ -10,6 +10,7 @@ import '../combat/armour_meter.dart';
 import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
 import '../combat/inker_core.dart';
+import '../combat/kindler_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
@@ -493,6 +494,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
   InkerEdgeApi? _edgeApi;
   final ValueNotifier<int> _inkerTick = ValueNotifier(0);
 
+  /// The Kindler (kindler_core.dart): whether the cleric kindles the
+  /// Watchfire as a kindling face lands, this round's Ember Ward used, and
+  /// its hooks for the fire bar.
+  bool _kindler = false;
+  bool _kindlerWardUsed = false;
+  KindlerFireApi? _fireApi;
+  final ValueNotifier<int> _kindlerTick = ValueNotifier(0);
+
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.
   /// The Carver's Bastion (carver_bastion.dart): its kit this fight (by
@@ -960,6 +969,23 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _inker =
         inkerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
             widget.modifiers.towerCarver;
+    // The Kindler: the cleric's Watchfire kindled as the die lands, in a
+    // Tower climb on the reworked callings' rules, as the Carver.
+    _kindler =
+        kindlerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
+            widget.modifiers.towerCarver;
+    if (_kindler) {
+      kindlerFireApi = _fireApi = KindlerFireApi(
+          fire: () => _core.fire,
+          cap: () {
+            final hero = _party.where((m) => m.isPlayer);
+            return hero.isEmpty
+                ? 0
+                : (hero.first.maxHealth * watchfireCapShare).round();
+          },
+          changes: _kindlerTick,
+          wardUsed: () => _kindlerWardUsed);
+    }
     if (_inker) {
       inkerEdgeApi =
           _edgeApi = InkerEdgeApi(edge: () => _inkerEdge, changes: _inkerTick);
@@ -1025,6 +1051,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
       inkerEdgeApi = null;
     }
     _inkerTick.dispose();
+    if (_fireApi != null && identical(kindlerFireApi, _fireApi)) {
+      kindlerFireApi = null;
+    }
+    _kindlerTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
