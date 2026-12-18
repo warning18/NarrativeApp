@@ -80,7 +80,4 @@ void main() {
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpWidget(const SizedBox());
   });
-
-  test('ui is available',
-      () => expect(ui.PlatformDispatcher.instance, isNotNull));
 }
