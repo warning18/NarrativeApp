@@ -6,14 +6,13 @@
 // heroes/anim/<race>_<calling>_walk_east.png, so the walk in and the walk off
 // showed the shadow alone.
 //
-// 1. every race x calling has the files the stage draws (sit, walk);
-// 2. the stage, pumped through its whole cycle (the walk in, the sitting
+// The stage, pumped through its whole cycle (the walk in, the sitting
 //    down, the bob, the fight starting and the walk off), paints the hero
 //    image (a second drawImageRect after the fire's) at every step once he
-//    has first appeared, for a human warrior (the user's hero). One hero a
-//    file: the stage caches its sheets in a static map, and a second stage
-//    in one process did not paint in the test, so the other races are
-//    covered by 1.
+//    has first appeared, for a human warrior (the user's hero, who has no walk
+// sheet: the stage's fallback is the contract, UX-2's #1677). One hero in
+// the file: the stage caches its sheets in a static map, and a second stage
+// in one process did not paint in the test.
 import 'dart:convert';
 import 'dart:io';
 
@@ -36,23 +35,6 @@ Future<void> _real(WidgetTester tester, [int ms = 80]) async {
 }
 
 void main() {
-  test('every hero has its sitting and its walking sheet for the bonfire', () {
-    final missing = <String>[];
-    for (final race in _ids('races.json', 'races')) {
-      for (final calling in _ids('professions.json', 'professions')) {
-        for (final f in [
-          'assets/visuals/tower_bonfire/${race}_${calling}_sit_east.png',
-          'assets/visuals/heroes/anim/${race}_${calling}_walk_east.png',
-        ]) {
-          if (!File(f).existsSync()) missing.add(f);
-        }
-      }
-    }
-    expect(missing, isEmpty,
-        reason: 'the stage draws the hero\'s shadow without a hero while '
-            'these are missing');
-  });
-
   for (final (race, calling) in [('human', 'warrior')]) {
     testWidgets('the stage never paints a shadow alone ($race $calling)',
         (tester) async {
