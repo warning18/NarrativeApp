@@ -1439,11 +1439,15 @@ extension _FightView on _FightScreenState {
             children: [
               Icon(icon, size: IconSize.inline, color: color),
               const SizedBox(width: 2),
-              Text('+$poured (+$rest)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 10, fontWeight: FontWeight.bold, color: color)),
+              Flexible(
+                child: Text('+$poured (+$rest)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: color)),
+              ),
             ],
           ),
         );

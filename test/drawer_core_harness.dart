@@ -22,7 +22,9 @@ import 'support/pump.dart';
 /// A mage with a one-face Mana die ([faceValue] mana; Wisdom 1 adds none)
 /// in a fight; the pool's size.
 Future<int> enterDrawerFight(WidgetTester tester,
-    {int faceValue = 1, Size size = const Size(600, 1600)}) async {
+    {int faceValue = 1,
+    Size size = const Size(600, 1600),
+    int wisdom = 1}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
@@ -57,7 +59,7 @@ Future<int> enterDrawerFight(WidgetTester tester,
         'equippedDiceId': 'pour_die',
         'maxHealth': 400,
         'currentHealth': 400,
-        'wisdom': 1,
+        'wisdom': wisdom,
       })));
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
