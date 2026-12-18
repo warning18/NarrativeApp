@@ -212,12 +212,27 @@ class _BossAnimFigureState extends State<BossAnimFigure>
         key: const Key('boss_anim_figure'),
         width: w,
         height: widget.height,
-        child: CustomPaint(
-          painter: _AnimPainter(strips, _pose, scale),
+        // A swing may reach sideways and down past the still's outline, never
+        // up over the nameplate.
+        child: ClipRect(
+          clipper: const _NoUpClip(),
+          child: CustomPaint(
+            painter: _AnimPainter(strips, _pose, scale),
+          ),
         ),
       ),
     );
   }
+}
+
+class _NoUpClip extends CustomClipper<Rect> {
+  const _NoUpClip();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-4000, 0, 4000, size.height + 4000);
+
+  @override
+  bool shouldReclip(_NoUpClip old) => false;
 }
 
 @immutable
