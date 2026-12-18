@@ -30,6 +30,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import '../skill_fight_harness.dart' show gamedata, settle;
 import 'pump.dart';
 import '../support/mocks.dart';
+import 'spell_list.dart';
 
 /// The number on the hero's Watchfire icon (0 if the icon is not drawn).
 int? _fire() {
@@ -123,7 +124,7 @@ Future<void> playClericCasts(WidgetTester tester,
 
   var before = 0;
   for (var cast = 1; cast <= 2; cast++) {
-    await tester.tap(find.text('Mending Light'));
+    await tapSpell(tester, 'spell_mending_light');
     await settle(tester);
     final now = _fire() ?? 0;
     expect(now, greaterThan(before),

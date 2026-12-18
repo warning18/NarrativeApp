@@ -14,6 +14,13 @@ isn't reconstructable from git history alone.
   - The next-foe flag no longer wears a yellow square when tapped; the "Next / Tap again to fight" label stays.
   - Fix: the hero's sprite no longer disappears, leaving only his shadow. The humans have no walk art, so while he walked in (and when he leaves for the fight) nothing but his shadow was drawn; his standing frame now slides in his place, and a shadow is never drawn without a hero.
 
+## [2.10.368+1450]
+
+- A new bottom bar for the fight (UX, the user's picks of 18 December).
+  - The mage's spells sit behind one button, "Spells n/m" (n castable now, m known; dim when none is affordable). It opens a list above the meter row, over the lower floor of the board, so the dice and Roll stay in view: tap a spell to cast it, hold it (350 ms or more) to preview its cost on the meter, tap outside to close, an (i) on every spell. A cast is now two taps instead of one; nothing is cut or needs a swipe at 360 or 412 wide.
+  - The Drawer's three starters are three small glyphs by the meter, lit while still to use this round and dim once used, with an (i) that opens one sheet naming all three. The Rime passives keep their own strip, which wraps instead of scrolling.
+  - The warrior keeps its arts as direct chips (they are once-a-round decisions): Fury and Blood Price on one row, the arts below, wrapping.
+
 ## [2.10.367+1449]
 
 - The rogue's rework, the Inker: its core and starters, built and swept, **off** (`inkerCoreLive = false`; nothing changes in play). Note: `docs/proposals/inker-skills.md`; numbers: `docs/simulation/inker-sweeps.md`.
