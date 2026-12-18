@@ -16,6 +16,8 @@
 // Carver: EncounterModifiers.towerCarver), behind [trackerCoreLive].
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
+import 'starters_by_floor.dart' show starterOpen;
+
 /// Off until UX-2's Aim bar is in (the user's go: on once the bar is).
 const bool trackerCoreLive = false;
 
@@ -54,7 +56,8 @@ bool trackerShotReady(int aim) => aim >= trackerAimTop;
 Set<String>? trackerStartersOnly;
 
 /// Whether a Tracker knows the starter [id] (all three come with the core).
-bool trackerStarter(String id) => trackerStartersOnly?.contains(id) ?? true;
+bool trackerStarter(String id) =>
+    (trackerStartersOnly?.contains(id) ?? true) && starterOpen('ranger', id);
 
 /// The open fight's Aim, for UX-2's Aim bar and the tests: Aim now, its
 /// top, and a listenable that fires whenever it moves (a carve, a scatter,
@@ -65,7 +68,12 @@ class TrackerAimApi {
     required this.changes,
     required this.breathUsed,
     required this.patienceUsed,
+    required this.nextScatters,
   });
+
+  /// At the top of the Aim, whether the Trail's next face strikes (a reroll
+  /// would scatter the Aim): the bar's warning.
+  final bool Function() nextScatters;
 
   final int Function() aim;
 

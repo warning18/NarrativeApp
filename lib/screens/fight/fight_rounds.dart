@@ -114,6 +114,29 @@ extension _FightRounds on _FightScreenState {
     _kindlerTick.value++;
   }
 
+  /// The Tracker's warning: at the top of the Aim, whether the Trail's next
+  /// face (the one the ranger sees ahead) strikes, so a reroll would scatter
+  /// the Aim.
+  bool _trackerNextScatters() {
+    if (!_tracker || !trackerShotReady(_trackerAim)) return false;
+    final index = _core.aheadIndex;
+    final hero = _party.where((m) => m.isPlayer);
+    if (index == null || hero.isEmpty) return false;
+    final faces = hero.first.dieFaces;
+    if (index < 0 || index >= faces.length) return false;
+    final type = faces[index]['type']?.toString() ?? '';
+    final skillId = hero.first.diceSkillAssignments['$index'] ??
+        faces[index]['linkedSkillID']?.toString() ??
+        '';
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    final skill = type == 'Skill'
+        ? skills[skillId.isEmpty ? 'heavy_attack' : skillId]
+            as Map<String, dynamic>?
+        : null;
+    return carverFaceStrikes(type, skill);
+  }
+
   /// The Tracker (tracker_core.dart): [face], just landed on the player's
   /// die, carves 1 Aim if it strikes (past the top the Aim scatters);
   /// Steady Breath: once a round, a face that does not strike carves 1 too.

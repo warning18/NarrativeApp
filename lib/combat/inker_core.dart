@@ -19,6 +19,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
+import 'starters_by_floor.dart' show starterOpen;
+
 /// Off until UX-2's Edge bar is in (the user's go: on once the bar is).
 const bool inkerCoreLive = false;
 
@@ -57,7 +59,8 @@ const int inkerTwistDamage = 2;
 Set<String>? inkerStartersOnly;
 
 /// Whether an Inker knows the starter [id] (all three come with the core).
-bool inkerStarter(String id) => inkerStartersOnly?.contains(id) ?? true;
+bool inkerStarter(String id) =>
+    (inkerStartersOnly?.contains(id) ?? true) && starterOpen('rogue', id);
 
 /// The open fight's Edge, for UX-2's Edge bar and the tests: Edge now, its
 /// top, and a listenable that fires whenever it moves (a carve, Quick Hands,
@@ -66,7 +69,12 @@ class InkerEdgeApi {
   const InkerEdgeApi({
     required this.edge,
     required this.changes,
+    required this.quickUsed,
   });
+
+  /// The starters' glyphs: Quick Hands used this round (Low Blow and Twist
+  /// the Knife have no state: they act on an Edge strike).
+  final bool Function() quickUsed;
 
   final int Function() edge;
   int get top => inkerEdgeTop;

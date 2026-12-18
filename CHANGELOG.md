@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.373+1455]
+
+- The starters unlock by floor (the user's go). In the Tower each calling's first starter plays from the start, the second from floor 5, the third from floor 10; outside the Tower all three play. The order, closest to the calling's core first: the mage Brimming Hand, Two Hands, Open Vein; the warrior Set Your Feet, True Edge, Blood Price; the rogue Quick Hands, Twist the Knife, Low Blow; the cleric Ember Ward, Bank the Coals, Sanctuary; the ranger Steady Breath, Hobble, Patience. Balance-neutral in the sweep (every calling within a point of before). `starterOpen(calling, id)` tells UX's glyphs which are unlocked.
+- Hooks for UX-2's bars: Quick Hands' used state on the Edge bar's hooks, and the Aim bar's warning (`trackerAimApi.nextScatters()`: at 5 Aim, the Trail's next face strikes, so a reroll would scatter the Aim).
+
 ## [2.10.372+1454]
 
 - The mage's Mana face tells the truth about the pool (UX, QA #1671).

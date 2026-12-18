@@ -11,6 +11,7 @@ import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
 import '../combat/inker_core.dart';
 import '../combat/kindler_core.dart';
+import '../combat/starters_by_floor.dart' show starterTowerFloor;
 import '../combat/tracker_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
@@ -970,6 +971,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _newGamePlusCycle = session.newGamePlusCycle;
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
+    // The starters unlock by Tower floor (starters_by_floor.dart).
+    starterTowerFloor =
+        widget.modifiers.tower ? widget.modifiers.towerFloor : 0;
     _drawer = drawerCoreFor(session.professionId);
     // A climb begun before the Carver's rules keeps the warrior it began
     // with (EncounterModifiers.towerCarver).
@@ -1008,11 +1012,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
           aim: () => _trackerAim,
           changes: _trackerTick,
           breathUsed: () => _trackerBreathUsed,
-          patienceUsed: () => _trackerPatienceUsed);
+          patienceUsed: () => _trackerPatienceUsed,
+          nextScatters: _trackerNextScatters);
     }
     if (_inker) {
-      inkerEdgeApi =
-          _edgeApi = InkerEdgeApi(edge: () => _inkerEdge, changes: _inkerTick);
+      inkerEdgeApi = _edgeApi = InkerEdgeApi(
+          edge: () => _inkerEdge,
+          changes: _inkerTick,
+          quickUsed: () => _inkerQuickUsed);
     }
     if (_carver) {
       _carverFeetOn = carverStarterFor(session.professionId, 'feet');
@@ -1070,6 +1077,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
       carverFuryApi = null;
     }
     _drawerTick.dispose();
+    starterTowerFloor = 0;
     _carverTick.dispose();
     if (_edgeApi != null && identical(inkerEdgeApi, _edgeApi)) {
       inkerEdgeApi = null;
