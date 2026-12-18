@@ -11,7 +11,13 @@ import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
 import '../combat/inker_core.dart';
 import '../combat/kindler_core.dart';
-import '../combat/starters_by_floor.dart' show starterTowerFloor;
+import '../combat/starters_by_floor.dart'
+    show
+        starterOpen,
+        starterOrder,
+        starterSecondFloor,
+        starterThirdFloor,
+        starterTowerFloor;
 import '../combat/tracker_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
@@ -31,6 +37,7 @@ import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
 import '../widgets/fit_title.dart';
+import '../widgets/core_bars.dart';
 import '../widgets/fury_meter.dart';
 import '../widgets/rime_passives.dart';
 import '../widgets/pool_meter.dart';

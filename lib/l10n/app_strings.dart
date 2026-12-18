@@ -14014,6 +14014,107 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Votre coup de ce tour ajoute toute la jauge d’armure en dégâts\u00a0; la jauge tombe ensuite à la moitié. Perdu si votre dé ne frappe pas ce tour.',
   },
+  'starter_locked': {
+    AppLanguage.en: 'opens on floor {n}',
+    AppLanguage.fr: 's’ouvre à l’étage {n}',
+  },
+  'starter_rogue_quick': {
+    AppLanguage.en: 'Quick Hands',
+    AppLanguage.fr: 'Mains lestes',
+  },
+  'starter_rogue_quick_tip': {
+    AppLanguage.en:
+        'Once a round, a face rolled away that does not strike carves 1 Edge too.',
+    AppLanguage.fr:
+        'Une fois par tour, une face écartée qui ne frappe pas grave aussi 1 Fil.',
+  },
+  'starter_rogue_twist': {
+    AppLanguage.en: 'Twist the Knife',
+    AppLanguage.fr: 'Retourner la lame',
+  },
+  'starter_rogue_twist_tip': {
+    AppLanguage.en:
+        'An Edge strike on a foe below half its health hits 2 harder.',
+    AppLanguage.fr:
+        'Un coup de Fil sur un ennemi sous la moitié de sa santé frappe 2 de plus.',
+  },
+  'starter_rogue_lowblow': {
+    AppLanguage.en: 'Low Blow',
+    AppLanguage.fr: 'Coup bas',
+  },
+  'starter_rogue_lowblow_tip': {
+    AppLanguage.en: 'An Edge strike Weakens its target 10% for a turn.',
+    AppLanguage.fr: 'Un coup de Fil affaiblit sa cible de 10 % pour un tour.',
+  },
+  'starter_cleric_ward': {
+    AppLanguage.en: 'Ember Ward',
+    AppLanguage.fr: 'Garde de braise',
+  },
+  'starter_cleric_ward_tip': {
+    AppLanguage.en:
+        'Once a round, a Defend face rolled away kindles the fire too.',
+    AppLanguage.fr:
+        'Une fois par tour, une face de défense écartée attise aussi le feu.',
+  },
+  'starter_cleric_coals': {
+    AppLanguage.en: 'Bank the Coals',
+    AppLanguage.fr: 'Garder la braise',
+  },
+  'starter_cleric_coals_tip': {
+    AppLanguage.en: 'A quarter of the fire stays after the round’s burn.',
+    AppLanguage.fr: 'Un quart du feu reste après la brûlure du tour.',
+  },
+  'starter_cleric_sanctuary': {
+    AppLanguage.en: 'Sanctuary',
+    AppLanguage.fr: 'Sanctuaire',
+  },
+  'starter_cleric_sanctuary_tip': {
+    AppLanguage.en: 'When the round’s fire burns, it heals you 1.',
+    AppLanguage.fr: 'Quand le feu du tour brûle, il vous soigne de 1.',
+  },
+  'starter_ranger_breath': {
+    AppLanguage.en: 'Steady Breath',
+    AppLanguage.fr: 'Souffle posé',
+  },
+  'starter_ranger_breath_tip': {
+    AppLanguage.en:
+        'Once a round, a face that does not strike carves 1 Aim too.',
+    AppLanguage.fr:
+        'Une fois par tour, une face qui ne frappe pas grave aussi 1 de Visée.',
+  },
+  'starter_ranger_hobble': {
+    AppLanguage.en: 'Hobble',
+    AppLanguage.fr: 'Entrave',
+  },
+  'starter_ranger_hobble_tip': {
+    AppLanguage.en: 'A Called Shot slows its target for a turn.',
+    AppLanguage.fr: 'Un tir visé ralentit sa cible pour un tour.',
+  },
+  'starter_ranger_patience': {
+    AppLanguage.en: 'Patience',
+    AppLanguage.fr: 'Patience',
+  },
+  'starter_ranger_patience_tip': {
+    AppLanguage.en: 'Once a fight, a scatter keeps half your Aim.',
+    AppLanguage.fr:
+        'Une fois par combat, une dispersion garde la moitié de votre Visée.',
+  },
+  'edge_label': {AppLanguage.en: 'Edge', AppLanguage.fr: 'Fil'},
+  'edge_ready': {
+    AppLanguage.en: 'EDGE ×2 crit',
+    AppLanguage.fr: 'FIL ×2 crit.',
+  },
+  'fire_label': {AppLanguage.en: 'Fire', AppLanguage.fr: 'Feu'},
+  'fire_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
+  'aim_label': {AppLanguage.en: 'Aim', AppLanguage.fr: 'Visée'},
+  'aim_called_shot': {
+    AppLanguage.en: 'CALLED SHOT ×1.5 · pierces',
+    AppLanguage.fr: 'TIR VISÉ ×1,5 · perce',
+  },
+  'aim_scatter_warn': {
+    AppLanguage.en: 'a reroll scatters your Aim',
+    AppLanguage.fr: 'relancer disperse votre visée',
+  },
   'fury_label': {AppLanguage.en: 'Fury', AppLanguage.fr: 'Fureur'},
   'fury_tip': {
     AppLanguage.en:

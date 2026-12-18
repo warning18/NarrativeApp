@@ -29,7 +29,8 @@ Future<void> enterCarverFight(WidgetTester tester,
         forcedCondition: BattlefieldCondition.highGround,
         forcedGoal: FightGoal.slay,
         tower: true),
-    String professionId = 'warrior'}) async {
+    String professionId = 'warrior',
+    Size size = const Size(600, 1600)}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
@@ -41,7 +42,7 @@ Future<void> enterCarverFight(WidgetTester tester,
       },
     }),
   });
-  usePhone(tester, const Size(600, 1600));
+  usePhone(tester, size);
   await tester.pumpWidget(ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
       child: const MyApp()));

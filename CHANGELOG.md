@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.374+1456]
+
+- The callings' bars on the fight's bottom bar (UX, the user's picks of 18 December).
+  - The rogue's **Edge** (five blades that fill as striking faces land; full, they glow and read "EDGE ×2 crit"), the cleric's **Fire** (a flame and a filling bar, "n/cap") and the ranger's **Aim** (five sights; full, "CALLED SHOT ×1.5 · pierces", and "a reroll scatters your Aim" when the next strike would scatter it). Each sits above the mana row and shows only when its calling's core is live (they are still off: Core's next version turns them on).
+  - The starters of the rogue, the cleric, the ranger and the mage are three glyphs by the bar: **locked** (dim, the floor that opens it: F5, F10), **ready** or **used**; the (i) opens a sheet that names them.
+
 ## [2.10.373+1455]
 
 - The starters unlock by floor (the user's go). In the Tower each calling's first starter plays from the start, the second from floor 5, the third from floor 10; outside the Tower all three play. The order, closest to the calling's core first: the mage Brimming Hand, Two Hands, Open Vein; the warrior Set Your Feet, True Edge, Blood Price; the rogue Quick Hands, Twist the Knife, Low Blow; the cleric Ember Ward, Bank the Coals, Sanctuary; the ranger Steady Breath, Hobble, Patience. Balance-neutral in the sweep (every calling within a point of before). `starterOpen(calling, id)` tells UX's glyphs which are unlocked.

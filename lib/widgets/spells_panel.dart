@@ -14,7 +14,12 @@ class StarterGlyphs extends StatelessWidget {
     super.key,
     required this.ready,
     required this.onTap,
+    this.lockedFloor = const {},
   });
+
+  /// The starters not open yet, with the Tower floor that opens each: dim,
+  /// the floor written on the glyph.
+  final Map<DrawerStarter, int> lockedFloor;
 
   /// Whether each starter is still to use this round.
   final Map<DrawerStarter, bool> ready;
@@ -32,12 +37,29 @@ class StarterGlyphs extends StatelessWidget {
           for (final s in DrawerStarter.values)
             Padding(
               padding: const EdgeInsets.only(right: 4),
-              child: Opacity(
-                key: Key(
-                    'starter_glyph_${s.name}_${ready[s] ?? true ? 'ready' : 'used'}'),
-                opacity: ready[s] ?? true ? 1 : 0.35,
-                child: DrawerStarterIcon(s),
-              ),
+              child: lockedFloor.containsKey(s)
+                  ? Container(
+                      key: Key('starter_glyph_${s.name}_locked'),
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.5)),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text('F${lockedFloor[s]}',
+                          style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey.shade600)),
+                    )
+                  : Opacity(
+                      key: Key(
+                          'starter_glyph_${s.name}_${ready[s] ?? true ? 'ready' : 'used'}'),
+                      opacity: ready[s] ?? true ? 1 : 0.35,
+                      child: DrawerStarterIcon(s),
+                    ),
             ),
           const Icon(Icons.info_outline,
               size: IconSize.s16, color: RimePassivesStrip.starterGold),
