@@ -2,6 +2,7 @@
 // not rolled, rolling, rolled, picked, kept; no dark disc behind the die.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart' show DieBurstPainter;
 
@@ -26,6 +28,7 @@ import 'support/tower_data.dart';
 /// The real app on a Tower fight at 412 wide: the app's container.
 Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
     {int seed = 5,
+    int fightSeed = 1,
     int? floor,
     int events = 0,
     double width = 412,
@@ -41,8 +44,15 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
     'tutorial_enabled': false,
   });
   usePhone(tester, Size(width, height));
-  await tester.pumpWidget(
-      RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+  await tester.pumpWidget(RepaintBoundary(
+      key: key,
+      child: ProviderScope(overrides: [
+        // A fixed fight random: the roll is the same every run. A Guard
+        // landing locks as it lands (the warrior's Steady Tower Face) and
+        // goes straight to the kept strip, with no die tile to tap; the
+        // seed is one whose first roll is a tile (Core's finding, 18 Dec).
+        fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+      ], child: const MyApp())));
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -94,6 +104,37 @@ Future<void> _tapRoll(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.casino));
 }
 
+/// The die tiles of the board. They appear once the roll has landed and the
+/// dice pictures have decoded (real time: a loaded runner is slow), so wait
+/// for them, up to 12 s, and fail with a clear message when they never come
+/// (QA's flake: a fixed number of pumps ran out on CI).
+Finder _dieTiles() => find.byWidgetPredicate((w) =>
+    w.key is ValueKey &&
+    '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+
+Future<void> _waitForTiles(WidgetTester tester) async {
+  final tiles = _dieTiles();
+  final roll = find.ancestor(
+      of: find.byIcon(Icons.casino),
+      matching: find.bySubtype<ButtonStyleButton>());
+  for (var i = 0; i < 120 && tiles.evaluate().isEmpty; i++) {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+    // A tap on Roll that landed while the foes were still throwing is ignored
+    // by the fight (no roll starts): if the button is idle and no die is on
+    // the board after a few seconds, tap it again.
+    if (i % 30 == 29 &&
+        tiles.evaluate().isEmpty &&
+        roll.evaluate().isNotEmpty &&
+        tester.widget<ButtonStyleButton>(roll.first).onPressed != null) {
+      await tester.tap(find.byIcon(Icons.casino));
+    }
+  }
+  expect(tiles.evaluate(), isNotEmpty,
+      reason: 'the die tiles never appeared after the roll');
+}
+
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
@@ -132,9 +173,8 @@ void main() {
         expect((painter! as DieBurstPainter).outline, isTrue);
       }
     }
-    final tile = find.byWidgetPredicate((w) =>
-        w.key is ValueKey &&
-        '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+    await _waitForTiles(tester);
+    final tile = _dieTiles();
     await tester.tap(tile.first);
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(
@@ -177,9 +217,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await shot('state-1-rolled');
-    final tile = find.byWidgetPredicate((w) =>
-        w.key is ValueKey &&
-        '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+    await _waitForTiles(tester);
+    final tile = _dieTiles();
     await tester.tap(tile.first);
     for (var i = 0; i < 12; i++) {
       await tester.runAsync(

@@ -321,9 +321,11 @@ extension _TowerPanels on _FightScreenState {
                             ? null
                             : _figureKey(_enemies.first.key),
                         ally: false,
-                        child: BossSceneFigure(
+                        child: BossAnimFigure(
                             key: const Key('boss_scene_foe'),
                             asset: bossFrame,
+                            enemyId: _enemies.first.enemyId,
+                            attacking: _foeActing == _enemies.first.key,
                             height: bh - 34),
                       ),
                     ),
