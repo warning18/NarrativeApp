@@ -180,6 +180,7 @@ import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
     show InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
+import 'fight/fight_boss_anim.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
