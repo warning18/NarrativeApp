@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.380+1462]
+
+- **Practice-fight words** (text only). The trainer’s opening, reroll, confirm, foe-panel, mana, spell, Watchfire-burn, Aim-scatter and closing bubbles, and the five calling offers, are reworded in English and French, shorter and in the Tower's voice. No rule, number or key changes.
+
 ## [2.10.379+1461]
 
 - The practice fight in its final look, and a pop for the callings' bars (UX, the user's feedback of 18 December).
