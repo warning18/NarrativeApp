@@ -1,0 +1,150 @@
+// A warrior on Tower floor 5 whose die lands the Tower Face (the Steady Guard,
+// which locks as it lands) has no die left on the board, only Confirm: Confirm
+// must stay offered and the round must go on. Found as the ~50 % flake of
+// ux_dice_board_test (Core, 18 Dec). Fixed fightRandomProvider seeds; the
+// test reads `QA_TF_PROBE=1` to list which seeds land the face.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+
+import 'support/fonts.dart';
+import 'support/mocks.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
+
+/// Seeds whose first roll lands the Tower Face (found with QA_TF_PROBE=1).
+const _faceSeeds = <int>[2, 6, 11];
+
+Future<void> _boot(WidgetTester tester, int fightSeed) async {
+  await tester.runAsync(loadAppFonts);
+  mockTts();
+  final data = towerDataFromAssets();
+  final run =
+      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data)
+          .copyWith(floor: 5, events: 0, crest: 0);
+  SharedPreferences.setMockInitialValues({
+    towerRunPrefsKey: jsonEncode(run.toJson()),
+    'tutorial_enabled': false,
+  });
+  usePhone(tester, const Size(412, 860));
+  await tester.pumpWidget(ProviderScope(
+    overrides: [fightRandomProvider.overrideWithValue(() => Random(fightSeed))],
+    child: const MyApp(),
+  ));
+  Future<void> settle([int n = 8]) =>
+      settleRounds(tester, rounds: n, realMs: 40);
+
+  Future<void> tapKey(String k) async {
+    final f = find.byKey(Key(k));
+    await tester.ensureVisible(f.first);
+    await tester.pump();
+    await tester.tap(f.first);
+    await settle(10);
+  }
+
+  await settle(12);
+  final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  await tester.runAsync(
+      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+  await settle(4);
+  await tapKey('menu_tower');
+  await tapKey('tower_continue');
+  await tapKey('tower_fight');
+  await settle(12);
+  final enter = find.text('Enter Battle');
+  if (enter.evaluate().isNotEmpty) {
+    await tester.ensureVisible(enter);
+    await tester.pump();
+    await tester.tap(enter);
+    await settle(14);
+  }
+}
+
+Future<void> _tapRoll(WidgetTester tester) async {
+  final roll = find.ancestor(
+      of: find.byIcon(Icons.casino),
+      matching: find.bySubtype<ButtonStyleButton>());
+  bool enabled() =>
+      roll.evaluate().isNotEmpty &&
+      tester.widget<ButtonStyleButton>(roll.first).onPressed != null;
+  for (var i = 0; i < 100 && !enabled(); i++) {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(enabled(), isTrue, reason: 'Roll never became enabled');
+  await tester.tap(find.byIcon(Icons.casino));
+  for (var i = 0; i < 40; i++) {
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+final _tiles = find.byWidgetPredicate((w) =>
+    w.key is ValueKey &&
+    '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+final _confirm = find.text('Confirm');
+
+void main() {
+  setUp(() {
+    rootBundle.clear();
+    InkSprites.reset();
+  });
+
+  if (Platform.environment['QA_TF_PROBE'] == '1') {
+    testWidgets('probe: which seeds land the Tower Face', (tester) async {
+      final hits = <int>[];
+      for (var s = 1; s <= 24; s++) {
+        await _boot(tester, s);
+        await _tapRoll(tester);
+        final noDie = _tiles.evaluate().isEmpty;
+        // ignore: avoid_print
+        print('PROBE seed $s tiles ${_tiles.evaluate().length} '
+            'confirm ${_confirm.evaluate().isNotEmpty}');
+        if (noDie && _confirm.evaluate().isNotEmpty) hits.add(s);
+        await tester.pumpWidget(const SizedBox());
+      }
+      // ignore: avoid_print
+      print('PROBE hits $hits');
+    });
+    return;
+  }
+
+  for (final seed in _faceSeeds) {
+    testWidgets(
+        'the Tower Face lands (seed $seed): Confirm stays, the round goes on',
+        (tester) async {
+      await _boot(tester, seed);
+      await _tapRoll(tester);
+      expect(_tiles, findsNothing,
+          reason: 'seed $seed was chosen because the die is in the kept strip');
+      expect(_confirm, findsOneWidget, reason: 'only Confirm is offered');
+      await tester.ensureVisible(_confirm);
+      await tester.tap(_confirm);
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.takeException(), isNull);
+      // The round went on: Roll is back (or the fight is won), no stuck board.
+      final back = find.byIcon(Icons.casino).evaluate().isNotEmpty ||
+          find.textContaining('Victory').evaluate().isNotEmpty;
+      expect(back, isTrue, reason: 'after Confirm the next round never opened');
+    });
+  }
+}
