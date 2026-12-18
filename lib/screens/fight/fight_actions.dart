@@ -446,6 +446,7 @@ extension _FightActions on _FightScreenState {
       _log.addAll(entries);
       _autoAssignTargets();
     });
+    practiceNote(PracticeUntil.spellCast);
 
     if (_enemies.every((e) => !e.isAlive)) {
       await Future.delayed(const Duration(milliseconds: 400));
