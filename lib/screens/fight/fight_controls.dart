@@ -481,14 +481,14 @@ extension _FightControls on _FightScreenState {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall,
                 )
-              // The chips wrap onto a second row rather than hide behind a
-              // swipe: the first view shows every spell.
-              : Wrap(
-                  runSpacing: 6,
-                  children: [
-                    for (final spell in known)
-                      _buildSpellButton(spell, skills, items),
-                  ],
+              : SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final spell in known)
+                        _buildSpellButton(spell, skills, items),
+                    ],
+                  ),
                 ),
         ),
       ],
@@ -623,7 +623,10 @@ extension _FightControls on _FightScreenState {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Wrap(runSpacing: 6, children: chips),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: chips),
+            ),
           ),
         ]);
       },

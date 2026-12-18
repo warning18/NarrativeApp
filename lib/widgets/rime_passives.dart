@@ -102,84 +102,87 @@ class RimePassivesStrip extends StatelessWidget {
         if (skills.contains(s)) s,
     ];
     if (held.isEmpty && starters.isEmpty) return const SizedBox.shrink();
-    // Wraps onto a second line when the groups don't fit, so no label is cut
-    // and nothing needs a swipe.
-    return Wrap(
+    return SizedBox(
       key: const Key('rime_passives'),
-      crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: 4,
-      children: [
-        if (starters.isNotEmpty) ...[
-          Text(startersTitle,
-              style: TextStyle(
-                  fontSize: 10,
-                  letterSpacing: 0.5,
-                  color: Palette.goldLight.withValues(alpha: 0.9))),
-          const SizedBox(width: 6),
-          for (final st in starters)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: InkWell(
-                key: Key('drawer_starter_${st.name}'),
-                onTap: () => onStarterTap?.call(st),
-                borderRadius: BorderRadius.circular(4),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: starterGold.withValues(alpha: 0.14),
-                    border: Border.all(color: starterGold),
+      height: 22,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            if (starters.isNotEmpty) ...[
+              Text(startersTitle,
+                  style: TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 0.5,
+                      color: Palette.goldLight.withValues(alpha: 0.9))),
+              const SizedBox(width: 6),
+              for (final st in starters)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: InkWell(
+                    key: Key('drawer_starter_${st.name}'),
+                    onTap: () => onStarterTap?.call(st),
                     borderRadius: BorderRadius.circular(4),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 5, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: starterGold.withValues(alpha: 0.14),
+                        border: Border.all(color: starterGold),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        DrawerStarterIcon(st),
+                        const SizedBox(width: 3),
+                        Text(starterNameOf?.call(st) ?? st.name,
+                            style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: starterGold)),
+                      ]),
+                    ),
                   ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    DrawerStarterIcon(st),
-                    const SizedBox(width: 3),
-                    Text(starterNameOf?.call(st) ?? st.name,
-                        style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: starterGold)),
-                  ]),
                 ),
-              ),
-            ),
-          const SizedBox(width: 6),
-        ],
-        if (held.isNotEmpty) ...[
-          Text(title,
-              style: TextStyle(
-                  fontSize: 10,
-                  letterSpacing: 0.5,
-                  color: Palette.goldLight.withValues(alpha: 0.9))),
-          const SizedBox(width: 6),
-        ],
-        for (final s in held)
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: InkWell(
-              key: Key('rime_passive_${s.name}'),
-              onTap: () => onTap(s),
-              borderRadius: BorderRadius.circular(4),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                  color: ice.withValues(alpha: 0.16),
-                  border: Border.all(color: ice),
+              const SizedBox(width: 6),
+            ],
+            if (held.isNotEmpty) ...[
+              Text(title,
+                  style: TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 0.5,
+                      color: Palette.goldLight.withValues(alpha: 0.9))),
+              const SizedBox(width: 6),
+            ],
+            for (final s in held)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: InkWell(
+                  key: Key('rime_passive_${s.name}'),
+                  onTap: () => onTap(s),
                   borderRadius: BorderRadius.circular(4),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: ice.withValues(alpha: 0.16),
+                      border: Border.all(color: ice),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      RimePassiveIcon(s),
+                      const SizedBox(width: 3),
+                      Text(nameOf(s),
+                          style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: ice)),
+                    ]),
+                  ),
                 ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  RimePassiveIcon(s),
-                  const SizedBox(width: 3),
-                  Text(nameOf(s),
-                      style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: ice)),
-                ]),
               ),
-            ),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }
