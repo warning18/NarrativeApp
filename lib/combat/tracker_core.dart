@@ -68,7 +68,12 @@ class TrackerAimApi {
     required this.changes,
     required this.breathUsed,
     required this.patienceUsed,
+    required this.nextScatters,
   });
+
+  /// At the top of the Aim, whether the Trail's next face strikes (a reroll
+  /// would scatter the Aim): the bar's warning.
+  final bool Function() nextScatters;
 
   final int Function() aim;
 

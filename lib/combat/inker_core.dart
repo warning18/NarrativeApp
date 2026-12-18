@@ -69,7 +69,12 @@ class InkerEdgeApi {
   const InkerEdgeApi({
     required this.edge,
     required this.changes,
+    required this.quickUsed,
   });
+
+  /// The starters' glyphs: Quick Hands used this round (Low Blow and Twist
+  /// the Knife have no state: they act on an Edge strike).
+  final bool Function() quickUsed;
 
   final int Function() edge;
   int get top => inkerEdgeTop;

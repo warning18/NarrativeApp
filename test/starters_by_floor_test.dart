@@ -1,6 +1,6 @@
 // The callings' starters unlock by Tower floor (starters_by_floor.dart):
 // the first from the start, the second on floor 5, the third on floor 10;
-// every starter outside the Tower. Off until the user says yes.
+// every starter outside the Tower. Live since v2.10.373.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/carver_core.dart';
@@ -13,8 +13,9 @@ void main() {
     starterTowerFloor = 0;
   });
 
-  test('off: every starter plays on every floor', () {
-    expect(startersByFloorLive, isFalse);
+  test('live; off, every starter plays on every floor', () {
+    expect(startersByFloorLive, isTrue, reason: "the user's go");
+    startersByFloorOverride = false;
     starterTowerFloor = 1;
     expect(starterOpen('rogue', 'lowblow'), isTrue);
   });

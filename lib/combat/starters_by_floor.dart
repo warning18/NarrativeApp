@@ -3,10 +3,10 @@
 // start, the second on floor [starterSecondFloor], the third on floor
 // [starterThirdFloor]. Outside the Tower (floor 0) all three play.
 //
-// Behind [startersByFloorLive] (off) until the user says yes.
+// Live since v2.10.373 (the user's "All recommended, go ahead").
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-const bool startersByFloorLive = false;
+const bool startersByFloorLive = true;
 
 @visibleForTesting
 bool? startersByFloorOverride;

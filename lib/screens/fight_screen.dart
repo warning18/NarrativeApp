@@ -1011,11 +1011,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
           aim: () => _trackerAim,
           changes: _trackerTick,
           breathUsed: () => _trackerBreathUsed,
-          patienceUsed: () => _trackerPatienceUsed);
+          patienceUsed: () => _trackerPatienceUsed,
+          nextScatters: _trackerNextScatters);
     }
     if (_inker) {
-      inkerEdgeApi =
-          _edgeApi = InkerEdgeApi(edge: () => _inkerEdge, changes: _inkerTick);
+      inkerEdgeApi = _edgeApi = InkerEdgeApi(
+          edge: () => _inkerEdge,
+          changes: _inkerTick,
+          quickUsed: () => _inkerQuickUsed);
     }
     if (_carver) {
       _carverFeetOn = carverStarterFor(session.professionId, 'feet');
