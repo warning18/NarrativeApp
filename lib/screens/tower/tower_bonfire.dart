@@ -386,7 +386,19 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   bob = [0.0, 0.0, -1.0, -1.0][((ms ~/ 500) % 4)];
                 }
               }
-              if (walking) sheet = _walk;
+              // No walk sheet for this hero (the humans have none), or not decoded
+              // yet: he is not left out, his standing frame (the sit sheet's
+              // first) slides in his place, so the floor never shows his
+              // shadow alone.
+              var heroK = _k;
+              if (walking) {
+                if (_walk != null) {
+                  sheet = _walk;
+                  heroK = _walkK;
+                } else {
+                  frame = 0;
+                }
+              }
               return CustomPaint(
                 key: const Key('tower_bonfire'),
                 size: Size(w, h),
@@ -401,7 +413,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                           Size(w, h), widget.band, widget.merchants.length),
                   stallRight:
                       math.min(w - 2, dx + (ground.dx + 0.13) * 360 * s + 150),
-                  heroScale: walking ? _walkK : _k,
+                  heroScale: heroK,
                   fireX: fireAt,
                   heroX: heroX,
                   groundY: gy,
@@ -479,9 +491,13 @@ class _StagePainter extends CustomPainter {
     canvas.drawOval(
         Rect.fromCenter(center: Offset(fireX, groundY), width: 118, height: 12),
         shade);
-    canvas.drawOval(
-        Rect.fromCenter(center: Offset(heroX, groundY), width: 78, height: 11),
-        shade);
+    // No shadow without a hero to cast it (never his shadow alone).
+    if (hero != null) {
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: Offset(heroX, groundY), width: 78, height: 11),
+          shade);
+    }
     void draw(_Sheet sheet, int frame, double cx, double dy, double k) {
       final c = sheet.cell.toDouble();
       final src = Rect.fromLTWH(frame * c, 0, c, c);

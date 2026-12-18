@@ -21,6 +21,7 @@ import '../skill_fight_harness.dart'
     show gamedata, pumpUntil, settle, shows, tapWhenEnabled;
 import 'pump.dart';
 import '../support/mocks.dart';
+import 'spell_list.dart';
 
 /// One heal the log reports.
 class Heal {
@@ -131,7 +132,7 @@ Future<List<Heal>> playHeals(
     final before = hp();
     switch (step) {
       case HealStep.spell:
-        await tester.tap(find.text('Mending Light'));
+        await tapSpell(tester, 'spell_mending_light');
         await settle(tester);
       case HealStep.potion:
         await tester.tap(find.byIcon(Icons.local_drink));

@@ -33,6 +33,7 @@ import '../widgets/fit_title.dart';
 import '../widgets/fury_meter.dart';
 import '../widgets/rime_passives.dart';
 import '../widgets/pool_meter.dart';
+import '../widgets/spells_panel.dart';
 import '../widgets/anomaly_atmosphere.dart';
 import '../widgets/fight_backdrop.dart';
 import '../widgets/fight_plates.dart'
@@ -536,15 +537,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// Bumped as the Carver's Fury moves ([CarverFuryApi.changes]).
   /// An art or Blood Price chip held down: the Fury it would take (or, for
   /// Blood Price, carve), for the bar's preview.
+  /// The mana row's box: the spell list rises from its top.
+  final GlobalKey _manaRowKey = GlobalKey();
   int _furySpendPreview = 0;
   bool _furyGainPreview = false;
   final ValueNotifier<int> _carverTick = ValueNotifier(0);
 
   /// The spell chip held down: the meter previews its cost.
   SpellSpec? _poolPreview;
-
-  /// When the held chip went down (a hold is not a cast).
-  DateTime? _poolDownAt;
 
   /// The Drawer's starters (drawer_core.dart): whether they play, this
   /// round's Brimming Hand, Open Vein and Two Hands used, and the element of
@@ -994,7 +994,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
                 ? 0
                 : (hero.first.maxHealth * watchfireCapShare).round();
           },
-          changes: _kindlerTick);
+          changes: _kindlerTick,
+          wardUsed: () => _kindlerWardUsed);
     }
     // The Tracker: the ranger's Aim, in a Tower climb on the reworked
     // callings' rules, as the Carver.

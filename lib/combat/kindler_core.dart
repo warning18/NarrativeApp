@@ -78,7 +78,12 @@ class KindlerFireApi {
     required this.fire,
     required this.cap,
     required this.changes,
+    required this.wardUsed,
   });
+
+  /// The starters' glyphs: Ember Ward used this round (Sanctuary and Bank
+  /// the Coals have no state: they act at the round's burn).
+  final bool Function() wardUsed;
 
   final int Function() fire;
   final int Function() cap;
