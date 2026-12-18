@@ -8,13 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.368+1450]
+## [2.10.370+1452]
 
 - The cleric's rework, the Kindler: its core and starters, built and swept, **off** (`kindlerCoreLive = false`; nothing changes in play). Note: `docs/proposals/kindler-skills.md`; numbers: `docs/simulation/kindler-sweeps.md`.
   - **Kindle, as the die lands:** a Mana face, a Heal face or a skill face that heals or gives mana adds 1 fire to the Watchfire the moment it lands, rerolls included; a face rolled away keeps its fire. The fire is the live Watchfire's: it takes blows first and burns the foe at the round's end. In exchange, a heal from the die burns the foe once, not twice.
   - **Three starters:** Ember Ward (once a round, a Ward rerolled away kindles too), Sanctuary (the round's burn heals 1), Bank the Coals (a quarter of the fire stays after the burn).
   - Tower only, for climbs on the reworked callings' rules. At 4,000 seeds the careful cleric goes from 12.6 % / 4.4 % to 15.2 % / 5.8 %, the fresh cleric from floor 14.9 to 16.4.
-  - `kindlerFireApi` (fire, cap, a change listener) for UX-2's fire bar.
+  - `kindlerFireApi` (fire, cap, a change listener, Ember Ward's used state) for UX-2's fire bar.
+
+## [2.10.368+1450]
+
+- A new bottom bar for the fight (UX, the user's picks of 18 December).
+  - The mage's spells sit behind one button, "Spells n/m" (n castable now, m known; dim when none is affordable). It opens a list above the meter row, over the lower floor of the board, so the dice and Roll stay in view: tap a spell to cast it, hold it (350 ms or more) to preview its cost on the meter, tap outside to close, an (i) on every spell. A cast is now two taps instead of one; nothing is cut or needs a swipe at 360 or 412 wide.
+  - The Drawer's three starters are three small glyphs by the meter, lit while still to use this round and dim once used, with an (i) that opens one sheet naming all three. The Rime passives keep their own strip, which wraps instead of scrolling.
+  - The warrior keeps its arts as direct chips (they are once-a-round decisions): Fury and Blood Price on one row, the arts below, wrapping.
 
 ## [2.10.367+1449]
 

@@ -9473,6 +9473,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Lancer en cours…'
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
+  'spells_button_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  'spell_needs_label': {AppLanguage.en: 'needs', AppLanguage.fr: 'faut'},
+  'drawer_starters_title': {
+    AppLanguage.en: 'Starters',
+    AppLanguage.fr: 'Départs'
+  },
+  'drawer_starter_ready': {AppLanguage.en: 'ready', AppLanguage.fr: 'prêt'},
+  'drawer_starter_used': {
+    AppLanguage.en: 'used this round',
+    AppLanguage.fr: 'utilisé ce tour'
+  },
   'drawer_starters_label': {
     AppLanguage.en: 'STARTERS',
     AppLanguage.fr: 'DÉPARTS'

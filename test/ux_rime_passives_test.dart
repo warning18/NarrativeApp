@@ -34,17 +34,16 @@ void main() {
     expect(
         find.byKey(const Key('rime_passive_icon_brittle_16')), findsOneWidget,
         reason: 'Art\'s icon leads the chip');
-    // The Drawer's starters lead the strip, with Art's icons; a tap reads one.
-    expect(
-        find.byKey(const Key('drawer_starter_brimmingHand')), findsOneWidget);
-    expect(find.byKey(const Key('drawer_starter_openVein')), findsOneWidget);
-    expect(find.byKey(const Key('drawer_starter_twoHands')), findsOneWidget);
-    expect(find.byKey(const Key('drawer_starter_icon_twoHands_16')),
-        findsOneWidget);
-    await tester.tap(find.byKey(const Key('drawer_starter_twoHands')));
+    // The Drawer's starters are three glyphs by the meter (ready / used) and
+    // an (i): a tap opens one sheet naming all three.
+    expect(find.byKey(const Key('starter_glyphs')), findsOneWidget);
+    for (final n in ['brimmingHand', 'openVein', 'twoHands']) {
+      expect(find.byKey(Key('starter_glyph_${n}_ready')), findsOneWidget);
+    }
+    expect(find.byKey(const Key('spells_button')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('starter_glyphs')));
     await settle(tester);
-    expect(
-        find.byKey(const Key('drawer_starter_sheet_twoHands')), findsOneWidget);
+    expect(find.byKey(const Key('drawer_starters_sheet')), findsOneWidget);
     expect(find.textContaining('your last one this fight'), findsOneWidget);
     await tester.tapAt(const Offset(300, 100));
     await settle(tester);
