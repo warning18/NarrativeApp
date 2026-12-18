@@ -527,31 +527,36 @@ extension _FightControls on _FightScreenState {
             ],
             const SizedBox(width: 8),
             Expanded(
-              child: known.isEmpty
-                  ? Text(
-                      tr(ref, 'no_spells_hint'),
-                      maxLines: 2,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    )
-                  : Align(
-                      alignment: Alignment.centerRight,
-                      // On a narrow phone the button shrinks to the room
-                      // left of the meter and the glyphs, never overflows.
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: SpellsButton(
-                          key: const Key('spells_button'),
-                          label: tr(ref, 'spells_button_label'),
-                          castable: castable,
-                          known: known.length,
-                          color: manaColor,
-                          onTap: _foesBusy || _over
-                              ? null
-                              : () => _openSpellsPanel(known, skills, items),
+              // Only the mage is told it has no spells: the others keep the
+              // pool (a relic, a Mana face) without the empty line.
+              child: known.isEmpty && !_drawer
+                  ? const SizedBox.shrink()
+                  : known.isEmpty
+                      ? Text(
+                          tr(ref, 'no_spells_hint'),
+                          maxLines: 2,
+                          style: Theme.of(context).textTheme.labelSmall,
+                        )
+                      : Align(
+                          alignment: Alignment.centerRight,
+                          // On a narrow phone the button shrinks to the room
+                          // left of the meter and the glyphs, never overflows.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: SpellsButton(
+                              key: const Key('spells_button'),
+                              label: tr(ref, 'spells_button_label'),
+                              castable: castable,
+                              known: known.length,
+                              color: manaColor,
+                              onTap: _foesBusy || _over
+                                  ? null
+                                  : () =>
+                                      _openSpellsPanel(known, skills, items),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
             ),
           ],
         );
@@ -734,6 +739,27 @@ extension _FightControls on _FightScreenState {
     ];
   }
 
+  /// "Ready: Quick Hands · Twist the Knife": the starters open on this floor
+  /// and still to use, by name (nothing when none is).
+  List<String> _startersCaption(String calling, List<String> ids) {
+    final used = switch (calling) {
+      'rogue' => {'quick': _edgeApi?.quickUsed() ?? false},
+      'cleric' => {'ward': _fireApi?.wardUsed() ?? false},
+      _ => {
+          'breath': _aimApi?.breathUsed() ?? false,
+          'patience': _aimApi?.patienceUsed() ?? false,
+        },
+    };
+    final ready = [
+      for (final id in ids)
+        if (starterOpen(calling, id) && !(used[id] ?? false))
+          tr(ref, 'starter_${calling}_$id'),
+    ];
+    return ready.isEmpty
+        ? const []
+        : ['${tr(ref, 'starters_ready')}: ${ready.join(' · ')}'];
+  }
+
   /// The sheet that names a calling's three starters (its (i)).
   Future<void> _showCoreStarters(String calling, String titleKey) {
     return showInkSheet<void>(
@@ -831,6 +857,8 @@ extension _FightControls on _FightScreenState {
               top: inkerEdgeTop,
               color: Palette.edgeSteel,
               readyLabel: tr(ref, 'edge_ready'),
+              captions: _startersCaption(
+                  'rogue', const ['quick', 'twist', 'lowblow']),
               starters: _coreStarters('rogue', {
                 'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
                 'twist': (Icons.content_cut, null),
@@ -849,6 +877,11 @@ extension _FightControls on _FightScreenState {
               color: Palette.flame.shade900,
               showCount: true,
               readyLabel: tr(ref, 'fire_full'),
+              captions: [
+                if (_core.fire > 0) tr(ref, 'fire_hint'),
+                ..._startersCaption(
+                    'cleric', const ['ward', 'coals', 'sanctuary']),
+              ],
               starters: _coreStarters('cleric', {
                 'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
                 'coals': (Icons.local_fire_department_outlined, null),
@@ -867,6 +900,8 @@ extension _FightControls on _FightScreenState {
             warn: (_aimApi?.nextScatters() ?? false)
                 ? tr(ref, 'aim_scatter_warn')
                 : null,
+            captions: _startersCaption(
+                'ranger', const ['breath', 'hobble', 'patience']),
             starters: _coreStarters('ranger', {
               'breath': (Icons.air, _aimApi?.breathUsed()),
               'hobble': (Icons.call_split, null),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/icon_sizes.dart';
@@ -69,6 +71,7 @@ class CoreBar extends StatelessWidget {
     required this.color,
     this.readyLabel,
     this.warn,
+    this.captions = const [],
     this.showCount = false,
     this.starters = const [],
     this.onInfo,
@@ -86,6 +89,10 @@ class CoreBar extends StatelessWidget {
   /// A short warning while full (Aim: "a reroll scatters your Aim").
   final String? warn;
 
+  /// Quiet lines under the bar while it is not full: what the bar does now
+  /// (Fire) and which starters are ready, by name.
+  final List<String> captions;
+
   /// Whether to write "n/top" after the pips (Fire's ten flames).
   final bool showCount;
   final List<CoreStarterSpec> starters;
@@ -101,6 +108,7 @@ class CoreBar extends StatelessWidget {
       if (warn != null && full) warn!,
     ];
     final row = Row(
+      key: Key('${title.toLowerCase()}_bar_row'),
       children: [
         Text(title.toUpperCase(),
             style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: color)),
@@ -121,10 +129,19 @@ class CoreBar extends StatelessWidget {
         ),
         if (showCount) ...[
           const SizedBox(width: 5),
-          Text('$count/$top',
+          Text.rich(
+              TextSpan(children: [
+                TextSpan(
+                    text: '$count',
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
+                TextSpan(
+                    text: '/$top',
+                    style: TextStyle(
+                        fontSize: 10, color: color.withValues(alpha: 0.6))),
+              ]),
               key: const Key('core_bar_count'),
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+              style: TextStyle(color: color)),
         ],
         if (starters.isNotEmpty) ...[
           const Spacer(),
@@ -138,6 +155,16 @@ class CoreBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         row,
+        if (!full)
+          for (final c in captions)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(c,
+                  key: const Key('core_bar_caption'),
+                  maxLines: 2,
+                  style: TextStyle(
+                      fontSize: 10, color: color.withValues(alpha: 0.85))),
+            ),
         if (hint.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2),
@@ -166,7 +193,10 @@ class CoreBar extends StatelessWidget {
   /// Fire's cap follows the hero's health (Core's cap, the api's answer):
   /// a flame and a filling bar, the number beside it.
   Widget _meter() {
-    final share = top <= 0 ? 0.0 : (count / top).clamp(0.0, 1.0);
+    // The cap is tens of points and a kindling face adds a handful: the bar
+    // fills by the square root so the first flames show, and the number
+    // leads ("3", then "/200" dimmed).
+    final share = top <= 0 ? 0.0 : math.sqrt((count / top).clamp(0.0, 1.0));
     return Row(mainAxisSize: MainAxisSize.min, children: [
       CustomPaint(
           size: const Size(8, 14), painter: _PipPainter(pip, true, color)),

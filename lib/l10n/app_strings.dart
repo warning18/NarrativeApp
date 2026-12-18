@@ -14099,6 +14099,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une fois par combat, une dispersion garde la moitié de votre Visée.',
   },
+  'starters_ready': {AppLanguage.en: 'Ready', AppLanguage.fr: 'Prêts'},
+  'fire_hint': {
+    AppLanguage.en: 'takes the foes’ blows first, then burns the foe',
+    AppLanguage.fr: 'encaisse les coups d’abord, puis brûle l’ennemi',
+  },
   // The Tower's practice fight (lib/tutorial/practice_fight.dart): Core's
   // first wording; Narrative's to reword.
   'practice_coach_name': {
