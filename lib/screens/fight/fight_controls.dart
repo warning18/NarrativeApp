@@ -487,6 +487,8 @@ extension _FightControls on _FightScreenState {
       for (final id in _drawerKnownSpellIds(session))
         if (_spells[id] != null) _spells[id]!,
     ];
+    // Only the mage plays with spells here: no spells and no Drawer, no row.
+    if (known.isEmpty && !_drawer) return const SizedBox.shrink();
     return ValueListenableBuilder<int>(
       valueListenable: _drawerTick,
       builder: (context, _, __) {
@@ -724,6 +726,27 @@ extension _FightControls on _FightScreenState {
     ];
   }
 
+  /// "Ready: Quick Hands · Twist the Knife": the starters open on this floor
+  /// and still to use, by name (nothing when none is).
+  List<String> _startersCaption(String calling, List<String> ids) {
+    final used = switch (calling) {
+      'rogue' => {'quick': _edgeApi?.quickUsed() ?? false},
+      'cleric' => {'ward': _fireApi?.wardUsed() ?? false},
+      _ => {
+          'breath': _aimApi?.breathUsed() ?? false,
+          'patience': _aimApi?.patienceUsed() ?? false,
+        },
+    };
+    final ready = [
+      for (final id in ids)
+        if (starterOpen(calling, id) && !(used[id] ?? false))
+          tr(ref, 'starter_${calling}_$id'),
+    ];
+    return ready.isEmpty
+        ? const []
+        : ['${tr(ref, 'starters_ready')}: ${ready.join(' · ')}'];
+  }
+
   /// The sheet that names a calling's three starters (its (i)).
   Future<void> _showCoreStarters(String calling, String titleKey) {
     return showInkSheet<void>(
@@ -797,6 +820,8 @@ extension _FightControls on _FightScreenState {
               top: inkerEdgeTop,
               color: Palette.edgeSteel,
               readyLabel: tr(ref, 'edge_ready'),
+              captions: _startersCaption(
+                  'rogue', const ['quick', 'twist', 'lowblow']),
               starters: _coreStarters('rogue', {
                 'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
                 'twist': (Icons.content_cut, null),
@@ -815,6 +840,11 @@ extension _FightControls on _FightScreenState {
               color: Palette.flame.shade900,
               showCount: true,
               readyLabel: tr(ref, 'fire_full'),
+              captions: [
+                if (_core.fire > 0) tr(ref, 'fire_hint'),
+                ..._startersCaption(
+                    'cleric', const ['ward', 'coals', 'sanctuary']),
+              ],
               starters: _coreStarters('cleric', {
                 'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
                 'coals': (Icons.local_fire_department_outlined, null),
@@ -833,6 +863,8 @@ extension _FightControls on _FightScreenState {
             warn: (_aimApi?.nextScatters() ?? false)
                 ? tr(ref, 'aim_scatter_warn')
                 : null,
+            captions: _startersCaption(
+                'ranger', const ['breath', 'hobble', 'patience']),
             starters: _coreStarters('ranger', {
               'breath': (Icons.air, _aimApi?.breathUsed()),
               'hobble': (Icons.call_split, null),

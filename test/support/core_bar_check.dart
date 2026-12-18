@@ -17,7 +17,7 @@ Future<void> checkCoreBar(WidgetTester tester,
   final r = tester.getRect(bar);
   expect(r.left, greaterThanOrEqualTo(0));
   expect(r.right, lessThanOrEqualTo(width));
-  expect(r.height, lessThan(48), reason: 'one row');
+  expect(r.height, lessThan(90), reason: 'the row and its two quiet lines');
   expect(tester.takeException(), isNull);
   await tester.pump(const Duration(seconds: 2));
 }

@@ -18,21 +18,21 @@ const List<Offset> _seats = [
   Offset(0.8, 0.58),
 ];
 
-const double _dieCube = 60;
-const double _tileW = 84;
-const double _tileH = 118;
+const double _dieCube = 80;
+const double _tileW = 104;
+const double _tileH = 138;
 
 /// The square a die of [faces] faces is given on the board: the cube and the
 /// coin keep [_dieCube]; the solids (die_poly3d.dart) are drawn bigger than
-/// their square, and their square grows too, so a d20 stands about 130 px
+/// their square, and their square grows too, so a d20 stands about 160 px
 /// across and its facets can carry their glyphs (v1.903).
 double _dieSquareFor(int faces, {int count = 1, double boardWidth = 0}) {
   final double base = switch (dieShapeOf(faces)) {
     DieShape.d4 => _dieCube,
-    DieShape.d8 => 70,
-    DieShape.d10 => 74,
-    DieShape.d12 => 80,
-    DieShape.d20 => 87,
+    DieShape.d8 => 90,
+    DieShape.d10 => 94,
+    DieShape.d12 => 100,
+    DieShape.d20 => 107,
     _ => _dieCube,
   };
   // Three on a board (a party with companions): each solid may take only so

@@ -1536,7 +1536,7 @@ extension _FightView on _FightScreenState {
     // On a plate (v2.10.186) the type icon and value are cream with a dark
     // edge so they read on any texture; the kind is the tile's border.
     if (face.type != 'Skill') {
-      return _buildFaceGlyph(face, size: 30, plated: plated);
+      return _buildFaceGlyph(face, size: 44, plated: plated);
     }
     final color = TowerPanelStyle.of(context)
         ? (_faceKindOf(face) == FaceKind.attack ? inkRed : inkGrey)
