@@ -242,8 +242,14 @@ const int towerCallingRules = 11;
 /// every unlock, Heat 0, the same seeds 1 to 2000); with these, 16.0 /
 /// 15.45 / 15.3 / 15.75 / 17.1 (rules 9: 18.25 / 13.85 / 12.6 / 18.15 /
 /// 13.6), the spread 1.8 points (5.7), and 2.0 with rules 10's switches on.
+///
+/// v2.10.382: the cleric's 1.10 (was 1.035). The skill pools' guard
+/// (towerSkillOfferable) gave the cleric its own picks back, and the careful
+/// cleric went to 25 % at Heat 0 (600 seeds, every unlock), over the
+/// careful player's ceiling (tower_careful_pin_test); 1.10 brings it to
+/// 15.0 % (1.09: 16.7 %, but 16 of the test's 60 seeds).
 const Map<String, double> towerR11ProfessionScale = {
-  'cleric': 1.035,
+  'cleric': 1.10,
   'ranger': 1.018,
   'rogue': 1.042,
   'warrior': 1.045,
