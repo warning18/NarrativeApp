@@ -8,6 +8,20 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.375+1457]
+
+- In the Tower, the rogue, the cleric and the ranger play their reworked callings (the user's go), as the warrior plays the Carver. Story fights keep today's callings, and a climb begun before this version keeps the calling it began with.
+  - **The rogue, the Inker:** Edge fills as your die lands, rerolls included (a striking face adds 1, and a face you reroll away keeps it). At 5 Edge your next strike is an Edge strike: both Flurry hits are sure criticals. Edge carries from round to round. Starters by floor: Quick Hands (a Guard or heal you reroll away adds 1 too, once a round), Twist the Knife (floor 5: +2 on a foe below half health), Low Blow (floor 10: an Edge strike Weakens its target).
+  - **The cleric, the Kindler:** a Mana face, or a face that heals or gives mana, adds 1 fire to the Watchfire as it lands, rerolls included. The fire takes blows first and burns the foe at the round's end; a heal from your die now burns the foe once, not twice. Starters by floor: Ember Ward (a Ward you reroll away kindles too, once a round), Bank the Coals (floor 5: a quarter of the fire stays after the burn), Sanctuary (floor 10: the burn heals you 1).
+  - **The ranger, the Tracker:** Aim fills as a striking face lands, rerolls included. At 5 Aim your next strike is a Called Shot: ×1.5 and it Pierces. But a striking face landing at 5 scatters all your Aim: the Trail shows your next face, and the Aim bar warns you when a reroll would scatter it. Starters by floor: Steady Breath (a face that does not strike adds 1, once a round), Hobble (floor 5: a Called Shot slows its target), Patience (floor 10: once a fight, a scatter keeps half the Aim).
+  - In the simulator (careful player, Heat 0 / Heat 3; fresh floor): the rogue 10.6 % / 2.4 % → about 18 % / 5 % (floor 11.9 → 13.1); the cleric 12.6 % / 4.4 % → about 15 % / 6 % (floor 14.9 → 16.4); the ranger 12.9 % / 3.6 % → about 18 % / 6 % (floor 11.5 → 12.6).
+
+## [2.10.374+1456]
+
+- The callings' bars on the fight's bottom bar (UX, the user's picks of 18 December).
+  - The rogue's **Edge** (five blades that fill as striking faces land; full, they glow and read "EDGE ×2 crit"), the cleric's **Fire** (a flame and a filling bar, "n/cap") and the ranger's **Aim** (five sights; full, "CALLED SHOT ×1.5 · pierces", and "a reroll scatters your Aim" when the next strike would scatter it). Each sits above the mana row and shows only when its calling's core is live (they are still off: Core's next version turns them on).
+  - The starters of the rogue, the cleric, the ranger and the mage are three glyphs by the bar: **locked** (dim, the floor that opens it: F5, F10), **ready** or **used**; the (i) opens a sheet that names them.
+
 ## [2.10.373+1455]
 
 - The starters unlock by floor (the user's go). In the Tower each calling's first starter plays from the start, the second from floor 5, the third from floor 10; outside the Tower all three play. The order, closest to the calling's core first: the mage Brimming Hand, Two Hands, Open Vein; the warrior Set Your Feet, True Edge, Blood Price; the rogue Quick Hands, Twist the Knife, Low Blow; the cleric Ember Ward, Bank the Coals, Sanctuary; the ranger Steady Breath, Hobble, Patience. Balance-neutral in the sweep (every calling within a point of before). `starterOpen(calling, id)` tells UX's glyphs which are unlocked.

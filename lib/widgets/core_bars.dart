@@ -1,0 +1,313 @@
+import 'package:flutter/material.dart';
+
+import '../theme/icon_sizes.dart';
+import '../theme/motion.dart';
+import '../theme/palette.dart';
+
+/// The shape of one pip of a calling's bar.
+enum CorePip { dagger, flame, reticle }
+
+/// One starter's state on a calling's bar: locked until its floor, ready
+/// (still to use), used (this round, or this fight for Patience).
+enum StarterState { locked, ready, used }
+
+/// A starter's glyph on the bar: [icon] (a placeholder until Art draws it),
+/// its [state] and, while locked, the [floor] that opens it.
+class CoreStarterSpec {
+  const CoreStarterSpec({
+    required this.id,
+    required this.icon,
+    required this.state,
+    this.floor,
+  });
+
+  final String id;
+  final IconData icon;
+  final StarterState state;
+  final int? floor;
+}
+
+/// A calling's bar on the fight's bottom bar (the rogue's Edge, the
+/// cleric's Fire, the ranger's Aim): [count] of [top] pips lit, a gold
+/// bracket and [readyLabel] when full, an optional [note] after the count
+/// and the starters as three glyphs with an (i) that opens their sheet.
+class CoreBar extends StatelessWidget {
+  const CoreBar({
+    super.key,
+    required this.title,
+    required this.pip,
+    required this.count,
+    required this.top,
+    required this.color,
+    this.readyLabel,
+    this.note,
+    this.warn,
+    this.showCount = false,
+    this.starters = const [],
+    this.onInfo,
+  });
+
+  final String title;
+  final CorePip pip;
+  final int count;
+  final int top;
+  final Color color;
+
+  /// Shown, hot, while the bar is full.
+  final String? readyLabel;
+
+  /// A quiet line after the pips (Fire: "burns the foe at round's end").
+  final String? note;
+
+  /// A short warning while full (Aim: "a reroll scatters your Aim").
+  final String? warn;
+
+  /// Whether to write "n/top" after the pips (Fire's ten flames).
+  final bool showCount;
+  final List<CoreStarterSpec> starters;
+  final VoidCallback? onInfo;
+
+  bool get full => top > 0 && count >= top;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = full ? readyLabel : null;
+    return Row(
+      key: Key('${title.toLowerCase()}_bar'),
+      children: [
+        Text(title.toUpperCase(),
+            style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: color)),
+        const SizedBox(width: 6),
+        Container(
+          key: full ? const Key('core_bar_full_bracket') : null,
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+          decoration: full
+              ? BoxDecoration(
+                  border: Border.all(color: Palette.goldDark),
+                  borderRadius: BorderRadius.circular(6))
+              : null,
+          child: pip == CorePip.flame
+              ? _meter()
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (var i = 0; i < top; i++) _pip(i < count),
+                ]),
+        ),
+        if (showCount) ...[
+          const SizedBox(width: 5),
+          Text('$count/$top',
+              key: const Key('core_bar_count'),
+              style: TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+        ],
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 6),
+            child: label != null || warn != null && full || note != null
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (label != null)
+                        Text(label,
+                            key: const Key('core_bar_label'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Palette.flame.shade900)),
+                      if (warn != null && full)
+                        Text(warn!,
+                            key: const Key('core_bar_warn'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 10,
+                                color: color.withValues(alpha: 0.8))),
+                      if (note != null && label == null)
+                        Text(note!,
+                            key: const Key('core_bar_note'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 10,
+                                color: color.withValues(alpha: 0.8))),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+        if (starters.isNotEmpty) ...[
+          const Spacer(),
+          CoreStarterGlyphs(starters: starters, color: color, onTap: onInfo),
+        ],
+      ],
+    );
+  }
+
+  /// Fire's cap follows the hero's health (a quarter of it, tens of points):
+  /// a flame and a filling bar, the number beside it.
+  Widget _meter() {
+    final share = top <= 0 ? 0.0 : (count / top).clamp(0.0, 1.0);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      CustomPaint(
+          size: const Size(8, 14),
+          painter: _PipPainter(pip, true, color, false)),
+      const SizedBox(width: 4),
+      Container(
+        key: const Key('core_bar_meter'),
+        width: 72,
+        height: 8,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        alignment: Alignment.centerLeft,
+        child: AnimatedContainer(
+          duration: Motion.fast,
+          width: 72 * share,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _pip(bool on) {
+    return AnimatedScale(
+      scale: on ? 1 : 0.8,
+      duration: Motion.fast,
+      curve: Curves.easeOutBack,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1.5),
+        child: CustomPaint(
+          size: Size(pip == CorePip.flame ? 8 : 12, 14),
+          painter: _PipPainter(pip, on, color, full && on),
+        ),
+      ),
+    );
+  }
+}
+
+class _PipPainter extends CustomPainter {
+  _PipPainter(this.pip, this.on, this.color, this.glow);
+
+  final CorePip pip;
+  final bool on;
+  final Color color;
+  final bool glow;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final fill = Paint()
+      ..color = on ? color : color.withValues(alpha: 0.14)
+      ..style = PaintingStyle.fill;
+    final line = Paint()
+      ..color = on ? color : color.withValues(alpha: 0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    final c = s.center(Offset.zero);
+    switch (pip) {
+      case CorePip.dagger:
+        final p = Path()
+          ..moveTo(c.dx, 0)
+          ..lineTo(s.width, c.dy + 1)
+          ..lineTo(c.dx, s.height - 2)
+          ..lineTo(0, c.dy + 1)
+          ..close();
+        canvas.drawPath(p, fill);
+      case CorePip.flame:
+        final p = Path()
+          ..moveTo(c.dx, 0)
+          ..quadraticBezierTo(s.width, c.dy, s.width * 0.8, s.height)
+          ..lineTo(s.width * 0.2, s.height)
+          ..quadraticBezierTo(0, c.dy, c.dx, 0)
+          ..close();
+        canvas.drawPath(p, fill);
+      case CorePip.reticle:
+        canvas.drawCircle(c, 4.5, line);
+        canvas.drawLine(Offset(c.dx - 6, c.dy), Offset(c.dx - 3, c.dy), line);
+        canvas.drawLine(Offset(c.dx + 3, c.dy), Offset(c.dx + 6, c.dy), line);
+        canvas.drawLine(Offset(c.dx, c.dy - 7), Offset(c.dx, c.dy - 3), line);
+        canvas.drawLine(Offset(c.dx, c.dy + 3), Offset(c.dx, c.dy + 7), line);
+        if (on) canvas.drawCircle(c, 1.4, fill);
+    }
+    if (glow) {
+      canvas.drawCircle(
+          c,
+          9,
+          Paint()
+            ..color = Palette.goldLight
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PipPainter o) =>
+      o.on != on || o.glow != glow || o.pip != pip || o.color != color;
+}
+
+/// A calling's three starters as small glyphs by the bar: dim with the
+/// floor that opens it while locked, lit while ready, faded once used; a tap
+/// opens the sheet that names them.
+class CoreStarterGlyphs extends StatelessWidget {
+  const CoreStarterGlyphs({
+    super.key,
+    required this.starters,
+    required this.color,
+    this.onTap,
+  });
+
+  final List<CoreStarterSpec> starters;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      key: const Key('core_starter_glyphs'),
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final s in starters)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: _glyph(s),
+            ),
+          Icon(Icons.info_outline,
+              size: IconSize.s16, color: color.withValues(alpha: 0.8)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _glyph(CoreStarterSpec s) {
+    final locked = s.state == StarterState.locked;
+    final used = s.state == StarterState.used;
+    final c = locked ? Colors.grey.shade600 : color;
+    return Container(
+      key: Key('starter_${s.id}_${s.state.name}'),
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: used || locked ? 0.06 : 0.14),
+        borderRadius: BorderRadius.circular(5),
+        border:
+            Border.all(color: c.withValues(alpha: used || locked ? 0.35 : 0.8)),
+      ),
+      child: locked
+          ? Center(
+              child: Text('F${s.floor ?? ''}',
+                  style: TextStyle(
+                      fontSize: 9, fontWeight: FontWeight.bold, color: c)))
+          : Icon(s.icon,
+              size: IconSize.inline,
+              color: c.withValues(alpha: used ? 0.35 : 1)),
+    );
+  }
+}
