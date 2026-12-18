@@ -39,6 +39,8 @@ import 'package:narrative_data_app/combat/carver_bastion.dart'
         bastionKitDrop,
         bastionKitOverride,
         carverBastionOverride;
+import 'package:narrative_data_app/combat/inker_core.dart'
+    show inkerCoreOverride;
 import 'package:narrative_data_app/combat/carver_core.dart'
     show
         carverCoreOverride,
@@ -367,6 +369,8 @@ void main() {
   // TOWER_SWEEP_INKER=on[,fish]: the rogue's Inker (the shadow).
   final inkerSw = sweepEnv('TOWER_SWEEP_INKER', 'live').split(',');
   if (inkerSw.contains('shadow')) simInkerOn = true;
+  // on: the Inker as it is built (inker_core.dart's live numbers).
+  if (inkerSw.contains('on')) inkerCoreOverride = true;
   if (inkerSw.contains('fish')) simInkerFish = 1;
   if (inkerSw.contains('fishall')) simInkerFish = 2;
   for (final part in inkerSw) {

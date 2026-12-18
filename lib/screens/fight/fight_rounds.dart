@@ -94,6 +94,32 @@ extension _FightRounds on _FightScreenState {
     if (_carver) _carverTick.value++;
   }
 
+  /// The Inker (inker_core.dart): [face], just landed on the player's
+  /// die, carves 1 Edge if it strikes; Quick Hands: once a round, a face
+  /// [rolledAway] that does not strike carves 1 too.
+  void _inkerOnFace(DiceFaceResult face, Map<String, dynamic> skills,
+      {bool rolledAway = false}) {
+    final skill = face.type == 'Skill'
+        ? skills[face.linkedSkillID.isEmpty
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
+        : null;
+    final strikes = carverFaceStrikes(face.type, skill);
+    if (strikes && !rolledAway) {
+      _inkerEdge = inkerCarve(_inkerEdge);
+    } else if (!strikes &&
+        rolledAway &&
+        !_inkerQuickUsed &&
+        inkerStarter('quick') &&
+        face.type != 'Empty') {
+      _inkerQuickUsed = true;
+      _inkerEdge = inkerCarve(_inkerEdge);
+    } else {
+      return;
+    }
+    _inkerTick.value++;
+  }
+
   /// Set Your Feet (a Carver starter): once a round, a Defend face the
   /// player rolls away keeps its block in the armour meter, as if it had
   /// stood ([face] was showing before the reroll).
@@ -263,6 +289,15 @@ extension _FightRounds on _FightScreenState {
       _landing = true;
       _rollingTo = const {};
       _rollCount = rollNumber;
+      // Quick Hands (the Inker): a face rolled away that does not strike.
+      if (_inker && isReroll) {
+        for (final actor in acting) {
+          final before = _currentFaces[actor.id];
+          if (!actor.isPlayer || before == null) continue;
+          if (_lockedActorIds.contains(actor.id)) continue;
+          _inkerOnFace(before, skills, rolledAway: true);
+        }
+      }
       // Set Your Feet: a Defend face rolled away keeps its block.
       if (_carver && isReroll) {
         for (final actor in acting) {
@@ -282,6 +317,15 @@ extension _FightRounds on _FightScreenState {
           if (!actor.isPlayer || face == null) continue;
           if (isReroll && _lockedActorIds.contains(actor.id)) continue;
           _drawerPourFace(actor, face);
+        }
+      }
+      // The Inker carves Edge as a striking face lands (a kept die once).
+      if (_inker) {
+        for (final actor in acting) {
+          final face = rolled[actor.id];
+          if (!actor.isPlayer || face == null) continue;
+          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
+          _inkerOnFace(face, skills);
         }
       }
       // The Carver carves a striking face as it lands (a kept die once).
@@ -972,6 +1016,7 @@ extension _FightRounds on _FightScreenState {
       _carverOverflow = 0;
       _carverChanged();
       _carverFeetUsed = false;
+      _inkerQuickUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
       _bastionShoulder = 0;
@@ -1241,6 +1286,7 @@ extension _FightRounds on _FightScreenState {
       _carverOverflow = 0;
       _carverChanged();
       _carverFeetUsed = false;
+      _inkerQuickUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
       _bastionShoulder = 0;

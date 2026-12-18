@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../combat/armour_meter.dart';
 import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
+import '../combat/inker_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
@@ -481,6 +482,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
   int _carverOverflow = 0;
   int _carverThroughRound = -1;
 
+  /// The Inker (inker_core.dart): whether the rogue carves Edge as a
+  /// striking face lands, its Edge (kept from round to round), this round's
+  /// Quick Hands used, and its hooks for the Edge bar.
+  bool _inker = false;
+  int _inkerEdge = 0;
+  bool _inkerQuickUsed = false;
+  InkerEdgeApi? _edgeApi;
+  final ValueNotifier<int> _inkerTick = ValueNotifier(0);
+
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.
   /// The Carver's Bastion (carver_bastion.dart): its kit this fight (by
@@ -944,6 +954,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _carver =
         carverCoreFor(session.professionId, tower: widget.modifiers.tower) &&
             (!widget.modifiers.tower || widget.modifiers.towerCarver);
+    // The Inker: the rogue's Edge, in a Tower climb on the reworked
+    // callings' rules (EncounterModifiers.towerCarver), as the Carver.
+    _inker =
+        inkerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
+            widget.modifiers.towerCarver;
+    if (_inker) {
+      inkerEdgeApi =
+          _edgeApi = InkerEdgeApi(edge: () => _inkerEdge, changes: _inkerTick);
+    }
     if (_carver) {
       _carverFeetOn = carverStarterFor(session.professionId, 'feet');
       _carverPriceOn = carverStarterFor(session.professionId, 'price');
@@ -1001,6 +1020,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
     }
     _drawerTick.dispose();
     _carverTick.dispose();
+    if (_edgeApi != null && identical(inkerEdgeApi, _edgeApi)) {
+      inkerEdgeApi = null;
+    }
+    _inkerTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();

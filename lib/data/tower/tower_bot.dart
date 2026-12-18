@@ -15,6 +15,7 @@ import 'tower_pace.dart';
 import 'dart:math';
 
 import '../../combat/carver_core.dart' show carverCoreFor;
+import '../../combat/inker_core.dart' show inkerCoreFor;
 import '../../combat/carver_bastion.dart';
 import '../../combat/drawer_rime.dart'
     show drawerRimeFor, rimeSkillsAt, rimeSpells, rimeSpellsAt;
@@ -192,6 +193,8 @@ SimFightOutcome towerBotFight({
     armourMeter: run.armourMeter,
     // The Carver (carver_core.dart), as the app's Tower fight.
     carverOn: carverCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    // The Inker, as the app's Tower fight (the same rules).
+    inkerOn: inkerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
     rimeSkills: rime ? rimeSkillsAt(floor.floor) : const {},
     character: hero,
     enemies: enemies,

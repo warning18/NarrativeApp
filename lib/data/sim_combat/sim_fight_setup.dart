@@ -57,8 +57,9 @@ extension _SimFightSetup on _SimFight {
         ? ProfessionCore.none
         : coreOfProfession(c.professionId);
     // The Inker's Edge (it shares the counter) opens at simInkerOpen.
-    fury =
-        core == ProfessionCore.flurry && simInkerEdgeTop > 0 ? simInkerOpen : 0;
+    fury = core == ProfessionCore.flurry && !inkerOn && simInkerEdgeTop > 0
+        ? simInkerOpen
+        : 0;
     fire = 0;
     trail = core == ProfessionCore.trail && c.diceFaces.isNotEmpty
         ? TrailDeck(c.diceFaces.length, random)

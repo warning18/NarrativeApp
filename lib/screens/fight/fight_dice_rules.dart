@@ -274,7 +274,14 @@ extension _FightDiceRules on _FightScreenState {
               (actor.isPlayer && _luckyCoinArmed ? _luckyCoinLuckBonus : 0)
           : 0,
       random: rollCritical ? _random : null,
-      forceCritical: surge || sureCrit,
+      // The Inker's Edge strike: both Flurry hits are sure criticals.
+      forceCritical: surge ||
+          sureCrit ||
+          (rollCritical &&
+              actor.isPlayer &&
+              strike &&
+              _inker &&
+              inkerEdgeReady(_inkerEdge)),
       alignmentLabel: _alignmentLabel,
       critChanceBonus: rollCritical
           ? actor.gear.critChance +
@@ -871,6 +878,7 @@ extension _FightDiceRules on _FightScreenState {
     switch (_core.core) {
       case ProfessionCore.flurry:
         if (result.damageDealt <= 0) return;
+        final edgeStrike = _inker && inkerEdgeReady(_inkerEdge);
         final second = _resolveFor(hero, face, skills, items, lang,
             surge: false, rollCritical: true, again: true);
         // The Pitch Hand: the second hit slows its target (step 3c).
@@ -891,8 +899,33 @@ extension _FightDiceRules on _FightScreenState {
           return ledgerCritical(r.damageDealt);
         }
 
+        // The Inker's Edge strike: Twist the Knife on a foe below half;
+        // Low Blow Weakens it; the Edge is spent (inker_core.dart).
+        var twist = 0;
+        if (edgeStrike) {
+          final key = _selectedTargets[hero.id];
+          final picked = key == null ? null : _enemyByKey(key);
+          final foe =
+              picked != null && picked.isAlive ? picked : _firstLivingEnemy();
+          if (foe != null) {
+            if (inkerStarter('twist') &&
+                foe.currentHealth * 2 < foe.maxHealth) {
+              twist = inkerTwistDamage;
+            }
+            if (inkerStarter('lowblow')) {
+              foe.statusEffects = applyStatusEffect(
+                  foe.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.weaken,
+                      remainingTurns: 1,
+                      magnitude: inkerLowBlowPercent));
+            }
+          }
+          _inkerEdge = 0;
+          _inkerTick.value++;
+        }
         result = coreResult(result,
-            damage: flurryDamage(hit(result), hit(second)),
+            damage: flurryDamage(hit(result), hit(second)) + twist,
             mana: result.manaGained +
                 (_core.has(Spec.relicbreaker)
                     ? _core.crits * _core.mods.relicMana

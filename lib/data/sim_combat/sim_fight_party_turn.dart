@@ -291,6 +291,17 @@ extension _SimFightPartyTurn on _SimFight {
           assigned.type, availableSkills[id] as Map<String, dynamic>?);
     }
 
+    // The Inker's Edge (inker_core.dart): the live rules when the climb
+    // plays it ([inkerOn]), else the sweep's own switches.
+    final edgeTop = core != ProfessionCore.flurry
+        ? 0
+        : inkerOn
+            ? inkerEdgeTop
+            : simInkerEdgeTop;
+    bool inkSt(String id) =>
+        inkerOn ? inkerStarter(id) : simInkerStarters.contains(id);
+    final lowBlow = inkerOn ? inkerLowBlowPercent : simInkerLowBlow;
+
     // The Inker (the rogue's rework): the last face rolled away this turn
     // is the shadow; Flurry's second hit plays it.
     final inker = core == ProfessionCore.flurry && simInkerOn;
@@ -370,11 +381,11 @@ extension _SimFightPartyTurn on _SimFight {
       // The fishing Carver (simCarverFish) rerolls for Fury: the notch of
       // a striking face stays, so it rolls again while one more could not
       // reach the top.
-      final edgeFish = simInkerEdgeTop > 0 &&
+      final edgeFish = edgeTop > 0 &&
           core == ProfessionCore.flurry &&
           simInkerFish == 1 &&
           strikes(face) &&
-          fury < simInkerEdgeTop &&
+          fury < edgeTop &&
           rolls < _maxRolls;
       final inkFish = (inker || simInkerSharpen > 0) &&
           core == ProfessionCore.flurry &&
@@ -414,15 +425,15 @@ extension _SimFightPartyTurn on _SimFight {
       // it lands, the one rolled away included.
       // Quick Hands (an Inker starter): once a turn, a face rolled away
       // that does not strike carves 1 Edge too.
-      if (simInkerEdgeTop > 0 &&
+      if (edgeTop > 0 &&
           core == ProfessionCore.flurry &&
           again &&
           !blank(face) &&
           !strikes(face) &&
           (!simInkerQuickUsed ||
               (simInkerKit.contains('sly') && simInkerQuickUses < 2)) &&
-          simInkerStarters.contains('quick') &&
-          fury < simInkerEdgeTop) {
+          inkSt('quick') &&
+          fury < edgeTop) {
         simInkerQuickUsed = true;
         simInkerQuickUses++;
         fury++;
@@ -430,11 +441,11 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // Edge (the Inker): a striking face carves 1 as it lands (the
       // Carver's fury counter, which the rogue does not use otherwise).
-      if (simInkerEdgeTop > 0 &&
+      if (edgeTop > 0 &&
           core == ProfessionCore.flurry &&
           !blank(face) &&
           strikes(face)) {
-        if (fury < simInkerEdgeTop) {
+        if (fury < edgeTop) {
           fury++;
         } else {
           simInkerCount.update('edgeOver', (n) => n + 1, ifAbsent: () => 1);
@@ -559,9 +570,9 @@ extension _SimFightPartyTurn on _SimFight {
           armor: armourMeter ? meter : 0,
         );
     // Edge at the top: the strike's Flurry hits are both sure criticals.
-    final edgeCrit = simInkerEdgeTop > 0 &&
+    final edgeCrit = edgeTop > 0 &&
         core == ProfessionCore.flurry &&
-        fury >= simInkerEdgeTop &&
+        fury >= edgeTop &&
         (attack || face.type == 'Skill');
     var result = rollFace(sure: sureCrit || edgeCrit);
     // The cores on the face (profession_cores.dart), and their
@@ -640,9 +651,7 @@ extension _SimFightPartyTurn on _SimFight {
     }
     // Twist the Knife (an Inker starter): an Edge strike on a foe below
     // half its health hits 2 harder.
-    if (edgeCrit &&
-        result.damageDealt > 0 &&
-        simInkerStarters.contains('twist')) {
+    if (edgeCrit && result.damageDealt > 0 && inkSt('twist')) {
       final t = dieTarget();
       if (t != null && t.health * 2 < t.maxHealth) {
         result = coreResult(result, damage: result.damageDealt + 2);
@@ -849,13 +858,13 @@ extension _SimFightPartyTurn on _SimFight {
         }
       }
       // Low Blow (an Inker starter): an Edge strike Weakens its target.
-      if (edgeCrit && simInkerStarters.contains('lowblow') && target.isAlive) {
+      if (edgeCrit && inkSt('lowblow') && target.isAlive) {
         target.statusEffects = applyStatusEffect(
             target.statusEffects,
             StatusEffect(
                 type: StatusEffectType.weaken,
                 remainingTurns: 1,
-                magnitude: simInkerLowBlow));
+                magnitude: lowBlow));
         simInkerCount.update('lowblow', (n) => n + 1, ifAbsent: () => 1);
       }
       // Venom (the Inker's kit): an Edge strike poisons its target.
