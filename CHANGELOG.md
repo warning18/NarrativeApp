@@ -16,6 +16,12 @@ isn't reconstructable from git history alone.
   - The dice are a third bigger on the board (d4/d6 60 to 80 px, the others about 20 more), so the face's mark reads; the dice tile is taller to hold them.
   - The starters are named under the bar while the bar is not full: "Ready: Quick Hands · Twist the Knife".
 
+## [2.10.377+1459]
+
+- The impact words cover the whole panel, and a critical throws blood (UX, the user's feedback of 18 December).
+  - A hit word ("Critical!", "Burning!", "Parry!"…) now spans the whole panel of whoever is hit, foe or player, not just the sprite's head.
+  - A critical adds blood to its word: irregular splashes, droplets thrown past the panel, a red rim and drips off its lower edge, in the Apollo reds and the pixel grid. No rule or number changes.
+
 ## [2.10.376+1458]
 
 - The callings' starters get Art's pictures, and the bars read cleanly (UX, the user's feedback of 18 December).
