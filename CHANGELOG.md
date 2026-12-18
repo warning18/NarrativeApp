@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.380+1459]
+
+- The impact words cover the whole panel, and a critical throws blood (UX, the user's feedback of 18 December).
+  - A hit word ("Critical!", "Burning!", "Parry!"…) now spans the whole panel of whoever is hit, foe or player, not just the sprite's head.
+  - A critical adds blood to its word: irregular splashes, droplets thrown past the panel, a red rim and drips off its lower edge, in the Apollo reds and the pixel grid. No rule or number changes.
+
 ## [2.10.376+1458]
 
 - The callings' starters get Art's pictures, and the bars read cleanly (UX, the user's feedback of 18 December).
