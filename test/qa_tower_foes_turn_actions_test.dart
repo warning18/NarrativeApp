@@ -135,16 +135,19 @@ class _Bar {
     );
   }
 
-  /// The button of [control]: a spell's by its name, the potion's and the
-  /// antidote's by their tooltips.
-  Finder button(String control) => find.descendant(
-      of: find.byWidgetPredicate((w) =>
-          w is Tooltip &&
-          (w.message ?? '').startsWith(
-              control == _potion || control == _antidote
-                  ? '$control ('
-                  : '$control · ')),
-      matching: find.byType(InkWell));
+  /// The button of [control]: the spells' (one button now, "Spells n/m"), the
+  /// potion's and the antidote's by their tooltips.
+  Finder button(String control) {
+    if (control == _bolt || control == _ward) {
+      return find.descendant(
+          of: find.byKey(const Key('spells_button')),
+          matching: find.byType(InkWell));
+    }
+    return find.descendant(
+        of: find.byWidgetPredicate(
+            (w) => w is Tooltip && (w.message ?? '').startsWith('$control (')),
+        matching: find.byType(InkWell));
+  }
 
   bool enabled(String control) => button(control)
       .evaluate()
@@ -206,6 +209,16 @@ class _Bar {
         reason: '$control takes no tap once the foes\' turn is over');
     expect(await fight.tapIfReachable(button(control)), isTrue,
         reason: 'a tap does not reach $control once the foes\' turn is over');
+    if (control == _bolt || control == _ward) {
+      // The list opened: pick the spell's row.
+      final row = find.byKey(Key(
+          'spell_row_${control == _bolt ? 'spell_arcane_bolt' : 'spell_mana_ward'}'));
+      for (var i = 0; i < 6 && row.evaluate().isEmpty; i++) {
+        await tester.pump(foesStep);
+      }
+      expect(await fight.tapIfReachable(row), isTrue,
+          reason: '$control is not in the open list');
+    }
     for (var i = 0; i < 12; i++) {
       await tester.pump(foesStep);
       if (targetSheet.evaluate().isNotEmpty &&
@@ -552,12 +565,17 @@ void main() {
         if (poking) {
           // The hand is being played, no foe has moved yet: the Bolt asks
           // for its target (two foes) and the sheet stays up.
-          final bolt = find.descendant(
-              of: find.byWidgetPredicate((w) =>
-                  w is Tooltip && (w.message ?? '').startsWith('$_bolt · ')),
+          // The spells sit behind one button: open the list, pick the Bolt.
+          final spells = find.descendant(
+              of: find.byKey(const Key('spells_button')),
               matching: find.byType(InkWell));
+          final bolt = find.byKey(const Key('spell_row_spell_arcane_bolt'));
           final sheet = find.textContaining('Choose a target');
           expect(fight.look().foesTurn, isFalse);
+          await fight.tapIfReachable(spells);
+          for (var i = 0; i < 6 && bolt.evaluate().isEmpty; i++) {
+            await fight.step();
+          }
           await fight.tapIfReachable(bolt);
           for (var i = 0; i < 12 && sheet.evaluate().isEmpty; i++) {
             await fight.step();
