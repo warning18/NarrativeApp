@@ -1421,8 +1421,38 @@ extension _FightView on _FightScreenState {
       }
     } else if (result.manaGained > 0) {
       icon = manaIcon;
-      text = '+${result.manaGained}';
       color = manaColor;
+      // A Drawer's Mana face pours its own value as it lands; what the face
+      // is worth beyond it (Wisdom's bonus, a critical) comes at confirm:
+      // say so, "+1 (+1)", with the sentence on a long press (QA #1671).
+      final poured = _drawer && actor.isPlayer ? _drawerPoured : 0;
+      final rest = result.manaGained - poured;
+      if (poured > 0 && rest > 0) {
+        return Tooltip(
+          message: tr(ref, 'mana_face_split_tip')
+              .replaceAll('{now}', '$poured')
+              .replaceAll('{rest}', '$rest'),
+          child: Row(
+            key: const Key('mana_face_split'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: IconSize.inline, color: color),
+              const SizedBox(width: 2),
+              Flexible(
+                child: Text('+$poured (+$rest)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: color)),
+              ),
+            ],
+          ),
+        );
+      }
+      text = '+${result.manaGained}';
     } else {
       return const SizedBox.shrink();
     }
