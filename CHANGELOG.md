@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.380+1462]
+
+- **Practice-fight words** (text only). The trainer's opening, reroll, confirm, foe-panel, mana, spell, Watchfire-burn, Aim-scatter and closing bubbles are reworded in English and French, shorter and in the Tower's voice. No rule, number or key changes.
+
 ## [2.10.378+1460]
 
 - **The Tower's practice fight** (the user's request: "how it is explained and discovered"). Before a climb, the Tower offers a short practice fight for the calling you picked: "A practice fight first?" on your first climb with that calling, then "Play the tutorial again?" on later climbs (with a "Don't ask again" box; Settings' Replay tutorials asks again). Skip goes straight to floor 1.
