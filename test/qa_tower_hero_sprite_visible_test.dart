@@ -13,21 +13,10 @@
 // sheet: the stage's fallback is the contract, UX-2's #1677). One hero in
 // the file: the stage caches its sheets in a static map, and a second stage
 // in one process did not paint in the test.
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
-
-List<String> _ids(String file, String key) {
-  final j = jsonDecode(File('assets/gamedata/$file').readAsStringSync());
-  final m = j is Map && j[key] != null ? j[key] : j;
-  return m is Map
-      ? m.keys.cast<String>().toList()
-      : [for (final e in m as List) (e as Map)['id'] as String];
-}
 
 Future<void> _real(WidgetTester tester, [int ms = 80]) async {
   await tester.runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
