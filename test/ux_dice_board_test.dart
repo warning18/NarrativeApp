@@ -94,6 +94,37 @@ Future<void> _tapRoll(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.casino));
 }
 
+/// The die tiles of the board. They appear once the roll has landed and the
+/// dice pictures have decoded (real time: a loaded runner is slow), so wait
+/// for them, up to 12 s, and fail with a clear message when they never come
+/// (QA's flake: a fixed number of pumps ran out on CI).
+Finder _dieTiles() => find.byWidgetPredicate((w) =>
+    w.key is ValueKey &&
+    '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+
+Future<void> _waitForTiles(WidgetTester tester) async {
+  final tiles = _dieTiles();
+  final roll = find.ancestor(
+      of: find.byIcon(Icons.casino),
+      matching: find.bySubtype<ButtonStyleButton>());
+  for (var i = 0; i < 120 && tiles.evaluate().isEmpty; i++) {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+    // A tap on Roll that landed while the foes were still throwing is ignored
+    // by the fight (no roll starts): if the button is idle and no die is on
+    // the board after a few seconds, tap it again.
+    if (i % 30 == 29 &&
+        tiles.evaluate().isEmpty &&
+        roll.evaluate().isNotEmpty &&
+        tester.widget<ButtonStyleButton>(roll.first).onPressed != null) {
+      await tester.tap(find.byIcon(Icons.casino));
+    }
+  }
+  expect(tiles.evaluate(), isNotEmpty,
+      reason: 'the die tiles never appeared after the roll');
+}
+
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
@@ -132,9 +163,8 @@ void main() {
         expect((painter! as DieBurstPainter).outline, isTrue);
       }
     }
-    final tile = find.byWidgetPredicate((w) =>
-        w.key is ValueKey &&
-        '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+    await _waitForTiles(tester);
+    final tile = _dieTiles();
     await tester.tap(tile.first);
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(
@@ -177,9 +207,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await shot('state-1-rolled');
-    final tile = find.byWidgetPredicate((w) =>
-        w.key is ValueKey &&
-        '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+    await _waitForTiles(tester);
+    final tile = _dieTiles();
     await tester.tap(tile.first);
     for (var i = 0; i < 12; i++) {
       await tester.runAsync(
