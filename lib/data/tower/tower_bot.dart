@@ -150,6 +150,11 @@ SimFightOutcome towerBotFight({
   ];
   hero.knownSpells.addAll(rimeLent);
   simDrawerBand = floor.floor >= 10 ? 'f10+' : 'f1-9';
+  // The Inker's trial kit (sweep only, until it is built), by floor.
+  simInkerKit = {
+    if (simInkerVenomFloor > 0 && floor.floor >= simInkerVenomFloor) 'venom',
+    if (simInkerSlyFloor > 0 && floor.floor >= simInkerSlyFloor) 'sly',
+  };
   // The Carver's Bastion (carver_bastion.dart): until the orientations are
   // chosen at creation, the sweep gives its kit by floor; Tower Face takes
   // the first Guard's place on the die, Bastion Slam the first plain

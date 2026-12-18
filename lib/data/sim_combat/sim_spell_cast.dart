@@ -73,6 +73,42 @@ int simCarverOverflow = 0;
 bool simCarverFeetUsed = false;
 bool simCarverPriceUsed = false;
 
+/// The sweep's Inker (the rogue's rework, docs/proposals/inker-skills.md):
+/// whether it plays, its fishing (1: a striking face that lands while no
+/// shadow is held is rerolled, so it becomes the shadow), and its counts.
+bool simInkerOn = false;
+int simInkerFish = 0;
+
+/// Sharpen: the critical chance (percent) each face rolled away this turn
+/// adds to the turn's strikes (0: off).
+int simInkerSharpen = 0;
+
+/// Edge (the Inker): its top (0: off). A striking face carves 1 Edge as it
+/// lands; at the top the next strike's Flurry hits are both sure criticals
+/// and spend it.
+int simInkerEdgeTop = 0;
+
+/// The Inker's starters the sweep plays ('quick', 'lowblow', 'twist'), and
+/// this turn's Quick Hands used.
+Set<String> simInkerStarters = const {};
+bool simInkerQuickUsed = false;
+
+/// Low Blow's Weaken (percent).
+int simInkerLowBlow = 20;
+
+/// The Edge a fight opens with.
+int simInkerOpen = 0;
+
+/// The Inker's trial kit the sweep's rogue holds this fight ('venom' from
+/// floor 3, 'sly' from floor 6), set by the Tower's bot by floor; and the
+/// floors they come on (0: off).
+Set<String> simInkerKit = const {};
+int simInkerVenomFloor = 0;
+int simInkerSlyFloor = 0;
+int simInkerQuickUses = 0;
+int simInkerVenomPower = 2;
+final Map<String, int> simInkerCount = {};
+
 /// The Bastion kit the sweep's Carver holds this fight (carver_bastion.dart),
 /// set by the Tower's bot by floor; empty outside a Bastion fight.
 Set<BastionSkill> simBastionKit = const {};

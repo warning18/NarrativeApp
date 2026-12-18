@@ -79,6 +79,17 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simDrawerCastsAfter,
         simDrawerFish,
         simDrawerTally,
+        simInkerCount,
+        simInkerEdgeTop,
+        simInkerFish,
+        simInkerLowBlow,
+        simInkerOn,
+        simInkerOpen,
+        simInkerSharpen,
+        simInkerSlyFloor,
+        simInkerStarters,
+        simInkerVenomFloor,
+        simInkerVenomPower,
         simRimeBuilds,
         simRimeFreezes,
         simRimeLine,
@@ -353,6 +364,37 @@ void main() {
       carverStartersOnly = part.substring(5).split('+').toSet();
     }
   }
+  // TOWER_SWEEP_INKER=on[,fish]: the rogue's Inker (the shadow).
+  final inkerSw = sweepEnv('TOWER_SWEEP_INKER', 'live').split(',');
+  if (inkerSw.contains('shadow')) simInkerOn = true;
+  if (inkerSw.contains('fish')) simInkerFish = 1;
+  if (inkerSw.contains('fishall')) simInkerFish = 2;
+  for (final part in inkerSw) {
+    if (part.startsWith('vp=')) {
+      simInkerVenomPower = int.parse(part.substring(3));
+    }
+    if (part.startsWith('venom=')) {
+      simInkerVenomFloor = int.parse(part.substring(6));
+    }
+    if (part.startsWith('sly=')) {
+      simInkerSlyFloor = int.parse(part.substring(4));
+    }
+    if (part.startsWith('open=')) {
+      simInkerOpen = int.parse(part.substring(5));
+    }
+    if (part.startsWith('lb=')) {
+      simInkerLowBlow = int.parse(part.substring(3));
+    }
+    if (part.startsWith('st=')) {
+      simInkerStarters = part.substring(3).split('+').toSet();
+    }
+    if (part.startsWith('edge=')) {
+      simInkerEdgeTop = int.parse(part.substring(5));
+    }
+    if (part.startsWith('sharp=')) {
+      simInkerSharpen = int.parse(part.substring(6));
+    }
+  }
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
@@ -532,6 +574,8 @@ void main() {
     if (simDrawerTally.isNotEmpty) print('DRAWER $simDrawerTally');
     // ignore: avoid_print
     if (simCarverCount.isNotEmpty) print('CARVER $simCarverCount');
+    // ignore: avoid_print
+    if (simInkerCount.isNotEmpty) print('INKER $simInkerCount');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 
