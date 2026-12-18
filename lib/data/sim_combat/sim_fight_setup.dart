@@ -84,6 +84,7 @@ extension _SimFightSetup on _SimFight {
     specGold = 0;
     specFed = <_SimEnemy>{};
     broadsideUsed = false;
+    simAimPatienceUsed = false;
 
     // The signs' lend for the fight: its stats, a higher max health (full
     // stays full, a running pact may take a share off the top) and mana.

@@ -114,6 +114,32 @@ extension _FightRounds on _FightScreenState {
     _kindlerTick.value++;
   }
 
+  /// The Tracker (tracker_core.dart): [face], just landed on the player's
+  /// die, carves 1 Aim if it strikes (past the top the Aim scatters);
+  /// Steady Breath: once a round, a face that does not strike carves 1 too.
+  void _trackerOnFace(DiceFaceResult face, Map<String, dynamic> skills) {
+    if (face.type == 'Empty') return;
+    final skill = face.type == 'Skill'
+        ? skills[face.linkedSkillID.isEmpty
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
+        : null;
+    if (carverFaceStrikes(face.type, skill)) {
+      final patience = trackerStarter('patience') && !_trackerPatienceUsed;
+      final cut = trackerCarve(_trackerAim, patience: patience);
+      if (cut.scattered && patience) _trackerPatienceUsed = true;
+      _trackerAim = cut.aim;
+    } else if (!_trackerBreathUsed &&
+        trackerStarter('breath') &&
+        _trackerAim < trackerAimTop) {
+      _trackerBreathUsed = true;
+      _trackerAim++;
+    } else {
+      return;
+    }
+    _trackerTick.value++;
+  }
+
   /// The Inker (inker_core.dart): [face], just landed on the player's
   /// die, carves 1 Edge if it strikes; Quick Hands: once a round, a face
   /// [rolledAway] that does not strike carves 1 too.
@@ -355,6 +381,15 @@ extension _FightRounds on _FightScreenState {
           if (!actor.isPlayer || face == null) continue;
           if (isReroll && _lockedActorIds.contains(actor.id)) continue;
           _kindlerOnFace(actor, face, skills);
+        }
+      }
+      // The Tracker carves Aim as a striking face lands (a kept die once).
+      if (_tracker) {
+        for (final actor in acting) {
+          final face = rolled[actor.id];
+          if (!actor.isPlayer || face == null) continue;
+          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
+          _trackerOnFace(face, skills);
         }
       }
       // The Inker carves Edge as a striking face lands (a kept die once).
@@ -1056,6 +1091,7 @@ extension _FightRounds on _FightScreenState {
       _carverFeetUsed = false;
       _inkerQuickUsed = false;
       _kindlerWardUsed = false;
+      _trackerBreathUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
       _bastionShoulder = 0;
@@ -1327,6 +1363,7 @@ extension _FightRounds on _FightScreenState {
       _carverFeetUsed = false;
       _inkerQuickUsed = false;
       _kindlerWardUsed = false;
+      _trackerBreathUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
       _bastionShoulder = 0;

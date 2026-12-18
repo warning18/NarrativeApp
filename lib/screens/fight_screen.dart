@@ -11,6 +11,7 @@ import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
 import '../combat/inker_core.dart';
 import '../combat/kindler_core.dart';
+import '../combat/tracker_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
@@ -501,6 +502,16 @@ class _FightScreenState extends ConsumerState<FightScreen>
   KindlerFireApi? _fireApi;
   final ValueNotifier<int> _kindlerTick = ValueNotifier(0);
 
+  /// The Tracker (tracker_core.dart): whether the ranger carves Aim as a
+  /// striking face lands, its Aim (kept from round to round), this round's
+  /// Steady Breath and this fight's Patience used, and its hooks.
+  bool _tracker = false;
+  int _trackerAim = 0;
+  bool _trackerBreathUsed = false;
+  bool _trackerPatienceUsed = false;
+  TrackerAimApi? _aimApi;
+  final ValueNotifier<int> _trackerTick = ValueNotifier(0);
+
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.
   /// The Carver's Bastion (carver_bastion.dart): its kit this fight (by
@@ -985,6 +996,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
           },
           changes: _kindlerTick);
     }
+    // The Tracker: the ranger's Aim, in a Tower climb on the reworked
+    // callings' rules, as the Carver.
+    _tracker =
+        trackerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
+            widget.modifiers.towerCarver;
+    if (_tracker) {
+      trackerAimApi = _aimApi =
+          TrackerAimApi(aim: () => _trackerAim, changes: _trackerTick);
+    }
     if (_inker) {
       inkerEdgeApi =
           _edgeApi = InkerEdgeApi(edge: () => _inkerEdge, changes: _inkerTick);
@@ -1054,6 +1074,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
       kindlerFireApi = null;
     }
     _kindlerTick.dispose();
+    if (_aimApi != null && identical(trackerAimApi, _aimApi)) {
+      trackerAimApi = null;
+    }
+    _trackerTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();

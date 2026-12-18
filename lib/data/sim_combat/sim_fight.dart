@@ -48,6 +48,7 @@ class _SimFight {
     this.carverOn = false,
     this.inkerOn = false,
     this.kindlerOn = false,
+    this.trackerOn = false,
     this.rimeSkills = const {},
   });
 
@@ -117,6 +118,15 @@ class _SimFight {
   /// Whether the cleric plays the Kindler (kindler_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simKindle).
   final bool kindlerOn;
+
+  /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
+  /// bot says so; else the sweep's own switches (simAimTop).
+  final bool trackerOn;
+  int get aimTop => trackerOn ? trackerAimTop : simAimTop;
+  double get aimMult => trackerOn ? trackerCalledShot : simAimMult;
+  bool get aimBust => trackerOn || simAimBust;
+  bool aimSt(String id) =>
+      trackerOn ? trackerStarter(id) : simAimStarters.contains(id);
   int get kindleFire => kindlerOn ? kindlerKindle : simKindle;
   bool kindleSt(String id) =>
       kindlerOn ? kindlerStarter(id) : simKindleStarters.contains(id);
