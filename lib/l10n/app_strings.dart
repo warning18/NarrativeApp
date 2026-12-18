@@ -4936,6 +4936,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_basic_unit_heal': {AppLanguage.en: 'health', AppLanguage.fr: 'santé'},
   'tower_basic_unit_mana': {AppLanguage.en: 'mana', AppLanguage.fr: 'mana'},
+  // The Drawer's own word (callingLabelKeys): today's text until
+  // Narrative's ink names.
+  'tower_basic_unit_mana_mage': {
+    AppLanguage.en: 'mana',
+    AppLanguage.fr: 'mana'
+  },
   'tower_basic_rank_text_attack': {
     AppLanguage.en: 'Every Attack face on every die you hold: +1 damage.',
     AppLanguage.fr:
@@ -9590,6 +9596,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'GIVRE FONDU'
   },
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys): today's text until
+  // Narrative's ink names.
+  'mana_label_mage': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
   'spells_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
   // The Drawer's own word (callingLabelKeys): today's text until
   // Narrative's ink names.
@@ -10809,7 +10818,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana pool',
     AppLanguage.fr: 'Réserve de mana'
   },
+  // The Drawer's own word (callingLabelKeys): today's text until
+  // Narrative's ink names.
+  'mana_pool_label_mage': {
+    AppLanguage.en: 'Mana pool',
+    AppLanguage.fr: 'Réserve de mana'
+  },
   'mana_pool_desc': {
+    AppLanguage.en:
+        '4 plus half of your Intelligence or Wisdom, whichever is higher.',
+    AppLanguage.fr:
+        '4 plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
+  },
+  // The Drawer's own word (callingLabelKeys): today's text until
+  // Narrative's ink names.
+  'mana_pool_desc_mage': {
     AppLanguage.en:
         '4 plus half of your Intelligence or Wisdom, whichever is higher.',
     AppLanguage.fr:
@@ -19680,8 +19703,12 @@ const Set<String> callingLabelKeys = {
   'face_kind_mana',
   'face_mana_label',
   'filter_mana',
+  'mana_label',
+  'mana_pool_desc',
+  'mana_pool_label',
   'spells_button_label',
   'spells_label',
+  'tower_basic_unit_mana',
 };
 
 /// The calling of the hero on screen, for [trFor] calls that name none: the

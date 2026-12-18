@@ -18,13 +18,17 @@ void main() {
     });
   });
 
-  test('the five keys, each with its mage variant', () {
+  test('the nine keys, each with its mage variant', () {
     expect(callingLabelKeys, {
       'face_kind_mana',
       'face_mana_label',
       'filter_mana',
+      'mana_label',
+      'mana_pool_desc',
+      'mana_pool_label',
       'spells_button_label',
       'spells_label',
+      'tower_basic_unit_mana',
     });
     for (final key in callingLabelKeys) {
       for (final lang in AppLanguage.values) {
