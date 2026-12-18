@@ -1124,8 +1124,9 @@ extension _FightDiceRules on _FightScreenState {
         ? _enemies.where((e) => e.isAlive).toList()
         : [if (first != null) first];
     if (targets.isEmpty) return;
+    // The Kindler's heals burn once, not twice (kindler_core.dart).
     final raw = (healing *
-            watchfireHealBurnShare *
+            (_kindler ? kindlerHealBurnShare : watchfireHealBurnShare) *
             (_core.has(Spec.beacon) ? _core.mods.beaconBurn : 1))
         .round();
     for (final target in targets) {
@@ -1182,8 +1183,21 @@ extension _FightDiceRules on _FightScreenState {
         !_core.fireLingered) {
       _core.fireLingered = true;
     } else {
-      _core.fire = 0;
+      // Bank the Coals (a Kindler starter): a quarter of the fire stays.
+      _core.fire = _kindler && kindlerStarter('coals')
+          ? kindlerCoalsLeft(_core.fire)
+          : 0;
       _core.fireLingered = false;
+    }
+    if (_kindler) {
+      // Sanctuary (a Kindler starter): the round's burn heals.
+      if (kindlerStarter('sanctuary')) {
+        for (final hero in _party.where((m) => m.isPlayer)) {
+          hero.currentHealth =
+              min(hero.maxHealth, hero.currentHealth + kindlerSanctuaryHeal);
+        }
+      }
+      _kindlerTick.value++;
     }
     if (targets.isEmpty) return false;
     for (final target in targets) {

@@ -187,6 +187,7 @@ extension _SimFightPartyTurn on _SimFight {
     simDrawerVeinUsed = false;
     simDrawerBrimmed = false;
     simCarverOverflow = 0;
+    simKindleWardUsed = false;
     simInkerQuickUsed = false;
     simInkerQuickUses = 0;
     simCarverFeetUsed = false;
@@ -307,6 +308,20 @@ extension _SimFightPartyTurn on _SimFight {
     final inker = core == ProfessionCore.flurry && simInkerOn;
     DiceFaceResult? shadow;
 
+    // Whether a landed face kindles (a Mana face, or a Skill face that
+    // heals or gives mana).
+    bool kindles(DiceFaceResult f) {
+      final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
+          c.diceSkillAssignments[f.faceIndex.toString()]);
+      if (assigned.type == 'Mana' || assigned.type == 'Heal') return true;
+      if (assigned.type != 'Skill') return false;
+      final skill = availableSkills[assigned.linkedSkillID.isEmpty
+          ? 'heavy_attack'
+          : assigned.linkedSkillID] as Map<String, dynamic>?;
+      return ((skill?['healAmount'] as num?) ?? 0) > 0 ||
+          ((skill?['manaGain'] as num?) ?? 0) > 0;
+    }
+
     void carve(DiceFaceResult f) {
       if (!strikes(f)) return;
       final cut = carverCarve(fury);
@@ -423,6 +438,28 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // The Carver's core (carver_core.dart): a striking face carves as
       // it lands, the one rolled away included.
+      // Kindle (the cleric's rework): a kindling face feeds the Watchfire
+      // as it lands, the one rolled away included.
+      // Ember Ward (a Kindler starter): once a turn, a Defend face rolled
+      // away kindles too.
+      final wardKindles = kindleFire > 0 &&
+          core == ProfessionCore.watchfire &&
+          again &&
+          !simKindleWardUsed &&
+          kindleSt('ward') &&
+          applyFaceAssignment(face, c.diceFaces[face.faceIndex],
+                      c.diceSkillAssignments[face.faceIndex.toString()])
+                  .type ==
+              'Defend';
+      if (wardKindles) simKindleWardUsed = true;
+      if (kindleFire > 0 &&
+          core == ProfessionCore.watchfire &&
+          !blank(face) &&
+          (kindles(face) || wardKindles)) {
+        fire =
+            min((c.maxHealth * watchfireCapShare).round(), fire + kindleFire);
+        simKindleCount.update('kindle', (n) => n + 1, ifAbsent: () => 1);
+      }
       // Quick Hands (an Inker starter): once a turn, a face rolled away
       // that does not strike carves 1 Edge too.
       if (edgeTop > 0 &&
@@ -993,7 +1030,7 @@ extension _SimFightPartyTurn on _SimFight {
           first,
       ]) {
         final burn = (heal *
-                watchfireHealBurnShare *
+                (kindleFire > 0 ? kindleHealBurn : watchfireHealBurnShare) *
                 (has(Spec.beacon) ? mods.beaconBurn : 1))
             .round();
         burnTarget.health = max(

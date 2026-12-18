@@ -94,6 +94,26 @@ extension _FightRounds on _FightScreenState {
     if (_carver) _carverTick.value++;
   }
 
+  /// The Kindler (kindler_core.dart): [face], just landed on the player's
+  /// die, kindles the Watchfire if it is a kindling face; Ember Ward: once a
+  /// round, a Defend face [rolledAway] kindles too.
+  void _kindlerOnFace(
+      _PartyMember actor, DiceFaceResult face, Map<String, dynamic> skills,
+      {bool rolledAway = false}) {
+    final skill = face.type == 'Skill'
+        ? skills[face.linkedSkillID] as Map<String, dynamic>?
+        : null;
+    final kindles = !rolledAway && kindlerFaceKindles(face.type, skill);
+    final ward = rolledAway &&
+        face.type == 'Defend' &&
+        !_kindlerWardUsed &&
+        kindlerStarter('ward');
+    if (!kindles && !ward) return;
+    if (ward) _kindlerWardUsed = true;
+    _core.fire = kindlerFireAfter(_core.fire, kindlerKindle, actor.maxHealth);
+    _kindlerTick.value++;
+  }
+
   /// The Inker (inker_core.dart): [face], just landed on the player's
   /// die, carves 1 Edge if it strikes; Quick Hands: once a round, a face
   /// [rolledAway] that does not strike carves 1 too.
@@ -289,6 +309,15 @@ extension _FightRounds on _FightScreenState {
       _landing = true;
       _rollingTo = const {};
       _rollCount = rollNumber;
+      // Ember Ward (the Kindler): a Defend face rolled away.
+      if (_kindler && isReroll) {
+        for (final actor in acting) {
+          final before = _currentFaces[actor.id];
+          if (!actor.isPlayer || before == null) continue;
+          if (_lockedActorIds.contains(actor.id)) continue;
+          _kindlerOnFace(actor, before, skills, rolledAway: true);
+        }
+      }
       // Quick Hands (the Inker): a face rolled away that does not strike.
       if (_inker && isReroll) {
         for (final actor in acting) {
@@ -317,6 +346,15 @@ extension _FightRounds on _FightScreenState {
           if (!actor.isPlayer || face == null) continue;
           if (isReroll && _lockedActorIds.contains(actor.id)) continue;
           _drawerPourFace(actor, face);
+        }
+      }
+      // The Kindler kindles as a kindling face lands (a kept die once).
+      if (_kindler) {
+        for (final actor in acting) {
+          final face = rolled[actor.id];
+          if (!actor.isPlayer || face == null) continue;
+          if (isReroll && _lockedActorIds.contains(actor.id)) continue;
+          _kindlerOnFace(actor, face, skills);
         }
       }
       // The Inker carves Edge as a striking face lands (a kept die once).
@@ -1017,6 +1055,7 @@ extension _FightRounds on _FightScreenState {
       _carverChanged();
       _carverFeetUsed = false;
       _inkerQuickUsed = false;
+      _kindlerWardUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
       _bastionShoulder = 0;
@@ -1287,6 +1326,7 @@ extension _FightRounds on _FightScreenState {
       _carverChanged();
       _carverFeetUsed = false;
       _inkerQuickUsed = false;
+      _kindlerWardUsed = false;
       _bastionOverbuiltUsed = false;
       _bastionArtsUsed.clear();
       _bastionShoulder = 0;
