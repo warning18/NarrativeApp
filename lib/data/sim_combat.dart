@@ -35,6 +35,7 @@ import '../combat/status_effect.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
+import '../combat/inker_core.dart';
 import '../combat/drawer_core.dart'
     show
         ashWellDiscountFor,
@@ -1214,6 +1215,7 @@ SimFightOutcome simulateSimFight({
   bool foeRealDice = false,
   bool armourMeter = false,
   bool carverOn = false,
+  bool inkerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
   recap?.foesRolled(
@@ -1258,6 +1260,7 @@ SimFightOutcome simulateSimFight({
     foeRealDice: foeRealDice,
     armourMeter: armourMeter,
     carverOn: carverOn,
+    inkerOn: inkerOn,
     rimeSkills: rimeSkills,
   ).._setup();
   return fight.run();

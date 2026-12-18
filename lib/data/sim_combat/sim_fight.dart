@@ -46,6 +46,7 @@ class _SimFight {
     this.anomaly,
     this.armourMeter = false,
     this.carverOn = false,
+    this.inkerOn = false,
     this.rimeSkills = const {},
   });
 
@@ -107,6 +108,10 @@ class _SimFight {
   /// Whether the warrior plays the Carver (carver_core.dart): the Tower's
   /// bot says so; a story fight only with carverStoryOn.
   final bool carverOn;
+
+  /// Whether the rogue plays the Inker (inker_core.dart): the Tower's bot
+  /// says so.
+  final bool inkerOn;
   int meter = 0;
 
   /// The Drawer's Rime (drawer_rime.dart): its passives held this fight,
