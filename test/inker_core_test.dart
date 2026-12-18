@@ -1,6 +1,6 @@
 // The Inker's core (inker_core.dart): the rogue carves 1 Edge as a striking
 // face lands, a face rolled away keeps its notch; at the top the next strike
-// is an Edge strike. Off until UX-2's Edge bar is in; Tower only.
+// is an Edge strike. Live since v2.10.375 (the user's go), after UX-2's Edge bar; Tower only.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/inker_core.dart';
@@ -20,11 +20,12 @@ void main() {
     });
 
     test('only the rogue, only in the Tower, only when on', () {
-      expect(inkerCoreLive, isFalse, reason: 'on once the Edge bar is in');
+      expect(inkerCoreLive, isTrue, reason: "the user's go");
+      expect(inkerCoreFor('rogue'), isTrue);
+      inkerCoreOverride = false;
+      addTearDown(() => inkerCoreOverride = null);
       expect(inkerCoreFor('rogue'), isFalse);
       inkerCoreOverride = true;
-      addTearDown(() => inkerCoreOverride = null);
-      expect(inkerCoreFor('rogue'), isTrue);
       expect(inkerCoreFor('rogue', tower: false), isFalse);
       expect(inkerCoreFor('warrior'), isFalse);
     });

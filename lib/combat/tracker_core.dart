@@ -18,8 +18,8 @@ import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 import 'starters_by_floor.dart' show starterOpen;
 
-/// Off until UX-2's Aim bar is in (the user's go: on once the bar is).
-const bool trackerCoreLive = false;
+/// Live since v2.10.375 (the user's go, with UX-2's Aim bar).
+const bool trackerCoreLive = true;
 
 @visibleForTesting
 bool? trackerCoreOverride;
