@@ -503,6 +503,15 @@ extension _FightControls on _FightScreenState {
                   DrawerStarter.openVein: !_drawerVeinUsed,
                   DrawerStarter.twoHands: !_drawerHandsUsed,
                 },
+                lockedFloor: {
+                  for (final e in const {
+                    DrawerStarter.brimmingHand: 'brim',
+                    DrawerStarter.openVein: 'vein',
+                    DrawerStarter.twoHands: 'hands',
+                  }.entries)
+                    if (!starterOpen('mage', e.value))
+                      e.key: _starterFloor('mage', e.value),
+                },
                 onTap: _showDrawerStarters,
               ),
             ],
@@ -684,6 +693,71 @@ extension _FightControls on _FightScreenState {
     );
   }
 
+  /// The Tower floor that opens [calling]'s starter [id] (1, then 5, 10).
+  int _starterFloor(String calling, String id) {
+    final i = starterOrder[calling]?.indexOf(id) ?? 0;
+    return switch (i) {
+      0 => 1,
+      1 => starterSecondFloor,
+      _ => starterThirdFloor
+    };
+  }
+
+  /// A calling's starters as glyphs, in unlock order: locked (the floor on
+  /// it) until their floor, then ready or used ([m]: an icon and, where the
+  /// starter has a state, whether it is used).
+  List<CoreStarterSpec> _coreStarters(
+      String calling, Map<String, (IconData, bool?)> m) {
+    return [
+      for (final id in starterOrder[calling] ?? const <String>[])
+        if (m[id] != null)
+          CoreStarterSpec(
+            id: id,
+            icon: m[id]!.$1,
+            floor: _starterFloor(calling, id),
+            state: !starterOpen(calling, id)
+                ? StarterState.locked
+                : (m[id]!.$2 ?? false)
+                    ? StarterState.used
+                    : StarterState.ready,
+          ),
+    ];
+  }
+
+  /// The sheet that names a calling's three starters (its (i)).
+  Future<void> _showCoreStarters(String calling, String titleKey) {
+    return showInkSheet<void>(
+      context: context,
+      scrollControlled: false,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Padding(
+            key: const Key('core_starters_sheet'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr(ref, 'drawer_starters_title'),
+                    style: theme.textTheme.titleMedium),
+                for (final id in starterOrder[calling] ?? const <String>[]) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                      '${tr(ref, 'starter_${calling}_$id')} · '
+                      '${starterOpen(calling, id) ? tr(ref, 'drawer_starter_ready') : tr(ref, 'starter_locked').replaceAll('{n}', '${_starterFloor(calling, id)}')}',
+                      style: theme.textTheme.titleSmall),
+                  Text(tr(ref, 'starter_${calling}_${id}_tip'),
+                      style: theme.textTheme.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// The rogue's Edge, the cleric's Fire or the ranger's Aim above the mana
   /// row (widgets/core_bars.dart); nothing for the other callings. Each shows
   /// only while its calling's core is live in this fight.
@@ -706,6 +780,12 @@ extension _FightControls on _FightScreenState {
               top: inkerEdgeTop,
               color: Palette.edgeSteel,
               readyLabel: tr(ref, 'edge_ready'),
+              starters: _coreStarters('rogue', {
+                'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
+                'twist': (Icons.content_cut, null),
+                'lowblow': (Icons.trending_down, null),
+              }),
+              onInfo: () => _showCoreStarters('rogue', 'edge_label'),
             );
           }
           if (_kindler) {
@@ -720,8 +800,13 @@ extension _FightControls on _FightScreenState {
               top: cap,
               color: Palette.flame.shade900,
               showCount: true,
-              note: tr(ref, 'fire_note'),
               readyLabel: tr(ref, 'fire_full'),
+              starters: _coreStarters('cleric', {
+                'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
+                'coals': (Icons.local_fire_department_outlined, null),
+                'sanctuary': (Icons.add_circle_outline, null),
+              }),
+              onInfo: () => _showCoreStarters('cleric', 'fire_label'),
             );
           }
           return CoreBar(
@@ -731,6 +816,15 @@ extension _FightControls on _FightScreenState {
             top: trackerAimTop,
             color: Palette.aimGreen,
             readyLabel: tr(ref, 'aim_called_shot'),
+            warn: (_aimApi?.nextScatters() ?? false)
+                ? tr(ref, 'aim_scatter_warn')
+                : null,
+            starters: _coreStarters('ranger', {
+              'breath': (Icons.air, _aimApi?.breathUsed()),
+              'hobble': (Icons.call_split, null),
+              'patience': (Icons.hourglass_empty, _aimApi?.patienceUsed()),
+            }),
+            onInfo: () => _showCoreStarters('ranger', 'aim_label'),
           );
         },
       ),

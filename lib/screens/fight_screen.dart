@@ -11,7 +11,13 @@ import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
 import '../combat/inker_core.dart';
 import '../combat/kindler_core.dart';
-import '../combat/starters_by_floor.dart' show starterTowerFloor;
+import '../combat/starters_by_floor.dart'
+    show
+        starterOpen,
+        starterOrder,
+        starterSecondFloor,
+        starterThirdFloor,
+        starterTowerFloor;
 import '../combat/tracker_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
