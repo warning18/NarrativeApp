@@ -43,6 +43,8 @@ import 'package:narrative_data_app/combat/inker_core.dart'
     show inkerCoreOverride;
 import 'package:narrative_data_app/combat/kindler_core.dart'
     show kindlerCoreOverride;
+import 'package:narrative_data_app/combat/starters_by_floor.dart'
+    show startersByFloorOverride;
 import 'package:narrative_data_app/combat/tracker_core.dart'
     show trackerCoreOverride;
 import 'package:narrative_data_app/combat/carver_core.dart'
@@ -440,6 +442,10 @@ void main() {
     if (part.startsWith('st=')) {
       simAimStarters = part.substring(3).split('+').toSet();
     }
+  }
+  // TOWER_SWEEP_STARTERS_FLOOR=on: the starters unlock by floor.
+  if (sweepEnv('TOWER_SWEEP_STARTERS_FLOOR', '') == 'on') {
+    startersByFloorOverride = true;
   }
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;

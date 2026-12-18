@@ -19,6 +19,7 @@ import 'dart:math';
 
 import 'face_keywords.dart' show painHealthShare;
 import 'profession_cores.dart' show furyMax;
+import 'starters_by_floor.dart' show starterOpen;
 
 /// Live since v2.10.362 (the user's go, once the Fury bar was in).
 const bool carverCoreLive = true;
@@ -105,7 +106,8 @@ Set<String>? carverStartersOnly;
 bool carverStarterFor(String? professionId, String id) =>
     carverCoreFor(professionId) &&
     carverStartersOn &&
-    (carverStartersOnly?.contains(id) ?? true);
+    (carverStartersOnly?.contains(id) ?? true) &&
+    starterOpen('warrior', id);
 
 /// The open fight's Fury, for the Fury bar (UX) and the tests: Fury now,
 /// and what the round carved past the top (the bar's OVER +N).
