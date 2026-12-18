@@ -50,7 +50,8 @@ void main() {
         reason: 'the careful cleric wins far more than the retune allows');
     // v2.10.326 (proposal A, Smite ×1.15): was 10 / 1415.
     // v2.10.335 (rules 22): was 7 / 1355.
-    expect(pin, (top: 10, floorSum: 1372));
+    // v2.10.375 (the Kindler live for the cleric in the Tower): was 10 / 1372.
+    expect(pin, (top: 13, floorSum: 1425));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
