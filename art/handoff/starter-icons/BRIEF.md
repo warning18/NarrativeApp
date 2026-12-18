@@ -6,3 +6,6 @@ Cost 14 gens of the cap 27 (9 first tries, 5 retries: quick_hands twice, low_blo
 
 ## Twist the Knife redrawn (user's request, 18 Dec; 3 gens, total 17 of the cap 27)
 `starter_rogue_twist_16.png` and `_32.png` replaced: PixelLab drew three bold daggers but never the twist (the ring is lost whatever the prompt), so the dagger (a thick wide blade, from the third try) is reduced to 12 px and the twist is a circular arrow ring with an arrowhead drawn by code behind it, in the rogue ramp. Board `docs/art/boards/starter-twist-redraw.png` (before, new 32, new 16). The earlier dagger is in `plain/`.
+
+## Low Blow and Hobble redrawn (18 Dec, 4 gens, total 21 of the cap 27)
+`starter_rogue_lowblow_16/_32.png` is now a boot kicking sideways with a small marker beside it (the old mushroom fist is gone; the marker reads as an impact mark more than a downward arrow); `starter_ranger_hobble_16/_32.png` is a boot with an arrow through it (replacing the leg). Same names, ramps and sizes. Board `docs/art/boards/starter-lowblow-hobble-redraw.png` (before, new 32, new 16 for each). The previous versions are `plain/v2_*`.

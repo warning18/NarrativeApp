@@ -16,6 +16,10 @@ P={'quick_hands':T+"a solid filled bright cream white open hand seen from the fr
 'twist_a':T+"a large thick dagger pointing straight down, a bold circular arrow ring around its blade showing a twist, the ring as wide as the dagger is long",
 'twist_b':T+"a dagger seen from above pointing at the viewer's left, with a thick spiral swirl of three loops winding around the blade",
 'twist_c':T+"a bold dagger with a wide blade and a big curved double arrow wrapped around it like a screw turn, very thick lines, filling the picture",
+'lb_a':T+"a leather boot kicking sideways into a knee, seen from the side, a thick red arrow pointing down beside it",
+'lb_b':T+"a clenched fist seen from the side punching downward with a thick red arrow pointing down and small impact marks, solid filled",
+'hb_a':T+"a single leather boot seen from the side with a long arrow stuck through it from side to side, fletching on one end",
+'hb_b':T+"a bare foot and ankle seen from the side with a thick iron shackle and a short chain on the ankle, solid filled",
 'hobble':T+"a leg with a thick rope snare loop tied around the ankle, tight",
 'patience':T+"an hourglass with sand running through, thick shapes"}
 jf='art/pixellab-starter/jobs.json';J=json.load(open(jf)) if os.path.exists(jf) else {}

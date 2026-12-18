@@ -336,3 +336,5 @@ The ink style stays the Tower's main style. The warden and boss floors keep thei
 Rogue (Quick Hands, Twist the Knife, Low Blow), Cleric (Ember Ward, Bank the Coals, Sanctuary), Ranger (Steady Breath, Hobble, Patience): 32x32 Apollo glyphs reduced to 16x16 and an exact 2x 32. `art/handoff/starter-icons/`, raw `art/pixellab-starter/`, board `docs/art/boards/starter-icons.png`.
 
 Twist the Knife redraw (18 Dec, user's request): 3 PixelLab dagger tries (`twist_a/b/c`), the third reduced, the twist ring drawn by code. Starter icons total 17 of the cap 27.
+
+Low Blow and Hobble redraw (18 Dec, go relayed): `lb_a` (boot kick) and `hb_a` (arrow through a boot) picked from 4 tries (4 gens); starter icons total 21 of the cap 27.
