@@ -4,13 +4,11 @@
 // the bubble and the End practice button take taps. UX-2 draws its final look;
 // this is the plain tour bubble (speech_bubble.dart).
 import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_strings.dart';
-import '../widgets/speech_bubble.dart';
+import '../widgets/practice_overlay.dart';
 import 'guide_tour.dart' show tutorialTargetRect;
 import 'practice_fight.dart';
 
@@ -117,62 +115,21 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         )),
       );
       if (!_fightOn) return Stack(children: [end]);
-      final target = _target;
-      final width = math.min(size.width - 24, 420.0);
-      final left = (size.width - width) / 2;
-      // The bubble sits by its target, on the side with room: above a target
-      // low on the screen, below one high on it; mid-screen with none.
-      final above = target == null || target.center.dy > size.height / 2;
-      final tailX = target == null
-          ? width / 2 - 9
-          : (target.center.dx - left - 9).clamp(12.0, width - 30);
-      final bubble = SizedBox(
-        width: width,
-        child: SpeechBubble(
-          key: ValueKey('practice_step_${_step.textKey}'),
-          speaker: tr(ref, 'practice_coach_name'),
-          fullText: tr(ref, _step.textKey),
-          shown: tr(ref, _step.textKey),
-          counter: '${_index + 1} / ${_steps.length}',
-          nextLabel: tr(ref, _last ? 'practice_end' : 'practice_next'),
-          nextKey: const Key('practice_next'),
-          onNext: _next,
-          tailX: tailX,
-          tailDown: above && target != null,
-        ),
+      // The hint's look is the practice overlay's (widgets/practice_overlay.dart).
+      return PracticeHint(
+        size: size,
+        target: _target,
+        title: tr(ref, 'practice_coach_name'),
+        text: tr(ref, _step.textKey),
+        counter: tr(ref, 'practice_counter')
+            .replaceAll('{n}', '${_index + 1}')
+            .replaceAll('{total}', '${_steps.length}'),
+        nextLabel: tr(ref, _last ? 'practice_end' : 'practice_next'),
+        skipLabel: tr(ref, 'practice_skip'),
+        onNext: _next,
+        onSkip: _end,
+        stepKey: ValueKey('practice_step_${_step.textKey}'),
       );
-      return Stack(children: [
-        if (target != null)
-          Positioned.fromRect(
-            rect: target.inflate(4),
-            child: IgnorePointer(
-              child: DecoratedBox(
-                key: const Key('practice_light'),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                      color: Theme.of(context).colorScheme.primary, width: 3),
-                ),
-              ),
-            ),
-          ),
-        if (target == null)
-          Positioned(
-              left: left, top: size.height * 0.3, width: width, child: bubble)
-        else if (above)
-          Positioned(
-              left: left,
-              bottom: math.max(8, size.height - target.top + 10),
-              width: width,
-              child: bubble)
-        else
-          Positioned(
-              left: left,
-              top: math.min(size.height - 160, target.bottom + 10),
-              width: width,
-              child: bubble),
-        end,
-      ]);
     });
   }
 }

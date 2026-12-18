@@ -8,6 +8,26 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.381+1463]
+
+- The callings' bars read at a glance (UX, the user's feedback of 18 December, from the playthrough).
+  - The cleric's **Fire** leads with a big number (the cap dimmed beside it), its bar fills by the square root so the first flames show, and a line says what it does: "takes the foes' blows first, then burns the foe".
+  - The rogue, the cleric and the ranger no longer get the "No spells known" line; the mana pool stays (a relic spends it, Mana faces feed it). The mage keeps its line.
+  - The dice are a third bigger on the board (d4/d6 60 to 80 px, the others about 20 more), so the face's mark reads; the dice tile is taller to hold them.
+  - The starters are named under the bar while the bar is not full: "Ready: Quick Hands · Twist the Knife".
+
+## [2.10.380+1462]
+
+- **Practice-fight words** (text only). The trainer’s opening, reroll, confirm, foe-panel, mana, spell, Watchfire-burn, Aim-scatter and closing bubbles, and the five calling offers, are reworded in English and French, shorter and in the Tower's voice. No rule, number or key changes.
+
+## [2.10.379+1461]
+
+- The practice fight in its final look, and a pop for the callings' bars (UX, the user's feedback of 18 December).
+  - The coach's hints dim the fight, frame what they explain in gold and speak from a parchment bubble with its tail on the target, "n of N", Skip and Next; the fight stays playable under them (`lib/widgets/practice_overlay.dart`).
+  - The two offers ("A practice fight first?", "Play the tutorial again?" with "Don't ask again") are one bottom sheet in the same look; the first offer names the calling's own meter (placeholder wording per calling, Narrative's to reword).
+  - The Tower's foe panel is a coach target (`fight.foe`).
+  - Every fight: a small "+1 EDGE" / "+1 AIM" / "+n FIRE" chip pops over the hero as a face raises the bar.
+
 ## [2.10.378+1460]
 
 - **The Tower's practice fight** (the user's request: "how it is explained and discovered"). Before a climb, the Tower offers a short practice fight for the calling you picked: "A practice fight first?" on your first climb with that calling, then "Play the tutorial again?" on later climbs (with a "Don't ask again" box; Settings' Replay tutorials asks again). Skip goes straight to floor 1.
