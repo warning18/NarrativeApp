@@ -199,6 +199,7 @@ import 'tower/tower_look.dart' show TowerPanelStyle;
 import '../data/tower/tower_fast_rounds.dart';
 import 'tower/tower_providers.dart' show towerProvider;
 import 'tower/tower_sky.dart' show towerSkyOf;
+import '../tutorial/practice_fight.dart' show PracticeUntil, practiceNote;
 
 part 'fight/fight_actions.dart';
 part 'fight/fight_board_view.dart';
@@ -520,6 +521,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _trackerPatienceUsed = false;
   TrackerAimApi? _aimApi;
   final ValueNotifier<int> _trackerTick = ValueNotifier(0);
+
+  /// The Tower's practice fight (EncounterModifiers.practiceFaces): the
+  /// hero's fixed faces still to land, in order (the ranger's go through
+  /// the Trail's deck instead, so that its next face shows true).
+  late final List<int> _practiceLeft = [...widget.modifiers.practiceFaces];
 
   /// The Carver's starters (carver_core.dart): which play, and this
   /// round's Set Your Feet and Blood Price used.

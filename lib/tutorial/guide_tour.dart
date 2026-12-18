@@ -76,6 +76,15 @@ BuildContext? _shownTarget(String id) {
   return null;
 }
 
+/// Where the [id] target on screen now sits, in global coordinates; null
+/// when it isn't shown (the Tower's practice coach lights it up).
+Rect? tutorialTargetRect(String id) {
+  final context = _shownTarget(id);
+  final box = context?.findRenderObject();
+  if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
 /// Where [context] sits on the screen, cut to [screen]; null when none of
 /// it shows.
 /// Where [context] sits within [area] (a rectangle on the screen), in
