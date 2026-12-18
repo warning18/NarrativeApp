@@ -256,8 +256,12 @@ void main() {
   // v2.10.375 (the Inker, the Kindler and the Tracker live for the rogue,
   // the cleric and the ranger in new Tower climbs): these were
   // 2 / 100 / 6765 and 58 / 366 / 11305.
-  const none = (top: 6, floor20: 116, floorSum: 7131);
-  const all = (top: 79, floor20: 374, floorSum: 11714);
+  // v2.10.382 (the skill pools no longer deal a foe's skill, a clan's
+  // secret, a sub-clan's, a fusion, an ascension or a merge-only legendary;
+  // the cleric's foes ×1.10 on rules 11 and up, was 1.035): these were
+  // 6 / 116 / 7131 and 79 / 374 / 11714.
+  const none = (top: 6, floor20: 106, floorSum: 7098);
+  const all = (top: 75, floor20: 372, floorSum: 11533);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
