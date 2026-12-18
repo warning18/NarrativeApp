@@ -983,7 +983,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
                 ? 0
                 : (hero.first.maxHealth * watchfireCapShare).round();
           },
-          changes: _kindlerTick);
+          changes: _kindlerTick,
+          wardUsed: () => _kindlerWardUsed);
     }
     if (_inker) {
       inkerEdgeApi =
