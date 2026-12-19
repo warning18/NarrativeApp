@@ -120,6 +120,14 @@ class TowerBonfireInfo extends ConsumerWidget {
 const int _cell = 64;
 const double _k = 2;
 
+/// The fire's own scale (v2.10.391, the user: "a bit smaller"), how far below
+/// the hero's ground its foot sits ("slightly lower"), and how far right of
+/// the plate's centre line it stands, a share of the plate's width ("more
+/// toward the centre"; the hero's seat and the flag stay where they were).
+const double _fireK = 1.6;
+const double _fireDrop = 6;
+const double _fireRight = 0.06;
+
 /// Where the merchants of a Market sit, in a [box] the plate covers. The
 /// Market's fire is in the middle of the stage, the hero seated to its left, the
 /// merchants to its right, nearer the camera than the fire's foot by
@@ -347,8 +355,9 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               // The hero: walking in from the left, sitting down, then standing
               // and walking off to the right when the fight starts. Reduce
               // Motion: seated at once, and he does not leave.
-              final fireAt =
-                  widget.centred ? w / 2 : dx + (ground.dx + 0.13) * 360 * s;
+              final fireAt = widget.centred
+                  ? w / 2
+                  : dx + (ground.dx + _fireRight) * 360 * s;
               final heroHome = widget.centred
                   ? fireAt - 88
                   : dx + (ground.dx - 0.17) * 360 * s;
@@ -417,6 +426,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   fireX: fireAt,
                   heroX: heroX,
                   groundY: gy,
+                  plateBottom: dy + 640 * s,
                   fireFrame: fireFrame,
                   heroFrame: frame,
                   bob: bob,
@@ -445,6 +455,7 @@ class _StagePainter extends CustomPainter {
     required this.fireX,
     required this.heroX,
     required this.groundY,
+    this.plateBottom = double.infinity,
     required this.fireFrame,
     required this.heroFrame,
     required this.bob,
@@ -458,6 +469,10 @@ class _StagePainter extends CustomPainter {
   final List<Offset> merchantSpots;
   final double fireX, heroX, groundY, bob, flicker, heroScale, stallRight;
 
+  /// Where the plate ends: the fire's light stops there (never on the strip
+  /// under the picture).
+  final double plateBottom;
+
   /// The merchant's stall (null off a merchant's floor): its foot on the floor,
   /// its right edge at [stallRight].
   final ui.Image? stall;
@@ -465,8 +480,13 @@ class _StagePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The warm tint on the wall above the fire, and the glow pool on the tiles.
-    void blob(Offset c, double rx, double ry, Color color) {
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, 0, size.width, plateBottom));
+    final fireY = groundY + _fireDrop;
+    // A soft warm blob: [color] at the centre, nothing at its rim; added to
+    // what is under it ([add]) so it lights it rather than paints over it.
+    void blob(Offset c, double rx, double ry, Color color,
+        {bool add = false, double mid = 0.5}) {
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.scale(rx, ry);
@@ -474,22 +494,34 @@ class _StagePainter extends CustomPainter {
           Offset.zero,
           1,
           Paint()
-            ..shader = RadialGradient(
-                    colors: [color, color.withValues(alpha: 0)])
-                .createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
+            ..blendMode = add ? BlendMode.plus : BlendMode.srcOver
+            ..shader = RadialGradient(colors: [
+              color,
+              color.withValues(alpha: color.a * mid),
+              color.withValues(alpha: 0),
+            ], stops: const [
+              0,
+              0.35,
+              1
+            ]).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
       canvas.restore();
     }
 
-    blob(Offset(fireX, groundY - 150), 90, 80,
-        const Color(0xFFFF9A32).withValues(alpha: 0.12 * flicker));
-    blob(Offset((fireX + heroX) / 2, groundY - 8), 170, 38,
-        const Color(0xFFFF9A32).withValues(alpha: 0.34 * flicker));
+    // The fire's light (v2.10.391): a warm tint on the wall above it, and the
+    // lit ellipse of the tiles round its foot, which reaches the hero.
+    blob(Offset(fireX, fireY - 150), 110, 100,
+        const Color(0xFFFF9A32).withValues(alpha: 0.16 * flicker),
+        add: true);
+    blob(Offset(fireX - 10, fireY - 2), 175, 34,
+        const Color(0xFFFF8C28).withValues(alpha: 0.75 * flicker),
+        add: true);
     // Contact shadows under the fire and the hero.
     final shade = Paint()
       ..color = inkBlack.withValues(alpha: 0.6)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
     canvas.drawOval(
-        Rect.fromCenter(center: Offset(fireX, groundY), width: 118, height: 12),
+        Rect.fromCenter(
+            center: Offset(fireX, fireY), width: 118 * _fireK / _k, height: 11),
         shade);
     // No shadow without a hero to cast it (never his shadow alone).
     if (hero != null) {
@@ -531,7 +563,7 @@ class _StagePainter extends CustomPainter {
             ..isAntiAlias = false);
     }
     final f = fire, hr = hero;
-    if (f != null) draw(f, fireFrame, fireX, 0, _k);
+    if (f != null) draw(f, fireFrame, fireX, _fireDrop, _fireK);
     if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
     // The merchants sit in front of the fire, over its base.
     for (var i = 0; i < merchants.length && i < merchantSpots.length; i++) {
@@ -549,6 +581,14 @@ class _StagePainter extends CustomPainter {
       draw(m, 8, at.dx, at.dy - groundY, _k); // the last of the sitting frames
       canvas.restore();
     }
+    // The light the fire throws, over the hero, the merchants and the walls near it: an
+    // added warm round that falls off with distance and breathes with the
+    // flame (still under Reduce Motion: flicker 1).
+    final reach = math.min(size.width * 0.62, 260.0);
+    blob(Offset(fireX, fireY - 34), reach, reach * 0.9,
+        const Color(0xFFFF9430).withValues(alpha: 0.50 * flicker),
+        add: true, mid: 0.35);
+    canvas.restore();
   }
 
   @override
@@ -563,5 +603,7 @@ class _StagePainter extends CustomPainter {
       old.heroScale != heroScale ||
       old.groundY != groundY ||
       old.fireX != fireX ||
-      old.heroX != heroX;
+      old.heroX != heroX ||
+      old.flicker != flicker ||
+      old.plateBottom != plateBottom;
 }
