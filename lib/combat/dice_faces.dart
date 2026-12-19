@@ -99,6 +99,30 @@ String skillDisplayName(String skillId,
       .join(' ');
 }
 
+/// [skill]'s description (a skills.json record, raw or as the localized
+/// table reads it) for a hero of [calling] ([labelCallingInView] when none is
+/// given): its `description_<calling>` (and `_fr`) when Narrative wrote one,
+/// a skill the callings share worded for one of them (v2.10.388: the
+/// Drawer's basic_focus, in ink), else its own.
+String skillDescriptionOf(Map<dynamic, dynamic>? skill,
+    {AppLanguage language = AppLanguage.en, String? calling}) {
+  if (skill == null) return '';
+  calling ??= labelCallingInView;
+  String? text(String key) {
+    final v = skill[key];
+    return v is String && v.trim().isNotEmpty ? v : null;
+  }
+
+  final own =
+      calling == null || calling.isEmpty ? null : 'description_$calling';
+  if (language == AppLanguage.fr) {
+    final french =
+        (own == null ? null : text('${own}_fr')) ?? text('description_fr');
+    if (french != null) return french;
+  }
+  return (own == null ? null : text(own)) ?? text('description') ?? '';
+}
+
 /// The name of [skillId] when a foe uses it (its intent, its die, the
 /// Tower's recap of the blow that killed): the skill's `enemyName` /
 /// `enemyName_fr` in skills.json (the foes keep the spells' old names when the

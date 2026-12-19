@@ -6,7 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../combat/dice_faces.dart' show skillDescriptionOf, skillDisplayName;
 import '../../data/tower/tower_hero.dart' show towerHeroOf;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
@@ -40,7 +40,7 @@ Future<void> showTowerSkillInfo(
   final element = skill['element']?.toString();
   final cost = (skill['cost'] as num?)?.toInt() ?? 0;
   final description =
-      '${(lang == AppLanguage.fr ? skill['description_fr'] : null) ?? skill['description'] ?? ''}';
+      skillDescriptionOf(skill, language: lang, calling: calling);
   final rank = towerSkillRank(ref, skillId);
   return showDetailDialog(
     context,
