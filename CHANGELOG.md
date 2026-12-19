@@ -13,6 +13,34 @@ isn't reconstructable from git history alone.
 - **A foe's die now shows the face of the move it plays.** In the Tower each foe still throws its own die and the face still steers its turn, but a face that didn't get its way used to show anyway: a heart on an unhurt thug that then wound up, a Skill face on a rat that then simply struck. Now the die shows the move's face (a strike the Attack face, a guard the Defend face, a heal the Heal face, a special move a Skill face). The throws and the moves are exactly as before.
 - The person bosses (the Inquisition and the Hollow Court, the turned companions, the claimants…) throw the tempest die like the other bosses: their old die had no Skill face for their special moves. On 3,000 climbs a calling every win rate stays within half a point.
 
+## [2.10.398+1480]
+
+- Tower, smoother and lighter, with no change to how anything looks (QA's audit):
+  - The fire by the bonfire redraws only when its flame, the hero's sitting or his breathing actually changes, instead of on every frame.
+  - The moving pieces of the Tower floor (the fire and the hero, the weather, the embers, the pulsing halos and the waving banner) each redraw on their own layer, without redrawing the page under them.
+  - Nine Tower screens now share one pair of text styles instead of each declaring its own; before and after pictures are pixel for pixel the same.
+
+## [2.10.397+1470]
+
+### Changed
+- Cleanup (QA's Tower audit, docs/qa/tower-dup-audit.md, findings 1-3, 5, 7,
+  10, 12, 16 and the unused functions): no behaviour change. The pool and
+  card helpers the pouch and the rewards each wrote are one
+  (`towerRestrictionAllows`, `towerPrerequisiteMet`, `towerSkillInPool`,
+  `towerCardOf`; the list-based `_allows` is now `_allowsAny`), `towerFaceNamed`
+  and `towerFaceKindAbbr` replace their copies, the simulator bot's boon and
+  hone blocks are `_botTakeBoon` and `_botBestAttackFace`, the screens' band
+  is `towerPlateBandOf` (the data's `towerBandOf` counts from 0), and the two
+  settled switches (`towerWeatherRulesLive`, `_towerLootPouchLive`) are folded
+  into their value. Removed: `towerSkillFaceFits`, `towerCheckAlertStill`,
+  `towerGiftKind` and its string `tower_kind_gift`. Left alone: the two
+  `towerDiscoveryOn` switches (the screens' one is a variable the tests turn
+  off; the data's is a constant), `_pickWeighted`.
+
+## [2.10.396+1478]
+
+- **Practice fight**: the coach is Vica. Her bubbles carry her name (the one you gave the dog, else Vica) and her sitting portrait beside the words, matching your hero's alignment, instead of "Trainer".
+
 ## [2.10.395+1477]
 
 - **Vica coaches the practice fight** (text only; the user's pick, "Improve the tutorial using Vica the dog like in story mode"). The practice fight's bubbles are now Vica's, in her tutorial voice: short, warm, first person, a "Woof!" to open and a dog's eye on what the hero does. The offers read "Practice with Vica first?" and "Practice with Vica again?", with a body for each calling in her voice (the Drawer's in ink and lines). The rules and numbers are the fight's own.

@@ -217,19 +217,17 @@ List<WeatherKind> towerSpellBandOf(int seed, int band) {
 /// The first rules whose fights the floor's sky plays in.
 const int towerWeatherRules = 13;
 
-/// The floors' weather in the app's fights: on for new climbs (the user's
+/// Tests and the simulator only: the floors' weather in the app's fights
+/// forced on or off in place of its setting (on for new climbs: the user's
 /// decisions of 2 December 2026, QA's sweep clean, docs/qa/
-/// tower-weather-2.10.101.md).
-const bool towerWeatherRulesLive = true;
-
-/// Tests and the simulator only: in place of [towerWeatherRulesLive]; null,
-/// as it says.
+/// tower-weather-2.10.101.md); null, as it says.
 @visibleForTesting
 bool? towerWeatherOverride;
 
 /// Whether a climb begun now on rules [towerWeatherRules] or more plays the
-/// floors' weather (read once, by towerStart: TowerRun.weather).
-bool get towerWeatherOn => towerWeatherOverride ?? towerWeatherRulesLive;
+/// floors' weather (read once, by towerStart: TowerRun.weather). On, unless
+/// [towerWeatherOverride] says otherwise.
+bool get towerWeatherOn => towerWeatherOverride ?? true;
 
 // ---------------------------------------------------------------------------
 // The fight.

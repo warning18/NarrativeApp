@@ -11,7 +11,7 @@ import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
-import 'tower_ink_tabs.dart' show InkFaceRow;
+import 'tower_ink_tabs.dart' show InkFaceRow, towerFaceKindAbbr;
 import 'tower_store_menu.dart' show TowerSmithDie;
 
 /// Opens the picker; resolves to (die index, face) or null when closed.
@@ -31,14 +31,6 @@ Future<({int die, int face})?> showTowerBloodPicker(
       builder: (_) => TowerBloodPicker(
           title: title, price: price, dice: dice, faces: faces),
     );
-
-const _abbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Skill': 'SKL',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
 
 class TowerBloodPicker extends ConsumerStatefulWidget {
   const TowerBloodPicker({
@@ -125,7 +117,7 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                           index: f.face,
                           face: {'type': f.type, 'value': f.value},
                           skillId: null,
-                          kindAbbr: _abbr[f.type] ?? '',
+                          kindAbbr: towerFaceKindAbbr[f.type] ?? '',
                           selected: _face == f.face,
                           effect: f.honesLeft > 0
                               ? tr(ref, 'tower_merchant_smith_to')

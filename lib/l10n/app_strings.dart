@@ -3814,10 +3814,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
   // gift on a card, what it moves, the standing it stands at; Narrative's
   // lines (docs/narrative/drafts/tower-offers-and-briefs.md §1) below.
-  'tower_kind_gift': {
-    AppLanguage.en: 'Gift · {clan}',
-    AppLanguage.fr: 'Don · {clan}',
-  },
   'tower_standing_line': {
     AppLanguage.en: 'Standing {n}/{max}',
     AppLanguage.fr: 'Estime {n}/{max}',
@@ -14278,8 +14274,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The Tower's practice fight (lib/tutorial/practice_fight.dart): Core's
   // first wording; Narrative's to reword.
   'practice_coach_name': {
-    AppLanguage.en: 'Trainer',
-    AppLanguage.fr: 'Instructeur',
+    AppLanguage.en: 'Vica',
+    AppLanguage.fr: 'Vica',
   },
   'practice_dummy_name': {
     AppLanguage.en: 'Practice dummy',
