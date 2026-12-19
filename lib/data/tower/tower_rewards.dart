@@ -170,7 +170,10 @@ List<String>? towerRankUpsFor(
   return [
     for (final id in hero.diceSkillAssignments.values.toSet())
       if (skills[id] is Map<String, dynamic> &&
-          (hero.skillTiers[id] ?? 0) < maxSkillTier)
+          (hero.skillTiers[id] ?? 0) < maxSkillTier &&
+          // A skill no card may offer (a foe's, held from a climb saved
+          // before v2.10.382): kept, never raised (v2.10.385).
+          towerSkillOfferable(skills[id] as Map))
         id,
   ]
     ..sort((a, b) {
