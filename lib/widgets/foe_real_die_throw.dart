@@ -17,6 +17,7 @@ import '../l10n/app_strings.dart';
 import '../screens/tower/ink/ink_dice.dart' show inkDieSkin;
 import '../screens/tower/ink/ink_palette.dart';
 import '../utils/face_style.dart';
+import '../theme/icon_sizes.dart';
 import '../theme/motion.dart';
 import 'dice_ground.dart';
 import 'dice_throw.dart';
@@ -107,7 +108,7 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
     final types = foeDieFaces[dieId];
     final plated = diePlateOf(dieId) != null;
     Widget glyph(String type) => Icon(faceKind(type).icon,
-        size: 36,
+        size: IconSize.s32,
         color: plated ? diePlateGlyphColor : inkPaper,
         shadows: plated ? diePlateGlyphShadows : null);
     final n = types?.length ?? 6;
