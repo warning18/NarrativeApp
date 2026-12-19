@@ -462,11 +462,37 @@ Future<_Watch> _open(WidgetTester tester, String name,
       ambush: ambush,
       fast: fast,
       professionId: profession,
+      fightSeed: foesRealDice ? _realSeeds[name] ?? foesRealSeed : null,
       extraPrefs: prefs ?? _prefs());
   return _Watch(tester, fight, name);
 }
 
-void main() {
+/// Two cases skip the foes' own dice (`skip: real`): the wind-up and the
+/// poisoning of the hero are scripted moves; with their own dice they come on
+/// a Skill face at the foe's odds, and no seed in 24 gave either case its
+/// throw. Core's foe_real_dice tests hold the dice, the move-list run holds
+/// this read.
+///
+/// The seeds of the fights with the foes' own dice (v2.10.393), where a case
+/// needs a throw the default seed ([foesRealSeed]) does not give: case 2's
+/// guard needs one foe to throw a guard and the other a blow, case 3 a round
+/// with a die aimed at the other foe, case 5 two blows the meter soaks, case 4 a poisoned hero a foe stuns.
+const _realSeeds = <String, int>{
+  'Full read, a guard': 3,
+  'The picked die': 9,
+  'Meter on, blows of 6': 4,
+  'Meter on, the hand': 4,
+  'Poison and stun together': 2,
+};
+
+/// The cases of this file run with the foes of the move lists (the climbs
+/// saved before v2.10.393); the file named `*_real_dice_test.dart` runs them
+/// with the foes' own dice (the Tower's default since), in a process of its
+/// own: the two modes share the app's statics.
+void main() => runCases(real: false);
+
+void runCases({required bool real}) {
+  setUp(() => foesRealDice = real);
   // What a test loaded stays in these caches as futures of its own zone: the
   // next test's floor screen would wait on them for ever.
   // The climbs of rules 1 to 4 are begun with the armour meter off, whatever
@@ -917,7 +943,7 @@ void main() {
               '${charging.single.view.enemyKey} only winds up this round '
               '(its die: a wind-up of $held, released next round), and its '
               '$held is counted as this round\'s loss. $seen');
-    }, timeout: const Timeout(Duration(minutes: 3)));
+    }, timeout: const Timeout(Duration(minutes: 3)), skip: real);
 
     testWidgets(
         'a foe that guards puts no loss on the bar: one guards, one strikes, '
@@ -1148,7 +1174,7 @@ void main() {
           reason: '$name: no foe was seen stunned while poisoned. '
               '${_story(w, 0, w.log.length)}');
       w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+    }, timeout: const Timeout(Duration(minutes: 3)), skip: real);
 
     testWidgets(
         'on a foe: weakened by the hero\'s technique and stunned by the '
