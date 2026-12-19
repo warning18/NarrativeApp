@@ -105,4 +105,23 @@ void main() {
     // No name_fr of its own: the French table's word stays.
     expect(skillDisplayName('fireball', language: AppLanguage.fr), french);
   });
+
+  test("a shared skill's description worded for the Drawer", () {
+    const skill = {
+      'description': 'Adds the face\'s number in mana.',
+      'description_fr': 'Ajoute la valeur de la face en mana.',
+      'description_mage': 'Adds the face\'s number in ink.',
+      'description_mage_fr': '',
+    };
+    expect(skillDescriptionOf(skill, calling: 'mage'),
+        'Adds the face\'s number in ink.');
+    expect(skillDescriptionOf(skill, calling: 'cleric'),
+        'Adds the face\'s number in mana.');
+    // No French of its own for the Drawer: the skill's French.
+    expect(skillDescriptionOf(skill, language: AppLanguage.fr, calling: 'mage'),
+        'Ajoute la valeur de la face en mana.');
+    labelCallingOverride = 'mage';
+    addTearDown(() => labelCallingOverride = null);
+    expect(skillDescriptionOf(skill), 'Adds the face\'s number in ink.');
+  });
 }

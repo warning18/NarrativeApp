@@ -3692,6 +3692,8 @@
     "vfx": "mana",
     "name_fr": "Concentration",
     "description_fr": "Recueillez-vous : le chiffre de la face en mana, un de plus par rang.",
+    "description_mage": "",
+    "description_mage_fr": "",
     "battleMessage_fr": "Vous vous recueillez."
   }
 }
