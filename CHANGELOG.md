@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.383+1465]
+
+- For the Drawer's ink names (Narrative's next version writes the words): a skill can now carry its own name in the game data, shown in place of the name made from its id, and nine labels the mage reads (Mana, Mana pool, Spells, the mana filter and face labels, the Tower's "mana" rank unit) can be worded for the mage alone. Every other calling keeps today's words. Nothing reads differently yet.
+
 ## [2.10.382+1464]
 
 - Fixed: the Tower's skill cards (the Level Up and boon tables, and the clan pouches) could offer skills a hero never gets that way: a foe's own moves (Plague Bite and 22 others), a clan's secret, a sub-clan's skill, a fusion, an ascension, and a legendary only a merge makes. They are no longer offered, in new climbs and climbs already under way. Basic faces' skills stay out, as before. Each calling's own skills now come up more often.
