@@ -11,6 +11,11 @@ isn't reconstructable from git history alone.
 ## [2.10.396+1478]
 
 - **Practice fight**: the coach is Vica. Her bubbles carry her name (the one you gave the dog, else Vica) and her sitting portrait beside the words, matching your hero's alignment, instead of "Trainer".
+## [2.10.395+1477]
+
+- **Vica coaches the practice fight** (text only; the user's pick, "Improve the tutorial using Vica the dog like in story mode"). The practice fight's bubbles are now Vica's, in her tutorial voice: short, warm, first person, a "Woof!" to open and a dog's eye on what the hero does. The offers read "Practice with Vica first?" and "Practice with Vica again?", with a body for each calling in her voice (the Drawer's in ink and lines). The rules and numbers are the fight's own.
+  - Settings: "Tower: the foes roll their own dice" is no longer a trial.
+
 ## [2.10.394+1476]
 
 - The foes' dice in the Tower are thrown like yours (UX, the user's "enemy die like the player's").

@@ -83,7 +83,7 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
   await tester.tap(find.byKey(const Key('host')));
   await settle(tester);
   // The first climb with the calling: "A practice fight first?"
-  expect(find.text('A practice fight first?'), findsOneWidget);
+  expect(find.text('Practice with Vica first?'), findsOneWidget);
   await tester.tap(find.byKey(const Key('practice_offer_yes')));
   await pumpUntil(tester, () => shows('Enter Battle'));
   await tester.tap(find.text('Enter Battle'));
