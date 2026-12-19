@@ -78,6 +78,8 @@ void main() {
         'warrior_shield_bash', towerHeroView(start, hero), data.skills);
     expect(ups, isNotNull);
     expect(ups, isNot(contains('warden_bone_storm')));
+    // A merge-only legendary, earned by the fuse card, is still raised.
+    expect(towerSkillRaisable(data.skills['unbreakable_will'] as Map), isTrue);
   });
 
   for (final calling in _callings) {

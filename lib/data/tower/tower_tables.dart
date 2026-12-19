@@ -1396,6 +1396,23 @@ bool towerSkillOfferable(Map<dynamic, dynamic> skill) {
   return true;
 }
 
+/// Whether a held [skill] may still be raised by a rank-up card (v2.10.385):
+/// not one a hero never earns in the Tower at all (a foe's, a clan secret, a
+/// sub-clan's, a fusion, an ascension), which an old save may hold from
+/// before v2.10.382. A merge-only legendary is earned in the Tower (the fuse
+/// card, tower_rare_cards.dart) and is raised as any skill.
+bool towerSkillRaisable(Map<dynamic, dynamic> skill) {
+  for (final field in towerSkillNeverOffered) {
+    if (field == 'unlockedViaMergeOnly') continue;
+    final v = skill[field];
+    if (v == null || v == false || v == '' || (v is List && v.isEmpty)) {
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
 const List<List<String>> towerSkillRarities = [
   ['common'],
   ['uncommon'],
