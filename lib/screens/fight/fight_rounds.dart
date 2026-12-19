@@ -34,7 +34,9 @@ extension _FightRounds on _FightScreenState {
   /// round of dice reads as a sequence rather than one flash. The Tower plays
   /// each action alone (v2.10.184: the effect flies figure to figure, the
   /// number pops, a beat), about 3 times shorter under FAST.
-  int get _fxStagger => _hpLag ? _foeTime(playerActMs).inMilliseconds : 160;
+  int get _fxStagger => _hpLag
+      ? _foeTime(playerActMs).inMilliseconds
+      : (160 * PaceNow.action).round();
 
   /// The Drawer's core (drawer_core.dart): [face], just landed on the
   /// player's die, pours its mana into the pool at once (what passes the
@@ -343,7 +345,8 @@ extension _FightRounds on _FightScreenState {
       // Reduced motion: a short drop and a settle, no bounce.
       _rollController.duration = _still
           ? const Duration(milliseconds: diceDropReducedMs)
-          : diceTimeFor(diceThrowBase, ref.read(diceSpeedProvider));
+          : PaceNow.animTime(
+              diceTimeFor(diceThrowBase, ref.read(diceSpeedProvider)));
       // A tap on the board lands them at once (_landDiceNow): the throw's
       // future is then left to be forgotten, the dice already at rest.
       final landNow = _landNow = Completer<void>();
@@ -452,8 +455,8 @@ extension _FightRounds on _FightScreenState {
     // tapped (scaled by the dice speed; none with reduced motion or a
     // quick resolve).
     if (!_quick && !_still) {
-      await Future.delayed(
-          diceTimeFor(diceLandBase, ref.read(diceSpeedProvider)));
+      await Future.delayed(PaceNow.actionTime(
+          diceTimeFor(diceLandBase, ref.read(diceSpeedProvider))));
       if (!mounted) return;
     }
     _update(() {
@@ -467,8 +470,8 @@ extension _FightRounds on _FightScreenState {
     if (forced) {
       // No choice left — give the player a beat to see the 3rd faces land
       // before they resolve on their own.
-      await Future.delayed(diceTimeFor(
-          const Duration(milliseconds: 700), ref.read(diceSpeedProvider)));
+      await Future.delayed(PaceNow.actionTime(diceTimeFor(
+          const Duration(milliseconds: 700), ref.read(diceSpeedProvider))));
       if (!mounted) return;
       await _confirmRoll(skills, items);
     }
@@ -1151,8 +1154,11 @@ extension _FightRounds on _FightScreenState {
             : _effectsOn
                 ? (_hpLag
                     ? fxIndex * _fxStagger
-                    : max(400, (fxIndex - 1) * _fxStagger + 450))
-                : 400));
+                    : max(
+                        (400 * PaceNow.action).round(),
+                        (fxIndex - 1) * _fxStagger +
+                            (450 * PaceNow.action).round()))
+                : (400 * PaceNow.action).round()));
     if (!mounted) return;
     // Every word and number of the party's turn has played before the foes
     // answer or the fight ends.

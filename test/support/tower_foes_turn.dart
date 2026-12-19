@@ -49,6 +49,38 @@ const foesFightSeed = 7;
 /// turn for the watch to end (1 s): no roll was left waiting by a tap.
 const foesQuietSteps = 20;
 
+/// QA_REAL_DICE=1 plays the foes with their own dice (v2.10.393, the Tower's
+/// default for a new climb); otherwise the cases stand on the move lists.
+bool foesRealDice = Platform.environment['QA_REAL_DICE'] == '1';
+
+/// The seed of the fights' random when the foes throw their own dice: the
+/// dice are drawn from it as well, and seed 7's throws did not give most of
+/// the cases the blows they need (a case that needs another names its own).
+const foesRealSeed = 1;
+
+/// With the foes' own dice, every foe throws this die (Attack and Skill
+/// faces only: each throw is a blow, a plain one or one of its special
+/// moves), so the cases that need "both foes strike" and scripted moves
+/// stand as they were; QA_FOES_NATURAL_DICE=1 leaves each foe its own die.
+const foesRealDieId = 'stone_die';
+final foesNaturalDice = Platform.environment['QA_FOES_NATURAL_DICE'] == '1';
+
+/// The saved settings of a watched fight: with the foes' own dice, each
+/// foe's record names [foesRealDieId] (unless [foesNaturalDice]).
+Map<String, Object> _withFoeDie(Map<String, Object> prefs) {
+  if (!foesRealDice || foesNaturalDice) return prefs;
+  final raw = prefs['gamedb_enemies'];
+  if (raw is! String) return prefs;
+  final rows = jsonDecode(raw) as Map<String, dynamic>;
+  return {
+    ...prefs,
+    'gamedb_enemies': jsonEncode({
+      for (final e in rows.entries)
+        e.key: {...(e.value as Map<String, dynamic>), 'dieId': foesRealDieId},
+    }),
+  };
+}
+
 /// QA_FOES_TRACE=1 prints every run's picture, step by step.
 final foesPrintTrace = Platform.environment['QA_FOES_TRACE'] == '1';
 
@@ -267,6 +299,10 @@ class FoesPlay {
 /// Opens [floor]'s fight of the seeded run through the real app (menu, the
 /// Tower, the floor, Enter Battle) and returns as the fight begins.
 ///
+/// [fightSeed] is the seed of the fight's random (the foes' own dice play from
+/// it as well, so a case that needs a given throw names its seed;
+/// QA_FOES_SEED=n overrides it, to look for one).
+///
 /// [professionId] is the hero's calling, [prepare] changes the run before it
 /// is saved (the bag, the spells), [foes] is how many foes the floor must
 /// hold and [extraPrefs] are saved settings on top of the watch's own.
@@ -277,7 +313,8 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
     String professionId = 'warrior',
     TowerRun Function(TowerRun run)? prepare,
     int? foes,
-    Map<String, Object> extraPrefs = const {}}) async {
+    Map<String, Object> extraPrefs = const {},
+    int? fightSeed}) async {
   mockTts();
   final data = towerDataFromAssets();
   final started = towerStart(
@@ -290,7 +327,12 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
           // The floors' sky these cases were written on (rules 18 deals the
           // sky in spells; nothing else differs).
           rules: 17)
-      .copyWith(floor: floor);
+      // The foes' turns as the move lists roll them: the cases script the
+      // foes' moves (gamedb_enemies) and stand on the seeded rolls, which
+      // the foes' own dice (live since v2.10.393, foe_real_dice.dart)
+      // would draw differently. The climb's saved flag, as an older climb
+      // keeps it.
+      .copyWith(floor: floor, foeRealDice: foesRealDice);
   final run = prepare == null ? started : prepare(started);
   final plan = towerFloorOf(run, data);
   // What the case stands on: the floor's kind, the foes' dice, no automatic
@@ -303,7 +345,7 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
   final foeRows =
       jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
           as Map<String, dynamic>;
-  SharedPreferences.setMockInitialValues({
+  SharedPreferences.setMockInitialValues(_withFoeDie({
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
     'tower_auto_first_roll': false,
@@ -317,12 +359,15 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
         e.key: {...(e.value as Map<String, dynamic>), 'maxHealth': 400},
     }),
     ...extraPrefs,
-  });
+  }));
   usePhone(tester, const Size(412, 860));
   await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
-        fightRandomProvider.overrideWithValue(() => Random(foesFightSeed)),
+        fightRandomProvider.overrideWithValue(() => Random(
+            int.tryParse(Platform.environment['QA_FOES_SEED'] ?? '') ??
+                fightSeed ??
+                foesFightSeed)),
       ],
       child: const MyApp()));
   Future<void> settle([int n = 6]) =>

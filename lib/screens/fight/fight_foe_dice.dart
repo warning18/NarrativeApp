@@ -44,9 +44,13 @@ const int foeFastDivisor = 3;
 
 /// One beat of the foes' turn of [ms] (at x1) as it plays: [foeFastDivisor]
 /// times shorter under FAST, divided by the Dice [speed] on top.
-Duration foeBeatTime(int ms, {required bool fast, required DiceSpeed speed}) =>
-    diceTimeFor(
-        Duration(milliseconds: fast ? ms ~/ foeFastDivisor : ms), speed);
+Duration foeBeatTime(int ms, {required bool fast, required DiceSpeed speed}) {
+  final base = diceTimeFor(
+      Duration(milliseconds: fast ? ms ~/ foeFastDivisor : ms), speed);
+  // The action pace (Settings) lengthens a turn's beats; FAST and the Dice
+  // speed's 2x and 4x play as they did.
+  return fast ? base : PaceNow.actionTime(base);
+}
 
 extension _FightFoePacing on _FightScreenState {
   /// Whether the foes' turn is played foe by foe: the Tower's foe dice, not
@@ -209,8 +213,15 @@ extension _FightFoeDice on _FightScreenState {
     // throw"); the flight to the icons (130 ms) follows in _closeFoePhase.
     // The Dice speed divides it; a tap on the tray lands them at once.
     _foePhaseTimer?.cancel();
+    // The foes' own dice are thrown one after another (foe_real_die_throw).
+    final thrown = widget.modifiers.foeRealDice
+        ? _enemies.where((e) => e.isAlive && !locked.contains(e.key)).length
+        : 0;
     _foePhaseTimer = Timer(
-        _foeTime(foeThrowBannerMs + foeThrowTumbleMs + foeThrowReadMs), () {
+        _foeTime(foeThrowBannerMs +
+            foeThrowTumbleMs +
+            foeThrowReadMs +
+            (thrown > 1 ? (thrown - 1) * foeRealStaggerMs : 0)), () {
       if (identical(_foePhaseDone, done)) _closeFoePhase();
     });
   }

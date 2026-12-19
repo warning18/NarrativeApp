@@ -10,8 +10,10 @@ import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/screens/fight_lab_screen.dart';
 import 'package:narrative_data_app/screens/vfx_gallery_screen.dart';
 import 'support/pump.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
   testWidgets('the fight lab opens the gallery, which plays every tier',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
