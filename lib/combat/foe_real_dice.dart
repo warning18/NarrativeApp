@@ -453,11 +453,9 @@ String foeDieOf(String enemyId, Map<String, dynamic> enemy) {
   // with a phase.
   if (soloOnlyEnemyIds.contains(enemyId) ||
       towerBossEnemyIds.contains(enemyId)) {
-    return switch (kind) {
-      'void' => 'tearglass_die',
-      'person' => 'tally_die',
-      _ => 'tempest_die',
-    };
+    // The person bosses threw the tally die until v2.10.399: it has no
+    // Skill face, so their specials had none to land on.
+    return kind == 'void' ? 'tearglass_die' : 'tempest_die';
   }
   return switch (kind) {
     'beast' => pack ? 'twinfang_die' : 'hound_die',
@@ -491,10 +489,17 @@ class FoeDieRoll {
     required this.face,
     required this.faceType,
     required this.move,
-  });
+    int? rolledFace,
+  }) : rolledFace = rolledFace ?? face;
 
   final String dieId;
+
+  /// The face shown: the move's ([foeShownFace], v2.10.399).
   final int face;
+
+  /// The face the throw drew, which steered the move; [face] when it got
+  /// its way.
+  final int rolledFace;
 
   /// 'Attack', 'Defend', 'Skill', 'Heal' or 'Mana'.
   final String faceType;
@@ -616,7 +621,46 @@ FoeDieRoll rollFoeDie({
     activeEffects: activeEffects,
     elementsHitThisRound: elementsHitThisRound,
   );
-  return FoeDieRoll(dieId: dieId, face: face, faceType: type, move: move);
+  // The face shown is the move's (v2.10.399): the landed face only steers
+  // the move, and a face that didn't get its way (a heal for an unhurt foe,
+  // a Skill face whose specials held back) shows the face of the move
+  // played. No extra draw: every move is as before.
+  final shown = foeShownFace(faces, face, foeFaceTypeOfMove(move));
+  return FoeDieRoll(
+      dieId: dieId,
+      face: shown,
+      faceType: faces[shown].$1,
+      move: move,
+      rolledFace: face);
+}
+
+/// The face type of the move [move] plays: the plain blow an Attack, a
+/// guard a Defend, a heal a Heal, every special (a spell, a wind-up, a
+/// rally, a curse) a Skill.
+String foeFaceTypeOfMove(EnemyMoveResult move) {
+  if (move.skillId.isEmpty) return 'Attack';
+  return switch (move.intent) {
+    EnemyIntent.guard => 'Defend',
+    EnemyIntent.heal => 'Heal',
+    _ => 'Skill',
+  };
+}
+
+/// The face of [faces] shown for a move of [type]: [landed] if it is of
+/// that type (a Mana face counts as a Skill face), else the heaviest face of
+/// that type (the first on a tie; a Skill before a Mana), else [landed].
+int foeShownFace(List<(String, double)> faces, int landed, String type) {
+  bool fits(String t) => t == type || (type == 'Skill' && t == 'Mana');
+  if (fits(faces[landed].$1)) return landed;
+  var best = -1;
+  for (final want in type == 'Skill' ? ['Skill', 'Mana'] : [type]) {
+    for (var i = 0; i < faces.length; i++) {
+      if (faces[i].$1 != want) continue;
+      if (best < 0 || faces[i].$2 > faces[best].$2) best = i;
+    }
+    if (best >= 0) return best;
+  }
+  return landed;
 }
 
 // --- The view's hooks (v2.10.393, for UX-2's foe dice) -------------------

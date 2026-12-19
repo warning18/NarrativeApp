@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.399+1481]
+
+- **A foe's die now shows the face of the move it plays.** In the Tower each foe still throws its own die and the face still steers its turn, but a face that didn't get its way used to show anyway: a heart on an unhurt thug that then wound up, a Skill face on a rat that then simply struck. Now the die shows the move's face (a strike the Attack face, a guard the Defend face, a heal the Heal face, a special move a Skill face). The throws and the moves are exactly as before.
+- The person bosses (the Inquisition and the Hollow Court, the turned companions, the claimants…) throw the tempest die like the other bosses: their old die had no Skill face for their special moves. On 3,000 climbs a calling every win rate stays within half a point.
+
 ## [2.10.395+1477]
 
 - **Vica coaches the practice fight** (text only; the user's pick, "Improve the tutorial using Vica the dog like in story mode"). The practice fight's bubbles are now Vica's, in her tutorial voice: short, warm, first person, a "Woof!" to open and a dog's eye on what the hero does. The offers read "Practice with Vica first?" and "Practice with Vica again?", with a body for each calling in her voice (the Drawer's in ink and lines). The rules and numbers are the fight's own.
