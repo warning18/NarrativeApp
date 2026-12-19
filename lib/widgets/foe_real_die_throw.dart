@@ -93,7 +93,7 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
     }
     return _plans.putIfAbsent(k, () {
       final seat = DiceThrowSeat(
-          Offset(board.width * (k + 1) / (n + 1), board.height * .5),
+          Offset(board.width * (k + 1) / (n + 1), board.height * .38),
           foeRealCube / 2);
       return DiceThrowPlan.build(
           seats: [seat],
@@ -265,13 +265,24 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
                 child: AnimatedOpacity(
                   duration: Motion.fast,
                   opacity: landed ? 1 : 0,
-                  child: Text(label,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
-                          ?.copyWith(color: inkPaper)),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                        color: inkBlack.withValues(alpha: .8),
+                        border: Border.all(color: foeDieColor)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(label,
+                          key: ValueKey('foe_die_label_${v.enemyKey}'),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(
+                                  color: inkPaper,
+                                  fontWeight: FontWeight.w700)),
+                    ),
+                  ),
                 ),
               ),
             ),
