@@ -507,7 +507,8 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
     showDetailDialog(
       context,
       title: skillDisplayName(skillId, language: ref.read(appLanguageProvider)),
-      description: skill?['description']?.toString() ?? '',
+      description:
+          skillDescriptionOf(skill, language: ref.read(appLanguageProvider)),
       icon: elementIcon(element),
       closeLabel: t('close_button'),
       rows: [
