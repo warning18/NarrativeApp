@@ -57,7 +57,8 @@ void main() {
     // v2.10.393 (the foes roll their own dice in new climbs, their blow
     // matched per calling; on 3,000 seeds the cleric's top within 0.8 of
     // the move lists'): was 15 / 1436.
-    expect(pin, (top: 12, floorSum: 1343));
+    // v2.10.399 (the person bosses throw the tempest die): was 12 / 1343.
+    expect(pin, (top: 12, floorSum: 1352));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -73,6 +74,7 @@ void main() {
     // v2.10.393 (the foes roll their own dice in new climbs, their blow
     // matched per calling; on 3,000 seeds the mage's top within 0.8 of the
     // move lists'): was 12 / 1414.
-    expect(pin, (top: 15, floorSum: 1416));
+    // v2.10.399 (the person bosses throw the tempest die): was 15 / 1416.
+    expect(pin, (top: 14, floorSum: 1414));
   });
 }
