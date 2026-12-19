@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.393+1475]
+
+- **The foes roll their own dice in the Tower** (the user's "enemy die like the player's"; the trial is now on by default). Each foe throws a real die of its kind (a beast's, a clan's, a boss's twelve faces) and the face that lands picks its move: an Attack face strikes, a Defend face guards a hurt foe, a Heal face heals one, a Skill or Mana face plays its special moves. Their blows are matched per calling so a climb is as hard as before: on 3,000 climbs a calling, every calling's win rate at Heat 0 and Heat 3 stays within 0.8 of the old foes'. New climbs only: a climb already under way keeps its foes, and the story's fights are unchanged. The Settings switch still turns it off for the next climb.
+- The fight now tells the screen each foe's throw (its die, the face, whether it is acting or done), for UX's view of the foes' dice.
+- The Tower's practice fight can mark a line as the guide's (headed with your companion's name) or as no one's.
+
 ## [2.10.388+1470]
 
 - For the Drawer's ink words outside the fight (Narrative's next version writes them): the character and stat sheets, the Tower's build menu, the face tips, the Wisdom lines, the spellbooks and the signs' and relics' lines ("Spells cost 1 less mana"…) can now be worded for the mage alone, 56 labels in all; every other calling keeps Mana and Spells. In a Tower climb its own hero's calling words its screens. A skill the callings share (the basic Focus) can carry a description of its own for the Drawer. Nothing reads differently yet.
