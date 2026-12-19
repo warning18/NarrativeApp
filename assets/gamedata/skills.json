@@ -17,6 +17,10 @@
     "alignment": "",
     "vfx": "fireball",
     "name_fr": "Pâté de cinabre",
+    "enemyName": "Fireball",
+    "enemyName_fr": "Boule de feu",
+    "enemyBattleMessage": "Flames erupt!",
+    "enemyBattleMessage_fr": "Les flammes jaillissent !",
     "description_fr": "Un pâté d’encre rouge qui prend feu sur l’ennemi.",
     "battleMessage_fr": "L’encre prend feu !"
   },
@@ -519,6 +523,10 @@
     "alignment": "",
     "vfx": "bolt",
     "name_fr": "Trait lancé",
+    "enemyName": "Arcane Missile",
+    "enemyName_fr": "Projectile arcanique",
+    "enemyBattleMessage": "A crackling bolt streaks out.",
+    "enemyBattleMessage_fr": "Un trait crépitant fend l’air.",
     "description_fr": "Décochez un trait de force brute, lancé d’un coup de plume.",
     "battleMessage_fr": "Un trait sec fend l’air."
   },
@@ -3692,6 +3700,8 @@
     "vfx": "mana",
     "name_fr": "Concentration",
     "description_fr": "Recueillez-vous : le chiffre de la face en mana, un de plus par rang.",
+    "description_mage": "",
+    "description_mage_fr": "",
     "battleMessage_fr": "Vous vous recueillez."
   }
 }

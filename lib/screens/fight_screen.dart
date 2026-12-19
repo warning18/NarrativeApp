@@ -534,7 +534,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   late final List<int> _practiceLeft = [...widget.modifiers.practiceFaces];
 
   /// The hero whose words the labels were in before this fight opened
-  /// (app_strings.dart's labelCalling), given back as it closes.
+  /// (app_strings.dart's labelCallingOverride), given back as it closes.
   String? _labelCallingBefore;
 
   /// The Carver's starters (carver_core.dart): which play, and this
@@ -1004,8 +1004,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
           foesTurn: () => _foeTurn || _foePhase);
     }
     // The fight's own hero words its calling's labels (app_strings.dart).
-    _labelCallingBefore = labelCalling;
-    labelCalling = session.professionId;
+    _labelCallingBefore = labelCallingOverride;
+    labelCallingOverride = session.professionId;
     _drawer = drawerCoreFor(session.professionId);
     // A climb begun before the Carver's rules keeps the warrior it began
     // with (EncounterModifiers.towerCarver).
@@ -1110,7 +1110,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     }
     _drawerTick.dispose();
     starterTowerFloor = 0;
-    labelCalling = _labelCallingBefore;
+    labelCallingOverride = _labelCallingBefore;
     _carverTick.dispose();
     if (_edgeApi != null && identical(inkerEdgeApi, _edgeApi)) {
       inkerEdgeApi = null;

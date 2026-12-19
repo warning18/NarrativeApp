@@ -254,6 +254,16 @@ final DbSchema skillsSchema = DbSchema(
     // The skill's name as shown (optional: empty, it is read from the id).
     FieldSchema(key: 'name', label: 'Skill Name', type: FieldType.text),
     FieldSchema(key: 'name_fr', label: 'Skill Name (FR)', type: FieldType.text),
+    // A foe's name for it, when foes keep a name the hero's skill lost
+    // (optional: empty, the skill's own name).
+    FieldSchema(
+        key: 'enemyName',
+        label: 'Name when an enemy uses it',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'enemyName_fr',
+        label: 'Name when an enemy uses it (FR)',
+        type: FieldType.text),
     FieldSchema(
       key: 'element',
       label: 'Element',
@@ -335,6 +345,16 @@ final DbSchema skillsSchema = DbSchema(
     FieldSchema(
         key: 'releaseMessage_fr',
         label: 'Charge: line the released blow lands with (FR)',
+        type: FieldType.text),
+    // A shared skill worded for one calling (v2.10.388: the Drawer's ink,
+    // skillDescriptionOf); empty, the skill's own description.
+    FieldSchema(
+        key: 'description_mage',
+        label: 'Description for the Drawer',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'description_mage_fr',
+        label: 'Description for the Drawer (FR)',
         type: FieldType.text),
     FieldSchema(
         key: 'enemyBattleMessage',
