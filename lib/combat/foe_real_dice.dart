@@ -25,14 +25,14 @@
 
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 import '../l10n/app_locale.dart';
 import 'combat_engine.dart';
 import 'status_effect.dart' show StatusEffect;
 
 /// Whether the foes' own dice decide their turns (the trial).
-const bool foeRealDiceLive = false;
+const bool foeRealDiceLive = true;
 
 @visibleForTesting
 bool? foeRealDiceOverride;
@@ -43,15 +43,51 @@ bool get foeRealDiceOn => foeRealDiceOverride ?? foeRealDiceLive;
 /// How much more an Attack face weighs on a foe's die than on the player's
 /// (the retune of v2.10.197): the foes keep the player's plates and their
 /// faces, and attack about as often as their own moves made them.
-const double foeAttackFaceWeight = 1.0;
+const double foeAttackFaceWeightLive = 1.0;
+
+/// What the trial puts on a foe's blows (its `damage`), so that its turns
+/// deal what they dealt without its die: the Skill, Defend and Heal faces
+/// steer it to moves that do not strike (a rally, a curse, a guard, a heal)
+/// more often than its own odds did. By the hero's calling, as each calling's
+/// climb came out of the sweep without the trial (v2.10.393: 3,000 seeds a
+/// calling, Heat 0 and 3, the same seeds; a foe die's blow ×1.02 left every
+/// calling stronger, ×1.04 every one weaker, the zero between them).
+const Map<String, double> foeDieDamageScaleByCalling = {
+  'mage': 1.036,
+  'warrior': 1.024,
+  'rogue': 1.031,
+  'cleric': 1.024,
+  'ranger': 1.017,
+};
+@visibleForTesting
+double? foeDieDamageScaleOverride;
+
+/// The scale a foe die's blows take against a hero of [calling].
+double foeDieDamageScaleOf(String calling) =>
+    foeDieDamageScaleOverride ?? foeDieDamageScaleByCalling[calling] ?? 1.0;
+
+/// The sweep's ablations of the trial's three knobs (null: the live value).
+@visibleForTesting
+double? foeAttackFaceWeightOverride;
+@visibleForTesting
+double? foeHealFaceHealthOverride;
+@visibleForTesting
+double? foeGuardFaceHealthOverride;
+
+double get foeAttackFaceWeight =>
+    foeAttackFaceWeightOverride ?? foeAttackFaceWeightLive;
 
 /// The health (in percent) at or under which a Heal face makes a foe heal;
 /// above it, the face plays the foe's usual turn (the retune of v2.10.197).
-const double foeHealFaceHealth = 50;
+const double foeHealFaceHealthLive = 50;
+double get foeHealFaceHealth =>
+    foeHealFaceHealthOverride ?? foeHealFaceHealthLive;
 
 /// The health (in percent) at or under which a Defend face makes a foe
 /// guard; above it, the face plays its usual turn (the retune of v2.10.197).
-const double foeGuardFaceHealth = 75;
+const double foeGuardFaceHealthLive = 75;
+double get foeGuardFaceHealth =>
+    foeGuardFaceHealthOverride ?? foeGuardFaceHealthLive;
 
 /// The Tower's floor bosses and the Green Descent's mid boss and heart
 /// (tower_tables.dart's towerBosses; tower_descent.dart's guardians): a
@@ -474,6 +510,7 @@ FoeDieRoll rollFoeDie({
   required int enemyCurrentHealth,
   required int enemyMaxHealth,
   required Random random,
+  String heroCalling = '',
   AppLanguage language = AppLanguage.en,
   List<StatusEffect> activeEffects = const [],
   Set<String> elementsHitThisRound = const {},
@@ -555,6 +592,11 @@ FoeDieRoll rollFoeDie({
   // A Skill (or Mana) face plays the foe's special moves at their own odds
   // (a wind-up or a curse is not forced); with none firing, its blow.
   final skillTurn = (type == 'Skill' || type == 'Mana') && specials.isNotEmpty;
+  final base = (enemy['damage'] as num?)?.toDouble();
+  final scale = foeDieDamageScaleOf(heroCalling);
+  if (base != null && scale != 1.0) {
+    enemy = {...enemy, 'damage': (base * scale).round()};
+  }
   final move = resolveEnemyMove(
     enemy: chosen != null
         ? {
@@ -576,3 +618,70 @@ FoeDieRoll rollFoeDie({
   );
   return FoeDieRoll(dieId: dieId, face: face, faceType: type, move: move);
 }
+
+// --- The view's hooks (v2.10.393, for UX-2's foe dice) -------------------
+
+/// Where one foe's throw stands in the round.
+enum FoeDieStep {
+  /// Thrown (its face landed), its turn still to come.
+  landed,
+
+  /// Its turn playing now: the move the face chose.
+  acting,
+
+  /// Its turn played.
+  done,
+}
+
+/// One foe's throw this round, as the screen draws it.
+class FoeDieThrowView {
+  const FoeDieThrowView({
+    required this.enemyKey,
+    required this.enemyId,
+    required this.dieId,
+    required this.face,
+    required this.faceType,
+    required this.step,
+  });
+
+  /// The foe on the board (the fight's own key for it) and its record.
+  final String enemyKey;
+  final String enemyId;
+
+  /// Its die (dice.json, Art's plate) and the face it landed on (an index
+  /// into the die's faces), with that face's type.
+  final String dieId;
+  final int face;
+  final String faceType;
+  final FoeDieStep step;
+}
+
+/// The open fight's foe dice, for the screen (null with no fight on the
+/// foes' own dice open).
+class FoeRealDiceApi {
+  const FoeRealDiceApi({
+    required this.changes,
+    required this.throws,
+    required this.foesTurn,
+  });
+
+  /// Fires whenever a throw lands, a foe starts or ends its turn.
+  final Listenable changes;
+
+  /// This round's throws, in the order the foes act.
+  final List<FoeDieThrowView> Function() throws;
+
+  /// Whether the foes are throwing or acting: the player's Roll waits until
+  /// it is false.
+  final bool Function() foesTurn;
+
+  /// The foe acting now, if any.
+  FoeDieThrowView? get acting {
+    for (final t in throws()) {
+      if (t.step == FoeDieStep.acting) return t;
+    }
+    return null;
+  }
+}
+
+FoeRealDiceApi? foeRealDiceApi;

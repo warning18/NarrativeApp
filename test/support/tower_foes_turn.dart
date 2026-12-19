@@ -290,7 +290,12 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
           // The floors' sky these cases were written on (rules 18 deals the
           // sky in spells; nothing else differs).
           rules: 17)
-      .copyWith(floor: floor);
+      // The foes' turns as the move lists roll them: the cases script the
+      // foes' moves (gamedb_enemies) and stand on the seeded rolls, which
+      // the foes' own dice (live since v2.10.393, foe_real_dice.dart)
+      // would draw differently. The climb's saved flag, as an older climb
+      // keeps it.
+      .copyWith(floor: floor, foeRealDice: false);
   final run = prepare == null ? started : prepare(started);
   final plan = towerFloorOf(run, data);
   // What the case stands on: the floor's kind, the foes' dice, no automatic
