@@ -13,6 +13,15 @@ isn't reconstructable from git history alone.
 - The Drawer's well says BLOT only while it is over the top (UX, the user's pick "quieter once under").
   - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "blotted +2 this round" (`pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
 
+## [2.10.389+1471]
+
+- **The Drawer's ink beyond the fight** (text only; the user's pick). Everywhere a Drawer reads mana or spells, in the Tower and the story, it now reads ink and lines: the build menu's Lines tab, the character and stat sheets (Ink bonus, Max ink), the Wisdom note, face tips, signs and perks, the folios in shops and loot, the tutorials, the new-game-plus text and the Ash Well tip. The other callings keep their words.
+  - The three Drawer specialisations (Censer Drawer, Burden-Bearer, Tempest Toll), their clan variants and Rank II speak in ink and lines. Tempest Toll's gift now names Stroke Through, not the old Teleport Strike. Concentration says "ink" for a Drawer.
+
+## [2.10.388+1470]
+
+- For the Drawer's ink words outside the fight (Narrative's next version writes them): the character and stat sheets, the Tower's build menu, the face tips, the Wisdom lines, the spellbooks and the signs' and relics' lines ("Spells cost 1 less mana"…) can now be worded for the mage alone, 56 labels in all; every other calling keeps Mana and Spells. In a Tower climb its own hero's calling words its screens. A skill the callings share (the basic Focus) can carry a description of its own for the Drawer. Nothing reads differently yet.
+
 ## [2.10.387+1469]
 
 - Foes keep their spells' old names (the user's choice): the Drawer's Cinnabar Blot and Flicked Line are still Fireball and Arcane Missile (Boule de feu, Projectile arcanique) when a foe casts them, on its dice, in its line in the log ("Flames erupt!") and in the Tower's recap of the blow that ended a climb. The hero keeps the ink names. A skill can now carry a foe's name in the game data (`enemyName`).

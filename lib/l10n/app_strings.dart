@@ -2315,12 +2315,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_bm_title_dice': {AppLanguage.en: 'Dice', AppLanguage.fr: 'Dés'},
   // The Spells tab (v2.10.333, tower_spells_view.dart).
   'tower_bm_spells': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  'tower_bm_spells_mage': {AppLanguage.en: 'Lines', AppLanguage.fr: 'Traits'},
   'tower_bm_title_spells': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  'tower_bm_title_spells_mage': {
+    AppLanguage.en: 'Lines',
+    AppLanguage.fr: 'Traits',
+  },
   'tower_spells_empty': {
     AppLanguage.en:
         'No spells known. A spellbook found on the climb teaches one.',
     AppLanguage.fr:
         'Aucun sort connu. Un grimoire trouvé durant l\u2019ascension en enseigne un.'
+  },
+  'tower_spells_empty_mage': {
+    AppLanguage.en: 'No lines known. A folio found on the climb teaches one.',
+    AppLanguage.fr:
+        'Aucun trait connu. Un folio trouvé durant l’ascension en enseigne un.',
   },
   'tower_bm_hp': {
     AppLanguage.en: 'HP {a} / {b}',
@@ -3305,6 +3315,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Spell',
     AppLanguage.fr: 'Sort',
   },
+  'tower_kind_spell_mage': {AppLanguage.en: 'Line', AppLanguage.fr: 'Trait'},
   // A skill card with no face to land on is a rank-up (v2.4.0): a skill
   // already on the die grows a rank (the fights' skill tiers).
   'tower_kind_rank_up': {
@@ -3883,6 +3894,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_tip_mana': {
     AppLanguage.en: 'Restores {n} mana',
     AppLanguage.fr: 'Rend {n} mana',
+  },
+  'face_tip_mana_mage': {
+    AppLanguage.en: 'Restores {n} ink',
+    AppLanguage.fr: 'Rend {n} d’encre',
   },
   'face_tip_status': {
     AppLanguage.en: '{status} for {n} turns',
@@ -4758,6 +4773,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Aucun sort en main. Un sort bien placé peut retourner un combat.',
   },
+  'tower_recap_hint_spell_mage': {
+    AppLanguage.en:
+        'No line in your hand. One well-timed line can turn a fight.',
+    AppLanguage.fr:
+        'Aucun trait en main. Un trait bien placé peut retourner un combat.',
+  },
   'tower_recap_hint_cause_status': {
     AppLanguage.en: 'A status wore you down. Cleanse it, or strike first.',
     AppLanguage.fr:
@@ -4961,6 +4982,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Chaque face Mana de chaque dé que vous portez\u00a0: +1 mana.',
   },
+  'tower_basic_rank_text_mana_mage': {
+    AppLanguage.en: 'Every Ink face on every die you hold: +1 ink.',
+    AppLanguage.fr:
+        'Chaque face Encre de chaque dé que vous portez\u00a0: +1 d’encre.',
+  },
   'tower_ware_rare': {
     AppLanguage.en: 'A rule, held back',
     AppLanguage.fr: 'Une règle mise de côté',
@@ -5075,6 +5101,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_merchant_boon_text': {
     AppLanguage.en: 'A skill, a die or a spell, your pick of three.',
     AppLanguage.fr: 'Une compétence, un dé ou un sort, au choix parmi trois.',
+  },
+  'tower_merchant_boon_text_mage': {
+    AppLanguage.en: 'A skill, a die or a line, your pick of three.',
+    AppLanguage.fr: 'Une compétence, un dé ou un trait, au choix parmi trois.',
   },
   'menu_back_to_menu': {
     AppLanguage.en: 'Main menu',
@@ -5982,6 +6012,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
             'et raccourcit la durée du Poison, de l’Étourdissement ou de '
             'l’Affaiblissement.',
   },
+  'wisdom_desc_mage': {
+    AppLanguage.en:
+        'Backs Wisdom checks on story choices — reading people, sensing what\'s really going on. In a fight, it also strengthens every point you heal, adds 1 ink to every Ink face and ink skill per 3 Wisdom, and shortens how long Poison, Stun, or Weaken holds on to you.',
+    AppLanguage.fr:
+        'Intervient dans les jets de Sagesse des choix narratifs — lire les gens, sentir ce qui se trame vraiment. En combat, elle renforce aussi chaque soin, ajoute 1 point d’encre à chaque face Encre et compétence d’encre tous les 3 points de Sagesse, et raccourcit la durée du Poison, de l’Étourdissement ou de l’Affaiblissement.',
+  },
   'perception_desc': {
     AppLanguage.en:
         'Lets you read an enemy\'s next move before it happens — who '
@@ -6084,6 +6120,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Spellbook',
     AppLanguage.fr: 'Grimoire'
   },
+  'inv_type_spellbook_mage': {AppLanguage.en: 'Folio', AppLanguage.fr: 'Folio'},
   'inv_type_tome': {AppLanguage.en: 'Tome', AppLanguage.fr: 'Tome'},
   'inv_type_scroll': {AppLanguage.en: 'Scroll', AppLanguage.fr: 'Parchemin'},
   'inv_type_quest': {
@@ -6099,6 +6136,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'skill (1 more per 3 Wisdom).',
     AppLanguage.fr: 'Sagesse {wis}\u00a0: +{n} mana sur chaque face Mana et '
         'compétence de mana (1 de plus tous les 3 points).',
+  },
+  'wisdom_mana_bonus_line_mage': {
+    AppLanguage.en:
+        'Wisdom {wis}: +{n} ink on every Ink face and ink skill (1 more per 3 Wisdom).',
+    AppLanguage.fr:
+        'Sagesse {wis}\u00a0: +{n} d’encre sur chaque face Encre et compétence d’encre (1 de plus tous les 3 points).',
   },
   'quest_goal_ready': {
     AppLanguage.en: 'Goal reached: turn it in',
@@ -6507,6 +6550,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'item_type_spellbook': {
     AppLanguage.en: 'Spellbook',
     AppLanguage.fr: 'Grimoire'
+  },
+  'item_type_spellbook_mage': {
+    AppLanguage.en: 'Folio',
+    AppLanguage.fr: 'Folio',
   },
   'item_type_material': {
     AppLanguage.en: 'Material',
@@ -6924,6 +6971,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'loot_line_health': {AppLanguage.en: 'Health', AppLanguage.fr: 'Santé'},
   'loot_line_spell': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
+  'loot_line_spell_mage': {AppLanguage.en: 'Line', AppLanguage.fr: 'Trait'},
   'loot_line_spell_learnt': {
     AppLanguage.en: 'Learnt',
     AppLanguage.fr: 'Appris',
@@ -7082,6 +7130,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Spells',
     AppLanguage.fr: 'Sorts',
   },
+  'skills_tab_spells_mage': {AppLanguage.en: 'Lines', AppLanguage.fr: 'Traits'},
   'purse_points_one': {
     AppLanguage.en: '1 point',
     AppLanguage.fr: '1 point',
@@ -7237,6 +7286,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'summary_mana': {
     AppLanguage.en: '+{n} mana',
     AppLanguage.fr: '+{n} mana',
+  },
+  'summary_mana_mage': {
+    AppLanguage.en: '+{n} ink',
+    AppLanguage.fr: '+{n} d’encre',
   },
   'fights_at_tier': {
     AppLanguage.en: 'Fights at tier {n} (Mastery)',
@@ -7878,6 +7931,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Starts with a die and spells',
     AppLanguage.fr: 'Commence avec un dé et des sorts',
   },
+  'rp_casts_mage': {
+    AppLanguage.en: 'Starts with a die and lines',
+    AppLanguage.fr: 'Commence avec un dé et des traits',
+  },
   'rp_starting_skill': {
     AppLanguage.en: 'Starting skill: {skill}',
     AppLanguage.fr: 'Compétence de départ\u00a0: {skill}',
@@ -8282,6 +8339,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '+{n} mana',
     AppLanguage.fr: '+{n} mana',
   },
+  'stat_effect_mana_mage': {
+    AppLanguage.en: '+{n} ink',
+    AppLanguage.fr: '+{n} d’encre',
+  },
   'stat_effect_read_foes': {
     AppLanguage.en: 'reads foes better',
     AppLanguage.fr: 'lit mieux l’ennemi',
@@ -8326,6 +8387,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Max mana',
     AppLanguage.fr: 'Mana max',
   },
+  'stat_preview_max_mana_mage': {
+    AppLanguage.en: 'Max ink',
+    AppLanguage.fr: 'Encre max',
+  },
   'stat_preview_heal': {
     AppLanguage.en: 'Healing bonus',
     AppLanguage.fr: 'Bonus de soin',
@@ -8334,9 +8399,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana bonus',
     AppLanguage.fr: 'Bonus de mana',
   },
+  'stat_preview_mana_mage': {
+    AppLanguage.en: 'Ink bonus',
+    AppLanguage.fr: 'Bonus d’encre',
+  },
   'stat_preview_spells': {
     AppLanguage.en: 'Stat-scaled spells',
     AppLanguage.fr: 'Sorts liés à la caractéristique',
+  },
+  'stat_preview_spells_mage': {
+    AppLanguage.en: 'Stat-scaled lines',
+    AppLanguage.fr: 'Traits liés à la caractéristique',
   },
   'stat_preview_story_checks': {
     AppLanguage.en: 'Story checks',
@@ -9195,6 +9268,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'combo_wellspring_desc': {
     AppLanguage.en: 'Two Mana faces or more: 2 more mana.',
     AppLanguage.fr: 'Deux faces de mana ou plus\u00a0: 2 de mana en plus.',
+  },
+  'combo_wellspring_desc_mage': {
+    AppLanguage.en: 'Two Ink faces or more: 2 more ink.',
+    AppLanguage.fr: 'Deux faces Encre ou plus\u00a0: 2 d’encre en plus.',
   },
   'shelter_heals': {
     AppLanguage.en: 'Shelter: {name}\'s heal reaches the party (+{n} each).',
@@ -10742,6 +10819,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'No spells known -- spellbooks are sold in shops.',
     AppLanguage.fr: 'Aucun sort connu -- les grimoires se vendent en boutique.',
   },
+  'no_spells_hint_mage': {
+    AppLanguage.en: 'No lines known -- folios are sold in shops.',
+    AppLanguage.fr: 'Aucun trait connu -- les folios se vendent en boutique.',
+  },
   'cast_prefix': {AppLanguage.en: 'You cast', AppLanguage.fr: 'Vous lancez'},
   'recovers_word': {AppLanguage.en: 'recovers', AppLanguage.fr: 'récupère'},
   'gains_block_word': {AppLanguage.en: 'gains', AppLanguage.fr: 'gagne'},
@@ -10799,9 +10880,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Spellbook sold at',
     AppLanguage.fr: 'Grimoire vendu à',
   },
+  'spellbook_sold_at_prefix_mage': {
+    AppLanguage.en: 'Folio sold at ',
+    AppLanguage.fr: 'Folio vendu à',
+  },
   'spellbook_not_sold': {
     AppLanguage.en: 'No shop sells this spellbook yet',
     AppLanguage.fr: 'Aucune boutique ne vend encore ce grimoire',
+  },
+  'spellbook_not_sold_mage': {
+    AppLanguage.en: 'No shop sells this folio yet',
+    AppLanguage.fr: 'Aucune boutique ne vend encore ce folio',
   },
   'effect_label': {AppLanguage.en: 'Effect', AppLanguage.fr: 'Effet'},
   'target_label': {AppLanguage.en: 'Target', AppLanguage.fr: 'Cible'},
@@ -10881,6 +10970,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Mana faces on your dice refill the pool mid-fight; resting refills it fully.',
     AppLanguage.fr:
         'Les faces Mana de vos dés remplissent la réserve en combat\u00a0; le repos la remplit entièrement.',
+  },
+  'mana_faces_note_mage': {
+    AppLanguage.en:
+        'Ink faces on your dice refill the well mid-fight; resting refills it fully.',
+    AppLanguage.fr:
+        'Les faces Encre de vos dés remplissent l’encrier en combat\u00a0; le repos le remplit entièrement.',
   },
   'antidote_button_prefix': {
     AppLanguage.en: 'Antidote',
@@ -11384,6 +11479,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'perk_deepWell_desc': {
     AppLanguage.en: '+2 max mana.',
     AppLanguage.fr: '+2 de mana maximal.',
+  },
+  'perk_deepWell_desc_mage': {
+    AppLanguage.en: '+2 max ink.',
+    AppLanguage.fr: '+2 d’encre maximale.',
   },
   'perk_lastStand': {
     AppLanguage.en: 'Last Stand',
@@ -12660,6 +12759,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         "Votre niveau, votre santé, votre mana et votre or. Touchez-les pour l’alignement, les quêtes et plus encore. Le livre ouvre le journal\u00a0; le haut-parleur lit la page.",
   },
+  'tut_story_3_mage': {
+    AppLanguage.en:
+        'Your level, health, ink and gold. Tap them for alignment, quests and more. The book opens your journal; the speaker reads the page aloud.',
+    AppLanguage.fr:
+        'Votre niveau, votre santé, votre encre et votre or. Touchez-les pour l’alignement, les quêtes et plus encore. Le livre ouvre le journal\u00a0; le haut-parleur lit la page.',
+  },
   'tut_story_4': {
     AppLanguage.en:
         'The story itself. Scroll to read on, or double-tap the text to read it full screen.',
@@ -12726,6 +12831,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'This is you: level and experience, health, mana and gold.',
     AppLanguage.fr:
         "C’est vous\u00a0: niveau et expérience, santé, mana et or.",
+  },
+  'tut_character_1_mage': {
+    AppLanguage.en: 'This is you: level and experience, health, ink and gold.',
+    AppLanguage.fr:
+        'C’est vous\u00a0: niveau et expérience, santé, encre et or.',
   },
   'tut_character_2': {
     AppLanguage.en:
@@ -12933,6 +13043,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Arbre pour apprendre, Mes compétences pour monter les rangs et fusionner, Sorts pour votre magie.',
   },
+  'tut_skills_5_mage': {
+    AppLanguage.en:
+        'Tree to learn, My skills to raise tiers and craft, Lines for your ink.',
+    AppLanguage.fr:
+        'Arbre pour apprendre, Mes compétences pour monter les rangs et fusionner, Traits pour votre encre.',
+  },
   'tut_skills_3': {
     AppLanguage.en:
         'In My skills, raise tiers with essence, and fuse two skills you know into a new one.',
@@ -13002,6 +13118,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Roll, then confirm to play the faces you landed. Spells and items are here too.',
     AppLanguage.fr:
         'Lancez, puis confirmez pour jouer les faces obtenues. Les sorts et les objets sont ici aussi.',
+  },
+  'tut_fight_5_mage': {
+    AppLanguage.en:
+        'Roll, then confirm to play the faces you landed. Lines and items are here too.',
+    AppLanguage.fr:
+        'Lancez, puis confirmez pour jouer les faces obtenues. Les traits et les objets sont ici aussi.',
   },
   'tut_fight_6': {
     AppLanguage.en:
@@ -13707,6 +13829,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Le feu rend\u00a0: 1 de mana, un peu de vie, une affliction levée.',
   },
+  'spec_ashen_log_mage': {
+    AppLanguage.en:
+        'The fire gives back: 1 ink, a little health, an affliction lifted.',
+    AppLanguage.fr:
+        'Le feu rend\u00a0: 1 d’encre, un peu de vie, une affliction levée.',
+  },
   'spec_vigil_log': {
     AppLanguage.en: 'The long vigil mends you {n} HP.',
     AppLanguage.fr: 'La longue veille vous refait {n} PV.',
@@ -13714,6 +13842,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'spec_censer_log': {
     AppLanguage.en: 'Mana spills from the censer and burns {name} for {n}.',
     AppLanguage.fr: 'Le mana déborde de l’encensoir et brûle {name} de {n}.',
+  },
+  'spec_censer_log_mage': {
+    AppLanguage.en: 'Ink spills from the censer and burns {name} for {n}.',
+    AppLanguage.fr: 'L’encre déborde de l’encensoir et brûle {name} de {n}.',
   },
   'spec_toll_log': {
     AppLanguage.en: 'The storm collects its toll: {n} HP back.',
@@ -14243,6 +14375,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'La face qui tombe est ce que vous faites ce tour : une frappe, une garde, un soin ou du mana. Touchez le dé pour voir ce que fait sa face.',
   },
+  'practice_face_mage': {
+    AppLanguage.en:
+        'The face that lands is what you do this round: a strike, a guard, a heal, or ink. Tap the die to see what its face does.',
+    AppLanguage.fr:
+        'La face qui tombe est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou de l’encre. Touchez le dé pour voir ce que fait sa face.',
+  },
   'practice_reroll': {
     AppLanguage.en:
         'Not the face you want? Reroll it: you have two rerolls a round. Tap a die to keep it, and it stays put through the reroll. Try one now.',
@@ -14550,6 +14688,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Starts each fight empty. Mana from the die comes ×2 and spells cost 1 less; what is left after a win heals you.',
     AppLanguage.fr:
         'Vide au début de chaque combat. Le mana du dé vient ×2 et les sorts coûtent 1 de moins\u00a0; ce qu\u2019il reste après une victoire vous soigne.',
+  },
+  'ash_well_tip_mage': {
+    AppLanguage.en:
+        'Starts each fight empty. Ink from the die comes ×2 and lines cost 1 less; what is left after a win heals you.',
+    AppLanguage.fr:
+        'Vide au début de chaque combat. L’encre du dé vient ×2 et les traits coûtent 1 de moins\u00a0; ce qu’il reste après une victoire vous soigne.',
   },
   'ash_well_empty': {AppLanguage.en: 'empty', AppLanguage.fr: 'vide'},
   'trail_next_label': {AppLanguage.en: 'Next', AppLanguage.fr: 'Ensuite'},
@@ -15027,6 +15171,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'gloss_mana': {
     AppLanguage.en: 'Restores mana, which spells spend.',
     AppLanguage.fr: 'Rend du mana, que dépensent les sorts.',
+  },
+  'gloss_mana_mage': {
+    AppLanguage.en: 'Restores ink, which lines spend.',
+    AppLanguage.fr: 'Rend de l’encre, que dépensent les traits.',
   },
   'gloss_poison': {
     AppLanguage.en:
@@ -16780,6 +16928,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '+{v} mana on every damaging hit',
     AppLanguage.fr: '+{v} mana à chaque coup qui blesse',
   },
+  'unique_mana_on_hit_desc_mage': {
+    AppLanguage.en: '+{v} ink on every damaging hit',
+    AppLanguage.fr: '+{v} d’encre à chaque coup qui blesse',
+  },
   'unique_crit_desc': {
     AppLanguage.en: '+{v}% critical chance',
     AppLanguage.fr: '+{v}\u00a0% de chance de critique',
@@ -16830,11 +16982,23 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         "Repartez avec vos dés, vos sorts et un quart de votre or. Tout le reste recommence, et chaque ennemi est plus coriace.",
   },
+  'new_game_plus_hint_mage': {
+    AppLanguage.en:
+        'Go round again with your dice, your lines and a quarter of your gold. Everything else starts over, and every enemy is tougher.',
+    AppLanguage.fr:
+        'Repartez avec vos dés, vos traits et un quart de votre or. Tout le reste recommence, et chaque ennemi est plus coriace.',
+  },
   'new_game_plus_desc': {
     AppLanguage.en:
         'The next cycle starts the story from the top with a new character who inherits every die you own, every spell you know and a quarter of your gold. Level, gear, companions, camp and quests start over.',
     AppLanguage.fr:
         "Le cycle suivant reprend l’histoire depuis le début avec un nouveau personnage qui hérite de tous vos dés, de tous vos sorts et d’un quart de votre or. Niveau, équipement, compagnons, camp et quêtes recommencent.",
+  },
+  'new_game_plus_desc_mage': {
+    AppLanguage.en:
+        'The next cycle starts the story from the top with a new character who inherits every die you own, every line you know and a quarter of your gold. Level, gear, companions, camp and quests start over.',
+    AppLanguage.fr:
+        'Le cycle suivant reprend l’histoire depuis le début avec un nouveau personnage qui hérite de tous vos dés, de tous vos traits et d’un quart de votre or. Niveau, équipement, compagnons, camp et quêtes recommencent.',
   },
   'new_game_plus_enemies_prefix': {
     AppLanguage.en: 'Enemies',
@@ -16859,6 +17023,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Your dice, spells and a share of your gold came through from the last cycle.',
     AppLanguage.fr:
         "Vos dés, vos sorts et une part de votre or viennent du cycle précédent.",
+  },
+  'new_game_plus_card_desc_mage': {
+    AppLanguage.en:
+        'Your dice, lines and a share of your gold came through from the last cycle.',
+    AppLanguage.fr:
+        'Vos dés, vos traits et une part de votre or viennent du cycle précédent.',
   },
   // --- Endings ---
   'epilogue_heading': {AppLanguage.en: 'Epilogue', AppLanguage.fr: 'Épilogue'},
@@ -17890,6 +18060,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'sign_slot_guard': {AppLanguage.en: 'Guard', AppLanguage.fr: 'Garde'},
   'sign_slot_mend': {AppLanguage.en: 'Mend', AppLanguage.fr: 'Soin'},
   'sign_slot_spell': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
+  'sign_slot_spell_mage': {AppLanguage.en: 'Line', AppLanguage.fr: 'Trait'},
   'sign_slot_passive': {AppLanguage.en: 'Passive', AppLanguage.fr: 'Passif'},
   'sign_status_chill': {
     AppLanguage.en: 'a chill ({m} for {d} turns)',
@@ -17992,18 +18163,35 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana faces give +{v} mana.',
     AppLanguage.fr: 'Les faces Mana donnent +{v}\u00a0mana.',
   },
+  'sign_fx_manaFlat_mage': {
+    AppLanguage.en: 'Ink faces give +{v} ink.',
+    AppLanguage.fr: 'Les faces Encre donnent +{v} d’encre.',
+  },
   'sign_fx_spellDamagePercent': {
     AppLanguage.en: 'Spells deal and heal +{v}%.',
     AppLanguage.fr: 'Les sorts infligent et soignent +{v}\u00a0%.',
+  },
+  'sign_fx_spellDamagePercent_mage': {
+    AppLanguage.en: 'Lines deal and heal +{v}%.',
+    AppLanguage.fr: 'Les traits infligent et soignent +{v}\u00a0%.',
   },
   'sign_fx_spellCostLess': {
     AppLanguage.en: 'Spells cost {v} less mana (never under 1).',
     AppLanguage.fr:
         'Les sorts coûtent {v}\u00a0mana de moins (jamais moins de 1).',
   },
+  'sign_fx_spellCostLess_mage': {
+    AppLanguage.en: 'Lines cost {v} less ink (never under 1).',
+    AppLanguage.fr:
+        'Les traits coûtent {v} d’encre de moins (jamais moins de 1).',
+  },
   'sign_fx_spellStatus': {
     AppLanguage.en: 'Spells: {c}% chance to inflict {s}.',
     AppLanguage.fr: 'Sorts\u00a0: {c}\u00a0% de chances d’infliger {s}.',
+  },
+  'sign_fx_spellStatus_mage': {
+    AppLanguage.en: 'Lines: {c}% chance to inflict {s}.',
+    AppLanguage.fr: 'Traits\u00a0: {c}\u00a0% de chances d’infliger {s}.',
   },
   'sign_fx_maxHealth': {
     AppLanguage.en: '+{v} max health in fights.',
@@ -18044,9 +18232,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Each hit you land gives {v} mana.',
     AppLanguage.fr: 'Chaque coup que vous portez donne {v}\u00a0mana.',
   },
+  'sign_fx_manaOnHit_mage': {
+    AppLanguage.en: 'Each hit you land gives {v} ink.',
+    AppLanguage.fr: 'Chaque coup que vous portez donne {v} d’encre.',
+  },
   'sign_fx_maxMana': {
     AppLanguage.en: '+{v} max mana in fights.',
     AppLanguage.fr: '+{v} de mana maximal en combat.',
+  },
+  'sign_fx_maxMana_mage': {
+    AppLanguage.en: '+{v} max ink in fights.',
+    AppLanguage.fr: '+{v} d’encre maximale en combat.',
   },
   'sign_fx_secondWind': {
     AppLanguage.en: 'Once a fight, a killing blow leaves you at 1 health.',
@@ -18277,6 +18473,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Signs hold one each in strike, guard, mend and spell; rarer ones are stronger, and Titan’s Blood raises one a level. Death takes them all; the patrons remember your favour.',
     AppLanguage.fr:
         'Les Signes de frappe, de garde, de soin et de sort en tiennent un chacun\u00a0; les plus rares sont plus forts, et le Sang de Titan en élève un d’un niveau. La mort les emporte tous\u00a0; les protecteurs se souviennent de votre faveur.',
+  },
+  'tut_signs_3_mage': {
+    AppLanguage.en:
+        'Signs hold one each in strike, guard, mend and line; rarer ones are stronger, and Titan’s Blood raises one a level. Death takes them all; the patrons remember your favour.',
+    AppLanguage.fr:
+        'Les Signes de frappe, de garde, de soin et de trait en tiennent un chacun\u00a0; les plus rares sont plus forts, et le Sang de Titan en élève un d’un niveau. La mort les emporte tous\u00a0; les protecteurs se souviennent de votre faveur.',
   },
   'debug_titan_blood': {
     AppLanguage.en: '+1 Titan’s Blood',
@@ -19697,26 +19899,80 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 /// read in place of `<key>` for a hero of that calling. Every other calling
 /// keeps `<key>`.
 const Set<String> callingLabelKeys = {
+  'ash_well_tip',
+  'combo_wellspring_desc',
   'face_kind_mana',
   'face_mana_label',
+  'face_tip_mana',
   'filter_mana',
+  'gloss_mana',
+  'inv_type_spellbook',
+  'item_type_spellbook',
+  'loot_line_spell',
+  'mana_faces_note',
   'mana_label',
   'mana_pool_desc',
   'mana_pool_label',
+  'new_game_plus_card_desc',
+  'new_game_plus_desc',
+  'new_game_plus_hint',
+  'no_spells_hint',
+  'perk_deepWell_desc',
+  'practice_face',
+  'rp_casts',
+  'sign_fx_manaFlat',
+  'sign_fx_manaOnHit',
+  'sign_fx_maxMana',
+  'sign_fx_spellCostLess',
+  'sign_fx_spellDamagePercent',
+  'sign_fx_spellStatus',
+  'sign_slot_spell',
+  'skills_tab_spells',
+  'spec_ashen_log',
+  'spec_censer_log',
+  'spellbook_not_sold',
+  'spellbook_sold_at_prefix',
   'spells_button_label',
   'spells_label',
+  'stat_effect_mana',
+  'stat_preview_mana',
+  'stat_preview_max_mana',
+  'stat_preview_spells',
+  'summary_mana',
+  'tower_basic_rank_text_mana',
   'tower_basic_unit_mana',
+  'tower_bm_spells',
+  'tower_bm_title_spells',
+  'tower_kind_spell',
+  'tower_merchant_boon_text',
+  'tower_recap_hint_spell',
+  'tower_spells_empty',
+  'tut_character_1',
+  'tut_fight_5',
+  'tut_signs_3',
+  'tut_skills_5',
+  'tut_story_3',
+  'unique_mana_on_hit_desc',
+  'wisdom_desc',
+  'wisdom_mana_bonus_line',
 };
 
-/// The calling of the hero on screen, for [trFor] calls that name none: the
-/// story's hero (player_session_provider.dart), the fight's own while a
-/// fight is open (fight_screen.dart sets it, and gives it back on close).
+/// The calling of the story's hero (player_session_provider.dart), for
+/// [trFor] calls that name none.
 String? labelCalling;
 
-/// [key] in [language]; for a hero of [calling] ([labelCalling] when none
-/// is given), its own word for the keys of [callingLabelKeys].
+/// The calling of a hero whose screen is open over the story's: a Tower
+/// climb's (tower_floor_screen.dart) or a fight's (fight_screen.dart), each
+/// setting it as it opens and giving the one before back as it closes.
+String? labelCallingOverride;
+
+/// The hero whose words the labels are in now.
+String? get labelCallingInView => labelCallingOverride ?? labelCalling;
+
+/// [key] in [language]; for a hero of [calling] ([labelCallingInView] when
+/// none is given), its own word for the keys of [callingLabelKeys].
 String trFor(AppLanguage language, String key, {String? calling}) {
-  calling ??= labelCalling;
+  calling ??= labelCallingInView;
   if (calling != null && calling.isNotEmpty && callingLabelKeys.contains(key)) {
     final own = _strings['${key}_$calling'];
     if (own != null) return own[language] ?? own[AppLanguage.en] ?? key;
@@ -19729,5 +19985,6 @@ String trFor(AppLanguage language, String key, {String? calling}) {
 String tr(WidgetRef ref, String key) =>
     trFor(ref.watch(appLanguageProvider), key,
         calling: callingLabelKeys.contains(key)
-            ? ref.watch(playerSessionProvider.select((s) => s.professionId))
+            ? labelCallingOverride ??
+                ref.watch(playerSessionProvider.select((s) => s.professionId))
             : null);
