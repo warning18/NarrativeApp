@@ -39,6 +39,11 @@ bool isEnemyOnlySkill(Map<String, dynamic>? skill) =>
 final Map<String, String> _skillNames = {};
 final Map<String, String> _skillNamesFr = {};
 
+/// A foe's name for the skill (`enemyName`, `enemyName_fr`: v2.10.387, the
+/// user's "foes keep their old spell names"): read by [foeSkillDisplayName].
+final Map<String, String> _foeSkillNames = {};
+final Map<String, String> _foeSkillNamesFr = {};
+
 /// Reads [skills]' `name` and `name_fr` fields for [skillDisplayName].
 void registerSkillNames(Map<String, dynamic> skills) {
   for (final MapEntry(:key, :value) in skills.entries) {
@@ -54,6 +59,18 @@ void registerSkillNames(Map<String, dynamic> skills) {
       _skillNamesFr[key] = french.trim();
     } else {
       _skillNamesFr.remove(key);
+    }
+    final foe = value['enemyName'];
+    if (foe is String && foe.trim().isNotEmpty) {
+      _foeSkillNames[key] = foe.trim();
+    } else {
+      _foeSkillNames.remove(key);
+    }
+    final foeFr = value['enemyName_fr'];
+    if (foeFr is String && foeFr.trim().isNotEmpty) {
+      _foeSkillNamesFr[key] = foeFr.trim();
+    } else {
+      _foeSkillNamesFr.remove(key);
     }
   }
 }
@@ -80,6 +97,20 @@ String skillDisplayName(String skillId,
       .where((w) => w.isNotEmpty)
       .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
       .join(' ');
+}
+
+/// The name of [skillId] when a foe uses it (its intent, its die, the
+/// Tower's recap of the blow that killed): the skill's `enemyName` /
+/// `enemyName_fr` in skills.json (the foes keep the spells' old names when the
+/// Drawer's are inked, v2.10.387), else [skillDisplayName].
+String foeSkillDisplayName(String skillId,
+    {AppLanguage language = AppLanguage.en}) {
+  if (language == AppLanguage.fr) {
+    final french = _foeSkillNamesFr[skillId];
+    if (french != null) return french;
+  }
+  return _foeSkillNames[skillId] ??
+      skillDisplayName(skillId, language: language);
 }
 
 /// Whether the player may set a skill on [face] (docs/proposals/
