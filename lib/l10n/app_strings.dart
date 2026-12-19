@@ -14278,8 +14278,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The Tower's practice fight (lib/tutorial/practice_fight.dart): Core's
   // first wording; Narrative's to reword.
   'practice_coach_name': {
-    AppLanguage.en: 'Trainer',
-    AppLanguage.fr: 'Instructeur',
+    AppLanguage.en: 'Vica',
+    AppLanguage.fr: 'Vica',
   },
   'practice_dummy_name': {
     AppLanguage.en: 'Practice dummy',
