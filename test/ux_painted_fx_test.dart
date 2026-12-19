@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/widgets/painted_fx.dart';
+import 'support/old_pace.dart';
 
 Future<ui.Image> _strip(String name) async {
   final bytes = File('assets/visuals/pixel_fx/$name.png').readAsBytesSync();
@@ -22,6 +23,7 @@ Future<ui.Image> _strip(String name) async {
 }
 
 void main() {
+  useOldPace();
   test('every mapped skill exists, and every effect has its strips', () async {
     final ids = <String>{};
     for (final f in ['skills', 'spells']) {
