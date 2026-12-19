@@ -30,8 +30,8 @@ const int foeRealStaggerMs = 420;
 
 /// The label's rule, one line to switch: false reads the party's tier ("?"
 /// below category, the kind at category, the move at full); true always names
-/// the face the die landed on (its type), whatever the party reads.
-const bool foeRealAlwaysLabel = false;
+/// the move the die landed on in full ("Strike −4"), whatever the party reads.
+const bool foeRealAlwaysLabel = true;
 
 /// The Tower's cube (the player's 80, times its 0.75).
 const double foeRealCube = 60;
@@ -41,6 +41,7 @@ class FoeRealDieThrow extends ConsumerStatefulWidget {
     super.key,
     required this.views,
     required this.throws,
+    this.fullFaces = const {},
     this.trayKeys = const {},
     this.lead = const Duration(milliseconds: 400),
     this.tumble = const Duration(milliseconds: 950),
@@ -53,6 +54,9 @@ class FoeRealDieThrow extends ConsumerStatefulWidget {
 
   /// Each foe's real throw (its die, its face), by foe key.
   final Map<String, FoeDieThrowView> throws;
+
+  /// Each foe's move as the die landed it, in full (by foe key).
+  final Map<String, FoeDieFaceView> fullFaces;
   final Map<String, GlobalKey> trayKeys;
   final Duration lead, tumble, stagger;
   final int seed;
@@ -186,16 +190,18 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
     final thrown = elapsedUs >= startUs;
     final landed = u >= 1;
     final real = widget.throws[v.enemyKey];
-    final hidden = v.tier == TelegraphTier.none ||
-        v.tier == TelegraphTier.target ||
-        v.live;
+    final hidden =
+        !(foeRealAlwaysLabel && widget.fullFaces[v.enemyKey] != null) &&
+            (v.tier == TelegraphTier.none ||
+                v.tier == TelegraphTier.target ||
+                v.live);
     final lift = plan.lift(0, u);
     final pos = plan.position(0, u) - Offset(0, lift);
     const tileW = foeRealCube + 24;
     final face = landed && !hidden ? foeLandedFaceOf(v) : null;
     final label = landed
-        ? (foeRealAlwaysLabel && real != null
-            ? tr(ref, faceKind(real.faceType).labelKey)
+        ? (foeRealAlwaysLabel && widget.fullFaces[v.enemyKey] != null
+            ? foeFaceLabel(ref, widget.fullFaces[v.enemyKey])
             : v.tier == TelegraphTier.full && face != null
                 ? foeFaceLabel(ref, face)
                 : v.tier == TelegraphTier.category && face != null

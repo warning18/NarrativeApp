@@ -777,6 +777,14 @@ extension _FightView on _FightScreenState {
                                       for (final t in _foeThrows())
                                         t.enemyKey: t,
                                     },
+                                    fullFaces: {
+                                      for (final e in _enemies)
+                                        if (e.isAlive && e.pendingMove != null)
+                                          e.key: FoeDieFaceView.of(
+                                              foeDieFaceOfMove(
+                                                  e.pendingMove!.move),
+                                              TelegraphTier.full),
+                                    },
                                     ambush: _isAmbushRound,
                                     seed: _roundsStarted,
                                     lead: _foeTime(foeThrowBannerMs),
