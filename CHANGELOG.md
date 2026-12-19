@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.386+1468]
+
+- **The Mage is the Drawer** (text only; the user's pick of 19 December). The calling reads **Drawer** in English and **Dessinateur** in French on every screen: the class picker, the hero sheet, the Tower start, its description and play style, the Censer specialisation (Censer Drawer / Dessinateur à l’encensoir) and the Tower trial setting. The id stays `mage`, so saves, numbers and rules are unchanged.
+
 ## [2.10.385+1467]
 
 - Fixed: a Tower climb begun before v2.10.382 could still hold a foe's skill it had been dealt back then, and rank-up cards kept raising it. It stays where it is, but it is never raised again. Legendaries fused at the Tower's fuse card are raised as before. New climbs play exactly as on v2.10.384.
