@@ -159,8 +159,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The open bookmark's view (stats, gear, dice), or null.
   TowerBookmark? _bookmark;
 
+  /// The labels' hero before this climb's screen opened
+  /// (app_strings.dart's labelCallingOverride), given back as it closes.
+  String? _labelCallingBefore;
+
   @override
   void dispose() {
+    labelCallingOverride = _labelCallingBefore;
     super.dispose();
   }
 
@@ -258,6 +263,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   void initState() {
     super.initState();
     _loadArrival();
+    // The climb's hero words the calling's labels (the Drawer's ink) on
+    // its screens: the build menu, the tips, the sheets opened from here.
+    _labelCallingBefore = labelCallingOverride;
+    labelCallingOverride = ref.read(towerProvider).value?.run?.professionId;
   }
 
   Future<void> _loadArrival() async {
