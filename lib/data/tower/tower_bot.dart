@@ -718,21 +718,9 @@ TowerRun _botStore(
         run = towerBuy(run, data, 'salve', hero: hero);
       }
       if (coins == TowerBotCoins.full) {
-        final owned = hero.ownedDice.keys.toSet();
         final bought = towerBuy(run, data, towerStallBoonId);
         if (!identical(bought, run) && bought.stallOffer.isNotEmpty) {
-          final index = towerBotSpellFirst(
-                  bought,
-                  hero,
-                  towerBotChoice(bought.copyWith(offer: bought.stallOffer),
-                      clans: data.clans),
-                  offer: bought.stallOffer) ??
-              0;
-          final card = bought.stallOffer[index];
-          run = towerTakeStallBoon(bought, index);
-          if (card.kind == TowerRewardKind.die && !owned.contains(card.id)) {
-            run = towerBotRollBest(run, data, floors, [card.id]);
-          }
+          run = _botTakeBoon(bought, hero, data, floors);
         }
       }
       if (run.potions <= _towerBotBundlePotions) {
@@ -746,33 +734,16 @@ TowerRun _botStore(
           final price = towerExtraBoonPrice(run);
           if (price == null || run.coins < price + _towerBotSinkReserve) break;
           final hero = towerHeroOf(run, data);
-          final owned = hero.ownedDice.keys.toSet();
           final bought = towerBuyExtraBoon(run, data, hero: hero);
           if (identical(bought, run) || bought.stallOffer.isEmpty) break;
-          final index = towerBotSpellFirst(
-                  bought,
-                  hero,
-                  towerBotChoice(bought.copyWith(offer: bought.stallOffer),
-                      clans: data.clans),
-                  offer: bought.stallOffer) ??
-              0;
-          final card = bought.stallOffer[index];
-          run = towerTakeStallBoon(bought, index);
-          if (card.kind == TowerRewardKind.die && !owned.contains(card.id)) {
-            run = towerBotRollBest(run, data, floors, [card.id]);
-          }
+          run = _botTakeBoon(bought, hero, data, floors);
         }
         if (towerSmithOffered(run) &&
             !towerSmithUsedHere(run) &&
             run.coins >= towerSmithPriceOf(run)) {
           final hero = towerHeroOf(run, data);
-          final faces = [
-            for (final f in towerSmithableFaces(run, data, 0, hero: hero))
-              if (f.type == 'Attack' && f.honesLeft > 0) f,
-          ]..sort((a, b) => b.value.compareTo(a.value));
-          if (faces.isNotEmpty) {
-            run = towerSmith(run, data, 0, faces.first.face, hero: hero);
-          }
+          final face = _botBestAttackFace(run, data, hero);
+          if (face != null) run = towerSmith(run, data, 0, face, hero: hero);
         }
       }
       if (onEvent != null) {
@@ -807,6 +778,37 @@ TowerRun _botStore(
   return towerLeaveStore(run);
 }
 
+/// The boon [bought] just opened (its stall offer): the card the bot picks
+/// (a spell first, else its best) taken, and a new die rolled at once; [hero]
+/// is the hero before the buy.
+TowerRun _botTakeBoon(TowerRun bought, SimCharacter hero, TowerData data,
+    List<TowerFloor> floors) {
+  final index = towerBotSpellFirst(
+          bought,
+          hero,
+          towerBotChoice(bought.copyWith(offer: bought.stallOffer),
+              clans: data.clans),
+          offer: bought.stallOffer) ??
+      0;
+  final card = bought.stallOffer[index];
+  final run = towerTakeStallBoon(bought, index);
+  if (card.kind == TowerRewardKind.die &&
+      !hero.ownedDice.keys.toSet().contains(card.id)) {
+    return towerBotRollBest(run, data, floors, [card.id]);
+  }
+  return run;
+}
+
+/// The face of the die in play the bot hones: the Attack face of the most
+/// value with a hone left, or null.
+int? _botBestAttackFace(TowerRun run, TowerData data, SimCharacter hero) {
+  final faces = [
+    for (final f in towerSmithableFaces(run, data, 0, hero: hero))
+      if (f.type == 'Attack' && f.honesLeft > 0) f,
+  ]..sort((a, b) => b.value.compareTo(a.value));
+  return faces.isEmpty ? null : faces.first.face;
+}
+
 /// The bot at the Hooded Stranger's stall (rules 19, tower_stranger.dart),
 /// with every coin to spend (TowerBotCoins.full; on the stall's base it buys
 /// nothing): the rare card, then the sealed gear, each when the coins are
@@ -829,13 +831,8 @@ TowerRun _botStranger(TowerRun run, TowerData data, TowerBotCoins coins) {
   if (wares.contains(TowerStockKind.bloodPrice)) {
     final hero = towerHeroOf(run, data);
     if (hero.currentHealth >= _towerBotBloodHealth * hero.maxHealth) {
-      final faces = [
-        for (final f in towerSmithableFaces(run, data, 0, hero: hero))
-          if (f.type == 'Attack' && f.honesLeft > 0) f,
-      ]..sort((a, b) => b.value.compareTo(a.value));
-      if (faces.isNotEmpty) {
-        run = towerBloodHone(run, data, 0, faces.first.face, hero: hero);
-      }
+      final face = _botBestAttackFace(run, data, hero);
+      if (face != null) run = towerBloodHone(run, data, 0, face, hero: hero);
     }
   }
   if (wares.contains(TowerStockKind.weatherCharm) &&

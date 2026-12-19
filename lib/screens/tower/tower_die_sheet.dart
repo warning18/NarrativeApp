@@ -11,16 +11,8 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
-import 'tower_ink_tabs.dart' show InkFaceRow;
+import 'tower_ink_tabs.dart' show InkFaceRow, towerFaceKindAbbr;
 import 'tower_offer_view.dart' show towerDieName;
-
-const _abbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Skill': 'SKL',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
 
 /// The one line a skill face says: the skill's description in [lang], cut at
 /// its first sentence; empty for a numbered face.
@@ -82,7 +74,8 @@ class TowerDieSheet extends ConsumerWidget {
                         index: i,
                         face: faces[i],
                         skillId: faceSkillId(faces[i], null),
-                        kindAbbr: _abbr['${faces[i]['type']}'] ?? '',
+                        kindAbbr:
+                            towerFaceKindAbbr['${faces[i]['type']}'] ?? '',
                         selected: false,
                         effect: towerFaceEffect(faces[i], data, lang),
                         onTap: () {}),
