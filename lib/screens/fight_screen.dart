@@ -37,6 +37,7 @@ import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
 import '../widgets/fit_title.dart';
+import '../theme/fight_pace.dart';
 import '../widgets/core_bars.dart';
 import '../widgets/core_pop.dart';
 import '../widgets/fury_meter.dart';

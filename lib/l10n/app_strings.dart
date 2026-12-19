@@ -16027,6 +16027,27 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'slow {n} / {total} · worst {ms} ms',
     AppLanguage.fr: 'lentes {n} / {total} · pire {ms} ms',
   },
+  'pace_action_title': {
+    AppLanguage.en: 'Action pace',
+    AppLanguage.fr: 'Rythme des actions',
+  },
+  'pace_action_desc': {
+    AppLanguage.en:
+        'The waits between turns, the foes\' moves and how long a roll takes to resolve.',
+    AppLanguage.fr:
+        'Les pauses entre les tours, les gestes des ennemis et le temps qu’un lancer met à se résoudre.',
+  },
+  'pace_anim_title': {
+    AppLanguage.en: 'Animation speed',
+    AppLanguage.fr: 'Vitesse des animations',
+  },
+  'pace_anim_desc': {
+    AppLanguage.en: 'The dice throw, the hit words and the effects.',
+    AppLanguage.fr: 'Le lancer des dés, les mots d’impact et les effets.',
+  },
+  'pace_slow': {AppLanguage.en: 'Slow', AppLanguage.fr: 'Lent'},
+  'pace_normal': {AppLanguage.en: 'Normal', AppLanguage.fr: 'Normal'},
+  'pace_fast': {AppLanguage.en: 'Fast', AppLanguage.fr: 'Rapide'},
   'dice_speed_setting_title': {
     AppLanguage.en: 'Dice speed in fights',
     AppLanguage.fr: 'Vitesse des dés en combat',

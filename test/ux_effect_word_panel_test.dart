@@ -9,8 +9,10 @@ import 'package:narrative_data_app/widgets/effect_word.dart';
 import 'package:narrative_data_app/widgets/figure_anchors.dart';
 
 import 'support/pump.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
   testWidgets('a critical covers the whole panel and then is gone',
       (tester) async {
     usePhone(tester, const Size(412, 860));

@@ -23,6 +23,7 @@ import '../feedback/feedback_notes.dart' show feedbackEnabledProvider;
 import '../widgets/slow_frames_settings.dart';
 import 'intro_screen.dart';
 import 'playthrough_simulator_screen.dart';
+import '../theme/fight_pace.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
 import 'tower/tower_armour_try.dart';
@@ -445,6 +446,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               showSelectedIcon: false,
               onSelectionChanged: (picked) =>
                   ref.read(diceSpeedProvider.notifier).set(picked.first),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'pace_action_title')),
+              subtitle: Text(tr(ref, 'pace_action_desc')),
+            ),
+            SegmentedButton<FightPace>(
+              key: const Key('action_pace_setting'),
+              segments: [
+                for (final value in FightPace.values)
+                  ButtonSegment(
+                      value: value, label: Text(tr(ref, 'pace_${value.name}'))),
+              ],
+              selected: {ref.watch(actionPaceProvider)},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) =>
+                  ref.read(actionPaceProvider.notifier).set(picked.first),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr(ref, 'pace_anim_title')),
+              subtitle: Text(tr(ref, 'pace_anim_desc')),
+            ),
+            SegmentedButton<FightPace>(
+              key: const Key('anim_pace_setting'),
+              segments: [
+                for (final value in FightPace.values)
+                  ButtonSegment(
+                      value: value, label: Text(tr(ref, 'pace_${value.name}'))),
+              ],
+              selected: {ref.watch(animPaceProvider)},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) =>
+                  ref.read(animPaceProvider.notifier).set(picked.first),
             ),
             const SizedBox(height: 8),
             SwitchListTile(

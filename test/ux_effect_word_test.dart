@@ -7,8 +7,10 @@ import 'package:narrative_data_app/widgets/effect_word.dart';
 import 'package:narrative_data_app/widgets/figure_anchors.dart';
 
 import 'support/pump.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
   Widget stage(EffectWordsController c, GlobalKey figure,
           {bool still = false}) =>
       MaterialApp(
