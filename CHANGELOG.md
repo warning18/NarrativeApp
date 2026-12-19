@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.390+1472]
+
+- The Drawer's well says BLOT only while it is over the top (UX, the user's pick "quieter once under").
+  - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "spilt +2 this round" (placeholder wording for Narrative: `pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
+
 ## [2.10.386+1468]
 
 - **The Mage is the Drawer** (text only; the user's pick of 19 December). The calling reads **Drawer** in English and **Dessinateur** in French on every screen: the class picker, the hero sheet, the Tower start, its description and play style, the Censer specialisation (Censer Drawer / Dessinateur à l’encensoir) and the Tower trial setting. The id stays `mage`, so saves, numbers and rules are unchanged.
