@@ -3814,10 +3814,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
   // gift on a card, what it moves, the standing it stands at; Narrative's
   // lines (docs/narrative/drafts/tower-offers-and-briefs.md §1) below.
-  'tower_kind_gift': {
-    AppLanguage.en: 'Gift · {clan}',
-    AppLanguage.fr: 'Don · {clan}',
-  },
   'tower_standing_line': {
     AppLanguage.en: 'Standing {n}/{max}',
     AppLanguage.fr: 'Estime {n}/{max}',

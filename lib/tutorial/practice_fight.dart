@@ -34,7 +34,7 @@ import '../providers/tutorial_provider.dart'
     show tutorialAutoShowProvider, tutorialProvider;
 import '../screens/fight_screen.dart';
 import '../screens/tower/tower_backdrop.dart'
-    show towerBackdropAsset, towerBandOf, towerFloorPlate;
+    show towerBackdropAsset, towerFloorPlate, towerPlateBandOf;
 import '../screens/tower/tower_look.dart' show TowerNight;
 import '../screens/tower/tower_providers.dart';
 import '../widgets/fight_plates.dart' show FightPlateOverride;
@@ -321,7 +321,7 @@ Future<void> playTowerPractice(BuildContext context, WidgetRef ref,
         sky: true,
         drift: false,
         child: FightPlateOverride(
-          asset: towerFloorPlate(1) ?? towerBackdropAsset(towerBandOf(1)),
+          asset: towerFloorPlate(1) ?? towerBackdropAsset(towerPlateBandOf(1)),
           boardStage: FightStage.hall,
           floor: 1,
           child: Stack(children: [

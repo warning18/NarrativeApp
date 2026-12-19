@@ -64,21 +64,21 @@ bool? towerPouchOverride;
 /// Whether a climb beginning now on rules 7 deals pouches.
 bool get towerPouchOn => towerPouchOverride ?? towerPouchLive;
 
+/// Tests and the simulator only: the loot's pouches forced on or off in
+/// place of their setting (on); null, as it says.
+@visibleForTesting
+bool? towerLootPouchOverride;
+
 /// The loot's pouches (Gear, Supplies, Purse, Gamble) with the clans'
 /// (on, as asked). Measured (seeds 1 to 2000, events on, every unlock, Heat
 /// 0): the clans' pouches alone take the top to 10.8% (rules 7 without
 /// pouches 12.7%), the loot's pouches with them to 23.4% (a Gear pouch's
 /// three pieces to choose from every floor). Off, a climb with pouches
 /// deals rules 6's loot table.
-const bool _towerLootPouchLive = true;
-
-/// Tests and the simulator only: in place of [_towerLootPouchLive]; null, as
-/// it says.
-@visibleForTesting
-bool? towerLootPouchOverride;
-
-/// Whether a climb beginning now with pouches deals the loot's too.
-bool get towerLootPouchOn => towerLootPouchOverride ?? _towerLootPouchLive;
+///
+/// Whether a climb beginning now with pouches deals the loot's too. On,
+/// unless [towerLootPouchOverride] says otherwise.
+bool get towerLootPouchOn => towerLootPouchOverride ?? true;
 
 /// Switch 1, the oath's pace: the share of a pouch card's standing (and
 /// its ripple) the clan gains. 1.0 is the pouch as built: with every unlock
@@ -907,14 +907,7 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
         step--) {
       final id = pick([
         for (final MapEntry(:key, :value) in data.skills.entries)
-          if (value is Map &&
-              towerSkillRarities[step].contains(value['rarity']) &&
-              towerSkillOfferable(value) &&
-              !view.unlockedSkillIds.contains(key) &&
-              _allows(value['restrictedProfessionID'], view.professionId) &&
-              _allows(value['restrictedRaceID'], view.raceId) &&
-              _prerequisiteMet(value['requiredSkillID'], view))
-            key,
+          if (towerSkillInPool(view, key, value, step)) key,
       ]);
       if (id != null) return id;
     }
@@ -931,29 +924,8 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
       ]);
 
   // The card skill [id] makes (a rank-up with no face for it), none twice.
-  TowerReward? cardOf(String id) {
-    bool onTable(String id) => cards.any((c) =>
-        (c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp) &&
-        c.id == id);
-    final ups = towerRankUpsFor(id, view, data.skills);
-    if (ups == null || ups.isEmpty) {
-      return onTable(id)
-          ? null
-          : TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    for (final up in ups) {
-      if (!onTable(up)) {
-        return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
-      }
-    }
-    // A new skill on a chosen face (tower_skill_face.dart): every skill to
-    // raise is already raised on this table, so the card stays the new
-    // skill for the player to place, the table keeping its skill.
-    if (view.skillFace && !onTable(id)) {
-      return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    return null;
-  }
+  TowerReward? cardOf(String id) =>
+      towerCardOf(view, data.skills, id, cards, clan: clan);
 
   final gifts = _giftsOf(run, data, view, clan, standings);
   var skillCards = 0;
@@ -1121,13 +1093,3 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
 
 bool _isStatCard(TowerReward c) =>
     c.kind == TowerRewardKind.statPick && c.clan.isNotEmpty;
-
-bool _allows(Object? restricted, String id) {
-  final r = restricted?.toString() ?? '';
-  return r.isEmpty || r == id;
-}
-
-bool _prerequisiteMet(Object? required, TowerHeroView hero) {
-  final r = required?.toString() ?? '';
-  return r.isEmpty || hero.unlockedSkillIds.contains(r);
-}

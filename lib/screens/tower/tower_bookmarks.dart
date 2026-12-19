@@ -576,13 +576,6 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         id == inPlay ? faceSkillId(faces[i], kept['$i']) : null;
     final face = _face != null && _face! < faces.length ? faces[_face!] : null;
     final assigned = _face == null ? null : hero.diceSkillAssignments['$_face'];
-    const abbr = {
-      'Attack': 'ATK',
-      'Defend': 'DEF',
-      'Skill': 'SKL',
-      'Heal': 'HEAL',
-      'Mana': 'MANA',
-    };
     // The die and its name stay; the rows of its faces scroll under them (a
     // column in a scroll, so every row is built, a die of twenty faces too).
     return Padding(
@@ -682,7 +675,8 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                         index: i,
                         face: faces[i],
                         skillId: placed(i),
-                        kindAbbr: abbr['${faces[i]['type']}'] ?? '',
+                        kindAbbr:
+                            towerFaceKindAbbr['${faces[i]['type']}'] ?? '',
                         selected: _face == i,
                         onTap: () => setState(() => _face = i)),
                   ),
