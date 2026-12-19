@@ -132,7 +132,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
-    expect(find.text('A practice fight first?'), findsOneWidget);
+    expect(find.text('Practice with Vica first?'), findsOneWidget);
     expect(find.byKey(const Key('practice_mute')), findsNothing,
         reason: 'the first offer is always made');
     await tester.tap(find.text('Skip'));
@@ -141,7 +141,7 @@ void main() {
     expect(find.text('Enter Battle'), findsNothing);
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
-    expect(find.text('Play the tutorial again?'), findsOneWidget);
+    expect(find.text('Practice with Vica again?'), findsOneWidget);
     // "Don't ask again": the next climb goes straight on.
     await tester.tap(find.byKey(const Key('practice_mute')));
     await settle(tester);

@@ -9827,8 +9827,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Le premier combat d’une ascension est ordinaire\u00a0: ni embuscade, ni Élite, ni affixe, ni événement. Une embuscade ensuite mène droit à son combat, seuls le dé et l’équipement à choisir. S’applique dès la prochaine ascension.',
   },
   'tower_foe_real_dice_setting_title': {
-    AppLanguage.en: 'Tower: the foes roll their own dice (trial)',
-    AppLanguage.fr: 'Tour\u00a0: les ennemis lancent leurs propres dés (essai)',
+    AppLanguage.en: 'Tower: the foes roll their own dice',
+    AppLanguage.fr: 'Tour\u00a0: les ennemis lancent leurs propres dés',
   },
   'tower_foe_real_dice_setting_desc': {
     AppLanguage.en:
@@ -14306,8 +14306,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Passer',
   },
   'practice_offer_title': {
-    AppLanguage.en: 'A practice fight first?',
-    AppLanguage.fr: 'Un combat d’entraînement d’abord ?',
+    AppLanguage.en: 'Practice with Vica first?',
+    AppLanguage.fr: 'Un entraînement avec Vica d’abord\u00a0?',
   },
   'practice_offer_body': {
     AppLanguage.en:
@@ -14321,176 +14321,176 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_offer_body_mage': {
     AppLanguage.en:
-        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your ink, your Lines button and your first strokes. Nothing in it counts: you can\'t lose, and it gives nothing.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your ink, your Lines button and your first strokes. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre encre, le bouton Traits et vos premiers traits. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre encre, le bouton Traits et vos premiers traits. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_offer_body_warrior': {
     AppLanguage.en:
-        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Fury and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Fury and your starters. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Fureur et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Fureur et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_offer_body_rogue': {
     AppLanguage.en:
-        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Edge and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Edge and your starters. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Fil et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Fil et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_offer_body_cleric': {
     AppLanguage.en:
-        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Watchfire and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Watchfire and your starters. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Feu de veille et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Feu de veille et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_offer_body_ranger': {
     AppLanguage.en:
-        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your Aim and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+        'Woof! A short fight against a dummy, and I will show you how your calling plays: rolling, rerolling, your Aim and your starters. Nothing counts: you cannot lose.',
     AppLanguage.fr:
-        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre Visée et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+        'Wouf\u00a0! Un court combat contre un mannequin, et je vous montre comment joue votre vocation\u00a0: lancer, relancer, votre Visée et vos départs. Rien ne compte\u00a0: vous ne pouvez pas perdre.',
   },
   'practice_again_title': {
-    AppLanguage.en: 'Play the tutorial again?',
-    AppLanguage.fr: 'Rejouer le tutoriel ?',
+    AppLanguage.en: 'Practice with Vica again?',
+    AppLanguage.fr: 'S’entraîner encore avec Vica\u00a0?',
   },
   'practice_again_body': {
     AppLanguage.en:
-        'The practice fight for this calling, before you climb. Nothing in it counts.',
+        'Woof! The practice fight for this calling, before you climb. Nothing in it counts.',
     AppLanguage.fr:
-        'Le combat d’entraînement de cette vocation, avant de grimper. Rien n’y compte.',
+        'Wouf\u00a0! Le combat d’entraînement de cette vocation, avant de grimper. Rien n’y compte.',
   },
   'practice_intro': {
     AppLanguage.en:
-        'A practice fight. The dummy hits softly and cannot beat you, and nothing here is kept. Let us see how your calling fights.',
+        'Woof! Vica here. It is only practice: the dummy hits like a pup and nothing is kept. Come on, I will show you.',
     AppLanguage.fr:
-        'Un combat d’entraînement. Le mannequin frappe doucement et ne peut pas vous vaincre, et rien ici n’est gardé. Voyons comment combat votre vocation.',
+        'Wouf\u00a0! C’est Vica. Ce n’est qu’un entraînement\u00a0: le mannequin tape comme un chiot et rien n’est gardé. Venez, je vous montre.',
   },
   'practice_roll': {
-    AppLanguage.en: 'Roll your die to begin the round.',
-    AppLanguage.fr: 'Lancez votre dé pour commencer le tour.',
+    AppLanguage.en: 'Roll your die. Go on, I will wait.',
+    AppLanguage.fr: 'Lancez votre dé. Allez, je vous attends.',
   },
   'practice_face': {
     AppLanguage.en:
-        'The face that lands is what you do this round: a strike, a guard, a heal, or mana. Tap the die to see what its face does.',
+        'That face is what you do this round: a strike, a guard, a heal, or mana. Tap the die and I will tell you what it does.',
     AppLanguage.fr:
-        'La face qui tombe est ce que vous faites ce tour : une frappe, une garde, un soin ou du mana. Touchez le dé pour voir ce que fait sa face.',
+        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou du mana. Touchez le dé et je vous dis ce qu’elle fait.',
   },
   'practice_face_mage': {
     AppLanguage.en:
-        'The face that lands is what you do this round: a strike, a guard, a heal, or ink. Tap the die to see what its face does.',
+        'That face is what you do this round: a strike, a guard, a heal, or ink. Tap the die and I will tell you what it does.',
     AppLanguage.fr:
-        'La face qui tombe est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou de l’encre. Touchez le dé pour voir ce que fait sa face.',
+        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou de l’encre. Touchez le dé et je vous dis ce qu’elle fait.',
   },
   'practice_reroll': {
     AppLanguage.en:
-        'Not the face you want? Reroll it: you have two rerolls a round. Tap a die to keep it, and it stays put through the reroll. Try one now.',
+        'Not the face you wanted? Reroll it, twice a round. Tap a die to keep it, and it stays put. Try one now!',
     AppLanguage.fr:
-        'Pas la face voulue\u00a0? Relancez-la\u00a0: deux fois par tour. Touchez un dé pour le garder\u00a0: il reste en place pendant la relance. Essayez maintenant.',
+        'Pas la face voulue\u00a0? Relancez-la, deux fois par tour. Touchez un dé pour le garder\u00a0: il reste en place. Essayez\u00a0!',
   },
   'practice_confirm': {
-    AppLanguage.en:
-        'When the face suits you, confirm: it plays, then the foe answers.',
+    AppLanguage.en: 'Happy with it? Confirm: it plays, then the dummy answers.',
     AppLanguage.fr:
-        'Quand la face vous convient, confirmez\u00a0: elle se joue, puis l’ennemi répond.',
+        'La face vous convient\u00a0? Confirmez\u00a0: elle se joue, puis le mannequin répond.',
   },
   'practice_intent': {
     AppLanguage.en:
-        'At the top, the foe: its health, and the blow it will answer with. Your own health is just below.',
+        'Up there is the dummy: its health, and the blow it will answer with. Yours is just below.',
     AppLanguage.fr:
-        'En haut, l’ennemi\u00a0: sa santé, et le coup dont il va répondre. Votre santé est juste en dessous.',
+        'En haut, le mannequin\u00a0: sa santé, et le coup qu’il va rendre. La vôtre est juste en dessous.',
   },
   'practice_mage_meter': {
     AppLanguage.en:
-        'Your ink, the well every line draws from. An Ink face pours into it the moment it lands, rerolls included, and a face you reroll away keeps what it poured. A reroll is also a way to fish for ink.',
+        'That is your ink, the well every line draws from. An Ink face pours in the moment it lands, even on a reroll, and what poured stays. Reroll to fish for more!',
     AppLanguage.fr:
-        'Votre encre, l’encrier où puise chaque trait. Une face d’encre s’y verse dès qu’elle tombe, relances comprises, et une face relancée garde ce qu’elle a versé. Relancer, c’est aussi pêcher de l’encre.',
+        'Voilà votre encre, l’encrier où puise chaque trait. Une face d’encre s’y verse dès qu’elle tombe, même relancée, et ce qui est versé reste. Relancez pour en pêcher davantage\u00a0!',
   },
   'practice_mage_spell': {
     AppLanguage.en:
-        'Each line is drawn between rolls, before you confirm. Draw one now with the ink you poured.',
+        'Now draw a line, between rolls, before you confirm. Use the ink you poured!',
     AppLanguage.fr:
-        'Chaque trait se tire entre les jets, avant de confirmer. Tirez-en un maintenant avec l’encre versée.',
+        'Tirez un trait maintenant, entre deux jets, avant de confirmer. Servez-vous de l’encre versée\u00a0!',
   },
   'practice_mage_starters': {
     AppLanguage.en:
-        'Your first strokes, shown by the bar. Full Nib plays from floor 1; Both Strokes opens on floor 5, Open Nib on floor 10. Tap (i) to read them.',
+        'Your first strokes, by the bar. Full Nib works from floor 1, Both Strokes from floor 5, Open Nib from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos premiers traits, près de la jauge. Plume pleine joue dès l’étage 1\u00a0; Deux traits s’ouvre à l’étage 5, Plume ouverte à l’étage 10. Touchez (i) pour les lire.',
+        'Vos premiers traits, près de la jauge. Plume pleine dès l’étage 1, Deux traits dès l’étage 5, Plume ouverte dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_warrior_meter': {
     AppLanguage.en:
-        'Your Fury. Each striking face carves 1 the moment it lands, rerolls included: a face rerolled away keeps its notch.',
+        'That is your Fury. Each striking face carves 1 the moment it lands, rerolls too, and a face you roll away keeps its notch.',
     AppLanguage.fr:
-        'Votre Fureur. Chaque face qui frappe en grave 1 dès qu’elle tombe, relances comprises : une face relancée garde son cran.',
+        'Voilà votre Fureur. Chaque face qui frappe en grave 1 dès qu’elle tombe, relances comprises, et une face relancée garde son cran.',
   },
   'practice_warrior_full': {
-    AppLanguage.en: 'Fill your Fury to 5: roll and reroll striking faces.',
+    AppLanguage.en:
+        'Fill the Fury to 5: roll and reroll striking faces. You can do it!',
     AppLanguage.fr:
-        'Remplissez votre Fureur jusqu’à 5 : lancez et relancez des faces qui frappent.',
+        'Remplissez la Fureur jusqu’à 5\u00a0: lancez et relancez des faces qui frappent. Vous allez y arriver\u00a0!',
   },
   'practice_warrior_strike': {
     AppLanguage.en:
-        'At 5 Fury, the next damaging face you confirm is a heavy blow, and it spends all the Fury.',
+        'At 5, your next damaging face is a heavy blow, and it spends all the Fury. Confirm it!',
     AppLanguage.fr:
-        'À 5 de Fureur, la prochaine face de dégâts confirmée est un coup lourd, et elle dépense toute la Fureur.',
+        'À 5, votre prochaine face de dégâts est un coup lourd, et elle dépense toute la Fureur. Confirmez-la\u00a0!',
   },
   'practice_warrior_starters': {
     AppLanguage.en:
-        'Your starters. Set Your Feet plays from floor 1; True Edge opens on floor 5, Blood Price on floor 10. Your Bastion arts join the bar as you climb.',
+        'Your starters. Set Your Feet works from floor 1, True Edge from floor 5, Blood Price from floor 10. Your Bastion arts join the bar as you climb.',
     AppLanguage.fr:
-        'Vos départs. Prendre appui joue dès l’étage 1 ; Vrai tranchant s’ouvre à l’étage 5, Prix du sang à l’étage 10. Vos arts du Bastion rejoignent la jauge en montant.',
+        'Vos départs. Prendre appui dès l’étage 1, Vrai tranchant dès l’étage 5, Prix du sang dès l’étage 10. Vos arts du Bastion rejoignent la jauge en montant.',
   },
   'practice_rogue_meter': {
     AppLanguage.en:
-        'Your Edge. Each striking face adds 1 the moment it lands, rerolls included: a face rerolled away keeps its notch. Edge carries from round to round.',
+        'That is your Edge. Each striking face adds 1 the moment it lands, rerolls too, and it carries from round to round.',
     AppLanguage.fr:
-        'Votre Fil. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises : une face relancée garde son cran. Le Fil passe d’un tour à l’autre.',
+        'Voilà votre Fil. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises, et il passe d’un tour à l’autre.',
   },
   'practice_rogue_full': {
-    AppLanguage.en: 'Fill your Edge to 5: roll and reroll striking faces.',
+    AppLanguage.en: 'Fill the Edge to 5: roll and reroll striking faces.',
     AppLanguage.fr:
-        'Remplissez votre Fil jusqu’à 5 : lancez et relancez des faces qui frappent.',
+        'Remplissez le Fil jusqu’à 5\u00a0: lancez et relancez des faces qui frappent.',
   },
   'practice_rogue_strike': {
     AppLanguage.en:
-        'At 5 Edge, the strike you confirm is an Edge strike: both hits of your Flurry are sure criticals, and the Edge is spent.',
+        'At 5, your strike is an Edge strike: both hits of the Flurry are sure criticals, and the Edge is spent. Sneaky!',
     AppLanguage.fr:
-        'À 5 de Fil, la frappe que vous confirmez est une frappe de Fil : les deux coups de votre Rafale sont des critiques sûrs, et le Fil est dépensé.',
+        'À 5, votre frappe est une frappe de Fil\u00a0: les deux coups de la Rafale sont des critiques sûrs, et le Fil est dépensé. Sournois\u00a0!',
   },
   'practice_rogue_starters': {
     AppLanguage.en:
-        'Your starters. Quick Hands plays from floor 1; Twist the Knife opens on floor 5, Low Blow on floor 10. Tap (i) to read them.',
+        'Your starters. Quick Hands works from floor 1, Twist the Knife from floor 5, Low Blow from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos départs. Mains lestes joue dès l’étage 1 ; Retourner la lame s’ouvre à l’étage 5, Coup bas à l’étage 10. Touchez (i) pour les lire.',
+        'Vos départs. Mains lestes dès l’étage 1, Retourner la lame dès l’étage 5, Coup bas dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_cleric_meter': {
     AppLanguage.en:
-        'Your Watchfire. A Mana face, or one that heals or gives mana, adds 1 fire the moment it lands, rerolls included. With Ember Ward, a Ward you reroll away kindles too.',
+        'That is your Watchfire. A Mana face, or one that heals or gives mana, adds 1 fire when it lands, rerolls too. With Ember Ward, a Ward you roll away kindles it as well.',
     AppLanguage.fr:
-        'Votre Feu de veille. Une face de mana, ou qui soigne ou donne du mana, ajoute 1 feu dès qu’elle tombe, relances comprises. Avec Garde de braise, une Garde relancée l’attise aussi.',
+        'Voilà votre Feu de veille. Une face de mana, ou qui soigne ou donne du mana, ajoute 1 feu dès qu’elle tombe, relances comprises. Avec Garde de braise, une Garde relancée l’attise aussi.',
   },
   'practice_cleric_burn': {
     AppLanguage.en:
-        'The fire takes the foe’s blows before you do, and when the round ends it burns the foe with what is left.',
+        'The fire takes the dummy’s blow before you do, and when the round ends it burns the dummy with what is left. I like it: it is warm.',
     AppLanguage.fr:
-        'Le feu encaisse les coups de l’ennemi avant vous, et à la fin du tour il brûle l’ennemi de ce qui reste.',
+        'Le feu encaisse le coup du mannequin avant vous, et à la fin du tour il brûle le mannequin de ce qui reste. Je l’aime bien\u00a0: il est chaud.',
   },
   'practice_cleric_starters': {
     AppLanguage.en:
-        'Your starters. Ember Ward plays from floor 1; Bank the Coals opens on floor 5, Sanctuary on floor 10. Tap (i) to read them.',
+        'Your starters. Ember Ward works from floor 1, Bank the Coals from floor 5, Sanctuary from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos départs. Garde de braise joue dès l’étage 1 ; Garder la braise s’ouvre à l’étage 5, Sanctuaire à l’étage 10. Touchez (i) pour les lire.',
+        'Vos départs. Garde de braise dès l’étage 1, Garder la braise dès l’étage 5, Sanctuaire dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_ranger_meter': {
     AppLanguage.en:
-        'Your Aim. Each striking face adds 1 the moment it lands, rerolls included. With Steady Breath, a face that does not strike adds 1 too, once a round.',
+        'That is your Aim. Each striking face adds 1 the moment it lands, rerolls too. With Steady Breath, a face that does not strike adds 1 as well, once a round.',
     AppLanguage.fr:
-        'Votre Visée. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises. Avec Souffle posé, une face qui ne frappe pas ajoute aussi 1, une fois par tour.',
+        'Voilà votre Visée. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises. Avec Souffle posé, une face qui ne frappe pas ajoute aussi 1, une fois par tour.',
   },
   'practice_ranger_full': {
-    AppLanguage.en: 'Fill your Aim to 5: roll and reroll striking faces.',
+    AppLanguage.en: 'Fill the Aim to 5: roll and reroll striking faces.',
     AppLanguage.fr:
-        'Remplissez votre Visée jusqu’à 5 : lancez et relancez des faces qui frappent.',
+        'Remplissez la Visée jusqu’à 5\u00a0: lancez et relancez des faces qui frappent.',
   },
   'practice_ranger_scatter': {
     AppLanguage.en:
@@ -14500,21 +14500,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_ranger_shot': {
     AppLanguage.en:
-        'At 5 Aim, the strike you confirm is a Called Shot: ×1.5, and it pierces. At the top, confirm rather than reroll.',
+        'At 5, the strike you confirm is a Called Shot: ×1.5, and it pierces. At the top, confirm rather than reroll!',
     AppLanguage.fr:
-        'À 5 de Visée, la frappe que vous confirmez est un Tir visé : ×1,5, et il perce. Au sommet, confirmez plutôt que de relancer.',
+        'À 5, la frappe que vous confirmez est un Tir visé\u00a0: ×1,5, et il perce. Au sommet, confirmez plutôt que de relancer\u00a0!',
   },
   'practice_ranger_starters': {
     AppLanguage.en:
-        'Your starters. Steady Breath plays from floor 1; Hobble opens on floor 5, Patience on floor 10. Tap (i) to read them.',
+        'Your starters. Steady Breath works from floor 1, Hobble from floor 5, Patience from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos départs. Souffle posé joue dès l’étage 1 ; Entrave s’ouvre à l’étage 5, Patience à l’étage 10. Touchez (i) pour les lire.',
+        'Vos départs. Souffle posé dès l’étage 1, Entrave dès l’étage 5, Patience dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_close': {
     AppLanguage.en:
-        'That is the fight. The rest is the climb: the Heat, the doors, the merchant by the fire. Finish the dummy if you like, or end the practice.',
+        'That is the fight! The rest is the climb: the Heat, the doors, the merchant by the fire (I hope for bread). Finish the dummy, or end the practice.',
     AppLanguage.fr:
-        'Voilà le combat. Le reste, c’est l’ascension\u00a0: la Chaleur, les portes, le marchand au coin du feu. Achevez le mannequin si vous voulez, ou finissez l’entraînement.',
+        'Voilà le combat\u00a0! Le reste, c’est l’ascension\u00a0: la Chaleur, les portes, le marchand au coin du feu (j’espère du pain). Achevez le mannequin, ou finissez l’entraînement.',
   },
   'edge_label': {AppLanguage.en: 'Edge', AppLanguage.fr: 'Fil'},
   'edge_ready': {
