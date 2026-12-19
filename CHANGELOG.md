@@ -11,6 +11,12 @@ isn't reconstructable from git history alone.
 ## [2.10.396+1478]
 
 - **Practice fight**: the coach is Vica. Her bubbles carry her name (the one you gave the dog, else Vica) and her sitting portrait beside the words, matching your hero's alignment, instead of "Trainer".
+## [2.10.394+1476]
+
+- The foes' dice in the Tower are thrown like yours (UX, the user's "enemy die like the player's").
+  - Each foe's own plated die is thrown after the one before, on the same board: the same cube, throw, shadow and dust as yours, at the Tower's smaller size, in a violet halo under the "Foe's turn" banner.
+  - Under each landed die the full move shows ("Strike −4"), whatever your read of the foe. One constant (`foeRealAlwaysLabel`) switches it back to the read tiers.
+  - Reduce Motion keeps the quiet tray; story fights are unchanged.
 
 ## [2.10.393+1475]
 
