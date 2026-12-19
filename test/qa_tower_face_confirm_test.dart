@@ -26,7 +26,9 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 /// Seeds whose first roll lands the Tower Face (found with QA_TF_PROBE=1).
-const _faceSeeds = <int>[2, 6, 11];
+/// v2.10.393 (the foes throw their own dice first, drawing from the same
+/// random): re-probed; these were 2, 6 and 11.
+const _faceSeeds = <int>[11, 22, 24];
 
 Future<void> _boot(WidgetTester tester, int fightSeed) async {
   await tester.runAsync(loadAppFonts);
