@@ -108,7 +108,7 @@ void main() {
                               padding: const EdgeInsets.fromLTRB(8, 4, 16, 24),
                               children: [
                                 Text(
-                                    tr(ref, 'tower_band_${towerBandOf(floor)}')
+                                    tr(ref, 'tower_band_${towerPlateBandOf(floor)}')
                                         .toUpperCase(),
                                     style: theme.textTheme.labelMedium
                                         ?.copyWith(letterSpacing: 1.2)),

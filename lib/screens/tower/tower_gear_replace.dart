@@ -15,20 +15,11 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/item_stats.dart';
 import 'tower_sheet_over_snow.dart';
 import 'ink/ink_palette.dart';
-
-TextStyle _prose(double s, Color c, {FontWeight? w}) => TextStyle(
-    fontFamily: InkFonts.prose,
-    fontSize: s,
-    height: 1.25,
-    color: c,
-    fontWeight: w);
-TextStyle _display(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 class TowerGearReplace extends ConsumerWidget {
   const TowerGearReplace({
@@ -84,7 +75,8 @@ class TowerGearReplace extends ConsumerWidget {
               intrinsicSafe: true,
               maxLines: 1,
               textAlign: TextAlign.center,
-              style: _prose(9.5, inkGrey, w: FontWeight.w800)),
+              style: inkProse(9.5, inkGrey,
+                  height: 1.25, weight: FontWeight.w800)),
           const SizedBox(height: 6),
           Container(
             width: 64,
@@ -94,7 +86,7 @@ class TowerGearReplace extends ConsumerWidget {
                 border: Border.all(color: id == null ? inkSlate : inkGrey),
                 borderRadius: BorderRadius.circular(6)),
             child: id == null
-                ? Text('—', style: _display(20, inkGrey))
+                ? Text('—', style: inkDisplay(20, inkGrey))
                 : ItemPixelIcon(id, item?['itemType']?.toString(),
                     size: IconSize.s48),
           ),
@@ -106,7 +98,7 @@ class TowerGearReplace extends ConsumerWidget {
               intrinsicSafe: true,
               maxLines: 4,
               textAlign: TextAlign.center,
-              style: _display(13, inkPaper)),
+              style: inkDisplay(13, inkPaper)),
           if (item != null) ...[
             const SizedBox(height: 4),
             ItemStatChips(
@@ -144,13 +136,13 @@ class TowerGearReplace extends ConsumerWidget {
                         sub(empty
                             ? 'tower_gear_equip_title'
                             : 'tower_gear_replace_title'),
-                        style: _display(22, inkPaper)),
+                        style: inkDisplay(22, inkPaper)),
                     const SizedBox(height: 6),
                     // An empty slot loses nothing: the "Equip" title and the
                     // empty tile say so, so the warning is only for a swap.
                     if (!empty)
                       Text(tr(ref, 'tower_gear_lost_line'),
-                          style: _prose(12.5, inkGrey)),
+                          style: inkProse(12.5, inkGrey, height: 1.25)),
                     SizedBox(height: empty ? 8 : 14),
                     IntrinsicHeight(
                         child: Row(
@@ -187,13 +179,15 @@ class TowerGearReplace extends ConsumerWidget {
                         child: Text(
                             tr(ref,
                                 empty ? 'tower_gear_leave' : 'tower_gear_keep'),
-                            style: _prose(14, inkGold, w: FontWeight.w700))),
+                            style: inkProse(14, inkGold,
+                                height: 1.25, weight: FontWeight.w700))),
                     if (onChange != null)
                       TextButton(
                           key: const Key('tower_gear_replace_change'),
                           onPressed: onChange,
                           child: Text(tr(ref, 'tower_change'),
-                              style: _prose(13, inkGrey, w: FontWeight.w700))),
+                              style: inkProse(13, inkGrey,
+                                  height: 1.25, weight: FontWeight.w700))),
                   ]),
             ),
           ),

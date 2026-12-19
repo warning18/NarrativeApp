@@ -20,7 +20,7 @@ import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/palette.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/fight_sprites.dart' show heroWalkName;
 import '../../widgets/item_stats.dart';
@@ -41,15 +41,6 @@ List<String> towerSetAsideOf(SimCharacter hero) => [
       for (final id in hero.ownedItemIds)
         if (!hero.equippedBySlot.values.contains(id)) id
     ]..sort();
-
-TextStyle _prose(double s, Color c, {FontWeight? w}) => TextStyle(
-    fontFamily: InkFonts.prose,
-    fontSize: s,
-    height: 1.2,
-    color: c,
-    fontWeight: w);
-TextStyle _display(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 /// What the picker of a bag cell chose: a worn slot or a piece set aside.
 class TowerInventoryView extends ConsumerStatefulWidget {
@@ -124,7 +115,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
                   slot(n),
                   const SizedBox(height: 2),
                   Text(tr(ref, 'forge_slot_$n').toUpperCase(),
-                      style: _prose(8.5, inkGrey, w: FontWeight.w700)
+                      style: inkProse(8.5, inkGrey, weight: FontWeight.w700)
                           .copyWith(letterSpacing: 0.5)),
                 ]),
               ),
@@ -165,7 +156,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
                   .replaceAll('{p}', '${widget.run.potions}')
                   .replaceAll('{a}', '${widget.run.antidotes}'),
               key: const Key('tower_bag_line'),
-              style: _prose(12, inkPaper, w: FontWeight.w700)),
+              style: inkProse(12, inkPaper, weight: FontWeight.w700)),
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -205,7 +196,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
             aside.isEmpty
                 ? tr(ref, 'tower_inv_bag')
                 : tr(ref, 'tower_inv_bag_aside'),
-            style: _prose(10, inkGrey, w: FontWeight.w700)
+            style: inkProse(10, inkGrey, weight: FontWeight.w700)
                 .copyWith(letterSpacing: 0.6)),
         const SizedBox(height: 4),
         GridView.count(
@@ -249,7 +240,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
               right: 3,
               bottom: 1,
               child: Text(cap == null ? '×$n' : '$n/$cap',
-                  style: _prose(10, inkPaper, w: FontWeight.w700))),
+                  style: inkProse(10, inkPaper, weight: FontWeight.w700))),
         ]),
       );
 
@@ -291,14 +282,14 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
       decoration: BoxDecoration(
           color: inkBlack, border: Border.all(color: inkGold, width: 1.2)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${item['itemName'] ?? id}', style: _display(14, inkPaper)),
+        Text('${item['itemName'] ?? id}', style: inkDisplay(14, inkPaper)),
         if (aside)
           Text(
               worn == null
                   ? tr(ref, 'slot_empty_compare_note')
                   : tr(ref, 'tower_gear_vs')
                       .replaceAll('{worn}', '${worn['itemName']}'),
-              style: _prose(10.5, inkGrey)),
+              style: inkProse(10.5, inkGrey)),
         const SizedBox(height: 4),
         Wrap(spacing: 10, runSpacing: 2, children: [
           for (final l in lines)
@@ -306,12 +297,12 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
                 aside && worn != null && l.delta != 0
                     ? '${l.label} ${fmt(l.value)} (${l.delta > 0 ? '+' : ''}${fmt(l.delta)})'
                     : '${l.label} ${fmt(l.value)}',
-                style: _prose(
+                style: inkProse(
                     11.5,
                     !aside || worn == null || l.delta == 0
                         ? inkPaper
                         : (l.delta > 0 ? Palette.pixelRise : inkRed),
-                    w: FontWeight.w700)),
+                    weight: FontWeight.w700)),
         ]),
       ]),
     );
@@ -354,7 +345,7 @@ class _HintState extends State<TowerInventoryHint> {
             decoration: BoxDecoration(
                 color: inkBlack.withValues(alpha: 0.85),
                 border: Border.all(color: inkGold, width: 1.2)),
-            child: Text(widget.text, style: _prose(12, inkPaper)),
+            child: Text(widget.text, style: inkProse(12, inkPaper)),
           ),
         );
 }

@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
 
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import 'tower_card_art.dart' show towerCardSealBlank;
 import 'tower_halo.dart';
 import 'tower_tattoo_back.dart';
@@ -139,11 +139,6 @@ _Look _lookOf(TowerCardStyle s) => switch (s) {
           band: inkGold,
           bandInk: inkBlack),
     };
-
-TextStyle _display(double s, Color c) => TextStyle(
-    fontFamily: InkFonts.display, fontSize: s, height: 1.05, color: c);
-TextStyle _prose(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.prose, fontSize: s, height: 1.2, color: c);
 
 class TowerStyledCard extends StatelessWidget {
   const TowerStyledCard({
@@ -271,7 +266,8 @@ class TowerStyledCard extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: inkGold,
                     border: Border.all(color: inkBlack, width: 1.5)),
-                child: Text(stamp!, style: _display(13, inkBlack)),
+                child:
+                    Text(stamp!, style: inkDisplay(13, inkBlack, height: 1.05)),
               ),
             ),
         ]),
@@ -284,7 +280,7 @@ class TowerStyledCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: _display(11.5, look.bandInk)),
+            style: inkDisplay(11.5, look.bandInk, height: 1.05)),
       ),
       Expanded(
         flex: _longNote ? 10 : 8,
@@ -297,14 +293,16 @@ class TowerStyledCard extends StatelessWidget {
                 child: Text(kind.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _prose(8, look.ink.withValues(alpha: 0.75)).copyWith(
-                        letterSpacing: 0.6, fontWeight: FontWeight.w700)),
+                    style: inkProse(8, look.ink.withValues(alpha: 0.75))
+                        .copyWith(
+                            letterSpacing: 0.6, fontWeight: FontWeight.w700)),
               ),
             ]),
             const SizedBox(height: 2),
             if (faces != null) ...[
               Text(text,
-                  textAlign: TextAlign.center, style: _display(15, look.ink)),
+                  textAlign: TextAlign.center,
+                  style: inkDisplay(15, look.ink, height: 1.05)),
               const SizedBox(height: 4),
               Expanded(
                 child: Center(
@@ -326,7 +324,7 @@ class TowerStyledCard extends StatelessWidget {
                         maxLines: note == null
                             ? (small ? 7 : 5)
                             : (_longNote ? 4 : 3),
-                        style: _prose(
+                        style: inkProse(
                             small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
               ),
             if (note != null)
@@ -343,7 +341,7 @@ class TowerStyledCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: _longNote ? 3 : 2,
                         overflow: TextOverflow.ellipsis,
-                        style: _prose(8, look.ink.withValues(alpha: 0.85))),
+                        style: inkProse(8, look.ink.withValues(alpha: 0.85))),
                   ),
                 ]),
               ),
@@ -354,7 +352,7 @@ class TowerStyledCard extends StatelessWidget {
                     border: Border.all(color: look.ink, width: 1.2),
                     borderRadius: BorderRadius.circular(9)),
                 child: Text(nudge!,
-                    style: _prose(9.5, look.ink)
+                    style: inkProse(9.5, look.ink)
                         .copyWith(fontWeight: FontWeight.w800)),
               ),
           ]),
@@ -437,11 +435,11 @@ class _StatRows extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                             color: s.delta! > 0 ? Palette.goodStrong : inkRed)),
                 ]),
-                style: _prose(9.5, ink),
+                style: inkProse(9.5, ink),
               ),
             ),
           if (more > 0)
-            Text('+$more', style: _prose(9, ink.withValues(alpha: 0.7))),
+            Text('+$more', style: inkProse(9, ink.withValues(alpha: 0.7))),
         ]),
       ),
     );
@@ -611,7 +609,7 @@ class TowerCardBack extends StatelessWidget {
                     child: Text(name!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _display(11.5, inkOnPaper)),
+                        style: inkDisplay(11.5, inkOnPaper, height: 1.05)),
                   ),
                 ),
             ]),

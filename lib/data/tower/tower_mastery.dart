@@ -175,7 +175,7 @@ Map<String, dynamic> towerMasteryDiceTable(Map<String, dynamic> dice) {
     final base = dice[spec.base];
     if (base is! Map || dice.containsKey(spec.id)) continue;
     final faces = [
-      for (final name in spec.faces) _faceNamed(base, name),
+      for (final name in spec.faces) towerFaceNamed(base, name),
     ];
     if (faces.any((f) => f == null)) continue;
     added[spec.id] = {
@@ -186,15 +186,6 @@ Map<String, dynamic> towerMasteryDiceTable(Map<String, dynamic> dice) {
     };
   }
   return added.isEmpty ? dice : {...dice, ...added};
-}
-
-Map<String, dynamic>? _faceNamed(Map die, String name) {
-  for (final face in (die['faces'] as List?) ?? const []) {
-    if (face is Map && face['faceName'] == name) {
-      return {...face.cast<String, dynamic>()};
-    }
-  }
-  return null;
 }
 
 /// The sidegrade die a new climb of [professionId] takes with [points] of

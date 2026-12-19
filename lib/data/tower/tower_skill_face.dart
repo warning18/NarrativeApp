@@ -214,14 +214,6 @@ List<int> towerSkillFaceIndexes(
           i,
     ];
 
-/// Whether some face of a die of [faces] can take [skillId].
-bool towerSkillFaceFits(
-        List<Map<String, dynamic>> faces,
-        Map<String, String> assigned,
-        String skillId,
-        Map<String, dynamic> skills) =>
-    towerSkillFaceIndexes(faces, assigned, skillId, skills).isNotEmpty;
-
 List<int> _candidates(SimCharacter hero, String skillId, TowerData data) =>
     towerSkillFaceIndexes(
         hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills);

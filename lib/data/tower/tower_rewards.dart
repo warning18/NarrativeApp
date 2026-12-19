@@ -211,7 +211,7 @@ int towerRarityStep(int floor, Random random) {
   return kind == TowerFloorKind.fight ? step : min(step + 1, odds.length - 1);
 }
 
-bool _allows(List? list, String id) =>
+bool _allowsAny(List? list, String id) =>
     list == null || list.isEmpty || list.map((e) => e.toString()).contains(id);
 
 /// The clan's own die (dice.json `clan`), or null.
@@ -313,18 +313,8 @@ List<TowerReward> towerOfferFor({
     ];
   }
 
-  // Whether skill [key] of rarity step [step] is one of the Tower's pool
-  // the hero could be given (not unlocked, its calling and race, its
-  // prerequisite met), none of [besides].
   bool inPool(String key, Object? value, int step, Set<String> besides) =>
-      value is Map &&
-      !besides.contains(key) &&
-      towerSkillRarities[step].contains(value['rarity']) &&
-      towerSkillOfferable(value) &&
-      !hero.unlockedSkillIds.contains(key) &&
-      _restrictionAllows(value['restrictedProfessionID'], hero.professionId) &&
-      _restrictionAllows(value['restrictedRaceID'], hero.raceId) &&
-      _prerequisiteMet(value['requiredSkillID'], hero);
+      towerSkillInPool(hero, key, value, step, besides);
 
   // A skill of the Tower's pool at the floor's rarity (or below), none of
   // [besides].
@@ -354,34 +344,8 @@ List<TowerReward> towerOfferFor({
     ]);
   }
 
-  // The card skill [id] makes on [table] (in [clan]'s name, if any): the
-  // skill, or, with no face for it, a rank-up of the best skill on the die
-  // not ranked up on [table] already. A skill card and a rank-up of one
-  // skill are the same gift. Null when that card would be on the table
-  // twice (no skill left to rank but those): never a duplicate.
-  TowerReward? cardOf(String id, List<TowerReward> table, {String clan = ''}) {
-    bool onTable(String id) => table.any((c) =>
-        (c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp) &&
-        c.id == id);
-    final ups = towerRankUpsFor(id, hero, skills);
-    if (ups == null || ups.isEmpty) {
-      return onTable(id)
-          ? null
-          : TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    for (final up in ups) {
-      if (!onTable(up)) {
-        return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
-      }
-    }
-    // A new skill on a chosen face (tower_skill_face.dart): every skill to
-    // raise is already raised on this table, so the card stays the new
-    // skill for the player to place, the table keeping its skill.
-    if (hero.skillFace && !onTable(id)) {
-      return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    return null;
-  }
+  TowerReward? cardOf(String id, List<TowerReward> table, {String clan = ''}) =>
+      towerCardOf(hero, skills, id, table, clan: clan);
 
   // [besides]: the dice and spells already on the table (a fill's draw).
   TowerReward? draw(TowerRewardKind kind, {Set<String> besides = const {}}) {
@@ -395,8 +359,8 @@ List<TowerReward> towerOfferFor({
                 !towerExcludedDice.contains(key) &&
                 (value['clan'] == null || value['clan'].toString().isEmpty) &&
                 !hero.ownedDiceIds.contains(key) &&
-                _allows(value['professions'] as List?, hero.professionId) &&
-                _allows(value['races'] as List?, hero.raceId))
+                _allowsAny(value['professions'] as List?, hero.professionId) &&
+                _allowsAny(value['races'] as List?, hero.raceId))
               key,
         ]);
         return id == null ? null : TowerReward(kind, id: id);
@@ -761,12 +725,62 @@ List<String> towerSpoilsFor({
   ];
 }
 
-bool _restrictionAllows(Object? restricted, String id) {
+/// Whether [restricted] (a data field naming one calling or race; empty for
+/// anyone) lets [id] through.
+bool towerRestrictionAllows(Object? restricted, String id) {
   final r = restricted?.toString() ?? '';
   return r.isEmpty || r == id;
 }
 
-bool _prerequisiteMet(Object? required, TowerHeroView hero) {
+/// Whether [required] (a skill's requiredSkillID; empty for none) is
+/// unlocked by [hero].
+bool towerPrerequisiteMet(Object? required, TowerHeroView hero) {
   final r = required?.toString() ?? '';
   return r.isEmpty || hero.unlockedSkillIds.contains(r);
+}
+
+/// Whether skill [key] (data [value]) of rarity step [step] is one of the
+/// Tower's pool the hero could be given (not unlocked, its calling and race,
+/// its prerequisite met), none of [besides].
+bool towerSkillInPool(TowerHeroView hero, String key, Object? value, int step,
+        [Set<String> besides = const {}]) =>
+    value is Map &&
+    !besides.contains(key) &&
+    towerSkillRarities[step].contains(value['rarity']) &&
+    towerSkillOfferable(value) &&
+    !hero.unlockedSkillIds.contains(key) &&
+    towerRestrictionAllows(
+        value['restrictedProfessionID'], hero.professionId) &&
+    towerRestrictionAllows(value['restrictedRaceID'], hero.raceId) &&
+    towerPrerequisiteMet(value['requiredSkillID'], hero);
+
+/// The card skill [id] makes on [table] (in [clan]'s name, if any): the
+/// skill, or, with no face for it, a rank-up of the best skill on the die
+/// not ranked up on [table] already. A skill card and a rank-up of one
+/// skill are the same gift. Null when that card would be on the table
+/// twice (no skill left to rank but those): never a duplicate.
+TowerReward? towerCardOf(TowerHeroView hero, Map<String, dynamic> skills,
+    String id, List<TowerReward> table,
+    {String clan = ''}) {
+  bool onTable(String id) => table.any((c) =>
+      (c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp) &&
+      c.id == id);
+  final ups = towerRankUpsFor(id, hero, skills);
+  if (ups == null || ups.isEmpty) {
+    return onTable(id)
+        ? null
+        : TowerReward(TowerRewardKind.skill, id: id, clan: clan);
+  }
+  for (final up in ups) {
+    if (!onTable(up)) {
+      return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
+    }
+  }
+  // A new skill on a chosen face (tower_skill_face.dart): every skill to
+  // raise is already raised on this table, so the card stays the new
+  // skill for the player to place, the table keeping its skill.
+  if (hero.skillFace && !onTable(id)) {
+    return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
+  }
+  return null;
 }

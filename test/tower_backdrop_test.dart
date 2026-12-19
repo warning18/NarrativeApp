@@ -12,7 +12,7 @@ import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
 void main() {
   test('a floor belongs to its band', () {
     expect([
-      for (final f in [1, 10, 11, 20, 21, 30]) towerBandOf(f)
+      for (final f in [1, 10, 11, 20, 21, 30]) towerPlateBandOf(f)
     ], [
       1,
       1,

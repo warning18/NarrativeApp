@@ -196,10 +196,6 @@ String towerClanName(WidgetRef ref, String clanId) =>
         ?.shortFor(ref.watch(appLanguageProvider)) ??
     clanId;
 
-/// A clan's gift's kind: "Gift · Crows".
-String towerGiftKind(WidgetRef ref, String clanId) =>
-    tr(ref, 'tower_kind_gift').replaceAll('{clan}', towerClanName(ref, clanId));
-
 /// What a gift of [clanId] moves, clan by clan: "Crows +2 · Dominion +1 ·
 /// Vigil -1" (towerClanRipple).
 String _towerRippleLine(WidgetRef ref, String clanId, TowerData data,

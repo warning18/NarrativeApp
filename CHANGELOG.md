@@ -8,6 +8,29 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.398+1480]
+
+- Tower, smoother and lighter, with no change to how anything looks (QA's audit):
+  - The fire by the bonfire redraws only when its flame, the hero's sitting or his breathing actually changes, instead of on every frame.
+  - The moving pieces of the Tower floor (the fire and the hero, the weather, the embers, the pulsing halos and the waving banner) each redraw on their own layer, without redrawing the page under them.
+  - Nine Tower screens now share one pair of text styles instead of each declaring its own; before and after pictures are pixel for pixel the same.
+## [2.10.397+1470]
+
+### Changed
+- Cleanup (QA's Tower audit, docs/qa/tower-dup-audit.md, findings 1-3, 5, 7,
+  10, 12, 16 and the unused functions): no behaviour change. The pool and
+  card helpers the pouch and the rewards each wrote are one
+  (`towerRestrictionAllows`, `towerPrerequisiteMet`, `towerSkillInPool`,
+  `towerCardOf`; the list-based `_allows` is now `_allowsAny`), `towerFaceNamed`
+  and `towerFaceKindAbbr` replace their copies, the simulator bot's boon and
+  hone blocks are `_botTakeBoon` and `_botBestAttackFace`, the screens' band
+  is `towerPlateBandOf` (the data's `towerBandOf` counts from 0), and the two
+  settled switches (`towerWeatherRulesLive`, `_towerLootPouchLive`) are folded
+  into their value. Removed: `towerSkillFaceFits`, `towerCheckAlertStill`,
+  `towerGiftKind` and its string `tower_kind_gift`. Left alone: the two
+  `towerDiscoveryOn` switches (the screens' one is a variable the tests turn
+  off; the data's is a constant), `_pickWeighted`.
+
 ## [2.10.396+1478]
 
 - **Practice fight**: the coach is Vica. Her bubbles carry her name (the one you gave the dog, else Vica) and her sitting portrait beside the words, matching your hero's alignment, instead of "Trainer".
