@@ -1097,6 +1097,7 @@ extension _FightControls on _FightScreenState {
       spend: spend,
       fullLabel: tr(ref, 'pool_full'),
       overLabel: tr(ref, 'pool_over'),
+      spiltLabel: tr(ref, 'pool_spilt'),
       spendLine: line,
     );
   }

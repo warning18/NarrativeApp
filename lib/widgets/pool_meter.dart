@@ -29,6 +29,7 @@ class PoolMeter extends StatefulWidget {
     this.spend = 0,
     this.fullLabel = 'FULL',
     this.overLabel = 'OVER',
+    this.spiltLabel = 'spilt +{n} this round',
     this.spendLine,
   });
 
@@ -40,6 +41,10 @@ class PoolMeter extends StatefulWidget {
   final int spend;
   final String fullLabel;
   final String overLabel;
+
+  /// What the round's spill reads once the pool is back under the top
+  /// ({n} = the spill): a quiet record, not the BLOT state.
+  final String spiltLabel;
 
   /// The preview's sentence, shown instead of the state while held.
   final String? spendLine;
@@ -74,7 +79,11 @@ class _PoolMeterState extends State<PoolMeter> {
     final overLabel = widget.overLabel;
     final spendLine = widget.spendLine;
     const overColor = PoolMeter.overColor;
-    final state = drawerPoolStateOf(mana, maxMana, overflow: overflow);
+    // BLOT shows only while the well is actually over the top; once a cast
+    // has brought it back under, the round's spill stays as a dimmed note.
+    final spilt = overflow > 0 && mana < maxMana;
+    final state =
+        drawerPoolStateOf(mana, maxMana, overflow: spilt ? 0 : overflow);
     final spendFrom = (mana - spend).clamp(0, maxMana);
     final bracket = state == DrawerPoolState.full;
     final pips = Row(
@@ -90,8 +99,9 @@ class _PoolMeterState extends State<PoolMeter> {
             width: 5,
             height: 5,
             margin: const EdgeInsets.only(right: 2),
-            decoration:
-                const BoxDecoration(shape: BoxShape.circle, color: overColor),
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: spilt ? overColor.withValues(alpha: 0.35) : overColor),
           ),
       ],
     );
@@ -99,13 +109,15 @@ class _PoolMeterState extends State<PoolMeter> {
         switch (state) {
           DrawerPoolState.full => fullLabel,
           DrawerPoolState.over => '$overLabel +$overflow',
-          _ => null,
+          _ => spilt ? widget.spiltLabel.replaceAll('{n}', '$overflow') : null,
         };
     final labelColor = spendLine != null
         ? Palette.flame
         : state == DrawerPoolState.over
             ? overColor
-            : Palette.goldDark;
+            : spilt
+                ? overColor.withValues(alpha: 0.55)
+                : Palette.goldDark;
     return Row(
       key: const Key('pool_meter'),
       mainAxisSize: MainAxisSize.min,
@@ -127,7 +139,7 @@ class _PoolMeterState extends State<PoolMeter> {
               maxLines: 1,
               style: TextStyle(
                   fontSize: 10,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: spilt ? FontWeight.normal : FontWeight.bold,
                   color: labelColor)),
         ],
       ],

@@ -24,6 +24,22 @@ void main() {
     expect(find.byKey(const Key('pool_over_pip_2')), findsNothing);
   });
 
+  testWidgets(
+      'pool meter: BLOT only while over the top; under it the spill is a quiet note',
+      (tester) async {
+    await tester
+        .pumpWidget(_wrap(const PoolMeter(mana: 2, maxMana: 4, overflow: 2)));
+    expect(find.text('OVER +2'), findsNothing,
+        reason: 'back under the top: not over any more');
+    expect(find.text('spilt +2 this round'), findsOneWidget);
+    expect(find.byKey(const Key('pool_over_pip_1')), findsOneWidget,
+        reason: 'the spilled dots stay, dimmed');
+    expect(find.byKey(const Key('pool_full_bracket')), findsNothing);
+    // Nothing spilt: nothing said.
+    await tester.pumpWidget(_wrap(const PoolMeter(mana: 2, maxMana: 4)));
+    expect(find.byKey(const Key('pool_label')), findsNothing);
+  });
+
   testWidgets('pool meter: a held spell shows its line, not the state',
       (tester) async {
     await tester.pumpWidget(_wrap(const PoolMeter(
