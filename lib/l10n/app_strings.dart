@@ -9660,6 +9660,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'pool_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
   'pool_over': {AppLanguage.en: 'BLOT', AppLanguage.fr: 'PÂTÉ'},
+  // The round's spill once the pool is back under the top (Narrative's words).
+  'pool_spilt': {
+    AppLanguage.en: 'blotted +{n} this round',
+    AppLanguage.fr: 'pâté +{n} ce tour',
+  },
   'pool_dry': {AppLanguage.en: 'DRY', AppLanguage.fr: 'À SEC'},
   'pool_empty': {AppLanguage.en: 'BLANK', AppLanguage.fr: 'BLANC'},
   'pool_need': {AppLanguage.en: 'need', AppLanguage.fr: 'faut'},

@@ -16,6 +16,11 @@ isn't reconstructable from git history alone.
   - The falling leaves and petals are off, and so are the ones resting on the panels. Frost and snow stay.
   - The fire is a little smaller, sits lower and nearer the middle, and lights the scene: a warm glow on the floor, the walls and the hero that flickers with the flames (still under Reduce Motion).
 - **Tower, Enter Battle**: the button before a fight is ink on paper (a paper sheet, a thick ink line, the word in ink) instead of the red 3D button. Story mode is unchanged.
+## [2.10.390+1472]
+
+- The Drawer's well says BLOT only while it is over the top (UX, the user's pick "quieter once under").
+  - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "blotted +2 this round" (`pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
+
 ## [2.10.389+1471]
 
 - **The Drawer's ink beyond the fight** (text only; the user's pick). Everywhere a Drawer reads mana or spells, in the Tower and the story, it now reads ink and lines: the build menu's Lines tab, the character and stat sheets (Ink bonus, Max ink), the Wisdom note, face tips, signs and perks, the folios in shops and loot, the tutorials, the new-game-plus text and the Ash Well tip. The other callings keep their words.
