@@ -102,7 +102,7 @@ class _Bar {
   /// picked in it.
   int sheetSteps = 0, picks = 0;
 
-  static final _manaTip = RegExp(r'^(?:Mana|Ash Well) (\d+) / \d+');
+  static final _manaTip = RegExp(r'^(?:Mana|Ink|Ash Well) (\d+) / \d+');
   static final _health = RegExp(r'^\d+ / \d+$');
 
   /// The first line of every tooltip on screen.
