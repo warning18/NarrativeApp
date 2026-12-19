@@ -22,6 +22,7 @@ class PracticeHint extends StatelessWidget {
     required this.onNext,
     required this.onSkip,
     this.stepKey,
+    this.portrait,
     this.nextKey = const Key('practice_next'),
     this.skipKey = const Key('practice_end'),
   });
@@ -41,6 +42,10 @@ class PracticeHint extends StatelessWidget {
   final Key nextKey;
   final Key skipKey;
 
+  /// The speaker's picture beside the words (the guide dog sitting, v2.10.396;
+  /// null: words only).
+  final String? portrait;
+
   @override
   Widget build(BuildContext context) {
     final t = target;
@@ -54,6 +59,7 @@ class PracticeHint extends StatelessWidget {
       key: stepKey,
       width: width,
       child: _Bubble(
+        portrait: portrait,
         title: title,
         text: text,
         counter: counter,
@@ -132,6 +138,7 @@ class _DimPainter extends CustomPainter {
 
 class _Bubble extends StatelessWidget {
   const _Bubble({
+    this.portrait,
     required this.title,
     required this.text,
     required this.counter,
@@ -146,6 +153,7 @@ class _Bubble extends StatelessWidget {
     required this.tailUp,
   });
 
+  final String? portrait;
   final String title, text, counter, nextLabel, skipLabel;
   final VoidCallback onNext, onSkip;
   final Key nextKey, skipKey;
@@ -169,14 +177,30 @@ class _Bubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                      color: Palette.practiceEdge,
-                      fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text(text,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: Palette.practiceInk, height: 1.25)),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (portrait != null) ...[
+                  _Portrait(portrait!),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (title.isNotEmpty) ...[
+                          Text(title,
+                              key: const Key('practice_speaker'),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                  color: Palette.practiceEdge,
+                                  fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 4),
+                        ],
+                        Text(text,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Palette.practiceInk, height: 1.25)),
+                      ]),
+                ),
+              ]),
               const SizedBox(height: 8),
               Row(children: [
                 Text(counter,
@@ -222,6 +246,29 @@ class _Bubble extends StatelessWidget {
         height: 14,
         width: double.infinity,
         child: CustomPaint(painter: _TailPainter(tailX, up)),
+      );
+}
+
+/// The speaker sitting in a small framed square, drawn pixel for pixel.
+class _Portrait extends StatelessWidget {
+  const _Portrait(this.asset);
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const Key('practice_coach_dog'),
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: Palette.practiceEdge.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Palette.practiceEdge, width: 1.5),
+        ),
+        child: Image.asset(asset,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) =>
+                const Icon(Icons.pets, size: 30, color: Palette.practiceEdge)),
       );
 }
 
