@@ -329,9 +329,13 @@ extension _FightView on _FightScreenState {
               ],
               const SizedBox(height: 16),
               if (widget.modifiers.tower)
-                PixelButton(
-                  key: const Key('fight_enter_battle'),
+                // An ink-and-paper button, the Tower's look (v2.10.391).
+                InkButton(
+                  buttonKey: const Key('fight_enter_battle'),
                   label: tr(ref, 'enter_battle_button'),
+                  paper: true,
+                  height: 52,
+                  minWidth: double.infinity,
                   onPressed: equippedDie == null
                       ? null
                       : () => _startFight(skills, items),
