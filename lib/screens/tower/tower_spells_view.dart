@@ -12,7 +12,7 @@ import '../../data/sim_combat.dart' show SimCharacter;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkProse;
 import '../../utils/game_icons.dart'
     show
         spellEffectColor,
@@ -21,14 +21,6 @@ import '../../utils/game_icons.dart'
         spellTargetLabelKey;
 import '../../widgets/detail_dialog.dart';
 import 'ink/ink_palette.dart';
-
-TextStyle _prose(double size, Color color, {FontWeight w = FontWeight.w400}) =>
-    TextStyle(
-        fontFamily: InkFonts.prose,
-        fontSize: size,
-        height: 1.2,
-        color: color,
-        fontWeight: w);
 
 /// The first sentence of [text].
 String _firstSentence(String text) {
@@ -51,7 +43,7 @@ class TowerSpellsView extends ConsumerWidget {
           child: Text(tr(ref, 'tower_spells_empty'),
               key: const Key('tower_spells_empty'),
               textAlign: TextAlign.center,
-              style: _prose(13, inkGrey)),
+              style: inkProse(13, inkGrey, weight: FontWeight.w400)),
         ),
       );
     }
@@ -96,17 +88,17 @@ class _SpellRow extends ConsumerWidget {
                 Text(spell.nameFor(lang),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _prose(13, inkGold)),
+                    style: inkProse(13, inkGold, weight: FontWeight.w400)),
                 if (effect.isNotEmpty)
                   Text(effect,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: _prose(11, inkGrey)),
+                      style: inkProse(11, inkGrey, weight: FontWeight.w400)),
               ])),
           const SizedBox(width: 8),
           Text('${spell.manaCost} ${tr(ref, 'mana_label')}',
               key: Key('tower_spell_mana_${spell.id}'),
-              style: _prose(12, inkPaper, w: FontWeight.w700)),
+              style: inkProse(12, inkPaper, weight: FontWeight.w700)),
         ]),
       ),
     );

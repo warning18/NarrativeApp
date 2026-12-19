@@ -212,7 +212,9 @@ class TowerBackdrop extends StatelessWidget {
                 : _towerBackdropVeil,
           ),
         ),
-        if (stage != null) Positioned.fill(child: stage!),
+        // Its own layer: the fire and the hero repaint without the plate.
+        if (stage != null)
+          Positioned.fill(child: RepaintBoundary(child: stage)),
         // The season's leaves and petals: over the picture, under every
         // control and text, never over them (the user's weather rule).
         if (inkWeatherClockOf(context)?.season case final season?

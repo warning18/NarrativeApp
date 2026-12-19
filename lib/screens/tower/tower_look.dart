@@ -140,14 +140,19 @@ class TowerNight extends ConsumerWidget {
               const Positioned.fill(child: InkMist(wisp: true)),
               // The floor's weather over the pieces, easing between floors,
               // drifting and building (tower_sky_overlay.dart).
+              // The weather and the embers move all the time: each on its
+              // own layer, so they never repaint the page under them.
               Positioned.fill(
-                  child: TowerSkyOverlay(
-                      sky: floorSky,
-                      seed: runSeed,
-                      floor: floorNow,
-                      drift: drift)),
+                  child: RepaintBoundary(
+                      child: TowerSkyOverlay(
+                          sky: floorSky,
+                          seed: runSeed,
+                          floor: floorNow,
+                          drift: drift))),
               if (embers > 0)
-                Positioned.fill(child: InkEmberLayer(count: embers)),
+                Positioned.fill(
+                    child:
+                        RepaintBoundary(child: InkEmberLayer(count: embers))),
             ])),
       ),
     );

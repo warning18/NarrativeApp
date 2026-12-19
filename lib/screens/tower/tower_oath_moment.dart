@@ -19,15 +19,6 @@ import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanFull, towerClanMotto;
 import 'tower_offer_view.dart' show towerDieName;
 
-TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
-    fontFamily: InkFonts.prose,
-    fontSize: s,
-    height: 1.25,
-    color: c,
-    fontWeight: w);
-TextStyle _d(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
-
 class TowerOathMoment extends ConsumerStatefulWidget {
   const TowerOathMoment({
     super.key,
@@ -116,15 +107,17 @@ class _State extends ConsumerState<TowerOathMoment> {
           Text(tr(ref, 'tower_oath_ask').replaceAll('{clan}', clanFull),
               key: Key('tower_oath_title_$id'),
               textAlign: TextAlign.center,
-              style: _d(26, inkPaper)),
+              style: inkDisplay(26, inkPaper)),
           if (motto.isNotEmpty)
             Text(motto,
                 key: Key('tower_oath_motto_$id'),
                 textAlign: TextAlign.center,
-                style: _p(14, inkGold).copyWith(fontStyle: FontStyle.italic)),
+                style: inkProse(14, inkGold, height: 1.25)
+                    .copyWith(fontStyle: FontStyle.italic)),
           const SizedBox(height: 8),
           Text(tr(ref, 'tower_oath_line_$id'),
-              textAlign: TextAlign.center, style: _p(13, inkPaper)),
+              textAlign: TextAlign.center,
+              style: inkProse(13, inkPaper, height: 1.25)),
           const SizedBox(height: 14),
           Row(children: [
             if (dieId != null)
@@ -139,9 +132,9 @@ class _State extends ConsumerState<TowerOathMoment> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(tr(ref, 'tower_oath_their_die'),
-                                style: _p(10, inkGrey)),
+                                style: inkProse(10, inkGrey, height: 1.25)),
                             Text(towerDieName(ref, dieId),
-                                style: _d(14, inkPaper)),
+                                style: inkDisplay(14, inkPaper)),
                           ]),
                     ),
                   ]),
@@ -154,8 +147,9 @@ class _State extends ConsumerState<TowerOathMoment> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(tr(ref, 'tower_oath_standing'),
-                          style: _p(10, inkGrey)),
-                      Text('$now/$towerOathStep', style: _d(14, inkPaper)),
+                          style: inkProse(10, inkGrey, height: 1.25)),
+                      Text('$now/$towerOathStep',
+                          style: inkDisplay(14, inkPaper)),
                       const SizedBox(height: 4),
                       Row(mainAxisSize: MainAxisSize.min, children: [
                         for (var s = 0; s < towerOathStep; s++)
@@ -187,7 +181,8 @@ class _State extends ConsumerState<TowerOathMoment> {
               key: const Key('tower_oath_not_now'),
               onPressed: _notNow,
               child: Text(tr(ref, 'tower_not_now'),
-                  style: _p(14, inkGold, w: FontWeight.w700))),
+                  style: inkProse(14, inkGold,
+                      height: 1.25, weight: FontWeight.w700))),
         ]),
       ),
     ]);
