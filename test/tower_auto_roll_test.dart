@@ -26,8 +26,10 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
   String t(String key) => trFor(AppLanguage.en, key);
   final data = towerDataFromAssets();
   // Each widget test loads the app's assets afresh.

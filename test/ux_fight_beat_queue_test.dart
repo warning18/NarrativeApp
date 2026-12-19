@@ -13,8 +13,10 @@ import 'package:narrative_data_app/widgets/fight_beat_queue.dart';
 import 'package:narrative_data_app/widgets/figure_anchors.dart';
 
 import 'support/pump.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
   late EffectWordsController words;
   late CombatVfxController vfx;
   final figure = GlobalKey();

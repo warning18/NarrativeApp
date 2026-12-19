@@ -1110,6 +1110,7 @@ extension _FightView on _FightScreenState {
           : dieSkinOf(actor.equippedDiceId),
       shape: dieShapeOf(actor.dieFaces.length),
       artId: actor.equippedDiceId,
+      compactBurst: widget.modifiers.tower && cube < 70,
       held: locked,
       keywords: face?.keywords ?? const {},
       element: face == null ? 'None' : _elementFor(face, skills),
@@ -1255,7 +1256,8 @@ extension _FightView on _FightScreenState {
               ],
             ),
           ),
-          const SizedBox(height: 3),
+          // The labels clear the landing ring: a little lower under a small die.
+          SizedBox(height: widget.modifiers.tower && cube < 70 ? 16 : 3),
           // A fixed height: the name scales down with a big text setting
           // instead of pushing the tile's column past its box (#1100).
           SizedBox(

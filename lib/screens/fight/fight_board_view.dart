@@ -22,6 +22,9 @@ const double _dieCube = 80;
 
 /// The smallest square when three dice share the board (the old size).
 const double _dieCrowded = 60;
+
+/// The Tower's dice, against [_dieCube] and the sizes by shape.
+const double _towerDieScale = 0.75;
 const double _tileW = 84;
 const double _tileH = 138;
 
@@ -29,20 +32,26 @@ const double _tileH = 138;
 /// coin keep [_dieCube]; the solids (die_poly3d.dart) are drawn bigger than
 /// their square, and their square grows too, so a d20 stands about 160 px
 /// across and its facets can carry their glyphs (v1.903).
-double _dieSquareFor(int faces, {int count = 1, double boardWidth = 0}) {
-  final double base = switch (dieShapeOf(faces)) {
-    DieShape.d4 => _dieCube,
-    DieShape.d8 => 90,
-    DieShape.d10 => 94,
-    DieShape.d12 => 100,
-    DieShape.d20 => 107,
-    _ => _dieCube,
-  };
+///
+/// In the Tower ([tower]) the dice are three quarters of that (the user's
+/// 19 December feedback: the bigger die of v2.10.381 was too big there).
+double _dieSquareFor(int faces,
+    {int count = 1, double boardWidth = 0, bool tower = false}) {
+  final scale = tower ? _towerDieScale : 1.0;
+  final double base = scale *
+      switch (dieShapeOf(faces)) {
+        DieShape.d4 => _dieCube,
+        DieShape.d8 => 90,
+        DieShape.d10 => 94,
+        DieShape.d12 => 100,
+        DieShape.d20 => 107,
+        _ => _dieCube,
+      };
   // Three on a board (a party with companions): each solid may take only so
   // much of the width, so they stand apart at 320 px too.
   if (count < 3 || boardWidth <= 0) return base;
   final fit = boardWidth * 0.38 / dieSolidScale(dieShapeOf(faces));
-  return min(base, max(_dieCrowded, fit));
+  return min(base, max(_dieCrowded * scale, fit));
 }
 
 /// The fight's cards as fixed slots, the dice board and the row of kept dice
@@ -687,7 +696,9 @@ extension _FightBoardView on _FightScreenState {
         DiceThrowSeat(
             _seatFor(acting.indexOf(a), acting.length, size),
             _dieSquareFor(a.dieFaces.length,
-                    count: onBoard.length, boardWidth: size.width) *
+                    count: onBoard.length,
+                    boardWidth: size.width,
+                    tower: widget.modifiers.tower) *
                 0.5 *
                 dieSolidScale(dieShapeOf(a.dieFaces.length)) *
                 0.95),
@@ -834,9 +845,15 @@ extension _FightBoardView on _FightScreenState {
                                 : Offset.lerp(launch, seat, t)! -
                                     Offset(0, arc);
                             final square = _dieSquareFor(actor.dieFaces.length,
-                                count: onBoard.length, boardWidth: size.width);
+                                count: onBoard.length,
+                                boardWidth: size.width,
+                                tower: widget.modifiers.tower);
                             final tileW = max(_tileW, square + 24);
-                            final tileH = _tileH + (square - _dieCube);
+                            final tileH = _tileH +
+                                (square - _dieCube) +
+                                (widget.modifiers.tower && square < 70
+                                    ? 13
+                                    : 0);
                             return Positioned(
                               left: pos.dx - tileW / 2,
                               top: pos.dy - tileH / 2,

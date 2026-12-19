@@ -21,6 +21,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../theme/fight_pace.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -796,7 +798,8 @@ class EffectWordLayer extends StatefulWidget {
 
   static const double lengthMs = 700;
   static const double stillLengthMs = 600;
-  static double lengthFor(bool still) => still ? stillLengthMs : lengthMs;
+  static double lengthFor(bool still) =>
+      (still ? stillLengthMs : lengthMs) * PaceNow.anim;
 
   /// How wide a word shows, in logical pixels (its letters).
   static const double wordWidth = 96;
@@ -910,7 +913,8 @@ class _WordsPainter extends CustomPainter {
     for (final p in plays) {
       final start = p.startMs;
       if (start == null) continue;
-      final t = now - start;
+      // The animation speed (Settings) stretches every phase of the word.
+      final t = (now - start) / PaceNow.anim;
       if (t < 0) continue;
       // The word covers the whole panel of whoever it is about (their card),
       // not just the sprite; with no panel it keeps to the head.

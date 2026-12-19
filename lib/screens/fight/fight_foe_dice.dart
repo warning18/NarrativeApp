@@ -44,9 +44,13 @@ const int foeFastDivisor = 3;
 
 /// One beat of the foes' turn of [ms] (at x1) as it plays: [foeFastDivisor]
 /// times shorter under FAST, divided by the Dice [speed] on top.
-Duration foeBeatTime(int ms, {required bool fast, required DiceSpeed speed}) =>
-    diceTimeFor(
-        Duration(milliseconds: fast ? ms ~/ foeFastDivisor : ms), speed);
+Duration foeBeatTime(int ms, {required bool fast, required DiceSpeed speed}) {
+  final base = diceTimeFor(
+      Duration(milliseconds: fast ? ms ~/ foeFastDivisor : ms), speed);
+  // The action pace (Settings) lengthens a turn's beats; FAST and the Dice
+  // speed's 2x and 4x play as they did.
+  return fast ? base : PaceNow.actionTime(base);
+}
 
 extension _FightFoePacing on _FightScreenState {
   /// Whether the foes' turn is played foe by foe: the Tower's foe dice, not
