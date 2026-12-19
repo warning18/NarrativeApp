@@ -134,11 +134,16 @@ void main() {
     });
 
     test('its next floors play as on v2.10.27', () {
+      // v2.10.382: the skill pools no longer deal a skill a hero never earns
+      // that way (tower_tables.dart's towerSkillOfferable), on every climb,
+      // old rules too: a bug fixed, not a rules change. Before it, f7's
+      // table dealt skill:archon_eclipse (a foe's), and the climb went on
+      // ranking it up (f9, f10, f12).
       expect(trace(run, 6), [
         'f7 lvl 5 pending 0 extra 0.2710',
         '  won: lvl 6 max 37 hp 26 xp 20 coins 6',
         '  loot: gear:greaves_studded purse:*2 bundle:p3a0*2',
-        '  levelUp: skill:archon_eclipse rankUp:orc_berserk_rage die:headsman_die',
+        '  levelUp: rankUp:orc_berserk_rage rankUp:warden_bone_storm die:headsman_die',
         '  str 3 dex 0 con 2 int 3 wis 1 per 3 max 37 hp 26 potions 3',
         'f8 lvl 6 pending 0 extra 0.2559',
         '  won: lvl 6 max 37 hp 22 xp 22 coins 7',
@@ -147,29 +152,32 @@ void main() {
         'f9 lvl 6 pending 0 extra 0.2559',
         '  won: lvl 7 max 40 hp 22 xp 24 coins 8',
         '  loot: gear:dagger_t3 gear:boots_tidewalker gear:spear_t3',
-        '  levelUp: rankUp:orc_berserk_rage rankUp:archon_eclipse spell:spell_ember_wave',
+        '  levelUp: rankUp:orc_berserk_rage rankUp:warden_bone_storm spell:spell_ember_wave',
         '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 40 hp 22 potions 3',
         'f10 lvl 7 pending 0 extra 0.3914',
         '  won: lvl 8 max 43 hp 22 xp 28 coins 13',
         '  loot: purse:*2 gear:artifact_moon_shard gear:helm_iron_cap',
-        '  levelUp: rankUp:orc_berserk_rage rankUp:archon_eclipse die:pilgrim_die',
-        '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 43 hp 22 potions 3',
+        '  levelUp: rankUp:warden_bone_storm rankUp:mage_channel die:pilgrim_die',
+        '  str 3 dex 0 con 2 int 4 wis 1 per 4 max 43 hp 22 potions 3',
         'f11 lvl 8 pending 0 extra 0.2520',
         '  won: lvl 8 max 43 hp 19 xp 30 coins 17',
         '  loot: gear:boots_iron_shod purse:*2 gear:blackened_fang',
-        '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 43 hp 19 potions 3',
+        '  str 3 dex 0 con 2 int 4 wis 1 per 4 max 43 hp 19 potions 3',
         'f12 lvl 8 pending 0 extra 0.2520',
         '  won: lvl 9 max 46 hp 21 xp 32 coins 19',
         '  loot: bundle:p4a0*3 gear:boots_bone_laced gear:saint_reliquary',
-        '  levelUp: rankUp:archon_eclipse rankUp:mage_channel spell:spell_ember_wave',
-        '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 46 hp 45 potions 5',
+        '  levelUp: rankUp:warden_bone_storm rankUp:mage_channel spell:spell_ember_wave',
+        '  str 3 dex 0 con 2 int 4 wis 1 per 5 max 46 hp 45 potions 5',
       ]);
     });
 
     test('the bot climbs on rules 2 and 1 play as on v2.10.27', () {
-      expect(climb(21, 2, towerAllUnlocked), '2 dead 15 14 9 31 0 21');
-      expect(climb(12, 1, const TowerProgress()), '1 won 30 30 17 82 58 61');
-      expect(climb(7, 2, const TowerProgress()), '2 dead 24 23 14 64 0 37');
+      // v2.10.382 (the skill pools' guard, as above): these were
+      // '2 dead 15 14 9 31 0 21', '1 won 30 30 17 82 58 61' and
+      // '2 dead 24 23 14 64 0 37'.
+      expect(climb(21, 2, towerAllUnlocked), '2 dead 30 29 18 100 0 45');
+      expect(climb(12, 1, const TowerProgress()), '1 dead 20 19 11 37 0 28');
+      expect(climb(7, 2, const TowerProgress()), '2 dead 24 23 14 70 0 37');
     });
   });
 
