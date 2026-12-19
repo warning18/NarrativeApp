@@ -141,6 +141,7 @@ class Die3D extends StatefulWidget {
     this.cursed = false,
     this.shape = DieShape.d6,
     this.artId,
+    this.compactBurst = false,
     this.facets,
     this.tumbleAt,
     this.squashAt,
@@ -214,6 +215,10 @@ class Die3D extends StatefulWidget {
 
   /// The die's id: its art (see die_art.dart) is drawn on a flat die.
   final String? artId;
+
+  /// The landing ring's pixel strip one size down (the Tower's smaller dice),
+  /// so the ring stays clear of the labels under the die.
+  final bool compactBurst;
 
   /// Every face of the die, the landed one first, for a solid of more than
   /// six sides: each facet carries its own face (die_poly3d.dart). Without it
@@ -405,10 +410,9 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
                                   painter: PixelStripPainter(
                                     names: _pixelNames(fx),
                                     progress: _burst.value,
-                                    // A small die (the Tower's, 60 or less) takes
-                                    // the next size down, so the ring stays
-                                    // clear of the labels under it.
-                                    scale: (size <= 64
+                                    // The Tower's smaller die takes the next size
+                                    // down, so the ring stays clear of the labels.
+                                    scale: (widget.compactBurst
                                             ? (size * 2.6 / 40).floor()
                                             : (size * 2.6 / 40).round())
                                         .clamp(1, 4)

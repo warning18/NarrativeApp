@@ -1106,6 +1106,7 @@ extension _FightView on _FightScreenState {
           : dieSkinOf(actor.equippedDiceId),
       shape: dieShapeOf(actor.dieFaces.length),
       artId: actor.equippedDiceId,
+      compactBurst: widget.modifiers.tower && cube < 70,
       held: locked,
       keywords: face?.keywords ?? const {},
       element: face == null ? 'None' : _elementFor(face, skills),
