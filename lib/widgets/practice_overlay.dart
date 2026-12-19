@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/icon_sizes.dart';
 import '../theme/palette.dart';
 
 // The practice fight's hints in the user's approved look (18 December): the
@@ -267,8 +268,8 @@ class _Portrait extends StatelessWidget {
         child: Image.asset(asset,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.none,
-            errorBuilder: (_, __, ___) =>
-                const Icon(Icons.pets, size: 30, color: Palette.practiceEdge)),
+            errorBuilder: (_, __, ___) => const Icon(Icons.pets,
+                size: IconSize.s32, color: Palette.practiceEdge)),
       );
 }
 
