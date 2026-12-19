@@ -251,6 +251,8 @@ final DbSchema skillsSchema = DbSchema(
   visualAssetField: 'visualAsset',
   fields: [
     FieldSchema(key: 'id', label: 'ID (Skill Name)', type: FieldType.text),
+    // The skill's name as shown (optional: empty, it is read from the id).
+    FieldSchema(key: 'name', label: 'Skill Name', type: FieldType.text),
     FieldSchema(key: 'name_fr', label: 'Skill Name (FR)', type: FieldType.text),
     FieldSchema(
       key: 'element',

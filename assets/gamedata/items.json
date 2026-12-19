@@ -2791,7 +2791,7 @@
   },
   "spellbook_frost_bind": {
     "id": "spellbook_frost_bind",
-    "itemName": "Spellbook: Frost Bind",
+    "itemName": "Folio: Frozen Hatch",
     "itemType": "Spellbook",
     "damage": 0,
     "cost": 90,
@@ -2815,11 +2815,11 @@
     "alignedAttackBonus": 0,
     "alignedArmorBonus": 0,
     "teachesSpellId": "spell_frost_bind",
-    "itemName_fr": "Grimoire : Entrave de givre"
+    "itemName_fr": "Folio : Hachure gelée"
   },
   "spellbook_ember_wave": {
     "id": "spellbook_ember_wave",
-    "itemName": "Spellbook: Ember Wave",
+    "itemName": "Folio: Cinder Sweep",
     "itemType": "Spellbook",
     "damage": 0,
     "cost": 160,
@@ -2843,7 +2843,7 @@
     "alignedAttackBonus": 0,
     "alignedArmorBonus": 0,
     "teachesSpellId": "spell_ember_wave",
-    "itemName_fr": "Grimoire : Vague de braises"
+    "itemName_fr": "Folio : Balayage de cendre"
   },
   "spellbook_sanctified_ground": {
     "id": "spellbook_sanctified_ground",

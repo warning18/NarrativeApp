@@ -32,14 +32,42 @@ const List<String> _skillIdPrefixes = [
 bool isEnemyOnlySkill(Map<String, dynamic>? skill) =>
     skill?['enemyOnly'] as bool? ?? false;
 
+/// skills.json's own names (an optional `name`, and `name_fr`), read
+/// before [skillNamesFr] and the id (v2.10.383, the Drawer's ink names:
+/// Narrative renames a skill in its data, the id stays). Filled as the
+/// skills table loads ([registerSkillNames]).
+final Map<String, String> _skillNames = {};
+final Map<String, String> _skillNamesFr = {};
+
+/// Reads [skills]' `name` and `name_fr` fields for [skillDisplayName].
+void registerSkillNames(Map<String, dynamic> skills) {
+  for (final MapEntry(:key, :value) in skills.entries) {
+    if (value is! Map) continue;
+    final name = value['name'];
+    if (name is String && name.trim().isNotEmpty) {
+      _skillNames[key] = name.trim();
+    } else {
+      _skillNames.remove(key);
+    }
+    final french = value['name_fr'];
+    if (french is String && french.trim().isNotEmpty) {
+      _skillNamesFr[key] = french.trim();
+    } else {
+      _skillNamesFr.remove(key);
+    }
+  }
+}
+
 /// A skill's name for the player: its French name in French (see
 /// [skillNamesFr]), otherwise built from its id.
 String skillDisplayName(String skillId,
     {AppLanguage language = AppLanguage.en}) {
   if (language == AppLanguage.fr) {
-    final french = skillNamesFr[skillId];
+    final french = _skillNamesFr[skillId] ?? skillNamesFr[skillId];
     if (french != null) return french;
   }
+  final named = _skillNames[skillId];
+  if (named != null) return named;
   var id = skillId;
   for (final prefix in _skillIdPrefixes) {
     if (id.startsWith(prefix) && id.length > prefix.length) {

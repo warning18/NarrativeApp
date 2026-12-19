@@ -148,8 +148,8 @@ void main() {
           await _shot(tester, key, out, '$name-3-tapped');
         }
         // The strips under the dice scroll: draw them pushed left.
-        final anchor = calling == 'mage' ? 'Arcane Bolt' : 'Brace';
-        final starter = calling == 'mage' ? 'Brimming Hand' : null;
+        final anchor = calling == 'mage' ? 'Sharp Stroke' : 'Brace';
+        final starter = calling == 'mage' ? 'Full Nib' : null;
         if (find.text(anchor).evaluate().isNotEmpty) {
           await tester.drag(find.text(anchor).first, const Offset(-600, 0));
           await _real(tester, 30, 8);

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/player_session_provider.dart' show playerSessionProvider;
 import 'app_locale.dart';
 
 /// A small hand-maintained UI string table. Covers navigation chrome, the
@@ -4935,6 +4936,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_basic_unit_heal': {AppLanguage.en: 'health', AppLanguage.fr: 'santé'},
   'tower_basic_unit_mana': {AppLanguage.en: 'mana', AppLanguage.fr: 'mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'tower_basic_unit_mana_mage': {
+    AppLanguage.en: 'ink',
+    AppLanguage.fr: 'encre',
+  },
   'tower_basic_rank_text_attack': {
     AppLanguage.en: 'Every Attack face on every die you hold: +1 damage.',
     AppLanguage.fr:
@@ -6227,6 +6233,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_defend': {AppLanguage.en: 'Guard', AppLanguage.fr: 'Garde'},
   'face_kind_heal': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
   'face_kind_mana': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'face_kind_mana_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'face_kind_poison': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
@@ -6370,6 +6378,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'filter_attack': {AppLanguage.en: 'Attack', AppLanguage.fr: 'Attaque'},
   'filter_heal': {AppLanguage.en: 'Healing', AppLanguage.fr: 'Soin'},
   'filter_mana': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'filter_mana_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'filter_status': {AppLanguage.en: 'Status', AppLanguage.fr: 'Altération'},
   'filter_nothing': {
     AppLanguage.en: 'No skill matches these filters.',
@@ -6962,6 +6972,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_guard_label': {AppLanguage.en: 'Guard', AppLanguage.fr: 'Garde'},
   'face_heal_label': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
   'face_mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'face_mana_label_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'channeled_face_note': {
     AppLanguage.en:
         'Set on a {face} face, a skill replaces the face\'s own action and works at 70% power. On an Attack face it never hits for less than the attack; on a Heal face it never heals less than the heal.',
@@ -9474,99 +9486,105 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
   'spells_button_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  // The Drawer's own word (callingLabelKeys).
+  'spells_button_label_mage': {
+    AppLanguage.en: 'Lines',
+    AppLanguage.fr: 'Traits',
+  },
   'spell_needs_label': {AppLanguage.en: 'needs', AppLanguage.fr: 'faut'},
   'drawer_starters_title': {
-    AppLanguage.en: 'Starters',
-    AppLanguage.fr: 'Départs'
+    AppLanguage.en: 'First strokes',
+    AppLanguage.fr: 'Premiers traits',
   },
   'drawer_starter_ready': {AppLanguage.en: 'ready', AppLanguage.fr: 'prêt'},
   'drawer_starter_used': {
-    AppLanguage.en: 'used this round',
-    AppLanguage.fr: 'utilisé ce tour'
+    AppLanguage.en: 'spent this round',
+    AppLanguage.fr: 'épuisé ce tour',
   },
   'drawer_starters_label': {
-    AppLanguage.en: 'STARTERS',
-    AppLanguage.fr: 'DÉPARTS'
+    AppLanguage.en: 'FIRST STROKES',
+    AppLanguage.fr: 'PREMIERS TRAITS',
   },
   'drawer_starter_kind': {
-    AppLanguage.en: 'Starter, once a round',
-    AppLanguage.fr: 'Départ, une fois par tour'
+    AppLanguage.en: 'First stroke, once a round',
+    AppLanguage.fr: 'Premier trait, une fois par tour',
   },
   'drawer_starter_brimming_hand': {
-    AppLanguage.en: 'Brimming Hand',
-    AppLanguage.fr: 'Main débordante',
+    AppLanguage.en: 'Full Nib',
+    AppLanguage.fr: 'Plume pleine',
   },
   'drawer_starter_brimming_hand_tip': {
     AppLanguage.en:
-        'Once a round, a pour that leaves the pool 1 or 2 short of full fills it.',
+        'Once a round, a pour that leaves the well a drop or two short of full tops it up.',
     AppLanguage.fr:
-        'Une fois par tour, un versement qui laisse la réserve à 1 ou 2 du plein la remplit.',
+        'Une fois par tour, un versement qui laisse l’encrier à une goutte ou deux du plein l’emplit.',
   },
   'drawer_starter_open_vein': {
-    AppLanguage.en: 'Open Vein',
-    AppLanguage.fr: 'Veine ouverte'
+    AppLanguage.en: 'Open Nib',
+    AppLanguage.fr: 'Plume ouverte',
   },
   'drawer_starter_open_vein_tip': {
     AppLanguage.en:
-        'Once a round, a spell one mana short is paid with 6 health (never your last).',
+        'Once a round, a line one drop short is paid in blood instead: the old ink, never your last health.',
     AppLanguage.fr:
-        'Une fois par tour, un sort auquel il manque 1 mana est payé avec 6 santé (jamais votre dernière).',
+        'Une fois par tour, un trait auquel il manque une goutte se paie en sang, l’encre d’autrefois, jamais votre dernière santé.',
   },
   'drawer_starter_two_hands': {
-    AppLanguage.en: 'Two Hands',
-    AppLanguage.fr: 'Deux mains'
+    AppLanguage.en: 'Both Strokes',
+    AppLanguage.fr: 'Deux traits',
   },
   'drawer_starter_two_hands_tip': {
     AppLanguage.en:
-        'Once a round, a spell of another element than your last one this fight costs 1 less (never under 1).',
+        'Once a round, a line of another element than your last one this fight costs a drop less (never under one).',
     AppLanguage.fr:
-        'Une fois par tour, un sort d’un autre élément que votre dernier sort de ce combat coûte 1 de moins (jamais sous 1).',
+        'Une fois par tour, un trait d’un autre élément que votre dernier trait de ce combat coûte une goutte de moins (jamais sous une).',
   },
   'rime_passives_label': {
     AppLanguage.en: 'PASSIVES',
     AppLanguage.fr: 'PASSIFS'
   },
-  'rime_brittle': {AppLanguage.en: 'Brittle', AppLanguage.fr: 'Fragile'},
+  'rime_brittle': {
+    AppLanguage.en: 'Brittle Page',
+    AppLanguage.fr: 'Page cassante',
+  },
   'rime_brittle_tip': {
-    AppLanguage.en: 'A Frozen foe takes +50% from every hit of yours.',
-    AppLanguage.fr: 'Un ennemi gelé subit +50\u00a0% de chacun de vos coups.',
+    AppLanguage.en: 'A Frozen foe takes more from every hit of yours.',
+    AppLanguage.fr: 'Un ennemi gelé subit davantage de chacun de vos coups.',
   },
-  'rime_bite': {
-    AppLanguage.en: 'Rime Bite',
-    AppLanguage.fr: 'Morsure de givre'
-  },
+  'rime_bite': {AppLanguage.en: 'Hoar Nib', AppLanguage.fr: 'Plume de givre'},
   'rime_bite_tip': {
-    AppLanguage.en: 'Your spells deal +1 per Chill on the target.',
-    AppLanguage.fr: 'Vos sorts infligent +1 par Froid sur la cible.',
+    AppLanguage.en: 'Your lines hit harder for each Chill on their target.',
+    AppLanguage.fr:
+        'Vos traits frappent plus fort pour chaque Froid sur leur cible.',
   },
   'rime_glass_shards': {
-    AppLanguage.en: 'Glass Shards',
-    AppLanguage.fr: 'Éclats de verre',
+    AppLanguage.en: 'Splintered Rule',
+    AppLanguage.fr: 'Règle brisée',
   },
   'rime_glass_shards_tip': {
     AppLanguage.en:
-        'When your hit shatters a Frozen foe, the other foes take half of that hit.',
+        'When your hit shatters a Frozen foe, the others take half of it.',
     AppLanguage.fr:
-        'Quand votre coup brise un ennemi gelé, les autres ennemis subissent la moitié de ce coup.',
+        'Quand votre coup brise un ennemi gelé, les autres en subissent la moitié.',
   },
   'rime_absolute_zero': {
-    AppLanguage.en: 'Absolute Zero',
-    AppLanguage.fr: 'Zéro absolu',
+    AppLanguage.en: 'The Last Line',
+    AppLanguage.fr: 'Le dernier trait',
   },
   'rime_absolute_zero_tip': {
     AppLanguage.en:
-        'Once a fight, at 15 Chill laid: every foe that can freeze is Frozen (not bosses).',
+        'Once a fight, when enough Chill has been laid: every foe that can freeze is Frozen (not bosses).',
     AppLanguage.fr:
-        'Une fois par combat, à 15 Froid posés\u00a0: tout ennemi qui peut geler est gelé (pas les boss).',
+        'Une fois par combat, quand assez de Froid est posé\u00a0: tout ennemi qui peut geler est gelé (pas les boss).',
   },
   'rime_passive_unlocked': {
-    AppLanguage.en: 'Rime passive · from Tower floor',
-    AppLanguage.fr: 'Passif de Givre · à partir de l’étage',
+    AppLanguage.en: 'Hairline passive · from Tower floor',
+    AppLanguage.fr: 'Passif du trait fin · à partir de l’étage',
   },
   'pool_full': {AppLanguage.en: 'FULL', AppLanguage.fr: 'PLEIN'},
-  'pool_over': {AppLanguage.en: 'OVER', AppLanguage.fr: 'TROP'},
+  'pool_over': {AppLanguage.en: 'BLOT', AppLanguage.fr: 'PÂTÉ'},
   'pool_dry': {AppLanguage.en: 'DRY', AppLanguage.fr: 'À SEC'},
-  'pool_empty': {AppLanguage.en: 'EMPTY', AppLanguage.fr: 'VIDE'},
+  'pool_empty': {AppLanguage.en: 'BLANK', AppLanguage.fr: 'BLANC'},
   'pool_need': {AppLanguage.en: 'need', AppLanguage.fr: 'faut'},
   'frost_label': {AppLanguage.en: 'FROST', AppLanguage.fr: 'GIVRE'},
   'frost_melted': {
@@ -9574,7 +9592,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'GIVRE FONDU'
   },
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'mana_label_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'spells_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  // The Drawer's own word (callingLabelKeys).
+  'spells_label_mage': {AppLanguage.en: 'Lines', AppLanguage.fr: 'Traits'},
   'spell_known_label': {
     AppLanguage.en: 'Already known',
     AppLanguage.fr: 'Déjà connu',
@@ -9658,14 +9680,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Builds and pace, four trial switches (Core, 4 December 2026; English
   // and French drafts, Narrative rewords).
   'tower_mage_mana_setting_title': {
-    AppLanguage.en: 'Tower: Mage starts with mana (trial)',
-    AppLanguage.fr: 'Tour\u00a0: le Mage débute avec du mana (essai)',
+    AppLanguage.en: 'Tower: Mage starts with ink (trial)',
+    AppLanguage.fr: 'Tour\u00a0: le Mage débute avec de l’encre (essai)',
   },
   'tower_mage_mana_setting_desc': {
     AppLanguage.en:
-        'In the early floors, the Mage opens each fight with mana for one spell instead of none. Applies from the next climb.',
+        'In the early floors, the Mage opens each fight with ink for one line instead of none. Applies from the next climb.',
     AppLanguage.fr:
-        'Aux premiers étages, le Mage ouvre chaque combat avec de quoi lancer un sort, au lieu de rien. S’applique dès la prochaine ascension.',
+        'Aux premiers étages, le Mage ouvre chaque combat avec de quoi tirer un trait, au lieu de rien. S’applique dès la prochaine ascension.',
   },
   'tower_early_die_setting_title': {
     AppLanguage.en: 'Tower: second die sooner (trial)',
@@ -10790,11 +10812,23 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana pool',
     AppLanguage.fr: 'Réserve de mana'
   },
+  // The Drawer's own word (callingLabelKeys).
+  'mana_pool_label_mage': {
+    AppLanguage.en: 'Ink well',
+    AppLanguage.fr: 'Encrier',
+  },
   'mana_pool_desc': {
     AppLanguage.en:
         '4 plus half of your Intelligence or Wisdom, whichever is higher.',
     AppLanguage.fr:
         '4 plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
+  },
+  // The Drawer's own word (callingLabelKeys).
+  'mana_pool_desc_mage': {
+    AppLanguage.en:
+        '4 drops, plus half of your Intelligence or Wisdom, whichever is higher.',
+    AppLanguage.fr:
+        '4 gouttes, plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
   },
   'status_poison_label': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
   'status_burn_label': {AppLanguage.en: 'Burn', AppLanguage.fr: 'Brûlure'},
@@ -14150,9 +14184,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_offer_body_mage': {
     AppLanguage.en:
-        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your mana, your Spells button and your starters. Nothing in it counts: you can\'t lose, and it gives nothing.',
+        'A short fight against a dummy, to show how your calling plays: rolling, rerolling, your ink, your Lines button and your first strokes. Nothing in it counts: you can\'t lose, and it gives nothing.',
     AppLanguage.fr:
-        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre mana, le bouton Sorts et vos départs. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
+        'Un court combat contre un mannequin, pour montrer comment joue votre vocation\u00a0: lancer, relancer, votre encre, le bouton Traits et vos premiers traits. Rien n’y compte\u00a0: vous ne pouvez pas perdre, et il ne rapporte rien.',
   },
   'practice_offer_body_warrior': {
     AppLanguage.en:
@@ -14224,21 +14258,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_mage_meter': {
     AppLanguage.en:
-        'Your mana, the ink of every line you draw. A Mana face pours into it the moment it lands, rerolls included, and a face you reroll away keeps what it poured. A reroll is also a way to fish for mana.',
+        'Your ink, the well every line draws from. An Ink face pours into it the moment it lands, rerolls included, and a face you reroll away keeps what it poured. A reroll is also a way to fish for ink.',
     AppLanguage.fr:
-        'Votre mana, l’encre de chaque trait que vous tirez. Une face de mana s’y verse dès qu’elle tombe, relances comprises, et une face relancée garde ce qu’elle a versé. Relancer, c’est aussi pêcher du mana.',
+        'Votre encre, l’encrier où puise chaque trait. Une face d’encre s’y verse dès qu’elle tombe, relances comprises, et une face relancée garde ce qu’elle a versé. Relancer, c’est aussi pêcher de l’encre.',
   },
   'practice_mage_spell': {
     AppLanguage.en:
-        'Each spell is a line drawn between rolls, before you confirm. Draw one now with the mana you poured.',
+        'Each line is drawn between rolls, before you confirm. Draw one now with the ink you poured.',
     AppLanguage.fr:
-        'Chaque sort est un trait tiré entre les jets, avant de confirmer. Tirez-en un maintenant avec le mana versé.',
+        'Chaque trait se tire entre les jets, avant de confirmer. Tirez-en un maintenant avec l’encre versée.',
   },
   'practice_mage_starters': {
     AppLanguage.en:
-        'Your starters, shown by the bar. Brimming Hand plays from floor 1; Two Hands opens on floor 5, Open Vein on floor 10. Tap (i) to read them.',
+        'Your first strokes, shown by the bar. Full Nib plays from floor 1; Both Strokes opens on floor 5, Open Nib on floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos départs, près de la jauge. Main débordante joue dès l’étage 1 ; Deux mains s’ouvre à l’étage 5, Veine ouverte à l’étage 10. Touchez (i) pour les lire.',
+        'Vos premiers traits, près de la jauge. Plume pleine joue dès l’étage 1\u00a0; Deux traits s’ouvre à l’étage 5, Plume ouverte à l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_warrior_meter': {
     AppLanguage.en:
@@ -19653,9 +19687,42 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 
 /// Looks up [key] for a known [language] without needing a [WidgetRef] —
 /// for use in callbacks (dialogs, bottom sheets) outside a widget's build.
-String trFor(AppLanguage language, String key) {
+/// The keys a calling may word its own way (v2.10.383, the Drawer's ink
+/// names): `<key>_<calling>` (e.g. `spells_label_mage`), when it exists, is
+/// read in place of `<key>` for a hero of that calling. Every other calling
+/// keeps `<key>`.
+const Set<String> callingLabelKeys = {
+  'face_kind_mana',
+  'face_mana_label',
+  'filter_mana',
+  'mana_label',
+  'mana_pool_desc',
+  'mana_pool_label',
+  'spells_button_label',
+  'spells_label',
+  'tower_basic_unit_mana',
+};
+
+/// The calling of the hero on screen, for [trFor] calls that name none: the
+/// story's hero (player_session_provider.dart), the fight's own while a
+/// fight is open (fight_screen.dart sets it, and gives it back on close).
+String? labelCalling;
+
+/// [key] in [language]; for a hero of [calling] ([labelCalling] when none
+/// is given), its own word for the keys of [callingLabelKeys].
+String trFor(AppLanguage language, String key, {String? calling}) {
+  calling ??= labelCalling;
+  if (calling != null && calling.isNotEmpty && callingLabelKeys.contains(key)) {
+    final own = _strings['${key}_$calling'];
+    if (own != null) return own[language] ?? own[AppLanguage.en] ?? key;
+  }
   return _strings[key]?[language] ?? _strings[key]?[AppLanguage.en] ?? key;
 }
 
+/// [key] in the app's language; a key of [callingLabelKeys] in the words of
+/// the hero in scope (the story's, or a Tower fight's own session).
 String tr(WidgetRef ref, String key) =>
-    trFor(ref.watch(appLanguageProvider), key);
+    trFor(ref.watch(appLanguageProvider), key,
+        calling: callingLabelKeys.contains(key)
+            ? ref.watch(playerSessionProvider.select((s) => s.professionId))
+            : null);
