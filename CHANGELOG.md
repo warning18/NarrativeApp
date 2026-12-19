@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.385+1467]
+
+- Fixed: a Tower climb begun before v2.10.382 could still hold a foe's skill it had been dealt back then, and rank-up cards kept raising it. It stays where it is, but it is never raised again. Legendaries fused at the Tower's fuse card are raised as before. New climbs play exactly as on v2.10.384.
+
 ## [2.10.384+1466]
 
 - **The Mage's words, in ink** (text only; the user's pick of 18 December: the Drawer draws, so everything it reads is ink). Mana is **Ink** (the pool, the Mana faces, the Tower's rank text) and a Mage's spells are **Lines**: the Spells button, the list, the stat sheet's **Ink well**. The other callings keep their words. Going over the top is a **BLOT**, an empty well **BLANK**; the starters are **First strokes** (Full Nib, Open Nib, Both Strokes).

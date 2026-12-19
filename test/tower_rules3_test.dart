@@ -139,11 +139,14 @@ void main() {
       // old rules too: a bug fixed, not a rules change. Before it, f7's
       // table dealt skill:archon_eclipse (a foe's), and the climb went on
       // ranking it up (f9, f10, f12).
+      // v2.10.385: a held skill no card may offer (warden_bone_storm, a
+      // foe's, in this save) is never raised: it was ranked up on f7, f9,
+      // f10 and f12 (with mage_channel on f10 and f12).
       expect(trace(run, 6), [
         'f7 lvl 5 pending 0 extra 0.2710',
         '  won: lvl 6 max 37 hp 26 xp 20 coins 6',
         '  loot: gear:greaves_studded purse:*2 bundle:p3a0*2',
-        '  levelUp: rankUp:orc_berserk_rage rankUp:warden_bone_storm die:headsman_die',
+        '  levelUp: rankUp:orc_berserk_rage rankUp:mage_channel die:headsman_die',
         '  str 3 dex 0 con 2 int 3 wis 1 per 3 max 37 hp 26 potions 3',
         'f8 lvl 6 pending 0 extra 0.2559',
         '  won: lvl 6 max 37 hp 22 xp 22 coins 7',
@@ -152,22 +155,22 @@ void main() {
         'f9 lvl 6 pending 0 extra 0.2559',
         '  won: lvl 7 max 40 hp 22 xp 24 coins 8',
         '  loot: gear:dagger_t3 gear:boots_tidewalker gear:spear_t3',
-        '  levelUp: rankUp:orc_berserk_rage rankUp:warden_bone_storm spell:spell_ember_wave',
+        '  levelUp: rankUp:orc_berserk_rage rankUp:mage_channel spell:spell_ember_wave',
         '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 40 hp 22 potions 3',
         'f10 lvl 7 pending 0 extra 0.3914',
         '  won: lvl 8 max 43 hp 22 xp 28 coins 13',
         '  loot: purse:*2 gear:artifact_moon_shard gear:helm_iron_cap',
-        '  levelUp: rankUp:warden_bone_storm rankUp:mage_channel die:pilgrim_die',
-        '  str 3 dex 0 con 2 int 4 wis 1 per 4 max 43 hp 22 potions 3',
+        '  levelUp: rankUp:mage_channel spell:spell_ember_wave skill:infernal_pact',
+        '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 43 hp 22 potions 3',
         'f11 lvl 8 pending 0 extra 0.2520',
         '  won: lvl 8 max 43 hp 19 xp 30 coins 17',
         '  loot: gear:boots_iron_shod purse:*2 gear:blackened_fang',
-        '  str 3 dex 0 con 2 int 4 wis 1 per 4 max 43 hp 19 potions 3',
+        '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 43 hp 19 potions 3',
         'f12 lvl 8 pending 0 extra 0.2520',
         '  won: lvl 9 max 46 hp 21 xp 32 coins 19',
         '  loot: bundle:p4a0*3 gear:boots_bone_laced gear:saint_reliquary',
-        '  levelUp: rankUp:warden_bone_storm rankUp:mage_channel spell:spell_ember_wave',
-        '  str 3 dex 0 con 2 int 4 wis 1 per 5 max 46 hp 45 potions 5',
+        '  levelUp: rankUp:mage_channel spell:spell_ember_wave skill:mage_rime_lance',
+        '  str 3 dex 0 con 2 int 4 wis 1 per 3 max 46 hp 45 potions 5',
       ]);
     });
 

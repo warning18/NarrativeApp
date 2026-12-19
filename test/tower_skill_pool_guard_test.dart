@@ -66,6 +66,22 @@ void main() {
     expect(towerSkillOfferable(ordinary.value as Map), isTrue);
   });
 
+  test('a held skill no card may offer is never raised (an old save)', () {
+    final start =
+        towerStart(seed: 7, raceId: 'human', professionId: 'mage', data: data);
+    // A save from before v2.10.382: a foe's skill on the die.
+    final hero = towerHeroOf(start, data).copy()
+      ..unlockedSkillIds.add('warden_bone_storm')
+      ..diceSkillAssignments['0'] = 'warden_bone_storm';
+    expect(forbidden, contains('warden_bone_storm'));
+    final ups = towerRankUpsFor(
+        'warrior_shield_bash', towerHeroView(start, hero), data.skills);
+    expect(ups, isNotNull);
+    expect(ups, isNot(contains('warden_bone_storm')));
+    // A merge-only legendary, earned by the fuse card, is still raised.
+    expect(towerSkillRaisable(data.skills['unbreakable_will'] as Map), isTrue);
+  });
+
   for (final calling in _callings) {
     test('no forbidden skill on any $calling card, of any people', () {
       for (final race in races) {
