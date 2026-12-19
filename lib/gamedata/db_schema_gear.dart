@@ -346,6 +346,16 @@ final DbSchema skillsSchema = DbSchema(
         key: 'releaseMessage_fr',
         label: 'Charge: line the released blow lands with (FR)',
         type: FieldType.text),
+    // A shared skill worded for one calling (v2.10.388: the Drawer's ink,
+    // skillDescriptionOf); empty, the skill's own description.
+    FieldSchema(
+        key: 'description_mage',
+        label: 'Description for the Drawer',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'description_mage_fr',
+        label: 'Description for the Drawer (FR)',
+        type: FieldType.text),
     FieldSchema(
         key: 'enemyBattleMessage',
         label: 'Battle message when an enemy uses it',
