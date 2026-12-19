@@ -32,7 +32,7 @@ void main() {
       }
       final key = towerPlateKeyOf(floor);
       expect(key, isNotNull, reason: 'floor $floor');
-      expect(towerPlateKeys[towerBandOf(floor)], contains(key));
+      expect(towerPlateKeys[towerPlateBandOf(floor)], contains(key));
       expect(towerPlateKeyOf(floor), key, reason: 'the same on every visit');
       expect(towerGroundKeyOf(floor), 1);
     }

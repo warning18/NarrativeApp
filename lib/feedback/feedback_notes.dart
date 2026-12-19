@@ -33,7 +33,7 @@ import '../providers/fight_snapshot_provider.dart';
 import '../providers/palette_provider.dart';
 import '../screens/tower/ink/ink_seasons.dart'
     show seasonOfFloor, towerSeasonsLive;
-import '../screens/tower/tower_backdrop.dart' show towerBandOf;
+import '../screens/tower/tower_backdrop.dart' show towerPlateBandOf;
 import '../screens/tower/tower_providers.dart'
     show towerDataProvider, towerProvider;
 import '../screens/tower/tower_sky.dart' show towerDriftOn, towerSkyOf;
@@ -395,7 +395,7 @@ List<FeedbackLine> _towerLines(WidgetRef ref, TowerRun run) {
   ];
   return [
     ('seed', '${run.seed}'),
-    ('floor', '${run.floor} (band ${towerBandOf(run.floor)})'),
+    ('floor', '${run.floor} (band ${towerPlateBandOf(run.floor)})'),
     ('calling', run.professionId),
     ('people', run.raceId),
     ('heat', '${run.heat}'),

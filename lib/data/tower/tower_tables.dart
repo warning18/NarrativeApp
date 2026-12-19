@@ -111,7 +111,7 @@ const Map<String, double> towerProfessionPeakScale = {
 /// 13, the floors' weather (tower_weather.dart, docs/proposals/
 /// tower-weather.md): the floor's sky plays in its fight as the day's does
 /// in the story (WeatherEffects and the weather's field anomalies), behind
-/// its own switch, towerWeatherRulesLive (on): a climb begun on rules 13
+/// its own switch, towerWeatherOn (on): a climb begun on rules 13
 /// saves whether it was on (TowerRun.weather) and without it plays as
 /// rules 12. Live: a new climb plays rules 13, the doors and the weather.
 ///
@@ -1577,7 +1577,7 @@ Map<String, dynamic> towerDiceTable(Map<String, dynamic> dice) {
             'faces': [
               for (final face in faces)
                 {
-                  ...?_faceNamed(die, face['from']),
+                  ...?towerFaceNamed(die, face['from']),
                   for (final MapEntry(:key, :value) in face.entries)
                     if (key != 'from') key: value,
                 },
@@ -1588,10 +1588,11 @@ Map<String, dynamic> towerDiceTable(Map<String, dynamic> dice) {
   };
 }
 
-Map<String, dynamic>? _faceNamed(Map die, Object? name) {
+/// A copy of the face of [die] named [name] (faceName), or null.
+Map<String, dynamic>? towerFaceNamed(Map die, Object? name) {
   for (final face in (die['faces'] as List?) ?? const []) {
     if (face is Map && face['faceName'] == name) {
-      return face.cast<String, dynamic>();
+      return {...face.cast<String, dynamic>()};
     }
   }
   return null;

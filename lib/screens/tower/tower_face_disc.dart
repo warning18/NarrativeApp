@@ -16,14 +16,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
-
-const Map<String, String> _kindAbbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Skill': 'SKL',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
+import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
 
 /// What a face is, as a tip: a skill face its skill (the one set on it,
 /// else the one it is linked to, else its own name), a numbered face its
@@ -160,7 +153,7 @@ class TowerFaceDisc extends StatelessWidget {
             ),
           )
         else
-          Text(_kindAbbr['${face['type']}'] ?? '',
+          Text(towerFaceKindAbbr['${face['type']}'] ?? '',
               style: TextStyle(
                   fontFamily: InkFonts.prose,
                   fontSize: side * 0.17,
@@ -223,7 +216,7 @@ Widget towerDieGlyph(Map<String, dynamic> f, {String? skillId}) {
             fontWeight: FontWeight.w800,
             height: 1,
             color: Colors.white)),
-    Text(_kindAbbr['${f['type']}'] ?? '',
+    Text(towerFaceKindAbbr['${f['type']}'] ?? '',
         style: const TextStyle(
             fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
   ]);
