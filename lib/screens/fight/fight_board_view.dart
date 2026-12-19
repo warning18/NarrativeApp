@@ -849,7 +849,11 @@ extension _FightBoardView on _FightScreenState {
                                 boardWidth: size.width,
                                 tower: widget.modifiers.tower);
                             final tileW = max(_tileW, square + 24);
-                            final tileH = _tileH + (square - _dieCube);
+                            final tileH = _tileH +
+                                (square - _dieCube) +
+                                (widget.modifiers.tower && square < 70
+                                    ? 13
+                                    : 0);
                             return Positioned(
                               left: pos.dx - tileW / 2,
                               top: pos.dy - tileH / 2,

@@ -405,8 +405,12 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
                                   painter: PixelStripPainter(
                                     names: _pixelNames(fx),
                                     progress: _burst.value,
-                                    scale: (size * 2.6 / 40)
-                                        .round()
+                                    // A small die (the Tower's, 60 or less) takes
+                                    // the next size down, so the ring stays
+                                    // clear of the labels under it.
+                                    scale: (size <= 64
+                                            ? (size * 2.6 / 40).floor()
+                                            : (size * 2.6 / 40).round())
                                         .clamp(1, 4)
                                         .toDouble(),
                                   ),
