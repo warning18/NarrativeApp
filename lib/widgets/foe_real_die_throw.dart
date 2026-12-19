@@ -28,6 +28,11 @@ import 'foe_die_throw.dart' show FoeAmbushTag;
 /// How long the next foe's die waits for the one before it (at x1).
 const int foeRealStaggerMs = 420;
 
+/// The label's rule, one line to switch: false reads the party's tier ("?"
+/// below category, the kind at category, the move at full); true always names
+/// the face the die landed on (its type), whatever the party reads.
+const bool foeRealAlwaysLabel = false;
+
 /// The Tower's cube (the player's 80, times its 0.75).
 const double foeRealCube = 60;
 
@@ -189,11 +194,13 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
     const tileW = foeRealCube + 24;
     final face = landed && !hidden ? foeLandedFaceOf(v) : null;
     final label = landed
-        ? (v.tier == TelegraphTier.full && face != null
-            ? foeFaceLabel(ref, face)
-            : v.tier == TelegraphTier.category && face != null
+        ? (foeRealAlwaysLabel && real != null
+            ? tr(ref, faceKind(real.faceType).labelKey)
+            : v.tier == TelegraphTier.full && face != null
                 ? foeFaceLabel(ref, face)
-                : '?')
+                : v.tier == TelegraphTier.category && face != null
+                    ? foeFaceLabel(ref, face)
+                    : '?')
         : '';
     final dieId = real?.dieId;
     final cube = Die3D(
