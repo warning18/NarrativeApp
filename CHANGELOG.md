@@ -11,7 +11,7 @@ isn't reconstructable from git history alone.
 ## [2.10.390+1472]
 
 - The Drawer's well says BLOT only while it is over the top (UX, the user's pick "quieter once under").
-  - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "spilt +2 this round" (placeholder wording for Narrative: `pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
+  - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "blotted +2 this round" (`pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
 
 ## [2.10.386+1468]
 

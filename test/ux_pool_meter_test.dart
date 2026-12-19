@@ -31,7 +31,7 @@ void main() {
         .pumpWidget(_wrap(const PoolMeter(mana: 2, maxMana: 4, overflow: 2)));
     expect(find.text('OVER +2'), findsNothing,
         reason: 'back under the top: not over any more');
-    expect(find.text('spilt +2 this round'), findsOneWidget);
+    expect(find.text('blotted +2 this round'), findsOneWidget);
     expect(find.byKey(const Key('pool_over_pip_1')), findsOneWidget,
         reason: 'the spilled dots stay, dimmed');
     expect(find.byKey(const Key('pool_full_bracket')), findsNothing);

@@ -29,7 +29,7 @@ class PoolMeter extends StatefulWidget {
     this.spend = 0,
     this.fullLabel = 'FULL',
     this.overLabel = 'OVER',
-    this.spiltLabel = 'spilt +{n} this round',
+    this.spiltLabel = 'blotted +{n} this round',
     this.spendLine,
   });
 
