@@ -23,7 +23,7 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import '../../widgets/ability_radar.dart'
     show abilityAbbrevKey, abilityRadarOrder;
 import '../../widgets/die_tile.dart';
@@ -47,15 +47,6 @@ import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
 enum TowerBookmark { stats, gear, dice, spells }
-
-TextStyle _prose(double s, Color c, {FontWeight? w}) => TextStyle(
-    fontFamily: InkFonts.prose,
-    fontSize: s,
-    height: 1.2,
-    color: c,
-    fontWeight: w);
-TextStyle _display(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 /// The tab a card gained goes to: a die and its faces to Dice, a piece of
 /// gear (or a bundle of supplies) to Gear, everything that changes the hero
@@ -193,7 +184,7 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
                     const SizedBox(height: 2),
                     Text(tr(ref, key).toUpperCase(),
                         maxLines: 1,
-                        style: _prose(8, inkPaper, w: FontWeight.w700)
+                        style: inkProse(8, inkPaper, weight: FontWeight.w700)
                             .copyWith(letterSpacing: 0.4)),
                   ]),
                 ),
@@ -342,7 +333,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
       Row(children: [
         Expanded(
           child: onSwitch == null
-              ? Text(tr(ref, title), style: _display(20, inkPaper))
+              ? Text(tr(ref, title), style: inkDisplay(20, inkPaper))
               : Row(children: [
                   for (final b in const [
                     TowerBookmark.gear,
@@ -367,9 +358,9 @@ class TowerBookmarkPanel extends ConsumerWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(tr(ref, 'tower_bm_title_${b.name}'),
-                                style: _prose(
+                                style: inkProse(
                                     12, b == which ? inkPaper : inkGrey,
-                                    w: FontWeight.w700)),
+                                    weight: FontWeight.w700)),
                           ),
                         ),
                       ),
@@ -428,7 +419,7 @@ Widget _chip(String t, {Color color = inkPaper, Widget? lead, Key? key}) =>
           borderRadius: BorderRadius.circular(10)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (lead != null) ...[lead, const SizedBox(width: 4)],
-        Text(t, style: _prose(11, color, w: FontWeight.w700)),
+        Text(t, style: inkProse(11, color, weight: FontWeight.w700)),
       ]),
     );
 
@@ -533,7 +524,7 @@ class _StatsView extends ConsumerWidget {
                   .replaceAll('{n}', '$total')
                   .replaceAll('{cap}', '${towerNudgeClimbCapOf(run.rules)}'),
               key: const Key('tower_bm_nudges'),
-              style: _prose(12, inkPaper, w: FontWeight.w700)),
+              style: inkProse(12, inkPaper, weight: FontWeight.w700)),
           const SizedBox(height: 6),
           Wrap(spacing: 10, runSpacing: 6, children: [
             for (final k in abilityRadarOrder)
@@ -651,7 +642,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
           ),
           Center(
               child:
-                  Text(towerDieName(ref, id), style: _display(17, inkPaper))),
+                  Text(towerDieName(ref, id), style: inkDisplay(17, inkPaper))),
           Row(children: [
             Expanded(
               child: Text(
@@ -662,7 +653,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                     if (assigned != null)
                       skillDisplayName(assigned, language: lang),
                   ].join(' · '),
-                  style: _prose(12, inkGrey)),
+                  style: inkProse(12, inkGrey)),
             ),
             if (id == inPlay)
               _chip(tr(ref, 'tower_bm_in_play'), color: inkRed)

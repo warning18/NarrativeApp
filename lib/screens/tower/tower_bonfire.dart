@@ -250,6 +250,28 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// When the hero began to leave (the fight starting), null before.
   DateTime? _leaveAt;
 
+  /// The stage is built again only when what it draws changes (QA's audit,
+  /// v2.10.398): a new frame of the fire (150 ms), of the hero sitting down
+  /// (110 ms), of his bob (500 ms), or every tick while he walks. The ticker
+  /// still runs; it only counts.
+  final ValueNotifier<int> _tick = ValueNotifier(0);
+  (int, int, int)? _shown;
+
+  /// When the walk in ends (ms from [_start]), known once the stage is laid
+  /// out; until then every tick draws.
+  double _walkMs = double.infinity;
+
+  void _onTick() {
+    final ms = DateTime.now().difference(_start).inMilliseconds;
+    final moving = _leaveAt != null || ms <= _walkMs;
+    final seated = ms >= _walkMs + 150 + _sitFrames * 110;
+    final key =
+        moving ? (-1, ms, 0) : (ms ~/ 150, ms ~/ 500, seated ? -1 : ms ~/ 110);
+    if (key == _shown) return;
+    _shown = key;
+    _tick.value++;
+  }
+
   /// The hero walks in from the left at [_walkSpeed] pixels a second, stands
   /// again at [_standMs] a frame, and leaves right at [_exitSpeed]. The walk
   /// frames are drawn a sixth larger: the seated sheet is drawn on a bigger
@@ -267,6 +289,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   @override
   void initState() {
     super.initState();
+    _c.addListener(_onTick);
     _loadSheet('assets/visuals/tower_bonfire/bonfire_loop.png', 0)
         .then((s) => mounted ? setState(() => _fire = s) : null);
     _loadSheet(
@@ -314,6 +337,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     if (!widget.leaving && old.leaving) {
       _leaveAt = null;
       _start = DateTime.now();
+      _walkMs = double.infinity;
     }
   }
 
@@ -330,6 +354,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   @override
   void dispose() {
     _c.dispose();
+    _tick.dispose();
     super.dispose();
   }
 
@@ -347,7 +372,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
         Positioned.fill(
             child: IgnorePointer(
           child: AnimatedBuilder(
-            animation: _c,
+            animation: _tick,
             builder: (context, _) {
               final ms =
                   still ? 0 : DateTime.now().difference(_start).inMilliseconds;
@@ -365,6 +390,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               final walkMs = widget.keeperSheet != null
                   ? 0.0
                   : (heroHome - startX) / _walkSpeed * 1000;
+              _walkMs = walkMs;
               var heroX = heroHome;
               var sheet = _hero;
               var frame = _sitFrames - 1;
@@ -443,6 +469,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
 
 const List<double> _flicker = [1.0, 0.85, 0.95, 0.8, 1.0, 0.9, 0.85, 0.95];
 
+/// The contact shadows' paint, made once.
+final Paint _contactShade = Paint()
+  ..color = inkBlack.withValues(alpha: 0.6)
+  ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+
 class _StagePainter extends CustomPainter {
   _StagePainter({
     required this.fire,
@@ -516,9 +547,7 @@ class _StagePainter extends CustomPainter {
         const Color(0xFFFF8C28).withValues(alpha: 0.75 * flicker),
         add: true);
     // Contact shadows under the fire and the hero.
-    final shade = Paint()
-      ..color = inkBlack.withValues(alpha: 0.6)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+    final shade = _contactShade;
     canvas.drawOval(
         Rect.fromCenter(
             center: Offset(fireX, fireY), width: 118 * _fireK / _k, height: 11),

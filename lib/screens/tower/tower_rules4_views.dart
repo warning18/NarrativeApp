@@ -18,22 +18,13 @@ import '../../data/tower/tower_tables.dart' show TowerGambleOutcome;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/motion.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import '../../widgets/ability_radar.dart' show abilityAbbrevKey;
 import '../../widgets/pixel_glyph.dart';
 import '../../widgets/level_up_art.dart' show LevelUpStatsArea;
 import 'ink/ink_palette.dart';
 import 'tower_bookmarks.dart' show towerAbilitiesOf;
 import 'tower_styled_card.dart';
-
-TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
-    fontFamily: InkFonts.prose,
-    fontSize: s,
-    height: 1.25,
-    color: c,
-    fontWeight: w);
-TextStyle _d(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 /// The stat choice after the stat-pick card is taken: a ribbon, the radar with
 /// the +1 ghosted on the stat touched, what it moves, the eight stats, then
@@ -80,7 +71,7 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
           alignment: Alignment.center,
           color: inkRed,
           child: Text(tr(ref, 'tower_stat_choose').toUpperCase(),
-              style: _d(15, inkPaper)),
+              style: inkDisplay(15, inkPaper)),
         ),
         const SizedBox(height: 4),
         SizedBox(
@@ -103,7 +94,7 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
                       ].join('\n'),
                 key: const Key('tower_stat_preview'),
                 textAlign: TextAlign.center,
-                style: _p(12, inkGrey)),
+                style: inkProse(12, inkGrey, height: 1.25)),
           ),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final s in towerStatPickStats)
@@ -120,8 +111,8 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
                         color: s == stat ? inkPaper : inkGrey, width: 1.5),
                     borderRadius: BorderRadius.circular(6)),
                 child: Text('${tr(ref, abilityAbbrevKey(s))} ${before[s]}',
-                    style: _p(13, s == stat ? inkBlack : inkPaper,
-                        w: FontWeight.w800)),
+                    style: inkProse(13, s == stat ? inkBlack : inkPaper,
+                        height: 1.25, weight: FontWeight.w800)),
               ),
             ),
         ]),
@@ -150,7 +141,8 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
             key: const Key('tower_change'),
             onPressed: widget.onChange,
             child: Text(tr(ref, 'tower_change'),
-                style: _p(14, inkGold, w: FontWeight.w700)),
+                style: inkProse(14, inkGold,
+                    height: 1.25, weight: FontWeight.w700)),
           ),
         ]),
       ],

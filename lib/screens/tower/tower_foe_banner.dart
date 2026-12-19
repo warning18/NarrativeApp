@@ -136,8 +136,10 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
               child: Stack(children: [
                 // Art's cloth, swaying in the draught by the fire.
                 Positioned.fill(
-                    child: _BannerCloth(
-                        family: towerFoeBannerFamily(foes.first.id))),
+                    // The swaying cloth on its own layer.
+                    child: RepaintBoundary(
+                        child: _BannerCloth(
+                            family: towerFoeBannerFamily(foes.first.id)))),
                 // The shadow of the coming foe on the plain middle of the cloth.
                 Positioned(
                   left: 0,
