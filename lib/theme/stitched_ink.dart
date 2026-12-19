@@ -30,6 +30,26 @@ class InkFonts {
   static const String display = 'IMFellEnglishSC';
 }
 
+/// Body text in the ink look: [InkFonts.prose] at [size] in [color]; the line
+/// [height] and the [weight] as the screen needs (the Tower's pages, which each
+/// declared their own copy before v2.10.398).
+TextStyle inkProse(double size, Color color,
+        {double? height = 1.2, FontWeight? weight}) =>
+    TextStyle(
+        fontFamily: InkFonts.prose,
+        fontSize: size,
+        height: height,
+        color: color,
+        fontWeight: weight);
+
+/// A title in the ink look: [InkFonts.display] at [size] in [color].
+TextStyle inkDisplay(double size, Color color, {double? height = 1.1}) =>
+    TextStyle(
+        fontFamily: InkFonts.display,
+        fontSize: size,
+        height: height,
+        color: color);
+
 /// Colours with a meaning beyond the [ColorScheme]: HP, attacks, mana,
 /// the Void, healing, and the page's seams. Read with
 /// `Theme.of(context).extension<InkColors>()` or [InkColors.of].

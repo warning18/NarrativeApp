@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.398+1480]
+
+- Tower, smoother and lighter, with no change to how anything looks (QA's audit):
+  - The fire by the bonfire redraws only when its flame, the hero's sitting or his breathing actually changes, instead of on every frame.
+  - The moving pieces of the Tower floor (the fire and the hero, the weather, the embers, the pulsing halos and the waving banner) each redraw on their own layer, without redrawing the page under them.
+  - Nine Tower screens now share one pair of text styles instead of each declaring its own; before and after pictures are pixel for pixel the same.
+
 ## [2.10.391+1473]
 
 - **Tower, the rest by the fire** (the user's notes of 19 December):

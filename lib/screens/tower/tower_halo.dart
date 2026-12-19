@@ -85,9 +85,12 @@ class _TowerHaloState extends State<TowerHalo>
   @override
   Widget build(BuildContext context) {
     if (towerHaloTint(widget.index) == null) return widget.child;
-    return AnimatedBuilder(
+    // A pulsing halo repaints its shadow only: the piece inside keeps its
+    // own layer, and the halo has its own over the page.
+    return RepaintBoundary(
+        child: AnimatedBuilder(
       animation: _c,
-      child: widget.child,
+      child: _pulse ? RepaintBoundary(child: widget.child) : widget.child,
       builder: (context, child) => DecoratedBox(
         decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.radius),
@@ -95,6 +98,6 @@ class _TowerHaloState extends State<TowerHalo>
                 widget.index, _pulse ? 0.7 + 0.3 * _c.value : 1)),
         child: child,
       ),
-    );
+    ));
   }
 }
