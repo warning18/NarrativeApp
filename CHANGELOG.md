@@ -15,6 +15,28 @@ isn't reconstructable from git history alone.
   - Settings has two new rows under Dice speed: **Action pace** (the waits between turns, the foes' moves, how long a roll takes to resolve) and **Animation speed** (the dice throw, the hit words, the effects), each Slow, Normal or Fast. Normal, the new default, plays 1.5 times as long as before, Slow twice as long, Fast as before. The Dice speed's 2x and 4x still play faster than any pace.
   - One multiplier (`PaceNow`, `lib/theme/fight_pace.dart`) is read wherever a fight's timings live; the choice is saved (`fight_action_pace`, `fight_anim_pace`).
 
+## [2.10.391+1473]
+
+- **Tower, the rest by the fire** (the user's notes of 19 December):
+  - The next foe's note ("Next: …, Tap again to fight") no longer shows when you arrive. One tap on the flag shows it, a tap anywhere else hides it, and a second tap or a double tap starts the fight.
+  - "Continue the climb" is gone from the fire: the flag goes on. On a cleared floor it now names the floor above and fights it. Before, it named and fought the floor you had just cleared again.
+  - The falling leaves and petals are off, and so are the ones resting on the panels. Frost and snow stay.
+  - The fire is a little smaller, sits lower and nearer the middle, and lights the scene: a warm glow on the floor, the walls and the hero that flickers with the flames (still under Reduce Motion).
+- **Tower, Enter Battle**: the button before a fight is ink on paper (a paper sheet, a thick ink line, the word in ink) instead of the red 3D button. Story mode is unchanged.
+## [2.10.390+1472]
+
+- The Drawer's well says BLOT only while it is over the top (UX, the user's pick "quieter once under").
+  - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "blotted +2 this round" (`pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
+
+## [2.10.389+1471]
+
+- **The Drawer's ink beyond the fight** (text only; the user's pick). Everywhere a Drawer reads mana or spells, in the Tower and the story, it now reads ink and lines: the build menu's Lines tab, the character and stat sheets (Ink bonus, Max ink), the Wisdom note, face tips, signs and perks, the folios in shops and loot, the tutorials, the new-game-plus text and the Ash Well tip. The other callings keep their words.
+  - The three Drawer specialisations (Censer Drawer, Burden-Bearer, Tempest Toll), their clan variants and Rank II speak in ink and lines. Tempest Toll's gift now names Stroke Through, not the old Teleport Strike. Concentration says "ink" for a Drawer.
+
+## [2.10.388+1470]
+
+- For the Drawer's ink words outside the fight (Narrative's next version writes them): the character and stat sheets, the Tower's build menu, the face tips, the Wisdom lines, the spellbooks and the signs' and relics' lines ("Spells cost 1 less mana"…) can now be worded for the mage alone, 56 labels in all; every other calling keeps Mana and Spells. In a Tower climb its own hero's calling words its screens. A skill the callings share (the basic Focus) can carry a description of its own for the Drawer. Nothing reads differently yet.
+
 ## [2.10.387+1469]
 
 - Foes keep their spells' old names (the user's choice): the Drawer's Cinnabar Blot and Flicked Line are still Fireball and Arcane Missile (Boule de feu, Projectile arcanique) when a foe casts them, on its dice, in its line in the log ("Flames erupt!") and in the Tower's recap of the blow that ended a climb. The hero keeps the ink names. A skill can now carry a foe's name in the game data (`enemyName`).

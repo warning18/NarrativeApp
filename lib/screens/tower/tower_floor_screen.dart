@@ -159,8 +159,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The open bookmark's view (stats, gear, dice), or null.
   TowerBookmark? _bookmark;
 
+  /// The labels' hero before this climb's screen opened
+  /// (app_strings.dart's labelCallingOverride), given back as it closes.
+  String? _labelCallingBefore;
+
   @override
   void dispose() {
+    labelCallingOverride = _labelCallingBefore;
     super.dispose();
   }
 
@@ -258,6 +263,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   void initState() {
     super.initState();
     _loadArrival();
+    // The climb's hero words the calling's labels (the Drawer's ink) on
+    // its screens: the build menu, the tips, the sheets opened from here.
+    _labelCallingBefore = labelCallingOverride;
+    labelCallingOverride = ref.read(towerProvider).value?.run?.professionId;
   }
 
   Future<void> _loadArrival() async {
@@ -337,15 +346,21 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// The next foe's banner by the bonfire (tower_foe_banner.dart): a tap
   /// selects, the next one fights; a long-press reads it, Perception allowing.
   Widget _foeBanner(TowerRun run, TowerData data) {
-    final floor = towerFloorOf(run, data);
     final enemies =
         ref.watch(localizedDbProvider(enemiesSchema)).value ?? const {};
-    final windUps = towerFoeWindUpOf(run, data);
+    // A cleared floor with nothing to choose rests by the fire too: its flag
+    // names the floor above and goes on to it (no Continue button since
+    // v2.10.391, the user's note of 19 December).
+    final resting = run.status == TowerStatus.choosing;
+    final ahead = resting ? towerPick(run, data, null) : run;
+    final floor = towerFloorOf(ahead, data);
+    final windUps = towerFoeWindUpOf(ahead, data);
     return TowerFoeBanner(
-      key: ValueKey('foe_banner_${run.floor}'),
+      // A new one on each visit: the plate never shows on arrival.
+      key: ValueKey('foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
       enabled: !_busy,
-      readable: !towerDiceUnreadable(run, data),
-      onEnter: () => _fight(run, data),
+      readable: !towerDiceUnreadable(ahead, data),
+      onEnter: () => resting ? _climbOn(run, data) : _fight(run, data),
       foes: [
         for (var i = 0; i < floor.enemyIds.length; i++)
           TowerFoeInfo(
@@ -360,6 +375,37 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           ),
       ],
     );
+  }
+
+  /// Each return to the fire (a fight fought or turned back): the banner
+  /// starts again with its plate away.
+  int _fireVisit = 0;
+
+  /// The flag of a cleared floor's rest: the floor is left as Continue did
+  /// (nothing taken), then the fight above, when it is the next step.
+  Future<void> _climbOn(TowerRun run, TowerData data) async {
+    if (_busy) return;
+    // Straight to a fight above: no arrival pop-in in between (the fight's
+    // own header names the floor). Any other landing plays as after Continue.
+    final ahead = towerPick(run, data, null);
+    if (!ahead.isOver &&
+        ahead.status != TowerStatus.choosing &&
+        towerLandingStepOf(ahead, data) == TowerLandingStep.fight &&
+        !_ambushFloor(ahead, data)) {
+      _arrivalSeen = '${ahead.seed}:${ahead.floor}';
+    }
+    await _pick(run, data, null);
+    if (!mounted) return;
+    final next = ref.read(towerProvider).value?.run;
+    if (next == null ||
+        next.isOver ||
+        next.status == TowerStatus.choosing ||
+        towerLandingStepOf(next, data) != TowerLandingStep.fight ||
+        _ambushFloor(next, data) ||
+        _arrivalUp != null) {
+      return;
+    }
+    await _fight(next, data);
   }
 
   Future<void> _fight(TowerRun run, TowerData data) async {
@@ -410,6 +456,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         setState(() {
           _busy = false;
           _bonfireLeaving = false;
+          _fireVisit++;
         });
       }
     }
@@ -1076,6 +1123,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                       run: run,
                                                                                       data: data,
                                                                                       event: event,
+                                                                                      byTheFire: bonfire,
                                                                                       // A card picked waits for Confirm; leaving the
                                                                                       // table (Not now) is final at once.
                                                                                       onPick: (i) => i == null ? _pick(run, data, null) : _hold(run, i),

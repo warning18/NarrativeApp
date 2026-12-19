@@ -620,6 +620,9 @@ Future<_Rig> _rig(WidgetTester tester) async {
 }
 
 void main() {
+  // The leaves are off in the game since v2.10.391; this file judges them,
+  // so it turns them back on.
+  towerSeasonLeavesOn = true;
   // The seasons' pictures are decoded once and kept (InkSeasonSprites): read
   // here, outside any test, or the second test of the file would wait for
   // ever on pictures asked for inside the first one's clock.

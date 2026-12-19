@@ -29,6 +29,46 @@ void main() {
     expect(fights, 1);
   });
 
+  testWidgets(
+      'nothing on arrival; a tap elsewhere puts the plate away, the flag '
+      'shows it again; a double tap fights (v2.10.391)', (tester) async {
+    var fights = 0;
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: Scaffold(
+                body: Stack(children: [
+      const Positioned(
+          left: 0,
+          top: 0,
+          width: 80,
+          height: 80,
+          child: ColoredBox(key: Key('elsewhere'), color: Colors.black)),
+      Center(
+          child: TowerFoeBanner(
+              foes: const [warden], readable: true, onEnter: () => fights++)),
+    ])))));
+    expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);
+    await tester.tap(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump();
+    expect(find.byKey(const Key('tower_foe_banner_caption')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('elsewhere')));
+    await tester.pump();
+    expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing);
+    expect(fights, 0);
+    await tester.tap(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump();
+    expect(find.byKey(const Key('tower_foe_banner_caption')), findsOneWidget);
+    expect(fights, 0);
+    // A double tap from rest: the first shows, the second fights.
+    await tester.tap(find.byKey(const Key('elsewhere')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.byKey(const Key('tower_foe_banner')));
+    await tester.pump();
+    expect(fights, 1);
+  });
+
   testWidgets('a long-press reads it with Perception, else says it cannot',
       (tester) async {
     await tester.pumpWidget(_app(

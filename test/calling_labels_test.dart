@@ -18,18 +18,32 @@ void main() {
     });
   });
 
-  test('the nine keys, each with its mage variant', () {
-    expect(callingLabelKeys, {
-      'face_kind_mana',
-      'face_mana_label',
-      'filter_mana',
-      'mana_label',
-      'mana_pool_desc',
-      'mana_pool_label',
-      'spells_button_label',
-      'spells_label',
-      'tower_basic_unit_mana',
-    });
+  test('the keys, each with its mage variant', () {
+    // The fight's and the character sheet's (v2.10.383), and the rest of the
+    // Drawer's world (v2.10.388): the Tower's build menu, the stat preview,
+    // the faces' tips, the signs' and relics' lines.
+    expect(
+        callingLabelKeys,
+        containsAll([
+          'face_kind_mana',
+          'face_mana_label',
+          'filter_mana',
+          'mana_label',
+          'mana_pool_desc',
+          'mana_pool_label',
+          'spells_button_label',
+          'spells_label',
+          'tower_basic_unit_mana',
+          'face_tip_mana',
+          'stat_preview_max_mana',
+          'stat_preview_mana',
+          'tower_bm_spells',
+          'tower_bm_title_spells',
+          'no_spells_hint',
+          'sign_fx_spellCostLess',
+          'sign_fx_manaFlat',
+          'sign_fx_manaOnHit',
+        ]));
     for (final key in callingLabelKeys) {
       for (final lang in AppLanguage.values) {
         final own = trFor(lang, '${key}_mage');
@@ -47,6 +61,17 @@ void main() {
   test('a key outside the five never takes a calling variant', () {
     expect(trFor(AppLanguage.en, 'potion_button_prefix', calling: 'mage'),
         trFor(AppLanguage.en, 'potion_button_prefix'));
+  });
+
+  test('a Tower climb or a fight words the labels over the story', () {
+    labelCalling = 'rogue';
+    labelCallingOverride = 'mage';
+    addTearDown(() => labelCallingOverride = null);
+    expect(labelCallingInView, 'mage');
+    expect(trFor(AppLanguage.en, 'tower_bm_spells'),
+        trFor(AppLanguage.en, 'tower_bm_spells_mage'));
+    labelCallingOverride = null;
+    expect(labelCallingInView, 'rogue');
   });
 
   test('with no calling given, the hero on screen words the labels', () {
@@ -79,5 +104,24 @@ void main() {
     expect(skillDisplayName('fireball'), 'Ink Comet');
     // No name_fr of its own: the French table's word stays.
     expect(skillDisplayName('fireball', language: AppLanguage.fr), french);
+  });
+
+  test("a shared skill's description worded for the Drawer", () {
+    const skill = {
+      'description': 'Adds the face\'s number in mana.',
+      'description_fr': 'Ajoute la valeur de la face en mana.',
+      'description_mage': 'Adds the face\'s number in ink.',
+      'description_mage_fr': '',
+    };
+    expect(skillDescriptionOf(skill, calling: 'mage'),
+        'Adds the face\'s number in ink.');
+    expect(skillDescriptionOf(skill, calling: 'cleric'),
+        'Adds the face\'s number in mana.');
+    // No French of its own for the Drawer: the skill's French.
+    expect(skillDescriptionOf(skill, language: AppLanguage.fr, calling: 'mage'),
+        'Ajoute la valeur de la face en mana.');
+    labelCallingOverride = 'mage';
+    addTearDown(() => labelCallingOverride = null);
+    expect(skillDescriptionOf(skill), 'Adds the face\'s number in ink.');
   });
 }
