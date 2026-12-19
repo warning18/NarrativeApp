@@ -166,7 +166,9 @@ class InkTab extends StatelessWidget {
 
 /// The Tower's button: a [FilledButton] (so it behaves as one) leaning like
 /// the brush lettering. The one that goes on is [primary] (red); the others
-/// are black with a paper line, or ink on a paper panel ([onPaper]).
+/// are black with a paper line, or ink on a paper panel ([onPaper]); [paper]
+/// is a sheet of paper in a thick ink stroke, its word in ink (the Tower's
+/// Enter Battle, v2.10.391).
 class InkButton extends StatelessWidget {
   const InkButton({
     super.key,
@@ -175,6 +177,7 @@ class InkButton extends StatelessWidget {
     required this.onPressed,
     this.primary = false,
     this.onPaper = false,
+    this.paper = false,
     this.height = 40,
     this.minWidth = 0,
     this.intrinsicSafe = false,
@@ -190,6 +193,7 @@ class InkButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool primary;
   final bool onPaper;
+  final bool paper;
   final double height;
 
   /// The button's least width (0: as wide as its word).
@@ -199,8 +203,16 @@ class InkButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final seed = inkSeedOf(buttonKey ?? key, label);
     final red = seed.red;
-    final fill = primary ? red : (onPaper ? inkOnPaper : inkBlack);
-    final line = primary ? red : (onPaper ? inkOnPaper : seed.paper);
+    final fill = paper
+        ? inkPaper
+        : primary
+            ? red
+            : (onPaper ? inkOnPaper : inkBlack);
+    final line = paper
+        ? inkOnPaper
+        : primary
+            ? red
+            : (onPaper ? inkOnPaper : seed.paper);
     // The piece is as wide as the button (left, as the button always sat), not
     // the row it is in: the snow rests on the button, never on a rule of the
     // screen's width.
@@ -209,7 +221,11 @@ class InkButton extends StatelessWidget {
         heightFactor: 1,
         child: InkWeatherPiece(
             seed: seed,
-            child: InkWorn(seed: seed, child: _button(fill, line))));
+            child: InkWorn(
+                // No stains on the paper one: they read as dirt on it.
+                seed: seed,
+                marks: !paper,
+                child: _button(fill, line))));
   }
 
   Widget _button(Color fill, Color line) {
@@ -224,13 +240,16 @@ class InkButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           backgroundColor: fill,
           disabledBackgroundColor: inkDark,
-          foregroundColor: inkPaper,
+          foregroundColor: paper ? inkOnPaper : inkPaper,
           disabledForegroundColor: inkGrey,
           shape: RoundedRectangleBorder(
               side: BorderSide(
-                  color: onPressed == null ? inkSlate : line, width: 1.5)),
-          textStyle: const TextStyle(
-              fontFamily: InkFonts.display, fontSize: 14, height: 1.05),
+                  color: onPressed == null ? inkSlate : line,
+                  width: paper ? 3 : 1.5)),
+          textStyle: TextStyle(
+              fontFamily: InkFonts.display,
+              fontSize: paper ? 18 : 14,
+              height: 1.05),
         ),
         child: Transform(
             transform: Matrix4.skewX(inkSkew),
