@@ -15,6 +15,7 @@ import '../../data/tower/tower_basic_skills.dart' show basicSkillsOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
 import '../../gamedata/db_schema.dart';
+import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/motion.dart';
@@ -119,7 +120,9 @@ class TowerRankDie extends ConsumerWidget {
             (
               key: 'tower_basic_rank_gain',
               from: '',
-              to: tr(ref, towerBasicUnitKey(basicType))
+              to: trFor(
+                  ref.watch(appLanguageProvider), towerBasicUnitKey(basicType),
+                  calling: run.professionId)
             )
           ]
         : skillRow == null
