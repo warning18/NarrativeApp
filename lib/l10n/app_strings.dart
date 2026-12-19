@@ -4936,11 +4936,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_basic_unit_heal': {AppLanguage.en: 'health', AppLanguage.fr: 'santé'},
   'tower_basic_unit_mana': {AppLanguage.en: 'mana', AppLanguage.fr: 'mana'},
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
+  // The Drawer's own word (callingLabelKeys).
   'tower_basic_unit_mana_mage': {
-    AppLanguage.en: 'mana',
-    AppLanguage.fr: 'mana'
+    AppLanguage.en: 'ink',
+    AppLanguage.fr: 'encre',
   },
   'tower_basic_rank_text_attack': {
     AppLanguage.en: 'Every Attack face on every die you hold: +1 damage.',
@@ -6234,9 +6233,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_defend': {AppLanguage.en: 'Guard', AppLanguage.fr: 'Garde'},
   'face_kind_heal': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
   'face_kind_mana': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
-  'face_kind_mana_mage': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'face_kind_mana_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'face_kind_poison': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
@@ -6380,9 +6378,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'filter_attack': {AppLanguage.en: 'Attack', AppLanguage.fr: 'Attaque'},
   'filter_heal': {AppLanguage.en: 'Healing', AppLanguage.fr: 'Soin'},
   'filter_mana': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
-  'filter_mana_mage': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'filter_mana_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'filter_status': {AppLanguage.en: 'Status', AppLanguage.fr: 'Altération'},
   'filter_nothing': {
     AppLanguage.en: 'No skill matches these filters.',
@@ -6975,9 +6972,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_guard_label': {AppLanguage.en: 'Guard', AppLanguage.fr: 'Garde'},
   'face_heal_label': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
   'face_mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
-  'face_mana_label_mage': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'face_mana_label_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'channeled_face_note': {
     AppLanguage.en:
         'Set on a {face} face, a skill replaces the face\'s own action and works at 70% power. On an Attack face it never hits for less than the attack; on a Heal face it never heals less than the heal.',
@@ -9490,11 +9486,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'potion_button_prefix': {AppLanguage.en: 'Potion', AppLanguage.fr: 'Potion'},
   'spells_button_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
+  // The Drawer's own word (callingLabelKeys).
   'spells_button_label_mage': {
-    AppLanguage.en: 'Spells',
-    AppLanguage.fr: 'Sorts'
+    AppLanguage.en: 'Lines',
+    AppLanguage.fr: 'Traits',
   },
   'spell_needs_label': {AppLanguage.en: 'needs', AppLanguage.fr: 'faut'},
   'drawer_starters_title': {
@@ -9597,13 +9592,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'GIVRE FONDU'
   },
   'mana_label': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
-  'mana_label_mage': {AppLanguage.en: 'Mana', AppLanguage.fr: 'Mana'},
+  // The Drawer's own word (callingLabelKeys).
+  'mana_label_mage': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'spells_label': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
-  'spells_label_mage': {AppLanguage.en: 'Spells', AppLanguage.fr: 'Sorts'},
+  // The Drawer's own word (callingLabelKeys).
+  'spells_label_mage': {AppLanguage.en: 'Lines', AppLanguage.fr: 'Traits'},
   'spell_known_label': {
     AppLanguage.en: 'Already known',
     AppLanguage.fr: 'Déjà connu',
@@ -10819,11 +10812,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana pool',
     AppLanguage.fr: 'Réserve de mana'
   },
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
+  // The Drawer's own word (callingLabelKeys).
   'mana_pool_label_mage': {
-    AppLanguage.en: 'Mana pool',
-    AppLanguage.fr: 'Réserve de mana'
+    AppLanguage.en: 'Ink well',
+    AppLanguage.fr: 'Encrier',
   },
   'mana_pool_desc': {
     AppLanguage.en:
@@ -10831,13 +10823,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         '4 plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
   },
-  // The Drawer's own word (callingLabelKeys): today's text until
-  // Narrative's ink names.
+  // The Drawer's own word (callingLabelKeys).
   'mana_pool_desc_mage': {
     AppLanguage.en:
-        '4 plus half of your Intelligence or Wisdom, whichever is higher.',
+        '4 drops, plus half of your Intelligence or Wisdom, whichever is higher.',
     AppLanguage.fr:
-        '4 plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
+        '4 gouttes, plus la moitié de votre Intelligence ou de votre Sagesse, la plus haute des deux.',
   },
   'status_poison_label': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
   'status_burn_label': {AppLanguage.en: 'Burn', AppLanguage.fr: 'Brûlure'},

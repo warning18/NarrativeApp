@@ -45,8 +45,8 @@ void main() {
   });
 
   test('a key outside the five never takes a calling variant', () {
-    expect(trFor(AppLanguage.en, 'mana_label', calling: 'mage'),
-        trFor(AppLanguage.en, 'mana_label'));
+    expect(trFor(AppLanguage.en, 'potion_button_prefix', calling: 'mage'),
+        trFor(AppLanguage.en, 'potion_button_prefix'));
   });
 
   test('with no calling given, the hero on screen words the labels', () {

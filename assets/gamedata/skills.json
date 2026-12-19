@@ -1,6 +1,7 @@
 {
   "fireball": {
     "id": "fireball",
+    "name": "Cinnabar Blot",
     "element": "Fire",
     "cost": 3,
     "rarity": "rare",
@@ -502,6 +503,7 @@
   },
   "mage_arcane_missile": {
     "id": "mage_arcane_missile",
+    "name": "Flicked Line",
     "element": "Electricity",
     "cost": 2,
     "rarity": "uncommon",
@@ -522,6 +524,7 @@
   },
   "mage_frost_nova": {
     "id": "mage_frost_nova",
+    "name": "Hoar Circle",
     "element": "Water",
     "cost": 3,
     "rarity": "rare",
@@ -545,6 +548,7 @@
   },
   "mage_mana_shield": {
     "id": "mage_mana_shield",
+    "name": "Ink Shell",
     "element": "None",
     "cost": 2,
     "rarity": "uncommon",
@@ -565,6 +569,7 @@
   },
   "mage_meteor": {
     "id": "mage_meteor",
+    "name": "Falling Ink",
     "element": "Fire",
     "cost": 5,
     "rarity": "epic",
@@ -585,6 +590,7 @@
   },
   "mage_teleport_strike": {
     "id": "mage_teleport_strike",
+    "name": "Stroke Through",
     "element": "Void",
     "cost": 3,
     "rarity": "rare",
@@ -1888,6 +1894,7 @@
   },
   "mage_channel": {
     "id": "mage_channel",
+    "name": "Dip the Nib",
     "element": "None",
     "cost": 1,
     "rarity": "common",
@@ -2235,6 +2242,7 @@
   },
   "mage_scalding_tempest": {
     "id": "mage_scalding_tempest",
+    "name": "Scalding Crosshatch",
     "element": "Water",
     "cost": 5,
     "rarity": "epic",
@@ -2262,6 +2270,7 @@
   },
   "mage_ember_aegis": {
     "id": "mage_ember_aegis",
+    "name": "Cinder Ward",
     "element": "Fire",
     "cost": 5,
     "rarity": "epic",
@@ -2481,6 +2490,7 @@
   },
   "mage_pyre_heart": {
     "id": "mage_pyre_heart",
+    "name": "Soot Heart",
     "element": "Fire",
     "cost": 5,
     "rarity": "epic",
@@ -2508,6 +2518,7 @@
   },
   "mage_mending_tide": {
     "id": "mage_mending_tide",
+    "name": "Settling Ink",
     "element": "Water",
     "cost": 3,
     "rarity": "epic",
@@ -2703,6 +2714,7 @@
   },
   "mage_emberwife_coal": {
     "id": "mage_emberwife_coal",
+    "name": "Forge Soot",
     "element": "Fire",
     "cost": 3,
     "rarity": "rare",
@@ -3141,6 +3153,7 @@
   },
   "mage_rime_lance": {
     "id": "mage_rime_lance",
+    "name": "Hoar Rule",
     "element": "Ice",
     "cost": 3,
     "rarity": "rare",
@@ -3168,6 +3181,7 @@
   },
   "mage_glacial_ward": {
     "id": "mage_glacial_ward",
+    "name": "Frost Margin",
     "element": "Ice",
     "cost": 2,
     "rarity": "uncommon",
@@ -3192,6 +3206,7 @@
   },
   "mage_chain_lightning": {
     "id": "mage_chain_lightning",
+    "name": "Linked Stroke",
     "element": "Electricity",
     "cost": 3,
     "rarity": "rare",
@@ -3214,6 +3229,7 @@
   },
   "mage_static_charge": {
     "id": "mage_static_charge",
+    "name": "Dry Scratch",
     "element": "Electricity",
     "cost": 2,
     "rarity": "uncommon",
@@ -3235,6 +3251,7 @@
   },
   "mage_thunderclap": {
     "id": "mage_thunderclap",
+    "name": "Slammed Seal",
     "element": "Electricity",
     "cost": 4,
     "rarity": "epic",
@@ -3262,6 +3279,7 @@
   },
   "mage_stormcaller": {
     "id": "mage_stormcaller",
+    "name": "Three Strokes",
     "element": "Electricity",
     "cost": 8,
     "rarity": "legendary",
