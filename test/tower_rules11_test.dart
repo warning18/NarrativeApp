@@ -39,8 +39,10 @@ void main() {
   });
 
   test('the callings\' scale: on rules 11 only, on every floor', () {
+    // v2.10.382: the cleric's 1.10 (was 1.035), after the skill pools'
+    // guard (tower_tables.dart).
     expect(towerR11ProfessionScale, {
-      'cleric': 1.035,
+      'cleric': 1.10,
       'ranger': 1.018,
       'rogue': 1.042,
       'warrior': 1.045,

@@ -31,7 +31,9 @@ Future<void> showTowerSkillInfo(
     BuildContext context, WidgetRef ref, String skillId,
     {String? faceType}) {
   final lang = ref.read(appLanguageProvider);
-  String t(String key) => trFor(lang, key);
+  // The Tower hero's calling words its labels (app_strings.dart).
+  final calling = ref.read(towerProvider).value?.run?.professionId;
+  String t(String key) => trFor(lang, key, calling: calling);
   final data = ref.read(towerDataProvider).value;
   final raw = data?.skills[skillId];
   final skill = raw is Map ? raw : const <String, dynamic>{};

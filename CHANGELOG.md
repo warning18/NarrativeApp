@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.383+1465]
+
+- For the Drawer's ink names (Narrative's next version writes the words): a skill can now carry its own name in the game data, shown in place of the name made from its id, and nine labels the mage reads (Mana, Mana pool, Spells, the mana filter and face labels, the Tower's "mana" rank unit) can be worded for the mage alone. Every other calling keeps today's words. Nothing reads differently yet.
+
+## [2.10.382+1464]
+
+- Fixed: the Tower's skill cards (the Level Up and boon tables, and the clan pouches) could offer skills a hero never gets that way: a foe's own moves (Plague Bite and 22 others), a clan's secret, a sub-clan's skill, a fusion, an ascension, and a legendary only a merge makes. They are no longer offered, in new climbs and climbs already under way. Basic faces' skills stay out, as before. Each calling's own skills now come up more often.
+- The cleric's Tower foes are a little tougher (×1.10, was ×1.035): with its own skills back, a careful cleric won a quarter of its climbs, more than the Tower means a careful player to.
+  - In the simulator (1,500 seeds, every unlock, Heat 0 / Heat 3 wins, the better of the bot's two ways of playing): mage 17.7 % / 7.1 % → 21.6 % / 10.1 %; warrior 11.1 % / 3.1 % → 9.8 % / 3.2 %; rogue 17.7 % / 4.7 % → 13.9 % / 3.9 %; cleric 21.5 % / 7.7 % → 16.2 % / 5.7 %; ranger 18.1 % / 6.3 % → 14.3 % / 4.8 %. The rogue's and ranger's retune waits for the user's hand-test.
+
 ## [2.10.381+1463]
 
 - The callings' bars read at a glance (UX, the user's feedback of 18 December, from the playthrough).

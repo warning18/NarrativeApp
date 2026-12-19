@@ -51,7 +51,10 @@ void main() {
     // v2.10.326 (proposal A, Smite ×1.15): was 10 / 1415.
     // v2.10.335 (rules 22): was 7 / 1355.
     // v2.10.375 (the Kindler live for the cleric in the Tower): was 10 / 1372.
-    expect(pin, (top: 13, floorSum: 1425));
+    // v2.10.382 (the skill pools' guard put the cleric at 17 of 60, over
+    // the ceiling; its foes ×1.10, was 1.035, towerR11ProfessionScale): was
+    // 13 / 1425.
+    expect(pin, (top: 15, floorSum: 1436));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -62,6 +65,8 @@ void main() {
     // v2.10.335 (rules 22): was 5 / 1262.
     // v2.10.352 (the Drawer live for the mage: the pour, the starters, Rime;
     // 60 seeds, the large sweeps put it near 16 %): was 5 / 1216.
-    expect(pin, (top: 11, floorSum: 1482));
+    // v2.10.382 (the skill pools no longer deal the skills a hero never
+    // earns that way): was 11 / 1482.
+    expect(pin, (top: 12, floorSum: 1414));
   });
 }
