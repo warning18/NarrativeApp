@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.389+1471]
+
+- **The Drawer's ink beyond the fight** (text only; the user's pick). Everywhere a Drawer reads mana or spells, in the Tower and the story, it now reads ink and lines: the build menu's Lines tab, the character and stat sheets (Ink bonus, Max ink), the Wisdom note, face tips, signs and perks, the folios in shops and loot, the tutorials, the new-game-plus text and the Ash Well tip. The other callings keep their words.
+  - The three Drawer specialisations (Censer Drawer, Burden-Bearer, Tempest Toll), their clan variants and Rank II speak in ink and lines. Tempest Toll's gift now names Stroke Through, not the old Teleport Strike. Concentration says "ink" for a Drawer.
+
 ## [2.10.388+1470]
 
 - For the Drawer's ink words outside the fight (Narrative's next version writes them): the character and stat sheets, the Tower's build menu, the face tips, the Wisdom lines, the spellbooks and the signs' and relics' lines ("Spells cost 1 less mana"…) can now be worded for the mage alone, 56 labels in all; every other calling keeps Mana and Spells. In a Tower climb its own hero's calling words its screens. A skill the callings share (the basic Focus) can carry a description of its own for the Drawer. Nothing reads differently yet.
