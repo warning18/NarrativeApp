@@ -73,11 +73,11 @@ const String drawerRimeSpellsOf = 'drawer_rime';
 /// (Narrative names the Drawer's skills).
 const SpellSpec rimeColdSnap = SpellSpec(
   id: rimeColdSnapId,
-  name: 'Cold Snap',
-  nameFr: 'Coup de froid',
-  description: 'A breath of frost on every enemy: +1 Chill each.',
+  name: 'Frost Flick',
+  nameFr: 'Chiquenaude de givre',
+  description: 'A flick of frosted ink on every enemy: +1 Chill each.',
   descriptionFr:
-      'Un souffle de givre sur chaque ennemi\u00a0: +1 Froid chacun.',
+      'Une pichenette d\u2019encre givr\u00e9e sur chaque ennemi\u00a0: +1 Froid chacun.',
   professionId: drawerRimeSpellsOf,
   manaCost: 1,
   effect: SpellEffectKind.status,
@@ -85,8 +85,8 @@ const SpellSpec rimeColdSnap = SpellSpec(
   amount: 0,
   scalingStat: '',
   element: 'Ice',
-  battleMessage: 'The air bites.',
-  battleMessageFr: 'L\u2019air mord.',
+  battleMessage: 'The frosted ink bites.',
+  battleMessageFr: 'L\u2019encre givr\u00e9e mord.',
   vfx: 'frost',
   status: StatusEffect(
       type: StatusEffectType.chill, remainingTurns: 1, magnitude: 1),
@@ -97,11 +97,11 @@ const SpellSpec rimeColdSnap = SpellSpec(
 /// docs/simulation/drawer-sweeps.md).
 const SpellSpec rimeStillAir = SpellSpec(
   id: rimeStillAirId,
-  name: 'Still Air',
-  nameFr: 'Air immobile',
-  description: 'The air around one enemy stops: +2 Chill.',
+  name: 'Held Breath',
+  nameFr: 'Souffle retenu',
+  description: 'The page stops breathing around one enemy: +2 Chill.',
   descriptionFr:
-      'L\u2019air s\u2019arr\u00eate autour d\u2019un ennemi\u00a0: +2 Froid.',
+      'La page retient son souffle autour d\u2019un ennemi\u00a0: +2 Froid.',
   professionId: drawerRimeSpellsOf,
   manaCost: 1,
   effect: SpellEffectKind.status,
@@ -109,8 +109,8 @@ const SpellSpec rimeStillAir = SpellSpec(
   amount: 0,
   scalingStat: '',
   element: 'Ice',
-  battleMessage: 'Nothing moves around it.',
-  battleMessageFr: 'Plus rien ne bouge autour de lui.',
+  battleMessage: 'The page holds its breath.',
+  battleMessageFr: 'La page retient son souffle.',
   vfx: 'frost',
   status: StatusEffect(
       type: StatusEffectType.chill, remainingTurns: 1, magnitude: 2),
@@ -119,11 +119,12 @@ const SpellSpec rimeStillAir = SpellSpec(
 /// Ice Lance: 3 mana, an Ice hit (the live Chill, +1).
 const SpellSpec rimeIceLance = SpellSpec(
   id: rimeIceLanceId,
-  name: 'Ice Lance',
-  nameFr: 'Lance de glace',
-  description: 'A shard of ice at one enemy: an Ice hit, +1 Chill.',
+  name: 'Ruled Line',
+  nameFr: 'Trait \u00e0 la r\u00e8gle',
+  description:
+      'One straight, hard line of ice at an enemy: an Ice hit, +1 Chill.',
   descriptionFr:
-      'Un \u00e9clat de glace sur un ennemi\u00a0: un coup de Glace, +1 Froid.',
+      'Un trait droit et dur de glace sur un ennemi\u00a0: un coup de Glace, +1 Froid.',
   professionId: drawerRimeSpellsOf,
   manaCost: 3,
   effect: SpellEffectKind.damage,
@@ -132,19 +133,20 @@ const SpellSpec rimeIceLance = SpellSpec(
   damageMultiplier: 0.9,
   scalingStat: 'intelligence',
   element: 'Ice',
-  battleMessage: 'The lance shatters on it.',
-  battleMessageFr: 'La lance se brise sur lui.',
+  battleMessage: 'The ruled line snaps on it.',
+  battleMessageFr: 'Le trait se brise sur lui.',
   vfx: 'frost',
 );
 
 /// Glacier: 2 mana, block equal to the pool (before it is paid).
 const SpellSpec rimeGlacier = SpellSpec(
   id: rimeGlacierId,
-  name: 'Glacier',
-  nameFr: 'Glacier',
-  description: 'A wall of ice as high as your pool: block equal to your mana.',
+  name: 'Margin',
+  nameFr: 'Marge',
+  description:
+      'A ruled margin of ice, as wide as your well is full: block equal to your ink.',
   descriptionFr:
-      'Un mur de glace haut comme votre r\u00e9serve\u00a0: un blocage \u00e9gal \u00e0 votre mana.',
+      'Une marge de glace tir\u00e9e \u00e0 la r\u00e8gle, aussi large que l\u2019encrier est plein\u00a0: un blocage \u00e9gal \u00e0 votre encre.',
   professionId: drawerRimeSpellsOf,
   manaCost: 2,
   effect: SpellEffectKind.block,
@@ -152,8 +154,8 @@ const SpellSpec rimeGlacier = SpellSpec(
   amount: 1,
   scalingStat: '',
   element: 'Ice',
-  battleMessage: 'Ice rises between you.',
-  battleMessageFr: 'La glace se dresse entre vous.',
+  battleMessage: 'A margin of ice rises between you.',
+  battleMessageFr: 'Une marge de glace se dresse entre vous.',
   vfx: 'shield',
 );
 

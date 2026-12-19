@@ -42,7 +42,9 @@ void main() {
     expect(find.text('-34'), findsNothing,
         reason: 'numbers are painted, not widgets');
     // A real skill: its power as a fight would give it.
-    for (var i = 0; i < 10 && find.text('Fireball').evaluate().isEmpty; i++) {
+    for (var i = 0;
+        i < 10 && find.text('Cinnabar Blot').evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
@@ -50,9 +52,9 @@ void main() {
     await tester.tap(find.byKey(const Key('vfx_gallery_skill')));
     await tester.pumpAndSettle();
     // The list is long and builds as it scrolls (v1.245: twenty more).
-    await tester.scrollUntilVisible(find.text('Fireball'), 200,
+    await tester.scrollUntilVisible(find.text('Cinnabar Blot'), 200,
         scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.text('Fireball').last);
+    await tester.tap(find.text('Cinnabar Blot').last);
     await tester.pumpAndSettle();
     final power = find.byKey(const Key('vfx_gallery_skill_power'));
     expect(power, findsOneWidget);

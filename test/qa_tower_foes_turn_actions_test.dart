@@ -57,8 +57,8 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/tower_foes_turn.dart';
 
-const _bolt = 'Arcane Bolt';
-const _ward = 'Mana Ward';
+const _bolt = 'Sharp Stroke';
+const _ward = 'Ink Ward';
 const _potion = 'Potion';
 const _antidote = 'Antidote';
 
@@ -102,7 +102,7 @@ class _Bar {
   /// picked in it.
   int sheetSteps = 0, picks = 0;
 
-  static final _manaTip = RegExp(r'^(?:Mana|Ash Well) (\d+) / \d+');
+  static final _manaTip = RegExp(r'^(?:Mana|Ink|Ash Well) (\d+) / \d+');
   static final _health = RegExp(r'^\d+ / \d+$');
 
   /// The first line of every tooltip on screen.

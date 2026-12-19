@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.byKey(const Key('rime_passive_brittle')));
     await settle(tester);
     expect(find.byKey(const Key('rime_passive_sheet_brittle')), findsOneWidget);
-    expect(find.textContaining('+50%'), findsOneWidget);
+    expect(find.textContaining('takes more from every hit'), findsOneWidget);
     expect(
         find.byKey(const Key('rime_passive_icon_brittle_32')), findsOneWidget);
   });

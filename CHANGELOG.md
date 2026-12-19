@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.384+1466]
+
+- **The Mage's words, in ink** (text only; the user's pick of 18 December: the Drawer draws, so everything it reads is ink). Mana is **Ink** (the pool, the Mana faces, the Tower's rank text) and a Mage's spells are **Lines**: the Spells button, the list, the stat sheet's **Ink well**. The other callings keep their words. Going over the top is a **BLOT**, an empty well **BLANK**; the starters are **First strokes** (Full Nib, Open Nib, Both Strokes).
+  - Every Mage spell and skill is renamed to match, English and French, ids unchanged: Arcane Bolt is Sharp Stroke, Frost Bind Frozen Hatch, Ember Wave Cinder Sweep, Fireball Cinnabar Blot, and so on; Rime's four lines and four passives too, and the five skill trees (the Burning, Hoar, Ward, Leaping and Cold Lines). The two Mage spellbooks are Folios.
+  - The practice fight's Mage bubbles and offer follow. Foes that cast Fireball show its new name too.
+
 ## [2.10.383+1465]
 
 - For the Drawer's ink names (Narrative's next version writes the words): a skill can now carry its own name in the game data, shown in place of the name made from its id, and nine labels the mage reads (Mana, Mana pool, Spells, the mana filter and face labels, the Tower's "mana" rank unit) can be worded for the mage alone. Every other calling keeps today's words. Nothing reads differently yet.
