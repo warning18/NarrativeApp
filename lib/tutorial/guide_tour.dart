@@ -284,6 +284,15 @@ const String _angelSit =
 const String _demonSit =
     '$companionAssetsRoot/Make_it_with_demon_w/rotations/south.png';
 
+/// The guide's sitting picture for a hero of [alignment] ('Good', 'Evil' or
+/// another: the neutral one): the portrait a coach's bubble may wear (the
+/// practice fight's, v2.10.393; UX-2 draws it).
+String guidePortraitAsset(String alignment) => switch (alignment) {
+      'Good' => _angelSit,
+      'Evil' => _demonSit,
+      _ => _neutralSit,
+    };
+
 /// The tour itself, full screen over the app: the rest of the screen
 /// dimmed around the lit part, the guide dog, and what it says in a
 /// speech bubble. Tap anywhere (or Next) to go on; Skip ends it.

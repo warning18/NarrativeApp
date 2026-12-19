@@ -74,9 +74,9 @@ final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
 final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
 
 /// The foes' own dice decide their turns (foe_real_dice.dart, the user's
-/// Option B): a trial, off; a climb takes it as it begins
-/// (TowerRun.foeRealDice).
-final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', false);
+/// Option B): on by default since v2.10.393 (the user's "enemy die like the
+/// player's"); a climb takes it as it begins (TowerRun.foeRealDice).
+final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', true);
 
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a

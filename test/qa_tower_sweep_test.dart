@@ -65,7 +65,12 @@ import 'package:narrative_data_app/combat/drawer_core.dart'
         drawerStartersOverride,
         drawerVeinHealthOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
-    show foeRealDiceOverride;
+    show
+        foeAttackFaceWeightOverride,
+        foeDieDamageScaleOverride,
+        foeGuardFaceHealthOverride,
+        foeHealFaceHealthOverride,
+        foeRealDiceOverride;
 
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
@@ -306,8 +311,16 @@ void main() {
   }
   // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
   // (foe_real_dice.dart).
-  if (sweepEnv('TOWER_SWEEP_FOEDICE', 'live') == 'on') {
-    foeRealDiceOverride = true;
+  // ...,aw=1.3,gh=50,hh=30: the Attack face's weight, the Defend and Heal
+  // faces' health gates (foe_real_dice.dart).
+  final foeDice = sweepEnv('TOWER_SWEEP_FOEDICE', 'live').split(',');
+  if (foeDice.first == 'on') foeRealDiceOverride = true;
+  for (final part in foeDice.skip(1)) {
+    final v = double.tryParse(part.substring(3));
+    if (part.startsWith('aw=')) foeAttackFaceWeightOverride = v;
+    if (part.startsWith('gh=')) foeGuardFaceHealthOverride = v;
+    if (part.startsWith('hh=')) foeHealFaceHealthOverride = v;
+    if (part.startsWith('ds=')) foeDieDamageScaleOverride = v;
   }
   // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
   // (tower_calm_first.dart).

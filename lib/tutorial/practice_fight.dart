@@ -107,11 +107,25 @@ enum PracticeUntil {
 /// the part of the fight it lights up (a TutorialTarget id), and what it
 /// waits for.
 class PracticeStep {
-  const PracticeStep(this.textKey, {this.target, this.until});
+  const PracticeStep(this.textKey,
+      {this.target, this.until, this.speaker = PracticeSpeaker.guide});
 
   final String textKey;
   final String? target;
   final PracticeUntil? until;
+
+  /// Who says it (v2.10.393): the guide, Vica as the story names her (her
+  /// name, her portrait, guide_tour.dart's guidePortraitAsset), or nobody.
+  final PracticeSpeaker speaker;
+}
+
+/// Who speaks a practice bubble.
+enum PracticeSpeaker {
+  /// The guide (the companion, Vica): her name and portrait.
+  guide,
+
+  /// No one: the bubble's own title (practice_coach_name).
+  none,
 }
 
 const _opening = [

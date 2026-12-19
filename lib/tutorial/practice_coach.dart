@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_strings.dart';
+import '../providers/companion_name_provider.dart';
 import '../widgets/practice_overlay.dart';
 import 'guide_tour.dart' show tutorialTargetRect;
 import 'practice_fight.dart';
@@ -119,7 +120,7 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
       return PracticeHint(
         size: size,
         target: _target,
-        title: tr(ref, 'practice_coach_name'),
+        title: _speakerName(),
         text: tr(ref, _step.textKey),
         counter: tr(ref, 'practice_counter')
             .replaceAll('{n}', '${_index + 1}')
@@ -131,5 +132,15 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         stepKey: ValueKey('practice_step_${_step.textKey}'),
       );
     });
+  }
+
+  /// The bubble's speaker: the guide's name (the companion's, as the story's
+  /// tour names her), or the coach's title for a step with no speaker.
+  String _speakerName() {
+    if (_step.speaker == PracticeSpeaker.none) {
+      return tr(ref, 'practice_coach_name');
+    }
+    final name = ref.watch(companionNameProvider);
+    return name.isEmpty ? tr(ref, 'tut_guide_default_name') : name;
   }
 }
