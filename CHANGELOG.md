@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.387+1469]
+
+- Foes keep their spells' old names (the user's choice): the Drawer's Cinnabar Blot and Flicked Line are still Fireball and Arcane Missile (Boule de feu, Projectile arcanique) when a foe casts them, on its dice, in its line in the log ("Flames erupt!") and in the Tower's recap of the blow that ended a climb. The hero keeps the ink names. A skill can now carry a foe's name in the game data (`enemyName`).
+
 ## [2.10.386+1468]
 
 - **The Mage is the Drawer** (text only; the user's pick of 19 December). The calling reads **Drawer** in English and **Dessinateur** in French on every screen: the class picker, the hero sheet, the Tower start, its description and play style, the Censer specialisation (Censer Drawer / Dessinateur à l’encensoir) and the Tower trial setting. The id stays `mage`, so saves, numbers and rules are unchanged.

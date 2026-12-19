@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../combat/dice_faces.dart' show foeSkillDisplayName;
 import '../../combat/enemy_affix.dart';
 import '../../gamedata/db_schema.dart';
 import '../../data/tower/tower_recap.dart';
@@ -57,7 +57,7 @@ TowerRecapWords towerRecapWordsOf(
       id.isEmpty ? '' : '${(enemies[id] as Map?)?['enemyName'] ?? id}';
   String skillName(String id) => id == 'hit'
       ? tr(ref, 'tower_recap_plain_hit')
-      : skillDisplayName(id, language: lang);
+      : foeSkillDisplayName(id, language: lang);
   final tags = [
     if (killer.boss) tr(ref, 'tower_recap_boss'),
     if (killer.elite) tr(ref, 'tower_recap_elite'),

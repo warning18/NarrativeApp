@@ -254,6 +254,16 @@ final DbSchema skillsSchema = DbSchema(
     // The skill's name as shown (optional: empty, it is read from the id).
     FieldSchema(key: 'name', label: 'Skill Name', type: FieldType.text),
     FieldSchema(key: 'name_fr', label: 'Skill Name (FR)', type: FieldType.text),
+    // A foe's name for it, when foes keep a name the hero's skill lost
+    // (optional: empty, the skill's own name).
+    FieldSchema(
+        key: 'enemyName',
+        label: 'Name when an enemy uses it',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'enemyName_fr',
+        label: 'Name when an enemy uses it (FR)',
+        type: FieldType.text),
     FieldSchema(
       key: 'element',
       label: 'Element',
