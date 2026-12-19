@@ -19,6 +19,16 @@ import 'tower_basic_marks.dart';
 import 'tower_skill_info.dart';
 
 /// The folder of the tabs' pieces.
+/// The short word a face's kind wears on a row (Attack, Defend, Skill, Heal,
+/// Mana), shared by every die list of the Tower.
+const Map<String, String> towerFaceKindAbbr = {
+  'Attack': 'ATK',
+  'Defend': 'DEF',
+  'Skill': 'SKL',
+  'Heal': 'HEAL',
+  'Mana': 'MANA',
+};
+
 const String towerInkTabFolder = 'assets/visuals/tower_ink/';
 
 Image _piece(String name,

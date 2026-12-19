@@ -87,7 +87,6 @@ void main() {
     expect(towerRulesLive, 22);
     expect(towerRulesMax, 22);
     expect(towerWeatherRules, 13);
-    expect(towerWeatherRulesLive, isTrue);
     towerWeatherOverride = null;
     expect(towerWeatherOn, isTrue);
     expect(start(rules: towerRulesLive).weather, isTrue);

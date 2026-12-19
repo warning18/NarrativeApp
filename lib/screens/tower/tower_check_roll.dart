@@ -30,7 +30,6 @@ const Duration towerCheckHoldFail = Duration(milliseconds: 1200);
 
 /// How long the alert shows before the fight, and still under Reduce Motion.
 const Duration towerCheckAlert = Duration(milliseconds: 800);
-const Duration towerCheckAlertStill = Duration(milliseconds: 600);
 
 /// The fade out when nothing follows.
 const Duration towerCheckFade = Duration(milliseconds: 300);

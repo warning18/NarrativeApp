@@ -9,8 +9,9 @@ import 'ink/ink_mist.dart';
 import 'ink/ink_seasons.dart';
 import 'ink/ink_weather.dart' show inkWeatherClockOf;
 
-/// The band of a floor: 1 for floors 1 to 10, 2 for 11 to 20, 3 above.
-int towerBandOf(int floor) => floor <= 10
+/// The band of a floor as the plates count it: 1 for floors 1 to 10, 2 for
+/// 11 to 20, 3 above (the data's towerBandOf, tower_fresh.dart, counts from 0).
+int towerPlateBandOf(int floor) => floor <= 10
     ? 1
     : floor <= 20
         ? 2
@@ -84,7 +85,7 @@ String? towerPlateKeyOf(int floor) {
     return towerSpecialPlateKeys[floor];
   }
   if (towerFloorPlate(floor) != null) return null;
-  final keys = towerPlateKeys[towerBandOf(floor)]!;
+  final keys = towerPlateKeys[towerPlateBandOf(floor)]!;
   return keys[(floor - 1) % keys.length];
 }
 
@@ -99,16 +100,16 @@ String? towerPlateAsset(int floor) {
 /// x122 of 180, the feet on row 301 of 320, as Art's stage check) for a plate
 /// of the full set, which stays so unless a plate needs its own entry.
 int towerGroundKeyOf(int floor) =>
-    towerPlateKeyOf(floor) == null ? towerBandOf(floor) : 1;
+    towerPlateKeyOf(floor) == null ? towerPlateBandOf(floor) : 1;
 
 /// The painted scene of the fight on [floor] (Art's ink scenes, 360 x 640:
 /// Lower Stairs, Middle Halls, the Crown), cropped into the foes' and the
 /// hero's panels; and the dice plate of the same band, the ground seen from
 /// above, under the dice (v1.1008).
 String towerFightScene(int floor) =>
-    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_scene.png';
+    'assets/visuals/tower_ink/fight_band${towerPlateBandOf(floor)}_scene.png';
 String towerFightDicePlate(int floor) =>
-    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_dice.png';
+    'assets/visuals/tower_ink/fight_band${towerPlateBandOf(floor)}_dice.png';
 
 /// The picture of a special floor: the wardens (5, 15, 25) and the bosses (10,
 /// 20, 30) each have their own; null for an ordinary floor.
@@ -197,7 +198,7 @@ class TowerBackdrop extends StatelessWidget {
                   ? descentPlate(floor)
                   : towerFloorPlate(floor) ??
                       towerPlateAsset(floor) ??
-                      towerBackdropAsset(towerBandOf(floor))),
+                      towerBackdropAsset(towerPlateBandOf(floor))),
           key: const Key('tower_backdrop'),
           fit: BoxFit.cover,
           filterQuality: FilterQuality.none,
@@ -206,8 +207,9 @@ class TowerBackdrop extends StatelessWidget {
         ),
         ColoredBox(
           color: ground.withValues(
-            alpha:
-                towerBandOf(floor) == 3 ? _towerCrownVeil : _towerBackdropVeil,
+            alpha: towerPlateBandOf(floor) == 3
+                ? _towerCrownVeil
+                : _towerBackdropVeil,
           ),
         ),
         if (stage != null) Positioned.fill(child: stage!),
@@ -218,7 +220,7 @@ class TowerBackdrop extends StatelessWidget {
           InkSeasonLayer(season: season),
         // The fog's mist: over the picture, under every control.
         const InkMist(),
-        if (towerBandOf(floor) == 3)
+        if (towerPlateBandOf(floor) == 3)
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
