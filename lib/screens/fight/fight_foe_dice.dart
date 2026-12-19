@@ -213,8 +213,15 @@ extension _FightFoeDice on _FightScreenState {
     // throw"); the flight to the icons (130 ms) follows in _closeFoePhase.
     // The Dice speed divides it; a tap on the tray lands them at once.
     _foePhaseTimer?.cancel();
+    // The foes' own dice are thrown one after another (foe_real_die_throw).
+    final thrown = widget.modifiers.foeRealDice
+        ? _enemies.where((e) => e.isAlive && !locked.contains(e.key)).length
+        : 0;
     _foePhaseTimer = Timer(
-        _foeTime(foeThrowBannerMs + foeThrowTumbleMs + foeThrowReadMs), () {
+        _foeTime(foeThrowBannerMs +
+            foeThrowTumbleMs +
+            foeThrowReadMs +
+            (thrown > 1 ? (thrown - 1) * foeRealStaggerMs : 0)), () {
       if (identical(_foePhaseDone, done)) _closeFoePhase();
     });
   }

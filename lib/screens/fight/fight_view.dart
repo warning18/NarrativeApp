@@ -770,17 +770,34 @@ extension _FightView on _FightScreenState {
                                       v.enemyKey: _foeTrayKeys.putIfAbsent(
                                           v.enemyKey, GlobalKey.new),
                                   })
-                            : FoeDieThrow(
-                                views: _foeDiceViews,
-                                ambush: _isAmbushRound,
-                                seed: _roundsStarted,
-                                lead: _foeTime(foeThrowBannerMs),
-                                tumble: _foeTime(foeThrowTumbleMs),
-                                trayKeys: {
-                                    for (final v in _foeDiceViews)
-                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                          v.enemyKey, GlobalKey.new),
-                                  }),
+                            : widget.modifiers.foeRealDice
+                                ? FoeRealDieThrow(
+                                    views: _foeDiceViews,
+                                    throws: {
+                                      for (final t in _foeThrows())
+                                        t.enemyKey: t,
+                                    },
+                                    ambush: _isAmbushRound,
+                                    seed: _roundsStarted,
+                                    lead: _foeTime(foeThrowBannerMs),
+                                    tumble: _foeTime(foeThrowTumbleMs),
+                                    stagger: _foeTime(foeRealStaggerMs),
+                                    trayKeys: {
+                                      for (final v in _foeDiceViews)
+                                        v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                            v.enemyKey, GlobalKey.new),
+                                    })
+                                : FoeDieThrow(
+                                    views: _foeDiceViews,
+                                    ambush: _isAmbushRound,
+                                    seed: _roundsStarted,
+                                    lead: _foeTime(foeThrowBannerMs),
+                                    tumble: _foeTime(foeThrowTumbleMs),
+                                    trayKeys: {
+                                        for (final v in _foeDiceViews)
+                                          v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                              v.enemyKey, GlobalKey.new),
+                                      }),
                       ),
                     ),
                   ),
