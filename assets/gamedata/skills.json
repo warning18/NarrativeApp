@@ -1457,7 +1457,7 @@
     "requiredSkillID": "",
     "isUnlocked": false,
     "unlockedViaMergeOnly": true,
-    "description": "Elven wind-focus and the mage’s arcane missile, fused into a single converging bolt.",
+    "description": "Elven wind-focus and the Drawer’s flicked line, fused into a single converging stroke.",
     "healAmount": 0,
     "damageMod": 3,
     "damageMultiplier": 1.9,
@@ -1467,7 +1467,7 @@
     "alignment": "",
     "vfx": "lightning",
     "name_fr": "Convergence arcanique",
-    "description_fr": "La focalisation elfique des vents et le projectile arcanique du mage, fusionnés en un seul trait convergent.",
+    "description_fr": "La focalisation elfique des vents et le trait lancé du Dessinateur, fusionnés en un seul trait convergent.",
     "battleMessage_fr": "Deux courants de force se rencontrent et détonent comme un seul."
   },
   "venomous_ambush": {

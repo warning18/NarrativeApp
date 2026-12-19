@@ -108,7 +108,7 @@ void main() {
     expect(
         find.descendant(
             of: find.byKey(const Key('rp_doll_choose')),
-            matching: find.text('Choose the Mage')),
+            matching: find.text('Choose the Drawer')),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });

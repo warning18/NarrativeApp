@@ -31,8 +31,8 @@
   },
   "mage": {
     "professionID": "mage",
-    "professionName": "Mage",
-    "description": "Channel elemental forces at the cost of a fragile body.",
+    "professionName": "Drawer",
+    "description": "Draw elemental forces in ink, at the cost of a fragile body.",
     "bonusMaxHealth": -5,
     "bonusBaseDamage": 0,
     "bonusBaseArmor": 0,
@@ -54,13 +54,13 @@
       "spell_arcane_bolt",
       "spell_mana_ward"
     ],
-    "professionName_fr": "Mage",
-    "description_fr": "Ils canalisent les forces élémentaires, au prix d’un corps fragile.",
+    "professionName_fr": "Dessinateur",
+    "description_fr": "Ils tracent les forces élémentaires à l’encre, au prix d’un corps fragile.",
     "visualAsset": "mage.png",
     "tag": "Caster",
     "tag_fr": "Lanceur de sorts",
-    "playstyle": "Casts from mana: bolts and wards; weak up close",
-    "playstyle_fr": "Sorts au mana : traits et boucliers ; faible de près"
+    "playstyle": "Draws lines and wards in ink; weak up close",
+    "playstyle_fr": "Traits et gardes d’encre ; faible de près"
   },
   "rogue": {
     "professionID": "rogue",
