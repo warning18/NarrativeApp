@@ -114,8 +114,9 @@ class PracticeStep {
   final String? target;
   final PracticeUntil? until;
 
-  /// Who says it (v2.10.393): the guide, Vica as the story names her (her
-  /// name, her portrait, guide_tour.dart's guidePortraitAsset), or nobody.
+  /// Who says it (v2.10.393): the guide, Vica (her name,
+  /// practice_coach_name; her portrait, the dog's, guide_tour.dart's
+  /// guidePortraitAsset), or nobody.
   final PracticeSpeaker speaker;
 }
 
@@ -124,7 +125,7 @@ enum PracticeSpeaker {
   /// The guide (the companion, Vica): her name and portrait.
   guide,
 
-  /// No one: the bubble's own title (practice_coach_name).
+  /// No one: no title.
   none,
 }
 
