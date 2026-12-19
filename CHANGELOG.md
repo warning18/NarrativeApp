@@ -13,6 +13,10 @@ isn't reconstructable from git history alone.
 - The Drawer's well says BLOT only while it is over the top (UX, the user's pick "quieter once under").
   - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "blotted +2 this round" (`pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
 
+## [2.10.387+1469]
+
+- Foes keep their spells' old names (the user's choice): the Drawer's Cinnabar Blot and Flicked Line are still Fireball and Arcane Missile (Boule de feu, Projectile arcanique) when a foe casts them, on its dice, in its line in the log ("Flames erupt!") and in the Tower's recap of the blow that ended a climb. The hero keeps the ink names. A skill can now carry a foe's name in the game data (`enemyName`).
+
 ## [2.10.386+1468]
 
 - **The Mage is the Drawer** (text only; the user's pick of 19 December). The calling reads **Drawer** in English and **Dessinateur** in French on every screen: the class picker, the hero sheet, the Tower start, its description and play style, the Censer specialisation (Censer Drawer / Dessinateur à l’encensoir) and the Tower trial setting. The id stays `mage`, so saves, numbers and rules are unchanged.
