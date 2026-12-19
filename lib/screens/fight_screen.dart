@@ -191,7 +191,7 @@ import 'tower/tower_backdrop.dart' show towerFightScene;
 import 'tower/tower_death_moment.dart' show TowerDeathMoment;
 import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
-    show InkSlantPanel, TowerPanelLayout, towerPanelLayout;
+    show InkButton, InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
 import 'fight/fight_boss_anim.dart';
 import 'fight/fight_panel_fx.dart';

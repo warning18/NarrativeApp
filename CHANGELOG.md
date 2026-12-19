@@ -14,6 +14,25 @@ isn't reconstructable from git history alone.
 - The fight now tells the screen each foe's throw (its die, the face, whether it is acting or done), for UX's view of the foes' dice.
 - The Tower's practice fight can mark a line as the guide's (headed with her name, Vica, and her portrait) or as no one's.
 
+## [2.10.391+1473]
+
+- **Tower, the rest by the fire** (the user's notes of 19 December):
+  - The next foe's note ("Next: …, Tap again to fight") no longer shows when you arrive. One tap on the flag shows it, a tap anywhere else hides it, and a second tap or a double tap starts the fight.
+  - "Continue the climb" is gone from the fire: the flag goes on. On a cleared floor it now names the floor above and fights it. Before, it named and fought the floor you had just cleared again.
+  - The falling leaves and petals are off, and so are the ones resting on the panels. Frost and snow stay.
+  - The fire is a little smaller, sits lower and nearer the middle, and lights the scene: a warm glow on the floor, the walls and the hero that flickers with the flames (still under Reduce Motion).
+- **Tower, Enter Battle**: the button before a fight is ink on paper (a paper sheet, a thick ink line, the word in ink) instead of the red 3D button. Story mode is unchanged.
+
+## [2.10.390+1472]
+
+- The Drawer's well says BLOT only while it is over the top (UX, the user's pick "quieter once under").
+  - After a Line brings the ink back under the top, the round's spill stays as a dimmed note, "blotted +2 this round" (`pool_spilt`), with the spilled dots faded, instead of a live-looking "BLOT +2" beside 2/4. The rule is unchanged: the spill still counts until the round ends.
+
+## [2.10.389+1471]
+
+- **The Drawer's ink beyond the fight** (text only; the user's pick). Everywhere a Drawer reads mana or spells, in the Tower and the story, it now reads ink and lines: the build menu's Lines tab, the character and stat sheets (Ink bonus, Max ink), the Wisdom note, face tips, signs and perks, the folios in shops and loot, the tutorials, the new-game-plus text and the Ash Well tip. The other callings keep their words.
+  - The three Drawer specialisations (Censer Drawer, Burden-Bearer, Tempest Toll), their clan variants and Rank II speak in ink and lines. Tempest Toll's gift now names Stroke Through, not the old Teleport Strike. Concentration says "ink" for a Drawer.
+
 ## [2.10.388+1470]
 
 - For the Drawer's ink words outside the fight (Narrative's next version writes them): the character and stat sheets, the Tower's build menu, the face tips, the Wisdom lines, the spellbooks and the signs' and relics' lines ("Spells cost 1 less mana"…) can now be worded for the mage alone, 56 labels in all; every other calling keeps Mana and Spells. In a Tower climb its own hero's calling words its screens. A skill the callings share (the basic Focus) can carry a description of its own for the Drawer. Nothing reads differently yet.
@@ -118,7 +137,6 @@ isn't reconstructable from git history alone.
   - **Three starters:** Steady Breath (once a round, a face that does not strike adds 1 Aim), Hobble (a Called Shot slows its target), Patience (once a fight, a scatter keeps half the Aim).
   - Tower only, for climbs on the reworked callings' rules. At 4,000 seeds the careful ranger goes from 12.9 % / 3.6 % to 17.9 % / 6.0 %, the fresh ranger from floor 11.5 to 12.6.
   - `trackerAimApi` (Aim, its top, a change listener, the starters' used state) for UX-2's Aim bar.
-
 
 ## [2.10.370+1452]
 
@@ -399,7 +417,6 @@ isn't reconstructable from git history alone.
 ## [2.10.301+1383]
 
 - Two mixes of showpieces, from what the fight already knows (the user: "mixing them with actual ones too"): a Wrath of Dawn on a foe the Winter Hush froze earlier in the fight makes the rain of swords land on its ice block, which shatters into shards when the big sword lands; an Arcane Convergence cast by a hero who also knows the Meteor has its great pillar pull a meteor down it. Display only: no number or rule changed.
-
 
 
 ## [2.10.300+1382]
@@ -1248,7 +1265,6 @@ isn't reconstructable from git history alone.
   tag no longer lies over the hero's head and the middle door's sign (the
   header names the floor). Test: `ux_ladder_fork_tag_test`.
 
-
 ## [2.10.195+1276]
 
 ### Changed
@@ -1417,7 +1433,6 @@ isn't reconstructable from git history alone.
 - Skills and blows land on the fighters' figures, not on the health cards:
   the Tower's panels already had them, the Story board's figures are keyed
   too; the card stays the fallback where no figure is drawn.
-
 
 ## [2.10.183+1264]
 

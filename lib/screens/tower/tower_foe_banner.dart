@@ -2,9 +2,11 @@
 // the enemy announcements, a clickable banner on the right of the bonfire: only
 // the shadow of the enemy's sprite, smaller"). A thin tall pennant on a pole
 // standing on the floor, the foe a dark shadow on the cloth (a pack: its count
-// under it). One tap selects it (its name, "tap again to fight"), a second
-// tap enters the fight; a long-press reads it when the hero's Perception can
-// (the foe's words and what it can do), else says it cannot.
+// under it). Nothing shows on arrival; one tap selects it (its name, "tap
+// again to fight"), a second tap (or a double tap) enters the fight, a tap
+// anywhere else puts the plate away (v2.10.391, the user's note of 19
+// December); a long-press reads it when the hero's Perception can (the foe's
+// words and what it can do), else says it cannot.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -109,71 +111,82 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
         ],
       ),
     );
-    return Stack(clipBehavior: Clip.none, children: [
-      GestureDetector(
-        key: const Key('tower_foe_banner'),
-        behavior: HitTestBehavior.opaque,
-        onTap: _tap,
-        onLongPress: () => setState(() {
-          _selected = true;
-          _info = !_info;
-        }),
-        child: SizedBox(
-          width: towerFoeBannerWidth,
-          height: towerFoeBannerHeight,
-          child: Stack(children: [
-            // Art's cloth, swaying in the draught by the fire.
-            Positioned.fill(
-                child:
-                    _BannerCloth(family: towerFoeBannerFamily(foes.first.id))),
-            // The shadow of the coming foe on the plain middle of the cloth.
-            Positioned(
-              left: 0,
-              right: 0,
-              top: _flag(foes.first.id) ? 18 : 40,
-              child: Padding(
-                padding: EdgeInsets.only(left: _flag(foes.first.id) ? 20 : 0),
-                child: Column(children: [
-                  SizedBox(
-                    width: 34,
-                    height: 34,
-                    child: ColorFiltered(
-                      // Black on the cloth; the void's own is black too, so its
-                      // shadow is a pale grey that shows on it.
-                      colorFilter: ColorFilter.mode(
-                          towerFoeBannerFamily(foes.first.id) == 'void'
-                              ? const Color(0xFF8A8FA0)
-                              : inkBlack,
-                          BlendMode.srcATop),
-                      child: Image.asset(
-                          'assets/icons/enemies/${foes.first.id}.png',
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.none,
-                          errorBuilder: (_, __, ___) => const Center(
-                              child: Text('?',
-                                  style: TextStyle(
-                                      color: inkBlack, fontSize: 22)))),
-                    ),
+    // A tap anywhere off the banner puts its plate away.
+    return TapRegion(
+        onTapOutside: (_) {
+          if (_selected) {
+            setState(() {
+              _selected = false;
+              _info = false;
+            });
+          }
+        },
+        child: Stack(clipBehavior: Clip.none, children: [
+          GestureDetector(
+            key: const Key('tower_foe_banner'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _tap,
+            onLongPress: () => setState(() {
+              _selected = true;
+              _info = !_info;
+            }),
+            child: SizedBox(
+              width: towerFoeBannerWidth,
+              height: towerFoeBannerHeight,
+              child: Stack(children: [
+                // Art's cloth, swaying in the draught by the fire.
+                Positioned.fill(
+                    child: _BannerCloth(
+                        family: towerFoeBannerFamily(foes.first.id))),
+                // The shadow of the coming foe on the plain middle of the cloth.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: _flag(foes.first.id) ? 18 : 40,
+                  child: Padding(
+                    padding:
+                        EdgeInsets.only(left: _flag(foes.first.id) ? 20 : 0),
+                    child: Column(children: [
+                      SizedBox(
+                        width: 34,
+                        height: 34,
+                        child: ColorFiltered(
+                          // Black on the cloth; the void's own is black too, so its
+                          // shadow is a pale grey that shows on it.
+                          colorFilter: ColorFilter.mode(
+                              towerFoeBannerFamily(foes.first.id) == 'void'
+                                  ? const Color(0xFF8A8FA0)
+                                  : inkBlack,
+                              BlendMode.srcATop),
+                          child: Image.asset(
+                              'assets/icons/enemies/${foes.first.id}.png',
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.none,
+                              errorBuilder: (_, __, ___) => const Center(
+                                  child: Text('?',
+                                      style: TextStyle(
+                                          color: inkBlack, fontSize: 22)))),
+                        ),
+                      ),
+                      if (foes.length > 1)
+                        Text('×${foes.length}',
+                            key: const Key('tower_foe_banner_count'),
+                            style: theme.textTheme.labelMedium
+                                ?.copyWith(color: inkPaper)),
+                    ]),
                   ),
-                  if (foes.length > 1)
-                    Text('×${foes.length}',
-                        key: const Key('tower_foe_banner_count'),
-                        style: theme.textTheme.labelMedium
-                            ?.copyWith(color: inkPaper)),
-                ]),
-              ),
+                ),
+              ]),
             ),
-          ]),
-        ),
-      ),
-      if (_selected)
-        Positioned(
-          right: 0,
-          bottom: towerFoeBannerHeight + 6,
-          child: GestureDetector(
-              behavior: HitTestBehavior.opaque, onTap: _tap, child: plate),
-        ),
-    ]);
+          ),
+          if (_selected)
+            Positioned(
+              right: 0,
+              bottom: towerFoeBannerHeight + 6,
+              child: GestureDetector(
+                  behavior: HitTestBehavior.opaque, onTap: _tap, child: plate),
+            ),
+        ]));
   }
 }
 

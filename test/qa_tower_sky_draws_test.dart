@@ -691,6 +691,9 @@ Future<_Rig> _rig(WidgetTester tester) async {
 }
 
 void main() {
+  // The leaves are off in the game since v2.10.391; this file judges them,
+  // so it turns them back on.
+  towerSeasonLeavesOn = true;
   setUp(() {
     rootBundle.clear();
     InkSprites.reset();
