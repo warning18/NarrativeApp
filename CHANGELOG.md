@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.391+1473]
+
+- **Tower, the rest by the fire** (the user's notes of 19 December):
+  - The next foe's note ("Next: …, Tap again to fight") no longer shows when you arrive. One tap on the flag shows it, a tap anywhere else hides it, and a second tap or a double tap starts the fight.
+  - "Continue the climb" is gone from the fire: the flag goes on. On a cleared floor it now names the floor above and fights it. Before, it named and fought the floor you had just cleared again.
+  - The falling leaves and petals are off, and so are the ones resting on the panels. Frost and snow stay.
+  - The fire is a little smaller, sits lower and nearer the middle, and lights the scene: a warm glow on the floor, the walls and the hero that flickers with the flames (still under Reduce Motion).
+- **Tower, Enter Battle**: the button before a fight is ink on paper (a paper sheet, a thick ink line, the word in ink) instead of the red 3D button. Story mode is unchanged.
+
 ## [2.10.387+1469]
 
 - Foes keep their spells' old names (the user's choice): the Drawer's Cinnabar Blot and Flicked Line are still Fireball and Arcane Missile (Boule de feu, Projectile arcanique) when a foe casts them, on its dice, in its line in the log ("Flames erupt!") and in the Tower's recap of the blow that ended a climb. The hero keeps the ink names. A skill can now carry a foe's name in the game data (`enemyName`).
