@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/combat_engine.dart' show MoveCategory, TelegraphTier;
-import '../combat/dice_faces.dart' show skillDisplayName;
+import '../combat/dice_faces.dart' show foeSkillDisplayName;
 import '../combat/foe_die.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
@@ -65,7 +65,7 @@ String foeFaceLabel(WidgetRef ref, FoeDieFaceView? face) {
   } else if (face.skillId!.isEmpty) {
     name = tr(ref, 'foe_die_strike');
   } else {
-    name = skillDisplayName(face.skillId!,
+    name = foeSkillDisplayName(face.skillId!,
         language: ref.read(appLanguageProvider));
   }
   final damage = face.damage ?? 0;
