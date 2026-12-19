@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_strings.dart';
 import '../widgets/practice_overlay.dart';
-import 'guide_tour.dart' show tutorialTargetRect;
+import '../providers/companion_name_provider.dart';
+import '../providers/player_session_provider.dart';
+import 'guide_tour.dart' show guidePortraitAsset, tutorialTargetRect;
 import 'practice_fight.dart';
 
 class PracticeCoach extends ConsumerStatefulWidget {
@@ -120,6 +122,10 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         size: size,
         target: _target,
         title: _speakerName(),
+        portrait: _step.speaker == PracticeSpeaker.none
+            ? null
+            : guidePortraitAsset(
+                ref.watch(playerSessionProvider).alignmentLabel),
         text: tr(ref, _step.textKey),
         counter: tr(ref, 'practice_counter')
             .replaceAll('{n}', '${_index + 1}')
@@ -133,9 +139,12 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     });
   }
 
-  /// The bubble's speaker: the guide's name (practice_coach_name, Vica as
-  /// Narrative words it), or no title for a step with no speaker.
-  String _speakerName() => _step.speaker == PracticeSpeaker.none
-      ? ''
-      : tr(ref, 'practice_coach_name');
+  /// The bubble's speaker: the guide's name, the one the player gave the dog
+  /// (companionNameProvider) or else practice_coach_name (Vica), or no
+  /// title for a step with no speaker.
+  String _speakerName() {
+    if (_step.speaker == PracticeSpeaker.none) return '';
+    final named = ref.watch(companionNameProvider);
+    return named.isNotEmpty ? named : tr(ref, 'practice_coach_name');
+  }
 }
