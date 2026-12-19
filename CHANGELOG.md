@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.396+1478]
+
+- **Practice fight**: the coach is Vica. Her bubbles carry her name (the one you gave the dog, else Vica) and her sitting portrait beside the words, matching your hero's alignment, instead of "Trainer".
+
 ## [2.10.393+1475]
 
 - **The foes roll their own dice in the Tower** (the user's "enemy die like the player's"; the trial is now on by default). Each foe throws a real die of its kind (a beast's, a clan's, a boss's twelve faces) and the face that lands picks its move: an Attack face strikes, a Defend face guards a hurt foe, a Heal face heals one, a Skill or Mana face plays its special moves. Their blows are matched per calling so a climb is as hard as before: on 3,000 climbs a calling, every calling's win rate at Heat 0 and Heat 3 stays within 0.8 of the old foes'. New climbs only: a climb already under way keeps its foes, and the story's fights are unchanged. The Settings switch still turns it off for the next climb.
