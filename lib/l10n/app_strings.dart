@@ -9680,14 +9680,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // Builds and pace, four trial switches (Core, 4 December 2026; English
   // and French drafts, Narrative rewords).
   'tower_mage_mana_setting_title': {
-    AppLanguage.en: 'Tower: Mage starts with ink (trial)',
-    AppLanguage.fr: 'Tour\u00a0: le Mage débute avec de l’encre (essai)',
+    AppLanguage.en: 'Tower: Drawer starts with ink (trial)',
+    AppLanguage.fr: 'Tour\u00a0: le Dessinateur débute avec de l’encre (essai)',
   },
   'tower_mage_mana_setting_desc': {
     AppLanguage.en:
-        'In the early floors, the Mage opens each fight with ink for one line instead of none. Applies from the next climb.',
+        'In the early floors, the Drawer opens each fight with ink for one line instead of none. Applies from the next climb.',
     AppLanguage.fr:
-        'Aux premiers étages, le Mage ouvre chaque combat avec de quoi tirer un trait, au lieu de rien. S’applique dès la prochaine ascension.',
+        'Aux premiers étages, le Dessinateur ouvre chaque combat avec de quoi tirer un trait, au lieu de rien. S’applique dès la prochaine ascension.',
   },
   'tower_early_die_setting_title': {
     AppLanguage.en: 'Tower: second die sooner (trial)',

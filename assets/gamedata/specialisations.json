@@ -62,8 +62,8 @@
   "censer_mage": {
     "profession": "mage",
     "faction": "dominion",
-    "name": "Censer Mage",
-    "name_fr": "Mage à l’encensoir",
+    "name": "Censer Drawer",
+    "name_fr": "Dessinateur à l’encensoir",
     "gift": "Mana past full does not spill: it burns the enemy, in proportion to your strike.",
     "gift_fr": "Le mana au-delà du plein ne se perd pas : il brûle l’ennemi, en proportion de votre frappe.",
     "voice": "The censer swings. The smoke carries the verdict.",
