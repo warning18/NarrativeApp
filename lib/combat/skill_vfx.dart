@@ -11,6 +11,7 @@
 library;
 
 import 'dart:math';
+import '../theme/fight_pace.dart';
 
 import '../theme/palette.dart';
 import 'status_effect.dart';
@@ -137,7 +138,7 @@ const Set<VfxStyle> systemVfxStyles = _systemStyles;
 /// user, 8 Dec: "slow down the skills slightly"): every effect's length, the
 /// painted effects' and the hero's lunge. The one number to tune. FAST and the
 /// Dice speed (VfxBurst.timeScale) apply on top; Reduce Motion plays none.
-const double vfxPace = 1.22;
+double get vfxPace => 1.22 * PaceNow.anim;
 
 /// How long a style plays, in milliseconds, at [vfxPace].
 int vfxDurationMs(VfxStyle style) => (_baseDurationMs(style) * vfxPace).round();

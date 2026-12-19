@@ -327,6 +327,7 @@ extension _FightEnemyTurn on _FightScreenState {
             random: _random,
             language: lang,
             elementsHitThisRound: enemy.elementsHitThisRound,
+            heroCalling: ref.read(playerSessionProvider).professionId,
           )
         : null;
     final move = roll?.move ??

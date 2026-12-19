@@ -522,7 +522,12 @@ class TowerOfferView extends ConsumerStatefulWidget {
     this.cardTag,
     this.cardFooter,
     this.controls,
+    this.byTheFire = false,
   });
+
+  /// Whether the floor rests by the bonfire: with nothing left on the table
+  /// the flag goes on (tower_foe_banner.dart), no Continue button (v2.10.391).
+  final bool byTheFire;
 
   /// Clean slots for what Core has not defined yet: a mark on a card (a "new
   /// synergy" tag), a line under its words (a price), and a control under the
@@ -1489,19 +1494,21 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         ]);
                   }),
                 const SizedBox(height: 8),
-                Center(
-                  child: (offer.isEmpty ? FilledButton.tonal : TextButton.new)(
-                    key: const Key('tower_refuse'),
-                    onPressed: _done ? null : () => _pick(null),
-                    child: Text(tr(
-                        ref,
-                        offer.isEmpty
-                            ? 'tower_continue'
-                            : clans
-                                ? 'tower_not_now'
-                                : 'tower_refuse')),
+                if (!(offer.isEmpty && widget.byTheFire))
+                  Center(
+                    child:
+                        (offer.isEmpty ? FilledButton.tonal : TextButton.new)(
+                      key: const Key('tower_refuse'),
+                      onPressed: _done ? null : () => _pick(null),
+                      child: Text(tr(
+                          ref,
+                          offer.isEmpty
+                              ? 'tower_continue'
+                              : clans
+                                  ? 'tower_not_now'
+                                  : 'tower_refuse')),
+                    ),
                   ),
-                ),
               ],
             )));
   }

@@ -32,8 +32,10 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
   // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
   towerPinRulesOff();
   setUp(() {

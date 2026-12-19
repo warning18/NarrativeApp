@@ -216,7 +216,7 @@ class TowerBackdrop extends StatelessWidget {
         // The season's leaves and petals: over the picture, under every
         // control and text, never over them (the user's weather rule).
         if (inkWeatherClockOf(context)?.season case final season?
-            when season != TowerSeason.winter)
+            when season != TowerSeason.winter && towerSeasonLeavesOn)
           InkSeasonLayer(season: season),
         // The fog's mist: over the picture, under every control.
         const InkMist(),

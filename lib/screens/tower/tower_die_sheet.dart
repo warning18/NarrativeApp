@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show faceSkillId;
+import '../../combat/dice_faces.dart' show faceSkillId, skillDescriptionOf;
 import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
@@ -21,8 +21,7 @@ String towerFaceEffect(
   final id = faceSkillId(face, null);
   final skill = id == null ? null : data.skills[id];
   if (skill is! Map) return '';
-  final raw =
-      '${(lang == AppLanguage.fr ? skill['description_fr'] : null) ?? skill['description'] ?? ''}';
+  final raw = skillDescriptionOf(skill, language: lang);
   final cut = raw.indexOf(RegExp(r'[.!?](\s|$)'));
   return (cut < 0 ? raw : raw.substring(0, cut + 1)).trim();
 }

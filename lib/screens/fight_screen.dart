@@ -37,6 +37,7 @@ import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
 import '../widgets/chapter_goals_card.dart' show ChapterGoalSetupLine, GoalTick;
 import '../widgets/fit_title.dart';
+import '../theme/fight_pace.dart';
 import '../widgets/core_bars.dart';
 import '../widgets/core_pop.dart';
 import '../widgets/fury_meter.dart';
@@ -61,6 +62,7 @@ import '../widgets/fight_effect_info.dart';
 import '../widgets/fight_figures.dart';
 import '../widgets/foe_die.dart';
 import '../widgets/foe_die_throw.dart';
+import '../widgets/foe_real_die_throw.dart';
 import '../widgets/head_avatar.dart';
 import '../widgets/pixel_ui.dart';
 import '../widgets/fight_pick_card.dart';
@@ -191,7 +193,7 @@ import 'tower/tower_backdrop.dart' show towerFightScene;
 import 'tower/tower_death_moment.dart' show TowerDeathMoment;
 import '../data/tower/tower_death_line.dart' show towerDeathTitleKey;
 import 'tower/ink/ink_kit.dart'
-    show InkSlantPanel, TowerPanelLayout, towerPanelLayout;
+    show InkButton, InkSlantPanel, TowerPanelLayout, towerPanelLayout;
 import 'fight/fight_boss_scene.dart';
 import 'fight/fight_boss_anim.dart';
 import 'fight/fight_panel_fx.dart';
@@ -523,13 +525,18 @@ class _FightScreenState extends ConsumerState<FightScreen>
   TrackerAimApi? _aimApi;
   final ValueNotifier<int> _trackerTick = ValueNotifier(0);
 
+  /// The foes' own dice (foe_real_dice.dart): the screen's hooks, ticked
+  /// when a throw lands or a foe starts or ends its turn.
+  FoeRealDiceApi? _foeDiceApi;
+  final ValueNotifier<int> _foeDiceTick = ValueNotifier(0);
+
   /// The Tower's practice fight (EncounterModifiers.practiceFaces): the
   /// hero's fixed faces still to land, in order (the ranger's go through
   /// the Trail's deck instead, so that its next face shows true).
   late final List<int> _practiceLeft = [...widget.modifiers.practiceFaces];
 
   /// The hero whose words the labels were in before this fight opened
-  /// (app_strings.dart's labelCalling), given back as it closes.
+  /// (app_strings.dart's labelCallingOverride), given back as it closes.
   String? _labelCallingBefore;
 
   /// The Carver's starters (carver_core.dart): which play, and this
@@ -991,9 +998,16 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // The starters unlock by Tower floor (starters_by_floor.dart).
     starterTowerFloor =
         widget.modifiers.tower ? widget.modifiers.towerFloor : 0;
+    // The foes' own dice: the screen's hooks (foe_real_dice.dart).
+    if (widget.modifiers.foeRealDice) {
+      foeRealDiceApi = _foeDiceApi = FoeRealDiceApi(
+          changes: _foeDiceTick,
+          throws: _foeThrows,
+          foesTurn: () => _foeTurn || _foePhase);
+    }
     // The fight's own hero words its calling's labels (app_strings.dart).
-    _labelCallingBefore = labelCalling;
-    labelCalling = session.professionId;
+    _labelCallingBefore = labelCallingOverride;
+    labelCallingOverride = session.professionId;
     _drawer = drawerCoreFor(session.professionId);
     // A climb begun before the Carver's rules keeps the warrior it began
     // with (EncounterModifiers.towerCarver).
@@ -1098,7 +1112,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     }
     _drawerTick.dispose();
     starterTowerFloor = 0;
-    labelCalling = _labelCallingBefore;
+    labelCallingOverride = _labelCallingBefore;
     _carverTick.dispose();
     if (_edgeApi != null && identical(inkerEdgeApi, _edgeApi)) {
       inkerEdgeApi = null;
@@ -1112,6 +1126,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
       trackerAimApi = null;
     }
     _trackerTick.dispose();
+    if (_foeDiceApi != null && identical(foeRealDiceApi, _foeDiceApi)) {
+      foeRealDiceApi = null;
+    }
+    _foeDiceTick.dispose();
     if (_heldUpright) releaseFightUpright();
     _luckyDieTourTimer?.cancel();
     _foePhaseTimer?.cancel();
@@ -1153,7 +1171,28 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   /// [setState] for the part files: it is @protected, so the extensions
   /// on this state (see fight/) call this instead.
-  void _update(VoidCallback fn) => setState(fn);
+  void _update(VoidCallback fn) {
+    setState(fn);
+    if (_foeDiceApi != null) _foeDiceTick.value++;
+  }
+
+  /// This round's foe throws, in turn order (FoeRealDiceApi.throws).
+  List<FoeDieThrowView> _foeThrows() => [
+        for (final e in _enemies)
+          if (e.pendingMove?.roll case final roll?)
+            FoeDieThrowView(
+              enemyKey: e.key,
+              enemyId: e.enemyId,
+              dieId: roll.dieId,
+              face: roll.face,
+              faceType: roll.faceType,
+              step: _foeActing == e.key
+                  ? FoeDieStep.acting
+                  : _foeActed.contains(e.key) || e.pendingSpent
+                      ? FoeDieStep.done
+                      : FoeDieStep.landed,
+            ),
+      ];
 
   /// Members stunned when this round began. Their stun counts down at the
   /// start of the round (a one-turn stun is gone by the time the dice

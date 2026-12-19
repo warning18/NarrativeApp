@@ -2,6 +2,7 @@
 // rolls, its steps and their words, the fight it plays, and the offer
 // ("A practice fight first?" on a calling's first climb, "Play the tutorial
 // again?" after it). Each calling's walk-through: practice_fight_*_test.
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,8 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/tutorial/guide_tour.dart'
+    show guidePortraitAsset;
 import 'package:narrative_data_app/tutorial/practice_fight.dart';
 
 import 'skill_fight_harness.dart' show settle;
@@ -129,7 +132,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
-    expect(find.text('A practice fight first?'), findsOneWidget);
+    expect(find.text('Practice with Vica first?'), findsOneWidget);
     expect(find.byKey(const Key('practice_mute')), findsNothing,
         reason: 'the first offer is always made');
     await tester.tap(find.text('Skip'));
@@ -138,7 +141,7 @@ void main() {
     expect(find.text('Enter Battle'), findsNothing);
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
-    expect(find.text('Play the tutorial again?'), findsOneWidget);
+    expect(find.text('Practice with Vica again?'), findsOneWidget);
     // "Don't ask again": the next climb goes straight on.
     await tester.tap(find.byKey(const Key('practice_mute')));
     await settle(tester);
@@ -151,5 +154,17 @@ void main() {
     expect(done, 3, reason: 'not asked again');
     // Another calling's first climb asks "first?" again.
     expect(await practiceOfferedCallings(), {'rogue'});
+  });
+
+  test('the guide speaks the practice: her name and her portrait', () {
+    for (final calling in _callings) {
+      for (final step in practiceStepsFor(calling)) {
+        expect(step.speaker, PracticeSpeaker.guide, reason: step.textKey);
+      }
+    }
+    for (final alignment in ['Good', 'Evil', 'Neutral']) {
+      expect(File(guidePortraitAsset(alignment)).existsSync(), isTrue,
+          reason: alignment);
+    }
   });
 }

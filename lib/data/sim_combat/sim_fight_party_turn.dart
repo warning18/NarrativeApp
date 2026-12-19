@@ -114,6 +114,7 @@ extension _SimFightPartyTurn on _SimFight {
                 enemyCurrentHealth: e.health,
                 enemyMaxHealth: e.maxHealth,
                 random: random,
+                heroCalling: c.professionId,
               ).move
             : resolveEnemyMove(
                 enemy: {...e.data, 'damage': e.damage},

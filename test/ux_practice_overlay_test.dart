@@ -12,6 +12,34 @@ import 'package:narrative_data_app/widgets/practice_overlay.dart';
 import 'support/pump.dart';
 
 void main() {
+  testWidgets('the guide speaks with her portrait; no speaker, no title',
+      (tester) async {
+    usePhone(tester, const Size(360, 780));
+    Widget hint({String title = 'Vica', String? portrait}) => MaterialApp(
+        home: Scaffold(
+            body: LayoutBuilder(
+                builder: (context, box) => PracticeHint(
+                    size: box.biggest,
+                    target: null,
+                    title: title,
+                    portrait: portrait,
+                    text: 'Roll your die.',
+                    counter: '1 of 6',
+                    nextLabel: 'Next',
+                    skipLabel: 'Skip',
+                    onNext: () {},
+                    onSkip: () {}))));
+    await tester.pumpWidget(hint(
+        portrait:
+            'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png'));
+    expect(find.byKey(const Key('practice_coach_dog')), findsOneWidget);
+    expect(find.text('Vica'), findsOneWidget);
+    await tester.pumpWidget(hint(title: ''));
+    expect(find.byKey(const Key('practice_coach_dog')), findsNothing);
+    expect(find.byKey(const Key('practice_speaker')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the hint dims, frames the target and answers Next and Skip',
       (tester) async {
     usePhone(tester, const Size(360, 780));

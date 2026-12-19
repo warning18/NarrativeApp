@@ -455,7 +455,14 @@ Future<void> _guard(
   }
 }
 
-void main() {
+/// The cases of this file run with the foes of the move lists (the climbs
+/// saved before v2.10.393); the file named `*_real_dice_test.dart` runs them
+/// with the foes' own dice (the Tower's default since), in a process of its
+/// own: the two modes share the app's statics.
+void main() => runCases(real: false);
+
+void runCases({required bool real}) {
+  setUp(() => foesRealDice = real);
   // What a test loaded stays in these caches as futures of its own zone: the
   // next test's floor screen would wait on them for ever.
   setUp(() {
@@ -494,8 +501,11 @@ void main() {
       between: true,
       untouchedAs: 'after Confirm',
       // The second foe poisons the hero: the antidote comes on the bar as
-      // it acts.
-      controls: const [_potion, _antidote, _bolt],
+      // it acts. With their own dice the poison comes on a Skill face, at
+      // the foe's odds: no seed in 24 gave it in the round watched, so the
+      // antidote is judged by the move-list run alone.
+      controls:
+          real ? const [_potion, _bolt] : const [_potion, _antidote, _bolt],
       scene: (fight, poking) async {
         // Round 1 is played untouched: its throw is case 1's.
         await fight.playHand();

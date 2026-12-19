@@ -329,9 +329,13 @@ extension _FightView on _FightScreenState {
               ],
               const SizedBox(height: 16),
               if (widget.modifiers.tower)
-                PixelButton(
-                  key: const Key('fight_enter_battle'),
+                // An ink-and-paper button, the Tower's look (v2.10.391).
+                InkButton(
+                  buttonKey: const Key('fight_enter_battle'),
                   label: tr(ref, 'enter_battle_button'),
+                  paper: true,
+                  height: 52,
+                  minWidth: double.infinity,
                   onPressed: equippedDie == null
                       ? null
                       : () => _startFight(skills, items),
@@ -766,17 +770,42 @@ extension _FightView on _FightScreenState {
                                       v.enemyKey: _foeTrayKeys.putIfAbsent(
                                           v.enemyKey, GlobalKey.new),
                                   })
-                            : FoeDieThrow(
-                                views: _foeDiceViews,
-                                ambush: _isAmbushRound,
-                                seed: _roundsStarted,
-                                lead: _foeTime(foeThrowBannerMs),
-                                tumble: _foeTime(foeThrowTumbleMs),
-                                trayKeys: {
-                                    for (final v in _foeDiceViews)
-                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                          v.enemyKey, GlobalKey.new),
-                                  }),
+                            : widget.modifiers.foeRealDice
+                                ? FoeRealDieThrow(
+                                    views: _foeDiceViews,
+                                    throws: {
+                                      for (final t in _foeThrows())
+                                        t.enemyKey: t,
+                                    },
+                                    fullFaces: {
+                                      for (final e in _enemies)
+                                        if (e.isAlive && e.pendingMove != null)
+                                          e.key: FoeDieFaceView.of(
+                                              foeDieFaceOfMove(
+                                                  e.pendingMove!.move),
+                                              TelegraphTier.full),
+                                    },
+                                    ambush: _isAmbushRound,
+                                    seed: _roundsStarted,
+                                    lead: _foeTime(foeThrowBannerMs),
+                                    tumble: _foeTime(foeThrowTumbleMs),
+                                    stagger: _foeTime(foeRealStaggerMs),
+                                    trayKeys: {
+                                      for (final v in _foeDiceViews)
+                                        v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                            v.enemyKey, GlobalKey.new),
+                                    })
+                                : FoeDieThrow(
+                                    views: _foeDiceViews,
+                                    ambush: _isAmbushRound,
+                                    seed: _roundsStarted,
+                                    lead: _foeTime(foeThrowBannerMs),
+                                    tumble: _foeTime(foeThrowTumbleMs),
+                                    trayKeys: {
+                                        for (final v in _foeDiceViews)
+                                          v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                              v.enemyKey, GlobalKey.new),
+                                      }),
                       ),
                     ),
                   ),
@@ -1106,6 +1135,7 @@ extension _FightView on _FightScreenState {
           : dieSkinOf(actor.equippedDiceId),
       shape: dieShapeOf(actor.dieFaces.length),
       artId: actor.equippedDiceId,
+      compactBurst: widget.modifiers.tower && cube < 70,
       held: locked,
       keywords: face?.keywords ?? const {},
       element: face == null ? 'None' : _elementFor(face, skills),
@@ -1251,7 +1281,8 @@ extension _FightView on _FightScreenState {
               ],
             ),
           ),
-          const SizedBox(height: 3),
+          // The labels clear the landing ring: a little lower under a small die.
+          SizedBox(height: widget.modifiers.tower && cube < 70 ? 16 : 3),
           // A fixed height: the name scales down with a big text setting
           // instead of pushing the tile's column past its box (#1100).
           SizedBox(

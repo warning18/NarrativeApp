@@ -54,7 +54,10 @@ void main() {
     // v2.10.382 (the skill pools' guard put the cleric at 17 of 60, over
     // the ceiling; its foes ×1.10, was 1.035, towerR11ProfessionScale): was
     // 13 / 1425.
-    expect(pin, (top: 15, floorSum: 1436));
+    // v2.10.393 (the foes roll their own dice in new climbs, their blow
+    // matched per calling; on 3,000 seeds the cleric's top within 0.8 of
+    // the move lists'): was 15 / 1436.
+    expect(pin, (top: 12, floorSum: 1343));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -67,6 +70,9 @@ void main() {
     // 60 seeds, the large sweeps put it near 16 %): was 5 / 1216.
     // v2.10.382 (the skill pools no longer deal the skills a hero never
     // earns that way): was 11 / 1482.
-    expect(pin, (top: 12, floorSum: 1414));
+    // v2.10.393 (the foes roll their own dice in new climbs, their blow
+    // matched per calling; on 3,000 seeds the mage's top within 0.8 of the
+    // move lists'): was 12 / 1414.
+    expect(pin, (top: 15, floorSum: 1416));
   });
 }

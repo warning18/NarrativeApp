@@ -6,7 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show skillDisplayName;
+import '../../combat/dice_faces.dart' show skillDescriptionOf, skillDisplayName;
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart' show trFor;
@@ -32,7 +32,7 @@ String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
     // What the skill does, from the skills' own text (v2.10.311, the user:
     // "I should be able to tap on any face to see what it does").
     final row = id == null ? null : skills?[id];
-    final words = row is Map ? '${row['description'] ?? ''}' : '';
+    final words = row is Map ? skillDescriptionOf(row, language: lang) : '';
     return words.isEmpty ? name : '$name: $words';
   }
   final name = '${face['faceName'] ?? face['type']} ${face['value']}';

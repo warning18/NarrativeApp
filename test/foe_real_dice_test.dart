@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart';
+import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/foe_real_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -120,6 +121,7 @@ void main() {
       () {
     final data = towerDataFromAssets();
     addTearDown(() => foeRealDiceOverride = null);
+    foeRealDiceOverride = false;
     final off = towerStart(
         seed: 3, raceId: 'human', professionId: 'warrior', data: data);
     expect(off.foeRealDice, isFalse);
@@ -155,14 +157,53 @@ void main() {
     final row = find.byKey(const Key('tower_foe_real_dice_setting'));
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
+    // On by default since v2.10.393; the row turns it off, and back on.
+    expect(container.read(towerFoeRealDiceProvider), isTrue);
+    await tester.tap(row);
+    await tester.pump();
     expect(container.read(towerFoeRealDiceProvider), isFalse);
     await tester.tap(row);
     await tester.pump();
     expect(container.read(towerFoeRealDiceProvider), isTrue);
   });
 
-  test('the trial is off', () {
-    expect(foeRealDiceLive, isFalse);
-    expect(foeRealDiceOn, isFalse);
+  test(
+      'on for new climbs since v2.10.393 (the user: "enemy die like the '
+      'player\'s")', () {
+    expect(foeRealDiceLive, isTrue);
+    expect(foeRealDiceOn, isTrue);
+  });
+
+  test("a foe die's blows, scaled by the hero's calling, the trial's own", () {
+    // Each calling's scale is the one the sweep matched to its climb
+    // without the dice (within a point at Heat 0 and 3).
+    expect(foeDieDamageScaleByCalling.keys.toSet(),
+        {'mage', 'warrior', 'rogue', 'cleric', 'ranger'});
+    for (final scale in foeDieDamageScaleByCalling.values) {
+      expect(scale, inInclusiveRange(1.0, 1.05));
+    }
+    expect(foeDieDamageScaleOf('nobody'), 1.0);
+    // The same face, a mage's foe hits harder by its scale.
+    FoeDieRoll roll(String calling) => rollFoeDie(
+          enemyId: 'slum_thug',
+          enemy: {
+            ...(towerDataFromAssets().enemies['slum_thug'] as Map)
+                .cast<String, dynamic>(),
+            'damage': 100,
+            'skillMoves': const <dynamic>[],
+          },
+          skills: const {},
+          enemyCurrentHealth: 10,
+          enemyMaxHealth: 10,
+          random: Random(1),
+          heroCalling: calling,
+        );
+    expect(roll('nobody').move.damage, 100);
+    expect(roll('mage').move.damage,
+        (100 * foeDieDamageScaleByCalling['mage']!).round());
+  });
+
+  test('only a Tower fight throws them: a story fight never', () {
+    expect(EncounterModifiers.none.foeRealDice, isFalse);
   });
 }

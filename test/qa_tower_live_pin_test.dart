@@ -260,8 +260,13 @@ void main() {
   // secret, a sub-clan's, a fusion, an ascension or a merge-only legendary;
   // the cleric's foes ×1.10 on rules 11 and up, was 1.035): these were
   // 6 / 116 / 7131 and 79 / 374 / 11714.
-  const none = (top: 6, floor20: 106, floorSum: 7098);
-  const all = (top: 75, floor20: 372, floorSum: 11533);
+  // v2.10.393 (the foes roll their own dice in new climbs, the user's
+  // "enemy die like the player's", their blow matched per calling,
+  // foe_real_dice.dart): these were 6 / 106 / 7098 and 75 / 372 / 11533.
+  // On 3,000 seeds a calling, Heats 0 and 3, the top is within 0.8 of the
+  // move lists' for every calling (the PR's table).
+  const none = (top: 5, floor20: 89, floorSum: 6942);
+  const all = (top: 70, floor20: 358, floorSum: 11376);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

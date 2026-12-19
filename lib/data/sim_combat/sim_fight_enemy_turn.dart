@@ -214,6 +214,7 @@ extension _SimFightEnemyTurn on _SimFight {
                   enemyCurrentHealth: e.health,
                   enemyMaxHealth: e.maxHealth,
                   random: random,
+                  heroCalling: c.professionId,
                   elementsHitThisRound: e.elementsHit,
                 ).move
               : resolveEnemyMove(

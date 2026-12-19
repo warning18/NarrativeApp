@@ -41,6 +41,12 @@ enum TowerSeason { winter, spring, summer, autumn }
 /// Whether the seasons show at all.
 bool towerSeasonsLive = true;
 
+/// Whether the leaves and petals fall over the floor and rest on its pieces
+/// (off since v2.10.391, the user's note of 19 December: no falling leaves).
+/// The code stays; a test may turn them back on. Frost and snow are not
+/// leaves: they stay.
+bool towerSeasonLeavesOn = false;
+
 /// The season of floor [floor] of a climb, in the order of the year: spring
 /// over the Lower Stairs (1 to 10), summer then autumn over the Middle Halls
 /// (11 to 15, 16 to 20), winter over the Crown (21 to 30). The only place that
