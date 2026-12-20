@@ -69,6 +69,8 @@ void main() {
       final p = value as Map<String, dynamic>;
       expect(p, contains('towerName'), reason: key);
       expect(p, contains('towerName_fr'), reason: key);
+      expect(p, contains('towerDescription'), reason: key);
+      expect(p, contains('towerDescription_fr'), reason: key);
       final tower = '${p['towerName']}'.trim();
       expect(
           towerCallingName(p, key), tower.isEmpty ? p['professionName'] : tower,
@@ -94,5 +96,37 @@ void main() {
     expect(tower.nameOfChoice(p, 'warrior'), 'Carver');
     expect(tower.nameOfChoice(p, 'mage'), 'Drawer');
     expect(tower.recordOf(p, 'warrior')['professionName'], 'Carver');
+  });
+
+  test('the Tower description: towerDescription, else the description', () {
+    expect(towerCallingDescription({'description': 'Front-line fighters.'}),
+        'Front-line fighters.');
+    expect(
+        towerCallingDescription(
+            {'description': 'Front-line fighters.', 'towerDescription': ' '}),
+        'Front-line fighters.');
+    expect(
+        towerCallingDescription({
+          'description': 'Front-line fighters.',
+          'towerDescription': 'They cut their strength into steel.',
+        }),
+        'They cut their strength into steel.');
+    expect(towerCallingDescription(null), '');
+    final book = ChoiceBook(
+      races: const {},
+      professions: {
+        'warrior': {
+          'professionName': 'Warrior',
+          'description': 'Front-line fighters.',
+          'towerDescription': 'They cut their strength into steel.',
+        },
+      },
+      trees: const {},
+      data: ClanData.empty,
+    );
+    const p = ChoiceBook.folderProfessions;
+    expect(book.recordOf(p, 'warrior')['description'], 'Front-line fighters.');
+    expect(book.forTower().recordOf(p, 'warrior')['description'],
+        'They cut their strength into steel.');
   });
 }

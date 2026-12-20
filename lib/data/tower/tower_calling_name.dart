@@ -4,7 +4,8 @@
 // Cleric and the Ranger. professions.json's `towerName` (and
 // `towerName_fr`, laid over it in French like every `_fr` field,
 // frenchOverlay) holds it; empty, the Tower says the calling's
-// professionName as the story does.
+// professionName as the story does. `towerDescription` likewise stands for
+// the calling's description.
 
 /// [profession]'s (the record of calling [id]) name on the Tower's screens:
 /// its `towerName` when set, else its `professionName`, else [id].
@@ -13,6 +14,14 @@ String towerCallingName(Map<String, dynamic>? profession, String id) {
   if (tower.isNotEmpty) return tower;
   final name = profession?['professionName']?.toString().trim() ?? '';
   return name.isEmpty ? id : name;
+}
+
+/// [profession]'s description on the Tower's screens: its
+/// `towerDescription` when set, else its `description` ('' without one).
+String towerCallingDescription(Map<String, dynamic>? profession) {
+  final tower = profession?['towerDescription']?.toString().trim() ?? '';
+  if (tower.isNotEmpty) return tower;
+  return profession?['description']?.toString() ?? '';
 }
 
 /// [towerCallingName] of calling [id] in the [professions] table.

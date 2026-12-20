@@ -759,6 +759,15 @@ final DbSchema professionsSchema = DbSchema(
         type: FieldType.text),
     FieldSchema(
         key: 'towerName_fr', label: 'Tower Name (FR)', type: FieldType.text),
+    // Its Tower description (v2.10.401); empty, the description.
+    FieldSchema(
+        key: 'towerDescription',
+        label: 'Tower Description (empty: the Description)',
+        type: FieldType.multilineText),
+    FieldSchema(
+        key: 'towerDescription_fr',
+        label: 'Tower Description (FR)',
+        type: FieldType.multilineText),
     FieldSchema(
         key: 'tag',
         label: 'Tag (the role on the picker: Bulwark, Caster…)',

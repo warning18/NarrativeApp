@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.401+1483]
 
-- For the Tower's own names of the callings (the user's pick: the Carver, the Inker, the Kindler and the Tracker in the Tower, the Warrior, the Rogue, the Cleric and the Ranger in the story; Narrative writes them next): a calling can now carry a Tower name, and every Tower screen that names a calling reads it (the calling tiles, cards and summary of the Tower's hero choice, the mastery card at the end of a climb, the best Heat by calling). Empty, the Tower says the story's name. Nothing reads differently yet.
+- For the Tower's own names of the callings (the user's pick: the Carver, the Inker, the Kindler and the Tracker in the Tower, the Warrior, the Rogue, the Cleric and the Ranger in the story; Narrative writes them next): a calling can now carry a Tower name and a Tower description, and every Tower screen that names a calling reads them (the calling tiles, cards and summary of the Tower's hero choice, the mastery card at the end of a climb, the best Heat by calling). Empty, the Tower says the story's name. Nothing reads differently yet.
 
 ## [2.10.399+1481]
 

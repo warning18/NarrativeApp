@@ -50,15 +50,20 @@ class ChoiceBook {
   ChoiceBook._copy(
       this.races, this.professions, this.trees, this.data, this.matrix);
 
-  /// The book as the Tower reads it (v2.10.401): each calling named by its
-  /// Tower name, its `towerName` when set (tower_calling_name.dart), on
-  /// every card, tile and summary that names it. The story's book stays.
+  /// The book as the Tower reads it (v2.10.401): each calling named and
+  /// described by its Tower name and description, its `towerName` and
+  /// `towerDescription` when set (tower_calling_name.dart), on every card,
+  /// tile and summary. The story's book stays.
   ChoiceBook forTower() => ChoiceBook._copy(
       races,
       {
         for (final MapEntry(:key, :value) in professions.entries)
           key: value is Map<String, dynamic>
-              ? {...value, 'professionName': towerCallingName(value, key)}
+              ? {
+                  ...value,
+                  'professionName': towerCallingName(value, key),
+                  'description': towerCallingDescription(value),
+                }
               : value,
       },
       trees,
