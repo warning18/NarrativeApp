@@ -163,8 +163,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     Map<String, dynamic> professions,
     Map<String, dynamic> skills,
   ) {
-    final book = ref.watch(choiceBookProvider);
-    if (book == null) return const InkLoading();
+    final story = ref.watch(choiceBookProvider);
+    if (story == null) return const InkLoading();
+    // The Tower names its callings its own way (tower_calling_name.dart).
+    final book = _tower ? story.forTower() : story;
     final raceIds = races.keys.toList()..sort();
     final professionIds = professions.keys.toList()..sort();
     final theme = Theme.of(context);
