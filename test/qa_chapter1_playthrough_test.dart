@@ -279,7 +279,7 @@ void main() {
       // the character sheet after creation: Continue (below the fold)
       if (!has('rp_start') &&
           here == '0' &&
-          find.text('Human · Warrior').evaluate().isNotEmpty) {
+          find.text('Human · Carver').evaluate().isNotEmpty) {
         final c = find.widgetWithText(FilledButton, 'Continue');
         if (c.evaluate().isEmpty) {
           final sc = find.byType(Scrollable).evaluate().isEmpty

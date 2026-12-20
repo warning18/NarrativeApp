@@ -74,7 +74,7 @@ void main() {
     _namesWhole(tester, _races);
     await tester.tap(find.byKey(const Key('rp_step_calling')));
     await tester.pump();
-    await _until(tester, find.text('Guerrier'));
+    await _until(tester, find.text('Graveur'));
     _namesWhole(tester, _professions);
     expect(tester.takeException(), isNull);
   });
