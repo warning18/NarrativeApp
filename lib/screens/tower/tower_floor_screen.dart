@@ -54,6 +54,7 @@ import 'tower_bonfire.dart';
 import 'tower_foe_banner.dart';
 import 'tower_map_scrap.dart' show showTowerMapScrap, towerHasMapScrap;
 import 'tower_market_screen.dart';
+import 'tower_merchant_hint.dart';
 import 'tower_merchant_keeper.dart';
 import 'tower_discovery.dart';
 import 'tower_tabs_clear.dart';
@@ -360,7 +361,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       key: ValueKey('foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
       enabled: !_busy,
       readable: !towerDiceUnreadable(ahead, data),
-      onEnter: () => resting ? _climbOn(run, data) : _fight(run, data),
+      // A merchant's landing: the store is left as Back to the stair did,
+      // then the fight (v2.10.406).
+      onEnter: () => resting
+          ? _climbOn(run, data)
+          : _merchantNow(run, towerEventOf(run, data))
+              ? _fight(towerLeaveStore(run), data)
+              : _fight(run, data),
       foes: [
         for (var i = 0; i < floor.enemyIds.length; i++)
           TowerFoeInfo(
@@ -376,6 +383,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       ],
     );
   }
+
+  /// The merchant's panel up on a merchant's landing (`seed:floor`), and the
+  /// landings whose merchant has been tapped once (no more hint there).
+  String? _storeUp;
+  final Set<String> _merchantMet = {};
 
   /// Each return to the fire (a fight fought or turned back): the banner
   /// starts again with its plate away.
@@ -742,7 +754,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // An ordinary floor with nothing else on it: the hero sits by a bonfire on
     // the plate (the foes' preview stays on any other floor).
     final bonfire = _bonfireNow(run, data, event);
-    _bonfireShown = bonfire;
     // A Market (a fixed shop, a Market door): its own room of three stalls
     // (v2.10.276, tower_market_screen.dart).
     final market = towerMarketScreenOn ? towerMarketOf(run, data) : null;
@@ -756,6 +767,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // A merchant's floor with its store open: the keeper sits by the bonfire
     // with his stall, on the floor's own picture (v2.10.271).
     final merchant = _merchantNow(run, event);
+    _bonfireShown = bonfire || merchant;
+    final storeKey = '${run.seed}:${run.floor}';
     // How the last event moved the run, for the rail: an arrow down a fall,
     // up a skip, ending on this floor.
     final last = event?.result;
@@ -833,10 +846,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       band: towerGroundKeyOf(run.floor),
                       raceId: run.raceId,
                       professionId: run.professionId,
-                      keeperSheet: merchant
+                      // The merchant across the fire, the hero in his seat
+                      // (v2.10.406).
+                      guest: merchant
                           ? towerKeeperSheet(towerMerchantKeeperOf(run))
                           : null,
-                      stall: merchant)
+                      guestWalksIn: merchant &&
+                          towerKeeperWalksIn(towerMerchantKeeperOf(run)))
                   : null,
               // The picture of the event on offer (the parley's guardian), until it
               // is chosen; the floor's own otherwise.
@@ -1146,7 +1162,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                           onFightWith: (id) => _fightWith(id, data),
                                                                                           onParley: (talk) => _parley(run, data, talk),
                                                                                           onBuy: (id) => _buy(run, data, id),
-                                                                                          onLeaveStore: () => _leaveStore(run),
+                                                                                          // By the fire, Back to the stair only closes the
+                                                                                          // panel: the flag leaves the store for the fight.
+                                                                                          onLeaveStore: merchant ? () => setState(() => _storeUp = null) : () => _leaveStore(run),
+                                                                                          storeShown: !merchant || _storeUp == storeKey,
                                                                                           onBargain: (take) => _bargain(run, data, take),
                                                                                           onShortcut: (take) => ref.read(towerProvider.notifier).setRun(towerChooseShortcut(run, data, take)),
                                                                                         ),
@@ -1160,7 +1179,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             ),
             // The next foe's banner by the bonfire: above the floor's scroll so a tap
             // reaches it.
-            if (bonfire)
+            if (bonfire || merchant)
               Positioned.fill(
                 child: LayoutBuilder(builder: (context, box) {
                   final at = towerBannerPos(Size(box.maxWidth, box.maxHeight),
@@ -1168,6 +1187,43 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   return Stack(children: [
                     Positioned(
                         left: at.dx, top: at.dy, child: _foeBanner(run, data)),
+                  ]);
+                }),
+              ),
+            // The merchant across the fire (v2.10.406): a tap opens his panel;
+            // until it has been opened once a plate says so.
+            if (merchant && _bookmark == null && _storeUp != storeKey)
+              Positioned.fill(
+                child: LayoutBuilder(builder: (context, box) {
+                  final seat = towerGuestSeatRect(
+                      Size(box.maxWidth, box.maxHeight),
+                      towerGroundKeyOf(run.floor));
+                  return Stack(clipBehavior: Clip.none, children: [
+                    Positioned.fromRect(
+                      rect: seat,
+                      child: GestureDetector(
+                        key: const Key('tower_merchant_figure'),
+                        behavior: HitTestBehavior.opaque,
+                        // Straight to his panel: the event's card is the
+                        // figure itself here.
+                        onTap: () => setState(() {
+                          _storeUp = storeKey;
+                          _merchantMet.add(storeKey);
+                          _eventIntroSeen = '$storeKey:merchant';
+                        }),
+                      ),
+                    ),
+                    if (!_merchantMet.contains(storeKey))
+                      Positioned(
+                        left: seat.center.dx - 95,
+                        width: 190,
+                        bottom: box.maxHeight - seat.top + 6,
+                        child: IgnorePointer(
+                          child: Center(
+                              child: TowerMerchantHint(
+                                  text: tr(ref, 'tower_merchant_tap'))),
+                        ),
+                      ),
                   ]);
                 }),
               ),
@@ -1212,12 +1268,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             if (_bookmark == null)
               const Positioned(
                   top: 84, left: 12, right: 12, child: TowerRevealLine()),
-            if (_bookmark == null && bonfire)
+            if (_bookmark == null && (bonfire || merchant))
               Positioned.fill(
                 child: LayoutBuilder(builder: (context, box) {
                   final seat = towerHeroSeatRect(
                       Size(box.maxWidth, box.maxHeight),
-                      towerGroundKeyOf(run.floor));
+                      towerGroundKeyOf(run.floor),
+                      centred: merchant);
                   return Stack(children: [
                     Positioned.fromRect(
                       rect: seat,
@@ -1233,7 +1290,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   ]);
                 }),
               ),
-            if (_bookmark == null && bonfire)
+            if (_bookmark == null && (bonfire || merchant))
               Positioned(
                   bottom: 14 + MediaQuery.paddingOf(context).bottom,
                   left: 0,
@@ -1331,7 +1388,13 @@ class _FloorIntro extends ConsumerWidget {
     this.onBargain,
     this.onFace,
     this.event,
+    this.storeShown = true,
   });
+
+  /// Whether an open merchant's panel is up (v2.10.406): on a merchant's
+  /// landing by the fire it opens by a tap on the merchant and closes back
+  /// to the scene.
+  final bool storeShown;
 
   /// The setback's check waiting (the event modal): Face it rolls it.
   final VoidCallback? onFace;
@@ -1401,11 +1464,15 @@ class _FloorIntro extends ConsumerWidget {
             ? 2
             : 3;
     final danger = floor.kind != TowerFloorKind.fight;
-    final bonfire = _bonfireNow(run, data, event);
+    final storeOpen =
+        (event?.storeOpen ?? false) && event?.kind == TowerEventKind.merchant;
+    // A merchant's landing with the panel closed (v2.10.406): it reads as a
+    // rest by the fire, the merchant seated in the scene.
+    final restMerchant = storeOpen && !storeShown;
+    final bonfire = _bonfireNow(run, data, event) || restMerchant;
     final windUps = towerFoeWindUpOf(run, data);
     final dice = towerDiceOf(run, data, clans: ref.watch(clanDataProvider));
-    final storeAlone =
-        (event?.storeOpen ?? false) && event?.kind == TowerEventKind.merchant;
+    final storeAlone = storeOpen && storeShown;
     final hp = hero.maxHealth <= 0
         ? 0.0
         : (run.health / hero.maxHealth).clamp(0.0, 1.0);
@@ -1534,7 +1601,7 @@ class _FloorIntro extends ConsumerWidget {
                 TowerEventCard(e,
                     onParley: onParley, foeId: floor.enemyIds.first),
               ],
-              if (e.kind == TowerEventKind.merchant ||
+              if ((e.kind == TowerEventKind.merchant && !restMerchant) ||
                   (e.kind == TowerEventKind.bargain && modalCard == null)) ...[
                 const SizedBox(height: 6),
                 TowerEventCard(e,

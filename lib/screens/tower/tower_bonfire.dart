@@ -201,6 +201,23 @@ Rect towerHeroSeatRect(Size size, int band, {bool centred = false}) {
   return Rect.fromLTWH(x - 32 * _k, gy - 60 * _k, 64 * _k, 64 * _k);
 }
 
+/// How far right of the fire the merchant of a merchant's landing sits (the
+/// fire in the middle, the hero to its left; v2.10.406), clear of the flag
+/// at 360 px.
+const double _guestRight = 76;
+
+/// Where the merchant of a merchant's landing sits on a stage of [size] (the
+/// floor screen lays its tap there).
+Rect towerGuestSeatRect(Size size, int band) {
+  final ground = towerBandGround[band] ?? towerBandGround[1]!;
+  final w = size.width, h = size.height;
+  final s = w / 360 > h / 640 ? w / 360 : h / 640;
+  final dy = (h - 640 * s) / 2;
+  final gy = dy + ground.dy * 640 * s;
+  final x = w / 2 + _guestRight;
+  return Rect.fromLTWH(x - 28 * _k, gy - 56 * _k, 56 * _k, 58 * _k);
+}
+
 /// The stage: the fire and the sitting hero on the plate's floor, with the
 /// glow pool, the contact shadows and the warm wall. It fills the backdrop
 /// (TowerBackdrop.stage) and uses the same cover transform as the plate.
@@ -213,7 +230,9 @@ class TowerBonfireStage extends StatefulWidget {
       this.leaving = false,
       this.keeperSheet,
       this.stall = false,
-      this.merchants = const []});
+      this.merchants = const [],
+      this.guest,
+      this.guestWalksIn = false});
 
   final int band;
   final String raceId, professionId;
@@ -228,8 +247,17 @@ class TowerBonfireStage extends StatefulWidget {
   /// front of the fire (towerMerchantSpots), the hero in his seat.
   final List<String> merchants;
 
-  /// A Market's stage keeps the fire in the middle (towerMerchantSpots).
-  bool get centred => merchants.isNotEmpty;
+  /// A merchant's landing (v2.10.406, the user's note of 20 December): the
+  /// hero sits by the fire as on any rest and the merchant (this sitting
+  /// sheet, towerKeeperSheet) sits across it, facing him; tapped, it opens
+  /// the store. [guestWalksIn]: it walks in and sits once the hero is seated,
+  /// else it is there from the start.
+  final String? guest;
+  final bool guestWalksIn;
+
+  /// A Market's stage keeps the fire in the middle (towerMerchantSpots), a
+  /// merchant's landing too.
+  bool get centred => merchants.isNotEmpty || guest != null;
 
   /// The fight is starting: the hero stands and walks off to the right.
   final bool leaving;
@@ -243,7 +271,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1200));
   DateTime _start = DateTime.now();
-  _Sheet? _fire, _hero, _walk;
+  _Sheet? _fire, _hero, _walk, _guest;
   ui.Image? _stall;
   final List<_Sheet?> _merchants = [];
 
@@ -261,9 +289,22 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// out; until then every tick draws.
   double _walkMs = double.infinity;
 
+  /// When the merchant walking in is seated (ms from [_start]), or 0.
+  double _guestDoneMs(double walkMs) =>
+      widget.guest == null || !widget.guestWalksIn || walkMs == double.infinity
+          ? 0
+          : _guestAtMs(walkMs) + _guestWalkMs + _sitFrames * 110;
+
+  /// When the merchant starts walking in: the hero seated, a breath after.
+  double _guestAtMs(double walkMs) => walkMs + 150 + _sitFrames * 110 + 500;
+
+  /// How long the merchant's walk in from the right edge takes.
+  static const double _guestWalkMs = 1600;
+
   void _onTick() {
     final ms = DateTime.now().difference(_start).inMilliseconds;
-    final moving = _leaveAt != null || ms <= _walkMs;
+    final moving =
+        _leaveAt != null || ms <= _walkMs || ms <= _guestDoneMs(_walkMs);
     final seated = ms >= _walkMs + 150 + _sitFrames * 110;
     final key =
         moving ? (-1, ms, 0) : (ms ~/ 150, ms ~/ 500, seated ? -1 : ms ~/ 110);
@@ -318,6 +359,15 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
         if (mounted && i < _merchants.length) {
           setState(() => _merchants[i] = sh);
         }
+      });
+    }
+    final guest = widget.guest;
+    if (guest != null) {
+      _loadSheet(guest, _sitFrames - 1).then((s) async {
+        s ??= await _loadSheet(
+            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
+            _sitFrames - 1);
+        if (mounted) setState(() => _guest = s);
       });
     }
     if (widget.keeperSheet == null) {
@@ -434,6 +484,26 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   frame = 0;
                 }
               }
+              // The merchant across the fire: seated from the start, or
+              // walking in from the right once the hero sits, standing (his
+              // standing frame slides: there is no merchant walk yet), then
+              // sitting down.
+              final guestHome = fireAt + _guestRight;
+              var guestX = guestHome;
+              var guestFrame = _sitFrames - 1;
+              if (widget.guest != null && widget.guestWalksIn && !still) {
+                final at = _guestAtMs(walkMs);
+                if (ms < at) {
+                  guestFrame = -1;
+                } else if (ms < at + _guestWalkMs) {
+                  final t = (ms - at) / _guestWalkMs;
+                  guestX = w + 40 + (guestHome - w - 40) * t;
+                  guestFrame = 0;
+                } else {
+                  guestFrame = ((ms - at - _guestWalkMs) ~/ 110)
+                      .clamp(0, _sitFrames - 1);
+                }
+              }
               return CustomPaint(
                 key: const Key('tower_bonfire'),
                 size: Size(w, h),
@@ -442,6 +512,9 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   hero: sheet,
                   stall: _stall,
                   merchants: _merchants,
+                  guest: _guest,
+                  guestX: guestX,
+                  guestFrame: guestFrame,
                   merchantSpots: widget.merchants.isEmpty
                       ? const []
                       : towerMerchantSpots(
@@ -480,6 +553,9 @@ class _StagePainter extends CustomPainter {
     required this.hero,
     required this.stall,
     required this.merchants,
+    this.guest,
+    this.guestX = 0,
+    this.guestFrame = -1,
     required this.merchantSpots,
     required this.stallRight,
     required this.heroScale,
@@ -498,6 +574,12 @@ class _StagePainter extends CustomPainter {
   /// The merchants' sheets and where each sits (towerMerchantSpots).
   final List<_Sheet?> merchants;
   final List<Offset> merchantSpots;
+
+  /// The merchant of a merchant's landing, where he is and his frame (-1: not
+  /// in yet).
+  final _Sheet? guest;
+  final double guestX;
+  final int guestFrame;
   final double fireX, heroX, groundY, bob, flicker, heroScale, stallRight;
 
   /// Where the plate ends: the fire's light stops there (never on the strip
@@ -594,6 +676,20 @@ class _StagePainter extends CustomPainter {
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, _fireDrop, _fireK);
     if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
+    // The merchant of a merchant's landing, across the fire, facing it.
+    final g = guest;
+    if (g != null && guestFrame >= 0) {
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: Offset(guestX, groundY), width: 74, height: 11),
+          shade);
+      canvas.save();
+      canvas.translate(guestX, 0);
+      canvas.scale(-1, 1);
+      canvas.translate(-guestX, 0);
+      draw(g, guestFrame, guestX, 0, _k);
+      canvas.restore();
+    }
     // The merchants sit in front of the fire, over its base.
     for (var i = 0; i < merchants.length && i < merchantSpots.length; i++) {
       final m = merchants[i];
@@ -629,6 +725,9 @@ class _StagePainter extends CustomPainter {
       old.hero != hero ||
       old.stall != stall ||
       !listEquals(old.merchants, merchants) ||
+      old.guest != guest ||
+      old.guestX != guestX ||
+      old.guestFrame != guestFrame ||
       old.heroScale != heroScale ||
       old.groundY != groundY ||
       old.fireX != fireX ||

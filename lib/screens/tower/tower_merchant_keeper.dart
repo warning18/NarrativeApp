@@ -22,3 +22,12 @@ TowerKeeper towerMerchantKeeper(int seed, int floor) =>
 /// The keeper's sitting-down sheet (9 frames of 64 px, facing the fire).
 String towerKeeperSheet(TowerKeeper keeper) =>
     'assets/visuals/tower_bonfire/merchant_${keeper.name}_sit_east.png';
+
+/// Whether [keeper] walks in to the fire once the hero sits (v2.10.406): the
+/// Hooded Stranger comes in from the stair; the Stair-Chandler keeps his
+/// place by the fire and is there when the hero arrives. A look only.
+bool towerKeeperWalksIn(TowerKeeper keeper) =>
+    towerKeeperWalksInOverride ?? keeper == TowerKeeper.hooded;
+
+/// Tests and pictures: every keeper walks in (true) or is seated (false).
+bool? towerKeeperWalksInOverride;

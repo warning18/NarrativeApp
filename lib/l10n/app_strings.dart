@@ -3907,6 +3907,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Tap again to fight',
     AppLanguage.fr: 'Touchez encore pour combattre',
   },
+  // The merchant seated by the fire on a merchant's landing (v2.10.406).
+  'tower_merchant_tap': {
+    AppLanguage.en: 'Tap the merchant to trade',
+    AppLanguage.fr: 'Touchez le marchand pour commercer',
+  },
   'tower_banner_unread': {
     AppLanguage.en: 'Your Perception cannot read it.',
     AppLanguage.fr: 'Votre Perception ne peut pas le lire.',
