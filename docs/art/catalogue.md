@@ -341,3 +341,6 @@ Low Blow and Hobble redraw (18 Dec, go relayed): `lb_a` (boot kick) and `hb_a` (
 
 ## Merchant walk cycles (20 Dec, Manager's go, cap 6, 2 gens)
 animate_character pixminimax east, 8 frames, on the bearded merchant (2f1dbb68-...) and the hooded one (cf1e4acf-...): 1 gen each; 6 frames picked, snapped to the keeper's palette, 288x48 sheets. `art/handoff/merchant-walk/`, raw `art/pixellab-merchantwalk/raw/`, board `docs/art/boards/merchant-walk.png`.
+
+## Merchant redesign, concept (20 Dec, user: mysterious, cape, very old dark banner, black and neon green; cap 16, 4 gens so far)
+Keeper: pixflux 48x48 img2img from the hooded keeper's east doll (strengths 90, 50, 70; the 70 try kept: black void face under a deep hood, backpack under a long dark cape, green stitched marks); banner: pixflux 64x96, black cloth, neon-green emblem and edge lines, tattered hem (1 try). Board `docs/art/boards/merchant-concept.png`; concept files `art/handoff/merchant-new/`; raw `art/pixellab-merchant2/raw/`. Not wired; sheets wait for the user's pick.
