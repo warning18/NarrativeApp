@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.401+1483]
+
+- For the Tower's own names of the callings (the user's pick: the Carver, the Inker, the Kindler and the Tracker in the Tower, the Warrior, the Rogue, the Cleric and the Ranger in the story; Narrative writes them next): a calling can now carry a Tower name, and every Tower screen that names a calling reads it (the calling tiles, cards and summary of the Tower's hero choice, the mastery card at the end of a climb, the best Heat by calling). Empty, the Tower says the story's name. Nothing reads differently yet.
+
 ## [2.10.399+1481]
 
 - **A foe's die now shows the face of the move it plays.** In the Tower each foe still throws its own die and the face still steers its turn, but a face that didn't get its way used to show anyway: a heart on an unhurt thug that then wound up, a Skill face on a rat that then simply struck. Now the die shows the move's face (a strike the Attack face, a guard the Defend face, a heal the Heal face, a special move a Skill face). The throws and the moves are exactly as before.
