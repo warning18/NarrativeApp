@@ -19,6 +19,8 @@ import '../screens/tower/ink/ink_palette.dart';
 import '../utils/face_style.dart';
 import '../theme/icon_sizes.dart';
 import '../theme/motion.dart';
+import '../theme/palette.dart';
+import '../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'dice_ground.dart';
 import 'dice_throw.dart';
 import 'die_3d.dart';
@@ -103,14 +105,35 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
     });
   }
 
+  /// A Skill (or Mana) side: the move's own pixel icon on a pale plaque ringed
+  /// in the foes' violet when it is the landed one, a star on the plaque
+  /// otherwise; never the bolt, which is the plain blow (v2.10.400).
+  Widget _skillGlyph(String? skillId) => Container(
+        key: const ValueKey('foe_die_skill_face'),
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Palette.amber88.withValues(alpha: 0.92),
+          border: Border.all(color: foeDieColor, width: 2),
+        ),
+        child: skillId == null || skillId.isEmpty
+            ? const Icon(Icons.auto_awesome,
+                size: IconSize.s16, color: foeDieColor)
+            : SkillPixelIcon(skillId, size: IconSize.s32),
+      );
+
   List<DieCubeFace> _facesOf(String dieId, int landed, bool hidden,
-      {int? count}) {
+      {String? skillId, int? count}) {
     final types = foeDieFaces[dieId];
     final plated = diePlateOf(dieId) != null;
-    Widget glyph(String type) => Icon(faceKind(type).icon,
-        size: IconSize.s32,
-        color: plated ? diePlateGlyphColor : inkPaper,
-        shadows: plated ? diePlateGlyphShadows : null);
+    Widget glyph(String type, bool front) => type == 'Skill' || type == 'Mana'
+        ? _skillGlyph(front ? skillId : null)
+        : Icon(faceKind(type).icon,
+            size: IconSize.s32,
+            color: plated ? diePlateGlyphColor : inkPaper,
+            shadows: plated ? diePlateGlyphShadows : null);
     final n = types?.length ?? 6;
     final total = count ?? 6;
     return [
@@ -118,7 +141,7 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
         DieCubeFace(
           glyph: types == null || (slot == 0 && hidden)
               ? dieUnrolledMark()
-              : glyph(types[(landed + slot) % n].$1),
+              : glyph(types[(landed + slot) % n].$1, slot == 0),
           color: foeDieColor,
         ),
     ];
@@ -212,7 +235,8 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
     final dieId = real?.dieId;
     final cube = Die3D(
       key: ValueKey('foe_cube_${v.enemyKey}'),
-      faces: _facesOf(dieId ?? '', real?.face ?? 0, hidden),
+      faces: _facesOf(dieId ?? '', real?.face ?? 0, hidden,
+          skillId: widget.fullFaces[v.enemyKey]?.skillId),
       facets: null,
       accent: foeDieColor,
       size: foeRealCube,
