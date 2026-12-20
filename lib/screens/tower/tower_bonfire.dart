@@ -271,7 +271,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1200));
   DateTime _start = DateTime.now();
-  _Sheet? _fire, _hero, _walk, _guest;
+  _Sheet? _fire, _hero, _walk, _guest, _guestWalk;
   ui.Image? _stall;
   final List<_Sheet?> _merchants = [];
 
@@ -369,6 +369,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
             _sitFrames - 1);
         if (mounted) setState(() => _guest = s);
       });
+      // His walk in (Art's 6 frames of 48 px, v2.10.406), when he walks.
+      if (widget.guestWalksIn) {
+        _loadSheet(guest.replaceFirst('_sit_east', '_walk_east'), 0, 48)
+            .then((s) => mounted ? setState(() => _guestWalk = s) : null);
+      }
     }
     if (widget.keeperSheet == null) {
       _loadSheet(
@@ -485,12 +490,13 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                 }
               }
               // The merchant across the fire: seated from the start, or
-              // walking in from the right once the hero sits, standing (his
-              // standing frame slides: there is no merchant walk yet), then
-              // sitting down.
+              // walking in from the right once the hero sits (Art's walk,
+              // about 8 frames a second; his standing frame slides while it
+              // loads), then sitting down.
               final guestHome = fireAt + _guestRight;
               var guestX = guestHome;
               var guestFrame = _sitFrames - 1;
+              var guestSheet = _guest;
               if (widget.guest != null && widget.guestWalksIn && !still) {
                 final at = _guestAtMs(walkMs);
                 if (ms < at) {
@@ -499,6 +505,10 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   final t = (ms - at) / _guestWalkMs;
                   guestX = w + 40 + (guestHome - w - 40) * t;
                   guestFrame = 0;
+                  if (_guestWalk != null) {
+                    guestSheet = _guestWalk;
+                    guestFrame = ((ms - at) ~/ 125) % 6;
+                  }
                 } else {
                   guestFrame = ((ms - at - _guestWalkMs) ~/ 110)
                       .clamp(0, _sitFrames - 1);
@@ -512,7 +522,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   hero: sheet,
                   stall: _stall,
                   merchants: _merchants,
-                  guest: _guest,
+                  guest: guestSheet,
                   guestX: guestX,
                   guestFrame: guestFrame,
                   merchantSpots: widget.merchants.isEmpty
