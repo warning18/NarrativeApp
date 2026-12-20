@@ -1,0 +1,5 @@
+# Merchant walk cycles (2), hand-off to UX-3 (Tower merchant landing, 2.10.406)
+
+`merchant_bearded_walk_east.png` and `merchant_hooded_walk_east.png`: 6 frames of 48x48 side by side (288x48, same layout as the heroes' `walk_east` sheets), transparent, hard alpha, each pixel snapped to the keeper's own colours (from his standing east doll), facing east (toward the fire). Feet on rows 45-46, the same row as the standing doll (`art/handoff/merchant*/doll/merchant*_east.png`), so they line up with the sit sheets' frame 0, whose standing figure sits at x 8, y 12 in the 64 px canvas (draw the 48 px frame at that offset to hand over to `merchant_*_sit_east.png`). Loop all 6 frames while he walks in; about 8 fps suits the hero walk. The pack and the hood/hat look match the sit sheets.
+Preview: `docs/art/boards/merchant-walk.png` (both, 6 frames), GIFs `docs/art/boards/merchant-walk-bearded.gif` and `-hooded.gif`.
+Made with PixelLab `animate_character` (pixminimax, east only, 8 frames of the keeper's own character, 6 picked evenly). Cost 2 gens of the cap 6.

@@ -338,3 +338,6 @@ Rogue (Quick Hands, Twist the Knife, Low Blow), Cleric (Ember Ward, Bank the Coa
 Twist the Knife redraw (18 Dec, user's request): 3 PixelLab dagger tries (`twist_a/b/c`), the third reduced, the twist ring drawn by code. Starter icons total 17 of the cap 27.
 
 Low Blow and Hobble redraw (18 Dec, go relayed): `lb_a` (boot kick) and `hb_a` (arrow through a boot) picked from 4 tries (4 gens); starter icons total 21 of the cap 27.
+
+## Merchant walk cycles (20 Dec, Manager's go, cap 6, 2 gens)
+animate_character pixminimax east, 8 frames, on the bearded merchant (2f1dbb68-...) and the hooded one (cf1e4acf-...): 1 gen each; 6 frames picked, snapped to the keeper's palette, 288x48 sheets. `art/handoff/merchant-walk/`, raw `art/pixellab-merchantwalk/raw/`, board `docs/art/boards/merchant-walk.png`.
