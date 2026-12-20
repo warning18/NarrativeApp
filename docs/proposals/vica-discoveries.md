@@ -43,6 +43,15 @@ to the key); until then the Drawer would read "Spells".
 | `discover_descent` | After the first win | You won! A second way down opens: the Green Descent. Look for it on the start page. | Gagné ! Une seconde voie s’ouvre : la Descente verte. Cherchez-la sur la page de départ. |
 | `discover_heat` | After the first win | The Heat: the hotter the climb, the more Marks it pays. Pick a level before you start. | La Chaleur : plus l’ascension est chaude, plus elle rapporte de Marques. Choisissez un niveau avant de partir. |
 
+## (d) The face tip
+
+| Key | Trigger | EN | FR |
+|---|---|---|---|
+| `discover_facetip` (proposed) | The first die picked in any fight (`fight_face_tip_seen`, shared with the story) | That little tip says what the face does: a blow, a guard, a heal. Tap a die any time to read it again. | Cette petite bulle dit ce que fait la face : un coup, une garde, un soin. Touchez un dé quand vous voulez la relire. |
+
+The one-line tips themselves (`face_tip_deals`, `face_tip_heals`, `face_tip_blocks`, `face_tip_mana`, `face_tip_status`) are unchanged:
+Vica says the first one, the rest are the game's own words, as the numbers change.
+
 ## Notes
 
 - The trigger of the Heat line is UX-2's call: Heat has an enum entry but no screen gates on it today, and the Green
