@@ -1444,7 +1444,7 @@
     "requiredSkillID": "",
     "isUnlocked": false,
     "unlockedViaMergeOnly": true,
-    "description": "Dwarven stoneskin and the Carver’s iron stance, fused into one immovable bulwark.",
+    "description": "Dwarven stoneskin and the warrior’s iron stance, fused into one immovable bulwark.",
     "healAmount": 8,
     "damageMod": 1,
     "damageMultiplier": 1.0,
@@ -1454,7 +1454,7 @@
     "alignment": "",
     "vfx": "stone_shield",
     "name_fr": "Bastion de pierre",
-    "description_fr": "La peau de pierre naine et la posture de fer du Graveur, fusionnées en un rempart inébranlable.",
+    "description_fr": "La peau de pierre naine et la posture de fer du guerrier, fusionnées en un rempart inébranlable.",
     "battleMessage_fr": "Vous devenez un mur qui a toujours été destiné à se dresser ici."
   },
   "arcane_convergence": {
@@ -1896,7 +1896,7 @@
     "statusMagnitude": 1,
     "vfx": "shadow",
     "enemyOnly": true,
-    "name_fr": "Embuscade du Pisteur",
+    "name_fr": "Embuscade du rôdeur",
     "description_fr": "Un coup surgi de la fumée qui laisse une plaie empoisonnée.",
     "battleMessage_fr": "Le rôdeur se fond dans la fumée et frappe par-derrière !"
   },
