@@ -8,12 +8,30 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.402+1484]
+
+- For the Tower's own lines of the callings (Narrative writes them next): a calling can now carry a Tower playstyle too, the short line under its name on the Tower's hero choice (its card, the summary and the compare sheet). Empty, the Tower shows the story's line. Nothing reads differently yet.
+
+## [2.10.401+1483]
+
+- For the Tower's own names of the callings (the user's pick: the Carver, the Inker, the Kindler and the Tracker in the Tower, the Warrior, the Rogue, the Cleric and the Ranger in the story; Narrative writes them next): a calling can now carry a Tower name and a Tower description, and every Tower screen that names a calling reads them (the calling tiles, cards and summary of the Tower's hero choice, the mastery card at the end of a climb, the best Heat by calling). Empty, the Tower says the story's name. Nothing reads differently yet.
+
+## [2.10.400+1482]
+
+- A foe's Skill face no longer looks like its plain blow (UX). On a Tower foe's die the lightning bolt is now the plain blow only; a special move (a wind-up, a rally, a spell, a curse) shows its own pixel icon on a pale plaque ringed in the foes' violet, and the other Skill and Mana sides of the cube show a star on the same plaque.
+
+## [2.10.399+1481]
+
+- **A foe's die now shows the face of the move it plays.** In the Tower each foe still throws its own die and the face still steers its turn, but a face that didn't get its way used to show anyway: a heart on an unhurt thug that then wound up, a Skill face on a rat that then simply struck. Now the die shows the move's face (a strike the Attack face, a guard the Defend face, a heal the Heal face, a special move a Skill face). The throws and the moves are exactly as before.
+- The person bosses (the Inquisition and the Hollow Court, the turned companions, the claimants…) throw the tempest die like the other bosses: their old die had no Skill face for their special moves. On 3,000 climbs a calling every win rate stays within half a point.
+
 ## [2.10.398+1480]
 
 - Tower, smoother and lighter, with no change to how anything looks (QA's audit):
   - The fire by the bonfire redraws only when its flame, the hero's sitting or his breathing actually changes, instead of on every frame.
   - The moving pieces of the Tower floor (the fire and the hero, the weather, the embers, the pulsing halos and the waving banner) each redraw on their own layer, without redrawing the page under them.
   - Nine Tower screens now share one pair of text styles instead of each declaring its own; before and after pictures are pixel for pixel the same.
+
 ## [2.10.397+1470]
 
 ### Changed
@@ -34,6 +52,7 @@ isn't reconstructable from git history alone.
 ## [2.10.396+1478]
 
 - **Practice fight**: the coach is Vica. Her bubbles carry her name (the one you gave the dog, else Vica) and her sitting portrait beside the words, matching your hero's alignment, instead of "Trainer".
+
 ## [2.10.395+1477]
 
 - **Vica coaches the practice fight** (text only; the user's pick, "Improve the tutorial using Vica the dog like in story mode"). The practice fight's bubbles are now Vica's, in her tutorial voice: short, warm, first person, a "Woof!" to open and a dog's eye on what the hero does. The offers read "Practice with Vica first?" and "Practice with Vica again?", with a body for each calling in her voice (the Drawer's in ink and lines). The rules and numbers are the fight's own.

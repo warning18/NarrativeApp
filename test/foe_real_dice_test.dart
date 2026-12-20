@@ -102,6 +102,84 @@ void main() {
     expect(seen, containsAll(['Attack', 'Defend', 'Skill', 'Heal']));
   });
 
+  test('the face shown is the move played (v2.10.399), every foe', () {
+    String kind(String t) => t == 'Mana' ? 'Skill' : t;
+    final shown = <String>{};
+    for (final MapEntry(:key, :value) in enemies.entries) {
+      final enemy = value as Map<String, dynamic>;
+      final random = Random(key.hashCode);
+      // Unhurt (a heal or a guard face does not get its way) and hurt.
+      for (final health in [20, 6]) {
+        for (var i = 0; i < 80; i++) {
+          final roll = rollFoeDie(
+            enemyId: key,
+            enemy: enemy,
+            skills: skills,
+            enemyCurrentHealth: health,
+            enemyMaxHealth: 20,
+            random: random,
+          );
+          expect(foeDieFaces[roll.dieId]![roll.face].$1, roll.faceType);
+          expect(kind(roll.faceType), foeFaceTypeOfMove(roll.move),
+              reason: '$key at $health: ${roll.faceType} face, '
+                  '${roll.move.skillId.isEmpty ? 'the blow' : roll.move.skillId}');
+          shown.add(kind(roll.faceType));
+        }
+      }
+    }
+    expect(shown, {'Attack', 'Defend', 'Skill', 'Heal'});
+  });
+
+  test('a face that did not get its way shows the move\'s face', () {
+    const faces = [
+      ('Attack', 1.0),
+      ('Heal', 1.0),
+      ('Mana', 1.0),
+      ('Skill', 0.6),
+      ('Skill', 0.8),
+      ('Defend', 1.0),
+    ];
+    // Kept when it fits; a Mana face fits a Skill move.
+    expect(foeShownFace(faces, 1, 'Heal'), 1);
+    expect(foeShownFace(faces, 2, 'Skill'), 2);
+    // A heart on an unhurt foe that winds up: the heaviest Skill face.
+    expect(foeShownFace(faces, 1, 'Skill'), 4);
+    // A Skill face whose specials held back: the blow's Attack face.
+    expect(foeShownFace(faces, 3, 'Attack'), 0);
+    expect(foeShownFace(faces, 0, 'Defend'), 5);
+    // The move's type: the blow, a guard, a heal, a special.
+    expect(foeFaceTypeOfMove(const EnemyMoveResult(damage: 4, message: '')),
+        'Attack');
+    expect(
+        foeFaceTypeOfMove(const EnemyMoveResult(
+            damage: 10,
+            message: '',
+            skillId: 'heavy_windup',
+            intent: EnemyIntent.charge)),
+        'Skill');
+    expect(
+        foeFaceTypeOfMove(const EnemyMoveResult(
+            damage: 0,
+            message: '',
+            skillId: 'brace',
+            intent: EnemyIntent.guard)),
+        'Defend');
+  });
+
+  test(
+      'the person bosses throw the tempest die (v2.10.399: the tally die '
+      'had no Skill face)', () {
+    for (final MapEntry(:key, :value) in enemies.entries) {
+      final enemy = value as Map<String, dynamic>;
+      if (enemy['kind'] != 'person' ||
+          !(soloOnlyEnemyIds.contains(key) ||
+              towerBossEnemyIds.contains(key))) {
+        continue;
+      }
+      expect(foeDieOf(key, enemy), 'tempest_die', reason: key);
+    }
+  });
+
   test('a roll is the same for the same seed', () {
     FoeDieRoll roll(int seed) => rollFoeDie(
           enemyId: 'plague_hound',

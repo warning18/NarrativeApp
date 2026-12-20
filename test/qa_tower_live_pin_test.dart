@@ -265,8 +265,12 @@ void main() {
   // foe_real_dice.dart): these were 6 / 106 / 7098 and 75 / 372 / 11533.
   // On 3,000 seeds a calling, Heats 0 and 3, the top is within 0.8 of the
   // move lists' for every calling (the PR's table).
-  const none = (top: 5, floor20: 89, floorSum: 6942);
-  const all = (top: 70, floor20: 358, floorSum: 11376);
+  // v2.10.399 (the foe's die shows the face of the move it plays, a label
+  // only; the person bosses throw the tempest die, the tally die had no
+  // Skill face): these were 5 / 89 / 6942 and 70 / 358 / 11376. On 3,000
+  // seeds a calling, Heats 0 and 3, every cell within 0.5 of v2.10.393.
+  const none = (top: 5, floor20: 90, floorSum: 6952);
+  const all = (top: 71, floor20: 363, floorSum: 11562);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

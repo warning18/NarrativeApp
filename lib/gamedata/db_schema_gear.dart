@@ -751,6 +751,32 @@ final DbSchema professionsSchema = DbSchema(
         key: 'professionName_fr',
         label: 'Profession Name (FR)',
         type: FieldType.text),
+    // The Tower's own name for the calling (v2.10.401: Carver, Inker,
+    // Kindler, Tracker); empty, the Tower reads professionName.
+    FieldSchema(
+        key: 'towerName',
+        label: 'Tower Name (empty: the Profession Name)',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'towerName_fr', label: 'Tower Name (FR)', type: FieldType.text),
+    // Its Tower description (v2.10.401); empty, the description.
+    FieldSchema(
+        key: 'towerDescription',
+        label: 'Tower Description (empty: the Description)',
+        type: FieldType.multilineText),
+    FieldSchema(
+        key: 'towerDescription_fr',
+        label: 'Tower Description (FR)',
+        type: FieldType.multilineText),
+    // Its Tower playstyle (v2.10.402); empty, the playstyle.
+    FieldSchema(
+        key: 'towerPlaystyle',
+        label: 'Tower Playstyle (empty: the Playstyle)',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'towerPlaystyle_fr',
+        label: 'Tower Playstyle (FR)',
+        type: FieldType.text),
     FieldSchema(
         key: 'tag',
         label: 'Tag (the role on the picker: Bulwark, Caster…)',
