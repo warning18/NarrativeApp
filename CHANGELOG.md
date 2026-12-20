@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.400+1482]
+
+- A foe's Skill face no longer looks like its plain blow (UX). On a Tower foe's die the lightning bolt is now the plain blow only; a special move (a wind-up, a rally, a spell, a curse) shows its own pixel icon on a pale plaque ringed in the foes' violet, and the other Skill and Mana sides of the cube show a star on the same plaque.
+
 ## [2.10.399+1481]
 
 - **A foe's die now shows the face of the move it plays.** In the Tower each foe still throws its own die and the face still steers its turn, but a face that didn't get its way used to show anyway: a heart on an unhurt thug that then wound up, a Skill face on a rat that then simply struck. Now the die shows the move's face (a strike the Attack face, a guard the Defend face, a heal the Heal face, a special move a Skill face). The throws and the moves are exactly as before.
