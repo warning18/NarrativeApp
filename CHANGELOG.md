@@ -8,9 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.402+1484]
+## [2.10.403+1485]
 
 - **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), with a line of their own on the hero card. The ids and the rules are unchanged, and the Drawer already read so everywhere. The Tower's two "Begin as…" unlock lines follow.
+  - The Tower's hero card also carries each calling's own playstyle line (Drawer included).
+
+## [2.10.402+1484]
+
+- For the Tower's own lines of the callings (Narrative writes them next): a calling can now carry a Tower playstyle too, the short line under its name on the Tower's hero choice (its card, the summary and the compare sheet). Empty, the Tower shows the story's line. Nothing reads differently yet.
 
 ## [2.10.401+1483]
 

@@ -50,10 +50,11 @@ class ChoiceBook {
   ChoiceBook._copy(
       this.races, this.professions, this.trees, this.data, this.matrix);
 
-  /// The book as the Tower reads it (v2.10.401): each calling named and
-  /// described by its Tower name and description, its `towerName` and
-  /// `towerDescription` when set (tower_calling_name.dart), on every card,
-  /// tile and summary. The story's book stays.
+  /// The book as the Tower reads it (v2.10.401): each calling named,
+  /// described and summed up by its Tower name, description and playstyle,
+  /// its `towerName`, `towerDescription` and `towerPlaystyle` when set
+  /// (tower_calling_name.dart), on every card, tile, summary and compare
+  /// sheet. The story's book stays.
   ChoiceBook forTower() => ChoiceBook._copy(
       races,
       {
@@ -63,6 +64,7 @@ class ChoiceBook {
                   ...value,
                   'professionName': towerCallingName(value, key),
                   'description': towerCallingDescription(value),
+                  'playstyle': towerCallingPlaystyle(value),
                 }
               : value,
       },
