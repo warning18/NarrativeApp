@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.403+1485]
+
+- **Tower, by the fire**: no more red Fight button where the bonfire and its flag are; the flag is the way into the fight (tap it for the next foe, tap again or double-tap to fight). Floors with no flag (bosses, wardens, elites, events) keep their Fight button, and a hero with two dice or more still picks the die to fight with.
+
 ## [2.10.402+1484]
 
 - For the Tower's own lines of the callings (Narrative writes them next): a calling can now carry a Tower playstyle too, the short line under its name on the Tower's hero choice (its card, the summary and the compare sheet). Empty, the Tower shows the story's line. Nothing reads differently yet.
