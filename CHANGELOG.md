@@ -12,6 +12,10 @@ isn't reconstructable from git history alone.
 
 - For the Tower's own names of the callings (the user's pick: the Carver, the Inker, the Kindler and the Tracker in the Tower, the Warrior, the Rogue, the Cleric and the Ranger in the story; Narrative writes them next): a calling can now carry a Tower name and a Tower description, and every Tower screen that names a calling reads them (the calling tiles, cards and summary of the Tower's hero choice, the mastery card at the end of a climb, the best Heat by calling). Empty, the Tower says the story's name. Nothing reads differently yet.
 
+## [2.10.400+1482]
+
+- A foe's Skill face no longer looks like its plain blow (UX). On a Tower foe's die the lightning bolt is now the plain blow only; a special move (a wind-up, a rally, a spell, a curse) shows its own pixel icon on a pale plaque ringed in the foes' violet, and the other Skill and Mana sides of the cube show a star on the same plaque.
+
 ## [2.10.399+1481]
 
 - **A foe's die now shows the face of the move it plays.** In the Tower each foe still throws its own die and the face still steers its turn, but a face that didn't get its way used to show anyway: a heart on an unhurt thug that then wound up, a Skill face on a rat that then simply struck. Now the die shows the move's face (a strike the Attack face, a guard the Defend face, a heal the Heal face, a special move a Skill face). The throws and the moves are exactly as before.
