@@ -344,3 +344,5 @@ animate_character pixminimax east, 8 frames, on the bearded merchant (2f1dbb68-.
 
 ## Merchant redesign, concept (20 Dec, user: mysterious, cape, very old dark banner, black and neon green; cap 16, 4 gens so far)
 Keeper: pixflux 48x48 img2img from the hooded keeper's east doll (strengths 90, 50, 70; the 70 try kept: black void face under a deep hood, backpack under a long dark cape, green stitched marks); banner: pixflux 64x96, black cloth, neon-green emblem and edge lines, tattered hem (1 try). Board `docs/art/boards/merchant-concept.png`; concept files `art/handoff/merchant-new/`; raw `art/pixellab-merchant2/raw/`. Not wired; sheets wait for the user's pick.
+
+Merchant concept v2 (20 Dec, user: the banner is held by the NPC, the fight flag stays): the keeper (try 3) with the pink chin pixels removed and two neon-green eyes, holding a pole with a crossbar and the black / neon-green banner scaled to 28x44, composed by code (0 new gens; total stays 4 of 16). `art/handoff/merchant-new/concept_keeper_with_banner_64x84.png`, board `docs/art/boards/merchant-holding-banner.png`.
