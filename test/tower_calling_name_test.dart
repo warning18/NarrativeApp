@@ -71,6 +71,8 @@ void main() {
       expect(p, contains('towerName_fr'), reason: key);
       expect(p, contains('towerDescription'), reason: key);
       expect(p, contains('towerDescription_fr'), reason: key);
+      expect(p, contains('towerPlaystyle'), reason: key);
+      expect(p, contains('towerPlaystyle_fr'), reason: key);
       final tower = '${p['towerName']}'.trim();
       expect(
           towerCallingName(p, key), tower.isEmpty ? p['professionName'] : tower,
@@ -128,5 +130,60 @@ void main() {
     expect(book.recordOf(p, 'warrior')['description'], 'Front-line fighters.');
     expect(book.forTower().recordOf(p, 'warrior')['description'],
         'They cut their strength into steel.');
+  });
+
+  test('the Tower playstyle: towerPlaystyle, else the playstyle (v2.10.402)',
+      () {
+    expect(towerCallingPlaystyle({'playstyle': 'Hits hard, takes hits.'}),
+        'Hits hard, takes hits.');
+    expect(
+        towerCallingPlaystyle(
+            {'playstyle': 'Hits hard, takes hits.', 'towerPlaystyle': ''}),
+        'Hits hard, takes hits.');
+    expect(
+        towerCallingPlaystyle({
+          'playstyle': 'Hits hard, takes hits.',
+          'towerPlaystyle': 'Carves Fury as the die lands.',
+        }),
+        'Carves Fury as the die lands.');
+    expect(towerCallingPlaystyle(null), '');
+    // French: towerPlaystyle_fr, else the French playstyle.
+    final fr = frenchOverlay({
+      'warrior': {
+        'playstyle': 'Hits hard.',
+        'playstyle_fr': 'Frappe fort.',
+        'towerPlaystyle': 'Carves Fury.',
+        'towerPlaystyle_fr': 'Grave la Fureur.',
+      },
+      'cleric': {
+        'playstyle': 'Heals.',
+        'playstyle_fr': 'Soigne.',
+        'towerPlaystyle': '',
+        'towerPlaystyle_fr': '',
+      },
+    });
+    expect(towerCallingPlaystyle(fr['warrior'] as Map<String, dynamic>),
+        'Grave la Fureur.');
+    expect(
+        towerCallingPlaystyle(fr['cleric'] as Map<String, dynamic>), 'Soigne.');
+    // The Tower's book reads it on every card; the story's keeps its own.
+    final book = ChoiceBook(
+      races: const {},
+      professions: {
+        'warrior': {
+          'professionName': 'Warrior',
+          'playstyle': 'Hits hard, takes hits.',
+          'towerPlaystyle': 'Carves Fury as the die lands.',
+        },
+        'cleric': {'professionName': 'Cleric', 'playstyle': 'Heals.'},
+      },
+      trees: const {},
+      data: ClanData.empty,
+    );
+    const p = ChoiceBook.folderProfessions;
+    expect(book.recordOf(p, 'warrior')['playstyle'], 'Hits hard, takes hits.');
+    expect(book.forTower().recordOf(p, 'warrior')['playstyle'],
+        'Carves Fury as the die lands.');
+    expect(book.forTower().recordOf(p, 'cleric')['playstyle'], 'Heals.');
   });
 }
