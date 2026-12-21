@@ -369,3 +369,5 @@ Tower card emblems (21 Dec, user feedback, cap 12, 11 gens): skill, upgrade (fro
 Card emblems v2 (21 Dec, cap 12, 11 gens + 1 job that returned nothing): skill A fist / B book / C blade, gear anvil in profile with hammer, spell big khaki scroll; no init image, five ink colours forced. `art/handoff/card-emblems/v2/`, board `docs/art/boards/card-emblems-v2.png`.
 
 Card emblems v3 (21 Dec, cap 10, 10 gens): skill = book B, upgrade = book + ^ arrows, stat point = hand on a web, gear = anvil + visible hammer, spell = detailed scroll. `art/handoff/card-emblems/v3/`, board `docs/art/boards/card-emblems-v3.png`.
+
+Card emblems v4 (21 Dec, cap 8, 8 gens): gear from the user's reference (classic anvil + floating sledge), upgrade = closed book + one clean arrow, spell without the central seal, stat point = the raised fist (v2 A, 0 gens). `art/handoff/card-emblems/v4/`, board `docs/art/boards/card-emblems-v4.png`.
