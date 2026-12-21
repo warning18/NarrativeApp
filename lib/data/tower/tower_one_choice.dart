@@ -124,6 +124,15 @@ enum TowerStoreGoodKind {
   weatherCharm,
   mapScrap,
   bloodPrice,
+
+  /// A rare merchant's ware (rules 23, tower_rare_merchants.dart): its id's
+  /// texts (tower_ware_ID), bought with Buy; a choice of cards opens as a
+  /// boon's. [TowerStoreGood.cardId] the Relic, the Sigil or the die it is.
+  rareWare,
+
+  /// The dice seller's true cut: two hones on one face (towerTrueCut), its
+  /// die and face picked as the smith's.
+  trueCut,
 }
 
 /// One good of the store open on a landing: one line of the store's menu,
@@ -187,7 +196,11 @@ List<TowerStoreGood> towerStoreGoodsOf(TowerRun run, TowerData data) {
           TowerStockKind.weatherCharm => TowerStoreGoodKind.weatherCharm,
           TowerStockKind.mapScrap => TowerStoreGoodKind.mapScrap,
           TowerStockKind.bloodPrice => TowerStoreGoodKind.bloodPrice,
-          _ => TowerStoreGoodKind.potions,
+          TowerStockKind.trueCut => TowerStoreGoodKind.trueCut,
+          TowerStockKind.potions ||
+          TowerStockKind.boon =>
+            TowerStoreGoodKind.potions,
+          _ => TowerStoreGoodKind.rareWare,
         },
         id: stock.id,
         price: stock.price,

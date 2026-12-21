@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.406+1488]
+
+- **Three rare merchants in the Tower** (the user's "3 other merchants like the hooded one… rare to encounter but will provide special items"). Now and then, a merchant met by chance at the bonfire is one of three strangers instead of the Hooded Stranger, each in their own floors and about one climb in twenty to forty, never twice in a climb:
+  - **The Scribe in the Margin** (floors 6 to 18), skills: two held skills fused into their merged one (14 coins), a rank-up of your choice (9), or three fresh skills a rarity step up (6).
+  - **The Knot-Mender** (floors 6 to 24), dice: your calling's mastery die before it is earned (15), the die of a clan you never swore to (12), or two hones on one face of your die (10).
+  - **The Reliquarist** (floors 21 to 29), relics: a Relic shown face up (18), the Phoenix Sigil, worn at once, that leaves you standing once each fight when a blow would fell you (25), or your health back to full (10).
+  - The Stair-Chandler keeps the stall as often as before; the three take a little of the Stranger's share. They wear his caped figure until their own are drawn. A climb begun before keeps the merchants it had. On 3,000 climbs a calling, every win rate stays within 0.2 of before.
+
 ## [2.10.405+1487]
 
 - **Tower, a merchant's floor by the fire** (the user's notes of 20 and 21 December):

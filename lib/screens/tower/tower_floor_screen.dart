@@ -1480,6 +1480,9 @@ class _FloorIntro extends ConsumerWidget {
       // The Hooded Stranger's blood price (rules 19).
       onBlood: (die, face) =>
           tower.setRun(towerBloodHone(run, data, die, face, hero: hero)),
+      // The dice seller's true cut (rules 23).
+      onTrueCut: (die, face) =>
+          tower.setRun(towerTrueCut(run, data, die, face, hero: hero)),
     );
   }
 

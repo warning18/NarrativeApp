@@ -44,6 +44,7 @@ import 'tower_levelup_loot.dart';
 import 'tower_pouch.dart';
 import 'tower_progress.dart';
 import 'tower_rare_cards.dart';
+import 'tower_rare_merchants.dart';
 import 'tower_records.dart';
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
@@ -699,8 +700,12 @@ TowerRun _botStore(
   }
   final entered = run;
   switch (towerStoreKindOf(run)) {
-    case TowerEventKind.merchant when towerStrangerAt(run, run.store!):
-      run = _botStranger(run, data, coins);
+    case TowerEventKind.merchant
+        when towerStrangerAt(run, run.store!) ||
+            towerRareKeeperAt(run, run.store!) != null:
+      run = towerStrangerAt(run, run.store!)
+          ? _botStranger(run, data, coins)
+          : _botRare(run, data, coins, floors);
       if (onEvent != null) {
         final floor = run.store!;
         onEvent(
@@ -838,6 +843,37 @@ TowerRun _botStranger(TowerRun run, TowerData data, TowerBotCoins coins) {
   if (wares.contains(TowerStockKind.weatherCharm) &&
       run.coins >= towerStrangerCharmPrice + _towerBotSinkReserve) {
     run = towerBuy(run, data, towerStrangerWareId(TowerStockKind.weatherCharm));
+  }
+  return run;
+}
+
+/// The bot at a rare merchant's stall (rules 23, tower_rare_merchants.dart),
+/// with every coin to spend (TowerBotCoins.full; on the stall's base it buys
+/// nothing): his wares dearest first, each one the coins pay that has
+/// something for the hero; a choice of cards taken as a boon's
+/// (_botTakeBoon); the true cut on the best Attack face of the die it rolls
+/// first.
+TowerRun _botRare(TowerRun run, TowerData data, TowerBotCoins coins,
+    List<TowerFloor> floors) {
+  if (coins != TowerBotCoins.full) return run;
+  final floor = run.store!;
+  final keeper = towerRareKeeperAt(run, floor);
+  if (keeper == null) return run;
+  final wares = [...towerRareWaresOf(keeper)]
+    ..sort((a, b) => towerRarePriceOf(b).compareTo(towerRarePriceOf(a)));
+  for (final kind in wares) {
+    if (run.coins < towerRarePriceOf(kind)) continue;
+    final hero = towerHeroOf(run, data);
+    if (kind == TowerStockKind.trueCut) {
+      final face = _botBestAttackFace(run, data, hero);
+      if (face != null) run = towerTrueCut(run, data, 0, face, hero: hero);
+      continue;
+    }
+    final bought = towerBuy(run, data, towerRareWareId(kind), hero: hero);
+    if (identical(bought, run)) continue;
+    run = bought.stallOffer.isNotEmpty
+        ? _botTakeBoon(bought, hero, data, floors)
+        : bought;
   }
   return run;
 }
