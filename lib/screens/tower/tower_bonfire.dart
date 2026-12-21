@@ -213,14 +213,16 @@ const double _guestRight = 76;
 
 /// Where the merchant of a merchant's landing sits on a stage of [size] (the
 /// floor screen lays its tap there).
-Rect towerGuestSeatRect(Size size, int band) {
+Rect towerGuestSeatRect(Size size, int band, {bool stands = false}) {
   final ground = towerBandGround[band] ?? towerBandGround[1]!;
   final w = size.width, h = size.height;
   final s = w / 360 > h / 640 ? w / 360 : h / 640;
   final dy = (h - 640 * s) / 2;
   final gy = dy + ground.dy * 640 * s;
   final x = w / 2 + _guestRight;
-  return Rect.fromLTWH(x - 28 * _k, gy - 56 * _k, 56 * _k, 58 * _k);
+  // Standing with his banner raised he is taller (84 px).
+  final tall = stands ? 84.0 : 56.0;
+  return Rect.fromLTWH(x - 28 * _k, gy - tall * _k, 56 * _k, (tall + 2) * _k);
 }
 
 /// The stage: the fire and the sitting hero on the plate's floor, with the
@@ -237,7 +239,10 @@ class TowerBonfireStage extends StatefulWidget {
       this.stall = false,
       this.merchants = const [],
       this.guest,
-      this.guestWalksIn = false});
+      this.guestWalksIn = false,
+      this.guestWalk,
+      this.guestWalkCell = 48,
+      this.guestStands = false});
 
   final int band;
   final String raceId, professionId;
@@ -259,6 +264,13 @@ class TowerBonfireStage extends StatefulWidget {
   /// else it is there from the start.
   final String? guest;
   final bool guestWalksIn;
+
+  /// His walk (frames of [guestWalkCell] px wide), and whether he stands by
+  /// the fire breathing ([guest] then a standing loop, 6 frames at 6 fps)
+  /// instead of sitting down (v2.10.405, the caped keeper).
+  final String? guestWalk;
+  final int guestWalkCell;
+  final bool guestStands;
 
   /// A Market's stage keeps the fire in the middle (towerMerchantSpots), a
   /// merchant's landing too.
@@ -311,8 +323,17 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     final moving =
         _leaveAt != null || ms <= _walkMs || ms <= _guestDoneMs(_walkMs);
     final seated = ms >= _walkMs + 150 + _sitFrames * 110;
-    final key =
-        moving ? (-1, ms, 0) : (ms ~/ 150, ms ~/ 500, seated ? -1 : ms ~/ 110);
+    final key = moving
+        ? (-1, ms, 0)
+        : (
+            ms ~/ 150,
+            ms ~/ 500,
+            !seated
+                ? ms ~/ 110
+                : widget.guestStands
+                    ? ms ~/ 166
+                    : -1
+          );
     if (key == _shown) return;
     _shown = key;
     _tick.value++;
@@ -368,15 +389,17 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     }
     final guest = widget.guest;
     if (guest != null) {
-      _loadSheet(guest, _sitFrames - 1).then((s) async {
+      _loadSheet(guest, widget.guestStands ? 0 : _sitFrames - 1)
+          .then((s) async {
         s ??= await _loadSheet(
             'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
             _sitFrames - 1);
         if (mounted) setState(() => _guest = s);
       });
-      // His walk in (Art's 6 frames of 48 px, v2.10.406), when he walks.
-      if (widget.guestWalksIn) {
-        _loadSheet(guest.replaceFirst('_sit_east', '_walk_east'), 0, 48)
+      // His walk in (Art's 6 frames), when he walks.
+      final walk = widget.guestWalk;
+      if (widget.guestWalksIn && walk != null) {
+        _loadSheet(walk, 0, widget.guestWalkCell)
             .then((s) => mounted ? setState(() => _guestWalk = s) : null);
       }
     }
@@ -514,10 +537,15 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                     guestSheet = _guestWalk;
                     guestFrame = ((ms - at) ~/ 125) % 6;
                   }
+                } else if (widget.guestStands) {
+                  guestFrame = ((ms - at - _guestWalkMs) ~/ 166) % 6;
                 } else {
                   guestFrame = ((ms - at - _guestWalkMs) ~/ 110)
                       .clamp(0, _sitFrames - 1);
                 }
+              } else if (widget.guestStands) {
+                // Standing by the fire, breathing (still: his first frame).
+                guestFrame = still ? 0 : (ms ~/ 166) % 6;
               }
               return CustomPaint(
                 key: const Key('tower_bonfire'),

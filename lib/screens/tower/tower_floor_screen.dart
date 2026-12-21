@@ -769,6 +769,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final merchant = _merchantNow(run, event);
     _bonfireShown = bonfire || merchant;
     final storeKey = '${run.seed}:${run.floor}';
+    // How the merchant looks by the fire (seated, or standing with his banner).
+    final rest = merchant ? towerKeeperRest(towerMerchantKeeperOf(run)) : null;
     // How the last event moved the run, for the rail: an arrow down a fall,
     // up a skip, ending on this floor.
     final last = event?.result;
@@ -848,9 +850,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       professionId: run.professionId,
                       // The merchant across the fire, the hero in his seat
                       // (v2.10.406).
-                      guest: merchant
-                          ? towerKeeperSheet(towerMerchantKeeperOf(run))
-                          : null,
+                      guest: rest?.sheet,
+                      guestWalk: rest?.walk,
+                      guestWalkCell: rest?.walkCell ?? 48,
+                      guestStands: rest?.stands ?? false,
                       guestWalksIn: merchant &&
                           towerKeeperWalksIn(towerMerchantKeeperOf(run)))
                   : null,
@@ -1197,7 +1200,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 child: LayoutBuilder(builder: (context, box) {
                   final seat = towerGuestSeatRect(
                       Size(box.maxWidth, box.maxHeight),
-                      towerGroundKeyOf(run.floor));
+                      towerGroundKeyOf(run.floor),
+                      stands: rest?.stands ?? false);
                   return Stack(clipBehavior: Clip.none, children: [
                     Positioned.fromRect(
                       rect: seat,
