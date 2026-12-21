@@ -388,7 +388,9 @@ Widget _styledCardFor(
         ? null
         : TowerCardKey('${data0['manaCost']}',
             icon: const Icon(manaIcon, size: IconSize.s16, color: inkPaper)),
+    // The rank, and the stat the skill raises under it (the old chip folds in).
     TowerRewardKind.rankUp => TowerCardKey('${tier + 2}',
+        label: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
         icon: const Icon(Icons.arrow_upward,
             size: IconSize.s16, color: inkPaper)),
     TowerRewardKind.purse =>
@@ -467,7 +469,10 @@ Widget _styledCardFor(
             ? tr(ref, 'tower_gift_health')
             : null)
         : gearNumbers?.note,
-    nudge: nudge != null && reward.kind != TowerRewardKind.skill
+    ground: towerCardGrounds[style],
+    nudge: nudge != null &&
+            reward.kind != TowerRewardKind.skill &&
+            reward.kind != TowerRewardKind.rankUp
         ? '+1 ${tr(ref, abilityAbbrevKey(nudge))}'
         : null,
   );

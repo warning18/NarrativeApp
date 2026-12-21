@@ -40,6 +40,10 @@ enum TowerCardStyle {
   fuse
 }
 
+/// Art's painted grounds behind the art, by kind of card; empty until Art's
+/// board is approved (a kind with none keeps the picture's own paper).
+const Map<TowerCardStyle, String> towerCardGrounds = {};
+
 /// The drawn size of a card (width x height); a fan scales it.
 const double towerStyledCardWidth = 122;
 const double towerStyledCardHeight = 201;
@@ -164,6 +168,7 @@ class TowerStyledCard extends StatelessWidget {
     this.faces,
     this.art,
     this.keyNumber,
+    this.ground,
     this.contents,
     this.hideBadge = false,
     this.bigBadge = false,
@@ -173,6 +178,12 @@ class TowerStyledCard extends StatelessWidget {
   /// (the art's bottom right): a piece's main number, a die's size, a spell's
   /// cost, a coin count, a skill's stat. Null on a card with no number.
   final TowerCardKey? keyNumber;
+
+  /// The painted ground behind the art, one per kind of card (Art's parchment
+  /// for a skill, with an arrow for an upgrade, a gear ground, a potion
+  /// ground): an asset path, null until Art's grounds are wired
+  /// ([towerCardGrounds]).
+  final String? ground;
 
   /// What the card holds, drawn (coins, flasks), in place of its words.
   final Widget? contents;
@@ -254,6 +265,11 @@ class TowerStyledCard extends StatelessWidget {
       Expanded(
         flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
+          if (ground != null)
+            Image.asset(ground!,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
           art ??
               Image.asset(vignette,
                   fit: BoxFit.cover,
