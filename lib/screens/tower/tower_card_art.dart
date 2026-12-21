@@ -3,6 +3,8 @@
 // "kind:variant" first, then "kind"; a card that finds neither keeps its
 // kind's stand-in, a plate of the Tower's own ink. Art's keys:
 //   skill:<element>  Fire, Earth, Wind, Water, Ice, Light, Electricity, Void, None
+//                    (v2.10.409: all nine are the one open book)
+//   upgrade          the book with an up-arrow, the rank-up card
 //   die              one for every die
 //   spell:<family>   Damage, Ward, Heal, Hex (a spell's `effect`)
 //   oath             the clan banner on a plate (composed in code)
@@ -14,15 +16,17 @@ import '../../utils/pixel_icons/skill_icons.dart';
 /// Art's vignettes: "kind:variant" or "kind" to an asset path (Art's set,
 /// v2.3). The oath's is composed in code from the clan's banner.
 const Map<String, String> towerCardArt = {
-  'skill:Fire': '$_dir/skill_fire.png',
-  'skill:Earth': '$_dir/skill_earth.png',
-  'skill:Wind': '$_dir/skill_wind.png',
-  'skill:Water': '$_dir/skill_water.png',
-  'skill:Ice': '$_dir/skill_ice.png',
-  'skill:Light': '$_dir/skill_light.png',
-  'skill:Electricity': '$_dir/skill_electricity.png',
-  'skill:Void': '$_dir/skill_void.png',
-  'skill:None': '$_dir/skill_none.png',
+  'skill:Fire': '$_dir/skill_book.png',
+  'skill:Earth': '$_dir/skill_book.png',
+  'skill:Wind': '$_dir/skill_book.png',
+  'skill:Water': '$_dir/skill_book.png',
+  'skill:Ice': '$_dir/skill_book.png',
+  'skill:Light': '$_dir/skill_book.png',
+  'skill:Electricity': '$_dir/skill_book.png',
+  'skill:Void': '$_dir/skill_book.png',
+  'skill:None': '$_dir/skill_book.png',
+  // A skill upgrade: the same book with a red up-arrow.
+  'upgrade': '$_dir/skill_rank_up.png',
   'die': '$_dir/die.png',
   'rare': '$_dir/rare_rule.png',
   'rare:overflow': '$_dir/rare_overflow.png',

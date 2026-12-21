@@ -344,12 +344,13 @@ Widget _styledCardFor(
               size: IconSize.s16, color: inkOnPaper)),
     };
   } else {
-    vignette = towerCardVignette(k,
-        variant: skillLike
-            ? '${data0['element'] ?? ''}'
-            : reward.kind == TowerRewardKind.spell
-                ? towerSpellFamily('${data0['effect'] ?? ''}')
-                : null);
+    vignette =
+        towerCardVignette(reward.kind == TowerRewardKind.rankUp ? 'upgrade' : k,
+            variant: skillLike
+                ? '${data0['element'] ?? ''}'
+                : reward.kind == TowerRewardKind.spell
+                    ? towerSpellFamily('${data0['effect'] ?? ''}')
+                    : null);
     final icon = towerCardPicture(
         towerCardIcon(k, reward.id,
             faces: reward.kind == TowerRewardKind.die

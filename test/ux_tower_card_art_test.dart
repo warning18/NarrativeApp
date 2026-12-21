@@ -20,6 +20,16 @@ void main() {
     expect(towerCardArt.keys.where((k) => k.startsWith('skill:')).length, 9);
     expect(towerCardArt.keys.where((k) => k.startsWith('spell:')).length, 4);
     expect(towerCardArt.containsKey('die'), isTrue);
+    // v2.10.409: every skill is the one open book; a rank-up has its own.
+    expect(
+        towerCardArt.entries
+            .where((e) => e.key.startsWith('skill:'))
+            .map((e) => e.value)
+            .toSet(),
+        {'$towerCardsDir/skill_book.png'});
+    expect(towerCardVignette('skill', variant: 'Fire'),
+        '$towerCardsDir/skill_book.png');
+    expect(towerCardVignette('upgrade'), '$towerCardsDir/skill_rank_up.png');
   });
 
   test('Art\'s picture wins: the variant, then the kind, then the stand-in',
