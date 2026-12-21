@@ -13,7 +13,7 @@ Widget _card({Widget? footer, Widget? tag}) => MaterialApp(
             kind: 'Skill',
             name: 'Steady Aim',
             text: 'Take the extra second to make it count.',
-            vignette: 'assets/visuals/tower_cards/skill_none.png',
+            vignette: 'assets/visuals/tower_cards/skill_book.png',
             icon: const SizedBox(width: 22, height: 22),
             rarity: 2,
             footer: footer,
