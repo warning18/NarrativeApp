@@ -1,42 +1,54 @@
-# Three rare Tower merchants: names, card lines, looks (a table for the user)
+# Three rare Tower merchants, final (the user's choice of 21 December 2026)
 
-The user's request (21 December 2026): three more rare chance merchants like the Hooded Stranger, Tower only.
-Core designs when they appear and what they sell (`session_01SvKNRUXCd9N2tmDchxyumQ`, who confirmed the three fit
-his stock one-to-one); this is Narrative's part: a name (EN and FR), the card's one-line text, a greeting, and a
-look brief for Art. No stock is named in the text: the stall shows the wares. The voice is the Stranger's
-(`tower-hooded-stranger.md`): strange and quiet, not comic, a little sorrowful; no figure, no joke.
+The user chose the names: the **Scribe in the Margin** for skills, the **Knot-Mender** for dice (moved from skills),
+the **Reliquarist** for relics. Core designs when they appear and what they sell; this is Narrative's part: the
+name, the card line, the greeting, the "bought" and "leave" lines, the nine ware lines, and the look brief for Art.
+The voice is the Stranger's (`tower-hooded-stranger.md`): strange and quiet, not comic, a little sorrowful. No figure
+is written; the stall shows what is sold, so no line names a price. French has no participle that depends on the hero.
 
-## The three
+## The three keepers
 
-| | Name EN / FR | Core's stock and when | Card line EN / FR | Greeting EN / FR |
-|---|---|---|---|---|
-| 1 | **The Die-Filer** / **La Limeuse de dés** | **Dice.** The calling's mastery die early, the die of a clan not sworn to, two hones on one face. Floors 6 to 24, about 1 climb in 22. | A bench of bone shavings and a file that does not rest. She has your die’s measure already. / Un établi couvert de copeaux d’os, et une lime qui ne se repose pas. Elle connaît déjà la taille de votre dé. | “Show me the faces. I will tell you what they want.” / « Montrez-moi les faces. Je vous dirai ce qu’elles veulent. » |
-| 2 | **The Pawnbroker of the Stair** / **Le Prêteur sur gages de l’escalier** | **Relics, late.** One relic face up, the Phoenix Sigil, a full heal for coin. Floors 21 to 29 only, about 1 climb in 40, the rarest. | A long violet coat hung with pockets, and in each pocket the last thing that was someone’s. He does not haggle. / Un long manteau violet couvert de poches, et dans chaque poche la dernière chose de quelqu’un. Il ne marchande pas. | “Everything here was kept for someone. Perhaps you.” / « Tout ici a été gardé pour quelqu’un. Peut-être pour vous. » |
-| 3 | **The Scribe in the Margin** / **Le Scribe de la marge** | **Skills.** Fuse two held skills, a chosen rank-up, give up one skill for a choice of three. Floors 6 to 18, about 1 climb in 25. | A thin figure at a slanted desk, writing small in the margin of what you are. The nib does not stop. / Une silhouette maigre à un pupitre incliné, qui écrit en petit dans la marge de ce que vous êtes. La plume ne s’arrête pas. | “Hold still. I am only correcting.” / « Ne bougez pas. Je ne fais que corriger. » |
+| | Skills | Dice | Relics |
+|---|---|---|---|
+| **Name EN / FR** | **The Scribe in the Margin** / **Le Scribe de la marge** | **The Knot-Mender** / **La Raccommodeuse** | **The Reliquarist** / **Le Gardien de reliquaire** |
+| Floors, odds (Core) | 6 to 18, about 1 climb in 25 | 6 to 24, about 1 climb in 22 | 21 to 29 only, about 1 climb in 40 |
+| **Card line EN** | A thin figure at a slanted desk, writing small in the margin of what you are. The nib does not stop. | A woman on a low stool, tying thread round a hundred dice. She knows which of yours has come loose. | Candles in a ring on the stone, and in the ring, things that were once someone’s. He counts them without moving. |
+| **Card line FR** | Une silhouette maigre à un pupitre incliné, qui écrit en petit dans la marge de ce que vous êtes. La plume ne s’arrête pas. | Une femme sur un tabouret bas, qui noue un fil autour de cent dés. Elle sait lequel des vôtres s’est desserré. | Des bougies en cercle sur la pierre, et dans le cercle, des choses qui furent à quelqu’un. Il les compte sans bouger. |
+| **Greeting EN** | “Hold still. I am only correcting.” | “Give me the die. I will tie what has come undone.” | “Everything here was kept for someone. Perhaps you.” |
+| **Greeting FR** | « Ne bougez pas. Je ne fais que corriger. » | « Donnez-moi le dé. Je renouerai ce qui s’est défait. » | « Tout ici a été gardé pour quelqu’un. Peut-être pour vous. » |
+| **Bought EN** | He writes it in, small. You feel it settle. | She bites the thread. It holds. | He sets it in your hand as if it were still warm. |
+| **Bought FR** | Il l’inscrit, tout petit. Vous le sentez se poser. | Elle coupe le fil du bout des dents. Il tient. | Il la pose dans votre main comme si elle était encore tiède. |
+| **Leave EN** | The nib stops, for the first time. Then the desk is only stone. | When you look back, there is only a loose end of thread on the stone. | The candles go out one by one, and he is not where he stood. |
+| **Leave FR** | La plume s’arrête, pour la première fois. Puis le pupitre n’est plus que pierre. | Quand vous regardez derrière vous, il ne reste qu’un bout de fil sur la pierre. | Les bougies s’éteignent une à une, et il n’est plus là où il se tenait. |
 
-The Stranger's own line, for comparison: *A cloak spread on the stone, and on it things from no stair you know.
-He does not look up.* Like him, each is met at the bonfire and none looks at the hero first. The Die-Filer and
-the Scribe are at work; the Pawnbroker stands still. No line names a price (a hint is fine, and the Scribe's
-"correcting" is one); none sells salve, potions or a boon.
+## The nine wares (name, then one short line)
 
-French: no gendered participle depends on the hero. « La Limeuse » (a woman who files) and « Le Prêteur sur gages »
-(a pawnbroker) are the trade's own words.
+| Keeper | Ware (Core's stock) | Name EN / FR | Line EN / FR |
+|---|---|---|---|
+| Scribe | Fuse two held skills into their merged one | **Two lines made one** / **Deux lignes en une** | Two skills you hold, written as one. The ink runs together, and holds. / Deux compétences que vous tenez, écrites en une seule. L’encre se mêle, et tient. |
+| Scribe | A rank-up the player chooses | **A rank, your choice** / **Un rang, à votre choix** | He lets you choose which line he underlines. / Il vous laisse choisir quelle ligne il souligne. |
+| Scribe | Give up one held skill for a choice of three fresh ones | **A line struck out** / **Une ligne rayée** | One of your skills struck out, and three fresh ones set before you. / Une de vos compétences rayée, et trois nouvelles posées devant vous. |
+| Knot-Mender | The calling's mastery die before it is earned | **The die not yet earned** / **Le dé pas encore gagné** | The die your calling has not earned, tied off early. It holds, for now. / Le dé que votre vocation n’a pas encore gagné, noué à l’avance. Il tient, pour l’instant. |
+| Knot-Mender | The die of a clan not sworn to | **A stranger clan’s die** / **Le dé d’un autre clan** | A die of a clan you never swore to, knotted into your bag. No one will ask where it came from. / Un dé d’un clan auquel vous n’avez rien juré, noué dans votre sac. Personne ne demandera d’où il vient. |
+| Knot-Mender | Two hones on one face at once | **Two knots on one face** / **Deux nœuds sur une face** | One face of your die, tied twice. It will hold more than it should. / Une seule face de votre dé, nouée deux fois. Elle tiendra plus qu’elle ne devrait. |
+| Reliquarist | One relic shown face up | **A relic, face up** / **Une relique, face visible** | One thing from the ring, held out where you can see it. He does not say whose it was. / Une chose du cercle, tendue là où vous la voyez. Il ne dit pas à qui elle fut. |
+| Reliquarist | The Phoenix Sigil | **The Phoenix Sigil** / **Le Sceau du phénix** | A blow that would fell you leaves you standing, once. Then the sigil goes cold. / Un coup qui vous aurait abattu vous laisse debout, une fois. Puis le sceau refroidit. |
+| Reliquarist | A full heal paid in coin | **The end of a candle** / **Le bout d’une bougie** | A candle burns down in you, and everything closes. It costs only coin. / Une bougie se consume en vous, et tout se referme. Elle ne coûte que des pièces. |
+
+(Core asked for nine ware lines, three per keeper; the manager wrote six. These are all nine; drop any ware that is not built.)
 
 ## The looks, for Art (a caped figure holding a banner, like the Stranger)
 
-The Stranger is a **black cloak with neon green** accents and a banner. The three keep the pose (a caped figure, a banner
-on a pole in the other hand) but each reads apart by **silhouette, one signature colour for the robe accents and the
-banner's emblem, and the emblem's motif**. The four colours sit apart: black and neon green (the Stranger), amber, violet,
-vermilion.
+The Stranger is a **black cloak with neon green** accents and a banner. The three keep the pose (a caped figure, a banner on a
+pole in the other hand) but each reads apart by **silhouette, one signature colour for the robe accents and the banner's emblem,
+and the emblem's motif**. The four colours sit apart: black and neon green (the Stranger), vermilion, madder red, old gold.
 
 | | Silhouette | Signature colour | Banner emblem |
 |---|---|---|---|
-| **The Die-Filer** | Small and bent over a low bench, a bone-coloured leather apron over a dark cloak pinned back; a file in one hand, a half-cut die on the bench; bone shavings at her feet; the banner stands against the bench | **Amber** (honey-dark) on the apron trim, the file's grip and the banner; the cloak dark brown | A **die cut in half**, the two halves with a gap between |
-| **The Pawnbroker of the Stair** | Tall, in a long **violet** coat hung with many pockets that hang open, a key on a chain at the belt; he stands very straight and still; the banner is carried upright | **Violet** (deep plum) on the lining, the hem and the banner; the outside of the coat near-black | A **key** whose bit is a small door |
 | **The Scribe in the Margin** | Thin and tall, bent at a slanted desk; an ash-grey robe with long sleeves ink-stained to the elbow; a quill in one hand; the banner is a tall page on a pole | **Vermilion** (a bright ink red) on the sleeves' ink, the quill and the banner; the robe ash grey | A **quill crossing an open eye** |
+| **The Knot-Mender** | Seated or kneeling, small and round-shouldered; the cloak pools in a wide hem on the stone; the hood is tied under the chin with a thread; a long thread trails from one hand, and small dice hang on cords from her belt | **Madder red** (a deep rust red) on the thread, the hem and the banner; the cloak itself a dark undyed wool | A **knotted die**: a die bound with a loop of thread in a knot |
+| **The Reliquarist** | Very tall and thin, straight as a candle; a high collar like a halo; the cloak falls to the ground in long folds; he does not move | **Old gold** on the collar, the hem and the banner; the cloak itself near-black | A **flame in a pointed arch**, the shape of a reliquary window |
 
-## What Core folds in
+## Status
 
-Each merchant needs `tower_<id>_name`, `tower_<id>_body` (the card line) and `tower_<id>_greeting`; ids are Core's. If a
-ware card or a "bought" / "leave" line is wanted once the stock is final, I write them (the Stranger has `tower_stranger_bought`
-and `tower_stranger_leave`). All of it waits for the user's go on the manager's table.
+**Frozen** with exactly these three. Core folds the words into the strings and sends the ware ids; the user has chosen the names.
