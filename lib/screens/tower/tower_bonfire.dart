@@ -225,6 +225,16 @@ Rect towerGuestSeatRect(Size size, int band, {bool stands = false}) {
   return Rect.fromLTWH(x - 28 * _k, gy - tall * _k, 56 * _k, (tall + 2) * _k);
 }
 
+/// When the merchant walking in to a merchant's landing on a stage of [size]
+/// stands at his place (ms after the stage opens): the hero's walk in and sit,
+/// a breath, then his own walk (the timings of TowerBonfireStage). The floor
+/// screen holds the "tap the merchant" plate until then.
+int towerGuestArrivalMs(Size size) {
+  final heroHome = size.width / 2 - 88;
+  final walkMs = (heroHome + 36) / 120 * 1000;
+  return (walkMs + 150 + 9 * 110 + 500 + 1600).round();
+}
+
 /// The stage: the fire and the sitting hero on the plate's floor, with the
 /// glow pool, the contact shadows and the warm wall. It fills the backdrop
 /// (TowerBackdrop.stage) and uses the same cover transform as the plate.

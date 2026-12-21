@@ -167,6 +167,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   @override
   void dispose() {
     labelCallingOverride = _labelCallingBefore;
+    _merchantHint?.cancel();
     super.dispose();
   }
 
@@ -388,6 +389,29 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// landings whose merchant has been tapped once (no more hint there).
   String? _storeUp;
   final Set<String> _merchantMet = {};
+
+  /// When each merchant's landing was first drawn (`seed:floor`), and the
+  /// timer that shows its plate once a walking keeper has arrived.
+  final Map<String, DateTime> _merchantFrom = {};
+  Timer? _merchantHint;
+
+  /// Whether the merchant of landing [key] stands at his place: at once when
+  /// he is seated from the start (or animations are off), else once his walk
+  /// in is over (towerGuestArrivalMs); until then the floor redraws when it is.
+  bool _merchantHere(String key, Size stage, bool walksIn) {
+    if (!walksIn || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      return true;
+    }
+    final from = _merchantFrom.putIfAbsent(key, DateTime.now);
+    final left = towerGuestArrivalMs(stage) -
+        DateTime.now().difference(from).inMilliseconds;
+    if (left <= 0) return true;
+    _merchantHint?.cancel();
+    _merchantHint = Timer(Duration(milliseconds: left + 20), () {
+      if (mounted) setState(() {});
+    });
+    return false;
+  }
 
   /// Each return to the fire (a fight fought or turned back): the banner
   /// starts again with its plate away.
@@ -1217,7 +1241,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                         }),
                       ),
                     ),
-                    if (!_merchantMet.contains(storeKey))
+                    if (!_merchantMet.contains(storeKey) &&
+                        _merchantHere(
+                            storeKey,
+                            Size(box.maxWidth, box.maxHeight),
+                            towerKeeperWalksIn(towerMerchantKeeperOf(run))))
                       Positioned(
                         left: seat.center.dx - 95,
                         width: 190,

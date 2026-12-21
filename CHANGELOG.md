@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.405+1487]
+
+- **Tower, a merchant's floor by the fire** (the user's notes of 20 and 21 December):
+  - The floor arrives like a rest: your hero seated by the fire, the store closed, the merchant in the scene.
+  - Tap the merchant to open his panel; "Back to the stair" closes it again (his store stays open, tap him again to trade); the flag still leads to the fight. A "Tap the merchant to trade" plate shows until you have tapped him once.
+  - The Stair-Chandler is already seated when you arrive. The Hooded Stranger is now a caped keeper holding his black and neon-green banner: he walks in once your hero is seated and stands by the fire.
+  - His panel now carries his own name, words and portrait (it showed the Stair-Chandler's before).
+
 ## [2.10.404+1486]
 
 - Vica walks in the Tower's practice fight (UX, the user's "use the same technique as in story mode, making her walk around").
