@@ -5098,7 +5098,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_rare_skills_greeting': {
     AppLanguage.en: '“Hold still. I am only correcting.”',
-    AppLanguage.fr: '« Ne bougez pas. Je ne fais que corriger. »',
+    AppLanguage.fr: '«\u00a0Ne bougez pas. Je ne fais que corriger.\u00a0»',
   },
   'tower_rare_skills_bought': {
     AppLanguage.en: 'He writes it in, small. You feel it settle.',
@@ -5122,7 +5122,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_rare_dice_greeting': {
     AppLanguage.en: '“Give me the die. I will tie what has come undone.”',
-    AppLanguage.fr: '« Donnez-moi le dé. Je renouerai ce qui s’est défait. »',
+    AppLanguage.fr:
+        '«\u00a0Donnez-moi le dé. Je renouerai ce qui s’est défait.\u00a0»',
   },
   'tower_rare_dice_bought': {
     AppLanguage.en: 'She bites the thread. It holds.',
@@ -5147,7 +5148,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_rare_relics_greeting': {
     AppLanguage.en: '“Everything here was kept for someone. Perhaps you.”',
     AppLanguage.fr:
-        '« Tout ici a été gardé pour quelqu’un. Peut-être pour vous. »',
+        '«\u00a0Tout ici a été gardé pour quelqu’un. Peut-être pour vous.\u00a0»',
   },
   'tower_rare_relics_bought': {
     AppLanguage.en: 'He sets it in your hand as if it were still warm.',

@@ -58,7 +58,8 @@ void main() {
     // matched per calling; on 3,000 seeds the cleric's top within 0.8 of
     // the move lists'): was 15 / 1436.
     // v2.10.399 (the person bosses throw the tempest die): was 12 / 1343.
-    expect(pin, (top: 12, floorSum: 1352));
+    // v2.10.406, rules 23 (the rare merchants): was 12 / 1352.
+    expect(pin, (top: 13, floorSum: 1356));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -75,6 +76,7 @@ void main() {
     // matched per calling; on 3,000 seeds the mage's top within 0.8 of the
     // move lists'): was 12 / 1414.
     // v2.10.399 (the person bosses throw the tempest die): was 15 / 1416.
-    expect(pin, (top: 14, floorSum: 1414));
+    // v2.10.406, rules 23 (the rare merchants): was 14 / 1414.
+    expect(pin, (top: 14, floorSum: 1418));
   });
 }
