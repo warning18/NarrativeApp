@@ -50,12 +50,11 @@ bool? towerKeeperWalksInOverride;
           walkCell: 64,
           stands: true,
         ),
-      // The rare merchants (rules 23): the caped figure for now, until
-      // Art's own sheets come (UX, v2.10.407).
-      TowerKeeper.skillSeller ||
-      TowerKeeper.diceSeller ||
-      TowerKeeper.relicSeller =>
-        towerKeeperRest(TowerKeeper.hooded),
+      // The rare merchants (rules 23), Art's sheets (v2.10.407): each holds
+      // his own banner, walks in and stands by the fire.
+      TowerKeeper.skillSeller => _standing('scribe'),
+      TowerKeeper.diceSeller => _standing('knot_mender'),
+      TowerKeeper.relicSeller => _standing('reliquarist'),
       TowerKeeper.bearded => (
           sheet: towerKeeperSheet(keeper),
           walk: 'assets/visuals/tower_bonfire/merchant_bearded_walk_east.png',
@@ -63,3 +62,14 @@ bool? towerKeeperWalksInOverride;
           stands: false,
         ),
     };
+
+/// A keeper who walks in and stands by the fire: Art's idle and walk sheets
+/// (6 frames of 64 x 84 each) for [name].
+({String sheet, String? walk, int walkCell, bool stands}) _standing(
+        String name) =>
+    (
+      sheet: 'assets/visuals/tower_bonfire/merchant_${name}_idle_east.png',
+      walk: 'assets/visuals/tower_bonfire/merchant_${name}_walk_east.png',
+      walkCell: 64,
+      stands: true,
+    );

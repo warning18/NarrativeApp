@@ -30,6 +30,7 @@ import 'tower_event_card.dart'
     show TowerChoiceBlock, TowerEventOutcome, TowerEventTag;
 import 'ink/ink_sprites.dart';
 import 'tower_look.dart' show TowerFoeFigure;
+import 'tower_merchant_keeper.dart' show TowerKeeper, towerKeeperRest;
 
 String _sub(WidgetRef ref, String key, Map<String, Object> values) {
   var text = tr(ref, key);
@@ -124,17 +125,21 @@ class TowerNpcFigure extends StatelessWidget {
 
 /// A card's head (its tag, title and words) with the figure standing at its
 /// right, when there is one.
-/// The caped keeper standing with his banner, the first frame of Art's idle
-/// (64 x 84), at the card figures' height; in his own colours.
-class _CapedFigure extends StatelessWidget {
-  const _CapedFigure();
+/// A keeper standing with his banner (the Hooded Stranger, a rare merchant):
+/// the first frame of his idle sheet (64 x 84, towerKeeperRest), at the card
+/// figures' height, in his own colours.
+class _KeeperFigure extends StatelessWidget {
+  const _KeeperFigure(this.keeper);
+  final TowerKeeper keeper;
 
   @override
   Widget build(BuildContext context) {
     final h = 51.0 * towerNpcScale;
     final w = h * 64 / 84;
     return SizedBox(
-      key: const Key('tower_npc_caped'),
+      key: Key(keeper == TowerKeeper.hooded
+          ? 'tower_npc_caped'
+          : 'tower_npc_${keeper.name}'),
       width: w,
       height: h,
       child: ClipRect(
@@ -142,8 +147,7 @@ class _CapedFigure extends StatelessWidget {
           alignment: Alignment.topLeft,
           minWidth: 0,
           maxWidth: w * 6,
-          child: Image.asset(
-              'assets/visuals/tower_bonfire/merchant_caped_idle_east.png',
+          child: Image.asset(towerKeeperRest(keeper).sheet,
               height: h,
               fit: BoxFit.fitHeight,
               filterQuality: FilterQuality.none,
@@ -409,7 +413,13 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.menu,
     this.stranger = false,
     this.rare,
+    this.keeper,
   });
+
+  /// Who keeps the stall (TowerEventView.keeper): the card's figure is his
+  /// standing frame, the Stair-Chandler's own figure when null or bearded
+  /// (v2.10.407).
+  final TowerKeeper? keeper;
 
   /// A rare merchant keeps the stall (rules 23, tower_rare_merchants.dart:
   /// 'skills', 'dice' or 'relics'): his name and words (`tower_rare_RARE_*`)
@@ -448,9 +458,12 @@ class TowerMerchantRoom extends ConsumerWidget {
         lit: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Head(
-            figure: stranger || rare != null
-                ? const _CapedFigure()
-                : const TowerNpcFigure('chandler'),
+            figure: switch (keeper) {
+              null || TowerKeeper.bearded => stranger || rare != null
+                  ? const _KeeperFigure(TowerKeeper.hooded)
+                  : const TowerNpcFigure('chandler'),
+              final k => _KeeperFigure(k),
+            },
             children: [
               TowerEventTag(PixelGlyphs.towerMerchant,
                   tr(ref, 'tower_merchant'), inkPaper),
