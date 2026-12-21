@@ -31,7 +31,7 @@ String towerKeeperSheet(TowerKeeper keeper) =>
 /// Hooded Stranger comes in from the stair; the Stair-Chandler keeps his
 /// place by the fire and is there when the hero arrives. A look only.
 bool towerKeeperWalksIn(TowerKeeper keeper) =>
-    towerKeeperWalksInOverride ?? keeper == TowerKeeper.hooded;
+    towerKeeperWalksInOverride ?? keeper != TowerKeeper.bearded;
 
 /// Tests and pictures: every keeper walks in (true) or is seated (false).
 bool? towerKeeperWalksInOverride;
@@ -50,6 +50,12 @@ bool? towerKeeperWalksInOverride;
           walkCell: 64,
           stands: true,
         ),
+      // The rare merchants (rules 23): the caped figure for now, until
+      // Art's own sheets come (UX, v2.10.407).
+      TowerKeeper.skillSeller ||
+      TowerKeeper.diceSeller ||
+      TowerKeeper.relicSeller =>
+        towerKeeperRest(TowerKeeper.hooded),
       TowerKeeper.bearded => (
           sheet: towerKeeperSheet(keeper),
           walk: 'assets/visuals/tower_bonfire/merchant_bearded_walk_east.png',
