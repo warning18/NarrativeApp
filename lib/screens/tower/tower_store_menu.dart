@@ -143,8 +143,11 @@ class TowerStoreMenu extends ConsumerWidget {
         // A rare merchant's ware (rules 23, v2.10.408): the picture the game
         // already draws for it when there is one (the relic's and the
         // Sigil's item, the mastery die's plate, a die for the clan's), else
-        // the boon's star until Art draws its own.
+        // Art's own (the Scribe's three, the two knots, the candle's end).
         TowerStoreGoodKind.rareWare => _rarePicture(g),
+        // The Knot-Mender's two knots on one face (towerTrueCut).
+        TowerStoreGoodKind.trueCut =>
+          const PixelGlyph(PixelGlyphs.towerWareDiceCut32, size: IconSize.s32),
         _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
       };
 
@@ -158,14 +161,21 @@ class TowerStoreMenu extends ConsumerWidget {
         dimension: IconSize.s32,
         child: Image.asset(
             diePlateOf(card) ?? 'assets/visuals/dice/die_d6_cutpaper_44.png',
-            key: Key('tower_ware_die_${g.id}'),
             fit: BoxFit.contain,
             filterQuality: FilterQuality.none,
             errorBuilder: (_, __, ___) =>
                 const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32)),
       );
     }
-    return const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32);
+    final glyph = switch (g.id) {
+      'skill_fuse' => PixelGlyphs.towerWareSkillFuse32,
+      'skill_rank' => PixelGlyphs.towerWareSkillRank32,
+      'skill_fresh' => PixelGlyphs.towerWareSkillFresh32,
+      'dice_cut' => PixelGlyphs.towerWareDiceCut32,
+      'relic_light' => PixelGlyphs.towerWareRelicLight32,
+      _ => PixelGlyphs.towerBoon32,
+    };
+    return PixelGlyph(glyph, size: IconSize.s32);
   }
 
   Future<void> _open(
