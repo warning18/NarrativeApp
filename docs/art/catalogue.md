@@ -367,3 +367,5 @@ Tower card backgrounds redo in the ink family (21 Dec, user: PixelLab, coherent)
 Tower card emblems (21 Dec, user feedback, cap 12, 11 gens): skill, upgrade (from the skill), gear (anvil), bundle (two potions, no scroll), spell (scroll); img2img from today's vignettes with the five ink colours forced. `art/handoff/card-emblems/`, board `docs/art/boards/card-emblems.png`.
 
 Card emblems v2 (21 Dec, cap 12, 11 gens + 1 job that returned nothing): skill A fist / B book / C blade, gear anvil in profile with hammer, spell big khaki scroll; no init image, five ink colours forced. `art/handoff/card-emblems/v2/`, board `docs/art/boards/card-emblems-v2.png`.
+
+Card emblems v3 (21 Dec, cap 10, 10 gens): skill = book B, upgrade = book + ^ arrows, stat point = hand on a web, gear = anvil + visible hammer, spell = detailed scroll. `art/handoff/card-emblems/v3/`, board `docs/art/boards/card-emblems-v3.png`.
