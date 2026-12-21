@@ -375,3 +375,5 @@ Card emblems v4 (21 Dec, cap 8, 8 gens): gear from the user's reference (classic
 Card emblems v5 (21 Dec, cap 10): gear shaded (done); the upgrade arrow and the scroll seal could not be changed by img2img (3 + 3 tries), real inpaint = 10 gens each; v3 kept for both. `art/handoff/card-emblems/v5/`, board `docs/art/boards/card-emblems-v5.png`.
 
 Card emblems, final (21 Dec, cap 20, 20 gens): two PixelLab inpaints of the v3 pictures (the upgrade arrow made one clean up-arrow; the scroll's red shield seal removed). Final set handed to UX-2: skill_book, skill_rank_up, loot_equipment, spell_damage, stat_point. `art/handoff/card-emblems/final/`, board `docs/art/boards/card-emblems-final.png`.
+
+Card backgrounds: the user chose the INK set (21 Dec); copied into the hand-off `art/handoff/card-emblems/final/grounds/`; the code-stamped upgrade fallback and the failed painted try removed.

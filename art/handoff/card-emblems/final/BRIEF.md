@@ -10,3 +10,15 @@ Five 96 x 64 8-bit palette PNGs, the cards' five ink colours, PixelLab (the two 
 | `stat_point.png` | the Stat point card (`stat_point`) | the raised black fist on a red circle, plain cream ground |
 Unchanged: `loot_item` (supplies/bundle), `loot_money` (purse), `die`, the gamble and rare pictures. Boards: `docs/art/boards/card-emblems-final.png` (today's and new on the ink and the colourful grounds), per step `card-emblems-v3.png` ... `-v5.png`.
 Cost of this last step: 20 gens (two inpaints at 10 each). Whole emblem job (v1 to final) about 60 gens.
+
+## The ground behind each card kind: the INK set (the user's choice, 21 Dec)
+`grounds/card_bg_<skill|gear|potion|die|spell|purse>.png` (the same files as `art/handoff/card-backgrounds/ink/`), 96 x 64, 8-bit palette PNGs, PixelLab with the palette locked to the cards' cream, khaki, slate and black. Draw a card's keyed emblem (`keyed/emblem_*.png`) over its ground:
+| Ground | Card kind | Emblem on it |
+|---|---|---|
+| `card_bg_skill` | skill (every element) AND the rank-up (the arrow now lives in the emblem) | `emblem_skill_book` / `emblem_skill_rank_up` |
+| `card_bg_gear` | gear | `emblem_loot_equipment` |
+| `card_bg_potion` | bundle (supplies) | today's flask picture (`loot_item`) |
+| `card_bg_die` | die | today's dice picture (`die`) |
+| `card_bg_spell` | spell | `emblem_spell_damage` for Damage; Ward, Heal, Hex keep theirs |
+| `card_bg_purse` | purse | today's `loot_money` |
+The code-stamped upgrade parchment is dropped. The stat point is a full picture (the fist on its own cream ground), no extra ground. Board: `docs/art/boards/card-backgrounds-ink.png` (each ground alone and under an emblem), `card-emblems-final.png`.
