@@ -12,6 +12,16 @@ P={'skill':(T+'skill_none.png',S+"a new skill symbol: a bold black quill pen pla
 'gear':(T+'loot_equipment.png',S+"a big bold black blacksmith anvil seen from the side with a glowing red hot sword blade lying on top of it, simple and iconic"),
 'bundle':(T+'loot_item.png',S+"two potion flasks standing side by side, a round red flask and a tall slender black flask with a cork, no scroll"),
 'spell':(T+'loot_item.png',S+"a single rolled up parchment scroll tied with a red ribbon and a red wax seal, no flask")}
+P['spell2']=(T+'loot_item.png',S+"one very large rolled parchment scroll filling the whole picture, drawn big and bold in black and cream and khaki, tied with a thick red ribbon and a red wax seal in the middle, no flask, no other object")
+P['gear2']=(T+'loot_equipment.png',S+"a very large black blacksmith anvil seen in profile from the side filling the picture, with a black hammer resting on top of it, a red glow on the anvil face, no sword, no floor tile, no base")
+P['skill_a']=(T+'skill_none.png',S+"a bold black clenched fist raised up in front of a red round rune circle with a few rune marks, filling the picture")
+P['skill_b']=(T+'skill_none.png',S+"a bold black open book of techniques seen from the front with a red ribbon bookmark and red diagram marks on its pages, filling the picture")
+P['skill_c']=(T+'skill_none.png',S+"a bold black gloved hand gripping a short sword held upright in a fighting stance, a red circle behind it, filling the picture")
+P['gear3']=(T+'loot_equipment.png',S+"a flat side-on profile silhouette of a huge black blacksmith anvil with its long pointed horn on the left and flat top, a black hammer lying across the top, a red glow along the top face, seen exactly from the side not from above, filling the width of the picture, no sword")
+P['spell3']=(T+'loot_item.png',S+"a huge rolled parchment scroll seen straight on lying horizontally and stretching across the whole width of the picture from edge to edge, cream paper with dark edges, a thick red ribbon and red wax seal in the middle")
+P['skill_a2']=(T+'skill_none.png',S+"a very large bold black clenched fist raised up filling most of the picture height, in front of a big red rune circle with rune marks")
+P['gear4']=(T+'loot_equipment.png',S+"a flat side-on profile silhouette of a huge black blacksmith anvil with its pointed horn on the left, and a large black blacksmith hammer clearly visible leaning against the front of the anvil with its head up on the anvil top, a red glow on the top face, filling the picture, no sword")
+P['spell4']=(T+'loot_item.png',S+"one huge rolled parchment scroll seen from the front, standing diagonally, filling the whole picture, the paper drawn in solid KHAKI tan with a thick black outline and black shadow, bound with a thick red ribbon and a red wax seal, the paper is not cream")
 jf='art/pixellab-emblems/jobs.json';J=json.load(open(jf)) if os.path.exists(jf) else {}
 for arg in sys.argv[1:]:
     k,*rest=arg.split(':');seed=int(rest[0]) if rest else 17;st=int(rest[1]) if len(rest)>1 else 100

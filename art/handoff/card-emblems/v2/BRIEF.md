@@ -1,0 +1,7 @@
+# Card emblems v2 (user's notes on the first board; concepts, not for UX until the user OKs)
+
+96 x 64, 8-bit palette PNGs, ground keyed out (the cream/khaki ground connected to the border only, so a khaki paper inside stays), the cards' five ink colours, PixelLab. Board `docs/art/boards/card-emblems-v2.png` (today's and new, on the ink and the colourful grounds).
+- **Skill, three symbols to pick** (generic for every element; the upgrade will be the chosen one plus bold ^ arrows ABOVE it, not made yet): A `emblem_skill_a_fist` a raised clenched fist on a red rune circle; B `emblem_skill_b_book` an open technique book with red marks and a ribbon; C `emblem_skill_c_blade` a gloved hand gripping a sword upright before a red circle. The fist reads fastest; the book is the clearest 'technique'; the blade is closest to the old dagger.
+- **Gear** `emblem_gear`: a black anvil in profile with a hammer lying across it and a red glow, no sword, no tile. **Spell** `emblem_spell`: a large khaki scroll with a black outline, a red seal and ribbon (about 60 % of the frame, bigger than before but not edge to edge: the full-width try drew a hanging sheet and lost its paper to the ground).
+- **Potions**: unchanged from `../emblem_bundle.png`.
+Honest notes: the anvil's hammer is small and its profile is a front-ish view; the fist is a plain black silhouette; the scroll is bigger but still not frame-filling. Cost 11 or 12 gens of the cap 12 (skill 3 + gear 4 tries (one job never returned, may have been charged) + spell 3). Script `art/pixellab-emblems/gen.py`.
