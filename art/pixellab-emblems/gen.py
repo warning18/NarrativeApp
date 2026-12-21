@@ -44,6 +44,7 @@ P['up7']=('art/pixellab-emblems/raw/up3_0.png',S+"the same open book with red ma
 P['spell10']=('art/pixellab-emblems/raw/spell5_0.png',S+"the same khaki scroll with curled ends and red writing lines and runes, but the red shield seal in the middle of the paper is replaced by more writing lines, nothing else changed")
 P['up8']=('art/pixellab-emblems/raw/up3_0.png',S+"the same open book, and above it exactly ONE plain red arrow: a thin straight vertical shaft with one small solid triangle head on top, like a simple up arrow icon, and nothing else above the book, no chevrons, no feathers")
 P['spell11']=('art/pixellab-emblems/raw/spell5_0.png',S+"the same khaki scroll with curled ends, red writing lines and small runes covering the paper, the middle of the paper filled with the same writing lines and runes, absolutely no shield, no seal, no emblem anywhere on the paper")
+P['loot2']=(T+'loot_item.png',S+"exactly two potion flasks standing side by side on the ground: on the left the big round red flask with a cork and a white highlight, on the right one tall slender khaki coloured potion bottle with a black cork and a black outline and a dark slate shadow, nothing else in the picture, no scroll, no drops, no stars, no extra bottles")
 jf='art/pixellab-emblems/jobs.json';J=json.load(open(jf)) if os.path.exists(jf) else {}
 for arg in sys.argv[1:]:
     k,*rest=arg.split(':');seed=int(rest[0]) if rest else 17;st=int(rest[1]) if len(rest)>1 else 100

@@ -377,3 +377,7 @@ Card emblems v5 (21 Dec, cap 10): gear shaded (done); the upgrade arrow and the 
 Card emblems, final (21 Dec, cap 20, 20 gens): two PixelLab inpaints of the v3 pictures (the upgrade arrow made one clean up-arrow; the scroll's red shield seal removed). Final set handed to UX-2: skill_book, skill_rank_up, loot_equipment, spell_damage, stat_point. `art/handoff/card-emblems/final/`, board `docs/art/boards/card-emblems-final.png`.
 
 Card backgrounds: the user chose the INK set (21 Dec); copied into the hand-off `art/handoff/card-emblems/final/grounds/`; the code-stamped upgrade fallback and the failed painted try removed.
+
+## Supplies emblem (loot_item), 21 Dec
+
+Two potions instead of potion + scroll, for the supplies (bundle) card. PixelLab `create_image_pixflux`, init = `assets/visuals/tower_cards/loot_item.png`, ink five-colour palette, 96x64, no background. Four tries, strengths 60/80/110/40 (seeds 101-104); kept strength 80 (seed 102): red round flask + tall khaki bottle, no scroll, no specks. Cost 4 gens (cap 8). Files: `art/handoff/card-emblems/final/loot_item.png` (full picture), `keyed/emblem_loot_item.png` (ground transparent). Board: `docs/art/boards/loot-item-emblem.png` (today / new on the potion ground). Raw: `art/pixellab-emblems/raw/loot2_*.png`.
