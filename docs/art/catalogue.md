@@ -355,3 +355,5 @@ Per Narrative's final brief (docs/proposals/tower-rare-merchants.md): the Die-Fi
 Rare merchants, the user's three (21 Dec): the Die-Filer and the Pawnbroker were dropped by the user after 5 gens (die keeper 1, die banner 2, pawn keeper 1, pawn banner 1); the Scribe 4 (keeper 3, banner 1), the Knot-Mender 2 and the Reliquarist 2 (keeper and banner 1 each) = 13 of the cap 20. Board `docs/art/boards/rare-merchants-concept-final3.png`, files `art/handoff/merchant-rare/concept_{scribe,knot,reli}_64x84.png`.
 
 Rare merchants concept v2 (21 Dec, cap raised to 26): Scribe sleeves reddened by code on the PixelLab figure (2 tries first, 70 strength try kept for the grey robe), Reliquarist redrawn tall from the pawnbroker silhouette (2 tries, 1 kept), Knot-Mender banner redrawn as a die on madder red (1). 18 of 26 gens in all.
+
+Rare merchants sheets (21 Dec, go relayed): keepers animated alone (animate_image, 6 gens: idle + walk for scribe, knot, reli), pole moved off the figures and banner sway by code, 8-bit PNGs 384x84. Total for the batch 24 of the cap 26. `art/handoff/merchant-rare/`, board `docs/art/boards/rare-merchants-sheets.png`.
