@@ -1703,7 +1703,11 @@ class _FloorIntro extends ConsumerWidget {
                           ),
                         ]),
                   )
-              else
+              // By the bonfire the flag is the way into the fight (tap: the
+              // next foe, again: the fight); no Fight button there (the
+              // user's note of 20 December, v2.10.403). A floor with no flag
+              // (boss, warden, elite, an event) keeps it.
+              else if (!bonfire)
                 InkButton(
                   buttonKey: const Key('tower_fight'),
                   label: tr(ref, 'tower_fight'),
