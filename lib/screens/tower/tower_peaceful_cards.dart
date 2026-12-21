@@ -408,7 +408,13 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.onLeave,
     this.menu,
     this.stranger = false,
+    this.rare,
   });
+
+  /// A rare merchant keeps the stall (rules 23, tower_rare_merchants.dart:
+  /// 'skills', 'dice' or 'relics'): his name and words (`tower_rare_RARE_*`)
+  /// and, until his own sheets come, the caped figure.
+  final String? rare;
 
   /// The Hooded Stranger keeps the stall (rules 19): his name, his words and
   /// his figure (the caped keeper with his banner, v2.10.405) in place of the
@@ -442,7 +448,7 @@ class TowerMerchantRoom extends ConsumerWidget {
         lit: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Head(
-            figure: stranger
+            figure: stranger || rare != null
                 ? const _CapedFigure()
                 : const TowerNpcFigure('chandler'),
             children: [
@@ -452,14 +458,21 @@ class TowerMerchantRoom extends ConsumerWidget {
               Text(
                   tr(
                       ref,
-                      stranger
-                          ? 'tower_stranger_name'
-                          : 'tower_merchant_title'),
+                      rare != null
+                          ? 'tower_rare_${rare}_name'
+                          : stranger
+                              ? 'tower_stranger_name'
+                              : 'tower_merchant_title'),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontFamily: InkFonts.display)),
               Text(
-                  tr(ref,
-                      stranger ? 'tower_stranger_body' : 'tower_merchant_body'),
+                  tr(
+                      ref,
+                      rare != null
+                          ? 'tower_rare_${rare}_body'
+                          : stranger
+                              ? 'tower_stranger_body'
+                              : 'tower_merchant_body'),
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],

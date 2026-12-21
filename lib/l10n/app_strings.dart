@@ -5083,6 +5083,171 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Il replie sa cape sans un bruit. Quand vous regardez derrière vous, il n’y a que la pierre.',
   },
+  // The rare merchants (rules 23, tower_rare_merchants.dart): their names,
+  // card lines, greetings, bought and leave lines (Narrative's words), and
+  // their wares (tower_ware_<id>, _desc).
+  'tower_rare_skills_name': {
+    AppLanguage.en: 'The Scribe in the Margin',
+    AppLanguage.fr: 'Le Scribe de la marge',
+  },
+  'tower_rare_skills_body': {
+    AppLanguage.en:
+        'A thin figure at a slanted desk, writing small in the margin of what you are. The nib does not stop.',
+    AppLanguage.fr:
+        'Une silhouette maigre à un pupitre incliné, qui écrit en petit dans la marge de ce que vous êtes. La plume ne s’arrête pas.',
+  },
+  'tower_rare_skills_greeting': {
+    AppLanguage.en: '“Hold still. I am only correcting.”',
+    AppLanguage.fr: '« Ne bougez pas. Je ne fais que corriger. »',
+  },
+  'tower_rare_skills_bought': {
+    AppLanguage.en: 'He writes it in, small. You feel it settle.',
+    AppLanguage.fr: 'Il l’inscrit, tout petit. Vous le sentez se poser.',
+  },
+  'tower_rare_skills_leave': {
+    AppLanguage.en:
+        'The nib stops, for the first time. Then the desk is only stone.',
+    AppLanguage.fr:
+        'La plume s’arrête, pour la première fois. Puis le pupitre n’est plus que pierre.',
+  },
+  'tower_rare_dice_name': {
+    AppLanguage.en: 'The Knot-Mender',
+    AppLanguage.fr: 'La Raccommodeuse',
+  },
+  'tower_rare_dice_body': {
+    AppLanguage.en:
+        'A woman on a low stool, tying thread round a hundred dice. She knows which of yours has come loose.',
+    AppLanguage.fr:
+        'Une femme sur un tabouret bas, qui noue un fil autour de cent dés. Elle sait lequel des vôtres s’est desserré.',
+  },
+  'tower_rare_dice_greeting': {
+    AppLanguage.en: '“Give me the die. I will tie what has come undone.”',
+    AppLanguage.fr: '« Donnez-moi le dé. Je renouerai ce qui s’est défait. »',
+  },
+  'tower_rare_dice_bought': {
+    AppLanguage.en: 'She bites the thread. It holds.',
+    AppLanguage.fr: 'Elle coupe le fil du bout des dents. Il tient.',
+  },
+  'tower_rare_dice_leave': {
+    AppLanguage.en:
+        'When you look back, there is only a loose end of thread on the stone.',
+    AppLanguage.fr:
+        'Quand vous regardez derrière vous, il ne reste qu’un bout de fil sur la pierre.',
+  },
+  'tower_rare_relics_name': {
+    AppLanguage.en: 'The Reliquarist',
+    AppLanguage.fr: 'Le Gardien de reliquaire',
+  },
+  'tower_rare_relics_body': {
+    AppLanguage.en:
+        'Candles in a ring on the stone, and in the ring, things that were once someone’s. He counts them without moving.',
+    AppLanguage.fr:
+        'Des bougies en cercle sur la pierre, et dans le cercle, des choses qui furent à quelqu’un. Il les compte sans bouger.',
+  },
+  'tower_rare_relics_greeting': {
+    AppLanguage.en: '“Everything here was kept for someone. Perhaps you.”',
+    AppLanguage.fr:
+        '« Tout ici a été gardé pour quelqu’un. Peut-être pour vous. »',
+  },
+  'tower_rare_relics_bought': {
+    AppLanguage.en: 'He sets it in your hand as if it were still warm.',
+    AppLanguage.fr:
+        'Il la pose dans votre main comme si elle était encore tiède.',
+  },
+  'tower_rare_relics_leave': {
+    AppLanguage.en:
+        'The candles go out one by one, and he is not where he stood.',
+    AppLanguage.fr:
+        'Les bougies s’éteignent une à une, et il n’est plus là où il se tenait.',
+  },
+  'tower_ware_skill_fuse': {
+    AppLanguage.en: 'Two lines made one',
+    AppLanguage.fr: 'Deux lignes en une',
+  },
+  'tower_ware_skill_fuse_desc': {
+    AppLanguage.en:
+        'Two skills you hold, written as one. The ink runs together, and holds.',
+    AppLanguage.fr:
+        'Deux compétences que vous tenez, écrites en une seule. L’encre se mêle, et tient.',
+  },
+  'tower_ware_skill_rank': {
+    AppLanguage.en: 'A rank, your choice',
+    AppLanguage.fr: 'Un rang, à votre choix',
+  },
+  'tower_ware_skill_rank_desc': {
+    AppLanguage.en: 'He lets you choose which line he underlines.',
+    AppLanguage.fr: 'Il vous laisse choisir quelle ligne il souligne.',
+  },
+  'tower_ware_skill_fresh': {
+    AppLanguage.en: 'A line struck out',
+    AppLanguage.fr: 'Une ligne rayée',
+  },
+  'tower_ware_skill_fresh_desc': {
+    AppLanguage.en:
+        'One of your skills struck out, and three fresh ones set before you.',
+    AppLanguage.fr:
+        'Une de vos compétences rayée, et trois nouvelles posées devant vous.',
+  },
+  'tower_ware_dice_mastery': {
+    AppLanguage.en: 'The die not yet earned',
+    AppLanguage.fr: 'Le dé pas encore gagné',
+  },
+  'tower_ware_dice_mastery_desc': {
+    AppLanguage.en:
+        'The die your calling has not earned, tied off early. It holds, for now.',
+    AppLanguage.fr:
+        'Le dé que votre vocation n’a pas encore gagné, noué à l’avance. Il tient, pour l’instant.',
+  },
+  'tower_ware_dice_clan': {
+    AppLanguage.en: 'A stranger clan’s die',
+    AppLanguage.fr: 'Le dé d’un autre clan',
+  },
+  'tower_ware_dice_clan_desc': {
+    AppLanguage.en:
+        'A die of a clan you never swore to, knotted into your bag. No one will ask where it came from.',
+    AppLanguage.fr:
+        'Un dé d’un clan auquel vous n’avez rien juré, noué dans votre sac. Personne ne demandera d’où il vient.',
+  },
+  'tower_ware_dice_cut': {
+    AppLanguage.en: 'Two knots on one face',
+    AppLanguage.fr: 'Deux nœuds sur une face',
+  },
+  'tower_ware_dice_cut_desc': {
+    AppLanguage.en:
+        'One face of your die, tied twice. It will hold more than it should.',
+    AppLanguage.fr:
+        'Une seule face de votre dé, nouée deux fois. Elle tiendra plus qu’elle ne devrait.',
+  },
+  'tower_ware_relic_piece': {
+    AppLanguage.en: 'A relic, face up',
+    AppLanguage.fr: 'Une relique, face visible',
+  },
+  'tower_ware_relic_piece_desc': {
+    AppLanguage.en:
+        'One thing from the ring, held out where you can see it. He does not say whose it was.',
+    AppLanguage.fr:
+        'Une chose du cercle, tendue là où vous la voyez. Il ne dit pas à qui elle fut.',
+  },
+  'tower_ware_relic_sigil': {
+    AppLanguage.en: 'The Phoenix Sigil',
+    AppLanguage.fr: 'Le Sceau du phénix',
+  },
+  'tower_ware_relic_sigil_desc': {
+    AppLanguage.en:
+        'A blow that would fell you leaves you standing, once. Then the sigil goes cold.',
+    AppLanguage.fr:
+        'Un coup qui vous aurait abattu vous laisse debout, une fois. Puis le sceau refroidit.',
+  },
+  'tower_ware_relic_light': {
+    AppLanguage.en: 'The end of a candle',
+    AppLanguage.fr: 'Le bout d’une bougie',
+  },
+  'tower_ware_relic_light_desc': {
+    AppLanguage.en:
+        'A candle burns down in you, and everything closes. It costs only coin.',
+    AppLanguage.fr:
+        'Une bougie se consume en vous, et tout se referme. Elle ne coûte que des pièces.',
+  },
   'tower_merchant_blood_price': {
     AppLanguage.en: '{n} max health',
     AppLanguage.fr: '{n} de santé max',

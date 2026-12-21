@@ -55,8 +55,8 @@ void main() {
 
   test('a climb begun on rules 7 stays; older rules stay; the pouches are on',
       () {
-    expect(towerRulesLive, 22);
-    expect(towerRulesMax, 22);
+    expect(towerRulesLive, 23);
+    expect(towerRulesMax, 23);
     expect(towerKnobRules, 7);
     // On since v2.10.82 (the user's call, docs/qa/tower-pouch-2.10.81.md).
     expect(towerPouchLive, isTrue);

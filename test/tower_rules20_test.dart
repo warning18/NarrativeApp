@@ -23,8 +23,8 @@ void main() {
       data: data);
 
   test('rules 20 was live; 21 is now the newest', () {
-    expect(towerRulesLive, 22);
-    expect(towerRulesMax, 22);
+    expect(towerRulesLive, 23);
+    expect(towerRulesMax, 23);
     expect(towerMarketKeeperRules, 20);
   });
 

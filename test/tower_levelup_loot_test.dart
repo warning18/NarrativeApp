@@ -656,8 +656,8 @@ void main() {
       // towerRulesLive; rules 4's screens serve it, the early floors, the
       // retune, rules 7's knobs and rules 8's Heat need none; the pouches
       // are off).
-      expect(towerRulesLive, 22);
-      expect(towerRulesMax, 22);
+      expect(towerRulesLive, 23);
+      expect(towerRulesMax, 23);
       expect(start(1, rules: 99).rules, towerRulesMax);
     });
 
