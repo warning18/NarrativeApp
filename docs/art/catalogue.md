@@ -359,3 +359,5 @@ Rare merchants concept v2 (21 Dec, cap raised to 26): Scribe sleeves reddened by
 Rare merchants sheets (21 Dec, go relayed): keepers animated alone (animate_image, 6 gens: idle + walk for scribe, knot, reli), pole moved off the figures and banner sway by code, 8-bit PNGs 384x84. Total for the batch 24 of the cap 26. `art/handoff/merchant-rare/`, board `docs/art/boards/rare-merchants-sheets.png`.
 
 Tower store ware icons (21 Dec, Manager's go, cap 8, 7 gens): skill_fuse, skill_rank, skill_fresh, dice_cut, relic_light, pixflux 32x32 Apollo forced; fresh's strike-through by code. `art/handoff/ware-store/`, board `docs/art/boards/ware-store-icons.png`.
+
+Tower card backgrounds (21 Dec, Manager, cap 16): skill, gear, potion, die, spell, purse pixflux 96x64 Apollo forced (gear and potion redrawn once) + skill_upgrade (parchment with a code-drawn ^ chevron) = 8 gens. Toned and cleaned by code. `art/handoff/card-backgrounds/`, board `docs/art/boards/card-backgrounds.png`. Concepts, not handed to UX until the user OKs.
