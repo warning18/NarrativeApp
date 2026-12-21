@@ -147,17 +147,22 @@ List<Offset> towerMerchantSpots(Size box, int band, int count) {
   };
 }
 
-/// A sprite sheet of 64 px frames, and where its figure stands in a frame
-/// (the lowest row and the middle column of what is drawn), read once.
+/// A sprite sheet of frames side by side, and where its figure stands in a
+/// frame (the lowest row and the middle column of what is drawn), read once.
 class _Sheet {
   _Sheet(this.image, this.baseRow, this.midCol, this.cell);
 
   final ui.Image image;
   final double baseRow, midCol;
 
-  /// The frame's side, in pixels: 64 for the fire and the seated hero, 48 for
-  /// the walk.
+  /// The frame's width, in pixels: 64 for the fire and the seated hero, 48 for
+  /// the walk. Its height is the sheet's (one row of frames): square for
+  /// those, taller for a figure holding a pole (64 x 84, v2.10.405).
   final int cell;
+  int get rows => image.height;
+
+  /// How many frames the sheet holds.
+  int get frames => image.width ~/ cell;
 }
 
 final Map<String, Future<_Sheet?>> _sheets = {};
@@ -171,7 +176,7 @@ Future<_Sheet?> _loadSheet(String asset, int boxFrame, [int cell = _cell]) =>
         final bytes =
             (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
         var minX = cell, maxX = -1, maxY = -1;
-        for (var y = 0; y < cell; y++) {
+        for (var y = 0; y < image.height; y++) {
           for (var x = 0; x < cell; x++) {
             final i = (y * image.width + boxFrame * cell + x) * 4 + 3;
             if (bytes.getUint8(i) != 0) {
@@ -652,10 +657,10 @@ class _StagePainter extends CustomPainter {
           shade);
     }
     void draw(_Sheet sheet, int frame, double cx, double dy, double k) {
-      final c = sheet.cell.toDouble();
-      final src = Rect.fromLTWH(frame * c, 0, c, c);
+      final c = sheet.cell.toDouble(), r = sheet.rows.toDouble();
+      final src = Rect.fromLTWH(frame * c, 0, c, r);
       final dst = Rect.fromLTWH(cx - sheet.midCol * k,
-          groundY - sheet.baseRow * k + dy, c * k, c * k);
+          groundY - sheet.baseRow * k + dy, c * k, r * k);
       canvas.drawImageRect(
           sheet.image,
           src,
