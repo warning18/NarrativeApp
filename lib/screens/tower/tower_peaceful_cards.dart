@@ -124,6 +124,36 @@ class TowerNpcFigure extends StatelessWidget {
 
 /// A card's head (its tag, title and words) with the figure standing at its
 /// right, when there is one.
+/// The caped keeper standing with his banner, the first frame of Art's idle
+/// (64 x 84), at the card figures' height; in his own colours.
+class _CapedFigure extends StatelessWidget {
+  const _CapedFigure();
+
+  @override
+  Widget build(BuildContext context) {
+    final h = 51.0 * towerNpcScale;
+    final w = h * 64 / 84;
+    return SizedBox(
+      key: const Key('tower_npc_caped'),
+      width: w,
+      height: h,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: 0,
+          maxWidth: w * 6,
+          child: Image.asset(
+              'assets/visuals/tower_bonfire/merchant_caped_idle_east.png',
+              height: h,
+              fit: BoxFit.fitHeight,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+        ),
+      ),
+    );
+  }
+}
+
 class _Head extends StatelessWidget {
   const _Head({required this.children, this.figure});
 
@@ -377,7 +407,13 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.onBuy,
     this.onLeave,
     this.menu,
+    this.stranger = false,
   });
+
+  /// The Hooded Stranger keeps the stall (rules 19): his name, his words and
+  /// his figure (the caped keeper with his banner, v2.10.405) in place of the
+  /// Stair-Chandler's.
+  final bool stranger;
 
   /// The goods as a menu of one-line goods, each opening its own pop-in
   /// (TowerStoreMenu, the one-choice store); null keeps the buy-button rows.
@@ -406,15 +442,24 @@ class TowerMerchantRoom extends ConsumerWidget {
         lit: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Head(
-            figure: const TowerNpcFigure('chandler'),
+            figure: stranger
+                ? const _CapedFigure()
+                : const TowerNpcFigure('chandler'),
             children: [
               TowerEventTag(PixelGlyphs.towerMerchant,
                   tr(ref, 'tower_merchant'), inkPaper),
               const SizedBox(height: 6),
-              Text(tr(ref, 'tower_merchant_title'),
+              Text(
+                  tr(
+                      ref,
+                      stranger
+                          ? 'tower_stranger_name'
+                          : 'tower_merchant_title'),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontFamily: InkFonts.display)),
-              Text(tr(ref, 'tower_merchant_body'),
+              Text(
+                  tr(ref,
+                      stranger ? 'tower_stranger_body' : 'tower_merchant_body'),
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
