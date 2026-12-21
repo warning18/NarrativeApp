@@ -371,3 +371,5 @@ Card emblems v2 (21 Dec, cap 12, 11 gens + 1 job that returned nothing): skill A
 Card emblems v3 (21 Dec, cap 10, 10 gens): skill = book B, upgrade = book + ^ arrows, stat point = hand on a web, gear = anvil + visible hammer, spell = detailed scroll. `art/handoff/card-emblems/v3/`, board `docs/art/boards/card-emblems-v3.png`.
 
 Card emblems v4 (21 Dec, cap 8, 8 gens): gear from the user's reference (classic anvil + floating sledge), upgrade = closed book + one clean arrow, spell without the central seal, stat point = the raised fist (v2 A, 0 gens). `art/handoff/card-emblems/v4/`, board `docs/art/boards/card-emblems-v4.png`.
+
+Card emblems v5 (21 Dec, cap 10): gear shaded (done); the upgrade arrow and the scroll seal could not be changed by img2img (3 + 3 tries), real inpaint = 10 gens each; v3 kept for both. `art/handoff/card-emblems/v5/`, board `docs/art/boards/card-emblems-v5.png`.
