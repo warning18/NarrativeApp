@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.408+1490]
+
+- **Tower, the rare merchants' wares**: each of their nine wares now has its own icon instead of the same star. The relic and the Phoenix Sigil show their own item, the two dice wares a die, and the rest have new pictures: two lines made one, a rank chosen, a line struck out, two knots on one face, the end of a candle.
+
 ## [2.10.407+1489]
 
 - **Tower, the three rare merchants by the fire**: the Scribe in the Margin, the Knot-Mender and the Reliquarist now each have their own figure. Each walks in once your hero is seated, his own banner in hand, and stands by the fire; tap him to open his stall. His card shows his own portrait.

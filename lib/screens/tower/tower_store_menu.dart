@@ -21,6 +21,7 @@ import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_panel.dart';
+import '../../widgets/die_skins.dart' show diePlateOf;
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
 import 'tower_blood_picker.dart';
@@ -139,8 +140,43 @@ class TowerStoreMenu extends ConsumerWidget {
           const PixelGlyph(PixelGlyphs.towerWareMap32, size: IconSize.s32),
         TowerStoreGoodKind.bloodPrice =>
           const PixelGlyph(PixelGlyphs.towerWareBlood32, size: IconSize.s32),
+        // A rare merchant's ware (rules 23, v2.10.408): the picture the game
+        // already draws for it when there is one (the relic's and the
+        // Sigil's item, the mastery die's plate, a die for the clan's), else
+        // Art's own (the Scribe's three, the two knots, the candle's end).
+        TowerStoreGoodKind.rareWare => _rarePicture(g),
+        // The Knot-Mender's two knots on one face (towerTrueCut).
+        TowerStoreGoodKind.trueCut =>
+          const PixelGlyph(PixelGlyphs.towerWareDiceCut32, size: IconSize.s32),
         _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
       };
+
+  Widget _rarePicture(TowerStoreGood g) {
+    final card = g.cardId;
+    if (card != null && ItemIcons.allIds.contains(card)) {
+      return PixelIcon(ItemIcons.pathFor(card), size: IconSize.s32);
+    }
+    if (g.id == 'dice_mastery' || g.id == 'dice_clan') {
+      return SizedBox.square(
+        dimension: IconSize.s32,
+        child: Image.asset(
+            diePlateOf(card) ?? 'assets/visuals/dice/die_d6_cutpaper_44.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) =>
+                const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32)),
+      );
+    }
+    final glyph = switch (g.id) {
+      'skill_fuse' => PixelGlyphs.towerWareSkillFuse32,
+      'skill_rank' => PixelGlyphs.towerWareSkillRank32,
+      'skill_fresh' => PixelGlyphs.towerWareSkillFresh32,
+      'dice_cut' => PixelGlyphs.towerWareDiceCut32,
+      'relic_light' => PixelGlyphs.towerWareRelicLight32,
+      _ => PixelGlyphs.towerBoon32,
+    };
+    return PixelGlyph(glyph, size: IconSize.s32);
+  }
 
   Future<void> _open(
       BuildContext context, WidgetRef ref, TowerStoreGood g) async {
