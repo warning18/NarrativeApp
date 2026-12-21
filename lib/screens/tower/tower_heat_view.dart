@@ -16,6 +16,7 @@ import '../../theme/stitched_ink.dart';
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import '../../data/tower/tower_calling_name.dart';
 
 /// Ashen Ink's `ember` (the picked level's ring and the chip's line, levels 1
 /// to 4) and `ash` (the last level); the plain climb stays grey. Never red.
@@ -198,10 +199,8 @@ class TowerHeatRecord extends ConsumerWidget {
     final theme = Theme.of(context);
     final professions =
         ref.watch(localizedDbProvider(professionsSchema)).value ?? const {};
-    String name(String id) =>
-        (professions[id] as Map<String, dynamic>?)?['professionName']
-            ?.toString() ??
-        id;
+    // The calling's name as the Tower says it (tower_calling_name.dart).
+    String name(String id) => towerCallingNameIn(professions, id);
     return Column(
       key: const Key('tower_heat_record'),
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -30,6 +30,7 @@ import 'ink_chip.dart';
 import '../theme/palette.dart';
 import '../theme/icon_sizes.dart';
 import 'pixel_glyph.dart';
+import '../data/tower/tower_calling_name.dart';
 
 /// The races, the professions, the skill trees and the clans, together: what
 /// the choice reads.
@@ -45,6 +46,31 @@ class ChoiceBook {
           raceIds: races.keys.toList()..sort(),
           professionIds: professions.keys.toList()..sort(),
         );
+
+  ChoiceBook._copy(
+      this.races, this.professions, this.trees, this.data, this.matrix);
+
+  /// The book as the Tower reads it (v2.10.401): each calling named,
+  /// described and summed up by its Tower name, description and playstyle,
+  /// its `towerName`, `towerDescription` and `towerPlaystyle` when set
+  /// (tower_calling_name.dart), on every card, tile, summary and compare
+  /// sheet. The story's book stays.
+  ChoiceBook forTower() => ChoiceBook._copy(
+      races,
+      {
+        for (final MapEntry(:key, :value) in professions.entries)
+          key: value is Map<String, dynamic>
+              ? {
+                  ...value,
+                  'professionName': towerCallingName(value, key),
+                  'description': towerCallingDescription(value),
+                  'playstyle': towerCallingPlaystyle(value),
+                }
+              : value,
+      },
+      trees,
+      data,
+      matrix);
 
   final Map<String, dynamic> races;
   final Map<String, dynamic> professions;
