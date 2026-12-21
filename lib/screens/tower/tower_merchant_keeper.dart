@@ -12,7 +12,11 @@ export '../../data/tower/tower_stranger.dart' show TowerKeeper;
 
 /// The keeper of the merchant open on [run]'s landing (Core's pick).
 TowerKeeper towerMerchantKeeperOf(TowerRun run) =>
+    towerMerchantKeeperOverride ??
     towerKeeperOf(run, run.store ?? run.floor - 1);
+
+/// Tests and pictures: every merchant's landing kept by this keeper.
+TowerKeeper? towerMerchantKeeperOverride;
 
 /// v2.10.271's look of the merchant on landing [floor] of the climb [seed]
 /// (a climb begun before rules 19).
@@ -22,3 +26,34 @@ TowerKeeper towerMerchantKeeper(int seed, int floor) =>
 /// The keeper's sitting-down sheet (9 frames of 64 px, facing the fire).
 String towerKeeperSheet(TowerKeeper keeper) =>
     'assets/visuals/tower_bonfire/merchant_${keeper.name}_sit_east.png';
+
+/// Whether [keeper] walks in to the fire once the hero sits (v2.10.406): the
+/// Hooded Stranger comes in from the stair; the Stair-Chandler keeps his
+/// place by the fire and is there when the hero arrives. A look only.
+bool towerKeeperWalksIn(TowerKeeper keeper) =>
+    towerKeeperWalksInOverride ?? keeper == TowerKeeper.hooded;
+
+/// Tests and pictures: every keeper walks in (true) or is seated (false).
+bool? towerKeeperWalksInOverride;
+
+/// How [keeper] looks by the fire of a merchant's landing (v2.10.405, the
+/// user's picks of 21 December): the bearded Stair-Chandler sits (his sitting
+/// sheet); the hooded Stranger is now the caped keeper holding his black and
+/// neon-green banner on a pole (Art's 64 x 84 sheets): he walks in, then
+/// stands by the fire breathing. A look only.
+({String sheet, String? walk, int walkCell, bool stands}) towerKeeperRest(
+        TowerKeeper keeper) =>
+    switch (keeper) {
+      TowerKeeper.hooded => (
+          sheet: 'assets/visuals/tower_bonfire/merchant_caped_idle_east.png',
+          walk: 'assets/visuals/tower_bonfire/merchant_caped_walk_east.png',
+          walkCell: 64,
+          stands: true,
+        ),
+      TowerKeeper.bearded => (
+          sheet: towerKeeperSheet(keeper),
+          walk: 'assets/visuals/tower_bonfire/merchant_bearded_walk_east.png',
+          walkCell: 48,
+          stands: false,
+        ),
+    };
