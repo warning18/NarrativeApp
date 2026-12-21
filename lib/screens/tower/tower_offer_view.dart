@@ -1560,7 +1560,7 @@ String towerBundleLine(
 Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
       key: Key('tower_gear_art_$itemId'),
       // On Art's gear ground the piece stands on the ground itself.
-      color: onGround ? const Color(0x00000000) : const Color(0xFFE7E1CD),
+      color: onGround ? Colors.transparent : const Color(0xFFE7E1CD),
       child: Center(
         child: ItemPixelIcon(itemId, null, size: 64),
       ),
