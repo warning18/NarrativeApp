@@ -108,6 +108,7 @@ void main() {
     final run = atStall(seed, floor);
     final view = towerEventOf(run, data)!;
     expect(view.rareKeeper, TowerRareKeeper.dice);
+    expect(view.keeper, TowerKeeper.diceSeller);
     expect(view.stranger, isFalse);
     expect(view.boon, isNull);
     expect(view.discount, isFalse);

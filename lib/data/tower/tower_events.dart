@@ -438,6 +438,7 @@ class TowerEventView {
     this.storeOpen = false,
     this.stranger = false,
     this.rareKeeper,
+    this.keeper,
     this.background = '',
     this.result,
   });
@@ -526,6 +527,11 @@ class TowerEventView {
   /// no clan's half price, no [boon], his three wares as [stock]; null for
   /// any other.
   final TowerRareKeeper? rareKeeper;
+
+  /// Who keeps the merchant's stall (towerKeeperOf: the Stair-Chandler, the
+  /// Hooded Stranger or a rare merchant), the one value the card and the
+  /// stage pick the figure from; null for any other event.
+  final TowerKeeper? keeper;
 
   /// A bargain (floor events PR 4): the max health it costs as the hero
   /// stands now ([maxHealthCost]), the stat it raises ([stat]: the
@@ -1948,6 +1954,7 @@ TowerEventView _storeView(
       discount: false,
       wallet: wallet,
       stranger: true,
+      keeper: TowerKeeper.hooded,
       stock: [
         for (final kind in towerStrangerWaresOf(run.seed, floor))
           () {
@@ -1995,6 +2002,7 @@ TowerEventView _storeView(
       discount: false,
       wallet: wallet,
       rareKeeper: keeper,
+      keeper: towerKeeperOf(run, floor),
       stock: _rareStockOf(run, data, built, floor, keeper),
       storeOpen: true,
       background: _towerEventBackgroundOf(TowerEventKind.merchant),
@@ -2010,6 +2018,7 @@ TowerEventView _storeView(
     clanId: store.clanId,
     discount: run.clanIds.contains(store.clanId),
     wallet: wallet,
+    keeper: towerKeeperOf(run, floor),
     stock: [
       for (final MapEntry(key: id, value: kind) in _towerStockIds.entries)
         TowerStockView(

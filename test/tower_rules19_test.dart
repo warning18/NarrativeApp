@@ -104,6 +104,7 @@ void main() {
     final view = towerEventOf(run, data)!;
     expect(view.kind, TowerEventKind.merchant);
     expect(view.stranger, isTrue);
+    expect(view.keeper, TowerKeeper.hooded);
     expect(view.boon, isNull);
     expect(view.discount, isFalse);
     expect(view.stock!.map((s) => s.kind), towerStrangerWaresOf(seed, f));
