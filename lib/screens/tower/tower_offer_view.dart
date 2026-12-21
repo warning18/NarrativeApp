@@ -49,7 +49,10 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../data/tower/tower_clans.dart'
     show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
-import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
+import 'ink/ink_palette.dart'
+    show inkGold, inkGrey, inkOnPaper, inkPaper, inkRed;
+import '../../theme/stitched_ink.dart' show inkProse;
+import '../../utils/game_icons.dart' show manaIcon;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
 import 'tower_pantheon.dart';
@@ -264,7 +267,7 @@ Widget _styledCardFor(
       badge: const PixelIcon('assets/visuals/tower_icons/offer_stat.png',
           size: IconSize.s16,
           fallback: Icon(Icons.add, size: IconSize.s16, color: inkOnPaper)),
-      nudge: '+1 ?',
+      keyNumber: const TowerCardKey('+1', label: '?'),
     );
   }
   // Rules 10's cards: a rare rule card and the fuse card, each with its own
@@ -355,7 +358,7 @@ Widget _styledCardFor(
             faces: reward.kind == TowerRewardKind.die
                 ? int.tryParse(t.text)
                 : null),
-        16,
+        skillLike && !gift ? IconSize.s24 : 16,
         fallback: towerDiceFallback(16));
     badge = skillLike && !gift ? TowerOutlinedIcon(child: icon) : icon;
   }
@@ -367,9 +370,65 @@ Widget _styledCardFor(
   final gearNumbers = reward.kind == TowerRewardKind.gear
       ? _towerGearNumbers(ref, run, data, reward.id)
       : null;
+  // The number that decides, big at the art's bottom right (every kind).
+  final bundle =
+      reward.kind == TowerRewardKind.bundle ? towerBundleOf(reward.id) : null;
+  final standing = gift ? towerStandingOf(run, data)[reward.clan] ?? 0 : 0;
+  final TowerCardKey? keyNumber = switch (reward.kind) {
+    TowerRewardKind.gear
+        when gearNumbers != null && gearNumbers.all.isNotEmpty =>
+      // The first number the piece has (a shield's armour, not its 0 attack).
+      () {
+        final lead = gearNumbers.all.firstWhere((l) => l.value != '0',
+            orElse: () => gearNumbers.all.first);
+        return TowerCardKey(lead.value, label: lead.label, delta: lead.delta);
+      }(),
+    TowerRewardKind.die => t.text.isEmpty ? null : TowerCardKey('d${t.text}'),
+    TowerRewardKind.spell => data0['manaCost'] == null
+        ? null
+        : TowerCardKey('${data0['manaCost']}',
+            icon: const Icon(manaIcon, size: IconSize.s16, color: inkPaper)),
+    TowerRewardKind.rankUp => TowerCardKey('${tier + 2}',
+        icon: const Icon(Icons.arrow_upward,
+            size: IconSize.s16, color: inkPaper)),
+    TowerRewardKind.purse =>
+      TowerCardKey('${reward.amount}', icon: const TowerCoinDisc()),
+    TowerRewardKind.bundle => TowerCardKey('${bundle!.potions}',
+        icon: PixelIcon(ItemIcons.pathFor('potion_minor'), size: IconSize.s16)),
+    _ when gift => TowerCardKey('$standing/$towerOathStep'),
+    TowerRewardKind.skill when nudge != null =>
+      TowerCardKey('+1', label: tr(ref, abilityAbbrevKey(nudge))),
+    _ => null,
+  };
+  final Widget? contents = switch (reward.kind) {
+    TowerRewardKind.purse => Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 2,
+          runSpacing: 2,
+          children: [
+            for (var i = 0; i < math.min(reward.amount, 10); i++)
+              const TowerCoinDisc(),
+          ]),
+    TowerRewardKind.bundle => Row(mainAxisSize: MainAxisSize.min, children: [
+        PixelIcon(ItemIcons.pathFor('potion_minor'), size: IconSize.s32),
+        Text(' \u00d7${bundle!.potions}',
+            style: inkProse(14, inkOnPaper, weight: FontWeight.w800)),
+        if (bundle.antidotes > 0) ...[
+          const SizedBox(width: 8),
+          PixelIcon(ItemIcons.pathFor('antidote'), size: IconSize.s32),
+          Text(' \u00d7${bundle.antidotes}',
+              style: inkProse(14, inkOnPaper, weight: FontWeight.w800)),
+        ],
+      ]),
+    _ => null,
+  };
   final card = TowerStyledCard(
     key: key,
     style: style,
+    keyNumber: keyNumber,
+    contents: contents,
+    hideBadge: reward.kind == TowerRewardKind.gear,
+    bigBadge: skillLike && !gift,
     kind: t.kind,
     name: t.name,
     text: text,
@@ -404,25 +463,22 @@ Widget _styledCardFor(
                         : Color(faction.color | 0xFF000000))))
         : null,
     note: gift
-        ? [
-            towerStandingLabel(
-                ref, towerStandingOf(run, data)[reward.clan] ?? 0),
-            // Rules 11: a weak branch's gift adds max health (the share is
-            // Core's, towerGiftHealthOf).
-            if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-              tr(ref, 'tower_gift_health'),
-          ].join('\n')
+        ? (towerGiftHealthOf(reward, data.clans, run.rules) > 0
+            ? tr(ref, 'tower_gift_health')
+            : null)
         : gearNumbers?.note,
-    stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
-    nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
+    nudge: nudge != null && reward.kind != TowerRewardKind.skill
+        ? '+1 ${tr(ref, abilityAbbrevKey(nudge))}'
+        : null,
   );
   return _hand(reward, data, card);
 }
 
 /// What a gear card shows: its numbers against the worn piece, both icons.
 class _GearNumbers {
-  const _GearNumbers(
-      this.stats, this.more, this.icon, this.wornIcon, this.note);
+  const _GearNumbers(this.stats, this.more, this.icon, this.wornIcon, this.note,
+      {this.all = const []});
+  final List<TowerCardStat> all;
   final List<TowerCardStat> stats;
   final int more;
   final Widget icon;
@@ -462,7 +518,8 @@ _GearNumbers _towerGearNumbers(
       worn == null
           ? tr(ref, 'slot_empty_compare_note')
           : tr(ref, 'tower_gear_vs')
-              .replaceAll('{worn}', '${worn['itemName'] ?? compare.wornId}'));
+              .replaceAll('{worn}', '${worn['itemName'] ?? compare.wornId}'),
+      all: stats);
 }
 
 /// The gamble card dealt face down: a real card back (TowerCardBack). A hero

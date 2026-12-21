@@ -30,13 +30,13 @@ List<BoxShadow> towerHaloShadows(int? index, [double k = 1]) {
         spreadRadius: 2),
     // The tint: soft, no edge.
     BoxShadow(
-        color: tint.withValues(alpha: 0.8 * k),
-        blurRadius: 34,
-        spreadRadius: 0),
+        color: tint.withValues(alpha: 1.0 * k),
+        blurRadius: 30,
+        spreadRadius: 3),
     BoxShadow(
-        color: tint.withValues(alpha: 0.3 * k),
+        color: tint.withValues(alpha: 0.55 * k),
         blurRadius: 56,
-        spreadRadius: 2),
+        spreadRadius: 6),
   ];
 }
 
