@@ -1,0 +1,5 @@
+# Tower store ware icons (5), hand-off to UX-3
+
+`tower_ware_skill_fuse32.png`, `tower_ware_skill_rank32.png`, `tower_ware_skill_fresh32.png`, `tower_ware_dice_cut32.png`, `tower_ware_relic_light32.png`: 32x32, 8-bit palette PNG with transparency, Apollo palette (PixelLab painted, one pixel dark outline), same family as the existing `tower_ware_map32` / `charm32` / `blood32`. Board: `docs/art/boards/ware-store-icons.png` (the five at 1x and 4x beside the existing map and charm).
+Honest read: rank (a parchment with a red chevron), dice_cut (a bone die tied with two madder-red knots) and relic_light (a guttering candle in a brass dish) read clearly; fresh is a parchment whose top line is struck through by a bold red stroke (drawn by code over the painted page; the three fresh lines are the painter's scribble); fuse is a feather quill with a striped braid on its vane, so the 'two ink strokes braiding' is only suggested.
+Cost 7 gens of the cap 8 (5 first tries; fuse and fresh redrawn once each). Script `art/pixellab-ware2/gen.py`.
