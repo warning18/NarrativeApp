@@ -351,3 +351,5 @@ Merchant caped keeper sheets (21 Dec, Manager's go ~4 gens): animate_image on th
 
 ## Three rare Tower merchants, concept (21 Dec, Manager's go, cap 20; 9 gens so far)
 Per Narrative's final brief (docs/proposals/tower-rare-merchants.md): the Die-Filer (amber, a die cut in half), the Pawnbroker of the Stair (violet, a key whose bit is a door), the Scribe in the Margin (vermilion, a quill crossing an open eye). Keepers: pixflux img2img from the Stranger's clean keeper (3 + 2 retries); banners 64x96 (3 + 1 retry; the die's split by code). Composed with pole by code. Board `docs/art/boards/rare-merchants-concept.png`; `art/handoff/merchant-rare/`; raw `art/pixellab-rare/raw/`.
+
+Rare merchants, the user's three (21 Dec): the Die-Filer and the Pawnbroker were dropped by the user after 5 gens (die keeper 1, die banner 2, pawn keeper 1, pawn banner 1); the Scribe 4 (keeper 3, banner 1), the Knot-Mender 2 and the Reliquarist 2 (keeper and banner 1 each) = 13 of the cap 20. Board `docs/art/boards/rare-merchants-concept-final3.png`, files `art/handoff/merchant-rare/concept_{scribe,knot,reli}_64x84.png`.
