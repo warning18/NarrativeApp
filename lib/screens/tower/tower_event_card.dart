@@ -119,6 +119,7 @@ class TowerEventCard extends ConsumerWidget {
           wallet: view.wallet ?? 0,
           stranger: view.stranger,
           rare: view.rareKeeper?.name,
+          keeper: view.keeper,
           // The Hooded Stranger (rules 19) and the rare merchants (rules 23)
           // are no clan's: no half price, no clan's lead.
           clanId: view.stranger || view.rareKeeper != null ? null : view.clanId,

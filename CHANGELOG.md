@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.407+1489]
+
+- **Tower, the three rare merchants by the fire**: the Scribe in the Margin, the Knot-Mender and the Reliquarist now each have their own figure. Each walks in once your hero is seated, his own banner in hand, and stands by the fire; tap him to open his stall. His card shows his own portrait.
+
 ## [2.10.406+1488]
 
 - **Three rare merchants in the Tower** (the user's "3 other merchants like the hooded one… rare to encounter but will provide special items"). Now and then, a merchant met by chance at the bonfire is one of three strangers instead of the Hooded Stranger, each in their own floors and about one climb in twenty to forty, never twice in a climb:
