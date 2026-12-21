@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.404+1486]
+
+- Vica walks in the Tower's practice fight (UX, the user's "use the same technique as in story mode, making her walk around").
+  - Instead of a portrait in a cream box, the guide dog walks in from the left to the part each step points at, sits beside it and speaks in a small bubble over (or under) her head, as in the story's tour. Skip and Next stay; the bubble comes once she has arrived.
+  - She is one reusable widget (`VicaDog`) and the hint that carries her (`PracticeHint`), ready for other first-time moments.
+
 ## [2.10.403+1485]
 
 - **Tower, by the fire**: no more red Fight button where the bonfire and its flag are; the flag is the way into the fight (tap it for the next foe, tap again or double-tap to fight). Floors with no flag (bosses, wardens, elites, events) keep their Fight button, and a hero with two dice or more still picks the die to fight with.

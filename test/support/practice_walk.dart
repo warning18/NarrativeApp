@@ -56,6 +56,13 @@ Future<void> _act(WidgetTester tester, {bool confirm = false}) async {
   await settle(tester);
 }
 
+/// The phone the fight is played on (pictures use the user's).
+Size practicePhone = const Size(600, 1600);
+
+/// Called each tenth of a second while Vica walks to the next lit part
+/// (pictures only).
+Future<void> Function(WidgetTester tester)? practiceWaiting;
+
 /// Called on each new bubble (pictures for the PR, zz_ shots only).
 Future<void> Function(WidgetTester tester, String step)? practiceShot;
 
@@ -63,7 +70,7 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
   SharedPreferences.setMockInitialValues({'combat_dice_speed': 'quad'});
   practiceOfferOverride = true;
   addTearDown(() => practiceOfferOverride = null);
-  usePhone(tester, const Size(600, 1600));
+  usePhone(tester, practicePhone);
   await tester.pumpWidget(const ProviderScope(child: MyApp()));
   await settle(tester);
   final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -93,7 +100,14 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
   final steps = practiceStepsFor(calling);
   final seen = <String>[];
   for (var guard = 0; guard < 60; guard++) {
-    final key = _stepOnScreen();
+    // Vica walks to each lit part before she speaks (v2.10.404): give the
+    // next bubble a moment to come.
+    var key = _stepOnScreen();
+    for (var wait = 0; key == null && wait < 30; wait++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await practiceWaiting?.call(tester);
+      key = _stepOnScreen();
+    }
     if (key == null) break;
     if (seen.isEmpty || seen.last != key) {
       seen.add(key);

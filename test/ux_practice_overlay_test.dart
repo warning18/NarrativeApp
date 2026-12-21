@@ -32,6 +32,11 @@ void main() {
     await tester.pumpWidget(hint(
         portrait:
             'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png'));
+    // She walks in first (v2.10.404), then speaks beside the lit part.
+    expect(find.byKey(const Key('practice_coach_dog')), findsOneWidget);
+    expect(find.text('Vica'), findsNothing);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     expect(find.byKey(const Key('practice_coach_dog')), findsOneWidget);
     expect(find.text('Vica'), findsOneWidget);
     await tester.pumpWidget(hint(title: ''));
@@ -119,5 +124,49 @@ void main() {
     await tester.tap(find.byKey(const Key('practice_offer_no')));
     await tester.pumpAndSettle();
     expect(answer, (yes: false, mute: true));
+  });
+
+  testWidgets('Vica walks to the next lit part and speaks beside it',
+      (tester) async {
+    usePhone(tester, const Size(360, 780));
+    const sit =
+        'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png';
+    Widget hint(Rect? target, String text) => MaterialApp(
+        home: Scaffold(
+            body: LayoutBuilder(
+                builder: (context, box) => PracticeHint(
+                    size: box.biggest,
+                    target: target,
+                    title: 'Vica',
+                    portrait: sit,
+                    text: text,
+                    counter: '1 of 6',
+                    nextLabel: 'Next',
+                    skipLabel: 'Skip',
+                    onNext: () {},
+                    onSkip: () {}))));
+    await tester.pumpWidget(hint(const Rect.fromLTWH(40, 120, 280, 60), 'Hi.'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    final first =
+        tester.getTopLeft(find.byKey(const Key('practice_coach_dog')));
+    expect(find.byKey(const Key('practice_next')), findsOneWidget);
+    await tester
+        .pumpWidget(hint(const Rect.fromLTWH(40, 600, 280, 60), 'Now this.'));
+    await tester.pump();
+    // Mid-walk: the words wait, she is on her way.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('practice_next')), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    final second =
+        tester.getTopLeft(find.byKey(const Key('practice_coach_dog')));
+    expect(second.dy, greaterThan(first.dy + 200));
+    expect(find.byKey(const Key('practice_next')), findsOneWidget);
+    // Her bubble stays on the screen and out of the lit part.
+    final bubble = tester.getRect(find.text('Now this.'));
+    expect(bubble.top, greaterThanOrEqualTo(0));
+    expect(bubble.bottom, lessThanOrEqualTo(780));
+    expect(bubble.overlaps(const Rect.fromLTWH(40, 600, 280, 60)), isFalse);
+    expect(tester.takeException(), isNull);
   });
 }

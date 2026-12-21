@@ -2,15 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme/icon_sizes.dart';
 import '../theme/palette.dart';
+import 'vica_dog.dart';
 
 // The practice fight's hints in the user's approved look (18 December): the
 // fight dims, a gold frame marks what is explained, a parchment bubble with a
 // tail points at it, "n of N", Skip and Next. The fight stays playable under
 // it: the dim and the frame take no touch, only the bubble does.
 
-class PracticeHint extends StatelessWidget {
+class PracticeHint extends StatefulWidget {
   const PracticeHint({
     super.key,
     required this.size,
@@ -43,38 +43,218 @@ class PracticeHint extends StatelessWidget {
   final Key nextKey;
   final Key skipKey;
 
-  /// The speaker's picture beside the words (the guide dog sitting, v2.10.396;
-  /// null: words only).
+  /// The speaker's sitting picture (guidePortraitAsset): when there is one the
+  /// guide dog walks to the lit part and speaks beside it, as in the story's
+  /// tour (v2.10.404); null: words only, in the middle of the screen.
   final String? portrait;
 
   @override
+  State<PracticeHint> createState() => _PracticeHintState();
+}
+
+class _PracticeHintState extends State<PracticeHint>
+    with TickerProviderStateMixin {
+  late final AnimationController _move =
+      AnimationController(vsync: this, value: 1);
+  late final AnimationController _gait = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 800));
+  Offset _from = Offset.zero;
+  Offset _to = Offset.zero;
+  bool _placed = false;
+  bool _arrived = false;
+  int _walkId = 0;
+
+  @override
+  void dispose() {
+    _move.dispose();
+    _gait.dispose();
+    super.dispose();
+  }
+
+  /// The bubble's height for the words at [width]: the words in the player's
+  /// text size, the title line, the counter row, the padding and the tail.
+  double _bubbleHeight(double width) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final style =
+        Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.25);
+    final painter = TextPainter(
+      text: TextSpan(text: widget.text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+    )..layout(maxWidth: math.max(1.0, width - 28));
+    final words = painter.height;
+    painter.dispose();
+    return 20 +
+        (widget.title.isEmpty ? 0 : scaler.scale(22)) +
+        words +
+        8 +
+        math.max(44.0, scaler.scale(14) + 30) +
+        14;
+  }
+
+  /// Where the dog's box sits for the lit part: under it when there is more
+  /// room below, else over it; mid-screen when nothing is lit. Also whether
+  /// the bubble goes above her.
+  (Offset, bool) _place(double bubble) {
+    final size = widget.size;
+    final pad = MediaQuery.paddingOf(context);
+    final top = pad.top + 56;
+    final bottom = size.height - pad.bottom - 12;
+    final room = math.min(bubble, math.max(0.0, bottom - top - vicaDogSize));
+    final t = widget.target;
+    if (t == null || t.height > size.height * 0.5) {
+      return (
+        Offset(
+            (size.width - vicaDogSize) / 2,
+            math.min(
+                math.max(
+                    (top + bottom + room) / 2 - vicaDogSize / 2, top + room),
+                bottom - vicaDogSize)),
+        true,
+      );
+    }
+    final x = (t.center.dx - vicaDogSize / 2)
+        .clamp(8.0, math.max(8.0, size.width - vicaDogSize - 8))
+        .toDouble();
+    final below = bottom - t.bottom - room >= t.top - top - room;
+    if (below) {
+      final y =
+          math.min(t.bottom + 8 - vicaSitTop, bottom - vicaDogSize - room);
+      return (Offset(x, math.max(top, y)), false);
+    }
+    final y = math.max(t.top - 6 - vicaDogSize, top + room);
+    return (Offset(x, math.min(y, bottom - vicaDogSize)), true);
+  }
+
+  Future<void> _walkTo(Offset to) async {
+    final id = ++_walkId;
+    final now = _placed
+        ? Offset.lerp(_from, _to, Curves.easeInOut.transform(_move.value))!
+        : Offset(-vicaDogSize, to.dy);
+    _placed = true;
+    final still = MediaQuery.of(context).disableAnimations;
+    final distance = (to - now).distance;
+    setState(() {
+      _from = now;
+      _to = to;
+      _arrived = distance < 2 || still;
+    });
+    if (_arrived) {
+      _move.value = 1;
+      return;
+    }
+    _move.duration = Duration(
+        milliseconds: (distance / 320 * 1000).clamp(250, 1500).round());
+    _gait.repeat();
+    await _move.forward(from: 0).orCancel.catchError((_) {});
+    if (!mounted || id != _walkId) return;
+    _gait.stop();
+    setState(() => _arrived = true);
+  }
+
+  Offset? _wanted;
+
+  @override
   Widget build(BuildContext context) {
-    final t = target;
-    final width = math.min(size.width - 24, 420.0);
+    final w = widget;
+    final size = w.size;
+    final t = w.target;
+    final width = math.min(size.width - 24, 340.0);
     final left = (size.width - width) / 2;
-    final above = t != null && t.center.dy > size.height / 2;
-    final noTail = t == null;
-    final tailX =
-        t == null ? width / 2 : (t.center.dx - left).clamp(24.0, width - 24);
+    final dogOn = w.portrait != null;
+    final (dogAt, above) =
+        dogOn ? _place(_bubbleHeight(width)) : (Offset.zero, false);
+    if (dogOn && dogAt != _wanted) {
+      _wanted = dogAt;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _wanted == dogAt) _walkTo(dogAt);
+      });
+    }
+    final alignment = vicaAlignmentOfSit(w.portrait);
+    final noTail = !dogOn && t == null;
+    final tailX = dogOn
+        ? (_to.dx + vicaDogSize / 2 - left).clamp(24.0, width - 24)
+        : (t == null
+            ? width / 2
+            : (t.center.dx - left).clamp(24.0, width - 24));
+    final bubbleAbove =
+        dogOn ? above : (t != null && t.center.dy > size.height / 2);
     final bubble = SizedBox(
-      key: stepKey,
+      key: w.stepKey,
       width: width,
       child: _Bubble(
-        portrait: portrait,
-        title: title,
-        text: text,
-        counter: counter,
-        nextLabel: nextLabel,
-        skipLabel: skipLabel,
-        onNext: onNext,
-        onSkip: onSkip,
-        nextKey: nextKey,
-        skipKey: skipKey,
+        title: w.title,
+        text: w.text,
+        counter: w.counter,
+        nextLabel: w.nextLabel,
+        skipLabel: w.skipLabel,
+        onNext: w.onNext,
+        onSkip: w.onSkip,
+        nextKey: w.nextKey,
+        skipKey: w.skipKey,
         tailX: tailX,
-        tailDown: above && !noTail,
-        tailUp: !above && !noTail,
+        tailDown: bubbleAbove && !noTail,
+        tailUp: !bubbleAbove && !noTail,
       ),
     );
+    final Widget placed;
+    if (dogOn) {
+      // The bubble sits beside the dog, once she has arrived.
+      final pad = MediaQuery.paddingOf(context);
+      placed = AnimatedBuilder(
+        animation: Listenable.merge([_move, _gait]),
+        builder: (context, _) {
+          final tt = Curves.easeInOut.transform(_move.value);
+          final dog = _placed
+              ? Offset.lerp(_from, _to, tt)!
+              : Offset(-vicaDogSize, _to.dy);
+          final delta = _to - _from;
+          final walking = !_arrived && delta.distance > 1;
+          final dogTop = _to.dy + (_arrived ? vicaSitTop : 0);
+          return Stack(children: [
+            Positioned(
+              left: dog.dx,
+              top: dog.dy,
+              child: IgnorePointer(
+                child: VicaDog(
+                    alignment: alignment,
+                    walking: walking,
+                    delta: delta,
+                    gait: _gait.value),
+              ),
+            ),
+            if (_arrived)
+              if (bubbleAbove)
+                Positioned(
+                    left: left,
+                    bottom: math.max(pad.bottom + 4, size.height - dogTop - 4),
+                    width: width,
+                    child: bubble)
+              else
+                Positioned(
+                    left: left,
+                    top: math.min(size.height - 170, _to.dy + vicaDogSize + 2),
+                    width: width,
+                    child: bubble),
+          ]);
+        },
+      );
+    } else if (t == null) {
+      placed = Positioned(
+          left: left, top: size.height * 0.3, width: width, child: bubble);
+    } else if (bubbleAbove) {
+      placed = Positioned(
+          left: left,
+          bottom: math.max(8, size.height - t.top + 18),
+          width: width,
+          child: bubble);
+    } else {
+      placed = Positioned(
+          left: left,
+          top: math.min(size.height - 170, t.bottom + 18),
+          width: width,
+          child: bubble);
+    }
     return Stack(children: [
       Positioned.fill(
         child: IgnorePointer(
@@ -95,21 +275,7 @@ class PracticeHint extends StatelessWidget {
             ),
           ),
         ),
-      if (t == null)
-        Positioned(
-            left: left, top: size.height * 0.3, width: width, child: bubble)
-      else if (above)
-        Positioned(
-            left: left,
-            bottom: math.max(8, size.height - t.top + 18),
-            width: width,
-            child: bubble)
-      else
-        Positioned(
-            left: left,
-            top: math.min(size.height - 170, t.bottom + 18),
-            width: width,
-            child: bubble),
+      if (dogOn) Positioned.fill(child: placed) else placed,
     ]);
   }
 }
@@ -139,7 +305,6 @@ class _DimPainter extends CustomPainter {
 
 class _Bubble extends StatelessWidget {
   const _Bubble({
-    this.portrait,
     required this.title,
     required this.text,
     required this.counter,
@@ -154,7 +319,6 @@ class _Bubble extends StatelessWidget {
     required this.tailUp,
   });
 
-  final String? portrait;
   final String title, text, counter, nextLabel, skipLabel;
   final VoidCallback onNext, onSkip;
   final Key nextKey, skipKey;
@@ -179,10 +343,6 @@ class _Bubble extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (portrait != null) ...[
-                  _Portrait(portrait!),
-                  const SizedBox(width: 10),
-                ],
                 Expanded(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,29 +407,6 @@ class _Bubble extends StatelessWidget {
         height: 14,
         width: double.infinity,
         child: CustomPaint(painter: _TailPainter(tailX, up)),
-      );
-}
-
-/// The speaker sitting in a small framed square, drawn pixel for pixel.
-class _Portrait extends StatelessWidget {
-  const _Portrait(this.asset);
-  final String asset;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        key: const Key('practice_coach_dog'),
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: Palette.practiceEdge.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Palette.practiceEdge, width: 1.5),
-        ),
-        child: Image.asset(asset,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.none,
-            errorBuilder: (_, __, ___) => const Icon(Icons.pets,
-                size: IconSize.s32, color: Palette.practiceEdge)),
       );
 }
 
