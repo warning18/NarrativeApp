@@ -49,6 +49,24 @@ const Map<String, String> towerCardArt = {
 const String towerCardsDir = _dir;
 const String _dir = 'assets/visuals/tower_cards';
 
+/// The keyed emblems (the picture with its paper cut away) a card draws over
+/// its ground (towerCardGrounds), by "kind" or "kind:variant"; a card whose
+/// picture has no entry here keeps its full picture and no ground (Ward, Heal
+/// and Hex spells, the rare and fuse pictures).
+const Map<String, String> towerCardEmblems = {
+  'skill': '$_dir/emblem_skill_book.png',
+  'upgrade': '$_dir/emblem_skill_rank_up.png',
+  'gear': '$_dir/emblem_loot_equipment.png',
+  'bundle': '$_dir/emblem_loot_item.png',
+  'purse': '$_dir/emblem_loot_money.png',
+  'die': '$_dir/emblem_die.png',
+  'spell:Damage': '$_dir/emblem_spell_damage.png',
+};
+
+/// The keyed emblem of a card of [kind] and [variant], or null.
+String? towerCardEmblem(String kind, {String? variant}) =>
+    towerCardEmblems['$kind:${variant ?? ''}'] ?? towerCardEmblems[kind];
+
 /// Art's frame (a nine-slice, 112 x 160, an 11 px border), the blank wax seal
 /// the rarity's pips are drawn over, and the "new" stamp (for the synergy slot,
 /// unused until Core defines it).

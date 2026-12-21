@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/tower/tower_card_art.dart';
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 
 void main() {
   test('every key Art draws has its picture, in a declared folder', () {
@@ -51,6 +52,36 @@ void main() {
             ? ''
             : towerCardVignette('skill'));
     expect(towerCardVignette('unknown'), towerCardStandIn['skill']);
+  });
+
+  test('every ground and keyed emblem exists; only a keyed emblem sits on one',
+      () {
+    for (final f in [
+      ...towerCardGrounds.values,
+      ...towerCardEmblems.values,
+    ]) {
+      expect(File(f).existsSync(), isTrue, reason: f);
+    }
+    expect(towerCardEmblem('skill', variant: 'Fire'),
+        '$towerCardsDir/emblem_skill_book.png');
+    expect(
+        towerCardEmblem('upgrade'), '$towerCardsDir/emblem_skill_rank_up.png');
+    expect(towerCardEmblem('spell', variant: 'Damage'),
+        '$towerCardsDir/emblem_spell_damage.png');
+    // Ward, Heal and Hex keep their full pictures, with no ground.
+    for (final v in ['Ward', 'Heal', 'Hex']) {
+      expect(towerCardEmblem('spell', variant: v), isNull, reason: v);
+    }
+    // No ground for a stat point, gamble, rare, fuse, clan gift or oath.
+    expect(towerCardGrounds.keys.toSet(), {
+      TowerCardStyle.skill,
+      TowerCardStyle.rankUp,
+      TowerCardStyle.gear,
+      TowerCardStyle.bundle,
+      TowerCardStyle.die,
+      TowerCardStyle.spell,
+      TowerCardStyle.purse,
+    });
   });
 
   test('a spell\'s effect is one of Art\'s four families', () {

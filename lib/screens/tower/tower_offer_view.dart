@@ -368,14 +368,33 @@ Widget _styledCardFor(
   final gearNumbers = reward.kind == TowerRewardKind.gear
       ? _towerGearNumbers(ref, run, data, reward.id)
       : null;
+  // Art's ink ground behind a keyed emblem (v2.10.409); a card whose picture
+  // has no keyed emblem (Ward, Heal, Hex, a clan's gift) keeps its paper.
+  final emblem = gift
+      ? null
+      : towerCardEmblem(
+          loot
+              ? reward.kind.name
+              : reward.kind == TowerRewardKind.rankUp
+                  ? 'upgrade'
+                  : k,
+          variant: skillLike
+              ? '${data0['element'] ?? ''}'
+              : reward.kind == TowerRewardKind.spell
+                  ? towerSpellFamily('${data0['effect'] ?? ''}')
+                  : null);
+  final ground = emblem == null ? null : towerCardGrounds[style];
   final card = TowerStyledCard(
     key: key,
     style: style,
     kind: t.kind,
     name: t.name,
     text: text,
-    vignette: vignette,
-    art: reward.kind == TowerRewardKind.gear ? _towerGearArt(reward.id) : null,
+    vignette: ground == null ? vignette : emblem!,
+    ground: ground,
+    art: reward.kind == TowerRewardKind.gear
+        ? _towerGearArt(reward.id, onGround: ground != null)
+        : null,
     badge: badge,
     stats: gearNumbers?.stats ?? const [],
     statsMore: gearNumbers?.more ?? 0,
@@ -1538,9 +1557,10 @@ String towerBundleLine(
 
 /// A gear card's picture: the item it gives, its own icon drawn at 2x on the
 /// vignettes' cream (the user, 7 December 2026), where the generic plate was.
-Widget _towerGearArt(String itemId) => ColoredBox(
+Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
       key: Key('tower_gear_art_$itemId'),
-      color: const Color(0xFFE7E1CD),
+      // On Art's gear ground the piece stands on the ground itself.
+      color: onGround ? const Color(0x00000000) : const Color(0xFFE7E1CD),
       child: Center(
         child: ItemPixelIcon(itemId, null, size: 64),
       ),
