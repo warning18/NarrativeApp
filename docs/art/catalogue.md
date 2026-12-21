@@ -361,3 +361,5 @@ Rare merchants sheets (21 Dec, go relayed): keepers animated alone (animate_imag
 Tower store ware icons (21 Dec, Manager's go, cap 8, 7 gens): skill_fuse, skill_rank, skill_fresh, dice_cut, relic_light, pixflux 32x32 Apollo forced; fresh's strike-through by code. `art/handoff/ware-store/`, board `docs/art/boards/ware-store-icons.png`.
 
 Tower card backgrounds (21 Dec, Manager, cap 16): skill, gear, potion, die, spell, purse pixflux 96x64 Apollo forced (gear and potion redrawn once) + skill_upgrade (parchment with a code-drawn ^ chevron) = 8 gens. Toned and cleaned by code. `art/handoff/card-backgrounds/`, board `docs/art/boards/card-backgrounds.png`. Concepts, not handed to UX until the user OKs.
+
+Tower card backgrounds redo in the ink family (21 Dec, user: PixelLab, coherent): six grounds + 2 failed chevron tries, palette locked to cream/khaki/slate/black = 8 gens; with the Apollo set 16 of the cap 16. `art/handoff/card-backgrounds/ink/`, board `docs/art/boards/card-backgrounds-ink.png`.
