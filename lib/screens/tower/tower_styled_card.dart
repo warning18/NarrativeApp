@@ -56,9 +56,14 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
 /// A material behind a card's details part, and the ink its text takes to
 /// read on it (Art's notes, art/handoff/card-panels).
 class TowerCardPanel {
-  const TowerCardPanel(this.asset, this.ink);
+  const TowerCardPanel(this.asset, this.ink,
+      {this.padding = const EdgeInsets.fromLTRB(10, 8, 10, 8)});
   final String asset;
   final Color ink;
+
+  /// The text's margin inside the panel (Art's safe area; the slate page's
+  /// frame is thicker, so its words keep further in).
+  final EdgeInsets padding;
 }
 
 /// The panels by kind of card (v2.10.412): parchment for a skill and a
@@ -75,7 +80,8 @@ const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
   TowerCardStyle.bundle: TowerCardPanel(
       'assets/visuals/tower_cards/card_panel_potion.png', Color(0xFF172038)),
   TowerCardStyle.spell: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_spell.png', Color(0xFFEBEDE9)),
+      'assets/visuals/tower_cards/card_panel_spell.png', Color(0xFFEBEDE9),
+      padding: EdgeInsets.fromLTRB(14, 9, 14, 8)),
   TowerCardStyle.die: TowerCardPanel(
       'assets/visuals/tower_cards/card_panel_die.png', Color(0xFF172038)),
   TowerCardStyle.purse: TowerCardPanel(
@@ -358,7 +364,7 @@ class TowerStyledCard extends StatelessWidget {
             // the sides and 6 from the top and bottom, in the panel's 96 px).
             padding: panel == null
                 ? const EdgeInsets.fromLTRB(6, 4, 6, 8)
-                : const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                : panel!.padding,
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (kindIcon != null) ...[kindIcon!, const SizedBox(width: 3)],
