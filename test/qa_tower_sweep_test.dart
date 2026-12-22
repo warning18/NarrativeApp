@@ -327,6 +327,19 @@ void main() {
   if (ladderBastion.isNotEmpty) {
     towerLadderBastionFloorsOverride = ladderBastion;
   }
+  // The companion trial (docs/proposals/tower-vs-roguelikes.md §9.3):
+  // TOWER_SWEEP_COMPANION=floor, _PICK=seed|<id>, _STEP=foe health times.
+  final companionFrom = int.tryParse(sweepEnv('TOWER_SWEEP_COMPANION', ''));
+  if (companionFrom != null) {
+    towerLadderCompanionFromOverride = companionFrom;
+    towerLadderCompanionsOverride =
+        jsonDecode(File('assets/gamedata/companions.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final pick = sweepEnv('TOWER_SWEEP_COMPANION_PICK', '');
+    if (pick.isNotEmpty) towerLadderCompanionPickOverride = pick;
+    final step = double.tryParse(sweepEnv('TOWER_SWEEP_COMPANION_STEP', ''));
+    if (step != null) towerLadderCompanionStepOverride = step;
+  }
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {

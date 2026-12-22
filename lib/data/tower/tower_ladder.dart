@@ -60,3 +60,28 @@ Map<String, Map<String, int>>? get towerLadderStarterFloors =>
 Map<String, int>? get towerLadderRimeFloors => towerLadderRimeFloorsOverride;
 Map<String, int>? get towerLadderBastionFloors =>
     towerLadderBastionFloorsOverride;
+
+/// The companion trial (docs/proposals/tower-vs-roguelikes.md §9.3): from
+/// this floor a companion fights beside the hero (null: never).
+@visibleForTesting
+int? towerLadderCompanionFromOverride;
+
+/// The companions.json records the trial draws from (the sweep loads them).
+@visibleForTesting
+Map<String, dynamic>? towerLadderCompanionsOverride;
+
+/// Which companion: 'seed' (drawn by the climb's seed), or a companion id.
+@visibleForTesting
+String? towerLadderCompanionPickOverride;
+
+/// The foes' health from the companion's floor on, times this (its
+/// counterweight; null: 1).
+@visibleForTesting
+double? towerLadderCompanionStepOverride;
+
+int? get towerLadderCompanionFrom => towerLadderCompanionFromOverride;
+Map<String, dynamic>? get towerLadderCompanions =>
+    towerLadderCompanionsOverride;
+String get towerLadderCompanionPick =>
+    towerLadderCompanionPickOverride ?? 'seed';
+double get towerLadderCompanionStep => towerLadderCompanionStepOverride ?? 1.0;

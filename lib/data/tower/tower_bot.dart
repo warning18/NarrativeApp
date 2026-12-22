@@ -7,7 +7,8 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
-import 'tower_ladder.dart' show towerLadderOpen;
+import 'tower_ladder.dart';
+import '../sim_companions.dart' show SimAlly, simCompanionAlly;
 import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_grudges.dart' show towerWithPast;
 import 'tower_fresh.dart' show TowerBargainDeal;
@@ -183,13 +184,37 @@ SimFightOutcome towerBotFight({
   final spare = towerSpareDieOf(run, hero, data);
   // Rules 13's weather (tower_weather.dart): the floor's sky and anomaly.
   final weather = towerFightWeatherOf(run, floor);
+  // The companion trial (tower_ladder.dart): an ally from its floor.
+  final companionFrom = towerLadderCompanionFrom;
+  final companions = towerLadderCompanions;
+  final withCompanion = companionFrom != null &&
+      companions != null &&
+      companions.isNotEmpty &&
+      floor.floor >= companionFrom;
+  final allies = <SimAlly>[];
+  if (withCompanion) {
+    final ids = companions.keys.toList()..sort();
+    final pick = towerLadderCompanionPick;
+    final id = pick == 'seed' || !companions.containsKey(pick)
+        ? ids[run.seed % ids.length]
+        : pick;
+    allies.add(simCompanionAlly(id, companions[id] as Map<String, dynamic>,
+        level: hero.level,
+        races: data.races,
+        professions: data.professions,
+        gameConfig: data.gameConfig,
+        dice: data.dice,
+        skills: data.skills));
+  }
   final outcome = simulateSimFight(
+    allies: allies,
     // Presence (tower_presence.dart): the foes of an ordinary floor waver
     // sooner, as the app's fight.
     presence: towerPresenceFor(run, hero, floor.kind),
     // Builds and pace (tower_pace.dart), as the app's fight.
     ashWellOpeningMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
     healthMultiplier: floor.topHealthScale *
+        (withCompanion ? towerLadderCompanionStep : 1.0) *
         (run.shortWardens && floor.kind == TowerFloorKind.warden
             ? towerWardenHealthScale
             : 1.0),

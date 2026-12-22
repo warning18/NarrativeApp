@@ -595,3 +595,56 @@ class SimParty {
     }
   }
 }
+
+/// The Tower's companion trial (tower_ladder.dart, docs/proposals/
+/// tower-vs-roguelikes.md §9.3): [companion] (a companions.json record of
+/// [id]) as an ally at the hero's [level], at full health, with its starter
+/// and signature skills. Sweep only.
+SimAlly simCompanionAlly(
+  String id,
+  Map<String, dynamic> companion, {
+  required int level,
+  required Map<String, dynamic> races,
+  required Map<String, dynamic> professions,
+  required Map<String, dynamic> gameConfig,
+  required Map<String, dynamic> dice,
+  required Map<String, dynamic> skills,
+}) {
+  final race =
+      races[companion['raceId']?.toString() ?? ''] as Map<String, dynamic>? ??
+          const {};
+  final profession = professions[companion['professionId']?.toString() ?? '']
+          as Map<String, dynamic>? ??
+      const {};
+  final base = deriveAllyBaseStats(
+      gameConfig: gameConfig, race: race, profession: profession);
+  final stats = _allyStats(companion,
+      level: level,
+      approval: 0,
+      races: races,
+      professions: professions,
+      gameConfig: gameConfig);
+  final known = {
+    ...companionStarterSkillIds(
+        race: race, profession: profession, companion: companion, dice: dice),
+    ...dieSignatureSkillIds(dice[companion['signatureDiceId']?.toString() ?? '']
+        as Map<String, dynamic>?),
+  };
+  return SimAlly(
+    id: id,
+    professionId: companion['professionId']?.toString() ?? '',
+    maxHealth: stats.maxHealth,
+    currentHealth: stats.maxHealth,
+    damage: stats.damage,
+    armor: stats.armor,
+    dexterity: base.dexterity,
+    luck: base.luck,
+    wisdom: base.wisdom,
+    perception: base.perception,
+    faces: _facesOf(dice, companion),
+    skills: {
+      for (final entry in skills.entries)
+        if (known.contains(entry.key)) entry.key: entry.value,
+    },
+  );
+}
