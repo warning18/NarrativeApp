@@ -317,8 +317,10 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
               key: const Key('tower_stall_boon_table'),
               run: run.copyWith(offer: run.stallOffer),
               data: widget.data,
+              boon: true,
+              // No way out but a card: the boon is paid for.
               onPick: (i) => i == null
-                  ? widget.onLeave()
+                  ? null
                   : ref.read(towerProvider.notifier).takeStallBoon(i),
             ),
           ),

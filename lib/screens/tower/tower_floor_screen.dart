@@ -1176,7 +1176,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                           key: const Key('tower_stall_boon_table'),
                                                                                           run: run.copyWith(offer: run.stallOffer),
                                                                                           data: data,
-                                                                                          onPick: (i) => i == null ? _leaveStore(run) : ref.read(towerProvider.notifier).takeStallBoon(i),
+                                                                                          // A boon is paid for: no way out but a card (#1741).
+                                                                                          boon: true,
+                                                                                          onPick: (i) => i == null ? null : ref.read(towerProvider.notifier).takeStallBoon(i),
                                                                                         )
                                                                                       : _FloorIntro(
                                                                                           run: run,

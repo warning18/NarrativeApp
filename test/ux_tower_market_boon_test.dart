@@ -37,6 +37,17 @@ void main() {
     for (final k in ['tower_card_0', 'tower_card_1', 'tower_card_2']) {
       expect(find.byKey(Key(k)), findsOneWidget, reason: k);
     }
+    // The title says a boon, and there is no way out but a card: it is paid for.
+    expect(find.text('Your boon'), findsOneWidget);
+    expect(find.text('Choose one of three'), findsOneWidget);
+    expect(find.byKey(const Key('tower_refuse')), findsNothing);
+    expect(find.byKey(const Key('tower_cleared')), findsOneWidget);
+    // The panels and grounds are decoded off the fake clock: let them in.
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 400)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await rig.shot('boon-table');
     expect(rig.errors, isEmpty);
   });
