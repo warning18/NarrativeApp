@@ -437,6 +437,65 @@ extension _FightQueries on _FightScreenState {
   /// keyed by member id: empty while the dice are still spinning. Walks
   /// the party in the confirm's own order so the momentum surge lands on
   /// the same strike it will land on.
+  /// The hero's face on its target WITH the class bar's payoff, as Confirm
+  /// will play it (_applyHeroCore's rules and numbers): the Tracker's
+  /// Called Shot (times trackerCalledShot, Pierces), the Inker's Flurry (two
+  /// hits, both critical at a full Edge, plus Twist the Knife on a foe below
+  /// half) and the Carver's heavy blow (times furyHeavyMultiplier, or the
+  /// Lantern Vanguard's; Bastion's Shoulder In first; Pierces with True Edge
+  /// and no overflow). [preview] is the hero's (_previewRoll). [payoff]: a
+  /// full bar changed the number; [knockOut]: the target falls to it. For
+  /// the damage preview (#1745, UX-2).
+  // UX-2's damage preview (#1745) calls it; remove this line then.
+  // ignore: unused_element
+  ({int damage, bool pierces, bool knockOut, bool payoff}) _heroPayoffPreview(
+      _FacePreview preview) {
+    final target = preview.target;
+    var damage = preview.damage;
+    var pierces = false;
+    var payoff = false;
+    if (damage > 0) {
+      if (_tracker && trackerShotReady(_trackerAim)) {
+        damage = (damage * trackerCalledShot).round();
+        pierces = true;
+        payoff = true;
+      }
+      switch (_core.core) {
+        case ProfessionCore.flurry:
+          final edge = _inker && inkerEdgeReady(_inkerEdge);
+          final twist = edge &&
+                  inkerStarter('twist') &&
+                  target != null &&
+                  target.currentHealth * 2 < target.maxHealth
+              ? inkerTwistDamage
+              : 0;
+          damage = flurryDamage(damage, damage) + twist;
+          payoff = payoff || edge;
+        case ProfessionCore.fury:
+          damage += _bastionShoulder;
+          if (_core.fury >= furyMax) {
+            damage = (damage *
+                    (_core.has(Spec.lanternVanguard)
+                        ? vanguardHeavyMultiplier
+                        : furyHeavyMultiplier))
+                .round();
+            pierces = pierces ||
+                _core.has(Spec.lanternVanguard) ||
+                (_carver && _carverOverflow == 0 && _carverEdgeOn);
+            payoff = true;
+          }
+        default:
+          break;
+      }
+    }
+    return (
+      damage: damage,
+      pierces: pierces,
+      knockOut: target != null && damage >= target.currentHealth,
+      payoff: payoff,
+    );
+  }
+
   Map<String, _FacePreview> _previewRoll(
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
