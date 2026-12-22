@@ -85,3 +85,11 @@ Map<String, dynamic>? get towerLadderCompanions =>
 String get towerLadderCompanionPick =>
     towerLadderCompanionPickOverride ?? 'seed';
 double get towerLadderCompanionStep => towerLadderCompanionStepOverride ?? 1.0;
+
+/// Keen Eye's trace (the sweep's TOWER_SWEEP_KEEN): which part plays when
+/// the perk is worn, 'loot' (a chest tier on floors 1 to 10) or 'rarity'
+/// (a step on the first Level Up table); null, both (live).
+@visibleForTesting
+String? towerKeenEyePartOverride;
+bool towerKeenEyePartOn(String part) =>
+    towerKeenEyePartOverride == null || towerKeenEyePartOverride == part;

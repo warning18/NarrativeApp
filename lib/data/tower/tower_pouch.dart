@@ -19,7 +19,7 @@
 // climb begins (TowerRun.pouches): a climb dealt without pouches keeps
 // rules 6's tables. Pure, as the rest of lib/data/tower/.
 
-import 'tower_ladder.dart' show towerLadderOpen;
+import 'tower_ladder.dart' show towerKeenEyePartOn, towerLadderOpen;
 import 'tower_pace.dart';
 import 'dart:math';
 
@@ -883,7 +883,9 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
           ? towerFourthCardExtra
           : 0);
   final rarityBonus =
-      run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0;
+      run.wears(towerPerkKeenEye) && towerKeenEyePartOn('rarity') && rank == 0
+          ? towerKeenEyeSteps
+          : 0;
   final given = <String>{};
   final cards = <TowerReward>[];
 

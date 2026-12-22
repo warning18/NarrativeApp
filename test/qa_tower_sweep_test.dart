@@ -327,6 +327,9 @@ void main() {
   if (ladderBastion.isNotEmpty) {
     towerLadderBastionFloorsOverride = ladderBastion;
   }
+  // TOWER_SWEEP_KEEN=loot|rarity: Keen Eye's part that plays (its trace).
+  final keen = sweepEnv('TOWER_SWEEP_KEEN', '');
+  if (keen.isNotEmpty) towerKeenEyePartOverride = keen;
   // TOWER_SWEEP_PERKS=id,...: the perks every climb wears.
   final perks = sweepEnv('TOWER_SWEEP_PERKS', '');
   if (perks.isNotEmpty) sweepPerks = perks.split(',');

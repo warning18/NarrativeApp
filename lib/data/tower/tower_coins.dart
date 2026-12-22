@@ -11,6 +11,7 @@
 //
 // Pure: the screens and the bot move a run through these functions.
 
+import 'tower_ladder.dart' show towerKeenEyePartOn;
 import 'tower_discovery.dart' show towerOathsOpenIn;
 import 'dart:math';
 
@@ -336,8 +337,11 @@ List<TowerReward> towerRunOfferFor(
               rank < towerFourthCardTables
           ? towerFourthCardExtra
           : 0,
-      rarityBonus:
-          run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0,
+      rarityBonus: run.wears(towerPerkKeenEye) &&
+              towerKeenEyePartOn('rarity') &&
+              rank == 0
+          ? towerKeenEyeSteps
+          : 0,
       oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
     );
   }
@@ -366,7 +370,9 @@ List<TowerReward> towerRunOfferFor(
         ? towerFourthCardExtra
         : 0,
     rarityBonus:
-        run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0,
+        run.wears(towerPerkKeenEye) && towerKeenEyePartOn('rarity') && rank == 0
+            ? towerKeenEyeSteps
+            : 0,
     oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
   );
 }

@@ -19,7 +19,7 @@
 // Every knob here is read behind `rules >= towerRoundTwoRules`: rules 1 to
 // 3 deal, give and fight as before. Pure, as the rest of lib/data/tower/.
 
-import 'tower_ladder.dart' show towerLadderOpen;
+import 'tower_ladder.dart' show towerKeenEyePartOn, towerLadderOpen;
 import 'tower_doors.dart' show towerDoorTakenAt;
 import 'tower_bargains.dart' show towerCourtierHexOf;
 import 'dart:math';
@@ -511,6 +511,7 @@ int towerFlaskOf(TowerRun run) {
 int towerLootTierBonusOf(TowerRun run) =>
     (towerRoundTwoOf(run.rules) &&
             run.wears(towerPerkKeenEye) &&
+            towerKeenEyePartOn('loot') &&
             run.floor <= _towerKeenEyeLootFloors
         ? _towerKeenEyeLootTiers
         : 0) +
