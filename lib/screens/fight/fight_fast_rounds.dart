@@ -168,31 +168,33 @@ extension _FightFastRounds on _FightScreenState {
           child: Semantics(
             button: true,
             toggled: on,
-            child: GestureDetector(
-              key: const Key('fight_fast_pill'),
-              behavior: HitTestBehavior.opaque,
-              onTap: _toggleFast,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 32),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: on ? inkGold : inkBlack.withValues(alpha: 0.82),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: inkGold, width: 1.5),
-                ),
-                child: Text(
-                  trFor(lang, on ? 'fight_fast_on' : 'fight_fast_off')
-                      .toUpperCase(),
-                  style: TextStyle(
-                    color: on ? inkBlack : inkPaper,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
+            child: TowerVicaTarget(
+                id: 'fast',
+                child: GestureDetector(
+                  key: const Key('fight_fast_pill'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _toggleFast,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 32),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: on ? inkGold : inkBlack.withValues(alpha: 0.82),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: inkGold, width: 1.5),
+                    ),
+                    child: Text(
+                      trFor(lang, on ? 'fight_fast_on' : 'fight_fast_off')
+                          .toUpperCase(),
+                      style: TextStyle(
+                        color: on ? inkBlack : inkPaper,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
+                )),
           ),
         ),
       if (banner != null)

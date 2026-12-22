@@ -1151,19 +1151,23 @@ extension _FightBoardView on _FightScreenState {
         !_awaitingDecision) {
       return null;
     }
-    return Container(
-      key: const Key('fight_face_tip'),
-      margin: const EdgeInsets.symmetric(horizontal: 36),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-          color: Palette.black.withValues(alpha: 0.92),
-          border: Border.all(color: inkGold, width: 1.5),
-          borderRadius: BorderRadius.circular(6)),
-      child: Text(tip,
-          textAlign: TextAlign.center,
-          style:
-              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkPaper)),
-    );
+    return TowerVicaTarget(
+        id: 'facetip',
+        child: Container(
+          key: const Key('fight_face_tip'),
+          margin: const EdgeInsets.symmetric(horizontal: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+              color: Palette.black.withValues(alpha: 0.92),
+              border: Border.all(color: inkGold, width: 1.5),
+              borderRadius: BorderRadius.circular(6)),
+          child: Text(tip,
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: inkPaper)),
+        ));
   }
 
   /// The aim line of the picked die: to the enemy it strikes, or (a heal, a
