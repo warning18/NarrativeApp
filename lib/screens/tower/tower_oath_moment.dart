@@ -14,6 +14,7 @@ import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../theme/stitched_ink.dart';
 import '../../widgets/die_tile.dart';
+import '../../widgets/fit_words_text.dart';
 import '../../widgets/pixel_banner.dart';
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanFull, towerClanMotto;
@@ -182,7 +183,10 @@ class _State extends ConsumerState<TowerOathMoment> {
                                                       'tower_oath_their_die'),
                                                   style: inkProse(10, inkGrey,
                                                       height: 1.25)),
-                                              Text(towerDieName(ref, dieId),
+                                              FitWordsText(
+                                                  towerDieName(ref, dieId),
+                                                  maxLines: 3,
+                                                  minScale: 0.6,
                                                   style:
                                                       inkDisplay(14, inkPaper)),
                                             ]),
