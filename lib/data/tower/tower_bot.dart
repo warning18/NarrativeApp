@@ -1204,6 +1204,21 @@ int? towerBotRoundTwoChoice(TowerRun run, SimCharacter hero, TowerData data) {
 /// The spells under which the bot takes a spell before a skill (K4).
 const int towerBotSpellsWanted = 2;
 
+/// The Kindler's (v2.10.427): its spells feed the Watchfire, and it starts
+/// with two, so it wants more of them (preferring spells lifted it 11.3 to
+/// 15.4 % in the mechanics report's sweep).
+const int towerBotKindlerSpellsWanted = 4;
+
+/// The sweep's hook: the Kindler's wanted spells.
+@visibleForTesting
+int? towerBotKindlerSpellsWantedOverride;
+
+/// The spells under which the bot takes a spell before a skill, for a hero
+/// of [professionId].
+int towerBotSpellsWantedFor(String professionId) => kindlerCoreFor(professionId)
+    ? towerBotKindlerSpellsWantedOverride ?? towerBotKindlerSpellsWanted
+    : towerBotSpellsWanted;
+
 /// The health share under which a bargain's cut would leave the bot: it
 /// refuses it (K5).
 const double _towerBotBargainHealth = .50;
@@ -1219,7 +1234,7 @@ int? towerBotSpellFirst(TowerRun run, SimCharacter hero, int? index,
       index == null ||
       index < 0 ||
       index >= cards.length ||
-      hero.knownSpells.length >= towerBotSpellsWanted) {
+      hero.knownSpells.length >= towerBotSpellsWantedFor(hero.professionId)) {
     return index;
   }
   final kind = cards[index].kind;
@@ -1267,7 +1282,8 @@ int towerBotPouchRank(
       return card.id == hero.preferredStat ? 0 : 6;
     case TowerRewardKind.spell:
       return rules >= towerKnobRules &&
-              hero.knownSpells.length < towerBotSpellsWanted
+              hero.knownSpells.length <
+                  towerBotSpellsWantedFor(hero.professionId)
           ? 1
           : 5;
     case TowerRewardKind.skill || TowerRewardKind.rankUp:
