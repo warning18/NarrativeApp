@@ -148,6 +148,13 @@ void main() {
     await openTower(tester);
     expect(find.byType(TowerEndScreen), findsNothing);
     expect(find.text(t('tower_fight_left')), findsNothing);
+    // Told once that it starts over.
+    expect(find.text(t('tower_fight_resumed')), findsOneWidget);
+    // The line goes by itself (it would cover the stand's buttons).
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await settle(tester);
     final after = (await savedRun())!;
     expect(after.containsKey('fighting'), isFalse,
         reason: 'the resumed run still marks the fight begun');
