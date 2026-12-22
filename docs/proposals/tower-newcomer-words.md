@@ -61,7 +61,7 @@ New text; the keys and the place are Core's and UX's (a bubble after the practic
 |---|---|---|
 | The goal | The goal: climb {n} floors, to the top of the Tower. | Le but : grimper {n} étages, jusqu’au sommet de la Tour. |
 | If you fall | If you fall, that climb ends, and you start a new one from floor 1. | Si vous tombez, cette ascension s’arrête, et vous en recommencez une depuis l’étage 1. |
-| What you keep | You keep your Ash Marks and what you unlocked. The rest starts over. | Vous gardez vos Marques de cendre et ce que vous avez débloqué. Le reste recommence. |
+| What you keep | You keep your Ash Marks, what you unlocked and your clans’ favour. Coins, gear and cards are lost. | Vous gardez vos Marques de cendre, ce que vous avez débloqué et la faveur des clans. Pièces, équipement et cartes sont perdus. |
 
 (`{n}` is the number of floors, which Core fills: no figure is written in the text. The "what you keep" line is **unconfirmed**: section 6.)
 
@@ -69,9 +69,9 @@ New text; the keys and the place are Core's and UX's (a bubble after the practic
 
 | Moment (the manager's list for 423) | EN | FR |
 |---|---|---|
-| The first big blow an enemy announces | A big blow is coming! Guard now: block counts double against it. | Un gros coup arrive ! Parez maintenant : la parade compte double contre lui. |
-| The first card choice | Pick a card: look at what it does first, then take the one that suits your calling. | Une carte à choisir : regardez d’abord ce qu’elle fait, puis prenez celle qui sert votre vocation. |
-| *(optional, from the first brief)* Block, the first time you gain some | Block only lasts for the next blow. Use it when one is coming. | La parade ne dure que pour le prochain coup. Servez-vous-en quand un coup arrive. |
+| The first big blow an enemy announces | A big blow is coming! Break it (hit hard, stun it, strike its weakness) or brace. | Un gros coup arrive ! Brisez-le (frappez fort, étourdissez-le, visez sa faiblesse) ou protégez-vous. |
+| The first card choice | A card choice: first, is it better than what you wear? Then take the kind your calling likes. | Une carte à choisir : d’abord, est-elle meilleure que ce que vous portez ? Ensuite, prenez celle que votre vocation aime. |
+| *(optional)* Block, the first time you gain some | Block stays with you all fight: it soaks each blow first, and empties when the fight ends. | La parade reste toute la bataille : elle absorbe chaque coup d’abord, et se vide quand le combat finit. |
 | *(optional)* Your calling's bar, the first time it fills | Your calling’s bar is your best trick: fill it, then spend it, every fight. | La jauge de votre vocation est votre meilleur atout : remplissez-la, puis dépensez-la, à chaque combat. |
 
 ## 5b. One short hint per calling on the Reroll button or its bar (for 424)
@@ -95,7 +95,19 @@ The step waits for a full Edge. With the practice's fixed first rolls the Edge f
 what the step waits for is needed, unless Core wants the step to wait for the Edge strike itself (the payoff), which is the same
 moment.
 
-## 6. Questions for Core (I have not guessed)
+## Core's answers (22 December, from the code on main 2.10.411)
+
+1. **Tracker.** The practice line is right (the scatter is at 5): a hitting face landing with Aim already at 5 scatters it; the face that carves the 5th is itself the Called Shot when confirmed. Once the bar is full, stop rerolling and confirm.
+2. **Carver.** The face that lands and brings Fury to 5 is the heavy blow when confirmed; the practice step sees 5 as soon as that face lands. "Stop at 4" meant "stop once the face just landed brings you to 5".
+3. **Drawer.** Both phrasings are one rule: cast when you can pay, before you reroll, so the next pour has room.
+4. **What you keep when you fall.** The Marks (every climb, won or lost), everything unlocked, the calling's mastery points and the clans' favour. Lost: coins, gear, cards, dice won, the oath. `{n}` floors is fine.
+5. **Cards.** First: is it an upgrade to what you wear? Then the kind your calling wants (Drawer and Kindler: rank-ups; Carver and Inker: stat cards; the Kindler spells too).
+6. **Block** lasts all fight (the armour meter soaks each blow first and carries over, up to its cap, until the fight ends). My first line was wrong and is replaced above.
+7. **Wind-up.** "Guard now" is not the best line: it is best to break it (a quarter of its health in one round, a stun, or a hit on its weakness), otherwise it lands double; if not, brace (Defend faces fill the meter; Drawer Mana faces too; the Kindler's fire takes blows first). The line above says that.
+
+The user prefers the original style for the practice lines: sections 2 and 3 above are a reference only (on hold); only the Inker's line, the new lines of sections 4 and 5 and the hints of 5b go forward.
+
+## 6. Questions for Core (answered; kept for the record)
 
 (Block counts double against an announced big blow, from the manager's brief of 22 December; checked in 7 below.)
 
