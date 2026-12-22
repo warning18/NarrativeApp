@@ -327,6 +327,9 @@ void main() {
   if (ladderBastion.isNotEmpty) {
     towerLadderBastionFloorsOverride = ladderBastion;
   }
+  // TOWER_SWEEP_PERKS=id,...: the perks every climb wears.
+  final perks = sweepEnv('TOWER_SWEEP_PERKS', '');
+  if (perks.isNotEmpty) sweepPerks = perks.split(',');
   // The companion trial (docs/proposals/tower-vs-roguelikes.md §9.3):
   // TOWER_SWEEP_COMPANION=floor, _PICK=seed|<id>, _STEP=foe health times.
   final companionFrom = int.tryParse(sweepEnv('TOWER_SWEEP_COMPANION', ''));

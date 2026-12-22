@@ -43,6 +43,9 @@ TowerPouchChoice? sweepPouchChoice;
 
 /// [sweepPouchChoice] for [force]: `gear`, `supplies`, `purse`, `gamble`, a
 /// clan's id, or `never_gear`; empty, the bot's own.
+/// The perks every climb wears (TOWER_SWEEP_PERKS); null, the record's.
+List<String>? sweepPerks;
+
 TowerPouchChoice? sweepPouchForce(String force) {
   if (force.isEmpty) return null;
   return (run, pouches, bot) {
@@ -316,6 +319,7 @@ Map<String, dynamic> sweepClimb(
         heat: heat,
         pouchChoice: sweepPouchChoice,
         coins: coins,
+        perks: sweepPerks,
         choice: pick);
   } catch (e, st) {
     error = '${e.runtimeType}: $e';
