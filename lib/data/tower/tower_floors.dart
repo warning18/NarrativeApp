@@ -3,6 +3,7 @@
 // stream, so a floor's foes never depend on how the floors below it were
 // played.
 
+import 'tower_upper_slope.dart' show towerUpperSlopeOf;
 import '../../combat/foe_die.dart' show foeDiceOn;
 import 'tower_pace.dart' show towerWardenHealthScale;
 import 'dart:math';
@@ -267,6 +268,7 @@ class TowerFloor {
           int presence = 0,
           int mageMana = 0,
           bool shortWardens = false,
+          bool upperSlope = false,
           double? blowCap,
           int foeDiceRead = 0,
           bool foeRealDice = false,
@@ -308,6 +310,8 @@ class TowerFloor {
         // The Drawer's trial kit, dealt by floor as the sweeps grant it.
         towerFloor: floor,
         healthMultiplier: topHealthScale *
+            towerUpperSlopeOf(
+                on: upperSlope, floor: floor, topScale: topHealthScale) *
             (shortWardens && kind == TowerFloorKind.warden
                 ? towerWardenHealthScale
                 : 1.0),

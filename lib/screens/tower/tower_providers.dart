@@ -2,6 +2,7 @@
 // the Tower's own save (tower_save.dart: its two keys, apart from the
 // story's) and the one place a run or the marks change. The screens move a
 // run only through lib/data/tower/ and this controller.
+import '../../data/tower/tower_upper_slope.dart' show towerUpperSlopeOn;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -370,6 +371,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       oathsLate: !descent && towerOathsLateFor(progress),
       data: data,
     );
+    // Floor 21 as a slope (tower_upper_slope.dart).
+    started = started.copyWith(upperSlope: towerUpperSlopeOn);
     // The Green Descent (tower_descent.dart descentStart): the same start,
     // its map's way in as the first node.
     if (descent) {
