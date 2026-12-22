@@ -24,6 +24,13 @@ isn't reconstructable from git history alone.
   - One bubble at a time, each line once (remembered). "Got it" sends her away, and what she presents stays tappable: a tap on the tab she points at also reads her line. With reduced motion she is there at once.
   - The Drawer hears "a line … under Lines" in place of "a spell … under Spells".
   - Fixed: a first spell printed the raw key `discover_spells` (#1726), and a tab was not discovered with the Tower's motion off.
+## [2.10.414+1496]
+
+- **A purse and a supplies card show what they hold, in icons and numbers.** A purse draws one coin for each coin up to four, then a single coin with its count (×9); supplies draw the flask and the antidote with their counts. When a card holds both kinds, each count is printed (flask ×2, antidote ×1); a single kind alone shows its icon, and its count when above one. The words "2 potions, 1 antidote" leave the card. Look only; no rule, number or id changes.
+
+## [2.10.413+1495]
+
+- **The Tower's cards get Art's details panels.** The lower half of each card now sits on a panel of its own material: parchment for a skill and a rank-up, leather for gear, linen for supplies, a slate page for a spell, and so on (Art's `card_panel_*` files; the words take the panel's safe area). The spell's slate page fills its whole frame, so the longest English and French spells show in full, with no "…". Gear cards keep only the effect and its comparison, with the piece's category word in place of the slot icon. The colourful grounds, the keyed emblems and the smaller loot pouches from the earlier versions are unchanged. Look only; no rule, number or id changes.
 
 ## [2.10.412+1494]
 
