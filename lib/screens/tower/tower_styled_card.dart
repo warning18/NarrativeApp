@@ -81,7 +81,7 @@ const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
       'assets/visuals/tower_cards/card_panel_potion.png', Color(0xFF172038)),
   TowerCardStyle.spell: TowerCardPanel(
       'assets/visuals/tower_cards/card_panel_spell.png', Color(0xFFEBEDE9),
-      padding: EdgeInsets.fromLTRB(15, 7, 15, 6)),
+      padding: EdgeInsets.fromLTRB(10, 7, 10, 6)),
   TowerCardStyle.die: TowerCardPanel(
       'assets/visuals/tower_cards/card_panel_die.png', Color(0xFF172038)),
   TowerCardStyle.purse: TowerCardPanel(
