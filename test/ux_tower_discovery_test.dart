@@ -65,9 +65,12 @@ void main() {
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_bookmark_stats'), findsOneWidget);
     expect(key('tower_bookmark_gear'), findsNothing);
-    // One line, once: a tap reads it away, and it does not come back.
+    // One line, once: Vica walks in and says it (2.10.415), Got it sends
+    // her away, and it does not come back.
+    await tester.pump(const Duration(seconds: 2));
     expect(key('tower_reveal_stats'), findsOneWidget);
-    await tester.tap(key('tower_reveal_stats'));
+    expect(key('practice_coach_dog'), findsOneWidget);
+    await tester.tap(key('tower_vica_ok'));
     await settleRounds(tester, rounds: 4, realMs: 20);
     expect(key('tower_reveal_stats'), findsNothing);
     d.reach('stats');
@@ -164,6 +167,7 @@ void main() {
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
     await entry(const TowerProgress(runs: 1, bestFloor: 6));
     expect(key('tower_marks_button'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
     expect(key('tower_reveal_marks'), findsOneWidget);
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));

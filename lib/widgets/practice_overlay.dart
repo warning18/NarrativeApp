@@ -36,6 +36,8 @@ class PracticeHint extends StatefulWidget {
   final String text;
   final String counter;
   final String nextLabel;
+
+  /// Empty: no Skip, only [nextLabel] (the Tower's one-line moments).
   final String skipLabel;
   final VoidCallback onNext;
   final VoidCallback onSkip;
@@ -373,15 +375,17 @@ class _Bubble extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      TextButton(
-                        key: skipKey,
-                        onPressed: onSkip,
-                        style: TextButton.styleFrom(
-                            foregroundColor: Palette.practiceQuiet,
-                            minimumSize: const Size(44, 36)),
-                        child: Text(skipLabel),
-                      ),
-                      const SizedBox(width: 4),
+                      if (skipLabel.isNotEmpty) ...[
+                        TextButton(
+                          key: skipKey,
+                          onPressed: onSkip,
+                          style: TextButton.styleFrom(
+                              foregroundColor: Palette.practiceQuiet,
+                              minimumSize: const Size(44, 36)),
+                          child: Text(skipLabel),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
                       FilledButton(
                         key: nextKey,
                         onPressed: onNext,

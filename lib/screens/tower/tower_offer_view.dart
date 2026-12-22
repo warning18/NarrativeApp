@@ -64,6 +64,7 @@ import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
 import 'tower_motion.dart';
+import 'tower_vica.dart';
 
 /// What a card reads: its kind, its name and what it does.
 class TowerCardText {
@@ -1394,7 +1395,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ),
                 Align(
                     alignment: Alignment.centerLeft,
-                    child: TowerCoinChip(coins: widget.run.coins)),
+                    child: TowerVicaTarget(
+                        id: 'gold',
+                        child: TowerCoinChip(coins: widget.run.coins))),
                 // The clans' offer: its frame over the cards.
                 if (clans) ...[
                   const SizedBox(height: 8),
