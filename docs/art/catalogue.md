@@ -381,3 +381,6 @@ Card backgrounds: the user chose the INK set (21 Dec); copied into the hand-off 
 ## Supplies emblem (loot_item), 21 Dec
 
 Two potions instead of potion + scroll, for the supplies (bundle) card. PixelLab `create_image_pixflux`, init = `assets/visuals/tower_cards/loot_item.png`, ink five-colour palette, 96x64, no background. Four tries, strengths 60/80/110/40 (seeds 101-104); kept strength 80 (seed 102): red round flask + tall khaki bottle, no scroll, no specks. Cost 4 gens (cap 8). Files: `art/handoff/card-emblems/final/loot_item.png` (full picture), `keyed/emblem_loot_item.png` (ground transparent). Board: `docs/art/boards/loot-item-emblem.png` (today / new on the potion ground). Raw: `art/pixellab-emblems/raw/loot2_*.png`.
+
+## Card grounds, Apollo fix (22 Dec)
+die, gear, purse, spell grounds of `art/handoff/card-backgrounds/` remapped with `tool/apollo_remap.py` (palette apollo+cores, 8-bit), no generations. Greys and mauves move to Apollo's warmer/saturated colours; the spell ground goes from grey-violet to vivid purple. Board (top original, bottom remapped): `docs/art/boards/card-grounds-apollo-fix.png`.
