@@ -67,14 +67,37 @@ New text; the keys and the place are Core's and UX's (a bubble after the practic
 
 ## 5. One line the first time each matters (new lines)
 
-| Moment | EN | FR |
+| Moment (the manager's list for 423) | EN | FR |
 |---|---|---|
-| Block, the first time you gain some | Block only lasts for the next blow. Use it when one is coming. | La parade ne dure que pour le prochain coup. Servez-vous-en quand un coup arrive. |
-| An enemy winding up a big blow | He is winding up a big blow! Guard now, or it will hurt. | Il prépare un gros coup ! Parez maintenant, ou ça fera mal. |
-| A card choice, the first one | Pick a card: read what it does first, then take the one that suits your calling. | Une carte à choisir : lisez d’abord ce qu’elle fait, puis prenez celle qui sert votre vocation. |
-| Your calling's bar, the first time it fills | Your calling’s bar is your best trick: fill it, then spend it, every fight. | La jauge de votre vocation est votre meilleur atout : remplissez-la, puis dépensez-la, à chaque combat. |
+| The first big blow an enemy announces | He is winding up a big blow! Guard now: block counts double against it. | Il prépare un gros coup ! Parez maintenant : la parade compte double contre lui. |
+| The first card choice | Pick a card: look at what it does first, then take the one that suits your calling. | Une carte à choisir : regardez d’abord ce qu’elle fait, puis prenez celle qui sert votre vocation. |
+| *(optional, from the first brief)* Block, the first time you gain some | Block only lasts for the next blow. Use it when one is coming. | La parade ne dure que pour le prochain coup. Servez-vous-en quand un coup arrive. |
+| *(optional)* Your calling's bar, the first time it fills | Your calling’s bar is your best trick: fill it, then spend it, every fight. | La jauge de votre vocation est votre meilleur atout : remplissez-la, puis dépensez-la, à chaque combat. |
+
+## 5b. One short hint per calling on the Reroll button or its bar (for 424)
+
+About 30 characters, EN + FR. `{n}` is a slot the fight fills.
+
+| Calling | EN | FR |
+|---|---|---|
+| Carver | Rerolled strikes still add Fury | Coup relancé = Fureur gardée |
+| Inker | Keep good dice: Edge fills itself | Gardez : le Fil monte tout seul |
+| Tracker | About to lose your Aim! | Vous allez perdre votre Visée ! |
+| Drawer | Ink already poured stays | L’encre versée reste |
+| Kindler | The fire will burn {n} | Le feu brûlera {n} |
+
+The Tracker's hint shows only when a reroll would wipe the Aim (Core's `nextScatters`), so it is a warning, not a standing text.
+
+## 5c. The Inker's step, by words alone
+
+The step waits for a full Edge. With the practice's fixed first rolls the Edge fills on its own: five landings in three rounds. So
+"keep your good faces and confirm them until it is full" works by words alone, and **Next** always moves the step on. No change to
+what the step waits for is needed, unless Core wants the step to wait for the Edge strike itself (the payoff), which is the same
+moment.
 
 ## 6. Questions for Core (I have not guessed)
+
+(Block counts double against an announced big blow, from the manager's brief of 22 December; checked in 7 below.)
 
 1. **Tracker, where to stop.** Core's A5 says "at 4 Aim, stop rerolling if the next face strikes: it would scatter"; the practice line says the scatter comes when a hitting face lands **at 5**. Which is right, 4 or 5? I kept "at 5, another face that hits wipes out all your Aim", as the fight's rule reads.
 2. **Carver, "stop at 4".** The practice step waits for the Fury to be at 5. If the player stops at 4 and confirms, does the heavy blow come at 4 (so the step never sees 5), or does the confirmed face carve the fifth point? Say which and I will adjust the line (Next always moves the step on).
