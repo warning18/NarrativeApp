@@ -26,7 +26,10 @@ extension _TowerPanels on _FightScreenState {
     final plate =
         towerFightScene(FightPlateOverride.maybeOf(context)?.floor ?? 1);
     // A short phone has no room for the figures under the plates.
-    final figures = !_shortPhone;
+    // Under 700 px tall (320 x 640) the panels are slim, without the
+    // fighters' figures, so the dice board keeps the die whole (2.10.432).
+    final figures =
+        !_shortPhone && MediaQuery.sizeOf(context).height >= towerTagsUnderH;
     // A tall phone gives the pictures more room, so the figures stand bigger.
     final tall = MediaQuery.sizeOf(context).height >= 740;
     // One fighter on a side stands beside its plate, whole, feet on the floor
@@ -42,7 +45,9 @@ extension _TowerPanels on _FightScreenState {
     final roomy = MediaQuery.sizeOf(context).height >= towerTagsUnderH;
     final foeH = (figures
             ? (foeLone ? (roomy ? 128.0 : 110.0) : (tall ? 184.0 : 128.0))
-            : 84.0) +
+            // Slim: room for the foe's name row and its intent chips (a slim
+            // panel between 620 and 700 px tall, 2.10.432).
+            : (_shortPhone ? 84.0 : 96.0)) +
         spare * 0.55;
     // The odds tags go under the hero's plate, not over it (QA #1731): the
     // panel is a tag's height taller for them.
@@ -674,7 +679,7 @@ extension _TowerPanels on _FightScreenState {
           Expanded(
             child: Text(hint,
                 key: const Key('tower_kept_hint'),
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                     fontFamily: InkFonts.prose,
