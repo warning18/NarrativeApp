@@ -8,21 +8,19 @@ Replaces `tower_fight_left` ("You left the fight: it counts as lost.") **in that
 
 | EN | FR |
 |---|---|
-| The app was closed mid-fight: it picks up again, with the same dice. | L’application a été fermée en plein combat : il reprend, avec les mêmes dés. |
+| The app was closed mid-fight: it starts over, with the same dice. | L’application a été fermée en plein combat : il recommence, avec les mêmes dés. |
 
 (No participle depends on the hero.)
 
 ## 2. An honest "so close" line after a fall
 
-New keys, UX-3 places them. `{enemy}` is the foe's bare name, as `{enemy} strikes first` already uses it; `{n}` is what was left. Never comforting falsely, no exclamation marks; the Tower's own dry voice (compare `tower_death_*`). Which variant shows is UX/Core's rule (the conditions are my suggestion).
+New keys, UX-3 places them. `{enemy}` is the foe's bare name, as `{enemy} strikes first` already uses it; `{n}` is what was left. Never comforting falsely, no exclamation marks; the Tower's own dry voice (compare `tower_death_*`). Which variant shows is UX/Core's rule (the conditions are my suggestion). "One more hit" may only show when a hit of the hero's really would have done it (Core has the number). Two variants were dropped by the manager ("was {n} health from falling", "You were that near").
 
 | Case | EN | FR |
 |---|---|---|
 | Any foe, a few health left | {enemy} had {n} health left. | {enemy} avait encore {n} de santé. |
 | Any foe, one more hit would have done it | One more hit, and {enemy} would have fallen: {n} health. | Un coup de plus, et {enemy} tombait : il lui restait {n} de santé. |
-| Any foe, the fight was close | {enemy} was {n} health from falling. | {enemy} était à {n} de santé de tomber. |
 | A boss | {enemy} stood on {n} health. The Tower keeps its own. | {enemy} tenait sur {n} de santé. La Tour garde les siens. |
-| A boss | {enemy} lives on {n} health. You were that near. | {enemy} vit sur {n} de santé. Vous en étiez là. |
 | A check failed by one point | The check failed by one point. One more, and it would have held. | Le jet a échoué d’un point. Un de plus, et il tenait. |
 
 Notes: the slot is `{enemy}` (not `{foe}`) to match the existing strings; the foe's name has no article in the data, so each line puts it first. The check line has no slot.
