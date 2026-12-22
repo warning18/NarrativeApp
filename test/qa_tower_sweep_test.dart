@@ -22,6 +22,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/dice_faces.dart'
+    show skillRarity, skillRarityFaceLimitsOverride;
 
 import 'package:narrative_data_app/combat/drawer_rime.dart'
     show
@@ -338,6 +340,14 @@ void main() {
     sweepRarityFrom = int.parse(band.first);
     sweepRarityTo = int.parse(band.last);
   }
+  // TOWER_SWEEP_FACES=common:3,uncommon:2,...: each rarity's face limit.
+  final faces = sweepEnv('TOWER_SWEEP_FACES', '');
+  if (faces.contains(':')) {
+    skillRarityFaceLimitsOverride = {
+      for (final kv in faces.split(','))
+        kv.split(':').first: int.parse(kv.split(':').last),
+    };
+  }
   // TOWER_SWEEP_PERKS=id,...: the perks every climb wears.
   final perks = sweepEnv('TOWER_SWEEP_PERKS', '');
   if (perks.isNotEmpty) sweepPerks = perks.split(',');
@@ -634,6 +644,24 @@ void main() {
   final sweepRules = int.tryParse(sweepEnv('TOWER_SWEEP_RULES', ''));
   if (doors) towerDoorsOverride = true;
   final data = towerDataFromAssets();
+  // TOWER_SWEEP_BOOST=epic:2.0,legendary:1.75: those rarities' skills hit and
+  // heal that many times harder (damageMultiplier, healAmount).
+  final boost = sweepEnv('TOWER_SWEEP_BOOST', '');
+  if (boost.contains(':')) {
+    final by = {
+      for (final kv in boost.split(','))
+        kv.split(':').first: double.parse(kv.split(':').last),
+    };
+    for (final row in data.skills.values) {
+      if (row is! Map) continue;
+      final f = by[skillRarity(row.cast<String, dynamic>()).name];
+      if (f == null) continue;
+      final m = (row['damageMultiplier'] as num?)?.toDouble() ?? 0;
+      if (m > 0) row['damageMultiplier'] = m * f;
+      final h = (row['healAmount'] as num?)?.toInt() ?? 0;
+      if (h > 0) row['healAmount'] = (h * f).round();
+    }
+  }
   if (career != null && career.isNotEmpty) _careers(career, data);
   if (out == null || out.isEmpty) return;
   final first = int.parse(sweepEnv('TOWER_SWEEP_FIRST', '1'));

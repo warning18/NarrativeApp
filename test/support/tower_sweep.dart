@@ -261,9 +261,13 @@ Map<String, dynamic> sweepClimb(
       if (run.pouches)
         'dealt': [for (final p in towerPouchesOf(run, data, hero: hero)) p.id],
       'cards': [for (final c in run.offer) c.kind.name],
+      'ids': [for (final c in run.offer) c.id],
       'took': index == null || index >= run.offer.length
           ? null
           : run.offer[index].kind.name,
+      'tookId': index == null || index >= run.offer.length
+          ? null
+          : run.offer[index].id,
     });
     return index;
   }

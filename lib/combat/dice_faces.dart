@@ -1,4 +1,5 @@
 import 'dart:math' show max, min;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../data/tower/tower_mastery.dart' show towerMasteryDice;
 import '../l10n/app_locale.dart';
@@ -175,6 +176,11 @@ String? _ownCountedSkill(Map<String, dynamic> face) {
 /// (see [_skillRarityFaceLimits]), so a die can't be six of the same skill.
 enum SkillRarity { common, uncommon, rare, epic, legendary }
 
+/// The rarity study's hook (the sweep's TOWER_SWEEP_FACES): each rarity's
+/// face limit by name; null, [_skillRarityFaceLimits].
+@visibleForTesting
+Map<String, int>? skillRarityFaceLimitsOverride;
+
 /// Faces of one die a skill of each rarity may take.
 const Map<SkillRarity, int> _skillRarityFaceLimits = {
   SkillRarity.common: 3,
@@ -210,7 +216,9 @@ int maxCopiesOnDie(int faceCount) =>
 /// Faces of one die [skill] may take: its rarity's limit, and on a die of
 /// [faceCount] faces no more than [maxCopiesOnDie].
 int maxFacesForSkill(Map<String, dynamic>? skill, {int? faceCount}) {
-  final byRarity = _skillRarityFaceLimits[skillRarity(skill)]!;
+  final rarity = skillRarity(skill);
+  final byRarity = skillRarityFaceLimitsOverride?[rarity.name] ??
+      _skillRarityFaceLimits[rarity]!;
   return faceCount == null
       ? byRarity
       : min(byRarity, maxCopiesOnDie(faceCount));
