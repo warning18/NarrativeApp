@@ -1124,6 +1124,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       else
         // Beside the tabs, shrunk a little, or below them (2.10.417).
         TowerTabsClear(
+          minScale: 0.5,
+          // The health band already stands above (24 px of the tabs' 58).
+          drop: 34,
           lines: [
             (
               tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
@@ -1133,36 +1136,58 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           builder: (shrink) => InkSeasonBehind(
             minWidth: 0,
             tight: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                  tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
-                  key: const Key('tower_cleared'),
-                  style: theme.textTheme.headlineSmall),
-            ),
+            // A little margin: the glyphs reach past the text's box.
+            child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                      tr(ref, 'tower_cleared')
+                          .replaceAll('{n}', '${run.floor}'),
+                      key: const Key('tower_cleared'),
+                      style: theme.textTheme.headlineSmall),
+                )),
           ),
         ),
       if (hintKey != 'tower_choose_one' || run.offer.isNotEmpty)
-        Padding(
-          // The floor's title sits beside the tabs: its line stays clear of them
-          // (the Level Up's ribbon is wide, its line below the tabs). On a
-          // narrow phone the line goes under the tabs, the width of the screen,
-          // not a column of one word a line beside them.
-          padding: EdgeInsets.only(
-              top: !levelUp && narrow ? 36 : 4,
-              right: levelUp || narrow ? 0 : towerTabsReach),
-          child: InkSeasonBehind(
-            minWidth: 0,
-            tight: true,
-            // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
-            // it shrinks before a word would break.
-            child: FitWordsText(tr(ref, hintKey),
-                maxLines: 3,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ),
-        ),
+        LayoutBuilder(builder: (context, box) {
+          // Under the tabs on a narrow phone, unless the title above has
+          // already gone below them (2.10.417): it is measured as the title's
+          // TowerTabsClear does, in the same width.
+          final titleBelow = !levelUp &&
+              narrow &&
+              towerTabsBelow(
+                  context,
+                  [
+                    (
+                      tr(ref, 'tower_cleared')
+                          .replaceAll('{n}', '${run.floor}'),
+                      theme.textTheme.headlineSmall
+                    ),
+                  ],
+                  box.maxWidth,
+                  minScale: 0.5);
+          return Padding(
+            // The floor's title sits beside the tabs: its line stays clear of them
+            // (the Level Up's ribbon is wide, its line below the tabs). On a
+            // narrow phone the line goes under the tabs, the width of the screen,
+            // not a column of one word a line beside them.
+            padding: EdgeInsets.only(
+                top: !levelUp && narrow && !titleBelow ? 36 : 4,
+                right: levelUp || narrow ? 0 : towerTabsReach),
+            child: InkSeasonBehind(
+              minWidth: 0,
+              tight: true,
+              // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
+              // it shrinks before a word would break.
+              child: FitWordsText(tr(ref, hintKey),
+                  maxLines: 3,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ),
+          );
+        }),
     ];
   }
 
@@ -1383,6 +1408,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 // Clear of the bookmark tabs at the top right (the title
                 // shrinks to the room beside them, the line under it wraps).
                 TowerTabsClear(
+                  minScale: 0.5,
+                  drop: 34,
                   lines: [
                     (
                       tr(ref, 'tower_cleared')
@@ -1393,14 +1420,22 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   builder: (shrink) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                              tr(ref, 'tower_cleared')
-                                  .replaceAll('{n}', '${widget.run.floor}'),
-                              key: const Key('tower_cleared'),
-                              style: theme.textTheme.headlineSmall),
+                        // The season's leaves fall behind the title.
+                        InkSeasonBehind(
+                          minWidth: 0,
+                          tight: true,
+                          // A little margin: the glyphs reach past the text's box.
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                    tr(ref, 'tower_cleared').replaceAll(
+                                        '{n}', '${widget.run.floor}'),
+                                    key: const Key('tower_cleared'),
+                                    style: theme.textTheme.headlineSmall),
+                              )),
                         ),
                         // No cards left (taken, or none rolled): nothing to
                         // choose (the user's screenshot of 9 December).

@@ -261,6 +261,18 @@ void main() {
         fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy));
     await settle(tester, 4);
     final takeGear = find.byKey(const Key('tower_take'));
+    // At 320 and 1.3x the table runs below the fold: scroll to Take, as a
+    // player would (the cleared floor's title clears the tabs, 2.10.417).
+    final list = find
+        .ancestor(
+            of: find.byKey(const Key('tower_cleared')),
+            matching: find.byType(Scrollable))
+        .evaluate()
+        .first;
+    final position =
+        ((list as StatefulElement).state as ScrollableState).position;
+    position.jumpTo(position.maxScrollExtent);
+    await settle(tester, 2);
     await tester.ensureVisible(takeGear);
     await tester.pump();
     await tester.tap(takeGear);
