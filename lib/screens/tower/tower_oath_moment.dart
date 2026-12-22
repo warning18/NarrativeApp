@@ -93,82 +93,107 @@ class _State extends ConsumerState<TowerOathMoment> {
           ])))),
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 0, 16, 16),
+        // The two answers stay under the text and always in reach; the banner
+        // and the words above them scroll when the phone is short (a 640 px
+        // phone cut "Not now" off, #1725). On a tall phone the page is as it was.
         child: Column(children: [
-          // The bookmarks hang over the top right: the banner starts below them.
-          const SizedBox(height: 56),
-          if (banner != null)
-            SizedBox(
-                width: 112,
-                height: 224,
-                child: FittedBox(
-                    fit: BoxFit.fill,
-                    child: PixelBanner(id: banner, scale: 1))),
-          const SizedBox(height: 10),
-          Text(tr(ref, 'tower_oath_ask').replaceAll('{clan}', clanFull),
-              key: Key('tower_oath_title_$id'),
-              textAlign: TextAlign.center,
-              style: inkDisplay(26, inkPaper)),
-          if (motto.isNotEmpty)
-            Text(motto,
-                key: Key('tower_oath_motto_$id'),
-                textAlign: TextAlign.center,
-                style: inkProse(14, inkGold, height: 1.25)
-                    .copyWith(fontStyle: FontStyle.italic)),
-          const SizedBox(height: 8),
-          Text(tr(ref, 'tower_oath_line_$id'),
-              textAlign: TextAlign.center,
-              style: inkProse(13, inkPaper, height: 1.25)),
-          const SizedBox(height: 14),
-          Row(children: [
-            if (dieId != null)
-              Expanded(
-                child: _Box(
-                  child: Row(children: [
-                    DieTile(
-                        dieId: dieId, faces: faces, size: 44, cutPaper: true),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(tr(ref, 'tower_oath_their_die'),
-                                style: inkProse(10, inkGrey, height: 1.25)),
-                            Text(towerDieName(ref, dieId),
-                                style: inkDisplay(14, inkPaper)),
-                          ]),
-                    ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, room) => SingleChildScrollView(
+                key: const Key('tower_oath_scroll'),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: room.maxHeight),
+                  child: Column(children: [
+                    // The bookmarks hang over the top right: the banner starts below them.
+                    const SizedBox(height: 56),
+                    if (banner != null)
+                      SizedBox(
+                          width: 112,
+                          height: 224,
+                          child: FittedBox(
+                              fit: BoxFit.fill,
+                              child: PixelBanner(id: banner, scale: 1))),
+                    const SizedBox(height: 10),
+                    Text(
+                        tr(ref, 'tower_oath_ask')
+                            .replaceAll('{clan}', clanFull),
+                        key: Key('tower_oath_title_$id'),
+                        textAlign: TextAlign.center,
+                        style: inkDisplay(26, inkPaper)),
+                    if (motto.isNotEmpty)
+                      Text(motto,
+                          key: Key('tower_oath_motto_$id'),
+                          textAlign: TextAlign.center,
+                          style: inkProse(14, inkGold, height: 1.25)
+                              .copyWith(fontStyle: FontStyle.italic)),
+                    const SizedBox(height: 8),
+                    Text(tr(ref, 'tower_oath_line_$id'),
+                        textAlign: TextAlign.center,
+                        style: inkProse(13, inkPaper, height: 1.25)),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      if (dieId != null)
+                        Expanded(
+                          child: _Box(
+                            child: Row(children: [
+                              DieTile(
+                                  dieId: dieId,
+                                  faces: faces,
+                                  size: 44,
+                                  cutPaper: true),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(tr(ref, 'tower_oath_their_die'),
+                                          style: inkProse(10, inkGrey,
+                                              height: 1.25)),
+                                      Text(towerDieName(ref, dieId),
+                                          style: inkDisplay(14, inkPaper)),
+                                    ]),
+                              ),
+                            ]),
+                          ),
+                        ),
+                      if (dieId != null) const SizedBox(width: 8),
+                      Expanded(
+                        child: _Box(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(tr(ref, 'tower_oath_standing'),
+                                    style: inkProse(10, inkGrey, height: 1.25)),
+                                Text('$now/$towerOathStep',
+                                    style: inkDisplay(14, inkPaper)),
+                                const SizedBox(height: 4),
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                                  for (var s = 0; s < towerOathStep; s++)
+                                    Container(
+                                      width: 12,
+                                      height: 12,
+                                      margin: const EdgeInsets.only(right: 4),
+                                      decoration: BoxDecoration(
+                                          color: s < now
+                                              ? inkPaper
+                                              : Colors.transparent,
+                                          border: Border.all(
+                                              color:
+                                                  s < now ? inkPaper : inkGrey),
+                                          borderRadius:
+                                              BorderRadius.circular(2)),
+                                    ),
+                                ]),
+                              ]),
+                        ),
+                      ),
+                    ]),
                   ]),
                 ),
               ),
-            if (dieId != null) const SizedBox(width: 8),
-            Expanded(
-              child: _Box(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tr(ref, 'tower_oath_standing'),
-                          style: inkProse(10, inkGrey, height: 1.25)),
-                      Text('$now/$towerOathStep',
-                          style: inkDisplay(14, inkPaper)),
-                      const SizedBox(height: 4),
-                      Row(mainAxisSize: MainAxisSize.min, children: [
-                        for (var s = 0; s < towerOathStep; s++)
-                          Container(
-                            width: 12,
-                            height: 12,
-                            margin: const EdgeInsets.only(right: 4),
-                            decoration: BoxDecoration(
-                                color: s < now ? inkPaper : Colors.transparent,
-                                border: Border.all(
-                                    color: s < now ? inkPaper : inkGrey),
-                                borderRadius: BorderRadius.circular(2)),
-                          ),
-                      ]),
-                    ]),
-              ),
             ),
-          ]),
-          const Spacer(),
+          ),
           FilledButton(
               key: Key('tower_oath_swear_$id'),
               style: FilledButton.styleFrom(
