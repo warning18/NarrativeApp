@@ -9,6 +9,7 @@ import 'package:narrative_data_app/combat/combat_engine.dart'
     show difficultyCurveFor, isBossEnemy;
 import 'package:narrative_data_app/combat/armour_meter.dart' show armourMeterOn;
 import 'package:narrative_data_app/data/sim_combat.dart' show SimCharacter;
+import 'package:narrative_data_app/data/tower/tower_card_rarity.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
@@ -229,6 +230,9 @@ Map<String, dynamic> sweepClimb(
         'last' => run.offer.length - 1,
         'refuse' => null,
         'custom' => custom!(run, hero, data, sweepBotIndex(run, hero, data)),
+        'rarehi' ||
+        'rarelo' =>
+          sweepRarityPick(policy, run, data, sweepBotIndex(run, hero, data)),
         'die' ||
         'spell' ||
         'gamble' =>
@@ -402,6 +406,33 @@ int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
                   ? towerBotLootChoice(plain, hero, data)
                   : towerBotChoice(plain, clans: data.clans);
   return towerBotSpellFirst(plain, hero, index);
+}
+
+/// The rarity study (TOWER_SWEEP_RARITY=kind:floorFrom-floorTo): on those
+/// floors, among the table's cards of that kind (skill or gear), the rarest
+/// ('rarehi') or the most common ('rarelo'); elsewhere, or with none, the
+/// bot's own pick.
+String sweepRarityKind = 'skill';
+int sweepRarityFrom = 1;
+int sweepRarityTo = 10;
+
+int? sweepRarityPick(String policy, TowerRun run, TowerData data, int? bot) {
+  if (run.floor < sweepRarityFrom || run.floor > sweepRarityTo) return bot;
+  final kind =
+      sweepRarityKind == 'gear' ? TowerRewardKind.gear : TowerRewardKind.skill;
+  int? best;
+  int? bestRarity;
+  for (var i = 0; i < run.offer.length; i++) {
+    final c = run.offer[i];
+    if (c.kind != kind) continue;
+    final r = towerCardRarityOf(c, data);
+    if (best == null ||
+        (policy == 'rarehi' ? r > bestRarity! : r < bestRarity!)) {
+      best = i;
+      bestRarity = r;
+    }
+  }
+  return best ?? bot;
 }
 
 /// [policy] (`die`, `spell`, `gamble`): the first card of that kind when the
