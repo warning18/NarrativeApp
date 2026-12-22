@@ -59,6 +59,7 @@ void main() {
     for (final f in [
       ...towerCardGrounds.values,
       ...towerCardEmblems.values,
+      for (final p in towerCardPanels.values) p.asset,
     ]) {
       expect(File(f).existsSync(), isTrue, reason: f);
     }
@@ -72,6 +73,11 @@ void main() {
     for (final v in ['Ward', 'Heal', 'Hex']) {
       expect(towerCardEmblem('spell', variant: v), isNull, reason: v);
     }
+    // The details panels (v2.10.412): one material per kind, the rank-up's the
+    // skill's; none for a stat point, rare, fuse, gamble, clan gift or oath.
+    expect(towerCardPanels.keys.toSet(), towerCardGrounds.keys.toSet());
+    expect(towerCardPanels[TowerCardStyle.rankUp]!.asset,
+        towerCardPanels[TowerCardStyle.skill]!.asset);
     // No ground for a stat point, gamble, rare, fuse, clan gift or oath.
     expect(towerCardGrounds.keys.toSet(), {
       TowerCardStyle.skill,

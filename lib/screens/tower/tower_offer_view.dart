@@ -395,6 +395,7 @@ Widget _styledCardFor(
     text: text,
     vignette: ground == null ? vignette : emblem!,
     ground: ground,
+    panel: towerCardPanels[style],
     art: reward.kind == TowerRewardKind.gear
         ? _towerGearArt(reward.id, onGround: ground != null)
         : null,

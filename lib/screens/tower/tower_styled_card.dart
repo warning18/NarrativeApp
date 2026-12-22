@@ -53,6 +53,35 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
   TowerCardStyle.purse: 'assets/visuals/tower_cards/card_bg_purse.png',
 };
 
+/// A material behind a card's details part, and the ink its text takes to
+/// read on it (Art's notes, art/handoff/card-panels).
+class TowerCardPanel {
+  const TowerCardPanel(this.asset, this.ink);
+  final String asset;
+  final Color ink;
+}
+
+/// The panels by kind of card (v2.10.412): parchment for a skill and a
+/// rank-up, leather for gear, linen for supplies, a slate page for a spell,
+/// felt for a die, burlap for a purse. A stat point, rare, fuse, gamble, clan
+/// gift or oath card keeps its own body.
+const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
+  TowerCardStyle.skill: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_skill.png', Color(0xFF172038)),
+  TowerCardStyle.rankUp: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_skill.png', Color(0xFF172038)),
+  TowerCardStyle.gear: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_gear.png', Color(0xFF090A14)),
+  TowerCardStyle.bundle: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_potion.png', Color(0xFF172038)),
+  TowerCardStyle.spell: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_spell.png', Color(0xFFEBEDE9)),
+  TowerCardStyle.die: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_die.png', Color(0xFF172038)),
+  TowerCardStyle.purse: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_purse.png', Color(0xFF172038)),
+};
+
 /// The drawn size of a card (width x height); a fan scales it.
 const double towerStyledCardWidth = 122;
 const double towerStyledCardHeight = 201;
@@ -177,12 +206,18 @@ class TowerStyledCard extends StatelessWidget {
     this.faces,
     this.art,
     this.ground,
+    this.panel,
   });
 
   /// The painted ground behind the picture (Art's ink set, v2.10.409): an
   /// asset path; the picture over it is then a keyed emblem, or an item's
   /// icon. Null: the picture's own paper ([towerCardGrounds]).
   final String? ground;
+
+  /// Art's material under the name band (v2.10.412, the user's pick B: a
+  /// material per kind), behind the details part; its text takes the panel's
+  /// own ink ([TowerCardPanel.ink]). Null: the card's own stock.
+  final TowerCardPanel? panel;
 
   final TowerCardStyle style;
 
@@ -246,6 +281,8 @@ class TowerStyledCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = _lookOf(style);
+    // The details part's ink: the panel's own when it has one.
+    final ink = panel?.ink ?? look.ink;
     const radius = 10.0;
     // A big text setting gives the words a larger share of the card and the
     // picture a smaller one.
@@ -308,78 +345,92 @@ class TowerStyledCard extends StatelessWidget {
       ),
       Expanded(
         flex: _longNote ? 10 : 8,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
-          child: Column(children: [
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (kindIcon != null) ...[kindIcon!, const SizedBox(width: 3)],
-              Flexible(
-                child: Text(kind.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: inkProse(8, look.ink.withValues(alpha: 0.75))
-                        .copyWith(
-                            letterSpacing: 0.6, fontWeight: FontWeight.w700)),
-              ),
-            ]),
-            const SizedBox(height: 2),
-            if (faces != null) ...[
-              Text(text,
-                  textAlign: TextAlign.center,
-                  style: inkDisplay(15, look.ink, height: 1.05)),
-              const SizedBox(height: 4),
-              Expanded(
-                child: Center(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: faces),
+        child: DecoratedBox(
+          decoration: panel == null
+              ? const BoxDecoration()
+              : BoxDecoration(
+                  image: DecorationImage(
+                      image: AssetImage(panel!.asset),
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none)),
+          child: Padding(
+            // On a panel the text keeps to Art's safe area (about 8 px in from
+            // the sides and 6 from the top and bottom, in the panel's 96 px).
+            padding: panel == null
+                ? const EdgeInsets.fromLTRB(6, 4, 6, 8)
+                : const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            child: Column(children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                if (kindIcon != null) ...[kindIcon!, const SizedBox(width: 3)],
+                Flexible(
+                  child: Text(kind.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: inkProse(8, ink.withValues(alpha: 0.75)).copyWith(
+                          letterSpacing: 0.6, fontWeight: FontWeight.w700)),
                 ),
-              ),
-            ] else
-              Expanded(
-                child: stats.isNotEmpty
-                    ? _StatRows(stats, statsMore, look.ink)
-                    // The words shrink, then give lines up with an ellipsis, to
-                    // stay inside their box: at French 320 with the text
-                    // setting at 1.3x they ran under the standing line below.
-                    : FitWordsText(text,
-                        textAlign: TextAlign.center,
-                        fitHeight: true,
-                        intrinsicSafe: true,
-                        minScale: 0.7,
-                        maxLines: note == null
-                            ? (small ? 7 : 5)
-                            : (_longNote ? 4 : 3),
-                        style: inkProse(
-                            small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
-              ),
-            if (note != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child:
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  if (noteIcon != null) ...[
-                    noteIcon!,
-                    const SizedBox(width: 3)
-                  ],
-                  Flexible(
-                    child: Text(note!,
-                        textAlign: TextAlign.center,
-                        maxLines: _longNote ? 3 : 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: inkProse(8, look.ink.withValues(alpha: 0.85))),
+              ]),
+              const SizedBox(height: 2),
+              if (faces != null) ...[
+                Text(text,
+                    textAlign: TextAlign.center,
+                    style: inkDisplay(15, ink, height: 1.05)),
+                const SizedBox(height: 4),
+                Expanded(
+                  child: Center(
+                    child: FittedBox(fit: BoxFit.scaleDown, child: faces),
                   ),
-                ]),
-              ),
-            if (nudge != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                    border: Border.all(color: look.ink, width: 1.2),
-                    borderRadius: BorderRadius.circular(9)),
-                child: Text(nudge!,
-                    style: inkProse(9.5, look.ink)
-                        .copyWith(fontWeight: FontWeight.w800)),
-              ),
-          ]),
+                ),
+              ] else
+                Expanded(
+                  child: stats.isNotEmpty
+                      ? _StatRows(stats, statsMore, ink)
+                      // The words shrink, then give lines up with an ellipsis, to
+                      // stay inside their box: at French 320 with the text
+                      // setting at 1.3x they ran under the standing line below.
+                      : FitWordsText(text,
+                          textAlign: TextAlign.center,
+                          fitHeight: true,
+                          intrinsicSafe: true,
+                          minScale: 0.7,
+                          maxLines: note == null
+                              ? (small ? 7 : 5)
+                              : (_longNote ? 4 : 3),
+                          style: inkProse(
+                              small ? 8 : (_longNote ? 8.5 : 9.5), ink)),
+                ),
+              if (note != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (noteIcon != null) ...[
+                          noteIcon!,
+                          const SizedBox(width: 3)
+                        ],
+                        Flexible(
+                          child: Text(note!,
+                              textAlign: TextAlign.center,
+                              maxLines: _longNote ? 3 : 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: inkProse(8, ink.withValues(alpha: 0.85))),
+                        ),
+                      ]),
+                ),
+              if (nudge != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                      border: Border.all(color: ink, width: 1.2),
+                      borderRadius: BorderRadius.circular(9)),
+                  child: Text(nudge!,
+                      style: inkProse(9.5, ink)
+                          .copyWith(fontWeight: FontWeight.w800)),
+                ),
+            ]),
+          ),
         ),
       ),
     ]);
