@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.413+1495]
+
+- **The Tower's cards get Art's details panels.** The lower half of each card now sits on a panel of its own material: parchment for a skill and a rank-up, leather for gear, linen for supplies, a slate page for a spell, and so on (Art's `card_panel_*` files; the words take the panel's safe area). The spell's slate page fills its whole frame, so the longest English and French spells show in full, with no "…". Gear cards keep only the effect and its comparison, with the piece's category word in place of the slot icon. The colourful grounds, the keyed emblems and the smaller loot pouches from the earlier versions are unchanged. Look only; no rule, number or id changes.
+
+## [2.10.412+1494]
+
+- **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), each with a line of its own on the hero card and a playstyle line, in the craft's voice. The Drawer already read so everywhere. The ids and the rules are unchanged, and the Tower's two "Begin as…" unlock lines follow.
+
 ## [2.10.411+1493]
 
 - **The Tower's gear cards say only what matters** (UX, the user's "too many infos giving the same info").

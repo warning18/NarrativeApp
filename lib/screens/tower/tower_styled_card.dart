@@ -72,20 +72,20 @@ class TowerCardPanel {
 /// gift or oath card keeps its own body.
 const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
   TowerCardStyle.skill: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_skill.png', Color(0xFF172038)),
+      'assets/visuals/tower_cards/card_panel_skill.png', Palette.apolloNavy),
   TowerCardStyle.rankUp: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_skill.png', Color(0xFF172038)),
+      'assets/visuals/tower_cards/card_panel_skill.png', Palette.apolloNavy),
   TowerCardStyle.gear: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_gear.png', Color(0xFF090A14)),
+      'assets/visuals/tower_cards/card_panel_gear.png', Palette.apolloOutline),
   TowerCardStyle.bundle: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_potion.png', Color(0xFF172038)),
+      'assets/visuals/tower_cards/card_panel_potion.png', Palette.apolloNavy),
   TowerCardStyle.spell: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_spell.png', Color(0xFFEBEDE9),
+      'assets/visuals/tower_cards/card_panel_spell.png', Palette.apolloCream,
       padding: EdgeInsets.fromLTRB(10, 7, 10, 6)),
   TowerCardStyle.die: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_die.png', Color(0xFF172038)),
+      'assets/visuals/tower_cards/card_panel_die.png', Palette.apolloNavy),
   TowerCardStyle.purse: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_purse.png', Color(0xFF172038)),
+      'assets/visuals/tower_cards/card_panel_purse.png', Palette.apolloNavy),
 };
 
 /// The drawn size of a card (width x height); a fan scales it.
