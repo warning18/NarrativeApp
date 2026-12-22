@@ -81,7 +81,7 @@ const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
       'assets/visuals/tower_cards/card_panel_potion.png', Color(0xFF172038)),
   TowerCardStyle.spell: TowerCardPanel(
       'assets/visuals/tower_cards/card_panel_spell.png', Color(0xFFEBEDE9),
-      padding: EdgeInsets.fromLTRB(14, 9, 14, 8)),
+      padding: EdgeInsets.fromLTRB(15, 7, 15, 6)),
   TowerCardStyle.die: TowerCardPanel(
       'assets/visuals/tower_cards/card_panel_die.png', Color(0xFF172038)),
   TowerCardStyle.purse: TowerCardPanel(
@@ -350,7 +350,7 @@ class TowerStyledCard extends StatelessWidget {
             style: inkDisplay(11.5, look.bandInk, height: 1.05)),
       ),
       Expanded(
-        flex: _longNote ? 10 : 8,
+        flex: (_longNote || (small && panel != null)) ? 10 : 8,
         child: DecoratedBox(
           decoration: panel == null
               ? const BoxDecoration()
@@ -373,10 +373,11 @@ class TowerStyledCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: inkProse(8, ink.withValues(alpha: 0.75)).copyWith(
-                          letterSpacing: 0.6, fontWeight: FontWeight.w700)),
+                          letterSpacing: small ? 0.2 : 0.6,
+                          fontWeight: FontWeight.w700)),
                 ),
               ]),
-              const SizedBox(height: 2),
+              SizedBox(height: small ? 0 : 2),
               if (faces != null) ...[
                 Text(text,
                     textAlign: TextAlign.center,
