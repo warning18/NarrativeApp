@@ -1,11 +1,19 @@
 // The honest "so close" line after a fall (2.10.437): one line, only when the
 // fall was truly close, with real numbers; nothing otherwise.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_events.dart';
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_recap.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_close_line.dart';
+import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
+
+import 'support/mocks.dart';
+import 'support/pump.dart';
 
 TowerRun _dead({TowerKiller? killer, TowerEventResult? last}) => TowerRun(
     seed: 1,
@@ -62,5 +70,19 @@ void main() {
     expect(
         towerCloseOf(_dead(last: check(13, 14)))?.kind, TowerCloseKind.check);
     expect(towerCloseOf(_dead(last: check(12, 14))), isNull);
+  });
+
+  testWidgets('the end band says it, under the floor', (tester) async {
+    mockTts();
+    SharedPreferences.setMockInitialValues({});
+    usePhone(tester, const Size(360, 780));
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: TowerEndScreen(
+                run: _dead(killer: _k([6], [44])),
+                progress: const TowerProgress(bestFloor: 14)))));
+    await settleRounds(tester, rounds: 10, realMs: 30);
+    expect(find.byKey(const Key('tower_end_close')), findsOneWidget);
+    expect(find.textContaining('had 6 health left'), findsOneWidget);
   });
 }
