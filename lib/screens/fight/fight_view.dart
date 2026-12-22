@@ -703,7 +703,7 @@ extension _FightView on _FightScreenState {
         (((dice[m.equippedDiceId] as Map<String, dynamic>?)?['faces'] as List?)
                 ?.isNotEmpty ??
             false));
-    final plan = _roundPlan(skills, items, ref.watch(appLanguageProvider));
+    final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
     final previews = plan.previews;
 
     final battle = AnimatedBuilder(
@@ -1402,10 +1402,14 @@ extension _FightView on _FightScreenState {
       text = preview.lethal
           ? '$shownText ${tr(ref, 'preview_lethal_label')}'
           : shownText;
+      // The bar's own colour, lightened where the stone would swallow it
+      // (4.5:1, the same hue); a KO keeps its red.
       color = preview.lethal
-          ? Colors.red.shade900
+          ? (TowerPanelStyle.of(context)
+              ? _legibleOnStone(Colors.red.shade900)
+              : Colors.red.shade900)
           : preview.payoff
-              ? (_tracker
+              ? _legibleOnStone(_tracker
                   ? Palette.aimGreen
                   : _inker
                       ? Palette.edgeSteel
@@ -1518,8 +1522,12 @@ extension _FightView on _FightScreenState {
             child: Text(
               text,
               maxLines: 1,
+              // The payoff is the number that matters: a size up, the tile
+              // unchanged (the text shrinks to it).
               style: TextStyle(
-                  fontSize: 10, fontWeight: FontWeight.bold, color: color),
+                  fontSize: preview.payoff && result.damageDealt > 0 ? 13 : 10,
+                  fontWeight: FontWeight.bold,
+                  color: color),
             ),
           ),
         ),
@@ -1657,7 +1665,7 @@ extension _FightView on _FightScreenState {
     // The die as smithed at the Hammersmith.
     final faces = actor.dieFaces;
     final accent = _accentFor(actor);
-    final tablePreview = _previewRoll(skills, items, lang)[actor.id];
+    final tablePreview = _previewShown(skills, items, lang)[actor.id];
     // What the sheet says of [face]: the tile's own preview when it is the
     // face on the table (the usual case); otherwise the face resolved on its
     // own, with no target. A tap on a face of the row below turns the sheet
@@ -2186,4 +2194,21 @@ class _SetupManaLineState extends State<_SetupManaLine> {
             style: theme.textTheme.labelSmall),
     ]);
   }
+}
+
+/// [c] lightened, hue kept, until it reads at 4.5:1 on the fight's dark stone.
+Color _legibleOnStone(Color c) {
+  const stone = Color(0xFF1B222B);
+  double contrast(Color a) {
+    final l1 = a.computeLuminance(), l2 = stone.computeLuminance();
+    return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05);
+  }
+
+  var hsl = HSLColor.fromColor(c);
+  var out = c;
+  for (var i = 0; i < 20 && contrast(out) < 4.5; i++) {
+    hsl = hsl.withLightness(min(1.0, hsl.lightness + 0.04));
+    out = hsl.toColor();
+  }
+  return out;
 }

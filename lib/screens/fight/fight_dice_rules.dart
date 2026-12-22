@@ -339,6 +339,38 @@ extension _FightDiceRules on _FightScreenState {
             ),
       ]);
 
+  /// The round as the screen shows it (#1745): [_roundPlan] with the hero's
+  /// strike at what Confirm will deal (a full Fury, Edge or Aim counted in,
+  /// the sure minimum). The rules around the preview (the Hex, a mirror)
+  /// keep reading [_roundPlan]'s plain numbers.
+  _RoundPlan _shownPlan(
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    AppLanguage lang,
+  ) {
+    final plan = _roundPlan(skills, items, lang);
+    final payoff = _heroPayoffPreview(skills, items, lang);
+    if (payoff == null) return plan;
+    final heroes = _actingParty.where((m) => m.isPlayer);
+    if (heroes.isEmpty) return plan;
+    final hero = heroes.first;
+    final base = plan.previews[hero.id];
+    if (base == null || base.target == null) return plan;
+    return _RoundPlan(
+      previews: {...plan.previews, hero.id: base.withPayoff(payoff)},
+      combos: plan.combos,
+      duos: plan.duos,
+    );
+  }
+
+  /// [_previewRoll] as the screen shows it (see [_shownPlan]).
+  Map<String, _FacePreview> _previewShown(
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    AppLanguage lang,
+  ) =>
+      _shownPlan(skills, items, lang).previews;
+
   /// The round as the dice stand (see [_RoundPlan]).
   _RoundPlan _roundPlan(
     Map<String, dynamic> skills,
@@ -379,7 +411,7 @@ extension _FightDiceRules on _FightScreenState {
       if (_condition == BattlefieldCondition.highGround && block > 0) {
         block = (block * highGroundBlockMultiplier).round();
       }
-      final preview = _FacePreview(
+      previews[actor.id] = _FacePreview(
         result: result,
         target: target,
         damage: damage,
@@ -387,11 +419,6 @@ extension _FightDiceRules on _FightScreenState {
         block: block,
         surge: actor.id == surgeTo,
       );
-      // The hero's strike with a full Fury, Edge or Aim: what Confirm will
-      // deal, for the plate's preview and the die's number (#1745).
-      previews[actor.id] = actor.isPlayer && target != null && isStrike
-          ? preview.withPayoff(_heroPayoffPreview(preview))
-          : preview;
     }
     return _RoundPlan(previews: previews, combos: combos, duos: _duosNow());
   }

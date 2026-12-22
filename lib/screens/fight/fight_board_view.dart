@@ -1074,7 +1074,7 @@ extension _FightBoardView on _FightScreenState {
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
     final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
-    final preview = _previewRoll(skills, items, lang)[actor.id];
+    final preview = _previewShown(skills, items, lang)[actor.id];
     String fill(String key, Map<String, String> args) {
       var text = trFor(lang, key);
       for (final e in args.entries) {
