@@ -2,6 +2,7 @@
 // room (the same table as a floor's stall: tower_stall_boon_table), the shop
 // closing to let them show. One rig a file: the rig keeps the error hook.
 import 'package:flutter/material.dart';
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_market_screen.dart';
@@ -41,6 +42,10 @@ void main() {
     expect(find.text('Your boon'), findsOneWidget);
     expect(find.text('Choose one of three'), findsOneWidget);
     expect(find.byKey(const Key('tower_refuse')), findsNothing);
+    // The cards of the live look (the fan of styled cards, panels and all), and
+    // no Reroll, Banish or skip: the boon is paid for.
+    expect(find.byType(TowerStyledCard), findsNWidgets(3));
+    expect(find.byKey(const Key('tower_reroll')), findsNothing);
     expect(find.byKey(const Key('tower_cleared')), findsOneWidget);
     // The panels and grounds are decoded off the fake clock: let them in.
     for (var i = 0; i < 3; i++) {

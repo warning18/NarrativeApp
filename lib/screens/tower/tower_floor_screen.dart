@@ -1174,7 +1174,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                   : run.stallOffer.isNotEmpty
                                                                                       ? TowerOfferView(
                                                                                           key: const Key('tower_stall_boon_table'),
-                                                                                          run: run.copyWith(offer: run.stallOffer),
+                                                                                          run: run.copyWith(offer: run.stallOffer, table: TowerTableKind.loot),
                                                                                           data: data,
                                                                                           // A boon is paid for: no way out but a card (#1741).
                                                                                           boon: true,

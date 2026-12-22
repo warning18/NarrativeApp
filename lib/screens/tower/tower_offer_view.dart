@@ -1320,21 +1320,23 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                       onPressed: _done || !_has ? null : () => _pick(_held),
                       child: Text(tr(ref, 'tower_take')),
                     ),
-                    TowerTableCoinRow(
-                      run: run,
-                      held: _held,
-                      onReroll: () {
-                        if (mounted) setState(() => _held = -1);
-                        tower.reroll(data: widget.data);
-                      },
-                      onBanish: (i) {
-                        if (mounted) setState(() => _held = -1);
-                        tower.banish(i);
-                      },
-                      onSkip: levelUp || _done || widget.boon
-                          ? null
-                          : () => _pick(null),
-                    ),
+                    // No Reroll, Banish or skip on a boon bought (#1741).
+                    if (!widget.boon)
+                      TowerTableCoinRow(
+                        run: run,
+                        held: _held,
+                        onReroll: () {
+                          if (mounted) setState(() => _held = -1);
+                          tower.reroll(data: widget.data);
+                        },
+                        onBanish: (i) {
+                          if (mounted) setState(() => _held = -1);
+                          tower.banish(i);
+                        },
+                        onSkip: levelUp || _done || widget.boon
+                            ? null
+                            : () => _pick(null),
+                      ),
                     if (widget.controls != null) widget.controls!,
                     // No skip on a Level Up, nor on a boon bought; the loot
                     // keeps its mark.

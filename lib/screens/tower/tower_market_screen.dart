@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_market.dart';
+import '../../data/tower/tower_tables.dart' show TowerTableKind;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_events.dart'
     show
@@ -315,7 +316,8 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
           child: SafeArea(
             child: TowerOfferView(
               key: const Key('tower_stall_boon_table'),
-              run: run.copyWith(offer: run.stallOffer),
+              run: run.copyWith(
+                  offer: run.stallOffer, table: TowerTableKind.loot),
               data: widget.data,
               boon: true,
               // No way out but a card: the boon is paid for.
