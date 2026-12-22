@@ -395,6 +395,9 @@ Widget _styledCardFor(
     text: text,
     vignette: ground == null ? vignette : emblem!,
     ground: ground,
+    panel: towerCardPanels[style],
+    // A spell's words are the longest of the cards: a size down, a line more.
+    small: reward.kind == TowerRewardKind.spell,
     art: reward.kind == TowerRewardKind.gear
         ? _towerGearArt(reward.id, onGround: ground != null)
         : null,
