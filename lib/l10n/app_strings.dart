@@ -3855,6 +3855,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Vous connaissez un sort\u00a0! Il est dans Sorts\u00a0: lancez-le pendant un tour, avant de confirmer.',
   },
+  // The Drawer's own word (callingLabelKeys).
+  'discover_spells_mage': {
+    AppLanguage.en:
+        'You know a line now! Find it under Lines and draw it during a round, before you confirm.',
+    AppLanguage.fr:
+        'Vous connaissez un trait\u00a0! Il est dans Traits\u00a0: tirez-le pendant un tour, avant de confirmer.',
+  },
   'discover_gold': {
     AppLanguage.en:
         'Coins! Spend them at the stalls and with the merchants. I hope someone sells bread.',
@@ -20103,6 +20110,7 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 const Set<String> callingLabelKeys = {
   'ash_well_tip',
   'combo_wellspring_desc',
+  'discover_spells',
   'face_kind_mana',
   'face_mana_label',
   'face_tip_mana',
