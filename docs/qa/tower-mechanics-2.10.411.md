@@ -36,7 +36,7 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
    heavy blow x2.5". It does **not** say that a striking face adds Fury even when you roll it away, which is the whole engine. The Carver is the only calling with no (i) beside its bar.
 2. **Best play:** roll; unless it kills, reroll twice to collect Fury from the faces that go by; at five, confirm the first damaging face, a skill if possible (Bastion Slam showed 8 and dealt
    20). **Wrong first:** I confirmed every decent strike and had two Fury by the third round.
-3. **Feel:** the heavy blow lands well. Getting there is slow, and the Guard face **keeps itself and ends the rerolls**, so about one round in five (18 of 90) ended on a Guard I had not chosen, The weakest of the five
+3. **Feel:** the heavy blow lands well. Getting there is slow, and the Guard face **keeps itself and ends the rerolls**, so about one round in five (18 of 90) ended on a Guard I had not chosen. The weakest of the five
    in my hands: three climbs, none past floor 7.
 4. **Bugs:** the preview leaves the x2.5 out ([#1745](https://github.com/warning18/narrativeapp/issues/1745)).
 5. **Improve:** (a) an (i) on the Fury bar that says "faces you roll away count" (S, UX/Narrative); (b) the heavy blow in the preview (M, UX/Core); (c) a tap to let go of the Guard that kept itself (M, Core).
