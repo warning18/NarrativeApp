@@ -827,6 +827,7 @@ extension _FightView on _FightScreenState {
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
                 if (widget.modifiers.towerFastRounds) ..._buildFastOverlay(),
+                if (TowerPanelStyle.of(context)) _buildTowerVica(),
               ],
             ),
           ),

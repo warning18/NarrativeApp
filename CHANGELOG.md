@@ -12,6 +12,29 @@ isn't reconstructable from git history alone.
 
 - **The clan oath fits a short phone** (#1725). On a phone 640 px tall (360 or 320 wide) "Not now" was pushed off the screen, so an oath could be sworn but never refused. Under 720 px tall the banner shrinks to about 60% and the gaps tighten, so the title, the die and standing box and both answers show without a scroll; at larger text the page scrolls above the two buttons, with a fade at its edge, and the die's name never breaks inside a word. On a taller phone the page is as before. QA's guard `qa_tower_oath_fits_test` is live for every clan, in both languages.
 
+## [2.10.417+1499]
+
+- **The Tower's tabs leave the header and the face tip clear** (UX, the user's OK; QA #1731's header points).
+  - On a cleared floor, the title and the health band no longer run under the Stats, Gear, Dice and Spells tabs at 360 and 320 px, in English and French: the title stays beside the tabs, shrinks a little, or moves below them (as the landing's header already did).
+  - At 320 px the health band shows just "122 / 122" at its normal size when the label would read under about 9 px.
+  - The first die's tip ("Attack: Deals 7 damage.") no longer sits on the Kept strip: it takes the board's hint line under the die, and on a phone under 700 px tall its words go in the Kept strip, in place of "No die kept". Story mode is unchanged.
+
+## [2.10.416+1498]
+
+- **Vica says the rest of the Tower's firsts** (UX, the user's OK; her lines approved, English and French).
+  - In a fight she sits at the top of the screen, beside her bubble, with a gold frame on the FAST pill, the odds tags, the Kept strip or the face tip. She never covers the dice, the foes' intents or the buttons, never dims the fight, and speaks only while nothing moves (no dice in the air, no foe's turn, no fast round) and never over the face tip.
+  - On the door: the clans' oaths (once a clan may take one) and the Green Descent (after the first win); on the Heat step: the Heat.
+  - A line waits for what it presents to be on the screen (the weather's for a floor with weather, FAST's for a floor that offers it).
+  - Settings: "Hear Vica's Tower tips again" makes her say each line once more (a save that met everything before her).
+
+## [2.10.415+1497]
+
+- **Vica presents the Tower's firsts** (UX, the user's request; her lines approved by the user, English and French).
+  - In place of the small "New: …" boxes, she walks in, as in the practice fight, and says each first in her bubble: the Stats, Gear, Dice and Spells tabs, the coins, the weather and the Marks shop. A gold frame lights what she presents.
+  - The first fire's "Double-tap your hero" line is now hers too, once the Gear tab is known.
+  - One bubble at a time, each line once (remembered). "Got it" sends her away, and what she presents stays tappable: a tap on the tab she points at also reads her line. With reduced motion she is there at once.
+  - The Drawer hears "a line … under Lines" in place of "a spell … under Spells".
+  - Fixed: a first spell printed the raw key `discover_spells` (#1726), and a tab was not discovered with the Tower's motion off.
 ## [2.10.414+1496]
 
 - **A purse and a supplies card show what they hold, in icons and numbers.** A purse draws one coin for each coin up to four, then a single coin with its count (×9); supplies draw the flask and the antidote with their counts. When a card holds both kinds, each count is printed (flask ×2, antidote ×1); a single kind alone shows its icon, and its count when above one. The words "2 potions, 1 antidote" leave the card. Look only; no rule, number or id changes.
