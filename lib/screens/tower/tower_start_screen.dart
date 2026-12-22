@@ -224,6 +224,19 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('marks');
       });
     }
+    // Vica's later firsts on the door (2.10.416): the oaths once a clan may
+    // take one, the Green Descent once it opens (the Heat is the Heat step's).
+    if (towerDiscoveryOn &&
+        ref.watch(towerDiscoveryProvider.select((d) => d.loaded))) {
+      final d = ref.read(towerDiscoveryProvider.notifier);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (towerLockOpen(TowerFeature.oaths, progress)) d.reach('oaths');
+        if (descentOn && towerLockOpen(TowerFeature.descent, progress)) {
+          d.reach('descent');
+        }
+      });
+    }
     return Stack(children: [
       Scaffold(
         appBar: AppBar(title: FitTitle(tr(ref, 'tower_name')), actions: [
@@ -293,14 +306,16 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                         52,
                         SizedBox(
                           width: 190,
-                          child: InkButton(
-                            buttonKey: const Key('tower_climb'),
-                            primary: true,
-                            height: 48,
-                            minWidth: 190,
-                            label: tr(ref, 'tower_enter'),
-                            onPressed: _starting ? null : _create,
-                          ),
+                          child: TowerVicaTarget(
+                              id: 'climb',
+                              child: InkButton(
+                                buttonKey: const Key('tower_climb'),
+                                primary: true,
+                                height: 48,
+                                minWidth: 190,
+                                label: tr(ref, 'tower_enter'),
+                                onPressed: _starting ? null : _create,
+                              )),
                         )),
                     // The snow below the door: a saved climb goes on from here.
                     if (run != null && !run.isOver)
@@ -342,7 +357,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                           left: 12,
                           right: 12,
                           bottom: 8,
-                          child: _descentCard(theme)),
+                          child: TowerVicaTarget(
+                              id: 'descent', child: _descentCard(theme))),
                   ]),
                 );
               },
@@ -351,7 +367,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         ),
       ),
       // Vica presents the Marks once (2.10.415).
-      const Positioned.fill(child: TowerVicaGuide()),
+      const Positioned.fill(child: TowerVicaGuide(ids: towerVicaStartIds)),
     ]);
   }
 

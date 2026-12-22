@@ -3880,6 +3880,48 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
   },
+  'discover_fast': {
+    AppLanguage.en:
+        'Floor 3! FAST lets the rounds play themselves. Tap it to take over again.',
+    AppLanguage.fr:
+        'Étage 3\u00a0! RAPIDE laisse les manches se jouer seules. Touchez-le pour reprendre la main.',
+  },
+  'discover_odds': {
+    AppLanguage.en:
+        'See the little pips? They are your odds to dodge, to crit, to block. Tap one to read it.',
+    AppLanguage.fr:
+        'Vous voyez les petits points\u00a0? Ce sont vos chances d’esquiver, de frapper fort et de parer. Touchez-en un pour le lire.',
+  },
+  'discover_kept': {
+    AppLanguage.en:
+        'A die you keep waits in the Kept strip while the others roll again. Tap a die to keep it.',
+    AppLanguage.fr:
+        'Un dé gardé attend dans la rangée des Gardés pendant que les autres sont relancés. Touchez un dé pour le garder.',
+  },
+  'discover_oaths': {
+    AppLanguage.en:
+        'A clan that counts you as its own may take your oath before a climb. Its die is in your bag from the first floor.',
+    AppLanguage.fr:
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension. Son dé est dans votre sac dès le premier étage.',
+  },
+  'discover_descent': {
+    AppLanguage.en:
+        'You won! A second way down opens: the Green Descent. Look for it on the start page.',
+    AppLanguage.fr:
+        'Gagné\u00a0! Une seconde voie s’ouvre\u00a0: la Descente verte. Cherchez-la sur la page de départ.',
+  },
+  'discover_heat': {
+    AppLanguage.en:
+        'The Heat: the hotter the climb, the more Marks it pays. Pick a level before you start.',
+    AppLanguage.fr:
+        'La Chaleur\u00a0: plus l’ascension est chaude, plus elle rapporte de Marques. Choisissez un niveau avant de partir.',
+  },
+  'discover_facetip': {
+    AppLanguage.en:
+        'That little tip says what the face does: a blow, a guard, a heal. Tap a die any time to read it again.',
+    AppLanguage.fr:
+        'Cette petite bulle dit ce que fait la face\u00a0: un coup, une garde, un soin. Touchez un dé quand vous voulez la relire.',
+  },
   'tower_vica_ok': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
