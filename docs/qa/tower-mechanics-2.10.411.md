@@ -1,4 +1,4 @@
-# The Tower's mechanics, played by hand (v2.10.411-412)
+# The Tower's mechanics, played by hand (v2.10.411-413)
 
 Asked by the user through the Manager on 22 December 2026: play every mechanic of the Tower, say how it is best played, then what to improve. Written without
 reading Core's report on the same subject.
@@ -138,7 +138,9 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 
 ---
 
-# ClansTen climbs on new saves, following one clan on purpose in each (played with the script described below, my choice of clan): **27 Level Ups.**
+# Clans
+
+Ten climbs on new saves, following one clan on purpose in each (played with the script described below, my choice of clan): **27 Level Ups.**
 
 | Following | Climbs | Offers | The clan was missing | Highest standing | Ended on floor |
 |---|---|---|---|---|---|
