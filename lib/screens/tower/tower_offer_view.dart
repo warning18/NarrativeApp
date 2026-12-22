@@ -398,7 +398,7 @@ Widget _styledCardFor(
     panel: towerCardPanels[style],
     // A spell's words are the longest of the cards: a size down, a line more.
     small: reward.kind == TowerRewardKind.spell,
-    contents: _towerContentsOf(reward),
+    contents: towerCardContentsOf(reward),
     art: reward.kind == TowerRewardKind.gear
         ? _towerGearArt(reward.id, onGround: ground != null)
         : null,
@@ -1579,7 +1579,7 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
 /// A purse's coins and a supplies card's flasks and antidotes as icons and
 /// numbers (v2.10.414). A purse shows one coin each up to four, then a coin
 /// and its count; a card with one kind of flask shows that kind alone.
-List<({Widget icon, int count, bool always})>? _towerContentsOf(
+List<({Widget icon, int count, bool always})>? towerCardContentsOf(
     TowerReward reward) {
   switch (reward.kind) {
     case TowerRewardKind.purse:
