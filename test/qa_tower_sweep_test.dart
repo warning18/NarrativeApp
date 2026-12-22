@@ -230,6 +230,13 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'on') {
     basicSkillsOverride = true;
   }
+  // off (SKILLFACE, BASIC): the mechanics report's controls.
+  if (sweepEnv('TOWER_SWEEP_SKILLFACE', 'live') == 'off') {
+    towerSkillFaceOverride = false;
+  }
+  if (sweepEnv('TOWER_SWEEP_BASIC', 'live') == 'off') {
+    basicSkillsOverride = false;
+  }
   // TOWER_SWEEP_BURN=on: a hero's Fire hit sets a Burn (status_effect.dart).
   if (sweepEnv('TOWER_SWEEP_BURN', 'live') == 'on') {
     burnOverride = true;
@@ -283,6 +290,10 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {
     armourMeterOverride = true;
   }
+  // off: flat armour (the mechanics report's control).
+  if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'off') {
+    armourMeterOverride = false;
+  }
   // TOWER_SWEEP_ARMOUR_TUNE=fill,block,cap,flat,heal: the meter's numbers.
   final tune = sweepEnv('TOWER_SWEEP_ARMOUR_TUNE', '');
   if (tune.isNotEmpty) {
@@ -322,6 +333,8 @@ void main() {
   if (rare != 'live') towerRareKeeperOverride = rare;
   final foeDice = sweepEnv('TOWER_SWEEP_FOEDICE', 'live').split(',');
   if (foeDice.first == 'on') foeRealDiceOverride = true;
+  // off: the foes' move lists (the mechanics report's control).
+  if (foeDice.first == 'off') foeRealDiceOverride = false;
   for (final part in foeDice.skip(1)) {
     final v = double.tryParse(part.substring(3));
     if (part.startsWith('aw=')) foeAttackFaceWeightOverride = v;
