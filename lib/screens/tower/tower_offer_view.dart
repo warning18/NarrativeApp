@@ -33,6 +33,7 @@ import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
+import '../../widgets/inventory_parts.dart' show inventorySlotName;
 import '../../theme/motion.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
@@ -387,7 +388,9 @@ Widget _styledCardFor(
   final card = TowerStyledCard(
     key: key,
     style: style,
-    kind: t.kind,
+    kind: reward.kind == TowerRewardKind.gear
+        ? _towerGearKindWord(ref, reward.id, t.kind)
+        : t.kind,
     name: t.name,
     text: text,
     vignette: ground == null ? vignette : emblem!,
@@ -435,6 +438,23 @@ Widget _styledCardFor(
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
   );
   return _hand(reward, data, card);
+}
+
+/// The kind line of a gear card (v2.10.411): the piece's own category, in the
+/// reader's language ("Weapon", "Shield", "Body", "Legs", "Head", "Feet",
+/// "Banner": the forge's slot words), not the word "Gear". A shield is a
+/// Weapon-slot piece that hits for nothing and blocks.
+String _towerGearKindWord(WidgetRef ref, String itemId, String fallback) {
+  final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
+  final item = (items[itemId] as Map?)?.cast<String, dynamic>();
+  final slot = '${item?['equipSlot'] ?? ''}';
+  if (item == null || slot.isEmpty) return fallback;
+  final shield = slot == 'Weapon' &&
+      ((item['attackDamage'] as num?) ?? 0) == 0 &&
+      ((item['armor'] as num?) ?? 0) > 0;
+  return shield
+      ? tr(ref, 'shield_short_label')
+      : inventorySlotName(ref.watch(appLanguageProvider), slot);
 }
 
 /// What a gear card shows (v2.10.411): its numbers, each against the piece
