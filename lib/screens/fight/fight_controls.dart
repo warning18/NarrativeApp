@@ -851,6 +851,7 @@ extension _FightControls on _FightScreenState {
         builder: (context, _, __) {
           if (_inker) {
             return CoreBar(
+              onDark: TowerPanelStyle.of(context),
               title: tr(ref, 'edge_label'),
               pip: CorePip.dagger,
               count: _inkerEdge,
@@ -870,6 +871,7 @@ extension _FightControls on _FightScreenState {
           if (_kindler) {
             final cap = _fireApi?.cap() ?? 0;
             return CoreBar(
+              onDark: TowerPanelStyle.of(context),
               title: tr(ref, 'fire_label'),
               pip: CorePip.flame,
               count: _core.fire.clamp(0, cap),
@@ -891,6 +893,7 @@ extension _FightControls on _FightScreenState {
             );
           }
           return CoreBar(
+            onDark: TowerPanelStyle.of(context),
             title: tr(ref, 'aim_label'),
             pip: CorePip.reticle,
             count: _trackerAim,

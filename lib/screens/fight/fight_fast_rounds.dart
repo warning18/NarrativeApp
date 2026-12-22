@@ -144,6 +144,10 @@ extension _FightFastRounds on _FightScreenState {
     final pill = _started &&
         towerShows(ref, 'fast') &&
         !_over &&
+        // Out of the way of the foes' "Foe's turn" banner (QA #1731: French
+        // at 360 ran under it); back when their dice are read. Kept while
+        // fast rounds play: it is how they are stopped.
+        (!_foePhase || _fastRunning) &&
         _fastStop != TowerFastStop.danger &&
         _fastStopNow() == null;
     final banner = _fastStopShown
