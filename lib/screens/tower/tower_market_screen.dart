@@ -30,7 +30,7 @@ import 'tower_bonfire.dart';
 import 'tower_coin_view.dart' show TowerCoinChip;
 import 'tower_merchant_keeper.dart';
 import 'tower_floor_header.dart';
-import 'tower_offer_view.dart' show towerDieName;
+import 'tower_offer_view.dart' show TowerOfferView, towerDieName;
 import 'tower_providers.dart';
 import 'tower_store_menu.dart';
 
@@ -303,8 +303,41 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
         TowerStallKeeper.closed => tr(ref, 'tower_market_closed'),
       };
 
+  /// The three cards of a boon bought here: the same table as a floor's stall
+  /// (tower_stall_boon_table). A card taken goes to the hero and the Market
+  /// comes back (a second boon deals its own three); Not now leaves, as on the
+  /// floor (the rule for what leaving takes is Core's).
+  Widget _boonTable(TowerRun run) => Scaffold(
+        key: const Key('tower_market_boon'),
+        appBar: AppBar(title: Text(tr(ref, 'tower_market_title'))),
+        body: TowerBackdrop(
+          floor: run.floor,
+          child: SafeArea(
+            child: TowerOfferView(
+              key: const Key('tower_stall_boon_table'),
+              run: run.copyWith(offer: run.stallOffer),
+              data: widget.data,
+              onPick: (i) => i == null
+                  ? widget.onLeave()
+                  : ref.read(towerProvider.notifier).takeStallBoon(i),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    // A boon bought at the trader: its three cards come to the table here, as
+    // on a floor's own stall (#1741); the shop pop-in closes to show them.
+    ref.listen(towerProvider, (prev, next) {
+      final had = prev?.value?.run?.stallOffer.isNotEmpty ?? false;
+      final has = next.value?.run?.stallOffer.isNotEmpty ?? false;
+      if (!had && has && _open != null) {
+        Navigator.of(context, rootNavigator: true).maybePop();
+      }
+    });
+    final live = ref.watch(towerProvider).value?.run ?? widget.run;
+    if (live.stallOffer.isNotEmpty) return _boonTable(live);
     final run = widget.run;
     // The merchants who sell here sit in front of the fire; a closed stall is
     // not drawn (the user, 9 December: the Market is the bonfire stage with its
