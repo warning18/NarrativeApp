@@ -178,7 +178,11 @@ extension _TowerPanels on _FightScreenState {
                             ),
                       ]),
                     ),
-                  if (figures &&
+                  // Under 700 px tall the tags are not drawn at the panel's
+                  // foot, where a tall plate half covers them: they are in
+                  // the plate's sheet (2.10.432).
+                  if (roomy &&
+                      figures &&
                       !foes &&
                       _party.isNotEmpty &&
                       showPips &&
@@ -303,9 +307,9 @@ extension _TowerPanels on _FightScreenState {
           SizedBox(
               height: fh, child: panel(fh, true, foeCards, figScale: 1.15)),
           const SizedBox(height: _panelGap),
-          SizedBox(
-              height: total - fh - _panelGap,
-              child: panel(total - fh - _panelGap, false, partyCards)),
+          // The hero's panel keeps its height (its odds tags under the
+          // plate, 2.10.432): the foe's fifth is added, not taken from it.
+          SizedBox(height: partyH, child: panel(partyH, false, partyCards)),
         ]);
       case TowerPanelLayout.boss:
         // The boss scene: the boss facing the viewer in its tall panel, the hero
@@ -616,7 +620,9 @@ extension _TowerPanels on _FightScreenState {
   /// kept", or the die kept with the face it holds. A double tap puts it back
   /// while it can be; a long press on it (or on the die on the board) opens
   /// its faces ([_showFaceSheet]).
-  Widget _buildTowerKeptStrip(List<_PartyMember> acting) {
+  /// [hint]: on a short board (under 700 px tall) the board's hint, said here
+  /// in place of "No die kept" so it never lies over the die (2.10.432).
+  Widget _buildTowerKeptStrip(List<_PartyMember> acting, {String? hint}) {
     final kept = [
       for (final a in acting)
         if (_lockedActorIds.contains(a.id)) a,
@@ -663,6 +669,18 @@ extension _TowerPanels on _FightScreenState {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                     fontFamily: InkFonts.prose, fontSize: 12, color: inkGold)),
+          )
+        else if (!any && hint != null && hint.isNotEmpty)
+          Expanded(
+            child: Text(hint,
+                key: const Key('tower_kept_hint'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: 11.5,
+                    height: 1.2,
+                    color: inkPaper)),
           )
         else if (!any)
           Expanded(

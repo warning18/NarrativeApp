@@ -990,6 +990,7 @@ extension _FightControls on _FightScreenState {
               runSpacing: 6,
               children: [
                 FuryMeter(
+                  onDark: TowerPanelStyle.of(context),
                   fury: fury,
                   overflow: _carverOverflow,
                   spend: spend,
@@ -1028,6 +1029,7 @@ extension _FightControls on _FightScreenState {
     bool gain = false,
   }) {
     return FuryChip(
+      onDark: TowerPanelStyle.of(context),
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
       name: name,
@@ -1094,6 +1096,7 @@ extension _FightControls on _FightScreenState {
       }
     }
     return PoolMeter(
+      onDark: TowerPanelStyle.of(context),
       mana: _mana,
       maxMana: _maxMana,
       overflow: _drawerOverflow,
