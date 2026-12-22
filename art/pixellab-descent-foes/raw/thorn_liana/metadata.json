@@ -1,0 +1,36 @@
+{
+  "group_id": "5bfbc428-d318-4276-b6d7-4aef3543ff23",
+  "states": [
+    {
+      "character": {
+        "id": "69b3abc0-eba9-43fd-ae65-c425b9279269",
+        "name": "Idle",
+        "prompt": "grim dark fantasy chibi pixel art, muted desaturated dark green and grey colours with one amber accent, thick dark outline, a hunched tangle of thick thorny green vines and roots shaped like a thin humanoid, long grasping vine arms, sharp thorns, a pale bud for a head, a few dark red thorn tips, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T21:08:04.448229+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T21:11:13.010243"
+}

@@ -396,3 +396,6 @@ The user picked B. Six panels from `art/proposals/card-details-panels/` copied a
 
 ## Spell panel fix (23 Dec)
 `card_panel_spell.png` redrawn: the first panel left about 10 px of near-black margin. New one from PixelLab `create_image_pixflux` (96x80, no init, the spell panel's five slate colours forced, prompt: page fills to the edge, frame 1 px from the edge, small corners, no shadow); 3 tries (seeds 31-33), kept 31. Cost 3 gens (cap 5). Frame line 1 px from every edge, flat centre about 92x68, 5 Apollo colours, 8-bit. Raw: `art/pixellab-panels/raw/1[0-2]_spell2_*.png`.
+
+## Green Descent foe samples (22 Dec)
+Thorn Liana, Stone Sentinel, Crow Expedition: PixelLab `create_character` v3, 48 px, low top-down, chibi, dark green/grey + one amber accent (`art/pixellab-descent-foes/gen.py`, ids in jobs.json). 4 characters x 2 gens = 8 gens of the cap 15 (the first Thorn Liana had a skull head; redone as leaves + flower bud). South stills in `art/proposals/descent-foes/`, all 8 directions in `art/pixellab-descent-foes/raw/`. Board `docs/art/boards/descent-foe-samples.png`. Not handed over: the user decides on the rest.
