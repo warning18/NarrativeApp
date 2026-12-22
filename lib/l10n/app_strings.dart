@@ -14846,6 +14846,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les soins au-delà du plein nourrissent un feu qui encaisse les coups d\u2019abord\u00a0; ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
   },
+  // The Tower's own wording (towerRuleKeys): the Kindler's fire is fed by
+  // every kindling face as it lands.
+  'watchfire_tip_tower': {
+    AppLanguage.en:
+        'Each face that heals or gives mana feeds a fire that takes blows first; what is left at the round\u2019s end burns the enemy ×2.',
+    AppLanguage.fr:
+        'Chaque face qui soigne ou donne du mana nourrit un feu qui encaisse les coups d\u2019abord\u00a0; ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
+  },
   'ash_well_label': {
     AppLanguage.en: 'Ash Well',
     AppLanguage.fr: 'Puits de cendres',
@@ -14858,9 +14866,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'ash_well_tip_mage': {
     AppLanguage.en:
-        'Starts each fight empty. Ink from the die comes ×2 and lines cost 1 less; what is left after a win heals you.',
+        'Starts each fight empty. What is left after a win heals you.',
     AppLanguage.fr:
-        'Vide au début de chaque combat. L’encre du dé vient ×2 et les traits coûtent 1 de moins\u00a0; ce qu’il reste après une victoire vous soigne.',
+        'Vide au début de chaque combat. Ce qu’il reste après une victoire vous soigne.',
   },
   'ash_well_empty': {AppLanguage.en: 'empty', AppLanguage.fr: 'vide'},
   'trail_next_label': {AppLanguage.en: 'Next', AppLanguage.fr: 'Ensuite'},
@@ -20145,6 +20153,24 @@ const Set<String> callingLabelKeys = {
   'wisdom_mana_bonus_line',
 };
 
+/// The rule texts a Tower fight words its own way (v2.10.431): `<key>_tower`,
+/// when it exists, is read in place of `<key>` while a Tower fight is open
+/// ([labelTower]). The story's fights keep `<key>`: they play the old rules
+/// (no armour meter, the old Fury and Watchfire).
+const Set<String> towerRuleKeys = {
+  'block_tip',
+  'face_tip_blocks',
+  'fury_tip',
+  'gloss_block',
+  'gloss_defend',
+  'impact_block',
+  'watchfire_tip',
+};
+
+/// Whether a Tower fight is open (fight_screen.dart sets it as the fight
+/// opens and gives the one before back as it closes).
+bool labelTower = false;
+
 /// The calling of the story's hero (player_session_provider.dart), for
 /// [trFor] calls that name none.
 String? labelCalling;
@@ -20160,6 +20186,10 @@ String? get labelCallingInView => labelCallingOverride ?? labelCalling;
 /// [key] in [language]; for a hero of [calling] ([labelCallingInView] when
 /// none is given), its own word for the keys of [callingLabelKeys].
 String trFor(AppLanguage language, String key, {String? calling}) {
+  if (labelTower && towerRuleKeys.contains(key)) {
+    final tower = _strings['${key}_tower'];
+    if (tower != null) return tower[language] ?? tower[AppLanguage.en] ?? key;
+  }
   calling ??= labelCallingInView;
   if (calling != null && calling.isNotEmpty && callingLabelKeys.contains(key)) {
     final own = _strings['${key}_$calling'];
