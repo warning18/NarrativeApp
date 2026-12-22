@@ -11,6 +11,7 @@
 //   kit by Tower floor ([bastionKitAt]), as Rime's trial did.
 //
 // Live since v2.10.362 ([carverBastionLive], with the core's own switch).
+import '../data/tower/tower_ladder.dart' show towerLadderBastionFloors;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -69,7 +70,9 @@ Set<BastionSkill> bastionKitAt(int towerFloor) =>
     bastionKitOverride ??
     {
       for (final e in bastionKitFloor.entries)
-        if ((towerFloor <= 0 || towerFloor >= e.value) &&
+        if ((towerFloor <= 0 ||
+                towerFloor >=
+                    (towerLadderBastionFloors?[e.key.name] ?? e.value)) &&
             !bastionKitDrop.contains(e.key))
           e.key,
     };

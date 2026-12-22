@@ -4,6 +4,7 @@
 // [starterThirdFloor]. Outside the Tower (floor 0) all three play.
 //
 // Live since v2.10.373 (the user's "All recommended, go ahead").
+import '../data/tower/tower_ladder.dart' show towerLadderStarterFloors;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 const bool startersByFloorLive = true;
@@ -33,6 +34,9 @@ const Map<String, List<String>> starterOrder = {
 /// Whether [calling]'s starter [id] plays on the current fight's floor.
 bool starterOpen(String calling, String id) {
   if (!startersByFloorOn || starterTowerFloor <= 0) return true;
+  // The ladder trial (tower_ladder.dart): its own floors.
+  final ladder = towerLadderStarterFloors?[calling]?[id];
+  if (ladder != null) return starterTowerFloor >= ladder;
   final order = starterOrder[calling];
   final index = order?.indexOf(id) ?? -1;
   if (index < 0) return true;

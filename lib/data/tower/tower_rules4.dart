@@ -19,6 +19,7 @@
 // Every knob here is read behind `rules >= towerRoundTwoRules`: rules 1 to
 // 3 deal, give and fight as before. Pure, as the rest of lib/data/tower/.
 
+import 'tower_ladder.dart' show towerLadderOpen;
 import 'tower_doors.dart' show towerDoorTakenAt;
 import 'tower_bargains.dart' show towerCourtierHexOf;
 import 'dart:math';
@@ -221,7 +222,8 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
   final statRoll = random.nextDouble();
   TowerGambleOutcome? outcome;
   if (gambleRoll <
-      (levelUp ? _towerGambleLevelUpChance : towerGambleLootChance)) {
+          (levelUp ? _towerGambleLevelUpChance : towerGambleLootChance) &&
+      towerLadderOpen('gamble', run.floor)) {
     outcome = _drawOutcome(
         levelUp
             ? towerGambleLevelUpWeightsOf(run)

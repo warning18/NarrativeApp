@@ -16,6 +16,7 @@
 // version towerPeacefulEvents. Pure: towerAfterFight and towerPick resolve
 // them, the screen reads towerEventOf.
 
+import 'tower_ladder.dart' show towerLadderOpen;
 import 'tower_calm_first.dart' show towerCalmFloor, towerStraightAmbush;
 import 'tower_clan_rank.dart'
     show towerClanBargainCostOf, towerClanParleyEdgeOf;
@@ -602,14 +603,18 @@ _Drawn? _drawn(int seed, int floor) {
   // (a skip stops on the floor before the next gate).
   final fits =
       floor + 2 < towerTop && !_isGate(floor + 1) && !_isGate(floor + 2);
+  // The ladder trial (tower_ladder.dart): each event from its floor.
+  final events = towerLadderOpen('events', floor);
   if (u < towerRivalShare) {
-    return fits ? _Drawn(TowerEventKind.rival, fall, roll) : null;
+    return fits && towerLadderOpen('rival', floor)
+        ? _Drawn(TowerEventKind.rival, fall, roll)
+        : null;
   }
   if (u < towerRivalShare + towerSetbackShare) {
-    return _Drawn(TowerEventKind.test, fall, roll);
+    return events ? _Drawn(TowerEventKind.test, fall, roll) : null;
   }
   if (u < towerRivalShare + towerSetbackShare + towerShortcutShare) {
-    return fits ? _Drawn(TowerEventKind.shortcut, fall, roll) : null;
+    return fits && events ? _Drawn(TowerEventKind.shortcut, fall, roll) : null;
   }
   return null;
 }
@@ -631,14 +636,18 @@ _Drawn? _peacefulDrawn(int seed, int floor, int rules) {
   final clanId = towerClans[random.nextInt(towerClans.length)];
   final roll = random.nextInt(20) + 1;
   if (u < towerParleyShare) {
-    return _Drawn(TowerEventKind.parley, 0, roll, clanId: clanId);
+    return towerLadderOpen('parley', floor)
+        ? _Drawn(TowerEventKind.parley, 0, roll, clanId: clanId)
+        : null;
   }
   final merchant = towerMerchantShareOf(rules);
   if (u < towerParleyShare + merchant) {
     return _Drawn(TowerEventKind.merchant, 0, roll, clanId: clanId);
   }
   if (u < towerParleyShare + merchant + towerBargainShare) {
-    return _Drawn(TowerEventKind.bargain, 0, roll, clanId: clanId);
+    return towerLadderOpen('bargain', floor)
+        ? _Drawn(TowerEventKind.bargain, 0, roll, clanId: clanId)
+        : null;
   }
   return null;
 }

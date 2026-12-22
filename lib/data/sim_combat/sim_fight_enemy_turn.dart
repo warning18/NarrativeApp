@@ -229,7 +229,11 @@ extension _SimFightEnemyTurn on _SimFight {
         e.statusEffects = selfDouse(e.statusEffects, move.element);
       }
       final baseMax = (e.data['maxHealth'] as num?)?.toInt() ?? e.maxHealth;
-      if (held == null && move.intent != EnemyIntent.attack) {
+      // The ladder trial: no wind-up before its floor (the move lands
+      // as a plain blow).
+      final windupClosed = move.intent == EnemyIntent.charge &&
+          !towerLadderOpen('windup', starterTowerFloor);
+      if (held == null && move.intent != EnemyIntent.attack && !windupClosed) {
         switch (move.intent) {
           case EnemyIntent.heal:
             // A claimant's one heal (fight_length.dart): spent, its turn

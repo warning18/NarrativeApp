@@ -14,6 +14,7 @@
 //     TowerRun.slain).
 // A climb begun on rules 21 keeps its rivals as they were drawn.
 
+import 'tower_ladder.dart' show towerLadderOpen;
 import 'tower_clans.dart' show TowerClanTables, towerClanRipple;
 import 'tower_progress.dart';
 import 'tower_run.dart';
@@ -141,4 +142,6 @@ TowerRivalReason? towerRivalReasonOf(TowerRun run) {
 /// with a reason (towerRivalReasonOf).
 bool towerRivalHolds(TowerRun run) =>
     run.rules < towerGrudgeRules ||
-    (run.floor >= towerRivalFirstFloor && towerRivalReasonOf(run) != null);
+    (run.floor >= towerRivalFirstFloor &&
+        towerLadderOpen('rival', run.floor) &&
+        towerRivalReasonOf(run) != null);

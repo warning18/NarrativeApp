@@ -152,6 +152,7 @@ import 'package:narrative_data_app/data/tower/tower_rules4.dart'
     show towerRiskyGambleOverride;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/data/tower/tower_ladder.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
 
 import 'support/tower_sweep.dart';
@@ -289,6 +290,42 @@ void main() {
     if (!part.contains(':')) continue;
     final kv = part.split(':');
     simSpellAmountScale[kv[0]] = double.parse(kv[1]);
+  }
+  // The complexity ladder's trial (tower_ladder.dart, docs/proposals/
+  // tower-complexity-by-floor.md): TOWER_SWEEP_LADDER_FLOORS=system:floor,...;
+  // _CARVER=1|2; _INKER=1; _SCATTER=floor; _KINDLE=fire;
+  // _STARTERS=calling.id:floor,...; _RIME=name:floor,...; _BASTION=name:floor,...
+  Map<String, int> ladderMap(String key) => {
+        for (final kv in sweepEnv(key, '').split(','))
+          if (kv.contains(':'))
+            kv.split(':').first: int.parse(kv.split(':').last),
+      };
+  final ladderFloors = ladderMap('TOWER_SWEEP_LADDER_FLOORS');
+  if (ladderFloors.isNotEmpty) towerLadderFloorsOverride = ladderFloors;
+  final ladderCarver = int.tryParse(sweepEnv('TOWER_SWEEP_LADDER_CARVER', ''));
+  if (ladderCarver != null) towerLadderCarverRerollOverride = ladderCarver;
+  if (sweepEnv('TOWER_SWEEP_LADDER_INKER', '') == '1') {
+    towerLadderInkerConfirmOverride = true;
+  }
+  final ladderScatter =
+      int.tryParse(sweepEnv('TOWER_SWEEP_LADDER_SCATTER', ''));
+  if (ladderScatter != null) towerLadderScatterFromOverride = ladderScatter;
+  final ladderKindle = int.tryParse(sweepEnv('TOWER_SWEEP_LADDER_KINDLE', ''));
+  if (ladderKindle != null) towerLadderKindleSpellOverride = ladderKindle;
+  final ladderStarters = ladderMap('TOWER_SWEEP_LADDER_STARTERS');
+  if (ladderStarters.isNotEmpty) {
+    final byCalling = <String, Map<String, int>>{};
+    for (final e in ladderStarters.entries) {
+      final parts = e.key.split('.');
+      (byCalling[parts.first] ??= {})[parts.last] = e.value;
+    }
+    towerLadderStarterFloorsOverride = byCalling;
+  }
+  final ladderRime = ladderMap('TOWER_SWEEP_LADDER_RIME');
+  if (ladderRime.isNotEmpty) towerLadderRimeFloorsOverride = ladderRime;
+  final ladderBastion = ladderMap('TOWER_SWEEP_LADDER_BASTION');
+  if (ladderBastion.isNotEmpty) {
+    towerLadderBastionFloorsOverride = ladderBastion;
   }
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.

@@ -126,7 +126,7 @@ extension _SimFightPartyTurn on _SimFight {
               );
       }
     }
-    int castOnce() => _castSpellIfWorth(
+    int castOnceRaw() => _castSpellIfWorth(
           c,
           ens,
           items,
@@ -181,6 +181,22 @@ extension _SimFightPartyTurn on _SimFight {
           drawerStarters: drawerStartersFor(c.professionId),
           rime: rimeHooks,
         );
+
+    // The ladder trial (tower_ladder.dart): a Kindler's spell adds fire.
+    int castOnce() {
+      final before = casts.values.fold<int>(0, (a, b) => a + b);
+      final block = castOnceRaw();
+      final add = towerLadderKindleSpell;
+      if (add > 0 &&
+          towerLadderOpen('kindleSpell', starterTowerFloor) &&
+          kindleFire > 0 &&
+          core == ProfessionCore.watchfire &&
+          casts.values.fold<int>(0, (a, b) => a + b) > before) {
+        fire = min((c.maxHealth * watchfireCapShare).round(), fire + add);
+      }
+      return block;
+    }
+
     simSpellsThisRound = 0;
     rimeExactUsed = false;
     simDrawerHandsUsed = false;
@@ -466,7 +482,7 @@ extension _SimFightPartyTurn on _SimFight {
           strikes(face)) {
         if (fury < aimTop) {
           fury++;
-        } else if (aimBust) {
+        } else if (aimBust && starterTowerFloor >= towerLadderScatterFrom) {
           // Patience (a Tracker starter): once a fight, a scatter keeps half.
           if (aimSt('patience') && !simAimPatienceUsed) {
             simAimPatienceUsed = true;
@@ -520,7 +536,9 @@ extension _SimFightPartyTurn on _SimFight {
       if (edgeTop > 0 &&
           core == ProfessionCore.flurry &&
           !blank(face) &&
-          strikes(face)) {
+          strikes(face) &&
+          // The ladder trial: Edge from the face confirmed only.
+          !(towerLadderInkerConfirm && again)) {
         if (fury < edgeTop) {
           fury++;
         } else {
@@ -532,7 +550,18 @@ extension _SimFightPartyTurn on _SimFight {
             c.diceSkillAssignments[face.faceIndex.toString()]);
       }
       if (carver && !blank(face)) {
-        carve(face);
+        // The ladder trial: every die rerolled away carves 1 (mode 1, the
+        // striking face confirmed too; mode 2, the rerolls only).
+        final mode = towerLadderCarverReroll;
+        if (mode == null) {
+          carve(face);
+        } else if (again) {
+          final cut = carverCarve(fury);
+          fury = cut.fury;
+          if (cut.overflow > 0) simCarverOverflow++;
+        } else if (mode == 1) {
+          carve(face);
+        }
         if (again) feet(face);
       }
     } while (again);

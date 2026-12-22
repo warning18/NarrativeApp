@@ -21,6 +21,7 @@
 //   (towerBloodHone in tower_events.dart).
 // Pure, as the rest of lib/data/tower/.
 
+import 'tower_ladder.dart' show towerLadderOpen;
 import 'dart:math';
 
 import '../../combat/loot_box.dart' show gearWeightsFor;
@@ -199,9 +200,10 @@ int towerBloodCostFor(SimCharacter hero) =>
 /// The sky of [floor] of [run]: clear under the Stranger's weather charm
 /// (TowerRun.skyClearUntil), else the floor's own (towerSkyFor on the
 /// climb's rules).
-TowerSky towerRunSkyOf(TowerRun run, int floor) => floor <= run.skyClearUntil
-    ? const TowerSky(WeatherKind.clear)
-    : towerSkyFor(run.seed, floor, rules: run.rules);
+TowerSky towerRunSkyOf(TowerRun run, int floor) =>
+    floor <= run.skyClearUntil || !towerLadderOpen('weather', floor)
+        ? const TowerSky(WeatherKind.clear)
+        : towerSkyFor(run.seed, floor, rules: run.rules);
 
 /// One floor of a map scrap.
 class TowerMapLine {

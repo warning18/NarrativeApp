@@ -7,6 +7,7 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_ladder.dart' show towerLadderOpen;
 import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_grudges.dart' show towerWithPast;
 import 'tower_fresh.dart' show TowerBargainDeal;
@@ -196,7 +197,12 @@ SimFightOutcome towerBotFight({
     blowCapShare: towerBlowCapOf(floor.floor, on: run.blowCap),
     // The foes' own dice (foe_real_dice.dart), as the app's fight.
     foeRealDice: run.foeRealDice,
-    armourMeter: run.armourMeter,
+    // The ladder trial (tower_ladder.dart): the meter from its floor (the
+    // Carver's own from 'carverMeter').
+    armourMeter: run.armourMeter &&
+        (towerLadderOpen('meter', floor.floor) ||
+            (carverCoreFor(hero.professionId) &&
+                towerLadderOpen('carverMeter', floor.floor))),
     // The Carver (carver_core.dart), as the app's Tower fight.
     carverOn: carverCoreFor(hero.professionId) && run.rules >= towerCarverRules,
     // The Inker, as the app's Tower fight (the same rules).

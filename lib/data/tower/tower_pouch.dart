@@ -19,6 +19,7 @@
 // climb begins (TowerRun.pouches): a climb dealt without pouches keeps
 // rules 6's tables. Pure, as the rest of lib/data/tower/.
 
+import 'tower_ladder.dart' show towerLadderOpen;
 import 'tower_pace.dart';
 import 'dart:math';
 
@@ -489,7 +490,8 @@ List<TowerPouch> towerPouchesOf(TowerRun run, TowerData data,
       final random = towerRandom(run.seed, run.floor * 8, TowerStream.gamble);
       final roll = random.nextDouble();
       final at = random.nextInt(pouches.length);
-      if (roll < towerGambleLootChance) {
+      if (roll < towerGambleLootChance &&
+          towerLadderOpen('gamble', run.floor)) {
         pouches[at] = TowerPouch(
             kind: TowerPouchKind.gamble,
             id: TowerPouchKind.gamble.name,

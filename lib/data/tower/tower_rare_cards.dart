@@ -29,6 +29,7 @@
 // pouch (towerRedrawPouch). See docs/proposals/tower-rare-cards.md.
 // Pure, as the rest of lib/data/tower/.
 
+import 'tower_ladder.dart' show towerLadderOpen;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../combat/combat_engine.dart' show applySkillTier;
@@ -200,7 +201,9 @@ List<TowerFuseRecipe> towerFuseRecipesFor(SimCharacter hero, TowerData data) =>
 List<TowerReward> towerDealRareCards(
     TowerRun run, List<TowerReward> offer, SimCharacter hero, TowerData data) {
   if (!run.rareCards && !run.fuseCards) return offer;
-  if (run.floor < towerRareFirstFloor) return offer;
+  if (run.floor < towerRareFirstFloor || !towerLadderOpen('rare', run.floor)) {
+    return offer;
+  }
   final random = towerRandom(
       run.seed, run.floor * 8 + towerLevelUpsTaken(run) % 7, TowerStream.rare);
   final rareRoll = random.nextDouble();

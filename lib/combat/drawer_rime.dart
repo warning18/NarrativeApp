@@ -21,6 +21,7 @@
 //   Drawer holds the whole first build in a fight (the trial kit) and the
 //   sweep grants it by floor.
 
+import '../data/tower/tower_ladder.dart' show towerLadderRimeFloors;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'drawer_core.dart' show drawerCoreFor;
@@ -240,13 +241,13 @@ const Map<DrawerRimeSkill, int> rimeSkillFloors = {
 /// The passives a Rime Drawer holds on [floor] (the sweep's schedule).
 Set<DrawerRimeSkill> rimeSkillsAt(int floor) => {
       for (final e in rimeSkillFloors.entries)
-        if (floor >= e.value) e.key,
+        if (floor >= (towerLadderRimeFloors?[e.key.name] ?? e.value)) e.key,
     };
 
 /// Rime's spell ids a Drawer knows on [floor] (the sweep's schedule).
 List<String> rimeSpellsAt(int floor) => [
       for (final e in rimeSpellFloors.entries)
-        if (floor >= e.value) e.key,
+        if (floor >= (towerLadderRimeFloors?[e.key] ?? e.value)) e.key,
     ];
 
 /// How far under the top a landing still counts as exact (0: exactly
