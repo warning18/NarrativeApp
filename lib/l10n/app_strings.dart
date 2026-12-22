@@ -3832,35 +3832,55 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Entrer',
   },
   'discover_stats': {
-    AppLanguage.en: 'New: Stats. Your health, armour and abilities are here.',
+    AppLanguage.en:
+        'Woof! These are your Stats: health, armour and abilities. Peek in whenever you wonder how you are doing.',
     AppLanguage.fr:
-        'Nouveau\u00a0: Stats. Vos points de vie, votre armure et vos aptitudes sont ici.',
+        'Wouf\u00a0! Voici vos Stats\u00a0: santé, armure et aptitudes. Jetez-y un œil quand vous vous demandez où vous en êtes.',
   },
   'discover_gear': {
-    AppLanguage.en: 'New: Gear. What you wear lives here.',
-    AppLanguage.fr: 'Nouveau\u00a0: Équipement. Ce que vous portez est ici.',
+    AppLanguage.en:
+        'That is your Gear: what you wear. Look here when you find a better piece.',
+    AppLanguage.fr:
+        'Voilà votre Équipement\u00a0: ce que vous portez. Regardez ici quand vous trouvez mieux.',
   },
   'discover_dice': {
-    AppLanguage.en: 'New: Dice. The dice you roll live here.',
-    AppLanguage.fr: 'Nouveau\u00a0: Dés. Les dés que vous lancez sont ici.',
+    AppLanguage.en:
+        'Those are your Dice, the ones you roll. Come here to see their faces and to set a skill on one.',
+    AppLanguage.fr:
+        'Voilà vos Dés, ceux que vous lancez. Venez ici voir leurs faces et poser une compétence sur l’un d’eux.',
+  },
+  'discover_spells': {
+    AppLanguage.en:
+        'You know a spell now! Find it under Spells and cast it during a round, before you confirm.',
+    AppLanguage.fr:
+        'Vous connaissez un sort\u00a0! Il est dans Sorts\u00a0: lancez-le pendant un tour, avant de confirmer.',
+  },
+  // The Drawer's own word (callingLabelKeys).
+  'discover_spells_mage': {
+    AppLanguage.en:
+        'You know a line now! Find it under Lines and draw it during a round, before you confirm.',
+    AppLanguage.fr:
+        'Vous connaissez un trait\u00a0! Il est dans Traits\u00a0: tirez-le pendant un tour, avant de confirmer.',
   },
   'discover_gold': {
-    AppLanguage.en: 'New: coins. Spend them at stalls and with merchants.',
+    AppLanguage.en:
+        'Coins! Spend them at the stalls and with the merchants. I hope someone sells bread.',
     AppLanguage.fr:
-        'Nouveau\u00a0: les pièces. Dépensez-les aux étals et chez les marchands.',
+        'Des pièces\u00a0! Dépensez-les aux étals et chez les marchands. J’espère qu’on y vend du pain.',
   },
   'discover_weather': {
     AppLanguage.en:
-        'New: the weather. Its tag now says what it does; tap it to read.',
+        'There is weather now. Tap its tag and I will tell you what it does to the fight.',
     AppLanguage.fr:
-        'Nouveau\u00a0: la météo. Son étiquette dit désormais ce qu’elle fait\u00a0; touchez-la pour lire.',
+        'Il y a de la météo, maintenant. Touchez son étiquette et je vous dis ce qu’elle change au combat.',
   },
   'discover_marks': {
     AppLanguage.en:
-        'New: the Marks shop. The Ash Marks you earn buy perks, looks and clans.',
+        'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
-        'Nouveau\u00a0: la boutique des Marques. Les Marques de cendre achètent des atouts, des looks et des clans.',
+        'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
   },
+  'tower_vica_ok': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
     AppLanguage.fr: 'Afficher toute la Tour',
@@ -16262,8 +16282,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Sac · mis de côté',
   },
   'tower_inv_hint': {
-    AppLanguage.en: 'Double-tap your hero',
-    AppLanguage.fr: 'Touchez deux fois votre héros',
+    AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
+    AppLanguage.fr:
+        'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
@@ -20089,6 +20110,7 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 const Set<String> callingLabelKeys = {
   'ash_well_tip',
   'combo_wellspring_desc',
+  'discover_spells',
   'face_kind_mana',
   'face_mana_label',
   'face_tip_mana',

@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.415+1497]
+
+- **Vica presents the Tower's firsts** (UX, the user's request; her lines approved by the user, English and French).
+  - In place of the small "New: …" boxes, she walks in, as in the practice fight, and says each first in her bubble: the Stats, Gear, Dice and Spells tabs, the coins, the weather and the Marks shop. A gold frame lights what she presents.
+  - The first fire's "Double-tap your hero" line is now hers too, once the Gear tab is known.
+  - One bubble at a time, each line once (remembered). "Got it" sends her away, and what she presents stays tappable: a tap on the tab she points at also reads her line. With reduced motion she is there at once.
+  - The Drawer hears "a line … under Lines" in place of "a spell … under Spells".
+  - Fixed: a first spell printed the raw key `discover_spells` (#1726), and a tab was not discovered with the Tower's motion off.
 ## [2.10.414+1496]
 
 - **A purse and a supplies card show what they hold, in icons and numbers.** A purse draws one coin for each coin up to four, then a single coin with its count (×9); supplies draw the flask and the antidote with their counts. When a card holds both kinds, each count is printed (flask ×2, antidote ×1); a single kind alone shows its icon, and its count when above one. The words "2 potions, 1 antidote" leave the card. Look only; no rule, number or id changes.

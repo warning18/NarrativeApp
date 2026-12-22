@@ -23,9 +23,6 @@ import '../../data/tower/tower_progress.dart' show TowerProgress;
 import '../../data/tower/tower_run.dart' show TowerRun;
 import '../../data/tower/tower_save.dart'
     show towerMarksPrefsKey, towerRunPrefsKey;
-import '../../l10n/app_strings.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
-import 'ink/ink_palette.dart';
 
 /// Whether the discovery is on. The tests turn it off (everything shown, as
 /// before); test/ux_tower_discovery_test.dart plays it.
@@ -157,40 +154,6 @@ final towerDiscoveryProvider =
 /// arrives).
 bool towerShows(WidgetRef ref, String id) =>
     ref.watch(towerDiscoveryProvider.select((s) => s.shows(id)));
-
-/// The one line under a new feature: a glow's words, shown once, tap to read.
-class TowerRevealLine extends ConsumerWidget {
-  const TowerRevealLine({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pending = ref.watch(towerDiscoveryProvider.select((s) => s.pending));
-    if (pending.isEmpty || !towerDiscoveryOn) return const SizedBox.shrink();
-    final id = pending.first;
-    return GestureDetector(
-      key: Key('tower_reveal_$id'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => ref.read(towerDiscoveryProvider.notifier).told(id),
-      child: Container(
-        margin: const EdgeInsets.only(top: 6, bottom: 4),
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.94),
-            border: Border.all(color: inkGold, width: 2),
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(color: inkGold.withValues(alpha: 0.35), blurRadius: 10),
-            ]),
-        child: Text(tr(ref, 'discover_$id'),
-            style: const TextStyle(
-                fontFamily: InkFonts.prose,
-                fontSize: 13,
-                height: 1.25,
-                color: inkPaper)),
-      ),
-    );
-  }
-}
 
 /// Sits on a floor and tells the discovery what the climb has reached:
 /// the first reward chosen (floor 2) opens the Stats tab and the weather's

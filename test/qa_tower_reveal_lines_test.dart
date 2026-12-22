@@ -13,5 +13,5 @@ void main() {
         if (!hasStringKey('discover_${tab.name}')) 'discover_${tab.name}',
     ];
     expect(missing, isEmpty);
-  }, skip: 'waits for #1726');
+  });
 }
