@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_recap.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -15,15 +14,14 @@ import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-TowerRun _dead({TowerKiller? killer, TowerEventResult? last}) => TowerRun(
+TowerRun _dead({TowerKiller? killer}) => TowerRun(
     seed: 1,
     raceId: 'human',
     professionId: 'warrior',
     floor: 12,
     health: 0,
     status: TowerStatus.dead,
-    killer: killer,
-    lastEvent: last);
+    killer: killer);
 
 TowerKiller _k(List<int> left, List<int> max,
         {bool boss = false, int blow = 0}) =>
@@ -59,17 +57,8 @@ void main() {
     expect(towerCloseOf(_dead(killer: _k(const [], const []))), isNull);
   });
 
-  test('a check that ended the climb, failed by one point', () {
-    TowerEventResult check(int total, int dc) => TowerEventResult(
-        kind: TowerEventKind.test,
-        total: total,
-        dc: dc,
-        passed: total >= dc,
-        from: 12,
-        to: 12);
-    expect(
-        towerCloseOf(_dead(last: check(13, 14)))?.kind, TowerCloseKind.check);
-    expect(towerCloseOf(_dead(last: check(12, 14))), isNull);
+  test('no killer, no line (a check never ends a climb)', () {
+    expect(towerCloseOf(_dead()), isNull);
   });
 
   testWidgets('the end band says it, under the floor', (tester) async {

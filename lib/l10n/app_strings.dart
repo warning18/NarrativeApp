@@ -2538,11 +2538,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{enemy} stood on {n} health. The Tower keeps its own.',
     AppLanguage.fr: '{enemy} tenait sur {n} de santé. La Tour garde les siens.',
   },
-  'tower_close_check': {
-    AppLanguage.en:
-        'The check failed by one point. One more, and it would have held.',
-    AppLanguage.fr: 'Le jet a échoué d’un point. Un de plus, et il tenait.',
-  },
 
   'tower_victory': {
     AppLanguage.en:

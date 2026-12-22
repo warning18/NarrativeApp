@@ -5,8 +5,7 @@
 // save), or when more than one foe still stood.
 //
 // The facts are Core's (TowerKiller.foeHealthLeft / foeMaxHealth /
-// foesStanding / biggestBlow, TowerEventResult's total and dc); the words are
-// Narrative's (tower_close_*).
+// foesStanding / biggestBlow); the words are Narrative's (tower_close_*).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_run.dart';
@@ -21,21 +20,15 @@ const double towerCloseBossShare = 0.10;
 const double towerCloseFoeShare = 0.15;
 
 /// Which "so close" line [run] earns, if any.
-enum TowerCloseKind { oneMoreHit, boss, had, check }
+enum TowerCloseKind { oneMoreHit, boss, had }
 
 /// The line [run]'s fall earns: its kind, the foe and the health left; null
 /// when the fall was not close or its numbers were not kept.
 ({TowerCloseKind kind, String foeId, int left})? towerCloseOf(TowerRun run) {
   if (run.status != TowerStatus.dead) return null;
+  // A dead run always comes from a fight (a check never ends a climb).
   final k = run.killer;
-  if (k == null) {
-    // A check that ended the climb, failed by one point.
-    final e = run.lastEvent;
-    if (e == null || e.passed || e.total == null || e.dc == null) return null;
-    return e.dc! - e.total! == 1
-        ? (kind: TowerCloseKind.check, foeId: '', left: 0)
-        : null;
-  }
+  if (k == null) return null;
   // One foe left standing, its numbers seen, and the killer named.
   if (k.foesStanding != 1 ||
       k.foeMaxHealth.length != k.foeHealthLeft.length ||
@@ -70,7 +63,6 @@ String? towerCloseLine(WidgetRef ref, TowerRun run) {
     TowerCloseKind.oneMoreHit => 'tower_close_one_more',
     TowerCloseKind.boss => 'tower_close_boss',
     TowerCloseKind.had => 'tower_close_had',
-    TowerCloseKind.check => 'tower_close_check',
   };
   return tr(ref, key)
       .replaceAll('{enemy}', name)
