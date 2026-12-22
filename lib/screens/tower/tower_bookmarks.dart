@@ -640,9 +640,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
             Expanded(
               child: Text(
                   [
-                    if (face != null) '${face['faceName'] ?? face['type']}',
-                    if (face != null && face['type'] != 'Skill')
-                      '${face['value']}',
+                    if (face != null) towerFaceLine(face, lang, ownName: true),
                     if (assigned != null)
                       skillDisplayName(assigned, language: lang),
                   ].join(' · '),
