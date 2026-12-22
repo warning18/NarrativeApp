@@ -58,8 +58,9 @@ class TowerTabsClear extends StatelessWidget {
   final Widget Function(bool shrink) builder;
 
   /// The smallest scale a line may shrink to beside the tabs before the words
-  /// go below them. A cleared floor's title shrinks further (0.5): below the
-  /// tabs, it would push the table and its Take button down (2.10.417).
+  /// go below them. A cleared floor's title shrinks further (0.35): below the
+  /// tabs, it would push the table and its Take button down (2.10.417);
+  /// 0.35 keeps it at about body size at 320 px and 1.3x text.
   final double minScale;
 
   /// How far down the words start when they go below the tabs: less where

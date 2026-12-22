@@ -1124,7 +1124,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       else
         // Beside the tabs, shrunk a little, or below them (2.10.417).
         TowerTabsClear(
-          minScale: 0.5,
+          minScale: 0.35,
           // The health band already stands above (24 px of the tabs' 58).
           drop: 34,
           lines: [
@@ -1167,7 +1167,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     ),
                   ],
                   box.maxWidth,
-                  minScale: 0.5);
+                  minScale: 0.35);
           return Padding(
             // The floor's title sits beside the tabs: its line stays clear of them
             // (the Level Up's ribbon is wide, its line below the tabs). On a
@@ -1408,7 +1408,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 // Clear of the bookmark tabs at the top right (the title
                 // shrinks to the room beside them, the line under it wraps).
                 TowerTabsClear(
-                  minScale: 0.5,
+                  minScale: 0.35,
                   drop: 34,
                   lines: [
                     (
