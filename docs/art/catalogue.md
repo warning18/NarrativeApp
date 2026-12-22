@@ -384,3 +384,6 @@ Two potions instead of potion + scroll, for the supplies (bundle) card. PixelLab
 
 ## Card grounds, Apollo fix (22 Dec)
 die, gear, purse, spell grounds of `art/handoff/card-backgrounds/` remapped with `tool/apollo_remap.py` (palette apollo+cores, 8-bit), no generations. Greys and mauves move to Apollo's warmer/saturated colours; the spell ground goes from grey-violet to vivid purple. Board (top original, bottom remapped): `docs/art/boards/card-grounds-apollo-fix.png`.
+
+## Spell card ground redraw (22 Dec)
+`card_bg_spell.png` redrawn in PixelLab (`create_image_pixflux`, 96x64, no init, palette = ten calm Apollo colours: navy/purple/slate/grey ramp, `art/pixellab-spellground/palette.png`). 5 tries (3 with/without init on the original, 2 without the brown colours), seeds 11-15; kept seed 15: navy page, slate studded frame, calm centre. Cost 5 gens (cap 10). Board: `docs/art/boards/card-spell-ground.png` (original / remapped / new / new + scroll / original + scroll). Raw tries: `art/pixellab-spellground/raw/`.
