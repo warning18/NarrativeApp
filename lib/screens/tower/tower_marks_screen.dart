@@ -120,63 +120,69 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
                         theme.textTheme.bodyMedium?.copyWith(color: inkGrey)),
               ),
             if (_tab == 0)
-              for (final (labelKey, kinds) in _groups) ...[
-                InkLabel(tr(ref, labelKey)),
-                for (final u in towerUnlocks.where((u) =>
+              // A group the shop sells nothing of shows no heading (#1740).
+              for (final (labelKey, kinds) in _groups)
+                if (towerUnlocks.any((u) =>
                     kinds.contains(u.kind) &&
                     towerUnlockOffered(u,
-                        on: towerClansOpenOn, callings: towerCallingsOpenOn)))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Opacity(
-                      opacity: !progress.unlocked.contains(u.id) &&
-                              u.needs != null &&
-                              !progress.unlocked.contains(u.needs)
-                          ? 0.55
-                          : 1,
-                      child: InkPaperPanel(
-                        key: Key('tower_unlock_${u.id}'),
-                        padding: const EdgeInsets.fromLTRB(46, 16, 20, 14),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(tr(ref, 'tower_unlock_${u.id}'),
-                                      style: paper.bodyMedium),
-                                  Text(
-                                      tr(ref, 'tower_marks_cost').replaceAll(
-                                          '{n}', '${progress.unlockCost(u)}'),
-                                      style: paper.bodySmall
-                                          ?.copyWith(color: inkSlate)),
-                                ],
+                        on: towerClansOpenOn,
+                        callings: towerCallingsOpenOn))) ...[
+                  InkLabel(tr(ref, labelKey)),
+                  for (final u in towerUnlocks.where((u) =>
+                      kinds.contains(u.kind) &&
+                      towerUnlockOffered(u,
+                          on: towerClansOpenOn, callings: towerCallingsOpenOn)))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Opacity(
+                        opacity: !progress.unlocked.contains(u.id) &&
+                                u.needs != null &&
+                                !progress.unlocked.contains(u.needs)
+                            ? 0.55
+                            : 1,
+                        child: InkPaperPanel(
+                          key: Key('tower_unlock_${u.id}'),
+                          padding: const EdgeInsets.fromLTRB(46, 16, 20, 14),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(tr(ref, 'tower_unlock_${u.id}'),
+                                        style: paper.bodyMedium),
+                                    Text(
+                                        tr(ref, 'tower_marks_cost').replaceAll(
+                                            '{n}', '${progress.unlockCost(u)}'),
+                                        style: paper.bodySmall
+                                            ?.copyWith(color: inkSlate)),
+                                  ],
+                                ),
                               ),
-                            ),
-                            if (progress.unlocked.contains(u.id))
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Icon(Icons.check, size: IconSize.s16),
-                                const SizedBox(width: 4),
-                                Text(tr(ref, 'tower_owned')),
-                              ])
-                            else
-                              InkButton(
-                                buttonKey: Key('tower_buy_${u.id}'),
-                                onPaper: true,
-                                primary: progress.canBuy(u.id),
-                                label: tr(ref, 'tower_buy'),
-                                onPressed: progress.canBuy(u.id)
-                                    ? () => ref
-                                        .read(towerProvider.notifier)
-                                        .buy(u.id)
-                                    : null,
-                              ),
-                          ],
+                              if (progress.unlocked.contains(u.id))
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                                  const Icon(Icons.check, size: IconSize.s16),
+                                  const SizedBox(width: 4),
+                                  Text(tr(ref, 'tower_owned')),
+                                ])
+                              else
+                                InkButton(
+                                  buttonKey: Key('tower_buy_${u.id}'),
+                                  onPaper: true,
+                                  primary: progress.canBuy(u.id),
+                                  label: tr(ref, 'tower_buy'),
+                                  onPressed: progress.canBuy(u.id)
+                                      ? () => ref
+                                          .read(towerProvider.notifier)
+                                          .buy(u.id)
+                                      : null,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
           ],
         ),
       ),
