@@ -10,6 +10,8 @@
 // intent) and what a tap does stay with the fight (fight_board_view.dart).
 import 'package:flutter/material.dart';
 
+import 'fit_words_text.dart';
+
 import '../screens/tower/ink/ink_palette.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../theme/icon_sizes.dart';
@@ -427,17 +429,18 @@ class FightBlock extends StatelessWidget {
                       child: wrap
                           ? ConstrainedBox(
                               constraints: BoxConstraints(
-                                  minHeight: narrow ? nameSize * 1.05 * 3 : 0),
+                                  minHeight: narrow ? nameSize * 1.05 * 2 : 0),
                               child: Align(
                                 alignment: Alignment.centerLeft,
-                                child: Text(name,
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
+                                // Never a break inside a word: the size shrinks
+                                // to the longest word (about 9 px at the
+                                // least), then two lines.
+                                child: FitWordsText(name,
+                                    maxLines: narrow ? 2 : 3,
+                                    minScale: narrow ? 9 / nameSize : 0.62,
+                                    textAlign: TextAlign.left,
                                     style: TextStyle(
                                         fontFamily: InkFonts.display,
-                                        // Three foes on a 360 phone: a size
-                                        // down, so a long word is not cut in
-                                        // the middle.
                                         fontSize: nameSize,
                                         height: 1.05,
                                         color: inkPaper)),
@@ -499,15 +502,31 @@ class FightBlock extends StatelessWidget {
                         // The die's tile, then the effects on this fighter as
                         // small icons with their count; a tap on one opens its
                         // pop-in (v2.10.312, the user's design).
-                        child: Wrap(
-                          key: const Key('fight_plate_effects'),
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 4,
-                          children: [
-                            if (dieIcon != null) dieIcon!,
-                            ...chips,
-                          ],
-                        ),
+                        child: narrow
+                            // One row, scaled to the plate (three foes).
+                            ? FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  key: const Key('fight_plate_effects'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (final c in [
+                                      if (dieIcon != null) dieIcon!,
+                                      ...chips,
+                                    ]) ...[c, const SizedBox(width: 4)],
+                                  ],
+                                ),
+                              )
+                            : Wrap(
+                                key: const Key('fight_plate_effects'),
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 4,
+                                children: [
+                                  if (dieIcon != null) dieIcon!,
+                                  ...chips,
+                                ],
+                              ),
                       ),
                     ),
                 ],
