@@ -156,6 +156,18 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     ]);
   }
 
+  /// Vica says every line again, once each, the next time what it presents
+  /// is on the screen (Settings: a long save that met everything before her).
+  /// What the player has met stays open.
+  Future<void> replayLines() async {
+    state = state.copyWith(pending: [
+      for (final id in [...towerDiscoveryIds, ...towerDiscoveryLaterIds])
+        if (state.unlocked.contains(id)) id,
+    ]);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('tower_inventory_hint_seen');
+  }
+
   Future<void> setShowAll(bool value) async {
     state = state.copyWith(showAll: value);
     final prefs = await SharedPreferences.getInstance();

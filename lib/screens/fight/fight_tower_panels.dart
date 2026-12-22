@@ -759,12 +759,17 @@ double towerPanelSpare(double screenHeight) =>
 /// face tip's first time is hers to present.
 extension _TowerVica on _FightScreenState {
   Widget _buildTowerVica() {
-    if (_faceTip != null && _dieLocks.selected == _faceTipDie) {
+    final tipUp = _faceTip != null &&
+        _dieLocks.selected == _faceTipDie &&
+        !_rolling &&
+        _awaitingDecision;
+    if (tipUp) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('facetip');
       });
     }
     return TowerVicaDock(
+        tipUp: tipUp,
         calm: _started &&
             !_rolling &&
             !_over &&

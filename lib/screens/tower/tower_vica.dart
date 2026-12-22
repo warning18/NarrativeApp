@@ -180,7 +180,9 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
     final d = ref.watch(towerDiscoveryProvider);
     final String id;
     final VoidCallback done;
-    if (_nextOf(d, widget.ids) case final next?) {
+    // A line waits for what it presents (the weather's for a floor with
+    // weather, the Descent's for its card).
+    if (_nextOf(d, widget.ids, needsTarget: true) case final next?) {
       id = next;
       done = () => ref.read(towerDiscoveryProvider.notifier).told(id);
     } else if (widget.heroHint && _heroDue && d.shows('gear')) {
@@ -219,9 +221,13 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
 /// dice in the air, no foe's turn playing), and only for what is on the
 /// screen: a gold frame marks it.
 class TowerVicaDock extends ConsumerStatefulWidget {
-  const TowerVicaDock({super.key, required this.calm});
+  const TowerVicaDock({super.key, required this.calm, this.tipUp = false});
 
   final bool calm;
+
+  /// The face tip is showing: only its own line may come, the others wait
+  /// for it to leave (two bubbles never at once).
+  final bool tipUp;
 
   @override
   ConsumerState<TowerVicaDock> createState() => _DockState();
@@ -241,8 +247,10 @@ class _DockState extends ConsumerState<TowerVicaDock> {
   @override
   Widget build(BuildContext context) {
     final d = ref.watch(towerDiscoveryProvider);
-    final id =
-        widget.calm ? _nextOf(d, towerVicaFightIds, needsTarget: true) : null;
+    final id = widget.calm
+        ? _nextOf(d, widget.tipUp ? const {'facetip'} : towerVicaFightIds,
+            needsTarget: true)
+        : null;
     if (id != _id || id != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;

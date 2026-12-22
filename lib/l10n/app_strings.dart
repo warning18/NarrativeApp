@@ -3882,15 +3882,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'discover_fast': {
     AppLanguage.en:
-        'Floor 3! FAST lets the rounds play themselves. Tap it to take over again.',
+        'Floor 3! Tap FAST and the rounds play themselves. Tap again to take them back.',
     AppLanguage.fr:
-        'Étage 3\u00a0! RAPIDE laisse les manches se jouer seules. Touchez-le pour reprendre la main.',
+        'Étage 3\u00a0! Touchez Rapide\u00a0: les manches se jouent seules. Retouchez pour reprendre la main.',
   },
   'discover_odds': {
     AppLanguage.en:
-        'See the little pips? They are your odds to dodge, to crit, to block. Tap one to read it.',
+        'Those tags are your chances: Dodge, Crit, and Block with a shield. Tap one to read it.',
     AppLanguage.fr:
-        'Vous voyez les petits points\u00a0? Ce sont vos chances d’esquiver, de frapper fort et de parer. Touchez-en un pour le lire.',
+        'Ces étiquettes sont vos chances\u00a0: Esquive, Critique, et Parade avec un bouclier. Touchez-en une pour la lire.',
   },
   'discover_kept': {
     AppLanguage.en:
@@ -3906,9 +3906,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'discover_descent': {
     AppLanguage.en:
-        'You won! A second way down opens: the Green Descent. Look for it on the start page.',
+        'You won! A second way down opens: the Green Descent, here. Choose it to go down.',
     AppLanguage.fr:
-        'Gagné\u00a0! Une seconde voie s’ouvre\u00a0: la Descente verte. Cherchez-la sur la page de départ.',
+        'Gagné\u00a0! Une seconde voie s’ouvre\u00a0: la Descente verte, ici. Choisissez-la pour descendre.',
   },
   'discover_heat': {
     AppLanguage.en:
@@ -3923,6 +3923,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Cette petite bulle dit ce que fait la face\u00a0: un coup, une garde, un soin. Touchez un dé quand vous voulez la relire.',
   },
   'tower_vica_ok': {AppLanguage.en: 'Got it', AppLanguage.fr: 'Compris'},
+  'tower_vica_replay_title': {
+    AppLanguage.en: 'Hear Vica’s Tower tips again',
+    AppLanguage.fr: 'Réentendre les conseils de Vica dans la Tour',
+  },
+  'tower_vica_replay_desc': {
+    AppLanguage.en:
+        'She says each one again, once, the next time what it shows is on the screen.',
+    AppLanguage.fr:
+        'Elle redit chacun une fois, la prochaine fois que ce qu’il montre est à l’écran.',
+  },
+  'tower_vica_replay_done': {
+    AppLanguage.en: 'Vica will say them again in the Tower.',
+    AppLanguage.fr: 'Vica les redira dans la Tour.',
+  },
   'tower_show_all_title': {
     AppLanguage.en: 'Show every part of the Tower',
     AppLanguage.fr: 'Afficher toute la Tour',
