@@ -379,7 +379,7 @@ extension _FightDiceRules on _FightScreenState {
       if (_condition == BattlefieldCondition.highGround && block > 0) {
         block = (block * highGroundBlockMultiplier).round();
       }
-      previews[actor.id] = _FacePreview(
+      final preview = _FacePreview(
         result: result,
         target: target,
         damage: damage,
@@ -387,6 +387,11 @@ extension _FightDiceRules on _FightScreenState {
         block: block,
         surge: actor.id == surgeTo,
       );
+      // The hero's strike with a full Fury, Edge or Aim: what Confirm will
+      // deal, for the plate's preview and the die's number (#1745).
+      previews[actor.id] = actor.isPlayer && target != null && isStrike
+          ? preview.withPayoff(_heroPayoffPreview(preview))
+          : preview;
     }
     return _RoundPlan(previews: previews, combos: combos, duos: _duosNow());
   }

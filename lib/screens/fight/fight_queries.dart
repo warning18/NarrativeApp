@@ -446,8 +446,6 @@ extension _FightQueries on _FightScreenState {
   /// and no overflow). [preview] is the hero's (_previewRoll). [payoff]: a
   /// full bar changed the number; [knockOut]: the target falls to it. For
   /// the damage preview (#1745, UX-2).
-  // UX-2's damage preview (#1745) calls it; remove this line then.
-  // ignore: unused_element
   ({int damage, bool pierces, bool knockOut, bool payoff}) _heroPayoffPreview(
       _FacePreview preview) {
     final target = preview.target;

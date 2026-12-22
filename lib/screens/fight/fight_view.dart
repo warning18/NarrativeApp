@@ -1389,10 +1389,28 @@ extension _FightView on _FightScreenState {
     final Color color;
     if (result.damageDealt > 0) {
       icon = preview.surge ? Icons.auto_awesome : Icons.bolt;
+      // A full Fury, Edge or Aim: what Confirm will deal, with the bar's
+      // own word and colour, and KO when it drops the target (#1745).
+      final word = !preview.payoff
+          ? ''
+          : _tracker
+              ? tr(ref, 'aim_label').toUpperCase()
+              : _inker
+                  ? tr(ref, 'edge_label').toUpperCase()
+                  : tr(ref, 'fury_heavy');
+      final shownText = '${word.isEmpty ? '' : '$word '}${preview.shown}';
       text = preview.lethal
-          ? '${preview.damage} ${tr(ref, 'preview_lethal_label')}'
-          : '${preview.damage}';
-      color = preview.lethal ? Colors.red.shade900 : FaceKind.attack.color;
+          ? '$shownText ${tr(ref, 'preview_lethal_label')}'
+          : shownText;
+      color = preview.lethal
+          ? Colors.red.shade900
+          : preview.payoff
+              ? (_tracker
+                  ? Palette.aimGreen
+                  : _inker
+                      ? Palette.edgeSteel
+                      : Palette.flame.shade900)
+              : FaceKind.attack.color;
     } else if (preview.healing > 0) {
       icon = FaceKind.heal.icon;
       color = FaceKind.heal.color;
@@ -1493,12 +1511,17 @@ extension _FightView on _FightScreenState {
       children: [
         Icon(icon, size: IconSize.inline, color: color),
         const SizedBox(width: 2),
-        Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.bold, color: color),
+        // A payoff with the bar's word ("HEAVY 20 KO") shrinks to the tile.
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              maxLines: 1,
+              style: TextStyle(
+                  fontSize: 10, fontWeight: FontWeight.bold, color: color),
+            ),
+          ),
         ),
       ],
     );
@@ -1670,11 +1693,11 @@ extension _FightView on _FightScreenState {
               surge: false,
             );
       final target = preview.target;
-      final targetLine = target == null || preview.damage <= 0
+      final targetLine = target == null || preview.shown <= 0
           ? null
           : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}: '
-              '${preview.damage} ${trFor(lang, 'damage_word')}, '
-              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.damage)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+              '${preview.shown} ${trFor(lang, 'damage_word')}, '
+              '${preview.lethal ? trFor(lang, 'preview_lethal_label') : '${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
       final canNudge =
           onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;

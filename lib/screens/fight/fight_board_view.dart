@@ -484,7 +484,7 @@ extension _FightBoardView on _FightScreenState {
     final colorScheme = Theme.of(context).colorScheme;
     var pending = 0;
     for (final preview in previews.values) {
-      if (preview.target?.key == enemy.key) pending += preview.damage;
+      if (preview.target?.key == enemy.key) pending += preview.shown;
     }
     final boss = isBossEnemy(enemy.enemyId, enemy.data);
     final pickedId = _dieLocks.selected;
@@ -1165,7 +1165,7 @@ extension _FightBoardView on _FightScreenState {
     if (target != null) {
       to = _enemyCardKey(target.key);
       color = Palette.orange52;
-      label = '−${preview?.damage ?? 0}';
+      label = '−${preview?.shown ?? 0}';
     } else {
       final healing = preview?.healing ?? 0;
       // A heal goes to the member it is aimed at (Core's heal targets).
