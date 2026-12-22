@@ -2586,8 +2586,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Commencer avec un Rempart du chevalier.',
   },
   'tower_unlock_cleric': {
-    AppLanguage.en: 'Begin as a Cleric.',
-    AppLanguage.fr: 'Commencer en Clerc.',
+    AppLanguage.en: 'Begin as a Kindler.',
+    AppLanguage.fr: 'Commencer en Attiseur.',
   },
   'tower_unlock_tide_die': {
     AppLanguage.en: 'Begin with a Tide Die.',
@@ -2602,8 +2602,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Commencer avec une Épée longue argentée.',
   },
   'tower_unlock_ranger': {
-    AppLanguage.en: 'Begin as a Ranger.',
-    AppLanguage.fr: 'Commencer en Rôdeur.',
+    AppLanguage.en: 'Begin as a Tracker.',
+    AppLanguage.fr: 'Commencer en Pisteur.',
   },
   'tower_unlock_compact': {
     AppLanguage.en: 'Can be offered: the Cinder Compact.',
