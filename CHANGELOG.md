@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.430+1512]
+
+- **Floor 21 is a slope, not a wall** (Core; the user's go, the mechanics report's top ten item 8). The upper foes' extra health (×1.08 from floor 21) now comes in over floors 21 to 24, a quarter a floor (×1.02, 1.04, 1.06, then 1.08).
+  - Measured on 1,000 seeds × 5 callings with every unlock, at Heat 0: deaths on floor 21 377 → 336 of 5,000 climbs, on floor 22 284 → 265, floors 23 to 25 level; wins 15.0 → 15.2 %.
+  - Saved with the climb, so a climb under way keeps its rules.
+
 ## [2.10.412+1494]
 
 - **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), each with a line of its own on the hero card and a playstyle line, in the craft's voice. The Drawer already read so everywhere. The ids and the rules are unchanged, and the Tower's two "Begin as…" unlock lines follow.
