@@ -2524,7 +2524,26 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'The stair keeps what you could not carry. You reached floor {n}.',
     AppLanguage.fr:
         'L’escalier garde ce que vous n’avez pu porter. Vous avez atteint l’étage {n}.',
+  }, // The honest "so close" line after a fall (2.10.437; Narrative's words).
+  'tower_close_had': {
+    AppLanguage.en: '{enemy} had {n} health left.',
+    AppLanguage.fr: '{enemy} avait encore {n} de santé.',
   },
+  'tower_close_one_more': {
+    AppLanguage.en: 'One more hit, and {enemy} would have fallen: {n} health.',
+    AppLanguage.fr:
+        'Un coup de plus, et {enemy} tombait\u00a0: il lui restait {n} de santé.',
+  },
+  'tower_close_boss': {
+    AppLanguage.en: '{enemy} stood on {n} health. The Tower keeps its own.',
+    AppLanguage.fr: '{enemy} tenait sur {n} de santé. La Tour garde les siens.',
+  },
+  'tower_close_check': {
+    AppLanguage.en:
+        'The check failed by one point. One more, and it would have held.',
+    AppLanguage.fr: 'Le jet a échoué d’un point. Un de plus, et il tenait.',
+  },
+
   'tower_victory': {
     AppLanguage.en:
         'The top. No door, only sky, and the whole climb behind you.',
