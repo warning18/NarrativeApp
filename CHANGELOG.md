@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.417+1499]
+
+- **The Tower's tabs leave the header and the face tip clear** (UX, the user's OK; QA #1731's header points).
+  - On a cleared floor, the title and the health band no longer run under the Stats, Gear, Dice and Spells tabs at 360 and 320 px, in English and French: the title stays beside the tabs, shrinks a little, or moves below them (as the landing's header already did).
+  - At 320 px the health band shows just "122 / 122" at its normal size when the label would read under about 9 px.
+  - The first die's tip ("Attack: Deals 7 damage.") no longer sits on the Kept strip: it takes the board's hint line under the die, and on a phone under 700 px tall its words go in the Kept strip, in place of "No die kept". Story mode is unchanged.
+
 ## [2.10.416+1498]
 
 - **Vica says the rest of the Tower's firsts** (UX, the user's OK; her lines approved, English and French).

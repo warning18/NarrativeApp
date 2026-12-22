@@ -620,7 +620,24 @@ extension _TowerPanels on _FightScreenState {
                 '${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
                 style: label),
             const SizedBox(width: 12),
-            if (!any)
+            if (!any &&
+                _towerTipInStrip &&
+                _faceTipBox() != null &&
+                _faceTip != null)
+              Expanded(
+                child: TowerVicaTarget(
+                  id: 'facetip',
+                  child: Text(_faceTip!,
+                      key: const Key('fight_face_tip'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontFamily: InkFonts.prose,
+                          fontSize: 12,
+                          color: inkGold)),
+                ),
+              )
+            else if (!any)
               Expanded(
                 child: Text(tr(ref, 'dice_kept_none'),
                     style: const TextStyle(
@@ -751,6 +768,10 @@ extension _TowerPanels on _FightScreenState {
 /// How much taller the Tower fight's two panels stand on a screen
 /// [screenHeight] tall: nothing under 780 px, then 0.6 px for every px of
 /// height above, up to 120 px (a 980 px screen). The dice board keeps the rest.
+/// Under this height (320 x 640) the Tower fight's dice board is short: the
+/// face tip's words go in the Kept strip, not over the die.
+const double towerTagsUnderH = 700;
+
 double towerPanelSpare(double screenHeight) =>
     (screenHeight - 780).clamp(0.0, 200.0) * 0.6;
 
