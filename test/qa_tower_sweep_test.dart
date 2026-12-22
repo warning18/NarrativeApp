@@ -361,6 +361,8 @@ void main() {
   // drop=<skills>, noarts (the Bastion trial kit).
   final carver = sweepEnv('TOWER_SWEEP_CARVER', 'live').split(',');
   if (carver.contains('on')) carverCoreOverride = true;
+  // off: the warrior without the Carver (the mechanics report's control).
+  if (carver.contains('off')) carverCoreOverride = false;
   if (carver.contains('fish')) simCarverFish = 1;
   if (carver.contains('fishall')) simCarverFish = 2;
   if (carver.contains('nostop')) carverStopFuryOverride = false;
@@ -407,6 +409,7 @@ void main() {
   if (inkerSw.contains('shadow')) simInkerOn = true;
   // on: the Inker as it is built (inker_core.dart's live numbers).
   if (inkerSw.contains('on')) inkerCoreOverride = true;
+  if (inkerSw.contains('off')) inkerCoreOverride = false;
   if (inkerSw.contains('fish')) simInkerFish = 1;
   if (inkerSw.contains('fishall')) simInkerFish = 2;
   for (final part in inkerSw) {
@@ -439,6 +442,7 @@ void main() {
   final kindleSw = sweepEnv('TOWER_SWEEP_KINDLE', '0').split(',');
   // on: the Kindler as it is built (kindler_core.dart's live numbers).
   if (kindleSw.first == 'on') kindlerCoreOverride = true;
+  if (kindleSw.first == 'off') kindlerCoreOverride = false;
   simKindle = int.tryParse(kindleSw.first) ?? 0;
   for (final part in kindleSw.skip(1)) {
     if (part.startsWith('st=')) {
@@ -455,6 +459,7 @@ void main() {
   final aimSw = sweepEnv('TOWER_SWEEP_AIM', '0').split(',');
   // on: the Tracker as it is built (tracker_core.dart's live numbers).
   if (aimSw.first == 'on') trackerCoreOverride = true;
+  if (aimSw.first == 'off') trackerCoreOverride = false;
   simAimTop = int.tryParse(aimSw.first) ?? 0;
   for (final part in aimSw.skip(1)) {
     if (part.startsWith('x=')) simAimMult = double.parse(part.substring(2));
@@ -469,6 +474,7 @@ void main() {
   }
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
+  if (drawer.contains('off')) drawerCoreOverride = false;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
   if (drawer.contains('nowis')) drawerPourWisdomOverride = false;
   if (drawer.contains('wis')) drawerPourWisdomOverride = true;
