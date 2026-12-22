@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.422+1504]
+
+- The Inker's practice step no longer tells the Inker to reroll for Edge: it says to keep the striking faces, because the Edge fills as you strike (rerolling for it cost the Inker about seven points of wins in the Tower's sweeps). Text only; the step still waits for a full Edge.
+
 ## [2.10.412+1494]
 
 - **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), each with a line of its own on the hero card and a playstyle line, in the craft's voice. The Drawer already read so everywhere. The ids and the rules are unchanged, and the Tower's two "Begin as…" unlock lines follow.
