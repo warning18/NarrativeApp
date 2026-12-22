@@ -387,8 +387,11 @@ class FightBlock extends StatelessWidget {
     // Three foes' plates are about as narrow: a foe with marks or a rank does
     // the same, so its name keeps a line of its own (#1727).
     return LayoutBuilder(builder: (context, room) {
-      final wrap = halfWidth ||
-          (room.maxWidth < _narrowPlate && (marks.isNotEmpty || ranked));
+      // Three foes side by side: every plate keeps room for three lines of
+      // name and a line of marks, so the three bars sit level.
+      final narrow = !halfWidth && room.maxWidth < _narrowPlate;
+      final wrap = halfWidth || narrow;
+      final nameSize = room.maxWidth < 120 ? 10.5 : 12.0;
       return Container(
         key: Key('fight_block_${name}_${g?.id ?? 'ally'}'),
         child: Transform(
@@ -422,16 +425,24 @@ class FightBlock extends StatelessWidget {
                     ],
                     Expanded(
                       child: wrap
-                          ? Text(name,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontFamily: InkFonts.display,
-                                  // Three foes on a 360 phone: a size down, so
-                                  // a long word is not cut in the middle.
-                                  fontSize: room.maxWidth < 120 ? 10.5 : 12,
-                                  height: 1.05,
-                                  color: inkPaper))
+                          ? ConstrainedBox(
+                              constraints: BoxConstraints(
+                                  minHeight: narrow ? nameSize * 1.05 * 3 : 0),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(name,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontFamily: InkFonts.display,
+                                        // Three foes on a 360 phone: a size
+                                        // down, so a long word is not cut in
+                                        // the middle.
+                                        fontSize: nameSize,
+                                        height: 1.05,
+                                        color: inkPaper)),
+                              ),
+                            )
                           : FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
@@ -459,17 +470,23 @@ class FightBlock extends StatelessWidget {
                           child: Icon(Icons.info_outline,
                               size: IconSize.inline, color: inkGrey)),
                   ]),
-                  if (wrap && (marks.isNotEmpty || ranked))
+                  if (wrap && (narrow || marks.isNotEmpty || ranked))
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(children: [
-                          for (final m in marks)
-                            _markChip(context, m, inkPaper),
-                          if (ranked) _rankMark(inkPaper, iconOnly: true),
-                        ]),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: narrow ? 20 : 0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(children: [
+                              for (final m in marks)
+                                _markChip(context, m, inkPaper),
+                              if (ranked) _rankMark(inkPaper, iconOnly: true),
+                            ]),
+                          ),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 4),
