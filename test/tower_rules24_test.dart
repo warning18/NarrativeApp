@@ -37,7 +37,7 @@ void main() {
   });
 
   test('a fight is told whether the spells kindle (a rules-23 climb: no)', () {
-    expect(const EncounterModifiers().towerKindlerSpells, isTrue);
+    expect(EncounterModifiers.none.towerKindlerSpells, isTrue);
     expect(
         const EncounterModifiers(towerKindlerSpells: false).towerKindlerSpells,
         isFalse);
