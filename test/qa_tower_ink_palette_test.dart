@@ -50,7 +50,10 @@ void main() {
               data.getUint8(i + 2);
           if (!_palette.contains(rgb)) bad.add(rgb);
         }
-        if (bad.isNotEmpty) {
+        // The cards' painted grounds are Art's colourful set, the user's pick
+        // of 21 December (v2.10.410): they keep their own colours; every
+        // other picture still keeps to the ink palette.
+        if (bad.isNotEmpty && !f.path.contains('card_bg_')) {
           foreign.add('${f.path}: ${[
             for (final c in bad.take(4))
               '#${c.toRadixString(16).padLeft(6, '0').toUpperCase()}'
