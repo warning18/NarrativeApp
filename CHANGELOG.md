@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.411+1493]
+
+- **The Tower's gear cards say only what matters** (UX, the user's "too many infos giving the same info").
+  - The details part keeps the effect with its comparison against what you wear, one line each ("ATK 5 +2", green better, red worse; no sign when you wear nothing in that slot).
+  - The slot icon, the worn piece's icon and the "vs your …" line are gone, and the word "Gear" gives way to the piece's own category (Weapon, Shield, Body, Head, Feet, Legs; Arme, Bouclier, Corps, Tête, Pieds, Jambes).
+
 ## [2.10.410+1492]
 
 - **The Tower's cards stand on Art's colourful grounds, and the loot pouches are smaller** (UX, the user's picks).
