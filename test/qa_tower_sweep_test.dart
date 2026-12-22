@@ -187,6 +187,11 @@ void main() {
   // sky plays in the fights); live (default): the app's rules.
   final weather = sweepEnv('TOWER_SWEEP_WEATHER', 'live') == 'on';
   if (weather) towerWeatherOverride = true;
+  // TOWER_SWEEP_WEATHER=off: the live rules without the floors' weather
+  // (the mechanics report's control).
+  if (sweepEnv('TOWER_SWEEP_WEATHER', 'live') == 'off') {
+    towerWeatherOverride = false;
+  }
   // TOWER_SWEEP_DOORS=on: rules 12 with the doors forced on (with WEATHER=on
   // too: rules 13, both).
   // TOWER_SWEEP_COINSINK=on: the coin sink (towerCoinSinkOn).
