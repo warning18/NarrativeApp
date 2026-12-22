@@ -464,10 +464,12 @@ class FightBlock extends StatelessWidget {
                     ],
                     // The numbers, the status marks and the intent are one tap
                     // away (the fighter's sheet): the plate says so.
-                    if (armor != null ||
-                        damage != null ||
-                        chips.isNotEmpty ||
-                        intent != null)
+                    // Three foes: no room for it; the plate itself opens the sheet.
+                    if (!narrow &&
+                        (armor != null ||
+                            damage != null ||
+                            chips.isNotEmpty ||
+                            intent != null))
                       const Padding(
                           padding: EdgeInsets.only(left: 4),
                           child: Icon(Icons.info_outline,
