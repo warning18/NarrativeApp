@@ -313,3 +313,88 @@ numbers, follows after 426 and 430.
 3. **Price the reroll**: through the class bars (the ladder's new Carver and Inker
    rules), not by cutting rolls.
 4. **"Hone or rest" at the bonfire, early**: the choice deckbuilder players love most.
+
+---
+
+## 9. Slice & Dice, and the companion as a second die
+
+The user's two questions of 22 December 2026:
+- compare the Tower with *Slice & Dice*, the mobile dice roguelike;
+- is the second die like the companion who joins the party in story mode?
+
+**The answer to the second is yes, and it changes the cost of the idea.**
+
+### 9.1 What *Slice & Dice* does (its public design)
+
+- **A party of five heroes, each one a die.** Each turn you roll the whole party, keep
+  some dice, reroll the rest a couple of times, then pick targets. Each hero's class
+  sets what its faces do: damage, shields, heals, mana for shared spells.
+- **Every enemy shows exactly what it will do**: how much damage, to which hero. The
+  game is reading that and answering it with the dice you rolled.
+- **Growth is a hero levelling into a new hero.** After some fights, a hero is replaced
+  by a stronger one of the same colour, picked from two (a whole new die). Items stick
+  onto a hero and change its faces.
+- **Runs are short** (about twenty fights), and modes and curses add rules for
+  replays.
+
+### 9.2 The Tower against *Slice & Dice*
+
+| | *Slice & Dice* | The Tower | What it suggests |
+|---|---|---|---|
+| Dice per turn | Five (the party) | **One** | The single biggest difference. Five dice make every turn a small puzzle (who shields, who strikes, what to reroll); one die makes it one decision. This is section 8's "one card a turn" |
+| Enemy intent | Exact damage and target, always shown | The foe's die and its move are shown; the wind-up's break line is not | Show the break line (a quarter of its health). *Slice & Dice* proves full information is fun on a phone |
+| Growth | A hero becomes a new, stronger hero (a whole new die), picked from two | Small steps: a skill on a face, a rank-up, a hone; the starters and kits by floor | The Tower has no "my die just became something new" moment. A companion who joins (9.3), or a die that evolves at a set floor, would give it |
+| Items | Stick onto a hero and change its faces | Gear adds stats; skills sit on faces | Close. The Tower's skill-on-a-face is *Slice & Dice*'s item-on-a-face |
+| Spells | Shared, paid by mana faces | Per calling, paid by mana (the Drawer's whole game) | Close |
+| Run length | ~20 fights | 30 floors, plus tables, events and doors | The Tower's climb is long. The ladder's lighter early floors help, and so does saving and resuming |
+| Replays | Modes, curses | Heat, the Descent | Heat that adds rules (section 4) is the *Slice & Dice* way |
+
+**What the Tower has that *Slice & Dice* lacks**: one hero to identify with, with a
+story; the class bars (Fury, ink, Edge, the Watchfire, Aim), which give the single die
+a goal across turns; the clans; and the card choice after each floor.
+
+### 9.3 The second die as a companion who joins the climb
+
+In the story fights the engine already runs a party:
+- the hero plus up to two companions, each with their own die (`signatureDiceId` in
+  `companions.json`), their own health, and their own lines (crit, dodge, knock-out);
+- the fight screen builds them (`fight_setup.dart`, `_fieldParty`);
+- the playthrough simulator plays them (`SimAlly`, `sim_companions.dart`);
+- the Tower's fights simply never seat one.
+
+So **a second die in the Tower can be a companion who joins the climb**: the same
+engine, the same screen and the same simulator, and nearly *Slice & Dice*'s party at a
+smaller size. That turns section 8's most expensive idea (two dice for one hero, a new
+fight engine) into a moderate one: seat an ally in the Tower's fights from a set floor.
+
+**How it could join, in the ladder's spirit**:
+- **When:** around floor 10-12, after the class's bar and starters are learned. It
+  arrives as a felt upgrade, the "my party just grew" moment *Slice & Dice* builds its
+  growth on.
+- **Who:** tied to the clans, which the ladder also opens at floor 10.
+  - The clan you swear to sends one of its fighters.
+  - Or the climb offers a choice of two companions, as *Slice & Dice* offers two heroes
+    (a calling that complements yours: a healer for the Carver, a shield for the
+    Drawer).
+  - Story companions could appear here too: Narrative's area.
+- **What it adds every turn:** two dice to read, keep and reroll; which one strikes and
+  which one guards. The class bars gain depth for free (two strikes fill Fury faster).
+- **Its own growth:** it levels with the floors, and a companion's die could evolve
+  once (at floor 20, say), the *Slice & Dice* "new hero" moment.
+- **Risk and readability:** a second health bar to watch, and the foe's blows now pick
+  a target. Both are already handled in story fights.
+
+**What it would take**:
+
+| Part | Who | Size |
+|---|---|---|
+| Seat an ally in the Tower's fights; its stats by floor; saved with the climb | Core | M |
+| The simulator: a companion from floor N, then measure and counterweight (foes face two dice) | Core | S/M (the sim already plays allies) |
+| Which companions, their join scene, lines | Narrative | M |
+| The party on the Tower's fight screen (the story's layout exists), the join moment | UX | S/M |
+
+**Balance**: large. A second die roughly doubles what the hero does in a turn, so the
+foes from that floor on need their own step. The simulator can measure it before
+anything is built. That's the next step I'd take: a prototype in the simulator, a
+companion seated from floor 10 or 12, measured per calling, with the counterweight
+that keeps the total win rate where it is.
