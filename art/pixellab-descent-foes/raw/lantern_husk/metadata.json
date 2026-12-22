@@ -1,0 +1,36 @@
+{
+  "group_id": "651fd062-2bf3-4c9c-a90f-9a9f4c9332dd",
+  "states": [
+    {
+      "character": {
+        "id": "216d5ac8-46d0-4400-976b-0204c4bf43bf",
+        "name": "Idle",
+        "prompt": "grim dark fantasy chibi pixel art, thick dark outline, a burnt-out hollow husk of an old lamp-bearer, a thin humanoid of dark grey ash and cracked clay in a tattered grey robe, a big old brass lantern for a head burning with a steady amber flame, glowing amber cracks, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T21:18:46.744447+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T21:21:26.234102"
+}

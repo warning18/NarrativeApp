@@ -1,0 +1,36 @@
+{
+  "group_id": "da8f0275-dcdf-46ad-abc7-82e18fa6a372",
+  "states": [
+    {
+      "character": {
+        "id": "dc0320f8-d69a-4fc4-abe9-0e11dfd4ecc0",
+        "name": "Idle",
+        "prompt": "grim dark fantasy chibi pixel art, thick dark outline, a hunched living plant monster of thick twisting pale lime green and yellow-green thorny vines with bright golden-yellow thorn tips, shaped like a thin humanoid, long grasping vine arms, a round head made of tight overlapping leaves with a big warm orange flower bud on top, no face, no skull, a bright light rim along its edges, chibi",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T21:18:43.966859+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T21:21:24.717656"
+}
