@@ -19,7 +19,8 @@
 // Every knob here is read behind `rules >= towerRoundTwoRules`: rules 1 to
 // 3 deal, give and fight as before. Pure, as the rest of lib/data/tower/.
 
-import 'tower_ladder.dart' show towerKeenEyePartOn, towerLadderOpen;
+import 'tower_ladder.dart'
+    show towerKeenEyePart, towerKeenEyePartOn, towerLadderOpen;
 import 'tower_doors.dart' show towerDoorTakenAt;
 import 'tower_bargains.dart' show towerCourtierHexOf;
 import 'dart:math';
@@ -154,6 +155,10 @@ TowerGambleHint towerGambleHintOf(TowerRun run, SimCharacter hero) {
   if (outcome == null ||
       !run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
     return TowerGambleHint.none;
+  }
+  // Keen Eye's trial form (A): the perk reads every gamble card's kind.
+  if (towerKeenEyePart == 'info' && run.wears(towerPerkKeenEye)) {
+    return TowerGambleHint.kind;
   }
   if (hero.perception >= towerGambleHintKind) return TowerGambleHint.kind;
   if (hero.perception >= towerGambleHintGood) {

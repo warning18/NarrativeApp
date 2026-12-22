@@ -103,3 +103,4 @@ bool towerKeenEyePartOn(String part) =>
 String? towerLadderCompanionModeOverride;
 String get towerLadderCompanionMode =>
     towerLadderCompanionModeOverride ?? 'full';
+String? get towerKeenEyePart => towerKeenEyePartOverride;
