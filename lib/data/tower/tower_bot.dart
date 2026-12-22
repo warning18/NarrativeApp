@@ -199,6 +199,17 @@ SimFightOutcome towerBotFight({
         'packs' => floor.floor >= from && floor.enemyIds.length >= 3,
         _ when window != null =>
           floor.floor >= from && floor.floor < from + window,
+        // 'oath:N': the sworn clan's fighter, the N floors after its oath.
+        _ when mode.startsWith('oath:') => () {
+            final n = int.tryParse(mode.substring(5)) ?? 3;
+            final sworn = [
+              for (final f in run.taken.keys)
+                if (run.taken[f]!.kind == TowerRewardKind.clanOath) f,
+            ]..sort();
+            return sworn.isNotEmpty &&
+                floor.floor > sworn.first &&
+                floor.floor <= sworn.first + n;
+          }(),
         _ => floor.floor >= from,
       };
   final allies = <SimAlly>[];
