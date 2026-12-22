@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.420+1502]
+
+- **The Tower names a die face in the player's language** (#1730). In the French game the smith, the place-a-skill ring and its "you lose…" line, the Dice tab and the face tips said "Slash 1", "Guard 1", "Attack 1" in English; they now read "Attaque 1", "Garde 1" as the fight does, and a Skill face reads "Compétence". A Skill face, or one worth nothing, has no number any more ("Skill 0" read oddly, in English too). In English a face keeps its own name where it had one ("Slash 1"). Text only; no rule, number or id changes.
+
 ## [2.10.413+1495]
 
 - **The Tower's cards get Art's details panels.** The lower half of each card now sits on a panel of its own material: parchment for a skill and a rank-up, leather for gear, linen for supplies, a slate page for a spell, and so on (Art's `card_panel_*` files; the words take the panel's safe area). The spell's slate page fills its whole frame, so the longest English and French spells show in full, with no "…". Gear cards keep only the effect and its comparison, with the piece's category word in place of the slot icon. The colourful grounds, the keyed emblems and the smaller loot pouches from the earlier versions are unchanged. Look only; no rule, number or id changes.
