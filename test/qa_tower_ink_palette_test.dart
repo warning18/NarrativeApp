@@ -21,6 +21,21 @@ const _palette = <int>{
   0xC9C2A6, 0xE7E1CD, 0x28283A, 0x8B9BA0,
 };
 
+/// The full Apollo 46 palette and its two core brights (docs/art/palette-apollo.md):
+/// the painted card grounds (card_bg_*, the user's colourful pick of 21
+/// December, v2.10.410) keep to it, as the ink pictures keep to [_palette].
+const _apollo = <int>{
+  0x172038, 0x253A5E, 0x3C5E8B, 0x4F8FBA, 0x73BED3, 0xA4DDDB, //
+  0x19332D, 0x25562E, 0x468232, 0x75A743, 0xA8CA58, 0xD0DA91, //
+  0x4D2B32, 0x7A4841, 0xAD7757, 0xC09473, 0xD7B594, 0xE7D5B3, //
+  0x341C27, 0x602C2C, 0x884B2B, 0xBE772B, 0xDE9E41, 0xE8C170, //
+  0x241527, 0x411D31, 0x752438, 0xA53030, 0xCF573C, 0xDA863E, //
+  0x1E1D39, 0x402751, 0x7A367B, 0xA23E8C, 0xC65197, 0xDF84A5, //
+  0x090A14, 0x10141F, 0x151D28, 0x202E37, 0x394A50, 0x577277, //
+  0x819796, 0xA8B5B2, 0xC7CFCC, 0xEBEDE9, //
+  0xF2C14E, 0xFFF6E0,
+};
+
 void main() {
   testWidgets('the Tower ink and card pictures keep to the one palette',
       (t) async {
@@ -48,12 +63,13 @@ void main() {
           final rgb = (data.getUint8(i) << 16) |
               (data.getUint8(i + 1) << 8) |
               data.getUint8(i + 2);
-          if (!_palette.contains(rgb)) bad.add(rgb);
+          // The painted grounds: Apollo; every other picture: the ink palette.
+          if (!(f.path.contains('card_bg_') ? _apollo : _palette)
+              .contains(rgb)) {
+            bad.add(rgb);
+          }
         }
-        // The cards' painted grounds are Art's colourful set, the user's pick
-        // of 21 December (v2.10.410): they keep their own colours; every
-        // other picture still keeps to the ink palette.
-        if (bad.isNotEmpty && !f.path.contains('card_bg_')) {
+        if (bad.isNotEmpty) {
           foreign.add('${f.path}: ${[
             for (final c in bad.take(4))
               '#${c.toRadixString(16).padLeft(6, '0').toUpperCase()}'
