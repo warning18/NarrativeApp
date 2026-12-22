@@ -8,6 +8,25 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.411+1493]
+
+- **The Tower's gear cards say only what matters** (UX, the user's "too many infos giving the same info").
+  - The details part keeps the effect with its comparison against what you wear, one line each ("ATK 5 +2", green better, red worse; no sign when you wear nothing in that slot).
+  - The slot icon, the worn piece's icon and the "vs your …" line are gone, and the word "Gear" gives way to the piece's own category (Weapon, Shield, Body, Head, Feet, Legs; Arme, Bouclier, Corps, Tête, Pieds, Jambes).
+
+## [2.10.410+1492]
+
+- **The Tower's cards stand on Art's colourful grounds, and the loot pouches are smaller** (UX, the user's picks).
+  - The painted grounds behind the cards' pictures (skill and rank-up, gear, supplies, dice, spells, purses) are Art's colourful set, in place of the ink one.
+  - On the pouch screen the gear, supplies, coins and gamble pouches are 72% as tall as they were; a clan's keeps its size.
+
+## [2.10.409+1491]
+
+- **The Tower's cards have new pictures and painted grounds** (UX with Art, the user's picks of 21 December).
+  - Every skill card shows the open technique book, the rank-up the book with an up-arrow, the stat point a raised fist, damage spells a scroll, supplies a flask and a bottle (no scroll). The nine old skill pictures are gone.
+  - Skills and rank-ups, gear, supplies, dice, spells and purses stand on Art's ink grounds (a stat point, a clan's gift, rare, fuse and gamble cards keep none). A gear card keeps its item's own picture, in full.
+  - The gear pouch on the pouch screen shows Art's anvil and sledge.
+
 ## [2.10.408+1490]
 
 - **Tower, the rare merchants' wares**: each of their nine wares now has its own icon instead of the same star. The relic and the Phoenix Sigil show their own item, the two dice wares a die, and the rest have new pictures: two lines made one, a rank chosen, a line struck out, two knots on one face, the end of a candle.
