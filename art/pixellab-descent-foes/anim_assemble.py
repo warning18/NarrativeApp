@@ -25,7 +25,9 @@ f=ImageFont.truetype('assets/fonts/PixelifySans-Regular.ttf',12)
 S=3;B=Image.new('RGB',(N*(w*S+8)+10,2*(h*S+30)+10),(40,60,70));d=ImageDraw.Draw(B)
 for r,clip in enumerate(['idle','attack']):
     t=takes[clip];kk=keys.get(clip,foe);e=J[f'{kk}_{clip}'][t];ox,oy=e['off']
-    fr=[despeck(snap(Image.open(f'art/pixellab-descent-foes/anim/raw/{kk}_{clip}_{t}/f{i}.png').convert('RGBA').crop((ox,oy,ox+w,oy+h)))) for i in range(N)]
+    MIR=foe in ('moss_warden','bone_keeper')
+    fl=lambda x:x.transpose(Image.FLIP_LEFT_RIGHT) if MIR else x
+    fr=[despeck(snap(fl(Image.open(f'art/pixellab-descent-foes/anim/raw/{kk}_{clip}_{t}/f{i}.png').convert('RGBA').crop((ox,oy,ox+w,oy+h))))) for i in range(N)]
     fr[0]=src.copy();print(foe,clip,'feet',[foot(x) for x in fr],'still',foot(src),'opaque px',[int((np.array(x)[...,3]>0).sum()) for x in fr])
     st=Image.new('RGBA',(w*N,h),(0,0,0,0))
     for i,x in enumerate(fr):st.paste(x,(i*w,0))

@@ -409,3 +409,5 @@ Jaguar mirrored by code to face left (toward the hero); the other 12 face the fr
 
 ## Green Descent guardian animations (22-23 Dec)
 `animate_image` from each south still padded to 64x64, 8 frames, 1 gen a clip (`art/pixellab-descent-foes/anim.py`, `anim_fetch.py`, `anim_assemble.py`: crop back, snap to the still's palette, frame 0 = the still, specks cleared). First pass 8 gens (idle + attack x4); redone 4 attacks/idles that ended in smoke, bursts or an explosion with a stricter "no effects" prompt (4) plus 2 tries for the sentinel's attack (swing instead of smash) = 14. Descent total 47 of the cap 55 (stills 33 + clips 14). Files: `art/handoff/descent-foes/` (13 stills, 4 x idle + attack strips, json, BRIEF.md). Board `docs/art/boards/descent-guardians-anim.png`, GIFs `descent-anim-<id>-{idle,attack}.gif`.
+
+Mirrored moss_warden and bone_keeper by code (still, idle, attack) so the blows land toward the hero on the left; 0 gens; hand-off folder refreshed. Descent cost stays 47 of 55.

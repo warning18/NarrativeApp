@@ -9,7 +9,9 @@ src={'howler_pack':BS+'howler_pack_clean.png','leafcutters':BS+'leafcutters3_0.p
 plate={'howler_pack':'hall','leafcutters':'hall','jaguar':'hall','thorn_liana':'hall','caiman':'rootstair','strangler_fig':'rootstair','crow_expedition':'rootstair','relic_hunters':'nave','lantern_husk':'nave','moss_warden':'hall','stone_sentinel':'hall','bone_keeper':'cistern','waking_finger':'hand'}
 ims={}
 for k,f in src.items():
-    im=Image.open(f).convert('RGBA');a=np.array(im);op=a[...,3]>0
+    im=Image.open(f).convert('RGBA')
+    if k in ('moss_warden','bone_keeper'):im=im.transpose(Image.FLIP_LEFT_RIGHT)  # weapon toward the hero (left)
+    a=np.array(im);op=a[...,3]>0
     rgb=a[...,:3][op];cols,inv=np.unique(rgb,axis=0,return_inverse=True);assert len(cols)<255,k
     p=np.zeros(a.shape[:2],np.uint8);p[op]=inv.reshape(-1)+1
     out=Image.new('P',im.size);pl=[0,0,0]+cols.flatten().tolist();out.putpalette(pl+[0]*(768-len(pl)));out.putdata(p.flatten().tolist())
