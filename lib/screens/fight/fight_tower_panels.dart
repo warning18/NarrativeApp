@@ -652,7 +652,19 @@ extension _TowerPanels on _FightScreenState {
         Text('${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
             style: label),
         const SizedBox(width: 12),
-        if (!any)
+        if (!any &&
+            _towerTipInStrip &&
+            _faceTipBox() != null &&
+            _faceTip != null)
+          Expanded(
+            child: Text(_faceTip!,
+                key: const Key('fight_face_tip'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose, fontSize: 12, color: inkGold)),
+          )
+        else if (!any)
           Expanded(
             child: Text(tr(ref, 'dice_kept_none'),
                 style: const TextStyle(
