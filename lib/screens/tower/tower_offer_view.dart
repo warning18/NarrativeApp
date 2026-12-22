@@ -64,6 +64,7 @@ import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
 import 'tower_motion.dart';
+import 'tower_tabs_clear.dart';
 
 /// What a card reads: its kind, its name and what it does.
 class TowerCardText {
@@ -1110,7 +1111,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       if (levelUp)
         Padding(
           // Room for the bookmark tabs at the top right.
-          padding: const EdgeInsets.only(left: 8, right: 150),
+          padding: const EdgeInsets.only(left: 8, right: towerTabsReach),
           child: InkSeasonBehind(
               minWidth: 0,
               tight: true,
@@ -1119,9 +1120,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   levelLabel: tr(ref, 'level_field_label'))),
         )
       else
-        Padding(
-          padding: const EdgeInsets.only(right: 150),
-          child: InkSeasonBehind(
+        // Beside the tabs, shrunk a little, or below them (2.10.417).
+        TowerTabsClear(
+          lines: [
+            (
+              tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+              theme.textTheme.headlineSmall
+            ),
+          ],
+          builder: (shrink) => InkSeasonBehind(
             minWidth: 0,
             tight: true,
             child: FittedBox(
@@ -1142,7 +1149,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           // not a column of one word a line beside them.
           padding: EdgeInsets.only(
               top: !levelUp && narrow ? 36 : 4,
-              right: levelUp || narrow ? 0 : 150),
+              right: levelUp || narrow ? 0 : towerTabsReach),
           child: InkSeasonBehind(
             minWidth: 0,
             tight: true,
@@ -1373,9 +1380,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               children: [
                 // Clear of the bookmark tabs at the top right (the title
                 // shrinks to the room beside them, the line under it wraps).
-                Padding(
-                  padding: const EdgeInsets.only(right: 150),
-                  child: Column(
+                TowerTabsClear(
+                  lines: [
+                    (
+                      tr(ref, 'tower_cleared')
+                          .replaceAll('{n}', '${widget.run.floor}'),
+                      theme.textTheme.headlineSmall
+                    ),
+                  ],
+                  builder: (shrink) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         FittedBox(
