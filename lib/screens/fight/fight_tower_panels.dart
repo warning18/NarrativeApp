@@ -53,7 +53,8 @@ extension _TowerPanels on _FightScreenState {
     // panel is a tag's height taller for them.
     final partyH = (figures
             ? (partyLone ? (roomy ? 142.0 : 108.0) : (tall ? 192.0 : 132.0))
-            : 80.0) +
+            // Slim: the hero's card whole, its armour row too (2.10.432).
+            : 90.0) +
         spare * 0.45;
     final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
     // The figure the picked die is aimed at (a foe it strikes, a hero it

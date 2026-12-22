@@ -845,6 +845,7 @@ extension _FightControls on _FightScreenState {
                   ? Palette.flame.shade900
                   : Palette.aimGreen,
           anchor: _memberAimKey(heroes.first.id),
+          middle: !FigureAnchors.hasSprite(_figureKey(heroes.first.id)),
         ),
       ValueListenableBuilder<int>(
         valueListenable: tick,
