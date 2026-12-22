@@ -93,3 +93,13 @@ double get towerLadderCompanionStep => towerLadderCompanionStepOverride ?? 1.0;
 String? towerKeenEyePartOverride;
 bool towerKeenEyePartOn(String part) =>
     towerKeenEyePartOverride == null || towerKeenEyePartOverride == part;
+
+/// The companion trial's form: 'full' (every round from its floor), 'third'
+/// (acts one round in three), 'bosses' (the floor-20 and floor-30 bosses
+/// only), 'packs' (fights of three foes or more, from its floor), 'window:N'
+/// (N floors from its floor), 'own' (the hero's own second die: its faces
+/// and damage, never aimed at). Null: 'full'.
+@visibleForTesting
+String? towerLadderCompanionModeOverride;
+String get towerLadderCompanionMode =>
+    towerLadderCompanionModeOverride ?? 'full';

@@ -110,6 +110,12 @@ class SimAlly {
   final int luck;
   final int wisdom;
   final int perception;
+
+  /// The companion trial's lighter forms (tower_ladder.dart): never aimed at
+  /// by the foes (the hero's own second die), and acting every [actEvery]
+  /// rounds only (1: every round).
+  bool untargetable = false;
+  int actEvery = 1;
   final List<Map<String, dynamic>> faces;
 
   /// The skills their faces may cast: their unlocked ones and the die's.

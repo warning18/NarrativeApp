@@ -1216,6 +1216,7 @@ extension _SimFightPartyTurn on _SimFight {
     guardian = null;
     for (final a in allies) {
       if (a.isKnockedOut || a.stunned || a.faces.isEmpty) continue;
+      if (a.actEvery > 1 && rounds % a.actEvery != 0) continue;
       alliesActing++;
       var face = rollDie(a.faces, random);
       for (var r = 1; face.type == 'Empty' && r < _maxRolls; r++) {

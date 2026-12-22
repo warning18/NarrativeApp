@@ -187,12 +187,43 @@ SimFightOutcome towerBotFight({
   // The companion trial (tower_ladder.dart): an ally from its floor.
   final companionFrom = towerLadderCompanionFrom;
   final companions = towerLadderCompanions;
+  final mode = towerLadderCompanionMode;
+  final from = companionFrom ?? 0;
+  final window =
+      mode.startsWith('window:') ? int.tryParse(mode.substring(7)) ?? 3 : null;
   final withCompanion = companionFrom != null &&
       companions != null &&
       companions.isNotEmpty &&
-      floor.floor >= companionFrom;
+      switch (mode) {
+        'bosses' => floor.kind == TowerFloorKind.boss && floor.floor >= 20,
+        'packs' => floor.floor >= from && floor.enemyIds.length >= 3,
+        _ when window != null =>
+          floor.floor >= from && floor.floor < from + window,
+        _ => floor.floor >= from,
+      };
   final allies = <SimAlly>[];
-  if (withCompanion) {
+  if (withCompanion && mode == 'own') {
+    // The hero's own second die: its faces and damage, never aimed at.
+    allies.add(SimAlly(
+      id: 'second_die',
+      professionId: hero.professionId,
+      maxHealth: 1 << 20,
+      currentHealth: 1 << 20,
+      damage: hero.baseDamage,
+      armor: 0,
+      dexterity: hero.dexterity,
+      luck: hero.luck,
+      wisdom: hero.wisdom,
+      perception: hero.perception,
+      // The die's plain faces (the skills placed on it are not carried: a
+      // simplification of the trial).
+      faces: List.of(hero.diceFaces),
+      skills: {
+        for (final id in hero.unlockedSkillIds)
+          if (data.skills[id] != null) id: data.skills[id],
+      },
+    )..untargetable = true);
+  } else if (withCompanion) {
     final ids = companions.keys.toList()..sort();
     final pick = towerLadderCompanionPick;
     final id = pick == 'seed' || !companions.containsKey(pick)
@@ -204,7 +235,8 @@ SimFightOutcome towerBotFight({
         professions: data.professions,
         gameConfig: data.gameConfig,
         dice: data.dice,
-        skills: data.skills));
+        skills: data.skills)
+      ..actEvery = mode == 'third' ? 3 : 1);
   }
   final outcome = simulateSimFight(
     allies: allies,

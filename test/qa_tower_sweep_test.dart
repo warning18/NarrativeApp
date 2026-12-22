@@ -341,6 +341,8 @@ void main() {
     towerLadderCompanionsOverride =
         jsonDecode(File('assets/gamedata/companions.json').readAsStringSync())
             as Map<String, dynamic>;
+    final mode = sweepEnv('TOWER_SWEEP_COMPANION_MODE', '');
+    if (mode.isNotEmpty) towerLadderCompanionModeOverride = mode;
     final pick = sweepEnv('TOWER_SWEEP_COMPANION_PICK', '');
     if (pick.isNotEmpty) towerLadderCompanionPickOverride = pick;
     final step = double.tryParse(sweepEnv('TOWER_SWEEP_COMPANION_STEP', ''));

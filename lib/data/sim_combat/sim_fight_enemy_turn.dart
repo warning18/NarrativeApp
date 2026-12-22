@@ -295,7 +295,7 @@ extension _SimFightEnemyTurn on _SimFight {
       if (allies.isNotEmpty) {
         final standing = <SimAlly?>[
           null,
-          ...allies.where((a) => !a.isKnockedOut),
+          ...allies.where((a) => !a.isKnockedOut && !a.untargetable),
         ];
         struck = standing[random.nextInt(standing.length)];
         final keeper = guardian;
