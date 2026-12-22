@@ -3,12 +3,67 @@
 Asked by the user through the Manager on 22 December 2026: play every mechanic of the Tower, say how it is best played, then what to improve. Written without
 reading Core's report on the same subject.
 
-**In short.** The Tower is good to look at and its choices between fights (doors, checks, merchants) are clear. What it does not do is **tell a player how their calling wins.**
-Each calling has a strong engine, and I found each one by accident: the Drawer's free lines, the Kindler's overheal, the full meters whose payoff the preview hides.
-Four things are plainly broken, two of them serious: **the Perks can never be opened by a new player** ([#1740](https://github.com/warning18/narrativeapp/issues/1740)) and
+**In short.** The Tower is good to look at and its choices between fights (doors, checks, merchants) are clear. What it does not do well is **tell a player how their calling wins.**
+Each calling has a strong engine. Vica's practice fight explains most of them, once, and can be tapped through without a roll (#1747); the climb itself never repeats them, and nothing tells the Kindler's.
+Four things in the climb are plainly broken, two of them serious: **the Perks can never be opened by a new player** ([#1740](https://github.com/warning18/narrativeapp/issues/1740)) and
 **a boon bought in the Market is chosen for you** ([#1741](https://github.com/warning18/narrativeapp/issues/1741)).
 
+# For a newcomer
+
+Read as someone who has never played such a game: a new save for each calling, the practice fight accepted, floors 1 to 5, using only what the screen says. It is my reading in that role, not a test with real newcomers.
+
+**Three answers first.** *Does the game say the goal?* **No.** The menu says "A climb apart from your story", the door "Would you like to enter?", the floor "Floor 1 of 30". Nobody says what is at the top, or that reaching it is winning.
+*What happens when you die?* You find out by dying. Then the end screen is honest: "Coins left: 4 (lost)", "Ash Marks banked: 5" ([picture](tower-mechanics-2.10.411/end-screen.png)).
+*What is kept?* The marks and the mastery points are shown; that **the skills, dice and gear are gone** is never said, only "The stair keeps what you could not carry".
+
+**The lesson is good, and easy to miss.** Vica's sentences are the clearest in the game. But her "Roll your die. Go on, I will wait" has a **Next** button: tapping it leaves the die unrolled, and ten more bubbles explain a "?"
+and an empty bar ([picture](tower-mechanics-2.10.411/vica-no-roll.png), [#1747](https://github.com/warning18/narrativeapp/issues/1747)). I went through all five lessons that way without rolling once. And the lesson is not in the climb: after it, the same facts are nowhere.
+
+## In order: where a newcomer stops
+
+| Screen | What stops them | They will believe | Lightest fix |
+|---|---|---|---|
+| Choosing a people | "+4 CON, +2 STR, +1 ARM": not one is explained. "Hard to kill" is clear | More plus signs is better | Keep the sentence, hide the numbers behind the (i) (S, UX) |
+| Choosing a calling | "Edge sharpens two sure crits", "one piercing Called Shot", "a Watchfire that burns back". Blind choice: nothing says which is easy to start with | That Kindler is "the healer", so weak alone. He went furthest | "Good first choice" on the Kindler or the Carver; one plain sentence each: "Rerolls to charge one big hit" (S, Narrative) |
+| "Weapon accent · rank 4 · 300 points" | A lock over the hero's feet, before a single fight | That something is missing | Hide it until rank 1 (S, UX) |
+| Practice, first bubble | "Skip" and "Next" | That a tutorial is for reading | No Next on a gesture (S, Core) |
+| Practice, starters | "Your starters. Set Your Feet works from floor 1, True Edge from floor 5, Blood Price from floor 10": six new names in two lines, no meaning | That they must remember them | Drop the step; show each when it opens (S, Narrative) |
+| Practice, last bubble | "the Heat, the doors, the merchant by the fire": Heat is locked until a first win | That Heat is around the corner | "Thirty floors. The top is the prize. Fall, and you keep your marks." (S, Narrative) |
+| Floor 1, the fire | "Double-tap your hero" is the only instruction, and opens an empty gear page. The flag is the way on, and says so only once tapped | That they are doing it wrong | "Tap the flag to fight", first (S, UX) |
+| Before the fight | "(scaled to level 1)", "Mana 4/4 · Spells: —", "Equipped Die · Lucky Die" | That mana matters to a Carver | Cut the line when there are no spells; cut "scaled" (S, UX) |
+| First fight | Squares at the top (0/3, 1), a purple tile, a tick on the health bar, "×3" by the foe, Dodge, Crit, Block 3%, "FAST OFF", "Kept 0/1" all arrive in the first three floors | That ×3 means the foe hits three times. It is its **weakness** | Show the tile and the ×3 with a word the first time: "weak to lightning" (M, UX) |
+| First roll | "Attack 3": is it good? The foe's bar turning grey is the best explanation there is | | Keep it; it is the right idea |
+| Rerolling | Nothing says why you would reroll a decent strike. For every calling this **is** the game | That a reroll is for a bad roll | The bar pulses when a roll feeds it, with "+1" and, once, "rolled away faces count" (S, UX) |
+| First pouch | Three backs and no words until one is lifted | That it is luck | The three words under the backs: Gear, Supplies, Wager (S, UX) |
+| First cards | "ARM 1", "Light Resist 1", "Earth Dmg 1" | | "Armour 1"; the resistances in small (S, UX) |
+| Floor 2, weather | "Not yet legible. Enough Perception, and their dice show." | That something is broken | "Your Perception is too low to read the foes' dice." (S, Narrative) |
+| Floor 2, sudden event | "A stair in the wall… an Elite stands in the fight's place" | That Elite is a rank of theirs | "a much stronger foe" the first time (S, Narrative) |
+| "Choose a clan" | Three banners. "Craft, restraint, blades by invitation. Standing 0/6. STR · CON" ([picture](tower-mechanics-2.10.411/clan-info.png)). **The blindest choice of the climb** | That it is for life | See "Clans" |
+| "Level 2" | "Choose one card. A skill also raises a stat by 1", a radar with eight unnamed icons, a skill that tells a story | Prettier picture, better card | The skill's effect in numbers (#1744); the radar only for a stat card (S, UX) |
+| "Place your new skill" | "Tap a face to put it there. Locked faces keep their skill." and a red line: "Holy Light is lost for the rest of the climb" | That taking a skill was a mistake | "Your die has six sides. Which one becomes Radiant Judgment?" (S, Narrative) |
+| Floor 4, doors | The clearest screen so far. "d20", "a Hex", "Shrine", "Parley" are new words | | "Talk your way past" under Parley (S, Narrative) |
+| Death | "Wardens ask for a word. You offered a die." A joke, no reason | That it was bad luck | The reason first: "Brine Jack hit for 9 twice; you had no potion" (S, Narrative) |
+
+## Words used before they are explained
+
+**Never explained in floors 1 to 5:** Edge, Aim and Fire once the practice is over · crit · pierces · Flurry · Trail · Elite · Warden · Hex · affix names as "Frenzied" in a title · doctrines ("The Short Con", "The Writ") · Standing 0/6 · STR, DEX, CON, WIS, INT, CHA, PER ·
+Resist · d4 to d12 · oath ("Unsworn") · Marks ("The Ash Marks you earn buy perks", which they do not, #1740) · mastery · Refusals.
+**Explained, but only behind a tap nobody suggests:** Fury and Watchfire (the small flame), Momentum and the Tide (the hero's sheet), every face of the die (hold the die: a very good sheet, [picture](tower-mechanics-2.10.411/die-sheet.png)).
+**Two words for one thing:** starters / First strokes · Strike / Slash / Attack · mana / ink · guard / Defend / Ward · spells / Lines · Level 2 / rank.
+
+## The five lightest fixes for a newcomer
+
+1. The goal, in one line at the door: "Thirty floors. Climb as far as you can; what you learn is kept, what you carry is not." (S, Narrative)
+2. No Next where Vica asks for a gesture (S, Core).
+3. "Tap the flag to fight" on the first landing (S, UX).
+4. "Hold the die to read it", said by Vica: it opens the best explanation in the game (S, Narrative).
+5. In fights, show less at first: Momentum, FAST, Kept and the odds from floor 3 or 4 on (M, UX).
+
+---
+
 ## How it was played, and what that is worth
+
+*Corrected the same evening:* the first version said that nothing explains faces rolled away, free lines or a scattered Aim. My first climbs had the practice fight switched off for four callings; Vica does say these. The advice stands: repeat it in the fight.
 
 The real app, kept open and driven tap by tap (`test/qa_tower_hand_test.dart`), 412 x 860, English, on the live layout, with the real foes and real dice. New saves with nothing
 unlocked. Every kind of decision was made by hand first. After the first few floors, **routine rounds were played by a small script applying the rule I had just worked out**
@@ -33,7 +88,7 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 ## Carver (warrior): Fury
 
 1. **Told:** "Front line: carves Fury, then a heavy blow", and, behind a tap on a small flame icon: "Each hit you land, and each blow that reaches you, adds 1. At 5 the next damaging face is a
-   heavy blow x2.5". It does **not** say that a striking face adds Fury even when you roll it away, which is the whole engine. The Carver is the only calling with no (i) beside its bar.
+   heavy blow x2.5". Vica's practice adds the engine, once: "a face you roll away keeps its notch". The fight never repeats it, and the Carver is the only calling with no (i) beside its bar.
 2. **Best play:** roll; unless it kills, reroll twice to collect Fury from the faces that go by; at five, confirm the first damaging face, a skill if possible (Bastion Slam showed 8 and dealt
    20). **Wrong first:** I confirmed every decent strike and had two Fury by the third round.
 3. **Feel:** the heavy blow lands well. Getting there is slow, and the Guard face **keeps itself and ends the rerolls**, so about one round in five (18 of 90) ended on a Guard I had not chosen. The weakest of the five
@@ -43,8 +98,8 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 
 ## Drawer (mage): ink and lines
 
-1. **Told:** "Pours ink, draws lines; frail up close". The Lines page gives each line's effect and cost, the best explained thing in the Tower. Nothing says that **drawing a line does not use up the
-   die**, or that you may draw several in a round.
+1. **Told:** "Pours ink, draws lines; frail up close". The Lines page gives each line's effect and cost, the best explained thing in the Tower. Vica says to draw "between rolls, before you confirm", and that poured ink stays. The fight does not repeat
+   it, and nobody says that you may draw several in a round.
 2. **Best play:** each round, open Lines and draw Sharp Stroke (2 ink) before anything else, reroll to pour more ink, draw again, then confirm. It hit for 10 when a strike did 4, one-shot a 19-health
    foe on floor 4 and beat the floor-5 Warden in one round, the floor-10 boss in five. Keep Frost Flick for a third stack. **Wrong first:** I treated him as a striker. The first climb died on floor 2
    (12 health against an Elite) and the second was at 1 health on floor 3 with the ink full.
@@ -55,7 +110,7 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 
 ## Inker (rogue): Edge
 
-1. **Told:** "Edge sharpens two sure crits". In a fight, **nothing** explains Edge: the (i) lists the First strokes, which say "carves 1 Edge **too**", as if you knew the rest. Only Vica's practice fight says it.
+1. **Told:** "Edge sharpens two sure crits". In a fight, **nothing** explains Edge: the (i) lists the First strokes, which say "carves 1 Edge **too**", as if you knew the rest. Vica's practice fight says it well ("each striking face adds 1 the moment it lands, rerolls too"); after it, nowhere.
 2. **Best play:** reroll to gather Edge (a strike or, once a round, any face), then at five confirm a skill, not a plain strike: Backstab showed 18 and dealt 30. **Wrong first:** I confirmed at three or four
    Edge because the number looked good.
 3. **Feel:** the most exciting. The floor-10 boss fell to a full-Edge strike with 4 health left, the best moment of the whole session. The bar is too dark to read (#1731).
@@ -65,7 +120,7 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 ## Kindler (cleric): Fire
 
 1. **Told:** "Heals and shields; a Watchfire that burns back", and behind a small flame icon: "Healing past full feeds a fire that takes blows first; what is left at the round's turn burns the enemy for x2".
-   Clear, but hidden, and it reads as a bonus. It is the engine.
+   Clear, but hidden, and it reads as a bonus. It is the engine. Vica explains the fire but not that healing at full health feeds it.
 2. **Best play:** at full health, cast **Mending Light twice before confirming**: 4 mana for 10 Fire, which soaks 10 damage or burns for 20, and the die is still yours. A 30-health foe was gone in two rounds. Mana faces keep
    it going. **Wrong first:** I went to floor 19 striking with Holy Light and Radiant Judgment and never fed the fire on purpose. I found the combo only when I went looking for it, after that climb.
 3. **Feel:** played as a striker: safe, strong, dull. Played with the fire: clever. A healer who wants to be at full health is a fine idea, and the game keeps it to itself.
@@ -75,11 +130,35 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 
 ## Tracker (ranger): Aim
 
-1. **Told:** "Careful aim for one piercing Called Shot". At five the bar says "CALLED SHOT x1.5 · pierces", the only calling that names its payoff on the bar. Nothing says that a reroll at full Aim can **lose** it.
+1. **Told:** "Careful aim for one piercing Called Shot". At five the bar says "CALLED SHOT x1.5 · pierces", the only calling that names its payoff on the bar. Vica warns that a reroll at full Aim can **lose** it ("confirm rather than reroll!"); I had skipped her lesson, and the fight itself did not stop me.
 2. **Best play:** reroll to gather Aim, and at five confirm the first strike at once. **Wrong first:** at five I rerolled for a better face, got a Guard, and the Aim scattered.
 3. **Feel:** the idea is good, the reward is small: x1.5 on a 5 is 8, after a round of preparing. Long fights: 8 to 11 rounds against one foe on floors 4 and 8, so most potions went there.
 4. **Bugs:** #1745.
 5. **Improve:** (a) "Reroll scatters your Aim" on the button when the bar is full (S, UX); (b) x2, or keep one Aim after the shot (S, Core, to simulate); (c) the pierce shown against armour (S, UX).
+
+---
+
+# ClansTen climbs on new saves, following one clan on purpose in each (played with the script described below, my choice of clan): **27 Level Ups.**
+
+| Following | Climbs | Offers | The clan was missing | Highest standing | Ended on floor |
+|---|---|---|---|---|---|
+| Compact (Carver) | 2 | 4 | 0 | 3 | 5, and one still going past floor 7 |
+| Mire (Tracker) | 2 | 4 | 0 | 3 | 5, 10 |
+| Dominion (Drawer) | 2 | 7 | 3 | 2 | 9, 11 |
+| Vigil (Kindler) | 2 | 7 | 3 | 2 | 12, 10 |
+| Crows (Inker) | 2 | 5 | 2 | 2 | 9, 6 |
+
+- **Which three?** Drawn from the clans the hero can meet. The dwarf Carver knows only three, so it was the same three every time (Dominion, Vigil, Compact). With four or five, **the clan I followed was missing 8 times out of 27**, and
+  once twice in a row. Dominion was on offer 21 times out of 27, the Crows the least.
+- **Did the choice feel real?** The first one no: three mottos and two abilities. From the second on it is obvious (the one you began) or impossible (it is not there). It never felt like weighing two good things.
+- **Can you tell what a clan is good for before choosing?** No. "Patience, courtesy, secrets kept" does not say Tracker, and the two abilities are the only clue. What came out: the Vigil dealt Quick Heal three times out of four, the Crows Venom Hex three times
+  out of three, the Mire animals twice; the Dominion a bit of everything. **The clans do have a taste; the screen keeps it secret.** Stoneskin upgrades came from everyone (all dwarves).
+- **Do rivals matter?** Lifting a skill shows "Vigil +2 · Dominion -1 · Mire -1…": a price in a currency nobody has explained. One skill from a rival took a point back from two other clans. A rival then "races you up" once ("you took gifts from their enemies"), which is a nice touch.
+- **The oath** never came in these ten climbs: it opens after the floor-10 boss, and only two went past. In the first round it came at floor 15 with standing 2 and 3 of 6. "Swear to Lantern Dominion?" does not say what you gain or give up. It gave a die.
+  **Not worth following a clan for,** as a new player: six standing is out of reach, and the reward is not named.
+
+**Improve:** (a) under the motto, what the pouch leans to: "Heals and armour" (S, Narrative); (b) the clan you hold most standing with is always among the three (S, Core, to simulate); (c) what standing gives, at 2, 4 and 6, on that same card (S, UX);
+(d) the oath's gain and price before "Swear" (S, UX/Narrative); (e) at standing 0, skip the minus signs (S, UX).
 
 ---
 
@@ -134,7 +213,7 @@ Five more climbs were lost on floor 1 because I closed the app during a fight, w
 Seen and taken: gear, supplies, purse (coins), skill, upgrade (rank-up), training (a stat), die, spell or line, rule, clan oath. Rules ("Grudge: every setback and every bargain sharpens your blows",
 [picture](tower-mechanics-2.10.411/rule-card.png)) read well but give no figure either. **Not met in play: fusions, the rare cards and the clan's gifts beyond skill cards.**
 
-## Clans, oaths, standing
+## Oaths and standing (see also "Clans" above)
 
 - **Told:** a motto and three nouns ("Coin, contracts, the long game") and two abilities. Not what a clan's pouch leans towards, nor what the oath **does** or costs: "Lamps lit, books closed: it will keep you". I swore blind, and got a die.
 - Taking one clan's card lowers others by 1, told by a toast after the fact. The toast lies over "Go through" and took my tap (#1744).
@@ -153,7 +232,7 @@ Seen and taken: gear, supplies, purse (coins), skill, upgrade (rank-up), trainin
 ## Not reached or not played
 
 Floors 20 to 30 and the last boss; fusions, rare cards, gambles beyond the pouch, the smith, the three rare merchants (the L3 bought from them); clan ranks 4 and up, mastery past rank 2, Heat past one floor,
-the Descent below depth 5; the practice fight for every calling but the Inker; sound and touch. The app ran as a test on a computer: how it feels in the hand, and how long a round takes, need the phone.
+the Descent below depth 5; sound and touch. The app ran as a test on a computer: how it feels in the hand, and how long a round takes, need the phone.
 
 ---
 
@@ -164,7 +243,8 @@ the Descent below depth 5; the practice fight for every calling but the Inker; s
 [#1742](https://github.com/warning18/narrativeapp/issues/1742) closing the app in a fight ends the climb (the user's call) ·
 [#1743](https://github.com/warning18/narrativeapp/issues/1743) the sealed bundle and the bag (UX/Core) ·
 [#1744](https://github.com/warning18/narrativeapp/issues/1744) cards and screens that say too little (UX/Narrative) ·
-[#1745](https://github.com/warning18/narrativeapp/issues/1745) the preview without the payoff (UX/Core).
+[#1745](https://github.com/warning18/narrativeapp/issues/1745) the preview without the payoff (UX/Core) ·
+[#1747](https://github.com/warning18/narrativeapp/issues/1747) Vica's Next skips the gestures (Core/UX).
 Guards: `qa_tower_perks_open_test` and `qa_tower_market_boon_test`, both failing on this version and skipped until the fix.
 
 # The ten first improvements, ranked
@@ -174,8 +254,8 @@ Guards: `qa_tower_perks_open_test` and `qa_tower_market_boon_test`, both failing
 | 1 | Open the Perks to new players (#1740) | S | Core |
 | 2 | Show the boon's three cards in the Market (#1741) | S | UX |
 | 3 | The full meter's payoff in the damage preview (#1745) | M | UX, Core |
-| 4 | What a skill does, in numbers, on its card and when placing it | M | UX, Core |
-| 5 | Each calling's engine in one line where it is used: the (i) opens on the core, Lines say they are free, Mending Light says "+5 Fire" at full health | S | UX, Narrative |
+| 4 | What a skill does, in numbers, on its card and when placing it: the sheet shown when you hold the die already has them | M | UX, Core |
+| 5 | Each calling's engine where it is used: no Next on Vica's gestures (#1747), the (i) opens on the core, Lines say they are free, Mending Light says "+5 Fire" at full health | S | Core, UX, Narrative |
 | 6 | Do not lose a climb to a closed app: resume the same fight with the same dice (#1742) | M | the user, then Core |
 | 7 | Packs of three: two foes act each round, and their names can be read (#1727) | S to simulate | Core, UX |
 | 8 | A wind-up always seen the round before it lands | S | Core, UX |
