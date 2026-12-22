@@ -13,12 +13,16 @@ D={
 'hand4':S+"a colossal grey stone hand of a buried giant reaching up out of the ground with four stout fingers curled and the long index finger raised and pointing up, clearly a hand, knuckles and fingernails carved in cracked stone, moss between the fingers, thin amber glowing cracks",
 'jaguar2':S+"a golden-orange jaguar with bold black rosette spots prowling toward the viewer, a pale cream chest, glowing green eyes, bright warm rim light along its back, chibi",
 'caiman2':S+"a big grey-brown olive caiman crocodile lying low seen from the front and above, a pale cream throat and open jaws with white teeth, bumpy back with pale ridges, a bright amber eye, a light rim along its back, chibi",
+'jaguar3':S+"a huge heavy muscular adult golden jaguar with bold black rosette spots, thick neck and broad shoulders, body low to the ground in a prowling crouch with head lowered toward the viewer, filling the whole picture width, green eyes, bright warm rim light along its back, not a kitten, not cute, menacing",
+'hand5':S+"a colossal grey stone hand of a buried giant reaching up out of the ground with the long index finger raised, big and tall filling the whole picture, clearly a hand with knuckles and fingernails, cracked light grey stone with a bright pale rim light on its edges and strong glowing amber light in every crack, moss at the base",
+'hand6':S+"a colossal grey stone hand of a buried giant reaching up out of the ground with four stout fingers curled and the long index finger raised and pointing up, clearly a hand, knuckles and fingernails carved in cracked light grey stone, a pale light rim on the edges of the stone, moss between the fingers, bright amber glowing cracks across the knuckles",
 'howler_pack':S+"three howler monkeys in a group, black fur and dark red-brown beards, the middle one howling with its mouth wide open, long tails, dark leaves in their fur",
 'waking_finger':S+"a giant grey stone finger of a buried colossus rising out of the ground, a big knuckle and a stone fingernail, cracked, moss on the knuckle, a thin glowing amber crack, one tall rounded column shape",
 }
+SZ={'hand5':60,'hand6':60}
 jf='art/pixellab-descent-foes/beast_jobs.json'
 J=json.load(open(jf)) if os.path.exists(jf) else {}
 for a in sys.argv[1:]:
     k,_,sd=a.partition(':');seed=int(sd or 41)
-    r=A.call('create_image_pixflux',{"description":D[k],"width":48,"height":48,"no_background":True,"outline":"single color black outline","shading":"medium shading","detail":"medium detail","view":"low top-down","direction":"south","seed":seed})
+    r=A.call('create_image_pixflux',{"description":D[k],"width":SZ.get(k,48),"height":SZ.get(k,48),"no_background":True,"outline":"single color black outline","shading":"medium shading","detail":"medium detail","view":"low top-down","direction":"south","seed":seed})
     J.setdefault(k,[]).append({'job':A.field(r,'job_id'),'seed':seed});json.dump(J,open(jf,'w'));print(a,[l for l in r.split('\n') if 'cost' in l or 'rror' in l],flush=True)

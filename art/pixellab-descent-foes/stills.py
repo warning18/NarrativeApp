@@ -2,10 +2,10 @@
 from PIL import Image,ImageDraw,ImageFont
 import numpy as np,os
 R='art/pixellab-descent-foes/raw/';BS='art/pixellab-descent-foes/raw_beasts/';P='art/pixellab/descent-plates/' if False else 'art/pixellab-descent/handoff/plates/'
-src={'howler_pack':BS+'howler_pack_0.png','leafcutters':BS+'leafcutters3_0.png','jaguar':BS+'jaguar2_1.png','thorn_liana':R+'thorn_liana3/Idle/rotations/south.png',
+src={'howler_pack':BS+'howler_pack_clean.png','leafcutters':BS+'leafcutters3_0.png','jaguar':BS+'jaguar3_0.png','thorn_liana':R+'thorn_liana3/Idle/rotations/south.png',
 'caiman':BS+'caiman2_0.png','strangler_fig':R+'strangler_fig/Idle/rotations/south.png','crow_expedition':R+'crow_expedition/Idle/rotations/south.png',
 'relic_hunters':R+'relic_hunters/Idle/rotations/south.png','lantern_husk':R+'lantern_husk/Idle/rotations/south.png',
-'moss_warden':R+'moss_warden/Idle/rotations/south.png','stone_sentinel':R+'stone_sentinel/Idle/rotations/south.png','bone_keeper':R+'bone_keeper/Idle/rotations/south.png','waking_finger':BS+'hand4_1.png'}
+'moss_warden':R+'moss_warden/Idle/rotations/south.png','stone_sentinel':R+'stone_sentinel/Idle/rotations/south.png','bone_keeper':R+'bone_keeper/Idle/rotations/south.png','waking_finger':BS+'hand6_0.png'}
 plate={'howler_pack':'hall','leafcutters':'hall','jaguar':'hall','thorn_liana':'hall','caiman':'rootstair','strangler_fig':'rootstair','crow_expedition':'rootstair','relic_hunters':'nave','lantern_husk':'nave','moss_warden':'hall','stone_sentinel':'hall','bone_keeper':'cistern','waking_finger':'hand'}
 ims={}
 for k,f in src.items():
