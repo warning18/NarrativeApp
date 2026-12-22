@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.415+1497]
+
+- **Vica presents the Tower's firsts** (UX, the user's request; her lines approved by the user, English and French).
+  - In place of the small "New: …" boxes, she walks in, as in the practice fight, and says each first in her bubble: the Stats, Gear, Dice and Spells tabs, the coins, the weather and the Marks shop. A gold frame lights what she presents.
+  - The first fire's "Double-tap your hero" line is now hers too, once the Gear tab is known.
+  - One bubble at a time, each line once (remembered). "Got it" sends her away, and what she presents stays tappable: a tap on the tab she points at also reads her line. With reduced motion she is there at once.
+  - The Drawer hears "a line … under Lines" in place of "a spell … under Spells".
+  - Fixed: a first spell printed the raw key `discover_spells` (#1726), and a tab was not discovered with the Tower's motion off.
+
 ## [2.10.412+1494]
 
 - **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), each with a line of its own on the hero card and a playstyle line, in the craft's voice. The Drawer already read so everywhere. The ids and the rules are unchanged, and the Tower's two "Begin as…" unlock lines follow.
