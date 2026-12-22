@@ -387,3 +387,6 @@ die, gear, purse, spell grounds of `art/handoff/card-backgrounds/` remapped with
 
 ## Spell card ground redraw (22 Dec)
 `card_bg_spell.png` redrawn in PixelLab (`create_image_pixflux`, 96x64, no init, palette = ten calm Apollo colours: navy/purple/slate/grey ramp, `art/pixellab-spellground/palette.png`). 5 tries (3 with/without init on the original, 2 without the brown colours), seeds 11-15; kept seed 15: navy page, slate studded frame, calm centre. Cost 5 gens (cap 10). Board: `docs/art/boards/card-spell-ground.png` (original / remapped / new / new + scroll / original + scroll). Raw tries: `art/pixellab-spellground/raw/`.
+
+## Card details panels, concepts (22 Dec)
+Three directions for the lower half of the Tower card, 96x80, PixelLab `create_image_pixflux` with the matching ground's colours forced (`art/pixellab-panels/gen.py`). 10 tries (A x2, B x7 incl. a redo of the linen, C x1), seeds 21-22; cost 10 gens (cap 12). Kept files in `art/proposals/card-details-panels/` (BRIEF.md); raw in `art/pixellab-panels/raw/`. Board: `docs/art/boards/card-details-panels.png` (today / A / B / C on Shadow Step, Forged Claymore, Flasks; the text is an Art mock). Not handed over until the user picks.
