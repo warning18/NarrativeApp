@@ -65,6 +65,11 @@ enum TowerStream {
   /// The Green Descent's stops (descent_stops.dart): towerRandom(seed,
   /// depth x 8 + lane, descentStop) draws a node's event and its checks.
   descentStop,
+
+  /// The rare merchants' stalls (tower_rare_merchants.dart, rules 23):
+  /// towerRandom(seed, floor x 4 + n, rareMerchant) draws a stall's cards.
+  /// Appended last, so every other stream keeps its draws.
+  rareMerchant,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by

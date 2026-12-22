@@ -278,7 +278,13 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     // bundle's potions and a purse's coins are the run's (TowerRun.potions,
     // TowerRun.coins), nothing of the hero's.
     case TowerRewardKind.gear:
-      _wear(hero, reward.id, data);
+      // A piece bought at a rare stall (amount 1, towerRareWornGear): worn
+      // whatever its score.
+      if (reward.amount > 0) {
+        _towerWearChosen(hero, reward.id, data, true);
+      } else {
+        _wear(hero, reward.id, data);
+      }
     case TowerRewardKind.bundle:
     case TowerRewardKind.purse:
       break;

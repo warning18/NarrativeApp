@@ -51,8 +51,8 @@ void main() {
   }
 
   test('rules 19 was live; 20 is now the newest', () {
-    expect(towerRulesLive, 22);
-    expect(towerRulesMax, 22);
+    expect(towerRulesLive, 23);
+    expect(towerRulesMax, 23);
     expect(towerStrangerRules, 19);
   });
 
@@ -60,7 +60,9 @@ void main() {
       () {
     var chance = 0, stranger = 0;
     for (var seed = 1; seed <= 1500; seed++) {
-      final now = start(seed);
+      // Rules 22, the last with his whole half (rules 23's rare merchants
+      // take a little of it: tower_rules23_test).
+      final now = start(seed, rules: 22);
       final before = start(seed, rules: 18);
       for (var f = 1; f < towerTop; f++) {
         if (towerShopFloorsOf(now.rules).contains(f)) {
@@ -102,6 +104,7 @@ void main() {
     final view = towerEventOf(run, data)!;
     expect(view.kind, TowerEventKind.merchant);
     expect(view.stranger, isTrue);
+    expect(view.keeper, TowerKeeper.hooded);
     expect(view.boon, isNull);
     expect(view.discount, isFalse);
     expect(view.stock!.map((s) => s.kind), towerStrangerWaresOf(seed, f));

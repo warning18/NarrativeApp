@@ -33,6 +33,7 @@ import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
 import '../../l10n/app_locale.dart';
+import '../../widgets/inventory_parts.dart' show inventorySlotName;
 import '../../theme/motion.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
@@ -344,12 +345,13 @@ Widget _styledCardFor(
               size: IconSize.s16, color: inkOnPaper)),
     };
   } else {
-    vignette = towerCardVignette(k,
-        variant: skillLike
-            ? '${data0['element'] ?? ''}'
-            : reward.kind == TowerRewardKind.spell
-                ? towerSpellFamily('${data0['effect'] ?? ''}')
-                : null);
+    vignette =
+        towerCardVignette(reward.kind == TowerRewardKind.rankUp ? 'upgrade' : k,
+            variant: skillLike
+                ? '${data0['element'] ?? ''}'
+                : reward.kind == TowerRewardKind.spell
+                    ? towerSpellFamily('${data0['effect'] ?? ''}')
+                    : null);
     final icon = towerCardPicture(
         towerCardIcon(k, reward.id,
             faces: reward.kind == TowerRewardKind.die
@@ -367,19 +369,38 @@ Widget _styledCardFor(
   final gearNumbers = reward.kind == TowerRewardKind.gear
       ? _towerGearNumbers(ref, run, data, reward.id)
       : null;
+  // Art's ink ground behind a keyed emblem (v2.10.409); a card whose picture
+  // has no keyed emblem (Ward, Heal, Hex, a clan's gift) keeps its paper.
+  final emblem = gift
+      ? null
+      : towerCardEmblem(
+          loot
+              ? reward.kind.name
+              : reward.kind == TowerRewardKind.rankUp
+                  ? 'upgrade'
+                  : k,
+          variant: skillLike
+              ? '${data0['element'] ?? ''}'
+              : reward.kind == TowerRewardKind.spell
+                  ? towerSpellFamily('${data0['effect'] ?? ''}')
+                  : null);
+  final ground = emblem == null ? null : towerCardGrounds[style];
   final card = TowerStyledCard(
     key: key,
     style: style,
-    kind: t.kind,
+    kind: reward.kind == TowerRewardKind.gear
+        ? _towerGearKindWord(ref, reward.id, t.kind)
+        : t.kind,
     name: t.name,
     text: text,
-    vignette: vignette,
-    art: reward.kind == TowerRewardKind.gear ? _towerGearArt(reward.id) : null,
+    vignette: ground == null ? vignette : emblem!,
+    ground: ground,
+    art: reward.kind == TowerRewardKind.gear
+        ? _towerGearArt(reward.id, onGround: ground != null)
+        : null,
     badge: badge,
     stats: gearNumbers?.stats ?? const [],
     statsMore: gearNumbers?.more ?? 0,
-    kindIcon: gearNumbers?.icon,
-    noteIcon: gearNumbers?.wornIcon,
     faces: reward.kind == TowerRewardKind.die
         ? TowerFaceRow(
             key: const Key('tower_card_faces'),
@@ -412,22 +433,38 @@ Widget _styledCardFor(
             if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
               tr(ref, 'tower_gift_health'),
           ].join('\n')
-        : gearNumbers?.note,
+        : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     nudge: nudge == null ? null : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
   );
   return _hand(reward, data, card);
 }
 
-/// What a gear card shows: its numbers against the worn piece, both icons.
+/// The kind line of a gear card (v2.10.411): the piece's own category, in the
+/// reader's language ("Weapon", "Shield", "Body", "Legs", "Head", "Feet",
+/// "Banner": the forge's slot words), not the word "Gear". A shield is a
+/// Weapon-slot piece that hits for nothing and blocks.
+String _towerGearKindWord(WidgetRef ref, String itemId, String fallback) {
+  final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
+  final item = (items[itemId] as Map?)?.cast<String, dynamic>();
+  final slot = '${item?['equipSlot'] ?? ''}';
+  if (item == null || slot.isEmpty) return fallback;
+  final shield = slot == 'Weapon' &&
+      ((item['attackDamage'] as num?) ?? 0) == 0 &&
+      ((item['armor'] as num?) ?? 0) > 0;
+  return shield
+      ? tr(ref, 'shield_short_label')
+      : inventorySlotName(ref.watch(appLanguageProvider), slot);
+}
+
+/// What a gear card shows (v2.10.411): its numbers, each against the piece
+/// worn ("ATK 4 +2", green better, red worse; no sign with nothing worn). No
+/// slot icon, no worn piece's icon or name: the picture and the name say what
+/// it is.
 class _GearNumbers {
-  const _GearNumbers(
-      this.stats, this.more, this.icon, this.wornIcon, this.note);
+  const _GearNumbers(this.stats, this.more);
   final List<TowerCardStat> stats;
   final int more;
-  final Widget icon;
-  final Widget? wornIcon;
-  final String note;
 }
 
 /// Rows a gear card holds before "+n".
@@ -451,18 +488,7 @@ _GearNumbers _towerGearNumbers(
           l.label, fmt(l.value), worn == null ? null : l.delta.round()),
   ];
   final shown = stats.take(towerGearCardRows).toList();
-  return _GearNumbers(
-      shown,
-      stats.length - shown.length,
-      ItemPixelIcon(itemId, item?['itemType']?.toString(), size: IconSize.s16),
-      worn == null
-          ? null
-          : ItemPixelIcon(compare.wornId, worn['itemType']?.toString(),
-              size: IconSize.s16),
-      worn == null
-          ? tr(ref, 'slot_empty_compare_note')
-          : tr(ref, 'tower_gear_vs')
-              .replaceAll('{worn}', '${worn['itemName'] ?? compare.wornId}'));
+  return _GearNumbers(shown, stats.length - shown.length);
 }
 
 /// The gamble card dealt face down: a real card back (TowerCardBack). A hero
@@ -1537,9 +1563,10 @@ String towerBundleLine(
 
 /// A gear card's picture: the item it gives, its own icon drawn at 2x on the
 /// vignettes' cream (the user, 7 December 2026), where the generic plate was.
-Widget _towerGearArt(String itemId) => ColoredBox(
+Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
       key: Key('tower_gear_art_$itemId'),
-      color: const Color(0xFFE7E1CD),
+      // On Art's gear ground the piece stands on the ground itself.
+      color: onGround ? Colors.transparent : const Color(0xFFE7E1CD),
       child: Center(
         child: ItemPixelIcon(itemId, null, size: 64),
       ),

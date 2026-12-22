@@ -26,6 +26,16 @@ import 'tower_pouch_tear.dart';
 /// taller, to use the room the faces leave under them.
 const double towerPouchBackHeight = 262;
 
+/// The loot pouches' (gear, supplies, purse, gamble) shorter back, about 72%
+/// of the tall one (v2.10.410, the user's pick): a clan's pouch keeps the
+/// tall back, its emblem being taller.
+const double towerPouchSmallHeight = 190;
+
+/// The height of [pouch]'s back, in card units.
+double towerPouchHeightOf(TowerPouch pouch) => pouch.kind == TowerPouchKind.clan
+    ? towerPouchBackHeight
+    : towerPouchSmallHeight;
+
 /// Whether a pouch is picked first (it lifts, its line and a Take button
 /// under it) and opened by Take (v2.10.280, the user's pick: the fanned hand);
 /// off, a tap opens the pouch at once, as the older tests expect.
@@ -135,10 +145,10 @@ class TowerPouchBack extends ConsumerWidget {
 
   Widget _back(WidgetRef ref) => SizedBox(
         width: width,
-        height: width * towerPouchBackHeight / towerStyledCardWidth,
+        height: width * towerPouchHeightOf(pouch) / towerStyledCardWidth,
         child: FittedBox(
           child: TowerCardBack(
-            height: towerPouchBackHeight,
+            height: towerPouchHeightOf(pouch),
             band: _towerPouchTint(ref, pouch),
             name: plate ? towerPouchLabel(ref, pouch) : null,
             emblem: _towerPouchEmblem(pouch),
@@ -286,8 +296,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
         animation: _exit,
         builder: (context, _) {
           final mid = (pouches.length - 1) / 2;
-          final cardHeight =
-              width * towerPouchBackHeight / towerStyledCardWidth;
+          final cardHeight = width *
+              pouches.map(towerPouchHeightOf).reduce(math.max) /
+              towerStyledCardWidth;
           // The linear value: the tear and the fall have their own curves.
           final v = _exit.value;
           Widget fade(int i, Widget child) {

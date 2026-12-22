@@ -64,6 +64,8 @@ import 'package:narrative_data_app/combat/drawer_core.dart'
         drawerStartersOnly,
         drawerStartersOverride,
         drawerVeinHealthOverride;
+import 'package:narrative_data_app/data/tower/tower_rare_merchants.dart'
+    show towerRareKeeperOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
     show
         foeAttackFaceWeightOverride,
@@ -313,6 +315,11 @@ void main() {
   // (foe_real_dice.dart).
   // ...,aw=1.3,gh=50,hh=30: the Attack face's weight, the Defend and Heal
   // faces' health gates (foe_real_dice.dart).
+  // TOWER_SWEEP_RARE=off|skills|dice|relics: the rare merchants (rules 23,
+  // tower_rare_merchants.dart) none, or one at every chance merchant in his
+  // band.
+  final rare = sweepEnv('TOWER_SWEEP_RARE', 'live');
+  if (rare != 'live') towerRareKeeperOverride = rare;
   final foeDice = sweepEnv('TOWER_SWEEP_FOEDICE', 'live').split(',');
   if (foeDice.first == 'on') foeRealDiceOverride = true;
   for (final part in foeDice.skip(1)) {

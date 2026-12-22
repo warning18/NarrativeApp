@@ -41,7 +41,16 @@ import 'tower_weather.dart';
 const int towerStrangerRules = 19;
 
 /// The keepers of a merchant's stall (v2.10.271's two figures).
-enum TowerKeeper { bearded, hooded }
+enum TowerKeeper {
+  bearded,
+  hooded,
+
+  /// The rare merchants (rules 23, tower_rare_merchants.dart): the skill,
+  /// dice and relic sellers.
+  skillSeller,
+  diceSeller,
+  relicSeller,
+}
 
 /// The share of the merchants met by chance (a landing's, a Market door's)
 /// kept by the Stranger: about one climb in two meets him (measured over
@@ -92,8 +101,14 @@ TowerKeeper towerKeeperLookOf(int seed, int floor) =>
 /// Whether the merchant met by chance after [floor] of the climb of [seed]
 /// is the Stranger (the seed's own draw, apart from every stream).
 bool towerStrangerRoll(int seed, int floor) =>
-    Random(seed * 48271 + floor * 2654435 + 911).nextDouble() <
-    towerStrangerChance;
+    towerStrangerRollValue(seed, floor) < towerStrangerChance;
+
+/// The keeper draw of the merchant met by chance after [floor] of the climb
+/// of [seed] (0 to 1): below [towerStrangerChance] the Stranger's (or, on
+/// rules 23, a rare merchant's: tower_rare_merchants.dart), else the
+/// trader's.
+double towerStrangerRollValue(int seed, int floor) =>
+    Random(seed * 48271 + floor * 2654435 + 911).nextDouble();
 
 /// Whether a merchant after [floor] may be the Stranger on [rules]: rules
 /// 19 or more, and not a fixed shop's floor.

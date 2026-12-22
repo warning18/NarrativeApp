@@ -40,6 +40,19 @@ enum TowerCardStyle {
   fuse
 }
 
+/// Art's ink grounds behind the picture, by kind of card (v2.10.409, the
+/// user's pick of 21 December): the skill's also the rank-up's. A rare, fuse,
+/// gamble, stat point, clan or oath card has none.
+const Map<TowerCardStyle, String> towerCardGrounds = {
+  TowerCardStyle.skill: 'assets/visuals/tower_cards/card_bg_skill.png',
+  TowerCardStyle.rankUp: 'assets/visuals/tower_cards/card_bg_skill.png',
+  TowerCardStyle.gear: 'assets/visuals/tower_cards/card_bg_gear.png',
+  TowerCardStyle.bundle: 'assets/visuals/tower_cards/card_bg_potion.png',
+  TowerCardStyle.die: 'assets/visuals/tower_cards/card_bg_die.png',
+  TowerCardStyle.spell: 'assets/visuals/tower_cards/card_bg_spell.png',
+  TowerCardStyle.purse: 'assets/visuals/tower_cards/card_bg_purse.png',
+};
+
 /// The drawn size of a card (width x height); a fan scales it.
 const double towerStyledCardWidth = 122;
 const double towerStyledCardHeight = 201;
@@ -163,7 +176,13 @@ class TowerStyledCard extends StatelessWidget {
     this.noteIcon,
     this.faces,
     this.art,
+    this.ground,
   });
+
+  /// The painted ground behind the picture (Art's ink set, v2.10.409): an
+  /// asset path; the picture over it is then a keyed emblem, or an item's
+  /// icon. Null: the picture's own paper ([towerCardGrounds]).
+  final String? ground;
 
   final TowerCardStyle style;
 
@@ -236,6 +255,11 @@ class TowerStyledCard extends StatelessWidget {
       Expanded(
         flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
+          if (ground != null)
+            Image.asset(ground!,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
           art ??
               Image.asset(vignette,
                   fit: BoxFit.cover,

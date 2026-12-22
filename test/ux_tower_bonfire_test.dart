@@ -1,6 +1,7 @@
 // The calm floor (the user's idea, approved for ordinary floors only): the hero
 // waits by a bonfire in place of the foes' preview, his health under it and
-// the next foe a banner by the fire; the ambush chip, the weather tag and Fight stay. A boss or
+// the next foe a banner by the fire; the ambush chip and the weather tag stay, the flag goes into the fight (no
+// Fight button by the fire since v2.10.403). A boss or
 // warden floor keeps the foes' preview. Reduce Motion: the fire stands still.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,7 +35,10 @@ void main() {
       expect(rig.has('tower_bonfire_info'), bonfire, reason: 'the words');
       expect(rig.has('tower_hero_figure'), !bonfire, reason: 'the hero band');
       expect(rig.has('tower_health'), isTrue, reason: 'health is always there');
-      expect(rig.has('tower_fight'), isTrue, reason: 'Fight stays');
+      // By the fire the flag is the way in; a boss floor keeps Fight
+      // (the user's note of 20 December, v2.10.403).
+      expect(rig.has('tower_fight'), !bonfire,
+          reason: 'Fight only where there is no flag');
       // The next foe is a banner by the fire (a tap names it), not a line.
       expect(rig.has('tower_foe_banner'), bonfire, reason: 'the next foe');
       expect(find.textContaining('Next: '), findsNothing);

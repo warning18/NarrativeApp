@@ -24,8 +24,8 @@ void main() {
   final heat = towerCarteHeatOf(smokeAsh)!;
 
   test('rules 16 was live; 20 is now the newest', () {
-    expect(towerRulesLive, 22);
-    expect(towerRulesMax, 22);
+    expect(towerRulesLive, 23);
+    expect(towerRulesMax, 23);
     expect(towerCarteRules, 16);
   });
 

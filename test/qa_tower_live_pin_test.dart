@@ -269,8 +269,12 @@ void main() {
   // only; the person bosses throw the tempest die, the tally die had no
   // Skill face): these were 5 / 89 / 6942 and 70 / 358 / 11376. On 3,000
   // seeds a calling, Heats 0 and 3, every cell within 0.5 of v2.10.393.
-  const none = (top: 5, floor20: 90, floorSum: 6952);
-  const all = (top: 71, floor20: 363, floorSum: 11562);
+  // v2.10.406, rules 23 (three rare merchants at the bonfire, each 4% of
+  // the chance merchants in his band, out of the Stranger's half): these
+  // were 5 / 90 / 6952 and 71 / 363 / 11562. On 3,000 seeds a calling,
+  // Heats 0 and 3, every cell within 0.2 of rules 22 (the PR's table).
+  const none = (top: 4, floor20: 90, floorSum: 6937);
+  const all = (top: 72, floor20: 361, floorSum: 11545);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

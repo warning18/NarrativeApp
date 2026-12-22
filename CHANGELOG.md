@@ -8,10 +8,62 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.413+1495]
+
+- **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), each with a line of its own on the hero card and a playstyle line, in the craft's voice. The Drawer already read so everywhere. The ids and the rules are unchanged, and the Tower's two "Begin as…" unlock lines follow.
+
+## [2.10.411+1493]
+
+- **The Tower's gear cards say only what matters** (UX, the user's "too many infos giving the same info").
+  - The details part keeps the effect with its comparison against what you wear, one line each ("ATK 5 +2", green better, red worse; no sign when you wear nothing in that slot).
+  - The slot icon, the worn piece's icon and the "vs your …" line are gone, and the word "Gear" gives way to the piece's own category (Weapon, Shield, Body, Head, Feet, Legs; Arme, Bouclier, Corps, Tête, Pieds, Jambes).
+
+## [2.10.410+1492]
+
+- **The Tower's cards stand on Art's colourful grounds, and the loot pouches are smaller** (UX, the user's picks).
+  - The painted grounds behind the cards' pictures (skill and rank-up, gear, supplies, dice, spells, purses) are Art's colourful set, in place of the ink one.
+  - On the pouch screen the gear, supplies, coins and gamble pouches are 72% as tall as they were; a clan's keeps its size.
+
+## [2.10.409+1491]
+
+- **The Tower's cards have new pictures and painted grounds** (UX with Art, the user's picks of 21 December).
+  - Every skill card shows the open technique book, the rank-up the book with an up-arrow, the stat point a raised fist, damage spells a scroll, supplies a flask and a bottle (no scroll). The nine old skill pictures are gone.
+  - Skills and rank-ups, gear, supplies, dice, spells and purses stand on Art's ink grounds (a stat point, a clan's gift, rare, fuse and gamble cards keep none). A gear card keeps its item's own picture, in full.
+  - The gear pouch on the pouch screen shows Art's anvil and sledge.
+
+## [2.10.408+1490]
+
+- **Tower, the rare merchants' wares**: each of their nine wares now has its own icon instead of the same star. The relic and the Phoenix Sigil show their own item, the two dice wares a die, and the rest have new pictures: two lines made one, a rank chosen, a line struck out, two knots on one face, the end of a candle.
+
+## [2.10.407+1489]
+
+- **Tower, the three rare merchants by the fire**: the Scribe in the Margin, the Knot-Mender and the Reliquarist now each have their own figure. Each walks in once your hero is seated, his own banner in hand, and stands by the fire; tap him to open his stall. His card shows his own portrait.
+
+## [2.10.406+1488]
+
+- **Three rare merchants in the Tower** (the user's "3 other merchants like the hooded one… rare to encounter but will provide special items"). Now and then, a merchant met by chance at the bonfire is one of three strangers instead of the Hooded Stranger, each in their own floors and about one climb in twenty to forty, never twice in a climb:
+  - **The Scribe in the Margin** (floors 6 to 18), skills: two held skills fused into their merged one (14 coins), a rank-up of your choice (9), or three fresh skills a rarity step up (6).
+  - **The Knot-Mender** (floors 6 to 24), dice: your calling's mastery die before it is earned (15), the die of a clan you never swore to (12), or two hones on one face of your die (10).
+  - **The Reliquarist** (floors 21 to 29), relics: a Relic shown face up (18), the Phoenix Sigil, worn at once, that leaves you standing once each fight when a blow would fell you (25), or your health back to full (10).
+  - The Stair-Chandler keeps the stall as often as before; the three take a little of the Stranger's share. They wear his caped figure until their own are drawn. A climb begun before keeps the merchants it had. On 3,000 climbs a calling, every win rate stays within 0.2 of before.
+
+## [2.10.405+1487]
+
+- **Tower, a merchant's floor by the fire** (the user's notes of 20 and 21 December):
+  - The floor arrives like a rest: your hero seated by the fire, the store closed, the merchant in the scene.
+  - Tap the merchant to open his panel; "Back to the stair" closes it again (his store stays open, tap him again to trade); the flag still leads to the fight. A "Tap the merchant to trade" plate shows until you have tapped him once.
+  - The Stair-Chandler is already seated when you arrive. The Hooded Stranger is now a caped keeper holding his black and neon-green banner: he walks in once your hero is seated and stands by the fire.
+  - His panel now carries his own name, words and portrait (it showed the Stair-Chandler's before).
+
+## [2.10.404+1486]
+
+- Vica walks in the Tower's practice fight (UX, the user's "use the same technique as in story mode, making her walk around").
+  - Instead of a portrait in a cream box, the guide dog walks in from the left to the part each step points at, sits beside it and speaks in a small bubble over (or under) her head, as in the story's tour. Skip and Next stay; the bubble comes once she has arrived.
+  - She is one reusable widget (`VicaDog`) and the hint that carries her (`PracticeHint`), ready for other first-time moments.
+
 ## [2.10.403+1485]
 
-- **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), with a line of their own on the hero card. The ids and the rules are unchanged, and the Drawer already read so everywhere. The Tower's two "Begin as…" unlock lines follow.
-  - The Tower's hero card also carries each calling's own playstyle line (Drawer included).
+- **Tower, by the fire**: no more red Fight button where the bonfire and its flag are; the flag is the way into the fight (tap it for the next foe, tap again or double-tap to fight). Floors with no flag (bosses, wardens, elites, events) keep their Fight button, and a hero with two dice or more still picks the die to fight with.
 
 ## [2.10.402+1484]
 

@@ -120,15 +120,24 @@ void main() {
     ].first;
   }
 
-  testWidgets('a gear card in hand shows its numbers and both icons',
+  testWidgets('a gear card in hand shows its effect with its comparison only',
       (tester) async {
     await boot(tester, table(weaponAbove()), 360, 'en');
     expect(find.byKey(const Key('tower_card_0')), findsOneWidget);
-    // The numbers: at least the attack row, a delta, and the vs line.
+    // The numbers: the attack row with its delta against the worn piece.
     expect(find.textContaining('ATK', findRichText: true), findsWidgets);
-    expect(find.textContaining('vs your'), findsWidgets);
-    // The piece's own icon and the worn piece's.
-    expect(find.byType(ItemPixelIcon), findsAtLeastNWidgets(2));
+    expect(find.textContaining('+', findRichText: true), findsWidgets);
+    // v2.10.411: no "vs your ..." line and no worn piece's icon; the kind
+    // line is the piece's own category (a weapon here), not "Gear".
+    expect(find.textContaining('vs your'), findsNothing);
+    expect(find.text('Nothing worn in this slot yet'), findsNothing);
+    final card = find.byKey(const Key('tower_card_0'));
+    expect(find.descendant(of: card, matching: find.text('WEAPON')),
+        findsOneWidget);
+    expect(
+        find.descendant(of: card, matching: find.text('GEAR')), findsNothing);
+    // One picture of the piece: the item art on the card.
+    expect(find.byType(ItemPixelIcon), findsAtLeastNWidgets(1));
     // Lift the gear card (a point of it as drawn, inside the hand's box).
     final c0 =
         tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));

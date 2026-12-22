@@ -3,11 +3,16 @@
 // its name, its price); a tap opens that good's own pop-in: an item or a
 // boon says what it is and asks Buy / Back, the smith asks which die, then
 // which face. Nothing is bought from the menu itself.
+import 'dart:math' show min;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
 import '../../data/tower/tower_one_choice.dart';
+import '../../data/tower/tower_rare_merchants.dart' show towerTrueCutHones;
+import '../../gamedata/db_schema.dart' show itemsSchema;
+import '../../providers/game_db_providers.dart' show localizedDbProvider;
 import '../../data/tower/tower_stranger.dart' show towerBloodShare;
 import '../../data/tower/tower_tables.dart' show towerSalveShare;
 import '../../l10n/app_strings.dart';
@@ -16,9 +21,11 @@ import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart' show PixelIcon;
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/ink_panel.dart';
+import '../../widgets/die_skins.dart' show diePlateOf;
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
 import 'tower_blood_picker.dart';
+import 'tower_offer_view.dart' show towerDieName;
 
 /// A die the smith can work on: its place in the hero's dice (towerSmithDiceOf)
 /// and its name.
@@ -42,6 +49,7 @@ class TowerStoreMenu extends ConsumerWidget {
     this.smithDice = const [],
     this.smithFaces,
     this.onBlood,
+    this.onTrueCut,
   });
 
   final List<TowerStoreGood> goods;
@@ -62,6 +70,10 @@ class TowerStoreMenu extends ConsumerWidget {
   /// [dieIndex] honed, paid in max health (towerBloodHone); its die and
   /// face picked as the smith's.
   final void Function(int dieIndex, int face)? onBlood;
+
+  /// The dice seller's true cut (rules 23): face [face] of die [dieIndex]
+  /// honed twice (towerTrueCut); its die and face picked as the smith's.
+  final void Function(int dieIndex, int face)? onTrueCut;
 
   String _name(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
         TowerStoreGoodKind.salve => tr(ref, 'tower_merchant_salve'),
@@ -88,8 +100,19 @@ class TowerStoreMenu extends ConsumerWidget {
               ' · ${tr(ref, 'tower_ware_rare_desc')}',
         TowerStoreGoodKind.bloodPrice => _fill(ref, 'tower_ware_blood_desc',
             {'n': (towerBloodShare * 100).round()}),
+        // A rare merchant's Relic, Sigil or die (rules 23): its name first.
+        TowerStoreGoodKind.rareWare when g.cardId != null =>
+          '${_cardName(ref, g.cardId!)}'
+              ' · ${_fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount})}',
         _ => _fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount}),
       };
+
+  /// The name of the piece of gear or the die [id] a rare ware is.
+  String _cardName(WidgetRef ref, String id) {
+    final item = ref.watch(localizedDbProvider(itemsSchema)).value?[id];
+    if (item is Map) return '${item['itemName'] ?? id}';
+    return towerDieName(ref, id);
+  }
 
   String _price(WidgetRef ref, int n) => _fill(ref,
       n == 1 ? 'tower_merchant_price_one' : 'tower_merchant_price', {'n': n});
@@ -117,14 +140,52 @@ class TowerStoreMenu extends ConsumerWidget {
           const PixelGlyph(PixelGlyphs.towerWareMap32, size: IconSize.s32),
         TowerStoreGoodKind.bloodPrice =>
           const PixelGlyph(PixelGlyphs.towerWareBlood32, size: IconSize.s32),
+        // A rare merchant's ware (rules 23, v2.10.408): the picture the game
+        // already draws for it when there is one (the relic's and the
+        // Sigil's item, the mastery die's plate, a die for the clan's), else
+        // Art's own (the Scribe's three, the two knots, the candle's end).
+        TowerStoreGoodKind.rareWare => _rarePicture(g),
+        // The Knot-Mender's two knots on one face (towerTrueCut).
+        TowerStoreGoodKind.trueCut =>
+          const PixelGlyph(PixelGlyphs.towerWareDiceCut32, size: IconSize.s32),
         _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
       };
+
+  Widget _rarePicture(TowerStoreGood g) {
+    final card = g.cardId;
+    if (card != null && ItemIcons.allIds.contains(card)) {
+      return PixelIcon(ItemIcons.pathFor(card), size: IconSize.s32);
+    }
+    if (g.id == 'dice_mastery' || g.id == 'dice_clan') {
+      return SizedBox.square(
+        dimension: IconSize.s32,
+        child: Image.asset(
+            diePlateOf(card) ?? 'assets/visuals/dice/die_d6_cutpaper_44.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) =>
+                const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32)),
+      );
+    }
+    final glyph = switch (g.id) {
+      'skill_fuse' => PixelGlyphs.towerWareSkillFuse32,
+      'skill_rank' => PixelGlyphs.towerWareSkillRank32,
+      'skill_fresh' => PixelGlyphs.towerWareSkillFresh32,
+      'dice_cut' => PixelGlyphs.towerWareDiceCut32,
+      'relic_light' => PixelGlyphs.towerWareRelicLight32,
+      _ => PixelGlyphs.towerBoon32,
+    };
+    return PixelGlyph(glyph, size: IconSize.s32);
+  }
 
   Future<void> _open(
       BuildContext context, WidgetRef ref, TowerStoreGood g) async {
     if (g.kind == TowerStoreGoodKind.smith) return _smith(context, ref, g);
     if (g.kind == TowerStoreGoodKind.bloodPrice) {
       return _blood(context, ref, g);
+    }
+    if (g.kind == TowerStoreGoodKind.trueCut) {
+      return _smith(context, ref, g, cut: true);
     }
     final pick = await showInkChoice<bool>(
       context,
@@ -163,7 +224,7 @@ class TowerStoreMenu extends ConsumerWidget {
   }
 
   Future<void> _smith(BuildContext context, WidgetRef ref, TowerStoreGood g,
-      {bool blood = false}) async {
+      {bool blood = false, bool cut = false}) async {
     if (smithDice.isEmpty || smithFaces == null) return;
     // One die goes straight to its faces.
     TowerSmithDie? die = smithDice.length == 1 ? smithDice.first : null;
@@ -200,13 +261,21 @@ class TowerStoreMenu extends ConsumerWidget {
               enabled: f.honesLeft > 0 && f.type.isNotEmpty,
               label: '${f.face + 1} · ${f.type} ${f.value}',
               sub: f.honesLeft > 0
-                  ? _fill(ref, 'tower_merchant_smith_to',
-                      {'from': f.value, 'to': f.value + 1})
+                  ? _fill(ref, 'tower_merchant_smith_to', {
+                      'from': f.value,
+                      'to': f.value +
+                          (cut ? min(towerTrueCutHones, f.honesLeft) : 1),
+                    })
                   : tr(ref, 'tower_merchant_smith_none')),
       ],
     );
     if (face == null) return;
-    (blood ? onBlood : onSmith)?.call(die.index, face);
+    (cut
+            ? onTrueCut
+            : blood
+                ? onBlood
+                : onSmith)
+        ?.call(die.index, face);
   }
 
   @override

@@ -41,6 +41,7 @@ import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_rewards.dart' show TowerReward;
 import 'tower_run.dart';
+import 'tower_rare_merchants.dart';
 import 'tower_stranger.dart';
 import 'tower_tables.dart';
 
@@ -330,6 +331,26 @@ enum TowerStockKind {
 
   /// A die face honed, paid in max health (towerBloodHone).
   bloodPrice,
+
+  /// The rare merchants' wares (rules 23, tower_rare_merchants.dart). The
+  /// skill seller's: a fuse of two held skills, a rank-up chosen, three
+  /// fresh skill cards a rarity step up (each a choice of cards,
+  /// TowerRun.stallOffer).
+  fuseSkills,
+  chosenRank,
+  freshSkills,
+
+  /// The dice seller's: the calling's mastery die before it is earned, a
+  /// clan's die (a choice of cards), two hones on one face (towerTrueCut).
+  masteryDie,
+  clanDie,
+  trueCut,
+
+  /// The relic seller's: a Relic shown face up (TowerStockView.cardId, its
+  /// item), the Phoenix Sigil, worn at once; the health back to full.
+  relic,
+  phoenixSigil,
+  lastLight,
 }
 
 /// The merchant's stock, by id (TowerRun.bought), in the order shown.
@@ -416,6 +437,8 @@ class TowerEventView {
     this.points,
     this.storeOpen = false,
     this.stranger = false,
+    this.rareKeeper,
+    this.keeper,
     this.background = '',
     this.result,
   });
@@ -499,6 +522,16 @@ class TowerEventView {
   /// The merchant is the Hooded Stranger (rules 19, tower_stranger.dart):
   /// no clan's half price, no [boon], his three wares as [stock].
   final bool stranger;
+
+  /// The merchant is a rare merchant (rules 23, tower_rare_merchants.dart):
+  /// no clan's half price, no [boon], his three wares as [stock]; null for
+  /// any other.
+  final TowerRareKeeper? rareKeeper;
+
+  /// Who keeps the merchant's stall (towerKeeperOf: the Stair-Chandler, the
+  /// Hooded Stranger or a rare merchant), the one value the card and the
+  /// stage pick the figure from; null for any other event.
+  final TowerKeeper? keeper;
 
   /// A bargain (floor events PR 4): the max health it costs as the hero
   /// stands now ([maxHealthCost]), the stat it raises ([stat]: the
@@ -720,8 +753,8 @@ int? towerExtraBoonPrice(TowerRun run) {
   if (store == null ||
       store.kind != TowerEventKind.merchant ||
       run.stallOffer.isNotEmpty ||
-      // The Stranger sells no boon.
-      towerStrangerAt(run, run.store!) ||
+      // The Stranger sells no boon, nor a rare merchant.
+      towerOwnWaresAt(run, run.store!) ||
       // Rules 20: nor a Market the trader does not keep.
       !towerMarketKeepersAt(run, run.store!).trader) {
     return null;
@@ -780,8 +813,9 @@ bool towerSmithOffered(TowerRun run) {
       store != null &&
       store.kind == TowerEventKind.merchant &&
       run.floor >= towerSmithFirstFloor &&
-      // The Stranger hones for blood only (towerBloodHone).
-      !towerStrangerAt(run, run.store!) &&
+      // The Stranger hones for blood only (towerBloodHone); a rare
+      // merchant has no smith.
+      !towerOwnWaresAt(run, run.store!) &&
       // Rules 20: the smith keeps a stall only where the Market has him.
       towerMarketKeepersAt(run, run.store!).smith;
 }
@@ -837,10 +871,14 @@ int towerStockPriceOf(TowerRun run, TowerStockKind kind, String clanId) {
     TowerStockKind.salve => towerSalvePrice,
     TowerStockKind.potions => towerBundlePrice,
     TowerStockKind.boon => towerBoonPrice,
-    // The Stranger's: no clan's, no half price.
+    // The Stranger's and the rare merchants': no clan's, no half price.
+    _ when towerRareWareIds.containsValue(kind) => towerRarePriceOf(kind),
     _ => towerStrangerPriceOf(kind),
   };
-  if (towerStrangerWareIds.containsValue(kind)) return price;
+  if (towerStrangerWareIds.containsValue(kind) ||
+      towerRareWareIds.containsValue(kind)) {
+    return price;
+  }
   // Half price when sworn to the clan, or (Cheap merchants, tower_early.dart)
   // a salve or potions on floors 1 to 10: one half, never both.
   final early = run.cheapMerchant &&
@@ -880,6 +918,11 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
       store.kind == TowerEventKind.merchant &&
       towerStrangerAt(run, run.store!)) {
     return _strangerBuy(run, data, stockId, hero: hero);
+  }
+  if (store != null &&
+      store.kind == TowerEventKind.merchant &&
+      towerRareKeeperAt(run, run.store!) != null) {
+    return _rareBuy(run, data, stockId, hero: hero);
   }
   final kind = stockId == towerStallBoonId
       ? TowerStockKind.boon
@@ -956,8 +999,45 @@ bool towerStrangerAt(TowerRun run, int floor) {
   final store = _storeOf(run, floor);
   return store != null &&
       store.kind == TowerEventKind.merchant &&
-      towerStrangerRoll(run.seed, floor);
+      towerStrangerRoll(run.seed, floor) &&
+      // Rules 23: a rare merchant's stall is not his.
+      towerRareKeeperAt(run, floor) == null;
 }
+
+/// The rare merchant (rules 23, tower_rare_merchants.dart) keeping the
+/// merchant met by chance after [floor] of [run], or null: a chance
+/// merchant the Stranger could keep (never a fixed shop, a Market or a
+/// Green Descent), whose keeper draw falls in a rare merchant's share
+/// (towerRareKeeperOfRoll), that merchant keeping no earlier stall of the
+/// climb.
+TowerRareKeeper? towerRareKeeperAt(TowerRun run, int floor) {
+  final keeper = _rareKeeperDrawnAt(run, floor);
+  if (keeper == null) return null;
+  for (var f = 1; f < floor; f++) {
+    if (_rareKeeperDrawnAt(run, f) == keeper) return null;
+  }
+  return keeper;
+}
+
+/// [towerRareKeeperAt] before the once-a-climb rule.
+TowerRareKeeper? _rareKeeperDrawnAt(TowerRun run, int floor) {
+  if (run.rules < towerRareMerchantRules ||
+      run.isDescent ||
+      !towerStrangerFloorFits(floor, run.rules) ||
+      towerIsMarketAt(run, floor)) {
+    return null;
+  }
+  final keeper =
+      towerRareKeeperOfRoll(towerStrangerRollValue(run.seed, floor), floor);
+  if (keeper == null) return null;
+  final store = _storeOf(run, floor);
+  return store != null && store.kind == TowerEventKind.merchant ? keeper : null;
+}
+
+/// Whether the merchant after [floor] of [run] keeps a stall of his own
+/// wares, not the trader's: the Stranger or a rare merchant.
+bool towerOwnWaresAt(TowerRun run, int floor) =>
+    towerStrangerAt(run, floor) || towerRareKeeperAt(run, floor) != null;
 
 /// Whether the store after [floor] of [run] is a Market (v2.10.275, the
 /// Market screen, tower_market.dart): a fixed shop's floor
@@ -1000,7 +1080,13 @@ TowerKeeper towerKeeperOf(TowerRun run, int floor) {
   if (run.rules < towerStrangerRules) {
     return towerKeeperLookOf(run.seed, floor + 1);
   }
-  return towerStrangerAt(run, floor) ? TowerKeeper.hooded : TowerKeeper.bearded;
+  return switch (towerRareKeeperAt(run, floor)) {
+    TowerRareKeeper.skills => TowerKeeper.skillSeller,
+    TowerRareKeeper.dice => TowerKeeper.diceSeller,
+    TowerRareKeeper.relics => TowerKeeper.relicSeller,
+    null =>
+      towerStrangerAt(run, floor) ? TowerKeeper.hooded : TowerKeeper.bearded,
+  };
 }
 
 /// The event the seed draws on [floor] of [run] (a floor event, else the
@@ -1094,6 +1180,199 @@ TowerRun _strangerBuy(TowerRun run, TowerData data, String id,
       return run;
   }
   return _strangerSold(next, floor, id, price);
+}
+
+// ---------------------------------------------------------------------------
+// The rare merchants (rules 23, tower_rare_merchants.dart).
+
+/// Whether rare ware [kind] has something for [hero] at the stall after
+/// [floor] of [run] (a recipe to fuse, a skill to raise, a die not owned, a
+/// face to hone, a Relic left, health to win back).
+bool _rareUsable(TowerRun run, TowerData data, SimCharacter hero, int floor,
+        TowerStockKind kind) =>
+    switch (kind) {
+      TowerStockKind.fuseSkills => towerRareFuseCards(hero, data).isNotEmpty,
+      TowerStockKind.chosenRank =>
+        towerRareRankCards(run, hero, data).isNotEmpty,
+      TowerStockKind.freshSkills =>
+        towerRareFreshCards(run, hero, data, floor).isNotEmpty,
+      TowerStockKind.masteryDie => towerRareMasteryDieOf(hero, data) != null,
+      TowerStockKind.clanDie =>
+        towerRareClanDiceCards(run, hero, data, floor).isNotEmpty,
+      TowerStockKind.trueCut => [
+          for (var d = 0; d < towerSmithDiceOf(hero).length; d++)
+            ...towerSmithFacesOf(run, hero, d),
+        ].any((f) => f.honesLeft > 0),
+      TowerStockKind.relic => towerRareRelicOf(run, hero, data, floor) != null,
+      TowerStockKind.phoenixSigil => data.items[towerPhoenixSigilId] != null &&
+          !hero.ownedItemIds.contains(towerPhoenixSigilId),
+      TowerStockKind.lastLight => run.health < hero.maxHealth,
+      _ => false,
+    };
+
+/// The stock of the rare merchant [keeper]'s stall after [floor] of [run]
+/// (TowerEventView.stock): his three wares, each once, each when it has
+/// something for the hero and the coins pay it.
+List<TowerStockView> _rareStockOf(TowerRun run, TowerData data,
+    SimCharacter hero, int floor, TowerRareKeeper keeper) {
+  final sold = run.bought[floor] ?? const [];
+  return [
+    for (final kind in towerRareWaresOf(keeper))
+      () {
+        final id = towerRareWareId(kind);
+        final price = towerRarePriceOf(kind);
+        final usable = _rareUsable(run, data, hero, floor, kind);
+        return TowerStockView(
+          id: id,
+          kind: kind,
+          price: price,
+          amount: switch (kind) {
+            TowerStockKind.lastLight => hero.maxHealth - run.health,
+            TowerStockKind.trueCut => towerTrueCutHones,
+            TowerStockKind.fuseSkills ||
+            TowerStockKind.chosenRank ||
+            TowerStockKind.freshSkills ||
+            TowerStockKind.clanDie =>
+              towerRareChoiceCards,
+            _ => 1,
+          },
+          bought: sold.contains(id),
+          affordable: !sold.contains(id) &&
+              usable &&
+              price <= run.coins &&
+              run.stallOffer.isEmpty,
+          cardId: switch (kind) {
+            TowerStockKind.relic => towerRareRelicOf(run, hero, data, floor),
+            TowerStockKind.phoenixSigil => towerPhoenixSigilId,
+            TowerStockKind.masteryDie => towerRareMasteryDieOf(hero, data),
+            _ => null,
+          },
+        );
+      }(),
+  ];
+}
+
+/// [run] buying the rare ware [id] (towerRareWareIds) at the rare
+/// merchant's stall open on its landing: one of his, once, within the
+/// coins, something in it for the hero, no choice of cards still open;
+/// [run] as it is otherwise (the true cut is [towerTrueCut]'s). A choice
+/// ware lays its cards out (TowerRun.stallOffer, one taken with
+/// towerTakeStallBoon); the mastery die and the gear are the stall's cards
+/// (TowerRun.stallExtra, replayed by towerHeroOf); Last light sets the
+/// health to the max.
+TowerRun _rareBuy(TowerRun run, TowerData data, String id,
+    {SimCharacter? hero}) {
+  final floor = run.store!;
+  final keeper = towerRareKeeperAt(run, floor);
+  final kind = towerRareWareIds[id];
+  if (keeper == null ||
+      kind == null ||
+      kind == TowerStockKind.trueCut ||
+      !towerRareWaresOf(keeper).contains(kind) ||
+      run.stallOffer.isNotEmpty ||
+      (run.bought[floor] ?? const []).contains(id)) {
+    return run;
+  }
+  final price = towerRarePriceOf(kind);
+  if (price > run.coins) return run;
+  final built = hero ?? towerHeroOf(run, data);
+  TowerRun card(TowerReward reward) => run.copyWith(stallExtra: {
+        ...run.stallExtra,
+        floor: [...?run.stallExtra[floor], reward],
+      });
+  TowerRun offer(List<TowerReward> cards) => run.copyWith(stallOffer: cards);
+  final TowerRun next;
+  var healed = 0;
+  switch (kind) {
+    case TowerStockKind.fuseSkills:
+      final cards = towerRareFuseCards(built, data);
+      if (cards.isEmpty) return run;
+      next = offer(cards);
+    case TowerStockKind.chosenRank:
+      final cards = towerRareRankCards(run, built, data);
+      if (cards.isEmpty) return run;
+      next = offer(cards);
+    case TowerStockKind.freshSkills:
+      final cards = towerRareFreshCards(run, built, data, floor);
+      if (cards.isEmpty) return run;
+      next = offer(cards);
+    case TowerStockKind.clanDie:
+      final cards = towerRareClanDiceCards(run, built, data, floor);
+      if (cards.isEmpty) return run;
+      next = offer(cards);
+    case TowerStockKind.masteryDie:
+      final die = towerRareMasteryDieOf(built, data);
+      if (die == null) return run;
+      next = card(TowerReward(TowerRewardKind.die, id: die));
+    case TowerStockKind.relic:
+      final relic = towerRareRelicOf(run, built, data, floor);
+      if (relic == null) return run;
+      next = card(towerRareWornGear(relic));
+    case TowerStockKind.phoenixSigil:
+      if (!_rareUsable(run, data, built, floor, kind)) return run;
+      next = card(towerRareWornGear(towerPhoenixSigilId));
+    case TowerStockKind.lastLight:
+      if (run.health >= built.maxHealth) return run;
+      healed = built.maxHealth - run.health;
+      next = run.copyWith(health: built.maxHealth);
+    default:
+      return run;
+  }
+  return _rareSold(next, floor, id, price, healed: healed);
+}
+
+/// [run] with rare ware [id] sold at the stall of [floor]: [price] off the
+/// coins, the id in TowerRun.bought, the sale (and [healed]) in
+/// TowerRun.lastEvent.
+TowerRun _rareSold(TowerRun run, int floor, String id, int price,
+    {int healed = 0}) {
+  final sold = _strangerSold(run, floor, id, price);
+  if (healed == 0) return sold;
+  final last = sold.lastEvent!;
+  return sold.copyWith(
+    lastEvent: TowerEventResult(
+      kind: last.kind,
+      passed: last.passed,
+      from: last.from,
+      to: last.to,
+      bought: last.bought,
+      paid: last.paid,
+      healed: last.healed + healed,
+    ),
+  );
+}
+
+/// Whether the dice seller's true cut is on offer at the stall open on
+/// [run]'s landing (his stall, not bought yet, the coins there).
+bool towerTrueCutOffered(TowerRun run) {
+  final floor = run.store;
+  return floor != null &&
+      _openStore(run)?.kind == TowerEventKind.merchant &&
+      towerRareKeeperAt(run, floor) == TowerRareKeeper.dice &&
+      !(run.bought[floor] ?? const []).contains('dice_cut') &&
+      run.coins >= towerRareTrueCutPrice;
+}
+
+/// [run] buying the dice seller's true cut: face [face] of the hero's die
+/// [dieIndex] (towerSmithDiceOf's order, towerSmithableFaces) honed
+/// [towerTrueCutHones] times, as many as it takes (TowerRun.smithed). [run]
+/// as it is when the cut is not on offer or the face takes no hone.
+TowerRun towerTrueCut(TowerRun run, TowerData data, int dieIndex, int face,
+    {SimCharacter? hero}) {
+  if (!towerTrueCutOffered(run)) return run;
+  final built = hero ?? towerHeroOf(run, data);
+  final faces = towerSmithFacesOf(run, built, dieIndex);
+  if (face < 0 || face >= faces.length || faces[face].honesLeft <= 0) {
+    return run;
+  }
+  final hones = min(towerTrueCutHones, faces[face].honesLeft);
+  final key = towerSmithKey(towerSmithDiceOf(built)[dieIndex], face);
+  return _rareSold(
+      run.copyWith(
+          smithed: {...run.smithed, key: (run.smithed[key] ?? 0) + hones}),
+      run.store!,
+      'dice_cut',
+      towerRareTrueCutPrice);
 }
 
 /// The max health the Stranger's blood price costs [run]'s hero now, or
@@ -1200,8 +1479,10 @@ TowerRun towerTakeStallBoon(TowerRun run, int index) {
     return run;
   }
   final card = run.stallOffer[index];
-  // The coin sink's 2nd and 3rd boon: after the first, in TowerRun.stallExtra.
-  if (run.stallBoons.containsKey(floor)) {
+  // The coin sink's 2nd and 3rd boon: after the first, in TowerRun.stallExtra;
+  // a rare merchant's cards too (rules 23: he sells no boon).
+  if (run.stallBoons.containsKey(floor) ||
+      towerRareKeeperAt(run, floor) != null) {
     return run.copyWith(
       stallExtra: {
         ...run.stallExtra,
@@ -1673,6 +1954,7 @@ TowerEventView _storeView(
       discount: false,
       wallet: wallet,
       stranger: true,
+      keeper: TowerKeeper.hooded,
       stock: [
         for (final kind in towerStrangerWaresOf(run.seed, floor))
           () {
@@ -1708,6 +1990,25 @@ TowerEventView _storeView(
       result: run.lastEvent,
     );
   }
+  // A rare merchant (rules 23): his three wares, no clan's half price, no
+  // boon.
+  if (towerRareKeeperAt(run, floor) case final keeper?) {
+    return TowerEventView(
+      kind: TowerEventKind.merchant,
+      floor: run.floor,
+      revisit: false,
+      setbacksLeft: setbacksLeft,
+      clanId: store.clanId,
+      discount: false,
+      wallet: wallet,
+      rareKeeper: keeper,
+      keeper: towerKeeperOf(run, floor),
+      stock: _rareStockOf(run, data, built, floor, keeper),
+      storeOpen: true,
+      background: _towerEventBackgroundOf(TowerEventKind.merchant),
+      result: run.lastEvent,
+    );
+  }
   final boonPrice = towerStockPriceOf(run, TowerStockKind.boon, store.clanId);
   return TowerEventView(
     kind: TowerEventKind.merchant,
@@ -1717,6 +2018,7 @@ TowerEventView _storeView(
     clanId: store.clanId,
     discount: run.clanIds.contains(store.clanId),
     wallet: wallet,
+    keeper: towerKeeperOf(run, floor),
     stock: [
       for (final MapEntry(key: id, value: kind) in _towerStockIds.entries)
         TowerStockView(

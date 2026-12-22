@@ -22,7 +22,9 @@ void main() {
         seen.add(k);
       }
     }
-    expect(seen, TowerKeeper.values.toSet());
+    // The look before rules 19: the two figures of v2.10.271 (the rare
+    // merchants of rules 23 are towerKeeperOf's, never this look's).
+    expect(seen, {TowerKeeper.bearded, TowerKeeper.hooded});
   });
 
   test('the bearded keeper has his sheet: nine 64 px frames', () {

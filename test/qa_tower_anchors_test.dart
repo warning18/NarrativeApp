@@ -72,6 +72,11 @@ void main() {
         await rig.tapKey('tower_fight');
       } else if (rig.has('tower_fight')) {
         await rig.tapKey('tower_fight');
+      } else if (rig.has('tower_foe_banner')) {
+        // By the bonfire the flag is the way in (v2.10.403): two taps.
+        await tester.tap(find.byKey(const Key('tower_foe_banner')));
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(find.byKey(const Key('tower_foe_banner')));
       }
       await tester.pump(const Duration(milliseconds: 100));
       await tester.runAsync(

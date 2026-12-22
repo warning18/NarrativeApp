@@ -165,7 +165,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// climbs); the merchant by the fire more often (towerR22MerchantShare). A
 /// climb begun on rules 21 keeps its ambushes, rivals and merchants. Live: a
 /// new climb plays rules 22 (21 is the switch back).
-const int towerRulesLive = 22;
+///
+/// 23, three rare merchants (towerRareMerchantRules,
+/// tower_rare_merchants.dart, the user's "3 other merchants like the hooded
+/// one... rare to encounter but will provide special items"): a chance
+/// merchant at the bonfire is now and then the skill, dice or relic seller,
+/// each in his floor band, out of the Stranger's half. A climb begun on
+/// rules 22 keeps the Stranger's half whole. Live: a new climb plays rules
+/// 23 (22 is the switch back).
+const int towerRulesLive = 23;
 
 /// The first rules with no ambush on floors 1 to [towerEarlyFloors] (rules
 /// 22): the early floors keep their numbers (towerEarlyScale, the unlock
@@ -177,7 +185,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 22;
+const int towerRulesMax = 23;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

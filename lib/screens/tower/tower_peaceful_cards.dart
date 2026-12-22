@@ -30,6 +30,7 @@ import 'tower_event_card.dart'
     show TowerChoiceBlock, TowerEventOutcome, TowerEventTag;
 import 'ink/ink_sprites.dart';
 import 'tower_look.dart' show TowerFoeFigure;
+import 'tower_merchant_keeper.dart' show TowerKeeper, towerKeeperRest;
 
 String _sub(WidgetRef ref, String key, Map<String, Object> values) {
   var text = tr(ref, key);
@@ -124,6 +125,39 @@ class TowerNpcFigure extends StatelessWidget {
 
 /// A card's head (its tag, title and words) with the figure standing at its
 /// right, when there is one.
+/// A keeper standing with his banner (the Hooded Stranger, a rare merchant):
+/// the first frame of his idle sheet (64 x 84, towerKeeperRest), at the card
+/// figures' height, in his own colours.
+class _KeeperFigure extends StatelessWidget {
+  const _KeeperFigure(this.keeper);
+  final TowerKeeper keeper;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = 51.0 * towerNpcScale;
+    final w = h * 64 / 84;
+    return SizedBox(
+      key: Key(keeper == TowerKeeper.hooded
+          ? 'tower_npc_caped'
+          : 'tower_npc_${keeper.name}'),
+      width: w,
+      height: h,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: 0,
+          maxWidth: w * 6,
+          child: Image.asset(towerKeeperRest(keeper).sheet,
+              height: h,
+              fit: BoxFit.fitHeight,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+        ),
+      ),
+    );
+  }
+}
+
 class _Head extends StatelessWidget {
   const _Head({required this.children, this.figure});
 
@@ -377,7 +411,25 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.onBuy,
     this.onLeave,
     this.menu,
+    this.stranger = false,
+    this.rare,
+    this.keeper,
   });
+
+  /// Who keeps the stall (TowerEventView.keeper): the card's figure is his
+  /// standing frame, the Stair-Chandler's own figure when null or bearded
+  /// (v2.10.407).
+  final TowerKeeper? keeper;
+
+  /// A rare merchant keeps the stall (rules 23, tower_rare_merchants.dart:
+  /// 'skills', 'dice' or 'relics'): his name and words (`tower_rare_RARE_*`)
+  /// and, until his own sheets come, the caped figure.
+  final String? rare;
+
+  /// The Hooded Stranger keeps the stall (rules 19): his name, his words and
+  /// his figure (the caped keeper with his banner, v2.10.405) in place of the
+  /// Stair-Chandler's.
+  final bool stranger;
 
   /// The goods as a menu of one-line goods, each opening its own pop-in
   /// (TowerStoreMenu, the one-choice store); null keeps the buy-button rows.
@@ -406,15 +458,34 @@ class TowerMerchantRoom extends ConsumerWidget {
         lit: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Head(
-            figure: const TowerNpcFigure('chandler'),
+            figure: switch (keeper) {
+              null || TowerKeeper.bearded => stranger || rare != null
+                  ? const _KeeperFigure(TowerKeeper.hooded)
+                  : const TowerNpcFigure('chandler'),
+              final k => _KeeperFigure(k),
+            },
             children: [
               TowerEventTag(PixelGlyphs.towerMerchant,
                   tr(ref, 'tower_merchant'), inkPaper),
               const SizedBox(height: 6),
-              Text(tr(ref, 'tower_merchant_title'),
+              Text(
+                  tr(
+                      ref,
+                      rare != null
+                          ? 'tower_rare_${rare}_name'
+                          : stranger
+                              ? 'tower_stranger_name'
+                              : 'tower_merchant_title'),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontFamily: InkFonts.display)),
-              Text(tr(ref, 'tower_merchant_body'),
+              Text(
+                  tr(
+                      ref,
+                      rare != null
+                          ? 'tower_rare_${rare}_body'
+                          : stranger
+                              ? 'tower_stranger_body'
+                              : 'tower_merchant_body'),
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],

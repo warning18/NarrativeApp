@@ -19,7 +19,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchBackHeight;
+    show towerPouchBackHeight, towerPouchHeightOf, towerPouchSmallHeight;
 import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
@@ -166,5 +166,18 @@ void main() {
         const Size(towerStyledCardWidth, towerStyledCardHeight));
     expect(tester.getSize(find.byKey(const Key('tall'))),
         const Size(towerStyledCardWidth, towerPouchBackHeight));
+  });
+
+  test('a loot pouch is the shorter back, a clan\'s the tall one', () {
+    for (final kind in TowerPouchKind.values) {
+      final h = towerPouchHeightOf(TowerPouch(kind: kind, id: kind.name));
+      expect(
+          h,
+          kind == TowerPouchKind.clan
+              ? towerPouchBackHeight
+              : towerPouchSmallHeight,
+          reason: kind.name);
+    }
+    expect(towerPouchSmallHeight / towerPouchBackHeight, closeTo(0.72, 0.01));
   });
 }
