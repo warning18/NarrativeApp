@@ -1,0 +1,25 @@
+{
+ "foe": "waking_finger",
+ "facing": "south",
+ "frame_size": [
+  60,
+  60
+ ],
+ "destination": "assets/visuals/descent/",
+ "clips": {
+  "idle": {
+   "file": "waking_finger_idle_8f.png",
+   "frames": 8,
+   "fps": 6,
+   "loop": "ping-pong (0..7 then 6..1)",
+   "frame0": "the south still"
+  },
+  "attack": {
+   "file": "waking_finger_attack_8f.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": false,
+   "note": "frame 0 is the still; back to idle after frame 7"
+  }
+ }
+}

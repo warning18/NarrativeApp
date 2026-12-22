@@ -406,3 +406,6 @@ Cap 55 (the 8 gens of the first three samples not counted). Spent 27 on stills: 
 Descent stills touch-ups (22 Dec): jaguar redrawn as a heavy adult golden cat (2 tries, jaguar3), howler_pack's grey ground strip removed by code (47 px, 0 gens), waking_finger redrawn at 60x60 as a light stone fist with a raised finger and amber cracks (4 tries: two pillars, then hand6). 6 gens; running cost 33 of 55.
 
 Jaguar mirrored by code to face left (toward the hero); the other 12 face the front or the left (checked at 3x). 0 gens.
+
+## Green Descent guardian animations (22-23 Dec)
+`animate_image` from each south still padded to 64x64, 8 frames, 1 gen a clip (`art/pixellab-descent-foes/anim.py`, `anim_fetch.py`, `anim_assemble.py`: crop back, snap to the still's palette, frame 0 = the still, specks cleared). First pass 8 gens (idle + attack x4); redone 4 attacks/idles that ended in smoke, bursts or an explosion with a stricter "no effects" prompt (4) plus 2 tries for the sentinel's attack (swing instead of smash) = 14. Descent total 47 of the cap 55 (stills 33 + clips 14). Files: `art/handoff/descent-foes/` (13 stills, 4 x idle + attack strips, json, BRIEF.md). Board `docs/art/boards/descent-guardians-anim.png`, GIFs `descent-anim-<id>-{idle,attack}.gif`.
