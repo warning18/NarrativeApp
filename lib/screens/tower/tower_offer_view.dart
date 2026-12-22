@@ -395,6 +395,10 @@ Widget _styledCardFor(
     text: text,
     vignette: ground == null ? vignette : emblem!,
     ground: ground,
+    panel: towerCardPanels[style],
+    // A spell's words are the longest of the cards: a size down, a line more.
+    small: reward.kind == TowerRewardKind.spell,
+    contents: towerCardContentsOf(reward),
     art: reward.kind == TowerRewardKind.gear
         ? _towerGearArt(reward.id, onGround: ground != null)
         : null,
@@ -1571,3 +1575,39 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
         child: ItemPixelIcon(itemId, null, size: 64),
       ),
     );
+
+/// A purse's coins and a supplies card's flasks and antidotes as icons and
+/// numbers (v2.10.414). A purse shows one coin each up to four, then a coin
+/// and its count; a card with one kind of flask shows that kind alone.
+List<({Widget icon, int count, bool always})>? towerCardContentsOf(
+    TowerReward reward) {
+  switch (reward.kind) {
+    case TowerRewardKind.purse:
+      final n = reward.amount;
+      const coin = TowerCoinDisc(size: IconSize.s32);
+      if (n > 4) return [(icon: coin, count: n, always: false)];
+      return [
+        for (var i = 0; i < n; i++) (icon: coin, count: 1, always: false)
+      ];
+    case TowerRewardKind.bundle:
+      final b = towerBundleOf(reward.id);
+      final both = b.potions > 0 && b.antidotes > 0;
+      return [
+        if (b.potions > 0)
+          (
+            icon: PixelIcon(ItemIcons.pathFor('potion_minor'),
+                size: IconSize.s32),
+            count: b.potions,
+            always: both
+          ),
+        if (b.antidotes > 0)
+          (
+            icon: PixelIcon(ItemIcons.pathFor('antidote'), size: IconSize.s32),
+            count: b.antidotes,
+            always: both
+          ),
+      ];
+    default:
+      return null;
+  }
+}
