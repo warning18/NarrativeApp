@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.416+1498]
+
+- **Vica says the rest of the Tower's firsts** (UX, the user's OK; her lines approved, English and French).
+  - In a fight she sits at the top of the screen, beside her bubble, with a gold frame on the FAST pill, the odds tags, the Kept strip or the face tip. She never covers the dice, the foes' intents or the buttons, never dims the fight, and speaks only while nothing moves (no dice in the air, no foe's turn, no fast round) and never over the face tip.
+  - On the door: the clans' oaths (once a clan may take one) and the Green Descent (after the first win); on the Heat step: the Heat.
+  - A line waits for what it presents to be on the screen (the weather's for a floor with weather, FAST's for a floor that offers it).
+  - Settings: "Hear Vica's Tower tips again" makes her say each line once more (a save that met everything before her).
+
 ## [2.10.415+1497]
 
 - **Vica presents the Tower's firsts** (UX, the user's request; her lines approved by the user, English and French).

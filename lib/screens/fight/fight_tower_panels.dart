@@ -467,15 +467,17 @@ extension _TowerPanels on _FightScreenState {
         );
     // The odds plates arrive with the third fight (the discovery).
     if (!towerShows(ref, 'odds')) return const SizedBox.shrink();
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      pip('dodge', odds.dodge),
-      const SizedBox(width: 3),
-      pip('crit', odds.crit),
-      if (odds.block > 0) ...[
-        const SizedBox(width: 3),
-        pip('block', odds.block),
-      ],
-    ]);
+    return TowerVicaTarget(
+        id: 'odds',
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          pip('dodge', odds.dodge),
+          const SizedBox(width: 3),
+          pip('crit', odds.crit),
+          if (odds.block > 0) ...[
+            const SizedBox(width: 3),
+            pip('block', odds.block),
+          ],
+        ]));
   }
 
   /// The key of the figure of the fighter [id] (a party member's id, a foe's
@@ -591,7 +593,7 @@ extension _TowerPanels on _FightScreenState {
     if (any) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          ref.read(towerDiscoveryProvider.notifier).reach('kept', tell: false);
+          ref.read(towerDiscoveryProvider.notifier).reach('kept');
         }
       });
     }
@@ -601,45 +603,51 @@ extension _TowerPanels on _FightScreenState {
         fontSize: 11,
         height: 1.15,
         color: inkPaper);
-    return Container(
-      key: const Key('tower_kept_strip'),
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-      constraints: const BoxConstraints(minHeight: 48),
-      decoration: BoxDecoration(
-        color: inkDark,
-        border: Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
-      ),
-      child: Row(children: [
-        Text('${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
-            style: label),
-        const SizedBox(width: 12),
-        if (!any)
-          Expanded(
-            child: Text(tr(ref, 'dice_kept_none'),
-                style: const TextStyle(
-                    fontFamily: InkFonts.prose,
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                    color: inkGrey)),
-          )
-        else ...[
-          for (final actor in kept) _keptDie(actor),
-          Expanded(
-            child: Text(
-                [
-                  for (final actor in kept)
-                    if (_currentFaces[actor.id] case final f?)
-                      '${f.faceName.isEmpty ? f.type : f.faceName} ${f.value}',
-                ].join(' · '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: InkFonts.prose, fontSize: 12, color: inkPaper)),
+    return TowerVicaTarget(
+        id: 'kept',
+        child: Container(
+          key: const Key('tower_kept_strip'),
+          margin: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+          constraints: const BoxConstraints(minHeight: 48),
+          decoration: BoxDecoration(
+            color: inkDark,
+            border:
+                Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
           ),
-        ],
-      ]),
-    );
+          child: Row(children: [
+            Text(
+                '${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
+                style: label),
+            const SizedBox(width: 12),
+            if (!any)
+              Expanded(
+                child: Text(tr(ref, 'dice_kept_none'),
+                    style: const TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                        color: inkGrey)),
+              )
+            else ...[
+              for (final actor in kept) _keptDie(actor),
+              Expanded(
+                child: Text(
+                    [
+                      for (final actor in kept)
+                        if (_currentFaces[actor.id] case final f?)
+                          '${f.faceName.isEmpty ? f.type : f.faceName} ${f.value}',
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontFamily: InkFonts.prose,
+                        fontSize: 12,
+                        color: inkPaper)),
+              ),
+            ],
+          ]),
+        ));
   }
 
   /// The hero's sheet, one tap on its plate (the Tower's lighter nameplates
@@ -745,3 +753,27 @@ extension _TowerPanels on _FightScreenState {
 /// height above, up to 120 px (a 980 px screen). The dice board keeps the rest.
 double towerPanelSpare(double screenHeight) =>
     (screenHeight - 780).clamp(0.0, 200.0) * 0.6;
+
+/// Vica's dock in the Tower fight (tower_vica.dart): shown only while
+/// nothing moves (no dice in the air, no foe's turn, no fast round), and the
+/// face tip's first time is hers to present.
+extension _TowerVica on _FightScreenState {
+  Widget _buildTowerVica() {
+    final tipUp = _faceTip != null &&
+        _dieLocks.selected == _faceTipDie &&
+        !_rolling &&
+        _awaitingDecision;
+    if (tipUp) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('facetip');
+      });
+    }
+    return TowerVicaDock(
+        tipUp: tipUp,
+        calm: _started &&
+            !_rolling &&
+            !_over &&
+            !_fastRunning &&
+            _foeActing == null);
+  }
+}

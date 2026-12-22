@@ -1125,21 +1125,23 @@ extension _FightBoardView on _FightScreenState {
     return IgnorePointer(
       child: Align(
         alignment: const Alignment(0, 0.4),
-        child: Container(
-          key: const Key('fight_face_tip'),
-          margin: const EdgeInsets.symmetric(horizontal: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-              color: Palette.black.withValues(alpha: 0.92),
-              border: Border.all(color: inkGold, width: 1.5),
-              borderRadius: BorderRadius.circular(6)),
-          child: Text(tip,
-              textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: inkPaper)),
-        ),
+        child: TowerVicaTarget(
+            id: 'facetip',
+            child: Container(
+              key: const Key('fight_face_tip'),
+              margin: const EdgeInsets.symmetric(horizontal: 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                  color: Palette.black.withValues(alpha: 0.92),
+                  border: Border.all(color: inkGold, width: 1.5),
+                  borderRadius: BorderRadius.circular(6)),
+              child: Text(tip,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: inkPaper)),
+            )),
       ),
     );
   }

@@ -131,6 +131,19 @@ void main() {
     await tester.tap(row);
     await tester.pump();
     expect(cs.read(towerDiscoveryProvider).showAll, isTrue);
+    // A save that met everything hears Vica's lines again (2.10.416).
+    final known = cs.read(towerDiscoveryProvider.notifier);
+    for (final id in ['stats', 'gear', 'dice']) {
+      known.reach(id);
+      known.told(id);
+    }
+    final again = key('tower_vica_replay');
+    await tester.scrollUntilVisible(again, 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(again);
+    await tester.pump();
+    expect(cs.read(towerDiscoveryProvider).pending,
+        containsAll(['stats', 'gear', 'dice']));
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
 
