@@ -188,6 +188,7 @@ extension _SimFightPartyTurn on _SimFight {
       final before = casts.values.fold<int>(0, (a, b) => a + b);
       final block = castOnceRaw();
       if (kindlerOn &&
+          kindlerSpells &&
           kindlerSpellKindle > 0 &&
           core == ProfessionCore.watchfire &&
           casts.values.fold<int>(0, (a, b) => a + b) > before) {

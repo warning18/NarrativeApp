@@ -17,7 +17,7 @@ import '../../data/tower/tower_presence.dart' show towerPresenceFor;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart'
-    show towerCarverRules, towerEnemyRecord;
+    show towerCarverRules, towerEnemyRecord, towerKindlerSpellRules;
 import '../../data/tower/tower_weather.dart' show towerFightWeatherOf;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_db_providers.dart';
@@ -72,6 +72,7 @@ FightScreen towerFightScreen(
         foeRealDice: run.foeRealDice,
         armourMeter: run.armourMeter,
         carver: run.rules >= towerCarverRules,
+        kindlerSpells: run.rules >= towerKindlerSpellRules,
         fastRounds: towerFastRoundsOffered(floor.kind, run.heat),
         presence: data == null || !run.presence
             ? 0

@@ -204,6 +204,8 @@ SimFightOutcome towerBotFight({
     // The Kindler, as the app's Tower fight (the same rules).
     kindlerOn:
         kindlerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    // Rules 24: the Kindler's spells feed the Watchfire.
+    kindlerSpells: run.rules >= towerKindlerSpellRules,
     // The Tracker, as the app's Tower fight (the same rules).
     trackerOn:
         trackerCoreFor(hero.professionId) && run.rules >= towerCarverRules,

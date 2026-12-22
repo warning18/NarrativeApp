@@ -282,6 +282,8 @@ void main() {
   // TOWER_SWEEP_KWANT=n: the spells the bot wants for a Kindler.
   final kSpell = int.tryParse(sweepEnv('TOWER_SWEEP_KSPELL', ''));
   if (kSpell != null) kindlerSpellKindleOverride = kSpell;
+  final kScale = double.tryParse(sweepEnv('TOWER_SWEEP_KSCALE', ''));
+  if (kScale != null) towerR11ProfessionScaleOverride = {'cleric': kScale};
   final kWant = int.tryParse(sweepEnv('TOWER_SWEEP_KWANT', ''));
   if (kWant != null) towerBotKindlerSpellsWantedOverride = kWant;
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
