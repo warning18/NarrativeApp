@@ -22,7 +22,7 @@ const _palette = <int>{
 };
 
 /// The full Apollo 46 palette and its two core brights (docs/art/palette-apollo.md):
-/// the painted card grounds (card_bg_*, the user's colourful pick of 21
+/// the painted card grounds and details panels (card_bg_*, card_panel_*, the user's colourful pick of 21
 /// December, v2.10.410) keep to it, as the ink pictures keep to [_palette].
 const _apollo = <int>{
   0x172038, 0x253A5E, 0x3C5E8B, 0x4F8FBA, 0x73BED3, 0xA4DDDB, //
@@ -64,7 +64,9 @@ void main() {
               (data.getUint8(i + 1) << 8) |
               data.getUint8(i + 2);
           // The painted grounds: Apollo; every other picture: the ink palette.
-          if (!(f.path.contains('card_bg_') ? _apollo : _palette)
+          if (!((f.path.contains('card_bg_') || f.path.contains('card_panel_'))
+                  ? _apollo
+                  : _palette)
               .contains(rgb)) {
             bad.add(rgb);
           }
