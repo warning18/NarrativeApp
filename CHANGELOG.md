@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.426+1508]
+
+- **A new player's first Legate is softer** (Core; the user's go, the mechanics report's top ten item 3). Until a player has beaten the floor-10 boss once, that boss has 85 % of its health. A new player's climbs died there one time in five. Players who have gone past floor 10 meet it whole.
+  - Measured on 1,000 seeds × 5 callings with no unlocks: floor-10 deaths 950 → 650 of 5,000 climbs at Heat 0 (1,335 → 1,031 at Heat 3); wins 1.4 → 1.5 %.
+  - With every unlock nothing changes.
+  - Saved with the climb, so a climb under way keeps its rules.
+  - A new guard pins the new player's climbs (no unlocks).
+
 ## [2.10.412+1494]
 
 - **The Tower's callings take their craft names** (text only; the user's pick, the Tower only: the story keeps its names). In the Tower, the Warrior is the **Carver**, the Rogue the **Inker**, the Cleric the **Kindler** and the Ranger the **Tracker** (French: Graveur, Encreur, Attiseur, Pisteur), each with a line of its own on the hero card and a playstyle line, in the craft's voice. The Drawer already read so everywhere. The ids and the rules are unchanged, and the Tower's two "Begin as…" unlock lines follow.
