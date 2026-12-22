@@ -1908,6 +1908,33 @@ TowerRun towerBeginFight(TowerRun run) =>
         ? run
         : run.copyWith(fightBegun: true, fightOpen: false);
 
+/// Whether a fight the app closed in starts again as it began (v2.10.436,
+/// the user's pick on QA's #1742): on. Off, it counts as lost, as before.
+const bool towerResumeFightLive = true;
+
+/// Test hook: wins over [towerResumeFightLive].
+@visibleForTesting
+bool? towerResumeFightOverride;
+
+bool get towerResumeFightOn => towerResumeFightOverride ?? towerResumeFightLive;
+
+/// [run], loaded with its floor's fight begun and never finished (the app
+/// closed mid-fight, [TowerRun.fightBegun]), back before that fight: its
+/// screen to open again ([TowerRun.fightOpen]), the health, potions and
+/// coins the run held as the fight began (they change only when it ends),
+/// the same foes, and the same dice ([towerFightSeedOf]). [run] as it is
+/// when it is not climbing or no fight was begun.
+TowerRun towerResumeFight(TowerRun run) =>
+    run.status != TowerStatus.climbing || !run.fightBegun
+        ? run
+        : run.copyWith(fightBegun: false, fightOpen: true);
+
+/// The seed of the dice the fight of [run]'s floor rolls: the same each time
+/// that fight opens (a fight resumed after the app closed rolls the same
+/// dice, so starting it again gains nothing).
+int towerFightSeedOf(TowerRun run) =>
+    (run.seed * 1000003 + run.floor * 7919 + 104729) & 0x7fffffff;
+
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its
 /// store closed. [run] as it is when it is not climbing.

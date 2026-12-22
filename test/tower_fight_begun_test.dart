@@ -1,5 +1,6 @@
-// A Tower fight begun and never finished (the app closed mid-fight) counts
-// as lost: the run saves a marker at the fight's first round
+// A Tower fight begun and never finished (the app closed mid-fight): since
+// v2.10.436 (#1742) it starts again as it began (towerResumeFight, the same
+// health and dice); with towerResumeFightOn off it counts as lost, as before: the run saves a marker at the fight's first round
 // (TowerRun.fightBegun), towerAfterFight clears it, and a run loaded with it
 // set ends on that floor as a defeat, its end screen shown once with a line
 // saying why. English at 412 px, French at 360 px; pictures with
@@ -82,8 +83,42 @@ void main() {
     expect(left.floor, 4);
   });
 
+  test('the controller resumes a begun run before the same fight', () async {
+    SharedPreferences.setMockInitialValues(
+        {towerRunPrefsKey: jsonEncode(climbing.toJson())});
+    final first = await opened();
+    await first.beginFight();
+    final prefs = await SharedPreferences.getInstance();
+    expect((jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map)['fighting'],
+        isTrue);
+
+    // The app closed mid-fight: the next launch sets it back before it.
+    final relaunch = await opened();
+    final state = relaunch.state.value!;
+    expect(state.fightLeft, isNull);
+    expect(state.fightResumed, isTrue);
+    final resumed = state.run!;
+    expect(resumed.fightBegun, isFalse);
+    expect(resumed.fightOpen, isTrue);
+    // As the fight began: the same floor, health, potions, coins and status.
+    expect(resumed.copyWith(fightOpen: false).toJson(), climbing.toJson());
+    // The same dice: the seed is the run's and the floor's.
+    expect(towerFightSeedOf(resumed), towerFightSeedOf(climbing));
+    // Saved so, and the line shown once.
+    expect((jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map)['fighting'],
+        isNull);
+    relaunch.fightResumedSeen();
+    expect(relaunch.state.value!.fightResumed, isFalse);
+    expect(relaunch.state.value!.run!.toJson(), resumed.toJson());
+    first.dispose();
+    relaunch.dispose();
+  });
+
   test('the controller saves the marker and a begun run loads as lost',
       () async {
+    // The switch off: the rule before v2.10.436.
+    towerResumeFightOverride = false;
+    addTearDown(() => towerResumeFightOverride = null);
     SharedPreferences.setMockInitialValues(
         {towerRunPrefsKey: jsonEncode(climbing.toJson())});
     final first = await opened();
@@ -172,6 +207,9 @@ void main() {
 
   testWidgets('relaunched after a fight left: the end screen, as a loss',
       (tester) async {
+    // The switch off: the rule before v2.10.436.
+    towerResumeFightOverride = false;
+    addTearDown(() => towerResumeFightOverride = null);
     await tester.runAsync(loadAppFonts);
     mockTts();
     final shots = Platform.environment['UX_SHOTS'];

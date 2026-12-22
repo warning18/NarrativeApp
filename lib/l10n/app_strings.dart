@@ -2541,6 +2541,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'You left the fight: it counts as lost.',
     AppLanguage.fr: 'Vous avez quitté le combat : il compte comme perdu.',
   },
+  // v2.10.436 (#1742): the app closed mid-fight; the fight starts again as
+  // it began. A draft for Narrative to reword.
+  'tower_fight_resumed': {
+    AppLanguage.en: 'The fight was cut short. It begins again as it began.',
+    AppLanguage.fr:
+        'Le combat a été interrompu. Il reprend tel qu’il avait commencé.',
+  },
   'tower_left': {
     AppLanguage.en: 'You left the Tower on floor {n}.',
     AppLanguage.fr: 'Vous avez quitté la Tour à l’étage {n}.',
