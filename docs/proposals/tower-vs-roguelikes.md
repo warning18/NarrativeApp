@@ -237,3 +237,79 @@ below:
 
 **Never**: real money, fake near misses, losses dressed as wins, streak penalties, or
 anything that makes stopping feel like a loss.
+
+---
+
+## 8. The die as a card hand: the Tower against card roguelikes
+
+The user's angle: a die is a deck in disguise. Six faces are six cards, and each roll
+draws one, with the card going straight back. Seen that way, the Tower is a
+deckbuilder, and it can be compared point by point with:
+- *Slay the Spire*: draw 5, energy, card removal;
+- *Balatro*: a hand of 8, discards as a resource;
+- *Monster Train*, *Wildfrost*, *Inscryption*;
+- the two dice deckbuilders: *Dicey Dungeons* (dice put into card slots) and
+  *Slice & Dice* (a party of dice, faces as cards).
+
+| Card-game idea | In a card roguelike | In the Tower (the die as a deck) | What it suggests |
+|---|---|---|---|
+| **The deck** | 10-40 cards; it grows as you add cards | 6 faces, always 6 | The Tower can never bloat, which is good. But it also has no "thin deck" strategy |
+| **The draw** | 5 cards a turn from a shuffled pile; you see your whole turn | 1 face a roll, with replacement; up to 3 rolls | **The Tower plays one card a turn.** The joy of card games is *sequencing*: playing three cards in the right order, a combo in one turn. The Tower almost never has two "cards" at once (see 8.1) |
+| **The discard / mulligan** | *Balatro*: a few discards a round, a resource you manage | 3 rolls a turn, every turn, free | Rerolls are generous and flat, so there's no tension in spending them. The class bars (Fury, Edge, Aim) are what give a reroll a price, and that is why their rules matter so much |
+| **Energy / cost** | Each card costs energy, so you choose *which* of your drawn cards to play | No cost on a face. Spells cost mana (the Drawer's whole game) | The Drawer is the Tower's most "card-like" calling, and its strongest (22 %). That is a hint: choosing among options in a turn is where the fun and the power are |
+| **Adding a card** | Pick 1 of 3 after a fight; **skipping is often right** (bloat) | Pick 1 of 3; **skipping never wins** (refuse = 0 %) | In *Slay the Spire* the skip is a skill. In the Tower taking is always right, so one decision layer is missing. It is fine as long as the *which* stays hard |
+| **Removing / transforming a card** | Card removal at shops and events is among the most valued choices | Putting a skill on a face **replaces** that face: removal and addition in one move | **This is the Tower's hidden gem.** "Which face do I give up?" is the deckbuilder's removal decision. Today it barely matters (−1.4 to +0.7), because a skill simply replaces a face. The manager's study (A, B, C) is exactly how to make it matter (8.2) |
+| **Upgrading a card** | The smith at the rest site, against resting: one of the game's key choices | Face hones only from floor 21 (the smith); rank-ups on skills | Bring a "hone or rest" choice to the bonfire early (proposal D6). It is the best-loved choice of *Slay the Spire*'s map |
+| **Scry / seeing the next draw** | *Slay the Spire*'s Watcher scries; many games let you look ahead | The Tracker's Trail shows the next face | Already the Tracker's identity. Could become a shared reward later (one look a fight) |
+| **Archetypes** | Builds around a theme (poison, strength, exhaust): synergy between cards | Clan pouches give a direction; faces fire alone, with no synergy between them | Six slots make deep archetypes hard **unless faces interact**: the "neighbours" idea (B), or a class bar that rewards a mix of faces |
+| **Hand size growth** | *Balatro*: more hand size, more discards. *Slay the Spire*: draw relics | One die in play for the whole climb | **The strongest growth lever the Tower doesn't use** (8.1) |
+
+### 8.1 A second die: the hand grows along the floors
+
+Card roguelikes get much of their late-game joy from a bigger hand: more options, more
+combos in one turn. The Tower could grow the same way: **from a set floor, two dice in
+play**, so that each turn offers a choice between two "cards".
+- **It fits the ladder (b).** One die on the first floors (simple, one decision a
+  turn); a second die as a felt upgrade around floor 10-12, when the class bars and
+  kits are already learned.
+- **It turns every turn into a card-game turn**: which die strikes, which defends,
+  which one I reroll. The class bars gain depth for free: two strikes in one turn fill
+  Fury faster; the Drawer pours twice.
+- **The engine already knows several dice.** The hero owns a bag (`ownedDice`) and
+  chooses which to roll; the fight plays one. Two in play is a real fight-engine
+  change: M/L size, Core and UX, picture first.
+- **Balance**: large, since every number moves. It would need its own sweep and
+  likely a foe-health step at the floor it opens.
+
+This is the biggest idea in this section, and the most expensive. I'd put it to the
+user as a direction, not a next step.
+
+### 8.2 "Which face do I give up?": the removal decision
+
+The manager's skill-placement study (A "the face leaves its mark", B "neighbours",
+C "second layer") is, in card terms, how to make **removal** interesting. The card
+lens helps choose between them:
+
+- **A (a skill keeps half of the face it covers)** is a *transform*: the card isn't
+  lost, it changes. It is the safest fit, it keeps the preselected face sensible, and
+  it ties in with the class bars (a skill on an Attack face still counts as a strike
+  for Fury, Edge and Aim).
+- **B (a skill strengthens its neighbours)** is *synergy*. It is the most
+  deckbuilder-like (archetypes on a ring), but the hardest to read on a small screen.
+- **C (a second skill on the same face ranks up or merges)** is *stacking and
+  fusion*. It is close to the Tower's fusion, and makes the "broken run" more
+  findable (section 2).
+
+My expectation before measuring: **A as the base rule, C as its upgrade later in the
+ladder** (a face can hold two skills from floor ~12). The manager's section, with
+numbers, follows after 426 and 430.
+
+### What the card lens adds to the priorities
+
+1. **The draw is the Tower's weak spot**: one card a turn. A second die later in the
+   climb (8.1) is the largest lever, and the most costly.
+2. **Removal is its hidden gem**: make "which face do I give up" matter (8.2, with the
+   manager's study).
+3. **Price the reroll**: through the class bars (the ladder's new Carver and Inker
+   rules), not by cutting rolls.
+4. **"Hone or rest" at the bonfire, early**: the choice deckbuilder players love most.
