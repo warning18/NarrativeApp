@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.410+1492]
+
+- **The Tower's cards stand on Art's colourful grounds, and the loot pouches are smaller** (UX, the user's picks).
+  - The painted grounds behind the cards' pictures (skill and rank-up, gear, supplies, dice, spells, purses) are Art's colourful set, in place of the ink one.
+  - On the pouch screen the gear, supplies, coins and gamble pouches are 72% as tall as they were; a clan's keeps its size.
+
 ## [2.10.409+1491]
 
 - **The Tower's cards have new pictures and painted grounds** (UX with Art, the user's picks of 21 December).
