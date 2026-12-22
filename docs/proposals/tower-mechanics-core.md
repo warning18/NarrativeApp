@@ -109,7 +109,9 @@ Two things hold for every calling:
 **Best play**
 - **Fish for Fury.** Reroll a striking face that has already carved while one more
   notch still can't reach 5. The notch is kept and the new face may carve again.
-- Stop rerolling at 4 and let the heavy blow land on your best face.
+- Stop as soon as the face that just landed carves the fifth notch: that face is the
+  heavy blow when you confirm it (carver_core.dart:8-9, 80; the sim stops exactly
+  there, sim_fight_party_turn.dart:413-416).
 - **Don't reroll everything** below the top: the earlier sweep found `fishall` lost
   ground (docs/simulation/carver-sweeps.md).
 - Use Blood Price only above half health.
@@ -265,11 +267,13 @@ The Kindler's real lever is elsewhere: spells (C7).
   - Patience: once a fight, a scatter keeps half.
 
 **Best play**
-- Read the Trail. **At 4 Aim, stop rerolling if the next face strikes**: it would
-  scatter.
+- **Once the bar is full (5 Aim), stop rerolling and confirm.** The face that carved
+  the fifth notch is the Called Shot. A striking face that lands with the bar already
+  full scatters it (trackerCarve, tracker_core.dart:44-48), and the Trail warns of it
+  (`nextScatters`, :74-76). (Corrected 22 December: an earlier draft said 4.)
 - Fire the Called Shot at the foe with the most armour (it pierces).
 - Keep Patience for the boss.
-- The stop-at-4 rule is **judgement**: the sweep's Tracker
+- The stop-when-full rule is **judgement**: the sweep's Tracker
   (lib/data/sim_combat/sim_spell_cast.dart:129-142) carves and scatters but
   is not measured against a player who reads the Trail.
 
@@ -283,8 +287,9 @@ Heat 3: the largest gain at Heat 3.
    next face would scatter (`nextScatters`, tracker_core.dart:74-76). Put the
    same warning on the Reroll button itself, where the player's thumb is. Size S;
    no risk. **UX.**
-2. **Make Patience once a floor** instead of once a fight. Long boss fights stop
-   ending in a scatter the player could not avoid. Size S; risk small (sweep).
+2. **Patience twice in a boss or warden fight** (once elsewhere). In long fights, an
+   unlucky scatter no longer costs the whole bar. (An earlier draft said "once a
+   floor": since a floor is one fight, that was no change.) Size S; risk small (sweep).
    **Core.**
 
 ### Section A in one line each
@@ -293,7 +298,7 @@ Heat 3: the largest gain at Heat 3.
 - **Drawer**: strongest calling; cast before the die. Maybe trim.
 - **Inker**: never fish. The bar should say so.
 - **Kindler**: weakest core; take spells (+4.1 points), and let the Heal face kindle more.
-- **Tracker**: read the Trail at 4 Aim; carry the scatter warning to the Reroll button.
+- **Tracker**: stop rerolling once the bar is full; carry the scatter warning to the Reroll button.
 
 
 ---
@@ -330,7 +335,7 @@ thinks simply) loses nothing without them.
 **Best play**
 - Reroll faces below the die's average, and keep the rest.
 - The calling changes this rule: the Carver also rerolls struck faces while short of
-  Fury (A1), the Inker never does (A3), the Tracker stops at 4 Aim (A5).
+  Fury (A1), the Inker never does (A3), the Tracker stops once its Aim is full (A5).
 
 **Evidence**: the bot's own rule; there is no "no reroll" control. **Judgement** past
 the callings' batches.
