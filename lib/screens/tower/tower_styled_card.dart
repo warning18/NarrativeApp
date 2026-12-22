@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
 
-import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
+import '../../theme/stitched_ink.dart' show InkFonts, inkDisplay, inkProse;
 import 'tower_card_art.dart' show towerCardSealBlank;
 import 'tower_halo.dart';
 import 'tower_tattoo_back.dart';
@@ -177,12 +177,30 @@ class TowerStyledCard extends StatelessWidget {
     this.faces,
     this.art,
     this.ground,
+    this.keyNumber,
+    this.contents,
+    this.hideBadge = false,
+    this.bigBadge = false,
   });
 
   /// The painted ground behind the picture (Art's ink set, v2.10.409): an
   /// asset path; the picture over it is then a keyed emblem, or an item's
   /// icon. Null: the picture's own paper ([towerCardGrounds]).
   final String? ground;
+
+  /// The number that decides the card, big and in one place on every kind
+  /// (the art's bottom right): a piece's main number, a die's size, a spell's
+  /// cost, a coin count, a skill's stat. Null on a card with no number.
+  final TowerCardKey? keyNumber;
+
+  /// What the card holds, drawn (coins, flasks), in place of its words.
+  final Widget? contents;
+
+  /// No corner badge (a gear card's own icon already sits beside its kind).
+  final bool hideBadge;
+
+  /// A larger corner badge, for an icon that must read (a skill's).
+  final bool bigBadge;
 
   final TowerCardStyle style;
 
@@ -266,20 +284,23 @@ class TowerStyledCard extends StatelessWidget {
                   filterQuality: FilterQuality.none,
                   errorBuilder: (_, __, ___) =>
                       const ColoredBox(color: inkDark)),
-          Positioned(
-            left: 5,
-            top: 5,
-            child: Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color:
-                      darkBadge ? inkBlack.withValues(alpha: 0.85) : inkPaper,
-                  borderRadius: BorderRadius.circular(round ? 11 : 2)),
-              child: badge,
+          if (!hideBadge)
+            Positioned(
+              left: 5,
+              top: 5,
+              child: Container(
+                width: bigBadge ? 32 : 22,
+                height: bigBadge ? 32 : 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    color:
+                        darkBadge ? inkBlack.withValues(alpha: 0.85) : inkPaper,
+                    borderRadius: BorderRadius.circular(round ? 16 : 2)),
+                child: badge,
+              ),
             ),
-          ),
+          if (keyNumber != null)
+            Positioned(right: 5, bottom: 5, child: _KeyNumber(keyNumber!)),
           if (stamp != null)
             Positioned(
               right: 5,
@@ -323,7 +344,11 @@ class TowerStyledCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 2),
-            if (faces != null) ...[
+            if (contents != null)
+              Expanded(
+                  child: Center(
+                      child: FittedBox(fit: BoxFit.scaleDown, child: contents)))
+            else if (faces != null) ...[
               Text(text,
                   textAlign: TextAlign.center,
                   style: inkDisplay(15, look.ink, height: 1.05)),
@@ -417,6 +442,66 @@ class TowerStyledCard extends StatelessWidget {
               ),
             ),
           ),
+      ]),
+    );
+  }
+}
+
+/// The number that decides a card (v2.10.4xx): [value] big, a small [label]
+/// under it (a stat's name), an [icon] before it (the coin, the flask, the
+/// mana), and how much better (+) or worse (-) it is than what is worn.
+class TowerCardKey {
+  const TowerCardKey(this.value, {this.label, this.icon, this.delta});
+  final String value;
+  final String? label;
+  final Widget? icon;
+  final int? delta;
+}
+
+class _KeyNumber extends StatelessWidget {
+  const _KeyNumber(this.key0);
+  final TowerCardKey key0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('tower_card_key_number'),
+      constraints: const BoxConstraints(minWidth: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.9),
+          border: Border.all(color: inkPaper, width: 1.5),
+          borderRadius: BorderRadius.circular(6)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          if (key0.icon != null) ...[key0.icon!, const SizedBox(width: 3)],
+          // Plain lining numerals: the display face draws a 1 as an I.
+          Text(key0.value,
+              style: const TextStyle(
+                  fontFamily: InkFonts.prose,
+                  fontSize: 24,
+                  height: 1.0,
+                  fontWeight: FontWeight.w800,
+                  color: inkPaper),
+              maxLines: 1),
+          if (key0.delta != null && key0.delta != 0) ...[
+            const SizedBox(width: 3),
+            Text('${key0.delta! > 0 ? '+' : '\u2212'}${key0.delta!.abs()}',
+                style: TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: 13,
+                    height: 1.0,
+                    fontWeight: FontWeight.w800,
+                    color: key0.delta! > 0
+                        ? const Color(0xFF8BE38A)
+                        : const Color(0xFFFF8A7A))),
+          ],
+        ]),
+        if (key0.label != null)
+          Text(key0.label!,
+              maxLines: 1,
+              style: inkProse(8, inkPaper.withValues(alpha: 0.85))
+                  .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.8)),
       ]),
     );
   }
