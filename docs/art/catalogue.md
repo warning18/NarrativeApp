@@ -390,3 +390,6 @@ die, gear, purse, spell grounds of `art/handoff/card-backgrounds/` remapped with
 
 ## Card details panels, concepts (22 Dec)
 Three directions for the lower half of the Tower card, 96x80, PixelLab `create_image_pixflux` with the matching ground's colours forced (`art/pixellab-panels/gen.py`). 10 tries (A x2, B x7 incl. a redo of the linen, C x1), seeds 21-22; cost 10 gens (cap 12). Kept files in `art/proposals/card-details-panels/` (BRIEF.md); raw in `art/pixellab-panels/raw/`. Board: `docs/art/boards/card-details-panels.png` (today / A / B / C on Shadow Step, Forged Claymore, Flasks; the text is an Art mock). Not handed over until the user picks.
+
+## Card details panels, hand-off (22 Dec)
+The user picked B. Six panels from `art/proposals/card-details-panels/` copied as `art/handoff/card-panels/card_panel_{skill,gear,potion,spell,die,purse}.png` (8-bit, Apollo-checked, no remap needed), with BRIEF.md (text colour per kind). No new generations.
