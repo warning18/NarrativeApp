@@ -308,22 +308,43 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
   /// (tower_stall_boon_table). A card taken goes to the hero and the Market
   /// comes back (a second boon deals its own three); Not now leaves, as on the
   /// floor (the rule for what leaving takes is Core's).
-  Widget _boonTable(TowerRun run) => Scaffold(
-        key: const Key('tower_market_boon'),
-        appBar: AppBar(title: Text(tr(ref, 'tower_market_title'))),
-        body: TowerBackdrop(
-          floor: run.floor,
-          child: SafeArea(
-            child: TowerOfferView(
-              key: const Key('tower_stall_boon_table'),
-              run: run.copyWith(
-                  offer: run.stallOffer, table: TowerTableKind.loot),
-              data: widget.data,
-              boon: true,
-              // No way out but a card: the boon is paid for.
-              onPick: (i) => i == null
-                  ? null
-                  : ref.read(towerProvider.notifier).takeStallBoon(i),
+  Widget _boonTable(TowerRun run) => PopScope(
+        // The Back arrow does not leave with a card taken for you: the boon
+        // is paid for, so it says to choose one (the run keeps the table).
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(
+                key: const Key('tower_boon_choose_first'),
+                content: Text(tr(ref, 'tower_boon_choose'))));
+        },
+        child: Scaffold(
+          key: const Key('tower_market_boon'),
+          appBar: AppBar(
+              title: Text(tr(ref, 'tower_market_title')),
+              automaticallyImplyLeading: false),
+          body: TowerBackdrop(
+            floor: run.floor,
+            child: SafeArea(
+              // The table's list pads 8 left and 16 right (the tabs' side) and
+              // the fan leans left: 20 more on the left centres it, and keeps
+              // the left card's edge off the screen's (checked at 360).
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20),
+                child: TowerOfferView(
+                  key: const Key('tower_stall_boon_table'),
+                  run: run.copyWith(
+                      offer: run.stallOffer, table: TowerTableKind.loot),
+                  data: widget.data,
+                  boon: true,
+                  // No way out but a card: the boon is paid for.
+                  onPick: (i) => i == null
+                      ? null
+                      : ref.read(towerProvider.notifier).takeStallBoon(i),
+                ),
+              ),
             ),
           ),
         ),

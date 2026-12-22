@@ -47,6 +47,12 @@ void main() {
     expect(find.byType(TowerStyledCard), findsNWidgets(3));
     expect(find.byKey(const Key('tower_reroll')), findsNothing);
     expect(find.byKey(const Key('tower_cleared')), findsOneWidget);
+    // Back does not leave with a card taken for you: it says to choose.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('tower_boon_choose_first')), findsOneWidget);
+    expect(find.byKey(const Key('tower_stall_boon_table')), findsOneWidget,
+        reason: 'the table stays: one of the three is still to be taken');
     // The panels and grounds are decoded off the fake clock: let them in.
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(
