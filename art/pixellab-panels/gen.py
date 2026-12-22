@@ -27,6 +27,7 @@ P={
 'Bdie':(('die',),T+"a pale dice tray felt panel with a worn wooden rim and small chips at the corners"),
 'Bspell':(('spell',),T+"a dark navy inked spellbook page with a thin slate frame and small star marks at the corners"),
 'Bpurse':(('purse',),T+"a rough burlap sack cloth, coarse stitched edge, a faint coin ring stain in one corner"),
+'spell2':(('spell',),T+"a flat dark slate navy inked page filling the entire picture right to the edges with no margin, a thin grey slate frame line only one pixel from the very edge all the way round, tiny 6 pixel corner ornaments, no shadow, no drop shadow, no border outside the frame, the centre a large calm flat plain dark slate area"),
 'C':(('skill','gear','spell'),T+"an ornate shared frame in worn slate grey and brass with small corner flourishes and a thin double rule, the inside a calm plain cream paper"),
 }
 jf='art/pixellab-panels/jobs.json';J=json.load(open(jf)) if os.path.exists(jf) else []

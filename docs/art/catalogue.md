@@ -393,3 +393,6 @@ Three directions for the lower half of the Tower card, 96x80, PixelLab `create_i
 
 ## Card details panels, hand-off (22 Dec)
 The user picked B. Six panels from `art/proposals/card-details-panels/` copied as `art/handoff/card-panels/card_panel_{skill,gear,potion,spell,die,purse}.png` (8-bit, Apollo-checked, no remap needed), with BRIEF.md (text colour per kind). No new generations.
+
+## Spell panel fix (23 Dec)
+`card_panel_spell.png` redrawn: the first panel left about 10 px of near-black margin. New one from PixelLab `create_image_pixflux` (96x80, no init, the spell panel's five slate colours forced, prompt: page fills to the edge, frame 1 px from the edge, small corners, no shadow); 3 tries (seeds 31-33), kept 31. Cost 3 gens (cap 5). Frame line 1 px from every edge, flat centre about 92x68, 5 Apollo colours, 8-bit. Raw: `art/pixellab-panels/raw/1[0-2]_spell2_*.png`.
