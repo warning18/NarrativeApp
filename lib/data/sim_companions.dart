@@ -116,6 +116,13 @@ class SimAlly {
   /// rounds only (1: every round).
   bool untargetable = false;
   int actEvery = 1;
+
+  /// The clans study (sim only): the share of [damage] its strikes deal.
+  double damageScale = 1.0;
+
+  /// [damage] at [damageScale].
+  int get strikeDamage =>
+      damageScale == 1.0 ? damage : (damage * damageScale).round();
   final List<Map<String, dynamic>> faces;
 
   /// The skills their faces may cast: their unlocked ones and the die's.

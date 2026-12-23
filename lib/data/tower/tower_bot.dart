@@ -247,7 +247,8 @@ SimFightOutcome towerBotFight({
         gameConfig: data.gameConfig,
         dice: data.dice,
         skills: data.skills)
-      ..actEvery = mode == 'third' ? 3 : 1);
+      ..actEvery = mode == 'third' ? 3 : 1
+      ..damageScale = towerLadderCompanionDamageScale);
   }
   final outcome = simulateSimFight(
     allies: allies,
@@ -1058,6 +1059,10 @@ const int _towerBotBundlePotions = 3;
 /// The clans study (sim only): the callings whose bot never leaves its die
 /// for one it gains ([towerBotRollBest]).
 Set<String> towerBotKeepDieCallings = const {};
+
+/// The clans study (sim only): the share of its damage the clan's fighter
+/// deals.
+double towerLadderCompanionDamageScale = 1.0;
 
 /// The trial fights the bot gives each die it tries ([towerBotRollBest]).
 const int _towerBotDieTrialFights = 4;

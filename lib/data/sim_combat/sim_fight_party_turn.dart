@@ -1244,7 +1244,7 @@ extension _SimFightPartyTurn on _SimFight {
       final result = resolvePlayerFace(
         face,
         a.skills,
-        a.damage,
+        a.strikeDamage,
         activeEffects: a.statusEffects,
         wisdomHealBonus: wisdomHealBonusFor(a.wisdom),
         wisdomManaBonus: wisdomManaBonusFor(a.wisdom),
@@ -1272,7 +1272,7 @@ extension _SimFightPartyTurn on _SimFight {
                 skill: face.type == 'Skill'
                     ? a.skills[skillId] as Map<String, dynamic>?
                     : null,
-                baseDamage: a.damage,
+                baseDamage: a.strikeDamage,
                 dealt: dealt));
       }
       if (target != null && dealt > 0) {
@@ -1296,7 +1296,7 @@ extension _SimFightPartyTurn on _SimFight {
                   element),
               sky: weather,
               resists: target.resistsStacks,
-              strikerBase: a.damage,
+              strikerBase: a.strikeDamage,
               roll: random.nextDouble);
           target.statusEffects = stacked.effects;
           if (stacked.bonus > 0) {

@@ -439,6 +439,9 @@ void main() {
         double.tryParse(sweepEnv('TOWER_SWEEP_HALFCHANCE', '')) ?? 0.5;
   }
   if (merge.contains('both')) towerFuseBothFacesOverride = true;
+  // TOWER_SWEEP_COMPANION_DMG=x: the fighter's strikes at x of its damage.
+  final compDmg = double.tryParse(sweepEnv('TOWER_SWEEP_COMPANION_DMG', ''));
+  if (compDmg != null) towerLadderCompanionDamageScale = compDmg;
   // TOWER_SWEEP_KEEPDIE=cleric,ranger: those callings keep their die.
   final keepDie = sweepEnv('TOWER_SWEEP_KEEPDIE', '');
   if (keepDie.isNotEmpty) towerBotKeepDieCallings = keepDie.split(',').toSet();
