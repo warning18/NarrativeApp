@@ -881,7 +881,7 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
           ? towerFourthCardExtra
           : 0);
   final rarityBonus =
-      run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0;
+      towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0;
   final given = <String>{};
   final cards = <TowerReward>[];
 

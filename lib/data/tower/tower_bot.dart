@@ -7,6 +7,8 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_first_legate.dart';
+import 'tower_upper_slope.dart';
 import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_grudges.dart' show towerWithPast;
 import 'tower_fresh.dart' show TowerBargainDeal;
@@ -189,9 +191,15 @@ SimFightOutcome towerBotFight({
     // Builds and pace (tower_pace.dart), as the app's fight.
     ashWellOpeningMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
     healthMultiplier: floor.topHealthScale *
+        towerUpperSlopeOf(
+            on: run.upperSlope,
+            floor: floor.floor,
+            topScale: floor.topHealthScale) *
         (run.shortWardens && floor.kind == TowerFloorKind.warden
             ? towerWardenHealthScale
-            : 1.0),
+            : 1.0) *
+        towerFirstLegateScaleOf(
+            firstLegate: run.firstLegate, floor: floor.floor, kind: floor.kind),
     // The blow cap (tower_gentle_start.dart), as the app's fight.
     blowCapShare: towerBlowCapOf(floor.floor, on: run.blowCap),
     // The foes' own dice (foe_real_dice.dart), as the app's fight.
@@ -204,6 +212,11 @@ SimFightOutcome towerBotFight({
     // The Kindler, as the app's Tower fight (the same rules).
     kindlerOn:
         kindlerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
+    // Rules 24: the Kindler's spells feed the Watchfire.
+    kindlerSpells: run.rules >= towerKindlerSpellRules,
+    // The cleric's overheal on purpose, the Tower's bot only (the story's
+    // simulator keeps its heal-below-half rule, boss_balance_test).
+    kindlerOverheal: kindlerCoreFor(hero.professionId),
     // The Tracker, as the app's Tower fight (the same rules).
     trackerOn:
         trackerCoreFor(hero.professionId) && run.rules >= towerCarverRules,
@@ -338,6 +351,10 @@ TowerRun playTowerRun({
         );
   // Rivals with a reason (tower_grudges.dart): the record's past copied in.
   run = towerWithPast(run, progress);
+  // The first Legate (tower_first_legate.dart), as the app's start.
+  run = run.copyWith(firstLegate: !down && towerFirstLegateFor(progress));
+  // Floor 21 as a slope (tower_upper_slope.dart), as the app's start.
+  run = run.copyWith(upperSlope: towerUpperSlopeOn);
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,
@@ -1204,6 +1221,21 @@ int? towerBotRoundTwoChoice(TowerRun run, SimCharacter hero, TowerData data) {
 /// The spells under which the bot takes a spell before a skill (K4).
 const int towerBotSpellsWanted = 2;
 
+/// The Kindler's (v2.10.427): its spells feed the Watchfire, and it starts
+/// with two, so it wants more of them (preferring spells lifted it 11.3 to
+/// 15.4 % in the mechanics report's sweep).
+const int towerBotKindlerSpellsWanted = 4;
+
+/// The sweep's hook: the Kindler's wanted spells.
+@visibleForTesting
+int? towerBotKindlerSpellsWantedOverride;
+
+/// The spells under which the bot takes a spell before a skill, for a hero
+/// of [professionId].
+int towerBotSpellsWantedFor(String professionId) => kindlerCoreFor(professionId)
+    ? towerBotKindlerSpellsWantedOverride ?? towerBotKindlerSpellsWanted
+    : towerBotSpellsWanted;
+
 /// The health share under which a bargain's cut would leave the bot: it
 /// refuses it (K5).
 const double _towerBotBargainHealth = .50;
@@ -1219,7 +1251,7 @@ int? towerBotSpellFirst(TowerRun run, SimCharacter hero, int? index,
       index == null ||
       index < 0 ||
       index >= cards.length ||
-      hero.knownSpells.length >= towerBotSpellsWanted) {
+      hero.knownSpells.length >= towerBotSpellsWantedFor(hero.professionId)) {
     return index;
   }
   final kind = cards[index].kind;
@@ -1267,7 +1299,8 @@ int towerBotPouchRank(
       return card.id == hero.preferredStat ? 0 : 6;
     case TowerRewardKind.spell:
       return rules >= towerKnobRules &&
-              hero.knownSpells.length < towerBotSpellsWanted
+              hero.knownSpells.length <
+                  towerBotSpellsWantedFor(hero.professionId)
           ? 1
           : 5;
     case TowerRewardKind.skill || TowerRewardKind.rankUp:

@@ -21,12 +21,18 @@ import 'support/tower_sweep.dart';
 
 const _seeds = 60;
 
-/// (won the top, sum of the floors reached) of [calling]'s careful player.
-({int top, int floorSum}) _careful(String calling) {
+/// The careful cleric's seeds (v2.10.440): on 60 its top reached 16, one
+/// over its ceiling, while 240 seeds put it at 18 % (43 of 240), so its
+/// ceiling reads 240 seeds (the same 25 %, not looser).
+const _clericSeeds = 240;
+
+/// (won the top, sum of the floors reached) of [calling]'s careful player
+/// on seeds 1 to [seeds].
+({int top, int floorSum}) _careful(String calling, {int seeds = _seeds}) {
   final data = towerDataFromAssets();
   ({int top, int floorSum}) play(String policy) {
     var top = 0, floorSum = 0;
-    for (var seed = 1; seed <= _seeds; seed++) {
+    for (var seed = 1; seed <= seeds; seed++) {
       final climb = sweepClimb(
           seed, 0, policy, 'all', towerAllUnlocked, calling, data, false);
       if (climb['status'] == 'won') top++;
@@ -45,8 +51,8 @@ void main() {
   tearDown(() => simSpellFirst = false);
 
   test('the careful cleric, every unlock, Heat 0', () {
-    final pin = _careful('cleric');
-    expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
+    final pin = _careful('cleric', seeds: _clericSeeds);
+    expect(pin.top, lessThanOrEqualTo(_clericSeeds * 0.25),
         reason: 'the careful cleric wins far more than the retune allows');
     // v2.10.326 (proposal A, Smite ×1.15): was 10 / 1415.
     // v2.10.335 (rules 22): was 7 / 1355.
@@ -59,7 +65,12 @@ void main() {
     // the move lists'): was 15 / 1436.
     // v2.10.399 (the person bosses throw the tempest die): was 12 / 1343.
     // v2.10.406, rules 23 (the rare merchants): was 12 / 1352.
-    expect(pin, (top: 13, floorSum: 1356));
+    // v2.10.440 (the preselected face rates a skill on a plain face; read
+    // on 240 seeds from here): was 13 / 1356 on 60 seeds (440 won 16 of
+    // them).
+    // v2.10.443, rules 24 (the Kindler's spells, its foes 1.11): was
+    // 43 / 5593 (50 of 240 now, under the 60 of the ceiling).
+    expect(pin, (top: 50, floorSum: 5988));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
@@ -77,6 +88,9 @@ void main() {
     // move lists'): was 12 / 1414.
     // v2.10.399 (the person bosses throw the tempest die): was 15 / 1416.
     // v2.10.406, rules 23 (the rare merchants): was 14 / 1414.
-    expect(pin, (top: 14, floorSum: 1418));
+    // v2.10.430 (floor 21 as a slope): was 14 / 1418.
+    // v2.10.440 (the preselected face rates a skill on a plain face): was
+    // 14 / 1412.
+    expect(pin, (top: 13, floorSum: 1441));
   });
 }

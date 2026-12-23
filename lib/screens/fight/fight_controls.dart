@@ -845,72 +845,79 @@ extension _FightControls on _FightScreenState {
                   ? Palette.flame.shade900
                   : Palette.aimGreen,
           anchor: _memberAimKey(heroes.first.id),
+          middle: !FigureAnchors.hasSprite(_figureKey(heroes.first.id)),
         ),
-      ValueListenableBuilder<int>(
-        valueListenable: tick,
-        builder: (context, _, __) {
-          if (_inker) {
-            return CoreBar(
-              title: tr(ref, 'edge_label'),
-              pip: CorePip.dagger,
-              count: _inkerEdge,
-              top: inkerEdgeTop,
-              color: Palette.edgeSteel,
-              readyLabel: tr(ref, 'edge_ready'),
-              captions: _startersCaption(
-                  'rogue', const ['quick', 'twist', 'lowblow']),
-              starters: _coreStarters('rogue', {
-                'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
-                'twist': (Icons.content_cut, null),
-                'lowblow': (Icons.trending_down, null),
-              }),
-              onInfo: () => _showCoreStarters('rogue', 'edge_label'),
-            );
-          }
-          if (_kindler) {
-            final cap = _fireApi?.cap() ?? 0;
-            return CoreBar(
-              title: tr(ref, 'fire_label'),
-              pip: CorePip.flame,
-              count: _core.fire.clamp(0, cap),
-              top: cap,
-              color: Palette.flame.shade900,
-              showCount: true,
-              readyLabel: tr(ref, 'fire_full'),
-              captions: [
-                if (_core.fire > 0) tr(ref, 'fire_hint'),
-                ..._startersCaption(
-                    'cleric', const ['ward', 'coals', 'sanctuary']),
-              ],
-              starters: _coreStarters('cleric', {
-                'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
-                'coals': (Icons.local_fire_department_outlined, null),
-                'sanctuary': (Icons.add_circle_outline, null),
-              }),
-              onInfo: () => _showCoreStarters('cleric', 'fire_label'),
-            );
-          }
-          return CoreBar(
-            title: tr(ref, 'aim_label'),
-            pip: CorePip.reticle,
-            count: _trackerAim,
-            top: trackerAimTop,
-            color: Palette.aimGreen,
-            readyLabel: tr(ref, 'aim_called_shot'),
-            warn: (_aimApi?.nextScatters() ?? false)
-                ? tr(ref, 'aim_scatter_warn')
-                : null,
-            captions: _startersCaption(
-                'ranger', const ['breath', 'hobble', 'patience']),
-            starters: _coreStarters('ranger', {
-              'breath': (Icons.air, _aimApi?.breathUsed()),
-              'hobble': (Icons.call_split, null),
-              'patience': (Icons.hourglass_empty, _aimApi?.patienceUsed()),
-            }),
-            onInfo: () => _showCoreStarters('ranger', 'aim_label'),
-          );
-        },
-      ),
+      PayoffFlare(
+          trigger: _payoffFlare,
+          enabled: _effectsOn,
+          child: ValueListenableBuilder<int>(
+            valueListenable: tick,
+            builder: (context, _, __) {
+              if (_inker) {
+                return CoreBar(
+                  onDark: TowerPanelStyle.of(context),
+                  title: tr(ref, 'edge_label'),
+                  pip: CorePip.dagger,
+                  count: _inkerEdge,
+                  top: inkerEdgeTop,
+                  color: Palette.edgeSteel,
+                  readyLabel: tr(ref, 'edge_ready'),
+                  captions: _startersCaption(
+                      'rogue', const ['quick', 'twist', 'lowblow']),
+                  starters: _coreStarters('rogue', {
+                    'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
+                    'twist': (Icons.content_cut, null),
+                    'lowblow': (Icons.trending_down, null),
+                  }),
+                  onInfo: () => _showCoreStarters('rogue', 'edge_label'),
+                );
+              }
+              if (_kindler) {
+                final cap = _fireApi?.cap() ?? 0;
+                return CoreBar(
+                  onDark: TowerPanelStyle.of(context),
+                  title: tr(ref, 'fire_label'),
+                  pip: CorePip.flame,
+                  count: _core.fire.clamp(0, cap),
+                  top: cap,
+                  color: Palette.flame.shade900,
+                  showCount: true,
+                  readyLabel: tr(ref, 'fire_full'),
+                  captions: [
+                    if (_core.fire > 0) tr(ref, 'fire_hint'),
+                    ..._startersCaption(
+                        'cleric', const ['ward', 'coals', 'sanctuary']),
+                  ],
+                  starters: _coreStarters('cleric', {
+                    'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
+                    'coals': (Icons.local_fire_department_outlined, null),
+                    'sanctuary': (Icons.add_circle_outline, null),
+                  }),
+                  onInfo: () => _showCoreStarters('cleric', 'fire_label'),
+                );
+              }
+              return CoreBar(
+                onDark: TowerPanelStyle.of(context),
+                title: tr(ref, 'aim_label'),
+                pip: CorePip.reticle,
+                count: _trackerAim,
+                top: trackerAimTop,
+                color: Palette.aimGreen,
+                readyLabel: tr(ref, 'aim_called_shot'),
+                warn: (_aimApi?.nextScatters() ?? false)
+                    ? tr(ref, 'aim_scatter_warn')
+                    : null,
+                captions: _startersCaption(
+                    'ranger', const ['breath', 'hobble', 'patience']),
+                starters: _coreStarters('ranger', {
+                  'breath': (Icons.air, _aimApi?.breathUsed()),
+                  'hobble': (Icons.call_split, null),
+                  'patience': (Icons.hourglass_empty, _aimApi?.patienceUsed()),
+                }),
+                onInfo: () => _showCoreStarters('ranger', 'aim_label'),
+              );
+            },
+          )),
       const SizedBox(height: 4),
     ];
   }
@@ -986,17 +993,21 @@ extension _FightControls on _FightScreenState {
               crossAxisAlignment: WrapCrossAlignment.center,
               runSpacing: 6,
               children: [
-                FuryMeter(
-                  fury: fury,
-                  overflow: _carverOverflow,
-                  spend: spend,
-                  gain: _furyGainPreview ? furyMax - fury : 0,
-                  title: tr(ref, 'fury_label').toUpperCase(),
-                  heavyLabel: tr(ref, 'fury_heavy'),
-                  overLabel: tr(ref, 'fury_over'),
-                  line: line,
-                  lineHot: hot,
-                ),
+                PayoffFlare(
+                    trigger: _payoffFlare,
+                    enabled: _effectsOn,
+                    child: FuryMeter(
+                      onDark: TowerPanelStyle.of(context),
+                      fury: fury,
+                      overflow: _carverOverflow,
+                      spend: spend,
+                      gain: _furyGainPreview ? furyMax - fury : 0,
+                      title: tr(ref, 'fury_label').toUpperCase(),
+                      heavyLabel: tr(ref, 'fury_heavy'),
+                      overLabel: tr(ref, 'fury_over'),
+                      line: line,
+                      lineHot: hot,
+                    )),
                 const SizedBox(width: 8),
                 if (price != null) price,
               ],
@@ -1025,6 +1036,7 @@ extension _FightControls on _FightScreenState {
     bool gain = false,
   }) {
     return FuryChip(
+      onDark: TowerPanelStyle.of(context),
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
       name: name,
@@ -1091,6 +1103,7 @@ extension _FightControls on _FightScreenState {
       }
     }
     return PoolMeter(
+      onDark: TowerPanelStyle.of(context),
       mana: _mana,
       maxMana: _maxMana,
       overflow: _drawerOverflow,

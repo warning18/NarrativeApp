@@ -18,6 +18,30 @@ import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
 import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
 
+/// A face's kind in the player's language: "Attack" / "Attaque", "Guard" /
+/// "Garde" (the words the fight uses), never the data's English name in a
+/// French game (#1730). In English a face keeps its own name ("Slash") when
+/// [ownName] asks for it.
+String towerFaceWord(String type, AppLanguage lang,
+    {String? faceName, bool ownName = false}) {
+  if (lang == AppLanguage.en && ownName && (faceName?.isNotEmpty ?? false)) {
+    return faceName!;
+  }
+  final key = 'face_kind_${type.toLowerCase()}';
+  final word = trFor(lang, key);
+  return word == key ? (faceName ?? type) : word;
+}
+
+/// The face as a line, "Attack 3": a Skill face, or one worth nothing, has
+/// no number ("Skill 0" read oddly).
+String towerFaceLine(Map<String, dynamic> face, AppLanguage lang,
+    {bool ownName = false}) {
+  final word = towerFaceWord('${face['type']}', lang,
+      faceName: face['faceName'] as String?, ownName: ownName);
+  final value = (face['value'] as num?)?.toInt() ?? 0;
+  return face['type'] == 'Skill' || value <= 0 ? word : '$word $value';
+}
+
 /// What a face is, as a tip: a skill face its skill (the one set on it,
 /// else the one it is linked to, else its own name), a numbered face its
 /// name and value.
@@ -28,14 +52,15 @@ String towerFaceTip(Map<String, dynamic> face, AppLanguage lang,
     final id = assigned ?? linked;
     final name = id != null
         ? skillDisplayName(id, language: lang)
-        : '${face['faceName'] ?? face['type']}';
+        : towerFaceWord('Skill', lang,
+            faceName: face['faceName'] as String?, ownName: true);
     // What the skill does, from the skills' own text (v2.10.311, the user:
     // "I should be able to tap on any face to see what it does").
     final row = id == null ? null : skills?[id];
     final words = row is Map ? skillDescriptionOf(row, language: lang) : '';
     return words.isEmpty ? name : '$name: $words';
   }
-  final name = '${face['faceName'] ?? face['type']} ${face['value']}';
+  final name = towerFaceLine(face, lang, ownName: true);
   final n = '${face['value']}';
   final effectKey = switch ('${face['type']}') {
     'Attack' => 'face_tip_deals',

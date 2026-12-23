@@ -2,6 +2,8 @@
 // the-tower-designs.md, direction A): the marks and the best floor, a run
 // to continue, and the pick of a people, a calling and a clan for a new
 // one (the ones not bought yet lie locked), then Climb.
+import 'dart:math' as math;
+
 import '../../tutorial/practice_fight.dart' show offerTowerPractice;
 import '../../data/tower/descent_map.dart' show descentDepths;
 import '../../data/tower/tower_clans_open.dart' show towerCallingsOpenOn;
@@ -29,6 +31,7 @@ import 'tower_coin_view.dart' show TowerMarksIcon;
 import 'tower_look.dart';
 import '../../data/tower/tower_discovery.dart' show TowerFeature;
 import 'tower_discovery.dart';
+import 'tower_vica.dart';
 import 'tower_entry_door.dart';
 import 'tower_marks_screen.dart';
 import 'tower_motion.dart';
@@ -83,6 +86,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
 
   /// The end screen of a run lost by leaving its fight, once pushed.
   bool _fightLeftShown = false;
+  bool _fightResumedShown = false;
 
   String _fill(String text, Map<String, Object> values) {
     var out = text;
@@ -215,6 +219,21 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                 oldRules: oldRules)));
       });
     }
+    // A fight the app closed in starts over (towerResumeFight, v2.10.436):
+    // said once.
+    if (state.fightResumed && !_fightResumedShown) {
+      _fightResumedShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(towerProvider.notifier).fightResumedSeen();
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+            content: Text(tr(
+                ref,
+                state.run != null && towerFightLastRestart(state.run!)
+                    ? 'tower_fight_resumed_last'
+                    : 'tower_fight_resumed'))));
+      });
+    }
     // The Marks shop opens after the first death or win: told once.
     if (towerDiscoveryOn &&
         towerLockOpen(TowerFeature.marksShop, progress) &&
@@ -223,138 +242,190 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('marks');
       });
     }
-    return Scaffold(
-      appBar: AppBar(title: FitTitle(tr(ref, 'tower_name')), actions: [
-        // The marks, in the bar: their count, and the shop they open (once
-        // the first climb is over).
-        if (towerLockOpen(TowerFeature.marksShop, progress))
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            const TowerMarksIcon(),
-            const SizedBox(width: 4),
-            Text('${progress.marks}',
-                key: const Key('tower_marks_total'),
-                style: theme.textTheme.titleSmall?.copyWith(color: inkPaper)),
-            const SizedBox(width: 6),
-            InkButton(
-              buttonKey: const Key('tower_marks_button'),
-              label: tr(ref, 'tower_marks_button'),
-              height: 34,
-              onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const TowerMarksScreen())),
-            ),
-          ]),
-        const SizedBox(width: 4),
-        const FeedbackSlot(),
-      ]),
-      body: AnimatedBuilder(
-        animation: _entry,
-        builder: (context, _) {
-          final total = _entry.duration!.inMilliseconds;
-          final ms = _entry.value * total;
-          final open = towerEntryOpening.inMilliseconds;
-          final zoomMs = towerEntryZoom.inMilliseconds;
-          final words = (1 - ms / 300).clamp(0.0, 1.0);
-          return TowerEntryScene(
-            opening: (ms / open).clamp(0.0, 1.0),
-            zoom: ((ms - open) / zoomMs).clamp(0.0, 1.0),
-            fade: ((ms - open - zoomMs) / 250).clamp(0.0, 1.0),
-            overlay: (s, origin, room) {
-              double y(double src) => origin.dy + src * s;
-              Widget band(double src, double height, Widget child) =>
-                  Positioned(
-                      left: 16,
-                      right: 16,
-                      top: y(src),
-                      height: height,
-                      child: Center(child: child));
-              return Opacity(
-                opacity: words,
-                child: Stack(children: [
-                  const Positioned(
-                      top: 8, left: 12, right: 12, child: TowerRevealLine()),
-                  // The calm wall above the door: the question, then Enter.
-                  band(
-                      44,
-                      64,
-                      Text(tr(ref, 'tower_enter_question'),
-                          key: const Key('tower_enter_question'),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                              fontFamily: InkFonts.display,
-                              color: inkPaper,
-                              shadows: const [
-                                Shadow(color: inkBlack, blurRadius: 6)
-                              ]))),
-                  band(
-                      88,
-                      52,
-                      SizedBox(
-                        width: 190,
-                        child: InkButton(
-                          buttonKey: const Key('tower_climb'),
-                          primary: true,
-                          height: 48,
-                          minWidth: 190,
-                          label: tr(ref, 'tower_enter'),
-                          onPressed: _starting ? null : _create,
-                        ),
-                      )),
-                  // The snow below the door: a saved climb goes on from here.
-                  if (run != null && !run.isOver)
-                    band(
-                        276,
-                        80,
-                        Column(mainAxisSize: MainAxisSize.min, children: [
-                          SizedBox(
-                            width: 190,
-                            child: InkButton(
-                              buttonKey: const Key('tower_continue'),
-                              minWidth: 190,
-                              label: tr(ref, 'tower_continue'),
-                              onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                      builder: (_) =>
-                                          const TowerFloorScreen())),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                              run.isDescent
-                                  ? _fill(tr(ref, 'descent_depth_short'),
-                                      {'n': run.floor, 'max': descentDepths})
-                                  : _fill(tr(ref, 'tower_floor_of'),
-                                      {'n': run.floor}),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                  color: inkPaper,
-                                  shadows: const [
-                                    Shadow(color: inkBlack, blurRadius: 4)
-                                  ])),
-                        ])),
-                  // The Green Descent beside the climb (the setting "Try the
-                  // Green Descent", or once the game opens it).
-                  if (descentOn &&
-                      towerLockOpen(TowerFeature.descent, progress))
+    // Vica's later firsts on the door (2.10.416): the oaths once a clan may
+    // take one, the Green Descent once it opens (the Heat is the Heat step's).
+    if (towerDiscoveryOn &&
+        ref.watch(towerDiscoveryProvider.select((d) => d.loaded))) {
+      final d = ref.read(towerDiscoveryProvider.notifier);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (towerLockOpen(TowerFeature.oaths, progress)) d.reach('oaths');
+        if (descentOn && towerLockOpen(TowerFeature.descent, progress)) {
+          d.reach('descent');
+        }
+      });
+    }
+    return Stack(children: [
+      Scaffold(
+        appBar: AppBar(title: FitTitle(tr(ref, 'tower_name')), actions: [
+          // The marks, in the bar: their count, and the shop they open (once
+          // the first climb is over).
+          if (towerLockOpen(TowerFeature.marksShop, progress))
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              const TowerMarksIcon(),
+              const SizedBox(width: 4),
+              Text('${progress.marks}',
+                  key: const Key('tower_marks_total'),
+                  style: theme.textTheme.titleSmall?.copyWith(color: inkPaper)),
+              const SizedBox(width: 6),
+              TowerVicaTarget(
+                  id: 'marks',
+                  child: InkButton(
+                    buttonKey: const Key('tower_marks_button'),
+                    label: tr(ref, 'tower_marks_button'),
+                    height: 34,
+                    onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const TowerMarksScreen())),
+                  )),
+            ]),
+          const SizedBox(width: 4),
+          const FeedbackSlot(),
+        ]),
+        body: AnimatedBuilder(
+          animation: _entry,
+          builder: (context, _) {
+            final total = _entry.duration!.inMilliseconds;
+            final ms = _entry.value * total;
+            final open = towerEntryOpening.inMilliseconds;
+            final zoomMs = towerEntryZoom.inMilliseconds;
+            final words = (1 - ms / 300).clamp(0.0, 1.0);
+            return TowerEntryScene(
+              opening: (ms / open).clamp(0.0, 1.0),
+              zoom: ((ms - open) / zoomMs).clamp(0.0, 1.0),
+              fade: ((ms - open - zoomMs) / 250).clamp(0.0, 1.0),
+              overlay: (s, origin, room) {
+                double y(double src) => origin.dy + src * s;
+                Widget band(double src, double height, Widget child) =>
                     Positioned(
-                        left: 12,
-                        right: 12,
-                        bottom: 8,
-                        child: _descentCard(theme)),
-                ]),
-              );
-            },
-          );
-        },
+                        left: 16,
+                        right: 16,
+                        top: y(src),
+                        height: height,
+                        child: Center(child: child));
+                final descentCard =
+                    descentOn && towerLockOpen(TowerFeature.descent, progress);
+                return Opacity(
+                  opacity: words,
+                  child: Stack(children: [
+                    // The calm wall above the door: the question, then Enter.
+                    band(
+                        44,
+                        64,
+                        Text(tr(ref, 'tower_enter_question'),
+                            key: const Key('tower_enter_question'),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                                fontFamily: InkFonts.display,
+                                color: inkPaper,
+                                shadows: const [
+                                  Shadow(color: inkBlack, blurRadius: 6)
+                                ]))),
+                    band(
+                        88,
+                        52,
+                        SizedBox(
+                          width: 190,
+                          child: TowerVicaTarget(
+                              id: 'climb',
+                              child: InkButton(
+                                buttonKey: const Key('tower_climb'),
+                                primary: true,
+                                height: 48,
+                                minWidth: 190,
+                                label: tr(ref, 'tower_enter'),
+                                onPressed: _starting ? null : _create,
+                              )),
+                        )),
+                    // The snow below the door: a saved climb goes on from here.
+                    // With the Green Descent's card at the bottom, the button
+                    // rises above it where the snow is too short (#1758): both
+                    // stay in sight and tappable.
+                    if (run != null && !run.isOver)
+                      Positioned(
+                          left: 16,
+                          right: 16,
+                          top: descentCard
+                              ? math.min(
+                                  y(276),
+                                  room.height -
+                                      _descentCardBottom -
+                                      _descentCardHeight -
+                                      8 -
+                                      _continueHeight)
+                              : y(276),
+                          height: _continueHeight,
+                          child: Center(
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                SizedBox(
+                                  width: 190,
+                                  child: InkButton(
+                                    buttonKey: const Key('tower_continue'),
+                                    minWidth: 190,
+                                    label: tr(
+                                        ref,
+                                        run.isDescent
+                                            ? 'descent_continue'
+                                            : 'tower_continue'),
+                                    onPressed: () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                            builder: (_) =>
+                                                const TowerFloorScreen())),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                    run.isDescent
+                                        ? _fill(
+                                            tr(ref, 'descent_depth_short'), {
+                                            'n': run.floor,
+                                            'max': descentDepths
+                                          })
+                                        : _fill(tr(ref, 'tower_floor_of'),
+                                            {'n': run.floor}),
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                        color: inkPaper,
+                                        shadows: const [
+                                          Shadow(color: inkBlack, blurRadius: 4)
+                                        ])),
+                              ]))),
+                    // The Green Descent beside the climb (the setting "Try the
+                    // Green Descent", or once the game opens it).
+                    if (descentCard)
+                      Positioned(
+                          left: 12,
+                          right: 12,
+                          bottom: _descentCardBottom,
+                          child: TowerVicaTarget(
+                              id: 'descent', child: _descentCard(theme))),
+                  ]),
+                );
+              },
+            );
+          },
+        ),
       ),
-    );
+      // Vica presents the Marks once (2.10.415).
+      const Positioned.fill(child: TowerVicaGuide(ids: towerVicaStartIds)),
+    ]);
   }
+
+  /// The Green Descent's card: its height and its gap to the page's foot.
+  static const double _descentCardHeight = 108;
+  static const double _descentCardBottom = 8;
+
+  /// The resume block (the button and the floor under it).
+  static const double _continueHeight = 80;
 
   /// The Green Descent as a second card under the climb's: its name, one line
   /// on what it is, and the button that begins it (tower_descent).
   Widget _descentCard(ThemeData theme) => LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth;
-          const h = 108.0;
+          const h = _descentCardHeight;
           return InkSlantPanel(
             key: const Key('tower_descent_card'),
             size: Size(w, h),

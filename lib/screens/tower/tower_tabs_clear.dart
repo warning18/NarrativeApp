@@ -27,6 +27,19 @@ double _towerLineWidth(BuildContext context, String text, TextStyle? style) {
   return width;
 }
 
+/// Whether [lines] start below the tabs in a box [maxWidth] wide (they would
+/// have to shrink under [minScale] beside them), as [TowerTabsClear] decides.
+bool towerTabsBelow(
+    BuildContext context, List<(String, TextStyle?)> lines, double maxWidth,
+    {double minScale = 0.72}) {
+  final room = maxWidth - towerTabsReach;
+  for (final l in lines) {
+    final need = _towerLineWidth(context, l.$1, l.$2);
+    if (need > room && room / need < minScale) return true;
+  }
+  return false;
+}
+
 /// How [TowerTabsClear] gives way.
 enum _TowerTabsFit { beside, shrink, below }
 
@@ -34,10 +47,25 @@ enum _TowerTabsFit { beside, shrink, below }
 /// are those words, to measure; [builder] draws them with `shrink` true when
 /// each line must scale down to the room beside the tabs.
 class TowerTabsClear extends StatelessWidget {
-  const TowerTabsClear({super.key, required this.lines, required this.builder});
+  const TowerTabsClear(
+      {super.key,
+      required this.lines,
+      required this.builder,
+      this.minScale = 0.72,
+      this.drop = _towerTabsDrop});
 
   final List<(String, TextStyle?)> lines;
   final Widget Function(bool shrink) builder;
+
+  /// The smallest scale a line may shrink to beside the tabs before the words
+  /// go below them. A cleared floor's title shrinks further (0.35): below the
+  /// tabs, it would push the table and its Take button down (2.10.417);
+  /// 0.35 keeps it at about body size at 320 px and 1.3x text.
+  final double minScale;
+
+  /// How far down the words start when they go below the tabs: less where
+  /// something already stands above them (a cleared floor's health band).
+  final double drop;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -50,7 +78,7 @@ class TowerTabsClear extends StatelessWidget {
           }
           final fit = worst >= 1
               ? _TowerTabsFit.beside
-              : worst >= 0.72
+              : worst >= minScale
                   ? _TowerTabsFit.shrink
                   : _TowerTabsFit.below;
           return Padding(
@@ -58,7 +86,7 @@ class TowerTabsClear extends StatelessWidget {
               _TowerTabsFit.beside => EdgeInsets.zero,
               _TowerTabsFit.shrink =>
                 const EdgeInsets.only(right: towerTabsReach),
-              _TowerTabsFit.below => const EdgeInsets.only(top: _towerTabsDrop),
+              _TowerTabsFit.below => EdgeInsets.only(top: drop),
             },
             child: builder(fit == _TowerTabsFit.shrink),
           );

@@ -6,8 +6,14 @@
 // measured with it); [SimPolicy.competent] plays those choices the way a
 // competent real player would, so its numbers read as "the game for
 // someone who plays it well"; [SimPolicy.typical] sits between them.
+import 'dart:math' show max;
+
 import '../combat/combat_engine.dart'
-    show applySkillTier, elementFieldPrefixes, elementMultiplierFor;
+    show
+        applySkillTier,
+        channeledPower,
+        elementFieldPrefixes,
+        elementMultiplierFor;
 import '../combat/dice_faces.dart' show isOpenSkillFace;
 import '../combat/face_element.dart' show faceHitElement;
 import '../combat/face_keywords.dart';
@@ -328,6 +334,30 @@ double simFaceValue(
     return worth;
   }
 
+  // A skill set on a basic face, as the fight plays it (resolvePlayerFace):
+  // the skill at channeled power, an Attack face still striking at least
+  // its own blow and a Heal face still healing at least its own amount.
+  // Until v2.10.440 this rated the face alone, so the preselected face
+  // (towerBestSkillFace) never chose a plain face and overwrote a skill
+  // instead (QA's play of 2.10.411).
+  final held = assignments['$i'] ?? '';
+  if (held.isNotEmpty &&
+      (type == 'Attack' ||
+          type == 'Defend' ||
+          type == 'Heal' ||
+          type == 'Mana')) {
+    final own = switch (type) {
+      'Attack' => strike(damage + v),
+      'Defend' => v * 0.8,
+      'Heal' => v * 0.7,
+      _ => caster ? v * 1.5 : 0.0,
+    };
+    final skill = _isManaSkill(skills, held)
+        ? (caster ? 2.0 : 0.0)
+        : strike(damage + simSkillScore(skills[held] as Map<String, dynamic>?));
+    final cast = skill * channeledPower;
+    return type == 'Attack' || type == 'Heal' ? max(cast, own) : cast;
+  }
   return switch (type) {
     'Attack' => strike(damage + v),
     'Defend' => v * 0.8,
