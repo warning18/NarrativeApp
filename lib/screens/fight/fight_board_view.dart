@@ -684,8 +684,20 @@ extension _FightBoardView on _FightScreenState {
   /// Where die number [index] of [count] comes to rest this roll: its seat,
   /// shifted a little by the roll, so no two rolls land alike.
   Offset _seatFor(int index, int count, Size board) {
+    // The Tower's one die keeps clear of the FAST pill at the board's top
+    // right: its seat is the middle of what the pill leaves.
+    final pill = widget.modifiers.tower && board.width > 0
+        ? 96 * MediaQuery.textScalerOf(context).scale(1)
+        : 0.0;
     final seats = count <= 1
-        ? const [Offset(0.5, 0.42)]
+        ? [
+            Offset(
+                pill > 0
+                    ? ((board.width - pill) / 2).clamp(0.0, board.width * 0.5) /
+                        board.width
+                    : 0.5,
+                0.42)
+          ]
         : count == 2
             ? const [Offset(0.28, 0.4), Offset(0.72, 0.48)]
             : _seats;

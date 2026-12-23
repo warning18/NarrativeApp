@@ -49,7 +49,11 @@ extension _TowerPanels on _FightScreenState {
                 : (tall ? (_enemies.length >= 3 ? 166.0 : 184.0) : 128.0))
             // Slim: room for the foe's name row and its intent chips (a slim
             // panel between 620 and 700 px tall, 2.10.432).
-            : (_shortPhone ? 84.0 : 96.0)) +
+            // 320 px wide, French, 1.3x text: the plates of three foes (name
+            // on two lines, marks, bar, the blow's tile) need their height.
+            : (_enemies.length >= 3
+                ? 122.0 * min(MediaQuery.textScalerOf(context).scale(1), 1.3)
+                : (_shortPhone ? 84.0 : 96.0))) +
         spare * 0.55;
     // The odds tags go under the hero's plate, not over it (QA #1731): the
     // panel is a tag's height taller for them.
