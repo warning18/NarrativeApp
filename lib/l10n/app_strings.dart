@@ -4920,8 +4920,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Fumée',
   },
   'tower_heat_smoke_line': {
-    AppLanguage.en: 'Wardens and bosses carry more affixes (the first boss, fewer).',
-    AppLanguage.fr: 'Les gardiens et les boss portent plus d’affixes (le premier boss, moins).',
+    AppLanguage.en:
+        'Wardens and bosses carry more affixes (the first boss, fewer).',
+    AppLanguage.fr:
+        'Les gardiens et les boss portent plus d’affixes (le premier boss, moins).',
   },
   'tower_heat_flame': {
     AppLanguage.en: 'Flame',
