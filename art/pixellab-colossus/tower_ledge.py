@@ -7,10 +7,11 @@ OUT=(18,14,26);LIT=(196,120,96);MID=(140,76,70);FACE=(92,48,56);DARK=(50,28,40);
 D1=(170,98,82);D2=(120,64,64);D3=(214,140,110)
 def put(x,y,c):
     if 0<=x<W and 0<=y<H: im[y,x]=c
-top=[];y=274
+ctrl=[random.choice((271,273,275,277)) for _ in range(9)]
+top=[]
 for x in range(W):
-    if x%7==0:y+=random.choice((-2,-1,0,0,1,2))
-    y=max(270,min(278,y));top.append(y)
+    f=x/(W-1)*8;i=min(7,int(f));t=f-i;t=t*t*(3-2*t)
+    top.append(round(ctrl[i]*(1-t)+ctrl[i+1]*t))
 # dust bank behind the ledge (irregular, two tones)
 x=0;hb=[0]*W
 while x<W:

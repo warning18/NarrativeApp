@@ -9,14 +9,14 @@ H,W=320,180
 def put(x,y,c):
     if 0<=x<W and 0<=y<H: im[y,x]=c
 # --- ledge: top edge profile
-top=[0]*W;y=266
+ctrl=[random.choice((270,272,274,276,278)) for _ in range(9)]
+top=[0]*W
 for x in range(W):
-    if x%6==0: y+=random.choice((-2,-1,0,0,1,2))
-    y=max(262,min(274,y));top[x]=y
+    f=x/(W-1)*8;i=min(7,int(f));t=f-i;t=t*t*(3-2*t);top[x]=round(ctrl[i]*(1-t)+ctrl[i+1]*t)
 # rocks: back face lit R3 line, then R2 band, then R1, then dark
 for x in range(W):
     t=top[x]
-    put(x,t-1,OUT);put(x,t,R3);put(x,t+1,R3);put(x,t+2,R2);put(x,t+3,R2);put(x,t+4,R2)
+    put(x,t-1,OUT);put(x,t,R2);put(x,t+1,R2);put(x,t+2,R1);put(x,t+3,R1);put(x,t+4,R1)
     for y in range(t+5,t+16):put(x,y,R1 if y<t+11 else (31,32,46))
     # cracks / stones as clusters
 for _ in range(14):
@@ -24,14 +24,13 @@ for _ in range(14):
     for dx in range(w):put(cx+dx,cy,R2);put(cx+dx,cy+1,R1)
     put(cx-1,cy,OUT);put(cx+w,cy,OUT)
 # mist bank: solid soft banks (two tones) rising behind the ledge, irregular tops
-x=0;ytop=[0]*W
-while x<W:
-    w=random.randrange(14,34);hh=random.randrange(7,15)
-    for dx in range(w):
-        if x+dx>=W:break
-        e=min(dx,w-1-dx);hx=hh-max(0,3-e)*2 if e<3 else hh
-        ytop[x+dx]=max(ytop[x+dx],hx)
-    x+=w-random.randrange(0,6)
+ytop=[0]*W
+bt=[];y0=247
+for x in range(W):
+    if x%9==0:y0=247-random.choice((0,1,2,3,4,5,6))
+    bt.append(y0)
+for x in range(W):
+    ytop[x]=max(4,top[x]-2-bt[x])
 for x in range(W):
     t=top[x]-2
     for k in range(ytop[x]):
