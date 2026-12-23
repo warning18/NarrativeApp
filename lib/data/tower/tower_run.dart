@@ -144,6 +144,7 @@ class TowerRun {
     this.descentRules = 0,
     this.rareCards = false,
     this.fuseCards = false,
+    this.descentGate = false,
     this.fillerCut = false,
     this.doorsOn = false,
     this.doors = const [],
@@ -405,6 +406,8 @@ class TowerRun {
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
+      // The Descent's gate (v2.10.452): absent, off.
+      descentGate: json['descentGate'] == true,
       fillerCut: json['fillerCut'] == true,
       // Rules 12's doors (tower_doors.dart): absent in a run saved before,
       // off, none taken.
@@ -844,6 +847,13 @@ class TowerRun {
   final bool fuseCards;
   final bool fillerCut;
 
+  /// The Green Descent's gate (v2.10.452, the user's option A): a descent
+  /// begun with it plays the callings' cores (Fury, Edge, Fire, Aim, the
+  /// Bastion; [towerCoresOf]) and quiet first depths (no forced ambush,
+  /// TowerFloor.quietEarly) whatever its rules (the Descent keeps rules 16).
+  /// False on a Tower climb and on a descent begun before.
+  final bool descentGate;
+
   /// Rules 12 (tower_doors.dart): the climb plays the doors (towerDoorsOn
   /// when it began on rules 12 or more). False on a run saved before.
   final bool doorsOn;
@@ -1268,6 +1278,7 @@ class TowerRun {
         descentRules: descentRules ?? this.descentRules,
         rareCards: rareCards,
         fuseCards: fuseCards,
+        descentGate: descentGate,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
         doors: doors ?? this.doors,
@@ -1432,6 +1443,7 @@ class TowerRun {
         },
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
+        if (descentGate) 'descentGate': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
         if (doors.isNotEmpty) 'doors': doors,
@@ -1729,8 +1741,9 @@ TowerRun towerStart({
 /// too. The app's fight (tower_fight_launcher.dart, TowerFloor.modifiersFor)
 /// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
-  // A descent fights its node (tower_descent.dart).
-  if (run.isDescent) return descentFloorOf(run, data);
+  // A descent fights its node (tower_descent.dart), hexed as a climb's floor
+  // is (#1757, v2.10.452).
+  if (run.isDescent) return towerHexFloor(run, descentFloorOf(run, data));
   final floor = towerFloorsFor(
     run.seed,
     data.enemies,
@@ -2196,3 +2209,10 @@ bool towerAmbushFloor(TowerRun run) =>
 /// to refuse; none otherwise (a climb saved before earns its mark instead).
 int towerRefusalCoinsOf(TowerRun run) =>
     run.refusalCoins && run.offer.isNotEmpty ? towerCoinsPerRefusal : 0;
+
+/// Whether [run] plays the callings' cores (the Carver's Fury, the Inker's
+/// Edge, the Kindler's Fire, the Tracker's Aim, the Bastion): a climb from
+/// rules 22 (towerCarverRules), a Green Descent begun with its gate
+/// ([TowerRun.descentGate], v2.10.452).
+bool towerCoresOf(TowerRun run) =>
+    run.rules >= towerCarverRules || run.descentGate;

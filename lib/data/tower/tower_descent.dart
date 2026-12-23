@@ -59,6 +59,20 @@ DescentMap descentMapOfRun(TowerRun run) =>
 /// loot.
 const int towerDescentRules = towerLootEveryRules - 1;
 
+/// Whether a descent begun now plays the gate ([TowerRun.descentGate],
+/// v2.10.452): on.
+const bool descentGateOn = true;
+
+/// Tests only: in place of [descentGateOn] (a descent begun before it).
+@visibleForTesting
+bool? descentGateOverride;
+
+/// A gated descent's counterweight (v2.10.452, the user's yes to option A
+/// + 10%): its foes strike this much harder from its stand-in floor 11
+/// (depth 13 of 24), as rule 21's step does on a climb. A descent begun
+/// before plays without it.
+const double descentLateFoeDamage = 1.10;
+
 /// A new descent: the Tower's start ([towerStart], so the same hero,
 /// unlocks, perks, Heat and trials), its map's way in as the first node.
 /// No floor events and so no doors: the map's nodes take their place.
@@ -99,7 +113,11 @@ TowerRun descentStart({
     favour: favour,
     data: data,
   );
-  return run.copyWith(
+  return TowerRun.fromJson({
+    ...run.toJson(),
+    // The gate (v2.10.452): cores and quiet first depths, new descents.
+    if (descentGateOverride ?? descentGateOn) 'descentGate': true,
+  }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
     descentRules: mapRules,
@@ -289,6 +307,8 @@ TowerFloor descentFloorOf(TowerRun run, TowerData data) {
           rules: standIn.rules,
           foeScale: standIn.foeScale * descentScaleOf(node.depth),
           armour: standIn.armour,
+          quietEarly: run.descentGate,
+          lateDamage: run.descentGate ? descentLateFoeDamage : 1.0,
         );
   final fought =
       node.kind == DescentNodeKind.elite ? towerShortcutFloor(floor) : floor;

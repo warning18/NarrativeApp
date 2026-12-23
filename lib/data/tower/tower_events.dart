@@ -1702,6 +1702,8 @@ TowerFloor towerShortcutFloor(TowerFloor floor) => TowerFloor(
       rules: floor.rules,
       foeScale: floor.foeScale,
       armour: floor.armour,
+      quietEarly: floor.quietEarly,
+      lateDamage: floor.lateDamage,
     );
 
 /// [run] with its shortcut taken ([accept]) or declined: only before the
