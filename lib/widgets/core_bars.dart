@@ -143,7 +143,10 @@ class CoreBar extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.bold)),
                 TextSpan(
-                    text: '/$top', style: TextStyle(fontSize: 10, color: ink)),
+                    text: '/$top',
+                    style: TextStyle(
+                        fontSize: 10,
+                        color: onDark ? ink : color.withValues(alpha: 0.6))),
               ]),
               key: const Key('core_bar_count'),
               style: TextStyle(color: ink)),
@@ -167,7 +170,9 @@ class CoreBar extends StatelessWidget {
               child: Text(c,
                   key: const Key('core_bar_caption'),
                   maxLines: 2,
-                  style: TextStyle(fontSize: 10, color: ink)),
+                  style: TextStyle(
+                      fontSize: 10,
+                      color: onDark ? ink : color.withValues(alpha: 0.85))),
             ),
         if (hint.isNotEmpty)
           Padding(
@@ -365,14 +370,11 @@ double _contrast(Color a, Color b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/// [color] as words on the screen of [context]: on a dark screen ([onDark],
-/// the Tower's ink fight, painted dark under a light theme), lightened
-/// (its hue and saturation kept) until it reads at 4.5:1 against the dark
-/// grounds; as it is on a light one.
+/// [color] as words: on the Tower's dark ink fight ([onDark]), lightened (its
+/// hue and saturation kept) until it reads at 4.5:1 against the dark grounds;
+/// anywhere else (the story's fights, whatever the theme) as it is.
 Color coreReadable(BuildContext context, Color color, {bool onDark = false}) {
-  if (!onDark && Theme.of(context).brightness != Brightness.dark) {
-    return color;
-  }
+  if (!onDark) return color;
   var hsl = HSLColor.fromColor(color.withValues(alpha: 1));
   Color now() => hsl.toColor();
   bool reads() => _darkGrounds.every((g) => _contrast(now(), g) >= 4.5);
