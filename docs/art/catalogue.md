@@ -478,3 +478,6 @@ descent_gardener has only an east idle (assets/visuals/descent/gardener_idle_eas
 
 ### Pouch A: string and tag by hand (0 gens)
 `art/pixellab-pouch/string_fix.py` takes the first picture (`closed_a_outline.png`), removes the red bauble, and draws option A's cream string from the neck knot over the right shoulder to a small dark red tag (`closed_string.png`, 56×72, 17 colours, Apollo + outline 090A14). Board: `docs/art/boards/pouch-a-closed-string.png`. Cost: 0 gens (total for pouch A: 1 of 15).
+
+### Gardener colour pass (0 gens)
+`art/pixellab-descent/gardener-pass/calm.py`: moss to two greens (25562E, 75A743), cloak browns to three tones with a 3x3 majority filter, beard to three tones; lantern and face untouched. Result `gardener_south_calm.png` (south only for now). Board: `docs/art/boards/gardener-colour-pass.png`.
