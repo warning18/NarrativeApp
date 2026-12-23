@@ -1,9 +1,10 @@
 # Tower improvements in the Green Descent (2.10.433)
 
 One row per Tower version from 2.10.400 to 2.10.433, then the queue read on its
-branches on 23 December 2026. Checked in the code and by hand: seven descents,
-the five callings, English at 412x860 and French at 360x640, the deepest at
-depth 21. "Code" marks a row read in the code but not met in play.
+branches on 23 December 2026. Checked in the code and by hand: one descent with
+each of the five callings, English at 412x860 (deaths at depths 8, 9, 9 and 12,
+one still going at depth 21), and the first depth in French at 360x640. "Code"
+marks a row read in the code but not met in play.
 
 ## In a word
 
@@ -13,7 +14,7 @@ depth 21. "Code" marks a row read in the code but not met in play.
 - **One cause behind most of it:** a Descent is held at rules 16
   (`towerDescentRules`); the Tower plays 23. Everything gated on rules 17 to 24
   stays out, wanted or not. The bars need a gate of their own, not a jump to 23:
-  rules 17 (loot every 3 floors), 21 and 22 would also change the Descent.
+  rules 17 (loot every 3 floors, and its retune) would also change the Descent.
 - **In the queue, two versions will miss the Descent unless told to reach it:**
   439 and 443, both behind the calling bars.
 
@@ -21,7 +22,7 @@ depth 21. "Code" marks a row read in the code but not met in play.
 
 | Version | Improvement | In the Descent | Why, or what was seen |
 |---|---|---|---|
-| 400 | A foe's Skill face has its own icon | Works | Same foe die; the Descent's foes use it (code, and the cube in play) |
+| 400 | A foe's Skill face has its own icon | Works | Code: one foe die for every Tower fight |
 | 401, 402 | Tower names and playstyles of the callings | Works | Seen on the hero choice, the Heat page and the end screen |
 | 403 | No Fight button by the fire: the flag leads to the fight | **Missing** | `towerBonfireFloor` is false for a descent: every node keeps the red "Fight with ..." buttons, and there is no fire |
 | 404 | Vica walks in the practice fight | Makes no sense | The practice is offered before a climb only; the Descent opens after a first win |
@@ -34,7 +35,7 @@ depth 21. "Code" marks a row read in the code but not met in play.
 | 414 | Purse and supplies show what they hold | Works | Seen |
 | 415, 416 | Vica presents the firsts | Works, one line missing | Marks, oaths and Descent on the door, the tabs, the Kept strip in the fight: seen. "Double-tap your hero" waits for the fire, so it never comes; the double-tap does nothing on a descent |
 | 417 | Tabs leave the header clear | Works | Seen at 412 and at 360 in French ("Profondeur 1 sur 24" goes below the tabs) |
-| 418 | The clan oath fits a short phone | Works | The same page; an oath came at standing 4/6 through a Vigil or Dominion card (seen at 412; code at 640) |
+| 418 | The clan oath fits a short phone | Works | The same page. An oath was offered and sworn in play (412x860); code for the short phone |
 | 419 | Three foes, readable plates | Works | Code: the same plates; a descent draws packs of up to three |
 | 420 | French names for the die faces | Works | Same widgets. "Rogue Mastery Die" stays in English and says Rogue, in both modes |
 | 422 | The Inker's practice advice | Makes no sense | Practice only, before a climb |
