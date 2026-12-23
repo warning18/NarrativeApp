@@ -2548,6 +2548,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{enemy} stood on {n} health. The Tower keeps its own.',
     AppLanguage.fr: '{enemy} tenait sur {n} de santé. La Tour garde les siens.',
   },
+  'descent_close_boss': {
+    AppLanguage.en: '{enemy} stood on {n} health. The green keeps its own.',
+    AppLanguage.fr:
+        '{enemy} tenait sur {n} de santé. La verdure garde les siens.',
+  },
   'tower_victory': {
     AppLanguage.en:
         'The top. No door, only sky, and the whole climb behind you.',
@@ -3014,13 +3019,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'You take {n} coins; the mother comes.',
     AppLanguage.fr: 'Vous prenez {n} pièces\u00a0; la mère arrive.',
   },
+  // The camp's trade and the pool's word wait on the landing below until
+  // 452 opens them at once; Narrative's 452 lines are in section E of
+  // docs/proposals/green-descent-words.md.
   'descent_camp_effect_0': {
-    AppLanguage.en: 'A small shop opens at once.',
-    AppLanguage.fr: 'Une petite échoppe s’ouvre aussitôt.',
+    AppLanguage.en: 'A small shop on the depth below.',
+    AppLanguage.fr: 'Une petite échoppe à la profondeur du dessous.',
   },
   'descent_camp_outcome_0': {
-    AppLanguage.en: 'A trader sets out his goods.',
-    AppLanguage.fr: 'Un marchand étale ses articles.',
+    AppLanguage.en: 'A trader waits below.',
+    AppLanguage.fr: 'Un marchand vous attend plus bas.',
   },
   'descent_camp_effect_1': {
     AppLanguage.en: '{n} potions, then their owners’ fight.',
@@ -3040,12 +3048,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vous récupérez {n}\u00a0% de santé.',
   },
   'descent_pool_effect_1': {
-    AppLanguage.en: 'A Bargain is offered at once.',
-    AppLanguage.fr: 'Un marché vous est proposé aussitôt.',
+    AppLanguage.en: 'A Bargain on the depth below.',
+    AppLanguage.fr: 'Un marché à la profondeur du dessous.',
   },
   'descent_pool_outcome_1': {
-    AppLanguage.en: 'Someone names a price.',
-    AppLanguage.fr: 'Quelqu’un annonce un prix.',
+    AppLanguage.en: 'A Bargain waits below.',
+    AppLanguage.fr: 'Un marché vous attend plus bas.',
   },
   'descent_pool_effect_2': {
     AppLanguage.en: 'Nothing happens.',

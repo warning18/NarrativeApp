@@ -5,6 +5,7 @@
 
 /// The descent's key for a Tower key (sections A and C).
 const Map<String, String> _descentKeyOf = {
+  'tower_close_boss': 'descent_close_boss',
   'tower_name': 'descent_title',
   'tower_hint_people': 'descent_hint_people',
   'tower_climb': 'descent_go',

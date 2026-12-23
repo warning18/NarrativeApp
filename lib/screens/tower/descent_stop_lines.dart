@@ -90,8 +90,11 @@ String? descentOutcomeLine(AppLanguage language, String stem, int option,
   });
 }
 
-/// The effect line under a choice's button: small, quiet, the season's
-/// leaves behind it.
+/// The effect line's size: 12 pt or more (the manager's floor for 451).
+const double descentEffectFontSize = 13;
+
+/// The effect line under a choice's button: what the player decides on, in
+/// paper white on a calm dark ground, the season's leaves behind it.
 class DescentStopEffect extends StatelessWidget {
   const DescentStopEffect(this.text, {super.key});
 
@@ -99,15 +102,25 @@ class DescentStopEffect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 4, left: 4, right: 4),
+        padding: const EdgeInsets.only(top: 4),
+        // A calm dark ground under the words, the width of the button above:
+        // they read over the moss, the hand and the stairs (451's board).
         child: InkSeasonBehind(
           minWidth: 0,
-          tight: true,
-          child: Text(text,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: inkGrey, height: 1.25)),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: inkBlack.withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Text(text,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: inkPaper.withValues(alpha: 0.9),
+                      fontSize: descentEffectFontSize,
+                      height: 1.3)),
+            ),
+          ),
         ),
       );
 }
