@@ -163,6 +163,13 @@ extension _SimFightEnemyTurn on _SimFight {
         );
       }
     }
+    final standing = [
+      for (final e in ens)
+        if (e.isAlive) e
+    ];
+    final resting = simPackRestOn && standing.length >= 3
+        ? standing[rounds % standing.length]
+        : null;
     for (final e in ens) {
       if (!e.isAlive) continue;
       final plannedMove = e.planned;
@@ -199,6 +206,10 @@ extension _SimFightEnemyTurn on _SimFight {
       }
       if (e.staggered) {
         e.staggered = false;
+        e.statusEffects = tickStatusEffects(e.statusEffects);
+        continue;
+      }
+      if (identical(e, resting) && e.charged == null) {
         e.statusEffects = tickStatusEffects(e.statusEffects);
         continue;
       }

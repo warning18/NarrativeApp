@@ -126,6 +126,7 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simKindleCount,
         simKindleHealBurn,
         simKindleStarters,
+        simPackRestOn,
         simRimeBuilds,
         simRimeFreezes,
         simRimeLine,
@@ -135,7 +136,10 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simSpellCostDelta,
         simSpellFirst,
         simSpellStep,
-        simSpellTally;
+        simSpellTally,
+        simSteadyEndsRerolls,
+        simWindupReact,
+        simWindupShown;
 import 'package:narrative_data_app/data/tower/tower_floors.dart'
     show towerTopHealthScale, towerUpperDamageScale;
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
@@ -371,6 +375,20 @@ void main() {
         towerNeighbourBonus = int.parse(arg.first);
       case 'C':
         towerSecondLayerOn = true;
+    }
+  }
+  // TOWER_SWEEP_QA=react,shown,packrest,steady: QA's ladder items (see
+  // simWindupReact and the rest).
+  for (final item in sweepEnv('TOWER_SWEEP_QA', '').split(',')) {
+    switch (item) {
+      case 'react':
+        simWindupReact = true;
+      case 'shown':
+        simWindupShown = true;
+      case 'packrest':
+        simPackRestOn = true;
+      case 'steady':
+        simSteadyEndsRerolls = true;
     }
   }
   // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face

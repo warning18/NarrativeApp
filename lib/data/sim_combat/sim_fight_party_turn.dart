@@ -444,6 +444,8 @@ extension _SimFightPartyTurn on _SimFight {
               inkFish ||
               edgeFish) &&
           rolls < _maxRolls &&
+          !(simSteadyEndsRerolls &&
+              _landsSteady(c, face, s, cursedFaces, silenced)) &&
           !(aimTop > 0 &&
               core == ProfessionCore.trail &&
               fury >= aimTop &&

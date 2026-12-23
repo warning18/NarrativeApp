@@ -1308,6 +1308,19 @@ DiceFaceResult _tamperedFace(
 /// Whether the hero's [raw] roll lands Steady -- the die a Hex leaves
 /// alone: the face with its skill, the strike signs' keywords on an Attack
 /// face, then the tampering.
+/// QA's three ladder items (sim only; all off is today's sim):
+/// - [simWindupReact]: the bot's die strikes a foe winding up when it can
+///   read the wind-up (Perception against Guile, a category read or better);
+/// - [simWindupShown]: a wind-up is always read, whatever Perception;
+/// - [simPackRestOn]: with three foes or more standing, one rests each round
+///   (in turn), so at most two act;
+/// - [simSteadyEndsRerolls]: a face that lands Steady (the Carver's Tower
+///   Face) ends the rerolls, as the fight screen keeps it today.
+bool simWindupReact = false;
+bool simWindupShown = false;
+bool simPackRestOn = false;
+bool simSteadyEndsRerolls = false;
+
 bool _landsSteady(SimCharacter c, DiceFaceResult raw, SignEffects s,
     Set<int> cursed, bool silenced) {
   var face = applyFaceAssignment(

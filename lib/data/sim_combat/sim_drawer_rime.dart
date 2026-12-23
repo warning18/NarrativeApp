@@ -38,6 +38,17 @@ extension _SimFightRime on _SimFight {
   /// rime-lock strikes a foe that is not Frozen, rime-shatter a Frozen one.
   _SimEnemy? dieTarget() {
     final plain = on('squad') ? _focusTarget(ens) : firstLiving();
+    if (simWindupReact) {
+      for (final e in ens) {
+        if (!e.isAlive || e.charged == null) continue;
+        final guile = (e.data['guile'] as num?)?.toInt() ?? 0;
+        if (simWindupShown ||
+            telegraphTierFor(c.perception, guile).index >=
+                TelegraphTier.category.index) {
+          return e;
+        }
+      }
+    }
     if (!rime || simRimeLine.isEmpty) return plain;
     final living = ens.where((e) => e.isAlive).toList();
     final frozen = living.where((e) => isFrozen(e.statusEffects)).toList();
