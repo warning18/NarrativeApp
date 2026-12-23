@@ -1,6 +1,12 @@
-# Hand check of the new fight page (2.10.458 the scene, 2.10.459 the dice sheet)
+# Hand check of the new fight page (2.10.457 the header, 2.10.458 the dice sheet, 2.10.459 the scene)
 
-Ready, not begun: the Manager calls it. Story fights must stay as they are.
+Ready, not begun: the Manager calls it. Story fights must stay as they are. No aim line: the user said so again on 23 December 2026.
+
+| Version | Look at (the numbers below) |
+|---|---|
+| 457, the header | the title and the floor whole on a short phone, every button of the top row, the trophy in the menu; then 10 and 11 |
+| 458, the dice sheet, still under the old plates | 3, 6, 9, 10, 11, and the hero's bar of 2 |
+| 459, the scene | all of them again, 1 to 11 |
 
 ## The saves
 
@@ -25,7 +31,7 @@ seen, on the bot's own climbs. `qa_tower_hand_test.dart` opens them (`QA_HAND=<f
 1. Each foe: name whole or cut with "...", health and its number, shield, its coming blow, its afflictions.
 2. The hero: the same, and the calling's bar with its arts.
 3. The die: whole, its name and its number readable, before and after a hold; the hint never on them.
-4. Aim at each foe in turn: is it clear who is hit, and for how much?
+4. Aim at each foe in turn: is it clear who is hit, and for how much? Gold brackets on the figure, the ghost on the bar, and from 459 the ring at the feet and the gold plate; no line.
 5. All afflictions on one foe, more than the row holds: is "+n" there, and does it open?
 6. The foes' turn: which foe acts, with which die.
 7. A wind-up: seen without Perception, and gone once broken.
