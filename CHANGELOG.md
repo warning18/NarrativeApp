@@ -12,6 +12,23 @@ isn't reconstructable from git history alone.
 
 - **A boon bought in the Market deals its three cards** (#1741). Buying the trader's boon (a skill, a die or a spell, your pick of three) showed nothing, and leaving then took the first card silently. Now the shop closes and the three cards come to the table in the Market's room (and on the floor's own stall), in the live card look, titled "Your boon" / « Votre faveur » with "Choose one of three" / « Choisissez-en une sur trois ». There is no way out but a card: no refuse button, no Reroll or Banish, and Back says to choose. A second boon deals its own three. The fan is centred and clear of the screen's edge at 360. Look only; no rule, number or id changes (what leaving takes stays Core's rule).
 
+## [2.10.430+1512]
+
+- **Floor 21 is a slope, not a wall** (Core; the user's go, the mechanics report's top ten item 8). The upper foes' extra health (×1.08 from floor 21) now comes in over floors 21 to 24, a quarter a floor (×1.02, 1.04, 1.06, then 1.08).
+  - Measured on 1,000 seeds × 5 callings with every unlock, at Heat 0: deaths on floor 21 377 → 336 of 5,000 climbs, on floor 22 284 → 265, floors 23 to 25 level; wins 15.0 → 15.2 %.
+  - Saved with the climb, so a climb under way keeps its rules.
+## [2.10.426+1508]
+
+- **A new player's first Legate is softer** (Core; the user's go, the mechanics report's top ten item 3). Until a player has beaten the floor-10 boss once, that boss has 85 % of its health. A new player's climbs died there one time in five. Players who have gone past floor 10 meet it whole.
+  - Measured on 1,000 seeds × 5 callings with no unlocks: floor-10 deaths 950 → 650 of 5,000 climbs at Heat 0 (1,335 → 1,031 at Heat 3); wins 1.4 → 1.5 %.
+  - With every unlock nothing changes.
+  - Saved with the climb, so a climb under way keeps its rules.
+  - A new guard pins the new player's climbs (no unlocks).
+
+## [2.10.422+1504]
+
+- The Inker's practice step no longer tells the Inker to reroll for Edge: it says to keep the striking faces, because the Edge fills as you strike (rerolling for it cost the Inker about seven points of wins in the Tower's sweeps). Text only; the step still waits for a full Edge.
+
 ## [2.10.420+1502]
 
 - **The Tower names a die face in the player's language** (#1730). In the French game the smith, the place-a-skill ring and its "you lose…" line, the Dice tab and the face tips said "Slash 1", "Guard 1", "Attack 1" in English; they now read "Attaque 1", "Garde 1" as the fight does, and a Skill face reads "Compétence". A Skill face, or one worth nothing, has no number any more ("Skill 0" read oddly, in English too). In English a face keeps its own name where it had one ("Slash 1"). Text only; no rule, number or id changes.
