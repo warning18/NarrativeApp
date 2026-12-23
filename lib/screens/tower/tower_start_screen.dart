@@ -348,7 +348,11 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                   child: InkButton(
                                     buttonKey: const Key('tower_continue'),
                                     minWidth: 190,
-                                    label: tr(ref, 'tower_continue'),
+                                    label: tr(
+                                        ref,
+                                        run.isDescent
+                                            ? 'descent_continue'
+                                            : 'tower_continue'),
                                     onPressed: () => Navigator.of(context).push(
                                         MaterialPageRoute(
                                             builder: (_) =>

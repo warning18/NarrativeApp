@@ -52,6 +52,8 @@ void main() {
     await settle();
     final same = find.byKey(const Key('tower_end_again_same'));
     expect(same, findsOneWidget);
+    expect(find.text('Go down again, same hero'), findsOneWidget,
+        reason: 'the button says the descent');
     await tester.ensureVisible(same);
     await tester.tap(same, warnIfMissed: false);
     await settle();

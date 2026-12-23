@@ -241,7 +241,11 @@ class _TowerEndBody extends ConsumerWidget {
                           buttonKey: const Key('tower_end_again_same'),
                           primary: true,
                           height: 46,
-                          label: tr(ref, 'tower_climb_same'),
+                          label: tr(
+                              ref,
+                              run.isDescent
+                                  ? 'descent_again_same'
+                                  : 'tower_climb_same'),
                           onPressed: () => _climbSame(context, ref),
                         ),
                         const SizedBox(height: 8),
