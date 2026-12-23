@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 from scipy import ndimage as ndi
 VIEW=sys.argv[1];FIX=len(sys.argv)>2
 BOX={'east':{'lantern_warden':[(8,22,22,42),(32,30,42,42)],'vigil_watcher':[(8,20,24,42)],'mire_courtier':[(9,21,24,43)],'salt_crow':[(10,8,24,32),(13,26,27,42)],'cinder_blade':[(8,16,22,32)],'ashen_penitent':[(10,24,24,42),(33,22,40,32)]},
-'north':{'lantern_warden':[(10,20,34,41)],'vigil_watcher':[(7,20,33,42)],'mire_courtier':[(10,31,33,41)],'salt_crow':[(12,8,31,24),(14,34,30,41)],'cinder_blade':[(8,17,33,24)],'ashen_penitent':[(8,22,32,41),(34,12,42,26)]}}
+'north':{'lantern_warden':[(12,20,34,41)],'vigil_watcher':[(7,20,33,42)],'mire_courtier':[(10,31,33,41)],'salt_crow':[(12,8,31,24),(17,34,30,41)],'cinder_blade':[(8,17,33,24)],'ashen_penitent':[(8,22,32,41),(34,12,42,26)]}}
 ks=['lantern_warden','vigil_watcher','mire_courtier','salt_crow','cinder_blade','ashen_penitent'];J=json.load(open('art/pixellab-style-test/idle_jobs.json'))
 F=ImageFont.truetype('assets/fonts/PixelifySans-Regular.ttf',12);N=8;S=3
 B=Image.new('RGB',(N*(48*S+6)+8,len(ks)*(48*S+22)+4),(40,60,70));d=ImageDraw.Draw(B)
@@ -28,7 +28,10 @@ for r,k in enumerate(ks):
         allow=np.zeros((48,48),bool)
         for (x0,y0,x1,y1) in BOX[VIEW][k]:allow[y0:y1,x0:x1]=True
         out=sa.copy()                                   # everything outside the cloth/flame boxes is the still, exactly
-        sel=allow&(x[...,3]>0)&keep;out[sel]=x[sel]      # inside the boxes the frame may move (cloth never shrinks below the still)
+        # colours allowed inside a cloth box: the still's own colours there (no skin, red or orange patches that the model invents)
+        near=ndi.binary_dilation(sm&allow,iterations=3)&allow;okc=set(map(tuple,sa[...,:3][near&sm].tolist()))
+        okmask=np.array([[tuple(x[yy,xx,:3].tolist()) in okc for xx in range(48)] for yy in range(48)])
+        sel=allow&(x[...,3]>0)&keep&okmask;out[sel]=x[sel]      # inside the boxes the frame may move (cloth never shrinks below the still)
         out[allow&(sa[...,3]>0)&(x[...,3]==0)]=sa[allow&(sa[...,3]>0)&(x[...,3]==0)]
         out[feet-4:]=np.where(sm[feet-4:,:,None],sa[feet-4:],0)       # the feet stay put
         if k=='lantern_warden' and VIEW=='north' and i in (2,3,6):     # the lantern keeps its shape; only the glow dims
