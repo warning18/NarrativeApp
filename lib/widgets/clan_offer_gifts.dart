@@ -350,7 +350,6 @@ class ClanHandFan extends StatelessWidget {
     this.dimOthers = true,
     this.front = -1,
     this.roomy = -1,
-    this.small = false,
     this.onLift,
     this.onSwipeUp,
   });
@@ -374,10 +373,6 @@ class ClanHandFan extends StatelessWidget {
   /// (a rule card beside a merge) shows more than a strip. -1: even steps.
   final int roomy;
 
-  /// The resting cards a size smaller (a five-card hand on a narrow phone,
-  /// #1779): more of each shows.
-  final bool small;
-
   /// A card starts to lift under a drag, and one is swiped up to choose it.
   final void Function(int index)? onLift;
   final void Function(int index)? onSwipeUp;
@@ -391,7 +386,6 @@ class ClanHandFan extends StatelessWidget {
         );
 
   static const double _rest = 0.66;
-  static const double _restSmall = 0.56;
   static const double _up = 0.84;
 
   /// The hand's height: a card in hand, lifted; at rest the hand takes only
@@ -407,8 +401,7 @@ class ClanHandFan extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: LayoutBuilder(builder: (context, box) {
           final width = box.maxWidth;
-          final rest = small ? _restSmall : _rest;
-          final restW = _clanCardWidth * rest;
+          const restW = _clanCardWidth * _rest;
           const upW = _clanCardWidth * _up;
           final step =
               n <= 1 ? 0.0 : ((width - restW) / (n - 1)).clamp(0.0, 104.0);
@@ -432,7 +425,7 @@ class ClanHandFan extends StatelessWidget {
           final left0 = (width - total) / 2;
           Widget one(int i) {
             final isUp = lit == i;
-            final k = isUp ? _up : rest;
+            final k = isUp ? _up : _rest;
             final centre = (n - 1) / 2;
             final angle = (i - centre) * 0.11 * (isUp ? 0.25 : 1);
             final dim = dimOthers && lit >= 0 && !isUp;
