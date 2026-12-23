@@ -45,7 +45,6 @@ const List<String> towerDiscoveryIds = [
   'weather',
   // Said in the fight, where they show (tower_vica.dart's dock).
   'kept',
-  'fast',
   'odds',
 ];
 
@@ -217,8 +216,7 @@ class _WatchState extends ConsumerState<TowerDiscoveryWatch> {
         // The first landing: Vica shows the flag (2.10.445).
         if (widget.floor <= 1) d.reach('flag');
         if (widget.floor >= 3) {
-          // Said in the fight, where the pill and the pips show.
-          d.reach('fast');
+          // Said in the fight, where the pips show.
           d.reach('odds');
           d.reach('foedie');
         }

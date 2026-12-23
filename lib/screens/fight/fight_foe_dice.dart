@@ -5,7 +5,7 @@ part of '../fight_screen.dart';
 /// phase. Every living foe throws its die, which lands on the move it
 /// already rolled for its turn (_preRollMoveFor), then the player's turn
 /// plays as before. Nothing is rolled here: the phase only shows the roll.
-/// Roll for me and the fast rounds wait for the phase to end
+/// Roll for me waits for the phase to end
 /// ([_foePhaseDone]); a tap on Roll lands the foes' dice at once.
 /// The foes' throw (storyboard A): the tumble and the read, in ms at x1.
 /// A "Foes' turn" banner first (the tray alone, 0.4 s), then the tumble and
@@ -39,29 +39,19 @@ const int playerActMs = playerActGlowMs +
     playerBarMs +
     playerBeatMs;
 
-/// How much shorter the FAST pill plays the same turn (about 3 times).
-const int foeFastDivisor = 3;
-
-/// One beat of the foes' turn of [ms] (at x1) as it plays: [foeFastDivisor]
-/// times shorter under FAST, divided by the Dice [speed] on top.
-Duration foeBeatTime(int ms, {required bool fast, required DiceSpeed speed}) {
-  final base = diceTimeFor(
-      Duration(milliseconds: fast ? ms ~/ foeFastDivisor : ms), speed);
-  // The action pace (Settings) lengthens a turn's beats; FAST and the Dice
-  // speed's 2x and 4x play as they did.
-  return fast ? base : PaceNow.actionTime(base);
-}
+/// One beat of the foes' turn of [ms] (at x1) as it plays: divided by the
+/// Dice [speed], then lengthened by the action pace (Settings).
+Duration foeBeatTime(int ms, {required DiceSpeed speed}) =>
+    PaceNow.actionTime(diceTimeFor(Duration(milliseconds: ms), speed));
 
 extension _FightFoePacing on _FightScreenState {
   /// Whether the foes' turn is played foe by foe: the Tower's foe dice, not
-  /// under a quick resolve (the blows then land together). The FAST pill plays
-  /// it too, about 3 times shorter ([foeFastDivisor]).
+  /// under a quick resolve (the blows then land together).
   bool get _foePaced => widget.modifiers.foeDice && !_quick;
 
-  /// [ms] (at x1) as this fight plays it: about 3 times shorter under FAST,
-  /// divided by the Dice speed on top.
+  /// [ms] (at x1) as this fight plays it: divided by the Dice speed.
   Duration _foeTime(int ms) =>
-      foeBeatTime(ms, fast: _fastOn, speed: ref.read(diceSpeedProvider));
+      foeBeatTime(ms, speed: ref.read(diceSpeedProvider));
 
   /// Whether a blow's health bar waits for its number (the Tower's effects
   /// playing, not under a quick resolve or Reduce Motion).
@@ -154,7 +144,7 @@ extension _FightFoeDice on _FightScreenState {
   /// moves (enemyDieFacesOf) and set on the move it rolled. A wind-up's
   /// release is set without a throw; a foe rolled at its own turn (a
   /// reactive foe) keeps its die face down. The phase lasts one throw, none
-  /// under a quick resolve, reduced motion or fast rounds.
+  /// under a quick resolve or reduced motion.
   void _openFoePhase() {
     if (!widget.modifiers.foeDice || _over) return;
     final skills = ref.read(localizedDbProvider(skillsSchema)).value;
@@ -289,10 +279,10 @@ extension _FightFoeDice on _FightScreenState {
 extension _FightFoeFlight on _FightScreenState {
   /// The foes' dice fly from the tray up to their icons under the bars and
   /// shrink into them (about 130 ms, the icons hidden until they land). Not
-  /// under reduced motion, a quick resolve or fast rounds: the icons are
+  /// under reduced motion or a quick resolve: the icons are
   /// simply there.
   void _flyFoeDice() {
-    if (_still || _quick || _fastOn) return;
+    if (_still || _quick) return;
     final overlay = Overlay.maybeOf(context);
     if (overlay == null) return;
     final flights = <({Rect from, Rect to, FoeDieFaceView? face})>[];

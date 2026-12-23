@@ -4,6 +4,7 @@
 // or leave them all for a mark.
 import 'dart:math' as math;
 
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import '../../data/tower/tower_card_rarity.dart';
 import 'tower_pinned_actions.dart';
@@ -33,6 +34,7 @@ import 'tower_die_sheet.dart' show showTowerDieSheet;
 import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
 import '../../gamedata/db_schema.dart';
+import '../../data/tower/tower_mastery.dart' show towerMasteryDice;
 import '../../l10n/app_locale.dart';
 import '../../widgets/inventory_parts.dart' show inventorySlotName;
 import '../../theme/motion.dart';
@@ -80,6 +82,11 @@ class TowerCardText {
 /// A die's name in the reader's language: its English name is its id
 /// ("lantern_die"), worded as a title.
 String towerDieName(WidgetRef ref, String id) {
+  // A calling's mastery die is in no table: its own name (#1763), never
+  // "Rogue Mastery Die".
+  for (final die in towerMasteryDice.values) {
+    if (die.id == id) return tr(ref, die.nameKey);
+  }
   // In French the dice have their own names (dice_names_fr.dart): the table's
   // row is English only, so the oath said "Court Die" under "Leur dé".
   final lang = ref.watch(appLanguageProvider);
@@ -438,7 +445,7 @@ Widget _styledCardFor(
             // Rules 11: a weak branch's gift adds max health (the share is
             // Core's, towerGiftHealthOf).
             if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-              tr(ref, 'tower_gift_health'),
+              tr(ref, towerKeyFor('tower_gift_health', descent: run.isDescent)),
           ].join('\n')
         : null,
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
@@ -1140,7 +1147,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             (
               widget.boon
                   ? tr(ref, 'tower_boon_title')
-                  : tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+                  : tr(ref,
+                          towerKeyFor('tower_cleared', descent: run.isDescent))
+                      .replaceAll('{n}', '${run.floor}'),
               theme.textTheme.headlineSmall
             ),
           ],
@@ -1156,7 +1165,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   child: Text(
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: run.isDescent))
                               .replaceAll('{n}', '${run.floor}'),
                       key: const Key('tower_cleared'),
                       style: theme.textTheme.headlineSmall),
@@ -1176,7 +1188,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     (
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: run.isDescent))
                               .replaceAll('{n}', '${run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
@@ -1455,7 +1470,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     (
                       widget.boon
                           ? tr(ref, 'tower_boon_title')
-                          : tr(ref, 'tower_cleared')
+                          : tr(
+                                  ref,
+                                  towerKeyFor('tower_cleared',
+                                      descent: widget.run.isDescent))
                               .replaceAll('{n}', '${widget.run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
@@ -1476,8 +1494,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                 child: Text(
                                     widget.boon
                                         ? tr(ref, 'tower_boon_title')
-                                        : tr(ref, 'tower_cleared').replaceAll(
-                                            '{n}', '${widget.run.floor}'),
+                                        : tr(
+                                                ref,
+                                                towerKeyFor('tower_cleared',
+                                                    descent:
+                                                        widget.run.isDescent))
+                                            .replaceAll(
+                                                '{n}', '${widget.run.floor}'),
                                     key: const Key('tower_cleared'),
                                     style: theme.textTheme.headlineSmall),
                               )),
