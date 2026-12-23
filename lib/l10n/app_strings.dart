@@ -3703,6 +3703,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',
   },
+  // The ribbon a beaten boss leaves at its plate.
+  'boss_beaten': {
+    AppLanguage.en: 'BOSS DEFEATED',
+    AppLanguage.fr: 'BOSS VAINCU',
+  },
+  // The merge moment's ribbon over the new skill.
+  'tower_fuse_done': {
+    AppLanguage.en: 'FUSION',
+    AppLanguage.fr: 'FUSION',
+  },
   'tower_fuse_text': {
     AppLanguage.en: '{a} and {b} become one skill. Their ranks are lost.',
     AppLanguage.fr:
@@ -3900,6 +3910,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_enter_question': {
     AppLanguage.en: 'Would you like to enter?',
     AppLanguage.fr: 'Voulez-vous entrer\u00a0?',
+  },
+  // Under the door’s question, the goal (2.10.445, Narrative’s words): the
+  // number is the Tower’s floor count.
+  // Vica on a first climb (2.10.445, Narrative’s words): the flag on the
+  // first landing (the tap is the answer), the foes' unread die on floor 3.
+  'discover_flag': {
+    AppLanguage.en: 'Tap the flag to fight.',
+    AppLanguage.fr: 'Touchez le drapeau pour combattre.',
+  },
+  'discover_foedie': {
+    AppLanguage.en:
+        'That ? is the enemy’s next move. With more Perception, you can read it.',
+    AppLanguage.fr:
+        'Ce «\u00a0?\u00a0» est le prochain coup de l’ennemi. Avec plus de Perception, vous pourrez le lire.',
+  },
+  'tower_door_goal': {
+    AppLanguage.en: 'Reach the top of the Tower: {n}\u00a0floors.',
+    AppLanguage.fr: 'Atteignez le sommet de la Tour\u00a0: {n}\u00a0étages.',
   },
   'tower_enter': {
     AppLanguage.en: 'Enter',
@@ -14722,9 +14750,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_face': {
     AppLanguage.en:
-        'That face is what you do this round: a strike, a guard, a heal, or mana. Tap the die and I will tell you what it does.',
+        'That face is what you do this round: a strike, a guard, a heal, or mana. Hold the die to read it.',
     AppLanguage.fr:
-        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou du mana. Touchez le dé et je vous dis ce qu’elle fait.',
+        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou du mana. Maintenez le dé pour le lire.',
   },
   'practice_face_mage': {
     AppLanguage.en:
