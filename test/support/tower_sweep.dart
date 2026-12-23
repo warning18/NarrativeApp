@@ -368,6 +368,9 @@ Map<String, dynamic> sweepClimb(
       if (run.taken[f]!.kind == TowerRewardKind.clanOath) f,
   ].firstOrNull;
   rec['standing'] = towerStandingOf(run, data);
+  final endHero = towerHeroOf(run, data);
+  rec['dieEnd'] = endHero.diceId;
+  rec['diceOwned'] = endHero.ownedDice.keys.toList();
   // The specialisations the hero held at the end (its clan's, sworn on the
   // way): the armour meter's twists are a warrior's (Standfast, Vanguard...).
   rec['specs'] = towerHeroOf(run, data).specIds.toList()..sort();
