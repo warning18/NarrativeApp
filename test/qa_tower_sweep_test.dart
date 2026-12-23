@@ -438,6 +438,9 @@ void main() {
         double.tryParse(sweepEnv('TOWER_SWEEP_HALFCHANCE', '')) ?? 0.5;
   }
   if (merge.contains('both')) towerFuseBothFacesOverride = true;
+  // TOWER_SWEEP_OATHPACE=x: the standing a gift gives (towerPouchOathPace).
+  final oathPace = double.tryParse(sweepEnv('TOWER_SWEEP_OATHPACE', ''));
+  if (oathPace != null) towerPouchOathPaceOverride = oathPace;
   // TOWER_SWEEP_OATHSTEP=n: the standing an oath needs (the clans study).
   final oathStep = int.tryParse(sweepEnv('TOWER_SWEEP_OATHSTEP', ''));
   if (oathStep != null) towerOathStep = oathStep;
