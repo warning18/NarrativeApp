@@ -142,7 +142,6 @@ import '../data/signs.dart';
 import '../data/contracts.dart' show ContractTally;
 import '../data/story_repository.dart';
 import '../gamedata/db_schema.dart';
-import '../data/skill_merge_sources.dart' show mergeSourcesOf;
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
 import '../models/ally_state.dart';

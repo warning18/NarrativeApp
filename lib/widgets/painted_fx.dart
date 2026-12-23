@@ -26,6 +26,7 @@ part 'painted_fx_foe_map.dart';
 part 'painted_fx_strokes.dart';
 part 'painted_fx_auras.dart';
 part 'painted_fx_shows.dart';
+part 'painted_fx_merges.dart';
 
 /// One skill's painted effect: its [effect], the [element] that tints a
 /// family, whether it plays on the hero ([onHero], else on the foe) and
@@ -40,7 +41,25 @@ class PaintedFx {
       this.gap = 120,
       this.mendAfterMs = 250,
       this.mix,
-      this.size = 1.0});
+      this.size = 1.0,
+      this.merge});
+
+  /// The merged skill this effect is (2.10.449: its two originals show in
+  /// it, see painted_fx_merges.dart), or null.
+  final String? merge;
+
+  /// This effect as the merged skill [id]'s.
+  PaintedFx withMerge(String id) => PaintedFx(effect, element,
+      onHero: onHero,
+      warm: warm,
+      hits: hits,
+      split: split,
+      step: step,
+      gap: gap,
+      mendAfterMs: mendAfterMs,
+      mix: mix,
+      size: size,
+      merge: id);
 
   /// A mix of two showpieces (v2.10.301): 'frozen' (the rain of swords on a foe
   /// the blizzard froze), 'meteor' (the convergence's great pillar pulls a
@@ -57,7 +76,8 @@ class PaintedFx {
       gap: gap,
       mendAfterMs: mendAfterMs,
       mix: m,
-      size: size);
+      size: size,
+      merge: merge);
 
   /// How big its sized layers play (the shield's dome and shield follow the
   /// block amount, see [auraSizeOf]).
@@ -65,7 +85,7 @@ class PaintedFx {
 
   /// This effect at [k] times the size of its sized layers.
   PaintedFx sized(double k) => PaintedFx(effect, element,
-      onHero: onHero, warm: warm, hits: hits, mix: mix, size: k);
+      onHero: onHero, warm: warm, hits: hits, mix: mix, size: k, merge: merge);
 
   /// Ms between the small bursts of a [split] chain, and when the mend of a
   /// skill that also heals plays after its blow (the rain of swords waits for
@@ -81,7 +101,7 @@ class PaintedFx {
 
   /// This effect as the [i]th small hit of its [split].
   PaintedFx forHit(int i, [int of = 1]) =>
-      PaintedFx(effect, element, step: i, split: of, mix: mix);
+      PaintedFx(effect, element, step: i, split: of, mix: mix, merge: merge);
 
   /// A code-drawn strike of [hits] chained strokes (see painted_fx_strokes.dart);
   /// [effect] is then `stroke_` and its kind.
@@ -91,8 +111,14 @@ class PaintedFx {
   final bool onHero;
   final bool warm;
 
-  /// The effect's plan.
-  PaintedPlan get plan => isAura
+  /// The effect's plan (a merged skill's with its originals in it).
+  PaintedPlan get plan {
+    final base = _basePlan;
+    final m = merge;
+    return m == null ? base : mergedPlanOf(m, base, step: step, split: split);
+  }
+
+  PaintedPlan get _basePlan => isAura
       ? auraPlanOf(effect)
       : isShow
           ? showPlanOf(effect, step, split, element, mix)
@@ -122,7 +148,11 @@ PaintedFx? paintedFxFor(String? skillId) {
       skillFxMap[skillId] ??
       foeSkillFxMap[skillId];
   // The hero's own buffs play Art's auras (see painted_fx_auras.dart).
-  return paintedAurasOn && base != null ? auraFxOf(skillId, base) : base;
+  final fx = paintedAurasOn && base != null ? auraFxOf(skillId, base) : base;
+  // A merged skill: its own effect with its two originals in it.
+  return fx != null && mergedFxOn && mergedFxSkills.contains(skillId)
+      ? fx.withMerge(skillId)
+      : fx;
 }
 
 /// The Tower's copies of merged skills and the originals they stand for.
@@ -278,6 +308,26 @@ class PaintedPlan {
       blizzard: blizzard,
       dim: dim,
       script: name);
+
+  /// This plan with [behind] drawn under its layers and [over] on top (a
+  /// merged skill's originals, painted_fx_merges.dart).
+  PaintedPlan withLayers(
+          {List<PaintedLayer> behind = const [],
+          List<PaintedLayer> over = const []}) =>
+      PaintedPlan(ms, impactMs, [...behind, ...layers, ...over],
+          flashes: flashes,
+          hard: hard,
+          still: still,
+          strokes: strokes,
+          sparks: sparks,
+          crack: crack,
+          nudgeDown: nudgeDown,
+          element: element,
+          sword: sword,
+          pillar: pillar,
+          blizzard: blizzard,
+          dim: dim,
+          script: script);
 
   /// A pillar of lightning of the convergence: its offset from the target's
   /// centre and whether it is the great last one that joins them.

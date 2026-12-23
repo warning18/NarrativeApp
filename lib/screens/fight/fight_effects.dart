@@ -40,48 +40,6 @@ extension _FightEffects on _FightScreenState {
     return fx;
   }
 
-  /// A merged skill played in the Tower (2.10.449, the user's "a skill
-  /// animation that shows the merge of the original skills"): by one rule
-  /// for every merge, its two source skills play their own effects, the
-  /// first from the left and the second from the right, sliding onto the
-  /// target so that both land at the moment the merged skill's blow does.
-  /// No number and no extra line of their own; the whole is no longer than
-  /// the merged skill's effect. FAST and reduced motion show only the blow
-  /// (today's effect); the story keeps today's effects.
-  void _playMergeSources(String skillId, Map<String, dynamic> skills,
-      PaintedFx merged, GlobalKey targetKey, String element,
-      {required int delayMs, required double pace, required double power}) {
-    if (!widget.modifiers.tower || _fastRunning) return;
-    if (MediaQuery.of(context).disableAnimations) return;
-    final merges = ref.read(gameDbProvider(skillMergesSchema)).value;
-    if (merges == null) return;
-    final sources = mergeSourcesOf(skillId, merges, skills);
-    if (sources == null) return;
-    // They leave as the caster glows (the Tower's paced turn already waits
-    // that long before the blow leaves), and each is paced to land when the
-    // merged blow does: the turn is no longer than today.
-    final glowMs =
-        _hpLag ? min(delayMs, _foeTime(playerActGlowMs).inMilliseconds) : 0;
-    final startMs = delayMs - glowMs;
-    final landMs = glowMs + merged.plan.impactMs * vfxPace * pace;
-    for (var i = 0; i < 2; i++) {
-      final fx = paintedFxFor(sources[i]);
-      if (fx == null || fx.plan.impactMs <= 0) continue;
-      final scale = landMs / (fx.plan.impactMs * vfxPace);
-      _vfx.play(
-        style: styleForSkill(skills[sources[i]] as Map<String, dynamic>?),
-        target: targetKey,
-        element: element,
-        delayMs: startMs,
-        power: power * 0.8,
-        hit: false,
-        timeScale: scale,
-        painted: fx,
-        drift: Offset(i == 0 ? -0.9 : 0.9, 0),
-      );
-    }
-  }
-
   // ---- The Tower's panel effects (fight_panel_fx.dart) ----
 
   /// Listens to the fight's hits and poison ticks.
@@ -383,12 +341,6 @@ extension _FightEffects on _FightScreenState {
             : splitDamage(dealt, painted.split);
         if (parts.length > 1) {
           final gap = (painted!.gap * pace).round();
-          // A merged chain (2.10.449): the sources meet on its first hit.
-          if (face.type == 'Skill') {
-            _playMergeSources(_effectiveSkillId(face), skills,
-                painted.forHit(0, parts.length), targetKey, element,
-                delayMs: delayMs, pace: pace, power: power);
-          }
           for (var i = 0; i < parts.length; i++) {
             final last = i == parts.length - 1;
             final amount = parts[i];
@@ -409,13 +361,6 @@ extension _FightEffects on _FightScreenState {
             );
           }
         } else {
-          // A merged skill (2.10.449): its two sources meet on the foe as
-          // the blow lands.
-          if (face.type == 'Skill' && painted != null) {
-            _playMergeSources(
-                _effectiveSkillId(face), skills, painted, targetKey, element,
-                delayMs: delayMs, pace: pace, power: power);
-          }
           _vfx.play(
             style: hitStyle,
             target: targetKey,
@@ -469,14 +414,6 @@ extension _FightEffects on _FightScreenState {
       }
     }
     if (healing > 0) {
-      // A merged self-heal (2.10.449): its sources meet on the hero.
-      if (!paintedUsed && painted != null && face.type == 'Skill') {
-        _playMergeSources(_effectiveSkillId(face), skills, painted, actorKey,
-            support ? element : 'None',
-            delayMs: delayMs,
-            pace: pace,
-            power: powerFor(healing, actor.maxHealth));
-      }
       _vfx.play(
         style: support ? style : VfxStyle.heal,
         target: actorKey,
@@ -495,14 +432,6 @@ extension _FightEffects on _FightScreenState {
       paintedUsed = paintedUsed || painted != null;
     }
     if (block > 0) {
-      // A merged guard (2.10.449): its sources meet on the hero.
-      if (!paintedUsed && painted != null && face.type == 'Skill') {
-        _playMergeSources(
-            _effectiveSkillId(face), skills, painted, actorKey, element,
-            delayMs: delayMs,
-            pace: pace,
-            power: powerFor(block, actor.maxHealth));
-      }
       _vfx.play(
         style: VfxStyle.shield,
         target: actorKey,
