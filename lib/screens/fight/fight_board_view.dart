@@ -888,9 +888,16 @@ extension _FightBoardView on _FightScreenState {
                                 (widget.modifiers.tower && square < 70
                                     ? 13
                                     : 0);
+                            // The Tower's die rests whole inside its board
+                            // (P3b): a short board lifts or lowers the seat
+                            // rather than cut the die; in flight it is free.
+                            final restTop = pos.dy - tileH / 2;
                             return Positioned(
                               left: pos.dx - tileW / 2,
-                              top: pos.dy - tileH / 2,
+                              top: widget.modifiers.tower && !_rolling
+                                  ? restTop.clamp(
+                                      0.0, max(0.0, size.height - tileH))
+                                  : restTop,
                               width: tileW,
                               height: tileH,
                               child: _buildDieTile(actor, dice, skills, items,
