@@ -620,8 +620,14 @@ class TowerProgress {
 }
 
 /// Every unlock bought (the balance batch's "all unlocks" case).
-TowerProgress get towerAllUnlocked =>
-    TowerProgress(unlocked: {for (final u in towerUnlocks) u.id});
+TowerProgress get towerAllUnlocked => TowerProgress(
+    unlocked: {for (final u in towerUnlocks) u.id},
+    // A player who bought every unlock has climbed past floor 10 (v2.10.426:
+    // the first Legate, tower_first_legate.dart, is a new player's).
+    bestFloor: towerAllUnlockedBestFloor);
+
+/// The best floor [towerAllUnlocked]'s player has reached.
+const int towerAllUnlockedBestFloor = 20;
 
 /// A saved map of ints ([TowerProgress.mastery], favour): its int values.
 Map<String, int> _intMap(Object? raw) => {

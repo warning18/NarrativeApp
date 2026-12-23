@@ -10,6 +10,7 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import 'ink/ink_palette.dart';
+import 'tower_tabs_clear.dart';
 
 class TowerHealthBand extends ConsumerWidget {
   const TowerHealthBand({super.key, required this.run, required this.data});
@@ -23,10 +24,11 @@ class TowerHealthBand extends ConsumerWidget {
     final share = hp.max <= 0 ? 0.0 : (hp.current / hp.max).clamp(0.0, 1.0);
     final style = Theme.of(context).textTheme.labelMedium?.copyWith(
         color: inkPaper, fontWeight: FontWeight.w700, letterSpacing: 0.4);
-    // Clear of the bookmark tabs at the top right.
+    // Clear of the bookmark tabs at the top right (the band is not inside
+    // the page's 16 px margin: the tabs' reach and that margin, and a gap).
     return Padding(
       key: const Key('tower_health_band'),
-      padding: const EdgeInsets.fromLTRB(8, 4, 150, 2),
+      padding: const EdgeInsets.fromLTRB(8, 4, towerTabsReach + 20, 2),
       child: SizedBox(
         height: 20,
         child: Stack(children: [
@@ -43,18 +45,40 @@ class TowerHealthBand extends ConsumerWidget {
           Positioned.fill(
               child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                  '${tr(ref, 'tower_your_health')}  ${hp.current} / ${hp.max}',
-                  key: const Key('tower_health_band_text'),
-                  maxLines: 1,
-                  style: style),
-            ),
+            child: LayoutBuilder(builder: (context, box) {
+              // The label goes before the numbers would read under about 9 px
+              // (320 px phones beside the tabs, 2.10.417): "122 / 122" alone.
+              final numbers = '${hp.current} / ${hp.max}';
+              final full = '${tr(ref, 'tower_your_health')}  $numbers';
+              final size = style?.fontSize ?? 12;
+              final scale = box.maxWidth / _widthOf(context, full, style);
+              final text = scale * size >= 9 ? full : numbers;
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(text,
+                    key: const Key('tower_health_band_text'),
+                    maxLines: 1,
+                    style: style),
+              );
+            }),
           )),
         ]),
       ),
     );
   }
+}
+
+/// How wide [text] runs on one line in [style].
+double _widthOf(BuildContext context, String text, TextStyle? style) {
+  final painter = TextPainter(
+    text: TextSpan(
+        text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width <= 0 ? 1 : width;
 }
