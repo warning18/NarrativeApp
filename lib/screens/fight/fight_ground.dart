@@ -739,7 +739,12 @@ extension _FightGround on _FightScreenState {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        FitTitle(_battleTitle()),
+        // One foe keeps its name; several are counted (the plates carry the
+        // names, so the title stays short).
+        FitTitle(_enemies.length > 1
+            ? trFor(lang, 'fight_foes_count')
+                .replaceAll('{n}', '${_enemies.length}')
+            : _battleTitle()),
         Text(
             trFor(
                     lang,
