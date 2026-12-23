@@ -594,6 +594,7 @@ extension _FightBoardView on _FightScreenState {
         duration: Duration.zero,
         opacity: enemy.isAlive ? 1 : 0.45,
         child: FightBlock(
+          plainName: enemy.plateName,
           name: threeFoes && enemy.plateName.isNotEmpty
               ? enemy.plateName
               : enemy.displayName,

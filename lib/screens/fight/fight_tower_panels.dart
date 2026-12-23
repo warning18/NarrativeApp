@@ -48,6 +48,12 @@ extension _TowerPanels on _FightScreenState {
             // Slim: room for the foe's name row and its intent chips (a slim
             // panel between 620 and 700 px tall, 2.10.432).
             : (_shortPhone ? 84.0 : 96.0)) +
+        // Two foes on a narrow phone: their plates show the plain name with
+        // the marks on a line under it (#1766).
+        (_enemies.length == 2 &&
+                MediaQuery.sizeOf(context).width < towerTwoFoesNarrowW
+            ? 24.0
+            : 0.0) +
         spare * 0.55;
     // The odds tags go under the hero's plate, not over it (QA #1731): the
     // panel is a tag's height taller for them.
@@ -872,3 +878,6 @@ extension _TowerVica on _FightScreenState {
             _foeActing == null);
   }
 }
+
+/// Under this width, two foes' slim panel is a line taller (#1766).
+const double towerTwoFoesNarrowW = 400;
