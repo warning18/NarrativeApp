@@ -9466,6 +9466,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'la face ne peut pas être relancée une fois tombée, et vaut 1 de plus.',
   },
+  // The Tower Carver's Guard worth 1 more (carver_bastion.dart, v2.10.439).
+  'tower_face_name': {
+    AppLanguage.en: 'Carved Guard',
+    AppLanguage.fr: 'Garde gravée',
+  },
+  'tower_face_desc': {
+    AppLanguage.en: 'A Guard worth 1 more.',
+    AppLanguage.fr: 'Une garde qui vaut 1 de plus.',
+  },
   'combo_flank': {
     AppLanguage.en: 'Flank',
     AppLanguage.fr: 'Prise en tenaille',

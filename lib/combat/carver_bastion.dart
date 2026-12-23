@@ -125,7 +125,8 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
     if (i >= 0) {
       out[i] = {
         ...out[i],
-        'faceName': 'Tower Face',
+        // Its name and line: 'tower_face_name', 'tower_face_desc'.
+        'faceName': 'Carved Guard',
         'value': bastionTowerFaceValue,
       };
     }
