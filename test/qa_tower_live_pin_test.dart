@@ -273,10 +273,13 @@ void main() {
   // the chance merchants in his band, out of the Stranger's half): these
   // were 5 / 90 / 6952 and 71 / 363 / 11562. On 3,000 seeds a calling,
   // Heats 0 and 3, every cell within 0.2 of rules 22 (the PR's table).
+  // v2.10.426: the first Legate (tower_first_legate.dart, the floor-10
+  // boss at 0.85 health until a player goes past floor 10 once) softens the
+  // no-unlocks climbs only; these were 4 / 90 / 6937.
   // v2.10.430: floor 21 as a slope (tower_upper_slope.dart, the upper foes'
-  // extra health over floors 21 to 24): these were 4 / 90 / 6937 and
-  // 72 / 361 / 11545.
-  const none = (top: 5, floor20: 90, floorSum: 6937);
+  // extra health over floors 21 to 24), on top of 426: these were
+  // 3 / 87 / 7075 and 72 / 361 / 11545.
+  const none = (top: 3, floor20: 87, floorSum: 7076);
   const all = (top: 73, floor20: 361, floorSum: 11559);
 
   // The pins above are the game's only while the bot plays what a new climb

@@ -13,6 +13,13 @@ isn't reconstructable from git history alone.
 - **Floor 21 is a slope, not a wall** (Core; the user's go, the mechanics report's top ten item 8). The upper foes' extra health (×1.08 from floor 21) now comes in over floors 21 to 24, a quarter a floor (×1.02, 1.04, 1.06, then 1.08).
   - Measured on 1,000 seeds × 5 callings with every unlock, at Heat 0: deaths on floor 21 377 → 336 of 5,000 climbs, on floor 22 284 → 265, floors 23 to 25 level; wins 15.0 → 15.2 %.
   - Saved with the climb, so a climb under way keeps its rules.
+## [2.10.426+1508]
+
+- **A new player's first Legate is softer** (Core; the user's go, the mechanics report's top ten item 3). Until a player has beaten the floor-10 boss once, that boss has 85 % of its health. A new player's climbs died there one time in five. Players who have gone past floor 10 meet it whole.
+  - Measured on 1,000 seeds × 5 callings with no unlocks: floor-10 deaths 950 → 650 of 5,000 climbs at Heat 0 (1,335 → 1,031 at Heat 3); wins 1.4 → 1.5 %.
+  - With every unlock nothing changes.
+  - Saved with the climb, so a climb under way keeps its rules.
+  - A new guard pins the new player's climbs (no unlocks).
 
 ## [2.10.422+1504]
 

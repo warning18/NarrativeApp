@@ -7,6 +7,7 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_first_legate.dart';
 import 'tower_upper_slope.dart';
 import 'tower_calm_first.dart' show towerStraightAmbush;
 import 'tower_grudges.dart' show towerWithPast;
@@ -196,7 +197,9 @@ SimFightOutcome towerBotFight({
             topScale: floor.topHealthScale) *
         (run.shortWardens && floor.kind == TowerFloorKind.warden
             ? towerWardenHealthScale
-            : 1.0),
+            : 1.0) *
+        towerFirstLegateScaleOf(
+            firstLegate: run.firstLegate, floor: floor.floor, kind: floor.kind),
     // The blow cap (tower_gentle_start.dart), as the app's fight.
     blowCapShare: towerBlowCapOf(floor.floor, on: run.blowCap),
     // The foes' own dice (foe_real_dice.dart), as the app's fight.
@@ -343,6 +346,8 @@ TowerRun playTowerRun({
         );
   // Rivals with a reason (tower_grudges.dart): the record's past copied in.
   run = towerWithPast(run, progress);
+  // The first Legate (tower_first_legate.dart), as the app's start.
+  run = run.copyWith(firstLegate: !down && towerFirstLegateFor(progress));
   // Floor 21 as a slope (tower_upper_slope.dart), as the app's start.
   run = run.copyWith(upperSlope: towerUpperSlopeOn);
   final floors = towerFloorsFor(seed, data.enemies,
