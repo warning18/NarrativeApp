@@ -1604,7 +1604,60 @@ const Map<String, List<Map<String, Object>>> towerDieFaces = {
 /// [towerDieFaces] with their Tower faces, the others as they are, and every
 /// Steady face plain and worth [towerSteadyFaceBonus] more ([towerPlainSteadyFace],
 /// v2.10.442). [dice] itself is left as it is.
+/// Sim only (the blank-faces study): the starting dice with two empty
+/// faces (index 2 and 5) in the Tower's table.
+bool towerBlankStartOverride = false;
+
+/// Sim only: the faces blanked on each starting die (towerBlankStartOverride).
+Map<String, Set<int>> towerBlankFacesOverride = {
+  'starter_die': {2, 5},
+  'apprentice_die': {2, 5},
+};
+
+/// Sim only: a new skill goes to a blank first (else the pick's rating).
+bool towerBlankFirstOverride = true;
+
+/// Sim only: faces copied on a start die before blanking (die -> to -> from).
+Map<String, Map<int, int>> towerFaceCopyOverride = {};
+
+/// Sim only: the people's technique kept on the start die (face 5).
+bool towerKeepPeopleOverride = false;
+
+/// The blank face's own "skill": no skill of that id, so it fizzles (nothing
+/// happens) while nothing is set on it; it is no signature face, so a
+/// learned skill may be set on it (dice_faces.dart's isSignatureFace).
+const String towerBlankSkillId = 'tower_blank';
+
+/// The empty face a blank start die shows: an open Skill face, nothing set.
+const Map<String, Object> towerEmptyFace = {
+  'faceName': 'Empty Face',
+  'type': 'Skill',
+  'linkedSkillID': towerBlankSkillId,
+  'value': 0,
+  'weight': 1.0,
+};
+
 Map<String, dynamic> towerDiceTable(Map<String, dynamic> dice) {
+  if (towerBlankStartOverride &&
+      (dice['starter_die'] is Map || dice['apprentice_die'] is Map)) {
+    dice = {
+      for (final MapEntry(:key, :value) in dice.entries)
+        key: (key == 'starter_die' || key == 'apprentice_die') && value is Map
+            ? {
+                ...value.cast<String, dynamic>(),
+                'faces': [
+                  for (var i = 0;
+                      i < ((value['faces'] as List?) ?? const []).length;
+                      i++)
+                    (towerBlankFacesOverride[key] ?? const {}).contains(i)
+                        ? {...towerEmptyFace}
+                        : (value['faces'] as List)[
+                            towerFaceCopyOverride[key]?[i] ?? i],
+                ],
+              }
+            : value,
+    };
+  }
   final faced = !towerDieFaces.keys.any(dice.containsKey)
       ? dice
       : {

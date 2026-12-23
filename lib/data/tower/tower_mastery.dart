@@ -175,7 +175,9 @@ Map<String, dynamic> towerMasteryDiceTable(Map<String, dynamic> dice) {
     final base = dice[spec.base];
     if (base is! Map || dice.containsKey(spec.id)) continue;
     final faces = [
-      for (final name in spec.faces) towerFaceNamed(base, name),
+      for (final name in spec.faces)
+        towerFaceNamed(base, name) ??
+            (towerBlankStartOverride ? {...towerEmptyFace} : null),
     ];
     if (faces.any((f) => f == null)) continue;
     added[spec.id] = {

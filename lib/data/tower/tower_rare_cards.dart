@@ -84,12 +84,29 @@ Map<String, double>? towerRareCallingScaleOverride;
 /// [floor] as [run] fights it: on a climb dealing the rare cards, its foes
 /// times the calling's [towerRareCallingScale] (towerFloorOf, the bot's
 /// fight).
+/// Sim only: the foes of floors (depths) 1 to 5 scaled for a calling.
+Map<String, double> towerEarlyScaleOverride = {};
+
+/// Sim only: the foes past floor 5 scaled for a calling ([towerLateNoneOnly]:
+/// only on a climb with no unlocks).
+Map<String, double> towerLateScaleOverride = {};
+bool towerLateNoneOnly = false;
+
 TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final scale = run.rareCards
       ? (towerRareCallingScaleOverride ??
           towerRareCallingScale)[run.professionId]
       : null;
-  return scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+  var f = scale == null || scale == 1.0 ? floor : floor.scaledBy(scale);
+  final early =
+      run.floor <= 5 ? towerEarlyScaleOverride[run.professionId] : null;
+  if (early != null) f = f.scaledBy(early);
+  final late = run.floor > 5 &&
+          (!towerLateNoneOnly || run.unlocksOwned == 0)
+      ? towerLateScaleOverride[run.professionId]
+      : null;
+  if (late != null) f = f.scaledBy(late);
+  return f;
 }
 
 /// The fuse card in the app: on.

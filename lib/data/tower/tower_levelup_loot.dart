@@ -35,7 +35,12 @@ import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerGearChoiceOn;
 import 'tower_hero.dart';
 import 'tower_pouch.dart'
-    show towerPouchesOf, towerPurseCatchId, towerPurseCatchShare;
+    show
+        towerClanPouchSpecs,
+        towerPouchesOf,
+        towerPurseCatchId,
+        towerPurseCatchShare,
+        towerStatCardGives;
 import 'tower_rare_cards.dart';
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
@@ -724,6 +729,9 @@ TowerRun towerTakeLoot(
 /// what it was); the stat-pick card raises [stat] (one of
 /// towerStatPickStats; none given, the hero's damage stat; another,
 /// refused: [run] as it is), saved as TowerReward(statPick, id: stat).
+/// Sim only: a clan's stat card honours the chosen stat.
+bool towerClanPickOverride = false;
+
 TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     {SimCharacter? hero, String? stat}) {
   final built = hero ?? towerHeroOf(run, data);
@@ -736,6 +744,19 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     final chosen = stat ?? towerBotStatChoice(built);
     if (!towerStatPickStats.contains(chosen)) return run;
     card = TowerReward(TowerRewardKind.statPick, id: chosen);
+  } else if (towerClanPickOverride &&
+      card != null &&
+      card.kind == TowerRewardKind.statPick &&
+      card.clan.isNotEmpty) {
+    // The clan's stat card: one of the clan's stats this calling may take,
+    // the player's choice (the bot: its damage stat when allowed).
+    final allowed = [
+      for (final s in towerClanPouchSpecs[card.clan]?.stats ?? const <String>[])
+        if (towerStatCardGives(run.professionId, built.preferredStat, s)) s,
+    ];
+    final want = stat ?? built.preferredStat;
+    final chosen = allowed.contains(want) ? want : card.id;
+    card = TowerReward(TowerRewardKind.statPick, id: chosen, clan: card.clan);
   }
   // A Gamble pouch of face-down cards (rules 7): each card's own outcome.
   // Rules 10's Hexborn: a Wound or a Spill is a Hex (towerHexbornOutcome).

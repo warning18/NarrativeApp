@@ -282,9 +282,14 @@ const Map<String, int> _towerGearPouchFirstDropByCalling = {'warrior': 1};
 
 /// Whether a clan's stat card may give a hero of [professionId] [stat],
 /// [preferredStat] its damage stat ([towerStatCardOffDamageStat]).
+/// Sim only (the Intelligence study): in place of
+/// [towerStatCardOffDamageStat].
+Set<String>? towerStatCardOffOverride;
+
 bool towerStatCardGives(
         String professionId, String preferredStat, String stat) =>
-    !(towerStatCardOffDamageStat.contains(professionId) &&
+    !((towerStatCardOffOverride ?? towerStatCardOffDamageStat)
+            .contains(professionId) &&
         stat == preferredStat);
 
 /// The pieces taken off a climb of [professionId]'s Gear pouch.
