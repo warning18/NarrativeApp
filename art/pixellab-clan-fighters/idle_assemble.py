@@ -17,10 +17,19 @@ for r,k in enumerate(ks):
     def snap(im):
         x=np.array(im.convert('RGBA'));rgb=x[...,:3].astype(int).reshape(-1,3);dd=((rgb[:,None,:]-cols[None])**2).sum(2);x[...,:3]=cols[dd.argmin(1)].reshape(x.shape[0],x.shape[1],3)
         x[...,3]=np.where(x[...,3]>=128,255,0);x[x[...,3]==0,:3]=0;return Image.fromarray(x)
-    keep=ndi.binary_dilation(np.array(src)[...,3]>0,iterations=2)
-    def clip(im):
-        x=np.array(im);x[~keep]=0;return Image.fromarray(x)
-    fr=[clip(despeck(snap(Image.open(f'art/pixellab-clan-fighters/idle/raw/{k}_0/f{i}.png').convert('RGBA').crop((ox,oy,ox+w,oy+h))))) for i in range(N)];fr[0]=src.copy()
+    sm=np.array(src)[...,3]>0;keep=ndi.binary_dilation(sm,iterations=2)
+    ys=np.where(sm.any(1))[0];top=ys.min();head=int(top+0.42*(ys.max()-top))
+    if k in ('lantern_warden','vigil_watcher','cinder_blade','mire_courtier'):keep[:head]=ndi.binary_dilation(sm,iterations=1)[:head]   # no breath puff around the head and shoulders
+    tight=keep.copy();tight[:head]=sm[:head]
+    pale=ndi.binary_dilation(sm,iterations=1)
+    def clip(im,i=0):
+        x=np.array(im);m=keep.copy()
+        if k in ('lantern_warden','vigil_watcher') and i>=3:m=tight.copy()           # no puff at the mouth: the head keeps exactly the still's outline
+        x[~m]=0
+        if k=='lantern_warden' and i>=3:
+            lum=x[...,:3].astype(int).sum(-1);x[(~pale)&(lum>600)]=0               # the white blob that drifts off the hand
+        return Image.fromarray(x)
+    fr=[clip(despeck(snap(Image.open(f'art/pixellab-clan-fighters/idle/raw/{k}_0/f{i}.png').convert('RGBA').crop((ox,oy,ox+w,oy+h)))),i) for i in range(N)];fr[0]=src.copy()
     print(k,'feet',[foot(x) for x in fr],'still',foot(src),'px',[int((np.array(x)[...,3]>0).sum()) for x in fr])
     st=Image.new('RGBA',(w*N,h),(0,0,0,0))
     for i,x in enumerate(fr):st.paste(x,(i*w,0))
