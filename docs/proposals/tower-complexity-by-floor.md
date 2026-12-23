@@ -430,7 +430,16 @@ sees it most (warrior + Compact 6 %).
   Guards of 2. The Vigil's is a d8 bought at 250: Strikes of 3, a Guard of 3, a Mend
   of 5 and two skills. One Tower-only number: the Cinder die's numbered faces +1
   (Strikes 3 and 4, Guards 3), to measure before anything else.
+  **Measured and moot:** the bot keeps rolling its own die. 19 % of climbs own a
+  Steady clan or die-card die, but 0.2 % end with one in play, and 127 of 131 sworn
+  Compact and Vigil heroes roll their starter or apprentice die. So the clan's die
+  barely counts. The Compact's weakness must come from its pouch's cards and its boon,
+  and from the warrior seeing it most. On top of the four pending changes (439
+  repairs the Carver) the sworn rates are Compact 18 %, Crows 20 %, Dominion 20 %,
+  Vigil 24 %, Penitents 24 %, Mire 25 %.
 - *Found on the way:* both clan dice carry a Steady Guard, so they keep themselves
-  as the Carver's Tower Face did (the correction in tower-mechanics-core.md).
+  as the Carver's Tower Face did; so do the iron, bulwark, headsman and chorus dice
+  (die cards). Making them all a plain face worth 1 more (2.10.442) measures as noise
+  (±0.2), since the bot rarely rolls them: a consistency fix for the player who does.
 
 *(Section 6, the two versions and the shippable steps, follows.)*
