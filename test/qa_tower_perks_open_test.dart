@@ -26,5 +26,5 @@ void main() {
         reason: 'everything on sale is bought, yet the Perks stay sealed: '
             'still asked for and not sold: $left');
     expect(p.canBuyPerk('purse'), isTrue);
-  }, skip: 'waits for #1740');
+  });
 }

@@ -2,6 +2,7 @@
 // §7): the marks banked, the unlocks bought, and a few counts; what a new
 // run may start with.
 
+import 'tower_clans_open.dart' show towerUnlockOffered;
 import 'tower_mastery.dart'
     show towerFavourOf, towerMasteryOldWinPoints, towerMasteryPointsOf;
 import 'tower_early.dart' show towerEarlyEmbersFloor;
@@ -267,9 +268,13 @@ class TowerProgress {
   /// abandoned one leaves it as it was.
   final TowerRun? lastClimb;
 
-  /// Every unlock of the tree is bought: the perks and the trims are for
-  /// sale ([canBuyPerk], [canBuyTrim]).
-  bool get treeFull => towerUnlocks.every((u) => unlocked.contains(u.id));
+  /// Every unlock the shop sells is bought: the perks and the trims are for
+  /// sale ([canBuyPerk], [canBuyTrim]). Since the clans and the callings
+  /// opened to everyone (tower_clans_open.dart) the shop no longer sells
+  /// them, so they are not asked for (v2.10.433, QA's #1740: a new save could
+  /// never open the Perks). A save that bought them before is full as it was.
+  bool get treeFull => towerUnlocks
+      .every((u) => unlocked.contains(u.id) || !towerUnlockOffered(u));
 
   /// The perks a new run wears: those of [worn] still owned.
   List<String> get wornPerks => towerWornPerks([

@@ -197,9 +197,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       if (f.evaluate().isEmpty) return;
-      await tester.ensureVisible(f.first);
-      await tester.pump();
-      await tester.ensureVisible(f.first);
+      // Mid-page, not at its top: the tabs lie over the top of the floor.
+      for (var i = 0; i < 2; i++) {
+        await Scrollable.ensureVisible(f.evaluate().first, alignment: 0.5);
+        await tester.pump();
+      }
       await tester.tap(f.first);
       await settle();
     }
@@ -746,8 +748,10 @@ void main() {
         await settle(10);
         continue;
       }
-      // On a short phone the card's buttons are below the fold, not built.
-      if (has('tower_card_0')) {
+      // On a short phone the card's buttons are below the fold, not built;
+      // the confirm step's too.
+      if (has('tower_card_0') ||
+          has('tower_pick_confirm') && !has('tower_confirm')) {
         await tester.drag(
             find
                 .byWidgetPredicate((w) =>
@@ -757,10 +761,8 @@ void main() {
         await settle(4);
         trace('-- scrolled for the card\'s buttons');
         await look('card_scrolled');
-        if (has('tower_take')) {
-          await tapKey('tower_take');
-          if (has('tower_confirm')) await tapKey('tower_confirm');
-        }
+        if (has('tower_take')) await tapKey('tower_take');
+        if (has('tower_confirm')) await tapKey('tower_confirm');
         continue;
       }
       problem('step $step: nothing to do on: $sig');

@@ -572,7 +572,12 @@ class TowerOfferView extends ConsumerStatefulWidget {
     this.cardFooter,
     this.controls,
     this.byTheFire = false,
+    this.boon = false,
   });
+
+  /// A boon bought at a stall (#1741): the title says so, and there is no way
+  /// to leave without choosing (the player paid for one of the three).
+  final bool boon;
 
   /// Whether the floor rests by the bonfire: with nothing left on the table
   /// the flag goes on (tower_foe_banner.dart), no Continue button (v2.10.391).
@@ -1151,7 +1156,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           drop: 34,
           lines: [
             (
-              tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
+              widget.boon
+                  ? tr(ref, 'tower_boon_title')
+                  : tr(ref, 'tower_cleared').replaceAll('{n}', '${run.floor}'),
               theme.textTheme.headlineSmall
             ),
           ],
@@ -1165,8 +1172,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                      tr(ref, 'tower_cleared')
-                          .replaceAll('{n}', '${run.floor}'),
+                      widget.boon
+                          ? tr(ref, 'tower_boon_title')
+                          : tr(ref, 'tower_cleared')
+                              .replaceAll('{n}', '${run.floor}'),
                       key: const Key('tower_cleared'),
                       style: theme.textTheme.headlineSmall),
                 )),
@@ -1183,8 +1192,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   context,
                   [
                     (
-                      tr(ref, 'tower_cleared')
-                          .replaceAll('{n}', '${run.floor}'),
+                      widget.boon
+                          ? tr(ref, 'tower_boon_title')
+                          : tr(ref, 'tower_cleared')
+                              .replaceAll('{n}', '${run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
                   ],
@@ -1203,7 +1214,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               tight: true,
               // Beside the tabs the line is narrow (French at 320 dp, 1.3x text):
               // it shrinks before a word would break.
-              child: FitWordsText(tr(ref, hintKey),
+              child: FitWordsText(
+                  tr(
+                      ref,
+                      widget.boon && hintKey == 'tower_choose_one'
+                          ? 'tower_boon_choose'
+                          : hintKey),
                   maxLines: 3,
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -1362,22 +1378,27 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                       onPressed: _done || !_has ? null : () => _pick(_held),
                       child: Text(tr(ref, 'tower_take')),
                     ),
-                    TowerTableCoinRow(
-                      run: run,
-                      held: _held,
-                      onReroll: () {
-                        if (mounted) setState(() => _held = -1);
-                        tower.reroll(data: widget.data);
-                      },
-                      onBanish: (i) {
-                        if (mounted) setState(() => _held = -1);
-                        tower.banish(i);
-                      },
-                      onSkip: levelUp || _done ? null : () => _pick(null),
-                    ),
+                    // No Reroll, Banish or skip on a boon bought (#1741).
+                    if (!widget.boon)
+                      TowerTableCoinRow(
+                        run: run,
+                        held: _held,
+                        onReroll: () {
+                          if (mounted) setState(() => _held = -1);
+                          tower.reroll(data: widget.data);
+                        },
+                        onBanish: (i) {
+                          if (mounted) setState(() => _held = -1);
+                          tower.banish(i);
+                        },
+                        onSkip: levelUp || _done || widget.boon
+                            ? null
+                            : () => _pick(null),
+                      ),
                     if (widget.controls != null) widget.controls!,
-                    // No skip on a Level Up; the loot keeps its mark.
-                    if (!levelUp)
+                    // No skip on a Level Up, nor on a boon bought; the loot
+                    // keeps its mark.
+                    if (!levelUp && !widget.boon)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: TextButton(
@@ -1436,8 +1457,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                   drop: 34,
                   lines: [
                     (
-                      tr(ref, 'tower_cleared')
-                          .replaceAll('{n}', '${widget.run.floor}'),
+                      widget.boon
+                          ? tr(ref, 'tower_boon_title')
+                          : tr(ref, 'tower_cleared')
+                              .replaceAll('{n}', '${widget.run.floor}'),
                       theme.textTheme.headlineSmall
                     ),
                   ],
@@ -1455,8 +1478,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                    tr(ref, 'tower_cleared').replaceAll(
-                                        '{n}', '${widget.run.floor}'),
+                                    widget.boon
+                                        ? tr(ref, 'tower_boon_title')
+                                        : tr(ref, 'tower_cleared').replaceAll(
+                                            '{n}', '${widget.run.floor}'),
                                     key: const Key('tower_cleared'),
                                     style: theme.textTheme.headlineSmall),
                               )),
@@ -1464,7 +1489,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         // No cards left (taken, or none rolled): nothing to
                         // choose (the user's screenshot of 9 December).
                         if (widget.run.offer.isNotEmpty)
-                          Text(tr(ref, 'tower_choose_one'),
+                          Text(
+                              tr(
+                                  ref,
+                                  widget.boon
+                                      ? 'tower_boon_choose'
+                                      : 'tower_choose_one'),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant)),
                       ]),
@@ -1599,7 +1629,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         ]);
                   }),
                 const SizedBox(height: 8),
-                if (!(offer.isEmpty && widget.byTheFire))
+                if (!(offer.isEmpty && widget.byTheFire) && !widget.boon)
                   Center(
                     child:
                         (offer.isEmpty ? FilledButton.tonal : TextButton.new)(

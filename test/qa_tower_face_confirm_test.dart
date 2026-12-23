@@ -1,6 +1,7 @@
-// A warrior on Tower floor 5 whose die lands the Tower Face (the Steady Guard,
-// which locks as it lands) has no die left on the board, only Confirm: Confirm
-// must stay offered and the round must go on. Found as the ~50 % flake of
+// A warrior on Tower floor 5 whose die lands the Tower Face: Confirm must stay
+// offered and the round must go on. Until v2.10.438 the face was a Steady
+// Guard that locked as it landed (no die left on the board, only Confirm);
+// from v2.10.439 it lands as a tile like any face. Found as the ~50 % flake of
 // ux_dice_board_test (Core, 18 Dec). Fixed fightRandomProvider seeds; the
 // test reads `QA_TF_PROBE=1` to list which seeds land the face.
 import 'dart:convert';
@@ -132,9 +133,16 @@ void main() {
         (tester) async {
       await _boot(tester, seed);
       await _tapRoll(tester);
-      expect(_tiles, findsNothing,
-          reason: 'seed $seed was chosen because the die is in the kept strip');
-      expect(_confirm, findsOneWidget, reason: 'only Confirm is offered');
+      // v2.10.439: the Tower Face no longer keeps itself (carver_bastion.dart;
+      // QA's play of 2.10.411, about one round in five ended on it). It
+      // lands as a die tile the player may still reroll; until 2.10.438 it
+      // locked as it landed and these seeds left no tile:
+      //   expect(_tiles, findsNothing, reason: '... in the kept strip');
+      // A face that keeps itself is story's Steady now, proven by
+      // steady_keeps_itself_test.
+      expect(_tiles, findsWidgets,
+          reason: 'seed $seed lands the Tower Face, which no longer locks');
+      expect(_confirm, findsOneWidget, reason: 'Confirm is offered');
       await tester.ensureVisible(_confirm);
       await tester.tap(_confirm);
       for (var i = 0; i < 40; i++) {

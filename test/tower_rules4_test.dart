@@ -523,13 +523,30 @@ void main() {
       expect(towerSecondWindShareOf(r3.copyWith(floor: 5)), .15);
     });
 
-    test('Keen eye: loot one chest tier up on floors 1 to 10', () {
+    test('Keen eye (v2.10.433): it reads every gamble card, nothing else', () {
+      // Until 2.10.432 it raised the loot one chest tier on floors 1 to 10
+      // (rules 4) and the first boon's rarity: both gone, the read instead.
       final r4 = start(perks: [towerPerkKeenEye]);
       final r3 = start(perks: [towerPerkKeenEye], rules: 3);
-      expect(towerLootTierBonusOf(r4.copyWith(floor: 10)), 1);
-      expect(towerLootTierBonusOf(r4.copyWith(floor: 11)), 0);
-      expect(towerLootTierBonusOf(r3.copyWith(floor: 3)), 0);
-      expect(towerLootTierBonusOf(start().copyWith(floor: 3)), 0);
+      expect(towerLootTierBonusOf(r4.copyWith(floor: 10)), 0);
+      expect(towerKeenEyeRaisesRarity(r4), isFalse);
+      expect(towerKeenEyeRaisesRarity(r3), isTrue,
+          reason: 'a rules-3 climb keeps its perk as its line says');
+      final table = toTable(r4, TowerTableKind.loot)!;
+      final hero = towerHeroOf(table, data)..perception = 0;
+      for (final outcome in towerGambleLootWeights.keys) {
+        final run = gambled(table, outcome);
+        expect(towerGambleHintOf(run, hero), TowerGambleHint.kind,
+            reason: '$outcome');
+        expect(towerGambleOutcomeShown(run, hero), outcome);
+      }
+      // Without the perk, PER 0 reads nothing.
+      final plain = toTable(start(), TowerTableKind.loot)!;
+      final h = towerHeroOf(plain, data)..perception = 0;
+      expect(
+          towerGambleHintOf(
+              gambled(plain, towerGambleLootWeights.keys.first), h),
+          TowerGambleHint.none);
     });
 
     test('Free hand: the first reroll of each table free on floors 1 to 10',
@@ -584,7 +601,7 @@ void main() {
     });
 
     test('a climb begun on rules 4 stays on rules 4 (rules 8 is live)', () {
-      expect(towerRulesLive, 23);
+      expect(towerRulesLive, 24);
       expect(start().rules, 4);
       expect(start(rules: 99).rules, towerRulesMax);
     });
