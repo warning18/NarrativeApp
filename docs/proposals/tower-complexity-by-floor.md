@@ -411,13 +411,20 @@ standing a gift gives), with the oath at 4; not measured yet.
 sees it most (warrior + Compact 6 %).
 
 **Proposals on paper (no build; Narrative checks the lore).**
-- *A fourth clan for the four three-clan heroes.* The rule: a hero whose people and
-  calling back only three clans is also courted by the clan with the best relations
-  to those three (relations.json, the sum of the three steps). That gives:
-  - the dwarf Carver: the Mire or the Crows (tied; the Mire trades with the Compact);
-  - the elf Inker: the Vigil (allied with the Penitents);
-  - the human Kindler: the Crows;
-  - the human Drawer: the Vigil (allied with the Penitents).
+- *A fourth clan for the four three-clan heroes.* Narrative's lore picks, checked
+  against each hero's three (a pick already in the pool gives way to the second):
+  - the dwarf Carver (Dominion, Vigil, Compact): **the Crows**, who live by
+    contracts; Crows-Vigil is Hostile, Crows-Dominion and Crows-Compact trade;
+  - the elf Inker (Crows, Mire, Penitents): the Mire is already one of its three,
+    so **the Vigil** (second pick); allied with the Penitents;
+  - the human Kindler (Dominion, Vigil, Penitents): the Vigil is already one of its
+    three, so **the Crows** (second pick); Hostile with the Vigil, Trade with the
+    Dominion;
+  - the human Drawer (Crows, Dominion, Penitents): **the Mire Courts**; Hostile with
+    the Dominion and the Penitents, Wary with the Crows. The most strained of the
+    four, but no feud or war.
+  No pick is at war or in a blood feud with the hero's three (relations steps 1-2).
+
 - *What the Compact lacks against the Vigil.* In the Tower, swearing mostly gives the
   clan's die. The Compact's Cinder die is a d6 bought at 140: Strikes of 2 and 3,
   Guards of 2. The Vigil's is a d8 bought at 250: Strikes of 3, a Guard of 3, a Mend
