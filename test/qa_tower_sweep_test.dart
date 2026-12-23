@@ -408,6 +408,9 @@ void main() {
   if (sweepEnv('TOWER_SWEEP_CLANTOP', '') == '1') {
     towerPouchTopAlwaysOverride = true;
   }
+  // TOWER_SWEEP_FOESTEP=1.04: one foe step for every calling and floor.
+  final foeStep = double.tryParse(sweepEnv('TOWER_SWEEP_FOESTEP', ''));
+  if (foeStep != null) towerFoeStepOverride = foeStep;
   // TOWER_SWEEP_FUSE=sure: the merge-card test (towerFuseSureOverride).
   if (sweepEnv('TOWER_SWEEP_FUSE', '') == 'sure') towerFuseSureOverride = true;
   // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face

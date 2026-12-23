@@ -472,7 +472,16 @@ double towerRulesScaleOf(int rules, String professionId,
                     : towerLootEveryLateScale))
         : 1.0);
 
+/// The sweep's single foe step (sim only; 1.0 is today): every calling's
+/// foes on every floor, on top of the rules' scale.
+double towerFoeStepOverride = 1.0;
+
 double _towerRulesScaleOf(int rules, String professionId,
+        {int floor = 0, bool armour = false}) =>
+    towerFoeStepOverride *
+    _towerRulesScaleRaw(rules, professionId, floor: floor, armour: armour);
+
+double _towerRulesScaleRaw(int rules, String professionId,
     {int floor = 0, bool armour = false}) {
   if (rules < 2) return 1.0;
   if (rules < towerSurvivalRules) {
