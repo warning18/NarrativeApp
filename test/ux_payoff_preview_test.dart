@@ -37,9 +37,8 @@ void main() {
     final under = find.byWidgetPredicate(
         (w) => w is Text && RegExp(r'^HEAVY \d+').hasMatch(w.data ?? ''));
     expect(under, findsOneWidget);
-    final shown = int.parse(RegExp(r'\d+')
-        .firstMatch((tester.widget<Text>(under)).data!)!
-        .group(0)!);
+    final shown = int.parse(
+        RegExp(r'\d+').firstMatch(tester.widget<Text>(under).data!)!.group(0)!);
     expect(shown, greaterThan(8), reason: 'more than the plain strike');
     // The foe's bar previews the drop to the number the die says.
     final bar = find.byWidgetPredicate((w) =>
