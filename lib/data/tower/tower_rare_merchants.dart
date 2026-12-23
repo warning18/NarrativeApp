@@ -244,7 +244,8 @@ String? towerRareMasteryDieOf(SimCharacter hero, TowerData data) {
 List<TowerReward> towerRareClanDiceCards(
     TowerRun run, SimCharacter hero, TowerData data, int floor) {
   final dice = <String>{
-    for (final clan in towerClanPoolOf(run.raceId, run.professionId, data))
+    for (final clan in towerClanPoolOf(run.raceId, run.professionId, data,
+        fourth: run.clanOathPace))
       if (!run.clanIds.contains(clan))
         if (towerClanDieOf(clan, data.dice) case final die?)
           if (!hero.ownedDice.containsKey(die) && hero.diceId != die) die,

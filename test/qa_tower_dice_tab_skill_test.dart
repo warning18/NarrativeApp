@@ -429,8 +429,10 @@ void main() {
       // never drew a skill card at a Level Up table after it. Seed 11 since
       // v2.10.440 (the preselected face sets new skills on a plain face, so
       // the bot's climb changes): seed 10's mage with two dice no longer
-      // reaches a Level Up table that deals a skill card.
-      (tester) => guard(tester, 'mage', 11, twoDice: true));
+      // reaches a Level Up table that deals a skill card. Seed 12 since
+      // v2.10.447 (the clans by oath change the bot's climb): seed 11's mage
+      // no longer does; 12 does both before and after it.
+      (tester) => guard(tester, 'mage', 12, twoDice: true));
 
   testWidgets(
       'a warrior places a skill on a numbered face: the Dice tab shows it, '

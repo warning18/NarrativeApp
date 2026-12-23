@@ -281,12 +281,36 @@ const Map<String, int> _towerGearPouchFewerByCalling = {
 /// down.
 const Map<String, int> _towerGearPouchFirstDropByCalling = {'warrior': 1};
 
+/// [towerStatCardOffDamageStat] on a climb at the oath's own pace
+/// (TowerRun.clanOathPace, v2.10.450, the user's "clans do not propose
+/// intelligence for mages"): the mage's damage stat is dealt again (only
+/// the Dominion's card holds Intelligence); the cleric and the ranger keep
+/// the balance choice.
+const Set<String> towerStatCardOffDamageStatPace = {'cleric', 'ranger'};
+
 /// Whether a clan's stat card may give a hero of [professionId] [stat],
-/// [preferredStat] its damage stat ([towerStatCardOffDamageStat]).
-bool towerStatCardGives(
-        String professionId, String preferredStat, String stat) =>
-    !(towerStatCardOffDamageStat.contains(professionId) &&
+/// [preferredStat] its damage stat ([towerStatCardOffDamageStat]; on a
+/// [pace] climb [towerStatCardOffDamageStatPace]).
+bool towerStatCardGives(String professionId, String preferredStat, String stat,
+        {bool pace = false}) =>
+    !((pace ? towerStatCardOffDamageStatPace : towerStatCardOffDamageStat)
+            .contains(professionId) &&
         stat == preferredStat);
+
+/// The stats a clan's stat [card] lets a hero of [professionId] choose
+/// between: on a [pace] climb (v2.10.450) every stat of the card's clan the
+/// calling may take ([towerStatCardGives]), the chosen one honoured
+/// (towerPickRules2); before, the card's own stat alone.
+List<String> towerClanStatChoices(
+    String clanId, String cardStat, String professionId, String preferredStat,
+    {bool pace = false}) {
+  if (!pace) return [cardStat];
+  final choices = [
+    for (final s in towerClanPouchSpecs[clanId]?.stats ?? const <String>[])
+      if (towerStatCardGives(professionId, preferredStat, s, pace: true)) s,
+  ];
+  return choices.isEmpty ? [cardStat] : choices;
+}
 
 /// The pieces taken off a climb of [professionId]'s Gear pouch.
 int towerGearPouchFewerOf(String professionId) =>
@@ -990,7 +1014,8 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
     }
     final open = [
       for (final stat in spec.stats)
-        if (towerStatCardGives(run.professionId, hero.preferredStat, stat) &&
+        if (towerStatCardGives(run.professionId, hero.preferredStat, stat,
+                pace: run.clanOathPace) &&
             (hero.pickedPoints[stat] ?? 0) + towerStatCardPointsOf(hero, stat) <
                 towerNudgeStatCapOf(run.rules) &&
             !cards.any((c) => _isStatCard(c) && c.id == stat))
