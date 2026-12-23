@@ -140,6 +140,9 @@ class PaintedFx {
 /// skill, v2.10.281), or null (an unknown one).
 PaintedFx? paintedFxFor(String? skillId) {
   if (skillId == null) return null;
+  // The Tower's own Venomous Ambush (the user, 23 December): the blade and
+  // the poison, no serpent; the story's skill keeps its own.
+  if (mergedFxOn && skillId == 'tower_venomous_ambush') return towerVenomFx();
   // The Tower's own copies of three merged skills (2.10.449, `towerOf`)
   // play their originals' effects.
   skillId = _towerCopies[skillId] ?? skillId;
@@ -164,6 +167,8 @@ const Map<String, String> _towerCopies = {
 
 /// The showpieces: 96-pixel strips that keep their painted colours.
 const Set<String> paintedShowpieces = {
+  'show_venom_cut',
+  'show_venom_cross',
   'stroke_pillar',
   'show_meteor',
   'show_skeletons',
@@ -313,12 +318,13 @@ class PaintedPlan {
   /// merged skill's originals, painted_fx_merges.dart).
   PaintedPlan withLayers(
           {List<PaintedLayer> behind = const [],
-          List<PaintedLayer> over = const []}) =>
+          List<PaintedLayer> over = const [],
+          List<PaintedStroke> cuts = const []}) =>
       PaintedPlan(ms, impactMs, [...behind, ...layers, ...over],
           flashes: flashes,
           hard: hard,
           still: still,
-          strokes: strokes,
+          strokes: [...strokes, ...cuts],
           sparks: sparks,
           crack: crack,
           nudgeDown: nudgeDown,

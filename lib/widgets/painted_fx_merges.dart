@@ -14,6 +14,15 @@ bool mergedFxOn = true;
 
 /// The merged skills whose effects carry their originals (the Tower's copies
 /// answer through painted_fx.dart's _towerCopies).
+/// The Tower's Venomous Ambush: 1, one long cut; 2, two crossing cuts
+/// (picture first: two versions for the user).
+int towerVenomVersion = 1;
+
+/// The Tower's own Venomous Ambush, the blade and the poison.
+PaintedFx towerVenomFx() => towerVenomVersion == 2
+    ? const PaintedFx('show_venom_cross', 'Earth')
+    : const PaintedFx('show_venom_cut', 'Earth');
+
 const Set<String> mergedFxSkills = {
   'venomous_ambush',
   'wrath_of_dawn',
@@ -52,8 +61,12 @@ PaintedPlan mergedPlanOf(String id, PaintedPlan base,
       ]),
     // Fireball's comet and burst (its own) carry Shadow Step's shadow: it
     // wraps the burst where it lands.
-    'blazing_shadow' => base.withLayers(over: [
-        PaintedLayer('fx_shadow', clip(i - 110), clip(i + 770), scale: 1.2),
+    'blazing_shadow' => base.withLayers(cuts: [
+        // A wide violet slash with a light edge, across the burst (the
+        // manager's note: the thin shadow read as a black line).
+        PaintedStroke(clip(i - 90), clip(i + 70), const Offset(-0.8, -0.7),
+            const Offset(0.8, 0.7), 0.22,
+            core: _shadowViolet, edge: _shadowEdge, tail: 380),
       ]),
     // The shield (its own) rises on Second Wind's and Human Resolve's
     // healing light.
@@ -63,10 +76,14 @@ PaintedPlan mergedPlanOf(String id, PaintedPlan base,
     // The giant's foot (its own) lands, and Stoneskin's ring of slabs closes
     // around the hero (Iron Stance's footing).
     'bastion_of_stone' => base.withLayers(behind: [
-        PaintedLayer('fx_aura_stone_slabs', clip(i - 160), end, scale: 1.5),
+        PaintedLayer('fx_aura_stone_slabs_lit', clip(i - 160), end, scale: 1.5),
       ], over: [
-        PaintedLayer('fx_aura_stone_ring', clip(i - 80), end, scale: 1.7),
+        PaintedLayer('fx_aura_stone_ring_lit', clip(i - 80), end, scale: 1.7),
       ]),
     _ => base,
   };
 }
+
+/// Blazing Shadow's slash: Apollo's violet, its light edge.
+const Color _shadowViolet = Color(0xFF7A3AA8);
+const Color _shadowEdge = Color(0xFFD8B8F0);
