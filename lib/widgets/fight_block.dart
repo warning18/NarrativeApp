@@ -10,6 +10,8 @@
 // intent) and what a tap does stay with the fight (fight_board_view.dart).
 import 'package:flutter/material.dart';
 
+import 'fit_words_text.dart';
+
 import '../screens/tower/ink/ink_palette.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../theme/icon_sizes.dart';
@@ -49,6 +51,10 @@ class FightNameWrap extends InheritedWidget {
   @override
   bool updateShouldNotify(FightNameWrap old) => false;
 }
+
+/// A plate narrower than this (three foes side by side) puts a foe's marks and
+/// rank on a line under its name.
+const double _narrowPlate = 135;
 
 class FightBlock extends StatelessWidget {
   const FightBlock({
@@ -379,110 +385,159 @@ class FightBlock extends StatelessWidget {
     final g = group;
     // Half-width panels: the name wraps and the marks go on a line of their
     // own, so the whole name reads.
-    final wrap = FightNameWrap.of(context);
-    return Container(
-      key: Key('fight_block_${name}_${g?.id ?? 'ally'}'),
-      child: Transform(
-        transform: Matrix4.skewX(-0.2),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 3, 8, 4),
-          decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.92),
-            border: Border(
-                left: BorderSide(color: frame, width: 3),
-                bottom:
-                    BorderSide(color: frame == inkPaper ? inkSlate : frame)),
-          ),
-          child: Transform(
-            transform: Matrix4.skewX(0.2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(children: [
-                  if (g != null) ...[
-                    _emblem(g, inkPaper),
-                    const SizedBox(width: 3),
-                  ] else if (order != null) ...[
-                    Text('$order',
-                        style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: inkGrey)),
-                    const SizedBox(width: 3),
-                  ],
-                  Expanded(
-                    child: wrap
-                        ? Text(name,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontFamily: InkFonts.display,
-                                fontSize: 12,
-                                height: 1.05,
-                                color: inkPaper))
-                        : FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(name,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                    fontFamily: InkFonts.display,
-                                    fontSize: 13,
-                                    height: 1,
-                                    color: inkPaper)),
-                          ),
-                  ),
-                  if (!wrap) ...[
-                    for (final m in marks) _markChip(context, m, inkPaper),
-                    if (ranked) _rankMark(inkPaper, iconOnly: true),
-                  ],
-                  // The numbers, the status marks and the intent are one tap
-                  // away (the fighter's sheet): the plate says so.
-                  if (armor != null ||
-                      damage != null ||
-                      chips.isNotEmpty ||
-                      intent != null)
-                    const Padding(
-                        padding: EdgeInsets.only(left: 4),
-                        child: Icon(Icons.info_outline,
-                            size: IconSize.inline, color: inkGrey)),
-                ]),
-                if (wrap && (marks.isNotEmpty || ranked))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(children: [
+    final halfWidth = FightNameWrap.of(context);
+    // Three foes' plates are about as narrow: a foe with marks or a rank does
+    // the same, so its name keeps a line of its own (#1727).
+    return LayoutBuilder(builder: (context, room) {
+      // Three foes side by side: every plate keeps room for three lines of
+      // name and a line of marks, so the three bars sit level.
+      final narrow = !halfWidth && room.maxWidth < _narrowPlate;
+      final wrap = halfWidth || narrow;
+      final nameSize = room.maxWidth < 120 ? 10.5 : 12.0;
+      return Container(
+        key: Key('fight_block_${name}_${g?.id ?? 'ally'}'),
+        child: Transform(
+          transform: Matrix4.skewX(-0.2),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(8, 3, 8, 4),
+            decoration: BoxDecoration(
+              color: inkBlack.withValues(alpha: 0.92),
+              border: Border(
+                  left: BorderSide(color: frame, width: 3),
+                  bottom:
+                      BorderSide(color: frame == inkPaper ? inkSlate : frame)),
+            ),
+            child: Transform(
+              transform: Matrix4.skewX(0.2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    if (g != null) ...[
+                      _emblem(g, inkPaper),
+                      const SizedBox(width: 3),
+                    ] else if (order != null) ...[
+                      Text('$order',
+                          style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: inkGrey)),
+                      const SizedBox(width: 3),
+                    ],
+                    Expanded(
+                      child: wrap
+                          ? ConstrainedBox(
+                              constraints: BoxConstraints(
+                                  minHeight: narrow ? nameSize * 1.05 * 2 : 0),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                // Never a break inside a word: the size shrinks
+                                // to the longest word (about 9 px at the
+                                // least), then two lines.
+                                child: FitWordsText(name,
+                                    maxLines: narrow ? 2 : 3,
+                                    minScale: narrow ? 9 / nameSize : 0.62,
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(
+                                        fontFamily: InkFonts.display,
+                                        fontSize: nameSize,
+                                        height: 1.05,
+                                        color: inkPaper)),
+                              ),
+                            )
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(name,
+                                  maxLines: 1,
+                                  style: const TextStyle(
+                                      fontFamily: InkFonts.display,
+                                      fontSize: 13,
+                                      height: 1,
+                                      color: inkPaper)),
+                            ),
+                    ),
+                    if (!wrap) ...[
                       for (final m in marks) _markChip(context, m, inkPaper),
                       if (ranked) _rankMark(inkPaper, iconOnly: true),
-                    ]),
-                  ),
-                const SizedBox(height: 4),
-                bar,
-                if (dieIcon != null || chips.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      // The die's tile, then the effects on this fighter as
-                      // small icons with their count; a tap on one opens its
-                      // pop-in (v2.10.312, the user's design).
-                      child: Wrap(
-                        key: const Key('fight_plate_effects'),
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 4,
-                        children: [
-                          if (dieIcon != null) dieIcon!,
-                          ...chips,
-                        ],
+                    ],
+                    // The numbers, the status marks and the intent are one tap
+                    // away (the fighter's sheet): the plate says so.
+                    // Three foes: no room for it; the plate itself opens the sheet.
+                    if (!narrow &&
+                        (armor != null ||
+                            damage != null ||
+                            chips.isNotEmpty ||
+                            intent != null))
+                      const Padding(
+                          padding: EdgeInsets.only(left: 4),
+                          child: Icon(Icons.info_outline,
+                              size: IconSize.inline, color: inkGrey)),
+                  ]),
+                  if (wrap && (narrow || marks.isNotEmpty || ranked))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: narrow ? 20 : 0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(children: [
+                              for (final m in marks)
+                                _markChip(context, m, inkPaper),
+                              if (ranked) _rankMark(inkPaper, iconOnly: true),
+                            ]),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  const SizedBox(height: 4),
+                  bar,
+                  if (dieIcon != null || chips.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        // The die's tile, then the effects on this fighter as
+                        // small icons with their count; a tap on one opens its
+                        // pop-in (v2.10.312, the user's design).
+                        child: narrow
+                            // One row, scaled to the plate (three foes).
+                            ? FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  key: const Key('fight_plate_effects'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (final c in [
+                                      if (dieIcon != null) dieIcon!,
+                                      ...chips,
+                                    ]) ...[c, const SizedBox(width: 4)],
+                                  ],
+                                ),
+                              )
+                            : Wrap(
+                                key: const Key('fight_plate_effects'),
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 4,
+                                children: [
+                                  if (dieIcon != null) dieIcon!,
+                                  ...chips,
+                                ],
+                              ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   /// Whether the name stays at a readable size (at least 85 % of its 13 sp,
