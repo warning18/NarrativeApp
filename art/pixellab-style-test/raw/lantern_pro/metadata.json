@@ -1,0 +1,36 @@
+{
+  "group_id": "b730c4d3-ced0-4f06-ba6e-ec80fc5f6858",
+  "states": [
+    {
+      "character": {
+        "id": "5a80bf0f-c4ea-46a9-8380-28c267d72728",
+        "name": "Idle",
+        "prompt": "a Lantern Dominion warden, a young soldier in an open steel helm with a visible young face, a deep blue tabard with a white sash over steel mail, a tall halberd in one hand and a lit blue-white lantern hanging at the belt, chibi proportions with a big head, thick clean outline, few flat tones, sober small details",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T15:20:21.941157+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T15:21:17.064540"
+}

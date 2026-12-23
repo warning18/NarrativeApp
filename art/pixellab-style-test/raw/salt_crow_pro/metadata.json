@@ -1,0 +1,36 @@
+{
+  "group_id": "a8167be4-50ec-4862-91ff-ef5807e30d99",
+  "states": [
+    {
+      "character": {
+        "id": "b46b60e4-fce5-4c51-9713-7b2147f4a4ff",
+        "name": "Idle",
+        "prompt": "a Salt Crow, a young woman with long dark hair and a visible young face, a dark coat with a crimson sash, a feathered black shoulder mantle, a curved cutlass at the hip and a rope coil, chibi proportions with a big head, thick clean outline, few flat tones, sober small details",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T15:21:58.067125+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T15:24:55.081806"
+}

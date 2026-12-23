@@ -1,0 +1,36 @@
+{
+  "group_id": "6e4cbfee-c666-492f-b83b-6ed750e5a931",
+  "states": [
+    {
+      "character": {
+        "id": "0f97df70-05b7-4713-bb47-c1e6824a27cb",
+        "name": "Idle",
+        "prompt": "a Mire Courts courtier, a young man in a swamp-green beret with a pale leaf brooch, a long dark green cloak with pale leaf embroidery over a dark coat, a slender rapier at the hip, a visible young face, chibi proportions with a big head, thick clean outline, few flat tones, sober small details",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T15:21:57.376796+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T15:24:54.693253"
+}

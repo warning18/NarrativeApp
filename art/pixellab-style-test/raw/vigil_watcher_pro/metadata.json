@@ -1,0 +1,36 @@
+{
+  "group_id": "b7383a94-1851-4c4e-bd10-58d797f54828",
+  "states": [
+    {
+      "character": {
+        "id": "fc6ecd1d-6773-475a-8f8c-fd505082d5e2",
+        "name": "Idle",
+        "prompt": "a Grey Vigil watcher, a young man in a long plain grey hooded cloak with the hood up and a visible young face, a gold-yellow eye badge on the chest, a long grey watch staff with a gilded tip, a short sword at the hip, chibi proportions with a big head, thick clean outline, few flat tones, sober small details",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-23T15:21:56.711807+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T15:24:54.086773"
+}
