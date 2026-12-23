@@ -71,7 +71,7 @@ void main() {
     for (final size in const [Size(600, 1600), Size(360, 640)]) {
       await _start(
           tester,
-          EncounterModifiers(
+          const EncounterModifiers(
               forcedStage: FightStage.cliffs, forcedGoal: FightGoal.slay),
           size);
       for (var i = 0;
