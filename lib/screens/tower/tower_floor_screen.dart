@@ -358,32 +358,39 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final ahead = resting ? towerPick(run, data, null) : run;
     final floor = towerFloorOf(ahead, data);
     final windUps = towerFoeWindUpOf(ahead, data);
-    return TowerFoeBanner(
-      // A new one on each visit: the plate never shows on arrival.
-      key: ValueKey('foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
-      enabled: !_busy,
-      readable: !towerDiceUnreadable(ahead, data),
-      // A merchant's landing: the store is left as Back to the stair did,
-      // then the fight (v2.10.406).
-      onEnter: () => resting
-          ? _climbOn(run, data)
-          : _merchantNow(run, towerEventOf(run, data))
-              ? _fight(towerLeaveStore(run), data)
-              : _fight(run, data),
-      foes: [
-        for (var i = 0; i < floor.enemyIds.length; i++)
-          TowerFoeInfo(
-            floor.enemyIds[i],
-            '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
-            words:
-                '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
-            windUp: i < windUps.length && windUps[i] != null
-                ? tr(ref, 'tower_windup_plate')
-                    .replaceAll('{n}', '${windUps[i]}')
-                : null,
-          ),
-      ],
-    );
+    // Vica's first line points at the flag; tapping it is the answer.
+    return TowerVicaTarget(
+        id: 'flag',
+        child: Listener(
+            onPointerDown: (_) =>
+                ref.read(towerDiscoveryProvider.notifier).told('flag'),
+            child: TowerFoeBanner(
+              // A new one on each visit: the plate never shows on arrival.
+              key: ValueKey(
+                  'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
+              enabled: !_busy,
+              readable: !towerDiceUnreadable(ahead, data),
+              // A merchant's landing: the store is left as Back to the stair did,
+              // then the fight (v2.10.406).
+              onEnter: () => resting
+                  ? _climbOn(run, data)
+                  : _merchantNow(run, towerEventOf(run, data))
+                      ? _fight(towerLeaveStore(run), data)
+                      : _fight(run, data),
+              foes: [
+                for (var i = 0; i < floor.enemyIds.length; i++)
+                  TowerFoeInfo(
+                    floor.enemyIds[i],
+                    '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                    words:
+                        '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
+                    windUp: i < windUps.length && windUps[i] != null
+                        ? tr(ref, 'tower_windup_plate')
+                            .replaceAll('{n}', '${windUps[i]}')
+                        : null,
+                  ),
+              ],
+            )));
   }
 
   /// The merchant's panel up on a merchant's landing (`seed:floor`), and the
