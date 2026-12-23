@@ -1709,14 +1709,21 @@ class _FloorIntro extends ConsumerWidget {
                       Text(
                           tr(
                                   ref,
-                                  floor.kind == TowerFloorKind.boss
-                                      ? 'tower_floor_boss'
-                                      : 'tower_floor_warden')
+                                  towerKeyFor(
+                                      floor.kind == TowerFloorKind.boss
+                                          ? 'tower_floor_boss'
+                                          : 'tower_floor_warden',
+                                      descent: run.isDescent))
                               .replaceAll('{n}', '${run.floor}'),
                           style: theme.textTheme.labelLarge
                               ?.copyWith(color: inkRed, letterSpacing: 1)),
                       if (floor.kind == TowerFloorKind.boss)
-                        Text(tr(ref, 'tower_boss_line_${run.floor}'),
+                        Text(
+                            tr(
+                                ref,
+                                run.isDescent
+                                    ? 'descent_boss_line_${run.floor}'
+                                    : 'tower_boss_line_${run.floor}'),
                             style: theme.textTheme.bodyMedium),
                     ],
                   ),
