@@ -75,29 +75,27 @@ the data; a check names its ability and never shows the target number.
 | Lost path | 1 Go back | Moves on, and costs {n}% of your health. / Vous fait avancer, et coûte {n}\u00a0% de votre santé. | You lose {n}% health. / Vous perdez {n}\u00a0% de santé. |
 | Collapsing floor | 0 Leap | A Dexterity check: pass and you go on; fail and you fall a depth, hurt. / Une épreuve de Dextérité\u00a0: réussie, vous avancez\u00a0; ratée, vous tombez d’une profondeur, blessé. | pass: Nothing lost. / You fall a depth and lose {n}% health. / Rien de perdu. / Vous tombez d’une profondeur et perdez {n}\u00a0% de santé. |
 | Collapsing floor | 1 Let it fall | You fall a depth and lose {n}% of your health. / Vous tombez d’une profondeur et perdez {n}\u00a0% de santé. | You lose {n}% health. / Vous perdez {n}\u00a0% de santé. |
-| Inscription | 0 Read it | An Intelligence check: pass and +1 to a stat; fail and you are Hexed. / Une épreuve d’Intelligence\u00a0: réussie, +1 à une caractéristique\u00a0; ratée, un mauvais sort. | pass: +1 {stat}. / fail: You are Hexed: the next foes are tougher. / +1 {stat}. / Mauvais sort\u00a0: les prochains adversaires sont plus coriaces. |
+| Inscription | 0 Read it | A test of Intelligence. / Une épreuve d’Intelligence. | pass: You learn something: +1 {stat}. / Vous apprenez quelque chose\u00a0: +1 {stat}. (fail: only the flavour line until #1757; the Hex line is held) |
 | Inscription | 1 Leave it | Nothing happens. / Rien ne se passe. | Nothing changes. / Rien ne change. |
-| Fig fruit | 0 Eat it | Most likely heals {n}% of your health; it may Hex you. / Rend le plus souvent {n}\u00a0% de santé\u00a0; peut vous jeter un mauvais sort. | fed: You heal {n}%. / hexed: You are Hexed: the next foes are tougher. / Vous récupérez {n}\u00a0% de santé. / Mauvais sort\u00a0: les prochains adversaires sont plus coriaces. |
-| Fig fruit | 1 Wrap it | +1 potion. / +1 potion. | You carry +1 potion. / Vous gardez +1 potion. |
+| Fig fruit | 0 Eat it | It may feed you. / Il peut vous nourrir. | fed: You heal {n}%. / Vous récupérez {n}\u00a0% de santé. (hexed: flavour only until #1757) |
+| Fig fruit | 1 Wrap it | +1 potion. / +1 potion. | You keep 1 potion. / Vous gardez 1 potion. |
 | Fig fruit | 2 Pass | Nothing happens. / Rien ne se passe. | Nothing changes. / Rien ne change. |
 | Rope bridge | 0 Cross | A Dexterity check: pass and nothing is lost; fail and you lose {n}% of your health. / Une épreuve de Dextérité\u00a0: réussie, rien n’est perdu\u00a0; ratée, vous perdez {n}\u00a0% de santé. | pass: Nothing lost. / You lose {n}% health. / Rien de perdu. / Vous perdez {n}\u00a0% de santé. |
 | Rope bridge | 1 Another branch | Back to another way down; no cost. / Retour vers un autre chemin\u00a0; sans coût. | You are on another branch. / Vous voilà sur une autre branche. |
 | Beast’s den | 0 Spare it | A potion waits on the next depth. / Une potion vous attend à la profondeur suivante. | A potion waits below. / Une potion vous attend plus bas. |
-| Beast’s den | 1 Take the hoard | +{n} coins, then the mother’s fight. / +{n} pièces, puis le combat contre la mère. | You take +{n} coins; the mother comes. / Vous prenez +{n} pièces\u00a0; la mère arrive. |
-| Hunters’ camp | 0 Trade | A small shop on the depth below. / Une petite échoppe à la profondeur du dessous. | A trader waits below. / Un marchand vous attend plus bas. |
-| Hunters’ camp | 1 Take what you can | +{n} potions, then their owners’ fight. / +{n} potions, puis le combat contre leurs propriétaires. | You take +{n} potions; their owners come. / Vous prenez +{n} potions\u00a0; leurs propriétaires arrivent. |
+| Beast’s den | 1 Take the hoard | {n} coins, then the mother’s fight. / {n} pièces, puis le combat contre la mère. | You take {n} coins; the mother comes. / Vous prenez {n} pièces\u00a0; la mère arrive. |
+| Hunters’ camp | 0 Trade | A small shop opens at once. / Une petite échoppe s’ouvre aussitôt. | A trader sets out his goods. / Un marchand étale ses articles. |
+| Hunters’ camp | 1 Take what you can | {n} potions, then their owners’ fight. / {n} potions, puis le combat contre leurs propriétaires. | You take {n} potions; their owners come. / Vous prenez {n} potions\u00a0; leurs propriétaires arrivent. |
 | Mirror pool | 0 Drink | Heals {n}% of your health. / Rend {n}\u00a0% de votre santé. | You heal {n}%. / Vous récupérez {n}\u00a0% de santé. |
-| Mirror pool | 1 Speak to it | A Bargain on the depth below. (Terms unseen: it keeps its mystery.) / Un marché à la profondeur du dessous. (Les termes restent cachés\u00a0: le mystère demeure.) | A Bargain waits below. / Un marché vous attend plus bas. |
+| Mirror pool | 1 Speak to it | A Bargain is offered at once. / Un marché vous est proposé aussitôt. | Someone names a price. / Quelqu’un annonce un prix. |
 | Mirror pool | 2 Walk away | Nothing happens. / Rien ne se passe. | Nothing changes. / Rien ne change. |
-| Seed | 0 Plant it | +{n} coins, {d} depths below. / +{n} pièces, {d} profondeurs plus bas. | You will find +{n} coins {d} depths down. / Vous trouverez +{n} pièces {d} profondeurs plus bas. |
-| Seed | 1 Keep it | +1 antidote. / +1 antidote. | You carry +1 antidote. / Vous gardez +1 antidote. |
+| Seed | 0 Plant it | {n} coins, {d} depths below. / {n} pièces, {d} profondeurs plus bas. | You will find {n} coins, {d} depths down. / Vous trouverez {n} pièces, {d} profondeurs plus bas. |
+| Seed | 1 Keep it | 1 antidote. / 1 antidote. | You keep 1 antidote. / Vous gardez 1 antidote. |
 | Last diary | 0 Read the last page | Heals {n}% of your health. / Rend {n}\u00a0% de votre santé. | You heal {n}%. / Vous récupérez {n}\u00a0% de santé. |
-| Last diary | 1 Take the book | +{n} coins, sold below. / +{n} pièces, vendu plus bas. | You gain +{n} coins. / Vous gagnez +{n} pièces. |
+| Last diary | 1 Take the book | {n} coins, sold below. / {n} pièces, vendu plus bas. | You gain {n} coins. / Vous gagnez {n} pièces. |
 
-Mystery: only the **Mirror pool** choice 1 keeps its terms hidden (the trade
-names itself when it opens). The fig fruit states its odds in words ("most
-likely") and not a figure. Narrative's call: that is the one place the
-Descent keeps a secret; the user may open it too.
+Mystery: the pool’s terms are not written on the page; the Bargain screen
+that opens at once names them. The fig fruit says "it may feed you".
 
 To confirm with Core before UX wires it (I did not guess):
 1. Collapse choice 1 and lost-path choice 1 are read from code as −5%;
@@ -154,3 +152,8 @@ the pool’s "Speak to it" open these same screens).
 The Courtier’s Hex cost line stays held until #1757 (a Hex does nothing in a
 Descent today). The Ember Sister, the Deaf Smith and the refuse lines name no
 stair and need no copy.
+
+
+## E. Corrections after the captures (451) and the 452 stops
+
+The table above is the corrected version: no "+" after a verb ("+1 {stat}" stays), no note to myself in the pool’s line, the camp’s trade and the pool’s bargain open at once (452), and the inscription and fig effect lines say only what is true today (a test of Intelligence; it may feed you), with no Hex.
