@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentGuardians;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -88,6 +90,12 @@ void main() {
       for (final pool in towerWardens.values) ...pool,
     };
     expect(ids.length, 20);
+    // The Green Descent's guardians (2.10.438); the Gardener, its heart, has
+    // its own figure.
+    ids.addAll({
+      for (final pool in descentGuardians.values) ...pool,
+    }..remove('descent_gardener'));
+    expect(ids.length, 24);
     for (final id in ids) {
       expect(bossSouthAsset(id), isNotNull, reason: id);
       expect(File(bossSouthAsset(id)!).existsSync(), isTrue, reason: id);
