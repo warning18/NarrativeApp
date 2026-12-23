@@ -248,7 +248,9 @@ const Map<String, ({int size, int bottom, double scale})> _towerSouth = {
   'catacomb_ghoul': (size: 48, bottom: 47, scale: 1),
   'drowned_pilgrim': (size: 48, bottom: 46, scale: 1),
   'hollow_reflection': (size: 48, bottom: 46, scale: 1),
-  'unmade_knight': (size: 48, bottom: 48, scale: 1),
+  // A 64 px canvas for the long sword: the body (44 px) stands on row 56;
+  // drawn at 48/64 of the canvas, a bit bigger than the others (about 1.15).
+  'unmade_knight': (size: 64, bottom: 57, scale: 0.86),
   'void_hound': (size: 60, bottom: 58, scale: 0.85),
 };
 
