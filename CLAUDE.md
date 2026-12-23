@@ -10,6 +10,7 @@ before starting a change.
 |---|---|---|
 | **Manager** | `ccr-76229db7-131ulj` | splits tasks, merges PRs, assigns versions, owns this file, CI and releases |
 | **Core** (game mechanics) | `claude/core` | rules, numbers and state |
+| **Core-2** (bug fixes) | `claude/core-fixes` | a second Core session, same area and rules as Core; fixes the `qa` issues the manager hands it, never one Core is on |
 | **UX** (design and UX) | `claude/eager-pascal-y847vf` | how things look, move and read |
 | **UX-3** (design and UX, Tower screens) | `claude/ux-3` | a second UX session (session `session_019ETFw19vRmkUPJVWJA8iV3`): same area and rules as UX; works on the Tower screens UX-2 is not on |
 | **Narrative** (story and content) | `claude/narrative` | what the game says: story, quests, characters, dialogue |
