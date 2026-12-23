@@ -378,4 +378,36 @@ brackets.
   **Closed (manager, 23 December):** packs stay as they are; the wall at floor 16 is
   the upper floors' design. No Drawer trim, no pack cap.
 
-*(Sections 5-6, the two versions and the shippable steps, follow.)*
+## 5. The clans (study E1, measured 23 December)
+
+Live today (rules 23, the real Carver), greedy bot, every unlock, 1,000 seeds per
+calling, Heat 0 unless said.
+
+**Who sees which clans.** The pool is fixed by race and calling: 3 to 5 clans. Four
+pairs have only 3 (dwarf Carver, elf Inker, human Kindler, human Drawer), so the same
+three pouches come every Level Up: QA's dwarf Carver. The Dominion and the Penitents
+are in most pools, so each is dealt on about 60 % of tables; the Compact on 33-37 %.
+
+**Standing and the oath.**
+- Every oath is the pity oath on floor 15: 84 % of climbs swear, all on 15 (34 % of
+  a new player's climbs). Not one oath was earned by standing.
+- The highest standing a climb reaches with any clan: 2 in half the climbs, 3 in a
+  quarter, 6 (the oath) in 11 of 5,000. QA's "never past 3 of 6" is the normal case.
+
+| Variant | Average win, Heat 0 (Heat 3) | Oath earned before 15 |
+|---|---|---|
+| Today (oath at 6) | 15.5 (5.5) | 0 % |
+| The top-standing clan always dealt | 14.9 (5.8) | 0 % |
+| Oath at 4 | 15.5 (5.5) | 2 % |
+| Oath at 3 | 15.3 (5.5) | 15 % (floors 8-13) |
+
+Standing is too slow to matter: a gift gives a fraction of a point and the pouches
+spread over 3-5 clans. The oath's timing barely moves balance, so making standing
+count is a design choice, not a risk. The lever would be the pace (about double the
+standing a gift gives), with the oath at 4; not measured yet.
+
+**Balance per clan sworn** (climbs that reached 15): Compact 12 %, Crows 18 %, Mire
+19 %, Vigil 19 %, Dominion 20 %, Penitents 20 %. The Compact is weak, and the warrior
+sees it most (warrior + Compact 6 %).
+
+*(Section 6, the two versions and the shippable steps, follow.)*
