@@ -3827,9 +3827,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Would you like to enter?',
     AppLanguage.fr: 'Voulez-vous entrer\u00a0?',
   },
-  // Under the door's question, the goal (2.10.445, Narrative's words): {n}
-  // is the Tower's floor count.
-  // Vica on a first climb (2.10.445, Narrative's words): the flag on the
+  // Under the door’s question, the goal (2.10.445, Narrative’s words): {n}
+  // is the Tower’s floor count.
+  // Vica on a first climb (2.10.445, Narrative’s words): the flag on the
   // first landing (the tap is the answer), the foes' unread die on floor 3.
   'discover_flag': {
     AppLanguage.en: 'Tap the flag to fight.',
