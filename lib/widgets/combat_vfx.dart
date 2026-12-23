@@ -297,6 +297,18 @@ class CombatVfxController extends ChangeNotifier {
   /// Bursts the layer has taken and not yet finished (FightBeatQueue).
   int _live = 0;
 
+  /// Counts the skips asked ([skipToImpact]); the layer answers each once.
+  int _skips = 0;
+
+  /// Lands every effect waiting or playing now (a tap in a Tower fight that
+  /// skips the hero's blow to its number): each one not yet landed jumps to
+  /// the moment it lands, and plays on from there (its number, its fade).
+  /// Nothing else changes: the same numbers, on the same targets.
+  void skipToImpact() {
+    _skips++;
+    notifyListeners();
+  }
+
   /// Whether an effect (or its number) is waiting or still playing.
   bool get busy => _queue.isNotEmpty || _live > 0;
 
@@ -526,8 +538,24 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
     super.dispose();
   }
 
+  /// The last [CombatVfxController.skipToImpact] answered.
+  int _skipsSeen = 0;
+
   void _onQueued() {
     final queued = widget.controller.takeQueued();
+    _takeQueued(queued);
+    if (_skipsSeen != widget.controller._skips) {
+      _skipsSeen = widget.controller._skips;
+      final now = _clock.value;
+      for (final burst in _active) {
+        if (burst.impacted) continue;
+        final early = burst.impactAt - now;
+        if (early > Duration.zero) burst.startAt = burst.startAt! - early;
+      }
+    }
+  }
+
+  void _takeQueued(List<VfxBurst> queued) {
     if (queued.isEmpty) return;
     widget.controller._live += queued.length;
     for (final burst in queued) {

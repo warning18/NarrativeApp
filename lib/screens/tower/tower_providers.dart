@@ -406,6 +406,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         firstLegate: !descent && towerFirstLegateFor(progress));
     // Floor 21 as a slope (tower_upper_slope.dart).
     started = started.copyWith(upperSlope: towerUpperSlopeOn);
+    // The oath's own pace and the fourth clans (v2.10.447): new climbs only.
+    started = started.copyWith(clanOathPace: towerClanOathPaceOn);
     // The Green Descent (tower_descent.dart descentStart): the same start,
     // its map's way in as the first node.
     if (descent) {
