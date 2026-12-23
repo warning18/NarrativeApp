@@ -91,6 +91,18 @@ class TowerFightSession {
           _recorder.hit(
               foe: -1, skill: e.statusId, damage: e.amount, round: e.round);
         }),
+        // The hero's blows on the foes, and the foes as the fight ended
+        // (the "so close" line, v2.10.437).
+        events.hits.listen((e) {
+          if (e.kind == FightHitKind.foeMove ||
+              !e.target.isFoe ||
+              e.source?.isPlayer != true) {
+            return;
+          }
+          _recorder.heroBlow(e.amount);
+        }),
+        events.ended
+            .listen((e) => _recorder.foesAtEnd(e.foeHealth, e.foeMaxHealth)),
       ];
 
   /// [child] (the FightScreen) under the Tower hero's session: every read

@@ -8,6 +8,16 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.437+1519]
+
+- **"So close": one honest line after a close fall** (UX with Core's numbers; the user's go). When a climb or a descent ends with one foe standing and nearly down, the end screen's band says how close it was, with real numbers: one more hit (the foe's health within the hero's biggest blow), the boss's last tenth, or "had N health left" (15 % of a foe). Nothing when the fall was not close, or when the numbers were never seen.
+  - Core records what the killer had left and the hero's biggest blow (`TowerKiller`); `tower_close_line.dart` reads it.
+  - Guards: `tower_so_close_test` (Core) and `ux_tower_close_line_test` (with a Descent case).
+
+## [2.10.436+1518]
+
+- **The app closed during a Tower fight: the fight starts over** (Core; #1742, the user's go). Closing the app mid-fight (or the phone ending it) no longer counts as the fight lost: on the next launch the same fight starts again, with the health and dice the hero had when it began. Twice at most per fight: the second restart warns that one more close ends the climb, and a third close of the same fight loses it, as before. A pause never counts, only a new start of the app; the count clears when the fight ends. The same in a Green Descent.
+
 ## [2.10.435+1517]
 
 - **The Tower's door: "Continue the climb" is never under the Green Descent's card** (UX; #1758, Critical). Once the Descent was open, its card covered the button, so a climb left with Back or by closing the app couldn't be resumed. Where the snow below the door is too short, the button and its floor line now rise just above the card. Checked from 320x640 to 430x932, EN and FR, text 1.0 and 1.3, a climb and a descent under way. QA's guard `qa_tower_door_resume_test`.
