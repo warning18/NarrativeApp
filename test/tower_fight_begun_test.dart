@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/fight_recap.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentStart;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -147,6 +149,41 @@ void main() {
     expect(third.fightLeft, isNotNull);
     expect(third.run, isNull);
     expect(prefs.getString(towerRunPrefsKey), isNull);
+    for (final c in opens) {
+      c.dispose();
+    }
+  });
+
+  test('a Green Descent: the same two restarts, a third close a loss',
+      () async {
+    // The Descent shares the Tower's controller and save (v2.10.436).
+    final descent = descentStart(
+            seed: 5, raceId: 'human', professionId: 'warrior', data: data)
+        .copyWith(health: 9);
+    expect(descent.isDescent, isTrue);
+    SharedPreferences.setMockInitialValues(
+        {towerRunPrefsKey: jsonEncode(descent.toJson())});
+    final opens = <TowerController>[];
+    Future<TowerState> closeMidFightAndRelaunch() async {
+      final c = await opened();
+      opens.add(c);
+      await c.beginFight();
+      final next = await opened();
+      opens.add(next);
+      return next.state.value!;
+    }
+
+    final once = await closeMidFightAndRelaunch();
+    expect(once.fightResumed, isTrue);
+    expect(once.run!.isDescent, isTrue);
+    expect(once.run!.health, 9);
+    final twice = await closeMidFightAndRelaunch();
+    expect(twice.fightResumed, isTrue);
+    expect(towerFightLastRestart(twice.run!), isTrue);
+    final third = await closeMidFightAndRelaunch();
+    expect(third.fightResumed, isFalse);
+    expect(third.fightLeft, isNotNull);
+    expect(third.run, isNull);
     for (final c in opens) {
       c.dispose();
     }
