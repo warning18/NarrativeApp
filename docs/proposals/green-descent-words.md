@@ -112,3 +112,9 @@ Note: in the outcome column, the pass line comes first and the fail line second
 (`_outcome_pass_n` / `_outcome_fail_n`; same for fig fruit fed / hexed). The
 French lines carry no "réussite\u00a0:" / "échec\u00a0:" label: the result says it.
 Calling words stay « vocation », as the Tower's screens say today.
+
+Core confirmed all three points (on main b0dfa2b26). One condition: a Hex in
+the Descent does nothing today (#1757). The two lines saying "You are Hexed:
+the next foes are tougher" (inscription fail, fig fruit hexed) and the effect
+lines that mention a Hex must ship only after #1757 is fixed; until then UX
+leaves them out or uses "A Hex is marked." with no promise.
