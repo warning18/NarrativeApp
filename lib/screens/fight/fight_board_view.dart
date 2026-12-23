@@ -36,8 +36,19 @@ const double _tileH = 138;
 /// In the Tower ([tower]) the dice are three quarters of that (the user's
 /// 19 December feedback: the bigger die of v2.10.381 was too big there).
 double _dieSquareFor(int faces,
-    {int count = 1, double boardWidth = 0, bool tower = false}) {
-  final scale = tower ? _towerDieScale : 1.0;
+    {int count = 1,
+    double boardWidth = 0,
+    double boardHeight = 0,
+    bool tower = false}) {
+  // The Tower's die grows with the board's room (P3b): the most the ground
+  // allows, never past what the hint and the die's name need.
+  final scale = !tower
+      ? 1.0
+      : boardHeight >= 112
+          ? 0.9
+          : boardHeight >= 96
+              ? 0.82
+              : _towerDieScale;
   final double base = scale *
       switch (dieShapeOf(faces)) {
         DieShape.d4 => _dieCube,
@@ -719,6 +730,7 @@ extension _FightBoardView on _FightScreenState {
             _dieSquareFor(a.dieFaces.length,
                     count: onBoard.length,
                     boardWidth: size.width,
+                    boardHeight: size.height,
                     tower: widget.modifiers.tower) *
                 0.5 *
                 dieSolidScale(dieShapeOf(a.dieFaces.length)) *
@@ -868,6 +880,7 @@ extension _FightBoardView on _FightScreenState {
                             final square = _dieSquareFor(actor.dieFaces.length,
                                 count: onBoard.length,
                                 boardWidth: size.width,
+                                boardHeight: size.height,
                                 tower: widget.modifiers.tower);
                             final tileW = max(_tileW, square + 24);
                             final tileH = _tileH +

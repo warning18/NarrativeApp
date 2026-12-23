@@ -44,7 +44,9 @@ extension _TowerPanels on _FightScreenState {
     // the panels a little shorter, the odds tags where they were (QA #1731).
     final roomy = MediaQuery.sizeOf(context).height >= towerTagsUnderH;
     final foeH = (figures
-            ? (foeLone ? (roomy ? 128.0 : 110.0) : (tall ? 184.0 : 128.0))
+            ? (foeLone
+                ? (roomy ? 128.0 : 110.0)
+                : (tall ? (_enemies.length >= 3 ? 166.0 : 184.0) : 128.0))
             // Slim: room for the foe's name row and its intent chips (a slim
             // panel between 620 and 700 px tall, 2.10.432).
             : (_shortPhone ? 84.0 : 96.0)) +
@@ -664,13 +666,13 @@ extension _TowerPanels on _FightScreenState {
         id: 'kept',
         child: Container(
           key: const Key('tower_kept_strip'),
-          margin: const EdgeInsets.only(top: 6),
-          padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+          margin: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.fromLTRB(10, 3, 10, 3),
           // Slimmer on a phone under 700 px tall: the die keeps its room.
           constraints: BoxConstraints(
               minHeight: MediaQuery.sizeOf(context).height < towerTagsUnderH
-                  ? 40
-                  : 48),
+                  ? 36
+                  : 40),
           decoration: BoxDecoration(
             color: inkDark,
             border:

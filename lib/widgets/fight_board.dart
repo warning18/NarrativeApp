@@ -7,9 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 
-import '../screens/tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
-import '../screens/tower/tower_backdrop.dart' show towerFightDicePlate;
-import 'fight_plates.dart' show FightPlateOverride;
+import '../screens/tower/ink/ink_palette.dart' show inkPaper;
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../combat/field_anomaly.dart' show FightStage;
 import '../theme/palette.dart';
@@ -498,42 +496,19 @@ class FightBoardSurface extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (inked)
-              // Art's dice plate of the band (the ground from above), under a
-              // veil that keeps the dice and the hint readable (v1.1008).
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: Stack(fit: StackFit.expand, children: [
-                    // The plate's top is a dark archway between two pillars:
-                    // behind a die it read as a black ball. The picture is
-                    // drawn a third larger from its foot, so the archway is cut
-                    // off and only the stone floor is left.
-                    Transform.scale(
-                      scale: 1.4,
-                      alignment: Alignment.bottomCenter,
-                      child: Image.asset(
-                        key: const Key('fight_board_skin'),
-                        towerFightDicePlate(
-                            FightPlateOverride.maybeOf(context)?.floor ?? 1),
-                        fit: BoxFit.cover,
-                        alignment: Alignment.bottomCenter,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (c, e, s) =>
-                            const ColoredBox(color: inkDeep),
-                      ),
+              // The Tower's board is a calm dark ground with a soft light in
+              // the middle, no wall behind the dice (P3b, 2.10.458): a die
+              // reads light against it.
+              const Positioned.fill(
+                child: DecoratedBox(
+                  key: Key('fight_board_skin'),
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(0, 0.1),
+                      radius: 0.9,
+                      colors: [Color(0xFF232A38), Color(0xFF11141D)],
                     ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            inkBlack.withValues(alpha: 0.1),
-                            inkBlack.withValues(alpha: 0.55),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ]),
+                  ),
                 ),
               )
             else
