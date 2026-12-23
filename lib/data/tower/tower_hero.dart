@@ -31,7 +31,8 @@ import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerFlaskOf;
 import 'tower_run.dart';
 import 'tower_tables.dart';
-import 'tower_skill_face.dart' show towerApplySkillPlacements;
+import 'tower_skill_face.dart'
+    show towerApplySkillPlacements, towerNeighbourBonus, towerNeighbourFaces;
 
 /// The game's tables the Tower reads, by their file name in
 /// assets/gamedata/ (races, professions, game_config, dice, skills, items,
@@ -605,6 +606,15 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   // skill's rank, after the smith's work (a recast face counts as its new
   // kind).
   if (run.basicSkills) towerApplyBasicSkills(hero, data.skills);
+  // The placement study's rule B (sim only), last: the plain faces next to
+  // a skill raised, on the die in play and its owned copy.
+  if (towerNeighbourBonus > 0) {
+    hero.diceFaces =
+        towerNeighbourFaces(hero.diceFaces, hero.diceSkillAssignments);
+    if (hero.ownedDice.containsKey(hero.diceId)) {
+      hero.ownedDice[hero.diceId] = hero.diceFaces;
+    }
+  }
   return hero;
 }
 

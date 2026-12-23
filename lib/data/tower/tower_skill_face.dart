@@ -553,9 +553,6 @@ void towerApplySkillPlacements(
       }
     }
   }
-  if (towerNeighbourBonus > 0) {
-    hero.diceFaces = towerNeighbourFaces(faces, hero.diceSkillAssignments);
-  }
 }
 
 /// The skills on the faces of [run]'s owned die [dieId], by face index, as
