@@ -83,7 +83,6 @@ class EncounterModifiers {
     this.towerCarver = true,
     this.towerKindlerSpells = true,
     this.towerBlowCap,
-    this.towerFastRounds = false,
     this.towerPresence = 0,
     this.towerMageMana = 0,
     this.towerFloor = 0,
@@ -251,11 +250,6 @@ class EncounterModifiers {
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
 
-  /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
-  /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
-  /// every other fight.
-  final bool towerFastRounds;
-
   /// The Tower hero's Presence on an ordinary floor (fight_length.dart's
   /// waverShareOf; the climb's TowerRun.presence): the foes waver sooner.
   /// 0, every other fight.
@@ -362,7 +356,6 @@ class EncounterModifiers {
         towerCarver: towerCarver,
         towerKindlerSpells: towerKindlerSpells,
         towerBlowCap: towerBlowCap,
-        towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,
         towerFloor: towerFloor,

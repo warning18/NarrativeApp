@@ -48,6 +48,12 @@ extension _TowerPanels on _FightScreenState {
             // Slim: room for the foe's name row and its intent chips (a slim
             // panel between 620 and 700 px tall, 2.10.432).
             : (_shortPhone ? 84.0 : 96.0)) +
+        // Two foes on a narrow phone: their plates show the plain name with
+        // the marks on a line under it (#1766).
+        (_enemies.length == 2 &&
+                MediaQuery.sizeOf(context).width < towerTwoFoesNarrowW
+            ? 24.0
+            : 0.0) +
         spare * 0.55;
     // The odds tags go under the hero's plate, not over it (QA #1731): the
     // panel is a tag's height taller for them.
@@ -136,7 +142,6 @@ extension _TowerPanels on _FightScreenState {
             hitAllies: foes ? const {} : hitAllies,
             onTap: aimedFigure == null ? null : _towerTapFigure,
             dragging: _draggingDie != null,
-            heroFast: _fastRunning,
             felled: foes
                 ? {
                     for (var i = 0; i < _enemies.length; i++)
@@ -389,7 +394,6 @@ extension _TowerPanels on _FightScreenState {
                             enemyId: _enemies.first.enemyId,
                             attacking: _foeActing == _enemies.first.key,
                             felled: _felledBosses.contains(_enemies.first.key),
-                            still: _fastRunning,
                             // Under the nameplate: its name and health bar
                             // (about 46 px at the top of the panel) stay clear.
                             height: bh - 56),
@@ -407,9 +411,7 @@ extension _TowerPanels on _FightScreenState {
                   child: IgnorePointer(
                     child: Center(
                       child: BossRibbon(
-                          word: tr(ref, 'boss_beaten'),
-                          still: _fastRunning,
-                          delay: Motion.slow * 2),
+                          word: tr(ref, 'boss_beaten'), delay: Motion.slow * 2),
                     ),
                   ),
                 ),
@@ -895,10 +897,9 @@ extension _TowerVica on _FightScreenState {
     }
     return TowerVicaDock(
         tipUp: tipUp,
-        calm: _started &&
-            !_rolling &&
-            !_over &&
-            !_fastRunning &&
-            _foeActing == null);
+        calm: _started && !_rolling && !_over && _foeActing == null);
   }
 }
+
+/// Under this width, two foes' slim panel is a line taller (#1766).
+const double towerTwoFoesNarrowW = 400;
