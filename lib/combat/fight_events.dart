@@ -234,6 +234,20 @@ class FightFoesRolledEvent {
   String toString() => 'FightFoesRolledEvent(elite $elite $affixes)';
 }
 
+/// The fight ended (the "so close" line after a fall, v2.10.437): each
+/// foe's health left and max health, in the foes' order.
+class FightEndedEvent {
+  const FightEndedEvent(
+      {required this.won, required this.foeHealth, required this.foeMaxHealth});
+
+  final bool won;
+  final List<int> foeHealth;
+  final List<int> foeMaxHealth;
+
+  @override
+  String toString() => 'FightEndedEvent(won $won $foeHealth / $foeMaxHealth)';
+}
+
 /// Whether the fight waits for the presentation's queue at all
 /// ([FightEvents.idle]). The tests turn it off (test/flutter_test_config.dart:
 /// their pumps are timed without the words' queue), and the ones about the
@@ -257,6 +271,8 @@ class FightEvents {
       StreamController<FightFoesRolledEvent>.broadcast(sync: true);
   final StreamController<FightDouseEvent> _douses =
       StreamController<FightDouseEvent>.broadcast(sync: true);
+  final StreamController<FightEndedEvent> _ended =
+      StreamController<FightEndedEvent>.broadcast(sync: true);
 
   final StreamController<FightStatusEvent> _statuses =
       StreamController<FightStatusEvent>.broadcast(sync: true);
@@ -289,6 +305,9 @@ class FightEvents {
   /// The foes as rolled ([FightFoesRolledEvent]), once a fight.
   Stream<FightFoesRolledEvent> get rolled => _rolled.stream;
 
+  /// The fight's end ([FightEndedEvent]), once a fight.
+  Stream<FightEndedEvent> get ended => _ended.stream;
+
   /// Whether anyone listens to [hits] (the fight works a hit's power out
   /// only then).
   bool get hasHitListener => _hits.hasListener;
@@ -318,11 +337,17 @@ class FightEvents {
     if (_douses.hasListener) _douses.add(event);
   }
 
+  /// Publishes [event] (the fight calls it as it ends).
+  void fightEnded(FightEndedEvent event) {
+    if (_ended.hasListener) _ended.add(event);
+  }
+
   void dispose() {
     _hits.close();
     _ticks.close();
     _rolled.close();
     _douses.close();
+    _ended.close();
     _statuses.close();
   }
 }
