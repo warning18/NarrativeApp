@@ -68,11 +68,19 @@ void main() {
       'rest': pickNode((s, n) => descentStopKindOf(n) == DescentStopKind.rest),
       // The trader's store after "Approcher": open at the stop, on the fire.
       'store': pickNode((s, n) => descentStopKindOf(n) == DescentStopKind.shop),
+      // The camp's trade and the pool's bargain open theirs at the stop too.
+      'camp': pickNode(
+          (s, n) => descentStopOf(on(s, n))?.event == DescentEvent.camp),
+      'pool': pickNode(
+          (s, n) => descentStopOf(on(s, n))?.event == DescentEvent.pool),
     };
     for (final entry in cases.entries) {
       final base = on(entry.value.$1, entry.value.$2);
-      final run =
-          entry.key == 'store' ? descentChooseStop(base, data, 0) : base;
+      final run = switch (entry.key) {
+        'store' || 'camp' => descentChooseStop(base, data, 0),
+        'pool' => descentChooseStop(base, data, 1),
+        _ => base,
+      };
       SharedPreferences.setMockInitialValues({
         'app_language': 'fr',
         'tower_run_v1': jsonEncode(run.toJson()),
@@ -95,15 +103,23 @@ void main() {
       await settleRounds(tester, rounds: 24, realMs: 30);
       expect(find.byType(TowerBonfireStage), findsOneWidget,
           reason: '${entry.key}: the bonfire scene');
-      if (entry.key == 'store') {
+      if (const ['store', 'camp', 'pool'].contains(entry.key)) {
         expect(descentStoreWaiting(run), isTrue);
-        expect(find.byKey(const Key('tower_merchant')), findsOneWidget,
-            reason: 'the trader\'s stall');
-        await tester
-            .ensureVisible(find.byKey(const Key('tower_merchant_leave')));
-        await tester.tap(find.byKey(const Key('tower_merchant_leave')));
+        final bargain = entry.key == 'pool';
+        final card = Key(bargain ? 'tower_bargain' : 'tower_merchant');
+        final out =
+            Key(bargain ? 'tower_bargain_refuse' : 'tower_merchant_leave');
+        expect(find.byKey(card), findsOneWidget, reason: '${entry.key}: open');
+        expect(find.byKey(const Key('tower_descent_store_dim')), findsOneWidget,
+            reason: 'the scene is dimmed behind the cards');
+        if (!bargain) {
+          expect(find.byKey(const Key('tower_npc_bearded')), findsOneWidget,
+              reason: 'the keeper who sits by the fire');
+        }
+        await tester.ensureVisible(find.byKey(out));
+        await tester.tap(find.byKey(out));
         await settleRounds(tester, rounds: 24, realMs: 30);
-        expect(find.byKey(const Key('tower_merchant')), findsNothing);
+        expect(find.byKey(card), findsNothing, reason: '${entry.key}: left');
         expect(descentStoreWaiting(container.read(towerProvider).value!.run!),
             isFalse,
             reason: 'Leave closes the store');

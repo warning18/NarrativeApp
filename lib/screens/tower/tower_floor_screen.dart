@@ -725,34 +725,52 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
                     : null)
             : null,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TowerBonfireInfo(
-                  health: hero.maxHealth <= 0
-                      ? 0.0
-                      : (run.health / hero.maxHealth).clamp(0.0, 1.0),
-                  healthText: '${run.health} / ${hero.maxHealth}',
-                  healthKey: const Key('tower_descent_health'),
-                  foes: const [],
-                ),
-                const SizedBox(height: 12),
-                if (view != null)
-                  TowerEventCard(
-                    view,
-                    onBuy: (id) => _buy(run, data, id),
-                    onLeaveStore: () => ref
-                        .read(towerProvider.notifier)
-                        .setRun(descentLeaveStore(run)),
-                    onBargain: (take) => _bargain(run, data, take),
+        // The scene stays behind the open store, dimmed so the cards read.
+        child: Stack(children: [
+          const Positioned.fill(
+              child: ColoredBox(
+                  key: Key('tower_descent_store_dim'),
+                  color: Color(0xB8000000))),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TowerBonfireInfo(
+                    health: hero.maxHealth <= 0
+                        ? 0.0
+                        : (run.health / hero.maxHealth).clamp(0.0, 1.0),
+                    healthText: '${run.health} / ${hero.maxHealth}',
+                    healthKey: const Key('tower_descent_health'),
+                    foes: const [],
                   ),
-              ],
+                  const SizedBox(height: 12),
+                  if (view != null)
+                    TowerEventCard(
+                      view,
+                      onBuy: (id) => _buy(run, data, id),
+                      onLeaveStore: () => ref
+                          .read(towerProvider.notifier)
+                          .setRun(descentLeaveStore(run)),
+                      // The bargain is answered once: the store closes with
+                      // it and the way down is next.
+                      onBargain: (take) async {
+                        await _bargain(run, data, take);
+                        final now = ref.read(towerProvider).value?.run;
+                        if (now != null) {
+                          await ref
+                              .read(towerProvider.notifier)
+                              .setRun(descentLeaveStore(now));
+                        }
+                      },
+                      atFire: true,
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
+        ]),
       ),
     );
   }
