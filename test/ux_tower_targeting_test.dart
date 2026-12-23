@@ -218,13 +218,15 @@ void main() {
     await shot('targeting-dropped-412');
 
     // 360, and French at 360 and 320: the odds plates fit between the hero
-    // and the panel's edge. On a board under towerTagsUnderH tall (320 x 640)
-    // the slim panels drop them (2.10.432, the user's go on the short-board
-    // picture): none to fit there.
+    // and the panel's edge (a board at least towerTagsUnderH tall, where they
+    // stand). A shorter board (320 x 640) has slim panels and no plates
+    // (2.10.432, the user's go on the short-board picture): the aim still
+    // shows on the foe's bar.
     for (final (name, lang, size) in [
       ('pack-360', AppLanguage.en, const Size(360, 800)),
       ('pack-fr-360', AppLanguage.fr, const Size(360, 800)),
-      ('pack-fr-320', AppLanguage.fr, const Size(320, 640)),
+      ('pack-fr-320', AppLanguage.fr, const Size(320, towerTagsUnderH)),
+      ('pack-fr-320-short', AppLanguage.fr, const Size(320, 640)),
     ]) {
       await boot(3, 23, size, lang: lang);
       await tester.tap(tile.first);
@@ -232,6 +234,8 @@ void main() {
       if (size.height < towerTagsUnderH) {
         expect(find.byKey(const Key('tower_odds_dodge')), findsNothing,
             reason: '$name: a short board shows no odds plates');
+        expect(find.byKey(const Key('foe_blow_preview')), findsWidgets,
+            reason: '$name: the picked die\'s blow shows on the foe\'s bar');
       } else {
         final plates =
             tester.getRect(find.byKey(const Key('tower_odds_dodge')));
@@ -246,7 +250,12 @@ void main() {
         // A board too short for the hint and the dice: no word of the die
         // tile lies under the hint (the face's name and number showed
         // through it).
-        final hint = tester.getRect(find.text(trFor(lang, 'dice_picked_hint')));
+        // The line under the dice: the hint, or the face tip in its place
+        // (a board tall enough to keep the tip off the Kept strip).
+        final hintText = find.text(trFor(lang, 'dice_picked_hint'));
+        final hint = tester.getRect(hintText.evaluate().isNotEmpty
+            ? hintText
+            : find.byKey(const Key('fight_face_tip')));
         for (final e in find
             .descendant(of: tile.first, matching: find.byType(Text))
             .evaluate()) {
