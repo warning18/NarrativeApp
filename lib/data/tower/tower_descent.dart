@@ -27,7 +27,7 @@ import 'dart:math' show min;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'descent_map.dart';
-import 'descent_stops.dart' show descentGiftsOn;
+import 'descent_stops.dart' show descentGiftsOn, descentStoreWaiting;
 import 'tower_events.dart' show towerShortcutFloor;
 import 'tower_floors.dart';
 import 'tower_hero.dart' show TowerData;
@@ -133,6 +133,9 @@ List<DescentNode> descentWaysOf(TowerRun run) => descentNeedsRoute(run)
 /// the bag full, drunk at once).
 TowerRun descentStep(TowerRun run, String nodeId, {TowerData? data}) {
   if (!descentWaysOf(run).any((n) => n.id == nodeId)) return run;
+  // A stop's store waiting by its fire comes first: Leave, then the way down
+  // (descentStoreWaiting, v2.10.452).
+  if (descentStoreWaiting(run)) return run;
   // What the stops above leave for this depth (descent_stops.dart).
   return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor,
       data: data);
