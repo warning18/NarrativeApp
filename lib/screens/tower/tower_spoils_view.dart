@@ -254,7 +254,9 @@ class TowerPickConfirm extends ConsumerWidget {
           ),
         // The floor's own coins (already in the purse); not beside a purse
         // card, whose coins the card says: one number on the page.
-        if (loot && coinsGained > 0 && reward.kind != TowerRewardKind.purse) ...[
+        if (loot &&
+            coinsGained > 0 &&
+            reward.kind != TowerRewardKind.purse) ...[
           const SizedBox(height: 14),
           // The floor's coins on a soft ink scrim over the floor.
           Container(
