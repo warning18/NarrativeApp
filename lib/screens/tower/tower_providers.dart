@@ -3,6 +3,7 @@
 // story's) and the one place a run or the marks change. The screens move a
 // run only through lib/data/tower/ and this controller.
 import '../../data/tower/tower_first_legate.dart' show towerFirstLegateFor;
+import '../../data/tower/tower_upper_slope.dart' show towerUpperSlopeOn;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -375,6 +376,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // gone past floor 10.
     started = started.copyWith(
         firstLegate: !descent && towerFirstLegateFor(progress));
+    // Floor 21 as a slope (tower_upper_slope.dart).
+    started = started.copyWith(upperSlope: towerUpperSlopeOn);
     // The Green Descent (tower_descent.dart descentStart): the same start,
     // its map's way in as the first node.
     if (descent) {

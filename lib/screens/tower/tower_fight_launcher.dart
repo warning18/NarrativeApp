@@ -68,6 +68,7 @@ FightScreen towerFightScreen(
         mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
         shortWardens: run.shortWardens,
         firstLegate: run.firstLegate,
+        upperSlope: run.upperSlope,
         blowCap: towerBlowCapOf(floor.floor, on: run.blowCap),
         foeDiceRead: towerFoeDiceReadOf(floor.floor),
         foeRealDice: run.foeRealDice,

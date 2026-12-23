@@ -54,7 +54,8 @@ void main() {
   // The new player's guard (Core's mechanics report, E2): a hero with no
   // unlocks, seeds 1 to 200. Re-pin on purpose, with the reason, when the
   // early Tower changes. v2.10.426, the first Legate: wall 37 → 23, top 3,
-  // floors 2808 → 2932.
+  // floors 2808 → 2932. v2.10.430, floor 21 as a slope: floors 2932 → 2930
+  // (a climb past floor 21 stops a floor sooner).
   test('the new player: deaths on floor 10, wins, floors (no unlocks)', () {
     final data = towerDataFromAssets();
     var wall = 0, top = 0, floorSum = 0;
@@ -65,6 +66,6 @@ void main() {
       floorSum += run.floorReached;
     }
     expect((wall: wall, top: top, floorSum: floorSum),
-        (wall: 23, top: 3, floorSum: 2932));
+        (wall: 23, top: 3, floorSum: 2930));
   });
 }
