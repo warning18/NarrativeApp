@@ -11403,9 +11403,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'shake_throw_setting_desc': {
     AppLanguage.en:
-        'In the Tower, shake the phone to throw the die, as the Roll Dice button does. Rerolls stay on the button.',
+        'In Tower fights, shake the phone to throw the die, as the Roll Dice button does. Only the round’s first throw: rerolls stay on the button.',
     AppLanguage.fr:
-        'Dans la Tour, secouez le téléphone pour lancer le dé, comme le bouton Lancer le dé. Les relances restent sur le bouton.',
+        'Dans les combats de la Tour, secouez le téléphone pour lancer le dé, comme le bouton “Lancer le dé”. Seulement le premier lancer de la manche\u00a0: les relances restent sur le bouton.',
   },
   'shake_throw_unavailable': {
     AppLanguage.en: 'Not available: this device has no motion sensor.',
