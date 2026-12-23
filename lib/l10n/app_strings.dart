@@ -3814,6 +3814,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
   // gift on a card, what it moves, the standing it stands at; Narrative's
   // lines (docs/narrative/drafts/tower-offers-and-briefs.md §1) below.
+  // The oath's way, before an oath is sworn (v2.10.447, UX's line).
+  'tower_oath_progress': {
+    AppLanguage.en: 'Oath {n}/{max}',
+    AppLanguage.fr: 'Serment {n}/{max}',
+  },
+  'tower_oath_word': {
+    AppLanguage.en: 'Oath',
+    AppLanguage.fr: 'Serment',
+  },
   'tower_standing_line': {
     AppLanguage.en: 'Standing {n}/{max}',
     AppLanguage.fr: 'Estime {n}/{max}',

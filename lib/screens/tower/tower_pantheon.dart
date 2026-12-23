@@ -57,12 +57,16 @@ class TowerPantheon extends ConsumerStatefulWidget {
     super.key,
     required this.pouches,
     required this.onOpen,
+    this.standingLine,
     this.professionId = '',
     this.preferredStat = '',
   });
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
+
+  /// A clan's line under its banner (tower_oath_line.dart).
+  final String Function(String clanId)? standingLine;
   final String professionId;
   final String preferredStat;
 
@@ -383,7 +387,10 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
             padding: const EdgeInsets.only(top: 5),
             child: Text(
                 towerPouchHint(
-                    ref, p, widget.professionId, widget.preferredStat),
+                    ref, p, widget.professionId, widget.preferredStat,
+                    standingLine: p.kind == TowerPouchKind.clan
+                        ? widget.standingLine?.call(p.id)
+                        : null),
                 textAlign: TextAlign.center,
                 style: prose(inkOnPaper))),
         const SizedBox(height: 10),
