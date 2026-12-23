@@ -20,11 +20,11 @@ import '../../data/tower/tower_discovery.dart' show towerOathsLateFor;
 import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
 import '../../data/tower/tower_descent.dart' show towerDescentRules;
 import '../../data/tower/tower_clans_open.dart'
-    show towerStartPoolFor, towerUnlockOffered;
+    show towerStartOathsFor, towerStartPoolFor, towerUnlockOffered;
 import '../../data/tower/tower_grudges.dart' show towerWithPast;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
 import '../../data/tower/tower_clan_rank.dart'
-    show towerClanRankOn, towerClanRanksFor, towerClanStartOathsOf;
+    show towerClanRankOn, towerClanRanksFor;
 import '../../data/tower/tower_mastery.dart'
     show towerMasteryDieFor, towerMasteryOn;
 import '../../data/tower/tower_coins.dart';
@@ -371,7 +371,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     final pool = towerStartPoolFor(progress, raceId, professionId, data,
         on: _clansOpen?.call());
     final oath = sworn != null &&
-            towerClanStartOathsOf(clanRanks, pool: pool).contains(sworn)
+            towerStartOathsFor(progress, raceId, professionId, data,
+                    clansOpen: _clansOpen?.call(), ranked: clanRank)
+                .contains(sworn)
         ? sworn
         : '';
     final runSeed = seed ?? Random().nextInt(1 << 31);
