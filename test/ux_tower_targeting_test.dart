@@ -24,6 +24,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart' show trFor;
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show towerTagsUnderH;
 import 'package:narrative_data_app/screens/tower/ink/ink_kit.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
@@ -216,27 +218,44 @@ void main() {
     await shot('targeting-dropped-412');
 
     // 360, and French at 360 and 320: the odds plates fit between the hero
-    // and the panel's edge.
+    // and the panel's edge (a board at least towerTagsUnderH tall, where they
+    // stand). A shorter board (320 x 640) has slim panels and no plates
+    // (2.10.432, the user's go on the short-board picture): the aim still
+    // shows on the foe's bar.
     for (final (name, lang, size) in [
       ('pack-360', AppLanguage.en, const Size(360, 800)),
       ('pack-fr-360', AppLanguage.fr, const Size(360, 800)),
-      ('pack-fr-320', AppLanguage.fr, const Size(320, 640)),
+      ('pack-fr-320', AppLanguage.fr, const Size(320, towerTagsUnderH)),
+      ('pack-fr-320-short', AppLanguage.fr, const Size(320, 640)),
     ]) {
       await boot(3, 23, size, lang: lang);
       await tester.tap(tile.first);
       await settleRounds(tester, rounds: 12, realMs: 40);
-      final plates = tester.getRect(find.byKey(const Key('tower_odds_dodge')));
-      final last = find.byKey(const Key('tower_odds_crit'));
-      expect(plates.left, greaterThan(60),
-          reason: '$name: the plates clear the hero');
-      expect(tester.getRect(last).right, lessThan(size.width - 8),
-          reason: '$name: the plates end inside the panel');
+      if (size.height < towerTagsUnderH) {
+        expect(find.byKey(const Key('tower_odds_dodge')), findsNothing,
+            reason: '$name: a short board shows no odds plates');
+        expect(find.byKey(const Key('foe_blow_preview')), findsWidgets,
+            reason: '$name: the picked die\'s blow shows on the foe\'s bar');
+      } else {
+        final plates =
+            tester.getRect(find.byKey(const Key('tower_odds_dodge')));
+        final last = find.byKey(const Key('tower_odds_crit'));
+        expect(plates.left, greaterThan(60),
+            reason: '$name: the plates clear the hero');
+        expect(tester.getRect(last).right, lessThan(size.width - 8),
+            reason: '$name: the plates end inside the panel');
+      }
       noRawKeys(name);
       if (size.width < 340) {
         // A board too short for the hint and the dice: no word of the die
         // tile lies under the hint (the face's name and number showed
         // through it).
-        final hint = tester.getRect(find.text(trFor(lang, 'dice_picked_hint')));
+        // The line under the dice: the hint, or the face tip in its place
+        // (a board tall enough to keep the tip off the Kept strip).
+        final hintText = find.text(trFor(lang, 'dice_picked_hint'));
+        final hint = tester.getRect(hintText.evaluate().isNotEmpty
+            ? hintText
+            : find.byKey(const Key('fight_face_tip')));
         for (final e in find
             .descendant(of: tile.first, matching: find.byType(Text))
             .evaluate()) {

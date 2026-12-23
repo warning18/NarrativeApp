@@ -14,6 +14,13 @@ isn't reconstructable from git history alone.
 - **Keen eye reads the face-down cards** (Core; the user's go on the mechanics report). The perk now shows what every gamble card holds, and nothing else: its better chest on floors 1 to 10 and its rarer first boon (rules 1 to 3 keep theirs) cost a climb 2.3 points; the read is worth +0.4.
 - QA's `qa_tower_perks_open_test` runs again (it waited for this fix).
 
+## [2.10.432+1514]
+
+- **The Tower's fight fits a short phone** (UX; the user's go). Under 700 dp of height the panels go slim and drop the figures, the foe panel is 96 tall (84 under 620), the hero's 90. The odds tags sit under the hero's plate, and the hint moves into the Kept strip (up to three lines) instead of under the dice.
+  - The FAST pill hides during the foes' turn unless FAST is running.
+  - Core bars, the Fury meter and the pool meter lighten their colours on the dark panels to 4.5:1 contrast.
+  - A new guard: `ux_tower_short_board_test`.
+
 ## [2.10.430+1512]
 
 - **Floor 21 is a slope, not a wall** (Core; the user's go, the mechanics report's top ten item 8). The upper foes' extra health (×1.08 from floor 21) now comes in over floors 21 to 24, a quarter a floor (×1.02, 1.04, 1.06, then 1.08).
