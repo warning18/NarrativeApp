@@ -1,0 +1,36 @@
+{
+  "group_id": "8af0cd55-063a-4445-a820-5542f7082436",
+  "states": [
+    {
+      "character": {
+        "id": "219c2dce-3156-4699-856a-099e5dce9162",
+        "name": "Idle",
+        "prompt": "an undead sexton, a skeleton with a bone-white skull face wearing a dusty black hooded cassock",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T12:40:13.227910+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T12:42:00.943475"
+}
