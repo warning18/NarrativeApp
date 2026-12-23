@@ -73,6 +73,26 @@ void main() {
     expect(second.ambush, towerForcedAmbushOf(second.rules, second.floor));
   });
 
+  test('the counterweight: foes 10% harder from depth 13, new descents', () {
+    expect(descentLateFoeDamage, 1.10);
+    final old = TowerRun.fromJson({...descent.toJson()}..remove('descentGate'));
+    for (final depth in [6, 12, 13, 18, 24]) {
+      final gated = descentFloorOf(at(descent, depth), data);
+      final before = descentFloorOf(at(old, depth), data);
+      final hits = gated.floor >= 11;
+      expect(gated.lateDamage, descentLateFoeDamage, reason: 'depth $depth');
+      expect(before.lateDamage, 1.0);
+      // Same foes, the same rules otherwise: the damage differs by the step
+      // only, from stand-in floor 11 (depth 13).
+      expect(
+          gated.damageFor('human', 'ranger', 0) /
+              before.damageFor('human', 'ranger', 0),
+          closeTo(hits ? descentLateFoeDamage : 1.0, 1e-9),
+          reason: 'depth $depth');
+      expect(hits, depth >= 13, reason: 'depth $depth: floor ${gated.floor}');
+    }
+  });
+
   test('a Hex makes the next fight\'s foes stronger (#1757)', () {
     final run = at(descent, 4);
     final plain = towerFloorOf(run, data);

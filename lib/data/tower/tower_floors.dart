@@ -116,7 +116,13 @@ class TowerFloor {
     this.calm = false,
     this.armour = false,
     this.quietEarly = false,
+    this.lateDamage = 1.0,
   });
+
+  /// The foes' damage from floor 11 when the climb's rules give none
+  /// (towerUpperFoeRules): a gated Green Descent's counterweight
+  /// (descentLateFoeDamage, v2.10.452: its depths 13 and on). 1, none.
+  final double lateDamage;
 
   /// A gated Green Descent's node (TowerRun.descentGate, v2.10.452): the
   /// first floors quiet whatever its rules, as rules 22 has them (no forced
@@ -146,6 +152,7 @@ class TowerFloor {
         calm: true,
         armour: armour,
         quietEarly: quietEarly,
+        lateDamage: lateDamage,
       );
 
   /// 1..[towerTop].
@@ -222,6 +229,7 @@ class TowerFloor {
         calm: calm,
         armour: armour,
         quietEarly: quietEarly,
+        lateDamage: lateDamage,
       );
 
   /// Whether the foes strike first here (rules 5's early floors,
@@ -245,7 +253,7 @@ class TowerFloor {
     final scaled = floor < 11
         ? 1.0
         : towerUpperDamageScale ??
-            (rules >= towerUpperFoeRules ? towerUpperFoeDamage : 1.0);
+            (rules >= towerUpperFoeRules ? towerUpperFoeDamage : lateDamage);
     return scaled *
         (rules >= towerKnobRules
             ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
