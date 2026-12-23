@@ -349,6 +349,9 @@ extension _FightDiceRules on _FightScreenState {
     AppLanguage lang,
   ) {
     final plan = _roundPlan(skills, items, lang);
+    // Only the Tower and the Green Descent (both TowerFloor.modifiersFor,
+    // tower: true) show the payoff: the story's fights keep the plain number.
+    if (!widget.modifiers.tower) return plan;
     final payoff = _heroPayoffPreview(skills, items, lang);
     if (payoff == null) return plan;
     final heroes = _actingParty.where((m) => m.isPlayer);

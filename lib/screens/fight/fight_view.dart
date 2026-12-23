@@ -1531,22 +1531,33 @@ extension _FightView on _FightScreenState {
       children: [
         Icon(icon, size: IconSize.inline, color: color),
         const SizedBox(width: 2),
-        // A payoff with the bar's word ("HEAVY 20 KO") shrinks to the tile.
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              text,
-              maxLines: 1,
-              // The payoff is the number that matters: a size up, the tile
-              // unchanged (the text shrinks to it).
-              style: TextStyle(
-                  fontSize: preview.payoff && result.damageDealt > 0 ? 13 : 10,
-                  fontWeight: FontWeight.bold,
-                  color: color),
+        // The story's tile is as it was: ten points, ellipsis.
+        if (!widget.modifiers.tower)
+          Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 10, fontWeight: FontWeight.bold, color: color),
+          )
+        else
+          // A payoff with the bar's word ("HEAVY 20 KO") shrinks to the tile.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                text,
+                maxLines: 1,
+                // The payoff is the number that matters: a size up, the tile
+                // unchanged (the text shrinks to it).
+                style: TextStyle(
+                    fontSize:
+                        preview.payoff && result.damageDealt > 0 ? 13 : 10,
+                    fontWeight: FontWeight.bold,
+                    color: color),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
