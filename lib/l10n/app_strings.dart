@@ -3717,6 +3717,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Fuse',
     AppLanguage.fr: 'Fusion',
   },
+  // The ribbon a beaten boss leaves at its plate.
+  'boss_beaten': {
+    AppLanguage.en: 'BOSS DEFEATED',
+    AppLanguage.fr: 'BOSS VAINCU',
+  },
+  // The merge moment's ribbon over the new skill.
+  'tower_fuse_done': {
+    AppLanguage.en: 'FUSION',
+    AppLanguage.fr: 'FUSION',
+  },
   'tower_fuse_text': {
     AppLanguage.en: '{a} and {b} become one skill. Their ranks are lost.',
     AppLanguage.fr:
@@ -3906,6 +3916,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Would you like to enter?',
     AppLanguage.fr: 'Voulez-vous entrer\u00a0?',
   },
+  // Under the door’s question, the goal (2.10.445, Narrative’s words): the
+  // number is the Tower’s floor count.
+  // Vica on a first climb (2.10.445, Narrative’s words): the flag on the
+  // first landing (the tap is the answer), the foes' unread die on floor 3.
+  'discover_flag': {
+    AppLanguage.en: 'Tap the flag to fight.',
+    AppLanguage.fr: 'Touchez le drapeau pour combattre.',
+  },
+  'discover_foedie': {
+    AppLanguage.en:
+        'That ? is the enemy’s next move. With more Perception, you can read it.',
+    AppLanguage.fr:
+        'Ce «\u00a0?\u00a0» est le prochain coup de l’ennemi. Avec plus de Perception, vous pourrez le lire.',
+  },
+  'tower_door_goal': {
+    AppLanguage.en: 'Reach the top of the Tower: {n}\u00a0floors.',
+    AppLanguage.fr: 'Atteignez le sommet de la Tour\u00a0: {n}\u00a0étages.',
+  },
   'tower_enter': {
     AppLanguage.en: 'Enter',
     AppLanguage.fr: 'Entrer',
@@ -3958,12 +3986,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'These are the Marks, the Ash Marks you earn. Spend them on perks, looks and clans.',
     AppLanguage.fr:
         'Voici les Marques, les Marques de cendre que vous gagnez. Dépensez-les en avantages, en looks et en clans.',
-  },
-  'discover_fast': {
-    AppLanguage.en:
-        'Floor 3! Tap FAST and the rounds play themselves. Tap again to take them back.',
-    AppLanguage.fr:
-        'Étage 3\u00a0! Touchez Rapide\u00a0: les manches se jouent seules. Retouchez pour reprendre la main.',
   },
   'discover_odds': {
     AppLanguage.en:
@@ -4350,6 +4372,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'foe_die_releases': {
     AppLanguage.en: 'releases next',
     AppLanguage.fr: 'libéré au prochain tour',
+  },
+  // A foe winding up a big hit, always shown in the Tower (2.10.441): its
+  // chip’s two words, and the sentence a tap opens.
+  'foe_windup_title': {
+    AppLanguage.en: 'Big hit!',
+    AppLanguage.fr: 'Gros coup\u00a0!',
+  },
+  'foe_windup_next': {
+    AppLanguage.en: 'next turn',
+    AppLanguage.fr: 'au prochain tour',
+  },
+  'foe_windup_now': {
+    AppLanguage.en: 'this turn',
+    AppLanguage.fr: 'ce tour-ci',
+  },
+  'foe_windup_line': {
+    AppLanguage.en: 'Big hit next turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup au prochain tour\u00a0: frappez fort pour le briser, ou gardez-vous.',
+  },
+  'foe_windup_line_now': {
+    AppLanguage.en: 'Big hit this turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup ce tour-ci\u00a0: frappez fort pour le briser, ou gardez-vous.',
   },
   'foe_die_damage': {
     AppLanguage.en: 'Damage',
@@ -10033,26 +10079,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Rolling…',
     AppLanguage.fr: 'Lancement…',
   },
-  // The Tower's fast rounds (F8's C): the pill, the round's banner, the stop.
-  'fight_fast_on': {AppLanguage.en: 'Fast on', AppLanguage.fr: 'Rapide oui'},
-  'fight_fast_off': {AppLanguage.en: 'Fast off', AppLanguage.fr: 'Rapide non'},
-  'fight_fast_round': {
-    AppLanguage.en: 'Round {n} · played fast',
-    AppLanguage.fr: 'Manche {n} · jouée vite',
-  },
-  'fight_fast_stopped_danger': {
-    AppLanguage.en: 'Fast stopped: a blow could fell you',
-    AppLanguage.fr: 'Rapide arrêté\u00a0: un coup pourrait vous abattre',
-  },
-  'fight_fast_hint': {
-    AppLanguage.en: 'The rounds play themselves. Tap FAST to take over.',
-    AppLanguage.fr:
-        'Les manches se jouent seules. Touchez RAPIDE pour reprendre la main.',
-  },
-  'fight_fast_stopped_hurt': {
-    AppLanguage.en: 'Fast stopped: HP below half',
-    AppLanguage.fr: 'Rapide arrêté\u00a0: PV sous la moitié',
-  },
   'fight_auto_roll_hint': {
     AppLanguage.en: 'Your dice roll themselves; keep or reroll.',
     AppLanguage.fr: 'Vos dés se lancent seuls\u00a0: gardez ou relancez.',
@@ -14703,9 +14729,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_face': {
     AppLanguage.en:
-        'That face is what you do this round: a strike, a guard, a heal, or mana. Tap the die and I will tell you what it does.',
+        'That face is what you do this round: a strike, a guard, a heal, or mana. Hold the die to read it.',
     AppLanguage.fr:
-        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou du mana. Touchez le dé et je vous dis ce qu’elle fait.',
+        'Cette face, c’est ce que vous faites ce tour\u00a0: une frappe, une garde, un soin ou du mana. Maintenez le dé pour le lire.',
   },
   'practice_face_mage': {
     AppLanguage.en:
@@ -14798,9 +14824,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_cleric_meter': {
     AppLanguage.en:
-        'That is your Watchfire. A Mana face, or one that heals or gives mana, adds 1 fire when it lands, rerolls too. With Ember Ward, a Ward you roll away kindles it as well.',
+        'That is your Watchfire. A Mana face, one that heals or gives mana, or a spell you cast, adds 1 fire as it lands, rerolls too. With Ember Ward, a Ward you roll away kindles it as well.',
     AppLanguage.fr:
-        'Voilà votre Feu de veille. Une face de mana, ou qui soigne ou donne du mana, ajoute 1 feu dès qu’elle tombe, relances comprises. Avec Garde de braise, une Garde relancée l’attise aussi.',
+        'Voilà votre Feu de veille. Une face de mana, une face qui soigne ou donne du mana, ou un sort lancé, ajoute 1 feu dès qu’elle tombe, relances comprises. Avec Garde de braise, une Garde relancée l’attise aussi.',
   },
   'practice_cleric_burn': {
     AppLanguage.en:
@@ -15012,6 +15038,44 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les soins au-delà du plein nourrissent un feu qui encaisse les coups d\u2019abord\u00a0; ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
   },
+  // The Tower's own wording (towerRuleKeys): the Carver's Fury, the armour
+  // meter, the Kindler's fire (fed by every kindling face and spell).
+  'watchfire_tip_tower': {
+    AppLanguage.en:
+        'Each face that heals or gives mana, and each spell you cast, adds 1 fire; healing past full adds more. The fire takes blows first, and what is left at the round\u2019s end burns the enemy ×2.',
+    AppLanguage.fr:
+        'Chaque face qui soigne ou donne du mana, et chaque sort lancé, ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
+  },
+  'fury_tip_tower': {
+    AppLanguage.en:
+        'Each striking face adds 1 as it lands, rerolls too. So does a blow that gets through, once a turn. At 5 the next damaging face is a heavy blow ×2.5.',
+    AppLanguage.fr:
+        'Chaque face qui frappe en ajoute 1 dès qu\u2019elle tombe, relances comprises. Un coup reçu aussi, une fois par tour. À 5, la prochaine face offensive est un coup lourd ×2,5.',
+  },
+  'block_tip_tower': {
+    AppLanguage.en:
+        'Adds {n} to your armour meter. Blows drain the meter first; it carries over from round to round, up to its cap, and is gone when the fight ends.',
+    AppLanguage.fr:
+        'Ajoute {n} à votre jauge d\u2019armure. Les coups vident la jauge d\u2019abord\u00a0; elle passe d\u2019une manche à l\u2019autre, jusqu\u2019à son plafond, et disparaît à la fin du combat.',
+  },
+  'face_tip_blocks_tower': {
+    AppLanguage.en: 'Adds {n} armour',
+    AppLanguage.fr: 'Ajoute {n} d\u2019armure',
+  },
+  'gloss_block_tower': {
+    AppLanguage.en:
+        'Fills the armour meter. Blows drain the meter first; it carries over from round to round, up to its cap, and is gone when the fight ends.',
+    AppLanguage.fr:
+        'Remplit la jauge d\u2019armure. Les coups la vident d\u2019abord\u00a0; elle passe d\u2019une manche à l\u2019autre, jusqu\u2019à son plafond, et disparaît à la fin du combat.',
+  },
+  'gloss_defend_tower': {
+    AppLanguage.en: 'Fills the armour meter by the face\u2019s value.',
+    AppLanguage.fr: 'Remplit la jauge d\u2019armure de la valeur de la face.',
+  },
+  'impact_block_tower': {
+    AppLanguage.en: 'Adds {n} to the armour meter.',
+    AppLanguage.fr: 'Ajoute {n} à la jauge d\u2019armure.',
+  },
   'ash_well_label': {
     AppLanguage.en: 'Ash Well',
     AppLanguage.fr: 'Puits de cendres',
@@ -15024,9 +15088,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'ash_well_tip_mage': {
     AppLanguage.en:
-        'Starts each fight empty. Ink from the die comes ×2 and lines cost 1 less; what is left after a win heals you.',
+        'Starts each fight empty. What is left after a win heals you.',
     AppLanguage.fr:
-        'Vide au début de chaque combat. L’encre du dé vient ×2 et les traits coûtent 1 de moins\u00a0; ce qu’il reste après une victoire vous soigne.',
+        'Vide au début de chaque combat. Ce qu’il reste après une victoire vous soigne.',
   },
   'ash_well_empty': {AppLanguage.en: 'empty', AppLanguage.fr: 'vide'},
   'trail_next_label': {AppLanguage.en: 'Next', AppLanguage.fr: 'Ensuite'},
@@ -20313,6 +20377,24 @@ const Set<String> callingLabelKeys = {
   'wisdom_mana_bonus_line',
 };
 
+/// The rule texts a Tower fight words its own way (v2.10.431): `<key>_tower`,
+/// when it exists, is read in place of `<key>` while a Tower fight is open
+/// ([labelTower]). The story's fights keep `<key>`: they play the old rules
+/// (no armour meter, the old Fury and Watchfire).
+const Set<String> towerRuleKeys = {
+  'block_tip',
+  'face_tip_blocks',
+  'fury_tip',
+  'gloss_block',
+  'gloss_defend',
+  'impact_block',
+  'watchfire_tip',
+};
+
+/// Whether a Tower fight is open (fight_screen.dart sets it as the fight
+/// opens and gives the one before back as it closes).
+bool labelTower = false;
+
 /// The calling of the story's hero (player_session_provider.dart), for
 /// [trFor] calls that name none.
 String? labelCalling;
@@ -20328,6 +20410,10 @@ String? get labelCallingInView => labelCallingOverride ?? labelCalling;
 /// [key] in [language]; for a hero of [calling] ([labelCallingInView] when
 /// none is given), its own word for the keys of [callingLabelKeys].
 String trFor(AppLanguage language, String key, {String? calling}) {
+  if (labelTower && towerRuleKeys.contains(key)) {
+    final tower = _strings['${key}_tower'];
+    if (tower != null) return tower[language] ?? tower[AppLanguage.en] ?? key;
+  }
   calling ??= labelCallingInView;
   if (calling != null && calling.isNotEmpty && callingLabelKeys.contains(key)) {
     final own = _strings['${key}_$calling'];

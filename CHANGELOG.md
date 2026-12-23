@@ -8,6 +8,54 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.447+1529]
+
+- **The damage preview counts a full Fury, Edge or Aim** (UX; #1745). With a full bar, the next strike pays it off (a heavy blow, two sure criticals, a Called Shot), but the plate's preview and the number under the die showed only the plain strike, about half of what landed. They now show what Confirm will deal, in the bar's own word and colour ("HEAVY 20", "EDGE 13", "AIM 12"; LOURD, FIL, VISÉE in French), with "KO" when it drops the foe, and the payoff line is a size up. The number is the sure minimum (a critical roll or a dodge can still change it). Only the Tower shows it: the story's fights keep their number. The rules and numbers are Core's (`heroPayoffPreview`, and its tests); the rules around the preview, such as the Hex and the mirror, keep reading the plain strike. The die's number line also shrinks to its tile.
+
+## [2.10.446+1528]
+- **The Tower's rule texts say the Tower's rules** (Narrative, the user's go). In a Tower fight, the tips and glossary now describe how the Tower really plays:
+  - The Carver's Fury: each striking face adds 1 as it lands (rerolls too), and so does a blow that gets through, once a turn.
+  - Block and Defend faces fill your armour meter: blows drain it first, it carries from round to round up to its cap, and it is gone when the fight ends.
+  - The Kindler's Watchfire: each face that heals or gives mana, and each spell you cast, adds 1 fire; healing past full adds more.
+  - Only the words changed: the rules themselves are the same. Story fights keep their old texts.
+  - On large text, the tips that open over a fight icon no longer run off the screen: they open under or over the icon, wherever they fit (UX).
+
+## [2.10.445+1527]
+
+- **A first climb that explains itself** (UX; QA's play of a new player, the user's go). For a player's very first climb of the Tower:
+  - The door says what the climb is for: "Reach the top of the Tower: 30 floors."
+  - When Vica asks for a gesture (hold a die to read it, tap the flag to fight), there is no "Next" button to skip it: the step goes on once the gesture is done.
+  - Vica points at the flag ("Tap the flag to fight.") and, from floor 3, at the enemy's die: "That ? is the enemy's next move. With more Perception, you can read it."
+  - On floors 1 and 2 the fight is lighter to read: the row of buttons at the top of the fight and the enemy's unread "?" die stay hidden (a big hit on its way always shows).
+  - Vica's hint bubble no longer catches taps meant for the board under its tail.
+  - Players who have already climbed see no change.
+
+## [2.10.444+1526]
+
+- **Three small celebrations in the Tower** (UX; the user approved the pictures of 23 December). The story's fights are unchanged.
+  - **A class bar pays off.** When a bar's big hit lands (the Carver's heavy blow, the Inker's Edge strike, the Tracker's called shot), the bar's word (HEAVY, EDGE or AIM; LOURD, FIL or VISÉE) and the damage burst on the foe it hit, and the bar flares. The Drawer and the Kindler have no such big hit, so they show none.
+  - **Two skills merge into one.** Their two cards slide together, a ring pulses, and the new skill's card stands under a FUSION ribbon. A tap closes it, and it closes by itself after a breath.
+  - **A boss falls.** It crumbles and a ribbon reads BOSS DEFEATED (BOSS VAINCU).
+  - `PayoffFlare`, `FoeCrumble`, `BossRibbon` (`lib/widgets/`), `tower_fuse_moment.dart`; the Tower gate in `_markPayoff` (`fight_dice_rules.dart`) and `_finishFight` (`fight_rewards.dart`) keeps the story's number as it was. Guards: `ux_payoff_flare`, `ux_boss_moment`, `ux_tower_fuse_moment` (a tap just before the timer leaves the floor screen), `ux_story_payoff_unchanged`, `ux_story_boss_unchanged`.
+
+## [2.10.443+1525]
+
+- **The Kindler's spells feed the Watchfire** (Core; rules 24, the user's option A). In the Tower and the Green Descent, a spell the Kindler casts now adds to the Watchfire, and the Kindler's foes are a little stronger to match (×1.11, was ×1.10). A climb begun before keeps its old rules.
+  - Every unlock, 1,000 seeds: the Kindler wins 20.9% at Heat 0 (was 16.5%) and 9.8% at Heat 3 (was 5.3%); no unlocks 1.1% (was 0.9%). The other callings do not move.
+  - `towerRulesLive` 24, `towerKindlerSpellRules`, `towerR24ProfessionScale` (`lib/data/tower/tower_tables.dart`); the fight feeds the Watchfire in `fight_actions.dart`; the bot takes four spells for a Kindler. Guard: `tower_rules24_test`; pins re-measured.
+
+## [2.10.442+1524]
+
+- **The Tower's Steady dice roll like the others** (Core; QA's play of 2.10.411, the user's go). A Steady face locks itself as it lands, which ended a lone die's rerolls. In the Tower and the Green Descent, the six dice that had one (the cinder and vigil clan dice, and the iron, bulwark, headsman and chorus dice) now show a plain face worth 1 more instead, which you may still roll away. The story's Steady is unchanged.
+  - `towerDiceTable` / `towerPlainSteadyFace` in `lib/data/tower/tower_tables.dart` (every Tower and Descent hero reads its dice through it); guard: `tower_plain_steady_test`.
+  - The bot never kept a Steady face, so no simulator pin moves.
+
+## [2.10.441+1523]
+
+- **The big-hit warning: a foe winding up says so, the round before it lands** (UX with Core's rule; QA's play of 2.10.411). In the Tower a foe that winds up a big hit (or holds one, or is about to release it) now shows an hourglass sign on its die and a "Big hit! / next turn" chip ("this turn" when it lands now), whatever the party's read, a Dark ground included. A tap says what to do: strike hard to break it, or guard. An Ambush's opening round stays blind; the story's fights still read wind-ups by Perception.
+  - Core: `foeWindupShown` (`enemy_intent.dart`) and the fight's `_foeWindingUp`; UX: `FoeWindUpChip` in `foe_die.dart`, strings `foe_windup_*`.
+  - Guards: `foe_windup_shown_test` (Core) and `ux_foe_windup_chip_test`.
+
 ## [2.10.440+1522]
 
 - **A new skill goes on a plain face instead of over one you hold** (Core; QA's play of 2.10.411, the user's go). When a skill card is taken, the face it lands on by default (`towerBestSkillFace`) now rates a plain Attack, Defend, Heal or Mana face as the fight plays it with the skill set on it, so it picks a plain Guard or Strike rather than overwriting a skill already held. In the sweep: +3.2 points at Heat 0 and +1.7 at Heat 3 on average (`docs/proposals/tower-complexity-by-floor.md`, section 4); the Tracker loses about 1.4, to look at after the release.

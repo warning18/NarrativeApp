@@ -107,6 +107,30 @@ extension _FightQueries on _FightScreenState {
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 
+  /// Whether [enemy] is winding up (v2.10.441, QA's play of 2.10.411: a
+  /// wind-up always seen the round before it lands): its next move is a
+  /// wind-up (EnemyIntent.charge), or it holds one that lands on its next
+  /// turn ([_EnemyMember.chargedBlow]). In the Tower it shows whatever the
+  /// party's read ([_effectiveTierFor]), a Dark ground included; an Ambush's
+  /// opening round stays blind (being surprised is its rule). Outside the
+  /// Tower, false: the story reads wind-ups by Perception as before.
+  bool _foeWindingUp(_EnemyMember enemy) => foeWindupShown(
+        tower: widget.modifiers.tower,
+        alive: enemy.isAlive,
+        ambushOpening:
+            _condition == BattlefieldCondition.ambush && _roundsStarted <= 1,
+        holdsCharge: enemy.chargedBlow != null,
+        releasing: enemy.pendingMove?.release ?? false,
+        pendingIntent: enemy.pendingMove?.move.intent,
+      );
+
+  /// [_foeWindingUp] for each foe standing, by its key: what the foes'
+  /// tiles read (the wind-up chip, foe_die.dart's FoeWindUpChip).
+  Map<String, bool> get _foesWindingUp => {
+        for (final e in _enemies)
+          if (e.isAlive) e.key: _foeWindingUp(e),
+      };
+
   /// [member]'s odds as the fight rolls them, and the party's read of each
   /// foe still standing (hero_combat_odds.dart; the passive stat display).
   HeroCombatOdds heroCombatOdds(_PartyMember member) => heroCombatOddsFor(
@@ -437,6 +461,70 @@ extension _FightQueries on _FightScreenState {
   /// keyed by member id: empty while the dice are still spinning. Walks
   /// the party in the confirm's own order so the momentum surge lands on
   /// the same strike it will land on.
+  /// The hero's face on its target WITH the class bar's payoff, as Confirm
+  /// will play it (the damage preview, #1745, UX-2): the face resolved with
+  /// no random critical, then the payoff (heroPayoffDamage: the Tracker's
+  /// Called Shot, the Inker's Flurry with its sure criticals at a full Edge
+  /// and Twist the Knife, the Carver's Shoulder In and heavy blow), then
+  /// the party's combos and the foe's armour unless the blow pierces. What
+  /// is still left to chance (a critical roll, a dodge) is not counted: the
+  /// sure minimum. [pierces]: the blow ignores armour; [knockOut]: the
+  /// target falls to it; [payoff]: a full bar changed the number. Null
+  /// before a roll, or when the hero plays no face.
+  ({int damage, bool pierces, bool knockOut, bool payoff})? _heroPayoffPreview(
+      Map<String, dynamic> skills,
+      Map<String, dynamic> items,
+      AppLanguage lang) {
+    final plan = _roundPlan(skills, items, lang);
+    final heroes = _actingParty.where((m) => m.isPlayer);
+    if (heroes.isEmpty) return null;
+    final hero = heroes.first;
+    final preview = plan.previews[hero.id];
+    final face = _playedFaces()[hero.id];
+    if (preview == null || face == null) return null;
+    final target = preview.target;
+    final raw = preview.result.damageDealt;
+    final calledShot = raw > 0 && _tracker && trackerShotReady(_trackerAim);
+    final flurry = raw > 0 && _core.core == ProfessionCore.flurry;
+    final edge = flurry && _inker && inkerEdgeReady(_inkerEdge);
+    final fury = raw > 0 && _core.core == ProfessionCore.fury;
+    final heavy = fury && _core.fury >= furyMax;
+    final dealt = heroPayoffDamage(
+      raw,
+      calledShot: calledShot,
+      flurry: flurry,
+      edge: edge,
+      twist: edge &&
+              inkerStarter('twist') &&
+              target != null &&
+              target.currentHealth * 2 < target.maxHealth
+          ? inkerTwistDamage
+          : 0,
+      shoulder: fury ? _bastionShoulder : 0,
+      heavyMultiplier: heavy
+          ? (_core.has(Spec.lanternVanguard)
+              ? vanguardHeavyMultiplier
+              : furyHeavyMultiplier)
+          : null,
+    );
+    final pierces = calledShot ||
+        (heavy &&
+            (_core.has(Spec.lanternVanguard) ||
+                (_carver && _carverOverflow == 0 && _carverEdgeOn)));
+    final combined = comboDamage(dealt, plan.combos);
+    final damage =
+        target == null || pierces || face.hasKeyword(FaceKeyword.pierce)
+            ? combined
+            : strikeDamageAfterAffixes(combined, face.type,
+                armored: target.hasAffix(EnemyAffix.armored));
+    return (
+      damage: damage,
+      pierces: pierces,
+      knockOut: target != null && damage >= target.currentHealth,
+      payoff: calledShot || edge || heavy,
+    );
+  }
+
   Map<String, _FacePreview> _previewRoll(
     Map<String, dynamic> skills,
     Map<String, dynamic> items,

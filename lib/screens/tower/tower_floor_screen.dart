@@ -89,14 +89,13 @@ import 'tower_bookmarks.dart';
 import 'tower_inventory.dart';
 import 'tower_door_step.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../providers/combat_settings_provider.dart'
-    show towerFastRoundsProvider;
 import 'tower_arrival.dart';
 import 'tower_popins.dart';
 import 'tower_dice_read.dart';
 import 'tower_motion.dart';
 import 'tower_health_band.dart';
 import 'tower_floor_header.dart';
+import 'tower_fuse_moment.dart';
 import 'tower_sky.dart' show towerSkyOf;
 import '../../data/climate.dart' show WeatherKind;
 import 'tower_spoils_view.dart';
@@ -253,7 +252,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   static const _arrivalPrefsKey = 'tower_arrival_seen';
   String? _arrivalSeen;
   bool _arrivalLoaded = false;
-  bool _arrivalFast = false;
   String? _arrivalUp;
 
   /// The ambush's banner up now (`seed:floor`), in place of the arrival
@@ -276,18 +274,15 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     try {
       final prefs = await SharedPreferences.getInstance();
       _arrivalSeen = prefs.getString(_arrivalPrefsKey);
-      _arrivalFast = prefs.getBool('tower_fast_rounds') ?? false;
     } catch (_) {}
     if (mounted) setState(() => _arrivalLoaded = true);
   }
 
-  /// Puts the pop-in up the first time [run]'s landing is reached. FAST
-  /// rounds skip it (the floors go by).
+  /// Puts the pop-in up the first time [run]'s landing is reached.
   void _maybeArrival(TowerRun run, TowerData data) {
     if (!_arrivalLoaded || _arrivalUp != null) return;
     if (towerLandingStepOf(run, data) == null) return;
     if (_checkRolling != null) return;
-    if (_arrivalFast || ref.read(towerFastRoundsProvider)) return;
     final key = '${run.seed}:${run.floor}';
     if (_arrivalSeen == key) return;
     _arrivalSeen = key;
@@ -358,32 +353,39 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final ahead = resting ? towerPick(run, data, null) : run;
     final floor = towerFloorOf(ahead, data);
     final windUps = towerFoeWindUpOf(ahead, data);
-    return TowerFoeBanner(
-      // A new one on each visit: the plate never shows on arrival.
-      key: ValueKey('foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
-      enabled: !_busy,
-      readable: !towerDiceUnreadable(ahead, data),
-      // A merchant's landing: the store is left as Back to the stair did,
-      // then the fight (v2.10.406).
-      onEnter: () => resting
-          ? _climbOn(run, data)
-          : _merchantNow(run, towerEventOf(run, data))
-              ? _fight(towerLeaveStore(run), data)
-              : _fight(run, data),
-      foes: [
-        for (var i = 0; i < floor.enemyIds.length; i++)
-          TowerFoeInfo(
-            floor.enemyIds[i],
-            '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
-            words:
-                '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
-            windUp: i < windUps.length && windUps[i] != null
-                ? tr(ref, 'tower_windup_plate')
-                    .replaceAll('{n}', '${windUps[i]}')
-                : null,
-          ),
-      ],
-    );
+    // Vica's first line points at the flag; tapping it is the answer.
+    return TowerVicaTarget(
+        id: 'flag',
+        child: Listener(
+            onPointerDown: (_) =>
+                ref.read(towerDiscoveryProvider.notifier).told('flag'),
+            child: TowerFoeBanner(
+              // A new one on each visit: the plate never shows on arrival.
+              key: ValueKey(
+                  'foe_banner_${run.floor}_${run.status.name}_$_fireVisit'),
+              enabled: !_busy,
+              readable: !towerDiceUnreadable(ahead, data),
+              // A merchant's landing: the store is left as Back to the stair did,
+              // then the fight (v2.10.406).
+              onEnter: () => resting
+                  ? _climbOn(run, data)
+                  : _merchantNow(run, towerEventOf(run, data))
+                      ? _fight(towerLeaveStore(run), data)
+                      : _fight(run, data),
+              foes: [
+                for (var i = 0; i < floor.enemyIds.length; i++)
+                  TowerFoeInfo(
+                    floor.enemyIds[i],
+                    '${(enemies[floor.enemyIds[i]] as Map?)?['enemyName'] ?? floor.enemyIds[i]}',
+                    words:
+                        '${(enemies[floor.enemyIds[i]] as Map?)?['description'] ?? ''}',
+                    windUp: i < windUps.length && windUps[i] != null
+                        ? tr(ref, 'tower_windup_plate')
+                            .replaceAll('{n}', '${windUps[i]}')
+                        : null,
+                  ),
+              ],
+            )));
   }
 
   /// The merchant's panel up on a merchant's landing (`seed:floor`), and the
@@ -527,8 +529,17 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     final gamble = index != null &&
         index < run.offer.length &&
         run.offer[index].kind == TowerRewardKind.gamble;
+    final fused = index != null &&
+            index < run.offer.length &&
+            run.offer[index].kind == TowerRewardKind.fuse
+        ? run.offer[index].id
+        : null;
     final next = towerPick(run, data, index, stat: stat);
     await ref.read(towerProvider.notifier).setRun(next);
+    // The merge, shown once it is done (two cards come together).
+    if (fused != null && mounted) {
+      await towerShowFuseMoment(context, ref, next, data, fused);
+    }
     // A gamble card turns over: what it was.
     final revealed = next.lastGamble;
     if (gamble && revealed != null && mounted) {
