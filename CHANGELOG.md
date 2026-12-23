@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.442+1524]
+
+- **The Tower's Steady dice roll like the others** (Core; QA's play of 2.10.411, the user's go). A Steady face locks itself as it lands, which ended a lone die's rerolls. In the Tower and the Green Descent, the six dice that had one (the cinder and vigil clan dice, and the iron, bulwark, headsman and chorus dice) now show a plain face worth 1 more instead, which you may still roll away. The story's Steady is unchanged.
+  - `towerDiceTable` / `towerPlainSteadyFace` in `lib/data/tower/tower_tables.dart` (every Tower and Descent hero reads its dice through it); guard: `tower_plain_steady_test`.
+  - The bot never kept a Steady face, so no simulator pin moves.
+
 ## [2.10.441+1523]
 
 - **The big-hit warning: a foe winding up says so, the round before it lands** (UX with Core's rule; QA's play of 2.10.411). In the Tower a foe that winds up a big hit (or holds one, or is about to release it) now shows an hourglass sign on its die and a "Big hit! / next turn" chip ("this turn" when it lands now), whatever the party's read, a Dark ground included. A tap says what to do: strike hard to break it, or guard. An Ambush's opening round stays blind; the story's fights still read wind-ups by Perception.
