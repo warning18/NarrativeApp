@@ -1324,12 +1324,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           ],
           keys: [for (var i = 0; i < offer.length; i++) Key('tower_card_$i')],
           lit: _has ? _held : -1,
-          // Rules 10: a rule or fuse card, dealt last, is drawn in front.
-          front: [
-                for (var i = 0; i < offer.length; i++)
-                  if (towerIsRareCard(offer[i])) i,
-              ].firstOrNull ??
-              offer.length ~/ 2,
+          // Rules 10: a rule or fuse card, dealt last, is drawn in front;
+          // a merge dealt beside a rule (#1779) comes in front of it, and
+          // the rule under it keeps a wider strip.
+          front: towerHandFrontOf(offer),
+          roomy: towerHandRareLayout >= 2 ? towerHandRoomyOf(offer) : -1,
+          small: towerHandRareLayout == 3 && towerHandRoomyOf(offer) >= 0,
           onTap: (k) => setState(() => _held = k),
           onLift: (k) => setState(() => _held = k),
           onSwipeUp: _choose,
@@ -1694,4 +1694,29 @@ List<({Widget icon, int count, bool always})>? towerCardContentsOf(
     default:
       return null;
   }
+}
+
+/// #1779's study: 0 today (the first rare card in front), 1 the last rare in
+/// front, 2 the last in front and a wider strip for the one under it, 3 the
+/// same with the resting cards a size smaller.
+int towerHandRareLayout = 2;
+
+/// The card a hand draws in front while none is lifted.
+int towerHandFrontOf(List<TowerReward> offer) {
+  final rare = [
+    for (var i = 0; i < offer.length; i++)
+      if (towerIsRareCard(offer[i])) i,
+  ];
+  if (rare.isEmpty) return offer.length ~/ 2;
+  return towerHandRareLayout == 0 ? rare.first : rare.last;
+}
+
+/// With two rare cards (a rule and a merge), the last one: the gap before it
+/// widens so the card under it reads. -1 otherwise.
+int towerHandRoomyOf(List<TowerReward> offer) {
+  final rare = [
+    for (var i = 0; i < offer.length; i++)
+      if (towerIsRareCard(offer[i])) i,
+  ];
+  return rare.length >= 2 ? rare.last : -1;
 }

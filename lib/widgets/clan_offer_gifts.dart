@@ -8,6 +8,8 @@
 //
 // These widgets only draw. What a card says, which gift is picked and what a
 // tap does stay with the offer dialog (offer_dialog.dart).
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/offers.dart';
@@ -347,6 +349,8 @@ class ClanHandFan extends StatelessWidget {
     required this.onTap,
     this.dimOthers = true,
     this.front = -1,
+    this.roomy = -1,
+    this.small = false,
     this.onLift,
     this.onSwipeUp,
   });
@@ -366,6 +370,14 @@ class ClanHandFan extends StatelessWidget {
   /// chosen.
   final int front;
 
+  /// The card whose gap before it is widened (#1779): the card under it
+  /// (a rule card beside a merge) shows more than a strip. -1: even steps.
+  final int roomy;
+
+  /// The resting cards a size smaller (a five-card hand on a narrow phone,
+  /// #1779): more of each shows.
+  final bool small;
+
   /// A card starts to lift under a drag, and one is swiped up to choose it.
   final void Function(int index)? onLift;
   final void Function(int index)? onSwipeUp;
@@ -379,6 +391,7 @@ class ClanHandFan extends StatelessWidget {
         );
 
   static const double _rest = 0.66;
+  static const double _restSmall = 0.56;
   static const double _up = 0.84;
 
   /// The hand's height: a card in hand, lifted; at rest the hand takes only
@@ -394,19 +407,36 @@ class ClanHandFan extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: LayoutBuilder(builder: (context, box) {
           final width = box.maxWidth;
-          const restW = _clanCardWidth * _rest;
+          final rest = small ? _restSmall : _rest;
+          final restW = _clanCardWidth * rest;
           const upW = _clanCardWidth * _up;
           final step =
               n <= 1 ? 0.0 : ((width - restW) / (n - 1)).clamp(0.0, 104.0);
-          final total = restW + step * (n - 1);
+          // A widened gap before [roomy], taken from the others' steps (each
+          // keeps three quarters of its even step, 22 px at the least).
+          var even = step, wide = step;
+          if (roomy > 0 && roomy < n && n > 2) {
+            final keep = math.max(22.0, step * 0.75);
+            wide = math.min(restW * 0.5, step * (n - 1) - (n - 2) * keep);
+            even = (step * (n - 1) - wide) / (n - 2);
+            if (wide < step || even < 0) {
+              wide = step;
+              even = step;
+            }
+          }
+          double at(int i) => i <= 0
+              ? 0
+              : even * (i - (i >= roomy && roomy > 0 ? 1 : 0)) +
+                  (i >= roomy && roomy > 0 ? wide : 0);
+          final total = restW + at(n - 1);
           final left0 = (width - total) / 2;
           Widget one(int i) {
             final isUp = lit == i;
-            final k = isUp ? _up : _rest;
+            final k = isUp ? _up : rest;
             final centre = (n - 1) / 2;
             final angle = (i - centre) * 0.11 * (isUp ? 0.25 : 1);
             final dim = dimOthers && lit >= 0 && !isUp;
-            final left = (left0 + step * i - (isUp ? (upW - restW) / 2 : 0))
+            final left = (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0))
                 .clamp(0.0, width - upW);
             return AnimatedPositioned(
               key: ValueKey('hand_slot_$i'),
