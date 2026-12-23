@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.446+1528]
+- **The Tower's rule texts say the Tower's rules** (Narrative, the user's go). In a Tower fight, the tips and glossary now describe how the Tower really plays:
+  - The Carver's Fury: each striking face adds 1 as it lands (rerolls too), and so does a blow that gets through, once a turn.
+  - Block and Defend faces fill your armour meter: blows drain it first, it carries from round to round up to its cap, and it is gone when the fight ends.
+  - The Kindler's Watchfire: each face that heals or gives mana, and each spell you cast, adds 1 fire; healing past full adds more.
+  - Only the words changed: the rules themselves are the same. Story fights keep their old texts.
+  - On large text, the tips that open over a fight icon no longer run off the screen: they open under or over the icon, wherever they fit (UX).
+
 ## [2.10.445+1527]
 
 - **A first climb that explains itself** (UX; QA's play of a new player, the user's go). For a player's very first climb of the Tower:
