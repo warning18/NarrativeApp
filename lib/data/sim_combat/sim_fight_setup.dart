@@ -155,7 +155,8 @@ extension _SimFightSetup on _SimFight {
                       c.level,
                     ) *
                     curveFor(entry).health *
-                    packMultiplier)
+                    packMultiplier *
+                    (_simPackRests(enemies.length) ? simPackHealth : 1.0))
                 .round(),
           );
           var damage = (scaledDamage(

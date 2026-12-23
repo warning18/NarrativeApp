@@ -1319,6 +1319,13 @@ DiceFaceResult _tamperedFace(
 bool simWindupReact = false;
 bool simWindupShown = false;
 bool simPackRestOn = false;
+
+/// [simPackRestOn] from this Tower floor (0: every floor), and the health
+/// of each foe of a pack of three or more on those floors (the counterweight).
+int simPackRestFrom = 0;
+double simPackHealth = 1.0;
+bool _simPackRests(int foes) =>
+    simPackRestOn && foes >= 3 && starterTowerFloor >= simPackRestFrom;
 bool simSteadyEndsRerolls = false;
 
 bool _landsSteady(SimCharacter c, DiceFaceResult raw, SignEffects s,

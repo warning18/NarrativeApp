@@ -126,6 +126,8 @@ import 'package:narrative_data_app/data/sim_combat.dart'
         simKindleCount,
         simKindleHealBurn,
         simKindleStarters,
+        simPackHealth,
+        simPackRestFrom,
         simPackRestOn,
         simRimeBuilds,
         simRimeFreezes,
@@ -389,6 +391,14 @@ void main() {
         simPackRestOn = true;
       case 'steady':
         simSteadyEndsRerolls = true;
+      default:
+        // packfrom:16, packhealth:1.2
+        if (item.startsWith('packfrom:')) {
+          simPackRestFrom = int.parse(item.substring(9));
+        }
+        if (item.startsWith('packhealth:')) {
+          simPackHealth = double.parse(item.substring(11));
+        }
     }
   }
   // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face

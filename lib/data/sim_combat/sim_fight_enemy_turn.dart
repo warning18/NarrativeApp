@@ -167,7 +167,7 @@ extension _SimFightEnemyTurn on _SimFight {
       for (final e in ens)
         if (e.isAlive) e
     ];
-    final resting = simPackRestOn && standing.length >= 3
+    final resting = _simPackRests(ens.length) && standing.length >= 3
         ? standing[rounds % standing.length]
         : null;
     for (final e in ens) {
