@@ -14,7 +14,11 @@ def breath(a,split,bx0,bx1):
         if y-1>=0:out[y-1,x]=a[y,x]
     # the pixel the rise opens: filled with the row below it, inside the body span only
     for x in range(bx0,bx1+1):
-        if out[split,x,3]==0 and a[split+1,x,3]>0 and a[split,x,3]>0:out[split,x]=a[split+1,x]
+        if out[split,x,3]==0 and a[split+1,x,3]>0 and a[split,x,3]>0:
+            below=a[split+1,x];above=out[split-1,x]           # above = the row that just rose from this one
+            lum=lambda p:int(p[0])+int(p[1])+int(p[2])
+            # the row below may be the dark outline of the collar or a belt: then take the cloth colour above, so no black line flashes
+            out[split,x]=above if (lum(below)<170 and lum(above)>=170) else below
     return out
 for v in ('east','north'):
     for k in ks:
