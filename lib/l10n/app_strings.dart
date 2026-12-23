@@ -6525,6 +6525,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_stun': {AppLanguage.en: 'Stun', AppLanguage.fr: 'Étourdit'},
   'face_kind_weaken': {AppLanguage.en: 'Weaken', AppLanguage.fr: 'Affaiblit'},
   'face_kind_empty': {AppLanguage.en: 'Blank', AppLanguage.fr: 'Vide'},
+  'face_kind_skill': {AppLanguage.en: 'Skill', AppLanguage.fr: 'Compétence'},
   'die_made_for_prefix': {
     AppLanguage.en: 'Made for',
     AppLanguage.fr: 'Conçu pour',
