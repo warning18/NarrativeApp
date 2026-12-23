@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.443+1525]
+
+- **The Kindler's spells feed the Watchfire** (Core; rules 24, the user's option A). In the Tower and the Green Descent, a spell the Kindler casts now adds to the Watchfire, and the Kindler's foes are a little stronger to match (×1.11, was ×1.10). A climb begun before keeps its old rules.
+  - Every unlock, 1,000 seeds: the Kindler wins 20.9% at Heat 0 (was 16.5%) and 9.8% at Heat 3 (was 5.3%); no unlocks 1.1% (was 0.9%). The other callings do not move.
+  - `towerRulesLive` 24, `towerKindlerSpellRules`, `towerR24ProfessionScale` (`lib/data/tower/tower_tables.dart`); the fight feeds the Watchfire in `fight_actions.dart`; the bot takes four spells for a Kindler. Guard: `tower_rules24_test`; pins re-measured.
+
 ## [2.10.442+1524]
 
 - **The Tower's Steady dice roll like the others** (Core; QA's play of 2.10.411, the user's go). A Steady face locks itself as it lands, which ended a lone die's rerolls. In the Tower and the Green Descent, the six dice that had one (the cinder and vigil clan dice, and the iron, bulwark, headsman and chorus dice) now show a plain face worth 1 more instead, which you may still roll away. The story's Steady is unchanged.
