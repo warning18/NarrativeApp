@@ -1,0 +1,36 @@
+{
+  "group_id": "9b997e53-a5be-44be-8135-c24a971b6e41",
+  "states": [
+    {
+      "character": {
+        "id": "998eea0c-2dcf-417b-a240-c1b30c8e93d8",
+        "name": "Idle",
+        "prompt": "a catacomb ghoul, a hunched emaciated corpse-eater with long arms in a ragged brown hood",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T13:41:46.931670+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T13:43:31.590663"
+}

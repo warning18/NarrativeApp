@@ -1,0 +1,36 @@
+{
+  "group_id": "e9f5698e-5340-49a0-9ad7-889e782ad981",
+  "states": [
+    {
+      "character": {
+        "id": "1ce0106e-e2cb-4dc1-b006-7f74157c7ed1",
+        "name": "Idle",
+        "prompt": "an unmade knight, an empty suit of dark steel armour with a sword and a purple cape",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T13:41:48.220712+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T13:43:32.461102"
+}
