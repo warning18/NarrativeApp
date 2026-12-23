@@ -565,18 +565,27 @@ double towerBotFuseWorth(SimCharacter hero, String recipeId, TowerData data) {
       damage: hero.baseDamage, caster: caster, maxHealth: hero.maxHealth);
   final tiers = {...hero.skillTiers}
     ..removeWhere((k, _) => r.inputs.contains(k));
-  final placed = simSkillAssignments(
-      faces: hero.diceFaces,
-      current: {
-        for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
-          if (!r.inputs.contains(value)) key: value,
-      },
-      unlocked: {
-        ...hero.unlockedSkillIds.difference(r.inputs.toSet()),
-        r.result
-      },
-      skills: data.skills,
-      tiers: tiers);
+  // The merge study's (b): the result on every face its halves held.
+  final placed = towerFuseBothFacesOverride &&
+          hero.diceSkillAssignments.values.any(r.inputs.contains)
+      ? {
+          for (final MapEntry(:key, :value)
+              in hero.diceSkillAssignments.entries)
+            key: r.inputs.contains(value) ? r.result : value,
+        }
+      : simSkillAssignments(
+          faces: hero.diceFaces,
+          current: {
+            for (final MapEntry(:key, :value)
+                in hero.diceSkillAssignments.entries)
+              if (!r.inputs.contains(value)) key: value,
+          },
+          unlocked: {
+            ...hero.unlockedSkillIds.difference(r.inputs.toSet()),
+            r.result
+          },
+          skills: data.skills,
+          tiers: tiers);
   final after = simDieValue(hero.diceFaces, placed, tiered(tiers),
       damage: hero.baseDamage, caster: caster, maxHealth: hero.maxHealth);
   return after - now;
