@@ -941,7 +941,7 @@ const double towerCompactHeaderH = 10000;
 const bool towerOddsOnPlate = false;
 
 double towerPanelSpare(double screenHeight) =>
-    (screenHeight - 700).clamp(0.0, 260.0) * 1.2;
+    (screenHeight - 700).clamp(0.0, 200.0) * 0.9;
 
 /// Vica's dock in the Tower fight (tower_vica.dart): shown only while
 /// nothing moves (no dice in the air, no foe's turn, no fast round), and the

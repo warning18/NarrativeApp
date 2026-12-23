@@ -44,8 +44,7 @@ void main() {
   });
 
   // One test for every case (a second one in a file leaks state).
-  testWidgets('the kept strip stands in place of the faces row',
-      (tester) async {
+  testWidgets('a lone die kept stays on its board; no strip', (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
@@ -128,29 +127,32 @@ void main() {
 
     towerPanelLayout.value = TowerPanelLayout.ordinary;
     await boot(5, 5, const Size(412, 915));
-    // Nothing kept yet: the strip says so, and no row of faces.
-    expect(find.byKey(const Key('tower_kept_strip')), findsOneWidget);
-    expect(find.text('No die kept'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Kept\n0/1$')), findsOneWidget);
+    // Nothing kept yet: no strip at all (a lone die has none), no faces row.
+    expect(find.byKey(const Key('tower_kept_strip')), findsNothing);
+    expect(find.text('No die kept'), findsNothing);
     expect(find.byKey(const Key('tower_face_strip')), findsNothing,
         reason: 'the faces row is gone: the long press shows the faces');
     expect(find.textContaining('Drag a die onto a fighter'), findsOneWidget,
         reason: 'the first round of a fight still says how to aim and keep');
+    expect(find.byKey(const ValueKey('die_held')), findsNothing);
     await shot('kept-0-412');
-    // Pick the die, then tap it again: it is kept, and sits in the strip.
+    // Pick the die, then tap it again: it is kept, and stays on its board
+    // under a solid ring.
     await tester.tap(tile.first);
     await settleRounds(tester, rounds: 8, realMs: 40);
     await tester.tap(tile.first);
     await settleRounds(tester, rounds: 12, realMs: 40);
-    expect(
-        find.byWidgetPredicate((w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('kept_die_')),
-        findsOneWidget,
-        reason: 'the kept die stands in the strip');
-    expect(find.text('No die kept'), findsNothing);
-    expect(find.textContaining(RegExp(r'^Kept\n1/1$')), findsOneWidget);
+    expect(find.byKey(const ValueKey('die_held')), findsOneWidget,
+        reason: 'the kept die keeps its place, under its ring');
+    expect(find.byKey(const Key('tower_kept_strip')), findsNothing);
     await shot('kept-1-412');
+    // A double tap puts it back.
+    await tester.tap(tile.first);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(tile.first);
+    await settleRounds(tester, rounds: 12, realMs: 40);
+    expect(find.byKey(const ValueKey('die_held')), findsNothing,
+        reason: 'a double tap put it back');
     expect(tester.takeException(), isNull);
   });
 }

@@ -1008,7 +1008,7 @@ extension _FightBoardView on _FightScreenState {
                                 Text(
                                   _towerHintInStrip(acting) ||
                                           (TowerPanelStyle.of(context) &&
-                                              size.height < 150)
+                                              size.height < 108)
                                       ? ''
                                       : hintText,
                                   textAlign: TextAlign.center,

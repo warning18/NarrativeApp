@@ -1,5 +1,6 @@
 // A phone under 700 px tall (320 x 640, 2.10.432): the dice board is short,
-// so its hint is said in the Kept strip and nothing lies over the die.
+// and nothing lies over the die (no Kept strip for a lone die since the zones
+// round; the hint is left out when the board has no room for it).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,7 +10,8 @@ import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
 
 void main() {
-  testWidgets('the hint goes in the Kept strip on a short phone',
+  testWidgets(
+      'on a short phone nothing lies over the die, and there is no strip',
       (tester) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/ux_short_board', AppLanguage.en);
@@ -26,10 +28,19 @@ void main() {
       await tester.tap(enter.last);
     }
     await rig.settle(70);
-    final hint = find.byKey(const Key('tower_kept_hint'));
-    expect(hint, findsOneWidget);
-    final strip = tester.getRect(find.byKey(const Key('tower_kept_strip')));
-    expect(strip.contains(tester.getCenter(hint)), isTrue,
-        reason: 'the hint is in the strip, under the board');
+    // No strip on a lone die; the hint, when the board has room for it, never
+    // lies over the die.
+    expect(find.byKey(const Key('tower_kept_strip')), findsNothing);
+    expect(find.byKey(const Key('tower_kept_hint')), findsNothing);
+    final die = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('die_cube_'));
+    expect(die, findsWidgets);
+    final dieRect = tester.getRect(die.first);
+    for (final t in find.textContaining('die').evaluate()) {
+      final r = tester.getRect(find.byWidget(t.widget));
+      expect(r.overlaps(dieRect), isFalse,
+          reason: 'no word lies over the die: ${(t.widget as Text).data}');
+    }
   });
 }
