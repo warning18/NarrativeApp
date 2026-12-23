@@ -57,7 +57,11 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
 
   bool _done(PracticeStep step) => switch (step.until) {
         null => false,
-        PracticeUntil.meterFull => practiceMeterFull(widget.calling),
+        // Or the round played it already (a last reroll confirming by
+        // itself spends the full meter): with no Next, never stuck.
+        PracticeUntil.meterFull => practiceMeterFull(widget.calling) ||
+            widget.signals.countOf(PracticeUntil.confirmed) >
+                (_baseline[PracticeUntil.confirmed] ?? 0),
         final cue => widget.signals.countOf(cue) > (_baseline[cue] ?? 0),
       };
 
@@ -130,7 +134,10 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         counter: tr(ref, 'practice_counter')
             .replaceAll('{n}', '${_index + 1}')
             .replaceAll('{total}', '${_steps.length}'),
-        nextLabel: tr(ref, _last ? 'practice_end' : 'practice_next'),
+        // A step that asks for a gesture waits for it (#1747): no Next.
+        nextLabel: _step.until != null && !_last
+            ? ''
+            : tr(ref, _last ? 'practice_end' : 'practice_next'),
         skipLabel: tr(ref, 'practice_skip'),
         onNext: _next,
         onSkip: _end,

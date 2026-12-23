@@ -426,8 +426,11 @@ void main() {
       'the Dice tab shows it, as the fight rolls it, after a reload too',
       // Seed 10 since v2.10.382 (the Tower's skill pools no longer deal the
       // skills a hero never earns that way): seed 4's mage with two dice
-      // never drew a skill card at a Level Up table after it.
-      (tester) => guard(tester, 'mage', 10, twoDice: true));
+      // never drew a skill card at a Level Up table after it. Seed 11 since
+      // v2.10.440 (the preselected face sets new skills on a plain face, so
+      // the bot's climb changes): seed 10's mage with two dice no longer
+      // reaches a Level Up table that deals a skill card.
+      (tester) => guard(tester, 'mage', 11, twoDice: true));
 
   testWidgets(
       'a warrior places a skill on a numbered face: the Dice tab shows it, '
