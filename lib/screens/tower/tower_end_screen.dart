@@ -25,6 +25,7 @@ import 'tower_marks_text.dart';
 import 'tower_clan_rank_view.dart' show TowerClanEndCard;
 import 'tower_mastery_view.dart';
 import 'tower_start_screen.dart';
+import 'tower_close_line.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
@@ -183,7 +184,17 @@ class _TowerEndBody extends ConsumerWidget {
                                   key: const Key('tower_end_fight_left'),
                                   style: paper.bodyLarge
                                       ?.copyWith(fontWeight: FontWeight.w700)))
-                          : null,
+                          // How close the fall was, only when truly close
+                          // (2.10.437).
+                          : switch (towerCloseLine(ref, run)) {
+                              final close? => Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(close,
+                                      key: const Key('tower_end_close'),
+                                      style: paper.bodyLarge?.copyWith(
+                                          fontStyle: FontStyle.italic))),
+                              null => null,
+                            },
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
