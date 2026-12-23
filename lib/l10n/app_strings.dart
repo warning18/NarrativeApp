@@ -1494,6 +1494,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The Ashen Tower · floor {n}',
     AppLanguage.fr: 'La Tour de Cendre · étage {n}',
   },
+  // The same line in the Green Descent (2.10.438, QA #1728).
+  'descent_fight_ground': {
+    AppLanguage.en: 'The Green Descent · Depth {n}',
+    AppLanguage.fr: 'La Descente verte · Profondeur {n}',
+  },
+  // The same, when the full line does not fit.
+  'descent_fight_ground_short': {
+    AppLanguage.en: 'Green Descent · depth {n}',
+    AppLanguage.fr: 'Descente verte · prof. {n}',
+  },
   // The Tower's floor events (floor events PR 1): the setback's test, the
   // rival, how an event ended, a floor met again. Narrative words them.
   // The pop-ins of the ambush and the sudden events (UX, 6 December 2026: A for
@@ -2458,6 +2468,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Climb again, same hero',
     AppLanguage.fr: 'Gravir de nouveau, même héros',
   },
+  // The same two buttons for a Green Descent (2.10.435, Narrative's words).
+  'descent_again_same': {
+    AppLanguage.en: 'Go down again, same hero',
+    AppLanguage.fr: 'Redescendre, même héros',
+  },
+  'descent_continue': {
+    AppLanguage.en: 'Continue the descent',
+    AppLanguage.fr: 'Reprendre la descente',
+  },
   'tower_marks_name': {
     AppLanguage.en: 'Ash Marks',
     AppLanguage.fr: 'Marques de cendre',
@@ -2525,6 +2544,20 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'L’escalier garde ce que vous n’avez pu porter. Vous avez atteint l’étage {n}.',
   },
+  // The honest so-close line after a fall (2.10.437; Narrative’s words).
+  'tower_close_had': {
+    AppLanguage.en: '{enemy} had {n} health left.',
+    AppLanguage.fr: '{enemy} avait encore {n} de santé.',
+  },
+  'tower_close_one_more': {
+    AppLanguage.en: 'One more hit, and {enemy} would have fallen: {n} health.',
+    AppLanguage.fr:
+        'Un coup de plus, et {enemy} tombait\u00a0: il lui restait {n} de santé.',
+  },
+  'tower_close_boss': {
+    AppLanguage.en: '{enemy} stood on {n} health. The Tower keeps its own.',
+    AppLanguage.fr: '{enemy} tenait sur {n} de santé. La Tour garde les siens.',
+  },
   'tower_victory': {
     AppLanguage.en:
         'The top. No door, only sky, and the whole climb behind you.',
@@ -2540,6 +2573,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_fight_left': {
     AppLanguage.en: 'You left the fight: it counts as lost.',
     AppLanguage.fr: 'Vous avez quitté le combat : il compte comme perdu.',
+  },
+  // v2.10.436 (#1742): the app closed mid-fight; the fight starts over as
+  // it began, with the same dice (Narrative's words).
+  'tower_fight_resumed': {
+    AppLanguage.en:
+        'The app was closed mid-fight: it starts over, with the same dice.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat\u00a0: il recommence, avec les mêmes dés.",
+  },
+  // The last of the two restarts (towerFightRestartsMax): a warning
+  // (Narrative's words).
+  'tower_fight_resumed_last': {
+    AppLanguage.en:
+        'The app was closed again: the fight starts over, with the same dice. One more close, and the climb is lost.',
+    AppLanguage.fr:
+        "L’application a encore été fermée\u00a0: le combat recommence, avec les mêmes dés. Une fermeture de plus, et l’ascension est perdue.",
+  },
+  // The third close (towerFightRestartsMax used): the end screen, in place
+  // of 'tower_fight_left' (Narrative's words).
+  'tower_fight_closed_third': {
+    AppLanguage.en:
+        'The app was closed mid-fight a third time: the fight is lost, and the climb ends.',
+    AppLanguage.fr:
+        "L’application a été fermée en plein combat une troisième fois\u00a0: le combat est perdu et l’ascension s’achève.",
   },
   'tower_left': {
     AppLanguage.en: 'You left the Tower on floor {n}.',
@@ -3269,6 +3326,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_cleared': {
     AppLanguage.en: 'Floor {n} cleared',
     AppLanguage.fr: 'Étage {n} vaincu',
+  },
+  'tower_boon_title': {
+    AppLanguage.en: 'Your boon',
+    AppLanguage.fr: 'Votre faveur',
+  },
+  'tower_boon_choose': {
+    AppLanguage.en: 'Choose one of three',
+    AppLanguage.fr: 'Choisissez-en une sur trois',
   },
   'tower_choose_one': {
     AppLanguage.en: 'Choose one reward',
@@ -4282,6 +4347,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'releases next',
     AppLanguage.fr: 'libéré au prochain tour',
   },
+  // A foe winding up a big hit, always shown in the Tower (2.10.441): its
+  // chip’s two words, and the sentence a tap opens.
+  'foe_windup_title': {
+    AppLanguage.en: 'Big hit!',
+    AppLanguage.fr: 'Gros coup\u00a0!',
+  },
+  'foe_windup_next': {
+    AppLanguage.en: 'next turn',
+    AppLanguage.fr: 'au prochain tour',
+  },
+  'foe_windup_now': {
+    AppLanguage.en: 'this turn',
+    AppLanguage.fr: 'ce tour-ci',
+  },
+  'foe_windup_line': {
+    AppLanguage.en: 'Big hit next turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup au prochain tour\u00a0: frappez fort pour le briser, ou gardez-vous.',
+  },
+  'foe_windup_line_now': {
+    AppLanguage.en: 'Big hit this turn: strike hard to break it, or guard.',
+    AppLanguage.fr:
+        'Gros coup ce tour-ci\u00a0: frappez fort pour le briser, ou gardez-vous.',
+  },
   'foe_die_damage': {
     AppLanguage.en: 'Damage',
     AppLanguage.fr: 'Dégâts',
@@ -4534,8 +4623,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 4 (the redesigned perk); the line above stays for rules-3 climbs.
   'tower_perk_keen_eye_line_r4': {
-    AppLanguage.en: 'Loot comes from a better chest on the lower floors.',
-    AppLanguage.fr: 'Le butin vient d’un meilleur coffre dans les étages bas.',
+    AppLanguage.en: 'You see what every face-down card holds.',
+    AppLanguage.fr: 'Vous voyez ce que contient chaque carte face cachée.',
   },
   'tower_perk_free_hand': {
     AppLanguage.en: 'Free hand',
@@ -9476,6 +9565,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'the face can\'t be rerolled once it lands, and is worth 1 more.',
     AppLanguage.fr:
         'la face ne peut pas être relancée une fois tombée, et vaut 1 de plus.',
+  },
+  // The Tower Carver's Guard worth 1 more (carver_bastion.dart, v2.10.439).
+  'tower_face_name': {
+    AppLanguage.en: 'Carved Guard',
+    AppLanguage.fr: 'Garde gravée',
+  },
+  'tower_face_desc': {
+    AppLanguage.en: 'A Guard worth 1 more.',
+    AppLanguage.fr: 'Une garde qui vaut 1 de plus.',
   },
   'combo_flank': {
     AppLanguage.en: 'Flank',

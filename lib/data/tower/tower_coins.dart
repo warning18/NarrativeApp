@@ -337,7 +337,7 @@ List<TowerReward> towerRunOfferFor(
           ? towerFourthCardExtra
           : 0,
       rarityBonus:
-          run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0,
+          towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0,
       oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
     );
   }
@@ -366,7 +366,7 @@ List<TowerReward> towerRunOfferFor(
         ? towerFourthCardExtra
         : 0,
     rarityBonus:
-        run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0,
+        towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0,
     oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
   );
 }
@@ -405,6 +405,14 @@ const String towerPerkEarlyWord = 'early_word';
 const String towerPerkOldFriend = 'old_friend';
 const String towerPerkSecondWind = 'second_wind';
 const String towerPerkKeenEye = 'keen_eye';
+
+/// Whether [run]'s Keen eye raises the first boon's rarity: rules 1 to 3
+/// only. From rules 4 the perk was a better chest on the lower floors, and
+/// from v2.10.433 it reads what every gamble card holds
+/// (towerGambleHintOf), nothing else (Core's mechanics report: the chest
+/// and the rarity cost a climb 2.3 points; the read +0.4).
+bool towerKeenEyeRaisesRarity(TowerRun run) =>
+    run.wears(towerPerkKeenEye) && !towerRoundTwoOf(run.rules);
 const String towerPerkFreeHand = 'free_hand';
 const String towerPerkFourthCard = 'fourth_card';
 

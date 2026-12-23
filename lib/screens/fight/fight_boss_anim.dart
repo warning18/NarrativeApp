@@ -37,6 +37,12 @@ const Set<String> bossAnimIds = {
   'void_manifestation',
   'inquisition_penitent',
   'void_sovereign',
+  // The Green Descent's guardians (Art's hand-off for QA #1728, 2.10.438),
+  // drawn facing the left where the hero stands: never flipped in code.
+  'descent_moss_warden',
+  'descent_stone_sentinel',
+  'descent_bone_keeper',
+  'descent_waking_finger',
 };
 
 /// Frames per strip, and the speed of each clip (Art's json).

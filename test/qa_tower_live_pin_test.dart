@@ -279,8 +279,17 @@ void main() {
   // v2.10.430: floor 21 as a slope (tower_upper_slope.dart, the upper foes'
   // extra health over floors 21 to 24), on top of 426: these were
   // 3 / 87 / 7075 and 72 / 361 / 11545.
-  const none = (top: 3, floor20: 87, floorSum: 7076);
-  const all = (top: 73, floor20: 361, floorSum: 11559);
+  // v2.10.439 (the Carver's Tower Face no longer keeps itself: a Guard of 2,
+  // not Steady; the sim never applied the self-keep, so only a Hex, which
+  // now may roll that face again, moves the bot): these were 3 / 87 / 7076
+  // and 73 / 361 / 11559.
+  // v2.10.440 (the preselected face rates a skill on a plain face as the
+  // fight plays it, so the bot sets new skills on a plain Guard or Strike
+  // instead of overwriting one it holds; the sweep: +3.2 at Heat 0 and +1.7
+  // at Heat 3 on average, docs/proposals/tower-complexity-by-floor.md
+  // section 4): these were 3 / 92 / 7171 and 72 / 366 / 11613.
+  const none = (top: 8, floor20: 103, floorSum: 7475);
+  const all = (top: 92, floor20: 386, floorSum: 12007);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

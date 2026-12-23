@@ -845,6 +845,7 @@ extension _FightControls on _FightScreenState {
                   ? Palette.flame.shade900
                   : Palette.aimGreen,
           anchor: _memberAimKey(heroes.first.id),
+          middle: !FigureAnchors.hasSprite(_figureKey(heroes.first.id)),
         ),
       PayoffFlare(
           trigger: _payoffFlare,
@@ -854,6 +855,7 @@ extension _FightControls on _FightScreenState {
             builder: (context, _, __) {
               if (_inker) {
                 return CoreBar(
+                  onDark: TowerPanelStyle.of(context),
                   title: tr(ref, 'edge_label'),
                   pip: CorePip.dagger,
                   count: _inkerEdge,
@@ -873,6 +875,7 @@ extension _FightControls on _FightScreenState {
               if (_kindler) {
                 final cap = _fireApi?.cap() ?? 0;
                 return CoreBar(
+                  onDark: TowerPanelStyle.of(context),
                   title: tr(ref, 'fire_label'),
                   pip: CorePip.flame,
                   count: _core.fire.clamp(0, cap),
@@ -894,6 +897,7 @@ extension _FightControls on _FightScreenState {
                 );
               }
               return CoreBar(
+                onDark: TowerPanelStyle.of(context),
                 title: tr(ref, 'aim_label'),
                 pip: CorePip.reticle,
                 count: _trackerAim,
@@ -993,6 +997,7 @@ extension _FightControls on _FightScreenState {
                     trigger: _payoffFlare,
                     enabled: _effectsOn,
                     child: FuryMeter(
+                      onDark: TowerPanelStyle.of(context),
                       fury: fury,
                       overflow: _carverOverflow,
                       spend: spend,
@@ -1031,6 +1036,7 @@ extension _FightControls on _FightScreenState {
     bool gain = false,
   }) {
     return FuryChip(
+      onDark: TowerPanelStyle.of(context),
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
       name: name,
@@ -1097,6 +1103,7 @@ extension _FightControls on _FightScreenState {
       }
     }
     return PoolMeter(
+      onDark: TowerPanelStyle.of(context),
       mana: _mana,
       maxMana: _maxMana,
       overflow: _drawerOverflow,
