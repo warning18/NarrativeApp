@@ -292,8 +292,29 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
       if (skills[key] is Map<String, dynamic> && value > 0)
         key: applySkillTier(skills[key] as Map<String, dynamic>, value),
   };
-  double worth(Map<String, String> a) => simDieValue(faces, a, tiered,
-      damage: damage, caster: caster, maxHealth: maxHealth);
+  double worth(Map<String, String> a) =>
+      simDieValue(towerNeighbourFaces(faces, a), a, tiered,
+          damage: damage, caster: caster, maxHealth: maxHealth);
+  // Rule C: on a face holding a skill of the same element, the new skill
+  // one rank up (the old one kept, off the die).
+  double worthOn(int i) {
+    final held = current['$i'] ?? '';
+    final a = {...current, '$i': skillId};
+    if (!towerSecondLayerOn ||
+        held.isEmpty ||
+        !towerSameLayer(skills, held, skillId) ||
+        skills[skillId] is! Map<String, dynamic>) {
+      return worth(a);
+    }
+    final up = {
+      ...tiered,
+      skillId: applySkillTier(
+          skills[skillId] as Map<String, dynamic>, (tiers[skillId] ?? 0) + 1),
+    };
+    return simDieValue(towerNeighbourFaces(faces, a), a, up,
+        damage: damage, caster: caster, maxHealth: maxHealth);
+  }
+
   final base = worth(current);
   // A caster's mana skill on a face (the mage's Channel) feeds its spells:
   // never the pick to replace (Batch A's sweep: the pick took the mage's
@@ -316,7 +337,7 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
     if (caster && (faces[i]['type'] == 'Mana' || holdsMana(i))) continue;
     if (isOpenSkillFace(faces[i]) &&
         (current['$i'] == null || current['$i']!.isEmpty)) {
-      final gain = worth({...current, '$i': skillId}) - base;
+      final gain = worthOn(i) - base;
       if (gain > openGain) {
         open = i;
         openGain = gain;
@@ -328,7 +349,7 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
     // still choose it). Without this the pick took the mage's mana for a
     // skill, the mage 8 points weaker (Batch A's sweep, v2.10.197).
     if (caster && (faces[i]['type'] == 'Mana' || holdsMana(i))) continue;
-    final gain = worth({...current, '$i': skillId}) - base;
+    final gain = worthOn(i) - base;
     final open = isOpenSkillFace(faces[i]) &&
         (current['$i'] == null || current['$i']!.isEmpty);
     if (gain > bestGain + 1e-9 || (open && gain >= bestGain && gain > 0)) {
@@ -369,6 +390,59 @@ TowerRun towerPlaceSkill(TowerRun run, TowerData data, int faceIndex,
   ]);
 }
 
+/// The placement study's rule B, "neighbours" (sim only; 0 is off): each
+/// skill set on the die adds this much to the number of each plain face
+/// next to it on the ring.
+int towerNeighbourBonus = 0;
+
+/// The placement study's rule C, "second layer" (sim only): a skill set on a
+/// face holding a skill of the same element keeps the old one (still known)
+/// and enters one rank up.
+bool towerSecondLayerOn = false;
+
+/// Whether skills [a] and [b] go together for rule C: the same element.
+bool towerSameLayer(Map<String, dynamic> skills, String a, String b) {
+  final x = skills[a], y = skills[b];
+  if (x is! Map || y is! Map) return false;
+  return (x['element'] ?? 'None').toString() ==
+      (y['element'] ?? 'None').toString();
+}
+
+/// [faces] with rule B applied for [assigned]: each plain face's number
+/// raised by [towerNeighbourBonus] per skill next to it (from its own
+/// number, kept as 'baseValue', so it can be applied again).
+List<Map<String, dynamic>> towerNeighbourFaces(
+    List<Map<String, dynamic>> faces, Map<String, String> assigned) {
+  if (towerNeighbourBonus <= 0) return faces;
+  final n = faces.length;
+  final out = [
+    for (final f in faces)
+      f.containsKey('baseValue') ? {...f, 'value': f['baseValue']} : f,
+  ];
+  for (var i = 0; i < n; i++) {
+    if ((assigned['$i'] ?? '').isEmpty) continue;
+    for (final j in {(i - 1 + n) % n, (i + 1) % n}) {
+      if (j == i || !isBasicFace(out[j]) || (assigned['$j'] ?? '').isNotEmpty) {
+        continue;
+      }
+      final base = (out[j]['baseValue'] ?? out[j]['value'] ?? 0) as num;
+      out[j] = {
+        ...out[j],
+        'baseValue': base,
+        'value': ((out[j]['value'] ?? 0) as num) + towerNeighbourBonus,
+      };
+    }
+  }
+  return out;
+}
+
+/// The placement study's hooks (sim only): another face pick than the bot's
+/// (null: the bot's), and a trace of each pick.
+int? Function(TowerRun run, SimCharacter hero, String skillId, TowerData data)?
+    towerFacePickOverride;
+void Function(TowerRun run, SimCharacter hero, String skillId, int pick,
+    TowerData data)? towerPlacementTrace;
+
 /// [run] with every waiting skill placed on the bot's face.
 TowerRun towerBotPlaceSkills(TowerRun run, TowerData data) {
   var next = run;
@@ -376,9 +450,10 @@ TowerRun towerBotPlaceSkills(TowerRun run, TowerData data) {
     final hero = towerHeroOf(next, data);
     final skillId = towerPendingSkillOf(next, data, hero: hero);
     if (skillId == null) return next;
-    final placed = towerPlaceSkill(
-        next, data, towerBotSkillFace(hero, skillId, data),
-        hero: hero);
+    final pick = towerFacePickOverride?.call(next, hero, skillId, data) ??
+        towerBotSkillFace(hero, skillId, data);
+    towerPlacementTrace?.call(next, hero, skillId, pick, data);
+    final placed = towerPlaceSkill(next, data, pick, hero: hero);
     if (identical(placed, next)) return next;
     next = placed;
   }
@@ -410,6 +485,15 @@ void towerApplySkillPlacements(
   final waiting = _unplacedSkills(run);
   if (placements.isEmpty && waiting.isEmpty) return;
   final lost = towerLostSkillsOf(run);
+  if (towerSecondLayerOn) {
+    for (final p in placements) {
+      if (p.replaced.isNotEmpty &&
+          p.face != towerSkillKeptOff &&
+          towerSameLayer(skills, p.replaced, p.skill)) {
+        lost.remove(p.replaced);
+      }
+    }
+  }
   hero.unlockedSkillIds.removeAll(lost);
   for (final id in lost) {
     hero.skillTiers.remove(id);
@@ -460,6 +544,18 @@ void towerApplySkillPlacements(
     },
     skills,
   );
+  if (towerSecondLayerOn) {
+    for (final p in placements) {
+      if (lost.contains(p.skill) || p.face == towerSkillKeptOff) continue;
+      if (p.replaced.isNotEmpty &&
+          towerSameLayer(skills, p.replaced, p.skill)) {
+        hero.skillTiers[p.skill] = (hero.skillTiers[p.skill] ?? 0) + 1;
+      }
+    }
+  }
+  if (towerNeighbourBonus > 0) {
+    hero.diceFaces = towerNeighbourFaces(faces, hero.diceSkillAssignments);
+  }
 }
 
 /// The skills on the faces of [run]'s owned die [dieId], by face index, as

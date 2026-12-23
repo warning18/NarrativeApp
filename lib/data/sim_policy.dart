@@ -6,8 +6,15 @@
 // measured with it); [SimPolicy.competent] plays those choices the way a
 // competent real player would, so its numbers read as "the game for
 // someone who plays it well"; [SimPolicy.typical] sits between them.
+import 'dart:math' show max;
+
 import '../combat/combat_engine.dart'
-    show applySkillTier, elementFieldPrefixes, elementMultiplierFor;
+    show
+        applySkillTier,
+        channeledPower,
+        elementFieldPrefixes,
+        elementMultiplierFor,
+        faceMarkShare;
 import '../combat/dice_faces.dart' show isOpenSkillFace;
 import '../combat/face_element.dart' show faceHitElement;
 import '../combat/face_keywords.dart';
@@ -281,6 +288,11 @@ const double simFightRounds = 6.8;
 /// chapters (6.0 to 7.5): what a Pain strike's health costs.
 const double simHealthPerDamage = 6.5;
 
+/// The placement study's fix F (sim only; false is today): [simFaceValue]
+/// rates a skill set on a basic face, which today it rates as the face alone
+/// (so the bot and the recommended face never chose a plain face).
+bool simPlainSkillValueOn = false;
+
 /// What a point of health is worth in [simDieValue]'s units (a Heal face's).
 const double _simHealthWorth = 0.7;
 
@@ -328,6 +340,29 @@ double simFaceValue(
     return worth;
   }
 
+  // A skill set on a basic face (the placement study's fix F, sim only):
+  // the skill at channeled power, with what the face keeps (today's floor,
+  // or rule A's share on top).
+  final held = assignments['$i'] ?? '';
+  if (simPlainSkillValueOn &&
+      held.isNotEmpty &&
+      (type == 'Attack' ||
+          type == 'Defend' ||
+          type == 'Heal' ||
+          type == 'Mana')) {
+    final own = switch (type) {
+      'Attack' => strike(damage + v),
+      'Defend' => v * 0.8,
+      'Heal' => v * 0.7,
+      _ => caster ? v * 1.5 : 0.0,
+    };
+    final skill = _isManaSkill(skills, held)
+        ? (caster ? 2.0 : 0.0)
+        : strike(damage + simSkillScore(skills[held] as Map<String, dynamic>?));
+    final cast = skill * channeledPower;
+    if (faceMarkShare > 0) return cast + faceMarkShare * own;
+    return type == 'Attack' || type == 'Heal' ? max(cast, own) : cast;
+  }
   return switch (type) {
     'Attack' => strike(damage + v),
     'Defend' => v * 0.8,

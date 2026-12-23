@@ -20,10 +20,19 @@
 // worth.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show Random;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/dice_faces.dart'
-    show skillRarity, skillRarityFaceLimitsOverride;
+    show
+        isBasicFace,
+        isOpenSkillFace,
+        skillRarity,
+        skillRarityFaceLimitsOverride;
+import 'package:narrative_data_app/data/sim_policy.dart'
+    show simDieValue, simPlainSkillValueOn;
+import 'package:narrative_data_app/combat/combat_engine.dart'
+    show faceMarkShare;
 
 import 'package:narrative_data_app/combat/drawer_rime.dart'
     show
@@ -346,6 +355,111 @@ void main() {
     skillRarityFaceLimitsOverride = {
       for (final kv in faces.split(','))
         kv.split(':').first: int.parse(kv.split(':').last),
+    };
+  }
+  // TOWER_SWEEP_PLACE=F,A:0.5,B:1,C: the placement study's rules (F the
+  // valuation fix; A the face's mark share; B the neighbour bonus; C the
+  // second layer).
+  for (final rule in sweepEnv('TOWER_SWEEP_PLACE', '').split(',')) {
+    final [name, ...arg] = rule.split(':');
+    switch (name) {
+      case 'F':
+        simPlainSkillValueOn = true;
+      case 'A':
+        faceMarkShare = double.parse(arg.first);
+      case 'B':
+        towerNeighbourBonus = int.parse(arg.first);
+      case 'C':
+        towerSecondLayerOn = true;
+    }
+  }
+  // TOWER_SWEEP_FACEPICK=random|worst|lowplain: the placement study's face
+  // pick (random among the faces offered; the one the bot rates lowest; the
+  // bot's, but a plain face of value 1-2 first when one is free).
+  final facePick = sweepEnv('TOWER_SWEEP_FACEPICK', '');
+  if (facePick.isNotEmpty) {
+    towerFacePickOverride = (run, hero, skillId, data) {
+      final faces = hero.diceFaces;
+      final offered = towerSkillFaceIndexes(
+          faces, hero.diceSkillAssignments, skillId, data.skills);
+      if (offered.isEmpty) return null;
+      switch (facePick) {
+        case 'random':
+          final r = Random(run.seed * 7919 + run.floor * 31 + skillId.hashCode);
+          return offered[r.nextInt(offered.length)];
+        case 'worst':
+          final base = simDieValue(
+              faces, hero.diceSkillAssignments, data.skills,
+              damage: hero.baseDamage, caster: hero.knownSpells.isNotEmpty);
+          int? worst;
+          var worstGain = double.infinity;
+          for (final i in offered) {
+            final g = simDieValue(faces,
+                    {...hero.diceSkillAssignments, '$i': skillId}, data.skills,
+                    damage: hero.baseDamage,
+                    caster: hero.knownSpells.isNotEmpty) -
+                base;
+            if (g < worstGain) {
+              worst = i;
+              worstGain = g;
+            }
+          }
+          return worst;
+        case 'lowplain':
+          final bot = towerBotSkillFace(hero, skillId, data);
+          if (bot >= 0 && isOpenSkillFace(faces[bot])) return bot;
+          final plain = [
+            for (final i in offered)
+              if (isBasicFace(faces[i]) &&
+                  (hero.diceSkillAssignments['$i'] ?? '').isEmpty &&
+                  faces[i]['type'] != 'Mana' &&
+                  ((faces[i]['value'] as num?) ?? 9) <= 2)
+                i,
+          ]..sort((a, b) => ((faces[a]['value'] as num?) ?? 0)
+              .compareTo((faces[b]['value'] as num?) ?? 0));
+          return plain.isEmpty ? bot : plain.first;
+      }
+      return null;
+    };
+  }
+  // TOWER_SWEEP_PLACETRACE=path: each placement, the faces and the gain the
+  // bot rates for each face offered.
+  final placeTrace = sweepEnv('TOWER_SWEEP_PLACETRACE', '');
+  if (placeTrace.isNotEmpty) {
+    final traceSink = File(placeTrace)..writeAsStringSync('');
+    towerPlacementTrace = (run, hero, skillId, pick, data) {
+      final faces = hero.diceFaces;
+      final caster = hero.knownSpells.isNotEmpty;
+      final base = simDieValue(faces, hero.diceSkillAssignments, data.skills,
+          damage: hero.baseDamage, caster: caster);
+      final offered = towerSkillFaceIndexes(
+          faces, hero.diceSkillAssignments, skillId, data.skills);
+      traceSink.writeAsStringSync(
+          '${jsonEncode({
+                'seed': run.seed,
+                'calling': hero.professionId,
+                'floor': run.floor,
+                'skill': skillId,
+                'die': hero.diceId,
+                'faces': [
+                  for (var i = 0; i < faces.length; i++)
+                    '${faces[i]['type']}${faces[i]['value'] ?? ''}'
+                        '${(hero.diceSkillAssignments['$i'] ?? faces[i]['linkedSkillID'] ?? '').toString().isEmpty ? '' : ':${hero.diceSkillAssignments['$i'] ?? faces[i]['linkedSkillID']}'}',
+                ],
+                'gain': {
+                  for (final i in offered)
+                    '$i': (simDieValue(
+                                faces,
+                                {...hero.diceSkillAssignments, '$i': skillId},
+                                data.skills,
+                                damage: hero.baseDamage,
+                                caster: caster) -
+                            base)
+                        .toStringAsFixed(2),
+                },
+                'pick': pick,
+              })}\n',
+          mode: FileMode.append);
     };
   }
   // TOWER_SWEEP_PERKS=id,...: the perks every climb wears.

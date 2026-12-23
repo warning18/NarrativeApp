@@ -55,6 +55,11 @@ const Map<String, String> elementFieldPrefixes = {
 /// die of six top skills outclass the dice built around them.
 const double channeledPower = 0.7;
 
+/// The placement study's rule A, "the face leaves its mark" (sim only; 0 is
+/// off, today): a skill on a basic face also keeps this share of what the
+/// face did on its own, added on top (in place of today's floor).
+double faceMarkShare = 0;
+
 class DiceFaceResult {
   const DiceFaceResult({
     required this.faceIndex,
@@ -371,17 +376,24 @@ PlayerActionResult resolvePlayerFace(
       // below what the face did on its own: an Attack face still hits for
       // its attack, a Heal face still heals its amount.
       if (face.isChanneled) {
+        final mark = faceMarkShare;
         if (skillDamage > 0) {
           skillDamage = (skillDamage * channeledPower).round();
-          if (face.channeledFrom == 'Attack') {
+          if (face.channeledFrom == 'Attack' && mark <= 0) {
             skillDamage = max(skillDamage, baseDamage + face.value);
           }
         }
+        if (mark > 0 && face.channeledFrom == 'Attack') {
+          skillDamage += (mark * (baseDamage + face.value)).round();
+        }
         if (healAmount > 0) {
           healAmount = (healAmount * channeledPower).round();
-          if (face.channeledFrom == 'Heal') {
+          if (face.channeledFrom == 'Heal' && mark <= 0) {
             healAmount = max(healAmount, face.value + wisdomHealBonus);
           }
+        }
+        if (mark > 0 && face.channeledFrom == 'Heal') {
+          healAmount += (mark * (face.value + wisdomHealBonus)).round();
         }
       }
       // A mana skill (Channel, Prayer) fills the pool like a Mana face,
@@ -395,6 +407,14 @@ PlayerActionResult resolvePlayerFace(
       var skillBlock = extras.block;
       if (face.isChanneled && skillBlock > 0) {
         skillBlock = max(1, (skillBlock * channeledPower).round());
+      }
+      if (face.isChanneled && faceMarkShare > 0) {
+        if (face.channeledFrom == 'Defend') {
+          skillBlock += (faceMarkShare * face.value).round();
+        }
+        if (face.channeledFrom == 'Mana') {
+          manaGain += (faceMarkShare * (face.value + wisdomManaBonus)).round();
+        }
       }
       final rawDamage = applyWeaken(skillDamage, activeEffects);
       final damage = withCrit(rawDamage);
