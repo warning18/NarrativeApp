@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
+import 'tower/tower_discovery.dart'
+    show towerDiscoveryOn, towerDiscoveryProvider, towerShows;
 import 'tower/tower_vica.dart' show TowerVicaDock, TowerVicaTarget;
 import 'dart:math';
 

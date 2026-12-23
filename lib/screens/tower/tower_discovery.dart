@@ -217,7 +217,8 @@ class _WatchState extends ConsumerState<TowerDiscoveryWatch> {
         if (widget.floor <= 1) d.reach('flag');
         if (widget.floor >= 3) {
           // Said in the fight, where the pips show.
-          d.reach('odds');
+          // The odds moved to the hero's sheet: the old line is retired.
+          d.reach('odds', tell: false);
           d.reach('foedie');
         }
         if (widget.coins > 0) d.reach('gold');

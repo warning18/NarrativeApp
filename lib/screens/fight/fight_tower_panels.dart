@@ -345,7 +345,10 @@ extension _TowerPanels on _FightScreenState {
           child: VfxRecoil(
             controller: _vfx,
             anchor: _memberCardKey(m.id),
-            child: _buildPartySlot(m, items, previews),
+            child: m.isPlayer
+                ? TowerVicaTarget(
+                    id: 'plate', child: _buildPartySlot(m, items, previews))
+                : _buildPartySlot(m, items, previews),
           ),
         ),
     ];
@@ -941,6 +944,29 @@ double towerPanelSpare(double screenHeight) =>
 /// nothing moves (no dice in the air, no foe's turn, no fast round), and the
 /// face tip's first time is hers to present.
 extension _TowerVica on _FightScreenState {
+  void _noteOddsUp() {
+    if (!towerDiscoveryOn || widget.modifiers.towerFloor < 3 || !_started) {
+      return;
+    }
+    final d = ref.read(towerDiscoveryProvider);
+    if (!d.loaded ||
+        d.unlocked.contains('oddsup_dodge') ||
+        d.unlocked.contains('oddsup_crit')) {
+      return;
+    }
+    final hero = _party.where((m) => m.isPlayer);
+    if (hero.isEmpty) return;
+    final odds = heroCombatOdds(hero.first);
+    if (odds.dodge <= towerOddsBase && odds.crit <= towerOddsBase) return;
+    final dodge = odds.dodge >= odds.crit;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final n = ref.read(towerDiscoveryProvider.notifier);
+      n.reach(dodge ? 'oddsup_dodge' : 'oddsup_crit');
+      n.reach(dodge ? 'oddsup_crit' : 'oddsup_dodge', tell: false);
+    });
+  }
+
   Widget _buildTowerVica() {
     final tipUp = _faceTip != null &&
         _dieLocks.selected == _faceTipDie &&
@@ -951,11 +977,17 @@ extension _TowerVica on _FightScreenState {
         if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('facetip');
       });
     }
+    _noteOddsUp();
     return TowerVicaDock(
         tipUp: tipUp,
         calm: _started && !_rolling && !_over && _foeActing == null);
   }
 }
+
+/// The odds' base (the screenshot's 5%): Vica says one line, once, the first
+/// time Dodge or Crit is above it, never before floor 3 (depth 3 in the
+/// Descent); the higher of the two if both are.
+const double towerOddsBase = 5;
 
 /// Under this width, two foes' slim panel is a line taller (#1766).
 const double towerTwoFoesNarrowW = 400;
