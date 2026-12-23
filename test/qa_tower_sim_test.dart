@@ -121,8 +121,12 @@ import 'support/tower_data.dart';
 // numbers; the top with none got its own band for a climb with the pouches,
 // re-centred, as wide as before (it was 0.0 to 0.02 for both; a climb
 // without them keeps that).
+// v2.10.443, rules 24 (the Kindler's spells feed the Watchfire, its foes
+// 1.11): with none, floor 20 on the guard seeds 0.262, over the band's edge
+// (the cleric's climbs reach it more often; the top with none 0.020, still
+// within its own band). Re-centred, as wide as before (it was 0.14 to 0.24).
 const _medianFloor = (min: 8, max: 16);
-const _floor20Pouches = (min: 0.14, max: 0.24);
+const _floor20Pouches = (min: 0.18, max: 0.28);
 // v2.10.238, every calling open for good (the cleric and the ranger climb
 // with no unlocks; their foes and health an unlock retuned for the 2% cap):
 // with the floor events off, floor 20 on the guard seeds 0.086, over the

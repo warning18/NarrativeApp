@@ -69,8 +69,8 @@ void main() {
     // on 240 seeds from here): was 13 / 1356 on 60 seeds (440 won 16 of
     // them).
     // v2.10.443, rules 24 (the Kindler's spells, its foes 1.11): was
-    // 43 / 5593.
-    expect(pin, (top: 43, floorSum: 5593));
+    // 43 / 5593 (50 of 240 now, under the 60 of the ceiling).
+    expect(pin, (top: 50, floorSum: 5988));
   });
 
   test('the careful mage, every unlock, Heat 0', () {
