@@ -442,13 +442,17 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                     color: inkPaper)),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                              _fill(tr(ref, 'descent_start_line'),
-                                  {'max': descentDepths}),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: inkGrey)),
+                          // Larger text (x1.3) shortens the line rather than
+                          // overflow the card's 108 px.
+                          Flexible(
+                            child: Text(
+                                _fill(tr(ref, 'descent_start_line'),
+                                    {'max': descentDepths}),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall
+                                    ?.copyWith(color: inkGrey)),
+                          ),
                         ]),
                   ),
                   const SizedBox(width: 10),

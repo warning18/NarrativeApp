@@ -2820,6 +2820,240 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Depth {n} of {max}',
     AppLanguage.fr: 'Profondeur {n} sur {max}',
   },
+  // Each choice of a Descent stop: what it does (under its button) and what
+  // it did (under the stop's result), with the figures read from
+  // descent_stops.dart (2.10.451, #1761, Narrative's words). The Hex lines
+  // (inscription, fig fruit) show only with descentHexWordsOn (#1757).
+  'descent_rest_effect_0': {
+    AppLanguage.en: 'Heals {n}% of your health.',
+    AppLanguage.fr: 'Rend {n}\u00a0% de votre santé.',
+  },
+  'descent_rest_outcome_0': {
+    AppLanguage.en: 'You heal {n}%.',
+    AppLanguage.fr: 'Vous récupérez {n}\u00a0% de santé.',
+  },
+  'descent_rest_effect_1': {
+    AppLanguage.en: '+1 to a stat of your calling.',
+    AppLanguage.fr: '+1 à une caractéristique de votre vocation.',
+  },
+  'descent_rest_outcome_1': {
+    AppLanguage.en: '+1 {stat}.',
+    AppLanguage.fr: '+1 {stat}.',
+  },
+  'descent_shop_effect_0': {
+    AppLanguage.en: 'Opens the merchant.',
+    AppLanguage.fr: 'Ouvre le marchand.',
+  },
+  'descent_treasure_effect_0': {
+    AppLanguage.en: 'Its spoils, no fight.',
+    AppLanguage.fr: 'Son butin, sans combat.',
+  },
+  'descent_lost_path_effect_0': {
+    AppLanguage.en: 'Switches to another branch of this depth.',
+    AppLanguage.fr: 'Vous fait changer de branche à cette profondeur.',
+  },
+  'descent_lost_path_outcome_0': {
+    AppLanguage.en: 'You are on another branch.',
+    AppLanguage.fr: 'Vous voilà sur une autre branche.',
+  },
+  'descent_lost_path_effect_1': {
+    AppLanguage.en: 'Moves on, and costs {n}% of your health.',
+    AppLanguage.fr: 'Vous fait avancer, et coûte {n}\u00a0% de votre santé.',
+  },
+  'descent_lost_path_outcome_1': {
+    AppLanguage.en: 'You lose {n}% health.',
+    AppLanguage.fr: 'Vous perdez {n}\u00a0% de santé.',
+  },
+  'descent_collapse_effect_0': {
+    AppLanguage.en:
+        'A Dexterity check: pass and you go on; fail and you fall a depth, hurt.',
+    AppLanguage.fr:
+        'Une épreuve de Dextérité\u00a0: réussie, vous avancez\u00a0; ratée, vous tombez d’une profondeur, blessé.',
+  },
+  'descent_collapse_outcome_pass_0': {
+    AppLanguage.en: 'Nothing lost.',
+    AppLanguage.fr: 'Rien de perdu.',
+  },
+  'descent_collapse_outcome_fail_0': {
+    AppLanguage.en: 'You fall a depth and lose {n}% health.',
+    AppLanguage.fr:
+        'Vous tombez d’une profondeur et perdez {n}\u00a0% de santé.',
+  },
+  'descent_collapse_effect_1': {
+    AppLanguage.en: 'You fall a depth and lose {n}% of your health.',
+    AppLanguage.fr:
+        'Vous tombez d’une profondeur et perdez {n}\u00a0% de santé.',
+  },
+  'descent_collapse_outcome_1': {
+    AppLanguage.en: 'You lose {n}% health.',
+    AppLanguage.fr: 'Vous perdez {n}\u00a0% de santé.',
+  },
+  'descent_inscription_effect_0': {
+    AppLanguage.en:
+        'An Intelligence check: pass and +1 to a stat; fail and you are Hexed.',
+    AppLanguage.fr:
+        'Une épreuve d’Intelligence\u00a0: réussie, +1 à une caractéristique\u00a0; ratée, un mauvais sort.',
+  },
+  'descent_inscription_outcome_pass_0': {
+    AppLanguage.en: '+1 {stat}.',
+    AppLanguage.fr: '+1 {stat}.',
+  },
+  'descent_inscription_outcome_fail_0': {
+    AppLanguage.en: 'You are Hexed: the next foes are tougher.',
+    AppLanguage.fr:
+        'Mauvais sort\u00a0: les prochains adversaires sont plus coriaces.',
+  },
+  'descent_inscription_effect_1': {
+    AppLanguage.en: 'Nothing happens.',
+    AppLanguage.fr: 'Rien ne se passe.',
+  },
+  'descent_inscription_outcome_1': {
+    AppLanguage.en: 'Nothing changes.',
+    AppLanguage.fr: 'Rien ne change.',
+  },
+  'descent_fig_fruit_effect_0': {
+    AppLanguage.en: 'Most likely heals {n}% of your health; it may Hex you.',
+    AppLanguage.fr:
+        'Rend le plus souvent {n}\u00a0% de santé\u00a0; peut vous jeter un mauvais sort.',
+  },
+  'descent_fig_fruit_outcome_fed_0': {
+    AppLanguage.en: 'You heal {n}%.',
+    AppLanguage.fr: 'Vous récupérez {n}\u00a0% de santé.',
+  },
+  'descent_fig_fruit_outcome_hexed_0': {
+    AppLanguage.en: 'You are Hexed: the next foes are tougher.',
+    AppLanguage.fr:
+        'Mauvais sort\u00a0: les prochains adversaires sont plus coriaces.',
+  },
+  'descent_fig_fruit_effect_1': {
+    AppLanguage.en: '+1 potion.',
+    AppLanguage.fr: '+1 potion.',
+  },
+  'descent_fig_fruit_outcome_1': {
+    AppLanguage.en: 'You carry +1 potion.',
+    AppLanguage.fr: 'Vous gardez +1 potion.',
+  },
+  'descent_fig_fruit_effect_2': {
+    AppLanguage.en: 'Nothing happens.',
+    AppLanguage.fr: 'Rien ne se passe.',
+  },
+  'descent_fig_fruit_outcome_2': {
+    AppLanguage.en: 'Nothing changes.',
+    AppLanguage.fr: 'Rien ne change.',
+  },
+  'descent_bridge_effect_0': {
+    AppLanguage.en:
+        'A Dexterity check: pass and nothing is lost; fail and you lose {n}% of your health.',
+    AppLanguage.fr:
+        'Une épreuve de Dextérité\u00a0: réussie, rien n’est perdu\u00a0; ratée, vous perdez {n}\u00a0% de santé.',
+  },
+  'descent_bridge_outcome_pass_0': {
+    AppLanguage.en: 'Nothing lost.',
+    AppLanguage.fr: 'Rien de perdu.',
+  },
+  'descent_bridge_outcome_fail_0': {
+    AppLanguage.en: 'You lose {n}% health.',
+    AppLanguage.fr: 'Vous perdez {n}\u00a0% de santé.',
+  },
+  'descent_bridge_effect_1': {
+    AppLanguage.en: 'Back to another way down; no cost.',
+    AppLanguage.fr: 'Retour vers un autre chemin\u00a0; sans coût.',
+  },
+  'descent_bridge_outcome_1': {
+    AppLanguage.en: 'You are on another branch.',
+    AppLanguage.fr: 'Vous voilà sur une autre branche.',
+  },
+  'descent_den_effect_0': {
+    AppLanguage.en: 'A potion waits on the next depth.',
+    AppLanguage.fr: 'Une potion vous attend à la profondeur suivante.',
+  },
+  'descent_den_outcome_0': {
+    AppLanguage.en: 'A potion waits below.',
+    AppLanguage.fr: 'Une potion vous attend plus bas.',
+  },
+  'descent_den_effect_1': {
+    AppLanguage.en: '+{n} coins, then the mother’s fight.',
+    AppLanguage.fr: '+{n} pièces, puis le combat contre la mère.',
+  },
+  'descent_den_outcome_1': {
+    AppLanguage.en: 'You take +{n} coins; the mother comes.',
+    AppLanguage.fr: 'Vous prenez +{n} pièces\u00a0; la mère arrive.',
+  },
+  'descent_camp_effect_0': {
+    AppLanguage.en: 'A small shop on the depth below.',
+    AppLanguage.fr: 'Une petite échoppe à la profondeur du dessous.',
+  },
+  'descent_camp_outcome_0': {
+    AppLanguage.en: 'A trader waits below.',
+    AppLanguage.fr: 'Un marchand vous attend plus bas.',
+  },
+  'descent_camp_effect_1': {
+    AppLanguage.en: '+{n} potions, then their owners’ fight.',
+    AppLanguage.fr: '+{n} potions, puis le combat contre leurs propriétaires.',
+  },
+  'descent_camp_outcome_1': {
+    AppLanguage.en: 'You take +{n} potions; their owners come.',
+    AppLanguage.fr:
+        'Vous prenez +{n} potions\u00a0; leurs propriétaires arrivent.',
+  },
+  'descent_pool_effect_0': {
+    AppLanguage.en: 'Heals {n}% of your health.',
+    AppLanguage.fr: 'Rend {n}\u00a0% de votre santé.',
+  },
+  'descent_pool_outcome_0': {
+    AppLanguage.en: 'You heal {n}%.',
+    AppLanguage.fr: 'Vous récupérez {n}\u00a0% de santé.',
+  },
+  'descent_pool_effect_1': {
+    AppLanguage.en:
+        'A Bargain on the depth below. (Terms unseen: it keeps its mystery.)',
+    AppLanguage.fr:
+        'Un marché à la profondeur du dessous. (Les termes restent cachés\u00a0: le mystère demeure.)',
+  },
+  'descent_pool_outcome_1': {
+    AppLanguage.en: 'A Bargain waits below.',
+    AppLanguage.fr: 'Un marché vous attend plus bas.',
+  },
+  'descent_pool_effect_2': {
+    AppLanguage.en: 'Nothing happens.',
+    AppLanguage.fr: 'Rien ne se passe.',
+  },
+  'descent_pool_outcome_2': {
+    AppLanguage.en: 'Nothing changes.',
+    AppLanguage.fr: 'Rien ne change.',
+  },
+  'descent_seed_effect_0': {
+    AppLanguage.en: '+{n} coins, {d} depths below.',
+    AppLanguage.fr: '+{n} pièces, {d} profondeurs plus bas.',
+  },
+  'descent_seed_outcome_0': {
+    AppLanguage.en: 'You will find +{n} coins {d} depths down.',
+    AppLanguage.fr: 'Vous trouverez +{n} pièces {d} profondeurs plus bas.',
+  },
+  'descent_seed_effect_1': {
+    AppLanguage.en: '+1 antidote.',
+    AppLanguage.fr: '+1 antidote.',
+  },
+  'descent_seed_outcome_1': {
+    AppLanguage.en: 'You carry +1 antidote.',
+    AppLanguage.fr: 'Vous gardez +1 antidote.',
+  },
+  'descent_diary_effect_0': {
+    AppLanguage.en: 'Heals {n}% of your health.',
+    AppLanguage.fr: 'Rend {n}\u00a0% de votre santé.',
+  },
+  'descent_diary_outcome_0': {
+    AppLanguage.en: 'You heal {n}%.',
+    AppLanguage.fr: 'Vous récupérez {n}\u00a0% de santé.',
+  },
+  'descent_diary_effect_1': {
+    AppLanguage.en: '+{n} coins, sold below.',
+    AppLanguage.fr: '+{n} pièces, vendu plus bas.',
+  },
+  'descent_diary_outcome_1': {
+    AppLanguage.en: 'You gain +{n} coins.',
+    AppLanguage.fr: 'Vous gagnez +{n} pièces.',
+  },
   'descent_stop_continue': {
     AppLanguage.en: 'Go on down',
     AppLanguage.fr: 'Continuer la descente',

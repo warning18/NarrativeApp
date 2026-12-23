@@ -16,6 +16,7 @@ import '../../data/tower/descent_stops.dart'
     show descentChooseStop, descentStopOf, descentStopResultOf;
 import '../../data/tower/tower_descent.dart'
     show descentNeedsRoute, descentStep;
+import 'descent_stop_lines.dart';
 import 'tower_descent_stop.dart';
 import '../../widgets/descent_map_view.dart'
     show DescentDepthView, DescentMapScreen, DescentMiniMap, DescentProgress;
@@ -121,16 +122,26 @@ String _floorTitleOf(WidgetRef ref, TowerRun run) => run.isDescent
     : tr(ref, 'tower_floor_of').replaceAll('{n}', '${run.floor}');
 
 /// The Tower's floor, in the Tower's night theme (its body below).
-class TowerFloorScreen extends StatelessWidget {
+class TowerFloorScreen extends StatefulWidget {
   const TowerFloorScreen({super.key});
 
   @override
+  State<TowerFloorScreen> createState() => _TowerFloorFrameState();
+}
+
+class _TowerFloorFrameState extends State<TowerFloorScreen> {
+  /// The body keeps its state when the night theme around it changes shape
+  /// (a new band's season or weather): a Descent stop's result stayed lost
+  /// when its choice took the run into the next band (2.10.451).
+  final GlobalKey _body = GlobalKey();
+
+  @override
   Widget build(BuildContext context) =>
-      const TowerNight(sky: true, child: _TowerFloorBody());
+      TowerNight(sky: true, child: _TowerFloorBody(key: _body));
 }
 
 class _TowerFloorBody extends ConsumerStatefulWidget {
-  const _TowerFloorBody();
+  const _TowerFloorBody({super.key});
 
   @override
   ConsumerState<_TowerFloorBody> createState() => _TowerFloorScreenState();
@@ -152,7 +163,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// A Green Descent's stop just played: the result's key, shown with
   /// "Continue" before the run goes on (tower_descent_stop.dart).
-  ({String stem, int depth, int options, String result})? _stopShown;
+  ({
+    String stem,
+    int depth,
+    int options,
+    String result,
+    String? outcome
+  })? _stopShown;
 
   /// Whether the held card of the run (TowerRun.held) was looked for as
   /// the screen opened.
@@ -647,15 +664,27 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       final done = descentStopResultOf(next, run.floor);
       final key =
           descentStopResultKey(language, stem, option, passed: done?.passed);
+      // What changed, in plain words (#1761): the fig's hex is the mark
+      // the choice added.
+      final hexed = (next.gambles[run.floor]?.length ?? 0) >
+          (run.gambles[run.floor]?.length ?? 0);
+      final outcome = descentOutcomeLine(language, stem, option,
+          passed: done?.passed,
+          hexed: hexed,
+          stat: towerHeroOf(run, data).preferredStat);
       if (key != null && mounted) {
         setState(() => _stopShown = (
               stem: stem,
               depth: run.floor,
               options: view!.options,
-              result: key
+              result: key,
+              outcome: outcome
             ));
       }
     }
+
+    final language = ref.watch(appLanguageProvider);
+    final options = shown?.options ?? view!.options;
 
     return Scaffold(
       appBar: AppBar(
@@ -668,8 +697,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           child: DescentStopScreen(
             stem: stem,
             depth: shown?.depth ?? run.floor,
-            options: shown?.options ?? view!.options,
+            options: options,
             resultKey: shown?.result,
+            effects: [
+              for (var i = 0; i < options; i++)
+                descentEffectLine(language, stem, i),
+            ],
+            outcome: shown?.outcome,
             onChoose: choose,
             onContinue: () => setState(() => _stopShown = null),
           ),
