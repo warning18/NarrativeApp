@@ -2,6 +2,7 @@
 // the Tower's own save (tower_save.dart: its two keys, apart from the
 // story's) and the one place a run or the marks change. The screens move a
 // run only through lib/data/tower/ and this controller.
+import '../../data/tower/tower_first_legate.dart' show towerFirstLegateFor;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -370,6 +371,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       oathsLate: !descent && towerOathsLateFor(progress),
       data: data,
     );
+    // The first Legate (tower_first_legate.dart): softer until a climb has
+    // gone past floor 10.
+    started = started.copyWith(
+        firstLegate: !descent && towerFirstLegateFor(progress));
     // The Green Descent (tower_descent.dart descentStart): the same start,
     // its map's way in as the first node.
     if (descent) {

@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.426+1508]
+
+- **A new player's first Legate is softer** (Core; the user's go, the mechanics report's top ten item 3). Until a player has beaten the floor-10 boss once, that boss has 85 % of its health. A new player's climbs died there one time in five. Players who have gone past floor 10 meet it whole.
+  - Measured on 1,000 seeds × 5 callings with no unlocks: floor-10 deaths 950 → 650 of 5,000 climbs at Heat 0 (1,335 → 1,031 at Heat 3); wins 1.4 → 1.5 %.
+  - With every unlock nothing changes.
+  - Saved with the climb, so a climb under way keeps its rules.
+  - A new guard pins the new player's climbs (no unlocks).
+
 ## [2.10.422+1504]
 
 - The Inker's practice step no longer tells the Inker to reroll for Edge: it says to keep the striking faces, because the Edge fills as you strike (rerolling for it cost the Inker about seven points of wins in the Tower's sweeps). Text only; the step still waits for a full Edge.
