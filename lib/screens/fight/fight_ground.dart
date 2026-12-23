@@ -718,7 +718,12 @@ extension _FightGround on _FightScreenState {
     final tower = FightPlateOverride.maybeOf(context);
     return tower == null
         ? trFor(lang, 'stage_${_stage.name}')
-        : trFor(lang, 'tower_fight_ground').replaceAll('{n}', '${tower.floor}');
+        : (ref.read(towerProvider).value?.run?.isDescent ?? false)
+            // The Green Descent says its own name and depth (QA #1728).
+            ? trFor(lang, 'descent_fight_ground')
+                .replaceAll('{n}', '${tower.floor}')
+            : trFor(lang, 'tower_fight_ground')
+                .replaceAll('{n}', '${tower.floor}');
   }
 
   Widget _buildTitle() {

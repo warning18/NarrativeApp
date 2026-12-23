@@ -19,14 +19,22 @@ double _lum(int r, int g, int b) => 0.299 * r + 0.587 * g + 0.114 * b;
 
 /// [rgba] (w x h) recoloured; the result is (w + 2) x (h + 2) with the ink
 /// outline. Pure, so the rule is testable without a decoder.
-Uint8List inkRecolour(Uint8List rgba, int w, int h, {double redShare = 0.05}) {
+Uint8List inkRecolour(Uint8List rgba, int w, int h,
+    {double redShare = 0.05,
+    int accent = _red,
+    bool own = false,
+    bool green = false}) {
+  // How far a pixel leans to the accent's hue: red over green and blue, or
+  // (the Descent's green ink) green over red and blue.
+  int lean(int r, int g, int b) =>
+      green ? g - (r > b ? r : b) : r - (g > b ? g : b);
   final solid = <double>[];
   final redness = <int>[];
   for (var i = 0; i < w * h; i++) {
     if (rgba[i * 4 + 3] == 0) continue;
     final r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
     solid.add(_lum(r, g, b));
-    redness.add(r - (g > b ? g : b));
+    redness.add(lean(r, g, b));
   }
   final out = Uint8List((w + 2) * (h + 2) * 4);
   if (solid.isEmpty) return out;
@@ -73,10 +81,15 @@ Uint8List inkRecolour(Uint8List rgba, int w, int h, {double redShare = 0.05}) {
       final o = (y * w + x) * 4;
       if (rgba[o + 3] == 0) continue;
       final r = rgba[o], g = rgba[o + 1], b = rgba[o + 2];
+      if (own) {
+        // The sprite's own colours, only the ink ring round it.
+        put(x + 1, y + 1, (r << 16) | (g << 8) | b);
+        continue;
+      }
       final l = _lum(r, g, b);
-      final isRed = r - (g > b ? g : b) >= redMin && l < 135;
+      final isRed = lean(r, g, b) >= redMin && l < 135;
       if (isRed) {
-        put(x + 1, y + 1, _red);
+        put(x + 1, y + 1, accent);
       } else {
         var i = 0;
         for (final t in thresholds) {
@@ -88,6 +101,32 @@ Uint8List inkRecolour(Uint8List rgba, int w, int h, {double redShare = 0.05}) {
   }
   return out;
 }
+
+/// How the Green Descent's foes are inked (2.10.438, a study for the user):
+/// as the Tower's (greys and red), in their own colours with the ink ring, or
+/// greys with a moss green in place of the red. The Tower's own figures are
+/// always inked as today.
+enum DescentInk { tower, own, green }
+
+/// The Descent's choice ([DescentInk]).
+DescentInk descentInk = DescentInk.tower;
+
+/// The moss green of the Descent's ink (the green option).
+const int _descentGreen = 0x3F7A34;
+
+/// Whether [asset] is one of the Green Descent's foes.
+bool _isDescentFoe(String asset) =>
+    asset.contains('/descent/foes/') || asset.contains('boss_south/descent_');
+
+Uint8List _inkOf(String asset, Uint8List rgba, int w, int h) =>
+    !_isDescentFoe(asset)
+        ? inkRecolour(rgba, w, h)
+        : switch (descentInk) {
+            DescentInk.tower => inkRecolour(rgba, w, h),
+            DescentInk.own => inkRecolour(rgba, w, h, own: true),
+            DescentInk.green => inkRecolour(rgba, w, h,
+                accent: _descentGreen, green: true, redShare: 0.25),
+          };
 
 class InkSprites {
   InkSprites._();
@@ -109,7 +148,7 @@ class InkSprites {
     final image = (await codec.getNextFrame()).image;
     final bytes = (await image.toByteData())!.buffer.asUint8List();
     final w = image.width, h = image.height;
-    final out = inkRecolour(bytes, w, h);
+    final out = _inkOf(asset, bytes, w, h);
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(
         out, w + 2, h + 2, ui.PixelFormat.rgba8888, done.complete);
@@ -139,7 +178,7 @@ class InkSprites {
             bytes.sublist((y * image.width + f * fw) * 4,
                 (y * image.width + (f + 1) * fw) * 4));
       }
-      final ink = inkRecolour(cell, fw, h);
+      final ink = _inkOf(asset, cell, fw, h);
       for (var y = 0; y < h + 2; y++) {
         out.setRange((y * ow * frames + f * ow) * 4,
             (y * ow * frames + (f + 1) * ow) * 4, ink, y * ow * 4);
