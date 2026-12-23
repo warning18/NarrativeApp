@@ -279,8 +279,12 @@ void main() {
   // v2.10.430: floor 21 as a slope (tower_upper_slope.dart, the upper foes'
   // extra health over floors 21 to 24), on top of 426: these were
   // 3 / 87 / 7075 and 72 / 361 / 11545.
-  const none = (top: 3, floor20: 87, floorSum: 7076);
-  const all = (top: 73, floor20: 361, floorSum: 11559);
+  // v2.10.439 (the Carver's Tower Face no longer keeps itself: a Guard of 2,
+  // not Steady; the sim never applied the self-keep, so only a Hex, which
+  // now may roll that face again, moves the bot): these were 3 / 87 / 7076
+  // and 73 / 361 / 11559.
+  const none = (top: 3, floor20: 92, floorSum: 7171);
+  const all = (top: 72, floor20: 366, floorSum: 11613);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
