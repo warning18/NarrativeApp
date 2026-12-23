@@ -1,0 +1,36 @@
+{
+  "group_id": "d8aeb9b8-a446-463d-a543-928d8e5879a1",
+  "states": [
+    {
+      "character": {
+        "id": "24db4f41-f1f4-4fc7-be1d-0bc3f208f53a",
+        "name": "Idle",
+        "prompt": "grim dark fantasy pixel art RPG character, muted dark colours, thin dark outline, a young adult hero ally with a clearly visible friendly human face, upright confident stance, not a monster, not ragged, a Salt Crow smuggler in a long dark coat with a crimson-pink sash and black crow feathers on the shoulder mantle, no hat, tied-back hair, a rope coil with a small anchor at the belt and a short cutlass, black and crimson colours",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T10:24:01.509165+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T10:26:38.261088"
+}

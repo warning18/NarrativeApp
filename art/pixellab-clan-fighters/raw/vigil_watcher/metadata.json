@@ -1,0 +1,36 @@
+{
+  "group_id": "3112445a-1000-442a-a61d-75c2a546b88f",
+  "states": [
+    {
+      "character": {
+        "id": "7fa11508-48f4-43f2-ab9a-6a525c351b99",
+        "name": "Idle",
+        "prompt": "grim dark fantasy pixel art RPG character, muted dark colours, thin dark outline, a young adult hero ally with a clearly visible friendly human face, upright confident stance, not a monster, not ragged, a Grey Vigil watcher in a long plain grey cloak with the hood pushed back, short grey hair, a large gold-yellow eye badge on the chest, a long grey watch staff with a gold tip and a short sword at the hip, grey and gold colours",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T10:24:00.389840+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T10:26:37.451727"
+}

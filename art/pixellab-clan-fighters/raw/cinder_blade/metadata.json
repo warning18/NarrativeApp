@@ -1,0 +1,36 @@
+{
+  "group_id": "65f372ae-4bc6-4e76-a16d-73b940f2d02c",
+  "states": [
+    {
+      "character": {
+        "id": "7acf9c5d-5dcf-48e4-8bd6-a1a6993477bf",
+        "name": "Idle",
+        "prompt": "grim dark fantasy pixel art RPG character, muted dark colours, thin dark outline, a young adult hero ally with a clearly visible friendly human face, upright confident stance, not a monster, not ragged, a Cinder Compact blade, a lean swordsman in a dark leather jerkin with orange trim and a short orange scarf, a long straight sword in one hand with a faintly ember-orange edge, a leather apron and smith's gloves, orange and dark brown colours",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T10:24:02.041546+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T10:26:38.629795"
+}
