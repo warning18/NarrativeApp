@@ -157,3 +157,12 @@ stair and need no copy.
 ## E. Corrections after the captures (451) and the 452 stops
 
 The table above is the corrected version: no "+" after a verb ("+1 {stat}" stays), no note to myself in the pool’s line, the camp’s trade and the pool’s bargain open at once (452), and the inscription and fig effect lines say only what is true today (a test of Intelligence; it may feed you), with no Hex.
+
+## F. Close-call line (437)
+
+| Tower key | Descent key | EN | FR |
+|---|---|---|---|
+| `tower_close_boss` | `descent_close_boss` | {enemy} stood on {n} health. The green keeps its own. | {enemy} tenait sur {n} de santé. La verdure garde les siens. |
+
+(The sibling line before it, "One more blow, and {enemy} fell…", names no
+Tower and keeps its text.)
