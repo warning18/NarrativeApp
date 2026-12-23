@@ -315,6 +315,27 @@ void main() {
   if (const String.fromEnvironment('BLANKS') == '1') {
     towerBlankStartOverride = true;
   }
+  const blankSet = String.fromEnvironment('BLANKSET');
+  if (blankSet.isNotEmpty) {
+    for (final part in blankSet.split(';')) {
+      final kv = part.split('=');
+      towerBlankFacesOverride[kv[0] == 'S' ? 'starter_die' : 'apprentice_die'] =
+          {for (final n in kv[1].split(',')) if (n.isNotEmpty) int.parse(n)};
+    }
+  }
+  if (const String.fromEnvironment('PEOPLE') == 'keep') {
+    towerKeepPeopleOverride = true;
+  }
+  for (final (env, map) in [
+    (const String.fromEnvironment('EARLY'), towerEarlyScaleOverride),
+    (const String.fromEnvironment('LATE'), towerLateScaleOverride),
+  ]) {
+    if (env.isEmpty) continue;
+    for (final part in env.split(',')) {
+      final kv = part.split(':');
+      map[kv[0]] = double.parse(kv[1]);
+    }
+  }
   if (const String.fromEnvironment('CLANPICK') == '1') {
     towerClanPickOverride = true;
   }
