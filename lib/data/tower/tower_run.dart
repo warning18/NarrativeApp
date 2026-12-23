@@ -110,6 +110,7 @@ class TowerRun {
     this.store,
     this.bargains = const {},
     this.fightBegun = false,
+    this.fightRestarts = 0,
     this.checkPending = false,
     this.heat = 0,
     this.coins = 0,
@@ -161,6 +162,7 @@ class TowerRun {
     this.calmFirst = false,
     this.oathsLate = false,
     this.firstLegate = false,
+    this.upperSlope = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -298,6 +300,9 @@ class TowerRun {
           if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       fightBegun: json['fighting'] == true,
+      // The times its fight started again after the app closed (v2.10.436):
+      // absent, none.
+      fightRestarts: (json['fightRestarts'] as num?)?.toInt() ?? 0,
       // The setback's check left for the player (the event modal): absent
       // in a run saved before, read as none.
       checkPending: json['checkPending'] == true,
@@ -438,6 +443,8 @@ class TowerRun {
       oathsLate: json['oathsLate'] == true,
       // The first Legate (tower_first_legate.dart): absent, off.
       firstLegate: json['firstLegate'] == true,
+      // Floor 21 as a slope (tower_upper_slope.dart): absent, off.
+      upperSlope: json['upperSlope'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -677,6 +684,12 @@ class TowerRun {
   /// app closed) and counts as having lost it (towerFightLost). Cleared by
   /// towerAfterFight. False on a run saved before.
   final bool fightBegun;
+
+  /// The times the floor's fight started again as it began because the app
+  /// closed during it (towerResumeFight, v2.10.436): at most
+  /// [towerFightRestartsMax], then a close counts as the fight lost.
+  /// Cleared when the fight ends (towerAfterFight). 0 on a run saved before.
+  final int fightRestarts;
 
   /// The setback's check of [floor] waits for the player (the event modal,
   /// towerEventModalOn, tower_events.dart): the floor is won and its picks
@@ -929,6 +942,11 @@ class TowerRun {
   /// false: as before.
   final bool firstLegate;
 
+  /// The upper foes' extra health over floors 21 to 24
+  /// (tower_upper_slope.dart), as the climb began. A climb saved before it
+  /// is false: as before.
+  final bool upperSlope;
+
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
   /// before has none (the flat cut, as then). Saved with it.
@@ -1116,6 +1134,7 @@ class TowerRun {
     bool clearStore = false,
     Map<int, int>? bargains,
     bool? fightBegun,
+    int? fightRestarts,
     bool? checkPending,
     int? coins,
     int? coinsEarned,
@@ -1166,6 +1185,7 @@ class TowerRun {
     bool? calmFirst,
     bool? oathsLate,
     bool? firstLegate,
+    bool? upperSlope,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1225,6 +1245,7 @@ class TowerRun {
         store: clearStore ? null : store ?? this.store,
         bargains: bargains ?? this.bargains,
         fightBegun: fightBegun ?? this.fightBegun,
+        fightRestarts: fightRestarts ?? this.fightRestarts,
         checkPending: checkPending ?? this.checkPending,
         heat: heat,
         coins: coins ?? this.coins,
@@ -1276,6 +1297,7 @@ class TowerRun {
         calmFirst: calmFirst ?? this.calmFirst,
         oathsLate: oathsLate ?? this.oathsLate,
         firstLegate: firstLegate ?? this.firstLegate,
+        upperSlope: upperSlope ?? this.upperSlope,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1354,6 +1376,7 @@ class TowerRun {
               '$key': value,
           },
         if (fightBegun) 'fighting': true,
+        if (fightRestarts > 0) 'fightRestarts': fightRestarts,
         if (checkPending) 'checkPending': true,
         if (heat != 0) 'heat': heat,
         if (coins != 0) 'coins': coins,
@@ -1439,6 +1462,7 @@ class TowerRun {
         if (calmFirst) 'calmFirst': true,
         if (oathsLate) 'oathsLate': true,
         if (firstLegate) 'firstLegate': true,
+        if (upperSlope) 'upperSlope': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -1794,8 +1818,11 @@ TowerRun towerAfterFight(
             ),
           );
   }
-  // The fight has ended: its marker goes (towerBeginFight).
-  if (run.fightBegun) run = run.copyWith(fightBegun: false);
+  // The fight has ended: its marker goes (towerBeginFight), and its
+  // restarts with it (towerResumeFight).
+  if (run.fightBegun || run.fightRestarts > 0) {
+    run = run.copyWith(fightBegun: false, fightRestarts: 0);
+  }
   // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
   run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
   // A floor skipped and fought after a fall was played: it leaves the list.
@@ -1918,6 +1945,51 @@ TowerRun towerBeginFight(TowerRun run) =>
     run.status != TowerStatus.climbing || run.fightBegun
         ? run
         : run.copyWith(fightBegun: true, fightOpen: false);
+
+/// Whether a fight the app closed in starts again as it began (v2.10.436,
+/// the user's pick on QA's #1742): on. Off, it counts as lost, as before.
+const bool towerResumeFightLive = true;
+
+/// Test hook: wins over [towerResumeFightLive].
+@visibleForTesting
+bool? towerResumeFightOverride;
+
+bool get towerResumeFightOn => towerResumeFightOverride ?? towerResumeFightLive;
+
+/// [run], loaded with its floor's fight begun and never finished (the app
+/// closed mid-fight, [TowerRun.fightBegun]), back before that fight: its
+/// screen to open again ([TowerRun.fightOpen]), the health, potions and
+/// coins the run held as the fight began (they change only when it ends),
+/// the same foes, and the same dice ([towerFightSeedOf]). [run] as it is
+/// when it is not climbing or no fight was begun.
+TowerRun towerResumeFight(TowerRun run) =>
+    run.status != TowerStatus.climbing || !towerFightMayRestart(run)
+        ? run
+        : run.copyWith(
+            fightBegun: false,
+            fightOpen: true,
+            fightRestarts: run.fightRestarts + 1);
+
+/// The most times one fight starts again after the app closed during it
+/// (the user's cap, approved with #1742): the next close counts as the
+/// fight lost, as before v2.10.436.
+const int towerFightRestartsMax = 2;
+
+/// Whether [run]'s fight, begun and never finished, may start again: fewer
+/// than [towerFightRestartsMax] restarts so far.
+bool towerFightMayRestart(TowerRun run) =>
+    run.fightBegun && run.fightRestarts < towerFightRestartsMax;
+
+/// Whether [run], just set back by towerResumeFight, has used its last
+/// restart: the next close counts as the fight lost (the warning's line).
+bool towerFightLastRestart(TowerRun run) =>
+    run.fightRestarts >= towerFightRestartsMax;
+
+/// The seed of the dice the fight of [run]'s floor rolls: the same each time
+/// that fight opens (a fight resumed after the app closed rolls the same
+/// dice, so starting it again gains nothing).
+int towerFightSeedOf(TowerRun run) =>
+    (run.seed * 1000003 + run.floor * 7919 + 104729) & 0x7fffffff;
 
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its
