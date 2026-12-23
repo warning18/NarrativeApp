@@ -377,7 +377,6 @@ String _phaseOf(FoesLook l) => [
       if (l.inAir) 'the player\'s dice in the air',
       if (l.faced && !l.decision) 'the dice just landed',
       if (l.decision) 'Reroll and Confirm up',
-      if (l.fast) 'fast rounds',
       if (!l.foesTurn && !l.hand) 'the board waiting',
     ].join(', ');
 
@@ -453,14 +452,12 @@ Map<String, Object> _prefs({
 Future<_Watch> _open(WidgetTester tester, String name,
     {int floor = foesPlainFloor,
     bool ambush = false,
-    bool fast = false,
     String profession = 'warrior',
     Map<String, Object>? prefs}) async {
   addTearDown(() => closeFoesApp(tester));
   final fight = await openFoesFight(tester,
       floor: floor,
       ambush: ambush,
-      fast: fast,
       professionId: profession,
       fightSeed: foesRealDice ? _realSeeds[name] ?? foesRealSeed : null,
       extraPrefs: prefs ?? _prefs());
@@ -586,20 +583,6 @@ void runCases({required bool real}) {
           reason: '$name: the foe was not seen acting in the two rounds. '
               '${foesPicture(w.fight.trace)}');
       expect(after.where((l) => l.decision).length, greaterThan(4));
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
-
-    testWidgets('fast rounds on: the rounds play themselves', (tester) async {
-      const name = 'Fast rounds';
-      final w = await _open(tester, name, fast: true);
-      // The first throw, then two rounds the fast rounds play.
-      await w.fight.watchFoesTurn(poking: false, stopAtHand: false, turns: 3);
-      final trace = w.fight.trace;
-      expect(trace.where((l) => l.fast && l.inAir).length, greaterThan(0),
-          reason: '$name: the fast rounds never rolled. ${foesPicture(trace)}');
-      expect(trace.where((l) => l.acting).length, greaterThanOrEqualTo(5),
-          reason: '$name: no foe was seen acting. ${foesPicture(trace)}');
-      expect(trace.where((l) => l.banner).length, greaterThanOrEqualTo(20));
       w.judge();
     }, timeout: const Timeout(Duration(minutes: 3)));
 

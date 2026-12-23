@@ -265,7 +265,6 @@ class TowerFloor {
           Map<String, String> openingDieAssignments = const {},
           TowerFightWeather? weather,
           bool autoFirstRoll = false,
-          bool fastRounds = false,
           int presence = 0,
           int mageMana = 0,
           bool shortWardens = false,
@@ -306,7 +305,6 @@ class TowerFloor {
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,
-        towerFastRounds: fastRounds,
         // Presence on an ordinary floor only: never a warden or a boss.
         towerPresence: kind == TowerFloorKind.fight ? presence : 0,
         // Builds and pace (tower_pace.dart).
