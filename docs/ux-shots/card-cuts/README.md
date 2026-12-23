@@ -1,0 +1,7 @@
+# Cut descriptions on the front card (measured, no code shipped)
+Method: every skill (166) and spell of skills.json / spells, EN and FR, laid out in the real TowerStyledCard (122x201 units, scaled as one piece, so the count does not depend on 360 or 320 width; it depends on the text setting) with the card's own fit rule (FitWordsText: shrink to 0.7, then ellipsis); a card "cuts" when the ellipsis shows.
+Today, with the "+1 FOR" pill under the text (level-up skill cards): text 1.0: EN 43 skills cut, FR 62; clan gift cards (note line + pill): EN 93, FR 123. Text x1.3: most of them (EN 99 / FR 143 plain; 136 / 149 gift).
+The pill (22 px) is the cost, not the font. Picture ba.png (top today, bottom with the pill on the art's lower left corner, text unchanged): the text box gains two lines.
+With the pill moved, text 1.0: plain skills EN 1 cut (infernal_pact), FR 5 (ruthless_edge, disorienting_pulse, celestial_ward, infernal_pact, hex_of_ill_luck); gift cards EN 5 (zealous_conviction, venomous_ambush, wrath_of_dawn, celestial_ward, infernal_pact), FR 10 (zealous_conviction, blazing_shadow, unbreakable_will, bastion_of_stone, arcane_convergence, venomous_ambush, wrath_of_dawn, celestial_ward, infernal_pact, shroud_reflection).
+Text x1.3 (the 320 FR stress): plain EN 39 / FR 50, gift EN 21 / FR 35, FR spells 3: a bigger text setting needs more than a pill move (a third line is not there: the box is the limit).
+Not measured: gear cards (numbers, no sentence), dice (faces), rare/fuse cards.
