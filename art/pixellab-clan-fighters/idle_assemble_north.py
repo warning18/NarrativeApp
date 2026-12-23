@@ -30,6 +30,13 @@ for r,k in enumerate(ks):
             lum=x[...,:3].astype(int).sum(-1);x[(~pale)&(lum>600)]=0               # the white blob that drifts off the hand
         return Image.fromarray(x)
     fr=[clip(despeck(snap(Image.open(f'art/pixellab-clan-fighters/idle/raw_north/{k}_0/f{i}.png').convert('RGBA').crop((ox,oy,ox+w,oy+h)))),i) for i in range(N)];fr[0]=src.copy()
+    WR={'mire_courtier':(37,31,48,42),'salt_crow':(36,30,48,40),'vigil_watcher':(37,32,48,42)}      # x0,y0,x1,y1 of the weapon in the north still, clear of the body
+    if k in WR:
+        x0,y0,x1,y1=WR[k];sa=np.array(src)
+        for i in range(1,N):
+            fa=np.array(fr[i]);n_still=int((sa[y0:y1,x0:x1,3]>0).sum());n_fr=int((fa[y0:y1,x0:x1,3]>0).sum())
+            if n_fr<0.7*n_still:
+                fa[y0:y1,x0:x1]=sa[y0:y1,x0:x1];fr[i]=Image.fromarray(fa);print(k,'frame',i,'weapon restored',n_fr,'->',n_still)
     print(k,'feet',[foot(x) for x in fr],'still',foot(src),'px',[int((np.array(x)[...,3]>0).sum()) for x in fr])
     st=Image.new('RGBA',(w*N,h),(0,0,0,0))
     for i,x in enumerate(fr):st.paste(x,(i*w,0))
