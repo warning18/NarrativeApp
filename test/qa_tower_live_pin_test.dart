@@ -284,8 +284,8 @@ void main() {
   // instead of overwriting one it holds; the sweep: +3.2 at Heat 0 and +1.7
   // at Heat 3 on average, docs/proposals/tower-complexity-by-floor.md
   // section 4): these were 3 / 87 / 7076 and 73 / 361 / 11559.
-  const none = (top: 3, floor20: 87, floorSum: 7076);
-  const all = (top: 73, floor20: 361, floorSum: 11559);
+  const none = (top: 8, floor20: 102, floorSum: 7424);
+  const all = (top: 94, floor20: 385, floorSum: 11996);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
