@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.432+1514]
+
+- **The Tower's fight fits a short phone** (UX; the user's go). Under 700 dp of height the panels go slim and drop the figures, the foe panel is 96 tall (84 under 620), the hero's 90. The odds tags sit under the hero's plate, and the hint moves into the Kept strip (up to three lines) instead of under the dice.
+  - The FAST pill hides during the foes' turn unless FAST is running.
+  - Core bars, the Fury meter and the pool meter lighten their colours on the dark panels to 4.5:1 contrast.
+  - A new guard: `ux_tower_short_board_test`.
+
 ## [2.10.430+1512]
 
 - **Floor 21 is a slope, not a wall** (Core; the user's go, the mechanics report's top ten item 8). The upper foes' extra health (×1.08 from floor 21) now comes in over floors 21 to 24, a quarter a floor (×1.02, 1.04, 1.06, then 1.08).
