@@ -1,0 +1,36 @@
+{
+  "group_id": "09f1a4fa-93af-4a57-931b-467e721d15ba",
+  "states": [
+    {
+      "character": {
+        "id": "a637447d-5c8e-483f-94a8-fe44270816d3",
+        "name": "Idle",
+        "prompt": "grim dark fantasy pixel art RPG monster, hostile and menacing at a glance, muted dark colours, thin dark outline, a hollow mirror-double of an adventurer, a pale silvery-grey glassy figure with cracked glass-like skin and a smooth blank empty face, a plain grey tunic and cloak, a drawn short sword, faint shimmering cracks along its edges, silver and pale grey",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T11:03:25.576271+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T11:05:36.236311"
+}

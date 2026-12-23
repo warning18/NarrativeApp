@@ -1,0 +1,36 @@
+{
+  "group_id": "8b3268cb-b17c-4f0f-9ed1-be24f7b3a8e1",
+  "states": [
+    {
+      "character": {
+        "id": "270301ff-8860-4657-8a86-d447c43248b6",
+        "name": "Idle",
+        "prompt": "grim dark fantasy pixel art RPG character, muted dark colours, thin dark outline, an Ashen Penitent with a bare shaved head smeared with grey ash and a grey ash mark on the forehead, no hood, calm severe face, a deep violet robe with a violet sash and violet cross on the chest, hands wrapped in grey cloth, a small censer with a flame on a chain in one hand, violet clearly the dominant colour with only grey ash on the head and hands",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T11:03:26.668813+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T11:05:36.983409"
+}

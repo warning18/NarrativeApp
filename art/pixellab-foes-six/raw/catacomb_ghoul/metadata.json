@@ -1,0 +1,36 @@
+{
+  "group_id": "a20ca1db-e99d-4401-9834-28dd582d081c",
+  "states": [
+    {
+      "character": {
+        "id": "904d1007-6bc1-4729-a0dc-85684477f0f1",
+        "name": "Idle",
+        "prompt": "grim dark fantasy pixel art RPG monster, hostile and menacing at a glance, muted dark colours, thin dark outline, a hunched emaciated ghoul bent far forward, grey-green sunken skin, very long thin arms hanging down to its knees with clawed hands, ragged brown pilgrim rags and a torn hood, a hungry open mouth and dark eye sockets, grey-green and brown",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T11:03:24.444161+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T11:05:31.558291"
+}

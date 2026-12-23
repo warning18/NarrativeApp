@@ -1,0 +1,36 @@
+{
+  "group_id": "969caf69-7932-42f7-ae29-58b25da0d20c",
+  "states": [
+    {
+      "character": {
+        "id": "91b22bd3-bb24-40d5-97d8-8e2bb8b51314",
+        "name": "Idle",
+        "prompt": "grim dark fantasy pixel art RPG monster, hostile and menacing at a glance, muted dark colours, thin dark outline, a drowned pilgrim in sodden dark blue-grey robes dripping with black water, seaweed hanging from the hood and a long beard, pale bloated waterlogged skin, one hand held out to lead you, a rope-bound wooden staff in the other, blue-grey and weed green",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-23T11:03:24.992394+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-23T11:05:31.863589"
+}
