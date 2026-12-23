@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/carver_bastion.dart';
+import 'package:narrative_data_app/combat/clan_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_grudges.dart';
@@ -104,5 +105,31 @@ void main() {
     expect(towerDoorTiersOf(kept.copyWith(floor: next)), 0);
     // Saved with the climb.
     expect(TowerRun.fromJson(kept.toJson()).doorTiers, {loot - 1: 2});
+  });
+
+  test("(h) Resonance reads the die's own faces; the smith's work adds on top",
+      () {
+    const raw = [
+      {'faceName': 'Cut', 'type': 'Attack', 'value': 3},
+      {'faceName': 'Ward', 'type': 'Defend', 'value': 1},
+      {'faceName': 'Blow', 'type': 'Attack', 'value': 5},
+    ];
+    // Recut: the 3 to 4, the 1 to 0, the 5 as it is.
+    final smithed = [
+      {...raw[0], 'value': 4},
+      {...raw[1], 'value': 0},
+      raw[2],
+    ];
+    final played = resonantFaces(smithed, raw: raw);
+    expect([
+      for (final f in played) f['value']
+    ], [
+      4 + resonanceBonus,
+      0 + resonanceBonus,
+      5,
+    ]);
+    // Without the die's own faces (the story's), as before: the recut 4
+    // no longer resonates.
+    expect(resonantFaces(smithed)[0]['value'], 4);
   });
 }
